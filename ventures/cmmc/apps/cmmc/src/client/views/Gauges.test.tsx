@@ -86,7 +86,7 @@ const response: GaugesResponse = {
   dueSoonDays: 30,
 };
 
-function setup(quality: boolean, role: OrgInfo["role"] = "owner") {
+function setup(quality: boolean, role: OrgInfo["role"] = "owner", calibrations: unknown[] = []) {
   const posts: { url: string; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",
@@ -97,7 +97,7 @@ function setup(quality: boolean, role: OrgInfo["role"] = "owner") {
         return ok({});
       }
       if (url.endsWith("/gauges")) return ok(response);
-      if (url.endsWith("/calibrations")) return ok({ items: [] });
+      if (url.endsWith("/calibrations")) return ok({ items: calibrations });
       if (url.endsWith("/evidence")) return ok({ items: [] });
       return new Response("{}", { status: 404 });
     }),
@@ -141,6 +141,42 @@ describe("GaugesView", () => {
       certificateNo: "C-1",
       asFound: "in_tolerance",
     });
+  });
+
+  it("raises a corrective action from an out-of-tolerance result and shows the linked one", async () => {
+    const cal = {
+      id: "gca_1",
+      calibratedOn: "2026-11-02",
+      performer: "external",
+      performedBy: "Acme Cal Lab",
+      asFound: "out_of_tolerance",
+      asLeft: "returned",
+      readings: "",
+      certificateNo: "C-2",
+      traceability: "",
+      intervalMonths: 12,
+      dueOn: "2027-11-02",
+      evidenceId: null,
+      fileName: null,
+      impact: "",
+      impactOn: null,
+      correctiveActionRef: "",
+    };
+    const { posts } = setup(true, "owner", [
+      cal,
+      { ...cal, id: "gca_0", correctiveActionRef: "CA-0004" },
+    ]);
+    await screen.findByText("Overdue (due 2026-10-01)");
+    fireEvent.click(screen.getByText("Calibrations"));
+    expect(
+      await screen.findByText("Corrective action CA-0004 (the log on the Audits tab)."),
+    ).toBeTruthy();
+    // Only the result with no action offers the button.
+    const buttons = screen.getAllByRole("button", { name: "Raise a corrective action" });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0] as HTMLElement);
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]?.url).toBe("/api/orgs/org_1/gauges/gau_1/calibrations/gca_1/corrective-action");
   });
 
   it("is read only without the quality plan", async () => {
