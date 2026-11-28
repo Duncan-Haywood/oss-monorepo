@@ -4,15 +4,10 @@
 
 import { looksLikePlaceholder } from "./reference.mjs";
 import { isNegativeInvoice } from "./linenet.mjs";
-import { parseDecimal } from "./numbers.mjs";
+import { parseDecimal, roundHalfUpToCents } from "./numbers.mjs";
 
 const MAX_REASON = 100;
 
-function roundHalfUpToCents(value) {
-  if (!Number.isFinite(value)) return null;
-  const sign = value < 0 ? -1 : 1;
-  return (sign * Math.round(Number((Math.abs(value) * 100).toPrecision(15)))) / 100;
-}
 
 // numbers.mjs: the same reading as the CLI (no 0x64, no 1e400).
 const parseNumber = parseDecimal;
@@ -121,7 +116,9 @@ function inspectRow(row, index, negative = false) {
   let percent = null;
   if ("base" in row && row.base !== null && row.base !== "") {
     base = money(row.base);
-    if (base === null || base < 0) {
+    // A negative invoice may carry its sign on the base instead of the
+    // percentage (-1500 x 10% = -150.00); the arithmetic check still applies.
+    if (base === null || (base < 0 && !negative)) {
       findings.push(finding(
         "INV-051",
         "Header allowance or charge base is missing or invalid.",
