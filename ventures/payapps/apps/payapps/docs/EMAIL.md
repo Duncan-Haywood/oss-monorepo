@@ -75,6 +75,15 @@ switch to the device's zone when the saved one differs. The hourly cron (`wrangl
   the job page's punch list (`#punch-list`). Items fixed and waiting on the GC's back-check never
   count; nor do items with no due date, the sample job or closed jobs. Alone enough to send the
   email: retainage is usually released once the punch list is signed off.
+- Close-out documents past due (2026-11-28, `closeoutOverdueByJob` in `src/shared/closeout.ts`):
+  one line per active job with close-out documents (warranty, O&M manuals, as-builts and the rest)
+  whose due date, the one the contractor entered, has passed with no date sent, accepted or reason
+  not required, under "Close-out documents past due", the longest overdue first, at most 10 jobs
+  (the rest counted). Each names how many, the longest-overdue document with where it is required
+  and its due date, and the retainage the cash report says the job holds, linked to the job page's
+  close-out checklist (`#closeout`). Documents sent and waiting on the GC never count; nor do ones
+  with no due date, the sample job or closed jobs. Alone enough to send the email: the GC holds the
+  retainage until the documents are in.
 - Nothing to chase and no certificate or document to renew: no email, and the week counts as done.
 - Each send is claimed first by a conditional update of `last_sent_on`, so a retried or doubled
   run never mails twice; a failed send restores the old value and the next run tries again.
