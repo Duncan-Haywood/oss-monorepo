@@ -556,8 +556,11 @@ From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/a
    real inches (`wallsDxf` in its `measure.mjs`) that this app opens with `planFromDxf`
    (`pdf-takeoff-walls.test.mjs`); and the sketch takes a vector plan PDF as its underlay at its
    printed scale, with clicks snapping to its line ends (README, "Plan PDF underlay", `planpdf.mjs`).
-   Next: find the wall runs without clicking them (the parallel face-line pairs `pairDoubleLines`
-   already reads in a DXF, taken from the PDF's painted segments at the sheet's checked scale, inside
-   a box the user drags round the floor plan, offered as a sketch to correct), measured against a real
-   permit set before saying it works, if people use either hand-off.
+   Find walls in a box, done 2026-11-28 (find-walls-plan-pdf; README, "Find walls in a plan PDF"):
+   two clicks round the floor plan, the PDF's stroked face-line pairs read by `pairDoubleLines` at the
+   sheet's scale, joined at corners and tees, offered as a sketch to correct; tested on the made-up
+   sample sheet only. Next: measure it on a real permit set (a public-domain or CC-licensed one, read
+   in a session that can reach it) and record walls found, missed and wrong before saying it works;
+   then walls drawn as a filled band (fill-edge pairs), and a door gap bridged into one wall with a
+   door, if people use it.
 
