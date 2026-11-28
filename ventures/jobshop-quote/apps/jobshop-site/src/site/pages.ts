@@ -3447,7 +3447,10 @@ export function faiGuidePage(ctx: RenderContext): Html {
     carries the results and verdicts. "Ballooned drawing" downloads the same PDF with a numbered
     balloon beside each listed characteristic it found in the drawing's text, with the CSV's row
     numbers; the drawing itself is left as it was, and a characteristic whose text was not found gets
-    no balloon rather than a guessed one. "Forms 1 and 2" drafts the other two forms: Form 1 from the
+    no balloon rather than a guessed one. On a drawing whose border prints its zone letters and
+    numbers as text, each row's zone (C4) is read from the border into Form 3's Reference Location,
+    ASME and ISO layouts alike; a border it cannot read leaves the zone blank for you.
+    "Forms 1 and 2" drafts the other two forms: Form 1 from the
     RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
     list of every material, special process and functional test the drawing's text calls up (an
     anodize per MIL-A-8625 in the finish block, a penetrant inspection in note 2), each with the
