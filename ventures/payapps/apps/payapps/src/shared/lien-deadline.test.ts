@@ -196,6 +196,39 @@ describe("lienDeadline: Alabama, Alaska, Maine, Rhode Island and Wyoming (read 2
   });
 });
 
+describe("lienDeadline: Kentucky and the District of Columbia (read 2026-11-28)", () => {
+  // 2026-09-01 is a Tuesday. +6 months = 2027-03-01 (Mon); +90 days = 2026-11-30 (Mon);
+  // 2026-10-01 + 90 = 2026-12-30 (Wed).
+  it("Kentucky: the statement 6 months after the last day, with the owner notice in the notes", () => {
+    const d = deadline({ state: "KY", lastFurnishedOn: "2026-09-01" });
+    expect(d.statutoryOn).toBe("2027-03-01");
+    expect(d.dueOn).toBe("2027-03-01");
+    expect(d.citation).toBe("Ky. Rev. Stat. § 376.080(1)");
+    expect(d.notes.join(" ")).toMatch(/within 120 days after the last item/);
+    expect(d.notes.join(" ")).toMatch(/within 7 days of filing/);
+    expect(lienDateFields("KY")).toEqual({ completion: false, noticeOfCompletion: false });
+  });
+  it("District of Columbia: 90 days after completion or termination, from the last day when none is entered", () => {
+    const d = deadline({ state: "DC", lastFurnishedOn: "2026-09-01" });
+    expect(d.statutoryOn).toBe("2026-11-30");
+    expect(d.usedLastFurnishingAsCompletion).toBe(true);
+    expect(d.citation).toBe("D.C. Code §§ 40-301.02(a)(1), 40-303.01");
+    expect(d.rule).toMatch(/90 days after the earlier of completion or termination of the project/);
+    expect(lienDateFields("DC")).toEqual({ completion: true, noticeOfCompletion: false });
+  });
+  it("District of Columbia: an entered completion is used, and a notice of completion changes nothing", () => {
+    const d = deadline({
+      state: "DC",
+      lastFurnishedOn: "2026-09-01",
+      completedOn: "2026-10-01",
+      noticeOfCompletionOn: "2026-09-05",
+    });
+    expect(d.statutoryOn).toBe("2026-12-30");
+    expect(d.usedLastFurnishingAsCompletion).toBe(false);
+    expect(d.notes.join(" ")).not.toMatch(/records a notice of completion/);
+  });
+});
+
 describe("lienDeadline: the nine states added 2026-11-28 (statute text read that day)", () => {
   // 2026-09-01 is a Tuesday. +90 = 2026-11-30 (Mon), +120 = 2026-12-30 (Wed), +180 = 2027-02-28
   // (Sun, so the act-by date is Fri 2027-02-26), +3 months = 2026-12-01 (Tue).

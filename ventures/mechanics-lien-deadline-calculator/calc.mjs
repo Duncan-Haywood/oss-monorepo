@@ -638,6 +638,50 @@ STATE_RULES.WY = {
   lienExtra: "This is the clock for everyone but the contractor with the owner (150 days): 120 days after the earlier of your last day of work and substantial completion of the project (W.S. 29-2-106(a)). If the owner recorded a notice of substantial completion, the recording date is presumed to be substantial completion: enter it as the completion date.",
 };
 
+// Added 2026-11-28 (lien-deadline-ky-dc), from the statute text on each
+// one's own code site that day; excerpts in sources/2026-11-28-ky-dc.md:
+//   - Kentucky, KRS 376.080(1): the lien is dissolved unless the statement is
+//     filed within six months after the claimant ceases to labor or furnish
+//     materials. The sub's notice to the owner (KRS 376.010(4)): 120 days
+//     after the last item on a claim over $1,000 (75 days under $1,000); on an
+//     owner-occupied single or double family dwelling, 75 days (376.010(5)).
+//   - District of Columbia, D.C. Code § 40-301.02(a)(1) with § 40-303.01: the
+//     notice of intent is recorded during construction or within 90 days after
+//     the earlier of completion or termination of the project; subs have the
+//     contractor's rights. No notice of completion shortens it.
+STATE_RULES.KY = {
+  name: "Kentucky",
+  citation: "Ky. Rev. Stat. §§ 376.010(4)-(5), 376.080(1)",
+  sources: [
+    { label: "KRS 376.010 (lien; notice to owner by those without a contract with the owner)", url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54156" },
+    { label: "KRS 376.080 (statement filed with the county clerk)", url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35289" },
+  ],
+  prelimByProject: {
+    commercial: { type: "days_after_last", days: 120 },
+    residential: { type: "days_after_last", days: 75 },
+  },
+  lien: { type: "months_after_last", months: 6 },
+  lienLabel: "file a statement of the amount due with the county clerk",
+  prelimLabel: "notice to the owner of your intention to hold the property liable",
+  prelimExtra: "Owed only if you have no contract with the owner. On a claim of less than $1,000 the notice is due within 75 days, not 120 (KRS 376.010(4)). Residential here means an owner-occupied single or double family dwelling: there the notice is due within 75 days and the lien does not reach what the owner paid before receiving it (KRS 376.010(5)).",
+  lienExtra: "Send a copy of the filed statement to the owner by regular mail within 7 days of filing, or the lien is dissolved (KRS 376.080(1)).",
+};
+
+STATE_RULES.DC = {
+  name: "District of Columbia",
+  citation: "D.C. Code §§ 40-301.02(a)(1), 40-303.01",
+  sources: [
+    { label: "D.C. Code § 40-301.02 (notice of intent)", url: "https://code.dccouncil.gov/us/dc/council/code/sections/40-301.02" },
+    { label: "D.C. Code § 40-303.01 (subcontractor's lien)", url: "https://code.dccouncil.gov/us/dc/council/code/sections/40-303.01" },
+    { label: "D.C. Code § 40-303.03 (notice to owner)", url: "https://code.dccouncil.gov/us/dc/council/code/sections/40-303.03" },
+  ],
+  prelim: { type: "not_modeled", reason: "The District's notice to the owner (§ 40-303.03) has no date of its own: until a subcontractor serves it, the owner may keep paying the contractor and the lien shrinks by those payments, so serve it early. Only the notice of intent below is dated." },
+  lien: { type: "earlier_of_completion", completionDays: 90, completionWhat: "the earlier of completion or termination of the project" },
+  lienLabel: "record a notice of intent in the land records",
+  prelimLabel: "notice to the owner",
+  lienExtra: "A subcontractor, supplier or laborer hired by the contractor with the owner has the contractor's rights (§ 40-303.01). The notice of intent may be recorded during construction or within 90 days after the earlier of completion or termination of the project, and a copy goes to the owner by certified mail within 5 business days of recording (§ 40-301.02(a)). There is no notice of completion to enter here.",
+};
+
 export const PROJECT_TYPES = ["commercial", "residential"];
 // "first": you contract with the general (original) contractor.
 // "second": you contract with a subcontractor or a supplier (sub-sub or
@@ -789,7 +833,7 @@ function resolveLien(rule, ctx) {
           description: `${describeDays(rule.completionDays)} after ${what}${completion ? "" : ctx.completion ? " (your completion date is before your last furnishing, and the statute counts from the later of the two, so your last furnishing date is used)" : " (using your last furnishing date, which can only be the same or earlier than completion, so this is the safe side)"}`,
         },
       ];
-      if (ctx.noticeOfCompletion) {
+      if (ctx.noticeOfCompletion && rule.noticeOfCompletionDays != null) {
         candidates.push({
           date: addDays(ctx.noticeOfCompletion, rule.noticeOfCompletionDays),
           description: `${describeDays(rule.noticeOfCompletionDays)} after the owner recorded a notice of completion`,
@@ -846,6 +890,11 @@ function resolvePrelim(rule, ctx) {
       return {
         date: addDays(ctx.lienDate, -rule.days),
         description: `${describeDays(rule.days)} before the lien-filing deadline (counted from the last business day on or before it)`,
+      };
+    case "days_after_last":
+      return {
+        date: addDays(ctx.last, rule.days),
+        description: `${describeDays(rule.days)} after the claimant last furnished labor or materials`,
       };
     case "days_after_first":
       return {
@@ -989,6 +1038,9 @@ export function lienDeadlines({
       // user to file on, so serving the notice on its shown date and filing on
       // the shown safe date still leaves the full notice period.
       if (lien) prelim = decorate(resolvePrelim(prelimRule, { lienDate: lien.safeDate }), now);
+    } else if (prelimRule.type === "days_after_last") {
+      // Kentucky: the notice runs from the last item furnished, not the first.
+      if (last) prelim = decorate(resolvePrelim(prelimRule, { last }), now);
     } else if (first) prelim = decorate(resolvePrelim(prelimRule, { first }), now);
     if (info.monthlyNotice && first && last && prelimRule.type === "month_day15") {
       noticeSchedule = monthlyNoticeSchedule(first, last, prelimRule.monthsAfter, now);

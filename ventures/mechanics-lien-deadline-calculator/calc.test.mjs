@@ -329,7 +329,7 @@ test("California cites ยง 8414 (claimants other than a direct contractor), not ย
 });
 
 test("every state links its statute on an official or code-copy host", () => {
-  const hosts = /^https:\/\/(leginfo\.legislature\.ca\.gov|statutes\.capitol\.texas\.gov|capitol\.texas\.gov|www\.flsenate\.gov|www\.azleg\.gov|app\.leg\.wa\.gov|law\.justia\.com|www\.ncleg\.gov|www\.nysenate\.gov|codes\.ohio\.gov|www\.legislature\.mi\.gov|www\.revisor\.mn\.gov|www\.leg\.state\.nv\.us|www\.oregonlegislature\.gov|le\.utah\.gov|law\.lis\.virginia\.gov|delcode\.delaware\.gov|legislature\.idaho\.gov|www\.ksrevisor\.gov|mgaleg\.maryland\.gov|archive\.legmt\.gov|nebraskalegislature\.gov|ndlegis\.gov|www\.scstatehouse\.gov|sdlegislature\.gov|alison\.legislature\.state\.al\.us|www\.akleg\.gov|legislature\.maine\.gov|webserver\.rilegislature\.gov|wyoleg\.gov)\//;
+  const hosts = /^https:\/\/(leginfo\.legislature\.ca\.gov|statutes\.capitol\.texas\.gov|capitol\.texas\.gov|www\.flsenate\.gov|www\.azleg\.gov|app\.leg\.wa\.gov|law\.justia\.com|www\.ncleg\.gov|www\.nysenate\.gov|codes\.ohio\.gov|www\.legislature\.mi\.gov|www\.revisor\.mn\.gov|www\.leg\.state\.nv\.us|www\.oregonlegislature\.gov|le\.utah\.gov|law\.lis\.virginia\.gov|delcode\.delaware\.gov|legislature\.idaho\.gov|www\.ksrevisor\.gov|mgaleg\.maryland\.gov|archive\.legmt\.gov|nebraskalegislature\.gov|ndlegis\.gov|www\.scstatehouse\.gov|sdlegislature\.gov|alison\.legislature\.state\.al\.us|www\.akleg\.gov|legislature\.maine\.gov|webserver\.rilegislature\.gov|wyoleg\.gov|apps\.legislature\.ky\.gov|code\.dccouncil\.gov)\//;
   for (const state of Object.keys(STATE_RULES)) {
     const r = run({ state });
     assert.ok(r.sources.length >= 1, state);
@@ -442,4 +442,24 @@ test("the five states added later on 2026-11-28 (AL, AK, ME, RI, WY)", () => {
   assert.equal(wy.lien.safeDate.toISOString().slice(0, 10), "2026-11-27");
   // Its notice of intention is 20 days before the lien's safe date.
   assert.equal(wy.prelim.date.toISOString().slice(0, 10), "2026-11-07");
+});
+
+// Added 2026-11-28 (lien-deadline-ky-dc). Counted by hand from first 2026-03-10, last 2026-06-20.
+test("Kentucky: statement 6 months after last; the sub's notice 120 days after last, 75 on a home", () => {
+  const r = run({ state: "KY" });
+  assert.equal(iso(r.lien.date), "2026-12-20"); // Jun 20 + 6 months
+  assert.equal(iso(r.lien.safeDate), "2026-12-18"); // Dec 20 is a Sunday
+  assert.equal(iso(r.prelim.date), "2026-10-18"); // Jun 30 = 10, Jul 31 = 41, Aug 31 = 72, Sep 30 = 102, Oct 18 = 120
+  const home = run({ state: "KY", projectType: "residential" });
+  assert.equal(iso(home.prelim.date), "2026-09-03"); // Aug 31 = 72, Sep 3 = 75
+  assert.equal(iso(home.lien.date), "2026-12-20");
+});
+
+test("District of Columbia: notice of intent 90 days after completion; no notice of completion to enter", () => {
+  const r = run({ state: "DC" });
+  assert.equal(iso(r.lien.date), "2026-09-18"); // from last furnishing: Jun 30 = 10, Jul 31 = 41, Aug 31 = 72, Sep 18 = 90
+  assert.equal(r.lien.usedLastFurnishingAsCompletion, true);
+  const done = run({ state: "DC", completionDate: "2026-07-15", noticeOfCompletionDate: "2026-06-25" });
+  assert.equal(iso(done.lien.date), "2026-10-13"); // Jul 31 = 16, Aug 31 = 47, Sep 30 = 77, Oct 13 = 90; the notice date is ignored
+  assert.equal(r.prelim, null);
 });

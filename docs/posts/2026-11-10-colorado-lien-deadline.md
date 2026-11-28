@@ -1,12 +1,26 @@
 ---
-title: "Mechanics lien deadlines in thirty states, now with Alabama, Alaska, Maine, Rhode Island and Wyoming"
-seo_title: "Mechanics lien deadlines by state: 30 states, statute for each"
+title: "Mechanics lien deadlines in thirty-one states and DC, now with Kentucky and the District of Columbia"
+seo_title: "Mechanics lien deadlines by state: 31 states and DC, statute for each"
 date: 2026-11-10
 tags: [construction, subcontractors, mechanics-lien, lien-waivers, pay-app-guides, payapps, for-customers]
-description: "Lien filing deadlines for subcontractors in thirty states, with the statute for each, in a free calculator and on every job in PayApps."
+description: "Lien filing deadlines for subcontractors in thirty-one states and the District of Columbia, with the statute for each, in a free calculator and on every job in PayApps."
 ---
 
-The free [mechanics lien deadline calculator](https://marisstella.app/mechanics-lien-deadline-calculator/) takes your first and last day on a job and shows the two dates that keep a lien alive: the early notice and the lien filing. It covers thirty states.
+The free [mechanics lien deadline calculator](https://marisstella.app/mechanics-lien-deadline-calculator/) takes your first and last day on a job and shows the two dates that keep a lien alive: the early notice and the lien filing. It covers thirty-one states and the District of Columbia.
+
+## Kentucky and the District of Columbia (added 2026-11-28)
+
+Kentucky's code site serves each section as a PDF from a chapter index, which is how this later run read it; the District's code is on the D.C. Council's site. Both are now in PayApps and the free calculator, held equal by the same test. The quoted sentences are in the third [sources file](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-ky-dc.md).
+
+| Place | Lien deadline, for a sub or supplier | Statute |
+|---|---|---|
+| Kentucky | File a sworn statement of the amount due with the county clerk within 6 months after you stop work or deliveries, and mail the owner a copy within 7 days of filing. Without a contract with the owner, first notify the owner in writing within 120 days after your last item (75 days on a claim under $1,000, or on an owner-occupied single or double family home) | KRS 376.080(1), 376.010(4)-(5) |
+| District of Columbia | Record a notice of intent in the land records during construction or within 90 days after the earlier of completion or termination of the project, then send the owner a copy by certified mail within 5 business days | D.C. Code §§ 40-301.02(a), 40-303.01 |
+
+Two traps:
+
+- **Kentucky's notice comes due long before the lien does.** The 6-month filing date looks generous, but a sub who never notified the owner by day 120 (or day 75 on a home or a small claim) has no lien to file. On an owner-occupied home the lien also stops at whatever the owner paid the contractor before your notice arrived. The calculator dates the notice; PayApps names it next to the deadline.
+- **The District counts from the project, not from you.** The 90 days run from the earlier of the project's completion and its termination. When you enter no completion date, both tools count from your own last day, which can only be the same or earlier. A subcontractor also has to serve the notice on the owner (§ 40-303.03): until it does, the owner can keep paying the contractor and the lien shrinks by each payment.
 
 ## Five more: Alabama, Alaska, Maine, Rhode Island and Wyoming (added 2026-11-28)
 
@@ -26,7 +40,7 @@ Three of these have a trap worth a sentence:
 - **Wyoming** counts from whichever comes first, your last day or the project's substantial completion. Punch work after completion does not restart it. If the owner recorded a notice of substantial completion, its date is presumed to be completion, so enter it on the job: PayApps and the calculator then take the earlier date.
 - **Alaska's** 15-day clock after a recorded notice of completion is not dated, because which claimants it binds turns on notices neither tool tracks. The result says to ask the owner whether one was recorded.
 
-Vermont was read and left out: its 180 days run from when payment for the last work became due (9 V.S.A. § 1921(c)), a date PayApps does not hold. Kentucky, Indiana, Oklahoma, Louisiana and New Mexico were tried, but their code sites would not serve the section to the session (a script-only page, a bot check, no index from section number to page), so they stay out until they can be read at the source.
+Vermont was read and left out: its 180 days run from when payment for the last work became due (9 V.S.A. § 1921(c)), a date PayApps does not hold. Indiana, Oklahoma, Louisiana and New Mexico were tried, but their code sites would not serve the section to the session (Kentucky was read later the same day, above) (a script-only page, a bot check, no index from section number to page), so they stay out until they can be read at the source.
 
 ## Nine more states: Delaware, Idaho, Kansas, Maryland, Montana, Nebraska, North Dakota, South Carolina and South Dakota (added 2026-11-28)
 

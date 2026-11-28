@@ -1,5 +1,5 @@
 // The last day to record (or file) a mechanics lien on a job, for a subcontractor or supplier, in the
-// thirty states whose filing clock PayApps carries. The money a sub is owed is only as safe as
+// thirty-two places (thirty states, Kentucky among them, and the District of Columbia) whose filing clock PayApps carries. The money a sub is owed is only as safe as
 // its lien rights, and those end on a date most subs never write down: the job page shows it and the
 // cash page and weekly email name it when money is still owed and the date is near.
 //
@@ -20,7 +20,11 @@
 // were added later the same day, the same way (Ala. Code § 35-11-215, AS 34.35.068, 10 M.R.S.
 // § 3255, R.I. Gen. Laws § 34-28-4, W.S. 29-2-106; excerpts in sources/2026-11-28-five-states.md
 // of the same calculator); Vermont was read and left out, since 9 V.S.A. § 1921(c) counts from when
-// payment for the last work became due, a date PayApps does not hold. Only the lien-filing clock is here; preliminary notices have their own panels
+// payment for the last work became due, a date PayApps does not hold. Kentucky (KRS 376.080(1), with the
+// sub's notice in KRS 376.010(4) and (5) in the notes) and the District of Columbia (D.C. Code
+// §§ 40-301.02(a)(1), 40-303.01) were added after that, from the statute text on each one's own code
+// site (apps.legislature.ky.gov, code.dccouncil.gov); excerpts in sources/2026-11-28-ky-dc.md of the
+// same calculator. Only the lien-filing clock is here; preliminary notices have their own panels
 // (California, Florida, Texas, packages/lien-waivers).
 //
 // Safe side, always. Where a statute counts from completion of the whole project (California,
@@ -64,11 +68,13 @@ export const LIEN_DEADLINE_STATES = [
   "AZ",
   "CA",
   "CO",
+  "DC",
   "DE",
   "FL",
   "GA",
   "ID",
   "KS",
+  "KY",
   "MD",
   "ME",
   "MI",
@@ -102,7 +108,8 @@ type Rule =
   | {
       type: "completion";
       completionDays: number;
-      nocDays: number;
+      /** Days after a recorded notice of completion; absent where the statute has none (D.C.). */
+      nocDays?: number;
       /** What completes, in the statute's words (default: the work of improvement). */
       completionWhat?: string;
       /**
@@ -377,6 +384,30 @@ export const LIEN_DEADLINE_RULES: Record<LienDeadlineState, StateRule> = {
       "The lien ceases 120 days after your last work or last item furnished unless the statement is filed in the county where the property is (§ 44-9-15).",
     ],
   },
+  KY: {
+    name: "Kentucky",
+    citation: "Ky. Rev. Stat. § 376.080(1)",
+    act: "file a statement of the amount due with the county clerk",
+    commercial: { type: "months_after_last", months: 6 },
+    notes: [
+      "A sub or supplier without a contract with the owner first has to notify the owner in writing of the intention to hold the property liable, and the amount: within 120 days after the last item of labor or material on a claim over $1,000, or 75 days on a smaller one (KRS 376.010(4)). On an owner-occupied single or double family dwelling the notice is due within 75 days, and the lien does not reach what the owner paid before receiving it (KRS 376.010(5)).",
+      "A copy of the filed statement has to be sent to the owner by regular mail within 7 days of filing, or the lien is dissolved (KRS 376.080(1)).",
+    ],
+  },
+  DC: {
+    name: "District of Columbia",
+    citation: "D.C. Code §§ 40-301.02(a)(1), 40-303.01",
+    act: "record a notice of intent in the land records",
+    commercial: {
+      type: "completion",
+      completionDays: 90,
+      completionWhat: "the earlier of completion or termination of the project",
+    },
+    notes: [
+      "A subcontractor, supplier or laborer hired by the contractor with the owner has the contractor's rights and obligations (§ 40-303.01). The notice of intent may be recorded during construction or within 90 days after the earlier of completion or termination of the project; a copy goes to the owner by certified mail within 5 business days of recording (§ 40-301.02(a)).",
+      "A subcontractor also serves the notice on the owner (§ 40-303.03); until it does, the owner may keep paying the contractor and the lien shrinks by those payments, so serve it early.",
+    ],
+  },
   WA: {
     name: "Washington",
     citation: "Wash. Rev. Code § 60.04.091",
@@ -465,10 +496,11 @@ export function lienDateFields(state: string | null | undefined): {
 } {
   const s = state?.trim().toUpperCase();
   if (!isLienDeadlineState(s)) return { completion: false, noticeOfCompletion: false };
-  const t = LIEN_DEADLINE_RULES[s].commercial.type;
+  const rule = LIEN_DEADLINE_RULES[s].commercial;
+  const t = rule.type;
   return {
     completion: t === "completion" || t === "earlier_of_completion",
-    noticeOfCompletion: t === "completion",
+    noticeOfCompletion: t === "completion" && rule.nocDays !== undefined,
   };
 }
 
@@ -666,12 +698,12 @@ export function lienDeadline(raw: LienDeadlineInput): LienDeadlineResult {
       usedLast = !completed;
       const byCompletion = addDays(completed ?? fromOn, rule.completionDays);
       const noc = input.noticeOfCompletionOn ?? null;
-      const byNoc = noc ? addDays(noc, rule.nocDays) : null;
+      const byNoc = noc && rule.nocDays !== undefined ? addDays(noc, rule.nocDays) : null;
       const what = rule.completionWhat ?? "completion of the work of improvement";
       const completionWords = `${plural(rule.completionDays, "day")} after ${what}${completed ? "" : ` (counted from ${from}, which cannot be later than completion)`}`;
       if (byNoc && byNoc < byCompletion) {
         statutoryOn = byNoc;
-        words = `${plural(rule.nocDays, "day")} after the owner recorded a notice of completion (earlier than ${completionWords})`;
+        words = `${plural(rule.nocDays ?? 0, "day")} after the owner recorded a notice of completion (earlier than ${completionWords})`;
       } else {
         statutoryOn = byCompletion;
         words = completionWords;
@@ -707,9 +739,9 @@ export function lienDeadline(raw: LienDeadlineInput): LienDeadlineResult {
       `If ${rule.completionWhat} came before your last day of work, enter its date: the ${plural(rule.completionDays, "day")} then count from it and the date is earlier.`,
     );
   }
-  if (rule.type === "completion" && !input.noticeOfCompletionOn) {
+  if (rule.type === "completion" && rule.nocDays !== undefined && !input.noticeOfCompletionOn) {
     notes.unshift(
-      `If the owner records a notice of completion${state === "CA" ? " (or cessation)" : ""}, the time is shorter: ${plural((rule as { nocDays: number }).nocDays, "day")} after it is recorded. Check with the county recorder and enter its date here.`,
+      `If the owner records a notice of completion${state === "CA" ? " (or cessation)" : ""}, the time is shorter: ${plural(rule.nocDays, "day")} after it is recorded. Check with the county recorder and enter its date here.`,
     );
   }
   if (info.residential && !residentialRule) {
