@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "`python3 -m unittest platform.ci.test_roadmap_claim` from the repo root fails (the `platform` package name clashes with the stdlib module); running it from platform/ci passes"
+    "`python3 -m unittest platform.ci.test_roadmap_claim` from the repo root fails (the `platform` package name clashes with the stdlib module); running it from platform/ci passes",
+    "CI changed-ventures went red on pay-app-guides: main's final-payment-affidavit.html and ohio-notice-of-furnishing.html lacked the nav block (recent payapps guide PRs skipped `node nav.mjs`); regenerated here, suite passes locally"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -45,6 +46,10 @@
     {
       "file": "portfolio/monetization/transition.py",
       "issue": "the subscription heuristic matched sync-from-private.sh's name ('sync'), so a helper script decided a product's billing model; residential-takeoff now has an explicit override"
+    },
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "two guide PRs merged without running nav.mjs, so main's pay-app-guides suite was red and any PR touching payapps inherits the failure"
     }
   ],
   "deviations": [
