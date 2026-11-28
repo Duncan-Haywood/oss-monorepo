@@ -1,7 +1,8 @@
 // First article, part 2b: AS9102 Forms 1 and 2 drafted for one drawing file (shared/fai-forms.ts),
 // from the RFQ's part, the shop's name, the RFQ's won quote's PO number, the part's outside-service
-// finishing steps and the drawing's text, with the quality person's Form 2 entries (supplier codes,
-// certificate numbers) saved per file. Every query is scoped by orgId; another shop's file is a 404.
+// finishing steps (with the vendor and the customer's approval code saved on the rate card) and the
+// drawing's text, with the quality person's Form 2 entries (supplier codes, certificate numbers)
+// saved per file. Every query is scoped by orgId; another shop's file is a 404.
 
 import { draftCharacteristics } from "@shared/fai-characteristics";
 import {
@@ -11,6 +12,7 @@ import {
   type FormsDraft,
   formsCsv,
   keepForm2Entries,
+  withRateCardCodes,
 } from "@shared/fai-forms";
 import { quoteLabel } from "@shared/quote-label";
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
@@ -67,7 +69,12 @@ async function load(ctx: AppContext, orgId: string, rfqId: string, fileId: strin
   const opIds = (part?.finishingOpIds ?? []).slice(0, 100);
   const ops = opIds.length
     ? await ctx.db
-        .select({ id: finishingOps.id, name: finishingOps.name })
+        .select({
+          id: finishingOps.id,
+          name: finishingOps.name,
+          vendor: finishingOps.vendor,
+          supplierCode: finishingOps.supplierCode,
+        })
         .from(finishingOps)
         .where(
           and(
@@ -78,7 +85,11 @@ async function load(ctx: AppContext, orgId: string, rfqId: string, fileId: strin
         )
         .all()
     : [];
-  const outsideServices = opIds.flatMap((id) => ops.filter((o) => o.id === id).map((o) => o.name));
+  const outsideServices = opIds.flatMap((id) =>
+    ops
+      .filter((o) => o.id === id)
+      .map((o) => ({ name: o.name, vendor: o.vendor, supplierCode: o.supplierCode })),
+  );
   const shop = await ctx.db
     .select({ name: shopSettings.displayName })
     .from(shopSettings)
@@ -138,7 +149,8 @@ export async function getFaiForms(
   return {
     fileName: file.fileName,
     ...draft,
-    entries: keepForm2Entries(draft.form2, saved?.entries ?? {}),
+    // Typed entries, with the rate card's supplier code on a special process row none was typed for.
+    entries: withRateCardCodes(draft.form2, keepForm2Entries(draft.form2, saved?.entries ?? {})),
     updatedAt: saved ? saved.updatedAt.toISOString() : null,
   };
 }
@@ -188,7 +200,7 @@ export async function faiFormsCsv(
     draft,
     file.fileName,
     draftCharacteristics(file.extractedText).characteristics,
-    saved?.entries ?? {},
+    withRateCardCodes(draft.form2, keepForm2Entries(draft.form2, saved?.entries ?? {})),
   );
   ctx.logger.info("rfq.fai_forms_csv", { orgId, rfqId, fileId, form2: draft.form2.length });
   return { csv, fileName: `${base}-forms-1-2-draft.csv`, rows: draft.form2.length };

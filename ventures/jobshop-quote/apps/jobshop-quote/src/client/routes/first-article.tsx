@@ -317,11 +317,11 @@ function FormsCard({
             number and the drawing&apos;s title block. Form 2 lists each material, special process
             and functional test the drawing&apos;s text calls up, with its specification, and the
             part&apos;s outside-service steps from the quote (a step the drawing did not call up is
-            added with a check). Enter each row&apos;s supplier code, approval and certificate
-            number here as the certificates come back; they are saved with this drawing and go in
-            the CSV. Blank Form 1 fields are ones these records cannot know (serial number, supplier
-            code, signatures). Check every Form 2 row against the drawing and attach each
-            certificate.
+            added with a check). A supplier code saved on the rate card&apos;s outside-service step
+            fills its row. Enter each row&apos;s supplier code, approval and certificate number here
+            as the certificates come back; they are saved with this drawing and go in the CSV. Blank
+            Form 1 fields are ones these records cannot know (serial number, supplier code,
+            signatures). Check every Form 2 row against the drawing and attach each certificate.
           </p>
           <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
             {forms.data.form1.map((f) => (
@@ -455,6 +455,9 @@ function Form2Cells({
     <>
       <td className="py-1 pr-2">
         {r.kind === "special process" ? box("supplierCode", "Special process supplier code") : ""}
+        {r.kind === "special process" && r.supplierCode && e.supplierCode === r.supplierCode && (
+          <div className="text-xs text-stone-500">from the rate card</div>
+        )}
       </td>
       <td className="py-1 pr-2">
         {box("approval", "Customer approval verification", "Yes / N/A")}

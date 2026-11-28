@@ -997,6 +997,20 @@ checks the pair. No customers yet.
   fills those columns and gains "Outside Service on the Quote". `placeOutsideServices`,
   `keepForm2Entries` in `src/shared/fai-forms.ts` (unit tests beside it); the worker test covers a
   foreign shop's finishing-op id on the part (never read), the save, the CSV and tenancy.
+- First article Form 2 vendors and supplier codes from the rate card (2026-11-28, every plan,
+  fai-outside-vendor-codes): an outside-service finishing step on the rate card carries its vendor
+  ("Acme Plating") and the customer's approval code for that vendor (Form 2's Special Process
+  Supplier Code), on the add form or later through the row's "Vendor" button (`vendor`,
+  `supplier_code` on `finishing_ops`, migration 0047; owners and admins only, 120 characters each).
+  On Form 2 the step reads "Anodize - Acme Plating", and a special process row it matches (or adds)
+  gets the code: it fills the row's supplier code box ("from the rate card") and the CSV wherever
+  none was typed, and a typed code wins, so a customer that approves the vendor under its own code
+  is entered once on that report. Two vendors on one row join their codes ("A1; B2"). A spreadsheet
+  import that touches the step keeps both. `placeOutsideServices` and `withRateCardCodes` in
+  `src/shared/fai-forms.ts` (unit tests beside it); the worker test covers the add, the edit, the
+  fill, a typed code winning in the CSV and a too-long code refused. Not yet: vendor and code columns
+  in the rate-card spreadsheet import and export (a "Vendor" header still reads as the outside
+  flag), and clearing a card's code on one report other than by typing "N/A".
 
 ## Next
 
@@ -1163,8 +1177,9 @@ checks the pair. No customers yet.
 17. First article list, part 2b (part 1, the results screen, part 2a, balloons on a copy of the
     drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done
     2026-11-28; Form 2's entries saved per row and the quote's outside services on it, done
-    2026-11-28; next for the forms: a vendor and its approval code saved on the rate card's
-    outside-service step and filled into the row, if shops use the card): results for more than one
+    2026-11-28; the vendor and its approval code saved on the rate card's outside-service step and
+    filled into the row, done 2026-11-28; next for the forms: vendor and code columns in the
+    rate-card spreadsheet, if shops keep vendors there): results for more than one
     part per sheet, if shops use the screen. Zones, next: a border
     whose labels are drawn as lines (OCR or glyph shapes), and a zone from a click on the drawing for
     an added row whose text is not on it (found ones get their zone since 2026-11-28). Balloons, next:

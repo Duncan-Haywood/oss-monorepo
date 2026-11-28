@@ -63,6 +63,8 @@ const finishing: FinishingOpDto[] = [
     perPartCents: 350,
     lotChargeCents: 15_000,
     outsideService: true,
+    vendor: null,
+    supplierCode: null,
     leadDays: 7,
     active: true,
   },

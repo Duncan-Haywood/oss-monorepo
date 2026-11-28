@@ -330,6 +330,13 @@
       "when": 1795892484191,
       "tag": "0046_fai_form2",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "6",
+      "when": 1795896573681,
+      "tag": "0047_finishing_vendor_code",
+      "breakpoints": true
     }
   ]
 }
