@@ -177,6 +177,7 @@ import {
   gaugeCsv,
   gaugeHistory,
   gaugeList,
+  raiseCorrectiveAction,
   recordCalibration,
   recordImpact,
   updateGauge,
@@ -1963,6 +1964,32 @@ routes.put(
         c.req.valid("json"),
       ),
     });
+  },
+);
+
+routes.post(
+  "/gauges/:id/calibrations/:calId/corrective-action",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      ownerUserId: z.string().max(64).nullable().optional(),
+      dueOn: date.nullable().optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await raiseCorrectiveAction(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.param("calId"),
+        c.req.valid("json"),
+      ),
+      201,
+    );
   },
 );
 

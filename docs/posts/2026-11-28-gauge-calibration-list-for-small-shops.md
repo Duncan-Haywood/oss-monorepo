@@ -72,6 +72,26 @@ After the import, the list does the rest. It keeps a recall list of what is over
 a dashboard card, and calendar alarms 60 and 7 days ahead. The calendar shows counts only, never gauge
 ids. It also asks for an impact record whenever a calibration is found out of tolerance.
 
+## From an out-of-tolerance result to a corrective action
+
+The impact record answers "which parts did it measure?". An auditor usually asks a second question:
+why did it drift, and what stops it from happening again? That is a corrective action, and in a
+spreadsheet shop it lives in a different file, so the link between the two is often a CA number
+typed into a cell, or nothing.
+
+On the Gauges tab, each out-of-tolerance result has a **Raise a corrective action** button. It opens
+the next CA number in the same workspace's corrective-action log. The action is raised on the
+calibration's date, against clause 7.1.5, with the source "found in the shop". Its nonconformity is
+already written out with the gauge id and description, the lab or person who calibrated it, the
+certificate number, what was done with the gauge and the readings. If the impact record is written,
+it goes in as the immediate correction. The root cause and the action stay blank: the tool does not
+guess why a micrometer drifted. That is for the person who owns the action.
+
+The CA number then shows on the calibration, and the action moves through the log like any other:
+root cause, action, done, then a check that it worked. Press the button twice and the second press
+is refused, so one result does not open two actions. If the action is deleted, the result can open a
+new one.
+
 ## What it costs
 
 The preview works on every plan, the free Level 1 plan included, so you can see your own list read
