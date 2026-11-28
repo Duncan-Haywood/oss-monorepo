@@ -30,6 +30,9 @@
   `/poam/import`, `/suppliers/import` and the like): the browser sends one sheet as CSV text, the caps
   above apply, and only the parsed fields are written. The supplier import writes no field the form
   cannot, through the form's own validation and plan gate.
+- The gauge list import (`POST /gauges/import`) follows the same caps and writes only new gauges and
+  their last calibration, each through the form's `validateGauge` and `validateCalibration` and the
+  quality-plan gate; ids already listed are never changed.
 - The reader is bounded: rows past 100,000 and columns past 200 are ignored, ZIP64, encrypted and old
   OLE .xls files are refused with a message, and entries are inflated only on demand.
 
@@ -53,7 +56,9 @@
   count (`incidentHoldDates` in `src/shared/incidents.ts`; never an incident's title, summary or
   report number), and gauges' calibration due dates as one event per date with a count of gauges in
   use (`calibrationDueDates` in `src/shared/calibration.ts`; never a gauge's id, description or
-  location). No names, contacts or scores.
+  location), and the next management review's due date (one event per org) with open review actions'
+  due dates as one event per date with a count (`reviewDueDates` in `src/shared/management-review.ts`;
+  never an action's text or owner). No names, contacts or scores.
 - Admins make, reset (the old token stops at once) and delete it; each is audited. Malformed, unknown
   and revoked tokens all answer the same 404. `last_fetched_at` is written at most hourly.
 - The token sits in the URL path, so Cloudflare's request logs for this Worker can hold it; anyone
