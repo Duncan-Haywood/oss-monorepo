@@ -107,7 +107,7 @@ describe("lien deadline", () => {
     const csv = await (await api(`/api/orgs/${orgId}/reports/cash.csv`, { as })).text();
     const rows = csv.split("\r\n");
     expect(rows[0]).toMatch(
-      /,Lien deadline,Late-payment rate,Interest accrued on past-due applications,Interest earned on applications paid late,Applications paid late$/,
+      /,Lien deadline,Late-payment rate,Interest accrued on past-due applications,Interest earned on applications paid late,Applications paid late,Paid by joint check to suppliers$/,
     );
     expect(rows[1]).toContain(`${p.lienDeadline.deadline.dueOn} (Florida, Fla. Stat. § 713.08(5))`);
     const header = rows[0]?.split(",") ?? [];

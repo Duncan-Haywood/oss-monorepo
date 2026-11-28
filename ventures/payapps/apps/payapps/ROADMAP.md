@@ -111,6 +111,21 @@ nothing to copy. No customers yet. Paid plans are dark
   A payment larger than the balance, dated in the future or on a draft is refused; deleting a payment
   from a paid application reopens it; a certification below the money already received is refused.
   "Mark paid in full" still records the whole application as paid. Rules in `src/shared/payments.ts`.
+- Joint checks (2026-11-28, joint-check-payments, every plan): a payment can be a joint check, made out
+  to the company and a supplier. "Joint check" on the payment form takes the supplier and its share; the
+  whole check is recorded against the application (the GC paid all of it), and the share is kept on the
+  payment (`pay_app_payments.joint_payee`, `joint_payee_cents`, migration 0100). The payments table says
+  "Joint check with ABC Supply: $X to them, $Y kept"; the cash page's Paid tile and the cash CSV's last
+  column ("Paid by joint check to suppliers") count the shares apart from the cash kept; the history
+  names the supplier and share. A supplier paid this way with no unconditional waiver on the
+  application's lower-tier list is offered "Add to lower-tier waivers": one click lists it as an
+  unconditional progress waiver for the amount it was paid, through the period end, with the check
+  numbers in its note (Crew and up, as the list is). A share above the check, a share with no supplier
+  or a supplier with no share is refused (`jointShareProblem`). Whether an endorsement without a
+  written split waives the supplier's claim is state law: the free guide
+  (`pay-app-guides/joint-checks.html`) explains it, the app decides nothing about it. Not done: the
+  share sent to QuickBooks as a bill payment to the supplier (the whole check goes to the invoice, as
+  before); a joint check agreement per job, if contractors ask.
 
 - Legal pages (2026-11-25): Terms of Service, Privacy Policy, Refund Policy and Acceptable Use
   Policy as drafts in `docs/legal/*.md`, bundled by `docs/legal/sync-documents.mjs` (a unit test

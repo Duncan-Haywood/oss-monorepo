@@ -6,6 +6,7 @@
 import type { ShortCloseReason } from "@shared/enums";
 import {
   expectedCents,
+  jointShareProblem,
   ownerPaidManyProblem,
   ownerPaidProblem,
   paymentProblem,
@@ -28,6 +29,9 @@ export interface RecordPaymentInput {
   amountCents: number;
   receivedOn: string;
   reference?: string | null;
+  /** A joint check: the supplier also named on it, and its share (both or neither). */
+  jointPayee?: string | null;
+  jointPayeeCents?: number | null;
 }
 
 export async function recordPayment(
@@ -43,8 +47,11 @@ export async function recordPayment(
   const expected = expectedCents(app.certifiedAmountCents, computed.summary.currentPaymentDueCents);
   const existing = paymentsOf(b, app.id);
   const payment = { amountCents: input.amountCents, receivedOn: input.receivedOn };
-  const problem = paymentProblem(app.status, expected, existing, payment, isoDay(ctx.now()));
+  const problem =
+    paymentProblem(app.status, expected, existing, payment, isoDay(ctx.now())) ??
+    jointShareProblem(input.amountCents, input.jointPayee, input.jointPayeeCents);
   if (problem) throw conflict(problem);
+  const jointPayee = input.jointPayee?.trim() || null;
 
   const id = newId("pmt");
   const insert = ctx.db.insert(payAppPayments).values({
@@ -54,6 +61,8 @@ export async function recordPayment(
     amountCents: input.amountCents,
     receivedOn: input.receivedOn,
     reference: input.reference?.trim() || null,
+    jointPayee,
+    jointPayeeCents: jointPayee ? (input.jointPayeeCents ?? null) : null,
     createdBy: userId,
   });
   const next = statusAfterPayments(app.status, expected, [...existing, payment]);

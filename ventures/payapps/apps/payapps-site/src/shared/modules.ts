@@ -188,10 +188,11 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "What you're owed, across every job",
       intro:
-        "One report of every application you have sent: billed, paid, still owed and retainage held, with due dates from each subcontract's pay terms and the most overdue application named, so you know who to call this week.",
+        "One report of every application you have sent: billed, paid, still owed and retainage held, with due dates from each subcontract's pay terms and the most overdue application named, so you know who to call this week. A joint check made out to you and a supplier is recorded whole with the supplier's share, so the report shows what went to suppliers apart from the cash you kept.",
       plan: EVERY_PLAN,
       guides: [
         { label: "Pay app cash forecast", path: "/pay-app-guides/pay-app-cash-forecast.html" },
+        { label: "Joint checks", path: "/pay-app-guides/joint-checks.html" },
         { label: "Prompt payment laws by state", path: "/pay-app-guides/prompt-payment-laws.html" },
         { label: "When the GC pays short", path: "/pay-app-guides/paid-short.html" },
         { label: "Pay-if-paid clauses", path: "/pay-app-guides/pay-if-paid-clauses.html" },
