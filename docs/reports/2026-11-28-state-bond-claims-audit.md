@@ -44,6 +44,26 @@ should excerpt the text, or cut the claim.
 - NJ: the `law` range says "to 2A:44-147", but the excerpt includes § 148 and not § 147.
 - DE § 6962(d)(9)e; KS 60-1111(c) and 60-1112; NE § 52-118 and the court reading of "final settlement"; MT § 18-2-207 and "no suit limit of its own"; ND § 48-01.2-10; SC on county bond terms; WA: the RCW 39.08.030 form, the public-record status, the 30-day fee bar and "no suit deadline" (the excerpt stops mid-sentence).
 
+## Follow-up, later on 2026-11-28: excerpts fetched
+
+A later session could reach most legislature hosts (Indiana's iga.in.gov SPA, New Mexico's
+nmonesource.com bot check, Hawaii (403), and cga.ct.gov, gc.nh.gov, code.wvlegislature.gov,
+ilga.gov and docs.legis.wisconsin.gov (timeouts) could not be read). It excerpted the text into
+`sources/state-bond-claims.txt` and checked each note above against it:
+
+| Item | Result |
+|---|---|
+| IA § 573.15A, § 573.8 | Both notes hold. § 573.8(1) also sends farm-to-market highway claims to the DOT's auditor; added. |
+| AK 36.25.025, 08.18.151 | Hold. 08.18.151 now says what it means: a claimant whose work needs registration must allege and prove it. |
+| AZ § 33-992.01 | The step said "at the start of your work". Now: within 20 days after first furnishing, and a late notice covers only from 20 days before it ((C), (E)); mailing methods in a note ((F)). |
+| FL § 255.05(2)(a)1, (10) | Hold. The retainage note now lists all four conditions and the 120-day extension. |
+| MA threshold, legal fees | Hold. Added: the bond must be for at least one-half of the contract price, so it may cover only half. |
+| DE § 6962(d)(9)e; KS 60-1111(c), 60-1112; NE § 52-118(2); ND § 48-01.2-10; MT § 18-2-207; WA 39.08.030 | Hold. KS gains the certificate-of-deposit handling (60-1112(b), (c)(2)); ND the 90-day interest; WA "signed" and its citations. MT's "no suit limit of its own" rests on Part 2's section titles (201 to 208), now excerpted. |
+| NJ range | `law` now reads 2A:44-143 to 2A:44-148. |
+
+Still open: NE's court reading of "final settlement" (case law, not statute), CO § 38-26-106(3),
+PA's thresholds and Act 385 definition, CA § 7103, SC county bond terms.
+
 ## How the audit ran
 
 Three read-only subagents each took 12 or 13 jurisdictions, briefed to report only

@@ -287,6 +287,24 @@ miss.
   public body may waive the bond on contracts up to $200,000 (the State's building division) or
   $100,000 (a county, municipality or school district). Ask for the bond before relying on it.
 
+**Re-read against the statutes, late on 2026-11-28.** An earlier audit had listed notes whose
+statute text was never saved. This pass fetched it from the legislatures' own sites and kept the
+excerpts. Most notes held; four now say more, because the text says more:
+
+- **Arizona's preliminary notice has a date.** The twenty-day notice is due within 20 days after
+  you first furnish to the jobsite. A later one still helps, but it covers only what you furnished
+  from 20 days before it was mailed (A.R.S. § 33-992.01(C), (E), which the bond statute applies).
+  Mail it by first class with a certificate of mailing, or registered or certified mail.
+- **Florida's retainage suit has four gates, not one.** You may sue for retainage once the public
+  body paid it to the prime and the prompt-payment time ran out, or 70 days after the prime's final
+  payment request once your work is done, or 160 days after substantial completion, or when the
+  prime ignores your written question about those for 10 days. If none happens within the year,
+  the limit runs until 120 days after one does (Fla. Stat. § 255.05(10)).
+- **A Massachusetts bond may cover only half the contract,** like the federal and Alaska bonds
+  (ch. 149, § 29): on a job with many unpaid claimants, it can run short.
+- **North Dakota's bond also covers interest** on bills and claims not paid within 90 days
+  (N.D. Cent. Code § 48-01.2-10).
+
 Pennsylvania's texts were read on the General Assembly's new site, palegis.us, and New Jersey's
 from the full statutes file the Legislature publishes; the excerpts are kept beside the guide in
 `ventures/pay-app-guides/sources/state-bond-claims.txt`. In PayApps, mark a job as a state or local

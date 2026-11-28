@@ -715,4 +715,17 @@ describe("state bond claim reminder on the cash page", () => {
     // A state with no words of its own keeps the generic caution.
     expect(checked("VA", "remote").notes[0]).toContain('how the state reads "subcontractor"');
   });
+
+  it("reads the excerpts added 2026-11-28 (AZ 20 days, FL retainage conditions, MA half bond, NJ range)", () => {
+    const az = checked("AZ", "second");
+    const pre = az.steps.find((s) => s.act.includes("preliminary twenty-day"));
+    expect(pre?.citation).toContain("§ 33-992.01(C), (E)");
+    expect(pre?.rule).toContain("within 20 days after you first furnish");
+    expect(pre?.dueOn).toBeNull();
+    expect(STATE_BOND_RULES.FL?.notes.join(" ")).toContain("120 days after one is (§ 255.05(10))");
+    expect(STATE_BOND_RULES.MA?.notes.join(" ")).toContain(
+      "at least one-half of the contract price",
+    );
+    expect(STATE_BOND_RULES.NJ?.law).toBe("N.J.S.A. 2A:44-143 to 2A:44-148");
+  });
 });
