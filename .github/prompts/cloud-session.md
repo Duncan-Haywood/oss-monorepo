@@ -35,7 +35,9 @@ background it, only if you need it all.
 to `ventures/payapps`, `ventures/jobshop-quote` and `ventures/seller-books` on 2026-11-27 (each
 has a `DEPLOY.md`; the bets table names where every bet lives). Build them in this clone; `roadmap_claim.py payapps` reads
 `ventures/payapps/apps/payapps/ROADMAP.md` and claims on this repository's origin, with no
-private clone. The steps below are for the bets still in `private-monorepo`.
+private clone. The steps below are for the bets still in `private-monorepo`. Since 2026-11-28 (private-monorepo PR 490)
+it holds only `apps/grants`, `apps/admin` and `packages/`: the moved apps' stale copies were deleted
+(its `MOVED.md` maps each to its `ventures/` home), so a private clone is needed only for Grant Autopilot.
 
 A clone of `Duncan-Haywood/private-monorepo` fails until the repository is
 attached to the session. Ten run records from 2026-11-24/25 say "clone refused"
