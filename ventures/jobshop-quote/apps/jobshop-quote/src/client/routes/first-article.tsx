@@ -117,12 +117,24 @@ export function FirstArticlePage() {
       <Card
         title={`First article: ${s.fileName}`}
         actions={
-          <a
-            className="text-sm text-sky-800 underline"
-            href={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/form3.csv`)}
-          >
-            Form 3 (CSV){dirty ? ", as last saved" : ""}
-          </a>
+          <span className="flex flex-wrap gap-3">
+            <a
+              className="text-sm text-sky-800 underline"
+              href={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/form3.csv`)}
+            >
+              Form 3 (CSV){dirty ? ", as last saved" : ""}
+            </a>
+            {s.pdf && (
+              <a
+                className="text-sm text-sky-800 underline"
+                href={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/ballooned.pdf`)}
+                title="The drawing with a numbered balloon beside each row found in its text, added rows included; rows marked not a characteristic get none"
+                data-testid="fai-ballooned"
+              >
+                Ballooned drawing (PDF){dirty ? ", as last saved" : ""}
+              </a>
+            )}
+          </span>
         }
       >
         <p className="mb-2 text-sm text-stone-600">
@@ -202,6 +214,9 @@ export function FirstArticlePage() {
                   key={r.no}
                   r={r}
                   zone={s.zones?.[r.no]}
+                  onDrawing={
+                    r.kind === "added" && !dirty ? (s.addedFound ?? []).includes(r.no) : undefined
+                  }
                   editable={editable}
                   onChange={(patch) => setEntry(r.no, patch)}
                   onRemove={
@@ -231,12 +246,15 @@ export function FirstArticlePage() {
 function Row({
   r,
   zone,
+  onDrawing,
   editable,
   onChange,
   onRemove,
 }: {
   r: FaiRowDto;
   zone?: string;
+  /** An added row, as last saved: whether its text was found on the drawing (so it is ballooned). */
+  onDrawing?: boolean;
   editable: boolean;
   onChange: (patch: Partial<FaiEntry>) => void;
   onRemove?: () => void;
@@ -266,6 +284,16 @@ function Row({
         {r.requirement}
         <div className="text-xs text-stone-500">
           {r.kind === "added" ? "added by the inspector" : `drawing text line ${r.line}`}
+          {onDrawing === true && (
+            <span className="ml-1 text-green-800" data-testid={`fai-found-${r.no}`}>
+              , found on the drawing (ballooned)
+            </span>
+          )}
+          {onDrawing === false && (
+            <span className="ml-1 text-amber-800" data-testid={`fai-notfound-${r.no}`}>
+              , not found in the drawing&apos;s text: balloon it by hand
+            </span>
+          )}
           {editable && r.kind !== "added" && (
             <label className="ml-2 inline-flex items-center gap-1">
               <input
@@ -373,7 +401,9 @@ function AddRow({ onAdd }: { onAdd: (a: FaiAddedRow) => void }) {
       </div>
       <p className="mt-1 text-xs text-stone-500">
         A measured row needs at least one limit (a maximum alone is fine). Added rows are numbered
-        after the drafted ones; save to keep them.
+        after the drafted ones; save to keep them. Type the requirement as the drawing writes it
+        (spaces and capitals do not matter): where that text is found on the drawing, the row gets
+        its balloon on the ballooned drawing and its zone from the border.
       </p>
     </Card>
   );

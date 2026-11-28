@@ -31,7 +31,7 @@ import { isCadFile, isMeasuredCadFile } from "../../ports/geometry";
 import { notifyAllowanceUsage } from "../allowance-notice";
 import { claimRfqRead, orgPlan, usage } from "../billing";
 import { getRateCardDto, loadRateCard } from "../ratecard";
-import { drawingZones } from "./balloons";
+import { balloonOptions, drawingZones } from "./balloons";
 import { RFQ_EXTRACT_SYSTEM, rfqExtractPrompt } from "./prompts";
 
 /** The first warning on an RFQ the rule reader read, so nobody takes it for an AI read. */
@@ -769,7 +769,7 @@ export async function characteristicsCsv(
   fileId: string,
 ): Promise<{ csv: string; fileName: string; count: number }> {
   const { file, part, draft, saved } = await loadDrawing(ctx, orgId, rfqId, fileId);
-  const zones = await drawingZones(ctx, orgId, file, draft);
+  const { zones } = await drawingZones(ctx, orgId, file, draft, balloonOptions(draft, saved));
   const header = {
     fileName: file.fileName,
     partNumber: part?.partNumber ?? null,
@@ -795,9 +795,12 @@ export async function getFaiSheet(
   const { file, part, draft, saved } = await loadDrawing(ctx, orgId, rfqId, fileId);
   const added = saved?.added ?? [];
   const rows = buildRows(draft.characteristics, added, saved?.entries ?? {});
+  const places = await drawingZones(ctx, orgId, file, draft, balloonOptions(draft, saved));
   return {
     fileName: file.fileName,
-    zones: await drawingZones(ctx, orgId, file, draft),
+    pdf: file.mimeType === "application/pdf",
+    zones: places.zones,
+    addedFound: places.found,
     partNumber: part?.partNumber ?? null,
     revision: part?.revision ?? null,
     general: draft.general.map((g) => g.text),
