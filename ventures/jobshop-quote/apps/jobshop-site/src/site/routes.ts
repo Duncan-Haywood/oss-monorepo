@@ -156,6 +156,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-wire-edm",
+      label: "How to quote wire EDM work",
+      title: `How to quote wire EDM work · ${SITE_NAME}`,
+      description:
+        "Quote wire EDM: cut length and area, area speed, skim passes, start holes, an unattended burn rate, heat treat and quantity breaks, worked through.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-cnc-turning",
       label: "How to quote CNC turning and lathe parts",
       title: `How to quote CNC turning and lathe parts · ${SITE_NAME}`,

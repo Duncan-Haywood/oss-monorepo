@@ -72,6 +72,13 @@ import {
 } from "./tolerance-example";
 import { priceTurningExample, EXAMPLE as TURN_EXAMPLE } from "./turning-example";
 import { priceWeldingExample, STEEL_LB_PER_IN3, EXAMPLE as WELD_EXAMPLE } from "./welding-example";
+import {
+  attendedRateVariant,
+  D2_LB_PER_IN3,
+  EXAMPLE as EDM_EXAMPLE,
+  priceWireEdmExample,
+  upToHundredth,
+} from "./wire-edm-example";
 
 export interface RenderContext {
   /** "" or a path like "/jobshop": prefixed to every internal link. */
@@ -1803,6 +1810,207 @@ export function weldingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next weldment this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches wire EDM shops make ("how to quote wire EDM", "wire EDM cost per
+ * square inch", "wire EDM pricing", "EDM hourly rate"). Method plus one made-up D2 die insert: the cut
+ * length from the profiles and lead-ins, the main cut from the cut area at an area speed, skim passes
+ * from the length, threading per start, burn time at an unattended rate against setups at an attended
+ * one, priced in ./wire-edm-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-wire-edm-example.test.ts). No industry figures are quoted.
+ */
+export function wireEdmGuidePage(ctx: RenderContext): Html {
+  const e = EDM_EXAMPLE;
+  const r = priceWireEdmExample(e);
+  const attended = priceWireEdmExample(attendedRateVariant(e));
+  const [small, mid, large] = r.breaks;
+  const [aSmall, , aLarge] = attended.breaks;
+  if (!small || !mid || !large || !aSmall || !aLarge)
+    throw new Error("the wire EDM guide example quotes three quantities");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const edm = e.machines[e.edm.machine];
+  if (!edm || edm.setupRateCents === null)
+    throw new Error("the wire EDM guide example has a separate setup rate");
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const burnHours = r.burnMinutes / 60;
+  const burnCents = Math.round(burnHours * edm.hourlyRateCents);
+  const attendedBurnCents = Math.round(burnHours * edm.setupRateCents);
+  const perSkimMinutes = upToHundredth(r.cutLengthIn / e.skimInPerMin);
+  const perSkimCents = Math.round((perSkimMinutes / 60) * edm.hourlyRateCents);
+  const [square, grind] = e.beforeOperations;
+  const [inspect] = e.afterOperations;
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Material (D2 blank)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Wire, filters and resin", (b) => usdCents(b.extrasCents)],
+    ["Heat treat (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote wire EDM work</h1>
+    <p class="lead">A wire EDM quote is mostly burn time, and burn time comes from two numbers on the
+    drawing: how far the wire travels and how thick the part is. Here is the method, a worked example at
+    ${small.quantity}, ${mid.quantity} and ${large.quantity} ${plural(large.quantity)}, and the mistakes
+    that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what changes the price.</strong> Material and its hardness (cut
+      after heat treat or before), thickness, the profiles the wire cuts, the tightest tolerance and the
+      surface finish on the cut faces, any taper, and corner radii smaller than the wire can leave. These
+      decide the number of skim passes.</li>
+      <li><strong>Measure the cut length.</strong> Add every profile the wire follows, plus a lead-in at
+      each start. Every closed inside profile needs its own start hole, drilled or EDM-drilled before the
+      part reaches the wire.</li>
+      <li><strong>Time the main cut from the cut area.</strong> Cut area = cut length × thickness, in
+      square inches. Main cut minutes = cut area ÷ your machine's area speed for that material, thickness
+      and wire, × 60. Use the speed from your own machine's cut records or its technology tables.</li>
+      <li><strong>Time the skims and the starts.</strong> Each skim pass travels the same length at a
+      faster linear speed: minutes = passes × cut length ÷ skim speed. Add threading the wire and pulling
+      the slug at each start.</li>
+      <li><strong>Price the work around the wire.</strong> Squaring the blank and drilling start holes,
+      the outside heat treat, grinding parallel afterwards, setup on the wire (indicating, picking up
+      edges, checking the program) and inspection, each at its own station's rate. Add the wire, filters
+      and resin as a cost per burn hour.</li>
+      <li><strong>Decide the rate for burn time, then quote every quantity.</strong> A wire EDM can run
+      while nobody stands at it. If yours does, you may price setup at an attended rate and burn time at a
+      lower one; then repeat the sum at each break, since the setups, the heat treater's minimum and the
+      material minimum spread differently at each.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName} in D2 tool steel, ${e.thicknessIn} in thick, with a die opening and an outside
+    profile: squared and drilled for the start hole, heat treated by a vendor, ground parallel, wire cut
+    with ${e.skimPasses} skim passes and inspected. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical cut speeds, prices or rates for any machine, wire, material
+    or region. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> a ${e.blank.lengthIn} × ${e.blank.widthIn} × ${e.blank.thicknessIn} in
+      blank of ${e.materialName} at ${D2_LB_PER_IN3} lb/cu in is
+      ${r.blankWeightLb.toFixed(2)} lb, at ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)}
+      for the saw cut, with a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>Cut length:</strong> ${e.profiles.map((p) => `${p.label} ${p.lengthIn} in`).join(" + ")} +
+      ${e.profiles.length} lead-ins of ${e.leadInIn} in = ${r.cutLengthIn.toFixed(1)} in. At
+      ${e.thicknessIn} in thick, the cut area is ${r.cutAreaIn2.toFixed(1)} sq in.</li>
+      <li><strong>Main cut:</strong> ${r.cutAreaIn2.toFixed(1)} sq in ÷ ${e.roughIn2PerHour} sq in an
+      hour × 60 = ${r.roughMinutesExact.toFixed(3)} min, rounded up to ${r.roughMinutes.toFixed(2)} min a
+      part.</li>
+      <li><strong>Skims:</strong> ${e.skimPasses} passes × ${r.cutLengthIn.toFixed(1)} in ÷
+      ${e.skimInPerMin} in/min = ${r.skimMinutesExact.toFixed(3)} min, rounded up to
+      ${r.skimMinutes.toFixed(2)} min.</li>
+      <li><strong>Starts:</strong> ${e.profiles.length} starts × ${e.threadMinutesPerStart} min to thread
+      the wire and pull the slug = ${r.threadMinutes} min. With the cuts, that is
+      ${r.burnMinutes.toFixed(2)} min on the wire a part.</li>
+      <li><strong>${machineName(e.edm.machine)}:</strong> burn time at ${rateOf(e.edm.machine)} an hour
+      (the machine runs unattended), the ${e.edm.setupMinutes} min setup at
+      ${usdCents(edm.setupRateCents)} an hour (someone is at it). In ${SITE_NAME}'s rate card that is the
+      machine's hourly rate and its setup rate.</li>
+      <li><strong>Around the wire:</strong> ${machineName(square?.machine ?? 0)} at
+      ${rateOf(square?.machine ?? 0)} an hour, ${square?.setupMinutes ?? 0} min setup and
+      ${square?.cycleMinutesPerPart ?? 0} min a part to square the blank and drill the start hole;
+      ${machineName(grind?.machine ?? 1)} at ${rateOf(grind?.machine ?? 1)} an hour,
+      ${grind?.setupMinutes ?? 0} min setup and ${grind?.cycleMinutesPerPart ?? 0} min a part after heat
+      treat; ${machineName(inspect?.machine ?? 3)} at ${rateOf(inspect?.machine ?? 3)} an hour,
+      ${inspect?.cycleMinutesPerPart ?? 0} min a part.</li>
+      <li><strong>Wire, filters and resin:</strong> ${usdCents(e.consumablesPerBurnHourCents)} per burn
+      hour × ${burnHours.toFixed(4)} h = ${usdCents(r.consumablesCents)} a part.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and consumables,
+      ${pctBps(e.outsideServiceMarkupBps)} on the heat treat, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up die insert at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The rate for burn time is the biggest single decision.</strong> At
+      ${usdCents(edm.hourlyRateCents)} an hour the ${r.burnMinutes.toFixed(2)} min on the wire cost
+      ${usdCents(burnCents)} a part; at the attended ${usdCents(edm.setupRateCents)} they would cost
+      ${usdCents(attendedBurnCents)}, and the price each would be ${usdCents(aSmall.unitPriceCents)} for
+      ${aSmall.quantity} and ${usdCents(aLarge.unitPriceCents)} at ${aLarge.quantity} instead of
+      ${usdCents(small.unitPriceCents)} and ${usdCents(large.unitPriceCents)}. Charge the lower rate only
+      for hours the machine really runs alone: a part that needs someone to restart a broken wire or
+      take out slugs is attended time.</li>
+      <li><strong>Each skim pass is a price.</strong> One skim here is ${perSkimMinutes.toFixed(2)} min,
+      ${usdCents(perSkimCents)} a part. A finish or tolerance the drawing does not need costs that on
+      every part; one it does need and you left off loses it.</li>
+      <li><strong>Minimums decide the one-off.</strong> At ${small.quantity} ${plural(small.quantity)} the
+      ${usdCents(small.setupCents)} of setups, the ${usdCents(e.finishingLotChargeCents)} heat treat
+      minimum and the ${usdCents(e.materialMinimumCents)} material minimum are
+      ${Math.round(((small.setupCents + small.finishingCents + small.materialCents) / small.costCents) * 100)}%
+      of the cost. At ${large.quantity} the same setups are
+      ${usdCents(Math.round(large.setupCents / large.quantity))} a part, which is why the price each falls
+      from ${usdCents(small.unitPriceCents)} to ${usdCents(mid.unitPriceCents)} to
+      ${usdCents(large.unitPriceCents)}.</li>
+      <li><strong>At volume it is run time.</strong> At ${large.quantity} parts, run time on the wire
+      and the stations around it is
+      ${Math.round((large.runCents / large.costCents) * 100)}% of the cost. Stacking thin parts so one cut
+      makes several, or cutting several blanks in one setup, is where a lower price would come from.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One area speed for every job.</strong> The speed changes with material, thickness,
+      wire and the machine's condition, and not in proportion: a very thin or very thick part can cut slower
+      per square inch than one in the middle. Keep a record of real cuts by material and thickness.</li>
+      <li><strong>Leaving out the skims.</strong> A main cut alone rarely holds a tight tolerance or a fine
+      finish; quote the passes the drawing needs.</li>
+      <li><strong>Forgetting the start holes.</strong> Every inside profile needs one, made on another
+      machine before the wire, and every start needs a thread.</li>
+      <li><strong>Forgetting the work before and after the wire.</strong> Squaring and grinding the blank,
+      the heat treat (and its minimum), and the inspection are often as much as the cut on a one-off.</li>
+      <li><strong>Billing unattended hours that were not.</strong> Wire breaks, slugs that need taking out
+      and parts that must be re-clamped turn burn time back into someone's time.</li>
+      <li><strong>Missing a taper, small radius or recast note.</strong> Taper cuts can run slower, an inside
+      corner tighter than the wire and spark gap allow cannot be cut at all, and a note limiting the recast
+      layer adds passes.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not read wire paths or compute EDM times: you work out the times above and type
+    them in. Each quote line then carries the blank from your rate card priced by the pound with its
+    minimum, one operation per station at that machine's rate (mill, grinder, wire, bench), the wire's
+    setup at its setup rate and its burn time at its hourly rate, the wire, filters and resin as an extra
+    per part, and the heat treat as an outside service with its lot minimum. Every quantity break then
+    follows, every figure showing the rate it came from, and a line missing a time or a material is
+    blocked rather than priced as if it were free. The example above, and the same job at the attended
+    rate, are priced to the cent the app gives for the same inputs, checked by a test in its code. You
+    can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For the shop rates themselves, see <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how
+    to work out a machine shop hourly rate</a>; the heat treat and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; machined parts: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how
+    to quote a CNC machining job</a>; minimums on a line:
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+    every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next wire EDM job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -3830,6 +4038,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-cnc-machining": quoteGuidePage,
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
+  "/how-to-quote-wire-edm": wireEdmGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,
   "/how-to-quote-cnc-turning": turningGuidePage,
   "/how-to-quote-outside-processing": outsideProcessingGuidePage,
