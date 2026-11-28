@@ -841,8 +841,9 @@ tasks:
       admin-deploy.yml no longer builds from apps/payapps, and the remaining
       apps (grants, admin) and packages/ still pass their CI.
     hours: 3
-    status: open
+    status: done
     added: 2026-11-28
+    pr: private-monorepo#490
     notes: >-
       Split from the six move-*-public tasks (all done 2026-11-28). The
       private copies are 120 to 340 files behind the public ones and no
@@ -853,6 +854,14 @@ tasks:
       admin-metrics, lien-waivers and trust-page name the moved apps in
       comments or profiles; pnpm-workspace.yaml globs apps/*. Reach the repo
       with add_repo (access push), per .github/prompts/cloud-session.md.
+      Done 2026-11-28 (private-monorepo PR 490): the eleven apps, twelve
+      workflows, their CLAUDE.md sections and the Seller Books trust profile
+      deleted, MOVED.md added; admin-deploy.yml and set-admins.yml take
+      wrangler from apps/grants; lockfile regenerated; the secrets inventory
+      retires the 19 secrets only the deleted workflows read (owner: delete
+      each once the public deploy has its copy). grants keeps one
+      failing unit test (pages.smoke dashboard) that fails on 1ee07fc too.
+
   - id: inboxes-without-owner
     direction: paid-bets
     title: Turn the agent inboxes on with no owner-pasted secrets
