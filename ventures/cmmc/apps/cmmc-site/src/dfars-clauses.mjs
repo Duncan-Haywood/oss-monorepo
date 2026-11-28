@@ -391,7 +391,8 @@ ${CLAUSES.map(block).join("\n")}
   Level 1 (Self), enter the self-assessment in SPRS and affirm every year.</li>
   <li><strong>CUI:</strong> work through the <a href="/cmmc-level-2-requirements">110 NIST SP 800-171 requirements</a>, write the
   SSP, score it with the <a href="/sprs-score-calculator">SPRS score calculator</a> and get the score into SPRS before you bid
-  (7019). Check <a href="/cmmc-poam-eligible-requirements">which gaps may sit on a POA&amp;M</a> if 7021 names Level 2.</li>
+  (7019). Cloud services that hold the CUI need the FedRAMP Moderate baseline or equivalent:
+  <a href="/cmmc-cloud-service-providers">do you need GCC High?</a> Check <a href="/cmmc-poam-eligible-requirements">which gaps may sit on a POA&amp;M</a> if 7021 names Level 2.</li>
   <li><strong>Your own suppliers:</strong> if you send FCI or CUI on to a heat treater, plater, lab or overflow shop, the
   flow-down rows above apply to you as the buyer.</li>
 </ol>
