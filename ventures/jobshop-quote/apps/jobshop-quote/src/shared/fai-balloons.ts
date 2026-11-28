@@ -29,6 +29,12 @@
 // the balloon goes in that zone, at the spot clearest of the zone's text and of other balloons. It
 // marks the zone, not the feature, so it is listed in `byZone` for the inspector to check; a typed
 // location that is not a zone on the grid leaves the row unplaced, as before.
+//
+// A spot the inspector clicked on the drawing (the first article screen renders it) beats both: the
+// row's balloon goes exactly there, whether or not its text was found, so a dimension drawn as lines
+// gets its balloon at the feature and a balloon the text search put in the wrong place can be moved.
+// Its text still takes its place in the search, so no other row's balloon moves. Clicked balloons
+// are listed in `byClick`; a click off the page, or on a page the file does not have, is ignored.
 
 import { parseZone, zoneCell, zoneGrid, zoneReader } from "./drawing-zones";
 import { type CharacteristicDraft, draftCharacteristics } from "./fai-characteristics";
@@ -51,6 +57,15 @@ export interface BalloonPlacement {
   zone: string | null;
   /** True when placed in the zone the inspector typed because the text was not found. */
   byZone?: true;
+  /** True when placed where the inspector clicked on the drawing. */
+  byClick?: true;
+}
+
+/** A spot the inspector clicked on the drawing: 0-based page and the point in its user space. */
+export interface BalloonPoint {
+  page: number;
+  x: number;
+  y: number;
 }
 
 export interface BalloonResult {
@@ -59,6 +74,8 @@ export interface BalloonResult {
   unplaced: string[];
   /** Balloon numbers placed in the zone the inspector typed, not beside their text. */
   byZone: string[];
+  /** Balloon numbers placed where the inspector clicked on the drawing. */
+  byClick: string[];
 }
 
 /**
@@ -182,6 +199,11 @@ export interface BalloonOptions {
    * not found gets its balloon in the typed zone when that is a zone on the sheet's border.
    */
   locations?: Readonly<Record<string, string>>;
+  /**
+   * Spots the inspector clicked on the drawing, by row number (drafted or added). The row's balloon
+   * is drawn there, found or not; a repeat takes the first spot clicked on any of its rows.
+   */
+  points?: Readonly<Record<string, BalloonPoint>>;
 }
 
 /**
@@ -205,9 +227,19 @@ export function placeBalloons(
   const placements: BalloonPlacement[] = [];
   const unplaced: string[] = [];
   const byZone: string[] = [];
+  const byClick: string[] = [];
   const seen = new Set<string>();
   const skip = opts.skip ?? new Set<string>();
   const locations = opts.locations ?? {};
+  const points = opts.points ?? {};
+  // The clicked spot for a balloon's rows, when it lies on a page of the file.
+  const clickedFor = (rows: string[]) => {
+    for (const no of rows) {
+      const p = points[no];
+      if (p && onPage(layout, p)) return p;
+    }
+    return null;
+  };
   // Rows not found whose typed zone may place them, after every row found has its place.
   const missed: { label: string; rows: string[] }[] = [];
 
@@ -234,6 +266,21 @@ export function placeBalloons(
     }
     const hit = find(key);
     if (!draw) return; // the place is taken, nothing drawn
+    const clicked = clickedFor(rows);
+    if (clicked) {
+      const r = radiusFor(label, medianSize(layout, clicked.page));
+      placements.push({
+        label,
+        page: clicked.page,
+        x: round2(clicked.x),
+        y: round2(clicked.y),
+        r: round2(r),
+        zone: zoneOf(clicked.page, clicked.x, clicked.y),
+        byClick: true,
+      });
+      byClick.push(label);
+      return;
+    }
     if (!hit) {
       missed.push({ label, rows });
       return;
@@ -279,7 +326,7 @@ export function placeBalloons(
     if (seen.has(a.no)) continue;
     seen.add(a.no);
     const key = matchKey(a.requirement);
-    if (!addedKeyUsable(key)) {
+    if (!addedKeyUsable(key) && !clickedFor([a.no])) {
       missed.push({ label: a.no, rows: [a.no] });
       continue;
     }
@@ -299,7 +346,35 @@ export function placeBalloons(
     placements.push({ ...spot, zone: zoneOf(spot.page, spot.x, spot.y), byZone: true });
     byZone.push(m.label);
   }
-  return { placements, unplaced, byZone };
+  return { placements, unplaced, byZone, byClick };
+}
+
+/** True when the point lies on that page (inside its media box). */
+function onPage(layout: PdfLayout, p: BalloonPoint): boolean {
+  const page = Number.isInteger(p.page) ? layout.pages[p.page] : undefined;
+  if (!page || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
+  const [x0, y0, x1, y1] = page.mediaBox;
+  return (
+    p.x >= Math.min(x0, x1) &&
+    p.x <= Math.max(x0, x1) &&
+    p.y >= Math.min(y0, y1) &&
+    p.y <= Math.max(y0, y1)
+  );
+}
+
+/** The page's median text size (10 when it has no text), which sizes balloons not beside text. */
+function medianSize(layout: PdfLayout, pageIndex: number): number {
+  const sizes = layout.runs
+    .filter((r) => r.page === pageIndex)
+    .map((r) => r.size)
+    .sort((a, b) => a - b);
+  return sizes[Math.floor(sizes.length / 2)] ?? 10;
+}
+
+/** A balloon's radius for its label at a text size: room for the digits, at least one digit high. */
+function radiusFor(label: string, size: number): number {
+  const digitH = clamp(size * 0.9, 5, 10);
+  return Math.max(digitH * 1.05, (label.length * digitH * 0.75) / 2 + digitH * 0.45);
 }
 
 /** The page a typed zone names: its sheet, or the only page; null when that is ambiguous. */
@@ -343,10 +418,7 @@ export function placeInZone(
   const cell = zoneCell(grid, z.letter, z.number);
   if (!cell) return null;
   const runs = layout.runs.filter((r) => r.page === pageIndex);
-  const sizes = runs.map((r) => r.size).sort((a, b) => a - b);
-  const size = sizes[Math.floor(sizes.length / 2)] ?? 10;
-  const digitH = clamp(size * 0.9, 5, 10);
-  const r = Math.max(digitH * 1.05, (label.length * digitH * 0.75) / 2 + digitH * 0.45);
+  const r = radiusFor(label, medianSize(layout, pageIndex));
   const [cx0, cy0, cx1, cy1] = cell;
   // Keep inside the zone, a margin in from its edges (the border's labels sit on its outer edge).
   const mx = Math.max(r + 1, (cx1 - cx0) * 0.12);

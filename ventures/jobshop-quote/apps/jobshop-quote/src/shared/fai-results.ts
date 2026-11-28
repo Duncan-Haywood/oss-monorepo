@@ -45,6 +45,11 @@ export interface FaiEntry {
   ncr?: string;
   /** True when this drafted row is not a characteristic (a false read); kept, not counted. */
   notApplicable?: boolean;
+  /**
+   * Where the inspector clicked on the drawing for this row's balloon: 0-based page and the point in
+   * the page's PDF user space (points). The balloon is drawn there instead of where the text is.
+   */
+  at?: { page: number; x: number; y: number };
 }
 
 /** A characteristic the draft missed, added by the inspector (numbered after the draft's rows). */
@@ -195,6 +200,14 @@ export const faiEntrySchema = z
     tooling: field,
     ncr: field,
     notApplicable: z.boolean().optional(),
+    at: z
+      .object({
+        page: z.number().int().min(0).max(999),
+        x: z.number().finite().min(-1e5).max(1e5),
+        y: z.number().finite().min(-1e5).max(1e5),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -256,6 +269,8 @@ export interface FaiSheetDto {
    * border's grid: their balloon is drawn in that zone, to be checked by eye.
    */
   byZone?: string[];
+  /** Rows (drafted or added) whose balloon is drawn where the inspector clicked on the drawing. */
+  byClick?: string[];
   partNumber: string | null;
   revision: string | null;
   general: string[];
