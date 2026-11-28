@@ -31,8 +31,11 @@
 // location that is not a zone on the grid leaves the row unplaced, as before.
 //
 // A spot the inspector clicked on the drawing (the first article screen renders it) beats both: the
-// row's balloon goes exactly there, whether or not its text was found, so a dimension drawn as lines
+// row's balloon points there, whether or not its text was found, so a dimension drawn as lines
 // gets its balloon at the feature and a balloon the text search put in the wrong place can be moved.
+// The balloon sits just clear of the spot (it is filled white, so on the spot it would hide the
+// feature), at the place nearby clearest of text and other balloons, with a leader line from it to
+// a dot on the spot (`besideClick`).
 // Its text still takes its place in the search, so no other row's balloon moves. Clicked balloons
 // are listed in `byClick`; a click off the page, or on a page the file does not have, is ignored.
 
@@ -59,6 +62,12 @@ export interface BalloonPlacement {
   byZone?: true;
   /** True when placed where the inspector clicked on the drawing. */
   byClick?: true;
+  /**
+   * A clicked balloon's leader: the spot the inspector clicked (the feature), in the page's user
+   * space. The balloon sits clear of it, so its white disc never hides the feature, and a line with
+   * a dot at its end points from the balloon to the spot. Absent when the balloon is on the spot.
+   */
+  leader?: { x: number; y: number };
 }
 
 /** A spot the inspector clicked on the drawing: 0-based page and the point in its user space. */
@@ -268,13 +277,9 @@ export function placeBalloons(
     if (!draw) return; // the place is taken, nothing drawn
     const clicked = clickedFor(rows);
     if (clicked) {
-      const r = radiusFor(label, medianSize(layout, clicked.page));
+      // The zone is the feature's (the click), not the balloon's, which sits beside it.
       placements.push({
-        label,
-        page: clicked.page,
-        x: round2(clicked.x),
-        y: round2(clicked.y),
-        r: round2(r),
+        ...besideClick(layout, label, clicked, placements),
         zone: zoneOf(clicked.page, clicked.x, clicked.y),
         byClick: true,
       });
@@ -360,6 +365,67 @@ function onPage(layout: PdfLayout, p: BalloonPoint): boolean {
     p.y >= Math.min(y0, y1) &&
     p.y <= Math.max(y0, y1)
   );
+}
+
+/**
+ * A clicked balloon beside the spot, with a leader to it: the balloon is filled white, so drawn on
+ * the spot it would hide the very feature the inspector clicked. Tries rings of 2.4, 3.6 and 5
+ * radii around the spot, twelve directions each (up and to the right as the page is displayed
+ * first, the usual ballooning convention), keeping on the page, and takes the spot farthest from
+ * the page's text, the balloons already placed and their leaders' ends (clear past one radius;
+ * ties go to the nearer ring, then the earlier direction). On a page too small for any of them the
+ * balloon goes on the spot itself, with no leader, as before.
+ */
+export function besideClick(
+  layout: PdfLayout,
+  label: string,
+  at: BalloonPoint,
+  others: BalloonPlacement[],
+): Omit<BalloonPlacement, "zone"> {
+  const page = layout.pages[at.page] as PdfPage;
+  const r = radiusFor(label, medianSize(layout, at.page));
+  const onSpot = { label, page: at.page, x: round2(at.x), y: round2(at.y), r: round2(r) };
+  const [bx0, by0, bx1, by1] = page.mediaBox;
+  const lox = Math.min(bx0, bx1) + r + 1;
+  const hix = Math.max(bx0, bx1) - r - 1;
+  const loy = Math.min(by0, by1) + r + 1;
+  const hiy = Math.max(by0, by1) - r - 1;
+  const reach = 6 * r;
+  const runs = layout.runs.filter(
+    (run) =>
+      run.page === at.page &&
+      Math.max(run.x0, run.x1) + run.size >= at.x - reach &&
+      Math.min(run.x0, run.x1) - run.size <= at.x + reach &&
+      Math.max(run.y0, run.y1) + run.size >= at.y - reach &&
+      Math.min(run.y0, run.y1) - run.size <= at.y + reach,
+  );
+  const mine = others.filter((o) => o.page === at.page);
+  // Display angles in degrees: up-right first, then the other diagonals, then the rest.
+  const order = [45, 135, 315, 225, 90, 0, 180, 270, 15, 75, 165, 195];
+  let best: { x: number; y: number; score: number } | null = null;
+  for (const ring of [2.4, 3.6, 5]) {
+    for (const deg of order) {
+      // A page shown turned by /Rotate R (clockwise) shows the user-space angle deg + R as deg.
+      const rad = ((deg + page.rotate) * Math.PI) / 180;
+      const x = at.x + Math.cos(rad) * ring * r;
+      const y = at.y + Math.sin(rad) * ring * r;
+      if (!(lox < hix && loy < hiy) || x < lox || x > hix || y < loy || y > hiy) continue;
+      let score = r;
+      for (const run of runs) score = Math.min(score, distToRun(run, x, y) - r);
+      for (const o of mine) {
+        score = Math.min(score, Math.hypot(o.x - x, o.y - y) - o.r - r);
+        if (o.leader) score = Math.min(score, Math.hypot(o.leader.x - x, o.leader.y - y) - r);
+      }
+      if (!best || score > best.score + 1e-9) best = { x, y, score };
+    }
+  }
+  if (!best) return onSpot;
+  return {
+    ...onSpot,
+    x: round2(best.x),
+    y: round2(best.y),
+    leader: { x: round2(at.x), y: round2(at.y) },
+  };
 }
 
 /** The page's median text size (10 when it has no text), which sizes balloons not beside text. */
@@ -635,6 +701,27 @@ export function balloonStream(placements: BalloonPlacement[], rotate: number): s
   const sin = Math.sin(rad);
   // Four Bézier arcs make the circle (k = 0.5523 of the radius for the control points).
   const out: string[] = [];
+  for (const p of placements) {
+    if (!p.leader) continue;
+    // The leader first, in page space (a line needs no turning), so the balloon covers its root.
+    const dx = p.leader.x - p.x;
+    const dy = p.leader.y - p.y;
+    const len = Math.hypot(dx, dy);
+    if (len <= p.r) continue;
+    const ex = p.x + (dx / len) * p.r;
+    const ey = p.y + (dy / len) * p.r;
+    const d = Math.max(0.8, p.r * 0.14);
+    const dk = 0.5523 * d;
+    const { x: lx, y: ly } = p.leader;
+    out.push(`q ${STROKE} RG ${STROKE} rg ${f(Math.max(0.4, p.r * 0.08))} w 1 J`);
+    out.push(`${f(ex)} ${f(ey)} m ${f(lx)} ${f(ly)} l S`);
+    out.push(
+      `${f(lx + d)} ${f(ly)} m ${f(lx + d)} ${f(ly + dk)} ${f(lx + dk)} ${f(ly + d)} ${f(lx)} ${f(ly + d)} c ` +
+        `${f(lx - dk)} ${f(ly + d)} ${f(lx - d)} ${f(ly + dk)} ${f(lx - d)} ${f(ly)} c ` +
+        `${f(lx - d)} ${f(ly - dk)} ${f(lx - dk)} ${f(ly - d)} ${f(lx)} ${f(ly - d)} c ` +
+        `${f(lx + dk)} ${f(ly - d)} ${f(lx + d)} ${f(ly - dk)} ${f(lx + d)} ${f(ly)} c f Q`,
+    );
+  }
   for (const p of placements) {
     const r = p.r;
     const k = 0.5523 * r;

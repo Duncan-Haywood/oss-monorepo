@@ -973,6 +973,23 @@ checks the pair. No customers yet.
   corner saves (420, 450) within 2 pt, the ballooned PDF names it, removed again). Why: a dimension a
   CAD export drew as lines has no text to find, and most borders' zones are too coarse to mark one
   feature; every paid ballooning tool lets the inspector place a balloon by hand.
+- Leader lines for clicked balloons (2026-11-28, every plan, fai-click-leaders): a clicked balloon was
+  drawn centred on the click, and balloons are filled white, so it covered the very dimension or
+  symbol the inspector clicked. Now the click is the leader's end: `besideClick` in
+  `src/shared/fai-balloons.ts` puts the balloon on the nearest of three rings (2.4, 3.6 and 5 radii)
+  around the spot, trying twelve directions with up-and-right as the sheet is displayed first (the
+  page's /Rotate is applied), keeping on the page and taking the place clearest of the page's text,
+  the balloons already placed and their leaders' ends. `balloonStream` draws a line from the
+  balloon's edge to the spot with a small dot on it, before the balloons, so a balloon covers its
+  leader's root. On a page too small for any ring the balloon goes on the spot as before.
+  `BalloonPlacement.leader` carries the spot; the zone stays the click's (the feature's), not the
+  balloon's. Tests: `src/shared/fai-click-balloons.test.ts` (on the real two-sheet drawing the
+  balloon sits between 2 and 5 radii from the click with its leader there; up-right on a clear page;
+  turned with /Rotate 90; off text and off an earlier balloon; inside the page at a corner; on the
+  spot on a 12 pt page; the stream's line from the edge, the dot, the disc drawn after). Checked by
+  eye: the fixture rendered with pdftoppm, two clicks 5 pt apart give two balloons on either side,
+  each with its own leader. The marketing page's limit ("no leader lines yet") was rewritten to say
+  text-placed balloons still have none.
 - First article balloons from a typed zone (2026-11-28, every plan, fai-zone-balloons): a row whose
   text is not in the PDF's text layer (a dimension a CAD export drew as lines, an added row typed
   differently, a text too short to search) gets its balloon in the zone the inspector typed as its
@@ -1229,7 +1246,8 @@ checks the pair. No customers yet.
     part per sheet, if shops use the screen. Zones, next: a border
     whose labels are drawn as lines (OCR or glyph shapes) (a clicked row's zone is read at the click
     since 2026-11-28, fai-click-balloons). Balloons, next:
-    a leader line to the feature when the callout is far from it, and balloons on a scanned drawing
+    a leader line from a text-placed balloon to a feature far from its callout (clicked balloons
+    have leaders since 2026-11-28, fai-click-leaders), and balloons on a scanned drawing
     (rows found in the text are ballooned since 2026-11-28, fai-added-row-balloons; rows with a
     typed zone in that zone, fai-zone-balloons; a balloon where the inspector clicks on the drawing,
     rendered by pdf.js on the screen, found or not, done 2026-11-28, fai-click-balloons). The
