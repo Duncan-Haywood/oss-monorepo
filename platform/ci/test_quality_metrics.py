@@ -99,8 +99,8 @@ class SignalsTest(unittest.TestCase):
         y = audit(date="2026-11-09", _file="2026-11-09-ai-bookkeeper.json", scores={**FULL, "claims": 2})
         g = m.agreement([x, y], q.meets_bar)["same_day"]
         self.assertEqual((g["pairs"], g["cells"], g["exact"], g["within_one"], g["bar_verdict_agrees"]), (1, 7, 6, 7, 0))
-        fixed = dict(x, fix_prs=[1])
-        self.assertEqual(m.agreement([fixed, y], q.meets_bar)["same_day"]["pairs"], 0)
+        fixed = dict(y, fix_prs=[1])  # y (no suffix) sorts before its "-b" pair, so a fix on y lies between them
+        self.assertEqual(m.agreement([x, fixed], q.meets_bar)["same_day"]["pairs"], 0)
 
     def test_queue_skips_fixed_and_source_only(self):
         a = audit(defects=[{"severity": "high", "what": "wrong Section 179 cap"},
@@ -264,6 +264,23 @@ class FixLoopTest(unittest.TestCase):
         assumed = audit(subject="ventures/z", date="2026-11-12", fix_prs=[self.URL],
                         defects=[{"severity": "high", "what": "y"}])
         self.assertEqual([r["subject"] for r in m.reaudit_due([marked, assumed])], ["ventures/z", "ventures/m"])
+
+    def test_reaudit_of_a_reaudit_is_the_latest(self):
+        # 2026-11-28: '-' sorts before '.', so x-reaudit-2.json sorted before x-reaudit.json and reaudit offered
+        # the file reaudit-2 had already checked.
+        first = audit(subject="ventures/i", date="2026-11-28", fix_prs=[self.URL],
+                      defects=[{"severity": "high", "what": "y", "fixed_by": self.URL}])
+        first["_file"] = "2026-11-28-i-reaudit.json"
+        second = audit(subject="ventures/i", date="2026-11-28",
+                       prior_audit="portfolio/quality/audits/2026-11-28-i-reaudit.json")
+        second["_file"] = "2026-11-28-i-reaudit-2.json"
+        # a re-check named "-b" after a "-r" file: prior_audit wins over the stem
+        third = audit(subject="ventures/i", date="2026-11-28",
+                      prior_audit="portfolio/quality/audits/2026-11-28-i-reaudit-2.json")
+        third["_file"] = "2026-11-28-i-a.json"
+        self.assertEqual([a["_file"] for a in m.chronological([second, first])], [first["_file"], second["_file"]])
+        self.assertEqual(m.chronological([third, second, first])[-1]["_file"], third["_file"])
+        self.assertEqual(m.reaudit_due([second, first]), [])
 
 
     def test_fresh_reaudit_goes_last(self):

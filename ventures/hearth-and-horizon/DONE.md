@@ -508,6 +508,16 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   message with the decision in its first line. 'cold weather', 'maturity' and
   'accelerator' are unused in `overlap.mjs`.
 - *(Done: Where the Letter Came From, Keldwith, North Yorkshire Dales, Jan to Feb 2061, 2026-11-28; text only.)* Numbers used: 300 houses, 27 streets, 24 damp callbacks 2058-60, Rowan Garth 4 of 9 (expected 0.72, local p 0.0031); 20,000 shuffles seed 2061: streets 4.0%, runs of neighbours 29.9%, with types and years 31.9%; blinded inspection 9 + 15 drawn by lot, £3,360; no ground water; bridged cavities 2 of 9 and 3 of 15 (5 of 24, Wilson 9-40%); land-drain quote £38,000; agent Perp, Frances Lund, Walter Thwaite, Hilary Alderson (No. 7), Kaurs (No. 3), Pickerings (No. 5), Dinsdales (No. 9), surveyor Dev Rathod, site manager Lee Harker. *Where the letter came from* (proposed 2026-11-28): the look-elsewhere effect. A Dales builder's office agent gets a letter from four of the nine households on one street of the firm's 300 houses: damp callbacks in 2058-60, 4 of 9 against 24 of 300, and a £38,000 land-drainage quote. The agent's first report gives the street's own p (about 0.003, hypergeometric). The turn is a retired bricklayer asking how the agent chose the street: the letter chose it. Worked: the chance that some one of 27 streets looks that extreme by chance is about 4%; any run of three or more neighbouring houses on a street, about 29%. The overcorrection ('so it's chance') is refused too; the fix is a blinded inspection with a sample drawn by lot and a prediction written down first, which finds no ground water and a fault (mortar droppings bridging the cavity) spread across the firm's houses, not the street. Keep clear of *Toss It Again* (pre-set tests and corrections) and *The Forty Cuts* (the agent's own search): here the data drew the circle and someone else did the looking.
+- *(Done: Twenty-One Weeks, Brackett Falls, Vermont, 2026-11-28.)* **The list and what the list leaves out**  (planning fallacy and reference-class forecasting).
+  A small builder's office agent in Orleans County, Vermont, schedules a parish
+  hall addition bottom-up from the firm's own task records: 21 weeks with
+  contingency, five weeks to spare before the food shelf's lease ends on Fri
+  31 Oct 2064. The lead carpenter says they have never built one on the
+  programme. The firm's 26 past additions ran a median 1.28 times their
+  programme (11 of 26 inside 26/21); the tasks themselves ran only about 7%
+  long, the rest was waiting, ledge, weather and changes. A compressed plan
+  fails too: the nine tightest past plans ran 1.45. The honest answer is about
+  4 in 10 by the date; the owner pays the Grange's November rent if they are late.
 
 ## Little Lamps
 

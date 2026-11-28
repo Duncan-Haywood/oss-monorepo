@@ -44,6 +44,18 @@ export interface Form2Row {
    * quality person knows which vendor's certificate to attach. Absent when none matches.
    */
   outsideService?: string;
+  /**
+   * The Special Process Supplier Code saved on the rate card's outside-service step(s) for this
+   * row (the customer's approval code for that vendor); fills the row's entry until one is typed.
+   */
+  supplierCode?: string;
+}
+
+/** One outside-service step from the rate card: its name, and the vendor and code saved on it. */
+export interface OutsideServiceInput {
+  name: string;
+  vendor?: string | null;
+  supplierCode?: string | null;
 }
 
 export interface Form1Field {
@@ -81,9 +93,10 @@ export interface FormsInput {
   quoteLabel?: string | null;
   /**
    * The RFQ part's finishing steps marked "outside service" on the shop's rate card (anodize,
-   * plating, heat treat sent to a vendor), by their rate-card names.
+   * plating, heat treat sent to a vendor), by their rate-card names, with the vendor and the
+   * customer's approval code where the card has them.
    */
-  outsideServices?: readonly string[] | null;
+  outsideServices?: readonly (string | OutsideServiceInput)[] | null;
 }
 
 const MAX_TEXT = 200_000;
@@ -581,15 +594,27 @@ const MAX_OUTSIDE = 40;
  */
 export function placeOutsideServices(
   rows: Omit<Form2Row, "no">[],
-  services: readonly string[],
+  services: readonly (string | OutsideServiceInput)[],
 ): string[] {
   const unplaced: string[] = [];
   const seen = new Set<string>();
   for (const raw of services.slice(0, MAX_OUTSIDE)) {
-    const name = tidy(raw).slice(0, 120);
-    const lower = name.toLowerCase();
+    const svc = typeof raw === "string" ? { name: raw } : raw;
+    const name = tidy(svc.name ?? "").slice(0, 120);
+    const vendor = tidy(svc.vendor ?? "").slice(0, 120);
+    const code = tidy(svc.supplierCode ?? "").slice(0, MAX_FORM2_FIELD);
+    // "Anodize - Acme Plating": the step as the quote names it, with its vendor when the card has one.
+    const label = vendor ? `${name} - ${vendor}` : name;
+    const lower = label.toLowerCase();
     if (!name || seen.has(lower)) continue;
     seen.add(lower);
+    const addCode = (r: Omit<Form2Row, "no">) => {
+      if (!code) return;
+      const have = r.supplierCode ? r.supplierCode.split("; ") : [];
+      if (!have.includes(code)) {
+        r.supplierCode = [...have, code].join("; ").slice(0, MAX_FORM2_FIELD);
+      }
+    };
     const proc = allMatches(PROCESSES, name)[0] ?? null;
     const test = proc ? null : firstMatch(TESTS, name);
     const known = proc ?? test;
@@ -602,27 +627,50 @@ export function placeOutsideServices(
     const hits = rows.filter((r) => r.kind !== "material" && covers(r.name));
     if (hits.length) {
       for (const r of hits) {
-        r.outsideService = r.outsideService ? `${r.outsideService}; ${name}` : name;
+        r.outsideService = r.outsideService ? `${r.outsideService}; ${label}` : label;
+        if (r.kind === "special process") addCode(r);
       }
       continue;
     }
     if (!known || known === "Plate") {
-      unplaced.push(name);
+      unplaced.push(label);
       continue;
     }
-    rows.push({
+    const row: Omit<Form2Row, "no"> = {
       kind: test ? "functional test" : "special process",
       name: known,
       spec: null,
       code: null,
-      source: `Outside service on the quote: ${name}`,
+      source: `Outside service on the quote: ${label}`,
       line: null,
       check:
         "on the quote as an outside service but not read from the drawing's text: find its call-up on the drawing or the PO and enter the specification, or take it off the quote",
-      outsideService: name,
-    });
+      outsideService: label,
+    };
+    if (row.kind === "special process") addCode(row);
+    rows.push(row);
   }
   return unplaced;
+}
+
+/**
+ * The entries with each special process row's rate-card supplier code filled in where none was
+ * typed (a typed code, even a different one, wins: the customer may approve the vendor under
+ * another code). Used for the screen and the CSV, so a code saved once on the rate card fills every
+ * first article that sends the part to that vendor.
+ */
+export function withRateCardCodes(
+  form2: readonly Form2Row[],
+  entries: Record<string, Form2Entry>,
+): Record<string, Form2Entry> {
+  const out: Record<string, Form2Entry> = { ...entries };
+  for (const r of form2) {
+    if (r.kind !== "special process" || !r.supplierCode) continue;
+    const k = form2Key(r);
+    if (out[k]?.supplierCode?.trim()) continue;
+    out[k] = { ...out[k], supplierCode: r.supplierCode };
+  }
+  return out;
 }
 
 // ---- What the quality person enters per Form 2 row (saved per drawing file) ----

@@ -18,13 +18,13 @@
   "baseline": "3 on 2026-11-28",
   "opened": "2026-11-28",
   "source": "process run (critique, doc friction by file)",
-  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20217",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20216",
   "result": null,
   "history": [
     {
       "date": "2026-11-28",
       "status": "done",
-      "note": "Named local runs print 'ok/FAIL tsc over // @ts-check files'; wall-framing-takeoff: 66 files, 0 diagnostics."
+      "note": "Shipped by PR #20216 (type_check in run_venture_tests.py), merged while PR #20217 carried the same fix; #20217 kept main's version and only files this row."
     }
   ]
 }

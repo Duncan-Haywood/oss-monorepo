@@ -43,6 +43,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "Still the most-reported file (429), but today's --bets output reads correctly; most of the remaining reports are about the situation itself (every Next item is gated), not about the tool."
+    },
+    {
+      "file": ".github/prompts/duplicate-work.md",
+      "issue": "slug_dupe on run_venture_tests and typecheck found nothing at task pick; PR #20216 (titled risk-review-terms) landed the same typecheck fix during this run, so the merge conflict was the first sign. A multi-fix PR whose title names only one fix hides the others from a title search."
     }
   ],
   "deviations": [
@@ -65,7 +69,7 @@
     "prompts/process/backlog/P109-reaudit-fresh-last.json"
   ],
   "goal": null,
-  "notes": "Backlog ids: P107, P108, P109. Security queue: none workable (1 queued, claimed). Ideas: none. main_health 350/350. Tests: prompts 179 OK, test_run_venture_tests 57 OK, test_quality_metrics 52 OK, validate ok.",
+  "notes": "Backlog ids: P107, P108, P109. Security queue: none workable (1 queued, claimed). Ideas: none. main_health 350/350. Tests: prompts 179 OK, test_run_venture_tests 57 OK, test_quality_metrics 52 OK, validate ok. P108's fix was duplicated by PR #20216, merged first; main's version was kept at merge, so this PR ships P107 and P109.",
   "corrections": [],
   "redteam": null,
   "usage": {

@@ -191,4 +191,87 @@ describe("first article Forms 1 and 2", () => {
     });
     expect(cross.status).toBe(404);
   });
+
+  it("fills a special process row's supplier code from the rate card's vendor", async () => {
+    const t = await setupTenant();
+    const rfq = await rfqWith(t, "BRK-1001.pdf", DRAWING);
+    const f = rfq.files[0];
+    const path = t.path(`/rfqs/${rfq.id}/files/${f?.id}/first-article/forms`);
+    const add = (body: Record<string, unknown>) =>
+      json<{ id: string; vendor: string | null; supplierCode: string | null }>(
+        api(t.path("/rate-card/finishing-ops"), { method: "POST", as: t.userId, json: body }),
+        201,
+      );
+    const anod = await add({
+      name: "Anodize",
+      outsideService: true,
+      vendor: " Acme Plating ",
+      supplierCode: "SP-114",
+    });
+    expect(anod).toMatchObject({ vendor: "Acme Plating", supplierCode: "SP-114" });
+    const ht = await add({ name: "Heat treat", outsideService: true });
+    // The vendor and code are set later, on the rate card's Vendor form.
+    const patched = await json<{ vendor: string | null; supplierCode: string | null }>(
+      api(t.path(`/rate-card/finishing-ops/${ht.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: { vendor: "Bodycote", supplierCode: "HT-9" },
+      }),
+    );
+    expect(patched).toMatchObject({ vendor: "Bodycote", supplierCode: "HT-9" });
+    const db = testDb();
+    const ids = [anod.id, ht.id];
+    const parts = await db.select().from(rfqParts).where(eq(rfqParts.rfqId, rfq.id)).all();
+    if (parts.length) {
+      await db
+        .update(rfqParts)
+        .set({ partNumber: "BRK-1001", finishingOpIds: ids })
+        .where(eq(rfqParts.rfqId, rfq.id));
+    } else {
+      await db.insert(rfqParts).values({
+        id: newId("prt"),
+        orgId: t.orgId,
+        rfqId: rfq.id,
+        partNumber: "BRK-1001",
+        finishingOpIds: ids,
+      });
+    }
+
+    type Dto = FormsDraft & { entries: Record<string, Record<string, string>> };
+    const d = await json<Dto>(api(path, { as: t.userId }));
+    const anodize = d.form2.find((r) => r.name === "Anodize");
+    const heat = d.form2.find((r) => r.name === "Heat treat");
+    if (!anodize || !heat) throw new Error("fixture");
+    expect(anodize).toMatchObject({
+      outsideService: "Anodize - Acme Plating",
+      supplierCode: "SP-114",
+    });
+    expect(d.entries).toEqual({
+      [form2Key(anodize)]: { supplierCode: "SP-114" },
+      [form2Key(heat)]: { supplierCode: "HT-9" },
+    });
+
+    // A code typed on the report wins over the card's; the card's still fills the other row.
+    await json<Dto>(
+      api(path, {
+        method: "PUT",
+        as: t.userId,
+        json: { entries: { [form2Key(heat)]: { supplierCode: "CUST-HT-2", certNumber: "C-1" } } },
+      }),
+    );
+    const csv = await (
+      await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/forms-1-2.csv`), { as: t.userId })
+    ).text();
+    expect(csv).toContain('Anodize,MIL-A-8625,"Type II, Class 2",SP-114,,,Special process');
+    expect(csv).toContain("Heat treat,,,CUST-HT-2,,C-1,Special process");
+    expect(csv).toContain("Anodize - Acme Plating");
+
+    // Codes longer than Form 2's field are refused on the rate card.
+    const long = await api(t.path(`/rate-card/finishing-ops/${ht.id}`), {
+      method: "PATCH",
+      as: t.userId,
+      json: { supplierCode: "x".repeat(121) },
+    });
+    expect(long.status).toBe(400);
+  });
 });

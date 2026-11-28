@@ -60,9 +60,8 @@ A named local run also says which package-manager test steps (`pnpm test:unit`, 
 playwright) a venture's own workflow runs, and prints PART rather than ok: this runner never runs
 them, and payapps' "ok, 10 tests" hid its 1,956 vitest tests (js_run_elsewhere, 2026-11-27).
 
-A named local run also runs `platform/pages/typecheck.mjs` over the named ventures, the
-step CI's changed-ventures job runs after this command (`--no-typecheck` skips it): a
-`// @ts-check` diagnostic went red only in CI three times on 2026-11-28.
+A named local run also runs platform/pages/typecheck.mjs over the ventures with a `// @ts-check`
+file, CI's tsc step (`--no-typecheck` skips it): a TS diagnostic once went red only in CI (2026-11-28).
 
 Exit 0 when every suite passes (ventures with no tests are skipped), else 1.
 """
@@ -778,19 +777,36 @@ def page_checks(slugs):
     return True, ok, out
 
 
-def typecheck(slugs):
-    """Run platform/pages/typecheck.mjs over the named ventures, as CI's
-    changed-ventures job does after the suites. Returns (ran, ok, out).
+def _has_ts_check(slug):
+    """Whether a venture has a .js/.mjs file that may opt in with `// @ts-check`
+    (typecheck.mjs makes the exact call; this only spares node a start)."""
+    root = VENTURES / slug
+    if not root.is_dir() or (root / "tsconfig.json").exists():
+        return False
+    for dirpath, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in ("node_modules", "dist") and not d.startswith(".")]
+        for name in files:
+            if name.endswith((".js", ".mjs")):
+                try:
+                    with open(os.path.join(dirpath, name), encoding="utf-8", errors="replace") as fh:
+                        if "@ts-check" in fh.read(4096):
+                            return True
+                except OSError:
+                    continue
+    return False
 
-    Three runs on 2026-11-28 passed this command and then went red in CI on a
-    tsc diagnostic in a `// @ts-check` file (run-record doc friction). About
-    30 ms for a venture with no opted-in file, 3 to 5 s with 66, the first
-    time including a pinned typescript install outside the tree."""
+
+def type_check(slugs):
+    """Run platform/pages/typecheck.mjs over the named ventures that have an
+    opted-in file, as ventures-tests.yml's changed-ventures job does. Before
+    2026-11-28 a local pass skipped it, so a TS diagnostic went red only in CI
+    (three run records that day). Returns (ran, ok, out)."""
     script = PAGES / "typecheck.mjs"
-    if not slugs or not script.is_file():
+    picked = [s for s in slugs if _has_ts_check(s)]
+    if not script.is_file() or not picked:
         return False, True, ""
-    ok, out = run_one(["node", str(script), *slugs], ROOT, SUITE_TIMEOUT)
-    return "no file opts in" not in out, ok, out
+    ok, out = run_one(["node", str(script), *picked], ROOT, SUITE_TIMEOUT)
+    return True, ok, out
 
 
 STALE_DAYS = 7
@@ -892,8 +908,8 @@ def main(argv):
                     help="skip the platform/pages checks that scan venture HTML (PAGE_CHECKS), "
                     "which a named local run otherwise adds")
     ap.add_argument("--no-typecheck", action="store_true",
-                    help="skip tsc over the named ventures' // @ts-check files "
-                    "(platform/pages/typecheck.mjs), which a named local run otherwise adds")
+                    help="skip platform/pages/typecheck.mjs over the named ventures' // @ts-check "
+                    "files, which a named local run otherwise adds (CI runs it as its own step)")
     ap.add_argument("--no-unwired", action="store_true",
                     help="with --since, skip the check_*.py scripts, unit tests and doc_index check "
                     "no workflow runs (unwired_checks.py)")
@@ -1016,16 +1032,16 @@ def main(argv):
                   f"{', '.join(PAGE_CHECKS)})", flush=True)
             if not ok:
                 print(failures(out))
-    # CI runs typecheck.mjs as its own step after this command (ventures-tests.yml).
-    ts_red = False
+    # The changed-ventures job's tsc step (ventures-tests.yml); on Actions it
+    # is a step of its own.
     if named and not ON_ACTIONS and not args.no_typecheck:
-        ran, ok, out = typecheck(lint_slugs)
-        if ran or not ok:
-            ts_red = not ok
-            print(f"{'ok  ' if ok else 'FAIL'} tsc over // @ts-check files (platform/pages/typecheck.mjs)",
+        ran, ok, out = type_check(lint_slugs)
+        if ran:
+            page_red = page_red or not ok
+            print(f"{'ok  ' if ok else 'FAIL'} // @ts-check files (platform/pages/typecheck.mjs)",
                   flush=True)
             if not ok:
-                print(out.strip()[-4000:])
+                print(out[-3000:])
     # `--since` is CI's mode (ventures-tests.yml): also run the tree checks no
     # workflow names, which no PR ran before 2026-11-12 (unwired_checks.py).
     unwired_red = False
@@ -1060,7 +1076,7 @@ def main(argv):
         # About 90 s, so they are named rather than run.
         print("note: the unwired tree checks CI also runs were not run (about 90 s): "
               "python3 platform/ci/unwired_checks.py", flush=True)
-    return 1 if failed or lint or unwired_red or unknown or page_red or ts_red else 0
+    return 1 if failed or lint or unwired_red or unknown or page_red else 0
 
 
 if __name__ == "__main__":
