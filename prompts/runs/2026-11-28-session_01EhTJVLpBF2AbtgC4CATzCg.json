@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First worker test assumed a notice due ~60 days out would show on the cash page; the reminder window is 45 days (LIEN_REMIND_DAYS), fixed by dating the last day 60 days back."
+    "First worker test assumed a notice due ~60 days out would show on the cash page; the reminder window is 45 days (LIEN_REMIND_DAYS), fixed by dating the last day 60 days back.",
+    "Ran typecheck locally before writing the worker test, so CI caught a wrong CashReport import (it is in @shared/cash-report, not @shared/api/types); fixed in a follow-up commit."
   ],
   "integrity_issues": [],
   "doc_friction": [

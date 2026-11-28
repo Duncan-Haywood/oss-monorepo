@@ -4,7 +4,6 @@
 // suit's (the job page and the cash page stop asking for the notice), late and bad dates, the job
 // history, a non-federal job refused, and tenant isolation.
 import type {
-  CashReport,
   JobEventDto,
   MillerNoticeDto,
   MillerNoticeSendDto,
@@ -12,6 +11,7 @@ import type {
   ProjectDetailDto,
   ProjectDto,
 } from "@shared/api/types";
+import type { CashReport } from "@shared/cash-report";
 import { addDays } from "@shared/lien-deadline";
 import { describe, expect, it } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant } from "./helpers";
