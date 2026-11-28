@@ -9,14 +9,14 @@
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
 //    the job page.
 // 2. Retainage caps. Many states cap the retainage a public owner may hold. The job's rates are
-//    checked against the cap in the 26 states the public guide lists.
+//    checked against the cap in the 31 states the public guide lists.
 //
 // Sources. Miller Act rules ported from ventures/pay-app-guides/millerbond.mjs (40 U.S.C. 3131 and
 // 3133 read on govinfo.gov and law.cornell.edu on 2026-11-25; J.W. Bateson Co. v. United States,
 // 434 U.S. 586 (1978)). Retainage caps from the table in
-// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 23
-// states"), read on each legislature's own site on 2026-11-24, 2026-11-25 and 2026-11-28 (the last
-// seven rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
+// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 31
+// states"), read on each legislature's own site on 2026-11-24, 2026-11-25 and 2026-11-28 (the
+// 2026-11-28 rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
 // rows were re-read from the statute page itself. Statutes change and have exceptions not modeled
 // here: every result carries its citation and link, and the panel says it is not legal advice.
 //
@@ -165,6 +165,16 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     notes:
       'A higher rate is allowed only if the project is first found "substantially complex" (at a public hearing for local agencies).',
   },
+  CO: {
+    name: "Colorado",
+    citation: "C.R.S. \u00a7 24-91-103(1)(a)",
+    url: "https://leg.colorado.gov/sites/default/files/images/olls/crs2024-title-24.pdf",
+    cap: "5% (at least 95% of the value of completed work paid) on contracts over $150,000",
+    capBps: 500,
+    flowsDown: false,
+    notes:
+      "The statute covers a public entity's contracts over $150,000 for a highway, public building, public work or improvement; a smaller contract is not limited by it. The withheld percentage may be kept until the contract is completed and finally accepted, with final settlement within 60 days after that (\u00a7 24-91-103(1)(b)); the entity may release it earlier to a contractor or sub whose work is finally accepted, with the surety's written approval ((1)(c)).",
+  },
   DE: {
     name: "Delaware",
     citation: "29 Del. C. \u00a7 6962(d)(5)",
@@ -230,6 +240,18 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     notes:
       "Roads, highways and bridges are outside the act (K.S.A. 16-1902), and its rights cannot be waived by contract (K.S.A. 16-1901). Remaining retainage on undisputed payments is released within 30 days after substantial completion.",
   },
+  LA: {
+    name: "Louisiana",
+    citation: "La. R.S. 38:2248(A)",
+    url: "https://legis.la.gov/legis/Law.aspx?d=94968",
+    cap: "10% of the contract price on projects under $500,000; 5% at $500,000 or more",
+    capBps: 1000,
+    lowerBps: 500,
+    lowerWhen: "on a project of $500,000 or more",
+    flowsDown: false,
+    notes:
+      "Held until 45 days after the formal acceptance is recorded, or a notice of default. The public entity may withhold no more than the value of the punch list, and completed punch list items are paid when the 45-day lien period ends (\u00a7 38:2248(B)); these rules cannot be waived and do not apply to the Department of Transportation and Development.",
+  },
   MA: {
     name: "Massachusetts",
     citation: "M.G.L. c. 30 § 39G",
@@ -241,6 +263,16 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     flowsDown: false,
     notes:
       "Private jobs: Acts of 2014, chapter 276, caps retainage at 5% of each progress payment.",
+  },
+  MD: {
+    name: "Maryland",
+    citation: "Md. Code, State Fin. & Proc. \u00a7 13-225(b), (c)",
+    url: "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsf&section=13-225&enactments=false",
+    cap: "5% of the total amount, on a State construction contract with 100% payment and performance security",
+    capBps: 500,
+    flowsDown: true,
+    notes:
+      "State procurement contracts for construction. The prime may not hold a higher percentage from a sub than the State holds from it, nor a sub from its own subs (\u00a7 13-225(c), (d)), though either may withhold more for a sub's poor performance. Retainage may go in an interest-bearing escrow account (\u00a7 15-108). A county or city job may follow local law.",
   },
   ME: {
     name: "Maine",
@@ -308,6 +340,19 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     flowsDown: false,
     notes:
       "At 95% complete the governing body may pay up to 95% of what it has retained; the rest is paid when the architect or engineer approves. Retained money may be invested for the contractor's benefit. An estimate unpaid more than 30 days after approval earns interest (\u00a7 48-01.2-14).",
+  },
+  NJ: {
+    name: "New Jersey",
+    citation: "N.J.S.A. 40A:11-16.3, 18A:18A-40.3",
+    url: "https://pub.njleg.gov/statutes/",
+    cap: "2% of each partial payment on a local contracting unit's contract over $100,000 (school boards: 5% without a performance bond, or once $500,000 or less is outstanding)",
+    capBps: 200,
+    exceptionBps: 500,
+    exception:
+      "only on a board of education contract where the contractor has no performance bond, or the outstanding balance is $500,000 or less (N.J.S.A. 18A:18A-40.3)",
+    flowsDown: false,
+    notes:
+      "Applies when the contractor agrees to withholding rather than depositing bonds instead (N.J.S.A. 40A:11-16.1, 18A:18A-40.2). The amount withheld goes in an interest-bearing account and is paid in full within 45 days of final acceptance (40A:11-16.3(b)). State agency contracts are not covered by these sections.",
   },
   NV: {
     name: "Nevada",
@@ -415,6 +460,16 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     flowsDown: true,
     notes:
       "A bond can replace cash retainage. Release 60 days after completion, subject to claims and tax liens.",
+  },
+  WY: {
+    name: "Wyoming",
+    citation: "W.S. 16-6-702(b)",
+    url: "https://wyoleg.gov/statutes/compress/title16.pdf",
+    cap: "5% of the calculated value of any work completed",
+    capBps: 500,
+    flowsDown: false,
+    notes:
+      "Held in an account in the contractor's name assigned to the public entity, and due on the 41st day after the substantial completion notice is first published and posted (W.S. 16-6-116(a)(iii)). With satisfactory progress the entity may pay out of it early on the contractor's written request and the surety's written approval. Federally funded contracts with other retention rules are excluded (W.S. 16-6-706).",
   },
 };
 

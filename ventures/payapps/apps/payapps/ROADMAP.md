@@ -2677,6 +2677,17 @@ nothing to copy. No customers yet. Paid plans are dark
   California (claimed separately), Georgia, Pennsylvania, Illinois and Connecticut (their sites
   refused or timed out through the proxy on 2026-11-27), New Jersey, Colorado and the rest.
 
+- Retainage caps, Louisiana, Maryland, Colorado, Wyoming and New Jersey (2026-11-28,
+  retainage-caps-co-la-md-ok, every plan): five more rows in `RETAINAGE_CAPS`, 31 states, each read on
+  the state's own site (New Jersey from the Legislature's full-text statutes file). Louisiana (R.S.
+  38:2248(A)): 10% under $500,000 and 5% at $500,000 or more, modeled as Texas's size step. Maryland
+  (State Fin. & Proc. § 13-225): 5% on a State contract with full bonds, flowing down. Colorado (C.R.S.
+  § 24-91-103(1)(a)): at least 95% paid on contracts over $150,000, the threshold in the cap text.
+  Wyoming (W.S. 16-6-702(b)): 5%. New Jersey (N.J.S.A. 40A:11-16.3, 18A:18A-40.3): 2% on local
+  contracts over $100,000, with 5% as the school-board exception. The public guide's table, its
+  sources file and the customer post gain the rows. Left out with reasons: Rhode Island (§ 37-12-10
+  caps 5% only under $500,000), Vermont (no rate), Oklahoma (oscn.net served a Turnstile challenge),
+  Kentucky (claimed by another run for its bond rules). Tests in `public-jobs.test.ts`.
 - Retainage caps, South Carolina and North Dakota (2026-11-28, retainage-caps-sc-nd, every plan):
   S.C. Code § 11-35-3030(4) (3.5% of each progress payment, in a contract or subcontract, so it
   flows down; each division's retainage released when certified complete, the prime passes it on
