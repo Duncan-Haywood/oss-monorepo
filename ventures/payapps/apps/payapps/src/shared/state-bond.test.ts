@@ -480,10 +480,14 @@ describe("state bond claims", () => {
     expect(ca.steps.map((s) => s.citation)).toEqual([
       "Cal. Civ. Code §§ 9300, 9304",
       "Cal. Civ. Code § 9356",
+      "Cal. Civ. Code § 9560(b), (c)",
       "Cal. Civ. Code § 9502(a), (b)",
       "Cal. Civ. Code § 9558",
     ]);
     expect(ca.steps[0]?.waitsFor).toMatch(/first furnished/);
+    // § 9560(b): a claimant who missed the preliminary notice has 15 days after the recording:
+    // Monday 14 December + 15 = Tuesday 29 December.
+    expect(dueOf(ca, "Cal. Civ. Code § 9560(b), (c)")).toBe("2026-12-29");
     // Monday 14 December 2026 + 30 days = Wednesday 13 January 2027 (§ 9356(a), a notice of completion
     // recorded on the day of acceptance); + 90 more = Tuesday 13 April (§ 9502(b)); six months after the
     // period = Tuesday 13 July (§ 9558).
@@ -491,14 +495,16 @@ describe("state bond claims", () => {
     expect(dueOf(ca, "Cal. Civ. Code § 9502(a), (b)")).toBe("2027-04-13");
     expect(dueOf(ca, "Cal. Civ. Code § 9558")).toBe("2027-07-13");
     expect(ca.dated.map((s) => s.citation)).toEqual([
+      "Cal. Civ. Code § 9560(b), (c)",
       "Cal. Civ. Code § 9356",
       "Cal. Civ. Code § 9502(a), (b)",
       "Cal. Civ. Code § 9558",
     ]);
-    // A first-tier sub (in contract with the direct contractor) gives no preliminary notice (§ 9300(b)(2)).
-    expect(checked("CA", "first", ACCEPTED).steps.map((s) => s.citation)).not.toContain(
-      "Cal. Civ. Code §§ 9300, 9304",
-    );
+    // A first-tier sub (in contract with the direct contractor) gives no preliminary notice (§ 9300(b)(2)),
+    // so it has no late notice to the surety either.
+    const first = checked("CA", "first", ACCEPTED).steps.map((s) => s.citation);
+    expect(first).not.toContain("Cal. Civ. Code §§ 9300, 9304");
+    expect(first).not.toContain("Cal. Civ. Code § 9560(b), (c)");
     // Accepted Friday 11 December: day 30 is Sunday 10 January, moved back to Friday the 8th; the suits
     // count from the statute's own day, Saturday 10 April and Saturday 10 July, each moved to the Friday.
     const fri = checked("CA", "second", "2026-12-11");
@@ -506,11 +512,60 @@ describe("state bond claims", () => {
     expect(fri.steps[1]?.statutoryOn).toBe("2027-01-10");
     expect(dueOf(fri, "Cal. Civ. Code § 9502(a), (b)")).toBe("2027-04-09");
     expect(dueOf(fri, "Cal. Civ. Code § 9558")).toBe("2027-07-09");
+    // Day 15 is Saturday 26 December; Friday the 25th is Christmas, so Thursday the 24th.
+    expect(dueOf(fri, "Cal. Civ. Code § 9560(b), (c)")).toBe("2026-12-24");
     // With no acceptance entered, nothing is dated, and the notes say how the earliest date is chosen.
     const open = checked("CA", null);
     expect(open.dated).toEqual([]);
-    expect(open.steps[3]?.waitsFor).toMatch(/stop payment notice period/);
+    expect(open.steps[4]?.waitsFor).toMatch(/stop payment notice period/);
     expect(open.notes.join(" ")).toMatch(/earliest the deadlines can fall/);
+  });
+
+  it("California: a recorded notice of completion moves every date to count from the recording", () => {
+    const at = (recorded: string | null, state = "CA") => {
+      const r = stateBondClaim(state, {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: ACCEPTED,
+        completionRecordedOn: recorded,
+      });
+      if (r?.kind !== "checked") throw new Error("expected checked");
+      return r;
+    };
+    // Recorded Monday 28 December, two weeks after acceptance (§ 9204 allows 15 days): the late
+    // notice to the surety is due Tuesday 12 January (§ 9560(b)), the stop payment notice Wednesday
+    // 27 January (§ 9356(a)), its suit 90 days later on Tuesday 27 April (§ 9502(b)) and the bond
+    // suit six months after the period on Tuesday 27 July (§ 9558).
+    const rec = at("2026-12-28");
+    expect(dueOf(rec, "Cal. Civ. Code § 9560(b), (c)")).toBe("2027-01-12");
+    expect(dueOf(rec, "Cal. Civ. Code § 9356")).toBe("2027-01-27");
+    expect(dueOf(rec, "Cal. Civ. Code § 9502(a), (b)")).toBe("2027-04-27");
+    expect(dueOf(rec, "Cal. Civ. Code § 9558")).toBe("2027-07-27");
+    expect(rec.steps.find((s) => s.citation === "Cal. Civ. Code § 9356")?.rule).toMatch(
+      /notice of completion was recorded/,
+    );
+    expect(rec.steps.find((s) => s.citation === "Cal. Civ. Code § 9558")?.waitsFor).toBeNull();
+    // A notice of cessation can be recorded before acceptance; the dates follow the recording.
+    expect(dueOf(at("2026-11-30"), "Cal. Civ. Code § 9356")).toBe("2026-12-30");
+    // With no acceptance entered, the recording alone dates every step.
+    const only = stateBondClaim("CA", {
+      tier: "second",
+      lastFurnishedOn: LAST,
+      acceptedOn: null,
+      completionRecordedOn: "2026-12-28",
+    });
+    expect(only?.kind === "checked" && only.dated.length).toBe(4);
+    // No recording: unchanged, counted from acceptance.
+    expect(dueOf(at(null), "Cal. Civ. Code § 9356")).toBe("2027-01-13");
+    // Other states ignore the field: Texas dates the same with or without it.
+    const tx = (rec: string | null) =>
+      stateBondClaim("TX", {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: ACCEPTED,
+        completionRecordedOn: rec,
+      });
+    expect(tx("2026-12-28")).toEqual(tx(null));
   });
 
   it("Colorado: both steps wait on the published final settlement date, so none is dated", () => {
