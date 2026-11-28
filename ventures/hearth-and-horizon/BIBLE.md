@@ -403,14 +403,6 @@ before writing the first scene.
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
-- **Norbert and the Storm on the Road to Vreden.** *(Drafting, 2026-11-28.)* Saint Norbert of Xanten
-  (c. 1080 to 6 June 1134; 6 June, optional memorial): the court cleric in fine clothes thrown
-  from his horse by a lightning strike in 1115, the question "Lord, what do you want me to do?"
-  and the answer from Psalm 34 (33 Vulgate) "turn from evil and do good, seek peace and pursue
-  it", as his twelfth-century lives tell it; the fine clothes given up, the barefoot peacemaker,
-  and the white canons at Prémontré (Christmas 1121). An invented girl in Xanten sees him before
-  and after and learns the verse.
-
 ## What not to do
 
 - No cliffhanger endings that depend on a sequel. Each story stands alone.
