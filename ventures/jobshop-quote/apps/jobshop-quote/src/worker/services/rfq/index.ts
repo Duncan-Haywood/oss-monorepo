@@ -31,7 +31,7 @@ import { isCadFile, isMeasuredCadFile } from "../../ports/geometry";
 import { notifyAllowanceUsage } from "../allowance-notice";
 import { claimRfqRead, orgPlan, usage } from "../billing";
 import { getRateCardDto, loadRateCard } from "../ratecard";
-import { balloonOptions, drawingZones } from "./balloons";
+import { balloonOptions, drawingZones, scannedDrawing } from "./balloons";
 import { RFQ_EXTRACT_SYSTEM, rfqExtractPrompt } from "./prompts";
 
 /** The first warning on an RFQ the rule reader read, so nobody takes it for an AI read. */
@@ -790,14 +790,18 @@ async function loadDrawing(ctx: AppContext, orgId: string, rfqId: string, fileId
       mimeType: rfqFiles.mimeType,
       r2Key: rfqFiles.r2Key,
       sizeBytes: rfqFiles.sizeBytes,
+      conversionError: rfqFiles.conversionError,
     })
     .from(rfqFiles)
     .where(and(eq(rfqFiles.id, fileId), eq(rfqFiles.rfqId, rfqId), eq(rfqFiles.orgId, orgId)))
     .get();
   if (!f) throw notFound("File");
-  if (!f.extractedText?.trim()) {
+  // A PDF that read without error but has no text is a scan: it opens with no drafted rows, and
+  // the inspector adds each characteristic and clicks its place on the drawing (scannedDrawing).
+  const scanned = !f.extractedText?.trim();
+  if (scanned && !scannedDrawing(f)) {
     throw badRequest(
-      "No text was read from this file (a scan or a CAD file), so there is nothing to list.",
+      "No text was read from this file (a CAD file, or a file that could not be read), so there is nothing to list.",
     );
   }
   const parts = await ctx.db
@@ -815,7 +819,7 @@ async function loadDrawing(ctx: AppContext, orgId: string, rfqId: string, fileId
     .from(faiInspections)
     .where(and(eq(faiInspections.fileId, fileId), eq(faiInspections.orgId, orgId)))
     .get();
-  return { file: f, part, draft: draftCharacteristics(f.extractedText), saved };
+  return { file: f, part, draft: draftCharacteristics(f.extractedText), saved, scanned };
 }
 
 /**
@@ -854,13 +858,14 @@ export async function getFaiSheet(
   rfqId: string,
   fileId: string,
 ): Promise<FaiSheetDto> {
-  const { file, part, draft, saved } = await loadDrawing(ctx, orgId, rfqId, fileId);
+  const { file, part, draft, saved, scanned } = await loadDrawing(ctx, orgId, rfqId, fileId);
   const added = saved?.added ?? [];
   const rows = buildRows(draft.characteristics, added, saved?.entries ?? {});
   const places = await drawingZones(ctx, orgId, file, draft, balloonOptions(draft, saved));
   return {
     fileName: file.fileName,
     pdf: file.mimeType === "application/pdf",
+    scanned,
     zones: places.zones,
     addedFound: places.found,
     byZone: places.byZone,

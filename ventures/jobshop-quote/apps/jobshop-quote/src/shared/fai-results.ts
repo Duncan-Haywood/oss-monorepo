@@ -255,6 +255,11 @@ export interface FaiSheetDto {
   /** The drawing is a PDF, so it has a ballooned copy. */
   pdf: boolean;
   /**
+   * The PDF has no text layer (a scan): nothing is drafted, so the inspector adds every row and
+   * clicks its place on the drawing for its balloon.
+   */
+  scanned: boolean;
+  /**
    * Drawing zones read from the PDF's zoned border, by row number ("C4"; "SH2 C4" on a multi-sheet
    * file): a suggestion for the Zone column, used in the CSV where the inspector entered none.
    */

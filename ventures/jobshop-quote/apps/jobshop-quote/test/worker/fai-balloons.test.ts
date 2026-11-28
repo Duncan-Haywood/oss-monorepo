@@ -1,10 +1,12 @@
 // First article balloons (services/rfq/balloons.ts): the drawing PDF with numbered balloons, numbered
-// as the Form 3 CSV numbers its rows; refused for a scan and a file with nothing found; invisible
-// across shops.
+// as the Form 3 CSV numbers its rows; refused for a file with nothing found (a scan until its rows are
+// clicked); invisible across shops. A scanned drawing opens the first article screen with no drafted
+// rows, and the inspector's rows are ballooned where they click.
 
 import type { RfqDetailDto } from "@shared/api";
 import type { FaiSheetDto } from "@shared/fai-results";
 import { describe, expect, it } from "vitest";
+import { scannedDrawing } from "../../src/worker/services/rfq/balloons";
 import { drawingPdf, scanPdf } from "../fixtures/drawing-pdf";
 import { api, json, setupTenant } from "./helpers";
 
@@ -56,13 +58,14 @@ describe("ballooned drawing", () => {
     expect(res.headers.get("x-balloons-unplaced")).toBe("");
   });
 
-  it("refuses a scan, and another shop's file", async () => {
+  it("refuses a scan with no clicked rows, and another shop's file", async () => {
     const t = await setupTenant();
     const scan = await rfqWith(t, "scan.pdf", new Uint8Array(scanPdf()), "application/pdf");
     const none = await api(t.path(`/rfqs/${scan.id}/files/${scan.files[0]?.id}/ballooned.pdf`), {
       as: t.userId,
     });
     expect(none.status).toBe(400);
+    expect(JSON.stringify(await none.json())).toContain("click");
 
     const rfq = await rfqWith(t, "BRK-1001.pdf", DRAWING, "application/pdf");
     const other = await setupTenant();
@@ -319,5 +322,90 @@ describe("ballooned drawing with the inspector's rows", () => {
       json: { entries: { [missing]: { at: { page: 0, x: "1", y: 2 } } }, added: [chamfer] },
     });
     expect(bad.status).toBe(400);
+  });
+});
+
+describe("a scanned drawing", () => {
+  it("opens with no rows, takes the inspector's rows and balloons them where clicked", async () => {
+    const t = await setupTenant();
+    const rfq = await rfqWith(t, "BRK-1001.pdf", new Uint8Array(scanPdf()), "application/pdf");
+    const f = rfq.files[0];
+    expect(f?.hasText).toBe(false);
+    expect(f?.conversionError).toBeNull();
+    const sheetPath = t.path(`/rfqs/${rfq.id}/files/${f?.id}/first-article`);
+    const before = await json<FaiSheetDto>(api(sheetPath, { as: t.userId }));
+    expect(before.scanned).toBe(true);
+    expect(before.pdf).toBe(true);
+    expect(before.rows).toEqual([]);
+    expect(before.partNumber).toBe(null);
+
+    const length = {
+      requirement: "3.250 ±.005",
+      lower: 3.245,
+      upper: 3.255,
+      unit: "in",
+      record: "value",
+    };
+    const chamfer = {
+      requirement: "CHAMFER .02 X 45",
+      lower: null,
+      upper: null,
+      unit: null,
+      record: "accept/reject",
+    };
+    const saved = await json<FaiSheetDto>(
+      api(sheetPath, {
+        method: "PUT",
+        as: t.userId,
+        json: {
+          entries: {
+            "1": { at: { page: 0, x: 200, y: 300 }, result: "3.251" },
+            "2": { at: { page: 0, x: 400, y: 150 }, result: "accept" },
+          },
+          added: [length, chamfer],
+        },
+      }),
+    );
+    expect(saved.rows.map((r) => r.no)).toEqual(["1", "2"]);
+    expect(saved.rows.map((r) => r.verdict)).toEqual(["accept", "accept"]);
+    expect(saved.byClick).toEqual(["1", "2"]);
+
+    const res = await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/ballooned.pdf`), { as: t.userId });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-balloons-placed")).toBe("2");
+    expect(res.headers.get("x-balloons-by-click")).toBe("1,2");
+    const pdf = new Uint8Array(await res.arrayBuffer());
+    const original = new Uint8Array(scanPdf());
+    expect(pdf.slice(0, original.length)).toEqual(original);
+
+    const csv = await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/form3.csv`), { as: t.userId });
+    expect(csv.status).toBe(200);
+    const rows = (await csv.text()).trimEnd().split("\r\n");
+    const head = rows.findIndex((r) => r.includes("Char. No.,"));
+    expect(rows.slice(head + 1).map((r) => r.split(",")[0])).toEqual(["1", "2"]);
+
+    const forms = await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/first-article/forms`), {
+      as: t.userId,
+    });
+    expect(forms.status).toBe(200);
+  });
+
+  it("is a PDF that read without error and gave no text, nothing else", () => {
+    const pdf = "application/pdf";
+    expect(scannedDrawing({ mimeType: pdf, extractedText: " \n", conversionError: null })).toBe(
+      true,
+    );
+    expect(scannedDrawing({ mimeType: pdf, extractedText: "DWG", conversionError: null })).toBe(
+      false,
+    );
+    expect(scannedDrawing({ mimeType: pdf, extractedText: null, conversionError: "bad" })).toBe(
+      false,
+    );
+    const step = {
+      mimeType: "application/octet-stream",
+      extractedText: null,
+      conversionError: null,
+    };
+    expect(scannedDrawing(step)).toBe(false);
   });
 });

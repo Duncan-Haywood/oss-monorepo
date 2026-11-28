@@ -18,6 +18,19 @@ import { faiInspections, rfqFiles } from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 
 /**
+ * A PDF the upload read without error but that gave no text: a scanned drawing. The first article
+ * screen, the CSV, the balloons and Forms 1 and 2 accept it, with no drafted rows: every row is the
+ * inspector's, ballooned where they click. A CAD file or a file that failed to read is still refused.
+ */
+export function scannedDrawing(f: {
+  mimeType: string;
+  extractedText: string | null;
+  conversionError: string | null;
+}): boolean {
+  return f.mimeType === "application/pdf" && !f.extractedText?.trim() && !f.conversionError;
+}
+
+/**
  * What the first article screen saved, as balloon options: the inspector's added rows with their
  * numbers (after the draft's, as on the screen and in the CSV) and the drafted rows marked "not a
  * characteristic".
@@ -71,6 +84,7 @@ export async function balloonedDrawing(
       mimeType: rfqFiles.mimeType,
       r2Key: rfqFiles.r2Key,
       extractedText: rfqFiles.extractedText,
+      conversionError: rfqFiles.conversionError,
     })
     .from(rfqFiles)
     .where(and(eq(rfqFiles.id, fileId), eq(rfqFiles.rfqId, rfqId), eq(rfqFiles.orgId, orgId)))
@@ -78,8 +92,9 @@ export async function balloonedDrawing(
   if (!f) throw notFound("File");
   if (f.mimeType !== "application/pdf")
     throw badRequest("Balloons are drawn on PDF drawings only.");
-  if (!f.extractedText?.trim()) {
-    throw badRequest("No text was read from this file (a scan), so there is nothing to balloon.");
+  const scanned = scannedDrawing(f);
+  if (!f.extractedText?.trim() && !scanned) {
+    throw badRequest("No text was read from this file, so there is nothing to balloon.");
   }
   if (!f.r2Key.startsWith(`orgs/${orgId}/`)) throw conflict("File key outside the tenant prefix");
   const obj = await ctx.env.FILES.get(f.r2Key);
@@ -95,6 +110,11 @@ export async function balloonedDrawing(
   if (!res) {
     throw badRequest(
       "This PDF could not be read for balloons (encrypted or damaged). Use the CSV and balloon by hand.",
+    );
+  }
+  if (res.placements.length === 0 && scanned) {
+    throw badRequest(
+      "This drawing is a scan with no text layer, so balloons go where you click: on the first article screen, add each characteristic, click its place on the drawing and save, then download this again.",
     );
   }
   if (res.placements.length === 0) {

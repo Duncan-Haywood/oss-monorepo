@@ -973,6 +973,21 @@ checks the pair. No customers yet.
   corner saves (420, 450) within 2 pt, the ballooned PDF names it, removed again). Why: a dimension a
   CAD export drew as lines has no text to find, and most borders' zones are too coarse to mark one
   feature; every paid ballooning tool lets the inspector place a balloon by hand.
+
+- First article on a scanned drawing (2026-11-28, every plan, fai-scanned-drawing): a PDF that the
+  upload read without error but that gave no text (a scan) now opens the first article screen
+  instead of being refused. Nothing is drafted, so the screen says so and the inspector adds each
+  characteristic, clicks its place on the drawing (pdf.js renders the scan as it does any PDF) and
+  saves; the ballooned drawing draws those balloons where clicked, the Form 3 CSV carries the rows
+  and results, and Forms 1 and 2 are drafted from the RFQ's part, the shop, the won quote and the
+  quote's outside services (only the drawing's own notes are missing). The ballooned PDF of a scan
+  with no clicked rows is refused with what to do. A CAD file, or a PDF whose reading failed, is
+  still refused. `scannedDrawing` in `src/worker/services/rfq/balloons.ts`, `FaiSheetDto.scanned`;
+  the RFQ page shows "Inspect first article (scan: rows by hand)" beside the "likely a scan" note.
+  Tests in `test/worker/fai-balloons.test.ts` (the scan fixture opened, two added rows clicked and
+  judged, the ballooned PDF's header and its original bytes first, the CSV's rows, the forms; the
+  predicate). Why: shops get many customer drawings as scans of old prints, and those were the ones
+  the screen turned away; OCR of the scan is the next step, so rows need not be typed.
 - First article balloons from a typed zone (2026-11-28, every plan, fai-zone-balloons): a row whose
   text is not in the PDF's text layer (a dimension a CAD export drew as lines, an added row typed
   differently, a text too short to search) gets its balloon in the zone the inspector typed as its
@@ -1233,8 +1248,9 @@ checks the pair. No customers yet.
     (rows found in the text are ballooned since 2026-11-28, fai-added-row-balloons; rows with a
     typed zone in that zone, fai-zone-balloons; a balloon where the inspector clicks on the drawing,
     rendered by pdf.js on the screen, found or not, done 2026-11-28, fai-click-balloons). The
-    clicked balloons make a scan workable without OCR: the next step there is opening the screen
-    for a PDF with no text layer (today `loadDrawing` refuses it) so added rows can be clicked.
+    clicked balloons make a scan workable without OCR, and a PDF with no text layer opens the
+    screen with no drafted rows since 2026-11-28 (fai-scanned-drawing); next there, OCR of the scan
+    in the browser (as PayApps reads scanned SOVs) to draft its rows, if shops send scans.
 
 ## Open questions for the owner
 
