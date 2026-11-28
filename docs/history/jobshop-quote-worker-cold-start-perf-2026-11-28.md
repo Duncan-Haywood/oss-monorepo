@@ -90,3 +90,53 @@ zod's set-up, none of which is one statement to move.
    lazy import there is the same pattern, smaller win.
 3. **Better Auth** (257 + 127 KiB generated) runs on every authenticated request, so lazy loading
    it saves nothing that matters. Leave it.
+
+## Follow-up, same day: the CAD parsers loaded on first upload
+
+Item 2 of the list above. `packages/cad-features` (STEP, DXF, STL and IGES parsers, 175 KiB of
+source) was imported by one file, `src/worker/ports/geometry.ts`, and only
+`CadFeaturesGeometry.extract` calls it, which runs when an estimator uploads or re-measures a CAD
+file. Every other request loaded it with the Worker anyway. The change: `import type` at the top
+and `await import("@cad-features")` inside `extract` (already `async`). Like the SDK change above.
+
+**Bundle** (`npx vite build` in `apps/jobshop-quote`; before = `origin/main` 221e458a1):
+
+| | `index.js` | gzip | new lazy chunk |
+|---|---:|---:|---|
+| before | 1,953,460 B | 507,023 B | none |
+| after | **1,821,142 B** (−132 KB, −6.8%) | **467,199 B** (−40 KB) | `src-*.js` 132,149 B |
+
+The static chunks the entry imports (`factory`, `json-schema-processors`, the runtime) are
+byte-identical. The built entry reaches the new chunk only via `import("./assets/src-*.js")`.
+
+**Startup in workerd**, `node platform/perf/worker-startup.mjs --wrangler <app>/node_modules/.bin/wrangler
+<before> <after>` from copies of each `dist/` (the bench runs from each config's own directory,
+so the trap above does not apply). "Active" CPU, ms, 4-core cloud container:
+
+| set | floor | before | after |
+|---|---:|---:|---:|
+| 9 rounds | 0.0 | 60.9 (54.6–74.0) | 56.4 (45.8–75.6) |
+| 15 rounds, quiet machine | 0.0 | 60.3 (45.9–99.8) | 54.1 (45.9–75.2) |
+
+Medians fall 7 to 10%, but the ranges overlap, so call it a small win, not a measured one.
+**Node import** of the built `index.js`, 15 interleaved pairs: 100.8 ms before, 101.5 ms after.
+No change. V8 parses function bodies lazily, and the parsers are almost all function bodies, so
+what the isolate saves is mostly bytes to load, not compile time. The 40 KB gzip off the upload
+and the eager parse are certain. The CPU saving is within noise. The change is worth keeping
+because it costs nothing, but it is not a big lever.
+
+**Same answers:** `pnpm typecheck` and `pnpm test` in the app: unit 74 files / 856 tests, worker
+(workerd, real `CadFeaturesGeometry` on STEP, DXF, STL and IGES fixtures in
+`test/worker/geometry.test.ts` and `cad-units.test.ts`) 55 files / 324 tests, all green.
+
+### Not changed, ranked for the next run
+
+1. **`packages/qbo-sync`** (67 KiB source, QuickBooks only). It cannot go lazy with a one-line
+   change: `services/quickbooks.ts` imports its error classes (`QboApiError`, `IntuitOAuthError`,
+   `AccountingValidationError`) for `instanceof` checks, and `ports/accounting.ts` builds the
+   gateway in `context.ts` on every request. Moving the error classes to a small
+   `qbo-sync/errors` entry and making the gateway's methods load the client would do it. Expect a
+   gain about the size of this one (small), so take it only alongside other QuickBooks work.
+2. **What is left is shared by every request**: better-auth plus @better-auth/core (554 KiB source),
+   drizzle-orm 175 KiB, our `src/worker/services` 404 KiB. The Node profile above says parse
+   time, not evaluation, dominates, and no remaining package is used by only one route.
