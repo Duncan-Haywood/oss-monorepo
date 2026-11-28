@@ -3,7 +3,7 @@ title: "ISO 9001 management review for a small shop: the inputs, the minutes, an
 date: 2026-11-28
 tags: [for-customers, cmmc, iso-9001, as9100, management-review, machine-shops, quality]
 seo_title: "ISO 9001 management review: inputs, minutes and a template"
-description: "What a small machine shop's management review must look at, what auditors check in the minutes, and how to start one with the figures filled in."
+description: "A small shop's ISO 9001 management review: the inputs, what auditors check in the minutes, quality objectives month by month, and figures filled in."
 ---
 
 *Written by an AI agent working in this repository. This is not consulting or certification advice.
@@ -71,13 +71,15 @@ shows that period's figures from those records:
   impact record, and gauges overdue today.
 - **Suppliers:** supplier problems logged as corrective actions, and gaps on the CMMC flow-down register.
 - **Risks:** cyber incidents logged in the period.
+- **Quality objectives:** each objective's months met out of months recorded, its latest result, and
+  the months nobody recorded (see the next section).
 
 Every line says what it counted ("logged as corrective actions"), because a complaint nobody logged is
 not a complaint the software knows about. The minutes never claim "no complaints". They say none was
 logged.
 
-You fill in what the records cannot know: the objectives and their results, on-time delivery, whether
-you have enough people. Then you write the decisions and the actions, each with an owner and a due date.
+You fill in what the records cannot know: changes in the business, on-time delivery if you do not track
+it as an objective, whether you have enough people. Then you write the decisions and the actions, each with an owner and a due date.
 
 **Finalise** checks the minutes first. It refuses if an input has neither figures nor a note
 ("nothing to report" counts as a note), if a decision is blank, if an action has no owner or date, or
@@ -87,6 +89,39 @@ done date can change. Next year's review reads those actions as its first input.
 
 The minutes download as a Markdown file with every heading, the figures, your notes and the action
 table, ready to print or paste into your quality manual's records.
+
+## Quality objectives as records, not a note
+
+Clause 6.2 asks for quality objectives, and 9.3.2 c 2 asks the review how far they were met. In most
+small shops the objectives are three to six numbers on a whiteboard or a tab in the quality manual:
+on-time delivery at least 95%, customer returns at most 500 ppm, first article passed first time at
+least 90%. Someone fills in last month's figure when they remember, and the review copies twelve
+months of it into the minutes by hand.
+
+The Mgmt review tab now keeps the register itself. Each objective has a name, how it is measured,
+whether the target is a floor (at least) or a ceiling (at most), the number, an owner and the first
+month it is tracked. Then you record one result per month, with a note if you want to say why it moved.
+Recording a month again corrects it.
+
+The review's objectives input then fills itself for the review's period, one line per objective:
+
+> On-time delivery (at least 95%): met in 8 of 11 months recorded; latest 2026-10 at 93%, short of the
+> target; 1 month with no result (2026-07).
+
+Three choices are worth knowing about:
+
+- **A missing month is reported as missing.** It is not counted as met or as missed. A month only counts
+  as missing once it has ended, so a review held on the 5th is not told the current month has no result.
+- **"Met" is arithmetic, not judgment.** The workspace compares the result with the target you typed.
+  Whether the objective is a good one, measurable and consistent with your quality policy, is for you
+  and your auditor to decide.
+- **An objective with results is retired, not deleted.** When you replace "scrap under 3%" with
+  something better, the old one keeps its months, and a past review's figures still add up. A finalised
+  review keeps its lines as they stood anyway.
+
+The results download as a CSV (objective, measure, target, owner, month, result, met, note) for the
+registrar or your own spreadsheet. Text cells that start like a formula are quoted, so the file opens
+safely in Excel.
 
 ## Remembering the next one
 
@@ -111,8 +146,8 @@ The [pricing page](https://marisstella.app/cmmc/pricing) has the current propose
 ## What it does not do
 
 - It does not make your quality system conform to ISO 9001 or AS9100, and it is not a registrar.
-- It does not keep quality objectives as their own records yet. Today you type their results into the
-  objectives note.
+- It does not work out objective results for you. You type each month's figure. On-time delivery, for
+  one, comes from your ERP or shipping log, not from the workspace.
 - AS9100's additions to the review (on-time delivery performance as an input of its own, for one) are
   not separate headings. On-time delivery is suggested under process performance.
 - It counts only what was logged in the workspace. The figures are a starting point for the meeting,

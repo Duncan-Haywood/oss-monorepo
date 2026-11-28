@@ -14,6 +14,7 @@
 import { addDays, daysBetween, isIsoDate } from "./affirmation";
 import type { AsFound } from "./calibration";
 import type { CaSource, FindingKind } from "./internal-audits";
+import { objectiveFacts, type QualityObjectiveLike } from "./quality-objectives";
 import { addMonths } from "./security-policies";
 
 export const MANAGEMENT_REVIEW_CLAUSE_ID = "iso9001-9.3";
@@ -51,7 +52,7 @@ export const REVIEW_INPUTS = [
     key: "objectives",
     clause: "9.3.2 c 2",
     label: "Quality objectives",
-    hint: "Each objective, its target and how far it was met.",
+    hint: "Each objective, its target and how far it was met. Objectives kept on this tab fill this in from their monthly results.",
   },
   {
     key: "process_performance",
@@ -279,6 +280,8 @@ export interface FactsInput {
   calibrations: readonly FactsCalibration[];
   suppliers: readonly FactsSupplier[];
   incidents: readonly FactsIncident[];
+  /** The quality objectives register (6.2) with its monthly results. */
+  objectives: readonly QualityObjectiveLike[];
 }
 
 const inPeriod = (d: string | null, from: string, to: string) => !!d && d >= from && d <= to;
@@ -335,6 +338,9 @@ export function reviewFacts(d: FactsInput): ReviewFacts {
         ? `Logged as corrective actions in the period: ${plural(complaints.length, "customer complaint")}, ${plural(returns.length, "return or rejection", "returns or rejections")} (${listed(customer.map((c) => c.ref))}).`
         : "No customer complaint or return was logged as a corrective action in the period.",
     );
+
+  // c 2: quality objectives and their monthly results.
+  facts.objectives.push(...objectiveFacts(d.objectives, from, to, today));
 
   // c 4: nonconformities and corrective actions.
   if (cas.length) {

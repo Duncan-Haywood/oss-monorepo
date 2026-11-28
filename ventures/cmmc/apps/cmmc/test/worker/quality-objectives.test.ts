@@ -1,0 +1,157 @@
+// ISO 9001 quality objectives (6.2): the register, monthly results, the management review's
+// "Quality objectives" input filling itself from them, retire-not-delete, the CSV, the plan gate,
+// roles and tenants.
+import { describe, expect, it } from "vitest";
+import { addToOrg, api, createTestUser, setupTenant } from "./helpers";
+
+type Tenant = Awaited<ReturnType<typeof setupTenant>>;
+const path = (t: Tenant, p: string) => `/api/orgs/${t.orgId}${p}`;
+
+async function json<T>(res: Response | Promise<Response>, status = 200): Promise<T> {
+  const r = await res;
+  expect(r.status, await r.clone().text()).toBe(status);
+  return (await r.json()) as T;
+}
+
+const day = (offsetDays: number) =>
+  new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
+const thisMonth = day(0).slice(0, 7);
+function monthsAgo(n: number) {
+  const d = new Date();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() - n);
+  return d.toISOString().slice(0, 7);
+}
+
+interface Objective {
+  id: string;
+  title: string;
+  retiredOn: string | null;
+  results: { month: string; value: number; note: string }[];
+  standing: { met: number; recorded: number; missing: string[]; latest: { month: string } | null };
+}
+
+const body = (over: Record<string, unknown> = {}) => ({
+  title: "On-time delivery",
+  measure: "Orders shipped by the promised date / orders shipped",
+  unit: "%",
+  direction: "at_least",
+  target: 95,
+  owner: "Dana",
+  startMonth: monthsAgo(3),
+  ...over,
+});
+const create = (t: Tenant, b: unknown, as = t.userId) =>
+  api(path(t, "/quality-objectives"), { method: "POST", as, json: b });
+const setResult = (t: Tenant, id: string, month: string, value: number, as = t.userId) =>
+  api(path(t, `/quality-objectives/${id}/results/${month}`), {
+    method: "PUT",
+    as,
+    json: { value, note: "" },
+  });
+const list = (t: Tenant, as = t.userId) =>
+  json<{ items: Objective[] }>(api(path(t, "/quality-objectives"), { as }));
+
+describe("quality objectives", () => {
+  it("records monthly results and fills the management review's objectives input", async () => {
+    const t = await setupTenant();
+    const o = await json<Objective>(create(t, body()), 201);
+    await json(setResult(t, o.id, monthsAgo(3), 97));
+    await json(setResult(t, o.id, monthsAgo(2), 91));
+    // Corrected: the later write for a month wins.
+    const fixed = await json<Objective>(setResult(t, o.id, monthsAgo(2), 92));
+    expect(fixed.results.map((r) => [r.month, r.value])).toEqual([
+      [monthsAgo(3), 97],
+      [monthsAgo(2), 92],
+    ]);
+    expect(fixed.standing).toMatchObject({ met: 1, recorded: 2, missing: [monthsAgo(1)] });
+
+    // A month not yet started, and a month before the objective's first, are refused.
+    expect((await setResult(t, o.id, monthsAgo(-1), 99)).status).toBe(400);
+    expect((await setResult(t, o.id, monthsAgo(4), 99)).status).toBe(400);
+    // The first month cannot move past a recorded result.
+    const late = await api(path(t, `/quality-objectives/${o.id}`), {
+      method: "PATCH",
+      as: t.userId,
+      json: { startMonth: thisMonth },
+    });
+    expect(late.status).toBe(400);
+
+    const review = await json<{ facts: Record<string, string[]>; problems: string[] }>(
+      api(path(t, "/reviews"), { method: "POST", as: t.userId, json: { heldOn: day(0) } }),
+      201,
+    );
+    expect(review.facts.objectives?.[0]).toBe(
+      "1 quality objective tracked in the period; 0 of 1 met the target in the latest month recorded.",
+    );
+    expect(review.facts.objectives?.[1]).toContain("met in 1 of 2 months recorded");
+    expect(review.problems.some((p) => p.startsWith("Quality objectives"))).toBe(false);
+
+    const csv = await api(path(t, "/quality-objectives/export.csv"), { as: t.userId });
+    expect(csv.status).toBe(200);
+    expect(csv.headers.get("Content-Type")).toContain("text/csv");
+    expect((await csv.text()).trim().split("\r\n")).toHaveLength(3);
+  });
+
+  it("retires an objective with results instead of deleting it", async () => {
+    const t = await setupTenant();
+    const o = await json<Objective>(create(t, body()), 201);
+    await json(setResult(t, o.id, monthsAgo(1), 96));
+    const del = await api(path(t, `/quality-objectives/${o.id}`), {
+      method: "DELETE",
+      as: t.userId,
+    });
+    expect(del.status).toBe(409);
+    const retired = await json<Objective>(
+      api(path(t, `/quality-objectives/${o.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: { retiredOn: day(0) },
+      }),
+    );
+    expect(retired.retiredOn).toBe(day(0));
+    // Removing the last result makes it deletable.
+    await json(
+      api(path(t, `/quality-objectives/${o.id}/results/${monthsAgo(1)}`), {
+        method: "DELETE",
+        as: t.userId,
+      }),
+    );
+    await json(api(path(t, `/quality-objectives/${o.id}`), { method: "DELETE", as: t.userId }));
+    expect((await list(t)).items).toEqual([]);
+  });
+
+  it("validates the body", async () => {
+    const t = await setupTenant();
+    expect((await create(t, body({ title: "" }))).status).toBe(400);
+    expect((await create(t, body({ direction: "about" }))).status).toBe(400);
+    expect((await create(t, body({ startMonth: "2026-13" }))).status).toBe(400);
+    expect((await create(t, body({ target: "95" }))).status).toBe(400);
+  });
+
+  it("is readable on every plan; recording needs Level 2 + Quality", async () => {
+    for (const plan of [null, "level2"]) {
+      const t = await setupTenant("owner", "Shop", plan);
+      await list(t);
+      const res = await create(t, body());
+      expect(res.status).toBe(402);
+      expect(await res.text()).toContain("needs the Level 2 + Quality plan");
+    }
+  });
+
+  it("lets viewers read but not write, and keeps tenants apart", async () => {
+    const t = await setupTenant();
+    const viewer = await createTestUser("Viewer");
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    const o = await json<Objective>(create(t, body()), 201);
+    expect((await list(t, viewer.id)).items).toHaveLength(1);
+    expect((await create(t, body(), viewer.id)).status).toBe(403);
+    expect((await setResult(t, o.id, monthsAgo(1), 90, viewer.id)).status).toBe(403);
+
+    const other = await setupTenant();
+    expect((await list(other)).items).toEqual([]);
+    expect((await setResult(other, o.id, monthsAgo(1), 90)).status).toBe(404);
+    const peek = await api(`/api/orgs/${t.orgId}/quality-objectives`, { as: other.userId });
+    expect(peek.status).toBe(404);
+  });
+});
