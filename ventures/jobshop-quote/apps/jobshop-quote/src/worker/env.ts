@@ -12,7 +12,7 @@ export interface Secrets {
    */
   EMAIL_FROM?: string;
   /**
-   * Paid plans ship dark. "paddle" + BILLING_API_KEY + BILLING_WEBHOOK_SECRET turns checkout on
+   * Paid plans ship dark. "paddle" + BILLING_API_KEY + BILLING_WEBHOOK_SECRET + BILLING_CLIENT_TOKEN turns checkout on
    * (ports/billing.ts, docs/BILLING.md); anything else leaves every shop on the free plan.
    */
   BILLING_PROVIDER?: string;
@@ -22,6 +22,13 @@ export interface Secrets {
   BILLING_WEBHOOK_SECRET?: string;
   /** JSON {"shop":"pri_…","shop:annual":"pri_…",…}, read back from Paddle by the catalog sync. */
   BILLING_PRICE_IDS?: string;
+  /**
+   * Paddle's public client-side token (`live_…`/`test_…`) for Paddle.js on /pay (routes/pay.ts). Set
+   * by the deploy from packages/billing/scripts/paddle-checkout-page.ts. Public by design; without it
+   * Paddle checkout stays off (ports/billing.ts), because a payment link would open a page that
+   * cannot show the checkout.
+   */
+  BILLING_CLIENT_TOKEN?: string;
   /**
    * Domain whose mail Cloudflare Email Routing sends to this worker (the `rfq@` rule
    * with subaddressing, scripts/email-routing.mjs; docs/EMAIL.md):
