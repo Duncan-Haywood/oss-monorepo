@@ -2918,7 +2918,23 @@ nothing to copy. No customers yet. Paid plans are dark
   isolation). The Miller Act guide (`ventures/pay-app-guides/miller-act-payment-bond-claims.html`)
   gained a "keep the proof of delivery" item. Why: the 90-day notice is the step a second-tier sub
   most often misses, and the proof that it arrived in time is what a surety asks for first. Not done:
-  files (the scanned receipt) attached to a notice, as California's notices have.
+  files (the scanned receipt) attached to a notice, as California's notices have (done below).
+- Public jobs, part 2, Miller notice receipts (2026-11-28, Crew and up, miller-notice-receipt): each
+  Miller Act notice in the log keeps its own files: the mailing receipt, the return receipt or the
+  carrier's delivery record, the process server's proof of service, and a copy of the notice as sent
+  ("Attach receipt or proof" on the record, "Receipts and proof (2)" once it has some). Same rules as
+  California's notice files: the extension allow-list, 10 files a notice, the company's one storage
+  limit (`usedBytes` now counts them), downloads as attachments with nosniff. Table
+  `miller_notice_files` (migration 0099), keys under `.../projects/{id}/miller-notices/{sendId}/`;
+  deleting the record deletes its objects, deleting the job its whole prefix. Endpoints
+  `GET/POST .../notices/miller/sends/:id/attachments` and `GET/DELETE .../attachments/:fileId`
+  (editors and Crew to add or remove; any member reads, a downgraded company too); each file added
+  or removed lands in the job history. The send DTO gains `fileCount`. The CA upload and download
+  code moved into two helpers both routes use (`noticeUpload`, `noticeFileResponse`).
+  `test/worker/miller-notice-files.test.ts`: list, count, download headers, history text, storage
+  total shared with California's files, record and job delete, viewer and plan gates, tenant
+  isolation. Why: § 3133(b)(2)(A) asks for written, third-party verification of delivery, and that
+  record is the first thing a surety asks for; it now sits with the notice it proves.
 - Public jobs, part 2, California's recorded notice of completion (2026-11-28, every plan,
   ca-notice-of-completion-recorded): a California public job takes the day a notice of completion,
   acceptance or cessation was recorded (the job's existing `noticeOfCompletionOn` column, no
@@ -3285,8 +3301,8 @@ nothing to copy. No customers yet. Paid plans are dark
   started as a ticket and a remote signature by email link, if contractors ask
 - Public jobs, part 2 (part 1 done 2026-11-27: the owner on the job, Miller Act dates, the 16-state
   retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27; the log
-  of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log): the scanned
-  receipt attached to a logged Miller notice, if contractors use the log; state bond claims
+  of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log; the scanned
+  receipt attached to a logged Miller notice, done 2026-11-28, miller-notice-receipt); state bond claims
   part 2 (part 1, eight states on the job page, and the next bond date on the cash page and weekly
   email 45 days ahead, done 2026-11-27; MA, MI, MN, NV and OR added 2026-11-27, part 2d);
   California's stop payment notice and bond claim done 2026-11-28 (the recorded notice of completion

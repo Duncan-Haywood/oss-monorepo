@@ -34,6 +34,7 @@ import {
   MAX_ATTACHMENTS_PER_RFI,
   MAX_ATTACHMENTS_PER_SUBMITTAL,
   MAX_ATTACHMENTS_PER_TM_TICKET,
+  MILLER_NOTICE_CATEGORY_LABELS,
   PUNCH_CATEGORY_LABELS,
   packetTypeProblem,
   RFI_CATEGORY_LABELS,
@@ -180,6 +181,15 @@ const HOLDERS = {
       "office's or carrier's receipt for the mailing, or a return receipt, tracking record or the " +
       "returned envelope. Keep a photo or scan of it here with the signed proof, so the whole record " +
       "is in one place if you record a lien. Files are private to your company.",
+  },
+  millerNotice: {
+    labels: MILLER_NOTICE_CATEGORY_LABELS,
+    limit: { max: MAX_ATTACHMENTS_PER_NOTICE, noun: "notice" },
+    intro:
+      "The Miller Act asks for notice by a means that gives written, third-party verification of " +
+      "delivery (40 U.S.C. § 3133(b)(2)(A)), and that proof is what the surety asks for first. Keep " +
+      "the mailing receipt, the return receipt or carrier's delivery record, or the process " +
+      "server's proof here with a copy of the notice as sent. Files are private to your company.",
   },
   rfi: {
     labels: RFI_CATEGORY_LABELS,

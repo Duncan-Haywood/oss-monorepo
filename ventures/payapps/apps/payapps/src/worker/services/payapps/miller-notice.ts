@@ -31,6 +31,7 @@ import { badRequest, notFound } from "../../lib/errors";
 import { assertLienWaivers, orgPlan } from "../billing";
 import { loadBundle } from "./bundle";
 import { isoDay, toCashInput } from "./cash";
+import { millerNoticeFileCounts, purgeMillerNoticeFiles } from "./miller-notice-files";
 import { fieldErrors, orgName } from "./waivers";
 
 function noticeDto(): NoticeFormDto {
@@ -79,7 +80,10 @@ export async function millerNoticeOverview(
   const dates = isCalendarDate(p.lastFurnishedOn)
     ? millerDates(p.lastFurnishedOn, p.millerTier ?? null)
     : null;
-  const sends = await loadSends(ctx, orgId, projectId);
+  const [sends, counts] = await Promise.all([
+    loadSends(ctx, orgId, projectId),
+    millerNoticeFileCounts(ctx, orgId, projectId),
+  ]);
   const dueOn = dates?.noticeDueOn ?? null;
   return {
     enabled: plan.lienWaivers,
@@ -90,7 +94,7 @@ export async function millerNoticeOverview(
     retainageHeldCents: cash.retainageHeldCents,
     lastFurnishedOn: p.lastFurnishedOn ?? null,
     noticeDueOn: dueOn,
-    sends: sends.map((r) => sendDto(r, dueOn)),
+    sends: sends.map((r) => sendDto(r, dueOn, counts.get(r.id) ?? 0)),
     methods: MILLER_SERVICE_METHODS.map((id) => ({ id, label: MILLER_SERVICE_METHOD_LABELS[id] })),
     givenOn: millerNoticeGivenOn(sends, dueOn),
   };
@@ -129,7 +133,11 @@ function loadSends(ctx: AppContext, orgId: string, projectId: string) {
     .all();
 }
 
-export function sendDto(r: SendRow, noticeDueOn: string | null): MillerNoticeSendDto {
+export function sendDto(
+  r: SendRow,
+  noticeDueOn: string | null,
+  fileCount = 0,
+): MillerNoticeSendDto {
   const t = millerNoticeTiming(r, noticeDueOn);
   return {
     id: r.id,
@@ -142,6 +150,7 @@ export function sendDto(r: SendRow, noticeDueOn: string | null): MillerNoticeSen
     givenOn: t.givenOn,
     onTime: t.onTime,
     timing: t.text,
+    fileCount,
   };
 }
 
@@ -240,14 +249,18 @@ export async function setMillerNoticeDelivered(
     .update(millerNoticeSends)
     .set({ deliveredOn })
     .where(and(eq(millerNoticeSends.id, sendId), eq(millerNoticeSends.orgId, orgId)));
+  const counts = await millerNoticeFileCounts(ctx, orgId, projectId);
   return {
-    send: sendDto(next, job.dueOn),
+    send: sendDto(next, job.dueOn, counts.get(sendId) ?? 0),
     isSample: job.isSample,
     changed: (r.deliveredOn ?? null) !== deliveredOn,
   };
 }
 
-/** Delete a record (the job may since have been unmarked federal, so only the job must exist). */
+/**
+ * Delete a record and the files kept with it (the job may since have been unmarked federal, so only
+ * the job must exist).
+ */
 export async function deleteMillerNoticeSend(
   ctx: AppContext,
   orgId: string,
@@ -261,6 +274,8 @@ export async function deleteMillerNoticeSend(
     .from(projects)
     .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
     .get();
+  // The objects first: the rows cascade with the record, the objects would not.
+  await purgeMillerNoticeFiles(ctx, orgId, sendId);
   await ctx.db
     .delete(millerNoticeSends)
     .where(and(eq(millerNoticeSends.id, sendId), eq(millerNoticeSends.orgId, orgId)));

@@ -105,6 +105,12 @@ import {
   setMillerNoticeDelivered,
 } from "../../services/payapps/miller-notice";
 import {
+  addMillerNoticeFile,
+  deleteMillerNoticeFile,
+  getMillerNoticeFile,
+  listMillerNoticeFiles,
+} from "../../services/payapps/miller-notice-files";
+import {
   addNoticeFile,
   deleteNoticeFile,
   getNoticeFile,
@@ -646,6 +652,66 @@ routes.delete("/:projectId/notices/miller/sends/:sendId", editor, async (c) => {
   return c.json({ ok: true });
 });
 
+// Files kept with a Miller notice sent: the mailing receipt, the return receipt or carrier's
+// delivery record, the process server's proof (Crew and up to add or remove; any member lists and
+// downloads). The helpers they share with the California notice files are further down.
+routes.get("/:projectId/notices/miller/sends/:sendId/attachments", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  return c.json(await listMillerNoticeFiles(c.var.ctx, orgId, projectId, sendId));
+});
+
+routes.post("/:projectId/notices/miller/sends/:sendId/attachments", editor, async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const added = await addMillerNoticeFile(
+    c.var.ctx,
+    orgId,
+    projectId,
+    sendId,
+    await noticeUpload(c),
+    c.var.tenant.userId,
+  );
+  const p = await detail(c, projectId);
+  await log(c, p, [
+    {
+      action: "miller_notice_file_added",
+      subjectId: sendId,
+      data: { date: added.sentOn, fileName: added.file.fileName },
+    },
+  ]);
+  return c.json(added.file, 201);
+});
+
+routes.get("/:projectId/notices/miller/sends/:sendId/attachments/:attachmentId", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const id = c.req.param("attachmentId");
+  const { row, body } = await getMillerNoticeFile(c.var.ctx, orgId, projectId, sendId, id);
+  return noticeFileResponse(row, body);
+});
+
+routes.delete(
+  "/:projectId/notices/miller/sends/:sendId/attachments/:attachmentId",
+  editor,
+  async (c) => {
+    const { orgId, projectId, sendId } = noticeIds(c);
+    const { row, sentOn } = await deleteMillerNoticeFile(
+      c.var.ctx,
+      orgId,
+      projectId,
+      sendId,
+      c.req.param("attachmentId"),
+    );
+    const p = await detail(c, projectId);
+    await log(c, p, [
+      {
+        action: "miller_notice_file_deleted",
+        subjectId: sendId,
+        data: { date: sentOn, fileName: row.fileName },
+      },
+    ]);
+    return c.json({ ok: true });
+  },
+);
+
 // California preliminary notices given: the first-furnished date, each notice recorded as given,
 // and its § 8118 proof of notice declaration (Crew and up; editors record, anyone prints).
 routes.put(
@@ -943,14 +1009,10 @@ const noticeIds = (c: {
   sendId: c.req.param("sendId") ?? "",
 });
 
-routes.get("/:projectId/notices/ca/sends/:sendId/attachments", async (c) => {
-  const { orgId, projectId, sendId } = noticeIds(c);
-  return c.json(await listNoticeFiles(c.var.ctx, orgId, projectId, sendId));
-});
-
-routes.post("/:projectId/notices/ca/sends/:sendId/attachments", editor, async (c) => {
-  const { orgId, projectId, sendId } = noticeIds(c);
-  // Refuse an oversized body before buffering it.
+/** One file from a multipart body (field `file`, optional `category`), refused before buffering. */
+async function noticeUpload(c: {
+  req: { header: (k: string) => string | undefined; formData: () => Promise<FormData> };
+}): Promise<{ file: File; category: AttachmentCategory }> {
   const length = Number(c.req.header("Content-Length") ?? "0");
   if (length > MAX_UPLOAD_REQUEST_BYTES) throw badRequest("The file is larger than 15 MB");
   if (!(c.req.header("Content-Type") ?? "").startsWith("multipart/form-data")) {
@@ -963,12 +1025,38 @@ routes.post("/:projectId/notices/ca/sends/:sendId/attachments", editor, async (c
   if (!(ATTACHMENT_CATEGORIES as readonly string[]).includes(raw)) {
     throw badRequest(`category must be one of ${ATTACHMENT_CATEGORIES.join(", ")}`);
   }
+  return { file, category: raw as AttachmentCategory };
+}
+
+/** A kept file as a download: never rendered inline, never sniffed. */
+const noticeFileResponse = (
+  row: { contentType: string; sizeBytes: number; fileName: string },
+  body: ReadableStream,
+) =>
+  new Response(body, {
+    headers: {
+      "Content-Type": row.contentType,
+      "Content-Length": String(row.sizeBytes),
+      // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
+      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+
+routes.get("/:projectId/notices/ca/sends/:sendId/attachments", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  return c.json(await listNoticeFiles(c.var.ctx, orgId, projectId, sendId));
+});
+
+routes.post("/:projectId/notices/ca/sends/:sendId/attachments", editor, async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
   const added = await addNoticeFile(
     c.var.ctx,
     orgId,
     projectId,
     sendId,
-    { file, category: raw as AttachmentCategory },
+    await noticeUpload(c),
     c.var.tenant.userId,
   );
   const p = await detail(c, projectId);
@@ -986,16 +1074,7 @@ routes.get("/:projectId/notices/ca/sends/:sendId/attachments/:attachmentId", asy
   const { orgId, projectId, sendId } = noticeIds(c);
   const id = c.req.param("attachmentId");
   const { row, body } = await getNoticeFile(c.var.ctx, orgId, projectId, sendId, id);
-  return new Response(body, {
-    headers: {
-      "Content-Type": row.contentType,
-      "Content-Length": String(row.sizeBytes),
-      // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
-      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return noticeFileResponse(row, body);
 });
 
 routes.delete(

@@ -50,6 +50,8 @@ export const JOB_EVENT_ACTIONS = [
   "miller_notice_recorded",
   "miller_notice_delivered_set",
   "miller_notice_deleted",
+  "miller_notice_file_added",
+  "miller_notice_file_deleted",
   "tx_project_kind_set",
   "tx_retainage_dates_set",
   "tx_affidavit_filing_set",
@@ -418,6 +420,10 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
         : `${MILLER_NOTICE}: delivery date cleared`;
     case "miller_notice_deleted":
       return `${MILLER_NOTICE} sent${millerManner(d)}: record deleted`;
+    case "miller_notice_file_added":
+      return `${MILLER_NOTICE} sent ${d.date ?? ""}: file attached, ${d.fileName ?? ""}`;
+    case "miller_notice_file_deleted":
+      return `${MILLER_NOTICE} sent ${d.date ?? ""}: file removed, ${d.fileName ?? ""}`;
     case "tx_project_kind_set":
       return d.txProjectKind
         ? `Texas notices of claim tracked, as a ${d.txProjectKind === "residential" ? "residential construction project" : "project other than residential"}`
