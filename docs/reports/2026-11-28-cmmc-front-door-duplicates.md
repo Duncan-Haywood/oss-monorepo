@@ -1,3 +1,8 @@
+---
+kind: note
+date: 2026-11-28
+subjects: [cmmc, machine-shop-guides]
+---
 # CMMC front door: one topic, one site (2026-11-28)
 
 Bet #4 (CMMC Workspace) has two front doors on one domain, `marisstella.app`:

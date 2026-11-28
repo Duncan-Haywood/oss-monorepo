@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01E5sJKiqFjmyeKqhZqxiFwR",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T19:18:52Z",
+  "ended": "2026-11-28T19:26:59Z",
+  "wall_minutes": 8.37,
+  "tokens_in": 9424080,
+  "tokens_out": 32336,
+  "cost_usd": 3.7482,
+  "tool_calls": 75,
+  "task": "cmmc-front-door-duplicates: fold same-topic guide pages on /machine-shop-guides/ into the CMMC product site /cmmc/ (bet #4 front door)",
+  "projects": [
+    "machine-shop-guides",
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20205",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [
+    "curl to ecfr.gov, dodcio.defense.gov and fedramp.gov got proxy 403 (CONNECT tunnel failed); a FedRAMP-equivalency page idea was dropped for lack of fetchable sources"
+  ],
+  "integrity_issues": [
+    "the guides' copy of how-to-submit-sprs-score said a sole CAM's own role request cannot be approved and must go to PIEE; SPRS's access guide (fixtures/sprs/sprs-access-with-piee.txt) says PIEE activates it automatically. Fixed by redirecting to the quote-checked /cmmc/ copy."
+  ],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggests 'a page for a search its buyers make' on the least-worked front door but has no check that the topic is already on the bet's other front door; two parallel runs built how-to-submit-sprs-score on both sites the same day (PR #20053, PR #20062)."
+    },
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "matches PR titles by slug, so the same page slug under two different ventures' slugs ([sprs-submission] vs [how-to-submit-sprs-score]) was not flagged as a duplicate."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "portfolio/monetization/bets.md",
+      "why": "Every bet's ROADMAP had no free, ungated Next item (roadmap_claim --bets), and the router pointed at demand-side work. Instead of a new page, I consolidated duplicate pages that were splitting one search between two URLs.",
+      "did": "two redirects, content folded into the survivors, and a guard test",
+      "result": "local suites green; the SPRS calculator pair is left with a written plan"
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-11-28-cmmc-front-door-duplicates.md"
+  ],
+  "goal": null,
+  "notes": "Local verification: run_venture_tests.py machine-shop-guides cmmc -> 2 suites, 0 failed (cmmc-site 111 + machine-shop-guides 377 tests), site page checks ok (title/description length, llms-answers, faq-visible). No new post: the work is an SEO consolidation of existing pages, and the agent report covers what the next run needs. Two posts' links re-pointed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c4e71b58-9945-5f5e-a5de-e65014da8ec2",
+    "transcripts": 1,
+    "first": "2026-11-28T19:18:52Z",
+    "last": "2026-11-28T19:27:14Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 74,
+        "input": 142,
+        "output": 32336,
+        "thinking": 10675,
+        "cache_read": 9268024,
+        "cache_write_5m": 0,
+        "cache_write_1h": 155914,
+        "api_equivalent_usd": 3.7482,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 74,
+      "input": 142,
+      "output": 32336,
+      "thinking": 10675,
+      "cache_read": 9268024,
+      "cache_write_5m": 0,
+      "cache_write_1h": 155914,
+      "api_equivalent_usd": 3.7482,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 75,
+    "tools": {
+      "Bash": 71,
+      "Write": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.37,
+      "active_minutes": 8.37,
+      "model_minutes": 6.41,
+      "tool_minutes": 1.96,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "an SEO engineer comparing six pages, merging sourced copy, adding redirects and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 106.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
