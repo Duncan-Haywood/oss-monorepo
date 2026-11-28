@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01EhTJVMtGL2sp46urUdxAAc",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T20:55:55Z",
+  "ended": "2026-11-28T21:01:26Z",
+  "wall_minutes": 5.67,
+  "tokens_in": 5326557,
+  "tokens_out": 20881,
+  "cost_usd": 2.3205,
+  "tool_calls": 54,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20219",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Every in-repo bet's Next list (payapps 24 of 25, einvoice, cmmc, seller-books all) is gated on demand or a source. The fleet is far ahead of customers, so the 'free' pick is the one item left, and it is shared across parallel sessions."
+    },
+    {
+      "file": "docs/reports/2026-11-28-state-bond-claims-audit.md",
+      "issue": "It asks the next session 'with network access' to excerpt the missing statutes. Every legislature and legal-mirror host I probed (legis.iowa.gov, azleg.gov, flsenate.gov, malegislature.gov, ncleg.gov, law.cornell.edu, justia) returned 000/403, so that follow-up is not workable from cloud sessions."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Most PRs carry a new post. I extended the existing state-payment-bond-claims guide's PayApps paragraph instead, since the 2026-11-24 direction is to consolidate posts and the guide already describes California's rules correctly.",
+      "did": "One-clause guide edit, no new post",
+      "result": "Guide tests pass"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/state-payment-bond-claims.html (extended)"
+  ],
+  "goal": null,
+  "notes": "Verification: payapps vitest unit 171 files / 1698 passed, 4 skipped; pnpm typecheck exit 0; biome check clean on changed files; run_venture_tests pay-app-guides 453 ok plus site page checks.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3cb80771-bddd-53cb-933a-36184db57f4f",
+    "transcripts": 1,
+    "first": "2026-11-28T20:55:55Z",
+    "last": "2026-11-28T21:01:36Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 99,
+        "output": 20881,
+        "thinking": 4040,
+        "cache_read": 5219120,
+        "cache_write_5m": 0,
+        "cache_write_1h": 107338,
+        "api_equivalent_usd": 2.3205,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 99,
+      "output": 20881,
+      "thinking": 4040,
+      "cache_read": 5219120,
+      "cache_write_5m": 0,
+      "cache_write_1h": 107338,
+      "api_equivalent_usd": 2.3205,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 54,
+    "tools": {
+      "Bash": 52,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.67,
+      "active_minutes": 5.67,
+      "model_minutes": 3.9,
+      "tool_minutes": 1.77,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a developer reading CA Civ. Code 9200-9560, changing the rule engine, UI and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 172.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
