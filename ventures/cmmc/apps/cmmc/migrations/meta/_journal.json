@@ -169,6 +169,13 @@
       "when": 1795887838901,
       "tag": "0023_met_exception",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795889374335,
+      "tag": "0024_quality_objectives",
+      "breakpoints": true
     }
   ]
 }

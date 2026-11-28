@@ -181,6 +181,17 @@ those terms. The twelve-month default interval and the 30-day "due soon" window 
 9001 says only "planned intervals". AS9100D's additions to 9.3 (on-time delivery performance as an input, for
 one) are not covered separately; on-time delivery is suggested under process performance.
 
+## Quality objectives (`src/shared/quality-objectives.ts`)
+
+No source text is quoted. The module names ISO 9001:2015 clause 6.2 (quality objectives and planning to
+achieve them) and 9.3.2 c 2 (the review input it feeds) as pointers only; the field names (measure, target,
+owner, first month) are the app's own reading of what a shop records about an objective, not the standard's
+words. "Met" is arithmetic against the target the shop typed (at least, or at most); the app does not judge
+whether an objective is measurable or consistent with the quality policy, which is the shop's and its
+auditor's call. A month counts as missing only once it has ended, and a month with no result is reported as
+missing, never as met or missed. The example objectives (on-time delivery, returns in ppm, first article
+passed first time) are common machine-shop practice, not taken from the standard.
+
 ## Suppliers (`src/shared/suppliers.ts`)
 
 Read on 2026-11-26. ecfr.gov and acquisition.gov refused this environment that day, so the DFARS text came

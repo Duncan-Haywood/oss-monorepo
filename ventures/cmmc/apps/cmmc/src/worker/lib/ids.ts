@@ -30,7 +30,8 @@ export type IdPrefix =
   | "gau"
   | "gca"
   | "mrv"
-  | "mra";
+  | "mra"
+  | "qob";
 
 export function newId(prefix: IdPrefix): string {
   const bytes = new Uint8Array(20);

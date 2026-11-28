@@ -108,6 +108,12 @@ import {
 } from "@shared/personnel";
 import { QUALITY_STATUSES } from "@shared/quality";
 import {
+  isMonth,
+  OBJECTIVE_DIRECTIONS,
+  OBJECTIVE_SHORT_MAX,
+  OBJECTIVE_TEXT_MAX,
+} from "@shared/quality-objectives";
+import {
   POLICY_BODY_MAX,
   POLICY_TITLE_MAX,
   REVIEW_MONTHS,
@@ -289,6 +295,15 @@ import {
   unlinkEvidence,
   updateClause,
 } from "../../services/quality";
+import {
+  createObjective,
+  deleteObjective,
+  deleteResult,
+  objectiveList,
+  objectiveResultsCsv,
+  setResult,
+  updateObjective,
+} from "../../services/quality-objectives";
 import {
   allPolicyDocuments,
   approvePolicy,
@@ -2064,6 +2079,88 @@ routes.put(
 routes.delete("/reviews/:id", requireRole("editor"), async (c) => {
   const t = c.var.tenant;
   await deleteReview(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- quality objectives (ISO 9001 6.2) ----
+// The register and a result per month; the management review's "Quality objectives" input reads
+// them. An objective with results is retired, not deleted.
+const month = z.string().refine(isMonth, "Use YYYY-MM");
+const objectiveBody = z.object({
+  title: z.string().trim().min(1).max(OBJECTIVE_SHORT_MAX),
+  measure: z.string().trim().min(1).max(OBJECTIVE_TEXT_MAX),
+  unit: text(40),
+  direction: z.enum(OBJECTIVE_DIRECTIONS),
+  target: z.number().finite().gte(-1e12).lte(1e12),
+  owner: text(OBJECTIVE_SHORT_MAX),
+  startMonth: month,
+  retiredOn: date.nullable().optional(),
+});
+
+routes.get("/quality-objectives", async (c) =>
+  c.json(await objectiveList(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/quality-objectives/export.csv", async (c) => {
+  const csv = await objectiveResultsCsv(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="quality-objectives.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post(
+  "/quality-objectives",
+  requireRole("editor"),
+  validate("json", objectiveBody),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(await createObjective(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+  },
+);
+routes.patch(
+  "/quality-objectives/:id",
+  requireRole("editor"),
+  validate("json", objectiveBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateObjective(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.put(
+  "/quality-objectives/:id/results/:month",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      value: z.number().finite().gte(-1e12).lte(1e12),
+      note: text(OBJECTIVE_TEXT_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json");
+    return c.json(
+      await setResult(c.var.ctx, t.orgId, t.userId, c.req.param("id"), {
+        month: c.req.param("month"),
+        value: body.value,
+        note: body.note ?? "",
+      }),
+    );
+  },
+);
+routes.delete("/quality-objectives/:id/results/:month", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(
+    await deleteResult(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.param("month")),
+  );
+});
+routes.delete("/quality-objectives/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteObjective(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
   return c.json({ ok: true });
 });
 

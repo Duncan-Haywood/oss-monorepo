@@ -44,6 +44,7 @@ const empty: FactsInput = {
   calibrations: [],
   suppliers: [],
   incidents: [],
+  objectives: [],
 };
 
 const ca = (over: Partial<FactsInput["correctiveActions"][number]> = {}) => ({

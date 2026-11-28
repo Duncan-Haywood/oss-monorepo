@@ -15,6 +15,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { ObjectivesCard } from "./Objectives";
 
 export interface ReviewItem {
   id: string;
@@ -130,9 +131,10 @@ export function ReviewsView({
         <p className="mb-3 text-sm text-stone-700">
           Once a year or so, the owner and whoever runs quality look at how the system is doing and
           write down what they decided. A review here starts with the figures for its period already
-          filled in from your corrective actions, audits, gauges, suppliers and incidents, and with
-          the last review's open actions. You add what the records cannot say (objectives, on-time
-          delivery, resources), the decisions and who does what by when, then download the minutes.
+          filled in from your corrective actions, audits, gauges, suppliers, incidents and the
+          quality objectives below, and with the last review's open actions. You add what the
+          records cannot say (changes, resources, improvement ideas), the decisions and who does
+          what by when, then download the minutes.
         </p>
         {att && (
           <p
@@ -233,6 +235,7 @@ export function ReviewsView({
             />
           );
         })()}
+      <ObjectivesCard orgId={orgId} canRecord={canRecord} />
     </div>
   );
 }
