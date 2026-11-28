@@ -106,14 +106,13 @@ export function primaryCta(ctx: RenderContext, cls = "btn btn-primary"): Html {
     : html`<a class="${cls}" href="${href(ctx, "/early-access")}">Request early access</a>`;
 }
 
+/** The first sentence of AI_OFF, where the page around it already says what the rule reader does. */
+export const AI_OFF_SHORT =
+  "Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet.";
 /** Said wherever the site describes AI reading, while the hosted app has it switched off. */
-export const AI_OFF =
-  "Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.";
+export const AI_OFF = `${AI_OFF_SHORT} Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.`;
 const INBOUND_OFF =
   "RFQs by email to a shop address are not switched on in the hosted app yet: upload the files instead.";
-
-const aiNote = (ctx: RenderContext): Html | "" =>
-  ctx.launch.aiReading ? "" : html`<p class="fineprint">${AI_OFF}</p>`;
 
 /** Free-plan line under a call to action. */
 function freePlanLine(ctx: RenderContext): string {
@@ -479,7 +478,9 @@ export function howItWorksPage(ctx: RenderContext): Html {
       BRK-1001 Rev B". Each value it takes is shown next to the line it came from, and is kept only if that
       line is really in the RFQ. It stays unconfirmed until your estimator confirms the part. A value it
       can't find is left blank for your estimator, and a price that needs it shows a blocking issue
-      instead of a guess.</p>${aiNote(ctx)}`,
+      instead of a guess.</p>
+      <p class="fineprint">${AI_OFF_SHORT} When it is, a second, separate pass checks every value
+      against the drawing as well.</p>`,
           },
         ]),
     {
