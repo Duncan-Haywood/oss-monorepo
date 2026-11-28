@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01E5sJKkrwW2K5evdKzTXTxf",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T19:18:45Z",
+  "ended": "2026-11-28T19:28:39Z",
+  "wall_minutes": 10.06,
+  "tokens_in": 12940131,
+  "tokens_out": 43521,
+  "cost_usd": 4.8907,
+  "tool_calls": 88,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20206",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets said no bet had a free ungated item (payapps 25 Next, all demand-gated); picking work meant reading two ROADMAPs before falling back to its front-door hint for bet #4."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "www.ecfr.gov, govinfo.gov and federalregister.gov all 403 at the proxy this session, though earlier runs read eCFR on 2026-11-28; worked from already-pinned quotes instead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took bet #4's front door rather than bet #1: every payapps and einvoice Next item waits on demand, an owner step or a source.",
+      "did": "A free CRM reader page that runs the paid app's own parser, linked to the Level 2 Providers feature.",
+      "result": "Shipped; tests and a Chromium run pass."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-25-nist-800-171-ssp-template-for-small-shops.md (extended: 'Reading the provider's matrix before you sign')"
+  ],
+  "goal": null,
+  "notes": "cmmc-site tests 117/117; platform/pages/cmmc-site.test.mjs 5/5; biome clean; Chromium at 390px: example and .xlsx upload render, CSV 111 rows, no errors. venture-preflight run in background (see PR).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "22292529-2fd2-5e8a-9b89-ea30d6a7b5a4",
+    "transcripts": 1,
+    "first": "2026-11-28T19:18:45Z",
+    "last": "2026-11-28T19:28:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 86,
+        "input": 167,
+        "output": 43521,
+        "thinking": 9086,
+        "cache_read": 12756428,
+        "cache_write_5m": 0,
+        "cache_write_1h": 183536,
+        "api_equivalent_usd": 4.8907,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 86,
+      "input": 167,
+      "output": 43521,
+      "thinking": 9086,
+      "cache_read": 12756428,
+      "cache_write_5m": 0,
+      "cache_write_1h": 183536,
+      "api_equivalent_usd": 4.8907,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 88,
+    "tools": {
+      "Bash": 80,
+      "Write": 4,
+      "Read": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.06,
+      "active_minutes": 10.06,
+      "model_minutes": 8.02,
+      "tool_minutes": 2.04,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "page, reader port and tests by a mid-level web developer familiar with CMMC",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 204.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
