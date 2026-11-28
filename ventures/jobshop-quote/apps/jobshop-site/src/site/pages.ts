@@ -3437,7 +3437,9 @@ export function faiGuidePage(ctx: RenderContext): Html {
     charge as an extra with a lot amount. The app then charges it once for the line, spreads it across
     each quantity break, and prints the per-part prices. The prices in the table are the ones the app gives
     for the same inputs, checked by a test in its code. Once the RFQ's drawing PDF is in, the RFQ page
-    also has a "First article list" download: a draft of Form 3's characteristic list read from the
+    also has a "First article list" download (all of the
+    <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first article tools</a>
+    on one page): a draft of Form 3's characteristic list read from the
     drawing's text (toleranced dimensions with their limits, geometric tolerances, threads, finishes,
     numbered notes, material and finish), numbered so the numbers can be the balloon numbers. It is a
     draft to check against the drawing: a dimension with no text on the PDF, or a scanned drawing,
@@ -3452,7 +3454,13 @@ export function faiGuidePage(ctx: RenderContext): Html {
     characteristic lose their balloon; the other numbers stay put. On a drawing whose border prints its zone letters and
     numbers as text, each row's zone (C4) is read from the border into Form 3's Reference Location,
     ASME and ISO layouts alike; a border it cannot read leaves the zone blank for you.
-    ${SITE_NAME} does not fill in Forms 1 and 2. The
+    "Forms 1 and 2" drafts the other two forms: Form 1 from the
+    RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
+    list of every material, special process and functional test the drawing's text calls up (an
+    anodize per MIL-A-8625 in the finish block, a penetrant inspection in note 2), each with the
+    specification and type or class written beside it, and a flag where the drawing names no
+    specification. The serial number, your supplier code, certificate numbers and signatures are left
+    for you: the records cannot know them. The
     <a class="link" href="${href(ctx, "/rfq-review-checklist")}">RFQ review checklist</a> has the question
     to ask before you price: is a first article required, and to which standard?</p>
     <p class="fineprint">This page explains a common estimating approach and summarises a published

@@ -10,6 +10,7 @@ import {
   calibrationDueDates,
   calState,
   checkGauges,
+  correctiveActionFromCalibration,
   type GaugeKind,
   type GaugeLike,
   type GaugeOwner,
@@ -25,11 +26,12 @@ import {
 } from "@shared/calibration";
 import { and, asc, count, desc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { evidence, gauge, gaugeCalibration } from "../../db/schema";
+import { correctiveAction, evidence, gauge, gaugeCalibration } from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { audit } from "../audit";
 import { assertQualityPlan } from "../billing";
+import { insertCorrectiveAction } from "../internal-audits";
 
 export type GaugeRow = typeof gauge.$inferSelect;
 export type CalibrationRow = typeof gaugeCalibration.$inferSelect;
@@ -374,6 +376,30 @@ export async function recordCalibration(
   return { gauge: await getGauge(ctx, orgId, id), history: await gaugeHistory(ctx, orgId, id) };
 }
 
+async function outOfTolerance(
+  ctx: AppContext,
+  orgId: string,
+  gaugeId: string,
+  calibrationId: string,
+  what: string,
+) {
+  const cal = await ctx.db
+    .select()
+    .from(gaugeCalibration)
+    .where(
+      and(
+        eq(gaugeCalibration.id, calibrationId),
+        eq(gaugeCalibration.gaugeId, gaugeId),
+        eq(gaugeCalibration.orgId, orgId),
+      ),
+    )
+    .get();
+  if (!cal) throw notFound("Calibration");
+  if (cal.asFound !== "out_of_tolerance")
+    throw conflict(`Only a calibration found out of tolerance ${what}.`);
+  return cal;
+}
+
 /**
  * The impact record of an out-of-tolerance result: what was measured with the gauge since its last
  * good calibration, whether parts were affected, and the corrective action raised, if any.
@@ -388,20 +414,7 @@ export async function recordImpact(
 ) {
   await assertQualityPlan(ctx, orgId);
   await getGauge(ctx, orgId, gaugeId);
-  const cal = await ctx.db
-    .select()
-    .from(gaugeCalibration)
-    .where(
-      and(
-        eq(gaugeCalibration.id, calibrationId),
-        eq(gaugeCalibration.gaugeId, gaugeId),
-        eq(gaugeCalibration.orgId, orgId),
-      ),
-    )
-    .get();
-  if (!cal) throw notFound("Calibration");
-  if (cal.asFound !== "out_of_tolerance")
-    throw conflict("Only a calibration found out of tolerance needs an impact record.");
+  const cal = await outOfTolerance(ctx, orgId, gaugeId, calibrationId, "needs an impact record");
   const impact = input.impact.trim();
   if (!impact) throw badRequest("Say what was checked and what was found.");
   await ctx.db
@@ -414,4 +427,57 @@ export async function recordImpact(
     .where(and(eq(gaugeCalibration.id, calibrationId), eq(gaugeCalibration.orgId, orgId)));
   await record(ctx, orgId, actorUserId, "impact", gaugeId);
   return gaugeHistory(ctx, orgId, gaugeId);
+}
+
+/**
+ * "Raise a corrective action" on an out-of-tolerance result: opens CA-nnnn in the corrective-action
+ * log (clause 10.2), drafted from the gauge and the calibration, raised on the calibration's date,
+ * and writes its number on the calibration. One open link per result: a second press while the
+ * linked action still exists is refused; if that action was deleted, a new one can be raised.
+ */
+export async function raiseCorrectiveAction(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  gaugeId: string,
+  calibrationId: string,
+  input: { ownerUserId?: string | null; dueOn?: string | null },
+) {
+  await assertQualityPlan(ctx, orgId);
+  const g = await getGauge(ctx, orgId, gaugeId);
+  const cal = await outOfTolerance(ctx, orgId, gaugeId, calibrationId, "opens a corrective action");
+  if (cal.correctiveActionRef) {
+    const linked = await ctx.db
+      .select({ id: correctiveAction.id })
+      .from(correctiveAction)
+      .where(
+        and(eq(correctiveAction.orgId, orgId), eq(correctiveAction.ref, cal.correctiveActionRef)),
+      )
+      .get();
+    if (linked) throw conflict(`This result already has ${cal.correctiveActionRef}.`);
+  }
+  const draft = correctiveActionFromCalibration({
+    tag: g.tag,
+    description: g.description,
+    calibratedOn: cal.calibratedOn,
+    performedBy: cal.performedBy,
+    asLeft: cal.asLeft,
+    readings: cal.readings,
+    certificateNo: cal.certificateNo,
+    impact: cal.impact,
+  });
+  const ca = await insertCorrectiveAction(ctx, orgId, actorUserId, {
+    source: "process",
+    clauseId: "iso9001-7.1.5",
+    ...draft,
+    raisedOn: cal.calibratedOn,
+    ownerUserId: input.ownerUserId ?? null,
+    dueOn: input.dueOn ?? null,
+  });
+  await ctx.db
+    .update(gaugeCalibration)
+    .set({ correctiveActionRef: ca.ref })
+    .where(and(eq(gaugeCalibration.id, calibrationId), eq(gaugeCalibration.orgId, orgId)));
+  await record(ctx, orgId, actorUserId, "corrective_action", gaugeId);
+  return { correctiveAction: ca, history: await gaugeHistory(ctx, orgId, gaugeId) };
 }

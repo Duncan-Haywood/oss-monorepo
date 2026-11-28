@@ -538,6 +538,19 @@ export async function createCorrectiveAction(
 }
 
 /**
+ * Opens a corrective action from another record (an out-of-tolerance calibration): the caller checks
+ * the plan and writes the link back. Not tied to an audit finding.
+ */
+export function insertCorrectiveAction(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  input: CaInput,
+) {
+  return insertCa(ctx, orgId, actorUserId, input, null);
+}
+
+/**
  * Opens a corrective action from an audit finding: the source, clause and nonconformity come from
  * the finding, raised on the audit's date. One action per finding.
  */

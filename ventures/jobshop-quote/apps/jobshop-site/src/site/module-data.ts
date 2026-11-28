@@ -395,6 +395,47 @@ export const MODULES: readonly ModuleData[] = [
     },
   },
   {
+    id: "first-article",
+    path: "/first-article-inspection-software",
+    label: "First article inspection (AS9102 Form 3)",
+    title: "First article inspection software: AS9102 Form 3",
+    description:
+      "Draft the AS9102 Form 3 characteristic list from the drawing PDF, balloon a copy of the drawing to match, and judge each result against its limits.",
+    h1: "The AS9102 characteristic list and ballooned drawing, drafted from the PDF",
+    intro:
+      "For shops that owe a first article inspection report on aerospace and defense orders. Listing and numbering every characteristic on the drawing is the slow step, and judging a hundred rows of results by eye is the next one. The app drafts the list from the drawing's own text, balloons a copy to match, and checks each reading against its limits, for your inspector to correct and sign off.",
+    does: [
+      "A draft Form 3 characteristic list as a CSV from a drawing PDF with text: toleranced dimensions with their lower and upper limits, geometric tolerances, threads, surface finish, each numbered note and the material and finish lines, numbered in reading order",
+      '"4X" and "2 PL" repeats listed as 4.1 to 4.4; the general tolerance block shown in the header and never applied to a bare number',
+      "A ballooned copy of the drawing PDF, each balloon's number the CSV row's number, placed beside the callout from the PDF's own text; the original drawing's content is kept and the balloons are added over it",
+      "The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none",
+      "An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand",
+      "Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row",
+    ],
+    limits: [
+      "It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts",
+      "Scanned drawings with no text layer, and encrypted PDFs, are refused: there is no OCR yet",
+      "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place, and balloons have no leader lines to far-off features yet",
+      "Forms 1 and 2 are not drafted yet, and results are recorded for one part per sheet",
+    ],
+    guides: [
+      {
+        label: "How to quote first article inspection (AS9102)",
+        path: "/how-to-quote-first-article-inspection",
+      },
+      { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
+      { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
+      {
+        label: "Packing slips and certificates of conformance",
+        path: "/certificate-of-conformance-software",
+      },
+    ],
+    faq: {
+      q: "Does it write the whole AS9102 report for me?",
+      a: "No. It drafts the Form 3 characteristic list and the ballooned drawing from the drawing's text and judges the results you type against their limits; your inspector checks every row against the drawing and signs the report.",
+    },
+  },
+  {
     id: "quickbooks-import",
     path: "/quickbooks-invoices-from-quotes",
     label: "QuickBooks invoices from quotes",

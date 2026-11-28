@@ -15,6 +15,7 @@ import {
   type CmmcLevel,
   CONTROLS,
   type ControlState,
+  exceptionAllowed,
   FAMILIES,
   type FamilyCode,
   LEVEL2_BASELINE,
@@ -291,7 +292,8 @@ export function renderSsp(input: SspInput): string {
       out.push(
         `- DoD Assessment Methodology point value: ${c.weight === 0 ? "none (no score without an SSP)" : c.weight}`,
       );
-    const exception = level === 2 ? recordedException(states.get(c.id)) : null;
+    const exception =
+      level === 2 && exceptionAllowed(c.nistIds) ? recordedException(states.get(c.id)) : null;
     if (exception) {
       const unmet = objectivesNotMet(states.get(c.id));
       out.push(

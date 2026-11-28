@@ -192,7 +192,7 @@ const sprsFaq = [
   },
   {
     q: "What about a machine that cannot meet a requirement, like an old CNC controller?",
-    a: "32 CFR 170.24(b)(1) assesses two cases as met at Level 2: an enduring exception, where full compliance is not feasible (test equipment, a controller on a vendor-locked OS), described with its mitigations in the system security plan; and a temporary deficiency after implementation, addressed in an operational plan of action. The CMMC Workspace records either on an implemented requirement, with its description, and prints both in the SSP. Level 1 has no such exception.",
+    a: "32 CFR 170.24(b)(1) assesses two cases as met at Level 2: an enduring exception, where full compliance is not feasible (test equipment, a controller on a vendor-locked OS), described with its mitigations in the system security plan; and a temporary deficiency after implementation, addressed in an operational plan of action. The CMMC Workspace records either on an implemented requirement, with its description, and prints both in the SSP. Neither can cover 3.12.4, the SSP itself: an exception has to be described in the SSP, and without an up to date SSP no assessment can be completed. Level 1 has no such exception.",
   },
   {
     q: "Is this score official?",

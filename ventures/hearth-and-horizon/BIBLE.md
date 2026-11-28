@@ -368,6 +368,16 @@ alike. *The Letter in the Wall* (For Other Minds, 2026) and *Ten Percent*
    climax gave 468 + 930 of a 1,253 morning); and when a scene says dark
    or light at a clock time, compute sunrise or sunset for that place and
    date.
+   The sixth pass (19 slips in 8 stories,
+   `docs/reports/hearth-and-horizon-revision-2026-11-28.md`) adds three:
+   when a scene acts out one trial (a crowd counting tosses aloud, the
+   hot trays steaming), count it against the payout row or the subset the
+   note gives it (five tails then a King is the sixth row, not the fifth);
+   "the first working day" of a year in Scotland falls after
+   the 1 and 2 January holidays, so check the calendar before saying it;
+   and a paragraph that steps back in time (last month's call told after
+   today's scene) needs the past perfect, or its dates land in the wrong
+   month.
 9. Render audio (`render_audio.py`), regenerate (`node generate.mjs`), and run
    `node --test`. Audio size is checked first (`prompts/creative/prompt-0.md`).
 

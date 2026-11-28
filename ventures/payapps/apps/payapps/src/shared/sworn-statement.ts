@@ -424,3 +424,65 @@ export interface SwornCopyDto {
 export interface SwornCopyDetailDto extends SwornCopyDto {
   statement: SwornStatement;
 }
+
+/**
+ * This statement against the last one given on the job. Amounts paid to date and earned to date
+ * (paid + owing + retainage) only go up from one draw to the next, and a party listed once stays
+ * listed: an owner, lender or title company reads the statements side by side, and a party that
+ * drops off or a paid figure that falls is the first thing they ask about. Own forces is left out
+ * (its figures are the contractor's own). Parties are matched by name, ignoring case and spacing;
+ * several rows for one party are added together.
+ */
+export function compareWithPrevious(
+  current: Pick<SwornStatement, "rows" | "statementDate">,
+  previous: Pick<SwornStatement, "rows" | "statementDate" | "payApp">,
+): SwornIssue[] {
+  const issues: SwornIssue[] = [];
+  const label = `the statement given ${previous.statementDate}${previous.payApp ? ` (${previous.payApp})` : ""}`;
+  const byParty = (rows: readonly SwornRow[]) => {
+    const m = new Map<string, { name: string; paid: number; earned: number }>();
+    for (const r of rows) {
+      const k = norm(r.name);
+      if (!k || isOwnForces(r.name)) continue;
+      const e = m.get(k) ?? { name: r.name.trim(), paid: 0, earned: 0 };
+      e.paid += r.paidCents;
+      e.earned += r.paidCents + r.owingCents + r.retainageCents;
+      m.set(k, e);
+    }
+    return m;
+  };
+  if (current.statementDate && current.statementDate < previous.statementDate) {
+    issues.push({
+      level: "warning",
+      where: "Statement date",
+      message: `Dated before ${label}. Check the date, or whether this is meant to replace that one`,
+    });
+  }
+  const now = byParty(current.rows);
+  for (const [k, was] of byParty(previous.rows)) {
+    const is = now.get(k);
+    if (!is) {
+      issues.push({
+        level: "warning",
+        where: was.name,
+        message: `On ${label} but not on this one. Keep a party listed with what it has been paid even when nothing more is owed; one that drops off between statements will be asked about`,
+      });
+      continue;
+    }
+    if (is.paid < was.paid) {
+      issues.push({
+        level: "warning",
+        where: was.name,
+        message: `Already paid is ${formatCents(is.paid)}, less than the ${formatCents(was.paid)} on ${label}. Paid to date only goes up; check the figure, or explain a refund or back-charge with the statement`,
+      });
+    }
+    if (is.earned < was.earned) {
+      issues.push({
+        level: "warning",
+        where: was.name,
+        message: `Paid, owing and retainage come to ${formatCents(is.earned)}, less than the ${formatCents(was.earned)} on ${label}. Work billed last time is still earned; an amount owing then is paid or still owing now`,
+      });
+    }
+  }
+  return issues;
+}

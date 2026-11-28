@@ -860,7 +860,16 @@ function CalibrationEntry({
     mutationFn: () =>
       api(`/api/orgs/${orgId}/gauges/${gaugeId}/calibrations/${c.id}/impact`, {
         method: "PUT",
-        json: { impact, correctiveActionRef: caRef },
+        // A linked action (raised from here, or typed earlier) is kept: the field is hidden then.
+        json: c.correctiveActionRef ? { impact } : { impact, correctiveActionRef: caRef },
+      }),
+    onSuccess: onChanged,
+  });
+  const raise = useMutation({
+    mutationFn: () =>
+      api(`/api/orgs/${orgId}/gauges/${gaugeId}/calibrations/${c.id}/corrective-action`, {
+        method: "POST",
+        json: {},
       }),
     onSuccess: onChanged,
   });
@@ -895,7 +904,27 @@ function CalibrationEntry({
       {out && c.impact && (
         <div className="mt-1 text-xs text-stone-700">
           Impact ({c.impactOn}): {c.impact}
-          {c.correctiveActionRef && ` Corrective action ${c.correctiveActionRef}.`}
+        </div>
+      )}
+      {out && c.correctiveActionRef && (
+        <div className="mt-1 text-xs text-stone-700">
+          Corrective action {c.correctiveActionRef} (the log on the Audits tab).
+        </div>
+      )}
+      {out && !c.correctiveActionRef && canRecord && (
+        <div className="mt-2">
+          <button
+            type="button"
+            className={btnGhostCls}
+            disabled={raise.isPending}
+            onClick={() => raise.mutate()}
+          >
+            Raise a corrective action
+          </button>
+          <span className="ml-2 text-xs text-stone-600">
+            Opens the next CA number in the log, filled in from this result.
+          </span>
+          <ErrorText error={raise.error} />
         </div>
       )}
       {out && !c.impact && canRecord && (
@@ -915,9 +944,15 @@ function CalibrationEntry({
               onChange={(e) => setImpact(e.target.value)}
             />
           </Field>
-          <Field label="Corrective action (optional)">
-            <input className={inputCls} value={caRef} onChange={(e) => setCaRef(e.target.value)} />
-          </Field>
+          {!c.correctiveActionRef && (
+            <Field label="Corrective action number, if raised elsewhere (optional)">
+              <input
+                className={inputCls}
+                value={caRef}
+                onChange={(e) => setCaRef(e.target.value)}
+              />
+            </Field>
+          )}
           <button type="submit" className={btnGhostCls} disabled={save.isPending}>
             Save impact
           </button>

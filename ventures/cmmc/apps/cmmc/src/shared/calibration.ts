@@ -444,3 +444,33 @@ export function calibrationDueDates(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([due, gauges]) => ({ due, gauges }));
 }
+
+/** The gauge and calibration fields a corrective action is drafted from. */
+export interface OutOfToleranceSource {
+  tag: string;
+  description: string;
+  calibratedOn: string;
+  performedBy: string;
+  asLeft: AsLeft;
+  readings: string;
+  certificateNo: string;
+  impact: string;
+}
+
+/**
+ * The corrective action an out-of-tolerance calibration opens (ISO 9001 7.1.5.2 asks what was done
+ * about results measured with it; 10.2 asks why it drifted): the nonconformity says which gauge, when,
+ * who found it and what was done with the gauge; the impact record, if written, is the containment.
+ * The root cause and the action are left to the person who owns it.
+ */
+export function correctiveActionFromCalibration(s: OutOfToleranceSource): {
+  nonconformity: string;
+  containment: string;
+} {
+  const cert = s.certificateNo.trim() ? `, certificate ${s.certificateNo.trim()}` : "";
+  const lines = [
+    `Gauge ${s.tag} (${s.description}) found out of tolerance at calibration on ${s.calibratedOn} by ${s.performedBy}${cert}. As left: ${AS_LEFT_LABEL[s.asLeft].toLowerCase()}.`,
+  ];
+  if (s.readings.trim()) lines.push(`Readings: ${s.readings.trim()}`);
+  return { nonconformity: lines.join("\n"), containment: s.impact.trim() };
+}
