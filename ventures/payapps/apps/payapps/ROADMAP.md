@@ -2872,6 +2872,26 @@ nothing to copy. No customers yet. Paid plans are dark
   New Mexico (403), Georgia, Tennessee, Arkansas and Mississippi (vendor sites, 403); Vermont has no
   bond claim statute found.
 
+- Public jobs, part 2 (2026-11-28, Crew and up, miller-notice-log): a log of the Miller Act 90-day
+  notices sent, under the notice draft on a federal job. Each notice is recorded with the prime's name
+  and address, how it went (certified or registered mail, a courier that records delivery, served the
+  way a summons is served under § 3133(b)(2)(B), or "another way", which is flagged), the mail or
+  tracking number, the amount claimed, and its delivery date once the receipt is back (PATCH later).
+  PayApps counts a notice as given the day it was delivered (or served), not mailed: § 3133(b)(2) asks
+  for notice "within 90 days" verified by a third party and says nothing that makes mailing enough
+  (`src/shared/miller-log.ts`, `millerNoticeTiming`, worked in `src/shared/miller-log.test.ts`). Once a
+  notice by a named method is delivered on or before the notice's due date, `lienDeadline`
+  (`millerNotices`, loaded in `loadBundle` for federal jobs only) moves the job's date on to the
+  one-year suit limit, so the job page, the cash page and the weekly email stop asking for the notice;
+  a late or undelivered one keeps the notice date, and the log calls a late one late. Recording,
+  the delivery date and deleting land in the job history. Table `miller_notice_sends` (migration
+  0098); endpoints `POST/PATCH/DELETE .../notices/miller/sends[/:id]`, editors only, the job must be
+  federal to record (`test/worker/miller-notice-log.test.ts`: plan gate, federal check, dates on
+  delivery, the suit date and the cash page, a late notice, history text, delete, viewer 403, tenant
+  isolation). The Miller Act guide (`ventures/pay-app-guides/miller-act-payment-bond-claims.html`)
+  gained a "keep the proof of delivery" item. Why: the 90-day notice is the step a second-tier sub
+  most often misses, and the proof that it arrived in time is what a surety asks for first. Not done:
+  files (the scanned receipt) attached to a notice, as California's notices have.
 - Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
   `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
   (every step's day count, start day, who gives it, recipient and citation; every note). One date was
@@ -3213,8 +3233,9 @@ nothing to copy. No customers yet. Paid plans are dark
   job history): a rate sheet copied from another job or a company default, a daily report's crew
   started as a ticket and a remote signature by email link, if contractors ask
 - Public jobs, part 2 (part 1 done 2026-11-27: the owner on the job, Miller Act dates, the 16-state
-  retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27): a log of
-  Miller notices sent with the proof of delivery, if contractors use the draft; state bond claims
+  retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27; the log
+  of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log): the scanned
+  receipt attached to a logged Miller notice, if contractors use the log; state bond claims
   part 2 (part 1, eight states on the job page, and the next bond date on the cash page and weekly
   email 45 days ahead, done 2026-11-27; MA, MI, MN, NV and OR added 2026-11-27, part 2d);
   California's stop payment notice and bond claim done 2026-11-28 (dated from acceptance; the recorded

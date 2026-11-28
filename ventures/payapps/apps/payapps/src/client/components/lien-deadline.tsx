@@ -304,6 +304,7 @@ export function LienDeadlinePanel(props: {
           <MillerNoticeDraft
             path={path}
             savedKey={`${p.millerTier ?? ""}|${p.lastFurnishedOn ?? ""}`}
+            onSaved={onSaved}
           />
         )}
         {r.kind === "unsupported" && (

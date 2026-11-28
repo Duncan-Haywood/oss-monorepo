@@ -15,6 +15,7 @@ import {
   type TxNoticeKind,
   type TxNoticeRecipient,
 } from "@lien-waivers";
+import { MILLER_SERVICE_METHOD_SHORT, type MillerServiceMethod } from "./miller-log";
 import { formatCents } from "./money";
 import { punchLabel } from "./punch-list";
 import { type RfiFacts, rfiLabel } from "./rfi";
@@ -46,6 +47,9 @@ export const JOB_EVENT_ACTIONS = [
   "fl_notice_recorded",
   "fl_notice_delivered_set",
   "fl_notice_deleted",
+  "miller_notice_recorded",
+  "miller_notice_delivered_set",
+  "miller_notice_deleted",
   "tx_project_kind_set",
   "tx_retainage_dates_set",
   "tx_affidavit_filing_set",
@@ -115,6 +119,8 @@ export interface JobEventData {
   /** Florida Notice to Owner: who it went to and how (ids from packages/lien-waivers). */
   flRecipient?: FlNoticeRecipient;
   flMethod?: FlServiceMethod;
+  /** Miller Act 90-day notice: how it went (src/shared/miller-log.ts); amountCents is the claim. */
+  millerMethod?: MillerServiceMethod;
   /** Texas notice of claim: which, for which month, to whom and how (ids from packages/lien-waivers). */
   txKind?: TxNoticeKind;
   txWorkMonth?: string | null;
@@ -295,6 +301,15 @@ const flManner = (d: JobEventData) => {
   return `${how} on ${d.date ?? ""}${delivered}${tracking}`;
 };
 
+const MILLER_NOTICE = "Miller Act 90-day notice to the prime contractor";
+const millerManner = (d: JobEventData) => {
+  const how = d.millerMethod ? ` by ${MILLER_SERVICE_METHOD_SHORT[d.millerMethod]}` : "";
+  const delivered = d.deliveredOn ? `, delivered ${d.deliveredOn}` : "";
+  const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
+  const amount = d.amountCents !== undefined ? `, claiming ${formatCents(d.amountCents)}` : "";
+  return `${how} on ${d.date ?? ""}${delivered}${tracking}${amount}`;
+};
+
 const TX_RECIPIENT_NAMES: Record<TxNoticeRecipient, string> = {
   owner: "the owner",
   "original-contractor": "the original contractor",
@@ -395,6 +410,14 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
         : `${flNotice(d)}: delivery date cleared`;
     case "fl_notice_deleted":
       return `${flNotice(d)} sent${flManner(d)}: record deleted`;
+    case "miller_notice_recorded":
+      return `${MILLER_NOTICE} recorded as sent${millerManner(d)}`;
+    case "miller_notice_delivered_set":
+      return d.deliveredOn
+        ? `${MILLER_NOTICE}: delivery date set to ${d.deliveredOn}`
+        : `${MILLER_NOTICE}: delivery date cleared`;
+    case "miller_notice_deleted":
+      return `${MILLER_NOTICE} sent${millerManner(d)}: record deleted`;
     case "tx_project_kind_set":
       return d.txProjectKind
         ? `Texas notices of claim tracked, as a ${d.txProjectKind === "residential" ? "residential construction project" : "project other than residential"}`
