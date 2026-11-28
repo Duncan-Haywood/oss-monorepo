@@ -35,6 +35,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "`redteam.py targets --probe` reports 0.6 s for every payapps qbo-sync file, which looked like a suite that fails fast; it was real (101 tests in 0.5 s), but the probe output does not show the test count, so a check by hand was needed."
+    },
+    {
+      "file": "platform/ci/check_shared_package_drift.py",
+      "issue": "Nothing in payapps/packages/qbo-sync says jobshop-quote carries a byte-identical copy; found only when CI's drift check failed. The package README could say so."
     }
   ],
   "deviations": [
@@ -49,7 +53,7 @@
     "ventures/payapps/packages/qbo-sync/README.md (paging note)"
   ],
   "goal": null,
-  "notes": "Guard added: test in qbo.test.ts fails if any src list calls single-page client.query (verified red by reverting listTracking). Local verification: qbo-sync 104/104, tsc + biome clean; payapps app typecheck clean, unit 1703 passed/4 skipped, worker 649 passed. Open PR #20225 is another redteam run on pay-app-guides dates, different target.",
+  "notes": "Guard added: test in qbo.test.ts fails if any src list calls single-page client.query (verified red by reverting listTracking). Local verification: qbo-sync 104/104, tsc + biome clean; payapps app typecheck clean, unit 1703 passed/4 skipped, worker 649 passed. Open PR #20225 is another redteam run on pay-app-guides dates, different target. Also ported the qbo-sync fix to ventures/jobshop-quote (shared-package drift check) and regenerated pay-app-guides' stale bond pages and llms-answers (main was red there). unwired_checks: 320/323 pass, 3 skipped (missing npm packages).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -427,7 +431,14 @@
       {
         "file": "ventures/payapps/packages/qbo-sync/src/qbo.ts",
         "issue": "listSaleItems and listClasses/listDepartments read one `maxresults 1000` query with no startposition paging, so a QuickBooks company with more than 1000 active service/non-inventory items (or classes, locations) silently lost the rest from the billing-item and class pickers. Fixed with QboClient.queryPages (shared with the cost reader) plus tests at 1001/1002 rows and a source guard that fails if a list calls the single-page query again.",
-        "patched": true
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20228"
+      },
+      {
+        "file": "ventures/pay-app-guides/bondrules.mjs",
+        "issue": "main was red: the generated pay-app-guides copy of payapps' bond rules (bondrules.mjs, california-payment-bond-claims.html) and llms-answers.txt were stale after the CA notice-of-completion change in payapps (PR #20219), so the published CA bond page lagged the app's rules. Regenerated with bond-states.mjs and llms-answers.mjs; the existing fresh-build tests now pass. How it reached main (with_dependents should have run the suite) is unconfirmed; a likely cause is two PRs merging against each other's stale base.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20228"
       }
     ]
   },
