@@ -105,6 +105,7 @@ export {
 export { normalizeState, US_STATES, type UsState } from "./states.ts";
 export { STATUTORY_STATES } from "./statutory.ts";
 export {
+  TX_AFFIDAVIT_COPY_DAYS,
   TX_DELIVERY_METHOD_LABELS,
   TX_DELIVERY_METHODS,
   TX_HB2237_FROM,
@@ -118,6 +119,8 @@ export {
   type TxNoticeKind,
   type TxNoticeRecipient,
   type TxSendTiming,
+  txAffidavitCopyDue,
+  txForeclosureSuitDue,
   txLegalHoliday,
   txLienAffidavitDue,
   txMonthlyNoticeDue,

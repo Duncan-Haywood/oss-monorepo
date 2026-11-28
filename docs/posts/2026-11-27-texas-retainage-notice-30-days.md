@@ -1,9 +1,9 @@
 ---
-title: "Texas retainage notice for subcontractors: the 30 days after your work ends, and the affidavit after it"
+title: "Texas retainage notice for subcontractors: the 30 days after your work ends, the affidavit, its 5-day copies and the suit"
 seo_title: "Texas notice of claim for unpaid retainage: 30-day deadline, § 53.057"
 date: 2026-11-27
 tags: [payapps, for-customers, construction, subcontractors, retainage, texas, lien-notices]
-description: "Tex. Prop. Code § 53.057: when the Texas retainage notice is due, what a terminated GC contract does to it, the § 53.052(d) affidavit, and worked dates."
+description: "Tex. Prop. Code § 53.057: when the Texas retainage notice is due, what a terminated GC contract does to it, the § 53.052(d) affidavit, its § 53.055 copies within 5 days, the § 53.158 suit, and worked dates."
 ---
 
 On a private Texas job, a subcontractor's monthly notices of claim protect the money billed each
@@ -83,6 +83,32 @@ affidavit as required by Section 53.055."
 | May 2027 | Sun 15 Aug 2027 | Mon 16 Aug 2027 |
 | September 2027 | Wed 15 Dec 2027 | Wed 15 Dec 2027 |
 
+## After you file: five days for the copies, a year to sue
+
+Filing the affidavit starts two more clocks. Section 53.055(a): "A person who files an affidavit
+must send a copy of the affidavit to the owner or reputed owner at the owner's last known business
+or residence address not later than the fifth day after the date the affidavit is filed with the
+county clerk." Section 53.055(b) adds the GC: a claimant who is not the original contractor "must
+also send a copy of the affidavit to the original contractor ... within the same period." Section
+53.003(e) moves a fifth day that falls on a weekend or a Texas legal holiday to the next business
+day (sections read from the Legislature's chapter file on 2026-11-28).
+
+| Affidavit filed | Fifth day | Copies due |
+|---|---|---|
+| Sat 21 Nov 2026 | Thu 26 Nov 2026 (Thanksgiving) | Mon 30 Nov 2026, past the Friday after Thanksgiving, also a Texas holiday |
+| Mon 15 Mar 2027 | Sat 20 Mar 2027 | Mon 22 Mar 2027 |
+| Wed 30 Jun 2027 | Mon 5 Jul 2027 | Mon 5 Jul 2027: Independence Day falls on Sunday the 4th, and Texas law does not move it to Monday |
+| Fri 17 Dec 2027 | Wed 22 Dec 2027 | Wed 22 Dec 2027 |
+
+Then the lien has to be enforced. Section 53.158(a): "suit must be brought to foreclose the lien not
+later than the first anniversary of the last day a claimant may file the lien affidavit under
+Section 53.052." For an original contract that ended in December 2026, the last day to file was
+Monday 15 March 2027, so the suit is due by Wednesday 15 March 2028. Section 53.158(a-2) allows an
+extension to the second anniversary of the filing, but only by a written agreement with the record
+owner, made before the year runs out and recorded with the county clerk. Where the last day to file
+was moved past a weekend (15 May 2027 to Monday the 17th), PayApps counts the year from the 15th,
+so its date can only come early.
+
 ## What we added to PayApps
 
 PayApps already printed both Texas notices word for word and kept a log of each one sent, by
@@ -102,6 +128,14 @@ retainage notice from the day you save the date until you record a notice to bot
 GC. A missed date stays on them for 30 days. The affidavit appears in the 30 days before its date.
 That includes closed jobs, since a finished job still holding retainage is the usual case. A future
 date is refused, because a planned finish entered early would start the clock on the wrong day.
+
+Update, 2026-11-28: the affidavit reminder used to run for its full 30 days even after you had
+filed. Now you save the day the affidavit was filed and the clerk's instrument number on the job,
+and the reminder to file stops. In its place the job shows the five-day date for the copies, and
+you record each copy in the same log as the notices, to the owner and to the GC, marked on time or
+late. The cash page and the weekly email name whoever still needs a copy, and in the last 60 days
+before the one-year date they name the suit. A filing after the § 53.052(d) date is marked late on
+the job.
 
 PayApps does not decide whether the statute applies to your job (a public job, a pre-2022 contract,
 or a subcontract with its own terms changes things). It works out the dates from what you enter and

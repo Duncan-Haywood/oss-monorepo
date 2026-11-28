@@ -123,7 +123,11 @@ const RET = (recipient: "owner" | "original-contractor") => ({
 
 describe("Texas retainage deadlines (§§ 53.057(a-1), 53.052(d))", () => {
   it("nothing until a date that starts the clock is saved", () => {
-    expect(txRetainageDeadlines(dates({}), [])).toEqual({ notice: null, affidavit: null });
+    expect(txRetainageDeadlines(dates({}), [])).toEqual({
+      notice: null,
+      affidavit: null,
+      filed: null,
+    });
     // A completed original contract gives the affidavit date but does not start the notice.
     const d = txRetainageDeadlines(
       dates({ originalEndedOn: "2027-03-01", originalEndedHow: "completed" }),
@@ -266,5 +270,96 @@ describe("Texas retainage reminders", () => {
     ]);
     expect(txRetainageTexts(sent, 100, "2027-06-15")[0]).toContain("county clerk today");
     expect(txRetainageTexts(sent, 100, "2027-06-16")).toEqual([]);
+  });
+});
+
+const COPY = (recipient: "owner" | "original-contractor") => ({
+  kind: "affidavit-copy" as const,
+  workMonth: null,
+  recipient,
+});
+
+describe("Texas retainage lien affidavit filed (§§ 53.055, 53.158(a))", () => {
+  // Original contract completed 10 March 2027: the affidavit is due Tuesday 15 June 2027.
+  const ended = {
+    contractEndedOn: "2027-03-10",
+    originalEndedOn: "2027-03-10",
+    originalEndedHow: "completed" as const,
+  };
+  const notices = [RET("owner"), RET("original-contractor")];
+
+  it("the filing stops the reminder to file and starts the copies' five days", () => {
+    // Filed Tuesday 1 June 2027: the fifth day is Sunday 6 June, so Monday 7 June.
+    const d = txRetainageDeadlines(dates({ ...ended, affidavitFiledOn: "2027-06-01" }), notices);
+    expect(d.filed).toMatchObject({
+      filedOn: "2027-06-01",
+      late: false,
+      copy: {
+        statutory: "2027-06-06",
+        due: "2027-06-07",
+        missing: ["owner", "original-contractor"],
+      },
+      suit: { due: "2028-06-15" },
+    });
+    expect(txRetainageTexts(d, 100, "2027-06-01")).toEqual([
+      "Texas lien affidavit for retainage filed 2027-06-01: send a copy to the owner and the original contractor in 6 days, by 2027-06-07 (Tex. Prop. Code § 53.055), and record it on the job.",
+    ]);
+    // Before the filing day nothing about copies; and no "must be filed" text either.
+    expect(txRetainageTexts(d, 100, "2027-05-31")).toEqual([]);
+    expect(txRetainageTexts(d, 100, "2027-06-08")[0]).toMatch(
+      /its copy to the owner and the original contractor was due 2027-06-07 and none is recorded/,
+    );
+    expect(txRetainageTexts(d, 100, "2027-07-07")).toHaveLength(1);
+    expect(txRetainageTexts(d, 100, "2027-07-08")).toEqual([]);
+  });
+
+  it("names who has no copy recorded, and stops once both are", () => {
+    const one = txRetainageDeadlines(dates({ ...ended, affidavitFiledOn: "2027-06-01" }), [
+      ...notices,
+      COPY("owner"),
+    ]);
+    expect(txRetainageTexts(one, 100, "2027-06-02")[0]).toContain(
+      "send a copy to the original contractor in 5 days",
+    );
+    const both = txRetainageDeadlines(dates({ ...ended, affidavitFiledOn: "2027-06-01" }), [
+      ...notices,
+      COPY("owner"),
+      COPY("original-contractor"),
+    ]);
+    expect(txRetainageTexts(both, 100, "2027-06-02")).toEqual([]);
+    // A retainage notice does not count as a copy, nor a copy as a retainage notice.
+    expect(both.notice?.missing).toEqual([]);
+    const copiesOnly = txRetainageDeadlines(dates({ ...ended, affidavitFiledOn: "2027-06-01" }), [
+      COPY("owner"),
+    ]);
+    expect(copiesOnly.notice?.missing).toEqual(["owner", "original-contractor"]);
+    expect(copiesOnly.filed?.copy.missing).toEqual(["original-contractor"]);
+  });
+
+  it("the suit in the 60 days up to the first anniversary of the last day to file", () => {
+    const d = txRetainageDeadlines(dates({ ...ended, affidavitFiledOn: "2027-06-01" }), [
+      ...notices,
+      COPY("owner"),
+      COPY("original-contractor"),
+    ]);
+    expect(txRetainageTexts(d, 1_250_000, "2028-04-15")).toEqual([]);
+    expect(txRetainageTexts(d, 1_250_000, "2028-04-16")).toEqual([
+      "Texas retainage lien ($12,500.00 held): a suit to foreclose it must be brought by 2028-06-15, in 60 days, the first anniversary of the last day to file the affidavit (Tex. Prop. Code § 53.158(a)), unless the record owner agreed in writing to extend it and the agreement was recorded. Talk to a construction lawyer.",
+    ]);
+    expect(txRetainageTexts(d, 1_250_000, "2028-06-15")[0]).toContain("by 2028-06-15, today");
+    expect(txRetainageTexts(d, 1_250_000, "2028-06-16")).toEqual([]);
+    // Retainage paid: nothing.
+    expect(txRetainageTexts(d, 0, "2028-06-01")).toEqual([]);
+  });
+
+  it("a filing after the § 53.052(d) date is late; without the original contract's end, no suit date", () => {
+    const late = txRetainageDeadlines(dates({ ...ended, affidavitFiledOn: "2027-06-16" }), notices);
+    expect(late.filed?.late).toBe(true);
+    const unknown = txRetainageDeadlines(
+      dates({ contractEndedOn: "2027-03-10", affidavitFiledOn: "2027-06-01" }),
+      [],
+    );
+    expect(unknown.filed).toMatchObject({ late: null, suit: null, copy: { due: "2027-06-07" } });
+    expect(txRetainageDeadlines(dates({ affidavitFiledOn: "June 1" }), []).filed).toBeNull();
   });
 });
