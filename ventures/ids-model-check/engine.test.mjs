@@ -675,3 +675,39 @@ test("temperature units with an offset, cubic prefixes and grams convert to IDS'
   assert.equal(check(mass("1.5"), ifc4Example).pass, true);
   assert.equal(check(mass("1500"), ifc4Example).pass, false);
 });
+
+// Quality re-audit 2026-11-28 (second pass): offset units written the other ways exporters write
+// them. By hand: Revit's 5/9 as IFCRATIOMEASURE on Kelvin, offset -459.67: 68 F = (68 + 459.67)
+// x 5/9 = 293.15 K; Fahrenheit on a Celsius base (5/9, offset 32): 77 F = 25 C = 298.15 K; a
+// property's own Unit (IFC4's 1.8 K, -459.67) over a Kelvin project: 212 F = 373.15 K; a bounded
+// value 68..77 F = 293.15..298.15 K, inside 293..299 and not inside 295..299.
+test("offset units as Revit writes them, on a Celsius base, per property and on bounded values", () => {
+  const T = "IFCTHERMODYNAMICTEMPERATUREMEASURE";
+  const model = (base, factor, offset, assigned, prop) => ifc("IFC4", [
+    "#1=IFCPROJECT('0YvctVUKr0kugbFTf53O9L',$,'Audit',$,$,$,$,$,#5);",
+    `#2=IFCSIUNIT(*,.THERMODYNAMICTEMPERATUREUNIT.,$,.${base}.);`,
+    "#3=IFCDIMENSIONALEXPONENTS(0,0,0,0,1,0,0);",
+    `#4=IFCMEASUREWITHUNIT(${factor},#2);`,
+    `#6=IFCCONVERSIONBASEDUNITWITHOFFSET(#3,.THERMODYNAMICTEMPERATUREUNIT.,'F',#4,${offset});`,
+    `#5=IFCUNITASSIGNMENT((${assigned}));`,
+    "#26=IFCSPACE('0BTBFw6f90Nfh9rP1dlXri',$,'001',$,$,$,$,$,.ELEMENT.,.SPACE.,$);",
+    "#40=IFCPROPERTYSET('2XtwYdQJvA_eZmLqT9e9cw',$,'Pset_Probe',$,(#41));",
+    prop,
+    "#43=IFCRELDEFINESBYPROPERTIES('1kH1k8oQr1ZvL2xk4yVQmB',$,$,$,(#26),#40);",
+  ]);
+  const req = (v) => ids(spec(ent("IFCSPACE"), `<property dataType="${T}"><propertySet><simpleValue>Pset_Probe</simpleValue></propertySet><baseName><simpleValue>X</simpleValue></baseName><value>${v}</value></property>`));
+  const sv = (v) => `<simpleValue>${v}</simpleValue>`;
+  const range = (lo, hi) => `<xs:restriction base="xs:double"><xs:minInclusive value="${lo}"/><xs:maxInclusive value="${hi}"/></xs:restriction>`;
+  const single = (v, unit = "$") => `#41=IFCPROPERTYSINGLEVALUE('X',$,${T}(${v}),${unit});`;
+  const revit = model("KELVIN", `IFCRATIOMEASURE(${5 / 9})`, "-459.67", "#6", single("68."));
+  assert.equal(check(req(sv("293.15")), revit).pass, true);
+  assert.equal(check(req(sv("68")), revit).pass, false);
+  const onCelsius = model("DEGREE_CELSIUS", `IFCREAL(${5 / 9})`, "32.", "#6", single("77."));
+  assert.equal(check(req(sv("298.15")), onCelsius).pass, true);
+  const perProperty = model("KELVIN", "IFCREAL(1.8)", "-459.67", "#2", single("212.", "#6"));
+  assert.equal(check(req(sv("373.15")), perProperty).pass, true);
+  assert.equal(check(req(sv("212")), perProperty).pass, false);
+  const bounded = model("KELVIN", "IFCREAL(1.8)", "-459.67", "#6", `#41=IFCPROPERTYBOUNDEDVALUE('X',$,${T}(77.),${T}(68.),$,$);`);
+  assert.equal(check(req(range(293, 299)), bounded).pass, true);
+  assert.equal(check(req(range(295, 299)), bounded).pass, false);
+});
