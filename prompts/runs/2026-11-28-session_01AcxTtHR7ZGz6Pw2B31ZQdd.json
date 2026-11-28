@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01AcxTtHR7ZGz6Pw2B31ZQdd",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T21:06:17Z",
+  "ended": "2026-11-28T21:14:10Z",
+  "wall_minutes": 9.35,
+  "tokens_in": 7758805,
+  "tokens_out": 35734,
+  "cost_usd": 3.4331,
+  "tool_calls": 68,
+  "task": "bet #2 jobshop-quote, ROADMAP item 17 (first article list part 2b): balloons placed by a click on the drawing",
+  "projects": [
+    "ventures/jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20222",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "bet #1 payapps shows 25 Next items, all gated or claimed; the --bets pointer to jobshop-quote #17 saved time, but #17 bundles six sub-parts in one paragraph, so the claim needed a --slug to say which part"
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "flags drawing-picker.tsx as auth/session code because a comment says 'session cookie'; a false positive that costs an answer in every PR touching fetch code"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new post; the change is a feature of an existing product, so the existing first-article how-to page and module page were extended (consolidated posts per 2026-11-24)",
+      "did": "extended how-to-quote-first-article-inspection and the first-article module page, regenerated catalogue export",
+      "result": "pages carry the new capability without a thin new post"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/pages.ts (how-to-quote-first-article-inspection, extended)",
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (first-article module page)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry + Next)"
+  ],
+  "goal": "North star: move bet #2 toward a paying job shop; manual balloon placement is table stakes in every paid AS9102 ballooning tool (1factory, InspectionXpert, High QA)",
+  "notes": "Verification here: vitest unit src/shared/fai* 78 passed; worker fai-balloons 7 passed; e2e 19-fai-click-balloon passed in Chromium (pdf.js render, click saved within 2 pt, X-Balloons-By-Click); run_workflow_locally jobshop-quote-ci.yml 22/22 run steps passed (9 uses: setup steps not run); run_venture_tests jobshop-quote ok; tsc, biome, vite build clean. New dependency pdfjs-dist 6.4.299 (Apache-2.0, no install scripts), lazy chunk only on the picker.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "db0bc3b8-e86d-5f13-b4cd-80cc6951d3f1",
+    "transcripts": 1,
+    "first": "2026-11-28T21:06:17Z",
+    "last": "2026-11-28T21:15:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 120,
+        "output": 35734,
+        "thinking": 5637,
+        "cache_read": 7609175,
+        "cache_write_5m": 0,
+        "cache_write_1h": 149510,
+        "api_equivalent_usd": 3.4331,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 120,
+      "output": 35734,
+      "thinking": 5637,
+      "cache_read": 7609175,
+      "cache_write_5m": 0,
+      "cache_write_1h": 149510,
+      "api_equivalent_usd": 3.4331,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 65,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.35,
+      "active_minutes": 9.35,
+      "model_minutes": 5.76,
+      "tool_minutes": 3.58,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "senior full-stack dev: pdf.js picker, placement logic, schema, tests, e2e, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 291.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
