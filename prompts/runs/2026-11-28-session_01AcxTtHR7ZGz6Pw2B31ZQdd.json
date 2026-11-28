@@ -31,7 +31,12 @@
   "review_findings": null,
   "tests_added": 11,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "changed-ventures CI red on pay-app-guides: main broke after PR #20219 changed public-jobs.ts without regenerating bondrules.mjs",
+      "fix": "ran node ventures/pay-app-guides/bond-states.mjs in this PR (bondrules.mjs + california-payment-bond-claims.html); 457/457 pass"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +46,10 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "flags drawing-picker.tsx as auth/session code because a comment says 'session cookie'; a false positive that costs an answer in every PR touching fetch code"
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/shared/public-jobs.ts",
+      "issue": "editing it requires regenerating ventures/pay-app-guides (node bond-states.mjs), and nothing in the payapps suite says so; PR #20219 merged with main red on that"
     }
   ],
   "deviations": [
@@ -57,7 +66,7 @@
     "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry + Next)"
   ],
   "goal": "North star: move bet #2 toward a paying job shop; manual balloon placement is table stakes in every paid AS9102 ballooning tool (1factory, InspectionXpert, High QA)",
-  "notes": "Verification here: vitest unit src/shared/fai* 78 passed; worker fai-balloons 7 passed; e2e 19-fai-click-balloon passed in Chromium (pdf.js render, click saved within 2 pt, X-Balloons-By-Click); run_workflow_locally jobshop-quote-ci.yml 22/22 run steps passed (9 uses: setup steps not run); run_venture_tests jobshop-quote ok; tsc, biome, vite build clean. New dependency pdfjs-dist 6.4.299 (Apache-2.0, no install scripts), lazy chunk only on the picker.",
+  "notes": "Verification here: vitest unit src/shared/fai* 78 passed; worker fai-balloons 7 passed; e2e 19-fai-click-balloon passed in Chromium (pdf.js render, click saved within 2 pt, X-Balloons-By-Click); run_workflow_locally jobshop-quote-ci.yml 22/22 run steps passed (9 uses: setup steps not run); run_venture_tests jobshop-quote ok; tsc, biome, vite build clean. New dependency pdfjs-dist 6.4.299 (Apache-2.0, no install scripts), lazy chunk only on the picker. Also fixed forward main's pay-app-guides failure from PR #20219 (regenerated bondrules.mjs).",
   "corrections": [],
   "redteam": null,
   "usage": {
