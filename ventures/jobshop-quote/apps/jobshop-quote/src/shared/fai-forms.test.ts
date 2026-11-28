@@ -11,6 +11,7 @@ import {
   readCode,
   readDrawingNumber,
   readForm2,
+  withRateCardCodes,
 } from "./fai-forms";
 
 const DRAWING = `DWG NO: BRK-1001 REV B
@@ -294,5 +295,59 @@ describe("Form 2 entries", () => {
     expect(
       form2SaveSchema.safeParse({ entries: { k: { certNumber: "x".repeat(121) } } }).success,
     ).toBe(false);
+  });
+});
+
+describe("vendors and supplier codes from the rate card", () => {
+  const d = draftForms({
+    text: DRAWING,
+    fileName: "BRK-1001.pdf",
+    outsideServices: [
+      { name: "Anodize", vendor: "Acme Plating", supplierCode: "SP-114" },
+      { name: "Penetrant inspection", vendor: "NDT Labs", supplierCode: null },
+      { name: "Heat treat", vendor: null, supplierCode: "HT-9" },
+      { name: "Laser mark", vendor: "Mark Co", supplierCode: "LM-1" },
+      "Pressure test",
+    ],
+  });
+  const row = (name: string) => d.form2.find((r) => r.name === name);
+
+  it("names the vendor with the step and carries the code to the special process row", () => {
+    expect(row("Anodize")).toMatchObject({
+      outsideService: "Anodize - Acme Plating",
+      supplierCode: "SP-114",
+    });
+    // A step the drawing did not call up still gets its code on the added row.
+    expect(row("Heat treat")).toMatchObject({ outsideService: "Heat treat", supplierCode: "HT-9" });
+    // No code on the card: none on the row. A test has no supplier code column.
+    expect(row("Penetrant inspection")?.supplierCode).toBeUndefined();
+    expect(row("Pressure test")?.supplierCode).toBeUndefined();
+    expect(d.outsideUnplaced).toEqual(["Laser mark - Mark Co"]);
+  });
+
+  it("fills the entry where none was typed, and a typed code wins", () => {
+    const anod = row("Anodize") as Form2Row;
+    const ht = row("Heat treat") as Form2Row;
+    const filled = withRateCardCodes(d.form2, {
+      [form2Key(anod)]: { certNumber: "C-77" },
+      [form2Key(ht)]: { supplierCode: "CUST-HT-2" },
+    });
+    expect(filled[form2Key(anod)]).toEqual({ certNumber: "C-77", supplierCode: "SP-114" });
+    expect(filled[form2Key(ht)]).toEqual({ supplierCode: "CUST-HT-2" });
+    const csv = formsCsv(d, "BRK-1001.pdf", undefined, filled);
+    const line = csv.split("\r\n").find((l) => l.includes(",Anodize,"));
+    expect(line).toContain("SP-114,,C-77,Special process");
+    expect(line).toContain("Anodize - Acme Plating");
+  });
+
+  it("joins two vendors' codes on one row, once each", () => {
+    const rows = readForm2("FINISH: ANODIZE PER MIL-A-8625 TYPE II").rows;
+    placeOutsideServices(rows, [
+      { name: "Anodize", vendor: "Acme", supplierCode: "A1" },
+      { name: "Anodize", vendor: "Beta", supplierCode: "B2" },
+      { name: "Anodize", vendor: "Gamma", supplierCode: "A1" },
+    ]);
+    expect(rows[0]?.supplierCode).toBe("A1; B2");
+    expect(rows[0]?.outsideService).toBe("Anodize - Acme; Anodize - Beta; Anodize - Gamma");
   });
 });

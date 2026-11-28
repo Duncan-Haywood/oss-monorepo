@@ -318,6 +318,9 @@ export const finishingOpFieldsSchema = z.object({
   perPartCents: cents,
   lotChargeCents: cents,
   outsideService: z.boolean(),
+  /** An outside service's vendor, and the customer's approval code for it (AS9102 Form 2). */
+  vendor: z.string().trim().max(120).nullable(),
+  supplierCode: z.string().trim().max(120).nullable(),
   leadDays: z.number().int().min(0).max(365).nullable(),
   active: z.boolean(),
 });
@@ -326,6 +329,8 @@ export const finishingOpInputSchema = finishingOpFieldsSchema.extend({
   perPartCents: ff.perPartCents.default(0),
   lotChargeCents: ff.lotChargeCents.default(0),
   outsideService: ff.outsideService.default(false),
+  vendor: ff.vendor.default(null),
+  supplierCode: ff.supplierCode.default(null),
   leadDays: ff.leadDays.default(null),
   active: ff.active.default(true),
 });
@@ -565,6 +570,8 @@ export interface FinishingOpDto {
   perPartCents: number;
   lotChargeCents: number;
   outsideService: boolean;
+  vendor: string | null;
+  supplierCode: string | null;
   leadDays: number | null;
   active: boolean;
 }

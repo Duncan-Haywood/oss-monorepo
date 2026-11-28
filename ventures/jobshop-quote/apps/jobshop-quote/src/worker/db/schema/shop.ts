@@ -334,6 +334,10 @@ export const finishingOps = sqliteTable(
     perPartCents: cents("per_part_cents").notNull().default(0),
     lotChargeCents: cents("lot_charge_cents").notNull().default(0),
     outsideService: bool("outside_service").notNull().default(false),
+    /** The outside service's vendor ("Acme Plating"), shown with the step on the first article forms. */
+    vendor: text("vendor"),
+    /** The customer's approval code for that vendor: AS9102 Form 2's Special Process Supplier Code. */
+    supplierCode: text("supplier_code"),
     leadDays: integer("lead_days"),
     active: bool("active").notNull().default(true),
     createdAt: createdAt(),
