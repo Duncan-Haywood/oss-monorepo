@@ -11,6 +11,7 @@ import type {
 import type { CloseoutDto, CloseoutItemDto } from "@shared/api/types";
 import {
   type CloseoutKind,
+  type CompanyCloseoutInput,
   closeoutDateProblem,
   closeoutDaysOverdue,
   closeoutReadiness,
@@ -20,9 +21,9 @@ import {
   summarizeCloseout,
 } from "@shared/closeout";
 import { summarizePunchList } from "@shared/punch-list";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { closeoutFiles, closeoutItems, organization, punchItems } from "../../db/schema";
+import { closeoutFiles, closeoutItems, organization, projects, punchItems } from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { getProjectRow, loadBundle, type ProjectBundle, type ProjectRow } from "./bundle";
@@ -354,4 +355,42 @@ export async function loadCloseoutBinder(
     files,
     today: day,
   };
+}
+
+/**
+ * Close-out documents with a due date, not sent, not accepted and not waived, across the company's
+ * active jobs, for the weekly email (src/shared/cash-digest.ts picks the overdue ones). Closed jobs
+ * are left out, as the punch list, RFI and submittal lists leave them out.
+ */
+export async function companyCloseoutInputs(
+  ctx: AppContext,
+  orgId: string,
+  opts: { excludeSample?: boolean } = {},
+): Promise<CompanyCloseoutInput[]> {
+  const conds = [
+    eq(closeoutItems.orgId, orgId),
+    eq(projects.orgId, orgId),
+    eq(projects.status, "active"),
+    isNotNull(closeoutItems.dueOn),
+    isNull(closeoutItems.sentOn),
+    isNull(closeoutItems.acceptedOn),
+  ];
+  if (opts.excludeSample) conds.push(eq(projects.isSample, false));
+  return ctx.db
+    .select({
+      projectId: closeoutItems.projectId,
+      projectName: projects.name,
+      projectNumber: projects.number,
+      gcName: projects.gcName,
+      title: closeoutItems.title,
+      requiredBy: closeoutItems.requiredBy,
+      dueOn: closeoutItems.dueOn,
+      sentOn: closeoutItems.sentOn,
+      acceptedOn: closeoutItems.acceptedOn,
+      waivedNote: closeoutItems.waivedNote,
+    })
+    .from(closeoutItems)
+    .innerJoin(projects, eq(projects.id, closeoutItems.projectId))
+    .where(and(...conds))
+    .all();
 }

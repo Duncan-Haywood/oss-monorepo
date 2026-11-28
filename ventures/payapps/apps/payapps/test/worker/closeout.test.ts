@@ -8,7 +8,9 @@ import type {
   ProjectDetailDto,
   ProjectDto,
 } from "@shared/api/types";
+import type { CashDigest } from "@shared/cash-digest";
 import { addDays, type CashReport } from "@shared/cash-report";
+import { digestEmail } from "@worker/services/payapps/digest";
 import { describe, expect, it } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant } from "./helpers";
 
@@ -303,5 +305,52 @@ describe("close-out checklist", () => {
     expect((await api(`${b.url}/${itA.id}`, { method: "DELETE", as: b.as })).status).toBe(404);
     const still = await call<CloseoutDto>(a.url, { as: a.as });
     expect(still.items[0]?.title).toBe("A");
+  });
+});
+
+describe("close-out documents in the weekly email", () => {
+  it("lists a job's overdue documents until they are sent or marked not required", async () => {
+    const { url, as, orgId, projectId } = await job("Mesa Clinic TI");
+    const preview = async () =>
+      (await call<{ preview: CashDigest | null }>(`/api/orgs/${orgId}/digest`, { as })).preview;
+    const add = (title: string, dueOn: string | null, requiredBy: string | null = null) =>
+      call<CloseoutItemDto>(url, {
+        method: "POST",
+        as,
+        expect: 201,
+        json: { kind: "other", title, dueOn, requiredBy },
+      });
+    await add("Not due yet", addDays(today(), 3));
+    await add("No due date", null);
+    expect((await preview())?.closeoutJobs ?? []).toEqual([]);
+
+    const asBuilts = await add("As-built drawings", addDays(today(), -9), "Spec 01 78 00");
+    const warranty = await add("Warranty letter", addDays(today(), -2));
+    const d = await preview();
+    expect(d?.closeoutJobs).toHaveLength(1);
+    expect(d?.closeoutJobs[0]).toMatchObject({ projectId, overdue: 2, daysOverdue: 9 });
+    if (!d) throw new Error("expected a preview");
+    const mail = digestEmail(
+      d,
+      { orgId, orgName: "Volt Electric", userName: "Sam" },
+      { APP_URL: "https://app.example" },
+    );
+    expect(mail.text).toContain("Close-out documents past due");
+    expect(mail.text).toContain("from your close-out checklists");
+    expect(mail.text).toMatch(
+      /Mesa Clinic TI \(Harbor Builders\): 2 close-out documents past due\. Longest: As-built drawings \(Spec 01 78 00\), due \d{4}-\d{2}-\d{2}, 9 days ago\. https:\/\/app\.example\/orgs\/[^/]+\/projects\/[^/#]+#closeout/,
+    );
+    expect(mail.html).toContain("#closeout");
+
+    // Sent to the GC: no longer the contractor's to chase.
+    await call(`${url}/${asBuilts.id}`, { method: "PATCH", as, json: { sentOn: today() } });
+    expect((await preview())?.closeoutJobs[0]).toMatchObject({ overdue: 1, daysOverdue: 2 });
+    // Not required on this job: off the list too.
+    await call(`${url}/${warranty.id}`, {
+      method: "PATCH",
+      as,
+      json: { waivedNote: "GC waived it" },
+    });
+    expect((await preview())?.closeoutJobs ?? []).toEqual([]);
   });
 });

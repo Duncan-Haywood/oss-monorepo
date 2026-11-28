@@ -3236,8 +3236,10 @@ nothing to copy. No customers yet. Paid plans are dark
   order started from an answered RFI) the RFI's answer and files carried onto the change order
   request PDF as its backup, if people ask
 - Close-out, part 4: (part 3, retainage waiting on close-out on the cash report and in the weekly
-  email, done 2026-11-27) close-out events beyond files in the job history (sent, accepted, not
-  required) and documents overdue across jobs in the weekly email, if contractors use the checklist.
+  email, done 2026-11-27; documents past due and not sent across jobs in the weekly email, per job
+  with the retainage held and a link to the checklist, done 2026-11-28, closeout-overdue-digest)
+  close-out events beyond files in the job history (sent, accepted, not required), if contractors
+  use the checklist.
 - Punch list, part 2 (2a, photos per item and their history rows, 2b, items overdue across jobs
   in the weekly email, and 2c, the photos in one PDF with the list, done 2026-11-28): punch events
   beyond photos in the job history, and a line on the
