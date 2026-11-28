@@ -3,7 +3,7 @@ title: "Mechanics lien deadlines in thirty-one states and DC, now with Kentucky 
 seo_title: "Mechanics lien deadlines by state: 31 states and DC, statute for each"
 date: 2026-11-10
 tags: [construction, subcontractors, mechanics-lien, lien-waivers, pay-app-guides, payapps, for-customers]
-description: "Lien filing deadlines for subcontractors in thirty-one states and the District of Columbia, with the statute for each, in a free calculator and on every job in PayApps."
+description: "Lien filing deadlines for subcontractors in 31 states and DC, with the statute for each, in a free calculator and on every job in PayApps."
 ---
 
 The free [mechanics lien deadline calculator](https://marisstella.app/mechanics-lien-deadline-calculator/) takes your first and last day on a job and shows the two dates that keep a lien alive: the early notice and the lien filing. It covers thirty-one states and the District of Columbia.
