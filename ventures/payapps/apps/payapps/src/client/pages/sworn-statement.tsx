@@ -5,11 +5,14 @@
 // parties and paid column on any computer; a viewer's changes stay in their browser. A draft kept in
 // this browser before drafts were saved with the job is picked up once and saved. When an editor
 // downloads the PDF, the statement is also kept as that pay application's copy
-// (.../sworn-statement/copies), listed below the form to print again as it was signed.
+// (.../sworn-statement/copies), listed below the form to print again as it was signed. The
+// statement being typed is checked against the last copy kept for another pay application
+// (compareWithPrevious): a party dropped, or paid or earned to date going down.
 import type { JobCostDto, ProjectDetailDto } from "@shared/api/types";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import { formatCents } from "@shared/money";
 import {
+  compareWithPrevious,
   computeSwornStatement,
   OWN_FORCES_NAME,
   SWORN_STATE_LABELS,
@@ -20,6 +23,7 @@ import {
   type SwornDraftDto,
   type SwornRowInput,
   type SwornStatementInput,
+  swornCopyKey,
   swornHasErrors,
   swornHeaderFromProject,
   swornRowsFromCommitments,
@@ -238,6 +242,31 @@ export function SwornStatementPage() {
       }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: copiesKey }),
   });
+  // The last copy kept for another pay application: a reprint of this one is not "the one before".
+  const previousId = useMemo(() => {
+    if (!draft || !copies.data) return null;
+    const key = swornCopyKey({ payApp: draft.payApp ?? "", statementDate: draft.statementDate });
+    return copies.data.copies.find((k) => swornCopyKey(k) !== key)?.id ?? null;
+  }, [draft, copies.data]);
+  const previous = useQuery({
+    queryKey: [...copiesKey, previousId],
+    queryFn: () =>
+      api<SwornCopyDetailDto>(
+        projectPath(
+          orgId,
+          projectId,
+          `/sworn-statement/copies/${encodeURIComponent(previousId ?? "")}`,
+        ),
+      ),
+    enabled: previousId !== null,
+  });
+  const againstPrevious = useMemo(
+    () =>
+      parsed?.success && previous.data && previous.data.id === previousId
+        ? compareWithPrevious(parsed.data, previous.data.statement)
+        : [],
+    [parsed, previous.data, previousId],
+  );
   const openCopy = useMutation({
     mutationFn: (id: string) =>
       api<SwornCopyDetailDto>(
@@ -577,6 +606,22 @@ export function SwornStatementPage() {
             ))}
           </ul>
         )}
+        {againstPrevious.length > 0 && previous.data && (
+          <div className="text-sm">
+            <p className="font-medium">
+              Against the statement given {previous.data.statementDate}
+              {previous.data.payApp ? ` (${previous.data.payApp})` : ""}
+            </p>
+            <ul className="list-disc pl-5">
+              {againstPrevious.map((i, k) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list; the position is the identity
+                <li key={k} className={ISSUE_CLASS[i.level]}>
+                  <strong>{i.where}:</strong> {i.message}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {computed && computed.waivers.length > 0 && (
           <div className="text-sm">
             <p className="font-medium">Lien waivers to collect with this statement</p>
@@ -648,7 +693,7 @@ export function SwornStatementPage() {
         </h2>
         <p className="max-w-3xl text-sm text-slate-600">
           {canSave
-            ? "Each PDF you download is kept here for its pay application, so last month's statement prints again as it was signed after this form has moved on. Downloading again for the same pay application replaces its copy."
+            ? "Each PDF you download is kept here for its pay application, so last month's statement prints again as it was signed after this form has moved on. Downloading again for the same pay application replaces its copy, and the statement above is checked against the last one kept: a party dropped, or paid to date going down."
             : "The statements this company kept when it printed them, one per pay application."}
         </p>
         <ErrorText error={copies.error} />

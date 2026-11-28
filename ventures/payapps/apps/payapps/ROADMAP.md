@@ -2934,6 +2934,16 @@ nothing to copy. No customers yet. Paid plans are dark
   saved. "Clear" deletes it for everyone. Tests: `test/worker/sworn-statement.test.ts` (save, read as a
   viewer, replace, clear, half-typed, refusals, viewer 403, another company 404) and
   `test/e2e/05-sworn-draft.spec.ts` (typed, browser storage wiped, still there; cleared).
+- Sworn statement checked against the last one kept (2026-11-28, every plan, sworn-statement-compare):
+  whoever releases a draw reads the statements side by side, so the statement being typed is now
+  checked against the copy kept for the previous pay application (`compareWithPrevious` in
+  `src/shared/sworn-statement.ts`; the previous copy is the newest one whose `swornCopyKey` differs, so a
+  reprint of this pay application is not compared with itself). Warnings: a party listed last time and
+  missing now, a party's paid to date going down, its paid + owing + retainage going down (own forces
+  left out, several rows for one party added together), and a statement date before the last one's.
+  Shown as "Against the statement given ..." beside the live checks. Tests:
+  `src/shared/sworn-statement.test.ts` and `test/e2e/06-sworn-compare.spec.ts` (downloaded and kept,
+  next month's lower paid flagged, fixed and cleared).
 - Sworn statement kept per pay application (2026-11-28, every plan, sworn-statement-copies): the draft
   moves on each month ("Start next month" carries owing into paid), so the statement a lender or title
   company was sent for pay app 4 could not be printed again once pay app 5's figures were typed. Now an
