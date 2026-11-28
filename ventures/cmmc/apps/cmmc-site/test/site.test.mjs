@@ -13,7 +13,7 @@ import { APP_URL, launchState } from "../src/launch.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
-import { JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
+import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 
 const SITE = "https://marisstella.app/cmmc";
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -230,7 +230,7 @@ for (const [mode, launch] of MODES) {
     }
   });
 
-  test("external links are registered sources (or the sibling product)", () => {
+  test("external links are registered sources (or the sibling product, or a shared guide)", () => {
     // The host site's privacy policy, which /privacy points to for its Web Analytics.
     const allowed = new Set([
       ...SOURCES.map((s) => s.url),
@@ -249,7 +249,7 @@ for (const [mode, launch] of MODES) {
       const html = read(fileFor(p.path));
       for (const [, href] of html.matchAll(/<a [^>]*href="(https?:[^"]+)"/g))
         assert.ok(
-          allowed.has(href) || appLink(href),
+          allowed.has(href) || appLink(href) || /^[a-z0-9-]+\.html$/.test(href.slice(GUIDES.url.length)) && href.startsWith(GUIDES.url),
           `${p.path}: unregistered external link ${href}`,
         );
     }

@@ -2,11 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { apply } from "./cta.mjs";
+import { MOVED, isMoved, stub } from "./moved.mjs";
 
 // Escape every regex metacharacter, backslash included, before building a RegExp from data.
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const PAGES = ["index", "bar-stock-weight-calculator", "cmmc-level-1-self-assessment", "cmmc-scoping-worksheet", "sprs-score-calculator", "nist-800-171-ssp-template", "nist-800-171-policy-templates", "dfars-7012-incident-reporting", "cmmc-affirmation-dates", "how-to-submit-sprs-score", "cmmc-cost", "stock-size-from-step-file", "job-shop-quote-calculator", "rfq-review", "drawing-review", "first-article-inspection", "corrective-action-report", "cui-markings", "iso-9001-internal-audit-checklist", "cmmc-level-1-vs-level-2", "cmmc-subcontractor-flow-down", "ssp-and-poam", "how-to-price-a-machined-part", "quote-vs-actual", "machine-shop-quoting-software", "machining-quote-template", "machine-hour-rate"];
+const PAGES = ["index", "bar-stock-weight-calculator", "cmmc-level-1-self-assessment", "cmmc-scoping-worksheet", "sprs-score-calculator", "nist-800-171-ssp-template", "nist-800-171-policy-templates", "dfars-7012-incident-reporting", "cmmc-affirmation-dates", "cmmc-cost", "stock-size-from-step-file", "job-shop-quote-calculator", "rfq-review", "drawing-review", "first-article-inspection", "corrective-action-report", "cui-markings", "iso-9001-internal-audit-checklist", "cmmc-subcontractor-flow-down", "ssp-and-poam", "how-to-price-a-machined-part", "quote-vs-actual", "machine-shop-quoting-software", "machining-quote-template", "machine-hour-rate"];
 const read = (p) => readFileSync(new URL(`./${p}.html`, import.meta.url), "utf8");
 
 for (const p of PAGES) {
@@ -47,11 +48,6 @@ test("pricing guide contains no dollar figures", () => {
   assert.doesNotMatch(text, /\$\s?\d/);
 });
 
-test("CMMC guide carries a dated status check", () => {
-  const html = read("cmmc-level-1-vs-level-2");
-  assert.match(html, /Status check, 24 November 2026/);
-  assert.match(html, /suspended by the Department of War on 13 July 2026/);
-});
 
 test("the stock page ships no material price and keeps the file in the browser", () => {
   const html = read("stock-size-from-step-file");
@@ -146,7 +142,7 @@ test("first article page takes the drawing review's hand-over: general tolerance
 test("every page carries its generated FAQ, up to date, inside <main>", async () => {
   const { FAQ, apply } = await import("./faq.mjs");
   const { readdirSync } = await import("node:fs");
-  const pages = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".html"));
+  const pages = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".html") && !isMoved(f));
   for (const name of pages) {
     const html = readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
     assert.ok(FAQ[name], `${name}: add it to FAQ in faq.mjs`);
@@ -256,15 +252,22 @@ test("CMMC cost page: quotes pinned, figures from the rule, DOM from text, nothi
   for (const name of ["c3paoQuote", "gapOneTime", "gapYearly"]) assert.doesNotMatch(html.match(new RegExp(`<input name="${name}"[^>]*>`))[0], /value=/);
 });
 
-test("SPRS submission guide cites SPRS's own guides and claims no submission", () => {
-  const html = read("how-to-submit-sprs-score");
-  for (const pdf of ["NISTSP800-171QuickEntryGuide.pdf", "CMMCQuickEntryGuide.pdf", "CMMCL2SelfQuickEntryGuide.pdf", "SPRS_Access_CyberReports.pdf"]) {
-    assert.match(html, new RegExp(`https://www\\.sprs\\.csd\\.disa\\.mil/pdf/${escapeRegExp(pdf)}`), pdf);
+
+// Pages that moved to /cmmc/ (moved.mjs): a redirect page each, out of the sitemap and llms.txt,
+// and no guide page still links the old file.
+test("moved guides are redirect pages to /cmmc/ and nothing here links them", async () => {
+  const { readdirSync } = await import("node:fs");
+  const sitemap = readFileSync(new URL("./sitemap.xml", import.meta.url), "utf8");
+  const llms = readFileSync(new URL("./llms.txt", import.meta.url), "utf8");
+  const pages = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".html") && !isMoved(f));
+  for (const [name, [title, target]] of Object.entries(MOVED)) {
+    assert.ok(target.startsWith("https://marisstella.app/cmmc/"), target);
+    assert.equal(readFileSync(new URL(`./${name}`, import.meta.url), "utf8"), stub(title, target), `${name}: run node moved.mjs`);
+    assert.ok(!sitemap.includes(`/${name}`), `${name} still in sitemap.xml`);
+    assert.ok(!llms.includes(`/${name}`), `${name} still in llms.txt`);
+    for (const p of pages) {
+      const html = readFileSync(new URL(`./${p}`, import.meta.url), "utf8");
+      assert.ok(!html.includes(`href="${name}`), `${p} still links ${name}`);
+    }
   }
-  assert.match(html, /read on 28 November 2026/);
-  assert.match(html, /SPRS Cyber Vendor User/);
-  assert.match(html, /88 to 109/);
-  assert.match(html, /regardless of score/);
-  assert.match(html, /nothing you do here enters anything in SPRS/);
-  assert.doesNotMatch(html, /<form|<input/, "a guide page, not a form that looks like SPRS");
 });

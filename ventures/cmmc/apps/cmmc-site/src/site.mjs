@@ -22,6 +22,15 @@ export const JOBSHOP = {
     "Turn an RFQ package (drawings, quantities, material) into a priced quote you check before it goes out.",
 };
 
+/**
+ * The free machine-shop guides on the same domain (ventures/machine-shop-guides): the front door both products share.
+ * Guide topics live on one of the two sites, never both (docs/reports/2026-11-28-cmmc-front-door-duplicates.md).
+ */
+export const GUIDES = {
+  name: "Machine shop guides",
+  url: "https://marisstella.app/machine-shop-guides/",
+};
+
 /** Date the CMMC phase status and the competitor prices were last re-verified. */
 export const STATUS_CHECKED = "2026-11-24";
 
