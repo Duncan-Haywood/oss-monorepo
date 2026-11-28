@@ -582,8 +582,8 @@ export function reviewDueDates(
 // ---------- the minutes ----------
 
 const md = (s: string) => s.replace(/\r\n?/g, "\n").trim();
-/** Neutralises Markdown table pipes in one-line cells. */
-const cell = (s: string) => md(s).replace(/\n+/g, " ").replace(/\|/g, "\\|");
+/** Neutralises Markdown table pipes in one-line cells; backslashes first, so "\\|" can't unescape a pipe. */
+const cell = (s: string) => md(s).replace(/\n+/g, " ").replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
 
 /** The minutes as Markdown: what was looked at, what was decided, who does what by when. */
 export function reviewMinutesMarkdown(
