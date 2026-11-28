@@ -228,7 +228,15 @@ export function FirstArticlePage() {
                   r={r}
                   zone={s.zones?.[r.no]}
                   onDrawing={
-                    r.kind === "added" && !dirty ? (s.addedFound ?? []).includes(r.no) : undefined
+                    dirty
+                      ? undefined
+                      : (s.byZone ?? []).includes(r.no)
+                        ? "zone"
+                        : r.kind === "added"
+                          ? (s.addedFound ?? []).includes(r.no)
+                            ? "text"
+                            : "missing"
+                          : undefined
                   }
                   editable={editable}
                   onChange={(patch) => setEntry(r.no, patch)}
@@ -474,8 +482,11 @@ function Row({
 }: {
   r: FaiRowDto;
   zone?: string;
-  /** An added row, as last saved: whether its text was found on the drawing (so it is ballooned). */
-  onDrawing?: boolean;
+  /**
+   * As last saved: the row's balloon is beside its text ("text"), in the zone typed for it
+   * ("zone"), or not drawn ("missing", an added row whose text was not found and no zone typed).
+   */
+  onDrawing?: "text" | "zone" | "missing";
   editable: boolean;
   onChange: (patch: Partial<FaiEntry>) => void;
   onRemove?: () => void;
@@ -505,14 +516,21 @@ function Row({
         {r.requirement}
         <div className="text-xs text-stone-500">
           {r.kind === "added" ? "added by the inspector" : `drawing text line ${r.line}`}
-          {onDrawing === true && (
+          {onDrawing === "text" && (
             <span className="ml-1 text-green-800" data-testid={`fai-found-${r.no}`}>
               , found on the drawing (ballooned)
             </span>
           )}
-          {onDrawing === false && (
+          {onDrawing === "zone" && (
+            <span className="ml-1 text-sky-800" data-testid={`fai-byzone-${r.no}`}>
+              , ballooned in zone {e.location}, not at the feature: check it on the ballooned
+              drawing
+            </span>
+          )}
+          {onDrawing === "missing" && (
             <span className="ml-1 text-amber-800" data-testid={`fai-notfound-${r.no}`}>
-              , not found in the drawing&apos;s text: balloon it by hand
+              , not found in the drawing&apos;s text: type its zone (C4) to balloon it there, or
+              balloon it by hand
             </span>
           )}
           {editable && r.kind !== "added" && (
@@ -624,7 +642,9 @@ function AddRow({ onAdd }: { onAdd: (a: FaiAddedRow) => void }) {
         A measured row needs at least one limit (a maximum alone is fine). Added rows are numbered
         after the drafted ones; save to keep them. Type the requirement as the drawing writes it
         (spaces and capitals do not matter): where that text is found on the drawing, the row gets
-        its balloon on the ballooned drawing and its zone from the border.
+        its balloon on the ballooned drawing and its zone from the border. Where it is not (a
+        dimension drawn as lines), type the row&apos;s zone, such as C4 or SH2 C4, and save: on a
+        drawing whose border has zone letters and numbers, the balloon goes in that zone.
       </p>
     </Card>
   );

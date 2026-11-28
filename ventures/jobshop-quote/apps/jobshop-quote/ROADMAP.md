@@ -948,6 +948,27 @@ checks the pair. No customers yet.
   and in the CSV, the absent row in the header, the first row's balloon dropped). Why: a ballooned
   drawing missing the inspector's own rows had to be finished by hand, which is the work it saves.
 
+- First article balloons from a typed zone (2026-11-28, every plan, fai-zone-balloons): a row whose
+  text is not in the PDF's text layer (a dimension a CAD export drew as lines, an added row typed
+  differently, a text too short to search) gets its balloon in the zone the inspector typed as its
+  Zone / Reference Location, when that sheet's border has readable zone labels. The typed zone is
+  read loosely (`parseZone` in `src/shared/drawing-zones.ts`: "C4", "c-4", "4C", "SH2 C4", "Sheet 2,
+  C04"); on a multi-sheet file the sheet must be given, and anything else ("view A", "B3-B4") stays
+  the inspector's text with no balloon. The zone's rectangle runs halfway to each neighbouring label
+  (`zoneCell`); the balloon goes at the spot of a 9 x 9 search over the zone's inner part farthest
+  from the page's text and from balloons already placed, ties to the zone's middle (`placeInZone` in
+  `src/shared/fai-balloons.ts`), after every row found in the text has its place, so none moves. It
+  marks the zone, not the feature, so it is named in `X-Balloons-By-Zone` and `BalloonResult.byZone`,
+  and the row says "ballooned in zone C4, not at the feature: check it on the ballooned drawing"
+  (`FaiSheetDto.byZone`); a row not found and with no zone typed now says to type one. A row found in
+  the text keeps its place whatever zone is typed. Tests: `src/shared/fai-zone-balloons.test.ts`
+  (typed forms, cell bounds, the real two-sheet zoned drawing: SH1 C5 inside its zone and clear of
+  balloons, SH1 C4 clear of the 1/4-20 note, ISO sheet 2's F1, two rows typed into one zone
+  staggered, no sheet on a two-sheet file refused; a hand-made sheet where a drafted dimension has no
+  text) and `test/worker/fai-balloons.test.ts` (an added row typed "b-3" through the screen, the
+  header and the CSV; "view A" unplaced). Why: on CAD exports that draw dimensions as geometry, the
+  text reader finds few rows, and those were the drawings still ballooned entirely by hand.
+
 - First article results, part 2a (2026-11-28, every plan, fai-results-screen): "Inspect first
   article" beside the CSV link opens the drafted list as a screen
   (`/app/:orgId/rfqs/:rfqId/files/:fileId/first-article`, `GET`/`PUT
@@ -1169,8 +1190,9 @@ checks the pair. No customers yet.
     whose labels are drawn as lines (OCR or glyph shapes), and a zone from a click on the drawing for
     an added row whose text is not on it (found ones get their zone since 2026-11-28). Balloons, next:
     a leader line to the feature when the callout is far from it, a balloon from a click on the
-    drawing for an added row whose text is not on it (rows found in the text are ballooned since
-    2026-11-28, fai-added-row-balloons), and balloons from OCR text on a scanned drawing.
+    drawing for a row whose text is not on it (rows found in the text are ballooned since
+    2026-11-28, fai-added-row-balloons; rows with a typed zone in that zone since 2026-11-28,
+    fai-zone-balloons), and balloons from OCR text on a scanned drawing.
 
 ## Open questions for the owner
 

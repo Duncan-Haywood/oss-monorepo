@@ -209,4 +209,61 @@ describe("ballooned drawing with the inspector's rows", () => {
         ?.split(",")[1],
     ).toBe("A2");
   });
+
+  it("balloons a missing row in the zone the inspector typed for it, and says so", async () => {
+    const t = await setupTenant();
+    const rfq = await rfqWith(t, "BRK-1001.pdf", WITH_BASIC, "application/pdf");
+    const f = rfq.files[0];
+    const sheetPath = t.path(`/rfqs/${rfq.id}/files/${f?.id}/first-article`);
+    const before = await json<FaiSheetDto>(api(sheetPath, { as: t.userId }));
+    const drafted = before.rows.length;
+    const missing = String(drafted + 1);
+    const chamfer = {
+      requirement: "CHAMFER .02 X 45",
+      lower: null,
+      upper: null,
+      unit: null,
+      record: "accept/reject",
+    };
+    const saved = await json<FaiSheetDto>(
+      api(sheetPath, {
+        method: "PUT",
+        as: t.userId,
+        json: { entries: { [missing]: { location: "b-3" } }, added: [chamfer] },
+      }),
+    );
+    expect(saved.rows.find((r) => r.kind === "added")?.no).toBe(missing);
+    expect(saved.addedFound).toEqual([]);
+    expect(saved.byZone).toEqual([missing]);
+    const res = await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/ballooned.pdf`), { as: t.userId });
+    expect(res.status).toBe(200);
+    expect(Number(res.headers.get("x-balloons-placed"))).toBe(drafted + 1);
+    expect(res.headers.get("x-balloons-unplaced")).toBe("");
+    expect(res.headers.get("x-balloons-by-zone")).toBe(missing);
+    // The CSV keeps the typed location as written.
+    const csv = await (
+      await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/form3.csv`), { as: t.userId })
+    ).text();
+    expect(
+      csv
+        .split("\r\n")
+        .find((r) => r.startsWith(`${missing},`))
+        ?.split(",")[1],
+    ).toBe("b-3");
+
+    // A location that is not a zone on the border leaves it for the inspector, as before.
+    const other = await json<FaiSheetDto>(
+      api(sheetPath, {
+        method: "PUT",
+        as: t.userId,
+        json: { entries: { [missing]: { location: "view A" } }, added: [chamfer] },
+      }),
+    );
+    expect(other.byZone).toEqual([]);
+    const res2 = await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/ballooned.pdf`), {
+      as: t.userId,
+    });
+    expect(res2.headers.get("x-balloons-unplaced")).toBe(missing);
+    expect(res2.headers.get("x-balloons-by-zone")).toBe("");
+  });
 });
