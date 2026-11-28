@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   type CloseoutItemFacts,
+  type CompanyCloseoutInput,
   closeoutDateProblem,
+  closeoutOverdueByJob,
+  closeoutOverdueText,
   closeoutReadiness,
   closeoutStatus,
   retainageReleaseEmail,
@@ -169,5 +172,69 @@ describe("retainage readiness and the release email", () => {
     expect(email?.body).toContain("- Consent of surety: Job is not bonded");
     expect(email?.body).not.toContain("punch list");
     expect(email?.body).toContain("Luis Ortega\nOrtega Electric");
+  });
+});
+
+describe("closeoutOverdueByJob", () => {
+  const doc = (over: Partial<CompanyCloseoutInput> = {}): CompanyCloseoutInput => ({
+    projectId: "p1",
+    projectName: "Clinic TI",
+    projectNumber: "2207",
+    gcName: "Harbor Builders",
+    title: "Warranty letter",
+    requiredBy: null,
+    dueOn: "2026-11-20",
+    sentOn: null,
+    acceptedOn: null,
+    waivedNote: null,
+    ...over,
+  });
+
+  it("groups overdue documents by job, the longest overdue first, with the retainage held", () => {
+    const jobs = closeoutOverdueByJob(
+      [
+        doc({ title: "Warranty letter", dueOn: "2026-11-23" }),
+        doc({ title: "As-built drawings", dueOn: "2026-11-14", requiredBy: " Spec 01 78 00 " }),
+        doc({ projectId: "p2", projectName: "Depot", projectNumber: null, dueOn: "2026-11-24" }),
+      ],
+      TODAY,
+      new Map([["p1", 1_840_000]]),
+    );
+    expect(jobs.map((j) => j.projectId)).toEqual(["p1", "p2"]);
+    expect(jobs[0]).toMatchObject({
+      overdue: 2,
+      daysOverdue: 12,
+      retainageHeldCents: 1_840_000,
+      oldest: { title: "As-built drawings", requiredBy: "Spec 01 78 00" },
+    });
+    expect(closeoutOverdueText(jobs[0] as never)).toBe(
+      "Clinic TI (#2207, Harbor Builders): 2 close-out documents past due. Longest: As-built drawings (Spec 01 78 00), due 2026-11-14, 12 days ago. $18,400.00 retainage held on the job.",
+    );
+    expect(closeoutOverdueText(jobs[1] as never)).toBe(
+      "Depot (Harbor Builders): 1 close-out document past due. Warranty letter, due 2026-11-24, 2 days ago.",
+    );
+  });
+
+  it("leaves out documents sent, accepted, waived, not due yet or with no due date", () => {
+    expect(
+      closeoutOverdueByJob(
+        [
+          doc({ sentOn: "2026-11-21" }),
+          doc({ sentOn: "2026-11-21", acceptedOn: "2026-11-22" }),
+          doc({ waivedNote: "Not bonded" }),
+          doc({ dueOn: TODAY }),
+          doc({ dueOn: "2026-12-01" }),
+          doc({ dueOn: null }),
+        ],
+        TODAY,
+      ),
+    ).toEqual([]);
+    // A blank waiver note is not a waiver.
+    expect(closeoutOverdueByJob([doc({ waivedNote: "  " })], TODAY)).toHaveLength(1);
+  });
+
+  it("says yesterday for one day overdue", () => {
+    const [j] = closeoutOverdueByJob([doc({ dueOn: "2026-11-25" })], TODAY);
+    expect(j && closeoutOverdueText(j)).toContain("due 2026-11-25, yesterday.");
   });
 });

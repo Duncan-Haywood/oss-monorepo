@@ -9,7 +9,8 @@
 // the submittals to chase: overdue back, late to send or to resubmit (services/payapps/submittals.ts),
 // and the signed T&M tickets not yet on a change order (services/payapps/tm-tickets.ts), and the
 // weekdays missing from the daily logs someone is keeping (services/payapps/daily-reports.ts), and
-// the punch list items past their due date and not fixed (services/payapps/punch-list.ts).
+// the punch list items past their due date and not fixed (services/payapps/punch-list.ts), and
+// the close-out documents past their due date and not sent (services/payapps/closeout.ts).
 import {
   addDays,
   type CashDigest,
@@ -28,6 +29,7 @@ import {
   followUpAnchor,
   nextDigestDay,
 } from "@shared/cash-digest";
+import { CLOSEOUT_ANCHOR, closeoutOverdueText } from "@shared/closeout";
 import { dailyReportGapText } from "@shared/daily-reports";
 import { LOWER_TIER_ANCHOR, lowerTierToChaseText } from "@shared/lower-tier-waivers";
 import { PUNCH_LIST_ANCHOR, punchOverdueText } from "@shared/punch-list";
@@ -42,6 +44,7 @@ import { escapeHtml, type RenderedEmail } from "../auth/emails";
 import { companyDocumentInputs } from "../company-documents";
 import { certificateInputs } from "../insurance";
 import { isoDay, orgCashReport } from "./cash";
+import { companyCloseoutInputs } from "./closeout";
 import { companyDailyReportJobs } from "./daily-reports";
 import { loadHolidayCalendar } from "./holidays";
 import { companyLowerTierInputs } from "./lower-tier-waivers";
@@ -194,6 +197,7 @@ export async function previewDigest(ctx: AppContext, orgId: string): Promise<Cas
     daily,
     holidays,
     punch,
+    closeout,
   ] = await Promise.all([
     orgCashReport(ctx, orgId, { excludeSample: true }),
     certificateInputs(ctx, orgId),
@@ -205,6 +209,7 @@ export async function previewDigest(ctx: AppContext, orgId: string): Promise<Cas
     companyDailyReportJobs(ctx, orgId, { excludeSample: true }),
     loadHolidayCalendar(ctx, orgId),
     companyPunchInputs(ctx, orgId, { excludeSample: true }),
+    companyCloseoutInputs(ctx, orgId, { excludeSample: true }),
   ]);
   return cashDigest(
     report,
@@ -218,6 +223,7 @@ export async function previewDigest(ctx: AppContext, orgId: string): Promise<Cas
     daily,
     holidays,
     punch,
+    closeout,
   );
 }
 
@@ -249,6 +255,7 @@ export function digestEmail(
     ...(d.tmJobs.length > 0 ? ["your T&M tickets"] : []),
     ...(d.lowerTier.length > 0 ? ["your lower-tier waiver lists"] : []),
     ...(d.punchJobs.length > 0 ? ["your punch lists"] : []),
+    ...(d.closeoutJobs.length > 0 ? ["your close-out checklists"] : []),
     ...(d.dailyGaps.length > 0 ? ["your daily reports"] : []),
   ];
   const sourceText =
@@ -319,6 +326,16 @@ export function digestEmail(
   const morePunch =
     d.morePunchJobs > 0
       ? `${d.morePunchJobs} more job${d.morePunchJobs === 1 ? " has" : "s have"} punch items past due on the projects page.`
+      : null;
+  const coHeading = "Close-out documents past due";
+  const coUrl = (j: CashDigest["closeoutJobs"][number]) =>
+    `${projectsUrl}/projects/${encodeURIComponent(j.projectId)}#${CLOSEOUT_ANCHOR}`;
+  const coLines = d.closeoutJobs.map(closeoutOverdueText);
+  const coNote =
+    "The due dates are the ones you entered. Enter the date sent on the job's close-out checklist when a document goes to the GC, or mark it not required with the reason; the retainage release email is drafted there once nothing is left.";
+  const moreCo =
+    d.moreCloseoutJobs > 0
+      ? `${d.moreCloseoutJobs} more job${d.moreCloseoutJobs === 1 ? " has" : "s have"} close-out documents past due on the projects page.`
       : null;
   const gapHeading = "Weekdays without a daily report";
   const gapUrl = (g: CashDigest["dailyGaps"][number]) =>
@@ -420,6 +437,15 @@ export function digestEmail(
           "",
         ]
       : []),
+    ...(coLines.length
+      ? [
+          coHeading,
+          ...d.closeoutJobs.map((j, i) => `  - ${coLines[i]} ${coUrl(j)}`),
+          ...(moreCo ? [`  ${moreCo} ${projectsUrl}`] : []),
+          `  ${coNote}`,
+          "",
+        ]
+      : []),
     ...(gapLines.length
       ? [
           gapHeading,
@@ -514,6 +540,16 @@ export function digestEmail(
         ]
           .map((i) => `<li style="margin:0 0 6px">${i}</li>`)
           .join("")}</ul>${p(punchNote)}`
+      : "",
+    coLines.length
+      ? `${p(coHeading, "margin:0 0 6px;font-weight:600")}<ul style="margin:0 0 16px;padding-left:20px">${[
+          ...d.closeoutJobs.map(
+            (j, i) => `<a href="${escapeHtml(coUrl(j))}">${escapeHtml(coLines[i] ?? "")}</a>`,
+          ),
+          ...(moreCo ? [`<a href="${escapeHtml(projectsUrl)}">${escapeHtml(moreCo)}</a>`] : []),
+        ]
+          .map((i) => `<li style="margin:0 0 6px">${i}</li>`)
+          .join("")}</ul>${p(coNote)}`
       : "",
     gapLines.length
       ? `${p(gapHeading, "margin:0 0 6px;font-weight:600")}<ul style="margin:0 0 16px;padding-left:20px">${[

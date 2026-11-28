@@ -499,6 +499,7 @@ def reaudit_due(audits: list[dict], seed: str | None = None, root: Path = ROOT) 
                     "fix_prs": list(a.get("fix_prs") or []), "defects": len(ds), "fixed": len(fixed),
                     "explicit": sum(bool(d.get("fixed_by")) for d in ds),
                     "high_fixed": sum(d.get("severity") == "high" for d in fixed),
+                    "drawn_by": a.get("drawn_by"),
                     "documented_open": documented_open(a, root)})
     rank = {}
     if seed is not None:
@@ -512,6 +513,20 @@ def reaudit_due(audits: list[dict], seed: str | None = None, root: Path = ROOT) 
     out.sort(key=lambda r: (not (r["documented_open"] and r["high_fixed"]), r["high_fixed"] == 0, r["explicit"] > 0,
                             rank.get(r["subject"], 0), r["date"], r["subject"]))
     return out
+
+
+FRESH_REAUDIT_DAYS = 3
+
+
+def fresh_reaudit(row: dict, today: dt.date | None = None) -> bool:
+    """Whether a `reaudit_due` row's latest audit is a re-audit dated in the last FRESH_REAUDIT_DAYS days."""
+    if row.get("drawn_by") != "reaudit":
+        return False
+    try:
+        when = dt.date.fromisoformat(row.get("date") or "")
+    except ValueError:
+        return False
+    return ((today or dt.date.today()) - when).days < FRESH_REAUDIT_DAYS
 
 
 REAUDIT_STATUSES = ("closed", "partial", "open")
@@ -1121,8 +1136,10 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
         rows, n_paused = drop_paused(reaudit_due(audits, args.seed), getattr(args, "research", False))
         if getattr(args, "paid", False):
             rows = keep_paid(rows, paid_ventures())
-        if prs:  # subjects an open PR already names go last
-            rows.sort(key=lambda r: bool(prs_naming(r["subject"], prs)))
+        # Last: subjects an open PR already names, and those whose latest audit is itself a re-audit
+        # from the last FRESH_REAUDIT_DAYS days, whose fix (often made in that re-audit's own PR) is
+        # hours old; three sessions on 2026-11-28 skipped such rows by hand (run-record doc friction).
+        rows.sort(key=lambda r: (fresh_reaudit(r), bool(prs_naming(r["subject"], prs or []))))
         print(f"seed {args.seed}  (--seed {args.seed} repeats this order)")
         for r in rows[: args.limit]:
             print(f"  {r['subject']}  audit {r['audit']}  {r['fixed']} of {r['defects']} defects counted fixed"
@@ -1130,6 +1147,9 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
             if r["documented_open"]:
                 print("      its README lists this audit under known gaps / not yet fixed: the fix PR may only have"
                       " written the defects down")
+            if fresh_reaudit(r):
+                print(f"      its latest audit is itself a re-audit of {r['date']}: that fix is recent; another subject"
+                      " is usually worth more")
             for n, t in prs_naming(r["subject"], prs or [])[:2]:
                 print(f"      open PR naming it: #{n} {t[:80]}")
         print(f"{len(rows)} {'for-profit ' if getattr(args, 'paid', False) else ''}subjects have a recorded fix no later audit has checked. Re-audit one in a new file with"
