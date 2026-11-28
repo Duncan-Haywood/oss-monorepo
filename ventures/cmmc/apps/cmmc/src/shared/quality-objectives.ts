@@ -239,12 +239,10 @@ export function objectiveFacts(
   return out;
 }
 
-/** Marks a cell that is a number we wrote, so the formula guard leaves "-3" alone. */
-const RAW = "\u0000";
 const csvCell = (s: string) => {
-  if (s.startsWith(RAW)) return s.slice(1);
-  // A leading =, +, - or @ would run as a formula when the sheet is opened.
-  const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  // A leading =, +, - or @ would run as a formula when the sheet is opened; a plain number
+  // such as -2 or -12.5 is let through so it stays a number.
+  const safe = /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? `'${s}` : s;
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
@@ -261,7 +259,7 @@ export function objectivesCsv(objectives: readonly QualityObjectiveLike[]): stri
         targetText(o),
         o.owner,
         r.month,
-        RAW + String(r.value),
+        String(r.value),
         meetsTarget(o, r.value) ? "yes" : "no",
         r.note,
       ]);

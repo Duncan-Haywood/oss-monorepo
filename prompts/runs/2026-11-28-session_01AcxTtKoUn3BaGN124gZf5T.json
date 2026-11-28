@@ -30,13 +30,18 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First push blocked by the post front-matter hook: the extended post's description was 196 chars (cap 160); shortened in a follow-up commit."
+    "First push blocked by the post front-matter hook: the extended post's description was 196 chars (cap 160); shortened in a follow-up commit.",
+    "changed-ventures failed on check_csv_formula_guard.py: my sentinel-based number exemption was not the recognised pattern; switched to the plain-number regex it suggests."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets named jobshop-quote #17 as the start item although its main part (Forms 1 and 2) was already claimed 46 min earlier as fai-forms-1-2; the remaining fragment was too thin, so I took cmmc #1 instead."
+    },
+    {
+      "file": "platform/ci/check_csv_formula_guard.py",
+      "issue": "Runs only in changed-ventures CI and not via run_venture_tests locally for the venture; I learned of the required plain-number pattern only from the CI log."
     }
   ],
   "deviations": [
