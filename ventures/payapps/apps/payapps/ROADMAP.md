@@ -2820,6 +2820,28 @@ nothing to copy. No customers yet. Paid plans are dark
   Next, if asked: Illinois (30 ILCS 550; ilga.gov did not answer), Georgia and Tennessee (codes only
   on hosts that refused), Indiana, Wisconsin.
 
+- State bond claims, Kentucky (2026-11-28, state-bond-claims-kentucky, every plan): Kentucky's
+  remedy on state, county and city work is not a bond claim but a lien on the funds the public body
+  owes the contractor (KRS 376.210), read on apps.legislature.ky.gov that day with KRS 45A.190,
+  .195, .435 and .440, whose payment bonds set no claim dates (excerpts appended to
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`). Three steps for everyone: the verified
+  lien statement with the county clerk of the owner's seat of government, dated 60 days after the
+  end of the month of the last day (§ 376.230(1) says "whichever is later" of that and substantial
+  completion, so the 60 days are the safe, earlier date); the attested copy delivered to the
+  public body with the certified-mail letter to the contractor (§ 376.240); the suit within six
+  months of filing, or 30 days after a protest notice (§§ 376.260(1), 376.250(4)), both undated
+  because they count from the filing day. Two optional `StateBondRule` fields, `remedy` and
+  `security`, let the panel heading and the cash page and weekly-email reminder say "lien on public
+  funds" instead of "payment bond claim" and drop "there is no lien on public work". Thirty-seven
+  states and D.C. in `STATE_BOND_RULES`. Tests in `src/shared/state-bond.test.ts` (a July last day,
+  a March one whose day falls on a Saturday, the reminder wording). The guide, its FAQ,
+  llms-answers, the customer post and the construction page gain the row. Next, if contractors mark
+  Kentucky public jobs: a "filed on" date for the lien statement so the suit is dated, and a draft
+  statement (§ 376.230(1)'s contents). Still unread: Illinois, Wisconsin, Connecticut, West
+  Virginia, New Hampshire (no answer through the proxy, 2026-11-28), Indiana (JS shell), Hawaii and
+  New Mexico (403), Georgia, Tennessee, Arkansas and Mississippi (vendor sites, 403); Vermont has no
+  bond claim statute found.
+
 - Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
   `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
   (every step's day count, start day, who gives it, recipient and citation; every note). One date was

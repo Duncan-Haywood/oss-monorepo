@@ -752,15 +752,19 @@ export function stateBondText(
   const weekend = (x: { dueOn: string | null; statutoryOn: string | null }) =>
     actByNote(x.statutoryOn, x.dueOn);
   const name = bond.rule.name;
+  const remedy = bond.rule.remedy ?? "payment bond claim";
+  const security =
+    bond.rule.security ??
+    "There is no lien on public work, so the bond is the security: send it by a method with proof of delivery (certified mail, return receipt) and ask a construction attorney if payment is not certain.";
   if (passed) {
     const after =
       next && left(next) <= 366
         ? ` The next step still open: ${next.act.charAt(0).toLowerCase()}${next.act.slice(1)} by ${next.dueOn} (${next.rule}, ${next.citation}).`
         : "";
-    return `${name} payment bond step passed on ${passed.dueOn}: ${passed.act}${who(passed)} (${passed.rule}, ${passed.citation}), and ${what}.${after} Ask a construction attorney what is left on the bond.`;
+    return `${name} ${bond.rule.remedy ?? "payment bond"} step passed on ${passed.dueOn}: ${passed.act}${who(passed)} (${passed.rule}, ${passed.citation}), and ${what}.${after} Ask a construction attorney what is left on the ${bond.rule.remedy ? "lien" : "bond"}.`;
   }
   if (!next || left(next) > LIEN_REMIND_DAYS) return null;
   const n = left(next);
   const when = n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
-  return `${name} payment bond claim ${when}: ${next.act}${who(next)} by ${next.dueOn} (${next.rule}, ${next.citation}${weekend(next)}), and ${what}. There is no lien on public work, so the bond is the security: send it by a method with proof of delivery (certified mail, return receipt) and ask a construction attorney if payment is not certain.`;
+  return `${name} ${remedy} ${when}: ${next.act}${who(next)} by ${next.dueOn} (${next.rule}, ${next.citation}${weekend(next)}), and ${what}. ${security}`;
 }

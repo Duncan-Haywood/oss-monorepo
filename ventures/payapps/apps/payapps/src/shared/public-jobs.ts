@@ -5,9 +5,10 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-six states
+//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-seven states
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
-//    the job page.
+//    the job page. Kentucky is the exception: a lien on the funds the public body owes the
+//    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
 // 2. Retainage caps. Many states cap the retainage a public owner may hold. The job's rates are
 //    checked against the cap in the 26 states the public guide lists.
 //
@@ -522,6 +523,13 @@ export interface StateBondRule {
    * generic caution says (Massachusetts reaches only those in contract with the GC's own sub).
    */
   remoteTier?: string;
+  /**
+   * What the remedy is called when it is not a claim on the bond (Kentucky's lien on the funds the
+   * public body owes the contractor, KRS 376.210): heads the panel and the reminders.
+   */
+  remedy?: string;
+  /** Replaces "There is no lien on public work, so the bond is the security" in the reminder. */
+  security?: string;
 }
 
 interface BondDays {
@@ -583,6 +591,24 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
       "The suit limit is one year from your last day, or two years if you filed a claim within that first year (61 O.S. § 2(A)). PayApps dates both; the second applies only once a claim is filed.",
       "The bond is filed with the public body that let the contract, which gives a copy to anyone claiming under it (61 O.S. § 2(A)). Bonds are required on contracts over $100,000 (61 O.S. § 1(A)).",
       "On an at-risk construction management contract, only those in direct contract with the party that furnished the bond may claim on it (61 O.S. § 2(B)(2)).",
+    ],
+  },
+  KY: {
+    name: "Kentucky",
+    law: "KRS 376.195 to 376.260",
+    url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35308",
+    checkedOn: "2026-11-28",
+    remedy: "lien on public funds",
+    security:
+      "Kentucky gives a lien on the funds the public body owes the contractor (KRS 376.210(1)), and it reaches only the balance still unpaid when the attested copy is delivered (§ 376.210(3)), so file and deliver early: send it by a method with proof of delivery (certified mail, return receipt) and ask a construction attorney if payment is not certain.",
+    notes: [
+      "Kentucky is different: on state, county and city work you get a lien on the funds the public body owes the contractor, not on the property and not, under these sections, a bond claim (KRS 376.210(1)). It attaches only to the balance unpaid from the day the clerk's attested copy is delivered to the public body (§ 376.210(3)), so file and deliver as early as you can.",
+      "The statement is due, whichever is later, within 60 days after the last day of the month you last furnished or by the date of substantial completion (§ 376.230(1)). PayApps dates the 60 days, which is never later than the real deadline. File it, verified by affidavit, in the county clerk's office of the county where the public owner's seat of government is (§ 376.230(2)), stating the amount due, your last day and the name of the improvement.",
+      "Then deliver an attested copy to the public body and file with it a signed copy of your letter to the contractor, with the post office receipt showing you sent the contractor an attested copy by certified mail, return receipt requested, or by registered mail (§ 376.240). The public body withholds the amount from the contractor's payments (§ 376.250(1)).",
+      "If the contractor does not file a written protest with the public body within 30 days of the delivery, the public body pays you the amount withheld. If it does, the public body mails you notice of the protest, and the lien is released unless you sue and have the summons served on the public body within 30 days after that notice is mailed (§ 376.250(2)-(4)).",
+      "Otherwise the suit must begin within six months from filing the statement with the clerk (§ 376.260(1)), in the Circuit Court of the county where the improvement is, or of the main campus's county for a public university (§ 376.250(5)). PayApps does not know the filing day, so that date waits on it.",
+      "Claiming more than is actually due makes you liable for the damage, court costs and attorney's fees included (§ 376.220(3)). A statement that you expect to furnish, filed before you start, makes the lien relate back to that filing (§ 376.210(2)).",
+      "Construction contracts over $100,000 also need a payment bond (KRS 45A.190(2)(b) for the state, 45A.435(1)(b) for local agencies), but those sections set no notice or suit dates for a claim on it: read the bond. The purchasing agency gives you a certified copy for a reasonable fee (KRS 45A.195(2), 45A.440(2)).",
     ],
   },
   AL: {
@@ -1065,6 +1091,50 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           LAST,
         ),
       ];
+    case "KY": {
+      // § 376.230(1): 60 days after the last day of the month of the last furnishing, or substantial
+      // completion if later; the 60 days are the earlier, so the safe date.
+      const monthEnd = (iso: string) => {
+        const [y, m] = iso.split("-").map(Number) as [number, number, number];
+        return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+      };
+      const FILED = "the day you file the lien statement with the county clerk";
+      return [
+        step(
+          {
+            who: "all",
+            act: "File a lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is",
+            citation: "KRS 376.230",
+            rule: `within 60 days after the last day of the month of ${LAST}, or by substantial completion if later; dated from the first, the earlier`,
+          },
+          L,
+          (from) => addDays(monthEnd(from), 60),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Deliver the attested copy to the public body, with your certified-mail letter sending one to the contractor and its receipt",
+            citation: "KRS 376.240",
+            rule: "as soon as the statement is filed: the lien reaches only the balance unpaid from the delivery",
+          },
+          null,
+          null,
+          FILED,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit to enforce the lien in the Circuit Court of the county where the improvement is",
+            citation: "KRS 376.260(1)",
+            rule: "within six months from filing the statement; within 30 days after the public body mails you notice of a contractor's protest, if one is filed (§ 376.250(4))",
+          },
+          null,
+          null,
+          FILED,
+        ),
+      ];
+    }
     case "AL":
       return [
         step(
