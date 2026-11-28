@@ -423,5 +423,31 @@ class OpenDefects(unittest.TestCase):
                          [("x.mjs", "a help-center eval set")])
 
 
+class SiblingCopiesTest(unittest.TestCase):
+    def test_names_other_ventures_copies(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            for v in ("a", "b", "c"):
+                f = repo / "ventures" / v / "packages" / "billing" / "src" / "grace.ts"
+                f.parent.mkdir(parents=True)
+                f.write_text("x")
+            (repo / "ventures" / "d" / "packages" / "billing" / "src").mkdir(parents=True)
+            target = repo / "ventures" / "a" / "packages" / "billing" / "src" / "grace.ts"
+            sibs = redteam.sibling_copies(target, repo)
+            self.assertEqual([s.relative_to(repo).parts[1] for s in sibs], ["b", "c"])
+            note = redteam.sibling_note(target, repo)
+            self.assertIn("2 sibling copies (b, c)", note)
+            self.assertIn("check_billing_copies.py", note)
+
+    def test_app_file_has_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            f = repo / "ventures" / "a" / "apps" / "x" / "src" / "m.ts"
+            f.parent.mkdir(parents=True)
+            f.write_text("x")
+            self.assertEqual(redteam.sibling_copies(f, repo), [])
+            self.assertIsNone(redteam.sibling_note(f, repo))
+
+
 if __name__ == "__main__":
     unittest.main()

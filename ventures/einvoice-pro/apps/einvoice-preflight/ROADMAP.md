@@ -316,6 +316,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   the official EN 16931 and KoSIT rules flag 1 of 11 buyer-reference mistakes (the missing one,
   BR-DE-15). Front door: the German page `leitweg-id-pruefen.html` with an in-browser check-digit field.
 
+- Free-edition checker fixes ported (2026-11-28, einvoice-pro-free-fixes): strict ISO dates in one
+  `parseIsoDate`, one cent-rounding helper with the 10^13-unit fix, credit-note gross read as the CLI
+  reads it, a negative invoice's sign on the header base, Verifactu chain findings matched by the whole
+  record id, a 400 for a wrong-typed batch name, and INV-038's fix with two decimals. 6 free tests that
+  failed on this copy now pass here (docs/reports/2026-11-27-einvoice-free-paid-drift.md, "2026-11-28").
+
 ## Next (by what stands between the bet and a paying accountant)
 
 1. Hosting, part 3 (part 2 done 2026-11-26: the Worker + D1 build, and the manual deploy workflow

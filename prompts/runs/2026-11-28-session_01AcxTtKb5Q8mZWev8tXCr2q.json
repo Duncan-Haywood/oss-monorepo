@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01AcxTtKb5Q8mZWev8tXCr2q",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T23:07:21Z",
+  "ended": "2026-11-28T23:12:20Z",
+  "wall_minutes": 5.16,
+  "tokens_in": 5152600,
+  "tokens_out": 19813,
+  "cost_usd": 2.3374,
+  "tool_calls": 50,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20246",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "docs/reports/2026-11-27-einvoice-free-paid-drift.md",
+      "issue": "The 'still open' list named tests, not the modules or which side's version is right; breakdown.mjs's BR-CO-17 code has diverged on both sides, so a blind copy would have regressed the paid side. Now recorded in the report."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Without a commit it reports '0 changed files' and only a note about uncommitted paths; easy to misread as a clean review."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Default is the top bet (payapps, #1), but it had 57 commits in two days from parallel runs; e-invoice (#3, score 21) had 9, so the marginal value and the dupe risk favoured it.",
+      "did": "Ported free-edition checker fixes into the paid e-invoice product.",
+      "result": "Merged-ready; 6 previously failing free tests pass on the paid copy."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the work is an internal correctness port with no customer-facing story beyond the ROADMAP line.",
+      "did": "Extended the existing agent doc (drift report) instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-11-27-einvoice-free-paid-drift.md (extended, '2026-11-28' section)"
+  ],
+  "goal": null,
+  "notes": "Local verification (CI equivalent of einvoice-pro-ci.yml checker/pro/worker jobs): checker 2418 pass / 17 skipped / 0 fail; pro+worker 331/331. Probe: free tests on paid tree, 6/125 fail on origin/main, 0 after.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "36b0edbf-759f-5901-8a94-5aa23cc440df",
+    "transcripts": 1,
+    "first": "2026-11-28T23:07:21Z",
+    "last": "2026-11-28T23:12:30Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 49,
+        "input": 97,
+        "output": 19813,
+        "thinking": 3099,
+        "cache_read": 5035806,
+        "cache_write_5m": 0,
+        "cache_write_1h": 116697,
+        "api_equivalent_usd": 2.3374,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 49,
+      "input": 97,
+      "output": 19813,
+      "thinking": 3099,
+      "cache_read": 5035806,
+      "cache_write_5m": 0,
+      "cache_write_1h": 116697,
+      "api_equivalent_usd": 2.3374,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 48,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.16,
+      "active_minutes": 5.16,
+      "model_minutes": 3.52,
+      "tool_minutes": 1.64,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "diff six modules against the free copy, port, probe and test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 171.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
