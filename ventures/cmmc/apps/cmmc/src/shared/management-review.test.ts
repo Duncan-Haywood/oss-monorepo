@@ -374,6 +374,31 @@ describe("reviewMinutesMarkdown", () => {
     expect(text).toContain("- Next review: 2027-11-20");
     expect(text).toContain("does not by itself make a quality system conform");
   });
+
+  it("escapes backslashes before pipes, so a typed \\| cannot split an action's table row", () => {
+    const facts = reviewFacts(empty);
+    const text = reviewMinutesMarkdown(
+      {
+        ...fields({
+          actions: [
+            {
+              id: "a1",
+              text: "Fix C:\\temp\\| path",
+              owner: "Dana",
+              dueOn: "2027-02-01",
+              doneOn: null,
+            },
+          ],
+        }),
+        id: "r",
+        status: "final",
+        finalisedOn: "2026-11-21",
+      },
+      facts,
+      { orgName: "Ruiz Precision", generatedOn: TODAY },
+    );
+    expect(text).toContain("| 1 | Fix C:\\\\temp\\\\\\| path | Dana | 2027-02-01 | open |");
+  });
 });
 
 describe("review dates for the calendar and the dashboard", () => {
