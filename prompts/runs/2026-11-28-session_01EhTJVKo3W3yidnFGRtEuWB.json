@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01EhTJVKo3W3yidnFGRtEuWB",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T21:55:53Z",
+  "ended": "2026-11-28T22:07:37Z",
+  "wall_minutes": 12.25,
+  "tokens_in": 7896560,
+  "tokens_out": 30461,
+  "cost_usd": 3.2322,
+  "tool_calls": 78,
+  "task": "explore: leader lines for clicked first article balloons (jobshop-quote, bet #2)",
+  "projects": [
+    "ventures/jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20233",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "roadmap_claim.py offered payapps #25 (more state bond claim rules) as the only free item, but every statute host (and law.justia.com, cga.ct.gov) was outside this session's network allowlist, as was the live app; the claim tool probes a few hosts but cannot tell that WebFetch is blocked too, so ~10 minutes went to discovering it."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md",
+      "issue": "Next #17 still listed 'a balloon from a click' as next in one place after PR #20222 had landed it (the roadmap's done section was current, the Next item partly stale); slug_dupe caught it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "Free choice, but statute-reading payapps work was impossible without network, so I took a code-only defect in bet #2 rather than a new idea",
+      "did": "Swept 27 payapps pages as a new user with Playwright (no console errors or failed requests besides the expected pre-login 401), then fixed jobshop-quote's clicked balloons hiding their feature",
+      "result": "merged fix with tests; payapps sweep found nothing to fix"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: a drawing-markup fix for a product with no customers yet adds little to a reader; the marketing page's limit text was updated instead",
+      "did": "updated the first-article module page and llms-full.txt",
+      "result": "page states exactly what the code does"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (first article page limits)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (fai-click-leaders entry)"
+  ],
+  "goal": null,
+  "notes": "Idea: leader lines for clicked first article balloons. A clicked balloon was a white disc centred on the click, covering the very feature it numbers; now it sits on the clearest of three rings around the spot with a leader and dot. Verified: jobshop-quote tsc 0, unit 880 passed, worker 331 passed, e2e 19-fai-click-balloon passed; jobshop-site unit 185 passed; rendered fixture checked by eye. Also: payapps e2e 01 passed and a 27-page new-user sweep was clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5dca3788-294b-5995-93a0-fd5218d0bea8",
+    "transcripts": 1,
+    "first": "2026-11-28T21:55:53Z",
+    "last": "2026-11-28T22:08:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 71,
+        "input": 141,
+        "output": 30461,
+        "thinking": 6236,
+        "cache_read": 7762678,
+        "cache_write_5m": 0,
+        "cache_write_1h": 133741,
+        "api_equivalent_usd": 3.2322,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 71,
+      "input": 141,
+      "output": 30461,
+      "thinking": 6236,
+      "cache_read": 7762678,
+      "cache_write_5m": 0,
+      "cache_write_1h": 133741,
+      "api_equivalent_usd": 3.2322,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 78,
+    "tools": {
+      "Bash": 70,
+      "Read": 3,
+      "ToolSearch": 2,
+      "WebFetch": 2,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.25,
+      "active_minutes": 12.24,
+      "model_minutes": 6.13,
+      "tool_minutes": 6.12,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "placement search, PDF stream drawing and tests for an experienced dev",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 123.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
