@@ -1,0 +1,32 @@
+{
+  "id": "P107",
+  "title": "Bare `npx biome` runs an unrelated npm package when deps are not installed",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "Four of the top bets (payapps, jobshop-quote, cmmc, seller-books) lint with Biome, which ships as @biomejs/biome. Without node_modules, `npx biome` fetches and runs the unrelated `biome@0.3.3`, and sessions read its output as a lint result. A prose warning in private-monorepo's CLAUDE.md did not stop it, and running a package nobody vetted is a supply-chain exposure as well as wasted time.",
+  "evidence": [
+    "run records naming the trap: 2026-11-26-session_01AcxTtH1DdXaY5SmG7fcU1K, 2026-11-26-session_01EhTJVNR7DyjVxNSLXtx7Bi (after the CLAUDE.md warning), 2026-11-28-session_01AcxTtHoqngg3Ko2KrKXCTU, 2026-11-28-session_01AcxTtJ2t8DJksyuVJFhspw",
+    "friction_rank.py --live --ungated --days 3 (2026-11-28): cluster 20, CLAUDE.md, 'npx biome resolves to an unrelated 0.3.3 package'"
+  ],
+  "change": "A PreToolUse hook, like block_pkill_f.py: refuse `npx biome` / `npx tsc` (and `npm exec`, `pnpm dlx`) unless node_modules/.bin/<name> exists where the command runs, and print the right command.",
+  "touches": [
+    ".claude/hooks/block_npx_impostor.py",
+    ".claude/hooks/test_block_npx_impostor.py",
+    ".claude/settings.json"
+  ],
+  "metric": "run records whose text names `biome@0.3` or 'npx biome resolved/resolves to an unrelated' per 3 days",
+  "baseline": "4 sessions 2026-11-26..28 (grep over prompts/runs/*.json)",
+  "opened": "2026-11-28",
+  "source": "process run (critique, friction_rank cluster 20)",
+  "pr": "this",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-11-28",
+      "status": "done",
+      "note": "Hook added and registered; 5 tests cover the block, a cd into an installed app, the pinned -p form and quoted mentions."
+    }
+  ]
+}
