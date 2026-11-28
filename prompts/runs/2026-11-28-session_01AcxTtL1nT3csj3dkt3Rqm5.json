@@ -43,13 +43,13 @@
       "why": "The default was the top bet's free item, payapps #25 (more public-job states, the California notice of completion). It waits on contractors marking public jobs, and its next part had been claimed 9 minutes earlier. I took bet #2's front door instead: two module pages for built modules that had no page.",
       "did": "Added /drawing-tolerance-check and /machine-shop-rate-spreadsheet to jobshop-site",
       "result": "Merged with unit tests holding the copy to the ROADMAP"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: the deliverable is itself SEO and marketing pages for the paid product, and the ROADMAP Done entry records it."
     }
   ],
-  "writeups": {
-    "post": null,
-    "agent_doc": null,
-    "why_none": "The deliverable is itself marketing and SEO pages for the paid product. The ROADMAP Done entry records it, so no separate post was needed."
-  },
+  "writeups": [],
   "goal": null,
   "notes": "jobshop-site: pnpm typecheck ok, pnpm test:unit 185/185, biome clean; run_venture_tests --changed: 2 suites, 0 failed, plus the site page checks.",
   "corrections": [],
