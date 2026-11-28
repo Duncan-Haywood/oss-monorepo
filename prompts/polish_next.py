@@ -170,6 +170,9 @@ def cites(text: str) -> list[tuple[str, int]]:
     return [(cited, int(n)) for nums, cited in CITE.findall(flat) for n in re.findall(r"\d+", nums)]
 
 
+WRITERS = {"OWNER", "MEMBER", "COLLABORATOR"}
+
+
 def open_pr_marks(repo: str | None, run=subprocess.run) -> dict[str, dict[int, str]] | None:
     """{cited note: {item: "open PR #N"}} from open PRs' titles and bodies; None if unsearchable.
 
@@ -190,6 +193,9 @@ def open_pr_marks(repo: str | None, run=subprocess.run) -> dict[str, dict[int, s
         return None
     out: dict[str, dict[int, str]] = {}
     for pr in prs:
+        # Anyone can open a PR from a fork; only authors with write access mark items (CLAUDE.md, "Public repository").
+        if pr.get("author_association") not in WRITERS:
+            continue
         for cited, n in cites(f"{pr.get('title') or ''}\n{pr.get('body') or ''}"):
             out.setdefault(cited, {}).setdefault(n, f"open PR #{pr.get('number')}")
     return out

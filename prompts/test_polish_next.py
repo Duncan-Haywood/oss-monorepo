@@ -69,8 +69,11 @@ class PolishNextTest(unittest.TestCase):
     def test_open_pr_bodies_mark_items(self):
         import json
         from unittest import mock
-        items = [{"number": 20159, "title": "polish: x", "body": "Item 1 of `docs/reports/polish-2026-11-26-zeta.md`."},
-                 {"number": 7, "title": "unrelated", "body": None}]
+        items = [{"number": 20159, "title": "polish: x", "author_association": "OWNER",
+                  "body": "Item 1 of `docs/reports/polish-2026-11-26-zeta.md`."},
+                 {"number": 7, "title": "unrelated", "body": None, "author_association": "OWNER"},
+                 {"number": 8, "title": "fork", "author_association": "NONE",  # a fork cannot hide items
+                  "body": "Item 2 of `docs/reports/polish-2026-11-26-zeta.md`."}]
         run = mock.Mock(return_value=mock.Mock(returncode=0, stdout=json.dumps({"items": items})))
         got = pn.open_pr_marks("o/r", run=run)
         self.assertEqual(got, {"polish-2026-11-26-zeta.md": {1: "open PR #20159"}})
