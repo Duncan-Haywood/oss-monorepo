@@ -38,6 +38,12 @@ checks the pair. No customers yet.
   2026-11-28.2). `GET /api/admin/metrics` gains `sources` rows: sign-ups, verified, with a shop, sent a quote,
   paying, per page. Port of payapps PR #19695 and seller-books PR #19949. Next, once rows exist: put effort
   behind the pages whose shops send quotes, not the ones that bring sign-ups only.
+- Module landing pages, part 2 (2026-11-28, `jobshop-module-pages-part-2`): two more built modules get a
+  page on https://marisstella.app/jobshop/: `/drawing-tolerance-check` (Tolerance check, parts 1 and 2:
+  the band, the zone, ISO 2768 and ISO 286 read, never a price change) and `/machine-shop-rate-spreadsheet`
+  (rate-card import, cut chart, removal rates and drill feeds from a sheet, the whole card as one
+  workbook), 15 in all, in the sitemap, llms.txt and how-it-works; `test/unit/modules.test.ts` holds each
+  to its Done entries here.
 - Module landing pages (2026-11-28, `jobshop-site-module-pages`): https://marisstella.app/jobshop/ has a page
   per built module (CNC quoting, sheet metal from the DXF, STEP files, repeat parts and routings, material
   prices, online acceptance, follow-up, win/loss, job travelers, shop load and lead time), each saying what
