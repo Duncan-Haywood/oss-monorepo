@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "OSCN (Oklahoma) answers with a Turnstile bot check; Hawaii's capitol.hawaii.gov and Justia's Arkansas pages return 403 through the proxy; West Virginia's code host did not answer."
+    "OSCN (Oklahoma) answers with a Turnstile bot check; Hawaii's capitol.hawaii.gov and Justia's Arkansas pages return 403 through the proxy; West Virginia's code host did not answer.",
+    "main at 2f9af8e5d failed pay-app-guides' bond-pages freshness test: PR #20219 changed payapps' public-jobs.ts (California notice of completion) without re-running `node bond-states.mjs`. Regenerated here (bondrules.mjs, california-payment-bond-claims.html) as a fix-forward."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "ventures/payapps/apps/payapps/ROADMAP.md",
       "issue": "PR #20147 (open) reported Kentucky as 'not served to the session'. The sections are PDFs linked from the LRC chapter index (chapter.aspx?id=39141), so a stated 'unreachable' host is worth one more try through the index."
+    },
+    {
+      "file": "ventures/pay-app-guides/bond-states.mjs",
+      "issue": "The pages are built from payapps' public-jobs.ts, but a payapps-only PR (#20219) does not run pay-app-guides' tests locally, so main went red. A PR that touches public-jobs.ts should run `node ventures/pay-app-guides/bond-states.mjs`."
     }
   ],
   "deviations": [
