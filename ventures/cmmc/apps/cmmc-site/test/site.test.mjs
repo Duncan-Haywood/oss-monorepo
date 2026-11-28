@@ -249,7 +249,10 @@ for (const [mode, launch] of MODES) {
       const html = read(fileFor(p.path));
       for (const [, href] of html.matchAll(/<a [^>]*href="(https?:[^"]+)"/g))
         assert.ok(
-          allowed.has(href) || appLink(href) || /^[a-z0-9-]+\.html$/.test(href.slice(GUIDES.url.length)) && href.startsWith(GUIDES.url),
+          allowed.has(href) ||
+            appLink(href) ||
+            (/^[a-z0-9-]+\.html$/.test(href.slice(GUIDES.url.length)) &&
+              href.startsWith(GUIDES.url)),
           `${p.path}: unregistered external link ${href}`,
         );
     }
