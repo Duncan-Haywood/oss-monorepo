@@ -56,7 +56,10 @@ describe("zoneGrid on a Chromium-printed zoned drawing", () => {
     expect(res?.placements.length).toBeGreaterThan(0);
     expect(res?.placements.every((p) => p.zone === null)).toBe(true);
     expect(
-      zonesByNo(draftCharacteristics(text), res ?? { placements: [], unplaced: [], byZone: [] }),
+      zonesByNo(
+        draftCharacteristics(text),
+        res ?? { placements: [], unplaced: [], byZone: [], byClick: [] },
+      ),
     ).toEqual({});
   });
 });

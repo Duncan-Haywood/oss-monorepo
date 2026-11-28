@@ -26,6 +26,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { DrawingPicker } from "../components/drawing-picker";
 import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
 import { api, orgApi, queryClient } from "../lib/api";
 import { canEstimate, useOrg, useOrgId } from "./layout";
@@ -52,6 +53,8 @@ export function FirstArticlePage() {
   const [added, setAdded] = useState<FaiAddedRow[]>([]);
   const [dirty, setDirty] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
+  // The row whose balloon is being placed on the drawing.
+  const [picking, setPicking] = useState<string | null>(null);
 
   useEffect(() => {
     if (!sheet.data) return;
@@ -112,6 +115,9 @@ export function FirstArticlePage() {
     });
     setDirty(true);
   };
+  const clicked = Object.entries(entries)
+    .filter(([, e]) => e?.at && !e.notApplicable)
+    .map(([no, e]) => ({ label: no, at: e.at as NonNullable<FaiEntry["at"]> }));
   const shown = openOnly
     ? rows.filter((r) => r.verdict === "open" || r.verdict === "reject")
     : rows;
@@ -239,6 +245,7 @@ export function FirstArticlePage() {
                           : undefined
                   }
                   editable={editable}
+                  onPlace={editable && s.pdf ? () => setPicking(r.no) : undefined}
                   onChange={(patch) => setEntry(r.no, patch)}
                   onRemove={
                     r.kind === "added"
@@ -262,6 +269,26 @@ export function FirstArticlePage() {
       )}
 
       <FormsCard orgId={orgId} rfqId={rfqId} fileId={fileId} editable={editable} />
+
+      {picking && (
+        <DrawingPicker
+          url={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/download`)}
+          label={picking.split(".")[0] ?? picking}
+          current={entries[picking]?.at}
+          others={clicked
+            .filter((c) => c.label !== picking)
+            .map((c) => ({ ...c, label: c.label.split(".")[0] ?? c.label }))}
+          onPick={(at) => {
+            setEntry(picking, { at });
+            setPicking(null);
+          }}
+          onClear={() => {
+            setEntry(picking, { at: undefined });
+            setPicking(null);
+          }}
+          onClose={() => setPicking(null)}
+        />
+      )}
     </div>
   );
 }
@@ -480,6 +507,7 @@ function Row({
   zone,
   onDrawing,
   editable,
+  onPlace,
   onChange,
   onRemove,
 }: {
@@ -491,6 +519,8 @@ function Row({
    */
   onDrawing?: "text" | "zone" | "missing";
   editable: boolean;
+  /** Opens the drawing to click where this row's balloon goes (PDF drawings, editors only). */
+  onPlace?: () => void;
   onChange: (patch: Partial<FaiEntry>) => void;
   onRemove?: () => void;
 }) {
@@ -524,17 +554,32 @@ function Row({
               , found on the drawing (ballooned)
             </span>
           )}
-          {onDrawing === "zone" && (
+          {e.at && !na && (
+            <span className="ml-1 text-sky-800" data-testid={`fai-clicked-${r.no}`}>
+              , ballooned where you clicked (sheet {e.at.page + 1})
+            </span>
+          )}
+          {!e.at && onDrawing === "zone" && (
             <span className="ml-1 text-sky-800" data-testid={`fai-byzone-${r.no}`}>
               , ballooned in zone {e.location}, not at the feature: check it on the ballooned
               drawing
             </span>
           )}
-          {onDrawing === "missing" && (
+          {!e.at && onDrawing === "missing" && (
             <span className="ml-1 text-amber-800" data-testid={`fai-notfound-${r.no}`}>
-              , not found in the drawing&apos;s text: type its zone (C4) to balloon it there, or
-              balloon it by hand
+              , not found in the drawing&apos;s text: click its spot on the drawing, or type its
+              zone (C4) to balloon it there
             </span>
+          )}
+          {onPlace && !na && (
+            <button
+              type="button"
+              className="ml-2 text-sky-800 underline"
+              onClick={onPlace}
+              data-testid={`fai-place-${r.no}`}
+            >
+              {e.at ? "move balloon" : "place on drawing"}
+            </button>
           )}
           {editable && r.kind !== "added" && (
             <label className="ml-2 inline-flex items-center gap-1">
@@ -646,8 +691,9 @@ function AddRow({ onAdd }: { onAdd: (a: FaiAddedRow) => void }) {
         after the drafted ones; save to keep them. Type the requirement as the drawing writes it
         (spaces and capitals do not matter): where that text is found on the drawing, the row gets
         its balloon on the ballooned drawing and its zone from the border. Where it is not (a
-        dimension drawn as lines), type the row&apos;s zone, such as C4 or SH2 C4, and save: on a
-        drawing whose border has zone letters and numbers, the balloon goes in that zone.
+        dimension drawn as lines), use &ldquo;place on drawing&rdquo; on the row and click the
+        feature, or type the row&apos;s zone, such as C4 or SH2 C4: on a drawing whose border has
+        zone letters and numbers, the balloon goes in that zone. Save to keep either.
       </p>
     </Card>
   );

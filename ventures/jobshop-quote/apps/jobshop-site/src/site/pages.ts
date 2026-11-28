@@ -3480,7 +3480,10 @@ export function faiGuidePage(ctx: RenderContext): Html {
     ASME and ISO layouts alike; a border it cannot read leaves the zone blank for you. On such a
     drawing, a row whose text is not on the PDF (a dimension drawn as lines) gets its balloon in the
     zone you type for it (C4, or SH2 C4 on a second sheet), placed clear of the zone's text and
-    marked on the screen as placed by zone, so you check it sits by the feature.
+    marked on the screen as placed by zone, so you check it sits by the feature. Or click it into
+    place: "place on drawing" on a row opens the drawing in the browser, and the balloon goes where you
+    click, on any sheet, zoned border or not. The same click moves a balloon the text search put in
+    the wrong place; the other balloons keep theirs.
     "Forms 1 and 2" drafts the other two forms: Form 1 from the
     RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
     list of every material, special process and functional test the drawing's text calls up (an

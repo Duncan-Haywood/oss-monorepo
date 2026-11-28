@@ -254,7 +254,7 @@ export const rfqRoutes = new Hono<AppEnv>()
   )
   // First article: the drawing with a numbered balloon beside each characteristic in the list.
   .get("/:rfqId/files/:fileId/ballooned.pdf", async (c) => {
-    const { pdf, fileName, placed, unplaced, byZone } = await balloonedDrawing(
+    const { pdf, fileName, placed, unplaced, byZone, byClick } = await balloonedDrawing(
       c.var.ctx,
       c.var.tenant.orgId,
       c.req.param("rfqId"),
@@ -270,6 +270,7 @@ export const rfqRoutes = new Hono<AppEnv>()
         "X-Balloons-Placed": String(placed),
         "X-Balloons-Unplaced": unplaced.slice(0, 200).join(","),
         "X-Balloons-By-Zone": byZone.slice(0, 200).join(","),
+        "X-Balloons-By-Click": byClick.slice(0, 200).join(","),
       },
     });
   })

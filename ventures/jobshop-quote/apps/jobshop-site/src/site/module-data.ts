@@ -408,6 +408,7 @@ export const MODULES: readonly ModuleData[] = [
       "A draft Form 3 characteristic list as a CSV from a drawing PDF with text: toleranced dimensions with their lower and upper limits, geometric tolerances, threads, surface finish, each numbered note and the material and finish lines, numbered in reading order",
       '"4X" and "2 PL" repeats listed as 4.1 to 4.4; the general tolerance block shown in the header and never applied to a bare number',
       "A ballooned copy of the drawing PDF, each balloon's number the CSV row's number, placed beside the callout from the PDF's own text; the original drawing's content is kept and the balloons are added over it",
+      "A balloon placed by clicking the drawing on the inspection screen, for a dimension drawn as lines or to move one the text search placed badly; the click is saved with the row and the ballooned PDF draws it there",
       "The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none",
       "An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand",
       "Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row",
@@ -416,7 +417,7 @@ export const MODULES: readonly ModuleData[] = [
     limits: [
       "It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts",
       "Scanned drawings with no text layer, and encrypted PDFs, are refused: there is no OCR yet",
-      "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place, and balloons have no leader lines to far-off features yet",
+      "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and balloons have no leader lines to far-off features yet",
       "Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet",
     ],
     guides: [

@@ -802,6 +802,7 @@ export async function getFaiSheet(
     zones: places.zones,
     addedFound: places.found,
     byZone: places.byZone,
+    byClick: places.byClick,
     partNumber: part?.partNumber ?? null,
     revision: part?.revision ?? null,
     general: draft.general.map((g) => g.text),
@@ -839,6 +840,10 @@ export async function saveFaiSheet(
       if (v) kept[k] = v;
     }
     if (e.notApplicable) kept.notApplicable = true;
+    if (e.at) {
+      const r = (v: number) => Math.round(v * 100) / 100;
+      kept.at = { page: e.at.page, x: r(e.at.x), y: r(e.at.y) };
+    }
     if (Object.keys(kept).length) entries[no] = kept;
   }
   const now = ctx.now();
