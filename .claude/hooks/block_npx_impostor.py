@@ -10,9 +10,11 @@ Running an unvetted package is also code nobody chose to execute.
 
 Allowed when node_modules/.bin/<name> exists in the directory the command runs in
 (the hook's cwd, or the last `cd DIR` before the npx) or any parent, since npx
-then runs that binary. Only a real invocation counts: an echo, commit message or
-heredoc line that quotes it is left alone. Reads no network and no files but
-the existence of that binary.
+then runs that binary. Only a real invocation counts: quoted strings and heredoc
+bodies are blanked before matching (a run record written by heredoc quoted the
+trap and was blocked, 2026-11-28), so an echo, commit message or JSON line that
+mentions it passes, and so does `bash -c "npx biome"`; the direct form is the one
+runs typed. Reads no network and no files but the existence of that binary.
 """
 import json, os, re, sys
 
@@ -28,6 +30,23 @@ except Exception:
 START = r"(?:^|[;&|(\n]|\b(?:then|do|else|sudo|nohup|timeout\s+\S+)\b|!)\s*"
 NPX = re.compile(START + r"(?:npx|npm\s+exec|pnpm\s+dlx)((?:\s+-{1,2}[\w-]+)*)\s+(biome|tsc)(?=\s|$|[;&|)])")
 CD = re.compile(START + r"cd\s+(\"[^\"]*\"|'[^']*'|[^\s;&|)]+)")
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n(.*?)(?:\n[ \t]*\2[ \t]*(?=\n|$)|\Z)", re.S)
+QUOTED = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"")
+
+
+def blank(text: str) -> str:
+    """Spaces for every character but newlines, so offsets and lines stay put."""
+    return re.sub(r"[^\n]", " ", text)
+
+
+def heredoc(m: re.Match) -> str:
+    a, b = m.start(3) - m.start(), m.end(3) - m.start()
+    whole = m.group(0)
+    return whole[:a] + blank(whole[a:b]) + whole[b:]
+
+
+scan = HEREDOC.sub(heredoc, cmd)
+scan = QUOTED.sub(lambda m: m.group(0)[0] + blank(m.group(0)[1:-1]) + m.group(0)[-1], scan)
 
 
 def has_bin(start: str, name: str) -> bool:
@@ -41,11 +60,11 @@ def has_bin(start: str, name: str) -> bool:
         d = parent
 
 
-for m in NPX.finditer(cmd):
+for m in NPX.finditer(scan):
     name = m.group(2)
     where = cwd
-    for c in CD.finditer(cmd[: m.start(2)]):
-        target = os.path.expanduser(c.group(1).strip("'\""))
+    for c in CD.finditer(scan[: m.start(2)]):
+        target = os.path.expanduser(cmd[c.start(1):c.end(1)].strip("'\""))
         where = os.path.join(where, target)
     if "dlx" not in m.group(0) and has_bin(where, name):
         continue

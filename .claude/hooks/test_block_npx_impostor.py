@@ -37,6 +37,10 @@ class T(unittest.TestCase):
     def test_dlx_always_fetches(self):
         self.assertEqual(run("pnpm dlx biome ci .", self.app).returncode, 2)
 
+    def test_after_heredoc_still_blocks(self):
+        self.assertEqual(run("cat > f <<'EOF'\nx\nEOF\nnpx biome ci .", self.bare).returncode, 2)
+        self.assertEqual(run('cd "../app" && npx biome ci .', self.bare).returncode, 0)
+
     def test_cd_into_app_with_binary(self):
         self.assertEqual(run(f"cd {self.app} && npx biome ci .", self.bare).returncode, 0)
         self.assertEqual(run("cd ../app/src && npx tsc --noEmit", self.bare).returncode, 0)
@@ -49,7 +53,9 @@ class T(unittest.TestCase):
         for c in ["npx @biomejs/biome ci .", "npx -y -p @biomejs/biome@2.6.8 biome ci .",
                   "npx -p typescript tsc --noEmit", "pnpm exec biome ci .", "npx biomejs",
                   "echo 'never run npx biome'", 'git commit -m "hook blocks npx biome"',
-                  "npx vitest run", "./node_modules/.bin/biome ci ."]:
+                  "npx vitest run", "./node_modules/.bin/biome ci .",
+                  "python3 - <<'X'\nd = 'ran (npx biome -> 0.3.3)'\n(npx biome\nX\necho ok",
+                  "cat > f.json <<EOF\n; npx tsc\nEOF", 'echo "a; npx biome ci"']:
             self.assertEqual(run(c, self.bare).returncode, 0, c)
 
     def test_bad_input_passes(self):
