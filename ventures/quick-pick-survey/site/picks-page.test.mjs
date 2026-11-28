@@ -103,3 +103,28 @@ test("topPicksGuide gives the measured means at measured cells, the nearest meas
   assert.equal(mid.at, 25);
   assert.ok(mid.ordinary > a.ordinary && mid.ordinary < b.ordinary);
 });
+
+// Quality re-audit 2026-11-28 (portfolio/quality/audits/2026-11-28-quick-pick-survey-reaudit.json):
+// "a little under n log2 n: 62 for 20 items" read as if 62 were near n log2 n (86). The page now gives both
+// numbers, and they must be the real ones: log2(20!) rounded up and 20 log2 20 rounded.
+test("the sort-bound answer states log2(n!) and n log2 n as the numbers they are", () => {
+  const html = readFileSync(join(SITE, `${SLUG}.html`), "utf8");
+  let lf = 0;
+  for (let i = 2; i <= 20; i++) lf += Math.log2(i);
+  assert.equal(Math.ceil(lf), 62);
+  assert.match(html, /about n log2 n - 1\.44n and so well under n log2 n: 62 for 20 items, where n log2 n is 86\./);
+  assert.doesNotMatch(html, /a little under n log2 n/);
+});
+
+// Same re-audit: the own-prior results note said the favourite chance "allow[s] for" close calls, while
+// docs/RANK-PAGE.md ("Honest results for close calls") measures it still running high (15 options, spread 1.5:
+// 0.40 shown, right 0.17 and 0.29 of the time). The page must say so where the chance is shown.
+test("the close-calls note on the ranker says the favourite chance still runs high", () => {
+  const rank = readFileSync(join(SITE, "rank.html"), "utf8");
+  const note = rank.match(/const closeNote = \(\) => \(([^\n]*)\);/);
+  assert.ok(note, "closeNote is defined on one line in rank.html");
+  assert.match(note[1], /run high in simulation \(about 40% shown on 15 options where it was right 17-29% of the time\)/);
+  const doc = readFileSync(join(SITE, "..", "docs", "RANK-PAGE.md"), "utf8");
+  assert.match(doc, /\| 15 \| 1\.5 \| 118 \(12 of 12\), seeds 2000 \| [^|]+\| [^|]+\| 0\.60 \/ 0\.17 -> 0\.40 \|/);
+  assert.match(doc, /\| 15 \| 1\.5 \| 108 \(19 of 24\), seeds 3000 \| [^|]+\| [^|]+\| 0\.56 \/ 0\.29 -> 0\.40 \|/);
+});
