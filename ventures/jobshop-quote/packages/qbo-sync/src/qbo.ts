@@ -190,6 +190,11 @@ export class QboApiError extends Error {
  * Escape a value for a single-quoted literal in a QuickBooks query.
  * Backslash-escapes `\` and `'`. Verify names containing quotes against your sandbox company.
  */
+/** QuickBooks' largest page for one query. */
+export const QUERY_PAGE_SIZE = 1000;
+/** Pages read before a list stops and reports itself truncated (10,000 rows). */
+export const QUERY_MAX_PAGES = 10;
+
 export function escapeQueryValue(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
@@ -253,6 +258,28 @@ export class QboClient {
     });
     const rows = res.QueryResponse?.[entity];
     return Array.isArray(rows) ? (rows as T[]) : [];
+  }
+
+  /**
+   * Every row of a query, a page at a time: QuickBooks returns at most 1000 rows per query, so
+   * one `maxresults 1000` read silently drops the rest. Stops after `QUERY_MAX_PAGES` pages and
+   * says so in `truncated`.
+   */
+  async queryPages<T>(entity: string, where: string): Promise<{ rows: T[]; truncated: boolean }> {
+    const rows: T[] = [];
+    for (let page = 0; page < QUERY_MAX_PAGES; page++) {
+      const sql = `select * from ${entity}${where ? ` where ${where}` : ""} startposition ${
+        page * QUERY_PAGE_SIZE + 1
+      } maxresults ${QUERY_PAGE_SIZE}`;
+      const res = await this.request<{ QueryResponse?: Record<string, unknown> }>("GET", "query", {
+        query: { query: sql },
+      });
+      const got = res.QueryResponse?.[entity];
+      const list = Array.isArray(got) ? (got as T[]) : [];
+      rows.push(...list);
+      if (list.length < QUERY_PAGE_SIZE) return { rows, truncated: false };
+    }
+    return { rows, truncated: true };
   }
 
   /** `requestId` goes out as `requestid`, QuickBooks' idempotency key for creates. */
@@ -534,7 +561,10 @@ export class QuickBooksOnlineSync implements AccountingSync {
   }
 
   async listSaleItems(): Promise<Item[]> {
-    const rows = await this.client.query<QboItem>("Item", "Type IN ('Service', 'NonInventory')");
+    const { rows } = await this.client.queryPages<QboItem>(
+      "Item",
+      "Type IN ('Service', 'NonInventory')",
+    );
     return rows
       .filter((i) => i.IncomeAccountRef?.value)
       .map(toItem)
@@ -629,7 +659,7 @@ export class QuickBooksOnlineSync implements AccountingSync {
 
   private async listTracking(entity: "Class" | "Department"): Promise<TrackingCategory[]> {
     // Queries return active entities only unless asked otherwise (as for items).
-    const rows = await this.client.query<QboTrackingEntity>(entity, "");
+    const { rows } = await this.client.queryPages<QboTrackingEntity>(entity, "");
     return rows
       .filter((r) => r.Active !== false)
       .map(toTrackingCategory)
