@@ -52,7 +52,7 @@ export interface LateInterestPreset {
 }
 
 /**
- * Statutory rates read from the legislatures' own text on 2026-11-25 (the rows of
+ * Statutory rates read from the legislatures' own text on 2026-11-25 and 2026-11-28 (the rows of
  * ventures/pay-app-guides/calc.mjs PROMPT_PAY with a confirmed rate; California, Pennsylvania and
  * Florida are left out there and here because the text read did not confirm a figure).
  */
@@ -101,6 +101,56 @@ export const LATE_INTEREST_PRESETS: readonly LateInterestPreset[] = [
     method: "prorata",
     url: "https://law.lis.virginia.gov/vacode/title2.2/chapter43/section2.2-4354/",
     scope: "public work for a state agency; 7 days after the contractor receives payment",
+  },
+  // Added 2026-11-28 from each section's text on the state's own code site, read that day
+  // (excerpts: ventures/pay-app-guides/sources/2026-11-28-prompt-pay-four-states.md).
+  {
+    key: "mn",
+    state: "Minnesota",
+    law: "Minn. Stat. § 337.10, subd. 3",
+    days: 10,
+    bps: 150,
+    per: "month",
+    method: "prorata",
+    url: "https://www.revisor.mn.gov/statutes/cite/337.10",
+    scope:
+      "building and construction contracts; 10 days after the party paying you is paid, on undisputed amounts; the statute's $10 monthly minimum on a balance of $100 or more is not added here",
+  },
+  {
+    key: "oh",
+    state: "Ohio",
+    law: "Ohio Rev. Code § 4113.61",
+    days: 10,
+    bps: 1800,
+    per: "year",
+    method: "prorata",
+    url: "https://codes.ohio.gov/ohio-revised-code/section-4113.61",
+    scope:
+      "private and public owners; 10 calendar days after the contractor receives payment, interest from the 11th day; only if you applied in time to be in the contractor's own pay request",
+  },
+  {
+    key: "ny",
+    state: "New York",
+    law: "N.Y. Gen. Bus. Law §§ 756-a, 756-b",
+    days: 7,
+    bps: 100,
+    per: "month",
+    method: "fraction",
+    url: "https://www.nysenate.gov/legislation/laws/GBS/756-B",
+    scope:
+      "private projects of $150,000 or more (not public works or the small residential projects § 756 excludes); 7 days after the contractor receives good funds; each month or part counts; a higher contract rate governs",
+  },
+  {
+    key: "ks",
+    state: "Kansas",
+    law: "K.S.A. 16-1803(f), (g)",
+    days: 7,
+    bps: 1800,
+    per: "year",
+    method: "prorata",
+    url: "https://ksrevisor.gov/statutes/chapters/ch16/016_018_0003.html",
+    scope:
+      "private construction; 7 business days (not calendar days: set the job's pay terms to match) after the contractor receives payment, on undisputed amounts",
   },
 ];
 

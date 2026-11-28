@@ -2979,6 +2979,16 @@ nothing to copy. No customers yet. Paid plans are dark
   interest billed if it was not ("Already in QuickBooks" records one typed by hand). Refused for
   waived interest; a retry finds the invoice by number (`sendInterestInvoice`,
   `src/shared/qbo-interest.ts`, migration 0094; docs/QUICKBOOKS.md, "Late-payment interest").
+- Late-payment interest, four more statutes (2026-11-28, prompt-pay-four-states, every plan): "Fill
+  from a statute" on the job page now offers Minnesota (Minn. Stat. § 337.10, subd. 3: 1.5% a month,
+  10 days), Ohio (Ohio Rev. Code § 4113.61: 18% a year from the 11th day), New York (Gen. Bus. Law
+  §§ 756-a, 756-b: 1% a month or part, 7 days, private projects of $150,000 or more) and Kansas
+  (K.S.A. 16-1803(f), (g): 18% a year, 7 business days, the preset's note saying to set the pay terms
+  to match), each read whole on the state's own code site that day (excerpts in
+  `ventures/pay-app-guides/sources/2026-11-28-prompt-pay-four-states.md`); eight in all. The free
+  guide's table and calculator gained the same rows (Kansas in the table only, since the calculator
+  counts calendar days). Read and left out: Maine, Vermont and Delaware (a changing rate set
+  elsewhere), Missouri (a ceiling a court may award). Not modelled: Minnesota's $10 monthly minimum.
 - Fix, retainage rate cut after a line's release (2026-11-27, retainage-rate-cut): a line whose
   retainage was released in full (10% of $10,000, $1,000 released) went to -$500 when a later
   application cut the rate to 5% (the common "5% after half complete") or to 0% for the final
