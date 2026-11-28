@@ -513,6 +513,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   and broke the 110-row import), `test/worker/control-import.test.ts`. Audit:
   `portfolio/quality/audits/2026-11-28-cmmc-reaudit-b.json`.
 
+- Enduring exceptions, part 2 (2026-11-28, cmmc-enduring-exceptions-part-2): 32 CFR 170.24(b)(1)(i),
+  (ii), (c)(2)(i)(B)(5) and the 170.4 definitions of "Enduring Exception" and "Temporary deficiency"
+  re-read on eCFR and pinned verbatim in `official-text.json` (`exceptionRules`), extracted by
+  `scripts/extract_official_text.py` (the rest of the file was re-extracted unchanged); the first
+  audit's reading matched. Neither kind counts on 3.12.4, the SSP itself (`EXCEPTION_REFUSED_NIST_IDS`):
+  the API refuses it, the score and the SSP ignore one saved before, and the requirement page says why.
+
 ## Must do before a public launch
 
 - Done 2026-11-27: `cmmc-deploy` ran by hand twice (46022366507, 46040310064; [docs/DEPLOY.md](docs/DEPLOY.md)),
@@ -703,7 +710,6 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the prime contract's level per supplier (a form-only input now) if shops flow down under several primes;
   the supplier list import (part 5, done 2026-11-28): check its header words against real ASLs once shops
   share them
-- Enduring exceptions, part 2: re-read 32 CFR 170.24(b)(1) and 170.4 on eCFR (unreachable on
-  2026-11-28) and pin the quoted text in `official-text.json`; decide whether an exception on 3.12.4
-  (the SSP itself) should be refused, since the exception has to be described in the SSP; carry
-  temporary deficiencies into a dated operational-plan-of-action list with review dates if shops ask
+- Enduring exceptions, part 3 (part 2, the eCFR text pinned and 3.12.4 refused, done 2026-11-28):
+  carry temporary deficiencies into a dated operational-plan-of-action list with review dates if
+  shops ask

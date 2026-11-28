@@ -5,6 +5,8 @@ import {
   type ControlDef,
   type ControlState,
   controlById,
+  EXCEPTION_REFUSED_REASON,
+  exceptionAllowed,
   type ImplementationStatus,
   type MetExceptionKind,
   PARTIAL_CREDIT_RULES,
@@ -100,6 +102,9 @@ export async function updateControl(
       "Enduring exceptions and temporary deficiencies apply to Level 2; Level 1 needs every requirement met",
     );
   }
+  if (patch.metException && !exceptionAllowed(def.nistIds)) {
+    throw badRequest(EXCEPTION_REFUSED_REASON);
+  }
   if (patch.ownerUserId && !(await isMember(ctx, orgId, patch.ownerUserId))) {
     throw badRequest("Owner must be a member of this organization");
   }
@@ -120,7 +125,7 @@ export async function updateControl(
   if (patch.metExceptionDetail !== undefined) set.metExceptionDetail = patch.metExceptionDetail;
   // An exception or temporary deficiency is a reason an implemented requirement is still MET; on any
   // other status it means nothing, so it is cleared (the description is kept for when it returns).
-  if (nextStatus !== "implemented") set.metException = null;
+  if (nextStatus !== "implemented" || !exceptionAllowed(def.nistIds)) set.metException = null;
   if (patch.ownerUserId !== undefined) set.ownerUserId = patch.ownerUserId;
   if (patch.notes !== undefined) set.notes = patch.notes;
   if (patch.statement !== undefined) {

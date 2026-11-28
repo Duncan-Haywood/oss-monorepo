@@ -1,5 +1,7 @@
 import type { ImplementationStatus, MetExceptionKind, PartialCreditKey } from "@shared/controls";
 import {
+  EXCEPTION_REFUSED_REASON,
+  exceptionAllowed,
   IMPLEMENTATION_STATUSES,
   MET_EXCEPTION_KINDS,
   MET_EXCEPTION_LABEL,
@@ -325,7 +327,7 @@ function ControlDetail({
               </select>
             </Field>
           )}
-          {status === "implemented" && c.level === 2 && (
+          {status === "implemented" && c.level === 2 && exceptionAllowed(c.nistIds) && (
             <Field
               label="Exception (32 CFR 170.24(b)(1))"
               hint="Only for an objective you cannot meet: it then counts as met if you describe it below."
@@ -350,34 +352,42 @@ function ControlDetail({
             </Field>
           )}
         </div>
-        {status === "implemented" && c.level === 2 && rec?.metException && (
-          <div className="mt-3">
-            <Field
-              label={
-                rec.metException === "enduring_exception"
-                  ? "The exception and its mitigations (printed in the SSP)"
-                  : "The operational plan of action: deficiency reviews, milestones, progress (printed in the SSP)"
-              }
-              hint={
-                exceptionDetail.trim()
-                  ? undefined
-                  : "Blank: the exception does not count, and a not-met objective still scores this requirement as not met."
-              }
-            >
-              <textarea
-                className={inputCls}
-                rows={3}
-                disabled={!canEdit}
-                value={exceptionDetail}
-                onChange={(e) => setExceptionDetail(e.target.value)}
-                onBlur={() =>
-                  exceptionDetail !== (rec?.metExceptionDetail ?? "") &&
-                  save.mutate({ metExceptionDetail: exceptionDetail })
-                }
-              />
-            </Field>
-          </div>
+        {status === "implemented" && c.level === 2 && !exceptionAllowed(c.nistIds) && (
+          <p className="mt-3 text-sm text-stone-600">
+            No exception option here: {EXCEPTION_REFUSED_REASON}.
+          </p>
         )}
+        {status === "implemented" &&
+          c.level === 2 &&
+          exceptionAllowed(c.nistIds) &&
+          rec?.metException && (
+            <div className="mt-3">
+              <Field
+                label={
+                  rec.metException === "enduring_exception"
+                    ? "The exception and its mitigations (printed in the SSP)"
+                    : "The operational plan of action: deficiency reviews, milestones, progress (printed in the SSP)"
+                }
+                hint={
+                  exceptionDetail.trim()
+                    ? undefined
+                    : "Blank: the exception does not count, and a not-met objective still scores this requirement as not met."
+                }
+              >
+                <textarea
+                  className={inputCls}
+                  rows={3}
+                  disabled={!canEdit}
+                  value={exceptionDetail}
+                  onChange={(e) => setExceptionDetail(e.target.value)}
+                  onBlur={() =>
+                    exceptionDetail !== (rec?.metExceptionDetail ?? "") &&
+                    save.mutate({ metExceptionDetail: exceptionDetail })
+                  }
+                />
+              </Field>
+            </div>
+          )}
         <ErrorText error={save.error} />
       </Card>
 

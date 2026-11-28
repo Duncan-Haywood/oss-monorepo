@@ -4,13 +4,20 @@ import { describe, expect, it } from "vitest";
 import {
   type ControlState,
   conditionalReadiness,
+  EXCEPTION_REFUSED_NIST_IDS,
+  EXCEPTION_REFUSED_REASON,
+  exceptionAllowed,
   LEVEL1_REQUIREMENTS,
   LEVEL2_REQUIREMENTS,
+  MET_EXCEPTION_KINDS,
+  MET_EXCEPTION_LABEL,
   poamCloseoutDeadline,
   poamEligibility,
+  SSP_NIST_ID,
   scoreLevel1,
   scoreLevel2,
 } from "./index";
+import official from "./official-text.json";
 
 const id = (nistId: string) => {
   const r = LEVEL2_REQUIREMENTS.find((x) => x.nistId === nistId);
@@ -383,6 +390,54 @@ describe("enduring exceptions and temporary deficiencies — 32 CFR 170.24(b)(1)
     expect(s.exceptions).toEqual([
       { id: id("3.1.8"), nistId: "3.1.8", kind: "enduring_exception", objectives: [] },
     ]);
+  });
+
+  it("3.12.4, the SSP itself, cannot carry either kind: no score, a conflict, no exception", () => {
+    for (const kind of MET_EXCEPTION_KINDS) {
+      const s = scoreLevel2(
+        states({
+          "3.12.4": {
+            status: "implemented",
+            objectiveResults: { "3.12.4[a]": "not_met" },
+            metException: kind,
+            metExceptionDetail: "SSP not yet updated for the new CMM cell; review weekly.",
+          },
+        }),
+      );
+      expect(s.sspImplemented).toBe(false);
+      expect(s.score).toBeNull();
+      expect(s.exceptions).toEqual([]);
+      expect(s.objectiveConflicts.map((c) => c.nistId)).toEqual(["3.12.4"]);
+    }
+    expect(exceptionAllowed(["3.12.4"])).toBe(false);
+    expect(exceptionAllowed(["3.1.1"])).toBe(true);
+    expect(EXCEPTION_REFUSED_NIST_IDS).toEqual([SSP_NIST_ID]);
+  });
+
+  it("the rules quoted in the code are 32 CFR 170.24 and 170.4, as pinned in official-text.json", () => {
+    const r = official.exceptionRules;
+    expect(r.enduringExceptionMet).toBe(
+      "(i) Enduring exceptions when described, along with any mitigations, in the system security plan shall be assessed as MET.",
+    );
+    expect(r.temporaryDeficiencyMet).toContain(
+      "addressed in operational plans of action (i.e., include deficiency reviews and show progress",
+    );
+    expect(r.enduringExceptionDefinition).toContain(
+      "the circumstance must be documented within a system security plan",
+    );
+    expect(r.temporaryDeficiencyDefinition).toContain(
+      "The deficiency must be documented in an operational plan of action.",
+    );
+    expect(r.sspAtAssessment).toContain(
+      "The absence of an up to date SSP at the time of the assessment would result in a finding that 'an assessment could not be completed",
+    );
+    // The labels and the refusal say what the regulation says.
+    expect(MET_EXCEPTION_LABEL.enduring_exception).toContain("with mitigations, in the SSP");
+    expect(r.enduringExceptionMet).toContain(
+      "along with any mitigations, in the system security plan",
+    );
+    expect(MET_EXCEPTION_LABEL.temporary_deficiency).toContain("operational plan of action");
+    expect(EXCEPTION_REFUSED_REASON).toContain("an assessment cannot be completed");
   });
 
   it("Level 1 ignores an exception: an objective not met is still not met", () => {
