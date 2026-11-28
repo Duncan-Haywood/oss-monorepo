@@ -181,6 +181,16 @@ export const FAQ = {
     ["Should a machine shop have one shop rate or a rate per machine?",
       "A rate per machine prices work more accurately when the machines cost very different amounts to own and run: a single blended rate undercharges hours on the expensive machines and overcharges hours on the cheap ones. The page gives both the per-machine rates and the blended one."],
   ],
+  "certificate-of-conformance-template.html": [
+    ["What is a certificate of conformance for machined parts?",
+      "A signed statement from the shop, shipped with the parts, that they were made and inspected to the purchase order and the drawing at the revision shown. It lists the PO, part number and revision, quantity, material and heat or lot, and the outside processes, over a signature from someone in the shop."],
+    ["What is the difference between a certificate of conformance and a material cert?",
+      "The material cert, or mill test report, comes from the mill and says what the metal is: its heat, chemistry and properties. The certificate of conformance comes from the shop and says the finished parts meet the order. Aerospace and defense POs usually ask for both, plus the outside processors' certs."],
+    ["Who should sign a certificate of conformance?",
+      "A person in the shop who can vouch for the inspection, usually the quality manager or the owner, with their title and the date. A shop with an ISO 9001 or AS9100 quality system names who may sign in its own procedures."],
+    ["What does FAR 52.246-15 require on a certificate of conformance?",
+      "Where the contract carries the clause and the contract administration office has authorized it in writing, the shop ships with a certificate in the clause's own wording: the date, the contractor, the contract number, the carrier and the shipping document, and that the supplies conform in all respects to the contract requirements. This page prints that wording word for word."],
+  ],
   "drawing-review.html": [
     ["What should I check on a part drawing before quoting?",
       "The title block (part number, revision, material, finish), whether the revision table's last row matches it, the general tolerance block, every numbered note, the tightest tolerances and surface finishes, and any distribution or export marking."],

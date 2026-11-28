@@ -1412,3 +1412,38 @@ It's on every plan, including the free Level 1 plan. A 72-hour clock shouldn't
 sit behind a paywall. The quotes were re-read from GSA's published text of the
 clause (MAY 2024) on 28 November 2026. The register files nothing with DoD and
 isn't legal advice: the version of the clause in your contract governs.
+
+## Update, 28 November 2026: a certificate of conformance that receiving won't send back
+
+The signed certificate of conformance (C of C) in the box is often the first
+thing a buyer's receiving inspector reads, before anyone measures a part. When
+it has no revision, no heat number, or a quantity that doesn't match the
+packing slip, the shipment can sit on a hold shelf. The new
+[free certificate of conformance template](https://marisstella.app/machine-shop-guides/certificate-of-conformance-template.html)
+takes the shop, the PO, the ship date and the packing slip. For each part it
+takes the number and revision, quantities ordered and shipped, the material and
+spec, the heat or lot, the outside processes with their supplier and cert
+number, and the certs in the box. It checks the certificate the way receiving
+does and prints it.
+
+The check sorts what it finds into two kinds. Some things get the certificate
+sent back: no PO, revision, material or signer, or a quantity that isn't a
+whole number of parts. Others are worth a look: a partial shipment or an
+overshipment (many POs refuse overshipment), no heat or lot, a plating or heat-treat
+line with no cert number, or a heat number with no mill test report listed. A
+blank heat prints as a line to write on, and a missing revision prints as "not
+given". Nothing is guessed.
+
+You choose the statement above the signature. It can be the shop's own, the
+wording the customer's PO asks for, or, on a federal contract that carries FAR
+52.246-15, the clause's own certificate wording word for word with its blanks
+filled in. That clause applies only once the contract administration office has
+authorized the certificate in writing. The page quotes the sentences that say
+so, checked against GSA's published text of the clause on 28 November 2026.
+
+[Job Shop Quote](https://jobshop-quote.marisstella.app/sign-up?from=blog%2Fcertificate-of-conformance)
+already prints the packing slip and this certificate from a won quote, with the
+part, revision, material and outside processes taken from the estimate, so
+nobody types them twice. The template is for shops that aren't using it yet.
+Both run in the browser. The template keeps nothing, and it inspects nothing:
+the certificate is the shop's own statement, signed by a person in the shop.
