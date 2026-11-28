@@ -228,7 +228,7 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
 
 /**
  * Wall centre lines found in a box on the plan PDF, without clicking them.
- * Architects draw a wall as its two faces, so the stroked lines inside the
+ * Architects draw a wall as its two faces, so the lines inside the
  * box (grid inches, through the picture's placement, scale and turn) are
  * paired by `pairDoubleLines`, the DXF reader's face pairing: parallel lines
  * 2.5 to 14 in apart that overlap along most of the shorter one. Only paired
@@ -236,13 +236,19 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * wall), centre lines under 2 ft are dropped (a text mask, a jamb), and a wall
  * end within half the two walls' thicknesses of another wall's centre line is
  * carried onto it, so a partition meets the wall it butts and the sketch's
- * corners and tees close. The result is a sketch to correct, not a takeoff:
- * walls drawn only as a filled band, curves and a face broken by a door are
- * not read as whole walls.
+ * corners and tees close. Walls drawn only as a solid filled band (the poché
+ * Revit, ArchiCAD and AutoCAD hatches print, with no stroked outline) are read
+ * too: a fill's edges are its faces, so they go into the same pairing, except
+ * a fill with text inside it (the white mask Revit paints behind a dimension
+ * or a room name), which is a mask, not a wall. A wall drawn both ways (a fill
+ * and its outline) is one wall: coincident faces merge before pairing. The
+ * result is a sketch to correct, not a takeoff: curves and a face broken by a
+ * door are not read as whole walls. `lines` counts the face lines read and
+ * `filled` those that came from fills.
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
- * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], lines: number, thickness: number } | { ok: false, error: string }}
+ * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], lines: number, filled: number, thickness: number } | { ok: false, error: string }}
  */
 export function findWalls(page, trace, box) {
   if (!page || !trace) return { ok: false, error: "Open a plan PDF first." };
@@ -255,13 +261,16 @@ export function findWalls(page, trace, box) {
   const segs = page.segs || [], paint = page.paint || [], curve = page.curve || [];
   /** @type {{ layer: string, a: Pt, b: Pt }[]} */
   const lines = [];
+  const masked = maskedFills(page);
+  let filled = 0;
   for (let k = 0, i = 0; k + 3 < segs.length; k += 4, i++) {
-    if (paint[i] === 2 || curve[i]) continue;
+    if (curve[i] || masked.has(i)) continue;
     const [ax, ay] = toDisplay(page, segs[k], segs[k + 1]), [bx, by] = toDisplay(page, segs[k + 2], segs[k + 3]);
     if (![ax, ay, bx, by].every(Number.isFinite)) continue;
     const a = uvToGrid(trace, ax / W, ay / H), b = uvToGrid(trace, bx / W, by / H);
     if (!inBox(a) || !inBox(b) || Math.hypot(b.x - a.x, b.y - a.y) < 6) continue;
     lines.push({ layer: "walls", a, b });
+    if (paint[i] === 2) filled++;
     if (lines.length > MAX_BOX_SEGS) return { ok: false, error: `More than ${MAX_BOX_SEGS} lines in that box; drag a tighter box round one floor plan.` };
   }
   if (!lines.length) return { ok: false, error: "No drawn lines in that box." };
@@ -273,7 +282,43 @@ export function findWalls(page, trace, box) {
   const q = (v) => Math.round(v * 16) / 16;
   const out = walls.map((w) => ({ a: { x: q(w.a.x), y: q(w.a.y) }, b: { x: q(w.b.x), y: q(w.b.y) }, thickness: w.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
-  return { ok: true, walls: out, lines: lines.length, thickness: r.thickness };
+  return { ok: true, walls: out, lines: lines.length, filled, thickness: r.thickness };
+}
+
+/**
+ * The fill edges to leave out of the wall search: every edge of a fill outline
+ * that hugs a line of text, a text run's start inside its bounding box and its
+ * shorter side no more than three times the text's size (a mask painted behind
+ * a dimension, a tag or a room name, whose long sides would otherwise pair like
+ * a wall's faces). The size test keeps a building's whole poché, one outline
+ * round the outside with room names inside it, from counting as a mask. A fill
+ * outline is a run of fill edges each starting where the last one ended; a new
+ * run starts at a gap. Sheet space throughout.
+ * @param {any} page
+ * @returns {Set<number>} segment indexes
+ */
+function maskedFills(page) {
+  const segs = page.segs || [], paint = page.paint || [], runs = page.runs || [];
+  const out = new Set();
+  if (!runs.length) return out;
+  const pts = runs.filter((t) => Number.isFinite(t.x) && Number.isFinite(t.y)).map((t) => [t.x, t.y, Math.abs(t.size) > 0 ? Math.abs(t.size) : 10]);
+  const close = (p, q) => Math.abs(p - q) < 0.01;
+  let group = [], x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const flush = () => {
+    const short = Math.min(x1 - x0, y1 - y0);
+    if (group.length && pts.some(([x, y, h]) => short <= 3 * h && x >= x0 - 0.5 && x <= x1 + 0.5 && y >= y0 - 0.5 && y <= y1 + 0.5)) for (const i of group) out.add(i);
+    group = []; x0 = y0 = Infinity; x1 = y1 = -Infinity;
+  };
+  for (let k = 0, i = 0; k + 3 < segs.length; k += 4, i++) {
+    if (paint[i] !== 2) { flush(); continue; }
+    const last = group.length ? (group[group.length - 1]) * 4 : -1;
+    if (last >= 0 && !(close(segs[last + 2], segs[k]) && close(segs[last + 3], segs[k + 1]))) flush();
+    group.push(i);
+    x0 = Math.min(x0, segs[k], segs[k + 2]); x1 = Math.max(x1, segs[k], segs[k + 2]);
+    y0 = Math.min(y0, segs[k + 1], segs[k + 3]); y1 = Math.max(y1, segs[k + 1], segs[k + 3]);
+  }
+  flush();
+  return out;
 }
 
 /**

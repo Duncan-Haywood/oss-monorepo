@@ -561,6 +561,7 @@ From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/a
    sheet's scale, joined at corners and tees, offered as a sketch to correct; tested on the made-up
    sample sheet only. Next: measure it on a real permit set (a public-domain or CC-licensed one, read
    in a session that can reach it) and record walls found, missed and wrong before saying it works;
-   then walls drawn as a filled band (fill-edge pairs), and a door gap bridged into one wall with a
-   door, if people use it.
+   walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
+   (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); next, a door gap bridged into
+   one wall with a door, if people use it.
 

@@ -2096,7 +2096,7 @@
           if (!added) history.pop(); else record("sketch_walls_found");
           draw();
           $("#skInfo").textContent = added
-            ? `Found ${added} wall${added === 1 ? "" : "s"} drawn as two face lines (about ${formatLength(r.thickness)} apart on average), placed on their centre lines. Check them against the drawing: walls drawn as a filled band or a single line are not found, a wall broken by a door gap comes in as pieces, and a wall that runs less than 2 ft past a corner is cut back to it. Move, delete or add walls, then add the doors and windows. Undo takes them all back.`
+            ? `Found ${added} wall${added === 1 ? "" : "s"} drawn as two face lines or a filled band (about ${formatLength(r.thickness)} apart on average), placed on their centre lines. Check them against the drawing: walls drawn as a single line are not found, a wall broken by a door gap comes in as pieces, and a wall that runs less than 2 ft past a corner is cut back to it. Move, delete or add walls, then add the doors and windows. Undo takes them all back.`
             : r.walls.length ? "Those walls are already in the sketch." : `No walls drawn as two parallel face lines 2.5 to 14 in apart were found among the ${r.lines} lines in that box. Check the sheet's scale, or trace the walls by clicking.`;
           return;
         }
