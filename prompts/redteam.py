@@ -301,21 +301,54 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
              sibling.relative_to(app).as_posix()], app)
 
 
-def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
-    """Guarded files; `under` keeps those below a repo-relative directory, or that one
-    file when it names a file (doc_friction 2026-11-25: a file path printed 0 targets).
-    A path that is neither is read as a name prefix, so `ventures/x/salestax` lists
-    salestax-rules.mjs and salestaxreturn.mjs (three doc_friction reports, 2026-11-25/26)."""
-    out = []
+def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
+    """The app directory when `path` would be a vitest target but the app's
+    dependencies are not installed, so `targets` can say why it lists nothing
+    there (doc_friction 2026-11-28: `targets --under ventures/payapps/apps/payapps/src/shared`
+    printed 0 with no hint that `pnpm install` was the missing step)."""
+    if path.suffix != ".ts" or path.name.endswith(".d.ts") or ".test." in path.name:
+        return None
+    sibling = path.with_name(path.stem + ".test.ts")
+    if not sibling.is_file():
+        return None
+    d = path.parent
+    while d != repo and repo in d.parents:
+        if (d / "package.json").is_file():
+            if (d / VITEST_UNIT_CONFIG).is_file() and \
+                    not (d / "node_modules" / ".bin" / "vitest").is_file():
+                return d
+            return None
+        d = d.parent
+    return None
+
+
+def _tracked_under(repo: Path, under: str | None) -> list[str]:
     tracked = subprocess.run(["git", "ls-files", "*.mjs", "*.js", "*.ts", "*.py"], cwd=repo,
                              capture_output=True, text=True, check=True).stdout.split()
     under = under.strip("/") if under else ""
     prefix = under + "/" if under else ""
     if under and not (repo / under).exists():
         prefix = under
-    for rel in tracked:
-        if not (rel.startswith(prefix) or rel == under):
-            continue
+    return [rel for rel in tracked if rel.startswith(prefix) or rel == under]
+
+
+def uninstalled_apps(repo: Path = REPO, under: str | None = None) -> dict[Path, int]:
+    """{app dir: files out of reach} for vitest apps under `under` with no node_modules."""
+    gaps: dict[Path, int] = {}
+    for rel in _tracked_under(repo, under):
+        path = repo / rel
+        if path.is_file() and (app := vitest_gap(path, repo)) is not None:
+            gaps[app] = gaps.get(app, 0) + 1
+    return gaps
+
+
+def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
+    """Guarded files; `under` keeps those below a repo-relative directory, or that one
+    file when it names a file (doc_friction 2026-11-25: a file path printed 0 targets).
+    A path that is neither is read as a name prefix, so `ventures/x/salestax` lists
+    salestax-rules.mjs and salestaxreturn.mjs (three doc_friction reports, 2026-11-25/26)."""
+    out = []
+    for rel in _tracked_under(repo, under):
         path = repo / rel
         if path.is_file() and suite_for(path, repo) is not None:
             out.append(path)
@@ -755,6 +788,11 @@ def main(argv: list[str] | None = None) -> int:
         if shared:
             print(f"({len(shared)} of them sit in a package copied into other ventures; "
                   "campaign names the siblings a fix must reach)", file=sys.stderr)
+        for app, n in sorted(uninstalled_apps(under=args.under).items()):
+            ws = next((d for d in [app, *app.parents] if (d / "pnpm-workspace.yaml").is_file()), app)
+            print(f"{n} more file(s) in {app.relative_to(REPO).as_posix()} have a vitest sibling "
+                  f"test but no installed vitest: `cd {ws.relative_to(REPO).as_posix()} && "
+                  f"pnpm install --frozen-lockfile` brings them in", file=sys.stderr)
         if not total and args.under and (REPO / args.under).is_file():
             print(f"{args.under}: no test suite guards this file (suite_for found none)",
                   file=sys.stderr)
