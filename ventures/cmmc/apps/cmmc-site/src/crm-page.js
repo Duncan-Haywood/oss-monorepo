@@ -55,7 +55,11 @@ $("crm-file")?.addEventListener("change", async (e) => {
     csv = sheets[best]?.csv ?? null;
     render(best);
   } catch (err) {
-    out.innerHTML = `<p role="alert">${esc(err instanceof Error ? err.message : "This workbook could not be read.")}</p>`;
+    // Text, never HTML: the message can quote the file.
+    const alert = document.createElement("p");
+    alert.setAttribute("role", "alert");
+    alert.textContent = err instanceof Error ? err.message : "This workbook could not be read.";
+    out.replaceChildren(alert);
   }
 });
 

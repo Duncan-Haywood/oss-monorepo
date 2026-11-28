@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "codeql gate (javascript-typescript) flagged js/xss-through-exception at crm-page.js:58 (an escaped err.message into innerHTML); fixed by rendering the message with textContent, checked in Chromium with a corrupt .xlsx."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
