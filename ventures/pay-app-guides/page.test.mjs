@@ -154,9 +154,11 @@ test("the prompt payment table links each state to its official legislature site
   const table = html.slice(start, html.indexOf("</table>", start));
   const rows = [...table.matchAll(/<tr[^>]*><td[^>]*>([A-Z][a-z]+(?: [A-Z][a-z]+)?)<\/td><td[^>]*><a href="([^"]+)"/g)];
   assert.ok(rows.length >= 7, `only ${rows.length} states`);
-  const official = /^https:\/\/(statutes\.capitol\.texas\.gov|leginfo\.legislature\.ca\.gov|www\.ilga\.gov|www\.ncleg\.gov|www\.legis\.state\.pa\.us|law\.lis\.virginia\.gov|www\.leg\.state\.fl\.us)\//;
+  const official = /^https:\/\/(statutes\.capitol\.texas\.gov|leginfo\.legislature\.ca\.gov|www\.ilga\.gov|www\.ncleg\.gov|www\.legis\.state\.pa\.us|law\.lis\.virginia\.gov|www\.leg\.state\.fl\.us|www\.revisor\.mn\.gov|codes\.ohio\.gov|www\.nysenate\.gov|ksrevisor\.gov)\//;
   for (const [, state, href] of rows) assert.match(href, official, state);
+  assert.ok(rows.length >= 11, `only ${rows.length} states`);
   assert.match(html, /2026-11-25/);
+  assert.match(html, /2026-11-28/);
   for (const id of ["pp-state", "pp-amount", "pp-received", "pp-paid", "pp-days", "pp-rate", "pp-per", "pp-method"]) assert.match(html, new RegExp(`<label for="${id}">`));
 });
 
