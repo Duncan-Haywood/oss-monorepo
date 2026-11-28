@@ -3,6 +3,7 @@
 // Copy rules: see the header of site.mjs and docs/CLAIMS.md.
 
 import { assessmentSheetPage } from "./assessment-sheet.mjs";
+import { cloudProvidersPage } from "./cloud-providers.mjs";
 import { COMPARE_PATH, comparePage } from "./compare.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
@@ -448,6 +449,7 @@ ${cta}`,
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
     fciCuiPage({ cite, statusBox, sourcesList, cta }),
+    cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
     assessmentSheetPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     poamTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),

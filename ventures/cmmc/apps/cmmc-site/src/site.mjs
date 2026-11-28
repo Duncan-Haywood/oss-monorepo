@@ -85,6 +85,14 @@ export const SOURCES = [
     checked: STATUS_CHECKED,
   },
   {
+    id: "cfr-170-19",
+    title: "32 CFR 170.19, CMMC scoping",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.19",
+    publisher: "eCFR",
+    checked: "2026-11-26",
+    note: "Table 4 to (c)(2)(i), external service provider scoping, and (c)(2)(ii), the SSP, service description and CRM; read in full from the eCFR versioner API, 26 Nov 2026 (apps/cmmc/docs/SOURCES.md).",
+  },
+  {
     id: "far-52-204-21",
     title: "FAR 52.204-21, Basic Safeguarding of Covered Contractor Information Systems",
     url: "https://www.acquisition.gov/far/52.204-21",
