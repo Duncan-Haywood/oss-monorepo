@@ -203,8 +203,10 @@ export function cloudProvidersPage({ cite, statusBox, sourcesList, cta }) {
     },
   ];
   const row = (e) => {
-    const cell = cellFor(e.data, e.csp);
-    return `    <tr><th scope="row">${esc(e.service)}</th><td>${DATA_LABEL[e.data]}</td><td>${e.csp ? "Yes" : "No"}</td><td>${OUTCOME[cell]}</td><td>${esc(e.reading)}</td></tr>`;
+    const cell = cellFor(e.data, e.csp); // throws on an unknown data value
+    const label = Object.hasOwn(DATA_LABEL, e.data) ? DATA_LABEL[e.data] : e.data;
+    const outcome = Object.hasOwn(OUTCOME, cell) ? OUTCOME[cell] : cell;
+    return `    <tr><th scope="row">${esc(e.service)}</th><td>${label}</td><td>${e.csp ? "Yes" : "No"}</td><td>${outcome}</td><td>${esc(e.reading)}</td></tr>`;
   };
   return {
     path: CLOUD_PATH,
