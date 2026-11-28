@@ -722,8 +722,10 @@ describe("state bond claim reminder on the cash page", () => {
     expect(pre?.citation).toContain("§ 33-992.01(C), (E)");
     expect(pre?.rule).toContain("within 20 days after you first furnish");
     expect(pre?.dueOn).toBeNull();
-    expect(STATE_BOND_RULES.FL!.notes.join(" ")).toContain("120 days after one is (§ 255.05(10))");
-    expect(STATE_BOND_RULES.MA!.notes.join(" ")).toContain("at least one-half of the contract price");
-    expect(STATE_BOND_RULES.NJ!.law).toBe("N.J.S.A. 2A:44-143 to 2A:44-148");
+    expect(STATE_BOND_RULES.FL?.notes.join(" ")).toContain("120 days after one is (§ 255.05(10))");
+    expect(STATE_BOND_RULES.MA?.notes.join(" ")).toContain(
+      "at least one-half of the contract price",
+    );
+    expect(STATE_BOND_RULES.NJ?.law).toBe("N.J.S.A. 2A:44-143 to 2A:44-148");
   });
 });
