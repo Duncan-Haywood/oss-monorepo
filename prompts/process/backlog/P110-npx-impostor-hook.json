@@ -1,5 +1,5 @@
 {
-  "id": "P107",
+  "id": "P110",
   "title": "Bare `npx biome` runs an unrelated npm package when deps are not installed",
   "status": "done",
   "owner": "agent",

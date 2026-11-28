@@ -38,21 +38,25 @@
     {
       "file": "platform/ci/friction_rank.py",
       "issue": "--live still listed the llms-answers cluster although run_venture_tests.py PAGE_CHECKS already fixed it: --live only checks whether the named file changed and the fix was elsewhere. Recorded a verdict."
+    },
+    {
+      "file": "prompts/process/backlog/README.md",
+      "issue": "Two runs picked P107 the same afternoon (P107-polish-next-open-prs landed while this PR waited on the gate); validate caught it only after a merge with main. Renumbered to P110."
     }
   ],
   "deviations": [
     {
       "file": "CLAUDE.md",
-      "why": "no post or agent doc: the hook's block message explains itself, and the P107 backlog item holds the evidence and metric for a Verify run",
+      "why": "no post or agent doc: the hook's block message explains itself, and the P110 backlog item holds the evidence and metric for a Verify run",
       "did": "backlog item + friction verdicts instead of a write-up",
       "result": "n/a"
     }
   ],
   "writeups": [
-    "prompts/process/backlog/P107-npx-impostor-hook.json"
+    "prompts/process/backlog/P110-npx-impostor-hook.json"
   ],
   "goal": null,
-  "notes": "Security queue 0 workable (exit 3); ideas and requests empty; routed process/1 (draw). Backlog: no agent-owned open item -> Critique. main_health.py 350/350 pass. friction_rank --live --ungated --days 3: roadmap_claim and security_next clusters already handled in code; picked cluster 20 (bare npx of biome runs biome@0.3.3, 4 sessions). Hook tests 8 OK (with block_pkill_f's). promptctl validate ok. Backlog P107 (new, done). Verdicts recorded: CLAUDE.md npx-biome (fixed), llms-answers.test.mjs (fixed). adversarial-gate blocked agent-tooling-changed on .claude/settings.json as designed; the allowlist entry landed first in PR #20221 (merged), then main was merged into #20220 to re-run the gate.",
+  "notes": "Security queue 0 workable (exit 3); ideas and requests empty; routed process/1 (draw). Backlog: no agent-owned open item -> Critique. main_health.py 350/350 pass. friction_rank --live --ungated --days 3: roadmap_claim and security_next clusters already handled in code; picked cluster 20 (bare npx of biome runs biome@0.3.3, 4 sessions). Hook tests 8 OK (with block_pkill_f's). promptctl validate ok. Backlog P110 (new, done; renumbered from P107 after a collision). Verdicts recorded: CLAUDE.md npx-biome (fixed), llms-answers.test.mjs (fixed). adversarial-gate blocked agent-tooling-changed on .claude/settings.json as designed; the allowlist entry landed first in PR #20221 (merged), then main was merged into #20220 to re-run the gate.",
   "corrections": [],
   "redteam": null,
   "usage": {
