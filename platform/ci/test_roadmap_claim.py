@@ -326,7 +326,9 @@ class ClaimRaceTest(unittest.TestCase):
         buf = io.StringIO()
         patch = mock.patch.object(rc.time, "time", lambda: now) if now else contextlib.nullcontext()
         env = mock.patch.dict(os.environ, {"ROADMAP_CLAIM_RUN": run or str(repo)})
-        with patch, env, contextlib.redirect_stdout(buf):
+        # Hermetic: --bets would read the live Actions API (deploy_health.py) for red deploys.
+        deploys = mock.patch.object(rc, "print_red_deploys", lambda *a, **k: [])
+        with patch, env, deploys, contextlib.redirect_stdout(buf):
             code = rc.main([*([app] if app else []), "--repo", str(repo), *argv])
         return code, buf.getvalue()
 
@@ -963,6 +965,27 @@ class ClaimRaceTest(unittest.TestCase):
         slug = rc.slugify(rc.next_items(ROADMAP)[2][1])
         self.assertEqual(self.main(self.a, "--release", slug)[0], 0)
         self.assertEqual(self.main(self.b, "--claim", "3")[0], 0)
+
+
+class RedDeployTest(unittest.TestCase):
+    def test_a_bet_with_a_red_deploy_leads_the_listing(self):
+        bets = [(1, "Pay apps", "payapps"), (2, "Quotes", "jobshop-quote")]
+        buf = io.StringIO()
+        red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 4, "2026-11-28T01:00:00Z")}
+        with contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red)
+        self.assertEqual(ranks, [2])
+        self.assertIn("DEPLOY RED: bet #2 jobshop-quote: priv-jobshop-quote-deploy.yml failed 4 run(s)",
+                      buf.getvalue())
+
+    def test_green_or_unreadable_prints_nothing(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_red_deploys([(1, "Pay apps", "payapps")], rc.DEFAULT_REPO, red={}), [])
+        self.assertEqual(buf.getvalue(), "")
+
+    def test_bet_venture_maps_a_moved_app_to_its_venture(self):
+        self.assertEqual(rc.bet_venture("payapps", rc.DEFAULT_REPO), "payapps")
 
 
 if __name__ == "__main__":

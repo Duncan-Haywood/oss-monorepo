@@ -41,6 +41,8 @@ Hosts an item names (wyoleg.gov,
 ksef.podatki.gov.pl) are probed through this session's proxy (egress_probe.py, a few seconds,
 --no-probe skips): the listing shows each one's state, and an ask whose named hosts all refuse
 is gated "waits on a source" for this session only, since egress differs per environment.
+A bet whose production deploy on main is red (deploy_health.py, the Actions API) is printed
+first as DEPLOY RED, since nothing merged behind a red deploy is live (--no-probe skips it).
 """
 from __future__ import annotations
 
@@ -1132,6 +1134,41 @@ def front_door_pick(ranks: list[int], repo: Path, tag: str | None,
     return tally, order, titles is not None
 
 
+def bet_venture(app: str, repo: str) -> str | None:
+    """The `ventures/<name>` a bet's app lives under in this repository, else None."""
+    _, app_dir = app_home(app, repo)
+    try:
+        parts = app_dir.resolve().relative_to(PUBLIC_ROOT).parts
+    except ValueError:
+        return None
+    return parts[1] if len(parts) > 1 and parts[0] == "ventures" else None
+
+
+def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None) -> list[int]:
+    """Lead with any bet whose production deploy on main is red; returns their ranks.
+
+    payapps-deploy failed on every push for 58 merges (~21 h, 2026-11-27/28) while about 50
+    runs built features into it, each sent there by this listing (run record
+    2026-11-28-session_01EhTJVPSrg4DgtmftYeTHLg). Best effort (deploy_health.py, ~1 s).
+    """
+    if red is None:
+        try:
+            import deploy_health
+            red = deploy_health.red_ventures()
+        except Exception:
+            return []
+    ranks = []
+    for rank, _, app in bets:
+        hit = red.get(bet_venture(app, repo) or "")
+        if hit:
+            wf, n, since = hit
+            ranks.append(rank)
+            print(f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
+                  f"Nothing merged since then is live, so fixing it comes before any item below "
+                  f"(`deploy_health.py`; `ci_starvation.py --run <id>` first, since a starved run is no failure).")
+    return ranks
+
+
 def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, probe: bool = True,
                   tasks_yaml: Path | None = None) -> int:
     """One line per bet: free ungated items and live claims, then the first bet with work free.
@@ -1157,6 +1194,8 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         return remote[r]
 
     print_unblockers(tasks_yaml or TASKS_YAML, tag)
+    if probe:
+        print_red_deploys(bets, repo)
     now = time.time()
     start = None
     launch_start = None
