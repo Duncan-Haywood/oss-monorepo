@@ -70,7 +70,7 @@ export function rulesModules() {
   }
 }
 
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const list = (items) => items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 /** The app's wording says "PayApps"; on this page the calculator does the counting. */
 export const forPage = (t) => t.replace(/(^|[.!?:]\s+)PayApps/g, "$1This calculator").replace(/PayApps/g, "this calculator");

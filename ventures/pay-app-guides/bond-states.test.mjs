@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { HUB, RULES_JS, build, packagePresent, pages } from "./bond-states.mjs";
+import { HUB, RULES_JS, build, esc, packagePresent, pages } from "./bond-states.mjs";
 
 const page = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 // The pages are built from ventures/payapps/apps/payapps/src/shared/public-jobs.ts. Outside this
@@ -25,7 +25,7 @@ pkgTest("each page lists every step of its state's rule with its citation, links
     assert.match(html, /are not legal advice/, file);
     assert.ok(html.includes(`href="${rule.url.replace(/&/g, "&amp;")}"`), `${file}: statute link`);
     for (const s of m.stateBondClaim(code, { tier: null, lastFurnishedOn: null, acceptedOn: null }).steps) {
-      assert.ok(html.includes(s.citation.replace(/&/g, "&amp;").replace(/'/g, "'")), `${file}: ${s.citation}`);
+      assert.ok(html.includes(esc(s.citation)), `${file}: ${s.citation}`);
     }
     assert.ok(html.includes(`stateBondClaim("${code}"`), `${file}: calculator`);
     assert.ok(hub.includes(`href="${file}"`), `${HUB} does not link ${file}`);
