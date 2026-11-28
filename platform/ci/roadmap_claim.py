@@ -1087,10 +1087,30 @@ def open_pr_titles(repo: Path) -> list[str] | None:
     return r.stdout.splitlines() if r.returncode == 0 else None
 
 
-def print_front_doors(ranks: list[int], repo: Path, days: int = 7) -> None:
+def near_least(options: list, count, tag: str | None) -> list:
+    """`options` least `count` first, the near-tied head rotated by this session's tag.
+
+    The no-free-item path named one bet to every run ("Fewest live claims: bet #3",
+    "Fewest front-door PRs: bet #2"), and parallel runs all took it: 2026-11-28 records
+    report four seller-books tax pages open with depop claimed within the minute, three
+    bet #6 guides open at once, and einvoice's German pages taken by four open PRs. Bets
+    within a quarter of the least count (at least 1) are near enough to tie, so each session
+    takes one of up to SPREAD of them, the same one on a re-run; a clear leader still wins.
+    """
+    ranked = sorted(options, key=count)
+    if not ranked:
+        return ranked
+    least = count(ranked[0])
+    tied = [o for o in ranked if count(o) <= least + max(1, least // 4)][:SPREAD]
+    return spread(tied, tag, len(tied)) + ranked[len(tied):]
+
+
+def front_door_pick(ranks: list[int], repo: Path, tag: str | None,
+                    days: int = 7) -> tuple[str, list[int], bool] | None:
+    """(tally line, bets least front-door work first for this session, open PRs counted), or None."""
     doors, oldest = front_door_log(repo, days)
     if oldest is None:
-        return
+        return None
     titles = open_pr_titles(repo)
     opened = front_door_subjects(titles) if titles is not None else {}
     parts = []
@@ -1101,16 +1121,15 @@ def print_front_doors(ranks: list[int], repo: Path, days: int = 7) -> None:
         parts.append(f"#{rank} {len(slugs)}" + (f" ({shown})" if slugs else "")
                      + (f" + {len(now_open)} open ({', '.join(now_open[:4])}"
                         f"{', ...' if len(now_open) > 4 else ''})" if now_open else ""))
-    fewest = min(ranks, key=lambda r: (len(doors.get(r, [])) + len(opened.get(r, [])), r))
+    order = near_least(sorted(ranks), lambda r: len(doors.get(r, [])) + len(opened.get(r, [])), tag)
     since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - days * 86400))
     short = (f" (the clone's history starts {oldest}: `git fetch --shallow-since={since} origin main` "
              f"for the full {days} days)") if oldest > since and git(
         str(repo), "rev-parse", "--is-shallow-repository").stdout.strip() == "true" else ""
-    print(f"  Front-door PRs merged on main since {max(oldest, since)}{short}, by bet: "
-          + "; ".join(parts) + "."
-          + ("" if titles is not None else " Open PRs unchecked (GitHub search unavailable)."))
-    print(f"  Fewest front-door PRs{' (merged and open)' if titles is not None else ''}: bet #{fewest}. Its front door is the least-worked demand side; a page for a "
-          f"search its buyers make (bets.md **Distribution:**) is a good pick there.")
+    tally = (f"  Front-door PRs merged on main since {max(oldest, since)}{short}, by bet: "
+             + "; ".join(parts) + "."
+             + ("" if titles is not None else " Open PRs unchecked (GitHub search unavailable)."))
+    return tally, order, titles is not None
 
 
 def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, probe: bool = True,
@@ -1207,26 +1226,41 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
               f"The pick rotates per session among the first {SPREAD} free items, so parallel runs spread out.")
     elif present:
         # Three runs opened new payapps items within 15 minutes (2026-11-26) while other bets
-        # sat with no live claims: send the next run to the least-crowded bet, with its wedge.
-        live, rank, app = min(present)
+        # sat with no live claims: send the next run to a least-crowded bet, with its wedge.
+        live, rank, app = near_least(present, lambda p: p[0], tag)[0]
         wedge = bet_wedges(text).get(rank)
-        print(f"Start here: no bet has a free, ungated item. Fewest live claims: bet #{rank} {app} "
-              f"({live}). Open a new item from its wedge with `roadmap_claim.py {app} --slug "
-              f"<short-name> --note ...` (check its ROADMAP's Done list first).")
+        total = sum(gates.values())
+        demand = bool(total) and gates["waits on demand"] * 2 > total
+        demand_note = (f"{gates['waits on demand']} of {total} Next items wait on demand, so a bet's "
+                       f"work now is demand itself: its front-door and search pages, marketing site, "
+                       f"sign-up and onboarding, not features nobody has asked for")
+        # The runs that read "nothing free" as "invent a feature" built for customers who do not
+        # exist yet; the ones that took the bet's demand side shipped and merged (2026-11-27
+        # records). Two "start here" signals (fewest claims, fewest front doors) then pointed at
+        # different bets (2026-11-28 friction), so the front door leads and the product item is
+        # the "or".
+        pick = front_door_pick(sorted(r for _, r, _ in present), PUBLIC_ROOT, tag) if demand else None
+        new_item = (f"`roadmap_claim.py {app} --slug <short-name> --note ...` "
+                    f"(check its ROADMAP's Done list first)")
+        if pick:
+            tally, order, with_open = pick
+            rest = ", ".join(f"#{r}" for r in order[1:SPREAD])
+            print(f"Start here: no bet has a free, ungated item, and {demand_note}. Fewest front-door "
+                  f"PRs{' (merged and open)' if with_open else ''}: bet #{order[0]}. A page for a "
+                  f"search its buyers make (bets.md **Distribution:**) is a good pick there"
+                  + (f" (next least worked: {rest})" if rest else "")
+                  + ". Check `slug_dupe.py <slug>` first; parallel runs take the same pages.")
+            print(tally)
+            print(f"  Or a new product item: fewest live claims: bet #{rank} {app} ({live}). "
+                  f"Open one from its wedge with {new_item}.")
+        else:
+            print(f"Start here: no bet has a free, ungated item. Fewest live claims: bet #{rank} {app} "
+                  f"({live}). Open a new item from its wedge with {new_item}."
+                  + (f" {demand_note}; check `slug_dupe.py <slug>` first." if demand else ""))
         print(f"  Wedge (bets.md): {wedge}" if wedge else
               f"  (bets.md has no **Wedge:** line for bet #{rank}: read its evidence section)")
         growth_topics(rank, app, paths.get(rank, []), growth.get(app), now, stale_s, tag,
                       done_lists.get(app))
-        total = sum(gates.values())
-        if total and gates["waits on demand"] * 2 > total:
-            # The runs that read this as "invent a feature" built for customers who do not exist
-            # yet; the ones that took the bet's demand side (front-door pages, the marketing site,
-            # sign-up and onboarding) shipped and merged (2026-11-27 records).
-            print(f"  {gates['waits on demand']} of {total} Next items wait on demand, so a bet's "
-                  f"work now is demand itself: its front-door and search pages, marketing site, "
-                  f"sign-up and onboarding, not features nobody has asked for. Check "
-                  f"`slug_dupe.py <slug>` first; parallel runs take the same pages.")
-            print_front_doors([r for _, r, _ in sorted(present, key=lambda p: p[1])], PUBLIC_ROOT)
     else:
         print("Start here: no ranked bet's app is in this clone.")
     return 0

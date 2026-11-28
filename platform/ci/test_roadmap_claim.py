@@ -916,7 +916,29 @@ class ClaimRaceTest(unittest.TestCase):
         with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: opened):
             code, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
         self.assertIn("#1 2 (invoice-template, lien-waiver-form); #2 0 + 2 open (rfq-a, tol-b).", out)
-        self.assertIn("Fewest front-door PRs (merged and open): bet #1.", out)
+        self.assertRegex(out, r"Fewest front-door PRs \(merged and open\): bet #[12]\.")
+        # 2 + 0 against 0 + 2 is a tie: parallel sessions split between the two bets instead of
+        # every one taking the same front door (2026-11-28 friction, seller-books pile-up).
+        picks = set()
+        for run_id in ("s0", "s1", "s2", "s3", "s4", "s5"):
+            with mock.patch.object(rc, "PUBLIC_ROOT", pub), \
+                    mock.patch.object(rc, "open_pr_titles", lambda r: opened):
+                _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None, run=run_id)
+            picks.add(re.search(r"Fewest front-door PRs \(merged and open\): bet #(\d)", out).group(1))
+            # One "Start here", led by the front door; the product item is the alternative.
+            self.assertEqual(out.count("Start here"), 1, out)
+            self.assertIn("  Or a new product item: fewest live claims: bet #", out)
+        self.assertEqual(picks, {"1", "2"})
+
+    def test_near_least_spreads_ties_but_keeps_a_clear_leader(self):
+        counts = {1: 8, 2: 7, 3: 9, 4: 14, 5: 7}
+        firsts = {rc.near_least(list(counts), counts.get, f"{i:x}0")[0] for i in range(16)}
+        self.assertEqual(firsts, {2, 5, 1})  # 7, 7, 8: within a quarter of 7 (at least 1)
+        self.assertEqual(rc.near_least(list(counts), counts.get, None)[:3], [2, 5, 1])
+        self.assertEqual(sorted(rc.near_least(list(counts), counts.get, "ab")), [1, 2, 3, 4, 5])
+        lead = {1: 0, 2: 5, 3: 5}
+        self.assertEqual({rc.near_least([1, 2, 3], lead.get, f"{i:x}")[0] for i in range(16)}, {1})
+        self.assertEqual(rc.near_least([], len, "ab"), [])
 
     def test_listing_probes_named_hosts(self):
         road = self.a / "apps" / "payapps" / "ROADMAP.md"
