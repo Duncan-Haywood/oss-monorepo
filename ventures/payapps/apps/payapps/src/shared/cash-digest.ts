@@ -66,6 +66,11 @@
 //   are counted and the email links to the page that lists them all.
 import type { CashReport } from "./cash-report";
 import {
+  type CloseoutJobOverdue,
+  type CompanyCloseoutInput,
+  closeoutOverdueByJob,
+} from "./closeout";
+import {
   COMPANY_DOCUMENT_EXPIRING_DAYS,
   type CompanyDocumentInput,
   documentName,
@@ -85,11 +90,6 @@ import {
   type LowerTierPayAppToChase,
   lowerTierToChase,
 } from "./lower-tier-waivers";
-import {
-  type CloseoutJobOverdue,
-  type CompanyCloseoutInput,
-  closeoutOverdueByJob,
-} from "./closeout";
 import { formatCents } from "./money";
 import { type CompanyPunchInput, type PunchJobOverdue, punchOverdueByJob } from "./punch-list";
 import { type CompanyRfiInput, type OverdueRfi, overdueRfis } from "./rfi";
