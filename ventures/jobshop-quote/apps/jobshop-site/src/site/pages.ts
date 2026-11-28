@@ -3477,7 +3477,10 @@ export function faiGuidePage(ctx: RenderContext): Html {
     text is on the drawing (type it as the drawing writes it), and rows you mark as not a
     characteristic lose their balloon; the other numbers stay put. On a drawing whose border prints its zone letters and
     numbers as text, each row's zone (C4) is read from the border into Form 3's Reference Location,
-    ASME and ISO layouts alike; a border it cannot read leaves the zone blank for you.
+    ASME and ISO layouts alike; a border it cannot read leaves the zone blank for you. On such a
+    drawing, a row whose text is not on the PDF (a dimension drawn as lines) gets its balloon in the
+    zone you type for it (C4, or SH2 C4 on a second sheet), placed clear of the zone's text and
+    marked on the screen as placed by zone, so you check it sits by the feature.
     "Forms 1 and 2" drafts the other two forms: Form 1 from the
     RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
     list of every material, special process and functional test the drawing's text calls up (an

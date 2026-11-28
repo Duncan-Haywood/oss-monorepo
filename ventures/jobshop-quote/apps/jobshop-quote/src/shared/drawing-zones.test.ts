@@ -55,9 +55,9 @@ describe("zoneGrid on a Chromium-printed zoned drawing", () => {
     const res = await balloonDrawing(pdf, text);
     expect(res?.placements.length).toBeGreaterThan(0);
     expect(res?.placements.every((p) => p.zone === null)).toBe(true);
-    expect(zonesByNo(draftCharacteristics(text), res ?? { placements: [], unplaced: [] })).toEqual(
-      {},
-    );
+    expect(
+      zonesByNo(draftCharacteristics(text), res ?? { placements: [], unplaced: [], byZone: [] }),
+    ).toEqual({});
   });
 });
 

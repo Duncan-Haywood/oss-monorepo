@@ -801,6 +801,7 @@ export async function getFaiSheet(
     pdf: file.mimeType === "application/pdf",
     zones: places.zones,
     addedFound: places.found,
+    byZone: places.byZone,
     partNumber: part?.partNumber ?? null,
     revision: part?.revision ?? null,
     general: draft.general.map((g) => g.text),
