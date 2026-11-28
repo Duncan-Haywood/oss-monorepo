@@ -38,6 +38,10 @@ import {
 import { api, money, orgApi, parseQuantities, queryClient } from "../lib/api";
 import { canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
 
+/** As the services' MAX_FILES (services/rfq): the upload control hides at the limit. */
+const MAX_RFQ_FILES = 10;
+const UPLOAD_ACCEPT = ".pdf,.txt,.png,.jpg,.jpeg,.step,.stp,.iges,.igs,.stl,.dxf";
+
 export function RfqDetailPage() {
   const orgId = useOrgId();
   const { rfqId } = useParams({ strict: false }) as { rfqId: string };
@@ -83,6 +87,23 @@ export function RfqDetailPage() {
         body: { units: v.units },
       }),
     onSuccess: setData,
+  });
+  // Drawings and CAD files that come after the RFQ was made; a STEP/DXF is linked to the parts it
+  // names (services/rfq addFiles), and each part's "CAD file" picker can choose one by hand.
+  const [moreFiles, setMoreFiles] = useState<File[]>([]);
+  const upload = useMutation({
+    mutationFn: () => {
+      const form = new FormData();
+      for (const f of moreFiles) form.append("files", f);
+      return api<RfqDetailDto>(orgApi(orgId, `/rfqs/${rfqId}/files`), {
+        method: "POST",
+        body: form,
+      });
+    },
+    onSuccess: (d) => {
+      setData(d);
+      setMoreFiles([]);
+    },
   });
   const createQuote = useMutation({
     mutationFn: () =>
@@ -266,6 +287,36 @@ export function RfqDetailPage() {
                 </p>
               </>
             )}
+            {editable && r.files.length < MAX_RFQ_FILES && (
+              <form
+                className="mt-2 flex flex-wrap items-end gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  upload.mutate();
+                }}
+              >
+                <Field
+                  label="Add drawings or CAD files"
+                  hint="A STEP or DXF named with a part number is linked to that part."
+                >
+                  <Input
+                    key={r.files.length}
+                    type="file"
+                    multiple
+                    accept={UPLOAD_ACCEPT}
+                    onChange={(e) => setMoreFiles([...(e.target.files ?? [])])}
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  disabled={moreFiles.length === 0 || upload.isPending}
+                >
+                  {upload.isPending ? "Uploading…" : "Upload"}
+                </Button>
+              </form>
+            )}
+            {upload.error && <ErrorText error={upload.error} />}
             <AllowanceNote a={r.allowance} />
             <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded bg-stone-50 p-2 text-xs">
               {r.bodyText || "(no email text)"}
@@ -275,7 +326,7 @@ export function RfqDetailPage() {
         <div className="flex flex-col gap-4">
           {r.parts.map((p) => (
             <PartForm
-              key={`${p.id}-${p.confirmed}`}
+              key={`${p.id}-${p.confirmed}-${p.geometryFileId}`}
               orgId={orgId}
               rfqId={rfqId}
               part={p}
@@ -285,6 +336,7 @@ export function RfqDetailPage() {
               history={history.data?.parts.find((h) => h.rfqPartId === p.id)?.items ?? []}
               prefillOn={card.data.settings.prefillRepeatParts}
               geometry={r.files.find((f) => f.id === p.geometryFileId)?.geometry ?? null}
+              cadFiles={r.files.filter((f) => f.geometry)}
             />
           ))}
           {r.parts.length === 0 && (
@@ -385,6 +437,7 @@ function PartForm({
   history,
   prefillOn,
   geometry,
+  cadFiles,
 }: {
   orgId: string;
   rfqId: string;
@@ -395,6 +448,7 @@ function PartForm({
   history: PartHistoryItemDto[];
   prefillOn: boolean;
   geometry: GeometryFeatures | null;
+  cadFiles: { id: string; fileName: string }[];
 }) {
   const [f, setF] = useState({
     partNumber: part.partNumber ?? "",
@@ -409,6 +463,7 @@ function PartForm({
     tappedHoleDiametersIn: part.tappedHoleDiametersIn,
     dueDate: part.dueDate ?? "",
     notes: part.notes ?? "",
+    geometryFileId: part.geometryFileId ?? "",
   });
   const body = (confirmed: boolean) => ({
     partNumber: f.partNumber.trim() || null,
@@ -423,6 +478,10 @@ function PartForm({
     tappedHoleDiametersIn: f.tappedHoleDiametersIn,
     dueDate: f.dueDate || null,
     notes: f.notes.trim() || null,
+    // Sent only when changed: otherwise the server links a measured file named with the part number.
+    ...(f.geometryFileId !== (part.geometryFileId ?? "")
+      ? { geometryFileId: f.geometryFileId || null }
+      : {}),
     confirmed,
   });
   const save = useMutation({
@@ -536,6 +595,25 @@ function PartForm({
             </label>
           ))}
         </div>
+        {cadFiles.length > 0 && (
+          <Field
+            label="CAD file"
+            hint={
+              part.geometryFileId && f.geometryFileId === part.geometryFileId
+                ? "Its measurements give the quote's blank size and operations"
+                : "Linked by part number when the file name contains it; or choose one"
+            }
+          >
+            <Select value={f.geometryFileId} onChange={set("geometryFileId")}>
+              <option value="">— none —</option>
+              {cadFiles.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.fileName}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <ThreadedHoles
           geometry={geometry}
           card={card}
