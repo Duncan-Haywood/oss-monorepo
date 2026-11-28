@@ -48,6 +48,7 @@ import {
   MAX_LATE_INTEREST_SOURCE,
 } from "../late-interest";
 import { LOWER_TIER_PARTY_KINDS, MAX_LOWER_TIER_PER_PAY_APP } from "../lower-tier-waivers";
+import { MILLER_SERVICE_METHODS } from "../miller-log";
 import { MAX_OWNER_PAID_BATCH } from "../payments";
 import {
   MAX_PRICE_CODE_LENGTH,
@@ -899,6 +900,21 @@ export const flNoticeSendSchema = z.object({
 });
 /** PATCH /projects/:id/notices/fl/sends/:sendId: the delivery date, once the evidence is back. */
 export const flNoticeDeliveredSchema = z.object({ deliveredOn: isoDate.nullable() });
+/** POST /projects/:id/notices/miller/sends: record a Miller Act 90-day notice as sent to the prime. */
+export const millerNoticeSendSchema = z.object({
+  recipientNameAddress: z
+    .string()
+    .trim()
+    .min(1, "Enter the prime contractor and its address")
+    .max(500),
+  method: z.enum(MILLER_SERVICE_METHODS),
+  sentOn: isoDate,
+  deliveredOn: isoDate.nullish(),
+  tracking: z.string().trim().max(100).nullish(),
+  amountClaimedCents: z.number().int().min(0).max(1_000_000_000_00).nullish(),
+});
+/** PATCH /projects/:id/notices/miller/sends/:sendId: the delivery date, once the receipt is back. */
+export const millerNoticeDeliveredSchema = z.object({ deliveredOn: isoDate.nullable() });
 /** PUT /projects/:id/notices/tx/project-kind: residential or not (§ 53.001(10)); null stops tracking. */
 export const txProjectKindSchema = z.object({
   projectKind: z.enum(["commercial", "residential"]).nullable(),
@@ -1007,6 +1023,7 @@ export const gaPaidAffidavitSchema = z
 export type ProjectInput = z.infer<typeof projectSchema>;
 export type CaNoticeSendBody = z.infer<typeof caNoticeSendSchema>;
 export type FlNoticeSendBody = z.infer<typeof flNoticeSendSchema>;
+export type MillerNoticeSendBody = z.infer<typeof millerNoticeSendSchema>;
 export type TxNoticeSendBody = z.infer<typeof txNoticeSendSchema>;
 export type OpeningInputBody = z.infer<typeof openingSchema>;
 export type CreateWaiverInput = z.infer<typeof createWaiverSchema>;

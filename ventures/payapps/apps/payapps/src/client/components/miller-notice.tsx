@@ -2,14 +2,15 @@
 // packages/lien-waivers/src/us-miller.ts). Shown inside the lien deadline panel once the job is
 // marked federal and the company did not contract with the prime itself. The job, the company, the
 // party it billed, the saved last day and the unpaid amount from the cash report are filled in; the
-// prime's name and address are typed. Printing saves nothing. Crew plan and up, like the other
-// notices.
+// prime's name and address are typed. Printing saves nothing; the notice sent is recorded below it
+// (./miller-notice-log.tsx). Crew plan and up, like the other notices.
 import type { MillerNoticeDto } from "@shared/api/types";
 import { formatCents } from "@shared/money";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api, downloadPost } from "../lib/api";
 import { ErrorText } from "./error";
+import { MillerNoticeLog } from "./miller-notice-log";
 
 const ROWS: Record<string, number> = {
   primeContractor: 3,
@@ -19,8 +20,12 @@ const ROWS: Record<string, number> = {
   workDescription: 2,
 };
 
-export function MillerNoticeDraft(props: { path: string; savedKey: string }) {
-  const { path, savedKey } = props;
+export function MillerNoticeDraft(props: {
+  path: string;
+  savedKey: string;
+  onSaved?: () => void | Promise<void>;
+}) {
+  const { path, savedKey, onSaved } = props;
   const url = `${path}/notices/miller`;
   const q = useQuery({
     queryKey: ["miller-notice", url, savedKey],
@@ -59,7 +64,10 @@ export function MillerNoticeDraft(props: { path: string; savedKey: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium">
           The 90-day notice to the prime · {n.citation}
-          {o.noticeDueOn && <span className="font-normal"> · send by {o.noticeDueOn}</span>}
+          {o.noticeDueOn && !o.givenOn && (
+            <span className="font-normal"> · delivered by {o.noticeDueOn}</span>
+          )}
+          {o.givenOn && <span className="font-normal"> · delivered {o.givenOn}</span>}
         </p>
         <button type="button" className="btn" onClick={() => setOpen((v) => !v)}>
           {open ? "Hide the notice" : "Draft the notice"}
@@ -129,6 +137,13 @@ export function MillerNoticeDraft(props: { path: string; savedKey: string }) {
           </ul>
         </div>
       )}
+      <MillerNoticeLog
+        path={path}
+        o={o}
+        primeDraft={values.primeContractor ?? ""}
+        amountDraft={values.amountClaimed ?? ""}
+        onSaved={onSaved}
+      />
     </div>
   );
 }

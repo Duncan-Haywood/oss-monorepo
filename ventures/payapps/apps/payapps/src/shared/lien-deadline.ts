@@ -32,6 +32,7 @@
 
 import { isCalendarDate } from "./calendar-date";
 import { actByOnOrBefore, actByReason } from "./federal-holidays";
+import { type MillerNoticeRecord, millerNoticeGivenOn } from "./miller-log";
 import {
   MILLER_CITATION,
   type MillerTier,
@@ -463,6 +464,11 @@ export interface LienDeadlineInput {
   publicOwner?: PublicOwner | null;
   /** Federal job: who the company contracted with (null: not said, the notice is shown). */
   millerTier?: MillerTier | null;
+  /**
+   * Federal job: the 90-day notices recorded as sent (src/shared/miller-log.ts). One delivered on
+   * time by a method § 3133(b)(2) names moves the date shown on to the suit's.
+   */
+  millerNotices?: readonly MillerNoticeRecord[];
 }
 
 export interface LienDeadline {
@@ -518,7 +524,14 @@ function millerDeadline(input: LienDeadlineInput): LienDeadlineResult {
   const from = input.lastFurnishedOn
     ? "your last furnishing of labor or materials"
     : "your last day of work";
-  const notice = dates.noticeOn !== null && dates.noticeDueOn !== null;
+  const givenOn = millerNoticeGivenOn(input.millerNotices ?? [], dates.noticeDueOn);
+  const notice = dates.noticeOn !== null && dates.noticeDueOn !== null && givenOn === null;
+  const notes = millerNotes(tier, dates);
+  if (givenOn) {
+    notes.unshift(
+      `The 90-day notice is recorded as delivered to the prime on ${givenOn}, within the 90 days. Keep the return receipt or the delivery record with the job: it is the proof the statute asks for (§ 3133(b)(2)(A)).`,
+    );
+  }
   return {
     kind: "deadline",
     deadline: {
@@ -538,7 +551,7 @@ function millerDeadline(input: LienDeadlineInput): LienDeadlineResult {
       usedLastFurnishingAsCompletion: false,
       residentialRule: false,
       bondSuitDueOn: dates.suitDueOn,
-      notes: millerNotes(tier, dates),
+      notes,
     },
   };
 }
