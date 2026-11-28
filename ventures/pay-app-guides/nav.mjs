@@ -52,6 +52,8 @@ export const GROUPS = [
     ["michigan-notice-of-furnishing.html", "Michigan notice of furnishing (20 days)"],
     ["ohio-notice-of-furnishing.html", "Ohio notice of furnishing (21 days)"],
     ["utah-preliminary-notice.html", "Utah preliminary notice (20 days, registry)"],
+    ["washington-notice-to-owner.html", "Washington notice to owner (60-day reach-back)"],
+    ["oregon-notice-of-right-to-lien.html", "Oregon notice of right to a lien (8 business days)"],
     ["texas-lien-notice.html", "Texas monthly lien notice deadlines"],
     ["notice-of-intent-to-lien.html", "Notice of intent to lien (CO, MO, ND, WY)"],
     ["lien-waiver-log.html", "Lien waiver log (given and collected)"],
