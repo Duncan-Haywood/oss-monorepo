@@ -199,6 +199,7 @@ declines; the answer shows on the quote, which is marked won or lost.
 - Win/loss tracking: See your win rate by customer, material, machine, markup, estimator, routing and month, the reasons you lose, and the unit prices you won and lost at.
 - Job travelers: Print a job traveler from a won quote: material and stock to pull, every operation with setup, cycle and run time, finishing, inspection and sign-off lines.
 - Packing slips and certificates of conformance: Print a packing slip and a certificate of conformance for a machine shop order: part, revision, quantity shipped, material, outside processing and heat/lot.
+- First article inspection (AS9102 Form 3): Draft the AS9102 Form 3 characteristic list from the drawing PDF, balloon a copy of the drawing to match, and judge each result against its limits.
 - QuickBooks invoices from quotes: Turn a won quote into a QuickBooks Online invoice import file: each part at the break it was quoted at, the PO on the invoice, no retyping.
 - Shop load and lead time: Put your open jobs on your machines, see the day each one finishes and each machine is booked until, and quote a lead time behind the backlog.
 
@@ -2597,7 +2598,9 @@ app accepts zero for setup-only work such as programming or a first article), an
 charge as an extra with a lot amount. The app then charges it once for the line, spreads it across
 each quantity break, and prints the per-part prices. The prices in the table are the ones the app gives
 for the same inputs, checked by a test in its code. Once the RFQ's drawing PDF is in, the RFQ page
-also has a "First article list" download: a draft of Form 3's characteristic list read from the
+also has a "First article list" download (all of the
+first article tools
+on one page): a draft of Form 3's characteristic list read from the
 drawing's text (toleranced dimensions with their limits, geometric tolerances, threads, finishes,
 numbered notes, material and finish), numbered so the numbers can be the balloon numbers. It is a
 draft to check against the drawing: a dimension with no text on the PDF, or a scanned drawing,
@@ -2886,6 +2889,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -2956,6 +2960,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3025,6 +3030,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3093,6 +3099,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3163,6 +3170,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3232,6 +3240,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3301,6 +3310,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3369,6 +3379,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3437,6 +3448,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3506,6 +3518,81 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- First article inspection (AS9102 Form 3)
+- QuickBooks invoices from quotes
+- Shop load and lead time
+
+How it works, step by step · Pricing
+
+### Try it on your own RFQs
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## First article inspection (AS9102 Form 3)
+
+Source: https://marisstella.app/jobshop/first-article-inspection-software
+
+In the app today
+
+## The AS9102 characteristic list and ballooned drawing, drafted from the PDF
+
+For shops that owe a first article inspection report on aerospace and defense orders. Listing and numbering every characteristic on the drawing is the slow step, and judging a hundred rows of results by eye is the next one. The app drafts the list from the drawing's own text, balloons a copy to match, and checks each reading against its limits, for your inspector to correct and sign off.
+
+Start free
+
+### What it does
+
+- A draft Form 3 characteristic list as a CSV from a drawing PDF with text: toleranced dimensions with their lower and upper limits, geometric tolerances, threads, surface finish, each numbered note and the material and finish lines, numbered in reading order
+- "4X" and "2 PL" repeats listed as 4.1 to 4.4; the general tolerance block shown in the header and never applied to a bare number
+- A ballooned copy of the drawing PDF, each balloon's number the CSV row's number, placed beside the callout from the PDF's own text; the original drawing's content is kept and the balloons are added over it
+- The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none
+- An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand
+- Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row
+
+### What it does not do yet
+
+- It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts
+- Scanned drawings with no text layer, and encrypted PDFs, are refused: there is no OCR yet
+- A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place, and balloons have no leader lines to far-off features yet
+- Forms 1 and 2 are not drafted yet, and results are recorded for one part per sheet
+
+### Free guides on this
+
+- How to quote first article inspection (AS9102)
+- Machining tolerances read as zones
+- RFQ review checklist (free CSV)
+- Packing slips and certificates of conformance
+
+### Common questions
+
+### Which plans include it?
+
+Every plan, including the free Early access plan (up to 40 RFQs a month, 3 people, no card). Plans differ by RFQs a month and seats, not by features. Paid plans start at $199 a month and are not on sale yet.
+
+### Does it write the whole AS9102 report for me?
+
+No. It drafts the Form 3 characteristic list and the ballooned drawing from the drawing's text and judges the results you type against their limits; your inspector checks every row against the drawing and signs the report.
+
+### Is Job Shop Quote new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. What this page describes works in the hosted app today; check every price, time and quantity before you send a quote.
+
+### The rest of Job Shop Quote
+
+Every part works on the same rate card and the same quotes, so nothing is typed twice.
+
+- CNC quoting software
+- Sheet metal quoting software
+- Quoting from STEP files
+- Repeat parts and routings
+- Material price tracking
+- Online quote acceptance
+- Quote follow-up
+- Win/loss tracking
+- Job travelers
+- Packing slips and certificates of conformance
 - QuickBooks invoices from quotes
 - Shop load and lead time
 
@@ -3577,6 +3664,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - Shop load and lead time
 
 How it works, step by step · Pricing
@@ -3647,6 +3735,7 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Win/loss tracking
 - Job travelers
 - Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 
 How it works, step by step · Pricing
