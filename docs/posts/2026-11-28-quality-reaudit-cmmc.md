@@ -1,9 +1,9 @@
 ---
 title: "Re-audit: the CMMC workspace's SPRS score checked against the Federal Register text of the rule"
-seo_title: "SPRS score rules in 32 CFR 170.24: point values, POA&M limits and enduring exceptions"
+seo_title: "SPRS score rules in 32 CFR 170.24: points, POA&M limits, exceptions"
 date: 2026-11-28
 tags: [quality-audit, evaluation, cmmc]
-description: "A second re-check of the CMMC workspace: point values, POA&M rules and enduring exceptions match the final rule as published, and two untested guards now have tests."
+description: "A second re-check of the CMMC workspace: point values, POA&M rules and enduring exceptions match the published rule; two untested guards now have tests."
 ---
 
 The [CMMC workspace](https://marisstella.app/cmmc/) is where a small defense
