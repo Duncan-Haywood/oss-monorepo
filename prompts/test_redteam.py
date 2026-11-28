@@ -139,6 +139,10 @@ class CampaignTest(unittest.TestCase):
         (app / "src" / "a.test.ts").write_text("import './a';\n")
         (app / "src" / "b.ts").write_text("export const b = 2 > 1;\n")
         self.assertIsNone(redteam.suite_for(app / "src" / "a.ts", self.repo))  # no node_modules
+        # ...and targets can say so: a.ts is out of reach only for want of an install.
+        self.assertEqual(redteam.vitest_gap(app / "src" / "a.ts", self.repo), app)
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "b.ts", self.repo))  # no sibling
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "a.test.ts", self.repo))
         vitest = app / "node_modules" / ".bin" / "vitest"
         vitest.parent.mkdir(parents=True)
         vitest.write_text("#!/bin/sh\n")
@@ -146,6 +150,7 @@ class CampaignTest(unittest.TestCase):
                          ([str(vitest), "run", "--config", "vitest.unit.config.ts", "src/a.test.ts"],
                           app))
         self.assertIsNone(redteam.suite_for(app / "src" / "b.ts", self.repo))  # no sibling test
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "a.ts", self.repo))  # installed now
         self.assertIsNone(redteam.suite_for(app / "src" / "a.test.ts", self.repo))
 
     def test_typescript_declarations_are_not_mutated(self):
