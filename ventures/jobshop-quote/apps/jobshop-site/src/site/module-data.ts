@@ -76,6 +76,7 @@ export const MODULES: readonly ModuleData[] = [
     guides: [
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
       { label: "How to quote CNC turning and lathe parts", path: "/how-to-quote-cnc-turning" },
+      { label: "How to quote wire EDM work", path: "/how-to-quote-wire-edm" },
       {
         label: "How to quote outside processing (heat treat, plating)",
         path: "/how-to-quote-outside-processing",
