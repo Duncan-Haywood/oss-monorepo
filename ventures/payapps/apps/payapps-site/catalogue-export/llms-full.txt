@@ -1783,7 +1783,7 @@ Built · in testing
 
 # RFIs, and the extra work they lead to
 
-Number and log each request for information you send the GC, print it as a PDF with a response box, and record the answer. An answered RFI that changes the price or the time with no change order linked is flagged, so the extra work gets billed.
+Number and log each request for information you send the GC, print it as a PDF with a response box, and record the answer. An answered RFI that changes the price or the time with no change order linked is flagged, so the extra work gets billed. Once it is priced, the change order request quotes the answer and sends the RFI and the GC's response with its backup.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Frfis)
 

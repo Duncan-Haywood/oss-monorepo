@@ -1998,6 +1998,19 @@ nothing to copy. No customers yet. Paid plans are dark
   `canStartChangeOrder` and `changeOrderDraftFromRfi` in `src/shared/rfi.ts`. No migration. Why:
   the money a sub most often loses on RFIs is the extra work an answer asked for that nobody priced,
   and the step between "answered" and "change order sent" is where it gets dropped.
+- RFIs, part 3: the RFI's answer and files carried onto the change order request (2026-11-28, every
+  plan, rfi-answer-on-change-order): a change order that RFIs are linked to prints "Based on RFI"
+  under its scope, each RFI by number with its subject, who answered and when (or "Not answered
+  yet"), and the first eight lines of the answer (the rest is in the RFI itself). The request's
+  "Backup attached" list adds, after the change order's own files, each RFI as "RFI 003: question
+  and answer" and every file kept with it, the GC's response included, since the response is what
+  the change order rests on; "PDF + backup" merges the same entries in the same order (the RFI PDF
+  made fresh, then its files). An RFI unlinked from the change order drops out of both.
+  `rfiBackup` in `src/shared/change-order-request.ts`, `rfisForChangeOrder` in
+  `services/payapps/rfis.ts`, `buildChangeOrderPacket` in `services/payapps/packet.ts`. No
+  migration. Why: a GC's PM reviewing a change order asks "where did this scope come from?"; the
+  answer that asked for the work, on the request and in the packet, saves a round of email and the
+  week it costs before the change order is signed and billable.
 
 - Submittal transmittal (2026-11-26): a cover sheet PDF per submittal, every member, every plan:
   to the GC and PM, from the company, dated the sent day (or the print day), what is enclosed, the
@@ -3285,9 +3298,9 @@ nothing to copy. No customers yet. Paid plans are dark
   tx-affidavit-filed): files per record (the certified mail receipt or proof of receipt, the
   file-stamped affidavit), and the § 53.052(b) affidavit for unpaid monthly work filed the same way,
   if contractors use the log
-- RFIs, part 3: (part 2 is done 2026-11-26: history, overdue across jobs, files, and a change
-  order started from an answered RFI) the RFI's answer and files carried onto the change order
-  request PDF as its backup, if people ask
+- RFIs, part 4: (part 3, the RFI's answer and files on the change order request and in its packet,
+  done 2026-11-28, rfi-answer-on-change-order) an RFI's daily report or photos from the same day
+  offered as change order backup, if people ask
 - Close-out, part 4: (part 3, retainage waiting on close-out on the cash report and in the weekly
   email, done 2026-11-27; documents past due and not sent across jobs in the weekly email, per job
   with the retainage held and a link to the checklist, done 2026-11-28, closeout-overdue-digest)
