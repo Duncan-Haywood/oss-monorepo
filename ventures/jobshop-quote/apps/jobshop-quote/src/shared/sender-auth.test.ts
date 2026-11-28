@@ -9,9 +9,7 @@ import {
 describe("parseAuthenticationResults", () => {
   it("reads Cloudflare's documented example", () => {
     expect(
-      parseAuthenticationResults(
-        "mx.cloudflare.net; spf=pass; dkim=pass; dmarc=pass",
-      ),
+      parseAuthenticationResults("mx.cloudflare.net; spf=pass; dkim=pass; dmarc=pass"),
     ).toEqual({
       authservId: TRUSTED_AUTHSERV_ID,
       results: [
@@ -31,22 +29,10 @@ describe("parseAuthenticationResults", () => {
       {
         method: "dkim",
         result: "pass",
-        props: {
-          "header.d": "acme.example",
-          "header.s": "s1",
-          "header.b": "ab cd",
-        },
+        props: { "header.d": "acme.example", "header.s": "s1", "header.b": "ab cd" },
       },
-      {
-        method: "spf",
-        result: "softfail",
-        props: { "smtp.mailfrom": "bounce@lists.test" },
-      },
-      {
-        method: "dmarc",
-        result: "fail",
-        props: { "header.from": "acme.example" },
-      },
+      { method: "spf", result: "softfail", props: { "smtp.mailfrom": "bounce@lists.test" } },
+      { method: "dmarc", result: "fail", props: { "header.from": "acme.example" } },
       { method: "arc", result: "none", props: {} },
     ]);
   });
@@ -56,21 +42,16 @@ describe("parseAuthenticationResults", () => {
       authservId: "mx.cloudflare.net",
       results: [],
     });
-    expect(
-      parseAuthenticationResults("mx.cloudflare.net; garbage; dmarc=pass")
-        ?.results,
-    ).toEqual([{ method: "dmarc", result: "pass", props: {} }]);
+    expect(parseAuthenticationResults("mx.cloudflare.net; garbage; dmarc=pass")?.results).toEqual([
+      { method: "dmarc", result: "pass", props: {} },
+    ]);
     expect(parseAuthenticationResults("; dmarc=pass")).toBeNull();
     expect(parseAuthenticationResults(null)).toBeNull();
   });
 
   it("does not let a comment smuggle in a result", () => {
-    const ar = parseAuthenticationResults(
-      "mx.cloudflare.net; dmarc=fail (; dmarc=pass)",
-    );
-    expect(ar?.results).toEqual([
-      { method: "dmarc", result: "fail", props: {} },
-    ]);
+    const ar = parseAuthenticationResults("mx.cloudflare.net; dmarc=fail (; dmarc=pass)");
+    expect(ar?.results).toEqual([{ method: "dmarc", result: "fail", props: {} }]);
   });
 });
 
@@ -81,9 +62,7 @@ describe("firstOfJoined", () => {
         "mx.cloudflare.net; spf=fail; dmarc=fail, mx.cloudflare.net; dmarc=pass header.from=acme.example",
       ),
     ).toBe("mx.cloudflare.net; spf=fail; dmarc=fail");
-    expect(firstOfJoined("mx.cloudflare.net; dmarc=pass")).toBe(
-      "mx.cloudflare.net; dmarc=pass",
-    );
+    expect(firstOfJoined("mx.cloudflare.net; dmarc=pass")).toBe("mx.cloudflare.net; dmarc=pass");
     expect(firstOfJoined(null)).toBeNull();
   });
 });
@@ -116,19 +95,13 @@ describe("verifySenders", () => {
       "mx.cloudflare.net.evil.test; dmarc=pass",
     ]) {
       const v = verifySenders(h, "a@acme.example", "a@acme.example");
-      expect(v).toMatchObject({
-        checked: false,
-        envelopeVerified: false,
-        fromVerified: false,
-      });
+      expect(v).toMatchObject({ checked: false, envelopeVerified: false, fromVerified: false });
     }
   });
 
   it("does not take a pass that names another domain", () => {
     const v = verifySenders(
-      cfHeader(
-        "spf=pass smtp.mailfrom=other.test; dmarc=pass header.from=other.test",
-      ),
+      cfHeader("spf=pass smtp.mailfrom=other.test; dmarc=pass header.from=other.test"),
       "x@acme.example",
       "x@acme.example",
     );
@@ -154,9 +127,7 @@ describe("verifySenders", () => {
     // Any passing signature counts among several.
     expect(
       verifySenders(
-        cfHeader(
-          "dkim=fail header.d=acme.example; dkim=pass header.d=acme.example; dmarc=none",
-        ),
+        cfHeader("dkim=fail header.d=acme.example; dkim=pass header.d=acme.example; dmarc=none"),
         null,
         "buyer@acme.example",
       ),

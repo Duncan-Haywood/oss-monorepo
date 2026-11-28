@@ -2,18 +2,12 @@
 // a 0026 follow-up day read as nineteen centuries overdue, and a 0202 due date printed on a
 // traveler as is (red team 2026-11-28, the sweep of the pay-app-guides fix into bet #2).
 import { describe, expect, it } from "vitest";
+import { isCalendarDay as isTravelerDay } from "../worker/services/quotes/traveler";
 import { calendarDaySchema } from "./api";
 import { isShopDayString } from "./follow-up";
 import { isCalendarDay as isShipDay } from "./shipment";
-import { isCalendarDay as isTravelerDay } from "../worker/services/quotes/traveler";
 
-const typos = [
-  "0026-05-01",
-  "0002-05-01",
-  "0202-05-01",
-  "1026-05-01",
-  "1899-12-31",
-];
+const typos = ["0026-05-01", "0002-05-01", "0202-05-01", "1026-05-01", "1899-12-31"];
 const checks: [string, (s: string) => boolean][] = [
   ["calendarDaySchema", (s) => calendarDaySchema.safeParse(s).success],
   ["isShopDayString", isShopDayString],
