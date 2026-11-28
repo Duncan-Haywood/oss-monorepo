@@ -157,7 +157,11 @@ Every member reads; editors write. Files kept with an RFI are `rfi_files` (migra
 CASCADE with the RFI; objects under `orgs/{orgId}/projects/{projectId}/rfis/{rfiId}/`, purged when
 the RFI goes), with the attachment rules and storage limit of change-order files
 (`services/payapps/rfi-files.ts`). The `signed` kind is the response that came back: it is left off
-the PDF's "Attached" list and out of the packet (`buildRfiPacket` in `services/payapps/packet.ts`).
+the PDF's "Attached" list and out of the packet (`buildRfiPacket` in `services/payapps/packet.ts`). A
+change order an RFI is linked to carries it the other way: `rfisForChangeOrder` feeds the request's
+"Based on RFI" section and its backup list (`rfiBackup`, `src/shared/change-order-request.ts`), and
+`buildChangeOrderPacket` merges each such RFI's PDF and every one of its files, the response
+included, after the change order's own files.
 
 ### Job costing (`src/shared/job-cost.ts`)
 

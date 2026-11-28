@@ -361,7 +361,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "RFIs, and the extra work they lead to",
       intro:
-        "Number and log each request for information you send the GC, print it as a PDF with a response box, and record the answer. An answered RFI that changes the price or the time with no change order linked is flagged, so the extra work gets billed.",
+        "Number and log each request for information you send the GC, print it as a PDF with a response box, and record the answer. An answered RFI that changes the price or the time with no change order linked is flagged, so the extra work gets billed. Once it is priced, the change order request quotes the answer and sends the RFI and the GC's response with its backup.",
       plan: EVERY_PLAN,
       guides: [{ label: "How to write an RFI", path: "/pay-app-guides/how-to-write-an-rfi.html" }],
     },

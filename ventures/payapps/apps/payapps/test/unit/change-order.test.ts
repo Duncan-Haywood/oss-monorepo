@@ -134,6 +134,64 @@ describe("buildChangeOrderRequest", () => {
     expect(text).not.toContain("CO1 signed.pdf");
   });
 
+  it("prints the RFIs it prices with their answers and lists each RFI and its files as backup", () => {
+    const long = Array.from({ length: 40 }, (_, i) => `Sentence ${i + 1} of the answer.`).join(" ");
+    const d = buildChangeOrderRequest(
+      input({
+        files: [{ fileName: "Quote 5512.pdf", category: "backup" }],
+        rfis: [
+          {
+            number: 12,
+            subject: "  Panel relocation  ",
+            answeredOn: null,
+            answeredBy: null,
+            answer: null,
+            files: [],
+          },
+          {
+            number: 3,
+            subject: "Duct clash at grid C/4",
+            answeredOn: "2026-10-01",
+            answeredBy: " A. Ruiz, Harbor Builders ",
+            answer: `Drop the duct 6 inches below the beam.\n\n${long}`,
+            files: [
+              { fileName: "M-201 markup.pdf", category: "backup" },
+              { fileName: "ASI-4.pdf", category: "signed" },
+            ],
+          },
+        ],
+      }),
+    );
+    expect(d.rfis.map((r) => r.label)).toEqual(["RFI 003", "RFI 012"]);
+    expect(d.rfis[1]).toEqual({
+      label: "RFI 012",
+      subject: "Panel relocation",
+      answeredOn: null,
+      answeredBy: null,
+      answer: null,
+    });
+    expect(d.rfis[0]?.answeredBy).toBe("A. Ruiz, Harbor Builders");
+    // The change order's own files, then each RFI (by number) and its files, the response included.
+    expect(d.backup).toEqual([
+      { fileName: "Quote 5512.pdf", kind: "Pricing backup" },
+      { fileName: "RFI 003: Duct clash at grid C/4", kind: "RFI 003: question and answer" },
+      { fileName: "M-201 markup.pdf", kind: "RFI 003: Marked-up sheet or detail" },
+      { fileName: "ASI-4.pdf", kind: "RFI 003: Response from the GC or design team" },
+      { fileName: "RFI 012: Panel relocation", kind: "RFI 012: question and answer" },
+    ]);
+    const text = decode(changeOrderPdf(d));
+    expect(text).toContain("(Based on RFIs) Tj");
+    expect(text).toContain("(RFI 003: Duct clash at grid C/4) Tj");
+    expect(text).toContain("(Answered 2026-10-01 by A. Ruiz, Harbor Builders.) Tj");
+    expect(text).toContain("(Drop the duct 6 inches below the beam.) Tj");
+    expect(text).toContain("(... \\(the full answer is in the RFI attached\\)) Tj");
+    expect(text).not.toContain("Sentence 40 of the answer");
+    expect(text).toContain("(Not answered yet.) Tj");
+    expect(text).toContain("(ASI-4.pdf) Tj");
+    // No linked RFI: no section.
+    expect(decode(changeOrderPdf(buildChangeOrderRequest(input())))).not.toContain("Based on RFI");
+  });
+
   it("throws for a change order that is not in the project", () => {
     expect(() => buildChangeOrderRequest(input({ changeOrderId: "nope" }))).toThrow();
   });

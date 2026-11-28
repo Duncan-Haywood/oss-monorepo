@@ -2,7 +2,7 @@
 title: "T&M tickets and RFI answers: the extra work subcontractors do for free, and how to find it"
 seo_title: "T&M ticket and RFI log: chase extra work into change orders"
 date: 2026-11-25
-updated: 2026-11-27
+updated: 2026-11-28
 tags: [for-customers, payapps, construction, change-orders, tm-tickets, rfi, submittals, pay-app-guides]
 description: "A signed T&M ticket or an RFI answer that adds scope is not money until it is on an executed change order. How to log both and find the ones at risk."
 ---
@@ -87,6 +87,13 @@ because only you know what the extra work costs. Saving it links the change orde
 The RFI then shows the change order number and stops counting as "answered with no change
 order", and the job history records both. A change order request that names the RFI it came
 from also tells the GC where the scope came from.
+
+The request now shows it rather than just naming it. A change order with RFIs linked prints a
+"Based on RFI" section under the scope: each RFI's number and subject, who answered and when,
+and the first lines of the answer. Its backup list names the RFI and every file kept with it,
+including the sketch or ASI that came back, and "PDF + backup" puts all of them in one PDF after
+your quotes and photos. The PM who asks "where did this come from?" has the answer on the page
+they are about to sign, which tends to save a round of email. (Added 2026-11-28.)
 
 A log shows the dates as they stand today. In a dispute over extra work, the question is often
 when a date was written down: was the RFI marked sent on the day it went out, or filled in
