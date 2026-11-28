@@ -443,22 +443,45 @@ export function howItWorksPage(ctx: RenderContext): Html {
       <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">Work out a machine's hourly rate</a>.</p>
       ${shotFigure(ctx, SHOTS.rateCard, "The rate card: each machine's hourly rate, each material's price, density, scrap and minimum, and the date every price was set. Made-up shop.")}`,
     },
-    {
-      title: "Send in the RFQ",
-      body: html`<p>Forward the customer's email to your shop's intake address, or upload the PDF drawings
+    ...(aiReading
+      ? [
+          {
+            title: "Send in the RFQ",
+            body: html`<p>Forward the customer's email to your shop's intake address, or upload the PDF drawings
       directly. It reads email text and PDF drawings, including scans, and CAD files: a STEP solid's size,
       volume and holes, an IGES solid's size and holes, an STL mesh's size and volume, and a DXF flat pattern's cut length, pierces and bend lines. From those it suggests
       the blank, the parts per sheet and, where you have entered the rate, a roughing, drilling, tapping, cutting or bending time, each labelled with
       how it was worked out. Native SolidWorks files are stored but not measured yet.</p>
-      ${inboundEmail ? "" : html`<p class="fineprint">${INBOUND_OFF}</p>`}${aiNote(ctx)}`,
-    },
-    {
-      title: "It reads the drawing, then checks itself",
-      body: html`<p>For each part it pulls out material, stock size, features, tolerances, finish, quantity
+      ${inboundEmail ? "" : html`<p class="fineprint">${INBOUND_OFF}</p>`}`,
+          },
+          {
+            title: "It reads the drawing, then checks itself",
+            body: html`<p>For each part it pulls out material, stock size, features, tolerances, finish, quantity
       and due date. A second, separate pass checks every extracted value against the drawing. A value it
       can't confirm, like a smudged tolerance or a missing material callout, is flagged for your estimator
-      with the page it came from. It is never filled in with a guess.</p>${aiNote(ctx)}`,
-    },
+      with the page it came from. It is never filled in with a guess.</p>`,
+          },
+        ]
+      : [
+          {
+            title: "Add the RFQ and its files",
+            body: html`<p>Paste the customer's email and upload the PDF drawings and any CAD files, or enter
+      the parts by hand. The CAD files are measured today: a STEP solid's size,
+      volume and holes, an IGES solid's size and holes, an STL mesh's size and volume, and a DXF flat pattern's cut length, pierces and bend lines. From those it suggests
+      the blank, the parts per sheet and, where you have entered the rate, a roughing, drilling, tapping, cutting or bending time, each labelled with
+      how it was worked out. Native SolidWorks files are stored but not measured yet.</p>
+      ${inboundEmail ? "" : html`<p class="fineprint">${INBOUND_OFF}</p>`}`,
+          },
+          {
+            title: "It fills in what the RFQ states, and shows where",
+            body: html`<p>It reads labelled lines (Part number, Rev, Qty, Material, Finish, Tolerances, Due, a
+      title block's DWG NO), parts tables with a header row, and lines like "Please quote 25 pcs of
+      BRK-1001 Rev B". Each value it takes is shown next to the line it came from, and is kept only if that
+      line is really in the RFQ. It stays unconfirmed until your estimator confirms the part. A value it
+      can't find is left blank for your estimator, and a price that needs it shows a blocking issue
+      instead of a guess.</p>${aiNote(ctx)}`,
+          },
+        ]),
     {
       title: "Priced by your rules",
       body: html`<p>Setup and cycle-time estimates are the hard part of quoting, so ${SITE_NAME} proposes them
@@ -491,7 +514,7 @@ export function howItWorksPage(ctx: RenderContext): Html {
     <h1>From an RFQ in your inbox to a quote your estimator trusts</h1>
     <p class="lead">${
       open
-        ? `This is how ${SITE_NAME} works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them.${aiReading ? "" : " Steps marked as not switched on yet are built but off in the hosted app."}`
+        ? `This is how ${SITE_NAME} works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them.${aiReading ? "" : ""}`
         : "This is the product we're building. Early-access shops use it on real RFQs and shape what it does first, so details may change; this page will change with them."
     }</p>
   </div>

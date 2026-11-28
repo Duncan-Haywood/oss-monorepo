@@ -185,6 +185,15 @@ describe("copy rules (README: honesty)", () => {
     expect(files.get("llms.txt")).toContain("not switched on in the hosted app yet");
   });
 
+  it("walks through what the hosted app does while AI reading is off, with the note once", () => {
+    const how = pages.find((p) => p.route.path === "/how-it-works")?.html ?? "";
+    expect(how.split(esc(AI_OFF)).length - 1).toBe(1);
+    expect(how).toContain("It fills in what the RFQ states, and shows where");
+    expect(how).not.toContain("A second, separate pass checks every extracted value");
+    expect(how).not.toContain("intake address, or upload the PDF drawings");
+    expect(how).not.toContain("Steps marked as not switched on yet");
+  });
+
   it("makes no customer, testimonial, rating or time-saved claims", () => {
     expect(all).not.toMatch(
       /trusted by|\bour customers\b|testimonial from|\d+\s?(?:%|x|×) faster|hours saved|saves? \d+/,
