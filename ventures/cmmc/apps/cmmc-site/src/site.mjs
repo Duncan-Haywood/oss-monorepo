@@ -78,6 +78,14 @@ export const SOURCES = [
     checked: STATUS_CHECKED,
   },
   {
+    id: "cfr-170-19",
+    title: "32 CFR 170.19, CMMC scoping (table 4, external service providers)",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.19",
+    publisher: "eCFR",
+    checked: "2026-11-26",
+    note: "Read in full from the eCFR versioner API (amended 16 Dec 2024).",
+  },
+  {
     id: "cfr-170-21",
     title: "32 CFR 170.21, Plan of Action and Milestones requirements",
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.21",
