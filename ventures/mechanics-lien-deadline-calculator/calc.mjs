@@ -553,6 +553,135 @@ STATE_RULES.SD = {
   prelimLabel: "preliminary notice",
 };
 
+// Added 2026-11-28 (second batch): five more states, each read on the
+// state's own code site that day (excerpts and URLs in
+// sources/2026-11-28-five-states.md). PayApps carries the same rules
+// (lien-deadline.ts) and its parity test holds the two equal.
+//   - Alabama, Ala. Code § 35-11-215: every person other than the original
+//     contractor (6 months) and a journeyman or day laborer (30 days) files
+//     within four months after the last item of work or material.
+//   - Alaska, AS 34.35.068(a): 120 days after the claimant completes its
+//     contract or stops furnishing, when the owner recorded no notice of
+//     completion (15 days after one, for some claimants, (b)(1)).
+//   - Maine, 10 M.R.S. § 3255(1): the lien is preserved by an action filed
+//     in court within 120 days after the last labor, materials or services.
+//   - Rhode Island, R.I. Gen. Laws § 34-28-4(a): the notice of intention
+//     mailed and a copy filed in the land evidence records within 200 days
+//     after the work; it reaches only work in the 200 days before filing.
+//   - Wyoming, W.S. 29-2-106(a): everyone but the contractor (150 days) files
+//     within 120 days of the earlier of the last day of work and substantial
+//     completion of the project; a notice of intention 20 days before (29-2-107).
+STATE_RULES.AL = {
+  name: "Alabama",
+  citation: "Ala. Code § 35-11-215",
+  sources: [
+    { label: "Code of Alabama § 35-11-215 (verified statement, time for filing)", url: "https://alison.legislature.state.al.us/code-of-alabama?section=35-11-215" },
+    { label: "Code of Alabama § 35-11-218 (notice by persons other than the original contractor)", url: "https://alison.legislature.state.al.us/code-of-alabama?section=35-11-218" },
+  ],
+  prelim: { type: "not_modeled", reason: "Alabama's notice to the owner (§ 35-11-218) must come before the statement is filed but has no date of its own in the statute, so none is shown. Only the verified statement below is dated." },
+  lien: { type: "months_after_last", months: 4 },
+  lienLabel: "file a verified statement with the judge of probate",
+  prelimLabel: "notice of lien to the owner",
+  lienExtra: "This is the clock for subcontractors and suppliers. An original contractor has six months, and a journeyman or day laborer 30 days (§ 35-11-215). Before filing, a subcontractor or supplier gives the owner written notice of the lien claimed, the amount, for what and from whom it is owed (§ 35-11-218). The action to enforce is due within six months after the whole debt matures (§ 35-11-221).",
+};
+
+STATE_RULES.AK = {
+  name: "Alaska",
+  citation: "Alaska Stat. § 34.35.068",
+  sources: [
+    { label: "AS 34.35.068 (time periods for claiming liens)", url: "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=34.35.068&secEnd=34.35.068" },
+  ],
+  prelim: { type: "not_modeled", reason: "Alaska's notice of right to lien (AS 34.35.064) is optional and was not dated for this tool. Only the claim of lien below is dated." },
+  lien: { type: "days_after_last", days: 120 },
+  lienLabel: "record a claim of lien",
+  prelimLabel: "notice of right to lien",
+  lienExtra: "This is the clock when the owner has recorded no notice of completion: 120 days after you complete your contract or stop furnishing (§ 34.35.068(a)). If the owner records one, a claimant who gave no notice of right to lien, or who was told in advance the date it would be recorded, has only 15 days after the recording (§ 34.35.068(b)(1)). Ask the owner whether one was recorded.",
+};
+
+STATE_RULES.ME = {
+  name: "Maine",
+  citation: "Me. Rev. Stat. tit. 10, § 3255(1)",
+  sources: [
+    { label: "10 M.R.S. § 3255 (liens preserved and enforced by action)", url: "https://legislature.maine.gov/statutes/10/title10sec3255.html" },
+  ],
+  prelim: { type: "not_modeled", reason: "Maine's notices before the action were not checked against the statute for this tool, so no date is shown for them. Only the court filing below is dated." },
+  lien: { type: "days_after_last", days: 120 },
+  lienLabel: "file an action to enforce the lien in the Superior Court or District Court",
+  prelimLabel: "notice",
+  lienExtra: "Maine preserves the lien by suing: the action is filed in the county where the property is within 120 days after your last labor, materials or services (§ 3255(1)). If you had no contract with the owner, the complaint may not be served on the owner until 30 days after it is filed. A buyer for value takes free of the lien unless a notice was recorded first (§ 3255(2)).",
+};
+
+STATE_RULES.RI = {
+  name: "Rhode Island",
+  citation: "R.I. Gen. Laws § 34-28-4(a)",
+  sources: [
+    { label: "R.I. Gen. Laws § 34-28-4 (notice of intention to claim lien)", url: "https://webserver.rilegislature.gov/Statutes/TITLE34/34-28/34-28-4.htm" },
+  ],
+  prelim: { type: "not_modeled", reason: "In Rhode Island the notice of intention is the lien step itself, dated below; no earlier notice is dated." },
+  lien: { type: "days_after_last", days: 200 },
+  lienLabel: "mail the notice of intention to the owner and file a copy in the land evidence records",
+  prelimLabel: "notice of intention",
+  lienExtra: "Both are due within 200 days after the work: the notice mailed by registered or certified mail, return receipt requested, to the owner of record, and a copy filed in the land evidence records of the city or town (§ 34-28-4(a)). The lien reaches only the work done and materials furnished in the 200 days before the filing, so on a long job file earlier than this date to keep the early work covered.",
+};
+
+STATE_RULES.WY = {
+  name: "Wyoming",
+  citation: "Wyo. Stat. § 29-2-106(a)",
+  sources: [
+    { label: "W.S. 29-2-106 and 29-2-107, Title 29 (Wyoming Legislature PDF)", url: "https://wyoleg.gov/statutes/compress/title29.pdf" },
+  ],
+  prelim: { type: "days_before_lien", days: 20 },
+  lien: { type: "earlier_of_own_and_completion", days: 120, monthEnd: false, completionDays: 120, completionWhat: "substantial completion of the project" },
+  lienLabel: "file a lien statement",
+  prelimLabel: "notice of intention to file a lien",
+  prelimExtra: "The notice to the record owner, stating the amount and from whom it is due, is sent no later than 20 days before the lien statement is filed (W.S. 29-2-107), so the date shown is 20 days before the lien deadline.",
+  lienExtra: "This is the clock for everyone but the contractor with the owner (150 days): 120 days after the earlier of your last day of work and substantial completion of the project (W.S. 29-2-106(a)). If the owner recorded a notice of substantial completion, the recording date is presumed to be substantial completion: enter it as the completion date.",
+};
+
+// Added 2026-11-28 (lien-deadline-ky-dc), from the statute text on each
+// one's own code site that day; excerpts in sources/2026-11-28-ky-dc.md:
+//   - Kentucky, KRS 376.080(1): the lien is dissolved unless the statement is
+//     filed within six months after the claimant ceases to labor or furnish
+//     materials. The sub's notice to the owner (KRS 376.010(4)): 120 days
+//     after the last item on a claim over $1,000 (75 days under $1,000); on an
+//     owner-occupied single or double family dwelling, 75 days (376.010(5)).
+//   - District of Columbia, D.C. Code § 40-301.02(a)(1) with § 40-303.01: the
+//     notice of intent is recorded during construction or within 90 days after
+//     the earlier of completion or termination of the project; subs have the
+//     contractor's rights. No notice of completion shortens it.
+STATE_RULES.KY = {
+  name: "Kentucky",
+  citation: "Ky. Rev. Stat. §§ 376.010(4)-(5), 376.080(1)",
+  sources: [
+    { label: "KRS 376.010 (lien; notice to owner by those without a contract with the owner)", url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54156" },
+    { label: "KRS 376.080 (statement filed with the county clerk)", url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35289" },
+  ],
+  prelimByProject: {
+    commercial: { type: "days_after_last", days: 120 },
+    residential: { type: "days_after_last", days: 75 },
+  },
+  lien: { type: "months_after_last", months: 6 },
+  lienLabel: "file a statement of the amount due with the county clerk",
+  prelimLabel: "notice to the owner of your intention to hold the property liable",
+  prelimExtra: "Owed only if you have no contract with the owner. On a claim of less than $1,000 the notice is due within 75 days, not 120 (KRS 376.010(4)). Residential here means an owner-occupied single or double family dwelling: there the notice is due within 75 days and the lien does not reach what the owner paid before receiving it (KRS 376.010(5)).",
+  lienExtra: "Send a copy of the filed statement to the owner by regular mail within 7 days of filing, or the lien is dissolved (KRS 376.080(1)).",
+};
+
+STATE_RULES.DC = {
+  name: "District of Columbia",
+  citation: "D.C. Code §§ 40-301.02(a)(1), 40-303.01",
+  sources: [
+    { label: "D.C. Code § 40-301.02 (notice of intent)", url: "https://code.dccouncil.gov/us/dc/council/code/sections/40-301.02" },
+    { label: "D.C. Code § 40-303.01 (subcontractor's lien)", url: "https://code.dccouncil.gov/us/dc/council/code/sections/40-303.01" },
+    { label: "D.C. Code § 40-303.03 (notice to owner)", url: "https://code.dccouncil.gov/us/dc/council/code/sections/40-303.03" },
+  ],
+  prelim: { type: "not_modeled", reason: "The District's notice to the owner (§ 40-303.03) has no date of its own: until a subcontractor serves it, the owner may keep paying the contractor and the lien shrinks by those payments, so serve it early. Only the notice of intent below is dated." },
+  lien: { type: "earlier_of_completion", completionDays: 90, completionWhat: "the earlier of completion or termination of the project" },
+  lienLabel: "record a notice of intent in the land records",
+  prelimLabel: "notice to the owner",
+  lienExtra: "A subcontractor, supplier or laborer hired by the contractor with the owner has the contractor's rights (§ 40-303.01). The notice of intent may be recorded during construction or within 90 days after the earlier of completion or termination of the project, and a copy goes to the owner by certified mail within 5 business days of recording (§ 40-301.02(a)). There is no notice of completion to enter here.",
+};
+
 export const PROJECT_TYPES = ["commercial", "residential"];
 // "first": you contract with the general (original) contractor.
 // "second": you contract with a subcontractor or a supplier (sub-sub or
@@ -704,7 +833,7 @@ function resolveLien(rule, ctx) {
           description: `${describeDays(rule.completionDays)} after ${what}${completion ? "" : ctx.completion ? " (your completion date is before your last furnishing, and the statute counts from the later of the two, so your last furnishing date is used)" : " (using your last furnishing date, which can only be the same or earlier than completion, so this is the safe side)"}`,
         },
       ];
-      if (ctx.noticeOfCompletion) {
+      if (ctx.noticeOfCompletion && rule.noticeOfCompletionDays != null) {
         candidates.push({
           date: addDays(ctx.noticeOfCompletion, rule.noticeOfCompletionDays),
           description: `${describeDays(rule.noticeOfCompletionDays)} after the owner recorded a notice of completion`,
@@ -761,6 +890,11 @@ function resolvePrelim(rule, ctx) {
       return {
         date: addDays(ctx.lienDate, -rule.days),
         description: `${describeDays(rule.days)} before the lien-filing deadline (counted from the last business day on or before it)`,
+      };
+    case "days_after_last":
+      return {
+        date: addDays(ctx.last, rule.days),
+        description: `${describeDays(rule.days)} after the claimant last furnished labor or materials`,
       };
     case "days_after_first":
       return {
@@ -904,6 +1038,9 @@ export function lienDeadlines({
       // user to file on, so serving the notice on its shown date and filing on
       // the shown safe date still leaves the full notice period.
       if (lien) prelim = decorate(resolvePrelim(prelimRule, { lienDate: lien.safeDate }), now);
+    } else if (prelimRule.type === "days_after_last") {
+      // Kentucky: the notice runs from the last item furnished, not the first.
+      if (last) prelim = decorate(resolvePrelim(prelimRule, { last }), now);
     } else if (first) prelim = decorate(resolvePrelim(prelimRule, { first }), now);
     if (info.monthlyNotice && first && last && prelimRule.type === "month_day15") {
       noticeSchedule = monthlyNoticeSchedule(first, last, prelimRule.monthsAfter, now);
