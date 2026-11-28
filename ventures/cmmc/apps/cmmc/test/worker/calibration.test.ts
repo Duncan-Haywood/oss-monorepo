@@ -130,6 +130,99 @@ describe("gauge calibration", () => {
     expect(del.status).toBe(409);
   });
 
+  it("raises a corrective action from an out-of-tolerance result, once, and links it back", async () => {
+    const t = await setupTenant();
+    const g = await json<Gauge>(
+      add(t, caliper({ tag: "MIC-3", description: "1-2 in micrometer" })),
+      201,
+    );
+    const r = await json<{ history: Cal[] }>(
+      calibrate(
+        t,
+        g.id,
+        labCal({
+          calibratedOn: daysAgo(5),
+          asFound: "out_of_tolerance",
+          asLeft: "adjusted",
+          readings: "As found +0.0004 at 1.5000",
+          impact: "Lots 12-14 re-measured on the CMM.",
+        }),
+      ),
+      201,
+    );
+    const out = r.history[0] as Cal;
+    const raise = (calId: string, as = t.userId) =>
+      api(path(t, `/gauges/${g.id}/calibrations/${calId}/corrective-action`), {
+        method: "POST",
+        as,
+        json: { dueOn: daysAgo(-30) },
+      });
+    const res = await json<{
+      correctiveAction: {
+        ref: string;
+        source: string;
+        clauseId: string;
+        raisedOn: string;
+        dueOn: string;
+        nonconformity: string;
+        containment: string;
+      };
+      history: (Cal & { correctiveActionRef: string })[];
+    }>(raise(out.id), 201);
+    expect(res.correctiveAction).toMatchObject({
+      ref: "CA-0001",
+      source: "process",
+      clauseId: "iso9001-7.1.5",
+      raisedOn: daysAgo(5),
+      dueOn: daysAgo(-30),
+      containment: "Lots 12-14 re-measured on the CMM.",
+    });
+    expect(res.correctiveAction.nonconformity).toContain("Gauge MIC-3 (1-2 in micrometer)");
+    expect(res.correctiveAction.nonconformity).toContain("Readings: As found +0.0004");
+    expect(res.history[0]?.correctiveActionRef).toBe("CA-0001");
+
+    // It is in the log on the Audits tab.
+    const log = await json<{ actions: { ref: string }[] }>(
+      api(path(t, "/audits"), { as: t.userId }),
+    );
+    expect(JSON.stringify(log)).toContain("CA-0001");
+
+    // A second press is refused while CA-0001 exists; an in-tolerance result opens none.
+    expect((await raise(out.id)).status).toBe(409);
+    const inTol = await json<{ history: Cal[] }>(
+      calibrate(t, g.id, labCal({ calibratedOn: daysAgo(1) })),
+      201,
+    );
+    const ok = inTol.history.find((c) => c.asFound === "in_tolerance") as Cal;
+    expect((await raise(ok.id)).status).toBe(409);
+
+    // Deleting the action frees the result to raise a new one.
+    const caId = (res.correctiveAction as unknown as { id: string }).id;
+    const del = await api(path(t, `/corrective-actions/${caId}`), {
+      method: "DELETE",
+      as: t.userId,
+    });
+    expect(del.status).toBe(200);
+    const again = await json<{ correctiveAction: { ref: string } }>(raise(out.id), 201);
+    expect(again.correctiveAction.ref).toBe("CA-0001");
+
+    // Viewers cannot raise one.
+    const viewer = await createTestUser();
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    const t2 = await setupTenant();
+    expect((await raise(out.id, viewer.id)).status).toBe(403);
+    // Another org cannot reach this gauge.
+    const cross = await api(
+      `/api/orgs/${t2.orgId}/gauges/${g.id}/calibrations/${out.id}/corrective-action`,
+      {
+        method: "POST",
+        as: t2.userId,
+        json: {},
+      },
+    );
+    expect(cross.status).toBe(404);
+  });
+
   it("takes a gauge removed at calibration out of service, and back after a repair", async () => {
     const t = await setupTenant();
     const g = await json<Gauge>(add(t, caliper({ tag: "MIC-1", kind: "micrometer" })), 201);

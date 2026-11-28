@@ -163,6 +163,25 @@ describe("controls, score and SSP", () => {
     ).toBe(400);
   });
 
+  it("refuses an exception on 3.12.4, the SSP itself (32 CFR 170.24(b)(1)(i), (c)(2)(i)(B)(5))", async () => {
+    const t = await setupTenant();
+    for (const kind of ["enduring_exception", "temporary_deficiency"]) {
+      const res = await api(`/api/orgs/${t.orgId}/controls/CA.L2-3.12.4`, {
+        method: "PATCH",
+        as: t.userId,
+        json: { status: "implemented", metException: kind, metExceptionDetail: "x" },
+      });
+      expect(res.status).toBe(400);
+    }
+    const ok = await api(`/api/orgs/${t.orgId}/controls/CA.L2-3.12.4`, {
+      method: "PATCH",
+      as: t.userId,
+      json: { status: "implemented", metException: null },
+    });
+    expect(ok.status).toBe(200);
+    expect((await json<{ metException: string | null }>(ok)).metException).toBeNull();
+  });
+
   it("rejects unknown controls and objectives", async () => {
     const t = await setupTenant();
     expect((await api(`/api/orgs/${t.orgId}/controls/XX.L2-9.9.9`, { as: t.userId })).status).toBe(

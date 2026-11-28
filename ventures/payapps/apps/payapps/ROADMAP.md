@@ -2820,6 +2820,19 @@ nothing to copy. No customers yet. Paid plans are dark
   Next, if asked: Illinois (30 ILCS 550; ilga.gov did not answer), Georgia and Tennessee (codes only
   on hosts that refused), Indiana, Wisconsin.
 
+- Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
+  `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
+  (every step's day count, start day, who gives it, recipient and citation; every note). One date was
+  wrong: Texas's retainage notice (§ 2253.046) counts from final completion of the contract, but was
+  dated from the acceptance, which can come later, so the date shown could pass the real deadline. It
+  now counts from the earlier of the last day and the acceptance (completion falls between them), never
+  late. Notes fixed: Louisiana's § 38:2242(F) supplier notice gains "or by the end of the statutory lien
+  period if that comes first" and its recipients; a remote-tier claimant in Alabama and Wyoming now reads
+  the statute's own "any person" words instead of a caution that misdescribed them, and in Massachusetts
+  the § 29 words that stop at the GC's own sub's subs (`remoteTier`); Minnesota's notice form is no longer
+  called sworn, nor Oregon's signed, which the excerpts do not say. Claims the excerpts do not hold
+  (statute sections cited in notes but never excerpted, e.g. Iowa § 573.15A, Alaska 36.25.025) are listed
+  in `docs/reports/2026-11-28-state-bond-claims-audit.md` for the next run with network access to excerpt.
 - Late-payment interest, part 2 (2026-11-27, paid-late-interest, every plan): an application paid
   in full after its due date, on a job with a late-payment rate, keeps the interest it earned from the
   due date to the last payment (`paidLateApps` in `src/shared/cash-report.ts`, on what was paid, net
@@ -2934,6 +2947,16 @@ nothing to copy. No customers yet. Paid plans are dark
   saved. "Clear" deletes it for everyone. Tests: `test/worker/sworn-statement.test.ts` (save, read as a
   viewer, replace, clear, half-typed, refusals, viewer 403, another company 404) and
   `test/e2e/05-sworn-draft.spec.ts` (typed, browser storage wiped, still there; cleared).
+- Sworn statement checked against the last one kept (2026-11-28, every plan, sworn-statement-compare):
+  whoever releases a draw reads the statements side by side, so the statement being typed is now
+  checked against the copy kept for the previous pay application (`compareWithPrevious` in
+  `src/shared/sworn-statement.ts`; the previous copy is the newest one whose `swornCopyKey` differs, so a
+  reprint of this pay application is not compared with itself). Warnings: a party listed last time and
+  missing now, a party's paid to date going down, its paid + owing + retainage going down (own forces
+  left out, several rows for one party added together), and a statement date before the last one's.
+  Shown as "Against the statement given ..." beside the live checks. Tests:
+  `src/shared/sworn-statement.test.ts` and `test/e2e/06-sworn-compare.spec.ts` (downloaded and kept,
+  next month's lower paid flagged, fixed and cleared).
 - Sworn statement kept per pay application (2026-11-28, every plan, sworn-statement-copies): the draft
   moves on each month ("Start next month" carries owing into paid), so the statement a lender or title
   company was sent for pay app 4 could not be printed again once pay app 5's figures were typed. Now an

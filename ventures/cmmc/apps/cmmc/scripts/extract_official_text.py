@@ -9,7 +9,8 @@ can repeat it when NIST, the FAR or 32 CFR 170 change.
 Sources (all US government works, public domain, 17 U.S.C. 105):
   - NIST SP 800-171 Rev. 2 requirements spreadsheet (csrc.nist.gov)
   - NIST SP 800-171A (June 2018) PDF (nvlpubs.nist.gov), read with `pdftotext` (poppler)
-  - FAR 52.204-21(b)(1) and 32 CFR 170.24(c)(2) from the eCFR renderer API (ecfr.gov)
+  - FAR 52.204-21(b)(1), 32 CFR 170.24(b)(1) and (c)(2), and the 170.4 definitions of
+    "Enduring Exception" and "Temporary deficiency", from the eCFR renderer API (ecfr.gov)
 
 Usage (needs network and `pdftotext`; standard library only):
   python3 scripts/extract_official_text.py            # writes the JSON
@@ -44,6 +45,7 @@ URLS = {
     "sp171a": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171A.pdf",
     "far": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-48?part=52&section=52.204-21",
     "cfr170_24": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-32?part=170&section=170.24",
+    "cfr170_4": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-32?part=170&section=170.4",
 }
 
 ROMAN = "i ii iii iv v vi vii viii ix x xi xii xiii xiv xv".split()
@@ -161,6 +163,37 @@ def weights() -> dict[str, list[str]]:
     }
 
 
+def paragraph(raw: bytes, pid: str) -> str:
+    """The text of one eCFR paragraph, found by its element id ("p-170.24(b)(1)(i)").
+
+    Inline tags are dropped without a space, because the renderer italicises single letters
+    mid-word ("CMMC <em>s</em>ecurity"); a definition's own term heading is dropped too.
+    """
+    t = raw.decode("utf-8")
+    start = t.find(f'id="p-{pid}"')
+    if start < 0:
+        raise SystemExit(f"eCFR: no paragraph {pid}")
+    p = t[t.index("<p", start) : t.index("</p>", start)]
+    p = re.sub(r'<em class="paragraph-hierarchy">.*?</em>', "", p, count=1, flags=re.S)
+    p = re.sub(r"^<p[^>]*>", "", p)
+    return squash(html.unescape(re.sub(r"<[^>]+>", "", p)).replace("( i.e.,", "(i.e.,"))
+
+
+def exception_rules() -> dict[str, str]:
+    """32 CFR 170.24(b)(1)(i)-(ii), (c)(2)(i)(B)(5) and the two 170.4 definitions, verbatim."""
+    s24 = fetch(URLS["cfr170_24"])
+    s4 = fetch(URLS["cfr170_4"])
+    return {
+        "enduringExceptionMet": paragraph(s24, "170.24(b)(1)(i)"),
+        "temporaryDeficiencyMet": paragraph(s24, "170.24(b)(1)(ii)"),
+        "sspAtAssessment": paragraph(s24, "170.24(c)(2)(i)(B)(5)"),
+        "enduringExceptionDefinition": "Enduring Exception "
+        + paragraph(s4, "170.4(b)(Enduring%20Exception)"),
+        "temporaryDeficiencyDefinition": "Temporary deficiency "
+        + paragraph(s4, "170.4(b)(Temporary%20deficiency)"),
+    }
+
+
 def build() -> dict:
     reqs = requirements()
     if len(reqs) != 110:
@@ -174,6 +207,7 @@ def build() -> dict:
         "level2": reqs,
         "level1": level1(),
         "weights": weights(),
+        "exceptionRules": exception_rules(),
     }
 
 
