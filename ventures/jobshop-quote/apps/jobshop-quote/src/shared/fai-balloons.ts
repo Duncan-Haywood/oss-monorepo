@@ -18,6 +18,10 @@
 // drawn as geometry, a note that wraps differently) gets no balloon and is reported in `unplaced`,
 // never guessed at a position. A repeated feature ("4X", rows 4.1 ... 4.4) gets one balloon, "4", at
 // the callout, the usual practice. Encrypted files and files the reader cannot parse are refused.
+//
+// The first article screen feeds it too (BalloonOptions): rows the inspector added are looked for
+// after every drafted row has its place, so they never take one, and drafted rows marked "not a
+// characteristic" keep their place but get no balloon, so no other balloon moves.
 
 import { zoneReader } from "./drawing-zones";
 import { type CharacteristicDraft, draftCharacteristics } from "./fai-characteristics";
@@ -54,12 +58,17 @@ export interface BalloonResult {
 export function zonesByNo(
   draft: CharacteristicDraft,
   result: BalloonResult,
+  added: Pick<AddedBalloon, "no">[] = [],
 ): Record<string, string> {
   const byLabel = new Map(result.placements.map((p) => [p.label, p.zone]));
   const out: Record<string, string> = {};
   for (const c of draft.characteristics) {
     const zone = byLabel.get(c.no.split(".")[0] ?? c.no);
     if (zone) out[c.no] = zone;
+  }
+  for (const a of added) {
+    const zone = byLabel.get(a.no);
+    if (zone) out[a.no] = zone;
   }
   return out;
 }
@@ -142,8 +151,37 @@ function searchKey(requirement: string, kind: string): string {
   return matchKey(text);
 }
 
+/** A row the inspector added on the first article screen: its number and requirement as typed. */
+export interface AddedBalloon {
+  no: string;
+  requirement: string;
+}
+
+/** What the inspector has said about the list since it was drafted (first article screen). */
+export interface BalloonOptions {
+  /** Added rows, numbered after the draft: each gets a balloon where its text is found. */
+  added?: AddedBalloon[];
+  /**
+   * Drafted rows marked "not a characteristic": no balloon. Their text still takes its place, so a
+   * row with the same text further down keeps the place it had.
+   */
+  skip?: ReadonlySet<string>;
+}
+
+/**
+ * An added row's requirement is looked for only when it is specific enough not to land on an
+ * unrelated place: at least three characters with a digit in them, or six without.
+ */
+export function addedKeyUsable(key: string): boolean {
+  return /\d/.test(key) ? key.length >= 3 : key.length >= 6;
+}
+
 /** Where to draw each balloon; a pure function of the layout and the draft (tested directly). */
-export function placeBalloons(layout: PdfLayout, draft: CharacteristicDraft): BalloonResult {
+export function placeBalloons(
+  layout: PdfLayout,
+  draft: CharacteristicDraft,
+  opts: BalloonOptions = {},
+): BalloonResult {
   const lines = linesOf(layout.runs);
   const zoneOf = zoneReader(layout);
   // Used match starts per line, so two characteristics with the same text take different places.
@@ -151,46 +189,45 @@ export function placeBalloons(layout: PdfLayout, draft: CharacteristicDraft): Ba
   const placements: BalloonPlacement[] = [];
   const unplaced: string[] = [];
   const seen = new Set<string>();
+  const skip = opts.skip ?? new Set<string>();
 
-  for (const c of draft.characteristics) {
-    const label = c.no.split(".")[0] ?? c.no;
-    if (seen.has(label)) continue; // a repeat's later rows share the first row's balloon
-    seen.add(label);
-    if (placements.length >= MAX_BALLOONS) {
-      unplaced.push(label);
-      continue;
-    }
-    const key = searchKey(c.requirement, c.kind);
-    let hit: { line: Line; at: number; li: number } | null = null;
-    if (key) {
-      for (let li = 0; li < lines.length && !hit; li++) {
-        const line = lines[li] as Line;
-        const taken = used.get(li) ?? new Set<number>();
-        for (let at = line.text.indexOf(key); at >= 0; at = line.text.indexOf(key, at + 1)) {
-          if (!taken.has(at)) {
-            hit = { line, at, li };
-            break;
-          }
+  const find = (key: string) => {
+    if (!key) return null;
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li] as Line;
+      const taken = used.get(li) ?? new Set<number>();
+      for (let at = line.text.indexOf(key); at >= 0; at = line.text.indexOf(key, at + 1)) {
+        if (!taken.has(at)) {
+          taken.add(at);
+          used.set(li, taken);
+          return { line, at };
         }
       }
     }
+    return null;
+  };
+
+  const put = (label: string, key: string, kind: string, draw: boolean) => {
+    if (draw && placements.length >= MAX_BALLOONS) {
+      unplaced.push(label);
+      return;
+    }
+    const hit = find(key);
+    if (!draw) return; // the place is taken, nothing drawn
     if (!hit) {
       unplaced.push(label);
-      continue;
+      return;
     }
-    const taken = used.get(hit.li) ?? new Set<number>();
-    taken.add(hit.at);
-    used.set(hit.li, taken);
     // A note's balloon goes before its number ("3."), not on top of it.
     let anchor = hit.at;
-    if (c.kind === "note") {
+    if (kind === "note") {
       const lead = /\d{1,2}[.)]$/.exec(hit.line.text.slice(Math.max(0, hit.at - 3), hit.at));
       if (lead) anchor = hit.at - lead[0].length;
     }
     const page = layout.pages[hit.line.page];
     if (!page) {
       unplaced.push(label);
-      continue;
+      return;
     }
     // The zone is where the text itself lies: the middle of the matched text's first and last glyph.
     const first = glyphPoint(hit.line.glyphs[hit.at] as Glyph);
@@ -202,6 +239,30 @@ export function placeBalloons(layout: PdfLayout, draft: CharacteristicDraft): Ba
       ...place(label, hit.line.glyphs[anchor] as Glyph, page, hit.line.page, placements),
       zone,
     });
+  };
+
+  // Rows of a repeat ("4X": 4.1 ... 4.4) share one balloon; it is skipped only when every row is.
+  const rowsOf = new Map<string, string[]>();
+  for (const c of draft.characteristics) {
+    const label = c.no.split(".")[0] ?? c.no;
+    rowsOf.set(label, [...(rowsOf.get(label) ?? []), c.no]);
+  }
+  for (const c of draft.characteristics) {
+    const label = c.no.split(".")[0] ?? c.no;
+    if (seen.has(label)) continue; // a repeat's later rows share the first row's balloon
+    seen.add(label);
+    const draw = !(rowsOf.get(label) ?? [c.no]).every((no) => skip.has(no));
+    put(label, searchKey(c.requirement, c.kind), c.kind, draw);
+  }
+  for (const a of opts.added ?? []) {
+    if (seen.has(a.no)) continue;
+    seen.add(a.no);
+    const key = matchKey(a.requirement);
+    if (!addedKeyUsable(key)) {
+      unplaced.push(a.no);
+      continue;
+    }
+    put(a.no, key, /^Note\s+\d+:/i.test(a.requirement) ? "note" : "added", true);
   }
   return { placements, unplaced };
 }
@@ -504,6 +565,7 @@ export interface BalloonedPdf extends BalloonResult {
 export async function balloonPdf(
   bytes: Uint8Array,
   draft: CharacteristicDraft,
+  opts: BalloonOptions = {},
 ): Promise<BalloonedPdf | null> {
   const layout = await readPdfLayout(bytes);
   if (!layout) return null;
@@ -511,7 +573,7 @@ export async function balloonPdf(
   const head = text.indexOf("%PDF-");
   const trailer = trailerOf(text, head);
   if (!trailer) return null;
-  const result = placeBalloons(layout, draft);
+  const result = placeBalloons(layout, draft, opts);
   if (result.placements.length === 0) return { pdf: bytes, ...result };
 
   const byPage = new Map<number, BalloonPlacement[]>();
@@ -608,6 +670,10 @@ export async function balloonPdf(
 }
 
 /** Drafts the list from the drawing's text (as the CSV does) and balloons the PDF to match it. */
-export async function balloonDrawing(bytes: Uint8Array, drawingText: string) {
-  return balloonPdf(bytes, draftCharacteristics(drawingText));
+export async function balloonDrawing(
+  bytes: Uint8Array,
+  drawingText: string,
+  opts: BalloonOptions = {},
+) {
+  return balloonPdf(bytes, draftCharacteristics(drawingText), opts);
 }

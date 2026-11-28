@@ -659,10 +659,12 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Next
 
-- Management review, part 3 (part 1 done 2026-11-28; part 2, the next review's due date and open review
+- Management review, part 4 (part 1 done 2026-11-28; part 2, the next review's due date and open review
   actions in the calendar file, the subscribable link and a dashboard card, done 2026-11-28,
-  management-review-due-dates): quality objectives kept as their own records (target, measure, results by
-  month) so input 9.3.2 c 2 fills itself; a "Raise a corrective action" from a review action, if shops ask
+  management-review-due-dates; part 3, quality objectives kept as their own records with a result per
+  month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives): a
+  "Raise a corrective action" from a review action or from an objective missed two months running, a
+  reminder in the calendar file when last month's result is not in, if shops ask
 - Gauges and calibration, part 4 (part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
   2026-11-28; part 2, due dates in the calendar file and link and the dashboard card, done 2026-11-28;
   part 3, an existing gauge list from CSV/.xlsx with last calibrations recorded only where their result is

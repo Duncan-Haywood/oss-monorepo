@@ -4,7 +4,14 @@
 import { readFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { balloonDrawing, balloonPdf, balloonStream, matchKey } from "./fai-balloons";
+import {
+  addedKeyUsable,
+  balloonDrawing,
+  balloonPdf,
+  balloonStream,
+  matchKey,
+  placeBalloons,
+} from "./fai-balloons";
 import { draftCharacteristics } from "./fai-characteristics";
 import { latin1 } from "./pdf-pages";
 import { extractPdfText, readPdfLayout } from "./pdf-text";
@@ -196,5 +203,86 @@ describe("balloonStream", () => {
     expect((s.match(/ c(?= )/g) ?? []).length).toBe(4);
     expect((s.match(/ c B/g) ?? []).length).toBe(1);
     expect(s).toContain("S Q");
+  });
+});
+
+// What the inspector said on the first article screen: rows the draft missed get a balloon where
+// their text is found; rows marked "not a characteristic" get none, and the rest keep their places.
+describe("placeBalloons with the inspector's rows", () => {
+  const setup = async () => {
+    const pdf = fixture("bracket-drawing-chrome.pdf");
+    const layout = await readPdfLayout(pdf);
+    if (!layout) throw new Error("no layout");
+    const draft = draftCharacteristics((await extractPdfText(pdf)) ?? "");
+    return { layout, draft, plain: placeBalloons(layout, draft) };
+  };
+
+  it("balloons an added row whose text the reader missed (Ra 63 beside the position frame)", async () => {
+    const { layout, draft, plain } = await setup();
+    // The draft numbers 1-9; the surface finish on the frame's line is not among them.
+    expect(draft.characteristics.some((c) => /Ra/i.test(c.requirement))).toBe(false);
+    const res = placeBalloons(layout, draft, { added: [{ no: "10", requirement: "Ra 63" }] });
+    expect(res.unplaced).toEqual([]);
+    const b10 = res.placements.find((p) => p.label === "10");
+    const b4 = res.placements.find((p) => p.label === "4");
+    expect(b10).toBeTruthy();
+    // On the frame's line (the finish symbol is printed on it), clear of every other balloon.
+    expect(b10 && b4 && Math.abs(b10.y - b4.y) < 6 && Math.abs(b10.x - b4.x) > b10.r + b4.r).toBe(
+      true,
+    );
+    for (const o of res.placements)
+      if (o !== b10 && b10)
+        expect(Math.hypot(o.x - b10.x, o.y - b10.y)).toBeGreaterThanOrEqual(o.r + b10.r);
+    // The drafted balloons did not move.
+    expect(res.placements.filter((p) => p.label !== "10")).toEqual(plain.placements);
+  });
+
+  it("never puts an added row on a place a drafted row already took, nor on too short a text", async () => {
+    const { layout, draft, plain } = await setup();
+    const res = placeBalloons(layout, draft, {
+      added: [
+        { no: "10", requirement: "4.000 ±.005" }, // row 1's text, which appears once
+        { no: "11", requirement: "A" }, // would land on any A
+        { no: "12", requirement: "CHAMFER" }, // not on the drawing
+      ],
+    });
+    expect(res.unplaced).toEqual(["10", "11", "12"]);
+    expect(res.placements).toEqual(plain.placements);
+    expect(addedKeyUsable(matchKey(".01"))).toBe(true);
+    expect(addedKeyUsable(matchKey("THRU"))).toBe(false);
+    expect(addedKeyUsable(matchKey("DEBURR"))).toBe(true);
+  });
+
+  it("draws no balloon for a row marked not a characteristic; a repeat keeps its balloon until every row is", async () => {
+    const { layout, draft, plain } = await setup();
+    const labels = (skip: string[]) =>
+      placeBalloons(layout, draft, { skip: new Set(skip) }).placements.map((p) => p.label);
+    expect(labels(["5"])).toEqual(["1", "2", "3", "4", "6", "7", "8", "9"]);
+    expect(labels(["3.2"])).toContain("3");
+    expect(labels(["3.1", "3.2", "3.3", "3.4"])).not.toContain("3");
+    // The others stay exactly where they were.
+    const res = placeBalloons(layout, draft, { skip: new Set(["5"]) });
+    expect(res.placements).toEqual(plain.placements.filter((p) => p.label !== "5"));
+    expect(res.unplaced).toEqual([]);
+  });
+
+  it("balloons the added row in the PDF itself", async () => {
+    const pdf = fixture("bracket-drawing-chrome.pdf");
+    const draft = draftCharacteristics((await extractPdfText(pdf)) ?? "");
+    const res = await balloonPdf(pdf, draft, {
+      added: [{ no: "10", requirement: "Ra 63" }],
+      skip: new Set(["7"]),
+    });
+    expect(res?.placements.map((p) => p.label)).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8",
+      "9",
+      "10",
+    ]);
   });
 });

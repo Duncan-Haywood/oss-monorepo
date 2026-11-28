@@ -30,6 +30,7 @@ import type {
 } from "@shared/management-review";
 import type { DepartureKind } from "@shared/personnel";
 import type { QualityStatus } from "@shared/quality";
+import type { MonthlyResult, ObjectiveDirection } from "@shared/quality-objectives";
 import type { PolicyStatus } from "@shared/security-policies";
 import type { ControlShare, EspData } from "@shared/service-providers";
 import type { InfoFlowed, SupplierLevel, SupplierStatus } from "@shared/suppliers";
@@ -37,6 +38,7 @@ import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -769,4 +771,26 @@ export const managementReview = sqliteTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("management_review_org_idx").on(t.orgId, t.heldOn)],
+);
+
+/** ISO 9001 6.2 quality objectives: the register, with a result per month kept as JSON. */
+export const qualityObjective = sqliteTable(
+  "quality_objective",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    title: text("title").notNull(),
+    measure: text("measure").notNull().default(""),
+    unit: text("unit").notNull().default(""),
+    direction: text("direction").$type<ObjectiveDirection>().notNull(),
+    target: real("target").notNull(),
+    owner: text("owner").notNull().default(""),
+    startMonth: text("start_month").notNull(),
+    retiredOn: text("retired_on"),
+    results: json<MonthlyResult[]>("results").notNull(),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("quality_objective_org_idx").on(t.orgId)],
 );

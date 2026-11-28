@@ -930,6 +930,24 @@ checks the pair. No customers yet.
   `test/worker/fai-balloons.test.ts` (zones on the sheet and in the CSV, the inspector's zone kept,
   none without a border).
 
+- First article balloons for the inspector's rows (2026-11-28, every plan, fai-added-row-balloons):
+  what the inspector says on the first article screen now reaches the ballooned drawing. A row they
+  add (a basic dimension, a finish the reader missed) gets a balloon with its own number where its
+  requirement, typed as the drawing writes it, is found in the PDF's text layer, after every drafted
+  row has taken its place (so it never lands on one), and its zone from the border; a text too short
+  to place safely (under three characters with a digit, six without) or not found is named in
+  `X-Balloons-Unplaced`, and the row says "not found in the drawing's text: balloon it by hand" (or
+  "found on the drawing") once saved (`FaiSheetDto.addedFound`). A drafted row marked "not a
+  characteristic" gets no balloon, and its text keeps its place so no other balloon moves; a repeat
+  ("4X") keeps its one balloon until every row is marked. The screen links the ballooned drawing.
+  `placeBalloons`'s `BalloonOptions` in `src/shared/fai-balloons.ts`, `balloonOptions` in
+  `services/rfq/balloons.ts`; tests: `src/shared/fai-balloons.test.ts` (Ra 63 on the bracket drawing,
+  which the reader merges into the position frame's line, placed beside its text; a drafted row's
+  text, a one-letter text and an absent text left unplaced; skips) and
+  `test/worker/fai-balloons.test.ts` (a [2.000] BASIC title-block line: balloon, zone A2 on the sheet
+  and in the CSV, the absent row in the header, the first row's balloon dropped). Why: a ballooned
+  drawing missing the inspector's own rows had to be finished by hand, which is the work it saves.
+
 - First article results, part 2a (2026-11-28, every plan, fai-results-screen): "Inspect first
   article" beside the CSV link opens the drafted list as a screen
   (`/app/:orgId/rfqs/:rfqId/files/:fileId/first-article`, `GET`/`PUT
@@ -1146,11 +1164,13 @@ checks the pair. No customers yet.
     drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done
     2026-11-28; Form 2's entries saved per row and the quote's outside services on it, done
     2026-11-28; next for the forms: a vendor and its approval code saved on the rate card's
-    outside-service step and filled into the row, if shops use the card): results for more than one part per sheet, if shops use the screen. Zones, next: a border
-    whose labels are drawn as lines (OCR or glyph shapes), and a zone for rows the inspector adds,
-    from a click on the drawing. Balloons, next: a
-    leader line to the feature when the callout is far from it, balloons for rows the inspector adds
-    on the screen, and balloons from OCR text on a scanned drawing.
+    outside-service step and filled into the row, if shops use the card): results for more than one
+    part per sheet, if shops use the screen. Zones, next: a border
+    whose labels are drawn as lines (OCR or glyph shapes), and a zone from a click on the drawing for
+    an added row whose text is not on it (found ones get their zone since 2026-11-28). Balloons, next:
+    a leader line to the feature when the callout is far from it, a balloon from a click on the
+    drawing for an added row whose text is not on it (rows found in the text are ballooned since
+    2026-11-28, fai-added-row-balloons), and balloons from OCR text on a scanned drawing.
 
 ## Open questions for the owner
 

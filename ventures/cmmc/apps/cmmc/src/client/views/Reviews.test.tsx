@@ -71,6 +71,7 @@ function setup(quality: boolean, items: ReviewItem[] = [draft]) {
         return ok(draft);
       }
       if (url.endsWith("/reviews")) return ok(response(items));
+      if (url.endsWith("/quality-objectives")) return ok({ today: "2026-11-28", items: [] });
       return new Response("{}", { status: 404 });
     }),
   );

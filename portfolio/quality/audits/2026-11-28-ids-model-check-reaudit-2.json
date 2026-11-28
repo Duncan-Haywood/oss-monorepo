@@ -1,0 +1,219 @@
+{
+ "date": "2026-11-28",
+ "subject": "ventures/ids-model-check",
+ "stratum": "flagship",
+ "seed": "2026-11-28-e736",
+ "drawn_by": "reaudit",
+ "prior_audit": "portfolio/quality/audits/2026-11-28-ids-model-check-reaudit.json",
+ "auditor": "agent session (Claude), see run record",
+ "status": "audited",
+ "professional": "a senior BIM information manager (ISO 19650) on a US MEP job, who checks first that temperatures exported in Fahrenheit (Revit, IfcOpenShell, Celsius-based encodings, a property's own unit) reach the IDS in kelvin, and that the tests would catch the conversion breaking",
+ "scores": {
+  "correctness": 3,
+  "completeness": 3,
+  "verification": 3,
+  "craft": 3,
+  "claims": 3,
+  "fitness": 3,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Recomputed 11 unit cases by hand against NIST SP 811 factors and the IFC4 IfcConversionBasedUnitWithOffset example, in a probe I wrote (not the author's test), committed as eval/reaudit-unit-probe-2026-11-28.mjs; `node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28.mjs` prints 11/11 as expected: Revit's 5/9 IFCRATIOMEASURE on kelvin, offset -459.67 (68 F = 293.15 K); 5/9 on DEGREE_CELSIUS, offset 32 (77 F = 298.15 K); IFC4's 1.8 K example on a property's own Unit over a kelvin project (212 F = 373.15 K); a bounded 68..77 F value against two kelvin ranges; KILO GRAM, CENTI SQUARE_METRE, cubic foot 0.028316846592 m3, pound 0.45359237 kg, Rankine 5/9 K. PR #20105's fix holds on every encoding tried. The buildingSMART 334 pairs run inside the suite (ci-fetch.sh then node --test).",
+  "completeness": "Prior feature list unchanged since the earlier 2026-11-28 audit (no ids.mjs change except PR #20105). Per-property units and bounded values both convert through the same unitOf path, checked above. The IDS editor was not driven in a browser this pass.",
+  "verification": "sh ci-fetch.sh && node --test '*.test.mjs': 628 tests, 628 pass, 0 skipped, 11.1 s. quality_mutate.py: PR #20105's own lines are guarded (offset sign flipped, 1.8 inversion removed, typed ValueComponent ignored: all caught by engine.test.mjs), as are the property-Unit override and the bounded lower bound (full suite). Two core mutants survived the full suite before this PR: dropping base.offset (Fahrenheit on a Celsius base reads 273.15 K low) and ignoring an IFCRATIOMEASURE factor (Revit's encoding). The new engine.test.mjs case catches both.",
+  "craft": "Read ids.mjs unitScale (277-305) and PropertyFacet.values (775-850). The 1.8 temperature heuristic is a stated, commented rule; it also inverts a plain IfcConversionBasedUnit of 1.8 K (no offset), which only an invented unit would carry. README still 161 KB of dated changelog; this PR adds a 'Start here' block at the top pointing to the three jobs and to 'Run it', 'On every commit', 'Limitations', 'How it was checked'. llms.txt is 57 KB with single lines over 10,000 characters.",
+  "claims": "README:2213-2217 (SI conversion including offset units such as Fahrenheit) now true on every encoding probed (pass). 334/334 claim gated by CI (run_venture_tests.py runs ci-fetch.sh). served-copy.mjs ids-model-check: no placeholder or retired origin. Disclaimer present on index.html.",
+  "fitness": "A US MEP consultant's Fahrenheit model now gets right temperature verdicts whether written by Revit (5/9 ratio), IfcOpenShell (IFC4 example 1.8 K) or a Celsius-based unit, per property or project-wide, single or bounded.",
+  "domain": "Against IFC4 IfcConversionBasedUnitWithOffset (offset in the converted unit; the spec's own Fahrenheit example) and IDS 1.0 (values compared in SI): agrees on all encodings tried. The spec's example factor runs SI -> unit, opposite to every other conversion unit; reading a 1.8 temperature factor as that example is the only way to agree with both it and the 5/9 encodings, and the code says so."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "68 F, Revit-style 5/9 IFCRATIOMEASURE on kelvin, offset -459.67",
+   "method": "(68+459.67) x 5/9 = 293.15 K by hand",
+   "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28.mjs",
+   "expected": "pass at 293.15, fail at 68",
+   "observed": "pass, fail",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "77 F as 5/9 DEGREE_CELSIUS, offset 32",
+   "method": "(77-32) x 5/9 + 273.15 = 298.15 K",
+   "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28.mjs",
+   "expected": "pass at 298.15",
+   "observed": "pass",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "212 F via a property's own Unit (IFC4 example 1.8 K, -459.67), project in kelvin",
+   "method": "(212+459.67)/1.8 = 373.15 K, IFC4 example",
+   "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28.mjs",
+   "expected": "pass at 373.15",
+   "observed": "pass",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "bounded 68..77 F against 293..299 K and 295..299 K",
+   "method": "293.15..298.15 K by hand",
+   "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28.mjs",
+   "expected": "pass, fail",
+   "observed": "pass, fail",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "100 cubic feet and 10 lb as conversion units",
+   "method": "NIST SP 811: 1 ft3 = 0.028316846592 m3, 1 lb = 0.45359237 kg",
+   "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28.mjs",
+   "expected": "2.8316846592 m3, 4.5359237 kg",
+   "observed": "both pass",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "KILO GRAM, CENTI SQUARE_METRE, Rankine",
+   "method": "SI prefixes; 536.67 R x 5/9 = 298.15 K",
+   "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28.mjs",
+   "expected": "2.5 kg, 2.5 m2, 298.15 K",
+   "observed": "all pass",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "full suite with buildingSMART corpora",
+   "method": "run",
+   "command": "cd ventures/ids-model-check && sh ci-fetch.sh && node --test '*.test.mjs'",
+   "expected": "all pass, none skipped",
+   "observed": "628/628, 0 skipped",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "core unit mutants beyond PR #20105's lines",
+   "method": "quality_mutate.py, full suite",
+   "command": "python3 platform/ci/quality_mutate.py ventures/ids-model-check/ids.mjs --old 'offset: base.offset - off * val * base.scale' --new 'offset: 0 - off * val * base.scale' -- node --test '*.test.mjs'",
+   "expected": "caught",
+   "observed": "survived (and the IFCRATIOMEASURE mutant); caught after this PR's test",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "README:2213 SI conversion incl. offset units",
+   "method": "the probes above",
+   "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28.mjs",
+   "expected": "true",
+   "observed": "true on 11 encodings",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "served llms.txt/sitemap/canonicals",
+   "method": "deploy rewrite",
+   "command": "node platform/pages/served-copy.mjs ids-model-check",
+   "expected": "no placeholder origin",
+   "observed": "none left",
+   "result": "pass"
+  },
+  {
+   "dimension": "craft",
+   "what": "README findable usage",
+   "method": "wc and section list",
+   "command": "wc -c ventures/ids-model-check/README.md; grep -n '^## ' README.md",
+   "expected": "usage near the top",
+   "observed": "161 KB; 'Run it' at line ~470; Start here block added",
+   "result": "partial"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "ids.mjs:303",
+   "change": "offset: base.offset - off * val * base.scale -> offset: base.offset + off * val * base.scale",
+   "caught": true,
+   "test_cmd": "node --test engine.test.mjs"
+  },
+  {
+   "where": "ids.mjs:302",
+   "change": "val = 1 / 1.8 -> val = 1.8",
+   "caught": true,
+   "test_cmd": "node --test engine.test.mjs"
+  },
+  {
+   "where": "ids.mjs:293",
+   "change": "vc.typed ? vc.value : vc -> vc.typed ? 1 : vc",
+   "caught": true,
+   "test_cmd": "node --test engine.test.mjs"
+  },
+  {
+   "where": "ids.mjs:785",
+   "change": "if (u) return model.unitScale(u) -> if (u && false) ...",
+   "caught": true,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "ids.mjs:819",
+   "change": "push(lo, p) -> push(lo, null)",
+   "caught": true,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "ids.mjs:303",
+   "change": "offset: base.offset - ... -> offset: 0 - ...",
+   "caught": false,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "ids.mjs:292",
+   "change": "IFCRATIOMEASURE ValueComponent -> unit treated as scale 1, offset 0",
+   "caught": false,
+   "test_cmd": "node --test *.test.mjs"
+  }
+ ],
+ "prior_defects": [
+  {
+   "index": 0,
+   "severity": "high",
+   "basis": "marked",
+   "status": "closed",
+   "what": "Fahrenheit offset unit read as -688.8 K: now 298.15 K on the IFC4 example and on Revit, Celsius-based, per-property and bounded encodings (probe 11/11)."
+  },
+  {
+   "index": 1,
+   "severity": "medium",
+   "basis": "marked",
+   "status": "partial",
+   "what": "Offset, cubic and gram now tested (mutants caught), but base.offset and ratio-measure factors were still untested; closed by this PR's test.",
+   "closed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20197"
+  },
+  {
+   "index": 2,
+   "severity": "low",
+   "basis": "open",
+   "status": "open",
+   "what": "README is a 161 KB dated changelog; this PR adds a Start here block, the restructure stays open."
+  }
+ ],
+ "defects": [
+  {
+   "severity": "medium",
+   "what": "Two core unit mutants survived all 628 tests: dropping the base unit's offset (a Fahrenheit unit defined on DEGREE_CELSIUS reads 273.15 K low) and ignoring an IFCRATIOMEASURE conversion factor (Revit's Fahrenheit encoding). The code was right; nothing guarded it.",
+   "where": "ventures/ids-model-check/ids.mjs:303",
+   "category": "untested-core",
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20197"
+  },
+  {
+   "severity": "low",
+   "what": "README is 161 KB of dated changelog; the usage a BIM manager needs starts near line 470 (Start here block added at the top; restructure still open). llms.txt has single lines over 10,000 characters.",
+   "where": "ventures/ids-model-check/README.md:1",
+   "category": "code-craft",
+   "origin": "implementation"
+  }
+ ],
+ "fix_prs": [
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/20197"
+ ],
+ "verdict": "PR #20105's Fahrenheit fix holds: 11 of 11 hand-recomputed unit cases pass, including encodings its own test did not cover (Revit's 5/9 ratio, a Celsius base, a property's own unit, a bounded value). 628/628 tests with buildingSMART's corpora. Two core unit mutants still survived the full suite (base offset dropped, ratio factor ignored); this PR's test catches both. README length remains the one open defect. Meets the bar on the computed gates."
+}
