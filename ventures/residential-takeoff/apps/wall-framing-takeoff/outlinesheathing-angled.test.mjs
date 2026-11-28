@@ -187,9 +187,10 @@ test("on 120 seeded outlines with clipped corners and 60 with bays every point o
       const c = pl.courses[Math.floor(d / band)];
       assert.ok(c, `seed ${seed}: side ${side + 1} depth ${d}`);
       const u = d - Math.floor(d / band) * band;
-      const under = (q) => q.offcut === "left"
-        ? (q.hip ? t >= q.x + u - 0.07 : t >= q.x + q.length - u - 0.07) && t <= q.x + q.length + 0.07
-        : q.offcut === "right" ? t >= q.x - 0.07 && (q.hip ? t <= q.x + q.length - u + 0.07 : t <= q.x + u + 0.07) : t >= q.x - 0.07 && t <= q.x + q.length + 0.07;
+      // an offcut is the triangle its corner cuts: the course's end moves q.rate plan inches per inch of depth (1 off a square corner)
+      const under = (q) => { const mu = (q.rate ?? 1) * u; return q.offcut === "left"
+        ? (q.hip ? t >= q.x + mu - 0.07 : t >= q.x + q.length - mu - 0.07) && t <= q.x + q.length + 0.07
+        : q.offcut === "right" ? t >= q.x - 0.07 && (q.hip ? t <= q.x + q.length - mu + 0.07 : t <= q.x + mu + 0.07) : t >= q.x - 0.07 && t <= q.x + q.length + 0.07; };
       assert.ok(c.pieces.some(under), `seed ${seed}: side ${side + 1} at t ${t}, depth ${d}`);
       points++;
     }
