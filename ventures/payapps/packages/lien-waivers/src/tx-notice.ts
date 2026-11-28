@@ -15,8 +15,9 @@ import type { BlockTemplate, FieldSpec } from "./types.ts";
  * against the snapshot. The deadlines are in tx-dates.ts.
  *
  * Not encoded: the rules for original contracts signed before 2022 (the earlier second-month notice
- * to the original contractor), public works (Gov't Code ch. 2253), the lien affidavit itself
- * (§ 53.054) and the notice of the filed affidavit (§ 53.055).
+ * to the original contractor), public works (Gov't Code ch. 2253) and the lien affidavit itself
+ * (§ 53.054). The copy of a filed affidavit (§ 53.055) is a copy, not a form: its due date is
+ * txAffidavitCopyDue in tx-dates.ts.
  */
 
 export const TX_LABOR_NOTICE_ID = "TX/notice-of-claim/unpaid-labor-or-materials";

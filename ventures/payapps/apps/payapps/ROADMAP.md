@@ -1108,7 +1108,26 @@ nothing to copy. No customers yet. Paid plans are dark
   Tests: `src/shared/tx-notices.test.ts` (dates by hand from 1 January 2027, a Friday; the Memorial
   Day and Sunday rolls; the windows) and `test/worker/tx-notice-log.test.ts` (the HTTP API, the
   reminder stopping per recipient, refusals, history, role and tenant gates).
-
+- Notices of claim: Texas, part 4, the retainage lien affidavit filed (2026-11-28, Crew and up;
+  tx-affidavit-filed). The reminder to file the § 53.052(d) affidavit used to run for its last 30 days
+  with no way to say it was done. Under "Retainage (§ 53.057)", "Lien affidavit for retainage filed"
+  saves the day it was filed with the county clerk and the clerk's instrument number
+  (`projects.tx_affidavit_filed_on`, `tx_affidavit_recording`, migration 0097,
+  `PUT .../notices/tx/affidavit-filing`; a future day is refused; a null day clears both, and the job
+  history keeps each change). The filing stops that reminder. From it, `txRetainageDeadlines` gives
+  the § 53.055 copies to the owner and the original contractor, due the fifth day after filing
+  (`txAffidavitCopyDue` in `packages/lien-waivers/src/tx-dates.ts`, rolled past weekends and Texas
+  legal holidays, § 53.003(e)), each recorded in the log as a "Copy of the filed lien affidavit"
+  notice (a new kind, `affidavit-copy`, timed on or late against that date), and the § 53.158(a)
+  suit to foreclose, the first anniversary of the last day to file (`txForeclosureSuitDue`, counted
+  from the unextended 15th so it can only remind early; the
+  (a-2) recorded extension is named, not modelled). While retainage is held, the cash page and the
+  weekly email name who still needs a copy from the filing day until 30 days after its date, and the
+  suit in its last 60 days; a filing after the § 53.052(d) date shows as late on the job. Sections
+  53.055 and 53.158 were added to `packages/lien-waivers/sources/tx-53-notices.txt` from the
+  Legislature's chapter file (fetched 2026-11-28) and the tests check the quoted phrases against it.
+  Tests: `packages/lien-waivers/test/tx-notice.test.ts`, `src/shared/tx-notices.test.ts`,
+  `test/worker/tx-notice-log.test.ts`. Not legal advice.
 - Notices of claim: Texas, part 2 (2026-11-27, Crew and up; texas-notices-of-claim-part-2). Under
   the Texas notices, "Notices of claim sent (Texas)": the job is tracked as a residential construction
   project or not (`projects.tx_project_kind`, migration 0084), which turns on the rest. The months
@@ -3155,10 +3174,11 @@ nothing to copy. No customers yet. Paid plans are dark
   the reminder, done 2026-11-27): files per record (the mail log or USPS tracking printout
   § 713.18(2)(c) says to keep), the company's tier so the contractor's copy joins the reminder, and
   § 713.18(3)'s returned-mail rule, if contractors use the log
-- Texas notices of claim, part 4 (part 3, the retainage notice and the retainage lien affidavit from
-  saved contract end dates with their reminder, done 2026-11-27): files per record (the certified mail
-  receipt or proof of receipt), a record that the retainage affidavit was filed (it stops that
-  reminder) and the § 53.055 notice of it, if contractors use the log
+- Texas notices of claim, part 5 (part 4, the retainage affidavit recorded as filed, which stops its
+  reminder, with the § 53.055 copies and the § 53.158(a) suit date, done 2026-11-28,
+  tx-affidavit-filed): files per record (the certified mail receipt or proof of receipt, the
+  file-stamped affidavit), and the § 53.052(b) affidavit for unpaid monthly work filed the same way,
+  if contractors use the log
 - RFIs, part 3: (part 2 is done 2026-11-26: history, overdue across jobs, files, and a change
   order started from an answered RFI) the RFI's answer and files carried onto the change order
   request PDF as its backup, if people ask

@@ -48,6 +48,7 @@ export const JOB_EVENT_ACTIONS = [
   "fl_notice_deleted",
   "tx_project_kind_set",
   "tx_retainage_dates_set",
+  "tx_affidavit_filing_set",
   "tx_notice_recorded",
   "tx_notice_deleted",
   "rfi_created",
@@ -125,6 +126,8 @@ export interface JobEventData {
   txContractEndedOn?: string | null;
   txOriginalEndedOn?: string | null;
   txOriginalEndedHow?: string | null;
+  /** The county clerk's instrument number of a filed Texas lien affidavit (with `date`, the day filed). */
+  txAffidavitRecording?: string | null;
   /** Florida: the delivery date from the evidence of delivery; null: not entered or cleared. */
   deliveredOn?: string | null;
   /** Tracking or receipt number of a mailed notice. */
@@ -305,7 +308,9 @@ const txNotice = (d: JobEventData) => {
   const which =
     d.txKind === "retainage"
       ? "Texas notice of claim for unpaid retainage"
-      : `Texas notice of claim for ${d.txWorkMonth ?? "a month's"} work`;
+      : d.txKind === "affidavit-copy"
+        ? "Copy of the Texas lien affidavit for retainage"
+        : `Texas notice of claim for ${d.txWorkMonth ?? "a month's"} work`;
   const to = d.txRecipient ? TX_RECIPIENT_NAMES[d.txRecipient] : "a recipient";
   const how = d.txMethod ? ` ${TX_HOW[d.txMethod]}` : "";
   const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
@@ -405,6 +410,10 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
         ? `Texas retainage dates: ${parts.join("; ")}`
         : "Texas retainage dates cleared";
     }
+    case "tx_affidavit_filing_set":
+      return d.date
+        ? `Texas lien affidavit for retainage filed with the county clerk ${d.date}${d.txAffidavitRecording ? `, instrument ${d.txAffidavitRecording}` : ""}`
+        : "Texas lien affidavit for retainage: filing cleared";
     case "tx_notice_recorded":
       return `${txNotice(d)} recorded as sent`;
     case "tx_notice_deleted":

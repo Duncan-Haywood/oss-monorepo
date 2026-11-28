@@ -739,7 +739,7 @@ export interface TxNoticeSendDto {
   sentOn: string;
   tracking: string | null;
   amountCents: number | null;
-  /** The § 53.056 deadline for its month (after § 53.003(e)); null for retainage. */
+  /** The § 53.056 deadline for its month, or the § 53.055 copy's (after § 53.003(e)); null for retainage. */
   dueOn: string | null;
   onTime: boolean | null;
   timing: string;
@@ -790,6 +790,21 @@ export interface TxRetainageDto {
   } | null;
   /** § 53.052(d): null until the original contract's end is saved. */
   affidavit: { statutory: string; due: string; holidays: string[] } | null;
+  /** The saved filing of the retainage lien affidavit; null until its day is saved. */
+  filing: {
+    filedOn: string;
+    /** The county clerk's instrument or document number. */
+    recording: string | null;
+    /** Filed after the § 53.052(d) date; null when that date is not known. */
+    late: boolean | null;
+    /** § 53.055: the copies' last day (five days after filing, after § 53.003(e)). */
+    copyDue: string;
+    copyHolidays: string[];
+    /** Who has no "affidavit-copy" notice recorded. */
+    copyMissing: TxNoticeRecipient[];
+    /** § 53.158(a): the suit to foreclose; null when the last day to file is not known. */
+    suitDue: string | null;
+  } | null;
 }
 
 /** A Florida Notice to Owner, or a copy, recorded as served on one person. */

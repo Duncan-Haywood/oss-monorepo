@@ -168,6 +168,13 @@ export const projects = sqliteTable(
       enum: ["completed", "terminated", "abandoned"],
     }),
     /**
+     * Texas retainage lien affidavit (§ 53.052(d), migration 0097): the day it was filed with the
+     * county clerk, and the clerk's instrument or document number. The filing stops the "must be
+     * filed" reminder and starts the § 53.055 copies' five days; null when not filed.
+     */
+    txAffidavitFiledOn: text("tx_affidavit_filed_on"),
+    txAffidavitRecording: text("tx_affidavit_recording"),
+    /**
      * Georgia: whether a notice of commencement (O.C.G.A. § 44-14-361.5) was filed for the job (true
      * filed, false not filed, null not known), and the contractor's name and address as that notice
      * shows them. They preselect the answer on an affidavit of nonpayment's copy to the contractor

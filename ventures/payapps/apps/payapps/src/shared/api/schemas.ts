@@ -918,10 +918,19 @@ export const txRetainageDatesSchema = z
     path: ["originalEndedHow"],
   });
 export type TxRetainageDatesBody = z.infer<typeof txRetainageDatesSchema>;
+/**
+ * PUT /projects/:id/notices/tx/affidavit-filing: the day the retainage lien affidavit was filed with
+ * the county clerk (§ 53.052(d)) and its instrument number; a null day clears both.
+ */
+export const txAffidavitFilingSchema = z.object({
+  filedOn: isoDate.nullable(),
+  recording: z.string().trim().max(100).nullish(),
+});
+export type TxAffidavitFilingBody = z.infer<typeof txAffidavitFilingSchema>;
 /** POST /projects/:id/notices/tx/sends: a Texas notice of claim recorded as sent to one recipient. */
 export const txNoticeSendSchema = z
   .object({
-    kind: z.enum(["labor-materials", "retainage"]),
+    kind: z.enum(["labor-materials", "retainage", "affidavit-copy"]),
     workMonth: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM")
@@ -933,7 +942,7 @@ export const txNoticeSendSchema = z
     tracking: z.string().trim().max(100).nullish(),
     amountCents: cents.min(0).nullish(),
   })
-  .refine((b) => b.kind === "retainage" || Boolean(b.workMonth), {
+  .refine((b) => b.kind !== "labor-materials" || Boolean(b.workMonth), {
     message: "Enter the month of the unpaid work",
     path: ["workMonth"],
   });

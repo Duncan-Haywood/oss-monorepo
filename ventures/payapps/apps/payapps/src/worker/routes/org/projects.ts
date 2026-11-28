@@ -18,6 +18,7 @@ import {
   procoreSsovSchema,
   projectSchema,
   sovLineSchema,
+  txAffidavitFilingSchema,
   txNoticeSendSchema,
   txProjectKindSchema,
   txRetainageDatesSchema,
@@ -138,6 +139,7 @@ import { certifiedPayrollHours } from "../../services/payapps/timesheets";
 import {
   deleteTxNoticeSend,
   recordTxNoticeSend,
+  setTxAffidavitFiling,
   setTxProjectKind,
   setTxRetainageDates,
 } from "../../services/payapps/tx-notices";
@@ -773,6 +775,30 @@ routes.put(
       originalEndedOn: r.txOriginalEndedOn,
       originalEndedHow: r.txOriginalEndedHow,
     });
+  },
+);
+
+routes.put(
+  "/:projectId/notices/tx/affidavit-filing",
+  editor,
+  validate("json", txAffidavitFilingSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const r = await setTxAffidavitFiling(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.req.valid("json"),
+    );
+    if (r.changed) {
+      await log(c, { id: projectId, isSample: r.isSample }, [
+        {
+          action: "tx_affidavit_filing_set",
+          data: { date: r.txAffidavitFiledOn, txAffidavitRecording: r.txAffidavitRecording },
+        },
+      ]);
+    }
+    return c.json({ filedOn: r.txAffidavitFiledOn, recording: r.txAffidavitRecording });
   },
 );
 
