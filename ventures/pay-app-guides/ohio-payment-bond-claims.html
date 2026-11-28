@@ -246,9 +246,10 @@
   const forPage = (t) => t.replace(/(^|[.!?:]\s+)PayApps/g, "$1This calculator").replace(/PayApps/g, "this calculator");
   const nice = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
   const ids = ["tier", "last-day", "accepted"];
-  const read = (id) => document.getElementById(id).value || null;
+  const read = (id) => { const v = document.getElementById(id).value; return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; };
+  const tier = () => { const v = document.getElementById("tier").value; return ["first", "second", "remote"].includes(v) ? v : null; };
   function run() {
-    const c = stateBondClaim("OH", { tier: read("tier"), lastFurnishedOn: read("last-day"), acceptedOn: read("accepted") });
+    const c = stateBondClaim("OH", { tier: tier(), lastFurnishedOn: read("last-day"), acceptedOn: read("accepted") });
     const rows = c.steps.map((s) => {
       const when = s.dueOn
         ? `<strong>${nice(s.dueOn)}</strong>${s.dueOn !== s.statutoryOn ? ` (the statute's date, ${nice(s.statutoryOn)}, is a weekend or federal holiday)` : ""}`
