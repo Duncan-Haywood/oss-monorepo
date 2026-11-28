@@ -62,7 +62,7 @@ The list's numbers only help if the same numbers are on the drawing. Next to the
 
 The positions come from the PDF's own text layer: where each callout's text is drawn on the sheet. The drawing itself is not rewritten. The balloons are added on top as a standard PDF update, so the original file is still all there, byte for byte, underneath. A callout whose text can't be found gets no balloon. It isn't put at a guessed spot, so a missing balloon on the sheet means that row needs placing by hand. On the invented bracket drawing in the app's tests, every listed characteristic got its balloon beside its callout. We checked that by rendering the file with a separate PDF reader (poppler), not only by reading our own output back.
 
-It shares the list's limits. Anything not written as text, and every scanned drawing, has nothing to balloon. Check the sheet against the list before it goes in the report.
+It shares the list's limits. Anything not written as text has nothing to balloon (a scanned drawing is read by OCR first, below). Check the sheet against the list before it goes in the report.
 
 ## The drawing zone, read from the border (added 28 November 2026)
 
@@ -83,6 +83,18 @@ Beside the CSV link there is now **Inspect first article**, which opens the same
 A false read from the drawing's text can be marked "not a characteristic". It stays on the sheet and is left out of the counts. A characteristic the text missed, such as a boxed basic dimension or a frame drawn as lines, can be added with its own limits. It's numbered after the drafted rows. The results are saved with the drawing. From then on the Form 3 CSV carries them, with a count line at the top (accepted, rejected, open) and a verdict and reason on every row.
 
 It is still arithmetic on the limits listed, not a sign-off. The inspector checks the list against the drawing and signs the report. Forms 1 and 2 are not filled in yet; the balloons are the separate download above.
+
+## Scanned drawings, read in the browser (added 28 November 2026)
+
+Plenty of drawings still arrive as scans: an old print run through the office copier, a fax turned into a PDF. A scan is a picture with no text in it, so everything above had nothing to read. The inspection screen now has a **Read the scan** button for those drawings. It reads the printed text with OCR (Tesseract, the open-source engine, running in your browser), so the drawing isn't uploaded anywhere for the read. Then it puts the words through the same list-maker as a drawing with a text layer. The dimensions, tolerances, notes and material lines it finds are listed with checkboxes. Each one you add gets its balloon on its callout, and the ballooned drawing, Form 3 and Forms 1 and 2 follow as usual.
+
+OCR misreads small print, so the screen tells you where to look first:
+
+- a row containing any word the engine was less than 60% sure of is marked *unsure read*;
+- two misreads turned up on our own test scan, and the screen puts them right and says so. `@.201` becomes `Ø.201`, since no drawing writes an at sign before a number. A lone `+.005` or `£.005` after a dimension, with no minus side, becomes `±.005`. Rows fixed like that are marked unsure too;
+- reading again only offers rows that aren't on the screen yet.
+
+We tested it on the bracket drawing from the app's tests, printed to a 200 dpi greyscale picture, turned 0.4°, with noise, blur and JPEG compression added, roughly what a copier produces. From the scan it listed 11 of the 12 rows the original PDF's text gives, in the browser and in the Node test alike, plus the `Ra 63` surface finish, which the text-layer read of the same drawing misses. The one it missed was `2.200 ±.005`, a vertical dimension: text running up the sheet isn't read yet. `POSITION Ø.010 A B C` came through without its datum letters, so check the frame. Anything drawn as lines rather than text still needs adding and clicking by hand, the same as on any drawing.
 
 ## Where it fits
 

@@ -11,6 +11,7 @@ import {
   form2Key,
   MAX_FORM2_FIELD,
 } from "@shared/fai-forms";
+import { draftFromOcr, MAX_OCR_SHEETS, type OcrDraft } from "@shared/fai-ocr";
 import {
   addedNumbers,
   buildRows,
@@ -18,6 +19,7 @@ import {
   type FaiEntry,
   type FaiRowDto,
   type FaiSheetDto,
+  MAX_ADDED_ROWS,
   MAX_FIELD_LENGTH,
   MAX_REQUIREMENT_LENGTH,
   MAX_RESULT_LENGTH,
@@ -167,11 +169,12 @@ export function FirstArticlePage() {
         </p>
         {s.scanned && (
           <p className="mb-2 text-sm text-amber-800" data-testid="fai-scanned">
-            This drawing is a scan with no text layer, so no rows were listed from it. Add each
-            characteristic below (dimension, limits and unit), then use &quot;place on drawing&quot;
-            on its row to click where it is: its balloon goes on that spot, and its zone is read
-            from the click where the border has one. Save, then download the ballooned drawing and
-            Form 3.
+            This drawing is a scan with no text layer, so no rows were listed from its text. Use
+            &quot;Read the scan&quot; below to list rows by OCR in your browser, or add each
+            characteristic by hand (dimension, limits and unit), then use &quot;place on
+            drawing&quot; on its row to click where it is: its balloon goes on that spot, and its
+            zone is read from the click where the border has one. Save, then download the ballooned
+            drawing and Form 3.
           </p>
         )}
         {s.general.map((g) => (
@@ -267,6 +270,27 @@ export function FirstArticlePage() {
           </table>
         </div>
       </Card>
+
+      {editable && s.scanned && (
+        <ScanReader
+          url={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/download`)}
+          taken={rows.map((r) => r.requirement)}
+          room={MAX_ADDED_ROWS - added.length}
+          onAdd={(picked) => {
+            const nos = addedNumbers(draft, added.length + picked.length).slice(added.length);
+            setAdded((x) => [...x, ...picked.map((p) => p.row)]);
+            setEntries((e) => {
+              const next = { ...e };
+              picked.forEach((p, i) => {
+                const no = nos[i];
+                if (no && p.at) next[no] = { ...next[no], at: p.at };
+              });
+              return next;
+            });
+            setDirty(true);
+          }}
+        />
+      )}
 
       {editable && (
         <AddRow
@@ -619,6 +643,171 @@ function Row({
         )}
       </td>
     </tr>
+  );
+}
+
+/**
+ * Reads a scanned drawing's text by OCR in the browser and proposes its characteristics as added
+ * rows, each with its balloon spot where its words are (shared/fai-ocr.ts). Nothing is added until
+ * the inspector picks the rows; unsure reads are marked to be checked first.
+ */
+function ScanReader({
+  url,
+  taken,
+  room,
+  onAdd,
+}: {
+  url: string;
+  taken: string[];
+  room: number;
+  onAdd: (rows: OcrDraft["rows"]) => void;
+}) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const [read, setRead] = useState<(OcrDraft & { sheets: number }) | null>(null);
+  const [skip, setSkip] = useState<Set<number>>(new Set());
+  const busy = status !== null;
+  const run = async () => {
+    setError(null);
+    setRead(null);
+    setStatus("Loading the OCR engine (about 7 MB, once)…");
+    try {
+      const { readScan } = await import("../lib/ocr");
+      const { pages, sheets } = await readScan(url, (i, n) =>
+        setStatus(`Reading sheet ${i} of ${n}… (a few seconds a sheet, in your browser)`),
+      );
+      setRead({ ...draftFromOcr(pages, taken, room), sheets });
+      setSkip(new Set());
+    } catch (e) {
+      setError(e instanceof Error ? e : new Error(String(e)));
+    } finally {
+      setStatus(null);
+    }
+  };
+  const picked = read ? read.rows.filter((_, i) => !skip.has(i)) : [];
+  const fmt = (n: number | null) => (n === null ? "" : String(n));
+  return (
+    <Card title="Read the scan's text (OCR)">
+      <p className="mb-2 text-sm text-stone-600">
+        Reads the printed text on this scan in your browser (the drawing is not sent anywhere) and
+        lists the dimensions, tolerances, notes and material lines it finds, each with its balloon
+        on its callout. OCR misreads small print, so check every row against the drawing; rows with
+        a character the reader was unsure of are marked. Dimensions drawn without text, and text
+        running up the sheet, still need adding by hand.
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="secondary" onClick={run} disabled={busy} data-testid="fai-ocr-read">
+          {read ? "Read again" : "Read the scan"}
+        </Button>
+        {status && <span className="text-sm text-stone-700">{status}</span>}
+        <ErrorText error={error} />
+      </div>
+      {read && (
+        <div className="mt-3" data-testid="fai-ocr-result">
+          {read.words === 0 ? (
+            <p className="text-sm text-amber-800">
+              No text was read from the scan (a faint or very low-resolution scan, or a sheet with
+              no printed text). Add the rows by hand below.
+            </p>
+          ) : read.rows.length === 0 ? (
+            <p className="text-sm text-amber-800">
+              {read.words} words were read, but none read as a characteristic that is not already
+              listed. Add the rest by hand below.
+            </p>
+          ) : (
+            <>
+              <table className="w-full text-left text-sm">
+                <thead className="text-xs text-stone-500">
+                  <tr>
+                    <th className="p-1">Add</th>
+                    <th className="p-1">Requirement, as read</th>
+                    <th className="p-1">Limits</th>
+                    <th className="p-1">Balloon</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {read.rows.map((r, i) => (
+                    <tr
+                      // biome-ignore lint/suspicious/noArrayIndexKey: rows are a fixed list
+                      key={i}
+                      className={`border-t border-stone-200 ${r.unsure ? "bg-amber-50" : ""}`}
+                    >
+                      <td className="p-1">
+                        <input
+                          type="checkbox"
+                          aria-label={`Add ${r.row.requirement}`}
+                          checked={!skip.has(i)}
+                          onChange={(e) =>
+                            setSkip((k) => {
+                              const next = new Set(k);
+                              if (e.target.checked) next.delete(i);
+                              else next.add(i);
+                              return next;
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="p-1">
+                        {r.row.requirement}
+                        {r.unsure && (
+                          <span className="ml-1 text-xs text-amber-800">
+                            (unsure read: check the figures)
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-1 whitespace-nowrap">
+                        {r.row.record === "value"
+                          ? `${fmt(r.row.lower)} to ${fmt(r.row.upper)} ${r.row.unit ?? ""}`
+                          : "accept / reject"}
+                      </td>
+                      <td className="p-1 text-xs text-stone-600">
+                        {r.at ? `on its callout, sheet ${r.at.page + 1}` : "click it after adding"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {read.fixed.length > 0 && (
+                <p className="mt-1 text-sm text-amber-800" data-testid="fai-ocr-fixed">
+                  Read as {read.fixed.join("; ")} (common OCR misreads of the diameter and
+                  plus-minus signs): those rows are marked unsure.
+                </p>
+              )}
+              {read.general.map((g) => (
+                <p key={g} className="mt-1 text-sm text-stone-700">
+                  General tolerance read (shown, not applied to any row): {g}
+                </p>
+              ))}
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <Button
+                  disabled={picked.length === 0}
+                  onClick={() => {
+                    onAdd(picked);
+                    setRead(null);
+                  }}
+                  data-testid="fai-ocr-add"
+                >
+                  Add {picked.length} row{picked.length === 1 ? "" : "s"}
+                </Button>
+                <span className="text-xs text-stone-500">
+                  Added rows are yours to edit or remove; save to keep them.
+                </span>
+              </div>
+            </>
+          )}
+          {read.truncated && (
+            <p className="mt-1 text-sm text-amber-800">
+              More rows were read than the sheet has room for; only the first are listed.
+            </p>
+          )}
+          {read.sheets > MAX_OCR_SHEETS && (
+            <p className="mt-1 text-sm text-amber-800">
+              Only the first {MAX_OCR_SHEETS} of {read.sheets} sheets were read.
+            </p>
+          )}
+        </div>
+      )}
+    </Card>
   );
 }
 
