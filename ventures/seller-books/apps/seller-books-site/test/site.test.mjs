@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { build, fileFor } from "../build.mjs";
 import { BASE_PATH, FEATURES, PLATFORMS, SITE_URL, TIERS } from "../src/content.mjs";
-import { esc } from "../src/html.mjs";
+import { esc, STACK_MIN_COLUMNS, stackTables } from "../src/html.mjs";
 import {
   ALTERNATIVES,
   AMAZON_CHECKED_ON,
@@ -2053,5 +2053,62 @@ describe("feature cards on the home page", () => {
       if (f.guide) assert.ok(linksTo(card[0], `${BASE_PATH}${f.guide}`), `${f.key}: no guide link`);
     }
     assert.ok(read("llms-full.txt").includes(FEATURES[0].body.slice(0, 80)));
+  });
+});
+
+describe("wide tables stack on a phone", () => {
+  // stackTables (src/html.mjs) gives every table with a header row of STACK_MIN_COLUMNS or more
+  // columns class="table-stack" and a data-label on each body cell after the first, which
+  // assets/site.css lays out as one card per row under 640 px. Measured at 390 px: 15 of 42 tables
+  // scrolled inside their box before, 0 after.
+  test("it labels each body cell with its column header, and leaves the first cell and narrow tables alone", () => {
+    const wide = `<table>
+<thead><tr><th scope="col">Order</th><th scope="col">Item &amp; shipping</th><th scope="col">Fees</th><th scope="col">Net</th></tr></thead>
+<tbody><tr><th scope="row">Jeans</th><td>$45.00</td><td class="nowrap">$6.34</td><td></td></tr></tbody>
+</table>`;
+    assert.equal(
+      stackTables(wide),
+      `<table class="table-stack">
+<thead><tr><th scope="col">Order</th><th scope="col">Item &amp; shipping</th><th scope="col">Fees</th><th scope="col">Net</th></tr></thead>
+<tbody><tr><th scope="row">Jeans</th><td data-label="Item &amp; shipping">$45.00</td><td class="nowrap" data-label="Fees">$6.34</td><td data-label="Net"></td></tr></tbody>
+</table>`,
+    );
+    const narrow = `<table><thead><tr><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td></tr></tbody></table>`;
+    assert.equal(STACK_MIN_COLUMNS, 4);
+    assert.equal(stackTables(narrow), narrow);
+    const noHead = `<table><tbody><tr><th scope="row">Sales</th><td>$1</td><td>$2</td><td>$3</td></tr></tbody></table>`;
+    assert.equal(stackTables(noHead), noHead);
+  });
+
+  test("every built table with four or more header columns stacks, with a label on every cell after the first", () => {
+    let stacked = 0;
+    for (const page of pages) {
+      const html = htmlOf(page);
+      for (const [, attrs, inner] of html.matchAll(/<table([^>]*)>([\s\S]*?)<\/table>/g)) {
+        const head = inner.match(/<thead>([\s\S]*?)<\/thead>/);
+        const cols = head ? [...head[1].matchAll(/<th\b/g)].length : 0;
+        if (cols < STACK_MIN_COLUMNS) {
+          assert.doesNotMatch(attrs, /table-stack/, page.path);
+          continue;
+        }
+        stacked++;
+        assert.match(attrs, /class="table-stack"/, page.path);
+        const body = inner.slice(head.index + head[0].length);
+        for (const [row] of body.matchAll(/<tr\b[\s\S]*?<\/tr>/g)) {
+          const cells = [...row.matchAll(/<(td|th)\b([^>]*)>/g)];
+          assert.equal(cells.length, cols, `${page.path}: a row's cells match its header`);
+          for (const [, , a] of cells.slice(1)) assert.match(a, /data-label="[^"]+"/, page.path);
+        }
+      }
+    }
+    assert.ok(stacked >= 14, `stacked ${stacked}`);
+  });
+
+  test("site.css stacks .table-stack only on a phone", () => {
+    const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
+    assert.match(
+      css,
+      /@media \(max-width: 640px\) \{[\s\S]*?\.table-stack \[data-label\]::before \{\s*content: attr\(data-label\);/,
+    );
   });
 });
