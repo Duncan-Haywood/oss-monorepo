@@ -1,0 +1,32 @@
+{
+  "id": "P107",
+  "title": "polish_next.py misses short-form citations and open PRs, so it names taken items as next open",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "Its citing pattern required the phrase \"Still weakest\" (capitalised); about 40 of 120 citing sentences in docs/reports/polish-*.md say \"Item 1 of `polish-x.md`\" or lower-case \"still weakest\", so those takes read as open. It never read open PRs, whose bodies cite the item hours before the note lands.",
+  "evidence": [
+    "prompts/runs 2026-11-28T09:13, 16:15, 19:11: named item 1 as next open while open PR #20043 / #20159 / #20194 held it",
+    "taken() marked 116 items from notes on 2026-11-28; 168 after the widened pattern"
+  ],
+  "change": "Widen CITE to the short form and any case; skip a note's own Still weakest list; read open PRs' titles and bodies via gh api search/issues (--no-prs skips).",
+  "touches": [
+    "prompts/polish_next.py",
+    "prompts/test_polish_next.py",
+    "prompts/polish/prompt-0.md"
+  ],
+  "metric": "polish run records naming polish_next.py in doc_friction for an item an open PR or later note held, per 7 days",
+  "baseline": "3 on 2026-11-28 (measure, Doc friction by file)",
+  "opened": "2026-11-28",
+  "source": "process run (critique, doc friction by file)",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20217",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-11-28",
+      "status": "done",
+      "note": "CITE widened, own list skipped, open PR bodies read; live run marks item 1 of polish-2026-11-28-seller-books-tables-stack-phone.md as taken by open PR #20159."
+    }
+  ]
+}

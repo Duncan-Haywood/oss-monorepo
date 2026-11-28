@@ -2919,6 +2919,16 @@ nothing to copy. No customers yet. Paid plans are dark
   gained a "keep the proof of delivery" item. Why: the 90-day notice is the step a second-tier sub
   most often misses, and the proof that it arrived in time is what a surety asks for first. Not done:
   files (the scanned receipt) attached to a notice, as California's notices have.
+- Public jobs, part 2, California's recorded notice of completion (2026-11-28, every plan,
+  ca-notice-of-completion-recorded): a California public job takes the day a notice of completion,
+  acceptance or cessation was recorded (the job's existing `noticeOfCompletionOn` column, no
+  migration), and the stop payment notice (§ 9356(a), 30 days), its suit (§ 9502(b)) and the bond suit
+  (§ 9558) count from it instead of from acceptance, the earliest-case stand-in. New dated step for a
+  claimant not in contract with the prime: written notice to the surety and the bond principal within
+  15 days after the recording if the preliminary notice was missed (§ 9560(b), (c)), with the § 9560(d)
+  exceptions in the notes. Without a recording the dates still count from acceptance, never late. Both
+  the job page and the cash page and weekly email pass the date (`stateBondClaim`'s
+  `completionRecordedOn`; other states ignore it). Tests in `src/shared/state-bond.test.ts`.
 - Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
   `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
   (every step's day count, start day, who gives it, recipient and citation; every note). One date was
@@ -3253,8 +3263,10 @@ nothing to copy. No customers yet. Paid plans are dark
   order started from an answered RFI) the RFI's answer and files carried onto the change order
   request PDF as its backup, if people ask
 - Close-out, part 4: (part 3, retainage waiting on close-out on the cash report and in the weekly
-  email, done 2026-11-27) close-out events beyond files in the job history (sent, accepted, not
-  required) and documents overdue across jobs in the weekly email, if contractors use the checklist.
+  email, done 2026-11-27; documents past due and not sent across jobs in the weekly email, per job
+  with the retainage held and a link to the checklist, done 2026-11-28, closeout-overdue-digest)
+  close-out events beyond files in the job history (sent, accepted, not required), if contractors
+  use the checklist.
 - Punch list, part 2 (2a, photos per item and their history rows, 2b, items overdue across jobs
   in the weekly email, and 2c, the photos in one PDF with the list, done 2026-11-28): punch events
   beyond photos in the job history, and a line on the
@@ -3277,7 +3289,8 @@ nothing to copy. No customers yet. Paid plans are dark
   receipt attached to a logged Miller notice, if contractors use the log; state bond claims
   part 2 (part 1, eight states on the job page, and the next bond date on the cash page and weekly
   email 45 days ahead, done 2026-11-27; MA, MI, MN, NV and OR added 2026-11-27, part 2d);
-  California's stop payment notice and bond claim done 2026-11-28 (dated from acceptance; the recorded
-  notice of completion as its own date next, if contractors mark California public jobs);
+  California's stop payment notice and bond claim done 2026-11-28 (the recorded notice of completion
+  as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
+  dates when none is ever recorded, from a "no notice recorded" mark, if contractors ask);
   more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)
