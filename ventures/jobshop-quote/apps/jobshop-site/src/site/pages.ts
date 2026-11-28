@@ -3459,8 +3459,13 @@ export function faiGuidePage(ctx: RenderContext): Html {
     list of every material, special process and functional test the drawing's text calls up (an
     anodize per MIL-A-8625 in the finish block, a penetrant inspection in note 2), each with the
     specification and type or class written beside it, and a flag where the drawing names no
-    specification. The serial number, your supplier code, certificate numbers and signatures are left
-    for you: the records cannot know them. The
+    specification. The part's outside-service steps on the quote (anodize at your plater, heat treat at
+    your vendor) are matched to those rows so you know whose certificate goes where, and a step the
+    drawing's text did not call up is added with a flag, since either the part needs that certificate
+    or the drawing was misread. As the certificates come back you type each row's special process
+    supplier code, approval and certificate number on the screen; they are saved with the drawing and
+    printed in the CSV. The serial number, your supplier code and signatures are left for you: the
+    records cannot know them. The
     <a class="link" href="${href(ctx, "/rfq-review-checklist")}">RFQ review checklist</a> has the question
     to ask before you price: is a first article required, and to which standard?</p>
     <p class="fineprint">This page explains a common estimating approach and summarises a published

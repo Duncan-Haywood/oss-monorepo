@@ -982,6 +982,21 @@ checks the pair. No customers yet.
   `src/worker/services/rfq/fai-forms.ts`, `test/worker/fai-forms.test.ts` (won-quote PO, CSV,
   scan refusal, tenancy). Why: Form 2 missing a process called up in a note is a common reason a
   report comes back, and re-reading the drawing for every spec is the slow part of it.
+- First article Form 2 entries and outside services, part 2b (2026-11-28, every plan,
+  fai-form2-outside-services): the part's finishing steps marked "outside service" on the rate card
+  are matched to Form 2's process rows by process name (the rate card's general "Anodize" or
+  "Plating" covers the drawing's "Hard anodize" or "Zinc plate"), and the row says "Outside service
+  on the quote: Anodize - Acme"; a step the drawing's text did not call up is added as its own row
+  with no specification and a check (the part needs that certificate, or the drawing was misread);
+  a step whose name is no known process ("Laser mark") is listed under the table, not placed. The
+  card's Special Process Supplier Code, Customer Approval Verification and Certificate of
+  Conformance Number (a test's procedure and acceptance report numbers) are typed per row and
+  saved per drawing file (`PUT /rfqs/:id/files/:fileId/first-article/forms`, estimators only,
+  table `fai_form2`, migration 0046), keyed by the row's kind, name and specification so an entry
+  stays on its row when rows above it change; rows the draft no longer has are dropped. The CSV
+  fills those columns and gains "Outside Service on the Quote". `placeOutsideServices`,
+  `keepForm2Entries` in `src/shared/fai-forms.ts` (unit tests beside it); the worker test covers a
+  foreign shop's finishing-op id on the part (never read), the save, the CSV and tenancy.
 
 ## Next
 
@@ -1147,9 +1162,10 @@ checks the pair. No customers yet.
 
 17. First article list, part 2b (part 1, the results screen, part 2a, balloons on a copy of the
     drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done
-    2026-11-28; next for the forms: Form 2's certificate numbers and process supplier codes entered
-    and saved per row, and its rows printed from the quote's outside-service vendors, if shops use the
-    card): results for more than one part per sheet, if shops use the screen. Zones, next: a border
+    2026-11-28; Form 2's entries saved per row and the quote's outside services on it, done
+    2026-11-28; next for the forms: a vendor and its approval code saved on the rate card's
+    outside-service step and filled into the row, if shops use the card): results for more than one
+    part per sheet, if shops use the screen. Zones, next: a border
     whose labels are drawn as lines (OCR or glyph shapes), and a zone from a click on the drawing for
     an added row whose text is not on it (found ones get their zone since 2026-11-28). Balloons, next:
     a leader line to the feature when the callout is far from it, a balloon from a click on the

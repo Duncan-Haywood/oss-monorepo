@@ -20,6 +20,7 @@ import {
   winLossQuerySchema,
 } from "@shared/api";
 import { computeCost } from "@shared/costing";
+import { form2SaveSchema } from "@shared/fai-forms";
 import { faiSaveSchema } from "@shared/fai-results";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
@@ -87,7 +88,7 @@ import {
   updateRfq,
 } from "../../services/rfq";
 import { balloonedDrawing } from "../../services/rfq/balloons";
-import { faiFormsCsv, getFaiForms } from "../../services/rfq/fai-forms";
+import { faiFormsCsv, getFaiForms, saveFaiForm2 } from "../../services/rfq/fai-forms";
 import type { AppEnv } from "../../types";
 
 const est = requireRole("estimator");
@@ -232,6 +233,24 @@ export const rfqRoutes = new Hono<AppEnv>()
     c.json(
       await getFaiForms(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"), c.req.param("fileId")),
     ),
+  )
+  .put(
+    "/:rfqId/files/:fileId/first-article/forms",
+    est,
+    validate("json", form2SaveSchema),
+    async (c) => {
+      const t = c.var.tenant;
+      return c.json(
+        await saveFaiForm2(
+          c.var.ctx,
+          t.orgId,
+          t.userId,
+          c.req.param("rfqId"),
+          c.req.param("fileId"),
+          c.req.valid("json"),
+        ),
+      );
+    },
   )
   // First article: the drawing with a numbered balloon beside each characteristic in the list.
   .get("/:rfqId/files/:fileId/ballooned.pdf", async (c) => {

@@ -411,12 +411,13 @@ export const MODULES: readonly ModuleData[] = [
       "The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none",
       "An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand",
       "Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row",
+      "Forms 1 and 2 drafted beside it: Form 1 from the RFQ's part, the shop name, the won quote's PO and the title block; Form 2 from each material, special process and functional test the drawing calls up, plus the part's outside-service steps from the quote (a step the drawing does not call up is added with a flag to check), with the supplier code, approval and certificate number entered and saved per row and carried into the CSV",
     ],
     limits: [
       "It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts",
       "Scanned drawings with no text layer, and encrypted PDFs, are refused: there is no OCR yet",
       "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place, and balloons have no leader lines to far-off features yet",
-      "Forms 1 and 2 are not drafted yet, and results are recorded for one part per sheet",
+      "Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet",
     ],
     guides: [
       {
