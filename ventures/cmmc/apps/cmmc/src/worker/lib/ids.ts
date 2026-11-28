@@ -27,6 +27,7 @@ export type IdPrefix =
   | "afn"
   | "cap"
   | "inc"
+  | "irt"
   | "gau"
   | "gca"
   | "mrv"

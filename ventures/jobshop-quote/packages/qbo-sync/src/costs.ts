@@ -42,7 +42,13 @@
 import { FakeAccountingSync } from "./fake.ts";
 import { amountToCents } from "./money.ts";
 import type { AccountingSync, Cents, IsoDate } from "./port.ts";
-import { type QboClient, type QboRef, QuickBooksOnlineSync } from "./qbo.ts";
+import {
+  type QboClient,
+  type QboRef,
+  QUERY_MAX_PAGES,
+  QUERY_PAGE_SIZE,
+  QuickBooksOnlineSync,
+} from "./qbo.ts";
 
 export type ExpenseTxnType = "Bill" | "Purchase" | "VendorCredit" | "JournalEntry";
 
@@ -209,8 +215,8 @@ interface QboCostCustomer {
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /** 1,000 rows a page (QuickBooks' maximum), at most this many pages per entity. */
-export const PAGE_SIZE = 1000;
-export const MAX_PAGES = 10;
+export const PAGE_SIZE = QUERY_PAGE_SIZE;
+export const MAX_PAGES = QUERY_MAX_PAGES;
 
 function expenseDetail(l: QboExpenseLine) {
   return l.DetailType === "AccountBasedExpenseLineDetail"
@@ -398,26 +404,8 @@ export class QboCostReader implements JobCostReader {
     this.client = client;
   }
 
-  private async pages<T>(
-    entity: string,
-    where: string,
-  ): Promise<{ rows: T[]; truncated: boolean }> {
-    const rows: T[] = [];
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const sql = `select * from ${entity}${where ? ` where ${where}` : ""} startposition ${
-        page * PAGE_SIZE + 1
-      } maxresults ${PAGE_SIZE}`;
-      const res = await this.client.request<{ QueryResponse?: Record<string, unknown> }>(
-        "GET",
-        "query",
-        { query: { query: sql } },
-      );
-      const got = res.QueryResponse?.[entity];
-      const list = Array.isArray(got) ? (got as T[]) : [];
-      rows.push(...list);
-      if (list.length < PAGE_SIZE) return { rows, truncated: false };
-    }
-    return { rows, truncated: true };
+  private pages<T>(entity: string, where: string): Promise<{ rows: T[]; truncated: boolean }> {
+    return this.client.queryPages<T>(entity, where);
   }
 
   async listCustomers(): Promise<CostCustomer[]> {

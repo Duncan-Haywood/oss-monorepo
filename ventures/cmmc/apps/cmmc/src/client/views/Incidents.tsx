@@ -18,6 +18,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { IncidentResponsePanel } from "./IncidentResponse";
 
 export interface IncidentItem {
   id: string;
@@ -536,6 +537,7 @@ export function IncidentsView({ orgId, info }: { orgId: string; info: OrgInfo })
           </Card>
         );
       })}
+      <IncidentResponsePanel orgId={orgId} info={info} />
     </div>
   );
 }

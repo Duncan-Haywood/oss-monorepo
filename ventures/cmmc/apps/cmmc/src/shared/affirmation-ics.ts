@@ -35,6 +35,7 @@
 import { type AffirmationSchedule, addDays, DUE_SOON_DAYS } from "./affirmation";
 import type { CalibrationDueDate } from "./calibration";
 import type { DocumentReviewDate } from "./document-control";
+import type { IrDueDate, IrDueKind } from "./incident-response";
 import type { IncidentDueDate } from "./incidents";
 import type { QualityDueDate, QualityDueKind } from "./internal-audits";
 import type { ReviewDueDate, ReviewDueKind } from "./management-review";
@@ -141,6 +142,21 @@ const REVIEW_NOTE: Record<ReviewDueKind, string> = {
     "The due date of actions set by a management review (ISO 9001 clause 9.3.3) and not yet marked done. The Mgmt review tab lists which actions and who owns them; mark each one done there.",
 };
 
+const IR_NOTE: Record<IrDueKind, string> = {
+  test: "The next test of the incident response capability (NIST SP 800-171 3.6.3), from the last test recorded on the Incidents tab and the plan's interval. A one-hour tabletop exercise counts; record it there, which sets the next date. NIST sets no interval: it is your organization's choice.",
+  certificate:
+    "The expiry date recorded for the DoD-approved medium assurance certificate used to report cyber incidents at dibnet.dod.mil (DFARS 252.204-7012(c)(3)). Renew it before this date, so a report can be filed within 72 hours, and update the date in the incident response plan.",
+  action:
+    "The due date of actions from incident response tests that are not yet marked done. The Incidents tab lists which actions and who owns them.",
+};
+
+const irSummary = (kind: IrDueKind, n: number) =>
+  kind === "test"
+    ? "Incident response test due"
+    : kind === "certificate"
+      ? "DIBNet medium assurance certificate expires"
+      : `Incident response test action due: ${n} ${n === 1 ? "action" : "actions"}`;
+
 const reviewSummary = (kind: ReviewDueKind, n: number) =>
   kind === "review"
     ? "Management review due"
@@ -172,6 +188,8 @@ export interface CalendarInput {
   calibrationDue?: readonly CalibrationDueDate[];
   /** The next management review and its open actions' due dates (management-review.reviewDueDates). */
   reviewDue?: readonly ReviewDueDate[];
+  /** The next incident response test, the DIBNet certificate's expiry and open test actions. */
+  irDue?: readonly IrDueDate[];
   now: Date;
 }
 
@@ -188,6 +206,7 @@ export function renderAffirmationCalendar({
   incidentHolds = [],
   calibrationDue = [],
   reviewDue = [],
+  irDue = [],
   now,
 }: CalendarInput): string {
   const stamp = icsStamp(now);
@@ -306,6 +325,18 @@ export function renderAffirmationCalendar({
       d.due,
       reviewSummary(d.kind, d.count),
       REVIEW_NOTE[d.kind],
+    );
+  }
+  for (const d of irDue) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.due) || d.count < 1) continue;
+    // The test and the certificate are one event each (no date in the UID, so a new date moves it).
+    event(
+      d.kind === "action"
+        ? `cmmc-${uidPart(orgId)}-ir-action-${icsDate(d.due)}`
+        : `cmmc-${uidPart(orgId)}-ir-${d.kind}`,
+      d.due,
+      irSummary(d.kind, d.count),
+      IR_NOTE[d.kind],
     );
   }
   lines.push("END:VCALENDAR");

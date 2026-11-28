@@ -33,9 +33,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 describe.skipIf(!calc)("lien deadline parity with the free calculator", () => {
   const shared = Object.keys(STATE_RULES).filter(isLienDeadlineState);
-  it("shares every state PayApps carries (all twenty-five since 2026-11-28)", () => {
+  it("shares every state PayApps carries (all thirty-two since 2026-11-28)", () => {
     expect(shared.length).toBe(LIEN_DEADLINE_STATES.length);
-    expect(shared.length).toBeGreaterThanOrEqual(25);
+    expect(shared.length).toBeGreaterThanOrEqual(32);
   });
   for (const state of shared) {
     it(`${state}: same statutory and act-by dates on a grid of inputs`, () => {

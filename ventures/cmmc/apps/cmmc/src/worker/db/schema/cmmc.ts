@@ -19,6 +19,7 @@ import type {
 } from "@shared/controls";
 import type { DocEventKind, DocKind, DocOrigin, DocStatus } from "@shared/document-control";
 import type { ObjectiveResult, PoamStatus } from "@shared/enums";
+import type { IrAction, IrContact, IrPhase, IrTestKind } from "@shared/incident-response";
 import type { Affects, ClauseAnswer, IncidentRole, TimelineEntry, Tri } from "@shared/incidents";
 import type { AuditStatus, CaSource, FindingKind } from "@shared/internal-audits";
 import type {
@@ -669,6 +670,51 @@ export const incident = sqliteTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("incident_org_idx").on(t.orgId, t.discoveredAt)],
+);
+
+/**
+ * The incident response plan (IR.L2-3.6.1, 3.6.2[c]-[d]; src/shared/incident-response): one per
+ * organization. Who leads, reports on DIBNet and holds the medium assurance certificate, who is told,
+ * the shop's procedure per phase, and the test interval it chose.
+ */
+export const incidentResponsePlan = sqliteTable("incident_response_plan", {
+  orgId: text("org_id")
+    .primaryKey()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  lead: text("lead").notNull().default(""),
+  deputy: text("deputy").notNull().default(""),
+  dibnetReporter: text("dibnet_reporter").notNull().default(""),
+  certificateHolder: text("certificate_holder").notNull().default(""),
+  certificateExpires: text("certificate_expires"),
+  internalOfficials: text("internal_officials").notNull().default(""),
+  externalAuthorities: text("external_authorities").notNull().default(""),
+  contacts: json<IrContact[]>("contacts").notNull(),
+  phases: json<Partial<Record<IrPhase, string>>>("phases").notNull(),
+  testIntervalMonths: integer("test_interval_months").notNull().default(12),
+  approvedOn: text("approved_on"),
+  approvedBy: text("approved_by").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** A test of the incident response capability (IR.L2-3.6.3): a tabletop, walkthrough or simulation. */
+export const incidentResponseTest = sqliteTable(
+  "incident_response_test",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    heldOn: text("held_on").notNull(),
+    kind: text("kind").$type<IrTestKind>().notNull(),
+    scenario: text("scenario").notNull(),
+    participants: text("participants").notNull().default(""),
+    phases: json<IrPhase[]>("phases").notNull(),
+    findings: text("findings").notNull().default(""),
+    actions: json<IrAction[]>("actions").notNull(),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("incident_response_test_org_idx").on(t.orgId, t.heldOn)],
 );
 
 /**
