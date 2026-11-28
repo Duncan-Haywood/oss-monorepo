@@ -289,5 +289,35 @@ class TimeoutTest(Fixture):
         self.assertLess(took, 30)
 
 
+class PnpmHintTest(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.repo = Path(self.d.name)
+        v = self.repo / "ventures" / "v"
+        (v / "apps" / "app" / "src").mkdir(parents=True)
+        (v / "pnpm-workspace.yaml").write_text("packages: [apps/*]\n")
+        (v / "package.json").write_text("{}")
+        (v / "apps" / "app" / "package.json").write_text("{}")
+        self.rel = Path("ventures/v/apps/app/src/m.ts")
+        (self.repo / self.rel).write_text("x")
+        self.cwd = Path("ventures/v")
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def test_npx_from_venture_root_names_app_and_pnpm_exec(self):
+        h = qm.pnpm_hint(self.repo, self.cwd, self.rel, ["npx", "vitest", "run", "src/m.test.ts"])
+        self.assertIn("cd apps/app && pnpm exec vitest run src/m.test.ts", h)
+
+    def test_pnpm_in_owner_package_and_sh_get_none(self):
+        app = Path("ventures/v/apps/app")
+        self.assertIsNone(qm.pnpm_hint(self.repo, app, self.rel, ["pnpm", "exec", "vitest", "run"]))
+        self.assertIsNone(qm.pnpm_hint(self.repo, self.cwd, self.rel, ["sh", "-c", "cd apps/app && pnpm test"]))
+
+    def test_not_a_pnpm_workspace(self):
+        (self.repo / "ventures/v/pnpm-workspace.yaml").unlink()
+        self.assertIsNone(qm.pnpm_hint(self.repo, self.cwd, self.rel, ["npx", "vitest", "run"]))
+
+
 if __name__ == "__main__":
     unittest.main()
