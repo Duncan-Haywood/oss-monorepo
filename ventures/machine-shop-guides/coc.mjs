@@ -8,7 +8,7 @@
  *     (apps/jobshop-quote/src/shared/shipment.ts, CONFORMANCE_STATEMENT; coc.test.mjs reads that
  *     file so the two cannot drift);
  *   - "far": the wording FAR 52.246-15(d) prescribes, word for word, its blanks filled from the
- *     form (fixtures/coc/far-52.246-15.dita is GSA's published source of the clause; coc.test.mjs
+ *     form (fixtures/coc/far-52.246-15.dita.txt is GSA's published source of the clause; coc.test.mjs
  *     finds every fixed fragment below in it). The clause applies only when the contract carries it
  *     and the CAO has authorized it in writing, and the page says so;
  *   - "custom": the wording the customer's purchase order asks for, pasted by the user.

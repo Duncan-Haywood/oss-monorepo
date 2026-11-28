@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { EXAMPLE, FAR_FRAGMENTS, FAR_QUOTES, SHOP_STATEMENT, cocToHtml, normalise, reviewCoc, statementText } from "./coc.mjs";
 
-const raw = readFileSync(new URL("./fixtures/coc/far-52.246-15.dita", import.meta.url));
+const raw = readFileSync(new URL("./fixtures/coc/far-52.246-15.dita.txt", import.meta.url));
 // GSA's .dita of the clause as text: tags dropped, whitespace collapsed.
 const clause = raw.toString("utf8").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
 
