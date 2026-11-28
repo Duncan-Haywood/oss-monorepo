@@ -20,6 +20,7 @@ import type { CompanyDocumentInput } from "./company-documents";
 import type { CompanyDailyReportJob } from "./daily-reports";
 import type { CertificateInput } from "./insurance";
 import type { CompanyLowerTierInput } from "./lower-tier-waivers";
+import type { CompanyCloseoutInput } from "./closeout";
 import type { CompanyPunchInput } from "./punch-list";
 import type { CompanyRfiInput } from "./rfi";
 import type { CompanySubmittalInput } from "./submittals";
@@ -744,5 +745,45 @@ describe("cashDigest punch items", () => {
     const d = digest(many);
     expect(d?.punchJobs).toHaveLength(10);
     expect(d?.morePunchJobs).toBe(3);
+  });
+});
+
+describe("cashDigest close-out documents", () => {
+  const doc = (projectId: string, dueOn: string): CompanyCloseoutInput => ({
+    projectId,
+    projectName: `Job ${projectId}`,
+    projectNumber: null,
+    gcName: "Harbor Builders",
+    title: "O&M manuals",
+    requiredBy: null,
+    dueOn,
+    sentOn: null,
+    acceptedOn: null,
+    waivedNote: null,
+  });
+  const digest = (items: CompanyCloseoutInput[], projects: CashReportProject[] = []) =>
+    cashDigest(report(projects), undefined, [], [], [], [], [], [], [], new Map(), [], items);
+
+  it("sends on overdue close-out documents alone, with the job's retainage from the report", () => {
+    expect(digest([doc("p1", "2026-11-23")])).toBeNull();
+    const d = digest(
+      [doc("p1", "2026-11-20"), doc("p1", "2026-11-21")],
+      [job({ id: "p1", retainageHeldCents: 500_000 })],
+    );
+    expect(d?.summary).toContain("Close-out documents past due and not sent: 2 on 1 job.");
+    expect(d?.closeoutJobs).toHaveLength(1);
+    expect(d?.closeoutJobs[0]).toMatchObject({
+      overdue: 2,
+      daysOverdue: 3,
+      retainageHeldCents: 500_000,
+    });
+    expect(d?.moreCloseoutJobs).toBe(0);
+  });
+
+  it("caps the jobs listed and counts the rest", () => {
+    const many = Array.from({ length: 12 }, (_, i) => doc(`p${i}`, "2026-11-20"));
+    const d = digest(many);
+    expect(d?.closeoutJobs).toHaveLength(10);
+    expect(d?.moreCloseoutJobs).toBe(2);
   });
 });

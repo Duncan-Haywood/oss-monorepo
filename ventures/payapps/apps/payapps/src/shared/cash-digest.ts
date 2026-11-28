@@ -53,8 +53,14 @@
 //   back-charge or a held release is argued, so like an overdue RFI it is enough on its own to send
 //   the email. Items fixed and waiting on the GC's back-check, disputed ones and ones with no due
 //   date never count.
+// - Jobs with close-out documents past the due date the contractor entered and not sent yet
+//   (src/shared/closeout.ts, closeoutOverdueByJob), the longest overdue first, capped at
+//   MAX_DIGEST_CLOSEOUT_JOBS, each with the retainage the cash report says the job holds. The GC
+//   holds the retainage until the warranty, O&M manuals, as-builts and the rest are in, so a late
+//   document keeps money unpaid and is enough on its own to send the email. Documents sent and
+//   waiting on the GC, waived ones and ones with no due date never count; nor do closed jobs.
 // - No next step anywhere, no certificate or document to renew, no overdue RFI, no submittal to
-//   chase, no signed T&M ticket to bill, no lower-tier waiver out and no overdue punch item: no email (null). An email that says "nothing
+//   chase, no signed T&M ticket to bill, no lower-tier waiver out, no overdue punch item and no overdue close-out document: no email (null). An email that says "nothing
 //   to do" teaches people to ignore the next one.
 // - Jobs are in the report's order (most money owed first) and capped at MAX_DIGEST_JOBS; the rest
 //   are counted and the email links to the page that lists them all.
@@ -79,6 +85,11 @@ import {
   type LowerTierPayAppToChase,
   lowerTierToChase,
 } from "./lower-tier-waivers";
+import {
+  type CloseoutJobOverdue,
+  type CompanyCloseoutInput,
+  closeoutOverdueByJob,
+} from "./closeout";
 import { formatCents } from "./money";
 import { type CompanyPunchInput, type PunchJobOverdue, punchOverdueByJob } from "./punch-list";
 import { type CompanyRfiInput, type OverdueRfi, overdueRfis } from "./rfi";
@@ -103,6 +114,8 @@ export const MAX_DIGEST_LOWER_TIER = 10;
 export const MAX_DIGEST_DAILY_GAPS = 10;
 /** Jobs with overdue punch items, listed one by one; any more are counted. */
 export const MAX_DIGEST_PUNCH_JOBS = 10;
+/** Jobs with overdue close-out documents, listed one by one; any more are counted. */
+export const MAX_DIGEST_CLOSEOUT_JOBS = 10;
 
 /** One certificate to renew, as the email lists it. */
 export interface CashDigestCertificate {
@@ -191,6 +204,10 @@ export interface CashDigest {
   punchJobs: PunchJobOverdue[];
   /** Jobs with overdue punch items left out by the cap. */
   morePunchJobs: number;
+  /** Jobs with close-out documents past due and not sent, the longest overdue first, capped. */
+  closeoutJobs: CloseoutJobOverdue[];
+  /** Jobs with overdue close-out documents left out by the cap. */
+  moreCloseoutJobs: number;
 }
 
 export function cashDigest(
@@ -205,6 +222,7 @@ export function cashDigest(
   dailyReportJobs: CompanyDailyReportJob[] = [],
   holidays: HolidayCalendar = new Map(),
   punchItems: CompanyPunchInput[] = [],
+  closeoutItems: CompanyCloseoutInput[] = [],
 ): CashDigest | null {
   const withSteps = report.projects.filter((p) => p.actions.length > 0);
   const renew = certificatesNeedingRenewal(certificates, report.asOf);
@@ -215,6 +233,7 @@ export function cashDigest(
   const docs = documentsNeedingRenewal(documents, report.asOf);
   const retainageByJob = new Map(report.projects.map((p) => [p.id, p.retainageHeldCents]));
   const punch = punchOverdueByJob(punchItems, report.asOf, retainageByJob);
+  const closeout = closeoutOverdueByJob(closeoutItems, report.asOf, retainageByJob);
   if (
     withSteps.length === 0 &&
     renew.length === 0 &&
@@ -223,7 +242,8 @@ export function cashDigest(
     chase.length === 0 &&
     toBill.length === 0 &&
     ltOut.length === 0 &&
-    punch.length === 0
+    punch.length === 0 &&
+    closeout.length === 0
   )
     return null;
   const gaps = dailyReportGaps(dailyReportJobs, report.asOf, holidays);
@@ -321,6 +341,11 @@ export function cashDigest(
     const jobsText = punch.length === 1 ? "1 job" : `${punch.length} jobs`;
     summary.push(`Punch list items past due and not fixed: ${n} on ${jobsText}.`);
   }
+  if (closeout.length > 0) {
+    const n = closeout.reduce((sum, j) => sum + j.overdue, 0);
+    const jobsText = closeout.length === 1 ? "1 job" : `${closeout.length} jobs`;
+    summary.push(`Close-out documents past due and not sent: ${n} on ${jobsText}.`);
+  }
   if (gaps.length > 0) {
     const days = gaps.reduce((n, g) => n + g.days.length, 0);
     const jobsText = gaps.length === 1 ? "1 job" : `${gaps.length} jobs`;
@@ -379,6 +404,8 @@ export function cashDigest(
     moreDailyGaps: Math.max(0, gaps.length - MAX_DIGEST_DAILY_GAPS),
     punchJobs: punch.slice(0, MAX_DIGEST_PUNCH_JOBS),
     morePunchJobs: Math.max(0, punch.length - MAX_DIGEST_PUNCH_JOBS),
+    closeoutJobs: closeout.slice(0, MAX_DIGEST_CLOSEOUT_JOBS),
+    moreCloseoutJobs: Math.max(0, closeout.length - MAX_DIGEST_CLOSEOUT_JOBS),
   };
 }
 
