@@ -123,7 +123,7 @@ export function renderPage(m, code) {
   const counter = `guide_bond_state_${code.toLowerCase()}_viewed`;
   const security = rule.security ?? "There is no lien on public work, so the prime contractor's payment bond is the security, and the bond claim steps below are how you keep it.";
   const tierWords = rule.anyTier ?? rule.remoteTier;
-  const rows = steps.map((s) => `      <tr role="row"><td role="cell" data-label="Who">${esc(WHO[s.who])}</td><td role="cell" data-label="Step">${esc(s.act)}</td><td role="cell" data-label="Deadline">${esc(forPage(s.rule))}</td><td role="cell" data-label="Statute">${esc(s.citation)}</td></tr>`).join("\n");
+  const rows = steps.map((s) => `      <tr role="row"><td role="cell" data-label="Who">${esc(Object.hasOwn(WHO, s.who) ? WHO[s.who] : s.who)}</td><td role="cell" data-label="Step">${esc(s.act)}</td><td role="cell" data-label="Deadline">${esc(forPage(s.rule))}</td><td role="cell" data-label="Statute">${esc(s.citation)}</td></tr>`).join("\n");
   const ld = [
     { "@context": "https://schema.org", "@type": "Article", headline: title, datePublished: "2026-11-28", dateModified: rule.checkedOn },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
