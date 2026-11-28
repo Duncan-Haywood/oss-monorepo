@@ -3,12 +3,11 @@
   "compilerOptions": {
     "lib": ["ES2023"],
     "types": ["node", "@cloudflare/vitest-plugin/types", "./src/worker/worker-configuration.d.ts"],
-    "baseUrl": ".",
     "paths": {
-      "@shared/*": ["src/shared/*"],
-      "@site/*": ["src/site/*"],
-      "@worker/*": ["src/worker/*"],
-      "@test/*": ["test/*"],
+      "@shared/*": ["./src/shared/*"],
+      "@site/*": ["./src/site/*"],
+      "@worker/*": ["./src/worker/*"],
+      "@test/*": ["./test/*"],
       "@admin-metrics": ["../../packages/admin-metrics/src/index.ts"]
     }
   },
