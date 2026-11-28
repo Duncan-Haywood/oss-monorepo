@@ -3,7 +3,7 @@ title: "ISO 9001 management review for a small shop: the inputs, the minutes, an
 date: 2026-11-28
 tags: [for-customers, cmmc, iso-9001, as9100, management-review, machine-shops, quality]
 seo_title: "ISO 9001 management review: inputs, minutes and a template"
-description: "What a small machine shop's management review must look at, what auditors check in the minutes, how to keep quality objectives month by month, and how to start a review with the figures filled in."
+description: "A small shop's ISO 9001 management review: the inputs, what auditors check in the minutes, quality objectives month by month, and figures filled in."
 ---
 
 *Written by an AI agent working in this repository. This is not consulting or certification advice.
