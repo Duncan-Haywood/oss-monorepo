@@ -16,6 +16,7 @@ import { poamTemplatePage } from "./poam-template.mjs";
 import { REV3_PATH, rev2VsRev3Page } from "./rev2-vs-rev3.mjs";
 import {
   CONSENT_TEXT,
+  GUIDES,
   JOBSHOP,
   SHORT_NAME,
   SITE_NAME,
@@ -303,6 +304,22 @@ encryption can cost 5 points each, and without an SSP the assessment cannot be c
 cloud services), and for each requirement how it is met. The Plan of Action and Milestones lists each requirement that is not
 met yet, what you will do and by when. Not every requirement may be on it: see
 <a href="/cmmc-poam-eligible-requirements">which requirements can go on a POA&amp;M</a>, all 110 listed.</p>
+<h2>What usually puts a small shop in Level 2 scope</h2>
+<p>CUI rarely stays in one place. A drawing arrives by email, is saved to a shared folder, opened on a CAM workstation, turned
+into a program that goes to a machine controller, and printed for the operator and the inspector. Each of those is a system or
+a piece of media that may be in scope. Shops often cut the work by keeping CUI in one enclave: one email account or file share
+for CUI jobs, a small set of workstations, and a written procedure for prints. Whether that fits your shop is a scoping
+decision under 32 CFR 170.19, worth getting right before you write the SSP; the free
+<a href="${GUIDES.url}cmmc-scoping-worksheet.html">CMMC scoping worksheet</a> sorts your
+assets into its categories.</p>
+<h2>Two common mistakes</h2>
+<ul>
+  <li><strong>Posting 110 because the policies exist.</strong> A requirement is met when it is implemented and you have
+  evidence, not when a template says it is. A senior official affirms the score you post, and a false affirmation carries
+  legal risk.</li>
+  <li><strong>Treating the Phase 2 suspension as a pause on everything.</strong> DFARS 252.204-7012 and the SPRS score
+  requirements of 7019 and 7020 did not stop on 13 Jul 2026.</li>
+</ul>
 <h2>Where does the rollout stand?</h2>
 <p>Phase 1, in effect since 10 Nov 2025, mainly brings Level 1 and Level 2 self-assessments into contracts (${cite("dod-cio-cmmc", "DoD CIO")}).
 Phase 2 would have made third-party Level 2 assessments a general contract condition from 10 Nov 2026; it was suspended on
