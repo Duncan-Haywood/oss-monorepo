@@ -20,7 +20,7 @@
   "baseline": "3 on 2026-11-28 (measure, Doc friction by file)",
   "opened": "2026-11-28",
   "source": "process run (critique, doc friction by file)",
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20217",
   "result": null,
   "history": [
     {

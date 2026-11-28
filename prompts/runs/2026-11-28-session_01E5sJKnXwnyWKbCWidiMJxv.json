@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01E5sJKnXwnyWKbCWidiMJxv",
+  "track": "process",
+  "prompt_version": 2,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T20:18:15Z",
+  "ended": "2026-11-28T20:29:50Z",
+  "wall_minutes": 11.79,
+  "tokens_in": 6809020,
+  "tokens_out": 28057,
+  "cost_usd": 2.8923,
+  "tool_calls": 62,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20217",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/polish_next.py",
+      "issue": "Its citing pattern required the capitalised phrase \"Still weakest\"; ~40 of 120 citations in the notes use the short form, so their takes read as open. Fixed here (P107)."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Three records today report keyword false positives (test_derive.py as auth code, fiction as email outreach, an XML namespace as an outbound host). Not narrowed here, because shrinking a check is a gate change that needs its own reviewed PR."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Still the most-reported file (429), but today's --bets output reads correctly; most of the remaining reports are about the situation itself (every Next item is gated), not about the tool."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-2.md",
+      "why": "Critique mode, as the prompt says to use when only owner rows are open. I shipped three one-PR fixes in one run, following the candidate 'up to three' advice.",
+      "did": "P107, P108 and P109 opened and done in one PR",
+      "result": "merged with tests"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post. This is a tool fix with no reader-facing finding, and the backlog rows hold the evidence (goals.md, 'Write about the work').",
+      "did": "backlog rows with baselines",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "prompts/process/backlog/P107-polish-next-open-prs.json",
+    "prompts/process/backlog/P108-venture-typecheck-local.json",
+    "prompts/process/backlog/P109-reaudit-fresh-last.json"
+  ],
+  "goal": null,
+  "notes": "Backlog ids: P107, P108, P109. Security queue: none workable (1 queued, claimed). Ideas: none. main_health 350/350. Tests: prompts 179 OK, test_run_venture_tests 57 OK, test_quality_metrics 52 OK, validate ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "624a2ab9-a2a6-575a-844e-52a5378829de",
+    "transcripts": 1,
+    "first": "2026-11-28T20:18:15Z",
+    "last": "2026-11-28T20:30:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 116,
+        "output": 28057,
+        "thinking": 5505,
+        "cache_read": 6684682,
+        "cache_write_5m": 0,
+        "cache_write_1h": 124222,
+        "api_equivalent_usd": 2.8923,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 116,
+      "output": 28057,
+      "thinking": 5505,
+      "cache_read": 6684682,
+      "cache_write_5m": 0,
+      "cache_write_1h": 124222,
+      "api_equivalent_usd": 2.8923,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 62,
+    "tools": {
+      "Bash": 59,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.79,
+      "active_minutes": 11.79,
+      "model_minutes": 5.23,
+      "tool_minutes": 6.56,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "three small tool fixes with tests, an engineer's estimate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 138.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
