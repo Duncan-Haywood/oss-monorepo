@@ -47,27 +47,23 @@ export const HEADER_NAV = [
  * sales-tax table's question headers, repeated on every one of its 31 rows, made it 6,400 px tall. */
 export const STACK_MIN_COLUMNS = 4;
 
-const stripTags = (html) =>
-  html
-    .replace(/<[^>]*>/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
 /**
  * Every <table> with a <thead> of STACK_MIN_COLUMNS or more columns gets class="table-stack" and a
  * data-label (its column's header text, already escaped) on each body cell, so site.css can lay each
  * row out as a card on a phone: the first cell as its title, then "label ... figure" lines. Done once
  * here for every page rather than by hand in each guide (the app's .table-stack, made automatic).
  * Tables without a header row (the label/figure "worked" tables) are left alone: they fit already.
+ * Header text is used as-is (already escaped); a header holding markup leaves its table unstacked.
  */
 export function stackTables(html) {
   return html.replace(/<table>([\s\S]*?)<\/table>/g, (whole, inner) => {
     const head = inner.match(/<thead>([\s\S]*?)<\/thead>/);
     if (!head) return whole;
     const labels = [...head[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
-      stripTags(m[1]),
+      m[1].replace(/\s+/g, " ").trim(),
     );
-    if (labels.length < STACK_MIN_COLUMNS) return whole;
+    // A header with markup in it leaves the table as it is rather than being stripped into a label.
+    if (labels.length < STACK_MIN_COLUMNS || labels.some((l) => l.includes("<"))) return whole;
     const body = inner.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, (row, offset) => {
       if (offset >= head.index && offset < head.index + head[0].length) return row;
       let i = 0;

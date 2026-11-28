@@ -2078,6 +2078,8 @@ describe("wide tables stack on a phone", () => {
     assert.equal(stackTables(narrow), narrow);
     const noHead = `<table><tbody><tr><th scope="row">Sales</th><td>$1</td><td>$2</td><td>$3</td></tr></tbody></table>`;
     assert.equal(stackTables(noHead), noHead);
+    const markupHead = `<table><thead><tr><th>A</th><th><abbr>B</abbr></th><th>C</th><th>D</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td><td>4</td></tr></tbody></table>`;
+    assert.equal(stackTables(markupHead), markupHead);
   });
 
   test("every built table with four or more header columns stacks, with a label on every cell after the first", () => {

@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "codeql gate (javascript-typescript) failed on the first push: a tag-stripping regex in stackTables (js/incomplete-multi-character-sanitization); replaced by leaving any table whose header holds markup unstacked"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
