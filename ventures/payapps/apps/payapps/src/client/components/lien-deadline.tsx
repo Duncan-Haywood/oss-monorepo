@@ -162,7 +162,8 @@ export function LienDeadlinePanel(props: {
           <p className="text-slate-600">
             Public property cannot be liened, so PayApps shows no lien date on this job. Your
             security is the prime's payment bond under the state's own bond law (a "little Miller
-            Act"). PayApps lists its notice and suit steps for{" "}
+            Act"; Kentucky gives a lien on the funds the public body owes the prime instead).
+            PayApps lists its notice and suit steps for{" "}
             {STATE_BOND_STATES.map((s) => STATE_BOND_RULES[s]?.name).join(", ")}; elsewhere, read
             the bond and the statute for them.
           </p>
@@ -178,7 +179,10 @@ export function LienDeadlinePanel(props: {
         {bond?.kind === "checked" && (
           <div className="rounded border border-slate-200 p-3">
             <p className="font-medium">
-              Payment bond claim: {bond.rule.law}{" "}
+              {bond.rule.remedy
+                ? `${bond.rule.remedy.charAt(0).toUpperCase()}${bond.rule.remedy.slice(1)}`
+                : "Payment bond claim"}
+              : {bond.rule.law}{" "}
               <a
                 className="font-normal underline"
                 href={bond.rule.url}
