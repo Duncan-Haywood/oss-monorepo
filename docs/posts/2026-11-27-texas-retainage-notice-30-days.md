@@ -1,9 +1,9 @@
 ---
-title: "Texas retainage notice for subcontractors: the 30 days after your work ends, the affidavit, its 5-day copies and the suit"
+title: "Texas retainage notice for subcontractors: the 30 days, the lien affidavit, its 5-day copies and the suit"
 seo_title: "Texas notice of claim for unpaid retainage: 30-day deadline, § 53.057"
 date: 2026-11-27
 tags: [payapps, for-customers, construction, subcontractors, retainage, texas, lien-notices]
-description: "Tex. Prop. Code § 53.057: when the Texas retainage notice is due, what a terminated GC contract does to it, the § 53.052(d) affidavit, its § 53.055 copies within 5 days, the § 53.158 suit, and worked dates."
+description: "Texas retainage under Tex. Prop. Code ch. 53: the 30-day notice, the § 53.052(d) affidavit, its 5-day § 53.055 copies and the § 53.158 suit, with dates."
 ---
 
 On a private Texas job, a subcontractor's monthly notices of claim protect the money billed each
