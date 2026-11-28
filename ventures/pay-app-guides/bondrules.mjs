@@ -693,7 +693,7 @@ export const STATE_BOND_RULES                                = {
     notes: [
       "A suit may be brought once you are unpaid 90 days after your last day (AS 36.25.020(a)).",
       "The notice goes by registered mail to the contractor's office, place of business or residence (or is served as a summons may be), and states with substantial accuracy the amount claimed and who you worked for (AS 36.25.020(b)).",
-      "The suit limit is one year after the date of final settlement of the contract (AS 36.25.020(c)), a day PayApps does not know: ask the public body for it. The suit is brought in the name of the state or political subdivision for your use, and is subject to the contractor registration rule of AS 08.18.151.",
+      "The suit limit is one year after the date of final settlement of the contract (AS 36.25.020(c)), a day PayApps does not know: ask the public body for it. The suit is brought in the name of the state or political subdivision for your use, and if your work needs a contractor registration, you must allege and prove you were registered when you contracted (AS 08.18.151).",
       "Payment bonds are required on contracts over $100,000 and cover one-half of a contract up to $1,000,000, 40% up to $5,000,000 and $2,500,000 above that (AS 36.25.010(a)(2)): on a large job the bond may not cover every claim. A municipality may exempt some contractors on projects up to $400,000 (AS 36.25.025).",
     ],
   },
@@ -701,11 +701,12 @@ export const STATE_BOND_RULES                                = {
     name: "Arizona",
     law: "A.R.S. § 34-223",
     url: "https://www.azleg.gov/ars/34/00223.htm",
-    checkedOn: "2026-11-27",
+    checkedOn: "2026-11-28",
     notes: [
       "A suit may be brought once you are unpaid 90 days after your last day (§ 34-223(A)).",
       "The 90-day notice may go by any means with written third-party verification of delivery, to the contractor's office, place of business or residence, and states the amount claimed and who you worked for.",
       "The contracting body must give a certified copy of the bond and contract on written request (§ 34-223(C)).",
+      "The preliminary twenty-day notice is due within 20 days after you first furnish to the jobsite. A later one is still worth giving: it covers what you furnished in the 20 days before it was served and everything after (§ 33-992.01(C), (E), which § 34-223(A)(1) applies). It may go by first class mail with a certificate of mailing, or registered or certified mail, and is served when mailed (§ 33-992.01(F)). It describes the work and its estimated total price, names you and whoever hired you, and identifies the jobsite (§ 33-992.01(C)(1)-(4)).",
     ],
   },
   CA: {
@@ -738,11 +739,11 @@ export const STATE_BOND_RULES                                = {
     name: "Florida",
     law: "Fla. Stat. § 255.05",
     url: "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0255/Sections/0255.05.html",
-    checkedOn: "2026-11-27",
+    checkedOn: "2026-11-28",
     notes: [
       "Laborers are exempt from the notice to contractor. Notices are served as § 713.18 provides.",
       "A notice of nonpayment that includes retainage must say how much of the claim is retainage, and a willfully exaggerated one forfeits the claim.",
-      "A suit for retainage has the same one-year limit but may not be brought until the conditions in § 255.05(10) are met (for example, the public entity paid the retainage to the contractor and the time to pass it on ran out).",
+      "A suit for retainage has the same one-year limit but may not be brought until one of four conditions is met: the public entity paid your retainage to the contractor and the time to pass it on (§ 218.735 or § 255.073(3)) ran out; you finished your work and 70 days have passed since the contractor sent its final payment request; 160 days have passed since substantial completion (or beneficial occupancy, if the contract does not define it); or the contractor did not answer, within 10 days, your written question on any of those. If none is met in time, the one year runs on until 120 days after one is (§ 255.05(10)).",
       "The contractor can shorten the time to sue to 60 days by recording and serving a notice of contest of your claim (§ 255.05(2)(a)1).",
     ],
   },
@@ -763,7 +764,7 @@ export const STATE_BOND_RULES                                = {
     url: "https://www.legis.iowa.gov/docs/code/573.pdf",
     checkedOn: "2026-11-28",
     notes: [
-      "The claim is against the retained fund and the bond together: file an itemized, sworn, written statement with the officer, board or commission that let the contract (a county highway job: the county auditor, § 573.8). A claim filed after the 30 days still counts while the public body has not paid the full contract price and no action is pending (§ 573.10(2)).",
+      "The claim is against the retained fund and the bond together: file an itemized, sworn, written statement with the officer, board or commission that let the contract (a county highway job: the county auditor; a farm-to-market highway job paid from farm-to-market funds: the auditor of the state department of transportation, § 573.8(1)). A claim filed after the 30 days still counts while the public body has not paid the full contract price and no action is pending (§ 573.10(2)).",
       "The action is brought in equity in the county of the improvement, not before 30 days after completion and final acceptance (§ 573.16(1)). If the contractor serves you a written demand to sue, sue within 30 days or the funds are released (§ 573.16(2)).",
       "Where the public body releases retained funds at 95% completion, the same 30 and 60 days count from the day 95% of the contract was completed instead (§ 573.15A). Ask the public body which it used.",
       "A supplier furnishing only materials to a subcontractor who furnishes only materials has no claim (§ 573.7(2)). The start-of-work notice does not apply to highway, bridge or culvert projects (§ 573.15(2)).",
@@ -785,14 +786,14 @@ export const STATE_BOND_RULES                                = {
     name: "Massachusetts",
     law: "Mass. Gen. Laws ch. 149, § 29",
     url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section29",
-    checkedOn: "2026-11-27",
+    checkedOn: "2026-11-28",
     remoteTier:
       "Massachusetts gives the 65-day notice route only to a claimant \"having a contractual relationship with a subcontractor performing labor or both performing labor and furnishing materials pursuant to a contract with the general contractor\" (ch. 149, § 29). Read on its face, that stops at the GC's own sub's subs and suppliers: if you contracted further down the chain, the bond may not reach you, and a construction attorney can say.",
     notes: [
       "The claim is enforced by a petition in equity in the superior court. A claimant in contract with the prime may file once unpaid 65 days after the amount was due; no decree is entered before the 70th day after your last day (§ 29, second and fifth paragraphs).",
       "The 65-day notice goes by registered or certified mail to the contractor's office, place of business or residence, or as civil process may be served, and states the amount claimed and who you worked for.",
       "Specially fabricated material is covered only if the sub's supplier tells the contractor of the order and its amount within 20 days after the written final approval to use it.",
-      "The bond is required on public works contracts over $25,000. A decree for a claimant includes reasonable legal fees.",
+      "The bond is required on public works contracts over $25,000 and must be for at least one-half of the contract price, so if it is only half, on a troubled job it may not cover every claim. A decree for a claimant includes reasonable legal fees, based on the time spent and the results (§ 29, first and fifth paragraphs).",
     ],
   },
   MD: {
@@ -865,7 +866,7 @@ export const STATE_BOND_RULES                                = {
   },
   NJ: {
     name: "New Jersey",
-    law: "N.J.S.A. 2A:44-143 to 2A:44-147",
+    law: "N.J.S.A. 2A:44-143 to 2A:44-148",
     url: "https://pub.njleg.gov/statutes/",
     checkedOn: "2026-11-28",
     notes: [
@@ -974,7 +975,7 @@ export const STATE_BOND_RULES                                = {
     notes: [
       "The statute asks for no notice before suit; the one limit is six months from completion of the public improvement, a day PayApps does not know. Ask the public body when the project was complete, and do not wait for acceptance.",
       "The bond is required on contracts over $100,000 and is filed with the clerk of the district court of the county where the work is (K.S.A. 60-1111(a), (b)): ask the clerk for a copy.",
-      "A state contract secured by a certificate of deposit instead of a bond takes a claim with the director of purchases under K.S.A. 60-1112 (K.S.A. 60-1111(c)).",
+      "A state contract secured by a certificate of deposit instead of a bond takes a claim with the director of purchases (K.S.A. 60-1111(c)), who holds the certificate at least six months after final acceptance and may pay a claim the contractor does not dispute; a disputed one goes to the district court of the county of the work (K.S.A. 60-1112(b), (c)(2)).",
     ],
   },
   NE: {
@@ -1019,7 +1020,7 @@ export const STATE_BOND_RULES                                = {
     notes: [
       "A suit may be brought once you are unpaid 90 days after your last day (§ 48-01.2-11).",
       "The notice goes by registered mail to the contractor's office, place of business or residence, and states the amount claimed and who you worked for (§ 48-01.2-11).",
-      "Bonds are required on public improvements over $250,000 (§ 48-01.2-10). The governing body gives a certified copy of the bond and contract to a claimant who files an affidavit of nonpayment (§ 48-01.2-11).",
+      "Bonds are required on public improvements over $250,000, and the bond also covers interest at the § 13-01-14 rate on bills and claims not paid within 90 days (§ 48-01.2-10(1)). The governing body gives a certified copy of the bond and contract to a claimant who files an affidavit of nonpayment (§ 48-01.2-11).",
     ],
   },
   SC: {
@@ -1060,11 +1061,11 @@ export const STATE_BOND_RULES                                = {
     name: "Washington",
     law: "RCW 39.08.030, 39.08.065",
     url: "https://app.leg.wa.gov/rcw/default.aspx?cite=39.08.030",
-    checkedOn: "2026-11-27",
+    checkedOn: "2026-11-28",
     notes: [
-      "The notice is filed with the public body, not the contractor, in the form RCW 39.08.030 sets out, and becomes a public record.",
-      "Attorney fees are not allowed in a suit brought before 30 days after the notice is filed.",
-      "This section states no suit deadline; read the bond and ask a construction attorney.",
+      "The notice is filed with the public body, not the contractor, in the form RCW 39.08.030(1) sets out (the public body, your name, the amount, the principal and surety, and the work), signed by you, and becomes a public record (RCW 39.08.030(1)(b)).",
+      "The court adds reasonable attorneys' fees for a claimant who recovers, but not in a suit brought before 30 days after the notice is filed (RCW 39.08.030(1)(b)).",
+      "RCW 39.08.030 states no suit deadline; read the bond and ask a construction attorney.",
     ],
   },
   WY: {
@@ -1254,8 +1255,8 @@ function stateBondSteps(state        , d          )                  {
           {
             who: "not-prime",
             act: "Give the contractor the preliminary twenty-day notice",
-            citation: "A.R.S. § 34-223(A)(1), § 33-992.01",
-            rule: "as § 33-992.01 provides, at the start of your work",
+            citation: "A.R.S. § 34-223(A)(1), § 33-992.01(C), (E)",
+            rule: "within 20 days after you first furnish to the jobsite; a later notice covers only what you furnished from 20 days before it on",
           },
           null,
           null,
