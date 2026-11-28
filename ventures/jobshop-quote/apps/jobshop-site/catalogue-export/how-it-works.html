@@ -48,7 +48,7 @@
   <div class="container narrow">
     <p class="eyebrow"><span class="dot" aria-hidden="true"></span>How it works</p>
     <h1>From an RFQ in your inbox to a quote your estimator trusts</h1>
-    <p class="lead">This is how Job Shop Quote works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them. Steps marked as not switched on yet are built but off in the hosted app.</p>
+    <p class="lead">This is how Job Shop Quote works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them.</p>
   </div>
 </section>
 <section class="band">
@@ -62,15 +62,19 @@
       <figure class="shot">
   <a class="shot-link" href="/jobshop/shots/rate-card-desktop.webp"><img src="/jobshop/shots/rate-card-desktop.webp" width="1280" height="860" loading="lazy" decoding="async" alt="The rate card in Job Shop Quote: two machines (a Haas VF-2 mill at $95.00 an hour and an Okuma LB3000 lathe at $105.00 an hour) and two materials (303 stainless bar at $6.20/lb and 6061-T6 aluminum plate at $4.50/lb, each with its density, 10% scrap, a minimum charge and the date the price was set), with the forms for adding more."></a>
   <figcaption>The rate card: each machine&#39;s hourly rate, each material&#39;s price, density, scrap and minimum, and the date every price was set. Made-up shop.</figcaption>
-</figure></li><li><h2><span class="num">2</span>Send in the RFQ</h2><p>Forward the customer's email to your shop's intake address, or upload the PDF drawings
-      directly. It reads email text and PDF drawings, including scans, and CAD files: a STEP solid's size,
+</figure></li><li><h2><span class="num">2</span>Add the RFQ and its files</h2><p>Paste the customer's email and upload the PDF drawings and any CAD files, or enter
+      the parts by hand. The CAD files are measured today: a STEP solid's size,
       volume and holes, an IGES solid's size and holes, an STL mesh's size and volume, and a DXF flat pattern's cut length, pierces and bend lines. From those it suggests
       the blank, the parts per sheet and, where you have entered the rate, a roughing, drilling, tapping, cutting or bending time, each labelled with
       how it was worked out. Native SolidWorks files are stored but not measured yet.</p>
-      <p class="fineprint">RFQs by email to a shop address are not switched on in the hosted app yet: upload the files instead.</p><p class="fineprint">Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.</p></li><li><h2><span class="num">3</span>It reads the drawing, then checks itself</h2><p>For each part it pulls out material, stock size, features, tolerances, finish, quantity
-      and due date. A second, separate pass checks every extracted value against the drawing. A value it
-      can't confirm, like a smudged tolerance or a missing material callout, is flagged for your estimator
-      with the page it came from. It is never filled in with a guess.</p><p class="fineprint">Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.</p></li><li><h2><span class="num">4</span>Priced by your rules</h2><p>Setup and cycle-time estimates are the hard part of quoting, so Job Shop Quote proposes them
+      <p class="fineprint">RFQs by email to a shop address are not switched on in the hosted app yet: upload the files instead.</p></li><li><h2><span class="num">3</span>It fills in what the RFQ states, and shows where</h2><p>It reads labelled lines (Part number, Rev, Qty, Material, Finish, Tolerances, Due, a
+      title block's DWG NO), parts tables with a header row, and lines like "Please quote 25 pcs of
+      BRK-1001 Rev B". Each value it takes is shown next to the line it came from, and is kept only if that
+      line is really in the RFQ. It stays unconfirmed until your estimator confirms the part. A value it
+      can't find is left blank for your estimator, and a price that needs it shows a blocking issue
+      instead of a guess.</p>
+      <p class="fineprint">Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. When it is, a second, separate pass checks every value
+      against the drawing as well.</p></li><li><h2><span class="num">4</span>Priced by your rules</h2><p>Setup and cycle-time estimates are the hard part of quoting, so Job Shop Quote proposes them
       with its reasoning written out (operations, tools, approximate times) for your estimator to accept
       or correct. The dollar figures are then plain arithmetic on your rate table: the same inputs always
       give the same price, and every line shows which rate it used. Corrections your estimator makes are

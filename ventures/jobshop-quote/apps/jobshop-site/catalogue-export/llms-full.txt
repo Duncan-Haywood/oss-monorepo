@@ -130,7 +130,7 @@ How it works
 
 ## From an RFQ in your inbox to a quote your estimator trusts
 
-This is how Job Shop Quote works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them. Steps marked as not switched on yet are built but off in the hosted app.
+This is how Job Shop Quote works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them.
 
 -
 
@@ -144,28 +144,29 @@ Work out a machine's hourly rate.
 
 -
 
-### 2Send in the RFQ
+### 2Add the RFQ and its files
 
-Forward the customer's email to your shop's intake address, or upload the PDF drawings
-directly. It reads email text and PDF drawings, including scans, and CAD files: a STEP solid's size,
+Paste the customer's email and upload the PDF drawings and any CAD files, or enter
+the parts by hand. The CAD files are measured today: a STEP solid's size,
 volume and holes, an IGES solid's size and holes, an STL mesh's size and volume, and a DXF flat pattern's cut length, pierces and bend lines. From those it suggests
 the blank, the parts per sheet and, where you have entered the rate, a roughing, drilling, tapping, cutting or bending time, each labelled with
 how it was worked out. Native SolidWorks files are stored but not measured yet.
 
 RFQs by email to a shop address are not switched on in the hosted app yet: upload the files instead.
 
-Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
-
 -
 
-### 3It reads the drawing, then checks itself
+### 3It fills in what the RFQ states, and shows where
 
-For each part it pulls out material, stock size, features, tolerances, finish, quantity
-and due date. A second, separate pass checks every extracted value against the drawing. A value it
-can't confirm, like a smudged tolerance or a missing material callout, is flagged for your estimator
-with the page it came from. It is never filled in with a guess.
+It reads labelled lines (Part number, Rev, Qty, Material, Finish, Tolerances, Due, a
+title block's DWG NO), parts tables with a header row, and lines like "Please quote 25 pcs of
+BRK-1001 Rev B". Each value it takes is shown next to the line it came from, and is kept only if that
+line is really in the RFQ. It stays unconfirmed until your estimator confirms the part. A value it
+can't find is left blank for your estimator, and a price that needs it shows a blocking issue
+instead of a guess.
 
-Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
+Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. When it is, a second, separate pass checks every value
+against the drawing as well.
 
 -
 
