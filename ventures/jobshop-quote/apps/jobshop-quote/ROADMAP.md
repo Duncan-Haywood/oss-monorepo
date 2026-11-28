@@ -1052,7 +1052,10 @@ checks the pair. No customers yet.
    pick `JOBSHOP_DOMAIN`, and add `push: branches: [main]` (docs/DEPLOY.md, "Before strangers sign
    up"). Inbound RFQs: set `JOBSHOP_INBOUND_EMAIL=on` and `CLOUDFLARE_EMAIL_ROUTING_TOKEN` (item 8).
 4. Billing, part 4 (the RFQ page's 80%/100% banner for every member done 2026-11-25; the deploy
-   workflow's Paddle catalog sync was already in `jobshop-quote-deploy.yml`; the "you are at 100%"
+   workflow's Paddle catalog sync was already in `jobshop-quote-deploy.yml`, and since 2026-11-28 it
+   reads the owner's shared Paddle key and sets up the notification destination and the `/pay`
+   checkout page with its client-side token, as PayApps' does (jobshop-checkout-page, docs/BILLING.md;
+   left for the owner: approve the host in Paddle, then `JOBSHOP_BILLING_PROVIDER=paddle`); the "you are at 100%"
    note on the New RFQ form itself done 2026-11-26; the per-RFQ "this package needs N reads and M
    are left" note before submit, pages counted in the browser by the worker's rule, done
    2026-11-26, docs/BILLING.md; the RFQ page already shows what the next read will count): splitting a
