@@ -572,6 +572,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   imports it with `readWorkbookForImport` and `planPoamImport` (text and Excel-number dates). Linked from
   the POA&M rules page. Next: the same `from=` read once checkout is on.
 
+- Customer responsibility matrix page (2026-11-28, cmmc-customer-responsibility-matrix, cmmc-site):
+  `/cmmc-customer-responsibility-matrix` is a free reader for the matrix an MSP or cloud provider sends.
+  It runs this app's own `planCrmImport` (and the sheet, id and xlsx readers it uses) in the browser:
+  `browserCrmModules()` in `apps/cmmc-site/src/crm-reader.mjs` strips the types from
+  `src/shared/{crm-import,controls/csv-import,controls/level1,controls/level2,controls/sheet-import,xlsx}.ts`
+  at site build time (Node's `module.stripTypeScriptTypes`) and renames the imports to flat files, so the
+  page and the Providers screen read a matrix the same way and a fix here reaches both. The result puts
+  each of the 110 requirements with the provider, shared, the shop, or "not in the matrix", with SPRS
+  points (the four groups hold all 313), lists and a CSV. The 32 CFR 170.19 quotations are
+  `ESP_QUOTES` word for word (test checks it), the DFARS 7012(b)(2)(ii)(D) line is in the saved clause.
+  Linked from "What it does". Recording providers stays on Level 2. Next: read its `from=` sign-ups once
+  counted; the per-party X layout as a second example if people bring that layout.
+
 - Document control, part 3b: master list import (2026-11-28, document-master-list-import). "Import a
   master list" on the Documents tab reads the list a shop keeps now (.xlsx, read in the browser with only
   the chosen sheet sent, or CSV, this register's own export included): number and title required; type
