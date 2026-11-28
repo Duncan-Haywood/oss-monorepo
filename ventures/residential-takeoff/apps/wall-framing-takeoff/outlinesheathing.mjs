@@ -78,15 +78,20 @@
 // is where the line at depth d crosses that polygon (`faceSection`). Everything else is the
 // same: courses up from the eave, each piece the longest length its course needs, joints on
 // the rafters. A hip or valley off a square corner moves a course's end one plan inch per
-// inch of depth, as above, so its offcut is reused the same way; one off an angled corner
-// moves it by some other amount, and its offcut is not reused (the count stays an upper
-// bound). The planes' areas are checked against the eave line's, as for every outline.
+// inch of depth, as above; one off an angled corner moves it m inches per inch (runEnds reads
+// m from the section), so its offcut is a right triangle with legs b x m along the course and
+// w up the slope. Every argument above holds at one rate m: a right hip's triangle is a left
+// valley's corner of the same band and rate by translation, turned end for end it starts a
+// right hip of that band and rate, and one from a wider band of the same rate cut parallel to
+// its long edge serves a narrower one. So the offcuts pool by band and rate, and a triangle
+// never goes to a corner of another angle (it would not fit face up). The planes' areas are
+// checked against the eave line's, as for every outline.
 import { EPS, THICK, optimizeStock, formatInches } from "./engine.mjs";
 import { SHEET, slopeFactor } from "./roof.mjs";
 import { planeFaces } from "./hipframe.mjs";
 
 /** @typedef {{ x: number, y: number }} Pt */
-/** @typedef {{ x: number, length: number, offcut?: "left" | "right", hip?: boolean, cutFrom?: number }} Piece offcut: a hip offcut filling the corner at that end of its run (not cut from a sheet); hip: that end is a hip (the triangle is widest at the bottom), else a valley; cutFrom: the triangle was cut down from a wider course's (its length along that course) */
+/** @typedef {{ x: number, length: number, offcut?: "left" | "right", hip?: boolean, rate?: number, cutFrom?: number }} Piece offcut: a hip offcut filling the corner at that end of its run (not cut from a sheet); hip: that end is a hip (the triangle is widest at the bottom), else a valley; rate: off an angled corner, the plan inches the course's end moves per inch of depth (1 at a square corner, left out); cutFrom: the triangle was cut down from a wider course's band (plan depth) */
 /** @typedef {{ x: number, onRafter: boolean, fill?: boolean }} Joint an end joint at x along the course; fill: the joint behind a valley-corner fill */
 /** @typedef {{ y: number, width: number, pieces: Piece[], joints?: Joint[] }} Course joints only when laid on the framing's rafters */
 /** @typedef {{ plane: number, y: number, x: number, fill: boolean, size: string, nailer: number, block: number, bayKnown: boolean }} JointBlock the framing under one end joint with no rafter: a nailer the course wide under the joint, carried on a block between the rafters at each end */
@@ -282,29 +287,58 @@ function coursePieces(p, i, d0, d1, breaks, sec = (j, d) => planeSection(p, j, d
 
 /**
  * How run [s, e] of a course ends: at each sample depth in the band exactly one stretch
- * overlaps the run, and its start (end) moves one plan inch per inch of depth, in at a hip,
- * out at a valley, through the whole band (the samples hold every depth where it could turn).
+ * overlaps the run, and its start (end) moves in a straight line through the whole band (the
+ * samples hold every depth where it could turn): in at a hip, out at a valley. `mL` and `mR`
+ * are how many plan inches that end moves per inch of depth: 1 at a hip or valley off a square
+ * corner, some other rate off an angled one (a 135-degree corner's hip, tan 22.5 degrees =
+ * 0.414 on the 45-degree side and 2.414 on the square one). With `square`, only a rate of 1
+ * counts (the ends as they were read before angled offcuts were reused).
  * @param {Pt[]} p @param {number} i @param {number} d0 @param {number} d1 @param {number[]} breaks @param {number} s @param {number} e
  * @param {(i: number, d: number) => [number, number][]} [sec] the plane's section (planeSection unless given)
- * @returns {{ left: "hip" | "valley" | null, right: "hip" | "valley" | null }}
+ * @param {boolean} [square]
+ * @returns {{ left: "hip" | "valley" | null, right: "hip" | "valley" | null, mL: number, mR: number }}
  */
-export function runEnds(p, i, d0, d1, breaks, s, e, sec = (j, d) => planeSection(p, j, d)) {
+export function runEnds(p, i, d0, d1, breaks, s, e, sec = (j, d) => planeSection(p, j, d), square = false) {
+  const none = { left: null, right: null, mL: 1, mR: 1 };
   const ds = [d0 + OFF, (d0 + d1) / 2, d1 - OFF, ...breaks.filter((b) => b > d0 + OFF && b < d1 - OFF).flatMap((b) => [b - OFF, b + OFF])];
   /** @type {[number, number, number][]} */
   const at = [];
   for (const d of ds) {
     const hit = sec(i, d).filter(([a, b]) => b > s + 1e-6 && a < e - 1e-6);
-    if (hit.length !== 1) return { left: null, right: null };
+    if (hit.length !== 1) return none;
     at.push([d - d0, hit[0][0], hit[0][1]]);
   }
   const band = d1 - d0, TOLD = 1e-3;
-  // does the edge (1: start, 2: end) move by `dir` plan inches per inch of depth from `edge` at the bottom?
-  const moves = (/** @type {number} */ edge, /** @type {1 | 2} */ k, /** @type {number} */ dir) => at.every(([u, a, b]) => Math.abs((k === 1 ? a : b) - (edge + dir * u)) < TOLD);
-  // a hip pulls the edge in (the run is widest at the bottom); a valley pushes it out (widest at the top)
-  return {
-    left: moves(s, 1, 1) ? "hip" : moves(s + band, 1, -1) ? "valley" : null,
-    right: moves(e, 2, -1) ? "hip" : moves(e - band, 2, 1) ? "valley" : null,
+  const lo = at.reduce((m, q) => (q[0] < m[0] ? q : m)), hi = at.reduce((m, q) => (q[0] > m[0] ? q : m));
+  /**
+   * The edge (1: start, 2: end) as a line in depth: its rate (plan inches per inch of depth, + when it moves
+   * towards the run's end) and where it is at the band's bottom, or null when it does not keep to one line.
+   * @param {1 | 2} k
+   */
+  const line = (k) => {
+    if (!(hi[0] - lo[0] > 1e-9)) return null;
+    const m = (hi[k] - lo[k]) / (hi[0] - lo[0]), at0 = lo[k] - m * lo[0];
+    return at.every((q) => Math.abs(q[k] - (at0 + m * q[0])) < TOLD) ? { m, at0 } : null;
   };
+  // a hip pulls the edge in (the run is widest at the bottom); a valley pushes it out (widest at the top)
+  const ok = (/** @type {number} */ m) => m > 1e-3 && m < 1e3 && (!square || Math.abs(m - 1) < 1e-6);
+  const L = line(1), R = line(2);
+  /** @type {"hip" | "valley" | null} */
+  let left = null;
+  /** @type {"hip" | "valley" | null} */
+  let right = null;
+  let mL = 1, mR = 1;
+  if (L && ok(Math.abs(L.m))) {
+    if (L.m > 0 && Math.abs(L.at0 - s) < TOLD) { left = "hip"; mL = L.m; }
+    else if (L.m < 0 && Math.abs(L.at0 + L.m * band - s) < TOLD) { left = "valley"; mL = -L.m; }
+  }
+  if (R && ok(Math.abs(R.m))) {
+    if (R.m < 0 && Math.abs(R.at0 - e) < TOLD) { right = "hip"; mR = -R.m; }
+    else if (R.m > 0 && Math.abs(R.at0 + R.m * band - e) < TOLD) { right = "valley"; mR = R.m; }
+  }
+  // a rate within float error of 1 is 1, so a square corner's offcut pools with every other square corner's
+  const snap = (/** @type {number} */ m) => (Math.abs(m - 1) < 1e-6 ? 1 : m);
+  return { left, right, mL: snap(mL), mR: snap(mR) };
 }
 
 /**
@@ -450,15 +484,38 @@ export function weighStartsOneByOne(whole, plain, tried, relay) {
 /**
  * Sheathing courses for an outline roof.
  * @param {{ ok: boolean, eaveLine: Pt[], pitch: number, lines: { z0: number, z1: number }[], slopedSqFt: number }} ro outlineRoof result
- * @param {{ sheet?: { width?: number, length?: number, price?: number, blockedJointPrice?: number }, kerf?: number, hipStarts?: boolean, crossBands?: boolean, frame?: { ok: boolean, id?: string, spacing?: number, rafterSize?: string, rafters?: { plane: number, x0: number, y0: number, x1: number, y1: number }[] } | null }} [o]
+ * @param {{ sheet?: { width?: number, length?: number, price?: number, blockedJointPrice?: number }, kerf?: number, hipStarts?: boolean, crossBands?: boolean, angledOffcuts?: boolean, frame?: { ok: boolean, id?: string, spacing?: number, rafterSize?: string, rafters?: { plane: number, x0: number, y0: number, x1: number, y1: number }[] } | null }} [o]
  *   frame: frameOutlineRoof's result for the same outline; with it end joints go on its rafters and courses are staggered
  *   hipStarts: false keeps leftover hip offcuts off other courses' hip ends (default true; they are used only when they save a sheet)
+ *   angledOffcuts: false reuses only the offcuts of hips and valleys off square corners (default true: an angled
+ *   corner's triangle goes to a corner of the same angle, as a square corner's goes to a square one)
  *   crossBands: false reuses a hip offcut only in a course of its own band (default true: a wider course's triangle may be cut down for a narrower one, kept only when it saves a sheet)
  *   sheet.price and sheet.blockedJointPrice (both typed, with the framing): hip starts are kept only when the sheets they
  *   save cost more than the blocking they add under joints with no rafter (a nailer and two blocks each, and the
  *   labour: the blocked-joint price is yours); without both, a start is kept whenever it saves a sheet
  */
 export function sheatheOutlineRoof(ro, o = {}) {
+  const res = sheatheOnce(ro, o);
+  if (!res.ok || !("sheets" in res) || o.angledOffcuts === false || !ro.eaveLine.some((a, i) => { const b = ro.eaveLine[(i + 1) % ro.eaveLine.length]; return a.x !== b.x && a.y !== b.y; })) return res;
+  // an angled corner's triangle placed can still cost a sheet (a shorter run packs worse into sheet lengths), so
+  // the layout with square corners' offcuts only is laid too and the cheaper kept; a tie keeps the square one
+  const sq = sheatheOnce(ro, { ...o, angledOffcuts: false });
+  if (!sq.ok || !("sheets" in sq)) return res;
+  const cost = (/** @type {typeof res.sheets} */ t) => (t.startsWeighed ? t.count * t.startsWeighed.sheetPrice + t.blocks.length * t.startsWeighed.blockedJointPrice : t.count);
+  if (!res.sheets.angledReused || cost(res.sheets) < cost(sq.sheets) - 1e-9) return { ...res, sheets: { ...res.sheets, withoutAngledOffcuts: sq.sheets.count } };
+  const tried = res.sheets.angledReused;
+  return {
+    ...sq,
+    sheets: { ...sq.sheets, withoutAngledOffcuts: sq.sheets.count },
+    notes: sq.notes.map((n) => n.replace(/Offcuts from hips and valleys at angled corners are not reused here \(angledOffcuts: false\), so the count there is an upper bound\./, `Placing ${tried} offcut${tried === 1 ? "" : "s"} cut at angled hips and valleys in corners of the same angle was tried and saves nothing on this roof, so only square corners' offcuts are reused (the count there is an upper bound).`)),
+  };
+}
+
+/**
+ * One layout of the outline roof's sheathing, with or without angled corners' offcuts (o.angledOffcuts).
+ * @param {Parameters<typeof sheatheOutlineRoof>[0]} ro @param {Parameters<typeof sheatheOutlineRoof>[1]} [o]
+ */
+function sheatheOnce(ro, o = {}) {
   if (!ro || !ro.ok) return { ok: false, errors: ["No roof outline to sheathe."] };
   const angled = ro.eaveLine.some((a, i) => { const b = ro.eaveLine[(i + 1) % ro.eaveLine.length]; return a.x !== b.x && a.y !== b.y; });
   const sheet = { ...SHEET, ...(o.sheet || {}) };
@@ -497,7 +554,7 @@ export function sheatheOutlineRoof(ro, o = {}) {
   const breaks = [...new Set([...ro.lines.flatMap((l) => [l.z0 / rise, l.z1 / rise]), ...depths].map((d) => Math.round(d * 1e6) / 1e6))].filter((d) => d > OFF).sort((m, n) => m - n);
   const bandW = sheet.width / k; // plan depth one course covers
   // pass 1: every course's runs and how each end meets the roof
-  /** @type {{ side: number, eaveIn: number, depthIn: number, slopeIn: number, courses: { y: number, width: number, band: number, d0: number, d1: number, runs: { s: number, e: number, left: string | null, right: string | null, fillL: boolean, fillR: boolean, srcL?: number, srcR?: number }[] }[] }[]} */
+  /** @type {{ side: number, eaveIn: number, depthIn: number, slopeIn: number, courses: { y: number, width: number, band: number, d0: number, d1: number, runs: { s: number, e: number, left: string | null, right: string | null, mL: number, mR: number, fillL: boolean, fillR: boolean, srcL?: number, srcR?: number }[] }[] }[]} */
   const draft = [];
   let exact = 0;
   for (let i = 0; i < p.length; i++) {
@@ -509,7 +566,7 @@ export function sheatheOutlineRoof(ro, o = {}) {
       const d0 = c * bandW, d1 = Math.min(depth, (c + 1) * bandW);
       const width = Math.round((d1 - d0) * k * 16) / 16;
       const fc = faces ? faces[i] : null;
-      const runs = (fc ? facePieces(p, i, fc, d0, d1) : coursePieces(p, i, d0, d1, breaks, sec)).map(([s0, e0]) => ({ s: s0, e: e0, ...runEnds(p, i, d0, d1, breaks, s0, e0, sec), fillL: false, fillR: false }));
+      const runs = (fc ? facePieces(p, i, fc, d0, d1) : coursePieces(p, i, d0, d1, breaks, sec)).map(([s0, e0]) => ({ s: s0, e: e0, ...runEnds(p, i, d0, d1, breaks, s0, e0, sec, o.angledOffcuts === false), fillL: false, fillR: false }));
       courses.push({ y: Math.round(d0 * k * 16) / 16, width, band: d1 - d0, d0, d1, runs });
       exact += bandArea(p, i, d0, d1, breaks, sec) * k;
     }
@@ -534,6 +591,11 @@ export function sheatheOutlineRoof(ro, o = {}) {
   /** Rafter stations on side i whose run overlaps the band d0..d1. @param {number} i @param {number} d0 @param {number} d1 */
   const stationsFor = (i, d0, d1) => [...new Set((rafterRuns.get(i) || []).filter((q) => Math.min(q.r1, d1) - Math.max(q.r0, d0) > 1e-3).map((q) => Math.round(q.t * 1e6) / 1e6))].sort((m, n) => m - n);
   const key = (/** @type {number} */ b) => String(Math.round(b * 1e4));
+  // a hip offcut's shape: its band and the rate its corner moves the course's end (legs band x rate along the
+  // course, the course width up the slope); offcuts of one rate are similar whatever the band
+  const tkey = (/** @type {number} */ b, /** @type {number} */ m) => `${key(b)}|${Math.round(m * 1e4)}`;
+  /** The rate as a piece field, only off an angled corner (a square corner's is 1). @param {number} m */
+  const rateOf = (m) => (m === 1 ? {} : { rate: Math.round(m * 1e4) / 1e4 });
   /** A fill's triangle came from a wider course: the band (plan depth along the course) it was cut down from. @param {number | undefined} src @param {number} band */
   const cutFrom = (src, band) => (src != null && key(src) !== key(band) ? { cutFrom: Math.round(src * 16) / 16 } : {});
   // lay every course's runs (with the corner fills assigned so far): a run is laid from its hip end when only
@@ -547,15 +609,15 @@ export function sheatheOutlineRoof(ro, o = {}) {
     const joints = [];
     const ends = [];
     for (const r of c.runs) {
-      const s0 = r.fillL ? r.s + c.band : r.s, e0 = r.fillR ? r.e - c.band : r.e;
+      const s0 = r.fillL ? r.s + c.band * r.mL : r.s, e0 = r.fillR ? r.e - c.band * r.mR : r.e;
       const fromRight = r.right === "hip" && r.left !== "hip";
       const own = e0 - s0 <= 1e-6 ? { pieces: [], joints: [] }
         : st ? layRunOnRafters(s0, e0, sheet.length, fromRight, st, ci % 2 ? sheet.length / 2 : sheet.length, below)
         : { pieces: layRun(s0, e0, sheet.length, fromRight), joints: [] };
-      if (r.fillL) { pieces.push({ x: Math.round(r.s * 16) / 16, length: Math.round(c.band * 16) / 16, offcut: "left", ...(r.left === "hip" ? { hip: true } : {}), ...cutFrom(r.srcL, c.band) }); if (own.pieces.length) joints.push({ t: s0, on: onAt(s0), fill: true }); }
+      if (r.fillL) { pieces.push({ x: Math.round(r.s * 16) / 16, length: Math.round(c.band * r.mL * 16) / 16, offcut: "left", ...(r.left === "hip" ? { hip: true } : {}), ...rateOf(r.mL), ...cutFrom(r.srcL, c.band) }); if (own.pieces.length) joints.push({ t: s0, on: onAt(s0), fill: true }); }
       pieces.push(...own.pieces);
       joints.push(...own.joints);
-      if (r.fillR) { if (own.pieces.length) joints.push({ t: e0, on: onAt(e0), fill: true }); pieces.push({ x: Math.round(e0 * 16) / 16, length: Math.round(c.band * 16) / 16, offcut: "right", ...(r.right === "hip" ? { hip: true } : {}), ...cutFrom(r.srcR, c.band) }); }
+      if (r.fillR) { if (own.pieces.length) joints.push({ t: e0, on: onAt(e0), fill: true }); pieces.push({ x: Math.round(e0 * 16) / 16, length: Math.round(c.band * r.mR * 16) / 16, offcut: "right", ...(r.right === "hip" ? { hip: true } : {}), ...rateOf(r.mR), ...cutFrom(r.srcR, c.band) }); }
       ends.push({ r, first: own.pieces[0], last: own.pieces[own.pieces.length - 1] });
     }
     below = joints.map((j) => j.t);
@@ -565,38 +627,40 @@ export function sheatheOutlineRoof(ro, o = {}) {
   // itself started with a triangle. Pool "R" (right hips' triangles) fills left valleys and starts right hips;
   // pool "L" fills right valleys and starts left hips, band for band.
   const supplyOf = (/** @type {ReturnType<typeof layout>} */ lay) => {
-    /** @type {Map<string, { L: number, R: number, b: number }>} */
+    /** @type {Map<string, { L: number, R: number, b: number, m: number }>} */
     const m = new Map();
+    const at = (/** @type {number} */ b, /** @type {number} */ rate) => { const kk = tkey(b, rate); const v = m.get(kk) || { L: 0, R: 0, b, m: rate }; m.set(kk, v); return v; };
     draft.forEach((pl, pi) => pl.courses.forEach((c, ci) => {
-      const sv = m.get(key(c.band)) || { L: 0, R: 0, b: c.band };
+      at(c.band, 1);
       for (const { r, first, last } of lay[pi][ci].ends) {
-        if (r.left === "hip" && !r.fillL && first && first.length >= c.band - 1e-6) sv.L++;
-        if (r.right === "hip" && !r.fillR && last && last.length >= c.band - 1e-6) sv.R++;
+        if (r.left === "hip" && !r.fillL && first && first.length >= c.band * r.mL - 1e-6) at(c.band, r.mL).L++;
+        if (r.right === "hip" && !r.fillR && last && last.length >= c.band * r.mR - 1e-6) at(c.band, r.mR).R++;
       }
-      m.set(key(c.band), sv);
     }));
     return m;
   };
-  /** @typedef {{ s: number, e: number, left: string | null, right: string | null, fillL: boolean, fillR: boolean, srcL?: number, srcR?: number }} Run */
-  /** Every pool's spare triangles as their bands, narrowest first. @param {ReturnType<typeof supplyOf>} m */
+  /** @typedef {{ s: number, e: number, left: string | null, right: string | null, mL: number, mR: number, fillL: boolean, fillR: boolean, srcL?: number, srcR?: number }} Run */
+  /** @typedef {{ b: number, m: number }} Tri a spare hip offcut: its band and its corner's rate */
+  /** Every pool's spare triangles, narrowest band first. @param {ReturnType<typeof supplyOf>} m */
   const avail = (m) => {
-    /** @type {{ L: number[], R: number[] }} */
+    /** @type {{ L: Tri[], R: Tri[] }} */
     const av = { L: [], R: [] };
-    for (const v of m.values()) for (const pool of /** @type {("L" | "R")[]} */ (["L", "R"])) for (let n = 0; n < v[pool]; n++) av[pool].push(v.b);
-    av.L.sort((m1, n1) => m1 - n1); av.R.sort((m1, n1) => m1 - n1);
+    for (const v of m.values()) for (const pool of /** @type {("L" | "R")[]} */ (["L", "R"])) for (let n = 0; n < v[pool]; n++) av[pool].push({ b: v.b, m: v.m });
+    av.L.sort((m1, n1) => m1.b - n1.b); av.R.sort((m1, n1) => m1.b - n1.b);
     return av;
   };
   /**
    * Take a triangle for a course of band `band` out of `list` (narrowest first): one of the same band, or with
    * `cross` the narrowest one at least that deep, cut down. A triangle cut off at a hip is similar for every band
    * (legs b along the course and b x k up the slope), so a wider one trimmed by one cut parallel to its long edge,
-   * keeping its right-angle corner, is the narrower course's corner exactly. Returns the band it came from, or null.
-   * @param {number[]} list @param {number} band @param {boolean} cross
+   * keeping its right-angle corner, is the narrower course's corner exactly. The same holds at any one corner rate
+   * (legs b x m and b x k), so a triangle serves only a corner of its own rate. Returns the band it came from, or null.
+   * @param {Tri[]} list @param {number} band @param {number} m the corner's rate @param {boolean} cross
    */
-  const take = (list, band, cross) => {
-    const kb = key(band);
-    const at = list.findIndex((b) => key(b) === kb || (cross && b >= band - 1e-6));
-    return at < 0 ? null : list.splice(at, 1)[0];
+  const take = (list, band, m, cross) => {
+    const kb = key(band), km = tkey(0, m);
+    const at = list.findIndex((t) => tkey(0, t.m) === km && (key(t.b) === kb || (cross && t.b >= band - 1e-6)));
+    return at < 0 ? null : list.splice(at, 1)[0].b;
   };
   /** Every run with its course's band, deepest band first (draft order within a band: full bands differ in the last bits). */
   const runsByBand = () => draft.flatMap((pl) => pl.courses.flatMap((c) => c.runs.map((r) => ({ r, band: c.band })))).sort((m1, n1) => Math.round(n1.band * 1e4) - Math.round(m1.band * 1e4));
@@ -619,35 +683,35 @@ export function sheatheOutlineRoof(ro, o = {}) {
     const sv0 = supplyOf(lay);
     const av = avail(sv0);
     for (const { r, band } of runsByBand()) {
-      if (r.left === "valley" && take(av.R, band, cross) != null) r.fillL = true;
-      if (r.right === "valley" && take(av.L, band, cross) != null) r.fillR = true;
+      if (r.left === "valley" && take(av.R, band, r.mL, cross) != null) r.fillL = true;
+      if (r.right === "valley" && take(av.L, band, r.mR, cross) != null) r.fillR = true;
     }
     if (hs) {
       /** The hip ends on `pool`'s side, with whether each gives a triangle of its own. @param {"L" | "R"} pool */
       const hipEnds = (pool) => {
-        /** @type {{ r: Run, flag: "fillL" | "fillR", band: number, donor: boolean }[]} */
+        /** @type {{ r: Run, flag: "fillL" | "fillR", band: number, m: number, donor: boolean }[]} */
         const ends = [];
         draft.forEach((pl, pi) => pl.courses.forEach((c, ci) => {
           for (const { r, first, last } of lay[pi][ci].ends) {
-            if (pool === "R" && r.right === "hip") ends.push({ r, flag: "fillR", band: c.band, donor: !!last && last.length >= c.band - 1e-6 });
-            if (pool === "L" && r.left === "hip") ends.push({ r, flag: "fillL", band: c.band, donor: !!first && first.length >= c.band - 1e-6 });
+            if (pool === "R" && r.right === "hip") ends.push({ r, flag: "fillR", band: c.band, m: r.mR, donor: !!last && last.length >= c.band * r.mR - 1e-6 });
+            if (pool === "L" && r.left === "hip") ends.push({ r, flag: "fillL", band: c.band, m: r.mL, donor: !!first && first.length >= c.band * r.mL - 1e-6 });
           }
         }));
         return ends;
       };
       // the rectangle left once this end takes the triangle must have length
-      const room = (/** @type {{ r: Run, band: number }} */ q) => q.r.e - q.r.s - q.band * (1 + (q.r.fillL ? 1 : 0) + (q.r.fillR ? 1 : 0)) > 1e-6;
+      const room = (/** @type {{ r: Run, band: number, m: number }} */ q) => q.r.e - q.r.s - q.band * (q.m + (q.r.fillL ? q.r.mL : 0) + (q.r.fillR ? q.r.mR : 0)) > 1e-6;
       for (const pool of /** @type {("L" | "R")[]} */ (["L", "R"])) {
         const all = hipEnds(pool);
         for (const kk of sv0.keys()) {
           // same band: first the ends too short to give a triangle, then every other one that can
           // (each of those gives up its own triangle, so at most half the spare ones start)
-          const ends = all.filter((q) => key(q.band) === kk);
-          let spare = av[pool].filter((b) => key(b) === kk).length, used = 0;
+          const ends = all.filter((q) => tkey(q.band, q.m) === kk);
+          let spare = av[pool].filter((t) => tkey(t.b, t.m) === kk).length, used = 0;
           for (const q of ends) if (!q.donor && spare > 0 && room(q) && !barred(q.r, q.flag)) { q.r[q.flag] = true; spare--; used++; }
           let pairs = Math.floor(spare / 2);
           ends.filter((q) => q.donor).forEach((q, n) => { if (n % 2 === 1 && pairs > 0 && room(q) && !barred(q.r, q.flag)) { q.r[q.flag] = true; pairs--; used += 2; } });
-          for (; used > 0; used--) av[pool].splice(av[pool].findIndex((b) => key(b) === kk), 1);
+          for (; used > 0; used--) av[pool].splice(av[pool].findIndex((t) => tkey(t.b, t.m) === kk), 1);
         }
         if (!cross) continue;
         // then a wider course's leftover triangle, cut down, at a narrower course's hip end (the top courses, whose
@@ -655,13 +719,13 @@ export function sheatheOutlineRoof(ro, o = {}) {
         // one that gives one gives it up, so it starts only while its own is still spare
         const open = all.filter((q) => !q.r[q.flag]).sort((m1, n1) => Number(m1.donor) - Number(n1.donor) || n1.band - m1.band);
         for (const q of open) {
-          if (!room(q) || barred(q.r, q.flag) || !av[pool].some((b) => b > q.band + 1e-6)) continue;
+          if (!room(q) || barred(q.r, q.flag) || !av[pool].some((t) => tkey(0, t.m) === tkey(0, q.m) && t.b > q.band + 1e-6)) continue;
           if (q.donor) {
-            const own = av[pool].findIndex((b) => key(b) === key(q.band));
+            const own = av[pool].findIndex((t) => tkey(t.b, t.m) === tkey(q.band, q.m));
             if (own < 0) continue;
             av[pool].splice(own, 1);
           }
-          if (take(av[pool], q.band, true) != null) q.r[q.flag] = true;
+          if (take(av[pool], q.band, q.m, true) != null) q.r[q.flag] = true;
         }
       }
     }
@@ -679,7 +743,7 @@ export function sheatheOutlineRoof(ro, o = {}) {
         // a valley corner takes the other side's hip triangle (by translation), a hip start its own side's (turned)
         for (const [f, side, pool, src] of /** @type {["fillL" | "fillR", "left" | "right", "L" | "R", "srcL" | "srcR"][]} */ (kind === "valley" ? [["fillL", "left", "R", "srcL"], ["fillR", "right", "L", "srcR"]] : [["fillL", "left", "L", "srcL"], ["fillR", "right", "R", "srcR"]])) {
           if (!r[f] || r[side] !== kind) continue;
-          const got = take(left[pool], band, cross);
+          const got = take(left[pool], band, side === "left" ? r.mL : r.mR, cross);
           if (got == null) { r[f] = false; delete r[src]; over = true; } else r[src] = got;
         }
       }
@@ -687,13 +751,14 @@ export function sheatheOutlineRoof(ro, o = {}) {
     }
     // the fills' sources are known now: lay once more so the pieces say which were cut down
     if (cross) lay = layout();
-    let filled = 0, starts = 0, hipOffcuts = 0, cutDown = 0;
+    let filled = 0, starts = 0, hipOffcuts = 0, cutDown = 0, angledReused = 0;
     /** @type {{ r: Run, flag: "fillL" | "fillR" }[]} */
     const startEnds = [];
     for (const v of supply.values()) hipOffcuts += v.L + v.R;
     for (const pl of draft) for (const c of pl.courses) for (const r of c.runs) {
       for (const [f, side, src] of /** @type {["fillL" | "fillR", "left" | "right", "srcL" | "srcR"][]} */ ([["fillL", "left", "srcL"], ["fillR", "right", "srcR"]])) if (r[f]) {
         if (r[side] === "hip") { starts++; startEnds.push({ r, flag: f }); } else filled++;
+        if ((side === "left" ? r.mL : r.mR) !== 1) angledReused++;
         const from = r[src];
         if (from != null && key(from) !== key(c.band)) cutDown++;
       }
@@ -742,7 +807,7 @@ export function sheatheOutlineRoof(ro, o = {}) {
       rows.push({ width: w, strips: res.bars.length, pieces: ps.length, ownSheets: Math.ceil(res.bars.length / Math.max(1, Math.floor((sheet.width + kerf) / (w + kerf)))) });
     }
     const bins = ripStrips(strips, sheet.width, kerf);
-    return { planes, byCourse, covered, onRafters, offRafters, offFills, lined, blocks, pieceCount, rows, bins, count: bins.length, filled, starts, hipOffcuts, cutDown, startEnds, hs, cross };
+    return { planes, byCourse, covered, onRafters, offRafters, offFills, lined, blocks, pieceCount, rows, bins, count: bins.length, filled, starts, hipOffcuts, cutDown, angledReused, startEnds, hs, cross };
   };
   // each way is laid in full and the fewest sheets kept; a tie keeps the simpler one (no cut-down triangles, no starts)
   const cross = o.crossBands !== false;
@@ -768,7 +833,7 @@ export function sheatheOutlineRoof(ro, o = {}) {
   const use = weigh ? weigh.use : counted;
   // the same reuse with only same-band triangles, to say what cutting wider ones down saves
   const sameOnly = triedSame && triedSame.starts && triedSame.count < plainSame.count ? triedSame : plainSame;
-  const { planes, byCourse, covered, onRafters, offRafters, offFills, lined, blocks, pieceCount, rows, bins, count, filled, starts, hipOffcuts, cutDown } = use;
+  const { planes, byCourse, covered, onRafters, offRafters, offFills, lined, blocks, pieceCount, rows, bins, count, filled, starts, hipOffcuts, cutDown, angledReused } = use;
   const ripBins = bins.filter((b) => !(b.length === 1 && b[0] >= sheet.width - EPS));
   /** @type {Map<string, { widths: number[], count: number }>} */
   const pat = new Map();
@@ -779,13 +844,13 @@ export function sheatheOutlineRoof(ro, o = {}) {
   const notes = [
     `Roof sheathing on the all-hip roof from the outline: ${planes.length} planes in ${byCourse.length} courses of ${formatInches(sheet.width)} up the slope from the eave edge, ${pieceCount} pieces cut from ${count} sheets of ${sheet.width} x ${sheet.length} in for ${area.toFixed(0)} sq ft (${count ? (100 * (1 - area / (count * sheetSqFt))).toFixed(1) : "0.0"}% offcut).`,
     `Each piece is the full length its course needs anywhere up that course (a hip shortens a course towards its top), cut ${angled ? "along the hip or valley line in plan on site (45 degrees at a square corner, shallower at an angled one)" : "at 45 degrees in plan on site"}.${fr ? "" : " End joints are not placed on rafters and courses are not staggered."}`,
-    ...(angled ? ["The outline has angled sides: each plane is the face the roof lines close on the inside of its eave side (the same planes the rafters are framed on), and the courses run square to that side. Offcuts from hips and valleys at angled corners are not reused, so the count there is an upper bound."] : []),
+    ...(angled ? [`The outline has angled sides: each plane is the face the roof lines close on the inside of its eave side (the same planes the rafters are framed on), and the courses run square to that side. ${o.angledOffcuts === false ? "Offcuts from hips and valleys at angled corners are not reused here (angledOffcuts: false), so the count there is an upper bound." : `A hip offcut off an angled corner is reused only at a corner of the same angle in a course of its width (or a wider one's, cut down), the only place the same triangle fits face up${angledReused ? `: ${angledReused} of the triangles placed are angled ones` : ": none is placed on this roof"}.`}`] : []),
   ];
   /** @type {number | null} */
   let looseCount = null;
   if (fr) {
     const total = onRafters + offRafters;
-    const loose = sheatheOutlineRoof(ro, { ...o, frame: null });
+    const loose = sheatheOnce(ro, { ...o, frame: null });
     const extra = loose.ok && "sheets" in loose ? count - loose.sheets.count : 0;
     looseCount = loose.ok && "sheets" in loose ? loose.sheets.count : null;
     notes.push(`End joints on the rafters: ${onRafters} of ${total} joint${total === 1 ? "" : "s"} land on a rafter centre, alternate courses up each plane starting with at most half a sheet so joints do not line up${lined ? ` (${lined} still share a rafter with the course below, where a short run leaves no other choice)` : ""}; ${extra > 0 ? `${extra} more sheet${extra === 1 ? "" : "s"} than cutting at sheet lengths regardless of the rafters` : extra < 0 ? `${-extra} fewer sheet${extra === -1 ? "" : "s"} than cutting at sheet lengths regardless of the rafters` : "the same sheet count as cutting at sheet lengths regardless of the rafters"}.${offRafters ? ` ${offRafters} ${offRafters === 1 ? "has" : "have"} no rafter under ${offRafters === 1 ? "it" : "them"}${offFills ? ` (${offFills} behind a corner fill)` : ""}: block ${offRafters === 1 ? "it" : "each"} between the rafters or move ${offRafters === 1 ? "it" : "them"} by hand.` : ""}`);
@@ -795,7 +860,7 @@ export function sheatheOutlineRoof(ro, o = {}) {
     notes.push(`Blocking under the ${blocks.length} end joint${blocks.length === 1 ? "" : "s"} with no rafter${offFills ? ` (${blocks.filter((b) => b.fill).length} behind a corner fill)` : ""}: a ${blockSize} nailer the course wide on edge under each joint, carried on a ${blockSize} block between the rafters at each end (cut the nailer to fit between them), ${blocks.length} nailer${blocks.length === 1 ? "" : "s"} and ${2 * blocks.length} blocks in the lumber order${guessed ? `; ${guessed} bay${guessed === 1 ? " has" : "s have"} a rafter on one side only (a hip or valley closes it), so ${guessed === 1 ? "its blocks are" : "their blocks are"} listed at the rafter spacing less one thickness: cut to fit` : ""}. Check the blocking and nailing against your roof sheathing schedule.`);
   }
   const left = hipOffcuts - filled - starts;
-  if (filled) notes.push(`${filled} valley corner${filled === 1 ? " is" : "s are"} filled with the triangle cut off at a hip in a course of the same width (same shape, face up, no flipping)${starts ? "" : `; ${left} hip offcut${left === 1 ? " is" : "s are"} left over`}.`);
+  if (filled) notes.push(`${filled} valley corner${filled === 1 ? " is" : "s are"} filled with the triangle cut off at a hip in a course of the same width${angled ? ", at a corner of the same angle" : ""} (same shape, face up, no flipping)${starts ? "" : `; ${left} hip offcut${left === 1 ? " is" : "s are"} left over`}.`);
   const addedBlocks = (/** @type {ReturnType<typeof pack>} */ t) => t.blocks.length - plain.blocks.length;
   const blockText = (/** @type {number} */ n) => (n > 0 ? `${n} more joint${n === 1 ? "" : "s"} with no rafter to block` : n < 0 ? `${-n} fewer joint${n === -1 ? "" : "s"} with no rafter to block` : "no more joints with no rafter to block");
   const sheetsText = (/** @type {number} */ n) => `${n} sheet${n === 1 ? "" : "s"}`;
@@ -806,7 +871,7 @@ export function sheatheOutlineRoof(ro, o = {}) {
   if (!filled && !starts) notes.push("Hip offcuts are not reused here (no valley corner of a matching course, and starting hip ends with them saves no sheet), so the sheet count is an upper bound.");
   if (ripBins.length) notes.push(`Courses narrower than a sheet are ripped from ${ripBins.length} sheet${ripBins.length === 1 ? "" : "s"}, strips of different widths sharing a sheet: ${rips.map((r) => `${r.count} sheet${r.count === 1 ? "" : "s"} of ${ripText(r.widths)}`).join(", ")}${unpooled > count ? `; ripping each width from its own sheets would take ${unpooled - count} more` : ""}.`);
   notes.push("Length offcuts and the hip offcuts not placed are not reused, so the count is an upper bound.");
-  return { ok: true, errors: [], sheet: { width: sheet.width, length: sheet.length }, planes, sheets: { count, rows, rips, unpooled, valleyFills: filled, hipStarts: starts, hipOffcuts, cutDown, withoutHipStarts: plain.count, withoutCutDown: sameOnly.count, startsWeighed: weigh ? { sheetPrice: weigh.sheetPrice, blockedJointPrice: weigh.blockedJointPrice, sheetsSaved: plain.count - count, blocksAdded: use.blocks.length - plain.blocks.length, countedSheets: counted.count, countedBlocks: counted.blocks.length, startsDropped: weigh.dropped } : null, joints: fr ? { onRafters, offRafters, offRafterFills: offFills, linedUp: lined, looseSheets: looseCount } : null, blocks, area, coveredSqFt: covered / 144, waste: count ? 1 - area / (count * sheetSqFt) : 0 }, notes };
+  return { ok: true, errors: [], sheet: { width: sheet.width, length: sheet.length }, planes, sheets: { count, rows, rips, unpooled, valleyFills: filled, hipStarts: starts, hipOffcuts, cutDown, angledReused, withoutHipStarts: plain.count, withoutCutDown: sameOnly.count, startsWeighed: weigh ? { sheetPrice: weigh.sheetPrice, blockedJointPrice: weigh.blockedJointPrice, sheetsSaved: plain.count - count, blocksAdded: use.blocks.length - plain.blocks.length, countedSheets: counted.count, countedBlocks: counted.blocks.length, startsDropped: weigh.dropped } : null, joints: fr ? { onRafters, offRafters, offRafterFills: offFills, linedUp: lined, looseSheets: looseCount } : null, blocks, area, coveredSqFt: covered / 144, waste: count ? 1 - area / (count * sheetSqFt) : 0 }, notes };
 }
 
 /**

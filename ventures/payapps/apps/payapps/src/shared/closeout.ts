@@ -310,3 +310,99 @@ export function retainageReleaseEmail(
 
 /** The job page's anchor for its close-out checklist (components/closeout.tsx scrolls to it). */
 export const CLOSEOUT_ANCHOR = "closeout";
+
+/** One close-out document across the company's jobs, for the weekly email (the Worker fills it). */
+export interface CompanyCloseoutInput
+  extends Pick<
+    CloseoutItemFacts,
+    "title" | "dueOn" | "sentOn" | "acceptedOn" | "waivedNote" | "requiredBy"
+  > {
+  projectId: string;
+  projectName: string;
+  projectNumber: string | null;
+  gcName: string;
+}
+
+/** One job's close-out documents past the due date the contractor entered and not sent yet. */
+export interface CloseoutJobOverdue {
+  projectId: string;
+  projectName: string;
+  projectNumber: string | null;
+  gcName: string;
+  /** How many documents on the job are overdue. */
+  overdue: number;
+  /** The document longest past due (first title alphabetically on a tie). */
+  oldest: { title: string; dueOn: string; requiredBy: string | null };
+  /** Calendar days the oldest is past due. */
+  daysOverdue: number;
+  /** Retainage held on the job, from the cash report; 0 when none or not known. */
+  retainageHeldCents: number;
+}
+
+/**
+ * Jobs with close-out documents past the due date entered and not sent (not sent, accepted or
+ * waived), grouped by job, the longest overdue first. A document sent and waiting on the GC is not
+ * the contractor's to chase, so it never counts; nor does one with no due date.
+ */
+export function closeoutOverdueByJob(
+  inputs: readonly CompanyCloseoutInput[],
+  today: string,
+  retainageByJob: ReadonlyMap<string, number> = new Map(),
+): CloseoutJobOverdue[] {
+  const byJob = new Map<string, CloseoutJobOverdue>();
+  for (const i of inputs) {
+    if (closeoutStatus(i, today) !== "overdue" || !i.dueOn) continue;
+    const days = closeoutDaysOverdue(i, today);
+    const oldest = {
+      title: i.title.trim(),
+      dueOn: i.dueOn,
+      requiredBy: i.requiredBy?.trim() || null,
+    };
+    const cur = byJob.get(i.projectId);
+    if (!cur) {
+      byJob.set(i.projectId, {
+        projectId: i.projectId,
+        projectName: i.projectName,
+        projectNumber: i.projectNumber,
+        gcName: i.gcName,
+        overdue: 1,
+        oldest,
+        daysOverdue: days,
+        retainageHeldCents: Math.max(0, retainageByJob.get(i.projectId) ?? 0),
+      });
+      continue;
+    }
+    cur.overdue++;
+    if (
+      days > cur.daysOverdue ||
+      (days === cur.daysOverdue && oldest.title.localeCompare(cur.oldest.title) < 0)
+    ) {
+      cur.oldest = oldest;
+      cur.daysOverdue = days;
+    }
+  }
+  return [...byJob.values()].sort(
+    (a, b) =>
+      b.daysOverdue - a.daysOverdue ||
+      b.overdue - a.overdue ||
+      a.projectName.localeCompare(b.projectName),
+  );
+}
+
+/**
+ * "Clinic TI (#2207, Harbor Builders): 2 close-out documents past due. Longest: As-built drawings
+ * (Spec 01 78 00), due 2026-11-16, 12 days ago. $18,400.00 retainage held on the job."
+ */
+export function closeoutOverdueText(j: CloseoutJobOverdue): string {
+  const job = `${j.projectName.trim()} (${j.projectNumber?.trim() ? `#${j.projectNumber.trim()}, ` : ""}${j.gcName.trim()})`;
+  const count = `${j.overdue} close-out document${j.overdue === 1 ? "" : "s"} past due`;
+  // Overdue means the due date is before today, so it is at least a day ago.
+  const age = j.daysOverdue === 1 ? "yesterday" : `${j.daysOverdue} days ago`;
+  const which = j.overdue === 1 ? "" : "Longest: ";
+  const source = j.oldest.requiredBy ? ` (${j.oldest.requiredBy})` : "";
+  const held =
+    j.retainageHeldCents > 0
+      ? ` ${formatCents(j.retainageHeldCents)} retainage held on the job.`
+      : "";
+  return `${job}: ${count}. ${which}${j.oldest.title}${source}, due ${j.oldest.dueOn}, ${age}.${held}`;
+}

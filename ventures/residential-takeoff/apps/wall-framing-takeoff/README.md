@@ -242,8 +242,18 @@ planes too** (`faceSection` in `outlinesheathing.mjs`): each plane is its traced
 section at plan depth d is where the line d inside its eave side crosses that face, so the
 courses, pieces, joints on rafters and offcut reuse run as on a square outline. A hip or valley
 off a square corner moves a course's end one plan inch per inch of depth, so its offcut is reused
-as before; one off an angled corner does not, and its offcut is not reused (an upper bound, said
-in the notes). The 40 x 24 ft bay house at 6:12 takes 48 sheets of 4 x 8 for 1,236 sq ft. Checks
+as before. One off an angled corner moves it some other rate m (tan 22.5 degrees = 0.414 on a
+bay's front wall), and since 2026-11-28 its offcut is reused too (`runEnds` reads m from the
+section; option `angledOffcuts: false` turns it off): the triangle, legs band x m along the course
+and the course width up the slope, fills a valley or starts a hip **at a corner of the same angle**
+in a course of its width, or of a narrower one cut down, the only places the same triangle fits
+face up. Offcuts pool by band and rate, and the layout with square corners' offcuts only is laid
+too and the cheaper kept, so it never costs a sheet. The 40 x 24 ft bay house at 6:12 with a 12 in
+overhang takes 47 sheets of 4 x 8 for 1,236 sq ft, 48 without (four 17-13/16 in triangles off the
+bay's hips by hand: 48 / 1.118 x 0.4142). Over seeded invented outlines (`node
+angled-offcut-bench.mjs`, `angled-offcut-bench.test.mjs`): 100 bay houses from 3,678 to 3,581
+sheets (2.64% fewer, fewer on 62), 100 clipped-corner outlines from 4,666 to 4,611 (1.18%, fewer on
+44), more on none. No real roof was sheathed this way. Checks
 (`outlinesheathing-angled.test.mjs`): the rectangle, L and Z turned 17, 30 and 45 degrees at three
 pitches sheathe exactly as they do square to the axes, piece for piece, and framed the same joints
 and blocks; on 120 random outlines with clipped corners and 60 random bay houses the planes' areas

@@ -86,7 +86,11 @@ export function LienDeadlinePanel(props: {
           lienResidential: residential,
           lastFurnishedOn: last || null,
           workCompletedOn: keepsCompletion ? completed || null : null,
-          noticeOfCompletionOn: fields?.noticeOfCompletion ? noc || null : null,
+          // A California public job counts its bond dates from a recorded notice of completion (§ 9356(a)).
+          noticeOfCompletionOn:
+            fields?.noticeOfCompletion || (owner === "state_local" && s === "CA")
+              ? noc || null
+              : null,
           publicOwner: owner || null,
           millerTier: owner ? tier || null : null,
         },
@@ -117,6 +121,7 @@ export function LienDeadlinePanel(props: {
           tier: p.millerTier ?? null,
           lastFurnishedOn: p.lastFurnishedOn ?? null,
           acceptedOn: p.workCompletedOn ?? null,
+          completionRecordedOn: p.noticeOfCompletionOn ?? null,
         })
       : null;
   // The next bond date still ahead (else the latest passed one) leads the summary.
@@ -407,6 +412,20 @@ export function LienDeadlinePanel(props: {
                   aria-label="Day the public body accepted the work"
                 />
               </label>
+              {upper === "CA" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Notice of completion, acceptance or cessation recorded on, if one was
+                  </span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={noc}
+                    onChange={(e) => setNoc(e.target.value)}
+                    aria-label="Day the public body recorded a notice of completion"
+                  />
+                </label>
+              )}
             </div>
           )}
           {fields?.completion && (

@@ -30,7 +30,7 @@ test("every page carries the no-warranty clause, sponsor link, opt-out and hones
 });
 
 test("no page sends anything anywhere or loads remote scripts", () => {
-  for (const name of [...PAGES, "calc.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
+  for (const name of [...PAGES, "calc.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
     const src = page(name);
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, name);
     assert.doesNotMatch(src, /<script[^>]+src=["']https?:/, name);
@@ -104,7 +104,8 @@ test("guide tables stack on a phone, every cell labelled with its column header"
     const heads = [...thead.matchAll(/<th role="columnheader" scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1].trim());
     assert.equal(heads.length, (thead.match(/<th /g) || []).length, `${name}: a column header holds markup`);
     const rows = table.split("</thead>")[1].match(/<tr[^>]*>[\s\S]*?<\/tr>/g);
-    assert.ok(rows.length >= 2, name);
+    // A generated bond-state page lists its statute's steps, and Alabama's has one.
+    assert.ok(rows.length >= (/^[a-z-]+-(payment-bond-claims|public-job-lien-on-funds)\.html$/.test(name) && !/^(state|miller-act)-/.test(name) ? 1 : 2), name);
     for (const row of rows) {
       const cells = [...row.matchAll(/<(td|th)([^>]*)>/g)];
       assert.equal(cells.length, heads.length, `${name}: ${row.slice(0, 80)}`);
@@ -351,6 +352,8 @@ const FAQ_PAGES = [
   "es-como-llenar-una-solicitud-de-pago.html",
   // state-forms.mjs: one page per state with statutory waiver forms
   ...["arizona", "california", "florida", "georgia", "massachusetts", "michigan", "mississippi", "missouri", "nevada", "texas", "utah", "wyoming"].map((s) => `${s}-lien-waiver-forms.html`),
+  // bond-states.mjs: one page per state with public job bond claim steps (named in its nav group)
+  ...readdirSync(new URL("./", import.meta.url)).filter((f) => /-payment-bond-claims\.html$|-public-job-lien-on-funds\.html$/.test(f) && f !== "state-payment-bond-claims.html" && f !== "miller-act-payment-bond-claims.html"),
 ];
 
 test("guides with an FAQ keep FAQPage markup that matches visible questions", () => {

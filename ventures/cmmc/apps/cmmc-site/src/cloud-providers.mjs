@@ -288,7 +288,8 @@ ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).jo
   <p>${SHORT_NAME}'s Providers tab sorts each cloud service and IT firm by the same table, quotes the rule's cell, and
   flags a cloud provider holding CUI with no FedRAMP basis on file, a missing service description or CRM, and a
   non-ESP with no reason. "Fill from the matrix" reads the provider's CRM spreadsheet into which requirements it carries
-  or shares, and the Level 2 SSP prints the provider table. It does not decide whether a provider meets FedRAMP
+  or shares (try the same reader free on the <a href="/cmmc-customer-responsibility-matrix">customer responsibility matrix
+  page</a>), and the Level 2 SSP prints the provider table. It does not decide whether a provider meets FedRAMP
   Moderate: the provider's evidence does. See <a href="/what-it-does">what it does</a>.</p>
 </section>
 ${sourcesList(["dfars-7012", "cfr-170-19", "cfr-170", "far-52-204-21", "nist-800-171r2"])}
