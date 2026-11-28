@@ -4,8 +4,8 @@ import {
   type LateInterestTerms,
   lateInterest,
   lateInterestTermsOf,
-  parseRatePct,
   MAX_LATE_INTEREST_SOURCE,
+  parseRatePct,
   presetSource,
   rateLabel,
 } from "./late-interest";
@@ -150,7 +150,7 @@ describe("the 2026-11-28 presets", () => {
     });
   });
 
-  it("New York: 31 days late counts as two months at 1% (\"or fraction of a month\")", () => {
+  it('New York: 31 days late counts as two months at 1% ("or fraction of a month")', () => {
     expect(lateInterest(preset("ny"), "2026-03-08", 1_000_000, [], "2026-04-08")).toEqual({
       interestCents: 20_000,
       daysLate: 31,
@@ -158,18 +158,20 @@ describe("the 2026-11-28 presets", () => {
   });
 
   it("Minnesota: 1.5% a month by the day; Kansas: 18% a year", () => {
-    expect(lateInterest(preset("mn"), "2026-03-01", 1_000_000, [], "2026-03-16")?.interestCents).toBe(
-      7_500,
-    );
-    expect(lateInterest(preset("ks"), "2026-01-01", 1_000_000, [], "2027-01-01")?.interestCents).toBe(
-      180_000,
-    );
+    expect(
+      lateInterest(preset("mn"), "2026-03-01", 1_000_000, [], "2026-03-16")?.interestCents,
+    ).toBe(7_500);
+    expect(
+      lateInterest(preset("ks"), "2026-01-01", 1_000_000, [], "2027-01-01")?.interestCents,
+    ).toBe(180_000);
   });
 
   it("every preset's source fits the job's source field, and keys are unique", () => {
     for (const p of LATE_INTEREST_PRESETS) {
       expect(presetSource(p).length).toBeLessThanOrEqual(MAX_LATE_INTEREST_SOURCE);
     }
-    expect(new Set(LATE_INTEREST_PRESETS.map((p) => p.key)).size).toBe(LATE_INTEREST_PRESETS.length);
+    expect(new Set(LATE_INTEREST_PRESETS.map((p) => p.key)).size).toBe(
+      LATE_INTEREST_PRESETS.length,
+    );
   });
 });
