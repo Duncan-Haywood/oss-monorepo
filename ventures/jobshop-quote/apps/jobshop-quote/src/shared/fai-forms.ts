@@ -18,6 +18,7 @@
 // by its family (AMS 2xxx processes, AMS 4xxx-7xxx materials, MIL-A-8625 anodize, ...) and the words
 // on its line; a person checks it against the drawing.
 
+import { z } from "zod";
 import type { Characteristic } from "./fai-characteristics";
 
 export type Form2Kind = "material" | "special process" | "functional test";
@@ -38,6 +39,23 @@ export interface Form2Row {
   line: number | null;
   /** What still needs a person, e.g. "no specification on the drawing". */
   check: string | null;
+  /**
+   * The quote line's outside-service step(s) this row matches ("Anodize - Acme Plating"), so the
+   * quality person knows which vendor's certificate to attach. Absent when none matches.
+   */
+  outsideService?: string;
+  /**
+   * The Special Process Supplier Code saved on the rate card's outside-service step(s) for this
+   * row (the customer's approval code for that vendor); fills the row's entry until one is typed.
+   */
+  supplierCode?: string;
+}
+
+/** One outside-service step from the rate card: its name, and the vendor and code saved on it. */
+export interface OutsideServiceInput {
+  name: string;
+  vendor?: string | null;
+  supplierCode?: string | null;
 }
 
 export interface Form1Field {
@@ -52,6 +70,11 @@ export interface FormsDraft {
   form2: Form2Row[];
   /** Drawing standards seen (ASME Y14.5, ISO 2768): not Form 2 rows, listed so nothing looks dropped. */
   standards: string[];
+  /**
+   * Outside-service steps on the quote line whose name is no special process PayApps knows
+   * ("Outside grind", "Laser mark"): not made into Form 2 rows, listed so the person decides.
+   */
+  outsideUnplaced: string[];
 }
 
 export interface FormsInput {
@@ -68,6 +91,12 @@ export interface FormsInput {
   poNumber?: string | null;
   /** The quote the PO came from, e.g. "Q-1042", for the "from" column. */
   quoteLabel?: string | null;
+  /**
+   * The RFQ part's finishing steps marked "outside service" on the shop's rate card (anodize,
+   * plating, heat treat sent to a vendor), by their rate-card names, with the vendor and the
+   * customer's approval code where the card has them.
+   */
+  outsideServices?: readonly (string | OutsideServiceInput)[] | null;
 }
 
 const MAX_TEXT = 200_000;
@@ -494,8 +523,10 @@ export function draftForms(input: FormsInput): FormsDraft {
       });
     }
   }
+  const merged = [...rows, ...extra];
+  const outsideUnplaced = placeOutsideServices(merged, input.outsideServices ?? []);
   const order: Form2Kind[] = ["material", "special process", "functional test"];
-  const all = [...rows, ...extra].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  const all = merged.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
   const form2: Form2Row[] = all.slice(0, MAX_ROWS).map((r, i) => ({ ...r, no: i + 1 }));
 
   const fill = (value: string | null | undefined, from: string, blank: string): [string, string] =>
@@ -548,7 +579,163 @@ export function draftForms(input: FormsInput): FormsDraft {
     f("Reviewed By / Date", ["", "signed by the shop"]),
     f("Customer Approval / Date", ["", "signed by the customer, if required"]),
   ];
-  return { form1, form2, standards };
+  return { form1, form2, standards, outsideUnplaced };
+}
+
+/** Most outside-service steps read from one quote line (a real line has a handful). */
+const MAX_OUTSIDE = 40;
+
+/**
+ * Marks each Form 2 process row with the quote line's outside-service step that performs it, and
+ * adds a row (with a check, never a guessed specification) for a step the drawing's text did not
+ * call up: the quote says the part goes out for it, so Form 2 needs its certificate either way, or
+ * the drawing was misread. A step whose name is no known process is returned, not placed.
+ * Mutates `rows`.
+ */
+export function placeOutsideServices(
+  rows: Omit<Form2Row, "no">[],
+  services: readonly (string | OutsideServiceInput)[],
+): string[] {
+  const unplaced: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of services.slice(0, MAX_OUTSIDE)) {
+    const svc = typeof raw === "string" ? { name: raw } : raw;
+    const name = tidy(svc.name ?? "").slice(0, 120);
+    const vendor = tidy(svc.vendor ?? "").slice(0, 120);
+    const code = tidy(svc.supplierCode ?? "").slice(0, MAX_FORM2_FIELD);
+    // "Anodize - Acme Plating": the step as the quote names it, with its vendor when the card has one.
+    const label = vendor ? `${name} - ${vendor}` : name;
+    const lower = label.toLowerCase();
+    if (!name || seen.has(lower)) continue;
+    seen.add(lower);
+    const addCode = (r: Omit<Form2Row, "no">) => {
+      if (!code) return;
+      const have = r.supplierCode ? r.supplierCode.split("; ") : [];
+      if (!have.includes(code)) {
+        r.supplierCode = [...have, code].join("; ").slice(0, MAX_FORM2_FIELD);
+      }
+    };
+    const proc = allMatches(PROCESSES, name)[0] ?? null;
+    const test = proc ? null : firstMatch(TESTS, name);
+    const known = proc ?? test;
+    const target = (known ?? name).toLowerCase();
+    // "Plate" on the rate card covers a drawing's "Zinc plate"; "Anodize" covers "Hard anodize".
+    const covers = (rowName: string) => {
+      const r = rowName.toLowerCase();
+      return r === target || (known !== null && r.endsWith(` ${target}`));
+    };
+    const hits = rows.filter((r) => r.kind !== "material" && covers(r.name));
+    if (hits.length) {
+      for (const r of hits) {
+        r.outsideService = r.outsideService ? `${r.outsideService}; ${label}` : label;
+        if (r.kind === "special process") addCode(r);
+      }
+      continue;
+    }
+    if (!known || known === "Plate") {
+      unplaced.push(label);
+      continue;
+    }
+    const row: Omit<Form2Row, "no"> = {
+      kind: test ? "functional test" : "special process",
+      name: known,
+      spec: null,
+      code: null,
+      source: `Outside service on the quote: ${label}`,
+      line: null,
+      check:
+        "on the quote as an outside service but not read from the drawing's text: find its call-up on the drawing or the PO and enter the specification, or take it off the quote",
+      outsideService: label,
+    };
+    if (row.kind === "special process") addCode(row);
+    rows.push(row);
+  }
+  return unplaced;
+}
+
+/**
+ * The entries with each special process row's rate-card supplier code filled in where none was
+ * typed (a typed code, even a different one, wins: the customer may approve the vendor under
+ * another code). Used for the screen and the CSV, so a code saved once on the rate card fills every
+ * first article that sends the part to that vendor.
+ */
+export function withRateCardCodes(
+  form2: readonly Form2Row[],
+  entries: Record<string, Form2Entry>,
+): Record<string, Form2Entry> {
+  const out: Record<string, Form2Entry> = { ...entries };
+  for (const r of form2) {
+    if (r.kind !== "special process" || !r.supplierCode) continue;
+    const k = form2Key(r);
+    if (out[k]?.supplierCode?.trim()) continue;
+    out[k] = { ...out[k], supplierCode: r.supplierCode };
+  }
+  return out;
+}
+
+// ---- What the quality person enters per Form 2 row (saved per drawing file) ----
+
+export const MAX_FORM2_FIELD = 120;
+const field = z.string().trim().max(MAX_FORM2_FIELD).optional();
+
+/** Form 2's columns no record can fill: entered on the first article screen. */
+export const form2EntrySchema = z
+  .object({
+    /** Special Process Supplier Code (the customer's approval code for the vendor). */
+    supplierCode: field,
+    /** Customer Approval Verification: "Yes", "No", "N/A", or a note. */
+    approval: field,
+    /** Certificate of Conformance Number (the mill certificate or the vendor's cert). */
+    certNumber: field,
+    /** Functional tests: Functional Test Procedure Number. */
+    procedure: field,
+    /** Functional tests: Acceptance Report Number. */
+    report: field,
+  })
+  .strict();
+export type Form2Entry = z.infer<typeof form2EntrySchema>;
+export const FORM2_ENTRY_FIELDS = [
+  "supplierCode",
+  "approval",
+  "certNumber",
+  "procedure",
+  "report",
+] as const;
+
+/**
+ * A row's key for its saved entry: kind, name and specification, not its number, so an entry stays
+ * on its row when a row above it comes or goes (a finish added to the quote, a re-read drawing).
+ */
+export function form2Key(r: Pick<Form2Row, "kind" | "name" | "spec">): string {
+  return `${r.kind}|${r.name.toLowerCase()}|${(r.spec ?? "").toLowerCase()}`;
+}
+
+export const form2SaveSchema = z
+  .object({
+    entries: z
+      .record(z.string().min(1).max(400), form2EntrySchema)
+      .refine((e) => Object.keys(e).length <= MAX_ROWS, { message: "Too many rows." }),
+  })
+  .strict();
+export type Form2SaveInput = z.infer<typeof form2SaveSchema>;
+
+/** The entries kept for a save: only rows the draft has, trimmed, empty fields and rows dropped. */
+export function keepForm2Entries(
+  form2: readonly Form2Row[],
+  input: Record<string, Form2Entry>,
+): Record<string, Form2Entry> {
+  const known = new Set(form2.map(form2Key));
+  const out: Record<string, Form2Entry> = {};
+  for (const [key, e] of Object.entries(input)) {
+    if (!known.has(key)) continue;
+    const kept: Form2Entry = {};
+    for (const k of FORM2_ENTRY_FIELDS) {
+      const v = e[k]?.trim();
+      if (v) kept[k] = v;
+    }
+    if (Object.keys(kept).length) out[key] = kept;
+  }
+  return out;
 }
 
 function cell(v: string | number | null): string {
@@ -570,6 +757,7 @@ export const FORM2_COLUMNS = [
   "From",
   "Drawing Text Line",
   "Check",
+  "Outside Service on the Quote",
 ] as const;
 
 export const FORM2_TEST_COLUMNS = [
@@ -580,6 +768,7 @@ export const FORM2_TEST_COLUMNS = [
   "From",
   "Drawing Text Line",
   "Check",
+  "Outside Service on the Quote",
 ] as const;
 
 /** Forms 1 and 2 as one CSV: Form 1's fields as rows, then Form 2's material and process table, then its functional tests. */
@@ -587,6 +776,7 @@ export function formsCsv(
   d: FormsDraft,
   fileName: string,
   characteristics?: Characteristic[],
+  entries: Record<string, Form2Entry> = {},
 ): string {
   const out: string[] = [];
   const row = (cells: (string | number | null)[]) => out.push(cells.map(cell).join(","));
@@ -613,18 +803,20 @@ export function formsCsv(
   const procs = d.form2.filter((r) => r.kind !== "functional test");
   if (!procs.length) row(["", "None read from the drawing's text: list them from the drawing"]);
   for (const r of procs) {
+    const e = entries[form2Key(r)] ?? {};
     row([
       r.no,
       r.name,
       r.spec,
       r.code,
-      "",
-      "",
-      "",
+      e.supplierCode ?? "",
+      e.approval ?? "",
+      e.certNumber ?? "",
       r.kind === "material" ? "Material" : "Special process",
       r.source,
       r.line,
       r.check,
+      r.outsideService ?? "",
     ]);
   }
   out.push("");
@@ -632,10 +824,29 @@ export function formsCsv(
   row([...FORM2_TEST_COLUMNS]);
   const tests = d.form2.filter((r) => r.kind === "functional test");
   if (!tests.length) row(["", "None read from the drawing's text"]);
-  for (const r of tests) row([r.no, r.name, r.spec, "", r.source, r.line, r.check]);
+  for (const r of tests) {
+    const e = entries[form2Key(r)] ?? {};
+    row([
+      r.no,
+      r.name,
+      e.procedure ?? r.spec,
+      e.report ?? "",
+      r.source,
+      r.line,
+      r.check,
+      r.outsideService ?? "",
+    ]);
+  }
   if (d.standards.length) {
     out.push("");
     row(["Drawing standards (not Form 2 rows)", d.standards.join("; ")]);
+  }
+  if (d.outsideUnplaced?.length) {
+    out.push("");
+    row([
+      "Outside services on the quote not placed on Form 2 (add any that is a special process)",
+      d.outsideUnplaced.join("; "),
+    ]);
   }
   return `${out.join("\r\n")}\r\n`;
 }

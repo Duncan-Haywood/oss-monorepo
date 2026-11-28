@@ -273,7 +273,7 @@ set of systems for that reason; the <a href="/what-it-does">workspace</a> record
   <li><strong>FCI only:</strong> meet the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> and affirm every year.</li>
   <li><strong>Any CUI:</strong> scope the systems it touches, work through the <a href="/cmmc-level-2-requirements">110
   NIST SP 800-171 requirements</a>, and get a score with the <a href="/sprs-score-calculator">SPRS score calculator</a>.
-  Which clause on the order asks for what is on <a href="/dfars-cybersecurity-clauses">DFARS cybersecurity clauses explained</a>.</li>
+  Which clause on the order asks for what is on <a href="/dfars-cybersecurity-clauses">DFARS cybersecurity clauses explained</a>. Cloud email, file storage and the IT company: <a href="/cmmc-cloud-service-providers">do you need GCC High?</a></li>
   <li><strong>Sending it on:</strong> if a heat treater, plater or inspection lab gets the drawing from you, the same sorting
   decides the level you flow down.</li>
 </ol>

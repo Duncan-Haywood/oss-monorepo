@@ -12,12 +12,15 @@ import {
   flFirstFurnishedSchema,
   flNoticeDeliveredSchema,
   flNoticeSendSchema,
+  millerNoticeDeliveredSchema,
   millerNoticePdfSchema,
+  millerNoticeSendSchema,
   noticePdfSchema,
   openingSchema,
   procoreSsovSchema,
   projectSchema,
   sovLineSchema,
+  txAffidavitFilingSchema,
   txNoticeSendSchema,
   txProjectKindSchema,
   txRetainageDatesSchema,
@@ -28,6 +31,7 @@ import type {
   CaNoticeSendDto,
   ChangeOrderDto,
   FlNoticeSendDto,
+  MillerNoticeSendDto,
   ProjectDetailDto,
   SovLineDto,
   TxNoticeSendDto,
@@ -93,7 +97,13 @@ import {
   setFlNoticeDelivered,
 } from "../../services/payapps/fl-notices";
 import { jobHistoryCsv, listJobEvents, recordJobEvents } from "../../services/payapps/job-history";
-import { millerNoticeOverview, renderMillerNotice } from "../../services/payapps/miller-notice";
+import {
+  deleteMillerNoticeSend,
+  millerNoticeOverview,
+  recordMillerNoticeSend,
+  renderMillerNotice,
+  setMillerNoticeDelivered,
+} from "../../services/payapps/miller-notice";
 import {
   addNoticeFile,
   deleteNoticeFile,
@@ -138,6 +148,7 @@ import { certifiedPayrollHours } from "../../services/payapps/timesheets";
 import {
   deleteTxNoticeSend,
   recordTxNoticeSend,
+  setTxAffidavitFiling,
   setTxProjectKind,
   setTxRetainageDates,
 } from "../../services/payapps/tx-notices";
@@ -559,6 +570,82 @@ routes.post(
   },
 );
 
+// Miller Act 90-day notices sent to the prime: each recorded with how it went, and its delivery
+// date once the receipt is back (Crew and up; editors record).
+const millerNoticeData = (s: {
+  method: MillerNoticeSendDto["method"];
+  sentOn: string;
+  deliveredOn: string | null;
+  tracking: string | null;
+  amountClaimedCents: number | null;
+}): JobEventData => ({
+  millerMethod: s.method,
+  date: s.sentOn,
+  deliveredOn: s.deliveredOn,
+  tracking: s.tracking,
+  ...(s.amountClaimedCents !== null ? { amountCents: s.amountClaimedCents } : {}),
+});
+
+routes.post(
+  "/:projectId/notices/miller/sends",
+  editor,
+  validate("json", millerNoticeSendSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const { send, isSample } = await recordMillerNoticeSend(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.var.tenant.userId,
+      c.req.valid("json"),
+    );
+    await log(c, { id: projectId, isSample }, [
+      { action: "miller_notice_recorded", subjectId: send.id, data: millerNoticeData(send) },
+    ]);
+    return c.json(send, 201);
+  },
+);
+
+routes.patch(
+  "/:projectId/notices/miller/sends/:sendId",
+  editor,
+  validate("json", millerNoticeDeliveredSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const { send, isSample, changed } = await setMillerNoticeDelivered(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.req.param("sendId"),
+      c.req.valid("json").deliveredOn,
+    );
+    if (changed) {
+      await log(c, { id: projectId, isSample }, [
+        {
+          action: "miller_notice_delivered_set",
+          subjectId: send.id,
+          data: millerNoticeData(send),
+        },
+      ]);
+    }
+    return c.json(send);
+  },
+);
+
+routes.delete("/:projectId/notices/miller/sends/:sendId", editor, async (c) => {
+  const projectId = c.req.param("projectId");
+  const { send, isSample } = await deleteMillerNoticeSend(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    projectId,
+    c.req.param("sendId"),
+  );
+  await log(c, { id: projectId, isSample }, [
+    { action: "miller_notice_deleted", subjectId: send.id, data: millerNoticeData(send) },
+  ]);
+  return c.json({ ok: true });
+});
+
 // California preliminary notices given: the first-furnished date, each notice recorded as given,
 // and its § 8118 proof of notice declaration (Crew and up; editors record, anyone prints).
 routes.put(
@@ -773,6 +860,30 @@ routes.put(
       originalEndedOn: r.txOriginalEndedOn,
       originalEndedHow: r.txOriginalEndedHow,
     });
+  },
+);
+
+routes.put(
+  "/:projectId/notices/tx/affidavit-filing",
+  editor,
+  validate("json", txAffidavitFilingSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const r = await setTxAffidavitFiling(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.req.valid("json"),
+    );
+    if (r.changed) {
+      await log(c, { id: projectId, isSample: r.isSample }, [
+        {
+          action: "tx_affidavit_filing_set",
+          data: { date: r.txAffidavitFiledOn, txAffidavitRecording: r.txAffidavitRecording },
+        },
+      ]);
+    }
+    return c.json({ filedOn: r.txAffidavitFiledOn, recording: r.txAffidavitRecording });
   },
 );
 

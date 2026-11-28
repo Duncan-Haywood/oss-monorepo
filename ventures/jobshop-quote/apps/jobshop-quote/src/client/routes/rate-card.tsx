@@ -1853,7 +1853,16 @@ function FinishingCard({
   rows: FinishingOpDto[];
   admin: boolean;
 }) {
-  const blank = { name: "", perPart: "", lot: "", outside: true, lead: "" };
+  const blank = {
+    name: "",
+    perPart: "",
+    lot: "",
+    outside: true,
+    lead: "",
+    vendor: "",
+    code: "",
+  };
+  const [editing, setEditing] = useState<string | null>(null);
   const [f, setF] = useState(blank);
   const add = useSave(
     orgId,
@@ -1865,6 +1874,8 @@ function FinishingCard({
           perPartCents: toCents(f.perPart) ?? 0,
           lotChargeCents: toCents(f.lot) ?? 0,
           outsideService: f.outside,
+          vendor: f.outside && f.vendor.trim() ? f.vendor.trim() : null,
+          supplierCode: f.outside && f.code.trim() ? f.code.trim() : null,
           leadDays: f.lead ? Number(f.lead) : null,
         },
       }),
@@ -1884,25 +1895,51 @@ function FinishingCard({
         </thead>
         <tbody>
           {rows.map((o) => (
-            <tr
-              key={o.id}
-              className={
-                o.active ? "border-t border-stone-100" : "border-t border-stone-100 text-stone-400"
-              }
-            >
-              <td className="py-1">
-                {o.name} {!o.active && <Badge>retired</Badge>}
-              </td>
-              <td className="text-right">{money(o.perPartCents)}</td>
-              <td className="text-right">{money(o.lotChargeCents)}</td>
-              <td>
-                {o.outsideService ? "outside" : "in-house"}
-                {o.leadDays != null ? `, ${o.leadDays} d` : ""}
-              </td>
-              <td className="text-right">
-                {admin && o.active && <RetireButton orgId={orgId} kind="finishing-ops" id={o.id} />}
-              </td>
-            </tr>
+            <Fragment key={o.id}>
+              <tr
+                className={
+                  o.active
+                    ? "border-t border-stone-100"
+                    : "border-t border-stone-100 text-stone-400"
+                }
+              >
+                <td className="py-1">
+                  {o.name} {!o.active && <Badge>retired</Badge>}
+                  {o.outsideService && (o.vendor || o.supplierCode) && (
+                    <div className="text-xs text-stone-600">
+                      {o.vendor ?? "vendor not named"}
+                      {o.supplierCode ? `, supplier code ${o.supplierCode}` : ""}
+                    </div>
+                  )}
+                </td>
+                <td className="text-right">{money(o.perPartCents)}</td>
+                <td className="text-right">{money(o.lotChargeCents)}</td>
+                <td>
+                  {o.outsideService ? "outside" : "in-house"}
+                  {o.leadDays != null ? `, ${o.leadDays} d` : ""}
+                </td>
+                <td className="text-right whitespace-nowrap">
+                  {admin && o.active && o.outsideService && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setEditing(editing === o.id ? null : o.id)}
+                    >
+                      Vendor
+                    </Button>
+                  )}{" "}
+                  {admin && o.active && (
+                    <RetireButton orgId={orgId} kind="finishing-ops" id={o.id} />
+                  )}
+                </td>
+              </tr>
+              {editing === o.id && (
+                <tr>
+                  <td colSpan={5} className="pb-2">
+                    <VendorForm orgId={orgId} op={o} onDone={() => setEditing(null)} />
+                  </td>
+                </tr>
+              )}
+            </Fragment>
           ))}
         </tbody>
       </table>
@@ -1949,9 +1986,93 @@ function FinishingCard({
           <Button type="submit" disabled={add.isPending}>
             Add finish
           </Button>
+          {f.outside && (
+            <>
+              <Field label="Vendor" hint="Who does it, e.g. Acme Plating">
+                <Input
+                  maxLength={120}
+                  value={f.vendor}
+                  onChange={(e) => setF({ ...f, vendor: e.target.value })}
+                />
+              </Field>
+              <Field
+                label="Supplier code"
+                hint="The customer's approval code for this vendor (AS9102 Form 2)"
+              >
+                <Input
+                  maxLength={120}
+                  value={f.code}
+                  onChange={(e) => setF({ ...f, code: e.target.value })}
+                />
+              </Field>
+            </>
+          )}
         </form>
       )}
       <ErrorText error={add.error} />
+      <p className="mt-2 text-xs text-stone-600">
+        An outside service&apos;s vendor and supplier code go on the first article&apos;s Form 2 row
+        for that process, so the code is typed once here, not on every report. A code typed on a
+        report wins over this one.
+      </p>
     </Card>
+  );
+}
+
+/** An outside service's vendor and the customer's approval code for it, edited in place. */
+function VendorForm({
+  orgId,
+  op,
+  onDone,
+}: {
+  orgId: string;
+  op: FinishingOpDto;
+  onDone: () => void;
+}) {
+  const [v, setV] = useState({ vendor: op.vendor ?? "", code: op.supplierCode ?? "" });
+  const save = useSave(
+    orgId,
+    () =>
+      api(orgApi(orgId, `/rate-card/finishing-ops/${op.id}`), {
+        method: "PATCH",
+        body: {
+          vendor: v.vendor.trim() || null,
+          supplierCode: v.code.trim() || null,
+        },
+      }),
+    onDone,
+  );
+  return (
+    <form
+      className="grid items-end gap-2 md:grid-cols-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate(undefined);
+      }}
+    >
+      <Field label={`Vendor for ${op.name}`}>
+        <Input
+          maxLength={120}
+          value={v.vendor}
+          onChange={(e) => setV({ ...v, vendor: e.target.value })}
+        />
+      </Field>
+      <Field label="Supplier code" hint="The customer's approval code for this vendor">
+        <Input
+          maxLength={120}
+          value={v.code}
+          onChange={(e) => setV({ ...v, code: e.target.value })}
+        />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={save.isPending}>
+          Save vendor
+        </Button>
+        <Button variant="secondary" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+      <ErrorText error={save.error} />
+    </form>
   );
 }

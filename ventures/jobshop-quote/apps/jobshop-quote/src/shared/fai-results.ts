@@ -251,6 +251,11 @@ export interface FaiSheetDto {
    * balloon on the ballooned drawing and a zone. The others are ballooned by hand.
    */
   addedFound: string[];
+  /**
+   * Rows (drafted or added) whose text was not found but whose typed Zone is on the drawing
+   * border's grid: their balloon is drawn in that zone, to be checked by eye.
+   */
+  byZone?: string[];
   partNumber: string | null;
   revision: string | null;
   general: string[];

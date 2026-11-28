@@ -43,6 +43,41 @@ export const HEADER_NAV = [
   { path: "/faq", label: "FAQ" },
 ];
 
+/** Header cells that turn a table into a stacked one on a phone. Three-column tables stay tables: the
+ * sales-tax table's question headers, repeated on every one of its 31 rows, made it 6,400 px tall. */
+export const STACK_MIN_COLUMNS = 4;
+
+/**
+ * Every <table> with a <thead> of STACK_MIN_COLUMNS or more columns gets class="table-stack" and a
+ * data-label (its column's header text, already escaped) on each body cell, so site.css can lay each
+ * row out as a card on a phone: the first cell as its title, then "label ... figure" lines. Done once
+ * here for every page rather than by hand in each guide (the app's .table-stack, made automatic).
+ * Tables without a header row (the label/figure "worked" tables) are left alone: they fit already.
+ * Header text is used as-is (already escaped); a header holding markup leaves its table unstacked.
+ */
+export function stackTables(html) {
+  return html.replace(/<table>([\s\S]*?)<\/table>/g, (whole, inner) => {
+    const head = inner.match(/<thead>([\s\S]*?)<\/thead>/);
+    if (!head) return whole;
+    const labels = [...head[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
+      m[1].replace(/\s+/g, " ").trim(),
+    );
+    // A header with markup in it leaves the table as it is rather than being stripped into a label.
+    if (labels.length < STACK_MIN_COLUMNS || labels.some((l) => l.includes("<"))) return whole;
+    const body = inner.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, (row, offset) => {
+      if (offset >= head.index && offset < head.index + head[0].length) return row;
+      let i = 0;
+      return row.replace(/<(td|th)\b([^>]*)>/g, (cell, tag, attrs) => {
+        const label = labels[i++];
+        return i === 1 || !label || /data-label=/.test(attrs)
+          ? cell
+          : `<${tag}${attrs} data-label="${label}">`;
+      });
+    });
+    return `<table class="table-stack">${body}</table>`;
+  });
+}
+
 /** JSON-LD inside <script type="application/ld+json">: escape "<" so the data can't close the tag. */
 const jsonLdTag = (data) =>
   `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
@@ -98,7 +133,7 @@ ${ld}
   </div>
 </header>
 <main id="main">
-${page.body}
+${stackTables(page.body)}
 </main>
 <footer class="site-footer">
   <div class="wrap footer-grid">

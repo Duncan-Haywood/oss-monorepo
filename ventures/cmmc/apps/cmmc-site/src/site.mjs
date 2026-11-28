@@ -22,6 +22,15 @@ export const JOBSHOP = {
     "Turn an RFQ package (drawings, quantities, material) into a priced quote you check before it goes out.",
 };
 
+/**
+ * The free machine-shop guides on the same domain (ventures/machine-shop-guides): the front door both products share.
+ * Guide topics live on one of the two sites, never both (docs/reports/2026-11-28-cmmc-front-door-duplicates.md).
+ */
+export const GUIDES = {
+  name: "Machine shop guides",
+  url: "https://marisstella.app/machine-shop-guides/",
+};
+
 /** Date the CMMC phase status and the competitor prices were last re-verified. */
 export const STATUS_CHECKED = "2026-11-24";
 
@@ -78,19 +87,19 @@ export const SOURCES = [
     checked: STATUS_CHECKED,
   },
   {
-    id: "cfr-170-19",
-    title: "32 CFR 170.19, CMMC scoping (table 4, external service providers)",
-    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.19",
-    publisher: "eCFR",
-    checked: "2026-11-26",
-    note: "Read in full from the eCFR versioner API (amended 16 Dec 2024).",
-  },
-  {
     id: "cfr-170-21",
     title: "32 CFR 170.21, Plan of Action and Milestones requirements",
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.21",
     publisher: "eCFR",
     checked: STATUS_CHECKED,
+  },
+  {
+    id: "cfr-170-19",
+    title: "32 CFR 170.19, CMMC scoping",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.19",
+    publisher: "eCFR",
+    checked: "2026-11-26",
+    note: "Table 4 to (c)(2)(i), external service provider scoping, and (c)(2)(ii), the SSP, service description and CRM; read in full from the eCFR versioner API, 26 Nov 2026 (apps/cmmc/docs/SOURCES.md).",
   },
   {
     id: "far-52-204-21",

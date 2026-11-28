@@ -110,6 +110,7 @@ export function toCashInput(
             contractEndedOn: p.txContractEndedOn ?? null,
             originalEndedOn: p.txOriginalEndedOn ?? null,
             originalEndedHow: p.txOriginalEndedHow ?? null,
+            affidavitFiledOn: p.txAffidavitFiledOn ?? null,
           },
         }
       : null,

@@ -22,7 +22,7 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the thirty-six states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the thirty-seven states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
@@ -35,6 +35,7 @@ describe("state bond claims", () => {
       "IA",
       "ID",
       "KS",
+      "KY",
       "LA",
       "MA",
       "MD",
@@ -343,6 +344,52 @@ describe("state bond claims", () => {
     expect(dc.notes.join(" ")).toMatch(/over \$25,000/);
     // The usual caution for a claimant further down the chain still applies here.
     expect(checked("DC", "remote").notes[0]).toMatch(/further down the chain/);
+  });
+
+  it("Kentucky: a lien on public funds, the statement 60 days after the month of the last day; the suit waits on the filing day", () => {
+    const ky = checked("KY", "second");
+    // Last day 10 July 2026: the month ends 31 July, + 60 days = Tuesday 29 September 2026.
+    expect(dueOf(ky, "KRS 376.230")).toBe("2026-09-29");
+    expect(ky.dated.map((s) => s.citation)).toEqual(["KRS 376.230"]);
+    // The delivery and the suit count from the filing, which PayApps does not know.
+    expect(ky.steps.map((s) => [s.citation, s.waitsFor])).toEqual([
+      ["KRS 376.230", null],
+      ["KRS 376.240", "the day you file the lien statement with the county clerk"],
+      ["KRS 376.260(1)", "the day you file the lien statement with the county clerk"],
+    ]);
+    // Everyone files, a first-tier sub included.
+    expect(checked("KY", "first").steps).toHaveLength(3);
+    // A last day in March: 31 March + 60 = Saturday 30 May 2026, so act by Friday 29 May.
+    const march = stateBondClaim("KY", {
+      tier: "first",
+      lastFurnishedOn: "2026-03-02",
+      acceptedOn: null,
+    });
+    if (march?.kind !== "checked") throw new Error("expected KY");
+    expect(march.steps[0]?.statutoryOn).toBe("2026-05-30");
+    expect(march.steps[0]?.dueOn).toBe("2026-05-29");
+    expect(STATE_BOND_RULES.KY?.remedy).toBe("lien on public funds");
+    expect(ky.notes.join(" ")).toMatch(/45A\.190/);
+    // The reminder names the lien, not a bond, and does not say public work cannot be liened.
+    const t =
+      stateBondText(
+        ky,
+        { outstandingCents: 1_000_000, retainageHeldCents: 0 },
+        "2026-09-20",
+        "second",
+      ) ?? "";
+    expect(t).toMatch(/^Kentucky lien on public funds in 9 days: File a lien statement/);
+    expect(t).not.toMatch(/no lien on public work/);
+    expect(t).toMatch(/§ 376\.210\(3\)/);
+    const passed =
+      stateBondText(
+        ky,
+        { outstandingCents: 1_000_000, retainageHeldCents: 0 },
+        "2026-10-05",
+        "second",
+      ) ?? "";
+    expect(passed).toMatch(/^Kentucky lien on public funds step passed on 2026-09-29/);
+    expect(passed).toContain("what is left on the lien.");
   });
 
   it("Alaska: 90-day notice by registered mail for a sub's sub; the suit waits on final settlement", () => {

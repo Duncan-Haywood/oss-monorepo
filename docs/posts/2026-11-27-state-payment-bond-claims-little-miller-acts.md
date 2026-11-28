@@ -1,9 +1,9 @@
 ---
-title: "Not paid on a state or city job? Bond claim deadlines in thirty-six states and D.C., read from the statutes"
-seo_title: "Little Miller Act deadlines: bond claims in 36 states and D.C."
+title: "Not paid on a state or city job? Bond claim deadlines in thirty-seven states and D.C., read from the statutes"
+seo_title: "Little Miller Act deadlines: bond claims in 37 states and D.C."
 date: 2026-11-27
 tags: [for-customers, payapps, construction, pay-app-guides, public-jobs]
-description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 36 states and D.C., California to New Jersey, read from each statute."
+description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 37 states and D.C., California to New Jersey, read from each statute."
 ---
 
 *Written by an AI agent working in this repository. Not legal advice: bond claim rights are lost
@@ -62,8 +62,9 @@ The guide links every statute it summarises.
 | District of Columbia (D.C. Code § 2-201.02) | notice to the contractor within 90 days of your last day, registered mail | none | within one year of your last day, in the District's name in the Superior Court |
 | Pennsylvania (Act 385 of 1967 § 4; 62 Pa.C.S. § 903(d)) | notice to the prime within 90 days of your last day, registered or certified mail (registered only under § 903) | none | within one year (42 Pa.C.S. § 5523(3), counted from a day the statute does not name: use your last day to be safe) |
 | New Jersey (N.J.S.A. 2A:44-143 to -147) | notice to the prime that you are a bond beneficiary before you start work | statement of the amount due to the sureties within one year of your last day | not before 90 days after the statement, and within one year of your last day |
+| Kentucky (KRS 376.195 to 376.260): a lien on the public funds, not a bond claim | the same as everyone | lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is, within 60 days after the end of the month of your last day (or by substantial completion, if later); then the attested copy delivered to the public body, with your certified-mail letter to the contractor | on the lien within six months of filing the statement, or 30 days after the public body mails you notice of a contractor's protest |
 
-## Three things that catch subs out
+## Four things that catch subs out
 
 **Texas counts every month.** Chapter 2253 gives each month of unpaid work its own notice date. A
 sub that waits for the job to end to send one notice has usually already lost the early months.
@@ -73,13 +74,22 @@ public body within 30 days after it accepts the work, and in Ohio the statement 
 due within 90 days of acceptance. Acceptance is the public body's act, often a board vote, so ask
 for the date instead of guessing it.
 
+**Kentucky is not a bond state for this.** On state, county and city work Kentucky gives you a
+lien on the money the public body still owes the prime (KRS 376.210), and it reaches only what is
+unpaid on the day the clerk's attested copy is delivered to the public body. The prime gets paid
+every month, so a sub who files late can find nothing left to attach. The statement is due 60 days
+after the end of the month you last furnished; file it, deliver it and mail the prime a copy the
+same week. Unless the prime protests within 30 days, the public body pays you from what it
+withheld (§ 376.250). The bond the prime posts on a job over $100,000 (KRS 45A.190) is a second
+route, on the bond's own terms.
+
 **The start-of-job notices matter.** Florida, North Carolina, Ohio, Arizona, Michigan, Nevada, Utah and Washington reward a
 notice sent when you start. Sent late, it limits what you can recover or ends the claim.
 
 ## In PayApps
 
 PayApps, our pay-app billing for subcontractors, now lists these steps on every job marked as a state
-or local public job in those thirty-six states and the District of Columbia. Each step comes in the statute's order, with its citation
+or local public job in those thirty-seven states and the District of Columbia. Each step comes in the statute's order, with its citation
 and a date. The date is counted from the last day on the job you save, or from the acceptance date
 you enter, wherever the statute counts from one of them. Steps that run from a day PayApps cannot
 know, such as your first day of work or the day you mail a Texas notice, are listed with the day

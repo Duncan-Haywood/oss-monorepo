@@ -215,3 +215,53 @@ export function zoneReader(
     return multi ? `SH${page + 1} ${zone}` : zone;
   };
 }
+
+/** A zone as an inspector types it: the sheet (1-based) when given, the letter and the number. */
+export interface TypedZone {
+  sheet: number | null;
+  letter: string;
+  number: string;
+}
+
+/**
+ * Reads a Reference Location as typed: "C4", "c-4", "4C", "SH2 C4", "Sheet 2, C4", "SH 2/C-4".
+ * Null for anything else ("view A", "title block", "B3-B4"), which stays the inspector's text.
+ */
+export function parseZone(typed: string): TypedZone | null {
+  const s = typed.trim().toUpperCase();
+  const m =
+    /^(?:(?:SH(?:EET)?|SHT)\s*\.?\s*(\d{1,3})\s*[,/;:\s-]?\s*)?(?:([A-Z])\s*-?\s*(\d{1,2})|(\d{1,2})\s*-?\s*([A-Z]))$/.exec(
+      s,
+    );
+  if (!m) return null;
+  const letter = (m[2] ?? m[5]) as string;
+  const number = String(Number(m[3] ?? m[4]));
+  if (number === "0") return null;
+  return { sheet: m[1] ? Number(m[1]) : null, letter, number };
+}
+
+/** One axis's extent for a label: halfway to each neighbour, half a spacing past the end ones. */
+function span(axis: ZoneAxis, label: string): [number, number] | null {
+  const i = axis.labels.indexOf(label);
+  const c = axis.centres;
+  if (i < 0 || c.length < 2) return null;
+  const at = c[i] as number;
+  const lo =
+    i > 0 ? (at + (c[i - 1] as number)) / 2 : at - ((c[1] as number) - (c[0] as number)) / 2;
+  const n = c.length - 1;
+  const hi =
+    i < n ? (at + (c[i + 1] as number)) / 2 : at + ((c[n] as number) - (c[n - 1] as number)) / 2;
+  return [Math.min(lo, hi), Math.max(lo, hi)];
+}
+
+/** The rectangle of a zone on a page, [x0, y0, x1, y1] in page space, or null if not on the grid. */
+export function zoneCell(
+  grid: ZoneGrid,
+  letter: string,
+  number: string,
+): [number, number, number, number] | null {
+  const ys = span(grid.rows, letter);
+  const xs = span(grid.cols, number);
+  if (!ys || !xs) return null;
+  return [xs[0], ys[0], xs[1], ys[1]];
+}

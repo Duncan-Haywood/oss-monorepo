@@ -299,6 +299,28 @@ class FakeVentures(unittest.TestCase):
                 self.assertEqual(rvt.main(["--no-elsewhere", "--no-page-checks", "web"]), 0)
 
 
+    def test_a_named_local_run_type_checks_opted_in_files(self):
+        # A TS diagnostic went red only in CI: the local pass skipped tsc (2026-11-28).
+        self.venture("typed", {"a.mjs": "// @ts-check\nexport const x = 1;\n",
+                               "a.test.mjs": "import test from 'node:test'; test('t', () => {});"})
+        self.venture("plain", {"a.test.mjs": "import test from 'node:test'; test('t', () => {});"})
+        pages = self.root / ".pages"
+        pages.mkdir(exist_ok=True)
+        (pages / "typecheck.mjs").write_text(
+            "console.log('saw ' + process.argv.slice(2).join(' ')); process.exit(1);")
+        with mock.patch.object(rvt, "PAGES", pages), mock.patch.object(rvt, "ON_ACTIONS", False):
+            with mock.patch("sys.stdout") as out:
+                self.assertEqual(rvt.main(["--no-elsewhere", "typed", "plain"]), 1)
+            printed = "".join(c.args[0] for c in out.write.call_args_list if c.args)
+            self.assertIn("FAIL // @ts-check files", printed)
+            self.assertIn("saw typed", printed)
+            self.assertNotIn("plain", printed.split("saw ", 1)[1].splitlines()[0])
+            with mock.patch("sys.stdout"):
+                self.assertEqual(rvt.main(["--no-elsewhere", "plain"]), 0)
+                self.assertEqual(rvt.main(["--no-elsewhere", "--no-typecheck", "typed"]), 0)
+            with mock.patch.object(rvt, "ON_ACTIONS", True), mock.patch("sys.stdout"):
+                self.assertEqual(rvt.main(["--no-elsewhere", "typed"]), 0)
+
     def test_page_checks_include_the_llms_answers_sync(self):
         # A FAQ edit without re-running llms-answers.mjs merged red (PR #19965).
         self.assertIn("llms-answers.test.mjs", rvt.PAGE_CHECKS)

@@ -38,6 +38,12 @@ checks the pair. No customers yet.
   2026-11-28.2). `GET /api/admin/metrics` gains `sources` rows: sign-ups, verified, with a shop, sent a quote,
   paying, per page. Port of payapps PR #19695 and seller-books PR #19949. Next, once rows exist: put effort
   behind the pages whose shops send quotes, not the ones that bring sign-ups only.
+- Module landing pages, part 2 (2026-11-28, `jobshop-module-pages-part-2`): two more built modules get a
+  page on https://marisstella.app/jobshop/: `/drawing-tolerance-check` (Tolerance check, parts 1 and 2:
+  the band, the zone, ISO 2768 and ISO 286 read, never a price change) and `/machine-shop-rate-spreadsheet`
+  (rate-card import, cut chart, removal rates and drill feeds from a sheet, the whole card as one
+  workbook), 15 in all, in the sitemap, llms.txt and how-it-works; `test/unit/modules.test.ts` holds each
+  to its Done entries here.
 - Module landing pages (2026-11-28, `jobshop-site-module-pages`): https://marisstella.app/jobshop/ has a page
   per built module (CNC quoting, sheet metal from the DXF, STEP files, repeat parts and routings, material
   prices, online acceptance, follow-up, win/loss, job travelers, shop load and lead time), each saying what
@@ -948,6 +954,27 @@ checks the pair. No customers yet.
   and in the CSV, the absent row in the header, the first row's balloon dropped). Why: a ballooned
   drawing missing the inspector's own rows had to be finished by hand, which is the work it saves.
 
+- First article balloons from a typed zone (2026-11-28, every plan, fai-zone-balloons): a row whose
+  text is not in the PDF's text layer (a dimension a CAD export drew as lines, an added row typed
+  differently, a text too short to search) gets its balloon in the zone the inspector typed as its
+  Zone / Reference Location, when that sheet's border has readable zone labels. The typed zone is
+  read loosely (`parseZone` in `src/shared/drawing-zones.ts`: "C4", "c-4", "4C", "SH2 C4", "Sheet 2,
+  C04"); on a multi-sheet file the sheet must be given, and anything else ("view A", "B3-B4") stays
+  the inspector's text with no balloon. The zone's rectangle runs halfway to each neighbouring label
+  (`zoneCell`); the balloon goes at the spot of a 9 x 9 search over the zone's inner part farthest
+  from the page's text and from balloons already placed, ties to the zone's middle (`placeInZone` in
+  `src/shared/fai-balloons.ts`), after every row found in the text has its place, so none moves. It
+  marks the zone, not the feature, so it is named in `X-Balloons-By-Zone` and `BalloonResult.byZone`,
+  and the row says "ballooned in zone C4, not at the feature: check it on the ballooned drawing"
+  (`FaiSheetDto.byZone`); a row not found and with no zone typed now says to type one. A row found in
+  the text keeps its place whatever zone is typed. Tests: `src/shared/fai-zone-balloons.test.ts`
+  (typed forms, cell bounds, the real two-sheet zoned drawing: SH1 C5 inside its zone and clear of
+  balloons, SH1 C4 clear of the 1/4-20 note, ISO sheet 2's F1, two rows typed into one zone
+  staggered, no sheet on a two-sheet file refused; a hand-made sheet where a drafted dimension has no
+  text) and `test/worker/fai-balloons.test.ts` (an added row typed "b-3" through the screen, the
+  header and the CSV; "view A" unplaced). Why: on CAD exports that draw dimensions as geometry, the
+  text reader finds few rows, and those were the drawings still ballooned entirely by hand.
+
 - First article results, part 2a (2026-11-28, every plan, fai-results-screen): "Inspect first
   article" beside the CSV link opens the drafted list as a screen
   (`/app/:orgId/rfqs/:rfqId/files/:fileId/first-article`, `GET`/`PUT
@@ -982,6 +1009,35 @@ checks the pair. No customers yet.
   `src/worker/services/rfq/fai-forms.ts`, `test/worker/fai-forms.test.ts` (won-quote PO, CSV,
   scan refusal, tenancy). Why: Form 2 missing a process called up in a note is a common reason a
   report comes back, and re-reading the drawing for every spec is the slow part of it.
+- First article Form 2 entries and outside services, part 2b (2026-11-28, every plan,
+  fai-form2-outside-services): the part's finishing steps marked "outside service" on the rate card
+  are matched to Form 2's process rows by process name (the rate card's general "Anodize" or
+  "Plating" covers the drawing's "Hard anodize" or "Zinc plate"), and the row says "Outside service
+  on the quote: Anodize - Acme"; a step the drawing's text did not call up is added as its own row
+  with no specification and a check (the part needs that certificate, or the drawing was misread);
+  a step whose name is no known process ("Laser mark") is listed under the table, not placed. The
+  card's Special Process Supplier Code, Customer Approval Verification and Certificate of
+  Conformance Number (a test's procedure and acceptance report numbers) are typed per row and
+  saved per drawing file (`PUT /rfqs/:id/files/:fileId/first-article/forms`, estimators only,
+  table `fai_form2`, migration 0046), keyed by the row's kind, name and specification so an entry
+  stays on its row when rows above it change; rows the draft no longer has are dropped. The CSV
+  fills those columns and gains "Outside Service on the Quote". `placeOutsideServices`,
+  `keepForm2Entries` in `src/shared/fai-forms.ts` (unit tests beside it); the worker test covers a
+  foreign shop's finishing-op id on the part (never read), the save, the CSV and tenancy.
+- First article Form 2 vendors and supplier codes from the rate card (2026-11-28, every plan,
+  fai-outside-vendor-codes): an outside-service finishing step on the rate card carries its vendor
+  ("Acme Plating") and the customer's approval code for that vendor (Form 2's Special Process
+  Supplier Code), on the add form or later through the row's "Vendor" button (`vendor`,
+  `supplier_code` on `finishing_ops`, migration 0047; owners and admins only, 120 characters each).
+  On Form 2 the step reads "Anodize - Acme Plating", and a special process row it matches (or adds)
+  gets the code: it fills the row's supplier code box ("from the rate card") and the CSV wherever
+  none was typed, and a typed code wins, so a customer that approves the vendor under its own code
+  is entered once on that report. Two vendors on one row join their codes ("A1; B2"). A spreadsheet
+  import that touches the step keeps both. `placeOutsideServices` and `withRateCardCodes` in
+  `src/shared/fai-forms.ts` (unit tests beside it); the worker test covers the add, the edit, the
+  fill, a typed code winning in the CSV and a too-long code refused. Not yet: vendor and code columns
+  in the rate-card spreadsheet import and export (a "Vendor" header still reads as the outside
+  flag), and clearing a card's code on one report other than by typing "N/A".
 
 ## Next
 
@@ -1147,14 +1203,17 @@ checks the pair. No customers yet.
 
 17. First article list, part 2b (part 1, the results screen, part 2a, balloons on a copy of the
     drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done
-    2026-11-28; next for the forms: Form 2's certificate numbers and process supplier codes entered
-    and saved per row, and its rows printed from the quote's outside-service vendors, if shops use the
-    card): results for more than one part per sheet, if shops use the screen. Zones, next: a border
+    2026-11-28; Form 2's entries saved per row and the quote's outside services on it, done
+    2026-11-28; the vendor and its approval code saved on the rate card's outside-service step and
+    filled into the row, done 2026-11-28; next for the forms: vendor and code columns in the
+    rate-card spreadsheet, if shops keep vendors there): results for more than one
+    part per sheet, if shops use the screen. Zones, next: a border
     whose labels are drawn as lines (OCR or glyph shapes), and a zone from a click on the drawing for
     an added row whose text is not on it (found ones get their zone since 2026-11-28). Balloons, next:
     a leader line to the feature when the callout is far from it, a balloon from a click on the
-    drawing for an added row whose text is not on it (rows found in the text are ballooned since
-    2026-11-28, fai-added-row-balloons), and balloons from OCR text on a scanned drawing.
+    drawing for a row whose text is not on it (rows found in the text are ballooned since
+    2026-11-28, fai-added-row-balloons; rows with a typed zone in that zone since 2026-11-28,
+    fai-zone-balloons), and balloons from OCR text on a scanned drawing.
 
 ## Open questions for the owner
 

@@ -195,6 +195,18 @@ class RenderTests(unittest.TestCase):
         self.assertIn("Blocked:** nothing", out)
         self.assertIn("- [ ] **Agent instructions changed**", out)
 
+    def test_a_keyword_hit_names_the_word_it_matched(self):
+        # A run reading "Auth, session or payment code changed" on a test of a
+        # measurement script should see at once that the word was "session".
+        res = rr.review(rr.parse_unified_diff(diff("prompts/x.py", ['rec = {"session": "s"}'])))
+        auth = [c for c in res["checks"] if c["id"] == "C-auth-payments"][0]
+        self.assertEqual(auth["terms"], {"prompts/x.py": ["session"]})
+        self.assertIn('`prompts/x.py` on "session"', rr.render(res))
+
+    def test_a_path_triggered_check_names_no_word(self):
+        out = rr.render(rr.review(rr.parse_unified_diff(diff("CLAUDE.md", ["x"]))))
+        self.assertIn("(`CLAUDE.md`)", out)
+
 
 class StaleBaseTests(unittest.TestCase):
     """A branch that merged a newer main than the local base ref."""

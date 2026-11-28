@@ -2,7 +2,7 @@
 
 Every regulatory statement on these pages traces to one of the sources below.
 Checked on **24 November 2026**. Rules change; re-check before relying on a
-page, and update the date here and on `cmmc-level-1-vs-level-2.html` when you do.
+page, and update the date here and on the pages that carry a status date when you do (the Level 1 vs Level 2 and SPRS submission guides moved to `/cmmc/` on 2026-11-28, `moved.mjs`; their sections below record what those copies rested on).
 
 ## How they were checked, and what was not
 

@@ -22,8 +22,15 @@
 // The first article screen feeds it too (BalloonOptions): rows the inspector added are looked for
 // after every drafted row has its place, so they never take one, and drafted rows marked "not a
 // characteristic" keep their place but get no balloon, so no other balloon moves.
+//
+// A row whose text is not in the text layer (a dimension drawn as lines, an added row typed
+// differently) can still get its balloon from the zone the inspector typed as its Reference
+// Location ("C4", "SH2 C4"), when that sheet's border has readable zone labels (drawing-zones.ts):
+// the balloon goes in that zone, at the spot clearest of the zone's text and of other balloons. It
+// marks the zone, not the feature, so it is listed in `byZone` for the inspector to check; a typed
+// location that is not a zone on the grid leaves the row unplaced, as before.
 
-import { zoneReader } from "./drawing-zones";
+import { parseZone, zoneCell, zoneGrid, zoneReader } from "./drawing-zones";
 import { type CharacteristicDraft, draftCharacteristics } from "./fai-characteristics";
 import { latin1 } from "./pdf-pages";
 import { balanced, type PdfLayout, type PdfPage, readPdfLayout, type TextRun } from "./pdf-text";
@@ -42,12 +49,16 @@ export interface BalloonPlacement {
    * from the border's zone labels (drawing-zones.ts); null when the sheet has no readable zoned border.
    */
   zone: string | null;
+  /** True when placed in the zone the inspector typed because the text was not found. */
+  byZone?: true;
 }
 
 export interface BalloonResult {
   placements: BalloonPlacement[];
-  /** Balloon numbers whose text was not found on any page. */
+  /** Balloon numbers whose text was not found on any page (and no typed zone placed them). */
   unplaced: string[];
+  /** Balloon numbers placed in the zone the inspector typed, not beside their text. */
+  byZone: string[];
 }
 
 /**
@@ -166,6 +177,11 @@ export interface BalloonOptions {
    * row with the same text further down keeps the place it had.
    */
   skip?: ReadonlySet<string>;
+  /**
+   * Reference Locations the inspector typed, by row number (drafted or added). A row whose text is
+   * not found gets its balloon in the typed zone when that is a zone on the sheet's border.
+   */
+  locations?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -188,8 +204,12 @@ export function placeBalloons(
   const used = new Map<number, Set<number>>();
   const placements: BalloonPlacement[] = [];
   const unplaced: string[] = [];
+  const byZone: string[] = [];
   const seen = new Set<string>();
   const skip = opts.skip ?? new Set<string>();
+  const locations = opts.locations ?? {};
+  // Rows not found whose typed zone may place them, after every row found has its place.
+  const missed: { label: string; rows: string[] }[] = [];
 
   const find = (key: string) => {
     if (!key) return null;
@@ -207,7 +227,7 @@ export function placeBalloons(
     return null;
   };
 
-  const put = (label: string, key: string, kind: string, draw: boolean) => {
+  const put = (label: string, key: string, kind: string, draw: boolean, rows: string[]) => {
     if (draw && placements.length >= MAX_BALLOONS) {
       unplaced.push(label);
       return;
@@ -215,7 +235,7 @@ export function placeBalloons(
     const hit = find(key);
     if (!draw) return; // the place is taken, nothing drawn
     if (!hit) {
-      unplaced.push(label);
+      missed.push({ label, rows });
       return;
     }
     // A note's balloon goes before its number ("3."), not on top of it.
@@ -251,20 +271,122 @@ export function placeBalloons(
     const label = c.no.split(".")[0] ?? c.no;
     if (seen.has(label)) continue; // a repeat's later rows share the first row's balloon
     seen.add(label);
-    const draw = !(rowsOf.get(label) ?? [c.no]).every((no) => skip.has(no));
-    put(label, searchKey(c.requirement, c.kind), c.kind, draw);
+    const rows = rowsOf.get(label) ?? [c.no];
+    const draw = !rows.every((no) => skip.has(no));
+    put(label, searchKey(c.requirement, c.kind), c.kind, draw, rows);
   }
   for (const a of opts.added ?? []) {
     if (seen.has(a.no)) continue;
     seen.add(a.no);
     const key = matchKey(a.requirement);
     if (!addedKeyUsable(key)) {
-      unplaced.push(a.no);
+      missed.push({ label: a.no, rows: [a.no] });
       continue;
     }
-    put(a.no, key, /^Note\s+\d+:/i.test(a.requirement) ? "note" : "added", true);
+    put(a.no, key, /^Note\s+\d+:/i.test(a.requirement) ? "note" : "added", true, [a.no]);
   }
-  return { placements, unplaced };
+  // The typed zones, in row order. A repeat takes the first zone typed on any of its rows.
+  for (const m of missed) {
+    const typed = m.rows.map((no) => locations[no]).find((l) => l && parseZone(l));
+    const spot =
+      typed && placements.length < MAX_BALLOONS
+        ? placeInZone(layout, m.label, typed, placements)
+        : null;
+    if (!spot) {
+      unplaced.push(m.label);
+      continue;
+    }
+    placements.push({ ...spot, zone: zoneOf(spot.page, spot.x, spot.y), byZone: true });
+    byZone.push(m.label);
+  }
+  return { placements, unplaced, byZone };
+}
+
+/** The page a typed zone names: its sheet, or the only page; null when that is ambiguous. */
+function pageOfZone(layout: PdfLayout, sheet: number | null): number | null {
+  if (sheet !== null) return sheet >= 1 && sheet <= layout.pages.length ? sheet - 1 : null;
+  return layout.pages.length === 1 ? 0 : null;
+}
+
+/** How far a point is from a text run's glyph box (0 inside it), in points. */
+function distToRun(run: TextRun, x: number, y: number): number {
+  // The run as a segment along its middle line, thickened by half its height.
+  const ax = run.x0 + (run.upX * run.size) / 2;
+  const ay = run.y0 + (run.upY * run.size) / 2;
+  const bx = run.x1 + (run.upX * run.size) / 2;
+  const by = run.y1 + (run.upY * run.size) / 2;
+  const vx = bx - ax;
+  const vy = by - ay;
+  const len2 = vx * vx + vy * vy;
+  const t = len2 > 0 ? clamp(((x - ax) * vx + (y - ay) * vy) / len2, 0, 1) : 0;
+  return Math.max(0, Math.hypot(x - (ax + vx * t), y - (ay + vy * t)) - run.size / 2);
+}
+
+/**
+ * A balloon in the zone the inspector typed: the spot in the zone's inner part farthest from the
+ * page's text and from the balloons already placed (a 9 x 9 search, ties to the zone's middle).
+ * Null when the location is not a zone, the page is not known, or the sheet has no grid with it.
+ */
+export function placeInZone(
+  layout: PdfLayout,
+  label: string,
+  typed: string,
+  others: BalloonPlacement[],
+): Omit<BalloonPlacement, "zone"> | null {
+  const z = parseZone(typed);
+  if (!z) return null;
+  const pageIndex = pageOfZone(layout, z.sheet);
+  if (pageIndex === null) return null;
+  const page = layout.pages[pageIndex];
+  const grid = zoneGrid(layout, pageIndex);
+  if (!page || !grid) return null;
+  const cell = zoneCell(grid, z.letter, z.number);
+  if (!cell) return null;
+  const runs = layout.runs.filter((r) => r.page === pageIndex);
+  const sizes = runs.map((r) => r.size).sort((a, b) => a - b);
+  const size = sizes[Math.floor(sizes.length / 2)] ?? 10;
+  const digitH = clamp(size * 0.9, 5, 10);
+  const r = Math.max(digitH * 1.05, (label.length * digitH * 0.75) / 2 + digitH * 0.45);
+  const [cx0, cy0, cx1, cy1] = cell;
+  // Keep inside the zone, a margin in from its edges (the border's labels sit on its outer edge).
+  const mx = Math.max(r + 1, (cx1 - cx0) * 0.12);
+  const my = Math.max(r + 1, (cy1 - cy0) * 0.12);
+  const x0 = cx0 + mx;
+  const x1 = cx1 - mx;
+  const y0 = cy0 + my;
+  const y1 = cy1 - my;
+  const midX = (cx0 + cx1) / 2;
+  const midY = (cy0 + cy1) / 2;
+  const near = runs.filter(
+    (run) =>
+      Math.max(run.x0, run.x1) + run.size >= cx0 - r &&
+      Math.min(run.x0, run.x1) - run.size <= cx1 + r &&
+      Math.max(run.y0, run.y1) + run.size >= cy0 - r &&
+      Math.min(run.y0, run.y1) - run.size <= cy1 + r,
+  );
+  const mine = others.filter((o) => o.page === pageIndex);
+  const N = 9;
+  let best: { x: number; y: number; score: number; mid: number } | null = null;
+  for (let i = 0; i < N; i++) {
+    for (let j = 0; j < N; j++) {
+      const x = x1 > x0 ? x0 + ((x1 - x0) * i) / (N - 1) : midX;
+      const y = y1 > y0 ? y0 + ((y1 - y0) * j) / (N - 1) : midY;
+      let score = Number.POSITIVE_INFINITY;
+      for (const run of near) score = Math.min(score, distToRun(run, x, y) - r);
+      for (const o of mine) score = Math.min(score, Math.hypot(o.x - x, o.y - y) - o.r - r);
+      // Clear is clear: past 3 balloon radii, prefer the zone's middle.
+      score = Math.min(score, 3 * r);
+      const mid = Math.hypot(x - midX, y - midY);
+      if (
+        !best ||
+        score > best.score + 1e-9 ||
+        (Math.abs(score - best.score) <= 1e-9 && mid < best.mid)
+      )
+        best = { x, y, score, mid };
+    }
+  }
+  if (!best) return null;
+  return { label, page: pageIndex, x: round2(best.x), y: round2(best.y), r: round2(r) };
 }
 
 /** Where a glyph starts on the page, raised to half its height (the text's middle line). */

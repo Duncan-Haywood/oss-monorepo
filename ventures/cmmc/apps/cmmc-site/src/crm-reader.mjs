@@ -255,7 +255,8 @@ ${statusBox()}
 ${ESP_ROWS.map(row).join("\n")}
   </tbody>
 </table></div>
-<p>For a cloud provider holding CUI, ${cite("dfars-7012", "DFARS 252.204-7012(b)(2)(ii)(D)")} says ${q("fedramp")}.</p>
+<p>For a cloud provider holding CUI, ${cite("dfars-7012", "DFARS 252.204-7012(b)(2)(ii)(D)")} says ${q("fedramp")}.
+Whether that means GCC High for your email and files is on <a href="/cmmc-cloud-service-providers">cloud and IT providers in a CMMC scope</a>.</p>
 ${reader}
 <h2>How to read the result</h2>
 <ul>

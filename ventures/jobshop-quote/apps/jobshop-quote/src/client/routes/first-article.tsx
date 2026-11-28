@@ -4,7 +4,13 @@
 // the draft missed, and sees each row's accept / reject as they type (shared/fai-results.ts judges
 // it, the same code the server and the CSV use). Saved per drawing file.
 
-import type { FormsDraft } from "@shared/fai-forms";
+import {
+  type Form2Entry,
+  type Form2Row,
+  type FormsDraft,
+  form2Key,
+  MAX_FORM2_FIELD,
+} from "@shared/fai-forms";
 import {
   addedNumbers,
   buildRows,
@@ -24,7 +30,11 @@ import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../compone
 import { api, orgApi, queryClient } from "../lib/api";
 import { canEstimate, useOrg, useOrgId } from "./layout";
 
-type FormsDto = FormsDraft & { fileName: string };
+type FormsDto = FormsDraft & {
+  fileName: string;
+  entries: Record<string, Form2Entry>;
+  updatedAt: string | null;
+};
 
 const TONE = { accept: "green", reject: "red", open: "amber", "n/a": "stone" } as const;
 
@@ -218,7 +228,15 @@ export function FirstArticlePage() {
                   r={r}
                   zone={s.zones?.[r.no]}
                   onDrawing={
-                    r.kind === "added" && !dirty ? (s.addedFound ?? []).includes(r.no) : undefined
+                    dirty
+                      ? undefined
+                      : (s.byZone ?? []).includes(r.no)
+                        ? "zone"
+                        : r.kind === "added"
+                          ? (s.addedFound ?? []).includes(r.no)
+                            ? "text"
+                            : "missing"
+                          : undefined
                   }
                   editable={editable}
                   onChange={(patch) => setEntry(r.no, patch)}
@@ -243,7 +261,7 @@ export function FirstArticlePage() {
         />
       )}
 
-      <FormsCard orgId={orgId} rfqId={rfqId} fileId={fileId} />
+      <FormsCard orgId={orgId} rfqId={rfqId} fileId={fileId} editable={editable} />
     </div>
   );
 }
@@ -255,12 +273,37 @@ const FORM2_KIND = {
 } as const;
 
 /** Part 2b: AS9102 Forms 1 and 2 drafted from the RFQ, the shop, the won quote and the drawing. */
-function FormsCard({ orgId, rfqId, fileId }: { orgId: string; rfqId: string; fileId: string }) {
-  const forms = useQuery({
-    queryKey: ["first-article-forms", orgId, rfqId, fileId],
-    queryFn: () =>
-      api<FormsDto>(orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/first-article/forms`)),
+function FormsCard({
+  orgId,
+  rfqId,
+  fileId,
+  editable,
+}: {
+  orgId: string;
+  rfqId: string;
+  fileId: string;
+  editable: boolean;
+}) {
+  const key = ["first-article-forms", orgId, rfqId, fileId];
+  const path = orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/first-article/forms`);
+  const forms = useQuery({ queryKey: key, queryFn: () => api<FormsDto>(path) });
+  const [entries, setEntries] = useState<Record<string, Form2Entry>>({});
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!forms.data) return;
+    setEntries(forms.data.entries ?? {});
+    setDirty(false);
+  }, [forms.data]);
+  const save = useMutation({
+    mutationFn: () =>
+      api<FormsDto>(path, { method: "PUT", body: { entries } as Record<string, unknown> }),
+    onSuccess: (d) => queryClient.setQueryData(key, d),
   });
+  const setEntry = (r: Form2Row, patch: Partial<Form2Entry>) => {
+    const k = form2Key(r);
+    setEntries((e) => ({ ...e, [k]: { ...e[k], ...patch } }));
+    setDirty(true);
+  };
   return (
     <Card
       title="Forms 1 and 2"
@@ -269,7 +312,7 @@ function FormsCard({ orgId, rfqId, fileId }: { orgId: string; rfqId: string; fil
           className="text-sm text-sky-800 underline"
           href={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/forms-1-2.csv`)}
         >
-          Forms 1 and 2 (CSV)
+          Forms 1 and 2 (CSV){dirty ? ", as last saved" : ""}
         </a>
       }
     >
@@ -280,10 +323,13 @@ function FormsCard({ orgId, rfqId, fileId }: { orgId: string; rfqId: string; fil
           <p className="text-sm text-stone-600">
             Form 1 is filled from the RFQ&apos;s part, your shop name, the won quote&apos;s PO
             number and the drawing&apos;s title block. Form 2 lists each material, special process
-            and functional test the drawing&apos;s text calls up, with its specification. Blank
-            fields are ones these records cannot know (serial number, supplier code, certificate
-            numbers, signatures). Check every Form 2 row against the drawing and attach each
-            certificate.
+            and functional test the drawing&apos;s text calls up, with its specification, and the
+            part&apos;s outside-service steps from the quote (a step the drawing did not call up is
+            added with a check). A supplier code saved on the rate card&apos;s outside-service step
+            fills its row. Enter each row&apos;s supplier code, approval and certificate number here
+            as the certificates come back; they are saved with this drawing and go in the CSV. Blank
+            Form 1 fields are ones these records cannot know (serial number, supplier code,
+            signatures). Check every Form 2 row against the drawing and attach each certificate.
           </p>
           <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
             {forms.data.form1.map((f) => (
@@ -305,13 +351,16 @@ function FormsCard({ orgId, rfqId, fileId }: { orgId: string; rfqId: string; fil
                   <th className="py-1 pr-2">Material or process</th>
                   <th className="py-1 pr-2">Specification</th>
                   <th className="py-1 pr-2">Code</th>
+                  <th className="py-1 pr-2">Supplier code / test procedure</th>
+                  <th className="py-1 pr-2">Approval / report no.</th>
+                  <th className="py-1 pr-2">Certificate no.</th>
                   <th className="py-1 pr-2">From</th>
                 </tr>
               </thead>
               <tbody>
                 {forms.data.form2.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-1 text-stone-600">
+                    <td colSpan={9} className="py-1 text-stone-600">
                       No material or process was read from the drawing&apos;s text: list them from
                       the drawing.
                     </td>
@@ -324,9 +373,20 @@ function FormsCard({ orgId, rfqId, fileId }: { orgId: string; rfqId: string; fil
                     <td className="py-1 pr-2">{r.name}</td>
                     <td className="py-1 pr-2">{r.spec ?? "—"}</td>
                     <td className="py-1 pr-2">{r.code ?? ""}</td>
+                    <Form2Cells
+                      r={r}
+                      e={entries[form2Key(r)] ?? {}}
+                      editable={editable}
+                      onChange={(patch) => setEntry(r, patch)}
+                    />
                     <td className="py-1 pr-2 text-xs text-stone-600">
                       {r.line ? `line ${r.line}: ` : ""}
                       {r.source}
+                      {r.outsideService && (
+                        <div className="text-stone-700">
+                          Outside service on the quote: {r.outsideService}
+                        </div>
+                      )}
                       {r.check && <div className="text-amber-800">{r.check}</div>}
                     </td>
                   </tr>
@@ -339,9 +399,79 @@ function FormsCard({ orgId, rfqId, fileId }: { orgId: string; rfqId: string; fil
               Drawing standards (not Form 2 rows): {forms.data.standards.join("; ")}
             </p>
           )}
+          {forms.data.outsideUnplaced?.length > 0 && (
+            <p className="text-xs text-amber-800">
+              Outside services on the quote not placed on Form 2:{" "}
+              {forms.data.outsideUnplaced.join("; ")}. Add any that is a special process to the form
+              by hand.
+            </p>
+          )}
+          {editable && forms.data.form2.length > 0 && (
+            <div className="flex items-center gap-2">
+              <Button disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
+                {save.isPending ? "Saving…" : "Save Form 2 entries"}
+              </Button>
+              {forms.data.updatedAt && !dirty && (
+                <span className="text-xs text-stone-500">
+                  Saved {new Date(forms.data.updatedAt).toLocaleString()}
+                </span>
+              )}
+              <ErrorText error={save.error} />
+            </div>
+          )}
         </div>
       )}
     </Card>
+  );
+}
+
+/** The Form 2 columns the quality person fills: supplier code, approval and certificate, or a test's procedure and report. */
+function Form2Cells({
+  r,
+  e,
+  editable,
+  onChange,
+}: {
+  r: Form2Row;
+  e: Form2Entry;
+  editable: boolean;
+  onChange: (patch: Partial<Form2Entry>) => void;
+}) {
+  const box = (k: keyof Form2Entry, label: string, placeholder?: string) =>
+    editable ? (
+      <Input
+        aria-label={`${label} for Form 2 row ${r.no}`}
+        className="w-32"
+        value={e[k] ?? ""}
+        placeholder={placeholder}
+        maxLength={MAX_FORM2_FIELD}
+        onChange={(ev) => onChange({ [k]: ev.target.value })}
+      />
+    ) : (
+      <span>{e[k] ?? ""}</span>
+    );
+  if (r.kind === "functional test") {
+    return (
+      <>
+        <td className="py-1 pr-2">{box("procedure", "Test procedure number", r.spec ?? "")}</td>
+        <td className="py-1 pr-2">{box("report", "Acceptance report number")}</td>
+        <td className="py-1 pr-2" />
+      </>
+    );
+  }
+  return (
+    <>
+      <td className="py-1 pr-2">
+        {r.kind === "special process" ? box("supplierCode", "Special process supplier code") : ""}
+        {r.kind === "special process" && r.supplierCode && e.supplierCode === r.supplierCode && (
+          <div className="text-xs text-stone-500">from the rate card</div>
+        )}
+      </td>
+      <td className="py-1 pr-2">
+        {box("approval", "Customer approval verification", "Yes / N/A")}
+      </td>
+      <td className="py-1 pr-2">{box("certNumber", "Certificate of conformance number")}</td>
+    </>
   );
 }
 
@@ -355,8 +485,11 @@ function Row({
 }: {
   r: FaiRowDto;
   zone?: string;
-  /** An added row, as last saved: whether its text was found on the drawing (so it is ballooned). */
-  onDrawing?: boolean;
+  /**
+   * As last saved: the row's balloon is beside its text ("text"), in the zone typed for it
+   * ("zone"), or not drawn ("missing", an added row whose text was not found and no zone typed).
+   */
+  onDrawing?: "text" | "zone" | "missing";
   editable: boolean;
   onChange: (patch: Partial<FaiEntry>) => void;
   onRemove?: () => void;
@@ -386,14 +519,21 @@ function Row({
         {r.requirement}
         <div className="text-xs text-stone-500">
           {r.kind === "added" ? "added by the inspector" : `drawing text line ${r.line}`}
-          {onDrawing === true && (
+          {onDrawing === "text" && (
             <span className="ml-1 text-green-800" data-testid={`fai-found-${r.no}`}>
               , found on the drawing (ballooned)
             </span>
           )}
-          {onDrawing === false && (
+          {onDrawing === "zone" && (
+            <span className="ml-1 text-sky-800" data-testid={`fai-byzone-${r.no}`}>
+              , ballooned in zone {e.location}, not at the feature: check it on the ballooned
+              drawing
+            </span>
+          )}
+          {onDrawing === "missing" && (
             <span className="ml-1 text-amber-800" data-testid={`fai-notfound-${r.no}`}>
-              , not found in the drawing&apos;s text: balloon it by hand
+              , not found in the drawing&apos;s text: type its zone (C4) to balloon it there, or
+              balloon it by hand
             </span>
           )}
           {editable && r.kind !== "added" && (
@@ -505,7 +645,9 @@ function AddRow({ onAdd }: { onAdd: (a: FaiAddedRow) => void }) {
         A measured row needs at least one limit (a maximum alone is fine). Added rows are numbered
         after the drafted ones; save to keep them. Type the requirement as the drawing writes it
         (spaces and capitals do not matter): where that text is found on the drawing, the row gets
-        its balloon on the ballooned drawing and its zone from the border.
+        its balloon on the ballooned drawing and its zone from the border. Where it is not (a
+        dimension drawn as lines), type the row&apos;s zone, such as C4 or SH2 C4, and save: on a
+        drawing whose border has zone letters and numbers, the balloon goes in that zone.
       </p>
     </Card>
   );

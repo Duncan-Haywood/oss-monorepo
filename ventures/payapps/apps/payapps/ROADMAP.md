@@ -1108,7 +1108,26 @@ nothing to copy. No customers yet. Paid plans are dark
   Tests: `src/shared/tx-notices.test.ts` (dates by hand from 1 January 2027, a Friday; the Memorial
   Day and Sunday rolls; the windows) and `test/worker/tx-notice-log.test.ts` (the HTTP API, the
   reminder stopping per recipient, refusals, history, role and tenant gates).
-
+- Notices of claim: Texas, part 4, the retainage lien affidavit filed (2026-11-28, Crew and up;
+  tx-affidavit-filed). The reminder to file the § 53.052(d) affidavit used to run for its last 30 days
+  with no way to say it was done. Under "Retainage (§ 53.057)", "Lien affidavit for retainage filed"
+  saves the day it was filed with the county clerk and the clerk's instrument number
+  (`projects.tx_affidavit_filed_on`, `tx_affidavit_recording`, migration 0097,
+  `PUT .../notices/tx/affidavit-filing`; a future day is refused; a null day clears both, and the job
+  history keeps each change). The filing stops that reminder. From it, `txRetainageDeadlines` gives
+  the § 53.055 copies to the owner and the original contractor, due the fifth day after filing
+  (`txAffidavitCopyDue` in `packages/lien-waivers/src/tx-dates.ts`, rolled past weekends and Texas
+  legal holidays, § 53.003(e)), each recorded in the log as a "Copy of the filed lien affidavit"
+  notice (a new kind, `affidavit-copy`, timed on or late against that date), and the § 53.158(a)
+  suit to foreclose, the first anniversary of the last day to file (`txForeclosureSuitDue`, counted
+  from the unextended 15th so it can only remind early; the
+  (a-2) recorded extension is named, not modelled). While retainage is held, the cash page and the
+  weekly email name who still needs a copy from the filing day until 30 days after its date, and the
+  suit in its last 60 days; a filing after the § 53.052(d) date shows as late on the job. Sections
+  53.055 and 53.158 were added to `packages/lien-waivers/sources/tx-53-notices.txt` from the
+  Legislature's chapter file (fetched 2026-11-28) and the tests check the quoted phrases against it.
+  Tests: `packages/lien-waivers/test/tx-notice.test.ts`, `src/shared/tx-notices.test.ts`,
+  `test/worker/tx-notice-log.test.ts`. Not legal advice.
 - Notices of claim: Texas, part 2 (2026-11-27, Crew and up; texas-notices-of-claim-part-2). Under
   the Texas notices, "Notices of claim sent (Texas)": the job is tracked as a residential construction
   project or not (`projects.tx_project_kind`, migration 0084), which turns on the rest. The months
@@ -2677,6 +2696,17 @@ nothing to copy. No customers yet. Paid plans are dark
   California (claimed separately), Georgia, Pennsylvania, Illinois and Connecticut (their sites
   refused or timed out through the proxy on 2026-11-27), New Jersey, Colorado and the rest.
 
+- Retainage caps, Louisiana, Maryland, Colorado, Wyoming and New Jersey (2026-11-28,
+  retainage-caps-co-la-md-ok, every plan): five more rows in `RETAINAGE_CAPS`, 31 states, each read on
+  the state's own site (New Jersey from the Legislature's full-text statutes file). Louisiana (R.S.
+  38:2248(A)): 10% under $500,000 and 5% at $500,000 or more, modeled as Texas's size step. Maryland
+  (State Fin. & Proc. § 13-225): 5% on a State contract with full bonds, flowing down. Colorado (C.R.S.
+  § 24-91-103(1)(a)): at least 95% paid on contracts over $150,000, the threshold in the cap text.
+  Wyoming (W.S. 16-6-702(b)): 5%. New Jersey (N.J.S.A. 40A:11-16.3, 18A:18A-40.3): 2% on local
+  contracts over $100,000, with 5% as the school-board exception. The public guide's table, its
+  sources file and the customer post gain the rows. Left out with reasons: Rhode Island (§ 37-12-10
+  caps 5% only under $500,000), Vermont (no rate), Oklahoma (oscn.net served a Turnstile challenge),
+  Kentucky (claimed by another run for its bond rules). Tests in `public-jobs.test.ts`.
 - Retainage caps, South Carolina and North Dakota (2026-11-28, retainage-caps-sc-nd, every plan):
   S.C. Code § 11-35-3030(4) (3.5% of each progress payment, in a contract or subcontract, so it
   flows down; each division's retainage released when certified complete, the prime passes it on
@@ -2820,6 +2850,48 @@ nothing to copy. No customers yet. Paid plans are dark
   Next, if asked: Illinois (30 ILCS 550; ilga.gov did not answer), Georgia and Tennessee (codes only
   on hosts that refused), Indiana, Wisconsin.
 
+- State bond claims, Kentucky (2026-11-28, state-bond-claims-kentucky, every plan): Kentucky's
+  remedy on state, county and city work is not a bond claim but a lien on the funds the public body
+  owes the contractor (KRS 376.210), read on apps.legislature.ky.gov that day with KRS 45A.190,
+  .195, .435 and .440, whose payment bonds set no claim dates (excerpts appended to
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`). Three steps for everyone: the verified
+  lien statement with the county clerk of the owner's seat of government, dated 60 days after the
+  end of the month of the last day (§ 376.230(1) says "whichever is later" of that and substantial
+  completion, so the 60 days are the safe, earlier date); the attested copy delivered to the
+  public body with the certified-mail letter to the contractor (§ 376.240); the suit within six
+  months of filing, or 30 days after a protest notice (§§ 376.260(1), 376.250(4)), both undated
+  because they count from the filing day. Two optional `StateBondRule` fields, `remedy` and
+  `security`, let the panel heading and the cash page and weekly-email reminder say "lien on public
+  funds" instead of "payment bond claim" and drop "there is no lien on public work". Thirty-seven
+  states and D.C. in `STATE_BOND_RULES`. Tests in `src/shared/state-bond.test.ts` (a July last day,
+  a March one whose day falls on a Saturday, the reminder wording). The guide, its FAQ,
+  llms-answers, the customer post and the construction page gain the row. Next, if contractors mark
+  Kentucky public jobs: a "filed on" date for the lien statement so the suit is dated, and a draft
+  statement (§ 376.230(1)'s contents). Still unread: Illinois, Wisconsin, Connecticut, West
+  Virginia, New Hampshire (no answer through the proxy, 2026-11-28), Indiana (JS shell), Hawaii and
+  New Mexico (403), Georgia, Tennessee, Arkansas and Mississippi (vendor sites, 403); Vermont has no
+  bond claim statute found.
+
+- Public jobs, part 2 (2026-11-28, Crew and up, miller-notice-log): a log of the Miller Act 90-day
+  notices sent, under the notice draft on a federal job. Each notice is recorded with the prime's name
+  and address, how it went (certified or registered mail, a courier that records delivery, served the
+  way a summons is served under § 3133(b)(2)(B), or "another way", which is flagged), the mail or
+  tracking number, the amount claimed, and its delivery date once the receipt is back (PATCH later).
+  PayApps counts a notice as given the day it was delivered (or served), not mailed: § 3133(b)(2) asks
+  for notice "within 90 days" verified by a third party and says nothing that makes mailing enough
+  (`src/shared/miller-log.ts`, `millerNoticeTiming`, worked in `src/shared/miller-log.test.ts`). Once a
+  notice by a named method is delivered on or before the notice's due date, `lienDeadline`
+  (`millerNotices`, loaded in `loadBundle` for federal jobs only) moves the job's date on to the
+  one-year suit limit, so the job page, the cash page and the weekly email stop asking for the notice;
+  a late or undelivered one keeps the notice date, and the log calls a late one late. Recording,
+  the delivery date and deleting land in the job history. Table `miller_notice_sends` (migration
+  0098); endpoints `POST/PATCH/DELETE .../notices/miller/sends[/:id]`, editors only, the job must be
+  federal to record (`test/worker/miller-notice-log.test.ts`: plan gate, federal check, dates on
+  delivery, the suit date and the cash page, a late notice, history text, delete, viewer 403, tenant
+  isolation). The Miller Act guide (`ventures/pay-app-guides/miller-act-payment-bond-claims.html`)
+  gained a "keep the proof of delivery" item. Why: the 90-day notice is the step a second-tier sub
+  most often misses, and the proof that it arrived in time is what a surety asks for first. Not done:
+  files (the scanned receipt) attached to a notice, as California's notices have.
 - Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
   `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
   (every step's day count, start day, who gives it, recipient and citation; every note). One date was
@@ -3133,10 +3205,11 @@ nothing to copy. No customers yet. Paid plans are dark
   the reminder, done 2026-11-27): files per record (the mail log or USPS tracking printout
   § 713.18(2)(c) says to keep), the company's tier so the contractor's copy joins the reminder, and
   § 713.18(3)'s returned-mail rule, if contractors use the log
-- Texas notices of claim, part 4 (part 3, the retainage notice and the retainage lien affidavit from
-  saved contract end dates with their reminder, done 2026-11-27): files per record (the certified mail
-  receipt or proof of receipt), a record that the retainage affidavit was filed (it stops that
-  reminder) and the § 53.055 notice of it, if contractors use the log
+- Texas notices of claim, part 5 (part 4, the retainage affidavit recorded as filed, which stops its
+  reminder, with the § 53.055 copies and the § 53.158(a) suit date, done 2026-11-28,
+  tx-affidavit-filed): files per record (the certified mail receipt or proof of receipt, the
+  file-stamped affidavit), and the § 53.052(b) affidavit for unpaid monthly work filed the same way,
+  if contractors use the log
 - RFIs, part 3: (part 2 is done 2026-11-26: history, overdue across jobs, files, and a change
   order started from an answered RFI) the RFI's answer and files carried onto the change order
   request PDF as its backup, if people ask
@@ -3160,8 +3233,9 @@ nothing to copy. No customers yet. Paid plans are dark
   job history): a rate sheet copied from another job or a company default, a daily report's crew
   started as a ticket and a remote signature by email link, if contractors ask
 - Public jobs, part 2 (part 1 done 2026-11-27: the owner on the job, Miller Act dates, the 16-state
-  retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27): a log of
-  Miller notices sent with the proof of delivery, if contractors use the draft; state bond claims
+  retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27; the log
+  of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log): the scanned
+  receipt attached to a logged Miller notice, if contractors use the log; state bond claims
   part 2 (part 1, eight states on the job page, and the next bond date on the cash page and weekly
   email 45 days ahead, done 2026-11-27; MA, MI, MN, NV and OR added 2026-11-27, part 2d);
   California's stop payment notice and bond claim done 2026-11-28 (dated from acceptance; the recorded

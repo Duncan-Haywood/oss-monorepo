@@ -292,6 +292,20 @@ describe("POA&M rules (32 CFR 170.21)", () => {
     expect(r.blockers[0]?.nistId).toBe("3.1.1");
   });
 
+  // 32 CFR 170.21(a)(2)(iii): the five excluded requirements that carry 1 point. A gap on any one
+  // blocks Conditional status at a score of 109, which only conditionalReadiness can show; a seeded
+  // change that skipped 1-point deficiencies there survived every test (quality re-audit 2026-11-28).
+  for (const n of ["3.1.20", "3.1.22", "3.10.3", "3.10.4", "3.10.5"]) {
+    it(`a gap on ${n} (1 point, excluded by 170.21(a)(2)(iii)) blocks conditional status at 109`, () => {
+      const r = conditionalReadiness(states({ [n]: { status: "not_implemented" } }));
+      expect(r.score).toBe(109);
+      expect(r.meetsPoamRules).toBe(false);
+      expect(r.blockers).toEqual([
+        { nistId: n, reason: "32 CFR 170.21(a)(2)(iii) excludes this requirement from POA&Ms" },
+      ]);
+    });
+  }
+
   it("closeout deadline is 180 days after the conditional status date", () => {
     expect(poamCloseoutDeadline("2026-01-01")).toBe("2026-06-30");
   });
@@ -374,6 +388,21 @@ describe("enduring exceptions and temporary deficiencies — 32 CFR 170.24(b)(1)
     );
     expect(s.score).toBe(105);
     expect(s.exceptions).toEqual([]);
+  });
+
+  it("an exception on a not-applicable requirement is not listed (it needs status implemented)", () => {
+    const s = scoreLevel2(
+      states({
+        "3.1.8": {
+          status: "not_applicable",
+          metException: "temporary_deficiency",
+          metExceptionDetail: "OPA-2",
+          objectiveResults: { "3.1.8[a]": "not_met" },
+        },
+      }),
+    );
+    expect(s.exceptions).toEqual([]);
+    expect(s.objectiveConflicts.map((c) => c.nistId)).toEqual(["3.1.8"]);
   });
 
   it("an implemented requirement with every objective met and an exception is listed, still 110", () => {
