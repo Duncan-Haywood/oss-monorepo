@@ -28,12 +28,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 2,
   "outcome": "success",
   "errors": [
-    "curl to ecfr.gov, dodcio.defense.gov and fedramp.gov got proxy 403 (CONNECT tunnel failed); a FedRAMP-equivalency page idea was dropped for lack of fetchable sources"
+    "curl to ecfr.gov, dodcio.defense.gov and fedramp.gov got proxy 403 (CONNECT tunnel failed); a FedRAMP-equivalency page idea was dropped for lack of fetchable sources",
+    "PR CI: biome format on cmmc-site test/site.test.mjs (biome not installed locally); portfolio-validate favicons.py wanted a tab icon on the redirect pages. Both fixed."
   ],
   "integrity_issues": [
     "the guides' copy of how-to-submit-sprs-score said a sole CAM's own role request cannot be approved and must go to PIEE; SPRS's access guide (fixtures/sprs/sprs-access-with-piee.txt) says PIEE activates it automatically. Fixed by redirecting to the quote-checked /cmmc/ copy."
@@ -46,6 +47,10 @@
     {
       "file": "platform/ci/slug_dupe.py",
       "issue": "matches PR titles by slug, so the same page slug under two different ventures' slugs ([sprs-submission] vs [how-to-submit-sprs-score]) was not flagged as a duplicate."
+    },
+    {
+      "file": "platform/pages/venture-reachability.mjs, bare-tool.mjs, platform/ci/favicons.py, check_markup_basics.py",
+      "issue": "none of these four venture-page checks recognises a redirect page (check.mjs isRedirectPage does), so a stub inside a venture needs a viewport, a stylesheet, an icon and an ALLOW entry. It took four CI or preflight rounds to find them all."
     }
   ],
   "deviations": [
@@ -60,7 +65,7 @@
     "docs/reports/2026-11-28-cmmc-front-door-duplicates.md"
   ],
   "goal": null,
-  "notes": "Local verification: run_venture_tests.py machine-shop-guides cmmc -> 2 suites, 0 failed (cmmc-site 111 + machine-shop-guides 377 tests), site page checks ok (title/description length, llms-answers, faq-visible). No new post: the work is an SEO consolidation of existing pages, and the agent report covers what the next run needs. Two posts' links re-pointed.",
+  "notes": "Local verification: run_venture_tests.py machine-shop-guides cmmc -> 2 suites, 0 failed (cmmc-site 111 + machine-shop-guides 377 tests), site page checks ok (title/description length, llms-answers, faq-visible). No new post: the work is an SEO consolidation of existing pages, and the agent report covers what the next run needs. Two posts' links re-pointed. Preflight (venture-preflight.mjs machine-shop-guides) clean; portfolio-validate.yml run locally: exit 0.",
   "corrections": [],
   "redteam": null,
   "usage": {
