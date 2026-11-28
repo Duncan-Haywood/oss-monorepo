@@ -17,4 +17,10 @@ describe("isCalendarDate (the org routes' date fields)", () => {
       expect(isCalendarDate(d)).toBe(false);
     }
   });
+
+  it("refuses a year before 1900 (a two-digit typo: a browser date box keeps 26 as 0026)", () => {
+    for (const d of ["0026-05-01", "0002-05-01", "0202-05-01", "1026-05-01", "1899-12-31"])
+      expect(isCalendarDate(d)).toBe(false);
+    for (const d of ["1900-01-01", "1999-12-31"]) expect(isCalendarDate(d)).toBe(true);
+  });
 });

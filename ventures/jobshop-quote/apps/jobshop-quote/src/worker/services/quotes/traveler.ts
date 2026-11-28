@@ -22,9 +22,12 @@ import { renderTravelerPdf } from "./traveler-pdf";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** A real YYYY-MM-DD day: 2026-02-30 is refused, not rolled over to March. */
+/**
+ * A real YYYY-MM-DD day: 2026-02-30 is refused, not rolled over to March, and so is a year before
+ * 1900 (a two-digit typo: a browser date box keeps "26" as 0026, and 0202 would print as is).
+ */
 export function isCalendarDay(v: string): boolean {
-  if (!ISO_DAY.test(v)) return false;
+  if (!ISO_DAY.test(v) || v < "1900") return false;
   const y = Number(v.slice(0, 4));
   const m = Number(v.slice(5, 7));
   const d = Number(v.slice(8, 10));
