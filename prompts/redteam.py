@@ -322,6 +322,34 @@ def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
     return out
 
 
+def sibling_copies(path: Path, repo: Path = REPO) -> list[Path]:
+    """The same file in other ventures' copies of a shared package.
+
+    `ventures/<v>/packages/<pkg>/` is copied into several products (billing in five), and
+    check_shared_package_drift.py / check_billing_copies.py fail a PR whose fix reaches one
+    copy only (doc_friction 2026-11-28, two red-team runs: nothing said so before the fix).
+    """
+    parts = path.resolve().relative_to(repo).parts
+    if len(parts) < 5 or parts[0] != "ventures" or parts[2] != "packages":
+        return []
+    rest = Path(*parts[3:])
+    return sorted(c for c in (repo / "ventures").glob(f"*/packages/{rest.as_posix()}")
+                  if c.is_file() and c.resolve() != path.resolve())
+
+
+def sibling_note(path: Path, repo: Path = REPO) -> str | None:
+    sibs = sibling_copies(path, repo)
+    if not sibs:
+        return None
+    names = ", ".join(s.relative_to(repo).parts[1] for s in sibs)
+    pkg = path.resolve().relative_to(repo).parts[3]
+    check = ("platform/ci/check_billing_copies.py and check_shared_package_drift.py"
+             if pkg == "billing" else "platform/ci/check_shared_package_drift.py")
+    return (f"note: this file is one copy of a shared package; {len(sibs)} sibling cop"
+            f"{'y' if len(sibs) == 1 else 'ies'} ({names}). Port a fix or a new test to every "
+            f"copy, or the PR goes red ({check}).")
+
+
 # --------------------------------------------------------------------------
 # Running
 
@@ -723,6 +751,10 @@ def main(argv: list[str] | None = None) -> int:
             print(rel)
         print(f"({len(targets)} guarded files" + (f", {total - len(targets)} already mutated "
               "and skipped" if args.fresh else "") + ")", file=sys.stderr)
+        shared = [p for p in targets if sibling_copies(p)]
+        if shared:
+            print(f"({len(shared)} of them sit in a package copied into other ventures; "
+                  "campaign names the siblings a fix must reach)", file=sys.stderr)
         if not total and args.under and (REPO / args.under).is_file():
             print(f"{args.under}: no test suite guards this file (suite_for found none)",
                   file=sys.stderr)
@@ -743,6 +775,9 @@ def main(argv: list[str] | None = None) -> int:
                                  + (" that no earlier campaign mutated" if args.fresh else ""))
             target = draw_fast_target(pool, seed, args.probe)
         print(f"red team: {target.relative_to(REPO)} seed {seed}", file=sys.stderr)
+        note = sibling_note(target)
+        if note:
+            print(note, file=sys.stderr)
         camp = campaign(target, args.mutants, seed, timeout=args.timeout)
         if args.record:
             try:
