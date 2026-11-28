@@ -136,8 +136,12 @@ in order:
      courses on the angled planes: **done 2026-11-28** (angled-plane-sheathing-courses: `faceSection` in
      `outlinesheathing.mjs`, each plane's section at a depth from its traced face; turned rectangles, Ls and Zs sheathe
      piece for piece as square, framed joints and blocks the same; 120 clipped and 60 bay outlines covered point by point,
-     areas checked; offcuts at angled corners not reused; `outlinesheathing-angled.test.mjs`). Next: reuse the offcuts
-     cut at angled hips and valleys (a different triangle per corner angle), and a DXF exterior loop with angled walls;
+     areas checked; `outlinesheathing-angled.test.mjs`). The offcuts cut at angled hips and valleys reused: **done
+     2026-11-28** (angled-hip-valley-offcuts: `runEnds` reads each run end's rate m, the plan inches it moves per inch
+     of depth; offcuts pool by band and rate, so a triangle goes only to a corner of the same angle, by the same
+     translation, turn and cut-down as at a square corner; the square-only layout is laid too and the cheaper kept. 40 x
+     24 ft bay house at 6:12: 48 to 47 sheets; 100 seeded bay houses 3,678 to 3,581 sheets, 2.64% fewer; 100 clipped
+     outlines 4,666 to 4,611, 1.18%; never more; `angled-offcut-bench.mjs`). Next: a DXF exterior loop with angled walls;
    - read the roof outline from a roof-plan layer in a DXF, not only from the exterior
      wall loop: **done 2026-11-27** (roof-outline-from-dxf-roof-layer: `roofdxf.mjs`, the outer
      boundary of the roof layer's lines, ridges and hips inside ignored; the overhang measured
