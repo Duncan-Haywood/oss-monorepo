@@ -46,7 +46,7 @@ test("each state bond page's calculator reads a date only with a year from 1900"
   for (const f of pages) {
     const m = /const read = \(id\) => \{ const v = document\.getElementById\(id\)\.value; return (\/.+?\/)\.test\(v\)/.exec(readFileSync(new URL(f, dir), "utf8"));
     assert.ok(m, `${f}: read() not found`);
-    const re = new Function(`return ${m[1]}`)();
+    const re = new RegExp(m[1].slice(1, -1));
     for (const t of typos) assert.ok(!re.test(t), `${f}: accepts ${t}`);
     assert.ok(re.test("2026-05-01") && re.test("1999-12-31"), f);
   }
