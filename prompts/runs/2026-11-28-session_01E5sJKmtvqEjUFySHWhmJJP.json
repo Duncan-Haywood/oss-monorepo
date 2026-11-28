@@ -28,11 +28,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 6,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First CI run: changed-ventures red because main's pay-app-guides bond pages were stale (see real_defects); regenerated."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -844,17 +846,25 @@
       {
         "file": "ventures/pay-app-guides/millerbond.mjs",
         "issue": "A two-digit year typo (a browser date box keeps '26' as 0026) passed every pay-app-guides parseDate (millerbond, calc, prelim and its re-exports, flnto, txnotice) and the 38 state bond pages' read(); Date.UTC reads 0-99 as 1900-1999, so a 0026-05-01 last day gave Miller notice 1926-07-30 and suit 1927-05-01 and told the user both had passed. colog.mjs refused 0026 but accepted 0202. Reproduced: node -e millerDeadlines({tier:'second',lastDay:'0026-05-01',today:'2026-11-28'}).",
-        "patched": true
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20225"
       },
       {
         "file": "ventures/payapps/apps/payapps/src/shared/calendar-date.ts",
         "issue": "isCalendarDate (behind the isoDate schema on every API date field) accepted 0026-05-01, so the PayApps app stored a typo'd last day and public-jobs.ts addOneYear dated the Miller suit 1927-05-01 next to a 0026-07-30 notice date.",
-        "patched": true
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20225"
       },
       {
         "file": "ventures/",
         "issue": "Same class outside bet #1, not swept: about 300 non-test files under ventures/ build dates with Date.UTC(+m[1] ...) or Date.UTC(y ...) from a typed YYYY-MM-DD, and those that parse user input read a 0026 year as 1926. Fix per venture: refuse a year before 1900 in each input parser (see ventures/pay-app-guides/two-digit-year.test.mjs for the sweep test to copy), starting with the ranked bets in portfolio/monetization/bets.md. A repo-wide lint is hard because most hits are internal date math on already-valid dates.",
         "patched": false
+      },
+      {
+        "file": "ventures/pay-app-guides/bondrules.mjs",
+        "issue": "main red: PR #20219 changed payapps public-jobs.ts (California recorded notice of completion) on a base from before PR #20209 added the bond-states.mjs generator, so the served bondrules.mjs and california-payment-bond-claims.html went stale and the sync test failed on main. Merge race, each PR green alone; with_dependents already maps payapps -> pay-app-guides. Fixed by regenerating (node bond-states.mjs) in this PR.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20225"
       }
     ]
   },
