@@ -266,6 +266,28 @@ class FixLoopTest(unittest.TestCase):
         self.assertEqual([r["subject"] for r in m.reaudit_due([marked, assumed])], ["ventures/z", "ventures/m"])
 
 
+    def test_fresh_reaudit_goes_last(self):
+        # Three sessions on 2026-11-28 skipped re-audits of a same-day re-audit's own fix by hand.
+        import argparse, contextlib, datetime, io
+        today = datetime.date.today()
+        fresh = audit(subject="ventures/fresh", date=today.isoformat(), drawn_by="reaudit", fix_prs=[self.URL],
+                      defects=[{"severity": "high", "what": "y", "fixed_by": self.URL}])
+        old = audit(subject="ventures/old", date="2026-11-01", fix_prs=[self.URL],
+                    defects=[{"severity": "low", "what": "y"}])
+        rows = m.reaudit_due([fresh, old])
+        self.assertEqual(rows[0]["subject"], "ventures/fresh")  # the high-fix ranking itself is unchanged
+        self.assertTrue(m.fresh_reaudit(rows[0], today))
+        self.assertFalse(m.fresh_reaudit(rows[0], today + datetime.timedelta(days=m.FRESH_REAUDIT_DAYS)))
+        self.assertFalse(m.fresh_reaudit(rows[1], today))
+        args = argparse.Namespace(cmd="reaudit", seed="s", limit=5, no_prs=True, research=True, paid=False)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            m.main_metrics(args, [fresh, old], {}, None, None)
+        text = buf.getvalue()
+        self.assertLess(text.index("ventures/old"), text.index("ventures/fresh"))
+        self.assertIn("itself a re-audit", text)
+
+
 class CoverageTest(unittest.TestCase):
     POP = {"flagship": ["ventures/a"], "venture": ["ventures/a", "ventures/b", "ventures/c"],
            "research": ["research/r1", "research/r2"], "platform": ["platform/p"]}

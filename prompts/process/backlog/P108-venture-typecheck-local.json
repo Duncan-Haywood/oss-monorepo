@@ -1,0 +1,30 @@
+{
+  "id": "P108",
+  "title": "run_venture_tests.py's named local run skipped the tsc step CI runs, so @ts-check errors went red only in CI",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "ventures-tests.yml runs platform/pages/typecheck.mjs after run_venture_tests.py --since; no local mode ran it, though CLAUDE.md treats a local pass as the CI pass.",
+  "evidence": [
+    "prompts/runs 2026-11-28T16:27, 16:29 (and one more that day): a TS diagnostic only showed in CI"
+  ],
+  "change": "Run typecheck.mjs over the named ventures in a named local run (30 ms with no opted-in file, 3-5 s with 66); --no-typecheck skips.",
+  "touches": [
+    "platform/ci/run_venture_tests.py",
+    "platform/ci/test_run_venture_tests.py"
+  ],
+  "metric": "run records reporting a tsc/typecheck failure seen first in CI, per 7 days",
+  "baseline": "3 on 2026-11-28",
+  "opened": "2026-11-28",
+  "source": "process run (critique, doc friction by file)",
+  "pr": "this",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-11-28",
+      "status": "done",
+      "note": "Named local runs print 'ok/FAIL tsc over // @ts-check files'; wall-framing-takeoff: 66 files, 0 diagnostics."
+    }
+  ]
+}

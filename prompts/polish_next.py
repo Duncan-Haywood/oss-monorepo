@@ -20,13 +20,15 @@ first, that no later note took ("Next open item"), since seven runs on
 2026-11-26..27 found the printed list's top items taken and read older notes by
 hand for the live one.
 
-Marking is best effort: it reads the citing sentence, so an item a run took
-without citing it, or an open PR, is not seen. Search open PRs as well.
+It also reads open PRs' titles and bodies for the same citing sentence
+(`gh api search/issues`, no token needed; --no-prs skips). Marking is best
+effort: an item a run took without citing it is not seen.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -35,9 +37,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPORTS = ROOT / "docs" / "reports"
 HEADING = re.compile(r"^#+\s*Still weakest.*$", re.M)
+# "item 2 of "Still weakest" in `polish-x.md`" and the short form "Item 1 of
+# `docs/reports/polish-x.md`": about 40 of 120 citing sentences in the notes
+# (and most polish PR bodies) use the short form or a lower-case "still
+# weakest", which an earlier pattern missed, so their items read as open.
 CITE = re.compile(
-    r"[Ii]tems?\s+(\d+(?:\s*(?:,|and|&)\s*\d+)*)\s+of\s+(?:the\s+)?\"Still weakest[^\"]*\""
-    r"(?:\s+list)?[^`]{0,40}?\bin\s+`(?:docs/reports/)?(polish-[^`]+?\.md)`")
+    r"\b[Ii]tems?\s+(\d+(?:\s*(?:,|and|&)\s*\d+)*)\s+of\s+"
+    r"(?:(?:the\s+)?\"(?i:still weakest)[^\"]*\"(?:\s+list)?[^`]{0,40}?\bin\s+)?"
+    r"`(?:docs/reports/)?(polish-[^`]+?\.md)`")
 
 
 def refresh(root: Path = ROOT) -> None:
@@ -157,16 +164,58 @@ def still_weakest(text: str) -> str | None:
     return text[m.start():end].strip()
 
 
+def cites(text: str) -> list[tuple[str, int]]:
+    """(cited note, item number) for each citing sentence in `text`."""
+    flat = re.sub(r"\s+", " ", text)
+    return [(cited, int(n)) for nums, cited in CITE.findall(flat) for n in re.findall(r"\d+", nums)]
+
+
+def open_pr_marks(repo: str | None, run=subprocess.run) -> dict[str, dict[int, str]] | None:
+    """{cited note: {item: "open PR #N"}} from open PRs' titles and bodies; None if unsearchable.
+
+    A polish PR cites its item in its body ("Item 1 of `docs/reports/polish-x.md`")
+    hours before its note lands on main, so notes alone miss it: on 2026-11-28
+    three runs were sent to an item an open PR held (#20043, #20159, #20194).
+    Uses `gh api search/issues`, which needs no token for this public repository."""
+    if not repo:
+        return None
+    q = f"repo:{repo} is:pr is:open polish"
+    try:
+        r = run(["gh", "api", "-X", "GET", "search/issues", "-f", f"q={q}", "-f", "per_page=100"],
+                capture_output=True, text=True, timeout=20)
+        prs = json.loads(r.stdout).get("items") if r.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired, ValueError, AttributeError):
+        prs = None
+    if prs is None:
+        return None
+    out: dict[str, dict[int, str]] = {}
+    for pr in prs:
+        for cited, n in cites(f"{pr.get('title') or ''}\n{pr.get('body') or ''}"):
+            out.setdefault(cited, {}).setdefault(n, f"open PR #{pr.get('number')}")
+    return out
+
+
+def repo_of(root: Path = ROOT) -> str | None:
+    """`owner/name` of origin (platform/ci/slug_dupe.py), else None."""
+    try:
+        sys.path.insert(0, str(root / "platform" / "ci"))
+        import slug_dupe
+        return slug_dupe.repo_of()
+    except Exception:  # noqa: BLE001 - no repo only skips the open-PR search
+        return None
+
+
 def taken(notes: list[Path]) -> dict[str, dict[int, str]]:
     """{cited note: {item number: citing note}} from every note's citing sentences."""
     out: dict[str, dict[int, str]] = {}
     for p in notes:
-        flat = re.sub(r"\s+", " ", p.read_text(encoding="utf-8", errors="replace"))
-        for nums, cited in CITE.findall(flat):
-            if cited == p.name:
-                continue
-            for n in re.findall(r"\d+", nums):
-                out.setdefault(cited, {}).setdefault(int(n), p.name)
+        text = p.read_text(encoding="utf-8", errors="replace")
+        # An item carried over into this note's own list ("3. Items 2 and 3 of
+        # `polish-x.md` ...") is still open, not taken.
+        text = text.replace(still_weakest(text) or "\0", "")
+        for cited, n in cites(text):
+            if cited != p.name:
+                out.setdefault(cited, {}).setdefault(n, p.name)
     return out
 
 
@@ -174,6 +223,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-n", type=int, default=1, help="how many of the newest notes to print")
     ap.add_argument("--no-fetch", action="store_true", help="do not refresh origin/main first")
+    ap.add_argument("--no-prs", action="store_true", help="do not search open PRs for taken items")
     args = ap.parse_args(argv)
     if not args.no_fetch:
         refresh()
@@ -182,6 +232,10 @@ def main(argv: list[str] | None = None) -> int:
         print("no polish notes in docs/reports/: survey instead (prompt-0.md)")
         return 3
     marks = taken(notes)
+    prs = None if args.no_prs else open_pr_marks(repo_of())
+    for note, got in (prs or {}).items():
+        for n, by in got.items():
+            marks.setdefault(note, {}).setdefault(n, by)
     for p in notes[:args.n]:
         print(f"== docs/reports/{p.name}")
         body = still_weakest(p.read_text(encoding="utf-8", errors="replace"))
@@ -192,7 +246,9 @@ def main(argv: list[str] | None = None) -> int:
     nxt = next_open(notes, marks)
     if nxt:
         print(f"Next open item: {nxt[1]} of docs/reports/{nxt[0]}: {nxt[2]}")
-        print("(cited items only; search open PRs too)")
+        print("(cited items, in later notes and open PR bodies" + (
+            "" if prs is not None else "; open PRs NOT searched, run slug_dupe.py") +
+            "; an uncited take is not seen)")
     else:
         print("Next open item: none in any note's list: survey instead (prompt-0.md)")
     return 0

@@ -299,6 +299,34 @@ class FakeVentures(unittest.TestCase):
                 self.assertEqual(rvt.main(["--no-elsewhere", "--no-page-checks", "web"]), 0)
 
 
+    def test_typecheck_runs_on_a_named_local_run(self):
+        # Three runs on 2026-11-28 passed locally, then failed CI's tsc step.
+        self.venture("ts", {"a.test.mjs": "import test from 'node:test'; test('t', () => {});"})
+        pages = self.root / ".pages"
+        pages.mkdir(exist_ok=True)
+        script = pages / "typecheck.mjs"
+
+        def run(body, *extra):
+            script.write_text(body)
+            with mock.patch.object(rvt, "PAGES", pages), mock.patch.object(rvt, "ON_ACTIONS", False), \
+                    mock.patch("sys.stdout") as out:
+                rc = rvt.main(["--no-elsewhere", "--no-page-checks", *extra, "ts"])
+            return rc, "".join(c.args[0] for c in out.write.call_args_list if c.args)
+
+        rc, printed = run("console.log('ventures/ts/a.mjs:1:1 TS2322 bad'); process.exit(1);")
+        self.assertEqual(rc, 1)
+        self.assertIn("FAIL tsc over // @ts-check files", printed)
+        self.assertIn("TS2322", printed)
+        rc, printed = run("console.log('typecheck: 2 opted-in file(s), 0 diagnostic(s)');")
+        self.assertEqual(rc, 0)
+        self.assertIn("ok   tsc over", printed)
+        rc, printed = run("console.log('typecheck: no file opts in with // @ts-check in 1 venture(s)');")
+        self.assertEqual(rc, 0)
+        self.assertNotIn("tsc over", printed)
+        rc, printed = run("process.exit(1);", "--no-typecheck")
+        self.assertEqual(rc, 0)
+        self.assertNotIn("tsc over", printed)
+
     def test_page_checks_include_the_llms_answers_sync(self):
         # A FAQ edit without re-running llms-answers.mjs merged red (PR #19965).
         self.assertIn("llms-answers.test.mjs", rvt.PAGE_CHECKS)
