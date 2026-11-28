@@ -136,3 +136,77 @@ describe("drawing zones", () => {
     expect(sheet.zones).toEqual({});
   });
 });
+
+// The inspector's rows (first article screen) reach the ballooned drawing and the zones: an added row
+// found in the drawing's text gets a balloon and a zone, one not found is named as unplaced, and a
+// drafted row marked "not a characteristic" loses its balloon.
+describe("ballooned drawing with the inspector's rows", () => {
+  const WITH_BASIC = new Uint8Array(
+    drawingPdf({
+      titleBlock: ["DWG NO: BRK-1001 REV B", "MATERIAL: 6061-T6 ALUMINUM", "[2.000] BASIC"],
+      notes: ["1. BREAK SHARP EDGES .010 MAX", "2. 3.250 +/-.005 OVERALL"],
+      zones: true,
+    }),
+  );
+
+  it("balloons and zones a found added row, names the missing one, and drops a not-a-characteristic row", async () => {
+    const t = await setupTenant();
+    const rfq = await rfqWith(t, "BRK-1001.pdf", WITH_BASIC, "application/pdf");
+    const f = rfq.files[0];
+    const sheetPath = t.path(`/rfqs/${rfq.id}/files/${f?.id}/first-article`);
+    const before = await json<FaiSheetDto>(api(sheetPath, { as: t.userId }));
+    expect(before.pdf).toBe(true);
+    expect(before.addedFound).toEqual([]);
+    // The basic dimension is not drafted (a basic dimension has no tolerance to list).
+    expect(before.rows.some((r) => r.requirement.includes("BASIC"))).toBe(false);
+    const drafted = before.rows.length;
+    const first = before.rows[0]?.no ?? "";
+
+    const saved = await json<FaiSheetDto>(
+      api(sheetPath, {
+        method: "PUT",
+        as: t.userId,
+        json: {
+          entries: { [first]: { notApplicable: true } },
+          added: [
+            {
+              requirement: "[2.000] BASIC",
+              lower: null,
+              upper: null,
+              unit: null,
+              record: "accept/reject",
+            },
+            {
+              requirement: "CHAMFER .02 X 45",
+              lower: null,
+              upper: null,
+              unit: null,
+              record: "accept/reject",
+            },
+          ],
+        },
+      }),
+    );
+    const [found, missing] = saved.rows.filter((r) => r.kind === "added").map((r) => r.no);
+    expect(saved.addedFound).toEqual([found]);
+    // The title block is bottom right, zone A2, as the material line's.
+    expect(saved.zones[found ?? ""]).toBe("A2");
+    expect(saved.zones[missing ?? ""]).toBeUndefined();
+
+    const res = await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/ballooned.pdf`), { as: t.userId });
+    expect(res.status).toBe(200);
+    // Every drafted row but the first (marked not a characteristic), plus the found added row.
+    expect(Number(res.headers.get("x-balloons-placed"))).toBe(drafted - 1 + 1);
+    expect(res.headers.get("x-balloons-unplaced")).toBe(missing);
+    // The CSV's Reference Location for the added row is the zone too.
+    const csv = await (
+      await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/form3.csv`), { as: t.userId })
+    ).text();
+    expect(
+      csv
+        .split("\r\n")
+        .find((r) => r.startsWith(`${found},`))
+        ?.split(",")[1],
+    ).toBe("A2");
+  });
+});

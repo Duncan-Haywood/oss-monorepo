@@ -1,13 +1,43 @@
 // First article balloons: the drawing PDF with a numbered balloon beside each characteristic of the
 // Form 3 draft (shared/fai-balloons.ts). Drafted from the same stored text as the CSV
 // (characteristicsCsv), so a balloon's number is that characteristic's row number in the CSV.
-import { balloonDrawing, placeBalloons, zonesByNo } from "@shared/fai-balloons";
-import type { CharacteristicDraft } from "@shared/fai-characteristics";
+import {
+  type AddedBalloon,
+  type BalloonOptions,
+  balloonPdf,
+  placeBalloons,
+  zonesByNo,
+} from "@shared/fai-balloons";
+import { type CharacteristicDraft, draftCharacteristics } from "@shared/fai-characteristics";
+import { addedNumbers, type FaiAddedRow, type FaiEntry } from "@shared/fai-results";
 import { readPdfLayout } from "@shared/pdf-text";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { rfqFiles } from "../../db/schema";
+import { faiInspections, rfqFiles } from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
+
+/**
+ * What the first article screen saved, as balloon options: the inspector's added rows with their
+ * numbers (after the draft's, as on the screen and in the CSV) and the drafted rows marked "not a
+ * characteristic".
+ */
+export function balloonOptions(
+  draft: CharacteristicDraft,
+  saved: { added: FaiAddedRow[]; entries: Record<string, FaiEntry> } | null | undefined,
+): BalloonOptions {
+  if (!saved) return {};
+  const nos = addedNumbers(draft.characteristics, saved.added.length);
+  const added: AddedBalloon[] = saved.added.map((a, i) => ({
+    no: nos[i] as string,
+    requirement: a.requirement,
+  }));
+  const skip = new Set(
+    Object.entries(saved.entries)
+      .filter(([, e]) => e.notApplicable)
+      .map(([no]) => no),
+  );
+  return { added, skip };
+}
 
 export interface BalloonedDrawing {
   pdf: Uint8Array;
@@ -43,7 +73,13 @@ export async function balloonedDrawing(
   const obj = await ctx.env.FILES.get(f.r2Key);
   if (!obj) throw notFound("File");
   const bytes = new Uint8Array(await obj.arrayBuffer());
-  const res = await balloonDrawing(bytes, f.extractedText);
+  const saved = await ctx.db
+    .select({ added: faiInspections.added, entries: faiInspections.entries })
+    .from(faiInspections)
+    .where(and(eq(faiInspections.fileId, fileId), eq(faiInspections.orgId, orgId)))
+    .get();
+  const draft = draftCharacteristics(f.extractedText);
+  const res = await balloonPdf(bytes, draft, balloonOptions(draft, saved));
   if (!res) {
     throw badRequest(
       "This PDF could not be read for balloons (encrypted or damaged). Use the CSV and balloon by hand.",
@@ -63,12 +99,20 @@ export async function balloonedDrawing(
   };
 }
 
+/** Where the drawing's text puts the rows: zones by row number, and the added rows found. */
+export interface DrawingPlaces {
+  zones: Record<string, string>;
+  /** Numbers of the inspector's added rows whose text was found (they get a balloon). */
+  found: string[];
+}
+
 /** Larger drawings are not read for zones on every sheet load (the balloons still read them). */
 const ZONE_MAX_BYTES = 20 * 1024 * 1024;
 
 /**
  * Each characteristic's drawing zone ("C4"), read from the zone labels of the drawing's border
- * (shared/drawing-zones.ts), for Form 3's Reference Location and the inspection screen. Empty when
+ * (shared/drawing-zones.ts), for Form 3's Reference Location and the inspection screen, the
+ * inspector's added rows included where their text is found (`found` lists those). Empty when
  * the file is not a PDF, has no zoned border the reader can see, or cannot be read: the zone is then
  * the inspector's to fill, as before. Never throws.
  */
@@ -77,17 +121,28 @@ export async function drawingZones(
   orgId: string,
   file: { mimeType: string; r2Key: string; sizeBytes: number },
   draft: CharacteristicDraft,
-): Promise<Record<string, string>> {
-  if (file.mimeType !== "application/pdf" || file.sizeBytes > ZONE_MAX_BYTES) return {};
-  if (!draft.characteristics.length || !file.r2Key.startsWith(`orgs/${orgId}/`)) return {};
+  opts: BalloonOptions = {},
+): Promise<DrawingPlaces> {
+  const none: DrawingPlaces = { zones: {}, found: [] };
+  if (file.mimeType !== "application/pdf" || file.sizeBytes > ZONE_MAX_BYTES) return none;
+  const rows = draft.characteristics.length + (opts.added?.length ?? 0);
+  if (!rows || !file.r2Key.startsWith(`orgs/${orgId}/`)) return none;
   try {
     const obj = await ctx.env.FILES.get(file.r2Key);
-    if (!obj) return {};
+    if (!obj) return none;
     const layout = await readPdfLayout(new Uint8Array(await obj.arrayBuffer()));
-    if (!layout) return {};
-    return zonesByNo(draft, placeBalloons(layout, draft));
+    if (!layout) return none;
+    // Zones are read for every drafted row, skipped ones included (the zone is still where the
+    // text is); only the balloon is left off a skipped row.
+    const added = opts.added ?? [];
+    const result = placeBalloons(layout, draft, { added });
+    const placed = new Set(result.placements.map((p) => p.label));
+    return {
+      zones: zonesByNo(draft, result, added),
+      found: added.filter((a) => placed.has(a.no)).map((a) => a.no),
+    };
   } catch (e) {
     ctx.logger.warn("rfq.zones_failed", { error: String(e).slice(0, 200) });
-    return {};
+    return none;
   }
 }
