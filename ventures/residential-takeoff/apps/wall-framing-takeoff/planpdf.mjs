@@ -253,7 +253,7 @@ export function findWalls(page, trace, box) {
   if (bx1 - bx0 < 24 || by1 - by0 < 24) return { ok: false, error: "That box is too small; drag it round the whole floor plan." };
   const inBox = (p) => p.x >= bx0 - 1 && p.x <= bx1 + 1 && p.y >= by0 - 1 && p.y <= by1 + 1;
   const segs = page.segs || [], paint = page.paint || [], curve = page.curve || [];
-  /** @type {{ a: Pt, b: Pt }[]} */
+  /** @type {{ layer: string, a: Pt, b: Pt }[]} */
   const lines = [];
   for (let k = 0, i = 0; k + 3 < segs.length; k += 4, i++) {
     if (paint[i] === 2 || curve[i]) continue;
@@ -261,7 +261,7 @@ export function findWalls(page, trace, box) {
     if (![ax, ay, bx, by].every(Number.isFinite)) continue;
     const a = uvToGrid(trace, ax / W, ay / H), b = uvToGrid(trace, bx / W, by / H);
     if (!inBox(a) || !inBox(b) || Math.hypot(b.x - a.x, b.y - a.y) < 6) continue;
-    lines.push({ a, b });
+    lines.push({ layer: "walls", a, b });
     if (lines.length > MAX_BOX_SEGS) return { ok: false, error: `More than ${MAX_BOX_SEGS} lines in that box; drag a tighter box round one floor plan.` };
   }
   if (!lines.length) return { ok: false, error: "No drawn lines in that box." };
