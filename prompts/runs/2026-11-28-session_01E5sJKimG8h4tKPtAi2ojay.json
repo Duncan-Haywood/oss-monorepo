@@ -46,6 +46,10 @@
     {
       "file": ".github/prompts/cloud-session.md",
       "issue": "eCFR, govinfo, federalregister.gov, law.cornell.edu all unreachable (curl 000, WebFetch ENOTFOUND) this session; no vendored 32 CFR 170 text in the repo, so a rule-text fix had to cite the prior audit's reading. A fixtures/cfr32-170 file like the DFARS fixtures would help."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "On a busy venture (cmmc: four other PRs merged in five hours), the required security gate took 1-2 h per head, and main gained a conflicting migration number (0020, 0021, 0022) or ROADMAP 'Next' hunk before each one finished. That meant four merge-and-renumber cycles. A drizzle migration-number reservation, or a merge queue, would stop this; adding ROADMAP items at the end of a section rather than the top avoids the text conflicts."
     }
   ],
   "deviations": [
@@ -67,7 +71,7 @@
     "portfolio/quality/audits/2026-11-28-cmmc-reaudit-b.json"
   ],
   "goal": null,
-  "notes": "Mode: reaudit (quality_audit.py mode for 2026-11-28). reaudit --paid seed 2026-11-28-e673; subject ventures/cmmc (bet #4), prior audit 2026-11-28-cmmc-reaudit.json. Share meeting the bar: 1 of 1 re-audited (meets; fitness 2). Prior defects: 4 marked fixed by PR #19992 confirmed closed; the open medium (32 CFR 170.24(b)(1) exceptions) fixed here. Fix PRs: #20112. Verification run here: tsc clean; biome clean; vitest unit 553 passed, worker 179 passed; cmmc-site node --test 107 pass; run_venture_tests.py cmmc ok; 5 seeded mutations all caught; quality_audit.py validate 714 files 0 problems. Rule text not re-read at source (hosts unreachable); docs/SOURCES.md says so.",
+  "notes": "Mode: reaudit (quality_audit.py mode for 2026-11-28). reaudit --paid seed 2026-11-28-e673; subject ventures/cmmc (bet #4), prior audit 2026-11-28-cmmc-reaudit.json. Share meeting the bar: 1 of 1 re-audited (meets; fitness 2). Prior defects: 4 marked fixed by PR #19992 confirmed closed; the open medium (32 CFR 170.24(b)(1) exceptions) fixed here. Fix PRs: #20112. Verification run here: tsc clean; biome clean; vitest unit 553 passed, worker 179 passed; cmmc-site node --test 107 pass; run_venture_tests.py cmmc ok; 5 seeded mutations all caught; quality_audit.py validate 714 files 0 problems. Rule text not re-read at source (hosts unreachable); docs/SOURCES.md says so. Merge churn: main merged in four times; migration renumbered 0020 -> 0021 -> 0022 -> 0023; tests re-run after each merge (latest: unit 629, worker 200 passed; drizzle no drift).",
   "corrections": [],
   "redteam": null,
   "usage": {
