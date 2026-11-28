@@ -242,3 +242,11 @@ Our own wording, not from SPRS: the order of the steps, the "short list", and th
 | Clause 9.2 asks for an audit programme at planned intervals and auditors chosen for objectivity and impartiality; nonconformities lead to corrective action under 10.2 | Paraphrased in our words from the clause structure as commonly cited; the standard is paywalled and was not re-read in the building session. Re-check against a licensed copy. |
 | Major / minor / observation / opportunity for improvement | Not in the standard: registrar and customer practice, and the four grades CMMC Workspace's Audits tab records (`internal-audits.ts`, pinned by `audit.test.mjs`). The page says the standard does not grade findings. |
 | "Four audits a year" | Offered as one workable pattern, not as a requirement or a measured norm; ISO 9001 sets no interval. |
+
+## Certificate of conformance template (added 28 November 2026)
+
+| Fact | Source |
+|---|---|
+| FAR 52.246-15 (Apr 1984): the certificate's wording in (d), the CAO's written authorization and no shipment before it in (a), the government's inspection right kept in (a), rejection within a reasonable time in (c) | GSA's published FAR source, <https://raw.githubusercontent.com/GSA/GSA-Acquisition-FAR/master/dita/52.246-15.dita>, fetched 28 Nov 2026 (`acquisition.gov` and `ecfr.gov` refused by the session's proxy). Saved as `fixtures/coc/far-52.246-15.dita.txt`; sha256 first 16 hex `4992431fd3c44e62`, the same file the RFQ review row above recorded on 25 Nov 2026. `coc.test.mjs` finds every fixed fragment of `FAR_FRAGMENTS` in it in order, and every `FAR_QUOTES` sentence word for word; `page.test.mjs` checks every `<q>` on the page is one of them. |
+| The shop statement | Job Shop Quote's `CONFORMANCE_STATEMENT` (`ventures/jobshop-quote/apps/jobshop-quote/src/shared/shipment.ts`); our own wording, not a regulation. |
+| What a C of C usually lists, the C of C vs mill test report distinction, who signs | Our summary of common practice, stated on the page as such; no buyer's or standard's text is quoted. AS9100 and AS9102 are SAE/IAQG standards and are not reproduced. |

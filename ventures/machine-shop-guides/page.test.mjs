@@ -7,7 +7,7 @@ import { MOVED, isMoved, stub } from "./moved.mjs";
 // Escape every regex metacharacter, backslash included, before building a RegExp from data.
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const PAGES = ["index", "bar-stock-weight-calculator", "cmmc-level-1-self-assessment", "cmmc-scoping-worksheet", "sprs-score-calculator", "nist-800-171-ssp-template", "nist-800-171-policy-templates", "dfars-7012-incident-reporting", "cmmc-affirmation-dates", "cmmc-cost", "stock-size-from-step-file", "job-shop-quote-calculator", "rfq-review", "drawing-review", "first-article-inspection", "corrective-action-report", "cui-markings", "iso-9001-internal-audit-checklist", "cmmc-subcontractor-flow-down", "ssp-and-poam", "how-to-price-a-machined-part", "quote-vs-actual", "machine-shop-quoting-software", "machining-quote-template", "machine-hour-rate"];
+const PAGES = ["index", "bar-stock-weight-calculator", "cmmc-level-1-self-assessment", "cmmc-scoping-worksheet", "sprs-score-calculator", "nist-800-171-ssp-template", "nist-800-171-policy-templates", "dfars-7012-incident-reporting", "cmmc-affirmation-dates", "cmmc-cost", "stock-size-from-step-file", "job-shop-quote-calculator", "rfq-review", "drawing-review", "first-article-inspection", "corrective-action-report", "cui-markings", "iso-9001-internal-audit-checklist", "cmmc-subcontractor-flow-down", "ssp-and-poam", "how-to-price-a-machined-part", "quote-vs-actual", "machine-shop-quoting-software", "machining-quote-template", "machine-hour-rate", "certificate-of-conformance-template"];
 const read = (p) => readFileSync(new URL(`./${p}.html`, import.meta.url), "utf8");
 
 for (const p of PAGES) {
@@ -270,4 +270,16 @@ test("moved guides are redirect pages to /cmmc/ and nothing here links them", as
       assert.ok(!html.includes(`href="${name}`), `${p} still links ${name}`);
     }
   }
+});
+
+test("certificate of conformance page: DOM from text, keeps nothing, sends nothing, quotes pinned", async () => {
+  const { FAR_QUOTES } = await import("./coc.mjs");
+  const html = read("certificate-of-conformance-template");
+  assert.doesNotMatch(html, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+  assert.doesNotMatch(html, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon/);
+  assert.match(html, /Load an invented example/);
+  const known = new Set(Object.values(FAR_QUOTES));
+  const qs = [...html.matchAll(/<q>([\s\S]*?)<\/q>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+  assert.equal(qs.length, 4);
+  for (const q of qs) assert.ok(known.has(q), `not a pinned quote: ${q}`);
 });
