@@ -503,6 +503,82 @@ export const MODULES: readonly ModuleData[] = [
       a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. It does not track work done on the floor or move jobs around for you.",
     },
   },
+  {
+    id: "tolerance-check",
+    path: "/drawing-tolerance-check",
+    label: "Drawing tolerance check",
+    title: "Tolerance check on RFQ drawings before you quote",
+    description:
+      "Flag the tight tolerances in an RFQ before it is priced: the band, the zone in inches and mm, ISO 2768 and ISO 286 fits read, and what to check.",
+    h1: "Catch the tight tolerance before you price the part",
+    intro:
+      "A ±.0005 bore buried in a drawing note is the line that turns a profitable job into a scrapped one. On the RFQ review and on the quote line, the app reads each part's tolerance text and, when the tightest one is tighter than ±.005 in, says how tight it is and what to check before you put a price on it. It reads only: your estimator still sets the operations and the price.",
+    does: [
+      "On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in",
+      "What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM",
+      "Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)",
+      "ISO 2768 classes read at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used",
+      "Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text",
+      'The same note on the quote line, under "Operations" where the cycle times are set',
+    ],
+    limits: [
+      "It never changes a price: it is a note for the estimator, not a costing rule",
+      "It reads the tolerance text of the RFQ's part, not the drawing's geometry, so a tolerance the text does not carry is not seen",
+      "An ISO 286 fit over 500 mm is not read, and an ISO 286 fit with no size is read at the 18-30 mm zone, and the note says so",
+    ],
+    guides: [
+      { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
+      { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
+      { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
+      {
+        label: "How to estimate CNC machining time",
+        path: "/how-to-estimate-cnc-machining-time",
+      },
+    ],
+    faq: {
+      q: "Does the tolerance check add cost to the quote by itself?",
+      a: "No. It shows the band, the zone and what to check, and leaves the operations and the price to your estimator. The app never invents a price from a tolerance.",
+    },
+  },
+  {
+    id: "rate-card-import",
+    path: "/machine-shop-rate-spreadsheet",
+    label: "Rate card from your spreadsheet",
+    title: "Move your shop rate spreadsheet into quoting software",
+    description:
+      "Import your machine rates, materials, finishing, cut speeds and feeds from Excel or CSV, preview every change, and download the card as one workbook.",
+    h1: "Bring your shop rates over from the spreadsheet you already keep",
+    intro:
+      "Most shops price from a spreadsheet of machine rates, material prices and vendor minimums, and retyping it into new software is the chore that stops a trial. The app reads that sheet in your browser, shows what each row will add or change, and writes it all or nothing. The whole card downloads again as one Excel file, so the spreadsheet stays yours.",
+    does: [
+      "Machines, materials and finishing ops imported from an .xlsx, a CSV or rows pasted from Excel or Google Sheets, read in the browser and never uploaded",
+      'Columns found by name under a title block ("Shop rate ($/hr)", "Setup (hrs)", "Price per lb", "Lot minimum", "Lead time (weeks)"); rows matched to the card by name, updating only the columns the sheet has',
+      "A preview of each row as new, updated (which fields) or made active again, then one write of every row, or nothing, with each bad row named",
+      "Refuses what it cannot read for certain: a bare 0.05 for a percentage, $/kg columns, a material price that does not say per lb or per piece, a setup column with no unit",
+      "Cut speeds from your laser or waterjet cut chart, and removal rates and drill feeds per material, from the same kinds of sheet; metric charts converted by exact factors, each conversion shown on the row",
+      'Shop settings from the same workbook, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"',
+    ],
+    limits: [
+      "Only an admin can import, and nothing is imported until the preview is confirmed",
+      "A feed per revolution or per tooth is refused, since it needs a spindle speed the app never assumes",
+      "Cut speeds, removal rates and drill feeds match machines and materials already on the card; they never create them",
+    ],
+    guides: [
+      { label: "How to work out a machine shop hourly rate", path: "/machine-shop-hourly-rate" },
+      { label: "Machining material cost", path: "/machining-material-cost" },
+      { label: "Machine shop markup and margin", path: "/machine-shop-markup" },
+      { label: "Machine shop quote template (free CSV)", path: "/machine-shop-quote-template" },
+    ],
+    faq: {
+      q: "Does my spreadsheet have to be in a set layout?",
+      a: "No. The import finds the header row under a title block and reads columns by their names, so most shop sheets load as they are; blank CSV templates are there if you are starting from nothing. Anything it cannot read for certain is named, row by row, before anything is saved.",
+    },
+    shot: {
+      key: "rateCard",
+      caption:
+        "The rate card the import fills: each material with its price, density, scrap, minimum and the date the price was set. Made-up shop.",
+    },
+  },
 ];
 
 export const moduleByPath = (path: string): ModuleData | undefined =>

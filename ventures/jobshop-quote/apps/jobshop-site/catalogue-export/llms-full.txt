@@ -203,6 +203,8 @@ declines; the answer shows on the quote, which is marked won or lost.
 - First article inspection (AS9102 Form 3): Draft the AS9102 Form 3 characteristic list from the drawing PDF, balloon a copy of the drawing to match, and judge each result against its limits.
 - QuickBooks invoices from quotes: Turn a won quote into a QuickBooks Online invoice import file: each part at the break it was quoted at, the PO on the invoice, no retyping.
 - Shop load and lead time: Put your open jobs on your machines, see the day each one finishes and each machine is booked until, and quote a lead time behind the backlog.
+- Drawing tolerance check: Flag the tight tolerances in an RFQ before it is priced: the band, the zone in inches and mm, ISO 2768 and ISO 286 fits read, and what to check.
+- Rate card from your spreadsheet: Import your machine rates, materials, finishing, cut speeds and feeds from Excel or CSV, preview every change, and download the card as one workbook.
 
 ### What it will not do
 
@@ -2909,6 +2911,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -2980,6 +2984,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3050,6 +3056,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3119,6 +3127,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3190,6 +3200,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3260,6 +3272,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3330,6 +3344,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3399,6 +3415,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3468,6 +3486,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3538,6 +3558,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3613,6 +3635,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Packing slips and certificates of conformance
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3684,6 +3708,8 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Packing slips and certificates of conformance
 - First article inspection (AS9102 Form 3)
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3755,6 +3781,158 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Packing slips and certificates of conformance
 - First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
+- Drawing tolerance check
+- Rate card from your spreadsheet
+
+How it works, step by step · Pricing
+
+### Try it on your own RFQs
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## Drawing tolerance check
+
+Source: https://marisstella.app/jobshop/drawing-tolerance-check
+
+In the app today
+
+## Catch the tight tolerance before you price the part
+
+A ±.0005 bore buried in a drawing note is the line that turns a profitable job into a scrapped one. On the RFQ review and on the quote line, the app reads each part's tolerance text and, when the tightest one is tighter than ±.005 in, says how tight it is and what to check before you put a price on it. It reads only: your estimator still sets the operations and the price.
+
+Start free
+
+### What it does
+
+- On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
+- What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
+- Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
+- ISO 2768 classes read at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
+- The same note on the quote line, under "Operations" where the cycle times are set
+
+### What it does not do yet
+
+- It never changes a price: it is a note for the estimator, not a costing rule
+- It reads the tolerance text of the RFQ's part, not the drawing's geometry, so a tolerance the text does not carry is not seen
+- An ISO 286 fit over 500 mm is not read, and an ISO 286 fit with no size is read at the 18-30 mm zone, and the note says so
+
+### Free guides on this
+
+- Machining tolerances read as zones
+- RFQ review checklist (free CSV)
+- How to quote a CNC machining job
+- How to estimate CNC machining time
+
+### Common questions
+
+### Which plans include it?
+
+Every plan, including the free Early access plan (up to 40 RFQs a month, 3 people, no card). Plans differ by RFQs a month and seats, not by features. Paid plans start at $199 a month and are not on sale yet.
+
+### Does the tolerance check add cost to the quote by itself?
+
+No. It shows the band, the zone and what to check, and leaves the operations and the price to your estimator. The app never invents a price from a tolerance.
+
+### Is Job Shop Quote new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. What this page describes works in the hosted app today; check every price, time and quantity before you send a quote.
+
+### The rest of Job Shop Quote
+
+Every part works on the same rate card and the same quotes, so nothing is typed twice.
+
+- CNC quoting software
+- Sheet metal quoting software
+- Quoting from STEP files
+- Repeat parts and routings
+- Material price tracking
+- Online quote acceptance
+- Quote follow-up
+- Win/loss tracking
+- Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
+- QuickBooks invoices from quotes
+- Shop load and lead time
+- Rate card from your spreadsheet
+
+How it works, step by step · Pricing
+
+### Try it on your own RFQs
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## Rate card from your spreadsheet
+
+Source: https://marisstella.app/jobshop/machine-shop-rate-spreadsheet
+
+In the app today
+
+## Bring your shop rates over from the spreadsheet you already keep
+
+Most shops price from a spreadsheet of machine rates, material prices and vendor minimums, and retyping it into new software is the chore that stops a trial. The app reads that sheet in your browser, shows what each row will add or change, and writes it all or nothing. The whole card downloads again as one Excel file, so the spreadsheet stays yours.
+
+Start free
+
+### What it does
+
+- Machines, materials and finishing ops imported from an .xlsx, a CSV or rows pasted from Excel or Google Sheets, read in the browser and never uploaded
+- Columns found by name under a title block ("Shop rate ($/hr)", "Setup (hrs)", "Price per lb", "Lot minimum", "Lead time (weeks)"); rows matched to the card by name, updating only the columns the sheet has
+- A preview of each row as new, updated (which fields) or made active again, then one write of every row, or nothing, with each bad row named
+- Refuses what it cannot read for certain: a bare 0.05 for a percentage, $/kg columns, a material price that does not say per lb or per piece, a setup column with no unit
+- Cut speeds from your laser or waterjet cut chart, and removal rates and drill feeds per material, from the same kinds of sheet; metric charts converted by exact factors, each conversion shown on the row
+- Shop settings from the same workbook, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"
+
+### What it does not do yet
+
+- Only an admin can import, and nothing is imported until the preview is confirmed
+- A feed per revolution or per tooth is refused, since it needs a spindle speed the app never assumes
+- Cut speeds, removal rates and drill feeds match machines and materials already on the card; they never create them
+
+### Free guides on this
+
+- How to work out a machine shop hourly rate
+- Machining material cost
+- Machine shop markup and margin
+- Machine shop quote template (free CSV)
+
+### Common questions
+
+### Which plans include it?
+
+Every plan, including the free Early access plan (up to 40 RFQs a month, 3 people, no card). Plans differ by RFQs a month and seats, not by features. Paid plans start at $199 a month and are not on sale yet.
+
+### Does my spreadsheet have to be in a set layout?
+
+No. The import finds the header row under a title block and reads columns by their names, so most shop sheets load as they are; blank CSV templates are there if you are starting from nothing. Anything it cannot read for certain is named, row by row, before anything is saved.
+
+### Is Job Shop Quote new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. What this page describes works in the hosted app today; check every price, time and quantity before you send a quote.
+
+### The rest of Job Shop Quote
+
+Every part works on the same rate card and the same quotes, so nothing is typed twice.
+
+- CNC quoting software
+- Sheet metal quoting software
+- Quoting from STEP files
+- Repeat parts and routings
+- Material price tracking
+- Online quote acceptance
+- Quote follow-up
+- Win/loss tracking
+- Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
+- QuickBooks invoices from quotes
+- Shop load and lead time
+- Drawing tolerance check
 
 How it works, step by step · Pricing
 
