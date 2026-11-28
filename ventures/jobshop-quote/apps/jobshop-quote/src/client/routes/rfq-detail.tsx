@@ -252,6 +252,19 @@ export function RfqDetailPage() {
                     (no text read from it, likely a scan: check the drawing and enter what it says
                     by hand)
                   </span>
+                )}{" "}
+                {/* A scan still gets the first article screen: the inspector adds each row and
+                    clicks its place on the drawing, and the balloons go there. */}
+                {f.mimeType === "application/pdf" && !f.hasText && !f.conversionError && (
+                  <Link
+                    className="text-sky-800 underline"
+                    to="/app/$orgId/rfqs/$rfqId/files/$fileId/first-article"
+                    params={{ orgId, rfqId, fileId: f.id }}
+                    title="A scanned drawing: add each characteristic by hand, click its place on the drawing for its balloon, and enter the results"
+                    data-testid="fai-scan-link"
+                  >
+                    Inspect first article (scan: rows by hand)
+                  </Link>
                 )}
                 {f.geometry && (
                   <GeometrySummary

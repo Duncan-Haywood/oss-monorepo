@@ -165,6 +165,15 @@ export function FirstArticlePage() {
           limits; a checked row (thread gauge, note, certificate) needs accept or reject in words.
           The verdicts are arithmetic, not a sign-off: the inspector signs the report.
         </p>
+        {s.scanned && (
+          <p className="mb-2 text-sm text-amber-800" data-testid="fai-scanned">
+            This drawing is a scan with no text layer, so no rows were listed from it. Add each
+            characteristic below (dimension, limits and unit), then use &quot;place on drawing&quot;
+            on its row to click where it is: its balloon goes on that spot, and its zone is read
+            from the click where the border has one. Save, then download the ballooned drawing and
+            Form 3.
+          </p>
+        )}
         {s.general.map((g) => (
           <p key={g} className="text-sm text-stone-700">
             General tolerance (shown, not applied to any row): {g}

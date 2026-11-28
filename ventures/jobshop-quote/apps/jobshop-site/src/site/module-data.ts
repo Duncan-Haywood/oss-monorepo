@@ -417,7 +417,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     limits: [
       "It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts",
-      "Scanned drawings with no text layer, and encrypted PDFs, are refused: there is no OCR yet",
+      "A scanned drawing with no text layer gets no drafted rows (there is no OCR yet): you add each characteristic and click its place on the drawing for its balloon. Encrypted PDFs are refused",
       "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature",
       "Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet",
     ],

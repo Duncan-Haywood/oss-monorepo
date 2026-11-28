@@ -27,6 +27,7 @@ import {
   shopSettings,
 } from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
+import { scannedDrawing } from "./balloons";
 
 export interface FormsDto extends FormsDraft {
   fileName: string;
@@ -37,14 +38,21 @@ export interface FormsDto extends FormsDraft {
 
 async function load(ctx: AppContext, orgId: string, rfqId: string, fileId: string) {
   const f = await ctx.db
-    .select({ fileName: rfqFiles.fileName, extractedText: rfqFiles.extractedText })
+    .select({
+      fileName: rfqFiles.fileName,
+      extractedText: rfqFiles.extractedText,
+      mimeType: rfqFiles.mimeType,
+      conversionError: rfqFiles.conversionError,
+    })
     .from(rfqFiles)
     .where(and(eq(rfqFiles.id, fileId), eq(rfqFiles.rfqId, rfqId), eq(rfqFiles.orgId, orgId)))
     .get();
   if (!f) throw notFound("File");
-  if (!f.extractedText?.trim()) {
+  // A scanned drawing still gets Form 1 from the RFQ's part, the shop and the won quote, and Form 2
+  // from the part's material, finish and outside services; only the drawing's own notes are missing.
+  if (!f.extractedText?.trim() && !scannedDrawing(f)) {
     throw badRequest(
-      "No text was read from this file (a scan or a CAD file), so there is nothing to fill the forms from.",
+      "No text was read from this file (a CAD file, or a file that could not be read), so there is nothing to fill the forms from.",
     );
   }
   const parts = await ctx.db
