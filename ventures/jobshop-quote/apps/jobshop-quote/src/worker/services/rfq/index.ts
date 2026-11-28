@@ -151,7 +151,12 @@ export async function createEmailedRfq(
 
 const mimeOf = (f: Pick<UploadedFile, "name" | "type">) => uploadMimeType(f.name, f.type);
 
-async function addFile(ctx: AppContext, orgId: string, rfqId: string, f: UploadedFile) {
+async function addFile(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  f: UploadedFile,
+): Promise<string> {
   const id = newId("rfl");
   const mimeType = mimeOf(f);
   const r2Key = `orgs/${orgId}/rfqs/${rfqId}/${id}`;
@@ -199,6 +204,7 @@ async function addFile(ctx: AppContext, orgId: string, rfqId: string, f: Uploade
     conversionError,
     geometry,
   });
+  return id;
 }
 
 export async function addFiles(
@@ -221,7 +227,11 @@ export async function addFiles(
       throw badRequest(`${f.name}: upload PDF drawings, text, images or CAD files`);
     }
   }
-  for (const f of files) await addFile(ctx, orgId, rfqId, f);
+  const added: string[] = [];
+  for (const f of files) added.push(await addFile(ctx, orgId, rfqId, f));
+  // A STEP/DXF added after the parts were entered (by hand, or extracted before the file came)
+  // reaches the parts it names, by the same rule as extraction.
+  await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: added });
   return getRfq(ctx, orgId, rfqId);
 }
 
@@ -508,9 +518,28 @@ async function assertRateRefs(ctx: AppContext, orgId: string, patch: PartPatch) 
   }
 }
 
+/** A CAD file the estimator picks for a part must be one of this RFQ's files, and measured. */
+async function assertGeometryFile(ctx: AppContext, orgId: string, rfqId: string, patch: PartPatch) {
+  if (!patch.geometryFileId) return;
+  const f = await ctx.db
+    .select({ geometry: rfqFiles.geometry })
+    .from(rfqFiles)
+    .where(
+      and(
+        eq(rfqFiles.id, patch.geometryFileId),
+        eq(rfqFiles.rfqId, rfqId),
+        eq(rfqFiles.orgId, orgId),
+      ),
+    )
+    .get();
+  if (!f) throw badRequest("CAD file is not on this RFQ");
+  if (!f.geometry) throw badRequest("That CAD file is not measured");
+}
+
 export async function addPart(ctx: AppContext, orgId: string, rfqId: string, patch: PartPatch) {
   await getRfqRow(ctx, orgId, rfqId);
   await assertRateRefs(ctx, orgId, patch);
+  await assertGeometryFile(ctx, orgId, rfqId, patch);
   const existing = await ctx.db
     .select({ position: rfqParts.position })
     .from(rfqParts)
@@ -525,6 +554,9 @@ export async function addPart(ctx: AppContext, orgId: string, rfqId: string, pat
     position: Math.max(-1, ...existing.map((e) => e.position)) + 1,
     origin: "user",
   });
+  if (patch.geometryFileId === undefined) {
+    await linkPartsToGeometry(ctx, orgId, rfqId, { partIds: [id] });
+  }
   return getRfq(ctx, orgId, rfqId);
 }
 
@@ -536,13 +568,28 @@ export async function updatePart(
   patch: PartPatch,
 ) {
   await assertRateRefs(ctx, orgId, patch);
+  await assertGeometryFile(ctx, orgId, rfqId, patch);
   if (Object.keys(patch).length === 0) return getRfq(ctx, orgId, rfqId);
+  const before = await ctx.db
+    .select({ partNumber: rfqParts.partNumber })
+    .from(rfqParts)
+    .where(and(eq(rfqParts.id, partId), eq(rfqParts.rfqId, rfqId), eq(rfqParts.orgId, orgId)))
+    .get();
   const res = await ctx.db
     .update(rfqParts)
     .set(patch)
     .where(and(eq(rfqParts.id, partId), eq(rfqParts.rfqId, rfqId), eq(rfqParts.orgId, orgId)))
     .returning({ id: rfqParts.id });
   if (res.length === 0) throw notFound("Part");
+  // A part number typed (or changed) by hand finds its measured STEP/DXF, unless the estimator chose
+  // the file, or none, in this same save; an unchanged number leaves an earlier "none" alone.
+  if (
+    patch.partNumber !== undefined &&
+    patch.partNumber !== before?.partNumber &&
+    patch.geometryFileId === undefined
+  ) {
+    await linkPartsToGeometry(ctx, orgId, rfqId, { partIds: [partId] });
+  }
   return getRfq(ctx, orgId, rfqId);
 }
 
@@ -570,6 +617,59 @@ export function geometryFileFor<F extends { fileName: string }>(
   return (
     named ?? (partCount === 1 && geometryFiles.length === 1 ? (geometryFiles[0] ?? null) : null)
   );
+}
+
+/**
+ * Link the RFQ's parts that have no CAD file yet to their measured file, by `geometryFileFor` (the
+ * rule extraction uses). `partIds` limits which parts are looked at, `fileIds` which files may be
+ * linked. A part that already has a file is never changed, so an estimator's choice stands.
+ */
+export async function linkPartsToGeometry(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  only: { partIds?: readonly string[]; fileIds?: readonly string[] },
+) {
+  const [files, parts] = await Promise.all([
+    ctx.db
+      .select({ id: rfqFiles.id, fileName: rfqFiles.fileName, geometry: rfqFiles.geometry })
+      .from(rfqFiles)
+      .where(and(eq(rfqFiles.orgId, orgId), eq(rfqFiles.rfqId, rfqId)))
+      .orderBy(asc(rfqFiles.createdAt))
+      .all(),
+    ctx.db
+      .select({
+        id: rfqParts.id,
+        partNumber: rfqParts.partNumber,
+        geometryFileId: rfqParts.geometryFileId,
+      })
+      .from(rfqParts)
+      .where(and(eq(rfqParts.orgId, orgId), eq(rfqParts.rfqId, rfqId)))
+      .all(),
+  ]);
+  const measured = files.filter((x) => x.geometry);
+  if (measured.length === 0) return;
+  const byFile = new Map<string, string[]>();
+  for (const p of parts) {
+    if (p.geometryFileId) continue;
+    if (only.partIds && !only.partIds.includes(p.id)) continue;
+    const file = geometryFileFor(p.partNumber, measured, parts.length);
+    if (!file || (only.fileIds && !only.fileIds.includes(file.id))) continue;
+    byFile.set(file.id, [...(byFile.get(file.id) ?? []), p.id]);
+  }
+  for (const [fileId, partIds] of byFile) {
+    await ctx.db
+      .update(rfqParts)
+      .set({ geometryFileId: fileId })
+      .where(
+        and(
+          eq(rfqParts.orgId, orgId),
+          eq(rfqParts.rfqId, rfqId),
+          inArray(rfqParts.id, partIds),
+          isNull(rfqParts.geometryFileId),
+        ),
+      );
+  }
 }
 
 /** A STEP/DXF file left unmeasured at upload because of its size, and not yet tried since. */
@@ -623,45 +723,7 @@ export async function measureFile(ctx: AppContext, orgId: string, rfqId: string,
     .update(rfqFiles)
     .set(geometry ? { geometry } : { conversionError: MEASURE_FAILED })
     .where(and(eq(rfqFiles.id, fileId), eq(rfqFiles.orgId, orgId)));
-  if (geometry) {
-    const [files, parts] = await Promise.all([
-      ctx.db
-        .select({ id: rfqFiles.id, fileName: rfqFiles.fileName, geometry: rfqFiles.geometry })
-        .from(rfqFiles)
-        .where(and(eq(rfqFiles.orgId, orgId), eq(rfqFiles.rfqId, rfqId)))
-        .orderBy(asc(rfqFiles.createdAt))
-        .all(),
-      ctx.db
-        .select({
-          id: rfqParts.id,
-          partNumber: rfqParts.partNumber,
-          geometryFileId: rfqParts.geometryFileId,
-        })
-        .from(rfqParts)
-        .where(and(eq(rfqParts.orgId, orgId), eq(rfqParts.rfqId, rfqId)))
-        .all(),
-    ]);
-    const measured = files.filter((x) => x.geometry);
-    const link = parts.filter(
-      (p) =>
-        !p.geometryFileId && geometryFileFor(p.partNumber, measured, parts.length)?.id === fileId,
-    );
-    if (link.length > 0) {
-      await ctx.db
-        .update(rfqParts)
-        .set({ geometryFileId: fileId })
-        .where(
-          and(
-            eq(rfqParts.orgId, orgId),
-            inArray(
-              rfqParts.id,
-              link.map((p) => p.id),
-            ),
-            isNull(rfqParts.geometryFileId),
-          ),
-        );
-    }
-  }
+  if (geometry) await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: [fileId] });
   return getRfq(ctx, orgId, rfqId);
 }
 
@@ -802,6 +864,7 @@ export async function getFaiSheet(
     zones: places.zones,
     addedFound: places.found,
     byZone: places.byZone,
+    byClick: places.byClick,
     partNumber: part?.partNumber ?? null,
     revision: part?.revision ?? null,
     general: draft.general.map((g) => g.text),
@@ -839,6 +902,10 @@ export async function saveFaiSheet(
       if (v) kept[k] = v;
     }
     if (e.notApplicable) kept.notApplicable = true;
+    if (e.at) {
+      const r = (v: number) => Math.round(v * 100) / 100;
+      kept.at = { page: e.at.page, x: r(e.at.x), y: r(e.at.y) };
+    }
     if (Object.keys(kept).length) entries[no] = kept;
   }
   const now = ctx.now();

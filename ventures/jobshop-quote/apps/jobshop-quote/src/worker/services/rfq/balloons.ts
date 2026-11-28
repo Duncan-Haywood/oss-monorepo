@@ -4,6 +4,7 @@
 import {
   type AddedBalloon,
   type BalloonOptions,
+  type BalloonPoint,
   balloonPdf,
   placeBalloons,
   zonesByNo,
@@ -40,7 +41,10 @@ export function balloonOptions(
   const locations: Record<string, string> = {};
   for (const [no, e] of Object.entries(saved.entries))
     if (e.location?.trim()) locations[no] = e.location.trim();
-  return { added, skip, locations };
+  // The spots clicked on the drawing: the balloon goes exactly there.
+  const points: Record<string, BalloonPoint> = {};
+  for (const [no, e] of Object.entries(saved.entries)) if (e.at) points[no] = e.at;
+  return { added, skip, locations, points };
 }
 
 export interface BalloonedDrawing {
@@ -51,6 +55,8 @@ export interface BalloonedDrawing {
   unplaced: string[];
   /** Balloon numbers drawn in the zone the inspector typed (text not found): check them by eye. */
   byZone: string[];
+  /** Balloon numbers drawn where the inspector clicked on the drawing. */
+  byClick: string[];
 }
 
 export async function balloonedDrawing(
@@ -103,6 +109,7 @@ export async function balloonedDrawing(
     placed: res.placements.length,
     unplaced: res.unplaced,
     byZone: res.byZone,
+    byClick: res.byClick,
   };
 }
 
@@ -116,6 +123,8 @@ export interface DrawingPlaces {
    * border's grid, so their balloon goes in that zone.
    */
   byZone: string[];
+  /** Row numbers (drafted or added) whose balloon goes where the inspector clicked. */
+  byClick: string[];
 }
 
 /** Larger drawings are not read for zones on every sheet load (the balloons still read them). */
@@ -135,7 +144,7 @@ export async function drawingZones(
   draft: CharacteristicDraft,
   opts: BalloonOptions = {},
 ): Promise<DrawingPlaces> {
-  const none: DrawingPlaces = { zones: {}, found: [], byZone: [] };
+  const none: DrawingPlaces = { zones: {}, found: [], byZone: [], byClick: [] };
   if (file.mimeType !== "application/pdf" || file.sizeBytes > ZONE_MAX_BYTES) return none;
   const rows = draft.characteristics.length + (opts.added?.length ?? 0);
   if (!rows || !file.r2Key.startsWith(`orgs/${orgId}/`)) return none;
@@ -147,23 +156,29 @@ export async function drawingZones(
     // Zones are read for every drafted row, skipped ones included (the zone is still where the
     // text is); only the balloon is left off a skipped row.
     const added = opts.added ?? [];
-    const result = placeBalloons(layout, draft, { added, locations: opts.locations });
+    const result = placeBalloons(layout, draft, {
+      added,
+      locations: opts.locations,
+      points: opts.points,
+    });
     const byZone = new Set(result.byZone);
-    const found = result.placements.filter((p) => !p.byZone).map((p) => p.label);
+    const byClick = new Set(result.byClick);
+    const found = result.placements.filter((p) => !p.byZone && !p.byClick).map((p) => p.label);
+    const rowsIn = (set: Set<string>) => [
+      ...draft.characteristics.filter((c) => set.has(c.no.split(".")[0] ?? c.no)).map((c) => c.no),
+      ...added.filter((a) => set.has(a.no)).map((a) => a.no),
+    ];
     return {
-      // A zone-placed balloon's zone is the one typed, already in the row: not offered back.
+      // A zone-placed balloon's zone is the one typed, already in the row: not offered back. A
+      // clicked balloon's zone is where the inspector clicked, so it is offered.
       zones: zonesByNo(
         draft,
         { ...result, placements: result.placements.filter((p) => !p.byZone) },
         added,
       ),
       found: added.filter((a) => found.includes(a.no)).map((a) => a.no),
-      byZone: [
-        ...draft.characteristics
-          .filter((c) => byZone.has(c.no.split(".")[0] ?? c.no))
-          .map((c) => c.no),
-        ...added.filter((a) => byZone.has(a.no)).map((a) => a.no),
-      ],
+      byZone: rowsIn(byZone),
+      byClick: rowsIn(byClick),
     };
   } catch (e) {
     ctx.logger.warn("rfq.zones_failed", { error: String(e).slice(0, 200) });

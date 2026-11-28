@@ -266,4 +266,58 @@ describe("ballooned drawing with the inspector's rows", () => {
     expect(res2.headers.get("x-balloons-unplaced")).toBe(missing);
     expect(res2.headers.get("x-balloons-by-zone")).toBe("");
   });
+  it("balloons a row where the inspector clicked, saves the spot and offers its zone", async () => {
+    const t = await setupTenant();
+    const rfq = await rfqWith(t, "BRK-1001.pdf", WITH_BASIC, "application/pdf");
+    const f = rfq.files[0];
+    const sheetPath = t.path(`/rfqs/${rfq.id}/files/${f?.id}/first-article`);
+    const before = await json<FaiSheetDto>(api(sheetPath, { as: t.userId }));
+    const drafted = before.rows.length;
+    const missing = String(drafted + 1);
+    const chamfer = {
+      requirement: "CHAMFER .02 X 45",
+      lower: null,
+      upper: null,
+      unit: null,
+      record: "accept/reject",
+    };
+    const saved = await json<FaiSheetDto>(
+      api(sheetPath, {
+        method: "PUT",
+        as: t.userId,
+        // A typed zone too: the click wins over it.
+        json: {
+          entries: { [missing]: { location: "b-3", at: { page: 0, x: 123.456, y: 234.5 } } },
+          added: [chamfer],
+        },
+      }),
+    );
+    const row = saved.rows.find((r) => r.no === missing);
+    expect(row?.entry.at).toEqual({ page: 0, x: 123.46, y: 234.5 });
+    expect(saved.byClick).toEqual([missing]);
+    expect(saved.byZone).toEqual([]);
+    expect(saved.addedFound).toEqual([]);
+    const res = await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/ballooned.pdf`), { as: t.userId });
+    expect(res.status).toBe(200);
+    expect(Number(res.headers.get("x-balloons-placed"))).toBe(drafted + 1);
+    expect(res.headers.get("x-balloons-by-click")).toBe(missing);
+    expect(res.headers.get("x-balloons-unplaced")).toBe("");
+
+    // A spot on a sheet the file does not have is saved, but the balloons ignore it.
+    const off = await json<FaiSheetDto>(
+      api(sheetPath, {
+        method: "PUT",
+        as: t.userId,
+        json: { entries: { [missing]: { at: { page: 9, x: 10, y: 10 } } }, added: [chamfer] },
+      }),
+    );
+    expect(off.byClick).toEqual([]);
+    // A spot that is not a page and a point is refused.
+    const bad = await api(sheetPath, {
+      method: "PUT",
+      as: t.userId,
+      json: { entries: { [missing]: { at: { page: 0, x: "1", y: 2 } } }, added: [chamfer] },
+    });
+    expect(bad.status).toBe(400);
+  });
 });

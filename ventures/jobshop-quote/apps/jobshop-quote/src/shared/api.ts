@@ -394,6 +394,8 @@ export const rfqPartPatchSchema = z
     finishingOpIds: z.array(z.string().max(40)).max(20),
     /** Hole diameters (in, from the part's CAD file) the estimator marked as threaded. */
     tappedHoleDiametersIn: z.array(z.number().positive().max(100)).max(50),
+    /** The RFQ's measured CAD file this part is made from; null for none. */
+    geometryFileId: z.string().max(40).nullable(),
     dueDate: z.iso.date().nullable(),
     notes: z.string().trim().max(2000).nullable(),
     confirmed: z.boolean(),

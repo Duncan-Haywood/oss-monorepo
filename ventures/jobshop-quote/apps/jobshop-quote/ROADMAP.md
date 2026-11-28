@@ -954,6 +954,25 @@ checks the pair. No customers yet.
   and in the CSV, the absent row in the header, the first row's balloon dropped). Why: a ballooned
   drawing missing the inspector's own rows had to be finished by hand, which is the work it saves.
 
+- First article balloons from a click (2026-11-28, every plan, fai-click-balloons): "place on
+  drawing" on a first article row opens the drawing, rendered in the browser by pdf.js
+  (`pdfjs-dist` 6.4.299, Apache-2.0, loaded only when the picker opens:
+  `src/client/components/drawing-picker.tsx`), and a click saves the spot as `FaiEntry.at`
+  (0-based page and a point in that page's PDF user space, through pdf.js's `convertToPdfPoint`, so
+  zoom and page rotation do not matter). The ballooned drawing draws that row's balloon exactly
+  there, whether its text was found or not, ahead of a typed zone; a drafted row's text still takes
+  its place in the search, so no other balloon moves. A click off the page or on a sheet the file
+  lacks is ignored. The clicked spot's zone is offered for the Reference Location, the row says
+  "ballooned where you clicked", and the picker shows the other clicked balloons and can remove the
+  spot. Named in `X-Balloons-By-Click`, `BalloonResult.byClick` and `FaiSheetDto.byClick`. Tests:
+  `src/shared/fai-click-balloons.test.ts` (the real two-sheet zoned drawing: an added row on sheet 2
+  with its zone, a drafted balloon moved with the rest kept, click beats zone, off-page and missing
+  sheet ignored, a too-short added row, the PDF written; the schema), `test/worker/fai-balloons.test.ts`
+  (saved through the screen's API, the header, a bad spot refused) and
+  `test/e2e/19-fai-click-balloon.spec.ts` (Chromium renders the drawing, a click on the outline's
+  corner saves (420, 450) within 2 pt, the ballooned PDF names it, removed again). Why: a dimension a
+  CAD export drew as lines has no text to find, and most borders' zones are too coarse to mark one
+  feature; every paid ballooning tool lets the inspector place a balloon by hand.
 - First article balloons from a typed zone (2026-11-28, every plan, fai-zone-balloons): a row whose
   text is not in the PDF's text layer (a dimension a CAD export drew as lines, an added row typed
   differently, a text too short to search) gets its balloon in the zone the inspector typed as its
@@ -1211,12 +1230,14 @@ checks the pair. No customers yet.
     filled into the row, done 2026-11-28; next for the forms: vendor and code columns in the
     rate-card spreadsheet, if shops keep vendors there): results for more than one
     part per sheet, if shops use the screen. Zones, next: a border
-    whose labels are drawn as lines (OCR or glyph shapes), and a zone from a click on the drawing for
-    an added row whose text is not on it (found ones get their zone since 2026-11-28). Balloons, next:
-    a leader line to the feature when the callout is far from it, a balloon from a click on the
-    drawing for a row whose text is not on it (rows found in the text are ballooned since
-    2026-11-28, fai-added-row-balloons; rows with a typed zone in that zone since 2026-11-28,
-    fai-zone-balloons), and balloons from OCR text on a scanned drawing.
+    whose labels are drawn as lines (OCR or glyph shapes) (a clicked row's zone is read at the click
+    since 2026-11-28, fai-click-balloons). Balloons, next:
+    a leader line to the feature when the callout is far from it, and balloons on a scanned drawing
+    (rows found in the text are ballooned since 2026-11-28, fai-added-row-balloons; rows with a
+    typed zone in that zone, fai-zone-balloons; a balloon where the inspector clicks on the drawing,
+    rendered by pdf.js on the screen, found or not, done 2026-11-28, fai-click-balloons). The
+    clicked balloons make a scan workable without OCR: the next step there is opening the screen
+    for a PDF with no text layer (today `loadDrawing` refuses it) so added rows can be clicked.
 
 ## Open questions for the owner
 
