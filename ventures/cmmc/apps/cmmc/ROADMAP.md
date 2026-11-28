@@ -490,6 +490,35 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   page (ticks kept, result, noindex), the same functions the Worker runs (tested equal); the submit
   button sends `calc=1`, so "nothing ticked" scores 110 instead of showing no result. The app's sign-in
   screen opens on "Create account" at `/signup` or `?mode=signup` (`src/client/lib/auth-mode.ts`).
+- Internal audits, part 3, the audit report (2026-11-28, audit-report): "Download audit report" on
+  each audit in the Audits tab, `GET /audits/:id/report.md` (every member, tenant-scoped, no-store).
+  Status and dates, auditor (member or outside) and the independence line (names the clauses in scope
+  the auditor owns on the checklist), scope by clause number and heading, the summary, every finding
+  ordered major, minor, observation, improvement, with what was seen and the corrective action it
+  opened (reference, stage, due or closed date, owner) or "none opened yet" for a nonconformity, what is
+  still open for that audit (the Audits tab's own checks), and blank sign-off lines. The record clause
+  9.2 asks a shop to keep for each audit's results, built from what the workspace holds; no ISO text.
+  Typed text is quoted line by line with Markdown characters escaped, so a summary starting "#" or "---"
+  stays text. `auditReportMarkdown` in `src/shared/internal-audits.ts`, `auditReport` in
+  `services/internal-audits`; unit, worker (viewer reads, other tenant 404) and view tests.
+
+- Enduring exceptions and temporary deficiencies (2026-11-28, cmmc-enduring-exceptions; the medium
+  defect the 2026-11-26 and 2026-11-28 audits left open): an implemented Level 2 requirement can carry
+  an enduring exception (described with its mitigations) or a temporary deficiency (its operational plan
+  of action), 32 CFR 170.24(b)(1)(i)-(ii). With a non-blank description it scores MET even with an
+  objective not met, is listed in `exceptions` rather than `objectiveConflicts`, and the SSP prints the
+  description under the requirement and the list in section 5. Level 1 ignores it and the API refuses
+  it there; any status but Implemented clears the kind and keeps the text. Migration 0023. Control
+  import now counts its bound values per row from the table (the new column took a row from 7 to 8
+  and broke the 110-row import), `test/worker/control-import.test.ts`. Audit:
+  `portfolio/quality/audits/2026-11-28-cmmc-reaudit-b.json`.
+
+- Enduring exceptions, part 2 (2026-11-28, cmmc-enduring-exceptions-part-2): 32 CFR 170.24(b)(1)(i),
+  (ii), (c)(2)(i)(B)(5) and the 170.4 definitions of "Enduring Exception" and "Temporary deficiency"
+  re-read on eCFR and pinned verbatim in `official-text.json` (`exceptionRules`), extracted by
+  `scripts/extract_official_text.py` (the rest of the file was re-extracted unchanged); the first
+  audit's reading matched. Neither kind counts on 3.12.4, the SSP itself (`EXCEPTION_REFUSED_NIST_IDS`):
+  the API refuses it, the score and the SSP ignore one saved before, and the requirement page says why.
 
 ## Must do before a public launch
 
@@ -588,19 +617,67 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   worker tests. Privacy policy lists the new fields (POLICY_VERSION 2026-11-28.3); docs/SOURCES.md,
   "Calibration".
 
+- Management review, part 1 (2026-11-28, management-review): the ISO 9001 9.3 record every certified shop
+  produces once a year, and the one the workspace's other quality records feed. A "Mgmt review" tab: start a
+  review on a meeting date (the period runs from the day after the last final review's period, else twelve
+  months back); each of the twelve inputs (9.3.2 a to f, our own wording, no ISO text) shows the figures the
+  workspace works out for the period: the last review's actions done, open and past due; complaints and
+  returns logged as corrective actions; corrective actions raised by source, closed, open, past due, found not
+  effective; internal audits done, findings by grade, planned audits missed; gauges in use, calibrations,
+  out-of-tolerance results without an impact record, gauges overdue; supplier problems and gaps on the CMMC
+  flow-down register; cyber incidents. Each line says it counts logged records only. A note per input, the
+  three outputs (9.3.3), actions with owner and due date. Finalising refuses minutes with an input neither
+  figured nor noted, an output left blank, an action without owner or date, a future meeting or no one named;
+  then the figures are kept as they stood and only an action's done date changes. Next due (twelve months or a
+  set date), open and overdue actions, minutes as Markdown. Migration 0022; `src/shared/management-review.ts`,
+  `services/management-review`, `/reviews` routes, `Reviews.tsx`; unit and worker tests. Privacy lists the
+  new fields (POLICY_VERSION 2026-11-28.5); docs/SOURCES.md, "Management review".
+- Management review, part 2 (2026-11-28, management-review-due-dates): the next review's due date (from the
+  latest final review's own next date, else 12 months on) goes into the downloaded `.ics` and the subscribable
+  link as one "Management review due" event per org (its UID carries no date, so a new review moves it), and
+  open actions from final reviews as one event per due date with a count ("Management review action due: 2
+  actions"), same 60- and 7-day alarms, never an action's text or owner (`reviewDueDates`). A "Management
+  review" dashboard card on Level 2 + Quality: next due date (amber within 30 days, red past it, or "none
+  finalised yet"), drafts waiting, open and past-due actions, and the actions past due or due within 30 days
+  with their owners (`reviewActionsDue`, `GET /reviews/summary`, which reads only the review rows, not the
+  records a draft's figures need). A draft's actions count nowhere until the minutes are final. Privacy and
+  the calendar pages say the link carries these counts (POLICY_VERSION 2026-11-28.6); unit, component and
+  worker tests.
+
+- Gauges and calibration, part 2 (2026-11-28, gauges-and-calibration-part-2-part-1-the): calibration due
+  dates in the calendar. The downloaded `.ics` and the subscribable link carry one event per date for gauges
+  in use falling due ("Calibration due: 3 gauges", UID per org and date, the same 60- and 7-day alarms),
+  never a gauge's id, description or location; reference-only, out-of-service and retired gauges and gauges
+  never calibrated add no event (the last show on the recall list). A "Gauge calibration" dashboard card on
+  Level 2 + Quality: in use / overdue / due within 30 days / never calibrated counts, the recall list's first
+  8 lines in its order (overdue oldest first, due soon, never), and the out-of-tolerance results with no
+  impact record. The Affirmations tab, the Privacy Policy (POLICY_VERSION 2026-11-28.4) and docs/SECURITY.md
+  say what the file and link now carry. `calibrationDueDates` in `src/shared/calibration.ts`,
+  `calibrationDueDatesFor` in `services/calibration`, `renderAffirmationCalendar({ calibrationDue })`,
+  `CalibrationCard`; unit, component and worker tests (grouping, skipped states, no gauge ids in the file
+  or link, cross-tenant).
+
 ## Next
 
-- Gauges and calibration, part 2 (part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
-  2026-11-28): due dates in the calendar file and subscribable link and a dashboard card (as documents and
-  audits have); an existing gauge list from CSV/.xlsx (the master list import's pattern); a "Raise a
-  corrective action" button that opens CA-nnnn from an out-of-tolerance result; then AS9100 and customer
-  flow-down asks (gauge R&R records) if shops ask
+- Management review, part 4 (part 1 done 2026-11-28; part 2, the next review's due date and open review
+  actions in the calendar file, the subscribable link and a dashboard card, done 2026-11-28,
+  management-review-due-dates; part 3, quality objectives kept as their own records with a result per
+  month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives): a
+  "Raise a corrective action" from a review action or from an objective missed two months running, a
+  reminder in the calendar file when last month's result is not in, if shops ask
+- Gauges and calibration, part 4 (part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
+  2026-11-28; part 2, due dates in the calendar file and link and the dashboard card, done 2026-11-28;
+  part 3, an existing gauge list from CSV/.xlsx with last calibrations recorded only where their result is
+  known, done 2026-11-28; the "Raise a corrective action" button that opens CA-nnnn from an
+  out-of-tolerance result and writes its number on the calibration, done 2026-11-28): AS9100 and
+  customer flow-down asks (gauge R&R records), and the gauge's CA stage (closed or not) shown on the
+  calibration, if shops ask
 - Incidents, part 2 (part 1 done 2026-11-28): an incident-response plan and test record for 3.6.1 and 3.6.3
   (who files on DIBNet, who holds the medium assurance certificate, a tabletop exercise logged with its date),
   evidence files linked to an incident, and the SSP's 3.6.x statements naming the register, if shops ask
-
-- Internal audits, part 3 (calendar dates and the dashboard card done 2026-11-27): an audit report
-  (Markdown) per audit, and evidence files linked to a finding or an effectiveness check, if shops ask
+- Internal audits, part 4 (calendar dates and the dashboard card done 2026-11-27; the audit report
+  done 2026-11-28): evidence files linked to a finding or an effectiveness check, and the report as a
+  PDF, if shops ask
 - Document control, part 3 (review dates in the calendar and the dashboard done 2026-11-27; the
   master list import done 2026-11-28; the controlled copy file per revision done 2026-11-28): check the
   import's header words against real master lists once shops send theirs; a "file changed since
@@ -637,3 +714,6 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the prime contract's level per supplier (a form-only input now) if shops flow down under several primes;
   the supplier list import (part 5, done 2026-11-28): check its header words against real ASLs once shops
   share them
+- Enduring exceptions, part 3 (part 2, the eCFR text pinned and 3.12.4 refused, done 2026-11-28):
+  carry temporary deficiencies into a dated operational-plan-of-action list with review dates if
+  shops ask

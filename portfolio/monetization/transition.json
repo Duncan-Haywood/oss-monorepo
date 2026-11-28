@@ -14,22 +14,22 @@
   "proprietary": [
     {
       "venture": "payapps",
-      "source_lines": 158060,
+      "source_lines": 160791,
       "track": "proprietary",
       "why": "flagship #1: the depth people pay for",
       "model": "subscription",
-      "model_why": "runs a server-side part (sync-from-private.sh): a monthly cost per user",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
       "third_party_licences": [],
       "moved": null,
       "move_order": 1
     },
     {
       "venture": "jobshop-quote",
-      "source_lines": 96246,
+      "source_lines": 100106,
       "track": "proprietary",
       "why": "flagship #2: the depth people pay for",
       "model": "subscription",
-      "model_why": "runs a server-side part (sync-from-private.sh): a monthly cost per user",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
       "third_party_licences": [
         "ventures/jobshop-quote/packages/cad-features/test/fixtures/public/LICENSE-Apache-2.0.txt"
       ],
@@ -38,7 +38,7 @@
     },
     {
       "venture": "einvoice-preflight",
-      "source_lines": 37228,
+      "source_lines": 37395,
       "track": "proprietary",
       "why": "flagship #3: the depth people pay for",
       "model": "subscription",
@@ -57,29 +57,29 @@
     },
     {
       "venture": "cmmc",
-      "source_lines": 62026,
+      "source_lines": 69370,
       "track": "proprietary",
       "why": "flagship #4: the depth people pay for",
       "model": "subscription",
-      "model_why": "runs a server-side part (sync-from-private.sh): a monthly cost per user",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
       "third_party_licences": [],
       "moved": null,
       "move_order": 4
     },
     {
       "venture": "seller-books",
-      "source_lines": 57456,
+      "source_lines": 58978,
       "track": "proprietary",
       "why": "flagship #5: the depth people pay for",
       "model": "subscription",
-      "model_why": "runs a server-side part (sync-from-private.sh): a monthly cost per user",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
       "third_party_licences": [],
       "moved": null,
       "move_order": 5
     },
     {
       "venture": "wall-framing-takeoff",
-      "source_lines": 18449,
+      "source_lines": 18458,
       "track": "proprietary",
       "why": "flagship #6: the depth people pay for",
       "model": "one-off",
@@ -117,7 +117,7 @@
     },
     {
       "venture": "shift-roster-builder",
-      "source_lines": 14108,
+      "source_lines": 14124,
       "track": "proprietary",
       "why": "flagship #11: the depth people pay for",
       "model": "subscription",
@@ -207,11 +207,11 @@
     },
     {
       "venture": "einvoice-pro",
-      "source_lines": 51445,
+      "source_lines": 51628,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
-      "model_why": "runs a server-side part (sync-from-private.sh): a monthly cost per user",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
       "third_party_licences": [
         "ventures/einvoice-pro/apps/einvoice-preflight/LICENSE",
         "ventures/einvoice-pro/apps/einvoice-preflight/eval/nfe-corpus/nfelib/LICENSE-nfelib",
@@ -222,11 +222,11 @@
     },
     {
       "venture": "residential-takeoff",
-      "source_lines": 24395,
+      "source_lines": 24555,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
-      "model_why": "runs a server-side part (sync-from-private.sh): a monthly cost per user",
+      "model_why": "billed as a subscription for framing, roofing and siding lists (models.yaml, bet #6); the takeoff runs in the browser, so no file in the tree says so",
       "third_party_licences": [
         "ventures/residential-takeoff/apps/wall-framing-takeoff/LICENSE"
       ],
@@ -291,8 +291,8 @@
       "move_order": 23
     },
     {
-      "venture": "retail-pilot-intel",
-      "source_lines": 8892,
+      "venture": "pay-app-guides",
+      "source_lines": 10171,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "one-off",
@@ -302,15 +302,26 @@
       "move_order": 24
     },
     {
+      "venture": "retail-pilot-intel",
+      "source_lines": 8892,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 25
+    },
+    {
       "venture": "machine-shop-guides",
-      "source_lines": 8611,
+      "source_lines": 8794,
       "track": "proprietary",
       "why": "over 5000 lines of product code, more than a single-page tool",
       "model": "subscription",
       "model_why": "runs a server-side part (pdf-parser-sync.test.mjs): a monthly cost per user",
       "third_party_licences": [],
       "moved": null,
-      "move_order": 25
+      "move_order": 26
     },
     {
       "venture": "real-estate-agent-photo-app",
@@ -322,17 +333,6 @@
       "third_party_licences": [
         "ventures/real-estate-agent-photo-app/site/LICENSE"
       ],
-      "moved": null,
-      "move_order": 26
-    },
-    {
-      "venture": "pay-app-guides",
-      "source_lines": 6937,
-      "track": "proprietary",
-      "why": "over 5000 lines of product code, more than a single-page tool",
-      "model": "one-off",
-      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
-      "third_party_licences": [],
       "moved": null,
       "move_order": 27
     },

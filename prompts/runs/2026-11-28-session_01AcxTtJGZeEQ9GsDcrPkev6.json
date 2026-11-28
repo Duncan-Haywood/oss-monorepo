@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01AcxTtJGZeEQ9GsDcrPkev6",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T20:07:05Z",
+  "ended": "2026-11-28T20:16:34Z",
+  "wall_minutes": 9.76,
+  "tokens_in": 7403238,
+  "tokens_out": 34183,
+  "cost_usd": 3.1202,
+  "tool_calls": 73,
+  "task": "quality reaudit of ventures/cmmc (bet #4) after PRs #19992 and #20112",
+  "projects": [
+    "ventures/cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20210",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    "Typed the DoD point table from memory for an independent check; it disagreed with the app on 11 rows. The Federal Register text showed my memory was wrong, so no defect was filed.",
+    "First quality_mutate.py run used a repo-relative cd; its hint fixed it.",
+    "The first push was blocked by the front-matter hook (seo_title 85 > 70, description 165 > 160); fixed in a separate commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "reaudit --paid lists subjects re-audited and fixed earlier the same day (ids-model-check, cmmc and others at the top), so a re-audit of a same-day fix is the default pick; one already had a quality-fix claim branch that the listing did not flag."
+    },
+    {
+      "file": "ventures/cmmc/apps/cmmc/src/shared/controls/sources.ts",
+      "issue": "eCFR returned 406 and dodcio.defense.gov 403 through the proxy; GovInfo's Federal Register HTML (FR-2024-10-15/html/2024-22905.htm) works and carries 170.21 and 170.24 in full. A GovInfo CFR annual-edition URL I guessed returned an HTML 404 page with status 200."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-28-quality-reaudit-cmmc.md",
+    "portfolio/quality/audits/2026-11-28-cmmc-reaudit-2.json"
+  ],
+  "goal": null,
+  "notes": "Mode reaudit (quality_audit.py mode). Order seed 2026-11-28-19b6 (reaudit --paid). Skipped ids-model-check (claim/quality-fix branch pushed 18:57Z). Subject ventures/cmmc; prior audit 2026-11-28-cmmc-reaudit.json, 5 prior defects: 4 closed, 1 partial (flagships text stale again). Meets the bar: all seven at 3 (fitness 2 -> 3, since enduring exceptions now score). Weights, partial credit, 170.21(a)(2) checked against 89 FR 83092 via GovInfo; 12 hand scenarios pass. Mutants 7: 5 caught, 2 survived (conditionalReadiness skipping 1-point deficiencies; recordedException accepting N/A); this PR's 6 tests kill both (re-run via quality_mutate.py). Checks run here: pnpm test:unit 674 pass (+6 new), test:worker 212 pass, typecheck clean, biome clean, quality_audit.py validate 0 problems, risk_review nothing blocked. Fix PR: #20210 (this PR).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0520bfd9-254b-5453-90e1-1b6de9c2dd79",
+    "transcripts": 1,
+    "first": "2026-11-28T20:07:05Z",
+    "last": "2026-11-28T20:16:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 67,
+        "input": 126,
+        "output": 34183,
+        "thinking": 6874,
+        "cache_read": 7280619,
+        "cache_write_5m": 0,
+        "cache_write_1h": 122493,
+        "api_equivalent_usd": 3.1202,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 67,
+      "input": 126,
+      "output": 34183,
+      "thinking": 6874,
+      "cache_read": 7280619,
+      "cache_write_5m": 0,
+      "cache_write_1h": 122493,
+      "api_equivalent_usd": 3.1202,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 73,
+    "tools": {
+      "Bash": 68,
+      "Edit": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.76,
+      "active_minutes": 9.76,
+      "model_minutes": 6.13,
+      "tool_minutes": 3.63,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a CMMC RP checking an SPRS scoring engine against the rule and writing up: about half a day",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 128.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

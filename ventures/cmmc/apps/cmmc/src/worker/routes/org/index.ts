@@ -40,6 +40,7 @@ import {
   IMPORT_MAX_BYTES,
   LEVEL2_BASELINE,
   LIBRARY_VERIFICATION,
+  MET_EXCEPTION_KINDS,
   PARTIAL_CREDIT_KEYS,
   scoreLevel1,
   scoreLevel2,
@@ -54,7 +55,7 @@ import {
   DOC_STATUSES,
   masterListCsv,
 } from "@shared/document-control";
-import { MEMBER_ROLES, OBJECTIVE_RESULTS, POAM_STATUSES } from "@shared/enums";
+import { MEMBER_ROLES, OBJECTIVE_RESULTS, POAM_STATUSES, SCOPE_DISCLAIMER } from "@shared/enums";
 import {
   AFFECTS,
   AFFECTS_LABEL,
@@ -88,6 +89,15 @@ import {
   FINDING_KINDS,
 } from "@shared/internal-audits";
 import {
+  MAX_REVIEW_ACTIONS,
+  REVIEW_INPUT_KEYS,
+  REVIEW_INPUTS,
+  REVIEW_OUTPUT_KEYS,
+  REVIEW_OUTPUTS,
+  REVIEW_SHORT_MAX,
+  REVIEW_TEXT_MAX,
+} from "@shared/management-review";
+import {
   DEPARTURE_KINDS,
   DEPARTURE_LABEL,
   personnelCsv,
@@ -97,6 +107,12 @@ import {
   TRAININGS,
 } from "@shared/personnel";
 import { QUALITY_STATUSES } from "@shared/quality";
+import {
+  isMonth,
+  OBJECTIVE_DIRECTIONS,
+  OBJECTIVE_SHORT_MAX,
+  OBJECTIVE_TEXT_MAX,
+} from "@shared/quality-objectives";
 import {
   POLICY_BODY_MAX,
   POLICY_TITLE_MAX,
@@ -162,15 +178,18 @@ import {
   orgPlan,
 } from "../../services/billing";
 import {
+  calibrationDueDatesFor,
   createGauge,
   deleteGauge,
   gaugeCsv,
   gaugeHistory,
   gaugeList,
+  raiseCorrectiveAction,
   recordCalibration,
   recordImpact,
   updateGauge,
 } from "../../services/calibration";
+import { applyGaugeImport, previewGaugeImport } from "../../services/calibration/import";
 import {
   acceptDraft,
   getRecord,
@@ -222,6 +241,7 @@ import {
 import {
   addFinding,
   auditProgramme,
+  auditReport,
   cancelAudit,
   clauseNumber,
   completeAudit,
@@ -237,6 +257,17 @@ import {
   updateCorrectiveAction,
   verifyCorrectiveAction,
 } from "../../services/internal-audits";
+import {
+  createReview,
+  deleteReview,
+  finaliseReview,
+  reviewDueDatesFor,
+  reviewList,
+  reviewMinutes,
+  reviewSummary,
+  setActionDone,
+  updateReview,
+} from "../../services/management-review";
 import {
   addMember,
   getOrg,
@@ -265,6 +296,15 @@ import {
   unlinkEvidence,
   updateClause,
 } from "../../services/quality";
+import {
+  createObjective,
+  deleteObjective,
+  deleteResult,
+  objectiveList,
+  objectiveResultsCsv,
+  setResult,
+  updateObjective,
+} from "../../services/quality-objectives";
 import {
   allPolicyDocuments,
   approvePolicy,
@@ -455,6 +495,8 @@ routes.patch(
       .object({
         status: z.enum(IMPLEMENTATION_STATUSES),
         partialCredit: z.enum(PARTIAL_CREDIT_KEYS).nullable(),
+        metException: z.enum(MET_EXCEPTION_KINDS).nullable(),
+        metExceptionDetail: text(4000),
         ownerUserId: z.string().max(64).nullable(),
         notes: text(8000),
         statement: text(8000),
@@ -1222,7 +1264,7 @@ routes.get("/ssp/download", validate("query", levelQuery), async (c) => {
 routes.get("/affirmations", async (c) =>
   c.json(await listAffirmations(c.var.ctx, c.var.tenant.orgId)),
 );
-// The due dates (and approved policies' review dates, training refresher dates, suppliers' current-through dates, controlled documents' review dates, planned audits and corrective-action dates) as an iCalendar file with alarms 60 and 7 days ahead: reminders without the app
+// The due dates (and approved policies' review dates, training refresher dates, suppliers' current-through dates, controlled documents' review dates, planned audits and corrective-action dates, gauges' calibration due dates, the next management review and its open actions) as an iCalendar file with alarms 60 and 7 days ahead: reminders without the app
 // sending email. Every member may download it, like the list it is built from.
 routes.get("/affirmations/calendar.ics", async (c) => {
   const t = c.var.tenant;
@@ -1235,6 +1277,8 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     documentReviews,
     qualityDue,
     incidentHolds,
+    calibrationDue,
+    reviewDue,
   ] = await Promise.all([
     getOrg(c.var.ctx, t.orgId),
     listAffirmations(c.var.ctx, t.orgId),
@@ -1244,6 +1288,8 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     documentReviewDatesFor(c.var.ctx, t.orgId),
     qualityDueDatesFor(c.var.ctx, t.orgId),
     incidentHoldDatesFor(c.var.ctx, t.orgId),
+    calibrationDueDatesFor(c.var.ctx, t.orgId),
+    reviewDueDatesFor(c.var.ctx, t.orgId),
   ]);
   const ics = renderAffirmationCalendar({
     orgId: t.orgId,
@@ -1255,6 +1301,8 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     documentReviews,
     qualityDue,
     incidentHolds,
+    calibrationDue,
+    reviewDue,
     now: c.var.ctx.now(),
   });
   return new Response(ics, {
@@ -1695,6 +1743,35 @@ routes.post(
     );
   },
 );
+routes.get("/audits/:id/report.md", async (c) => {
+  const { ctx, tenant } = c.var;
+  const [{ org }, members] = await Promise.all([
+    getOrg(ctx, tenant.orgId),
+    listMembers(ctx, tenant.orgId),
+  ]);
+  const names = new Map(members.map((m) => [m.userId, m.name]));
+  const report = await auditReport(
+    ctx,
+    tenant.orgId,
+    org.name,
+    c.req.param("id"),
+    (id) => (id ? (names.get(id) ?? "") : ""),
+    SCOPE_DISCLAIMER,
+  );
+  const slug =
+    report.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "audit";
+  return new Response(report.markdown, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Disposition": `attachment; filename="internal-audit-${slug}.md"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
 routes.get("/corrective-actions/export.csv", async (c) => {
   const { ctx, tenant } = c.var;
   const [actions, members] = await Promise.all([
@@ -1828,6 +1905,31 @@ routes.get("/gauges/export.csv", async (c) => {
     },
   });
 });
+// Import an existing gauge list (CSV, or an .xlsx sheet sent as CSV by the browser): `apply: false`
+// previews (any editor, any plan), `apply: true` adds the gauges not yet listed under the quality plan.
+// `lastCalPassed` is the person's statement that the last calibrations with no result cell were found
+// in tolerance; `performerDefault` is who calibrated rows with no "calibrated by" cell (null leaves
+// those calibration records out); `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/gauges/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      lastCalPassed: z.boolean().default(false),
+      performerDefault: z.enum(CAL_PERFORMERS).nullable().default(null),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, ...opts } = c.req.valid("json");
+    if (!apply) return c.json(await previewGaugeImport(c.var.ctx, t.orgId, csv, opts));
+    return c.json(await applyGaugeImport(c.var.ctx, t.orgId, t.userId, csv, opts));
+  },
+);
 routes.get("/gauges/:id/calibrations", async (c) =>
   c.json({ items: await gaugeHistory(c.var.ctx, c.var.tenant.orgId, c.req.param("id")) }),
 );
@@ -1887,6 +1989,207 @@ routes.put(
     });
   },
 );
+
+routes.post(
+  "/gauges/:id/calibrations/:calId/corrective-action",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      ownerUserId: z.string().max(64).nullable().optional(),
+      dueOn: date.nullable().optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await raiseCorrectiveAction(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.param("calId"),
+        c.req.valid("json"),
+      ),
+      201,
+    );
+  },
+);
+
+// ---- management review (ISO 9001 9.3) ----
+// A draft is edited freely; finalising checks the minutes are complete and freezes them, after which
+// only an action's done date changes. Only drafts can be deleted.
+const reviewText = (keys: readonly string[]) =>
+  z
+    .record(z.string(), text(REVIEW_TEXT_MAX))
+    .refine((o) => Object.keys(o).every((k) => keys.includes(k)), "Unknown heading");
+const reviewAction = z.object({
+  id: z.string().max(64).optional(),
+  text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(REVIEW_SHORT_MAX * 2),
+  owner: text(REVIEW_SHORT_MAX),
+  dueOn: date.nullable(),
+  doneOn: date.nullable(),
+});
+const reviewBody = z.object({
+  heldOn: date,
+  periodFrom: date.optional(),
+  periodTo: date.optional(),
+  attendees: text(REVIEW_TEXT_MAX).optional(),
+  inputs: reviewText(REVIEW_INPUT_KEYS).optional(),
+  outputs: reviewText(REVIEW_OUTPUT_KEYS).optional(),
+  actions: z.array(reviewAction).max(MAX_REVIEW_ACTIONS).optional(),
+  nextReviewOn: date.nullable().optional(),
+});
+
+routes.get("/reviews", async (c) =>
+  c.json({
+    ...(await reviewList(c.var.ctx, c.var.tenant.orgId)),
+    inputs: REVIEW_INPUTS,
+    outputs: REVIEW_OUTPUTS,
+  }),
+);
+// The dashboard card: next review due and overdue or due-soon actions, without the draft figures.
+routes.get("/reviews/summary", async (c) =>
+  c.json(await reviewSummary(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/reviews/:id/minutes.md", async (c) => {
+  const md = await reviewMinutes(c.var.ctx, c.var.tenant.orgId, c.req.param("id"));
+  return new Response(md, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="management-review-minutes.md"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/reviews", requireRole("editor"), validate("json", reviewBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createReview(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch(
+  "/reviews/:id",
+  requireRole("editor"),
+  validate("json", reviewBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateReview(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.post("/reviews/:id/finalise", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await finaliseReview(c.var.ctx, t.orgId, t.userId, c.req.param("id")));
+});
+routes.put(
+  "/reviews/:id/actions/:actionId/done",
+  requireRole("editor"),
+  validate("json", z.object({ doneOn: date.nullable() })),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await setActionDone(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.param("actionId"),
+        c.req.valid("json").doneOn,
+      ),
+    );
+  },
+);
+routes.delete("/reviews/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteReview(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- quality objectives (ISO 9001 6.2) ----
+// The register and a result per month; the management review's "Quality objectives" input reads
+// them. An objective with results is retired, not deleted.
+const month = z.string().refine(isMonth, "Use YYYY-MM");
+const objectiveBody = z.object({
+  title: z.string().trim().min(1).max(OBJECTIVE_SHORT_MAX),
+  measure: z.string().trim().min(1).max(OBJECTIVE_TEXT_MAX),
+  unit: text(40),
+  direction: z.enum(OBJECTIVE_DIRECTIONS),
+  target: z.number().finite().gte(-1e12).lte(1e12),
+  owner: text(OBJECTIVE_SHORT_MAX),
+  startMonth: month,
+  retiredOn: date.nullable().optional(),
+});
+
+routes.get("/quality-objectives", async (c) =>
+  c.json(await objectiveList(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/quality-objectives/export.csv", async (c) => {
+  const csv = await objectiveResultsCsv(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="quality-objectives.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post(
+  "/quality-objectives",
+  requireRole("editor"),
+  validate("json", objectiveBody),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(await createObjective(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+  },
+);
+routes.patch(
+  "/quality-objectives/:id",
+  requireRole("editor"),
+  validate("json", objectiveBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateObjective(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.put(
+  "/quality-objectives/:id/results/:month",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      value: z.number().finite().gte(-1e12).lte(1e12),
+      note: text(OBJECTIVE_TEXT_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json");
+    return c.json(
+      await setResult(c.var.ctx, t.orgId, t.userId, c.req.param("id"), {
+        month: c.req.param("month"),
+        value: body.value,
+        note: body.note ?? "",
+      }),
+    );
+  },
+);
+routes.delete("/quality-objectives/:id/results/:month", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(
+    await deleteResult(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.param("month")),
+  );
+});
+routes.delete("/quality-objectives/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteObjective(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
 
 // ---- audit log ----
 routes.get("/audit-log", requireRole("admin"), async (c) => {

@@ -9,6 +9,7 @@ All requirement, objective and scoring text comes from US government works, whic
 | Level 2 requirements (110) | NIST SP 800-171 Rev. 2, adopted by 32 CFR 170.14(c)(3) | Rev. 2, Feb 2020 (updated Jan 28, 2021) |
 | Assessment objectives (320) | NIST SP 800-171A | June 2018 |
 | Point values 5/3/1, partial credit for 3.5.3 and 3.13.11, no score without an SSP | NIST SP 800-171 DoD Assessment Methodology, Annex A; 32 CFR 170.24 | v1.2.1, June 24, 2020 |
+| Enduring exceptions and temporary deficiencies assessed MET (Level 2) | 32 CFR 170.24(b)(1)(i)-(ii); definitions in 32 CFR 170.4 | Final rule 89 FR 83092. Re-read on eCFR on 2026-11-28 and pinned verbatim in `src/shared/controls/official-text.json` (`exceptionRules`: 170.24(b)(1)(i), (ii), (c)(2)(i)(B)(5) and the two 170.4 definitions) by `scripts/extract_official_text.py`; `scoring.test.ts` checks the labels against it. Neither kind is accepted on 3.12.4, the SSP itself (170.24(b)(1)(i), (c)(2)(i)(B)(5)). The eCFR versioner API needs `Accept-Encoding: gzip` (it returns 406 without it); the renderer API does not. |
 | POA&M rules (≥ 88, 1-point items, excluded six, 180 days) | 32 CFR 170.21 | Final rule 89 FR 83092, Oct 15, 2024, effective Dec 16, 2024 |
 
 ## Level 2 baseline: Rev. 2, not Rev. 3
@@ -130,7 +131,10 @@ followed by correction, a root cause, an action, and a later check that the acti
 grades (major, minor, observation, opportunity for improvement) are the words certification bodies
 commonly use; ISO 9001 itself does not grade findings. The 12-month coverage window, the 30-day and 14-day
 warnings and the 90-day default before an effectiveness check are the app's choices, not periods the
-standard sets (it sets none), and the page says so. AS9100D additions are not covered.
+standard sets (it sets none), and the page says so. AS9100D additions are not covered. The per-audit report
+(`auditReportMarkdown`) lists only what the workspace holds and the clause headings already checked
+against the contents page; its sections (scope, auditor, findings, follow-up, sign-off) are the app's
+own layout, not a form the standard prescribes.
 
 ## Incidents (`src/shared/incidents.ts`)
 
@@ -161,6 +165,32 @@ The 30-day "due soon" window and the 1 to 60 month interval range are the app's 
 interval, and the page says intervals and tolerances are the shop's. A due date counts the interval in
 calendar months from the calibration date (31 January plus one month is 28 February), and a gauge is
 overdue on its due date. AS9100D additions are not covered.
+
+## Management review (`src/shared/management-review.ts`)
+
+No source text is quoted. ISO 9001:2015 is copyrighted, so the module names clause 9.3 and its letters
+(9.3.2 a to f for the inputs, 9.3.3 a to c for the outputs; headings checked against the contents page
+above) as pointers, and the twelve input headings and three output headings are the app's own plain-language
+readings, with hints that are common machine-shop practice (on-time delivery, scrap, first article), not the
+standard's words. The figures beside each input are counts of records the workspace holds, and every line
+says what it counted ("logged as corrective actions", "CMMC flow-down register"), so a complaint nobody
+logged is never reported as no complaints. The finalise check (every input either has figures or a note,
+every output answered, every action with an owner and a due date, the meeting held and its attendees named)
+is the app's reading of what an auditor asks of the minutes, not a requirement the standard spells out in
+those terms. The twelve-month default interval and the 30-day "due soon" window are the app's choices; ISO
+9001 says only "planned intervals". AS9100D's additions to 9.3 (on-time delivery performance as an input, for
+one) are not covered separately; on-time delivery is suggested under process performance.
+
+## Quality objectives (`src/shared/quality-objectives.ts`)
+
+No source text is quoted. The module names ISO 9001:2015 clause 6.2 (quality objectives and planning to
+achieve them) and 9.3.2 c 2 (the review input it feeds) as pointers only; the field names (measure, target,
+owner, first month) are the app's own reading of what a shop records about an objective, not the standard's
+words. "Met" is arithmetic against the target the shop typed (at least, or at most); the app does not judge
+whether an objective is measurable or consistent with the quality policy, which is the shop's and its
+auditor's call. A month counts as missing only once it has ended, and a month with no result is reported as
+missing, never as met or missed. The example objectives (on-time delivery, returns in ppm, first article
+passed first time) are common machine-shop practice, not taken from the standard.
 
 ## Suppliers (`src/shared/suppliers.ts`)
 

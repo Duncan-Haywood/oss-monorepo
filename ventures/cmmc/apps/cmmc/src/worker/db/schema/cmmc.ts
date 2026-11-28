@@ -11,13 +11,26 @@ import type {
   GaugeOwner,
   GaugeStatus,
 } from "@shared/calibration";
-import type { FamilyCode, ImplementationStatus, PartialCreditKey } from "@shared/controls";
+import type {
+  FamilyCode,
+  ImplementationStatus,
+  MetExceptionKind,
+  PartialCreditKey,
+} from "@shared/controls";
 import type { DocEventKind, DocKind, DocOrigin, DocStatus } from "@shared/document-control";
 import type { ObjectiveResult, PoamStatus } from "@shared/enums";
 import type { Affects, ClauseAnswer, IncidentRole, TimelineEntry, Tri } from "@shared/incidents";
 import type { AuditStatus, CaSource, FindingKind } from "@shared/internal-audits";
+import type {
+  ReviewAction,
+  ReviewFacts,
+  ReviewInputKey,
+  ReviewOutputKey,
+  ReviewStatus,
+} from "@shared/management-review";
 import type { DepartureKind } from "@shared/personnel";
 import type { QualityStatus } from "@shared/quality";
+import type { MonthlyResult, ObjectiveDirection } from "@shared/quality-objectives";
 import type { PolicyStatus } from "@shared/security-policies";
 import type { ControlShare, EspData } from "@shared/service-providers";
 import type { InfoFlowed, SupplierLevel, SupplierStatus } from "@shared/suppliers";
@@ -25,6 +38,7 @@ import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -68,6 +82,10 @@ export const controlRecord = sqliteTable(
     controlId: text("control_id").notNull(),
     status: text("status").$type<ImplementationStatus>().notNull().default("not_assessed"),
     partialCredit: text("partial_credit").$type<PartialCreditKey>(),
+    /** 32 CFR 170.24(b)(1)(i)-(ii): enduring exception or temporary deficiency (Level 2, implemented). */
+    metException: text("met_exception").$type<MetExceptionKind>(),
+    /** The SSP description and mitigations, or the operational plan of action. */
+    metExceptionDetail: text("met_exception_detail").notNull().default(""),
     ownerUserId: text("owner_user_id").references(() => user.id, { onDelete: "set null" }),
     notes: text("notes").notNull().default(""),
     /** The accepted implementation statement (human-reviewed). Only this goes in the SSP. */
@@ -722,4 +740,57 @@ export const gaugeCalibration = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("gauge_calibration_gauge_idx").on(t.orgId, t.gaugeId, t.calibratedOn)],
+);
+
+/**
+ * An ISO 9001 management review (clause 9.3; src/shared/management-review): the meeting, the period
+ * it looked at, who took part, the notes on each input, the decisions and the actions. While a draft,
+ * the figures for each input are worked out from the records when read; finalising keeps them as
+ * they stood (`facts`), so the minutes do not change when a record does. After that, only an action's
+ * done date is written.
+ */
+export const managementReview = sqliteTable(
+  "management_review",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    heldOn: text("held_on").notNull(),
+    periodFrom: text("period_from").notNull(),
+    periodTo: text("period_to").notNull(),
+    attendees: text("attendees").notNull().default(""),
+    status: text("status").$type<ReviewStatus>().notNull().default("draft"),
+    inputs: json<Partial<Record<ReviewInputKey, string>>>("inputs").notNull(),
+    outputs: json<Partial<Record<ReviewOutputKey, string>>>("outputs").notNull(),
+    actions: json<ReviewAction[]>("actions").notNull(),
+    facts: json<ReviewFacts>("facts"),
+    nextReviewOn: text("next_review_on"),
+    finalisedOn: text("finalised_on"),
+    finalisedBy: text("finalised_by").references(() => user.id, { onDelete: "set null" }),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("management_review_org_idx").on(t.orgId, t.heldOn)],
+);
+
+/** ISO 9001 6.2 quality objectives: the register, with a result per month kept as JSON. */
+export const qualityObjective = sqliteTable(
+  "quality_objective",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    title: text("title").notNull(),
+    measure: text("measure").notNull().default(""),
+    unit: text("unit").notNull().default(""),
+    direction: text("direction").$type<ObjectiveDirection>().notNull(),
+    target: real("target").notNull(),
+    owner: text("owner").notNull().default(""),
+    startMonth: text("start_month").notNull(),
+    retiredOn: text("retired_on"),
+    results: json<MonthlyResult[]>("results").notNull(),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("quality_objective_org_idx").on(t.orgId)],
 );

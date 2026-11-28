@@ -20,6 +20,7 @@ import {
   winLossQuerySchema,
 } from "@shared/api";
 import { computeCost } from "@shared/costing";
+import { form2SaveSchema } from "@shared/fai-forms";
 import { faiSaveSchema } from "@shared/fai-results";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
@@ -86,6 +87,8 @@ import {
   updatePart,
   updateRfq,
 } from "../../services/rfq";
+import { balloonedDrawing } from "../../services/rfq/balloons";
+import { faiFormsCsv, getFaiForms, saveFaiForm2 } from "../../services/rfq/fai-forms";
 import type { AppEnv } from "../../types";
 
 const est = requireRole("estimator");
@@ -206,6 +209,67 @@ export const rfqRoutes = new Hono<AppEnv>()
         "Content-Disposition": contentDisposition(fileName),
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
+      },
+    });
+  })
+  // First article, part 2b: AS9102 Forms 1 and 2 drafted from the RFQ, the shop and the drawing.
+  .get("/:rfqId/files/:fileId/forms-1-2.csv", async (c) => {
+    const { csv, fileName } = await faiFormsCsv(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("rfqId"),
+      c.req.param("fileId"),
+    );
+    return new Response(`\uFEFF${csv}`, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": contentDisposition(fileName),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  })
+  .get("/:rfqId/files/:fileId/first-article/forms", async (c) =>
+    c.json(
+      await getFaiForms(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"), c.req.param("fileId")),
+    ),
+  )
+  .put(
+    "/:rfqId/files/:fileId/first-article/forms",
+    est,
+    validate("json", form2SaveSchema),
+    async (c) => {
+      const t = c.var.tenant;
+      return c.json(
+        await saveFaiForm2(
+          c.var.ctx,
+          t.orgId,
+          t.userId,
+          c.req.param("rfqId"),
+          c.req.param("fileId"),
+          c.req.valid("json"),
+        ),
+      );
+    },
+  )
+  // First article: the drawing with a numbered balloon beside each characteristic in the list.
+  .get("/:rfqId/files/:fileId/ballooned.pdf", async (c) => {
+    const { pdf, fileName, placed, unplaced, byZone } = await balloonedDrawing(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("rfqId"),
+      c.req.param("fileId"),
+    );
+    return new Response(pdf as Uint8Array<ArrayBuffer>, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": contentDisposition(fileName),
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+        "X-Balloons-Placed": String(placed),
+        "X-Balloons-Unplaced": unplaced.slice(0, 200).join(","),
+        "X-Balloons-By-Zone": byZone.slice(0, 200).join(","),
       },
     });
   })

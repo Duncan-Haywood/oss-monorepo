@@ -26,6 +26,7 @@ import { INSURANCE_KINDS } from "@shared/insurance";
 import { COMMITMENT_KINDS, COST_CATEGORIES } from "@shared/job-cost";
 import { JOB_EVENT_ACTIONS, type JobEventData } from "@shared/job-history";
 import { LATE_INTEREST_METHODS, LATE_INTEREST_PERIODS } from "@shared/late-interest";
+import { MILLER_SERVICE_METHODS } from "@shared/miller-log";
 import { PAY_APP_EVENT_ACTIONS, type PayAppEventData } from "@shared/pay-app-history";
 import { MILLER_TIERS, PUBLIC_OWNERS } from "@shared/public-jobs";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
@@ -167,6 +168,13 @@ export const projects = sqliteTable(
     txOriginalEndedHow: text("tx_original_ended_how", {
       enum: ["completed", "terminated", "abandoned"],
     }),
+    /**
+     * Texas retainage lien affidavit (§ 53.052(d), migration 0097): the day it was filed with the
+     * county clerk, and the clerk's instrument or document number. The filing stops the "must be
+     * filed" reminder and starts the § 53.055 copies' five days; null when not filed.
+     */
+    txAffidavitFiledOn: text("tx_affidavit_filed_on"),
+    txAffidavitRecording: text("tx_affidavit_recording"),
     /**
      * Georgia: whether a notice of commencement (O.C.G.A. § 44-14-361.5) was filed for the job (true
      * filed, false not filed, null not known), and the contractor's name and address as that notice
@@ -647,6 +655,36 @@ export const flNoticeSends = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("fl_notice_sends_project_idx").on(t.orgId, t.projectId)],
+);
+
+/**
+ * A Miller Act 90-day notice the company recorded as sent to the prime contractor on a federal job
+ * (40 U.S.C. § 3133(b)(2)), with how it went, the delivery date from the return receipt or carrier
+ * record, and the mail or tracking number (migration 0098). src/shared/miller-log.ts reads it.
+ */
+export const millerNoticeSends = sqliteTable(
+  "miller_notice_sends",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    /** The prime contractor's name and the address it went to. */
+    recipientNameAddress: text("recipient_name_address").notNull(),
+    method: text("method", { enum: MILLER_SERVICE_METHODS }).notNull(),
+    /** ISO date mailed or handed to the carrier; for a process server, the day served. */
+    sentOn: text("sent_on").notNull(),
+    /** ISO date delivered, from the return receipt or the carrier's record; null until entered. */
+    deliveredOn: text("delivered_on"),
+    /** The certified or registered mail number, or the carrier's tracking number. */
+    tracking: text("tracking"),
+    /** The amount the notice claimed, in cents, as printed (null when not entered). */
+    amountClaimedCents: integer("amount_claimed_cents"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("miller_notice_sends_project_idx").on(t.orgId, t.projectId)],
 );
 
 /**

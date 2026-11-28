@@ -3,7 +3,7 @@ import { AI_CRAWLERS, buildSite, fileFor, mainText, resolveBuildOptions } from "
 import { CMMC_SITE_URL, LAUNCH, type Launch } from "@site/config";
 import { esc } from "@site/html";
 import { statusLine } from "@site/layout";
-import { AI_OFF, ALTERNATIVES, SHOTS } from "@site/pages";
+import { AI_OFF, AI_OFF_SHORT, ALTERNATIVES, SHOTS } from "@site/pages";
 import { CSV_FILE } from "@site/quote-template";
 import { RFQ_CSV_FILE } from "@site/rfq-checklist";
 import { PUBLIC_ROUTES, publicRoutes } from "@site/routes";
@@ -176,13 +176,21 @@ describe("copy rules (README: honesty)", () => {
   });
 
   it("says AI reading is off wherever it describes it, while it is off", () => {
-    for (const path of ["/how-it-works", "/faq"]) {
-      expect(pages.find((p) => p.route.path === path)?.html).toContain(esc(AI_OFF));
-    }
+    expect(pages.find((p) => p.route.path === "/faq")?.html).toContain(esc(AI_OFF));
+    expect(pages.find((p) => p.route.path === "/how-it-works")?.html).toContain(esc(AI_OFF_SHORT));
     const home = mainText(pages.find((p) => p.route.path === "/")?.html ?? "");
     expect(home).toContain("Not switched on yet: reading RFQ emails and drawings with AI");
     expect(home).not.toMatch(/Forward an RFQ email or drop in a PDF drawing/);
     expect(files.get("llms.txt")).toContain("not switched on in the hosted app yet");
+  });
+
+  it("walks through what the hosted app does while AI reading is off, with the note once", () => {
+    const how = pages.find((p) => p.route.path === "/how-it-works")?.html ?? "";
+    expect(how.split(esc(AI_OFF_SHORT)).length - 1).toBe(1);
+    expect(how).toContain("It fills in what the RFQ states, and shows where");
+    expect(how).not.toContain("A second, separate pass checks every extracted value");
+    expect(how).not.toContain("intake address, or upload the PDF drawings");
+    expect(how).not.toContain("Steps marked as not switched on yet");
   });
 
   it("makes no customer, testimonial, rating or time-saved claims", () => {

@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01E5sJKkKLDykkYgnCncg6Uq",
+  "track": "process",
+  "prompt_version": 2,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T20:18:36Z",
+  "ended": "2026-11-28T20:27:36Z",
+  "wall_minutes": 9.19,
+  "tokens_in": 3347195,
+  "tokens_out": 14969,
+  "cost_usd": 1.6765,
+  "tool_calls": 38,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20216",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "About 15 of the last 40 run records report --bets friction, but most of it (open front-door PRs, Done-list topics, the --slug form) was already fixed on main today; the measure view mixes fixed and live reports, so checking each one cost several reads."
+    },
+    {
+      "file": "platform/ci/run_workflow_locally.py",
+      "issue": "--for-changes on a 4-file platform/ci + platform/security diff did not finish within 200 s, so this run relied on CI for the workflow-level pass."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-2.md",
+      "why": "No agent-owned backlog item was workable; I took two friction-named fixes instead of filing backlog rows.",
+      "did": "Shipped both fixes in one PR.",
+      "result": "Both have tests and are verified locally."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Critique mode, with no backlog id. (1) risk_review keyword checks now name the matched word per file. The change only adds output and leaves the gate's facts unchanged. (2) run_venture_tests named local runs now run typecheck.mjs, as CI's tsc step does. Local checks: test_risk_review 33 OK, test_run_venture_tests 57 OK, promptctl validate OK, prompts unittest 175 OK, main_health 350/350. No post was written: this is internal tooling with no reader-facing finding.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c0732f1a-5470-5140-ac9b-7675b5d6a3ee",
+    "transcripts": 1,
+    "first": "2026-11-28T20:18:36Z",
+    "last": "2026-11-28T20:27:47Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 36,
+        "input": 70,
+        "output": 14969,
+        "thinking": 3275,
+        "cache_read": 3256429,
+        "cache_write_5m": 0,
+        "cache_write_1h": 90696,
+        "api_equivalent_usd": 1.6765,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 36,
+      "input": 70,
+      "output": 14969,
+      "thinking": 3275,
+      "cache_read": 3256429,
+      "cache_write_5m": 0,
+      "cache_write_1h": 90696,
+      "api_equivalent_usd": 1.6765,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 38,
+    "tools": {
+      "Bash": 36,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.19,
+      "active_minutes": 9.19,
+      "model_minutes": 2.93,
+      "tool_minutes": 6.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "two small tool changes with tests, triage of ~40 friction reports",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 119.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

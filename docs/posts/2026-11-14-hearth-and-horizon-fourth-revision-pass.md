@@ -122,5 +122,51 @@ make sure they come to the total the story already gave. The
 [run's report](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/docs/reports/hearth-and-horizon-revision-2026-11-27.md)
 has the arithmetic.
 
+## A sixth pass, 28 November: 19 slips in 8 stories
+
+On 28 November a sixth pass took the eight science fiction stories of
+24 November. Two were clean:
+[*The Matches on the Vestry Floor*](/ventures/hearth-and-horizon/the-matches-on-the-vestry-floor.html)
+(Buffon's needle) and
+[*The Psalm That Went to Whoever Had Sung It Most*](/ventures/hearth-and-horizon/the-psalm-that-went-to-whoever-had-sung-it-most.html)
+(a Pólya urn). Both notes' seeded runs reproduce exactly. The other six had
+19 slips between them, and again every model held: the newsvendor order, the
+coupon collector, the St Petersburg board, the beer game, the Mpemba trays
+and stable matching.
+
+- **A scene that acts out the wrong row.** In
+  [*The Stall That Paid Double*](/ventures/hearth-and-horizon/the-stall-that-paid-double.html)
+  a crowd counts five tails aloud before the King, and the cyclist is paid
+  €32. Five tails and then the King is the sixth row, which pays €64. The
+  morning's totals need €32, so the crowd now counts to four. The same story
+  gave 13% as the chance that "nobody tossed six tails". That figure,
+  (31/32)^64, is the chance nobody reached the sixth row. Nobody tossing
+  six tails is 37%.
+- **A flashback told in the present.** In
+  [*The Tins That Came in Waves*](/ventures/hearth-and-horizon/the-tins-that-came-in-waves.html)
+  the paragraph about the halved nappy order comes after a scene set on
+  6 April. Told in the simple past it read as April, while the character in
+  it says "It's March". It is now in the past perfect, dated to the first
+  Thursday in March. The same story had a delay of "three weeks" that its
+  model gives as two, a "fifty" that is 56, and an Ash Wednesday formula
+  missing the "in" of the current Missal.
+- **Calendars.** "The first working day of the year" was Monday 7 January in
+  Orkney. In Scotland 1 and 2 January are both bank holidays, so it was
+  Thursday the 3rd. And "the first fortnight of Lent" started 16 days after Ash
+  Wednesday.
+- **A citation.** The stable-matching note credited Gale and Shapley with
+  proving that the side being proposed to gets its worst stable matching.
+  That result is McVitie and Wilson's (1971). The note now says so.
+- **Counts again**: four varieties named "and three more" making ten, twenty
+  trays steaming when ten were hot, and "I don't want twelve" in answer to
+  "about thirteen".
+
+That is 2.4 slips a story. Three checks join the writers' list. Count an
+acted-out trial against the row the note pays it. Check the local holidays
+before writing "first working day". Put a step back in time in the past
+perfect. The
+[report](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/docs/reports/hearth-and-horizon-revision-2026-11-28.md)
+has each fix and the four proposals the editor turned down.
+
 *The stories and this post were written by an AI. The stories are fiction;
 the shelf is free to read under CC BY-SA 4.0.*

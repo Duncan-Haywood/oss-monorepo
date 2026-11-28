@@ -31,6 +31,7 @@ import {
   MAX_BID_ITEMS,
   MAX_ESTIMATE_LINES,
   MAX_MARKUP_BPS,
+  MAX_VENDOR_LENGTH,
 } from "../estimate";
 import {
   MAX_PROCORE_DESCRIPTION_LENGTH,
@@ -47,6 +48,7 @@ import {
   MAX_LATE_INTEREST_SOURCE,
 } from "../late-interest";
 import { LOWER_TIER_PARTY_KINDS, MAX_LOWER_TIER_PER_PAY_APP } from "../lower-tier-waivers";
+import { MILLER_SERVICE_METHODS } from "../miller-log";
 import { MAX_OWNER_PAID_BATCH } from "../payments";
 import {
   MAX_PRICE_CODE_LENGTH,
@@ -342,6 +344,8 @@ export const estimateLinesSchema = z
             quantityMilli: z.number().int().min(0).max(MAX_QUANTITY_MILLI),
             unit: z.string().trim().max(MAX_UNIT_LENGTH).nullish(),
             unitCostMicros: z.number().int().min(0).max(MAX_UNIT_PRICE_MICROS),
+            /** The sub quoting a subcontract line; ignored on other categories. */
+            vendor: z.string().trim().max(MAX_VENDOR_LENGTH).nullish(),
           })
           .strict(),
       )
@@ -368,6 +372,11 @@ export const winEstimateSchema = z
     decidedOn: isoDate.nullish(),
     /** The alternates the GC accepted, by bid item; left out, none (the base bid). */
     acceptedAlternates: z.array(text(MAX_BID_ITEM_LENGTH)).max(MAX_BID_ITEMS).optional(),
+    /**
+     * Each sub named on a subcontract line becomes a subcontract on the job for its quote (on plans
+     * with job costing). Left out, true.
+     */
+    subcontracts: z.boolean().optional(),
   })
   .strict();
 export type EstimateInputBody = z.infer<typeof estimateSchema>;
@@ -891,6 +900,21 @@ export const flNoticeSendSchema = z.object({
 });
 /** PATCH /projects/:id/notices/fl/sends/:sendId: the delivery date, once the evidence is back. */
 export const flNoticeDeliveredSchema = z.object({ deliveredOn: isoDate.nullable() });
+/** POST /projects/:id/notices/miller/sends: record a Miller Act 90-day notice as sent to the prime. */
+export const millerNoticeSendSchema = z.object({
+  recipientNameAddress: z
+    .string()
+    .trim()
+    .min(1, "Enter the prime contractor and its address")
+    .max(500),
+  method: z.enum(MILLER_SERVICE_METHODS),
+  sentOn: isoDate,
+  deliveredOn: isoDate.nullish(),
+  tracking: z.string().trim().max(100).nullish(),
+  amountClaimedCents: z.number().int().min(0).max(1_000_000_000_00).nullish(),
+});
+/** PATCH /projects/:id/notices/miller/sends/:sendId: the delivery date, once the receipt is back. */
+export const millerNoticeDeliveredSchema = z.object({ deliveredOn: isoDate.nullable() });
 /** PUT /projects/:id/notices/tx/project-kind: residential or not (§ 53.001(10)); null stops tracking. */
 export const txProjectKindSchema = z.object({
   projectKind: z.enum(["commercial", "residential"]).nullable(),
@@ -910,10 +934,19 @@ export const txRetainageDatesSchema = z
     path: ["originalEndedHow"],
   });
 export type TxRetainageDatesBody = z.infer<typeof txRetainageDatesSchema>;
+/**
+ * PUT /projects/:id/notices/tx/affidavit-filing: the day the retainage lien affidavit was filed with
+ * the county clerk (§ 53.052(d)) and its instrument number; a null day clears both.
+ */
+export const txAffidavitFilingSchema = z.object({
+  filedOn: isoDate.nullable(),
+  recording: z.string().trim().max(100).nullish(),
+});
+export type TxAffidavitFilingBody = z.infer<typeof txAffidavitFilingSchema>;
 /** POST /projects/:id/notices/tx/sends: a Texas notice of claim recorded as sent to one recipient. */
 export const txNoticeSendSchema = z
   .object({
-    kind: z.enum(["labor-materials", "retainage"]),
+    kind: z.enum(["labor-materials", "retainage", "affidavit-copy"]),
     workMonth: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM")
@@ -925,7 +958,7 @@ export const txNoticeSendSchema = z
     tracking: z.string().trim().max(100).nullish(),
     amountCents: cents.min(0).nullish(),
   })
-  .refine((b) => b.kind === "retainage" || Boolean(b.workMonth), {
+  .refine((b) => b.kind !== "labor-materials" || Boolean(b.workMonth), {
     message: "Enter the month of the unpaid work",
     path: ["workMonth"],
   });
@@ -990,6 +1023,7 @@ export const gaPaidAffidavitSchema = z
 export type ProjectInput = z.infer<typeof projectSchema>;
 export type CaNoticeSendBody = z.infer<typeof caNoticeSendSchema>;
 export type FlNoticeSendBody = z.infer<typeof flNoticeSendSchema>;
+export type MillerNoticeSendBody = z.infer<typeof millerNoticeSendSchema>;
 export type TxNoticeSendBody = z.infer<typeof txNoticeSendSchema>;
 export type OpeningInputBody = z.infer<typeof openingSchema>;
 export type CreateWaiverInput = z.infer<typeof createWaiverSchema>;

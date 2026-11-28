@@ -115,7 +115,20 @@ describe("module pages", () => {
       traveler: ["Job traveler"],
       "certificate-of-conformance": ["Packing slip and certificate of conformance"],
       "shop-load": ["Shop load and lead time"],
+      "first-article": [
+        "First article list, part 1",
+        "First article balloons",
+        "First article list, drawing zones",
+        "First article results, part 2a",
+      ],
       "quickbooks-import": ["QuickBooks Online import file"],
+      "tolerance-check": ["Tolerance check, part 1", "Tolerance check, part 2"],
+      "rate-card-import": [
+        "Rate-card import (2026-11-25)",
+        "Rate-card workbook",
+        "Cut speeds from the shop's cut chart",
+        "Removal rates and drill feeds from a spreadsheet",
+      ],
     };
     expect(Object.keys(evidence).sort()).toEqual(MODULES.map((m) => m.id).sort());
     for (const [id, needles] of Object.entries(evidence))

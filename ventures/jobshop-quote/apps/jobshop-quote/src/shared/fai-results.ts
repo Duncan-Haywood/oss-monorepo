@@ -239,6 +239,23 @@ export interface FaiRowDto {
 
 export interface FaiSheetDto {
   fileName: string;
+  /** The drawing is a PDF, so it has a ballooned copy. */
+  pdf: boolean;
+  /**
+   * Drawing zones read from the PDF's zoned border, by row number ("C4"; "SH2 C4" on a multi-sheet
+   * file): a suggestion for the Zone column, used in the CSV where the inspector entered none.
+   */
+  zones: Record<string, string>;
+  /**
+   * The inspector's added rows whose requirement was found in the drawing's text layer: they get a
+   * balloon on the ballooned drawing and a zone. The others are ballooned by hand.
+   */
+  addedFound: string[];
+  /**
+   * Rows (drafted or added) whose text was not found but whose typed Zone is on the drawing
+   * border's grid: their balloon is drawn in that zone, to be checked by eye.
+   */
+  byZone?: string[];
   partNumber: string | null;
   revision: string | null;
   general: string[];

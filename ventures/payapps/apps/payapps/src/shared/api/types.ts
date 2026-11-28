@@ -42,6 +42,7 @@ import type { LateInterestMethod, LateInterestPer } from "../late-interest";
 import type { LegalStatusDto } from "../legal";
 import type { LienDeadlineResult } from "../lien-deadline";
 import type { LowerTierPartyKind, LowerTierStatus, LowerTierSummary } from "../lower-tier-waivers";
+import type { MillerServiceMethod } from "../miller-log";
 import type { PayAppEventAction, PayAppEventData } from "../pay-app-history";
 import type { ComputedApplication, Warning } from "../payapp-math";
 import type { MillerTier, PublicOwner } from "../public-jobs";
@@ -442,6 +443,8 @@ export interface EstimateLineDto {
   quantityMilli: number;
   unit: string | null;
   unitCostMicros: number;
+  /** The sub quoting a subcontract line, or null. */
+  vendor: string | null;
   /** quantity × unit cost, in cents. */
   costCents: number;
 }
@@ -692,7 +695,7 @@ export interface NoticeOverviewDto {
   enabled: boolean;
   state: string | null;
   notices: NoticeFormDto[];
-  /** States with an encoded notice (Arizona, California, Florida, Michigan, Texas and Wyoming today). */
+  /** States with an encoded notice (Arizona, California, Florida, Michigan, Ohio, Texas and Wyoming today). */
   states: string[];
   prefill: Record<string, string>;
   /** The job's owner as entered on the job, if any: the notice goes to the record owner. */
@@ -724,6 +727,27 @@ export interface MillerNoticeDto {
   lastFurnishedOn: string | null;
   /** The notice's 90th day (moved back to a Friday on a weekend), when the last day is saved. */
   noticeDueOn: string | null;
+  /** The notices recorded as sent, oldest first (src/shared/miller-log.ts reads each). */
+  sends: MillerNoticeSendDto[];
+  methods: { id: MillerServiceMethod; label: string }[];
+  /** The earliest notice delivered on time by a named method; the date shown moves to the suit's. */
+  givenOn: string | null;
+}
+
+/** A Miller Act 90-day notice recorded as sent to the prime contractor. */
+export interface MillerNoticeSendDto {
+  id: string;
+  recipientNameAddress: string;
+  method: MillerServiceMethod;
+  sentOn: string;
+  deliveredOn: string | null;
+  tracking: string | null;
+  amountClaimedCents: number | null;
+  /** The day it counts as given (delivered, or served by a process server); null until known. */
+  givenOn: string | null;
+  /** Against the notice's due date; null when either is unknown. */
+  onTime: boolean | null;
+  timing: string;
 }
 
 /** A Texas notice of claim recorded as sent to one recipient. */
@@ -737,7 +761,7 @@ export interface TxNoticeSendDto {
   sentOn: string;
   tracking: string | null;
   amountCents: number | null;
-  /** The § 53.056 deadline for its month (after § 53.003(e)); null for retainage. */
+  /** The § 53.056 deadline for its month, or the § 53.055 copy's (after § 53.003(e)); null for retainage. */
   dueOn: string | null;
   onTime: boolean | null;
   timing: string;
@@ -788,6 +812,21 @@ export interface TxRetainageDto {
   } | null;
   /** § 53.052(d): null until the original contract's end is saved. */
   affidavit: { statutory: string; due: string; holidays: string[] } | null;
+  /** The saved filing of the retainage lien affidavit; null until its day is saved. */
+  filing: {
+    filedOn: string;
+    /** The county clerk's instrument or document number. */
+    recording: string | null;
+    /** Filed after the § 53.052(d) date; null when that date is not known. */
+    late: boolean | null;
+    /** § 53.055: the copies' last day (five days after filing, after § 53.003(e)). */
+    copyDue: string;
+    copyHolidays: string[];
+    /** Who has no "affidavit-copy" notice recorded. */
+    copyMissing: TxNoticeRecipient[];
+    /** § 53.158(a): the suit to foreclose; null when the last day to file is not known. */
+    suitDue: string | null;
+  } | null;
 }
 
 /** A Florida Notice to Owner, or a copy, recorded as served on one person. */

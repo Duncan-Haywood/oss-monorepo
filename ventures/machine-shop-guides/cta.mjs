@@ -29,6 +29,7 @@
 // so the status says so. page.test.mjs fails if a page's block is not what this file writes.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { isMoved } from "./moved.mjs";
 
 /** Job Shop Quote's origin (jobshop-quote-deploy run 46018975911). null shows the pre-launch text. */
 export const JOBSHOP_APP_URL = "https://jobshop-quote.marisstella.app";
@@ -111,7 +112,7 @@ export function apply(html, page, opts = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = new URL("./", import.meta.url);
   let changed = 0;
-  for (const name of readdirSync(dir).filter((f) => f.endsWith(".html"))) {
+  for (const name of readdirSync(dir).filter((f) => f.endsWith(".html") && !isMoved(f))) {
     const file = new URL(name, dir);
     const html = readFileSync(file, "utf8");
     const out = apply(html, name);

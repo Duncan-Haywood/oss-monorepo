@@ -4,13 +4,20 @@ import { describe, expect, it } from "vitest";
 import {
   type ControlState,
   conditionalReadiness,
+  EXCEPTION_REFUSED_NIST_IDS,
+  EXCEPTION_REFUSED_REASON,
+  exceptionAllowed,
   LEVEL1_REQUIREMENTS,
   LEVEL2_REQUIREMENTS,
+  MET_EXCEPTION_KINDS,
+  MET_EXCEPTION_LABEL,
   poamCloseoutDeadline,
   poamEligibility,
+  SSP_NIST_ID,
   scoreLevel1,
   scoreLevel2,
 } from "./index";
+import official from "./official-text.json";
 
 const id = (nistId: string) => {
   const r = LEVEL2_REQUIREMENTS.find((x) => x.nistId === nistId);
@@ -285,6 +292,20 @@ describe("POA&M rules (32 CFR 170.21)", () => {
     expect(r.blockers[0]?.nistId).toBe("3.1.1");
   });
 
+  // 32 CFR 170.21(a)(2)(iii): the five excluded requirements that carry 1 point. A gap on any one
+  // blocks Conditional status at a score of 109, which only conditionalReadiness can show; a seeded
+  // change that skipped 1-point deficiencies there survived every test (quality re-audit 2026-11-28).
+  for (const n of ["3.1.20", "3.1.22", "3.10.3", "3.10.4", "3.10.5"]) {
+    it(`a gap on ${n} (1 point, excluded by 170.21(a)(2)(iii)) blocks conditional status at 109`, () => {
+      const r = conditionalReadiness(states({ [n]: { status: "not_implemented" } }));
+      expect(r.score).toBe(109);
+      expect(r.meetsPoamRules).toBe(false);
+      expect(r.blockers).toEqual([
+        { nistId: n, reason: "32 CFR 170.21(a)(2)(iii) excludes this requirement from POA&Ms" },
+      ]);
+    });
+  }
+
   it("closeout deadline is 180 days after the conditional status date", () => {
     expect(poamCloseoutDeadline("2026-01-01")).toBe("2026-06-30");
   });
@@ -298,5 +319,171 @@ describe("scoreLevel1", () => {
     expect(scoreLevel1(m)).toMatchObject({ total: 15, met: 15, allMet: true });
     m.set("PE.L1-b.1.ix", { status: "partially_implemented" });
     expect(scoreLevel1(m)).toMatchObject({ met: 14, allMet: false, notMet: ["PE.L1-b.1.ix"] });
+  });
+});
+
+describe("enduring exceptions and temporary deficiencies — 32 CFR 170.24(b)(1)(i)-(ii)", () => {
+  const notMetA = { "3.1.1[a]": "not_met" } as const;
+
+  it("3.1.1 (5 points) implemented, [a] not met, enduring exception described: MET, 110", () => {
+    const s = scoreLevel2(
+      states({
+        "3.1.1": {
+          status: "implemented",
+          objectiveResults: notMetA,
+          metException: "enduring_exception",
+          metExceptionDetail:
+            "CNC controller runs a vendor-fixed OS; isolated VLAN, no CUI at rest.",
+        },
+      }),
+    );
+    expect(s.score).toBe(110);
+    expect(s.objectiveConflicts).toEqual([]);
+    expect(s.exceptions).toEqual([
+      { id: id("3.1.1"), nistId: "3.1.1", kind: "enduring_exception", objectives: ["3.1.1[a]"] },
+    ]);
+  });
+
+  it("temporary deficiency with an operational plan of action: MET, 110", () => {
+    const s = scoreLevel2(
+      states({
+        "3.1.1": {
+          status: "implemented",
+          objectiveResults: notMetA,
+          metException: "temporary_deficiency",
+          metExceptionDetail:
+            "OPA-7: account review lapsed after HR change; review weekly, close 2027-01-15.",
+        },
+      }),
+    );
+    expect(s.score).toBe(110);
+    expect(s.exceptions.map((e) => e.kind)).toEqual(["temporary_deficiency"]);
+  });
+
+  it("an exception with a blank description does not count: 110 - 5 = 105, listed as a conflict", () => {
+    const s = scoreLevel2(
+      states({
+        "3.1.1": {
+          status: "implemented",
+          objectiveResults: notMetA,
+          metException: "enduring_exception",
+          metExceptionDetail: "   ",
+        },
+      }),
+    );
+    expect(s.score).toBe(105);
+    expect(s.exceptions).toEqual([]);
+    expect(s.objectiveConflicts.map((c) => c.nistId)).toEqual(["3.1.1"]);
+  });
+
+  it("an exception does not rescue a requirement that is not implemented: 110 - 5 = 105", () => {
+    const s = scoreLevel2(
+      states({
+        "3.1.1": {
+          status: "partially_implemented",
+          metException: "enduring_exception",
+          metExceptionDetail: "described",
+        },
+      }),
+    );
+    expect(s.score).toBe(105);
+    expect(s.exceptions).toEqual([]);
+  });
+
+  it("an exception on a not-applicable requirement is not listed (it needs status implemented)", () => {
+    const s = scoreLevel2(
+      states({
+        "3.1.8": {
+          status: "not_applicable",
+          metException: "temporary_deficiency",
+          metExceptionDetail: "OPA-2",
+          objectiveResults: { "3.1.8[a]": "not_met" },
+        },
+      }),
+    );
+    expect(s.exceptions).toEqual([]);
+    expect(s.objectiveConflicts.map((c) => c.nistId)).toEqual(["3.1.8"]);
+  });
+
+  it("an implemented requirement with every objective met and an exception is listed, still 110", () => {
+    const s = scoreLevel2(
+      states({
+        "3.1.8": {
+          status: "implemented",
+          metException: "enduring_exception",
+          metExceptionDetail: "test bench PC",
+        },
+      }),
+    );
+    expect(s.score).toBe(110);
+    expect(s.exceptions).toEqual([
+      { id: id("3.1.8"), nistId: "3.1.8", kind: "enduring_exception", objectives: [] },
+    ]);
+  });
+
+  it("3.12.4, the SSP itself, cannot carry either kind: no score, a conflict, no exception", () => {
+    for (const kind of MET_EXCEPTION_KINDS) {
+      const s = scoreLevel2(
+        states({
+          "3.12.4": {
+            status: "implemented",
+            objectiveResults: { "3.12.4[a]": "not_met" },
+            metException: kind,
+            metExceptionDetail: "SSP not yet updated for the new CMM cell; review weekly.",
+          },
+        }),
+      );
+      expect(s.sspImplemented).toBe(false);
+      expect(s.score).toBeNull();
+      expect(s.exceptions).toEqual([]);
+      expect(s.objectiveConflicts.map((c) => c.nistId)).toEqual(["3.12.4"]);
+    }
+    expect(exceptionAllowed(["3.12.4"])).toBe(false);
+    expect(exceptionAllowed(["3.1.1"])).toBe(true);
+    expect(EXCEPTION_REFUSED_NIST_IDS).toEqual([SSP_NIST_ID]);
+  });
+
+  it("the rules quoted in the code are 32 CFR 170.24 and 170.4, as pinned in official-text.json", () => {
+    const r = official.exceptionRules;
+    expect(r.enduringExceptionMet).toBe(
+      "(i) Enduring exceptions when described, along with any mitigations, in the system security plan shall be assessed as MET.",
+    );
+    expect(r.temporaryDeficiencyMet).toContain(
+      "addressed in operational plans of action (i.e., include deficiency reviews and show progress",
+    );
+    expect(r.enduringExceptionDefinition).toContain(
+      "the circumstance must be documented within a system security plan",
+    );
+    expect(r.temporaryDeficiencyDefinition).toContain(
+      "The deficiency must be documented in an operational plan of action.",
+    );
+    expect(r.sspAtAssessment).toContain(
+      "The absence of an up to date SSP at the time of the assessment would result in a finding that 'an assessment could not be completed",
+    );
+    // The labels and the refusal say what the regulation says.
+    expect(MET_EXCEPTION_LABEL.enduring_exception).toContain("with mitigations, in the SSP");
+    expect(r.enduringExceptionMet).toContain(
+      "along with any mitigations, in the system security plan",
+    );
+    expect(MET_EXCEPTION_LABEL.temporary_deficiency).toContain("operational plan of action");
+    expect(EXCEPTION_REFUSED_REASON).toContain("an assessment cannot be completed");
+  });
+
+  it("Level 1 ignores an exception: an objective not met is still not met", () => {
+    const r = LEVEL1_REQUIREMENTS[0];
+    const obj = r?.objectives[0]?.id;
+    if (!r || !obj) throw new Error("empty Level 1 library");
+    const m = new Map<string, ControlState>(
+      LEVEL1_REQUIREMENTS.map((x) => [x.id, { status: "implemented" }]),
+    );
+    m.set(r.id, {
+      status: "implemented",
+      objectiveResults: { [obj]: "not_met" },
+      metException: "enduring_exception",
+      metExceptionDetail: "described",
+    });
+    const l1 = scoreLevel1(m);
+    expect(l1.notMet).toEqual([r.id]);
+    expect(l1.objectiveConflicts.map((c) => c.id)).toEqual([r.id]);
   });
 });

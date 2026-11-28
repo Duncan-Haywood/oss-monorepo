@@ -559,6 +559,8 @@ describe("planRateImport", () => {
       perPartCents: 300,
       lotChargeCents: 15_000,
       outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-114",
       leadDays: 10,
       active: true,
     };
@@ -569,6 +571,8 @@ describe("planRateImport", () => {
     );
     expect(plan.rows[0]?.values).toMatchObject({
       outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-114",
       leadDays: 10,
       perPartCents: 350,
     });
@@ -687,6 +691,8 @@ describe("export for the round trip", () => {
       perPartCents: 350,
       lotChargeCents: 15_000,
       outsideService: true,
+      vendor: null,
+      supplierCode: null,
       leadDays: 7,
       active: true,
     },
@@ -696,6 +702,8 @@ describe("export for the round trip", () => {
       perPartCents: 25,
       lotChargeCents: 0,
       outsideService: false,
+      vendor: null,
+      supplierCode: null,
       leadDays: null,
       active: true,
     },

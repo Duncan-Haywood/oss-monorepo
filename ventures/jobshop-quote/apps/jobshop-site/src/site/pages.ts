@@ -64,6 +64,8 @@ import {
 import {
   ISO2768_RANGES,
   ISO2768_ROWS,
+  IT_ROWS,
+  IT_SIZE_LIMITS_MM,
   inchZone,
   BANDS as TOLERANCE_BANDS,
   CALLOUTS as TOLERANCE_CALLOUTS,
@@ -104,14 +106,13 @@ export function primaryCta(ctx: RenderContext, cls = "btn btn-primary"): Html {
     : html`<a class="${cls}" href="${href(ctx, "/early-access")}">Request early access</a>`;
 }
 
+/** The first sentence of AI_OFF, where the page around it already says what the rule reader does. */
+export const AI_OFF_SHORT =
+  "Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet.";
 /** Said wherever the site describes AI reading, while the hosted app has it switched off. */
-export const AI_OFF =
-  "Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.";
+export const AI_OFF = `${AI_OFF_SHORT} Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.`;
 const INBOUND_OFF =
   "RFQs by email to a shop address are not switched on in the hosted app yet: upload the files instead.";
-
-const aiNote = (ctx: RenderContext): Html | "" =>
-  ctx.launch.aiReading ? "" : html`<p class="fineprint">${AI_OFF}</p>`;
 
 /** Free-plan line under a call to action. */
 function freePlanLine(ctx: RenderContext): string {
@@ -441,22 +442,47 @@ export function howItWorksPage(ctx: RenderContext): Html {
       <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">Work out a machine's hourly rate</a>.</p>
       ${shotFigure(ctx, SHOTS.rateCard, "The rate card: each machine's hourly rate, each material's price, density, scrap and minimum, and the date every price was set. Made-up shop.")}`,
     },
-    {
-      title: "Send in the RFQ",
-      body: html`<p>Forward the customer's email to your shop's intake address, or upload the PDF drawings
+    ...(aiReading
+      ? [
+          {
+            title: "Send in the RFQ",
+            body: html`<p>Forward the customer's email to your shop's intake address, or upload the PDF drawings
       directly. It reads email text and PDF drawings, including scans, and CAD files: a STEP solid's size,
       volume and holes, an IGES solid's size and holes, an STL mesh's size and volume, and a DXF flat pattern's cut length, pierces and bend lines. From those it suggests
       the blank, the parts per sheet and, where you have entered the rate, a roughing, drilling, tapping, cutting or bending time, each labelled with
       how it was worked out. Native SolidWorks files are stored but not measured yet.</p>
-      ${inboundEmail ? "" : html`<p class="fineprint">${INBOUND_OFF}</p>`}${aiNote(ctx)}`,
-    },
-    {
-      title: "It reads the drawing, then checks itself",
-      body: html`<p>For each part it pulls out material, stock size, features, tolerances, finish, quantity
+      ${inboundEmail ? "" : html`<p class="fineprint">${INBOUND_OFF}</p>`}`,
+          },
+          {
+            title: "It reads the drawing, then checks itself",
+            body: html`<p>For each part it pulls out material, stock size, features, tolerances, finish, quantity
       and due date. A second, separate pass checks every extracted value against the drawing. A value it
       can't confirm, like a smudged tolerance or a missing material callout, is flagged for your estimator
-      with the page it came from. It is never filled in with a guess.</p>${aiNote(ctx)}`,
-    },
+      with the page it came from. It is never filled in with a guess.</p>`,
+          },
+        ]
+      : [
+          {
+            title: "Add the RFQ and its files",
+            body: html`<p>Paste the customer's email and upload the PDF drawings and any CAD files, or enter
+      the parts by hand. The CAD files are measured today: a STEP solid's size,
+      volume and holes, an IGES solid's size and holes, an STL mesh's size and volume, and a DXF flat pattern's cut length, pierces and bend lines. From those it suggests
+      the blank, the parts per sheet and, where you have entered the rate, a roughing, drilling, tapping, cutting or bending time, each labelled with
+      how it was worked out. Native SolidWorks files are stored but not measured yet.</p>
+      ${inboundEmail ? "" : html`<p class="fineprint">${INBOUND_OFF}</p>`}`,
+          },
+          {
+            title: "It fills in what the RFQ states, and shows where",
+            body: html`<p>It reads labelled lines (Part number, Rev, Qty, Material, Finish, Tolerances, Due, a
+      title block's DWG NO), parts tables with a header row, and lines like "Please quote 25 pcs of
+      BRK-1001 Rev B". Each value it takes is shown next to the line it came from, and is kept only if that
+      line is really in the RFQ. It stays unconfirmed until your estimator confirms the part. A value it
+      can't find is left blank for your estimator, and a price that needs it shows a blocking issue
+      instead of a guess.</p>
+      <p class="fineprint">${AI_OFF_SHORT} When it is, a second, separate pass checks every value
+      against the drawing as well.</p>`,
+          },
+        ]),
     {
       title: "Priced by your rules",
       body: html`<p>Setup and cycle-time estimates are the hard part of quoting, so ${SITE_NAME} proposes them
@@ -489,7 +515,7 @@ export function howItWorksPage(ctx: RenderContext): Html {
     <h1>From an RFQ in your inbox to a quote your estimator trusts</h1>
     <p class="lead">${
       open
-        ? `This is how ${SITE_NAME} works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them.${aiReading ? "" : " Steps marked as not switched on yet are built but off in the hosted app."}`
+        ? `This is how ${SITE_NAME} works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them.${aiReading ? "" : ""}`
         : "This is the product we're building. Early-access shops use it on real RFQs and shape what it does first, so details may change; this page will change with them."
     }</p>
   </div>
@@ -3435,14 +3461,38 @@ export function faiGuidePage(ctx: RenderContext): Html {
     charge as an extra with a lot amount. The app then charges it once for the line, spreads it across
     each quantity break, and prints the per-part prices. The prices in the table are the ones the app gives
     for the same inputs, checked by a test in its code. Once the RFQ's drawing PDF is in, the RFQ page
-    also has a "First article list" download: a draft of Form 3's characteristic list read from the
+    also has a "First article list" download (all of the
+    <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first article tools</a>
+    on one page): a draft of Form 3's characteristic list read from the
     drawing's text (toleranced dimensions with their limits, geometric tolerances, threads, finishes,
     numbered notes, material and finish), numbered so the numbers can be the balloon numbers. It is a
     draft to check against the drawing: a dimension with no text on the PDF, or a scanned drawing,
     is not in it. Beside it, "Inspect first article" opens the same list as a screen: enter each
     row's zone, result, tooling and nonconformance number, mark false reads, add what the text missed,
     and each row shows accept, reject or open as you type, judged against its limits. The CSV then
-    carries the results and verdicts. ${SITE_NAME} does not fill in Forms 1 and 2 or draw the balloons. The
+    carries the results and verdicts. "Ballooned drawing" downloads the same PDF with a numbered
+    balloon beside each listed characteristic it found in the drawing's text, with the CSV's row
+    numbers; the drawing itself is left as it was, and a characteristic whose text was not found gets
+    no balloon rather than a guessed one. Rows you add on the screen are ballooned too where their
+    text is on the drawing (type it as the drawing writes it), and rows you mark as not a
+    characteristic lose their balloon; the other numbers stay put. On a drawing whose border prints its zone letters and
+    numbers as text, each row's zone (C4) is read from the border into Form 3's Reference Location,
+    ASME and ISO layouts alike; a border it cannot read leaves the zone blank for you. On such a
+    drawing, a row whose text is not on the PDF (a dimension drawn as lines) gets its balloon in the
+    zone you type for it (C4, or SH2 C4 on a second sheet), placed clear of the zone's text and
+    marked on the screen as placed by zone, so you check it sits by the feature.
+    "Forms 1 and 2" drafts the other two forms: Form 1 from the
+    RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
+    list of every material, special process and functional test the drawing's text calls up (an
+    anodize per MIL-A-8625 in the finish block, a penetrant inspection in note 2), each with the
+    specification and type or class written beside it, and a flag where the drawing names no
+    specification. The part's outside-service steps on the quote (anodize at your plater, heat treat at
+    your vendor) are matched to those rows so you know whose certificate goes where, and a step the
+    drawing's text did not call up is added with a flag, since either the part needs that certificate
+    or the drawing was misread. As the certificates come back you type each row's special process
+    supplier code, approval and certificate number on the screen; they are saved with the drawing and
+    printed in the CSV. The serial number, your supplier code and signatures are left for you: the
+    records cannot know them. The
     <a class="link" href="${href(ctx, "/rfq-review-checklist")}">RFQ review checklist</a> has the question
     to ask before you price: is a first article required, and to which standard?</p>
     <p class="fineprint">This page explains a common estimating approach and summarises a published
@@ -3534,8 +3584,24 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     zone relative to the nominal size; the number is the IT grade, which sets its width, and that width
     grows with the size. On an 18 to 30 mm feature, IT6 is 13 µm (about .0005 in) and IT7 is 21 µm
     (about .0008 in): an H7 bore of that size is a precision feature by the bands above, which is why it
-    usually means a reamer or a boring bar and a bore gauge, not a drill. Look up the size you have in
-    the standard's tables before you quote it.</p>
+    usually means a reamer or a boring bar and a bore gauge, not a drill. The grade's width at each size:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">ISO 286-1 standard tolerance grades, µm, by nominal size in mm (over the
+        previous size, up to and including the one named). 25.4 µm is .001 in.</caption>
+        <thead><tr><th scope="col">Grade</th>${IT_SIZE_LIMITS_MM.map((hi, i) => html`<th scope="col">${i === 0 ? "up to" : "over"} ${i === 0 ? hi : `${IT_SIZE_LIMITS_MM[i - 1]}–${hi}`}</th>`)}</tr></thead>
+        <tbody>
+          ${IT_ROWS.map(
+            (r) =>
+              html`<tr><th scope="row">IT${r.grade}</th>${r.um.map((v) => html`<td>${v}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>So an H7 bore is 15 µm wide at 8 mm and 25 µm at 40 mm: the same callout is tighter on a small
+    hole than on a large one. Zone widths here are the grade's; where the zone sits (the H, g or js)
+    is in ISO 286-2's deviation tables, which matter for the gauge, not for how hard the zone is to
+    hold.</p>
 
     <h2>Where the cost goes on the quote</h2>
     <p>Tolerance has no price of its own. It costs money through the work it adds, and that work belongs
@@ -3564,10 +3630,13 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
     <p>The RFQ review reads the tolerance text from the customer's email or drawing (the AI reader keeps it
     exactly as written) and, when the tightest tolerance is tighter than ±.005 in, names it with its zone
     and band and says what to check: "Precision: +.0005/-.0000, a 0.00050 in (0.013 mm) zone." It reads
-    ±, +/-, one-sided limits, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
+    ±, +/-, one-sided limits, limit dimensions, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
     and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
-    add, and the quote is priced from your rate card. Fits and ISO 2768 classes are read at a typical size
-    (the note says which), because the RFQ does not say how big the feature is. The
+    add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
+    is read at that size from the table above; a fit with no size and an ISO 2768 class are read at a
+    typical size, and the note says which. Limit dimensions written as two sizes (.4995/.5000,
+    12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
+    operations where you set the cycle times. The
     <a class="link" href="${href(ctx, "/rfq-review-checklist")}">RFQ review checklist</a> has the
     tolerance questions to ask before you price.</p>
     <p class="fineprint">This page explains common estimating practice and summarises published
