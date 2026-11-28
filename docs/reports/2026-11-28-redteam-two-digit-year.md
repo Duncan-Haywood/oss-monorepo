@@ -1,3 +1,7 @@
+---
+kind: analysis
+subjects: [payapps, pay-app-guides]
+---
 # Red team 2026-11-28: a two-digit year dated claims in 1926
 
 Target: bet #1 (PayApps) and its front door, `ventures/pay-app-guides`.
