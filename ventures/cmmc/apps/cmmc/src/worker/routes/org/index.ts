@@ -57,6 +57,22 @@ import {
 } from "@shared/document-control";
 import { MEMBER_ROLES, OBJECTIVE_RESULTS, POAM_STATUSES, SCOPE_DISCLAIMER } from "@shared/enums";
 import {
+  defaultExternalAuthorities,
+  EMPTY_PLAN,
+  IR_PHASE_KEYS,
+  IR_PHASES,
+  IR_QUOTES,
+  IR_SHORT_MAX,
+  IR_TEST_KIND_LABEL,
+  IR_TEST_KINDS,
+  IR_TEXT_MAX,
+  irPlanMarkdown,
+  irTestMarkdown,
+  MAX_IR_ACTIONS,
+  MAX_IR_CONTACTS,
+  TEST_INTERVALS,
+} from "@shared/incident-response";
+import {
   AFFECTS,
   AFFECTS_LABEL,
   CLAUSE_ANSWERS,
@@ -228,6 +244,18 @@ import {
   listEvidence,
   uploadEvidence,
 } from "../../services/evidence";
+import {
+  approvePlan,
+  createTest as createIrTest,
+  deleteTest as deleteIrTest,
+  getPlan as getIrPlan,
+  getTest as getIrTest,
+  irDueDatesFor,
+  irOverview,
+  listTests as listIrTests,
+  savePlan as saveIrPlan,
+  updateTest as updateIrTest,
+} from "../../services/incident-response";
 import {
   createIncident,
   deleteIncident,
@@ -1023,6 +1051,145 @@ routes.delete("/incidents/:id", requireRole("admin"), async (c) => {
   return c.json({ ok: true });
 });
 
+// ---- Incident response plan and tests (IR.L2-3.6.1, 3.6.2[c]-[d], 3.6.3) ----
+// On every plan, like the register. Every member reads; editors write the plan and record tests;
+// approving the plan and deleting a test are admin steps (an approval and a test are evidence).
+const irPhaseText = z
+  .object(Object.fromEntries(IR_PHASE_KEYS.map((k) => [k, text(IR_TEXT_MAX).optional()])))
+  .strict();
+const irPlanBody = z
+  .object({
+    lead: text(IR_SHORT_MAX),
+    deputy: text(IR_SHORT_MAX),
+    dibnetReporter: text(IR_SHORT_MAX),
+    certificateHolder: text(IR_SHORT_MAX),
+    certificateExpires: isoDay,
+    internalOfficials: text(IR_TEXT_MAX),
+    externalAuthorities: text(IR_TEXT_MAX),
+    contacts: z
+      .array(
+        z.object({ role: text(IR_SHORT_MAX), name: text(IR_SHORT_MAX), how: text(IR_SHORT_MAX) }),
+      )
+      .max(MAX_IR_CONTACTS),
+    phases: irPhaseText,
+    testIntervalMonths: z.number().int().min(1).max(36),
+  })
+  .partial();
+const irTestBody = z.object({
+  heldOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+    .refine(isCalendarDate, "Not a calendar date: use YYYY-MM-DD"),
+  kind: z.enum(IR_TEST_KINDS),
+  scenario: z.string().trim().min(1).max(IR_TEXT_MAX),
+  participants: text(IR_TEXT_MAX).optional(),
+  phases: z
+    .array(z.enum(IR_PHASE_KEYS as [string, ...string[]]))
+    .max(IR_PHASE_KEYS.length)
+    .optional(),
+  findings: text(IR_TEXT_MAX).optional(),
+  actions: z
+    .array(
+      z.object({
+        text: z.string().trim().min(1).max(IR_TEXT_MAX),
+        owner: text(IR_SHORT_MAX),
+        dueOn: isoDay.transform((v) => v ?? null),
+        doneOn: isoDay.transform((v) => v ?? null),
+      }),
+    )
+    .max(MAX_IR_ACTIONS)
+    .optional(),
+});
+const mdResponse = (body: string, filename: string) =>
+  new Response(body, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+
+routes.get("/incident-response", async (c) =>
+  c.json({
+    ...(await irOverview(c.var.ctx, c.var.tenant.orgId)),
+    phases: IR_PHASES,
+    kindOptions: IR_TEST_KINDS.map((key) => ({ key, label: IR_TEST_KIND_LABEL[key] })),
+    intervals: TEST_INTERVALS,
+    defaultExternalAuthorities: defaultExternalAuthorities("unknown"),
+    quotes: IR_QUOTES,
+  }),
+);
+routes.put(
+  "/incident-response/plan",
+  requireRole("editor"),
+  validate("json", irPlanBody),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json");
+    const plan = await saveIrPlan(c.var.ctx, t.orgId, t.userId, {
+      ...body,
+      phases: body.phases as Partial<Record<(typeof IR_PHASE_KEYS)[number], string>> | undefined,
+    });
+    return c.json(plan);
+  },
+);
+routes.post(
+  "/incident-response/plan/approve",
+  requireRole("admin"),
+  validate("json", z.object({ approvedBy: z.string().trim().min(1).max(IR_SHORT_MAX) })),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(await approvePlan(c.var.ctx, t.orgId, t.userId, c.req.valid("json").approvedBy));
+  },
+);
+routes.get("/incident-response/plan.md", async (c) => {
+  const { ctx, tenant } = c.var;
+  const [plan, tests, { org }] = await Promise.all([
+    getIrPlan(ctx, tenant.orgId),
+    listIrTests(ctx, tenant.orgId),
+    getOrg(ctx, tenant.orgId),
+  ]);
+  const md = irPlanMarkdown(plan ?? EMPTY_PLAN, {
+    orgName: org.name,
+    tests,
+    today: ctx.now().toISOString().slice(0, 10),
+  });
+  return mdResponse(md, "incident-response-plan.md");
+});
+routes.get("/incident-response/tests/:id/record.md", async (c) => {
+  const { ctx, tenant } = c.var;
+  const [row, { org }] = await Promise.all([
+    getIrTest(ctx, tenant.orgId, c.req.param("id")),
+    getOrg(ctx, tenant.orgId),
+  ]);
+  return mdResponse(irTestMarkdown(row, { orgName: org.name }), "incident-response-test.md");
+});
+routes.post(
+  "/incident-response/tests",
+  requireRole("editor"),
+  validate("json", irTestBody),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json") as Parameters<typeof createIrTest>[3];
+    return c.json(await createIrTest(c.var.ctx, t.orgId, t.userId, body), 201);
+  },
+);
+routes.patch(
+  "/incident-response/tests/:id",
+  requireRole("editor"),
+  validate("json", irTestBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json") as Parameters<typeof updateIrTest>[4];
+    return c.json(await updateIrTest(c.var.ctx, t.orgId, t.userId, c.req.param("id"), body));
+  },
+);
+routes.delete("/incident-response/tests/:id", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  await deleteIrTest(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
 // ---- Personnel and training records (AT.L2-3.2.1 to 3.2.3, PS.L2-3.9.1 and 3.9.2) ----
 // Same gates as the asset inventory: every member reads on every plan, recording needs the Level 2
 // plan, deleting works on any plan. The refresher interval is an admin setting.
@@ -1279,6 +1446,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     incidentHolds,
     calibrationDue,
     reviewDue,
+    irDue,
   ] = await Promise.all([
     getOrg(c.var.ctx, t.orgId),
     listAffirmations(c.var.ctx, t.orgId),
@@ -1290,6 +1458,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     incidentHoldDatesFor(c.var.ctx, t.orgId),
     calibrationDueDatesFor(c.var.ctx, t.orgId),
     reviewDueDatesFor(c.var.ctx, t.orgId),
+    irDueDatesFor(c.var.ctx, t.orgId),
   ]);
   const ics = renderAffirmationCalendar({
     orgId: t.orgId,
@@ -1303,6 +1472,7 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     incidentHolds,
     calibrationDue,
     reviewDue,
+    irDue,
     now: c.var.ctx.now(),
   });
   return new Response(ics, {
