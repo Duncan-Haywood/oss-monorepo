@@ -27,6 +27,10 @@
 // progress). A requirement recorded Implemented with one of these and its description counts as MET
 // even with an objective recorded "not_met"; it is listed in `exceptions`, not `objectiveConflicts`,
 // and the SSP prints the description. Without a description the objective rule above still applies.
+// Neither applies to 3.12.4, the SSP itself: an enduring exception has to be described in the SSP
+// (170.24(b)(1)(i); 170.4: "must be documented within a system security plan"), and 170.24(c)(2)(i)
+// (B)(5) says "the absence of an up to date SSP" means "an assessment could not be completed". So an
+// exception recorded on 3.12.4 is refused by the API and ignored here (EXCEPTION_REFUSED_NIST_IDS).
 //
 // See ./sources.ts for citations and the verification caveat.
 import type { ObjectiveResult } from "../enums";
@@ -88,6 +92,18 @@ export const SSP_NIST_ID = "3.12.4";
 /** 32 CFR 170.24(b)(1)(i) and (ii); definitions in 32 CFR 170.4. */
 export const MET_EXCEPTION_KINDS = ["enduring_exception", "temporary_deficiency"] as const;
 export type MetExceptionKind = (typeof MET_EXCEPTION_KINDS)[number];
+
+/**
+ * Requirements on which neither an enduring exception nor a temporary deficiency can count: 3.12.4,
+ * the system security plan the exception would be described in (32 CFR 170.24(b)(1)(i), (c)(2)(i)(B)(5)).
+ */
+export const EXCEPTION_REFUSED_NIST_IDS: readonly string[] = [SSP_NIST_ID];
+export const EXCEPTION_REFUSED_REASON =
+  "3.12.4 is the system security plan itself: an enduring exception has to be described in the SSP (32 CFR 170.24(b)(1)(i)), and without an up to date SSP an assessment cannot be completed (170.24(c)(2)(i)(B)(5)), so neither an exception nor a temporary deficiency can make it MET";
+
+/** Whether an enduring exception or temporary deficiency may count on a requirement with these NIST ids. */
+export const exceptionAllowed = (nistIds: readonly string[]) =>
+  !nistIds.some((n) => EXCEPTION_REFUSED_NIST_IDS.includes(n));
 
 export const MET_EXCEPTION_LABEL: Record<MetExceptionKind, string> = {
   enduring_exception: "Enduring exception (described, with mitigations, in the SSP)",
@@ -215,6 +231,15 @@ const emptyCounts = (): Record<ImplementationStatus, number> => ({
 
 export const MIN_SCORE = MAX_SCORE - LEVEL2_REQUIREMENTS.reduce((s, r) => s + r.weight, 0);
 
+/** A Level 2 record as scored: an exception on a requirement that cannot carry one is dropped. */
+function stateFor(
+  req: Level2Requirement,
+  states: ReadonlyMap<string, ControlState>,
+): ControlState | undefined {
+  const s = states.get(req.id);
+  return s && !exceptionAllowed([req.nistId]) ? { ...s, metException: null } : s;
+}
+
 /** `states` is keyed by CMMC id ("AC.L2-3.1.1"). Missing entries are "not_assessed". */
 export function scoreLevel2(states: ReadonlyMap<string, ControlState>): Level2Score {
   const counts = emptyCounts();
@@ -223,7 +248,7 @@ export function scoreLevel2(states: ReadonlyMap<string, ControlState>): Level2Sc
   const exceptions: RecordedException[] = [];
   let total = 0;
   for (const req of LEVEL2_REQUIREMENTS) {
-    const state = states.get(req.id);
+    const state = stateFor(req, states);
     const status = state?.status ?? "not_assessed";
     counts[status]++;
     const points = deductionFor(req, state);
@@ -249,7 +274,7 @@ export function scoreLevel2(states: ReadonlyMap<string, ControlState>): Level2Sc
     total += points;
   }
   const ssp = LEVEL2_BY_NIST_ID.get(SSP_NIST_ID);
-  const sspImplemented = !!ssp && isMet(states.get(ssp.id));
+  const sspImplemented = !!ssp && isMet(stateFor(ssp, states));
   const provisionalScore = MAX_SCORE - total;
   return {
     score: sspImplemented ? provisionalScore : null,
