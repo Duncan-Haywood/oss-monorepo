@@ -34,7 +34,9 @@ export function stub(title, target) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} (moved)</title>
+<link rel="stylesheet" href="style.css">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="${t}">
 <meta http-equiv="refresh" content="0; url=${t}">
