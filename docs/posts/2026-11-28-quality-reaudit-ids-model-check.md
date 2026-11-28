@@ -90,8 +90,31 @@ the bar.
 The README got a short "Start here" block at the top, pointing to the three
 jobs most readers come for. The full restructure is still open.
 
+## A third check: the two guarded mutants
+
+A third re-audit ([audit file](../../portfolio/quality/audits/2026-11-28-ids-model-check-reaudit-3.json))
+checked only what PR #20197 claimed: that the new test catches the two seeded
+bugs that had survived. It does. Dropping the base offset fails
+`engine.test.mjs`, and so does reading a ratio-measure factor as 1. A third
+bug, a wrong gram factor, is caught too. A fresh probe
+([`eval/reaudit-unit-probe-2026-11-28-b.mjs`](../../ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28-b.mjs))
+uses values that neither the tests nor the first probe use. All 9 of its cases
+come out as expected: −40 °F reads as 233.15 K (and a spec asking for −40
+fails), 98.6 °F as 310.15 K, 50 ft³ as 1.4158423296 m³, 2.5 lb on a gram base
+as 1.133980925 kg, and 12 ft on a millimetre base as 3.6576 m. A spec asking
+for 3.66 m fails, which shows the tolerance is not loose enough to hide a
+wrong factor. All 629 tests pass with buildingSMART's corpora, none skipped.
+
+This check nearly didn't happen. The re-audit queue sorted audit files by
+name, and `-` sorts before `.`, so `…-reaudit-2.json` came before
+`…-reaudit.json`. The queue therefore kept offering the file the second
+re-audit had already checked. The same bug hit three other products
+(einvoice-preflight, cmmc, changepoint-detector). The queue now orders
+same-day audits by the file each one re-checks, then by the name without
+`.json`.
+
 ## What is not at the bar
 
-- The README is a 161 KB changelog. The usage a BIM manager needs starts around line 470; a "Start here" block now points to it.
+- The README is a 161 KB changelog (still open after the third check). The usage a BIM manager needs starts around line 470; a "Start here" block now points to it.
 - No real project's IDS and model have been run. The project's NEXT.md says so too.
 - The IDS editor was not driven in a browser in this audit.
