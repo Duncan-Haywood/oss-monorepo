@@ -1184,6 +1184,185 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote wire EDM work
+
+Source: https://marisstella.app/jobshop/how-to-quote-wire-edm
+
+Guide
+
+## How to quote wire EDM work
+
+A wire EDM quote is mostly burn time, and burn time comes from two numbers on the
+drawing: how far the wire travels and how thick the part is. Here is the method, a worked example at
+1, 4 and 20 die inserts, and the mistakes
+that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Material and its hardness (cut
+after heat treat or before), thickness, the profiles the wire cuts, the tightest tolerance and the
+surface finish on the cut faces, any taper, and corner radii smaller than the wire can leave. These
+decide the number of skim passes.
+
+- Measure the cut length. Add every profile the wire follows, plus a lead-in at
+each start. Every closed inside profile needs its own start hole, drilled or EDM-drilled before the
+part reaches the wire.
+
+- Time the main cut from the cut area. Cut area = cut length × thickness, in
+square inches. Main cut minutes = cut area ÷ your machine's area speed for that material, thickness
+and wire, × 60. Use the speed from your own machine's cut records or its technology tables.
+
+- Time the skims and the starts. Each skim pass travels the same length at a
+faster linear speed: minutes = passes × cut length ÷ skim speed. Add threading the wire and pulling
+the slug at each start.
+
+- Price the work around the wire. Squaring the blank and drilling start holes,
+the outside heat treat, grinding parallel afterwards, setup on the wire (indicating, picking up
+edges, checking the program) and inspection, each at its own station's rate. Add the wire, filters
+and resin as a cost per burn hour.
+
+- Decide the rate for burn time, then quote every quantity. A wire EDM can run
+while nobody stands at it. If yours does, you may price setup at an attended rate and burn time at a
+lower one; then repeat the sum at each break, since the setups, the heat treater's minimum and the
+material minimum spread differently at each.
+
+### A worked example
+
+A die insert in D2 tool steel, 1 in thick, with a die opening and an outside
+profile: squared and drilled for the start hole, heat treated by a vendor, ground parallel, wire cut
+with 2 skim passes and inspected. Every number here is made up to show the
+arithmetic; they are not typical cut speeds, prices or rates for any machine, wire, material
+or region. Use your own.
+
+- Material: a 4.25 × 3.25 × 1.06 in
+blank of D2 tool steel plate (annealed) at 0.278 lb/cu in is
+4.07 lb, at $9.00 a lb plus 5%
+for the saw cut, with a $40.00 supplier minimum per line.
+
+- Cut length: die opening 5.8 in + outside profile 11.4 in +
+2 lead-ins of 0.3 in = 17.8 in. At
+1 in thick, the cut area is 17.8 sq in.
+
+- Main cut: 17.8 sq in ÷ 7 sq in an
+hour × 60 = 152.571 min, rounded up to 152.58 min a
+part.
+
+- Skims: 2 passes × 17.8 in ÷
+1.2 in/min = 29.667 min, rounded up to
+29.67 min.
+
+- Starts: 2 starts × 2 min to thread
+the wire and pull the slug = 4 min. With the cuts, that is
+186.25 min on the wire a part.
+
+- Wire EDM: burn time at $45.00 an hour
+(the machine runs unattended), the 45 min setup at
+$95.00 an hour (someone is at it). In Job Shop Quote's rate card that is the
+machine's hourly rate and its setup rate.
+
+- Around the wire: CNC mill at
+$90.00 an hour, 30 min setup and
+18 min a part to square the blank and drill the start hole;
+Surface grinder at $85.00 an hour,
+20 min setup and 15 min a part after heat
+treat; Inspection bench at $65.00 an hour,
+15 min a part.
+
+- Wire, filters and resin: $5.50 per burn
+hour × 3.1042 h = $17.07 a part.
+
+- Vacuum heat treat (outside vendor): $28.00 a part, minimum
+$150.00 a lot.
+
+- Markup: 20% on material and consumables,
+15% on the heat treat, none on labor (the shop rates are taken to
+hold the margin already); a $250.00 minimum per line.
+
+The made-up die insert at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 die insert4 die inserts20 die inserts
+
+Material (D2 blank)$40.00$153.86$769.28Setups$144.58$144.58$144.58Run time$204.19$816.75$4,083.75Wire, filters and resin$17.07$68.28$341.40Heat treat (outside)$150.00$150.00$560.00Cost$555.84$1,333.47$5,899.01Markup$33.91$66.93$306.14Price each$589.75$350.10$310.26Line total$589.75$1,400.40$6,205.20
+
+What the table shows:
+
+- The rate for burn time is the biggest single decision. At
+$45.00 an hour the 186.25 min on the wire cost
+$139.69 a part; at the attended $95.00 they would cost
+$294.90, and the price each would be $744.96 for
+1 and $465.47 at 20 instead of
+$589.75 and $310.26. Charge the lower rate only
+for hours the machine really runs alone: a part that needs someone to restart a broken wire or
+take out slugs is attended time.
+
+- Each skim pass is a price. One skim here is 14.84 min,
+$11.13 a part. A finish or tolerance the drawing does not need costs that on
+every part; one it does need and you left off loses it.
+
+- Minimums decide the one-off. At 1 die insert the
+$144.58 of setups, the $150.00 heat treat
+minimum and the $40.00 material minimum are
+60%
+of the cost. At 20 the same setups are
+$7.23 a part, which is why the price each falls
+from $589.75 to $350.10 to
+$310.26.
+
+- At volume it is run time. At 20 parts, run time on the wire
+and the stations around it is
+69% of the cost. Stacking thin parts so one cut
+makes several, or cutting several blanks in one setup, is where a lower price would come from.
+
+### Mistakes that lose money on jobs you win
+
+- One area speed for every job. The speed changes with material, thickness,
+wire and the machine's condition, and not in proportion: a very thin or very thick part can cut slower
+per square inch than one in the middle. Keep a record of real cuts by material and thickness.
+
+- Leaving out the skims. A main cut alone rarely holds a tight tolerance or a fine
+finish; quote the passes the drawing needs.
+
+- Forgetting the start holes. Every inside profile needs one, made on another
+machine before the wire, and every start needs a thread.
+
+- Forgetting the work before and after the wire. Squaring and grinding the blank,
+the heat treat (and its minimum), and the inspection are often as much as the cut on a one-off.
+
+- Billing unattended hours that were not. Wire breaks, slugs that need taking out
+and parts that must be re-clamped turn burn time back into someone's time.
+
+- Missing a taper, small radius or recast note. Taper cuts can run slower, an inside
+corner tighter than the wire and spark gap allow cannot be cut at all, and a note limiting the recast
+layer adds passes.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not read wire paths or compute EDM times: you work out the times above and type
+them in. Each quote line then carries the blank from your rate card priced by the pound with its
+minimum, one operation per station at that machine's rate (mill, grinder, wire, bench), the wire's
+setup at its setup rate and its burn time at its hourly rate, the wire, filters and resin as an extra
+per part, and the heat treat as an outside service with its lot minimum. Every quantity break then
+follows, every figure showing the rate it came from, and a line missing a time or a material is
+blocked rather than priced as if it were free. The example above, and the same job at the attended
+rate, are priced to the cent the app gives for the same inputs, checked by a test in its code. You
+can see how a quote is built.
+
+For the shop rates themselves, see how
+to work out a machine shop hourly rate; the heat treat and its minimum:
+how to quote outside
+processing; machined parts: how
+to quote a CNC machining job; minimums on a line:
+machine shop minimum charges.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next wire EDM job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote CNC turning and lathe parts
 
 Source: https://marisstella.app/jobshop/how-to-quote-cnc-turning
@@ -2881,6 +3060,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 
 - How to quote a CNC machining job
 - How to quote CNC turning and lathe parts
+- How to quote wire EDM work
 - How to quote outside processing (heat treat, plating)
 - How to set quantity price breaks
 - How to work out a machine shop hourly rate
@@ -3593,7 +3773,7 @@ Start free
 - A draft Form 3 characteristic list as a CSV from a drawing PDF with text: toleranced dimensions with their lower and upper limits, geometric tolerances, threads, surface finish, each numbered note and the material and finish lines, numbered in reading order
 - "4X" and "2 PL" repeats listed as 4.1 to 4.4; the general tolerance block shown in the header and never applied to a bare number
 - A ballooned copy of the drawing PDF, each balloon's number the CSV row's number, placed beside the callout from the PDF's own text; the original drawing's content is kept and the balloons are added over it
-- A balloon placed by clicking the drawing on the inspection screen, for a dimension drawn as lines or to move one the text search placed badly; the click is saved with the row and the ballooned PDF draws it there
+- A balloon placed by clicking the drawing on the inspection screen, for a dimension drawn as lines or to move one the text search placed badly; the click is saved with the row, and the ballooned PDF draws the balloon just clear of the feature with a leader line to it, so the balloon never covers what it numbers
 - The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none
 - An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand
 - Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row
@@ -3603,7 +3783,7 @@ Start free
 
 - It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts
 - A scanned drawing with no text layer gets no drafted rows (there is no OCR yet): you add each characteristic and click its place on the drawing for its balloon. Encrypted PDFs are refused
-- A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and balloons have no leader lines to far-off features yet
+- A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature
 - Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet
 
 ### Free guides on this

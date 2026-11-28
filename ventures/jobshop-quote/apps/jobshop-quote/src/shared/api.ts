@@ -184,11 +184,15 @@ export type MaterialRateImportBody = z.infer<typeof materialRateImportSchema>;
 export const materialPriceImpactQuerySchema = z.object({
   minPct: z.coerce.number().min(0).max(1000).default(0),
 });
-/** A calendar day typed as YYYY-MM-DD (a supplier's price-list date), refused if it is not a real day. */
+/**
+ * A calendar day typed as YYYY-MM-DD (a supplier's price-list date, a due or ship day), refused if it
+ * is not a real day or its year is before 1900 (a two-digit typo: a browser date box keeps "26" as 0026).
+ */
 export const calendarDaySchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD")
   .refine((d) => {
+    if (d < "1900") return false;
     const t = Date.parse(`${d}T00:00:00Z`);
     return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d;
   }, "not a real day");

@@ -471,6 +471,22 @@
    "by": "PR #19999",
    "at": "2026-11-28T05:10:13Z",
    "note": "queue/reaudit --paid filter to transition.json's proprietary rows"
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "npx biome",
+   "verdict": "fixed",
+   "by": "P110 block_npx_impostor.py hook",
+   "at": "2026-11-28T21:01:47Z",
+   "note": "PreToolUse hook refuses npx biome/tsc without a local binary"
+  },
+  {
+   "file": "platform/pages/llms-answers.test.mjs",
+   "match": "run_venture_tests",
+   "verdict": "fixed",
+   "by": "run_venture_tests.py PAGE_CHECKS includes llms-answers.test.mjs",
+   "at": "2026-11-28T21:01:52Z",
+   "note": "a named local run already runs it (checked 2026-11-28)"
   }
  ]
 }

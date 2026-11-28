@@ -63,6 +63,25 @@ Each result links the sections it uses (`sources` in `calc.mjs`), including Nort
 Open [`index.html`](index.html), choose a state, enter your first and last
 day, and click **Check deadlines**.
 
+## A page per state (2026-11-28)
+
+[`mechanics-lien-deadlines-by-state.html`](mechanics-lien-deadlines-by-state.html)
+lists every place's lien deadline and the notice before it, and links one page
+per state (`<state>-mechanics-lien-deadline.html`, 32 pages): the rule in
+words, a worked example computed from `calc.mjs`, the statute links, the
+state's notes, two common questions with matching JSON-LD, and the calculator
+fixed to that state, asking only for the dates that state's rule reads.
+
+Why: this venture's distribution channel is the search "[state] lien
+deadline" (VENTURE.yaml), and lien-service sites rank for it with one page per
+state. The calculator answered all thirty-two places behind one dropdown,
+which a search engine reads as a single general page. The pages are generated
+by `node states.mjs` from `STATE_RULES` (the same rules PayApps carries, held
+equal by payapps' `lien-deadline-parity.test.ts`), so they cannot drift from
+the tool: `states.test.mjs` fails when a page, the hub or `sitemap.xml` is
+stale. After changing `calc.mjs`, run `node states.mjs` and
+`node platform/pages/llms-answers.mjs ventures/mechanics-lien-deadline-calculator`.
+
 ## What it calculates
 
 All in [`calc.mjs`](calc.mjs), pure functions, no dependencies:
@@ -99,7 +118,8 @@ a button turns counting off.
 ## Development
 
 ```sh
-node --test
+node --test '*.test.mjs'
+node states.mjs   # after any change to calc.mjs
 ```
 
 ## Status

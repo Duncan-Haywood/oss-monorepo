@@ -54,7 +54,7 @@ export function balloonOptions(
   const locations: Record<string, string> = {};
   for (const [no, e] of Object.entries(saved.entries))
     if (e.location?.trim()) locations[no] = e.location.trim();
-  // The spots clicked on the drawing: the balloon goes exactly there.
+  // The spots clicked on the drawing: the balloon goes just clear of each, with a leader to it.
   const points: Record<string, BalloonPoint> = {};
   for (const [no, e] of Object.entries(saved.entries)) if (e.at) points[no] = e.at;
   return { added, skip, locations, points };

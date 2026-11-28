@@ -148,24 +148,36 @@ granted by a webhook; another customer cannot take over a shop's subscription; e
 on `(provider, event id)` and an event that threw is retried on redelivery.
 `test/worker/billing.test.ts` covers each of these, plus the cross-tenant case.
 
-The page is `/app/:orgId/billing` (`src/client/routes/billing.tsx`). Checkout is Paddle's hosted page;
-the app never sees a card number.
+The page is `/app/:orgId/billing` (`src/client/routes/billing.tsx`). Checkout is Paddle's overlay,
+opened on our own page `/pay/:orgId?_ptxn=…` (`src/worker/routes/pay.ts`, ported from PayApps
+2026-11-28): a Paddle Billing checkout is a payment link on an approved domain whose page loads
+Paddle.js with a public client-side token (`BILLING_CLIENT_TOKEN`). The page has its own CSP (Paddle's
+hosts only), COOP `same-origin-allow-popups` for 3-D Secure and wallet popups, and no inline script.
+Without the token, `ports/billing.ts` keeps Paddle checkout off. The app never sees a card number.
 
 ## Turning it on (owner steps)
 
 1. Paddle account verified (needs live pricing, terms, privacy and refund pages: the marketing site
    `apps/jobshop-site` has the pricing page; the legal pages are still to come with the deploy,
    ROADMAP item 3).
-2. The catalog: `billing/paddle-catalog.json` is generated from `PLAN_LIST` (a unit test fails when it
-   is stale) and synced by `node packages/billing/scripts/paddle-catalog.ts --catalog
-   apps/jobshop-quote/billing/paddle-catalog.json --apply --price-ids-out price-ids.json`; the deploy
-   workflow (ROADMAP item 3, not built yet) will run it as payapps' does and pass the ids to the Worker
-   as `BILLING_PRICE_IDS`.
-3. Worker secrets (owner only, app-prefixed in GitHub, e.g. `JOBSHOP_BILLING_API_KEY`):
-   `BILLING_API_KEY`, `BILLING_WEBHOOK_SECRET`, plus the variable `BILLING_PROVIDER=paddle` (a var,
-   not a secret; `wrangler.jsonc` ships `none`). `AUTH_SECRET` also signs checkout tokens.
-4. A Paddle notification destination at `https://<jobshop host>/api/billing/webhook` for
-   `subscription.*` and `transaction.completed`, with its own secret (not payapps').
+2. Everything else is the deploy's (`.github/workflows/priv-jobshop-quote-deploy.yml`, 2026-11-28),
+   with the owner's one Paddle key: `JOBSHOP_BILLING_API_KEY` if set, else the shared
+   `BILLING_API_KEY` / `PADDLE_API_KEY` that PayApps and Seller Books read. On every deploy it
+   - syncs `billing/paddle-catalog.json` (generated from `PLAN_LIST`; a unit test fails when it is
+     stale) and passes the price ids to the Worker as `BILLING_PRICE_IDS`;
+   - finds or creates the notification destination for `<APP_URL>/api/billing/webhook`
+     (`packages/billing/scripts/paddle-webhook.ts`), inactive until checkout is on, and pushes its
+     signing secret as `BILLING_WEBHOOK_SECRET` (an owner-set `JOBSHOP_BILLING_WEBHOOK_SECRET` wins);
+   - finds or creates the `jobshop-quote checkout` client-side token
+     (`packages/billing/scripts/paddle-checkout-page.ts`) and pushes it as `BILLING_CLIENT_TOKEN`;
+     it sets the account's default payment link only when the account has none (PayApps' usually is).
+   The run summary prints the state of both Paddle steps.
+3. Owner, in the Paddle dashboard (no API): approve the exact host `jobshop-quote.marisstella.app`
+   under Settings > Website approval. If the key lacks `client_token.*` or
+   `notification_setting.*` permissions, the step logs say so.
+4. Then the repository variable `JOBSHOP_BILLING_PROVIDER=paddle` turns checkout on (the next deploy
+   activates the destination). `AUTH_SECRET` also signs checkout tokens. Make one real purchase on
+   the Shop plan and refund it before announcing paid plans.
 
 ## Operators
 
