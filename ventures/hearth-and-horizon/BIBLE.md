@@ -410,6 +410,17 @@ before writing the first scene.
 
 **For Other Minds**
 
+- **The list and what the list leaves out** *(Drafting, 2026-11-28.)* (planning fallacy and reference-class forecasting).
+  A small builder's office agent in Orleans County, Vermont, schedules a parish
+  hall addition bottom-up from the firm's own task records: 21 weeks with
+  contingency, five weeks to spare before the food shelf's lease ends on Fri
+  31 Oct 2064. The lead carpenter says they have never built one on the
+  programme. The firm's 26 past additions ran a median 1.28 times their
+  programme (11 of 26 inside 26/21); the tasks themselves ran only about 7%
+  long, the rest was waiting, ledge, weather and changes. A compressed plan
+  fails too: the nine tightest past plans ran 1.45. The honest answer is about
+  4 in 10 by the date; the owner pays the Grange's November rent if they are late.
+
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
