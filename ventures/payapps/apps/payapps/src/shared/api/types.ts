@@ -42,6 +42,7 @@ import type { LateInterestMethod, LateInterestPer } from "../late-interest";
 import type { LegalStatusDto } from "../legal";
 import type { LienDeadlineResult } from "../lien-deadline";
 import type { LowerTierPartyKind, LowerTierStatus, LowerTierSummary } from "../lower-tier-waivers";
+import type { MillerServiceMethod } from "../miller-log";
 import type { PayAppEventAction, PayAppEventData } from "../pay-app-history";
 import type { ComputedApplication, Warning } from "../payapp-math";
 import type { MillerTier, PublicOwner } from "../public-jobs";
@@ -726,6 +727,27 @@ export interface MillerNoticeDto {
   lastFurnishedOn: string | null;
   /** The notice's 90th day (moved back to a Friday on a weekend), when the last day is saved. */
   noticeDueOn: string | null;
+  /** The notices recorded as sent, oldest first (src/shared/miller-log.ts reads each). */
+  sends: MillerNoticeSendDto[];
+  methods: { id: MillerServiceMethod; label: string }[];
+  /** The earliest notice delivered on time by a named method; the date shown moves to the suit's. */
+  givenOn: string | null;
+}
+
+/** A Miller Act 90-day notice recorded as sent to the prime contractor. */
+export interface MillerNoticeSendDto {
+  id: string;
+  recipientNameAddress: string;
+  method: MillerServiceMethod;
+  sentOn: string;
+  deliveredOn: string | null;
+  tracking: string | null;
+  amountClaimedCents: number | null;
+  /** The day it counts as given (delivered, or served by a process server); null until known. */
+  givenOn: string | null;
+  /** Against the notice's due date; null when either is unknown. */
+  onTime: boolean | null;
+  timing: string;
 }
 
 /** A Texas notice of claim recorded as sent to one recipient. */
