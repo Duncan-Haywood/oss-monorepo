@@ -13,6 +13,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Incident response plan and tests (2026-11-28, incident-response-plan, every plan): Incidents, part 2. Under
+  the register, one plan per org for 3.6.1 and 3.6.2[c]-[d]: lead, deputy, who files on DIBNet, who holds the
+  DFARS 252.204-7012(c)(3) medium assurance certificate and its expiry (quoted verbatim from the DITA source the
+  register pins; hash in `incident-response.test.ts`), the officials and authorities told (prefilled with what
+  7012 names), contacts, and a procedure per 3.6.1 phase, each tied to its 800-171A objective letter (checked
+  against the control library in the test). Approval is an admin step refused until every phase and both lists
+  are written; any edit returns the plan to draft. Tests for 3.6.3 (tabletop, walkthrough, simulation, a real
+  incident reviewed): date (not in the future), scenario, participants, phases exercised, findings, actions with
+  owner and due/done dates. The next test date is the latest test plus the shop's interval (6/12/24 months, 12 by
+  default; NIST sets none and every text says so). An objectives list (3.6.1[a]-[g], 3.6.2[a]-[d], 3.6.3[a]) says
+  which records evidence each one; the dashboard's incident card gets a readiness line; the calendar file and link
+  get the next test, the certificate's expiry and open actions per date (counts only). Plan and test downloads as
+  Markdown. `src/shared/incident-response.ts`, `services/incident-response`, migration 0025,
+  `src/client/views/IncidentResponse.tsx`. Privacy and Terms updated (POLICY_VERSION 2026-11-28.7).
+
 - Cyber incident register (2026-11-28, incident-register, every plan): an Incidents tab and a dashboard card for
   NIST SP 800-171 3.6.1 and 3.6.2 (5 points each in the SPRS score) and the two DFARS 252.204-7012 clocks: the
   report to DIBNet within 72 hours of discovery (paragraph (a)) and images kept at least 90 days from the report
@@ -672,9 +687,9 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   out-of-tolerance result and writes its number on the calibration, done 2026-11-28): AS9100 and
   customer flow-down asks (gauge R&R records), and the gauge's CA stage (closed or not) shown on the
   calibration, if shops ask
-- Incidents, part 2 (part 1 done 2026-11-28): an incident-response plan and test record for 3.6.1 and 3.6.3
-  (who files on DIBNet, who holds the medium assurance certificate, a tabletop exercise logged with its date),
-  evidence files linked to an incident, and the SSP's 3.6.x statements naming the register, if shops ask
+- Incidents, part 3 (part 1, the register, and part 2, the response plan and tests, done 2026-11-28): evidence
+  files linked to an incident or a test, the SSP's 3.6.x statements naming the plan and the register, and a test
+  action raised as a corrective action, if shops ask
 - Internal audits, part 4 (calendar dates and the dashboard card done 2026-11-27; the audit report
   done 2026-11-28): evidence files linked to a finding or an effectiveness check, and the report as a
   PDF, if shops ask

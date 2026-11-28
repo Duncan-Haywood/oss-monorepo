@@ -1,5 +1,6 @@
 import { type AffirmationsResponse, addDays } from "@shared/affirmation";
 import type { CalibrationCheck, GaugeDue } from "@shared/calibration";
+import { type IrAttention, irSummaryLine } from "@shared/incident-response";
 import { fmtDuration, type IncidentAttention } from "@shared/incidents";
 import {
   AUDIT_WARNING_DAYS,
@@ -78,6 +79,11 @@ export function Dashboard({
     queryKey: ["incidents", orgId],
     queryFn: () => api<IncidentSummary>(`/api/orgs/${orgId}/incidents`),
     refetchInterval: 60_000,
+  });
+  // The incident response plan and its tests (3.6.1, 3.6.3), on every plan like the register.
+  const readiness = useQuery({
+    queryKey: ["incident-response", orgId],
+    queryFn: () => api<{ attention: IrAttention }>(`/api/orgs/${orgId}/incident-response`),
   });
   // Suppliers are recorded on every plan (FCI-only Level 1 flow-down included).
   const suppliers = useQuery({
@@ -230,7 +236,12 @@ export function Dashboard({
       {level === 2 && (
         <TrainingCard data={people.data} error={people.error} onOpen={onOpenPeople} />
       )}
-      <IncidentsCard data={incidents.data} error={incidents.error} onOpen={onOpenIncidents} />
+      <IncidentsCard
+        data={incidents.data}
+        error={incidents.error}
+        readiness={readiness.data?.attention}
+        onOpen={onOpenIncidents}
+      />
       <SuppliersCard data={suppliers.data} error={suppliers.error} onOpen={onOpenSuppliers} />
       <IsoCard info={info} data={quality.data} error={quality.error} onOpen={onOpenQuality} />
       {info.plan.quality && (
@@ -368,12 +379,20 @@ const incidentText = (a: IncidentAttention, now: string) => {
 export function IncidentsCard({
   data,
   error,
+  readiness,
   onOpen,
 }: {
   data: IncidentSummary | undefined;
   error: unknown;
+  /** The response plan and test state (GET /incident-response); omitted while loading. */
+  readiness?: IrAttention;
   onOpen: () => void;
 }) {
+  const ready =
+    readiness?.planApproved &&
+    readiness.timing !== "overdue" &&
+    readiness.timing !== "never" &&
+    readiness.certificate !== "expired";
   const open = data?.items.filter((i) => !i.closedOn).length ?? 0;
   return (
     <Card
@@ -403,6 +422,11 @@ export function IncidentsCard({
           {data.items.length === 0
             ? "No incidents recorded. Found one? Record it at once: a covered incident is reported at dibnet.dod.mil within 72 hours of discovery."
             : `${open} open, none with a report or a higher-tier notice outstanding.`}
+        </p>
+      )}
+      {readiness && (
+        <p className={`mt-2 text-sm ${ready ? "text-stone-600" : "text-amber-900"}`}>
+          Response plan: {irSummaryLine(readiness)}
         </p>
       )}
     </Card>

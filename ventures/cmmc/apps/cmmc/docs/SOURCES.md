@@ -151,6 +151,15 @@ The app's own choices, not the clause's: the image-hold date adds one hour to 90
 so a daylight-saving change can only make it later (the clause says "at least"); "closed" is the shop's
 own close date. NIST SP 800-171 Rev. 2 3.6.1 to 3.6.3 are cited by number only.
 
+## Incident response plan (`src/shared/incident-response.ts`)
+
+The two `IR_QUOTES` are DFARS 252.204-7012 (MAY 2024) paragraph (c)(3), verbatim substrings of the same DITA
+file the register pins (sha256 `99af021d…`, re-downloaded 2026-11-28 with the same hash), checked by script;
+`incident-response.test.ts` pins their hash. The objective letters and wording (3.6.1[a]-[g], 3.6.2[c]-[d],
+3.6.3[a]) are the control library's, and the test compares them to it. The phase hints, the 12-month default
+test interval, the 60-day warning and the approval rule (every phase and both lists written) are the app's own
+choices: NIST SP 800-171 Rev. 2 sets no test interval, and the UI and the downloads say so.
+
 ## Calibration (`src/shared/calibration.ts`)
 
 No source text is quoted. ISO 9001:2015 is copyrighted, so the module names clause 7.1.5 ("Monitoring and
