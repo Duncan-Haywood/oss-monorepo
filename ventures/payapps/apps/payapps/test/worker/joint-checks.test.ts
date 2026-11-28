@@ -2,10 +2,16 @@
 // supplier is recorded whole, with the supplier and its share; the share is refused without a
 // supplier, above the check or alone; the cash report and its CSV count it apart from the cash kept;
 // the history names it.
-import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
+import type {
+  LowerTierWaiversDto,
+  PayAppDetailDto,
+  ProjectDetailDto,
+  ProjectDto,
+} from "@shared/api/types";
 import type { CashReport } from "@shared/cash-report";
+import { jointCheckPayees, jointCheckWaiverNote, jointPayeesWithoutWaiver } from "@shared/payments";
 import { beforeEach, describe, expect, it } from "vitest";
-import { api, call, setupTenant } from "./helpers";
+import { api, call, grantPlan, setupTenant } from "./helpers";
 
 // A $100,000 job, 10% retainage; application #1 bills $50,000 of work, so line 8 is $45,000.
 async function submittedApp() {
@@ -95,6 +101,53 @@ describe("joint checks", () => {
     expect(history.items.map((i) => i.text)).toContainEqual(
       expect.stringContaining("a joint check with ABC Supply ($12,000.00 to them)"),
     );
+  });
+
+  it("the supplier's waiver, as the payments panel adds it, lands on the lower-tier list (Crew)", async () => {
+    await grantPlan(t.orgId, "crew", "active");
+    const d = await call<PayAppDetailDto>(`${t.appPath}/payments`, {
+      method: "POST",
+      as: t.as,
+      expect: 201,
+      json: {
+        amountCents: 2_000_000,
+        receivedOn: "2026-02-20",
+        reference: "1052",
+        jointPayee: "ABC Supply",
+        jointPayeeCents: 800_000,
+      },
+    });
+    const url = `${t.base}/lower-tier-waivers`;
+    const list = () => call<LowerTierWaiversDto>(`${url}?payAppId=${d.id}`, { as: t.as });
+    const [j] = jointPayeesWithoutWaiver(jointCheckPayees(d.payments), (await list()).items);
+    if (!j) throw new Error("expected the supplier to be offered");
+    // The same body components/payments.tsx (JointCheckWaivers) sends.
+    await call(url, {
+      method: "POST",
+      as: t.as,
+      expect: 201,
+      json: {
+        payAppId: d.id,
+        party: j.party,
+        partyKind: "supplier",
+        kind: "unconditional-progress",
+        throughDate: d.periodTo,
+        amountCents: j.cents,
+        note: jointCheckWaiverNote(j),
+      },
+    });
+    const after = await list();
+    expect(after.items).toEqual([
+      expect.objectContaining({
+        party: "ABC Supply",
+        kind: "unconditional-progress",
+        amountCents: 800_000,
+        throughDate: "2026-01-31",
+        note: "Paid $8,000.00 by joint check (check 1052), last received 2026-02-20.",
+      }),
+    ]);
+    // Once listed, it is no longer offered.
+    expect(jointPayeesWithoutWaiver(jointCheckPayees(d.payments), after.items)).toEqual([]);
   });
 
   it("a plain payment carries no joint payee", async () => {
