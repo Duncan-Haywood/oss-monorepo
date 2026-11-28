@@ -688,6 +688,37 @@ export const millerNoticeSends = sqliteTable(
 );
 
 /**
+ * Files kept with a Miller Act notice recorded as sent: the mailing receipt, the return receipt or
+ * the carrier's delivery record, the process server's proof (migration 0099). § 3133(b)(2)(A) asks
+ * for written, third-party verification of delivery, and that proof is what a surety asks for
+ * first. Keys under orgs/{orgId}/projects/{projectId}/miller-notices/{sendId}/.
+ */
+export const millerNoticeFiles = sqliteTable(
+  "miller_notice_files",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    sendId: text("send_id")
+      .notNull()
+      .references(() => millerNoticeSends.id, { onDelete: "cascade" }),
+    r2Key: text("r2_key").notNull(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    category: text("category", { enum: ATTACHMENT_CATEGORIES }).notNull().default("backup"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("miller_notice_files_send_idx").on(t.orgId, t.sendId),
+    uniqueIndex("miller_notice_files_key_uq").on(t.r2Key),
+  ],
+);
+
+/**
  * A Texas notice of claim the company recorded as sent, one row per recipient (the owner or reputed
  * owner, the original contractor, §§ 53.056(a-1), 53.057(a-1)) and, for § 53.056, per month of
  * unpaid work, with how it went (§ 53.003(b)) and the mail or tracking number (migration 0084).

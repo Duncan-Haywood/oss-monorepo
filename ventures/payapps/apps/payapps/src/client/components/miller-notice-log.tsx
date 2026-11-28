@@ -3,12 +3,14 @@
 // its delivery date once the return receipt or carrier record is back. PayApps counts a notice as
 // given the day it reached the prime (src/shared/miller-log.ts); once one is delivered on time, the
 // job's next Miller Act date becomes the suit's, on the job page, the cash page and the weekly
-// email. Recording and deleting land in the job history. Crew plan and up, like the draft.
+// email. Each record keeps its own files (the receipts and the proof of delivery). Recording,
+// deleting and each file land in the job history. Crew plan and up, like the draft.
 import type { MillerNoticeDto } from "@shared/api/types";
 import { formatCents, parseDollarsToCents } from "@shared/money";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
+import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -71,6 +73,8 @@ export function MillerNoticeLog(props: {
     onSuccess: refresh,
   });
   const [deliveredDraft, setDeliveredDraft] = useState<Record<string, string>>({});
+  // The one record whose files are open (the panel loads its list when shown).
+  const [filesFor, setFilesFor] = useState<string | null>(null);
   const served = form.method === "summons-manner";
 
   return (
@@ -135,16 +139,42 @@ export function MillerNoticeLog(props: {
                   )}
                   <button
                     type="button"
+                    className="link"
+                    aria-expanded={filesFor === s.id}
+                    onClick={() => setFilesFor(filesFor === s.id ? null : s.id)}
+                  >
+                    {s.fileCount > 0
+                      ? `Receipts and proof (${s.fileCount})`
+                      : "Attach receipt or proof"}
+                  </button>
+                  <button
+                    type="button"
                     className="link text-red-700"
                     disabled={remove.isPending}
                     onClick={() => {
-                      if (window.confirm("Delete this record of a notice sent?"))
+                      if (
+                        window.confirm(
+                          s.fileCount > 0
+                            ? `Delete this record of a notice sent and its ${s.fileCount} file${s.fileCount === 1 ? "" : "s"}?`
+                            : "Delete this record of a notice sent?",
+                        )
+                      )
                         remove.mutate(s.id);
                     }}
                   >
                     Delete
                   </button>
                 </div>
+                {filesFor === s.id && (
+                  <div className="mt-2 rounded bg-slate-50 p-2">
+                    <AttachmentsPanel
+                      base={`${base}/${encodeURIComponent(s.id)}`}
+                      holder="millerNotice"
+                      embedded
+                      onChanged={refresh}
+                    />
+                  </div>
+                )}
               </li>
             );
           })}
@@ -256,10 +286,10 @@ export function MillerNoticeLog(props: {
         </div>
       )}
       <p className="text-xs text-slate-600">
-        Keep the return receipt, the tracking record or the process server's proof with the job: the
-        statute asks for written, third-party verification of delivery (§ 3133(b)(2)(A)). PayApps
-        counts a mailed notice from the day it was delivered, not the day it was mailed. Not legal
-        advice.
+        Attach the return receipt, the tracking record or the process server's proof to the notice
+        it goes with: the statute asks for written, third-party verification of delivery (§
+        3133(b)(2)(A)), and it is the first thing a surety asks for. PayApps counts a mailed notice
+        from the day it was delivered, not the day it was mailed. Not legal advice.
       </p>
     </div>
   );

@@ -748,6 +748,8 @@ export interface MillerNoticeSendDto {
   /** Against the notice's due date; null when either is unknown. */
   onTime: boolean | null;
   timing: string;
+  /** Files kept with it: the receipts and proof of delivery (services/payapps/miller-notice-files.ts). */
+  fileCount: number;
 }
 
 /** A Texas notice of claim recorded as sent to one recipient. */
