@@ -468,7 +468,9 @@ export function howItWorksPage(ctx: RenderContext): Html {
       the parts by hand. The CAD files are measured today: a STEP solid's size,
       volume and holes, an IGES solid's size and holes, an STL mesh's size and volume, and a DXF flat pattern's cut length, pierces and bend lines. From those it suggests
       the blank, the parts per sheet and, where you have entered the rate, a roughing, drilling, tapping, cutting or bending time, each labelled with
-      how it was worked out. Native SolidWorks files are stored but not measured yet.</p>
+      how it was worked out. A model that arrives after the parts were typed in can be uploaded on
+      the RFQ page: a file named with a part number is linked to that part, and any part can pick its
+      file by hand. Native SolidWorks files are stored but not measured yet.</p>
       ${inboundEmail ? "" : html`<p class="fineprint">${INBOUND_OFF}</p>`}`,
           },
           {
