@@ -531,6 +531,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   long, the rest was waiting, ledge, weather and changes. A compressed plan
   fails too: the nine tightest past plans ran 1.45. The honest answer is about
   4 in 10 by the date; the owner pays the Grange's November rent if they are late.
+- *(Done: The Line Above Your Name, Toledo, 2026-11-29.)* **Unskilled and unaware, or just sorted**  An electrical contractor's office agent in Toledo, Ohio, 2060, charts a code-update quiz the Dunning-Kruger way: the bottom ten guessed the 59th percentile and scored the 12th, and the training manager moves to pull them off sign-off. An old master electrician asks what the top ten guessed. A constant guess of 61 for everyone draws nearly the same chart; sorted by guess, the guesses carry a little information at every level (r about 0.3); the other half of the quiz puts the bottom ten near the 23rd percentile. The fix is per-question "sure / not sure" boxes for everyone, not a label for ten.
 
 ## Little Lamps
 

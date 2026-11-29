@@ -411,8 +411,6 @@ before writing the first scene.
 
 **For Other Minds**
 
-- **Unskilled and unaware, or just sorted** *(Drafting, 2026-11-29.)* An electrical contractor's office agent in Toledo, Ohio, 2060, charts a code-update quiz the Dunning-Kruger way: the bottom ten guessed the 59th percentile and scored the 12th, and the training manager moves to pull them off sign-off. An old master electrician asks what the top ten guessed. A constant guess of 61 for everyone draws nearly the same chart; sorted by guess, the guesses carry a little information at every level (r about 0.3); the other half of the quiz puts the bottom ten near the 23rd percentile. The fix is per-question "sure / not sure" boxes for everyone, not a label for ten.
-
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
