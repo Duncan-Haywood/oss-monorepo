@@ -176,6 +176,8 @@ const projectFields = z.object({
   workCompletedOn: isoDate.nullish(),
   /** Lien deadline (California, Arizona): the day the owner recorded a notice of completion. */
   noticeOfCompletionOn: isoDate.nullish(),
+  /** A Kentucky public job: the day the lien statement was filed with the county clerk. */
+  kyLienFiledOn: isoDate.nullish(),
   /** A public job: "federal" (Miller Act) or "state_local"; null makes it private again. */
   publicOwner: z.enum(PUBLIC_OWNERS).nullish(),
   /** Federal job: who the company contracted with; null when not said. */
