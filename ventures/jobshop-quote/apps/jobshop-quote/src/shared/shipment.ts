@@ -72,7 +72,7 @@ export interface ShipmentPlan {
 }
 
 /** Bidirectional marks, embeddings, overrides and isolates: they reorder what prints after them. */
-const BIDI_CONTROL = /[‎‏‪-‮⁦-⁩]/g;
+const BIDI_CONTROL = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 
 /**
  * Printable text only: control characters (C0, DEL and C1) become spaces, bidi controls are

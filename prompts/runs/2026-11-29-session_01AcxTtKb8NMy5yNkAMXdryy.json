@@ -29,12 +29,18 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Edit tool turned regex escapes into literal bidi characters in shipment.ts; check_hidden_unicode failed in CI; rewritten as ASCII escapes."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Running vitest via npx from the app dir (not the campaign's node_modules/.bin/vitest --config vitest.unit.config.ts) starts miniflare and fails on a missing Cloudflare token; the campaign record's 'test' field is the command to copy."
+    },
+    {
+      "file": "platform/ci/check_hidden_unicode.py",
+      "issue": "The Edit tool wrote the \\u200e-style escapes I typed in a regex as literal bidi characters; only changed-ventures (via unwired checks) caught it after push. Write such regexes with a Python heredoc or check with check_hidden_unicode.py before pushing."
     }
   ],
   "deviations": [
