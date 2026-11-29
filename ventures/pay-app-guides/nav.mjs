@@ -40,6 +40,7 @@ export const GROUPS = [
     ["gc-portal-billing.html", "Billing in Procore, Textura and GCPay"],
     ["pay-application-software-compared.html", "Pay app software compared"],
     ["coconstruct-alternatives.html", "CoConstruct closing: your options"],
+    ["levelset-alternatives.html", "Levelset alternative: service or software"],
   ]],
   ["Getting paid and lien waivers", [
     ["prompt-payment-laws.html", "Prompt payment laws by state"],

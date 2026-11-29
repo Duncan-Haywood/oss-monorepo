@@ -1,7 +1,7 @@
 ---
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
 description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
@@ -92,6 +92,24 @@ builder suite; a sub or small GC billing on a schedule of values may only need
 pay-app billing), lists what to pull out of CoConstruct before moving a partly
 billed job, and says plainly what PayApps does not do: selections, a
 homeowner portal or cost-plus billing.
+
+Subs who use a lien service ask a related question: what replaces Levelset
+(formerly zlien;
+[part of Procore since 3 November 2021](https://www.businesswire.com/news/home/20211103005176/en/Procore-Completes-Acquisition-of-Levelset-to-Simplify-Lien-Management-Workflows-for-Construction))?
+The answer depends on which half you use. A lien service *does* things for
+you: it mails notices by the method the statute requires and files liens with
+the county. The other half is *knowing what is due*: the notice each job
+needs, the last day to serve it and to record a lien, and which waivers are
+still out. That rests on the same facts as the pay application (the job, the
+owner, the state, your first and last day of work, what is unpaid), so it
+fits in billing software. The new
+[Levelset alternative page](https://marisstella.app/pay-app-guides/levelset-alternatives.html)
+sorts subs by which half they need and says plainly that PayApps mails, serves
+and files nothing: it counts lien dates in 32 states and D.C., prints the
+preliminary notices of six states plus Texas's and the Miller Act's, and keeps
+statutory waivers in the 12 states that have them. We quote no Levelset prices
+there because we could not read its pricing page on 2026-11-29; check it before
+comparing.
 
 ### The fee you pay even without software (added 2026-11-25)
 
