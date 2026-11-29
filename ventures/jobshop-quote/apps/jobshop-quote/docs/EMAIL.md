@@ -91,7 +91,7 @@ or give it to customers; each message becomes an RFQ in the shop's inbox.
   (`GET|DELETE /inbound-email`, `POST /inbound-email/rotate`). The token sits on `shop_settings`
   (unique index), so one address maps to one shop.
 - **A later email in the thread:** a message whose In-Reply-To or References names an emailed
-  RFQ's Message-ID, from that RFQ's sender, while the RFQ is still "new" or "extracted", goes onto
+  RFQ's Message-ID, from that RFQ's sender (or a verified colleague, below), while the RFQ is still "new" or "extracted", goes onto
   that RFQ instead of opening another (`threadParent`, `addFollowUp`). Its readable attachments are
   stored there: a file the RFQ already holds (same SHA-256) is skipped, so a redelivery or a
   re-attached drawing adds nothing, and new STEP/DXF files link to parts by the upload rule. What
@@ -102,9 +102,16 @@ or give it to customers; each message becomes an RFQ in the shop's inbox.
   with AI" reads it (2026-11-29; before then a text-only reply opened a new RFQ). Text the body
   already holds is not added twice, and a reply that is only the quoted message adds nothing. An
   intake note says what was added and from whom, and on an RFQ already read by the AI asks for
-  another read. A different sender (a forward), a quoted or archived RFQ or a failed DMARC check
-  opens a new RFQ as before. Tests: `test/worker/inbound-thread.test.ts`,
-  `src/shared/reply-text.test.ts`.
+  another read. **A colleague's reply** joins too (2026-11-29): another address at the RFQ
+  sender's exact domain (not a subdomain), when that domain is not a free mailbox provider
+  (`FREE_MAIL_DOMAINS` in `src/shared/colleague.ts`: two gmail.com addresses say nothing about each
+  other) and Cloudflare's results vouch for the address (DMARC or aligned DKIM for the From header,
+  else SPF for the envelope). A claimed but unverified colleague opens a new RFQ. The text and note
+  name the colleague, not the original sender. The same verified-address check also finds the
+  sender's own reply when it comes through a mailing service's bounce envelope. Someone else (a
+  forward), a quoted or archived RFQ or a failed DMARC check opens a new RFQ as before. Tests:
+  `test/worker/inbound-thread.test.ts`, `src/shared/reply-text.test.ts`,
+  `src/shared/colleague.test.ts`.
 - **What is kept:** subject, the envelope sender (`rfqs.from_address`, shown as "Received by
   email from"), the Message-ID (a unique index per shop, so a redelivery returns the same RFQ), the
   text body (the first text/plain part, else the HTML part turned into text by a scanner, never
