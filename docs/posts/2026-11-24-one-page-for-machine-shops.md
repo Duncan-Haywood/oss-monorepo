@@ -1536,3 +1536,25 @@ are made up, and the guide says so. A test in Job Shop Quote's code prices the
 same inputs with the app's costing engine and checks every figure to the cent.
 The guide also says where the app stops: it doesn't read hardware tables or
 time a press. The estimator works out those times and types them in.
+
+## Update, 29 November 2026: 5-axis or 3-axis, priced both ways
+
+A 5-axis machine bills more an hour, and what it saves is setups. The
+[5-axis quoting guide](https://marisstella.app/jobshop/how-to-quote-5-axis-machining)
+takes a made-up aluminum housing with features on five faces and quotes it
+two ways at 1, 10 and 50 parts. On a 3-axis VMC that means five vise setups
+with soft jaws and 2.5 hours of programming. On a 5-axis machine run 3+2, it's
+one clamping on a dovetail, with a taller blank, an op to cut the dovetail and
+one to cut it off, and three hours of programming. In this example the 5-axis
+routing's setups come to $67 less, and its run cost a part is within a dime of
+the 3-axis one: fewer minutes at a higher rate. The dovetail stock adds
+material to every part, though, so the 5-axis quotes lower at 1 and 10 and
+higher at 50. The two lines cross at 17 parts.
+
+That crossover belongs to this part, not to 5-axis work in general, and the
+guide lists what moves it. If the tolerance between features on different faces
+needs one clamping, the answer is the 5-axis whatever the quantity. Job Shop
+Quote doesn't pick the routing. You copy a quote line, change its operations and
+blank, and it prices both. The numbers are invented and labelled that way, and
+a test in the app's code checks both routings and the crossover against its
+costing engine to the cent.
