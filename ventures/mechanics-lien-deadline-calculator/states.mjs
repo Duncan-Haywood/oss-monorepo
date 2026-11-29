@@ -344,8 +344,16 @@ export function renderHub() {
   const rows = all.map((c) => {
     const info = STATE_RULES[c];
     const lien = lienRules(info).map(([p, r]) => `${lienRuleText(r)}${p === "any" ? "" : ` (${p})`}`).join("; ");
-    const pre = prelimRules(info).map(([, r]) => prelimRuleText(r)).filter(Boolean);
-    const preText = pre.length ? `${info.prelimLabel}: ${[...new Set(pre)].join("; ")}` : "not dated here";
+    // A state whose notice differs by project type or tier names which rule is which, the way its
+    // own page does; an unlabelled "within 120 days; within 75 days" left the reader to guess.
+    const pre = prelimRules(info).map(([who, r]) => {
+      const t = prelimRuleText(r);
+      if (who === "any") return t;
+      if (t) return `${t} (${who})`;
+      return r.type === "not_required" ? `not required (${who})` : null;
+    }).filter(Boolean);
+    const dated = prelimRules(info).some(([, r]) => prelimRuleText(r));
+    const preText = dated ? `${info.prelimLabel}: ${[...new Set(pre)].join("; ")}` : "not dated here";
     return `      <tr><td><a href="${slugOf(c)}">${esc(info.name)}</a></td><td>${esc(Cap(info.lienLabel))}: ${esc(lien)}</td><td>${esc(Cap(preText))}</td><td>${esc(info.citation)}</td></tr>`;
   }).join("\n");
   const title = "Mechanics Lien Deadlines by State";

@@ -105,6 +105,18 @@ test("the FAQPage JSON-LD matches each page's visible answers", () => {
   }
 });
 
+test("the hub says which notice rule is which where a state has more than one", () => {
+  const rowOf = (name) => text(read(HUB).split("<tr>").find((r) => r.includes(`>${name}</a>`)));
+  assert.match(rowOf("Kentucky"), /within 120 days after your last day furnishing labor or materials \(commercial\); within 75 days after your last day furnishing labor or materials \(residential\)/);
+  assert.match(rowOf("Texas"), /3rd month after each month of unpaid work \(commercial\); by the 15th day of the 2nd month after each month of unpaid work \(residential\)/);
+  // Georgia's 30-day notice is owed only below the first tier; the hub must not read as if every sub owes it.
+  assert.match(rowOf("Georgia"), /not required \(hired by the general contractor\); within 30 days after your first day furnishing labor or materials \(hired by a subcontractor, or supplying one\)/);
+  for (const c of codes()) {
+    const row = rowOf(STATE_RULES[c].name);
+    assert.doesNotMatch(row, /materials; within/, `${c}: a notice rule without its label`);
+  }
+});
+
 test("text() drops script blocks with loose closing tags and decodes &amp; once", () => {
   assert.equal(text('a<script>x</script >b<style>y</style\n>c').replace(/\s/g, ""), "abc");
   assert.equal(text("<<b>i>x").includes("<"), false);
