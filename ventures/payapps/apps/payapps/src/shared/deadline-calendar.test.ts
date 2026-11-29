@@ -223,6 +223,8 @@ describe("deadlineEvents", () => {
       "document-doc_1@payapps.example",
     ]);
     expect(events[0]?.description).toContain("Held by Harbor Builders.");
+    // A renewal takes weeks, so expiry reminds a month ahead (both kinds).
+    expect(events.map((e) => e.alarmDays)).toEqual([30, 30]);
   });
 
   it("lists open RFIs, submittals (newest revision only), punch and close-out items", () => {
@@ -320,6 +322,16 @@ describe("deadlineEvents", () => {
           },
           {
             ...base,
+            id: "clo_sent",
+            title: "Warranty letter",
+            dueOn: "2026-12-15",
+            sentOn: "2026-12-10",
+            acceptedOn: null,
+            waivedNote: null,
+            requiredBy: null,
+          },
+          {
+            ...base,
             id: "clo_2",
             title: "Waived",
             dueOn: "2026-12-15",
@@ -365,6 +377,18 @@ describe("deadlineEvents", () => {
 describe("icsCalendar", () => {
   it("escapes TEXT values per RFC 5545", () => {
     expect(icsText("a\\b;c,d\ne\r\nf\u0007")).toBe("a\\\\b\\;c\\,d\\ne\\nf");
+  });
+
+  it("turns a lone CR (old Mac line end) into a line break, not a run-on word", () => {
+    expect(icsText("first\rsecond")).toBe("first\\nsecond");
+  });
+
+  it("keeps a 75-octet first line whole and folds the rest at 74 after the space", () => {
+    const line = `X:${"a".repeat(200)}`;
+    const parts = foldLine(line).split("\r\n");
+    expect(parts[0]).toHaveLength(75);
+    expect(parts[1]).toHaveLength(75); // the leading space + 74 octets
+    expect(parts.slice(1).every((p) => p.startsWith(" "))).toBe(true);
   });
 
   it("folds lines at 75 octets without splitting a character", () => {

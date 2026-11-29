@@ -11,6 +11,7 @@ import { SHEET_FILE } from "../src/assessment-sheet.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
 import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
+import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
@@ -146,6 +147,7 @@ for (const [mode, launch] of MODES) {
       ...(launch.open ? Object.values(SHOTS).map((s) => `/${s.file}`) : []),
       `/${TEMPLATE_FILE}`,
       `/${GAUGE_LOG_FILE}`,
+      `/${NCR_LOG_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
       `/${CROSSWALK_FILE}`,
     ]);

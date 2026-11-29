@@ -51,8 +51,9 @@ The 10.8 h is 100 x 6 min + 45 min setup = 645 min; the 11 h is 50 x 12 min + 60
 
 ## Still weakest, next
 
-1. The home band ("What a quote looks like in the app") still stops at the quote log; a module-strip
-   thumbnail of Win/loss and Shop load would show what happens after the quote (carried).
+1. The home page's "after sent" strip (landed in parallel, `polish-2026-11-29-jobshop-after-sent-strip.md`)
+   now shows these stills as thumbnails; its item 1 (a cropped `*-thumb` still of Shop load's
+   Machines table so the two loaded machines read at thumbnail size) is the natural next step.
 2. The Win/loss still is cut at the viewport and ends on the "By machine" heading, which now has two
    rows to show (mill and lathe). Scrolling the shot down a little, or a second still, would show
    them.
