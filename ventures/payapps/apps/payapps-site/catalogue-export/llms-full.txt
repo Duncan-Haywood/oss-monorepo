@@ -1136,6 +1136,7 @@ Crew plan and up. The lien deadline and the public-job bond dates on each job ar
 
 - [Lien waiver forms by state](https://marisstella.app/pay-app-guides/lien-waiver-forms-by-state.html)
 - [Conditional vs unconditional lien waivers](https://marisstella.app/pay-app-guides/conditional-vs-unconditional-lien-waivers.html)
+- [Renuncia de gravamen condicional e incondicional (en español)](https://marisstella.app/pay-app-guides/es-renuncia-de-gravamen-condicional-e-incondicional.html)
 - [Free lien waiver log](https://marisstella.app/pay-app-guides/lien-waiver-log.html)
 - [Miller Act payment bond claims](https://marisstella.app/pay-app-guides/miller-act-payment-bond-claims.html)
 
