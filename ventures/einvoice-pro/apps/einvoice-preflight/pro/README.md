@@ -35,6 +35,7 @@ meters an API.
 | `fixes.mjs` | The safe-fix whitelist (below). |
 | `diff.mjs` | Exact text edits and a unified diff built from them. |
 | `check.mjs` | validate, explain, propose fixes, re-validate. |
+| `progress.mjs` | Final invoice against its progress invoices: in one batch, each 876/877 read with the 875/326 invoices it settles, `PRO-JOB-001`..`006`. See "Final invoices and progress invoices" below. |
 | `dashboard.mjs` | The cross-client overview: each client's status (needs attention, OK, not checked lately, never checked), pass rate, still-failing invoices and most frequent rules over a window, built from the run history only; and its CSV (formula cells neutralised, BOM for Excel). |
 | `digest.mjs` | The client summary email: the dashboard's counts and rule ids, weekly or monthly, to the account's confirmed sign-in address when it opted in; DE/FR/EN/NL/PL; sent by the admin call `POST /v1/admin/digest/send`, once per account and period. See "The client summary email" below. |
 | `store.mjs` | Accounts, hashed API keys, clients, runs, monthly usage. `MemoryStore`, `FileStore` (one JSON file). |
@@ -347,6 +348,33 @@ checker (`pro/pdf-draft-part3-page-break.test.mjs`, with the running-head, other
 and centred-layout cases).
 
 Not yet (ROADMAP, "PDF to ZUGFeRD, part 3"): scans (OCR).
+
+## Final invoices and progress invoices (2026-11-29)
+
+A construction job is billed as progress invoices (Abschlagsrechnung, type code 875, or a partial
+invoice, 326) and settled by a final invoice (Schlussrechnung, 877; Teilschlussrechnung, 876), which
+must deduct what the progress invoices billed. The free tool's `abschlagsrechnung-bench.mjs` measured
+that a final invoice that deducts nothing, or deducts net instead of gross, passes EN 16931, KoSIT and
+Peppol: each file is valid alone. When the accountant checks the job's invoices in one batch,
+`POST /v1/clients/:id/batches` now also returns `jobs` (only when a batch holds an 876 or 877):
+
+| Rule | Severity | Says |
+|---|---|---|
+| `PRO-JOB-001` | warning | the final invoice deducts nothing (no BT-113, no minus lines) |
+| `PRO-JOB-002` | warning | it deducts the progress invoices' net, not gross, and by how much too much is asked |
+| `PRO-JOB-003` | warning | it deducts another amount: both figures and the difference (a short payment or Skonto can explain it) |
+| `PRO-JOB-004` | information | a progress invoice named in BT-25 is not in the batch |
+| `PRO-JOB-005` | warning | a progress invoice in the batch (same seller, buyer, currency, issued before) is not named |
+| `PRO-JOB-006` | information | the deduction matches, as paid in advance (BT-113) or as minus lines |
+
+The settled invoices are the ones named in BT-25 (the UBL and CII readers now keep every reference
+as `preceding_invoices` when there are two or more), else the same parties' 875/326 invoices issued
+on or before it. The expected deduction is the sum of their amounts due (BT-115), right both for
+progress invoices that bill only the period and for cumulative ones. Arithmetic on parsed totals in
+cents, no model, not metered, never blocking: each file's own verdict stays the checker's. The
+workspace shows one card per job above the files. Messages in DE/FR/EN; Dutch and Polish readers get
+the English text. Not yet: jobs are not kept in the run history (hashes and rule ids only today), and
+a job split across two batches (over 50 files) is read per batch. Tests: `pro/progress.test.mjs`.
 
 ## The readable view (2026-11-27)
 

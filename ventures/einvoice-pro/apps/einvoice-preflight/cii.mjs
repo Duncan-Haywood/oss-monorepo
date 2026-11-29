@@ -422,6 +422,13 @@ export function parseCiiInvoice(source) {
   // BT-25: the invoice a credit note reverses (BG-3), in the settlement header.
   const original = nestedText(settlement, "InvoiceReferencedDocument", "IssuerAssignedID");
   if (original) invoice.original_invoice = original;
+  // Every BT-25 (BG-3 repeats on a final invoice), kept only when there are two or more (ubl.mjs).
+  const precedingAll = [];
+  for (const ref of (settlement?.children ?? []).filter((c) => c.name === "InvoiceReferencedDocument")) {
+    const id = nestedText(ref, "IssuerAssignedID");
+    if (id && !precedingAll.includes(id)) precedingAll.push(id);
+  }
+  if (precedingAll.length > 1) invoice.preceding_invoices = precedingAll;
   const buyerRef = textOf(agreement, "BuyerReference");
   if (buyerRef) invoice.buyer_reference = buyerRef;
   const specification = nestedText(firstChild(root, "ExchangedDocumentContext"), "GuidelineSpecifiedDocumentContextParameter", "ID");

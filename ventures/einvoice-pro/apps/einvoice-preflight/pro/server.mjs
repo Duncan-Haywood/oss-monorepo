@@ -67,7 +67,7 @@
 //   GET    /v1/clients | POST /v1/clients {name, country?, vatId?, reference?}
 //   GET    /v1/clients/:id | DELETE /v1/clients/:id
 //   POST   /v1/clients/:id/batches?lang=&profile=&fix=1   {documents:[{name, content, encoding?}]}
-//                                            -> 201 {run, results}             (1 unit per document)
+//                                            -> 201 {run, results, jobs?}      (1 unit per document; jobs: final vs progress invoices, pro/progress.mjs)
 //
 // Metering (as the pricing page says): a unit is one invoice per month, by SHA-256 of its bytes, so
 // re-checking the same file in the same month is free, and so is the same file twice in a batch.
@@ -116,6 +116,7 @@ import { mailerFromEnv, message, normalizeEmail } from "./email.mjs";
 import { loadLegal } from "./legal.mjs";
 import { loadLlmFromEnv } from "./llm.mjs";
 import { draftFromPdf } from "./pdf-draft.mjs";
+import { reconcileJobs } from "./progress.mjs";
 import { meterStatement, periodOf, PLANS } from "./plans.mjs";
 import { openSqliteStore } from "./sql-store.mjs";
 import { FileStore, MemoryStore } from "./store.mjs";
@@ -305,6 +306,25 @@ export function buildEinvoice(draft, format, profile, date) {
   }
   const made = generateInvoice(draft, { format, profile });
   return { ok: made.ok, errors: made.errors, warnings: made.warnings, totals: made.totals, xml: made.xml ?? "", filename: made.filename ?? "" };
+}
+
+/**
+ * The batch's construction jobs: each final invoice (876, 877) against the progress invoices it
+ * settles. A file the parser cannot read takes no part.
+ * @param {Array<{ name: string, source: string | Uint8Array }>} inputs @param {string | undefined} lang
+ */
+async function jobsOf(inputs, lang) {
+  const docs = [];
+  for (const input of inputs) {
+    let invoice = null;
+    try {
+      invoice = (await inspectInvoiceSource(input.name, input.source)).invoice;
+    } catch {
+      /* unreadable: the check already says why */
+    }
+    docs.push({ file: input.name, invoice });
+  }
+  return reconcileJobs(docs, { lang });
 }
 
 /** @param {any} result @returns {import("./store.mjs").RunFile} */
@@ -1006,7 +1026,10 @@ export function createProHandler(deps = {}) {
           },
           files,
         });
-        return { status: 201, body: { run, results }, headers: await usageHeaders(account, plan, charged) };
+        // Final invoices against the progress invoices in the same batch (pro/progress.mjs): a
+        // cross-file reading, not metered, never changing a file's status. Only when one is there.
+        const jobs = await jobsOf(inputs, results[0]?.lang);
+        return { status: 201, body: { run, results, ...(jobs.length ? { jobs } : {}) }, headers: await usageHeaders(account, plan, charged) };
       }
     }
 
