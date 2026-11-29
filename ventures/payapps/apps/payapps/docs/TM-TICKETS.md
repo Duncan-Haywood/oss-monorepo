@@ -199,9 +199,32 @@ device signature and expiry, the one expiry reminder (none for signed or changed
 the last two days), 404s, editors only, another company's ticket, a header-injection address, the
 per-ticket throttle); `src/worker/ports/email.test.ts` (attachments: type, size, count, file name).
 
+## Started from a daily report (part 3, 2026-11-29)
+
+Extra work is usually done by the crew already on that day's daily report (docs/DAILY-REPORTS.md).
+A new ticket can start from one, two ways: the "T&M ticket" link on a daily report's row (shown when
+the report has an own-crew line; it opens this page with `?fromReport=<id>`), or "Start from a
+daily report" above the new ticket's fields, which lists the job's reports with an own-crew line,
+newest first, with their trades and man-hours. Either copies the report's date and its own-crew
+lines (company left blank on the report) as labor lines, trade by trade, with the workers and the
+hours each as the report has them (`ticketCrewFromReport` in `src/shared/tm-tickets.ts`), then fills
+blank rates from the job's rates (`withJobRates`). The ticket number, the markups and any
+material or equipment already typed stay.
+
+- Other companies' crews on the report (the GC's, another trade's) are named under the form and
+  left off: a ticket bills the contractor's own forces.
+- The report counts the whole day, so the form says to cut the workers and hours to the time spent
+  on the extra work before the GC signs. Nothing guesses that split.
+- Nothing is saved until the user describes the work and saves the ticket; the copy reads the daily
+  report log the user can already read, so a viewer sees no link and an editor of another
+  company's job gets nothing (the log is tenant-scoped).
+
+Tests: `src/shared/tm-from-daily-report.test.ts` (own crew taken, others named, empty lines
+skipped, the 40-line limit) and `test/unit/tm-tickets-page.test.ts` (the form: date, labor lines,
+rates from the job, markups kept, nothing from a report without own crew).
+
 ## Not yet
 
-A company-wide default sheet (copying from another job covers it for now, done 2026-11-29), and a
-daily report's crew turned into a ticket (ROADMAP "Next"). For signing by link, the signer's copy,
+A company-wide default sheet (copying from another job covers it for now, done 2026-11-29). For signing by link, the signer's copy,
 its PDF and the sender's expiry reminder are done (2026-11-29, tm-sign-copy-and-reminder and
 tm-signer-copy).

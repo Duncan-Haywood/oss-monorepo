@@ -31,6 +31,8 @@ the shared `AttachmentsPanel` (`holder="dailyReport"`).
   2026-11-27): the page names the holidays it left out and links to the list. A report written on a
   holiday still counts, and a day off that is not listed still shows as missing.
 - "New, with the crew from <date>" copies the latest report's crew and equipment, nothing else.
+- "T&M ticket" on a report with an own-crew line opens a new T&M ticket for that day with the own
+  crew as its labor lines (docs/TM-TICKETS.md, "Started from a daily report", 2026-11-29).
 
 ## Downloads
 

@@ -17,12 +17,17 @@ import {
   lineHours,
   weatherText,
 } from "@shared/daily-reports";
+import { ticketCrewFromReport } from "@shared/tm-tickets";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
 import { ErrorText } from "../components/error";
 import { api, projectPath } from "../lib/api";
+
+/** The T&M tickets page, opened with a new ticket started from this report's crew. */
+export const tmTicketFromReportHref = (orgId: string, projectId: string, reportId: string) =>
+  `/orgs/${encodeURIComponent(orgId)}/projects/${encodeURIComponent(projectId)}/tm-tickets?fromReport=${encodeURIComponent(reportId)}`;
 
 interface CrewForm {
   company: string;
@@ -668,6 +673,18 @@ export function DailyReportsPage() {
                         </button>
                         {d.canEdit && (
                           <>
+                            {ticketCrewFromReport(r.crew).labor.length > 0 && (
+                              <>
+                                {" · "}
+                                <a
+                                  className="underline"
+                                  href={tmTicketFromReportHref(orgId, projectId, r.id)}
+                                  title="A new T&M ticket on this day, with this report's own crew as its labor lines"
+                                >
+                                  T&amp;M ticket
+                                </a>
+                              </>
+                            )}
                             {" · "}
                             <button
                               type="button"
