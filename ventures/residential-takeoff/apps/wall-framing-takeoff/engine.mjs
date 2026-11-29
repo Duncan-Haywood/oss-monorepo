@@ -1398,6 +1398,55 @@ export function optimizeStock(pieces, stock, kerf = 0.125) {
   return { bars: out, cost, bound: exactCost !== null ? exactCost : bound, lpBound: firstBound, proven: exactCost !== null || cost <= bound + 1e-9, method, ffdCost, lpCost };
 }
 
+/**
+ * Martello and Toth's L2 lower bound on the bins of capacity `cap` that weights `ws` need: for
+ * each k up to cap / 2, every weight over cap - k needs a bin of its own, so does every one over
+ * cap / 2, and the weights from k to cap / 2 fill at most the room those half-full bins leave.
+ * @param {number[]} ws @param {number} cap
+ */
+function martelloTothL2(ws, cap) {
+  let best = 0;
+  for (const k of new Set([0, ...ws.filter((w) => w <= cap / 2)])) {
+    let own = 0, room = 0, small = 0;
+    for (const w of ws) {
+      if (w > cap / 2) { own++; if (w <= cap - k) room += cap - w; }
+      else if (w >= k) small += w;
+    }
+    best = Math.max(best, own + Math.max(0, Math.ceil((small - room) / cap)));
+  }
+  return best;
+}
+
+/**
+ * How many boards of one length (all at the same price) optimizeStock cuts these pieces from,
+ * without running it when first fit decreasing already meets a lower bound (ceil(sum(piece +
+ * kerf) / (board + kerf)), or Martello and Toth's L2): no order can use fewer boards, and
+ * optimizeStock's count is never more than first fit decreasing's (it keeps the cheaper of
+ * that and the column generation cover), so the two agree. On the sheathing layouts the first
+ * bound holds for about 60% of the distinct cut lists and L2 for most of the rest (95% in all),
+ * and those skip the LP. Otherwise (or when a piece is too long, so
+ * optimizeStock throws its message) it is optimizeStock's own count. (perf, 2026-11-29)
+ * @param {number[]} lengths @param {number} boardLength @param {number} kerf
+ */
+export function boardCount(lengths, boardLength, kerf = 0.125) {
+  const k16 = Math.round(kerf * STEP);
+  const cap = Math.floor(boardLength * STEP + 1e-6) + k16;
+  const ws = lengths.map((l) => Math.ceil(l * STEP - 1e-6) + k16).sort((a, b) => b - a);
+  if (cap > 0 && ws.every((w) => Number.isFinite(w) && w <= cap)) {
+    /** @type {number[]} */
+    const used = [];
+    let sum = 0;
+    for (const w of ws) {
+      sum += w;
+      const i = used.findIndex((u) => u + w <= cap);
+      if (i < 0) used.push(w);
+      else used[i] += w;
+    }
+    if (used.length === Math.ceil(sum / cap) || used.length === martelloTothL2(ws, cap)) return used.length;
+  }
+  return optimizeStock(lengths.map((length) => ({ length, qty: 1 })), [{ length: boardLength, price: 1 }], kerf).bars.length;
+}
+
 // The solver below reads only each item's integer width `w` and demand `d` and each board's
 // integer capacity `cap` and `price`, in order, so its answer (which board each bar is and
 // which item indices it holds) is a pure function of those numbers. A takeoff re-solves the

@@ -86,9 +86,30 @@
 // its long edge serves a narrower one. So the offcuts pool by band and rate, and a triangle
 // never goes to a corner of another angle (it would not fit face up). The planes' areas are
 // checked against the eave line's, as for every outline.
-import { EPS, THICK, optimizeStock, formatInches } from "./engine.mjs";
+import { EPS, THICK, boardCount, formatInches } from "./engine.mjs";
 import { SHEET, slopeFactor } from "./roof.mjs";
 import { planeFaces } from "./hipframe.mjs";
+
+// How many strips of `sheetLength` the pieces cut from (optimizeStock's bar count, by boardCount,
+// which skips the LP when first fit decreasing meets a lower bound), memoised on the ordered
+// lengths: each sheathing call lays its courses several ways (pack below runs four times and again
+// per start weighed), and many of those layouts cut the same pieces for some width (19,518 calls,
+// 7,025 distinct, in outlinesheathing.test.mjs; engine's own memo keeps only 128 answers). The
+// count is a pure function of the input, and only the count is kept. Cleared at STRIP_CACHE_MAX
+// entries so it stays small. (perf, 2026-11-29)
+const STRIP_CACHE_MAX = 4096;
+/** @type {Map<string, number>} */
+const stripCache = new Map();
+/** @param {number[]} lengths @param {number} sheetLength @param {number} kerf */
+function stripCount(lengths, sheetLength, kerf) {
+  const key = `${sheetLength}|${kerf}|${lengths.join(",")}`;
+  const hit = stripCache.get(key);
+  if (hit !== undefined) return hit;
+  const n = boardCount(lengths, sheetLength, kerf);
+  if (stripCache.size >= STRIP_CACHE_MAX) stripCache.clear();
+  stripCache.set(key, n);
+  return n;
+}
 
 /** @typedef {{ x: number, y: number }} Pt */
 /** @typedef {{ x: number, length: number, offcut?: "left" | "right", hip?: boolean, rate?: number, cutFrom?: number }} Piece offcut: a hip offcut filling the corner at that end of its run (not cut from a sheet); hip: that end is a hip (the triangle is widest at the bottom), else a valley; rate: off an angled corner, the plan inches the course's end moves per inch of depth (1 at a square corner, left out); cutFrom: the triangle was cut down from a wider course's band (plan depth) */
@@ -801,10 +822,10 @@ function sheatheOnce(ro, o = {}) {
     for (const w of [...new Set(byCourse.map((c) => c.width))].sort((m, n) => n - m)) {
       const ps = byCourse.filter((c) => Math.abs(c.width - w) < EPS).flatMap((c) => c.pieces);
       if (!ps.length) continue;
-      const res = optimizeStock(ps.map((q) => ({ length: q.length, qty: 1 })), [{ length: sheet.length, price: 1 }], kerf);
+      const nBars = stripCount(ps.map((q) => q.length), sheet.length, kerf);
       pieceCount += ps.length;
-      for (let b = 0; b < res.bars.length; b++) strips.push(w);
-      rows.push({ width: w, strips: res.bars.length, pieces: ps.length, ownSheets: Math.ceil(res.bars.length / Math.max(1, Math.floor((sheet.width + kerf) / (w + kerf)))) });
+      for (let b = 0; b < nBars; b++) strips.push(w);
+      rows.push({ width: w, strips: nBars, pieces: ps.length, ownSheets: Math.ceil(nBars / Math.max(1, Math.floor((sheet.width + kerf) / (w + kerf)))) });
     }
     const bins = ripStrips(strips, sheet.width, kerf);
     return { planes, byCourse, covered, onRafters, offRafters, offFills, lined, blocks, pieceCount, rows, bins, count: bins.length, filled, starts, hipOffcuts, cutDown, angledReused, startEnds, hs, cross };
