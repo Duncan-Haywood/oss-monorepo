@@ -14,6 +14,7 @@ import { LowerTierWaiversPanel } from "../components/lower-tier-waivers";
 import { MoneyInput } from "../components/money-input";
 import { OwnerPaymentPanel } from "../components/owner-payment";
 import { PaymentsPanel } from "../components/payments";
+import { PencilReviewPanel } from "../components/pencil-review";
 import { ProcoreInvoicePanel } from "../components/procore-invoice";
 import { QuantityInput } from "../components/quantity-input";
 import { QuickBooksPanel } from "../components/quickbooks";
@@ -169,6 +170,13 @@ export function PayAppPage() {
             title="The application PDF, an index and the backup files attached below, in one PDF"
           >
             PDF with backup
+          </a>
+          <a
+            className="btn-secondary"
+            href={`${base}/application.xlsx`}
+            title="The application summary and continuation sheet in one Excel workbook, with the sums as live formulas"
+          >
+            Excel
           </a>
           <a className="btn-secondary" href={`${base}/continuation.csv`}>
             Continuation CSV
@@ -426,6 +434,24 @@ export function PayAppPage() {
         </table>
       </section>
 
+      {a.status === "draft" && (
+        <PencilReviewPanel
+          base={base}
+          rows={rows}
+          entries={entries}
+          editable={a.editable}
+          jobName={project.data.name}
+          applicationNumber={a.number}
+          periodTo={a.periodTo}
+          gcPmName={project.data.gcPmName}
+          contractorName={orgName}
+          onApply={(next) => {
+            setEntries(next);
+            setDirty(true);
+          }}
+        />
+      )}
+
       <RetainageReleasePanel base={base} app={a} dirty={dirty} onChanged={onSaved} />
 
       <section className="card max-w-2xl">
@@ -455,7 +481,7 @@ export function PayAppPage() {
         </p>
       </section>
 
-      <PaymentsPanel base={base} app={a} onChanged={onSaved} />
+      <PaymentsPanel base={base} app={a} onChanged={onSaved} job={{ orgId, projectId }} />
 
       {project.data?.payTermsBasis === "owner_paid" && (
         <OwnerPaymentPanel

@@ -42,6 +42,7 @@ import type { LateInterestMethod, LateInterestPer } from "../late-interest";
 import type { LegalStatusDto } from "../legal";
 import type { LienDeadlineResult } from "../lien-deadline";
 import type { LowerTierPartyKind, LowerTierStatus, LowerTierSummary } from "../lower-tier-waivers";
+import type { MillerServiceMethod } from "../miller-log";
 import type { PayAppEventAction, PayAppEventData } from "../pay-app-history";
 import type { ComputedApplication, Warning } from "../payapp-math";
 import type { MillerTier, PublicOwner } from "../public-jobs";
@@ -149,6 +150,10 @@ export interface ProjectDto {
   lastFurnishedOn: string | null;
   workCompletedOn: string | null;
   noticeOfCompletionOn: string | null;
+  /** A California public job: the contractor checked that no notice of completion was recorded. */
+  noNoticeOfCompletion: boolean;
+  /** A Kentucky public job: the day the lien statement was filed (KRS 376.230); dates the suit. */
+  kyLienFiledOn: string | null;
   /** A public job (src/shared/public-jobs.ts): "federal", "state_local", or null (private). */
   publicOwner: PublicOwner | null;
   /** Federal job: who the company contracted with, or null when not said. */
@@ -442,6 +447,8 @@ export interface EstimateLineDto {
   quantityMilli: number;
   unit: string | null;
   unitCostMicros: number;
+  /** The sub quoting a subcontract line, or null. */
+  vendor: string | null;
   /** quantity × unit cost, in cents. */
   costCents: number;
 }
@@ -537,6 +544,9 @@ export interface PaymentDto {
   amountCents: number;
   receivedOn: string;
   reference: string | null;
+  /** A joint check: the second payee (a supplier) and its share of the check; both null otherwise. */
+  jointPayee: string | null;
+  jointPayeeCents: number | null;
   createdAt: string;
 }
 
@@ -692,7 +702,7 @@ export interface NoticeOverviewDto {
   enabled: boolean;
   state: string | null;
   notices: NoticeFormDto[];
-  /** States with an encoded notice (Arizona, California, Florida, Michigan, Texas and Wyoming today). */
+  /** States with an encoded notice (Arizona, California, Florida, Michigan, Ohio, Texas and Wyoming today). */
   states: string[];
   prefill: Record<string, string>;
   /** The job's owner as entered on the job, if any: the notice goes to the record owner. */
@@ -724,6 +734,29 @@ export interface MillerNoticeDto {
   lastFurnishedOn: string | null;
   /** The notice's 90th day (moved back to a Friday on a weekend), when the last day is saved. */
   noticeDueOn: string | null;
+  /** The notices recorded as sent, oldest first (src/shared/miller-log.ts reads each). */
+  sends: MillerNoticeSendDto[];
+  methods: { id: MillerServiceMethod; label: string }[];
+  /** The earliest notice delivered on time by a named method; the date shown moves to the suit's. */
+  givenOn: string | null;
+}
+
+/** A Miller Act 90-day notice recorded as sent to the prime contractor. */
+export interface MillerNoticeSendDto {
+  id: string;
+  recipientNameAddress: string;
+  method: MillerServiceMethod;
+  sentOn: string;
+  deliveredOn: string | null;
+  tracking: string | null;
+  amountClaimedCents: number | null;
+  /** The day it counts as given (delivered, or served by a process server); null until known. */
+  givenOn: string | null;
+  /** Against the notice's due date; null when either is unknown. */
+  onTime: boolean | null;
+  timing: string;
+  /** Files kept with it: the receipts and proof of delivery (services/payapps/miller-notice-files.ts). */
+  fileCount: number;
 }
 
 /** A Texas notice of claim recorded as sent to one recipient. */
@@ -737,10 +770,12 @@ export interface TxNoticeSendDto {
   sentOn: string;
   tracking: string | null;
   amountCents: number | null;
-  /** The § 53.056 deadline for its month (after § 53.003(e)); null for retainage. */
+  /** The § 53.056 deadline for its month, or the § 53.055 copy's (after § 53.003(e)); null for retainage. */
   dueOn: string | null;
   onTime: boolean | null;
   timing: string;
+  /** Files kept with it: the receipts and proof of receipt (services/payapps/tx-notice-files.ts). */
+  fileCount: number;
 }
 
 /** A month of work the job's pay apps show as unpaid, with its § 53.056 notice date. */
@@ -788,6 +823,21 @@ export interface TxRetainageDto {
   } | null;
   /** § 53.052(d): null until the original contract's end is saved. */
   affidavit: { statutory: string; due: string; holidays: string[] } | null;
+  /** The saved filing of the retainage lien affidavit; null until its day is saved. */
+  filing: {
+    filedOn: string;
+    /** The county clerk's instrument or document number. */
+    recording: string | null;
+    /** Filed after the § 53.052(d) date; null when that date is not known. */
+    late: boolean | null;
+    /** § 53.055: the copies' last day (five days after filing, after § 53.003(e)). */
+    copyDue: string;
+    copyHolidays: string[];
+    /** Who has no "affidavit-copy" notice recorded. */
+    copyMissing: TxNoticeRecipient[];
+    /** § 53.158(a): the suit to foreclose; null when the last day to file is not known. */
+    suitDue: string | null;
+  } | null;
 }
 
 /** A Florida Notice to Owner, or a copy, recorded as served on one person. */
@@ -1146,6 +1196,25 @@ export interface UnsentQuickBooksPaymentDto {
 export interface UnsentQuickBooksPaymentsDto {
   status: QuickBooksStatusDto;
   payments: UnsentQuickBooksPaymentDto[];
+}
+
+/** Interest a late payment earned, sent to QuickBooks as its own invoice (or marked as entered there). */
+export interface QuickBooksInterestInvoiceDto {
+  payAppId: string;
+  /** Null when an editor marked it as already entered in QuickBooks by hand. */
+  invoiceId: string | null;
+  docNumber: string | null;
+  byHand: boolean;
+  amountCents: number;
+  sentAt: string;
+  /** Sent to a QuickBooks company other than the one connected now. */
+  otherCompany: boolean;
+}
+
+/** GET /api/orgs/:orgId/quickbooks/interest-invoices: for the cash page's paid-late list. */
+export interface QuickBooksInterestInvoicesDto {
+  status: QuickBooksStatusDto;
+  invoices: QuickBooksInterestInvoiceDto[];
 }
 
 /** GET/PUT /api/orgs/:orgId/getting-started/reminders: the member's own reminder emails. */
@@ -1543,6 +1612,10 @@ export interface TmTicketDto {
   signedOn: string | null;
   /** A drawn signature is kept (GET .../signature.jpg); false when signed on paper or unsigned. */
   hasSignatureImage: boolean;
+  /** Signed through an emailed link: the address it went to and when (ISO); null otherwise. */
+  signedRemotely: { email: string; at: string } | null;
+  /** The latest emailed signature request for this ticket, or null when none was sent. */
+  signRequest: TmSignRequestDto | null;
   changeOrderId: string | null;
   changeOrderNumber: string | null;
   stage: TmTicketStage;
@@ -1554,8 +1627,63 @@ export interface TmTicketDto {
   updatedAt: string;
 }
 
+/** An emailed request to sign a T&M ticket (services/payapps/tm-sign-requests.ts). */
+export interface TmSignRequestDto {
+  id: string;
+  signerName: string;
+  signerEmail: string;
+  /** "expired" is read from the clock; "canceled" includes a request replaced by a newer one. */
+  status: "pending" | "signed" | "canceled" | "expired";
+  /** False when no email left PayApps (no mail service, or the send failed). */
+  emailSent: boolean;
+  sentByName: string | null;
+  sentAt: string;
+  expiresAt: string;
+  signedAt: string | null;
+}
+
+/**
+ * What the signer sees at /sign/tm/<token>: the field copy (work and quantities, no prices), whose
+ * ticket it is, and where the request stands. `state` other than "open" means nothing can be signed.
+ */
+export interface TmRemoteSignDto {
+  state: "open" | "signed" | "expired" | "canceled" | "changed" | "closed";
+  contractorName: string;
+  projectName: string;
+  gcName: string;
+  signerName: string;
+  ticket: {
+    number: number;
+    workDate: string;
+    description: string;
+    location: string | null;
+    directedBy: string | null;
+    reference: string | null;
+    labor: { trade: string; workers: number; hoursEach: number }[];
+    material: { description: string; quantity: number; unit: string | null }[];
+    equipment: { description: string; hours: number }[];
+    manHours: number;
+  };
+  /** Once signed: who and when. */
+  signed: { name: string; title: string | null; on: string } | null;
+  expiresAt: string;
+  /** The last date the signature may carry (tomorrow in UTC), and the work date it cannot precede. */
+  latestDate: string;
+}
+
 export interface TmRateSheetDto extends TmRateSheet {
   updatedByName: string | null;
+  updatedAt: string;
+}
+
+/** Another job's rate sheet, offered as a starting point for this job's (GET rate-sheet/others). */
+export interface TmOtherRateSheetDto {
+  projectId: string;
+  projectName: string;
+  gcName: string;
+  /** Closed jobs are offered too: last year's job is often the best template. */
+  closed: boolean;
+  sheet: TmRateSheet;
   updatedAt: string;
 }
 

@@ -1,7 +1,7 @@
 # PayApps
 
 Pay-application billing for specialty subcontractors: schedule of values, change orders, retainage,
-and an application-for-payment summary + continuation sheet as PDF and CSV. Not an AIA document.
+and an application-for-payment summary + continuation sheet as PDF, Excel (.xlsx, with live formulas) and CSV. Not an AIA document.
 
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) first; plans in [ROADMAP.md](ROADMAP.md); paid plans
 (dark until the owner sets the Paddle secrets) in [docs/BILLING.md](docs/BILLING.md); deploying in
@@ -14,6 +14,14 @@ pnpm db:migrate:local
 pnpm dev                      # http://localhost:5173
 pnpm typecheck && pnpm test:unit && pnpm test:worker && pnpm build
 ```
+
+## Installable app
+
+PayApps is a progressive web app: `public/manifest.webmanifest` and a service worker that the build
+generates (`src/client/pwa/service-worker.ts`, emitted as `dist/client/sw.js`) let it install to a phone or
+desktop and open with no signal. The worker caches only the static shell and the build's hashed files, never
+`/api/*`, `/pay/*` or `/ocr/*`, and is registered only in production builds (`vite dev` runs without it).
+To check it by hand: `pnpm build && pnpm preview`, open DevTools > Application > Service workers.
 
 ## Browser tests
 

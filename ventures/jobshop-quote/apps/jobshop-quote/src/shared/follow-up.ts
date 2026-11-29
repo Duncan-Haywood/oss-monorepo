@@ -26,9 +26,9 @@ export const MAX_FOLLOW_UPS_LISTED = 30;
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** A real calendar day in YYYY-MM-DD (2031-02-30 is not). */
+/** A real calendar day in YYYY-MM-DD (2031-02-30 is not), from 1900 on (0026 is a two-digit typo). */
 export function isShopDayString(s: string): boolean {
-  if (!DAY_RE.test(s)) return false;
+  if (!DAY_RE.test(s) || s < "1900") return false;
   const d = new Date(`${s}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }

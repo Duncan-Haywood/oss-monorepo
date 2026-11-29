@@ -156,6 +156,56 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-hardware-insertion",
+      label: "How to quote hardware insertion and kitting",
+      title: `How to quote hardware insertion and kitting · ${SITE_NAME}`,
+      description:
+        "Quote self-clinching nuts, studs and standoffs: hardware by the piece or the box, a loss allowance, one press pass per type, screw kits and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-wire-edm",
+      label: "How to quote wire EDM work",
+      title: `How to quote wire EDM work · ${SITE_NAME}`,
+      description:
+        "Quote wire EDM: cut length and area, area speed, skim passes, start holes, an unattended burn rate, heat treat and quantity breaks, worked through.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-waterjet-cutting",
+      label: "How to quote waterjet cutting",
+      title: `How to quote waterjet cutting · ${SITE_NAME}`,
+      description:
+        "Quote waterjet cutting: path and pierces, cut speed by edge quality, abrasive and wear parts per minute, plate share, secondary ops and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-plasma-cutting",
+      label: "How to quote plasma cutting",
+      title: `How to quote plasma cutting · ${SITE_NAME}`,
+      description:
+        "Quote CNC plasma cutting: path and pierces, holes slower than outsides, consumables per start and per minute, plate share, dross and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-5-axis-machining",
+      label: "How to quote 5-axis machining",
+      title: `How to quote 5-axis machining · ${SITE_NAME}`,
+      description:
+        "Quote 5-axis machining against 3-axis: setups per face, 3+2 in one clamping, dovetail stock, CAM programming and the quantity where the cheaper machine changes.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-cnc-turning",
       label: "How to quote CNC turning and lathe parts",
       title: `How to quote CNC turning and lathe parts · ${SITE_NAME}`,
@@ -231,6 +281,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to price a rush job in a machine shop · ${SITE_NAME}`,
       description:
         "Cost a rush or expedite order line by line: overtime rate, the bumped job's setup, same-day material, expedited finishing, and why a flat fee misprices it.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: "2026-11-28",
+    },
+    {
+      path: "/machine-shop-minimum-charge",
+      label: "How to set a minimum charge",
+      title: `Machine shop minimum charge: how to set one · ${SITE_NAME}`,
+      description:
+        "Material minimums, vendor lot charges and a line minimum: which sets the price of a 1-part order, and how to work out your minimum from per-order office time.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: "2026-11-28",

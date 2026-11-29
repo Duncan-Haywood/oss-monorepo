@@ -172,6 +172,117 @@ describe("readRateSheet", () => {
     });
   });
 
+  it("reads a finishing sheet's vendor names and supplier approval codes", () => {
+    const sheet = readRateSheet(
+      "finishing-ops",
+      parseCsv(
+        [
+          "Process,Per part,Lot charge,Vendor,Approval code,Vendor CAGE",
+          "Anodize Type II,3.00,150,Acme Plating,SP-0042,1ABC2",
+          "Passivate,0.50,75,yes,,",
+          "Deburr,0.40,,in-house,,",
+        ].join("\n"),
+      ),
+    );
+    expect(sheet.columns.map((c) => [c.header, c.field])).toEqual([
+      ["Process", "name"],
+      ["Per part", "perPartCents"],
+      ["Lot charge", "lotChargeCents"],
+      ["Vendor", "vendor"],
+      ["Approval code", "supplierCode"],
+    ]);
+    expect(sheet.ignored.map((i) => i.header)).toEqual(["Vendor CAGE"]);
+    expect(sheet.errors).toEqual([]);
+    // A yes/no in the Vendor column is the outside-service flag, as the column was read before.
+    expect(sheet.rows.map((r) => r.values)).toEqual([
+      {
+        name: "Anodize Type II",
+        perPartCents: 300,
+        lotChargeCents: 15_000,
+        vendor: "Acme Plating",
+        supplierCode: "SP-0042",
+      },
+      { name: "Passivate", perPartCents: 50, lotChargeCents: 7_500, outsideService: true },
+      { name: "Deburr", perPartCents: 40, outsideService: false },
+    ]);
+    const plan = planRateImport("finishing-ops", sheet.rows, []);
+    expect(plan.errors).toEqual([]);
+    expect(plan.rows[0]?.values).toMatchObject({
+      outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-0042",
+    });
+    expect(plan.rows[0]?.warnings).toEqual([
+      'vendor "Acme Plating" given, so saved as an outside service',
+    ]);
+    expect(plan.rows[2]?.values).toMatchObject({ outsideService: false, vendor: null });
+  });
+
+  it("tells vendor names, codes and the outside flag apart by header", () => {
+    const fields = (header: string) =>
+      readRateSheet("finishing-ops", parseCsv(`Finish,Per part,${header}\nAnodize,1,x\n`))
+        .columns.slice(2)
+        .map((c) => c.field);
+    expect(fields("Vendor")).toEqual(["vendor"]);
+    expect(fields("Supplier name")).toEqual(["vendor"]);
+    expect(fields("Outside vendor name")).toEqual(["vendor"]);
+    expect(fields("Outside vendor")).toEqual(["outsideService"]);
+    expect(fields("Outsourced?")).toEqual(["outsideService"]);
+    expect(fields("Supplier code")).toEqual(["supplierCode"]);
+    expect(fields("Vendor #")).toEqual(["supplierCode"]);
+    expect(fields("Special process supplier code")).toEqual(["supplierCode"]);
+    expect(fields("Customer approval no.")).toEqual(["supplierCode"]);
+    expect(fields("CAGE code")).toEqual([]);
+  });
+
+  it("keeps an explicit in-house mark over a vendor in the same row", () => {
+    const sheet = readRateSheet(
+      "finishing-ops",
+      parseCsv("Finish,Per part,Outside service,Vendor,Supplier code\nTumble,0.25,no,Bob,C-1\n"),
+    );
+    expect(sheet.rows[0]?.values).toEqual({
+      name: "Tumble",
+      perPartCents: 25,
+      outsideService: false,
+      vendor: "Bob",
+      supplierCode: "C-1",
+    });
+    const plan = planRateImport("finishing-ops", sheet.rows, []);
+    expect(plan.errors).toEqual([]);
+    expect(plan.rows[0]?.values).toMatchObject({
+      outsideService: false,
+      vendor: null,
+      supplierCode: null,
+    });
+    expect(plan.rows[0]?.warnings).toEqual([
+      "marked in-house, so its vendor and supplier code are not saved",
+    ]);
+  });
+
+  it("a vendor added to an outside service on the card is the one change", () => {
+    const card: FinishingOpDto[] = [
+      {
+        id: "fin_9",
+        name: "Zinc plate",
+        perPartCents: 80,
+        lotChargeCents: 9_500,
+        outsideService: true,
+        vendor: null,
+        supplierCode: null,
+        leadDays: 5,
+        active: true,
+      },
+    ];
+    const sheet = readRateSheet(
+      "finishing-ops",
+      parseCsv("Finish,Per part,Vendor,Supplier code\nzinc plate,0.80,Metro Plating,QA-17\n"),
+    );
+    const plan = planRateImport("finishing-ops", sheet.rows, card);
+    expect(plan.errors).toEqual([]);
+    expect(plan.rows[0]?.changes).toEqual(["Vendor", "Supplier code"]);
+    expect(plan.rows[0]?.warnings).toEqual([]);
+  });
+
   it("reads finishing vendors with in-house flags and lead times in weeks", () => {
     const sheet = readRateSheet(
       "finishing-ops",
@@ -559,6 +670,8 @@ describe("planRateImport", () => {
       perPartCents: 300,
       lotChargeCents: 15_000,
       outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-114",
       leadDays: 10,
       active: true,
     };
@@ -569,6 +682,8 @@ describe("planRateImport", () => {
     );
     expect(plan.rows[0]?.values).toMatchObject({
       outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-114",
       leadDays: 10,
       perPartCents: 350,
     });
@@ -687,6 +802,8 @@ describe("export for the round trip", () => {
       perPartCents: 350,
       lotChargeCents: 15_000,
       outsideService: true,
+      vendor: "Acme Plating, Inc.",
+      supplierCode: "SP-0042",
       leadDays: 7,
       active: true,
     },
@@ -696,6 +813,8 @@ describe("export for the round trip", () => {
       perPartCents: 25,
       lotChargeCents: 0,
       outsideService: false,
+      vendor: null,
+      supplierCode: null,
       leadDays: null,
       active: true,
     },

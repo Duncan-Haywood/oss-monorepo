@@ -1,5 +1,5 @@
 import { isFlatTaxRow, taxGroups, taxKey, taxPercentOf } from "./linenet.mjs";
-import { parseDecimal } from "./numbers.mjs";
+import { parseDecimal, roundHalfUpToCents } from "./numbers.mjs";
 
 // Offline mixed-rate tax-breakdown observations.
 // Arithmetic / document-shape only — not a tax-law determination.
@@ -48,11 +48,6 @@ export function breakdownTaxWithinTolerance(invoice) {
 // numbers.mjs: the same reading as the CLI (no 0x64, no 1e400).
 const parseNumber = parseDecimal;
 
-function roundHalfUpToCents(value) {
-  if (!Number.isFinite(value)) return null;
-  const sign = value < 0 ? -1 : 1;
-  return (sign * Math.round(Number((Math.abs(value) * 100).toPrecision(15)))) / 100;
-}
 
 function money(value) {
   const parsed = parseNumber(value);
@@ -154,7 +149,7 @@ function checkRows(rows, expected, withCategory, unattributed, tolerant) {
         findings.push(finding(
           "INV-038",
           `Tax breakdown row ${index + 1} tax amount does not equal taxable times the percentage.`,
-          `Set tax to ${expectedTax} or correct taxable and tax_percent.`,
+          `Set tax to ${expectedTax.toFixed(2)} or correct taxable and tax_percent.`,
           `${path}/tax`,
         ));
       }

@@ -3,12 +3,14 @@
   <url><loc>./index.html</loc></url>
   <url><loc>./how-to-fill-out-a-pay-application.html</loc></url>
   <url><loc>./es-como-llenar-una-solicitud-de-pago.html</loc></url>
+  <url><loc>./es-renuncia-de-gravamen-condicional-e-incondicional.html</loc></url>
   <url><loc>./retainage-explained.html</loc></url>
   <url><loc>./conditional-vs-unconditional-lien-waivers.html</loc></url>
   <url><loc>./change-orders-schedule-of-values.html</loc></url>
   <url><loc>./schedule-of-values-template.html</loc></url>
   <url><loc>./construction-invoice-template.html</loc></url>
   <url><loc>./change-order-template.html</loc></url>
+  <url><loc>./wip-schedule-template.html</loc></url>
   <url><loc>./retainage-in-quickbooks.html</loc></url>
   <url><loc>./gc-portal-billing.html</loc></url>
   <url><loc>./lien-waiver-forms-by-state.html</loc></url>
@@ -26,6 +28,7 @@
   <url><loc>./lien-waiver-log.html</loc></url>
   <url><loc>./lien-waiver-form.html</loc></url>
   <url><loc>./sworn-statement.html</loc></url>
+  <url><loc>./final-payment-affidavit.html</loc></url>
   <url><loc>./paid-short.html</loc></url>
   <url><loc>./pay-app-cash-forecast.html</loc></url>
   <url><loc>./stored-materials-billing.html</loc></url>
@@ -38,7 +41,12 @@
   <url><loc>./state-payment-bond-claims.html</loc></url>
   <url><loc>./california-preliminary-notice.html</loc></url>
   <url><loc>./arizona-preliminary-notice.html</loc></url>
+  <url><loc>./utah-preliminary-notice.html</loc></url>
+  <url><loc>./washington-notice-to-owner.html</loc></url>
+  <url><loc>./oregon-notice-of-right-to-lien.html</loc></url>
   <url><loc>./michigan-notice-of-furnishing.html</loc></url>
+  <url><loc>./ohio-notice-of-furnishing.html</loc></url>
+  <url><loc>./notice-of-intent-to-lien.html</loc></url>
   <url><loc>./florida-notice-to-owner.html</loc></url>
   <url><loc>./texas-lien-notice.html</loc></url>
   <url><loc>./certificate-of-insurance-for-subcontractors.html</loc></url>
@@ -68,4 +76,43 @@
   <url><loc>./glazing-contractor-billing.html</loc></url>
   <url><loc>./steel-contractor-billing.html</loc></url>
   <url><loc>./fire-protection-contractor-billing.html</loc></url>
+  <url><loc>./alabama-payment-bond-claims.html</loc></url>
+  <url><loc>./alaska-payment-bond-claims.html</loc></url>
+  <url><loc>./arizona-payment-bond-claims.html</loc></url>
+  <url><loc>./california-payment-bond-claims.html</loc></url>
+  <url><loc>./colorado-payment-bond-claims.html</loc></url>
+  <url><loc>./delaware-payment-bond-claims.html</loc></url>
+  <url><loc>./district-of-columbia-payment-bond-claims.html</loc></url>
+  <url><loc>./florida-payment-bond-claims.html</loc></url>
+  <url><loc>./hawaii-payment-bond-claims.html</loc></url>
+  <url><loc>./idaho-payment-bond-claims.html</loc></url>
+  <url><loc>./iowa-payment-bond-claims.html</loc></url>
+  <url><loc>./kansas-payment-bond-claims.html</loc></url>
+  <url><loc>./kentucky-public-job-lien-on-funds.html</loc></url>
+  <url><loc>./louisiana-payment-bond-claims.html</loc></url>
+  <url><loc>./maine-payment-bond-claims.html</loc></url>
+  <url><loc>./maryland-payment-bond-claims.html</loc></url>
+  <url><loc>./massachusetts-payment-bond-claims.html</loc></url>
+  <url><loc>./michigan-payment-bond-claims.html</loc></url>
+  <url><loc>./minnesota-payment-bond-claims.html</loc></url>
+  <url><loc>./missouri-payment-bond-claims.html</loc></url>
+  <url><loc>./montana-payment-bond-claims.html</loc></url>
+  <url><loc>./nebraska-payment-bond-claims.html</loc></url>
+  <url><loc>./nevada-payment-bond-claims.html</loc></url>
+  <url><loc>./new-jersey-payment-bond-claims.html</loc></url>
+  <url><loc>./new-york-payment-bond-claims.html</loc></url>
+  <url><loc>./north-carolina-payment-bond-claims.html</loc></url>
+  <url><loc>./north-dakota-payment-bond-claims.html</loc></url>
+  <url><loc>./ohio-payment-bond-claims.html</loc></url>
+  <url><loc>./oklahoma-payment-bond-claims.html</loc></url>
+  <url><loc>./oregon-payment-bond-claims.html</loc></url>
+  <url><loc>./pennsylvania-payment-bond-claims.html</loc></url>
+  <url><loc>./rhode-island-payment-bond-claims.html</loc></url>
+  <url><loc>./south-carolina-payment-bond-claims.html</loc></url>
+  <url><loc>./south-dakota-payment-bond-claims.html</loc></url>
+  <url><loc>./texas-payment-bond-claims.html</loc></url>
+  <url><loc>./utah-payment-bond-claims.html</loc></url>
+  <url><loc>./virginia-payment-bond-claims.html</loc></url>
+  <url><loc>./washington-payment-bond-claims.html</loc></url>
+  <url><loc>./wyoming-payment-bond-claims.html</loc></url>
 </urlset>

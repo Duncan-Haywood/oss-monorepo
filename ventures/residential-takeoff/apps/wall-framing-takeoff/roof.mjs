@@ -17,11 +17,16 @@ import { THICK, EPS, DEPTH, optimizeStock, formatLength, formatInches } from "./
 
 export const SHEET = { width: 48, length: 96 };
 
-/** Ice and water shield along the eaves, opt-in with `roofing.iceShield` = inches the membrane runs inside the exterior wall (code is commonly 24 in; cold climates only). Depth up the slope is (overhang + that) x slope factor; rolls cover `iceShieldRoll` sq ft (default 200, a 36 in x 66 ft roll) with `iceShieldWaste` (default 1.1) for the side laps. Rakes, valleys and penetrations are not counted. */
-function iceShield(g, eaveFeet, overhang, k) {
+/** Ice and water shield along the eaves, opt-in with `roofing.iceShield` = inches the membrane runs inside the exterior wall, measured level (code is commonly 24 in; cold climates only). Depth up the slope is (overhang + that) x slope factor. The membrane goes on in whole courses of `iceShieldWidth` (default 36 in) lapped `iceShieldLap` (default 3 in), so a depth one inch past a roll's width takes a second full course: `iceShieldCourses` courses along every eave, each course on a hip shortened at its `hipEnds` diagonal ends by the run it climbs and lapped 6 in over each hip. `iceShieldLaid` is the sq ft of membrane those courses use; rolls are that x `iceShieldWaste` (default 1.05, for end laps and roll remnants) / `iceShieldRoll` sq ft (default 200, a 36 in x 66-2/3 ft roll). Before 2026-11-29 rolls came from `iceShieldArea` (eave x depth) x 1.1, which ran 1 or 2 rolls short on all 32 test roofs of underlayment-bench.mjs. Rakes, valleys and penetrations are not counted. */
+function iceShield(g, eaveFeet, overhang, k, hipEnds = 0) {
   if (!(g.iceShield > 0)) return {};
   const depth = (overhang + g.iceShield) * k, iceShieldArea = eaveFeet * depth / 12;
-  return { iceShieldArea, iceShieldRolls: Math.ceil(iceShieldArea * (g.iceShieldWaste ?? 1.1) / (g.iceShieldRoll ?? 200) - 1e-9) };
+  const width = g.iceShieldWidth ?? 36, lap = Math.min(g.iceShieldLap ?? 3, width / 2);
+  const iceShieldCourses = depth <= width + 1e-9 ? 1 : 1 + Math.ceil((depth - width) / (width - lap) - 1e-9);
+  let inches = 0;
+  for (let i = 0; i < iceShieldCourses; i++) inches += Math.max(0, eaveFeet * 12 - hipEnds * (i * (width - lap)) / k) + hipEnds * 6;
+  const iceShieldLaid = inches * width / 144;
+  return { iceShieldArea, iceShieldCourses, iceShieldLaid, iceShieldRolls: Math.ceil(iceShieldLaid * (g.iceShieldWaste ?? 1.05) / (g.iceShieldRoll ?? 200) - 1e-9) };
 }
 
 /** @typedef {{ width: number, projection: number, pitch?: number, at?: number, side?: "left" | "right", valley?: string }} Wing */
@@ -34,7 +39,7 @@ function roofingNails(squares, g, ridgeFeet = 0, eaveFeet = 0) {
   return { nails, nailLb, nailBoxes: Math.ceil(nailLb / g.nailBoxLb - 1e-9), ...(capNails || starterNails ? { capNails, starterNails } : {}) };
 }
 
-/** @typedef {{ id?: string, shape?: "gable" | "hip", hip?: string, hipStarts?: boolean, crossBands?: boolean, wing?: Wing, wing2?: Wing, plateWidth?: number, maxNotchFraction?: number, width: number, length: number, pitch: number, overhang?: number, gableOverhang?: number, rafter?: string, spacing?: number, ridge?: string | null, ceilingJoist?: string, ceilingBearing?: number, collarTies?: boolean, valleyBacking?: boolean, collarDrop?: number, trusses?: { spacing?: number, price?: number }, sheet?: { length?: number, width?: number, price?: number, kerf?: number, edgeNailSpacing?: number, fieldNailSpacing?: number, clips?: boolean, clipPrice?: number, nailBox?: number }, roofing?: { capNailsPerFoot?: number, starterNailsPerFoot?: number, waste?: number, bundlesPerSquare?: number, underlaymentRoll?: number, ridgeBundleFeet?: number, starterBundleFeet?: number, dripEdgePiece?: number, nailsPerSquare?: number, nailsPerLb?: number, nailBoxLb?: number, iceShield?: number, iceShieldRoll?: number, iceShieldWaste?: number, valleyFeet?: number, valleyRollFeet?: number, valleyWaste?: number, underlaymentNailsPerSquare?: number, underlaymentNailBox?: number, dripEdgeNailSpacing?: number, dripEdgeNailBox?: number } }} Roof */
+/** @typedef {{ id?: string, shape?: "gable" | "hip", hip?: string, hipStarts?: boolean, crossBands?: boolean, wing?: Wing, wing2?: Wing, plateWidth?: number, maxNotchFraction?: number, width: number, length: number, pitch: number, overhang?: number, gableOverhang?: number, rafter?: string, spacing?: number, ridge?: string | null, ceilingJoist?: string, ceilingBearing?: number, collarTies?: boolean, valleyBacking?: boolean, collarDrop?: number, trusses?: { spacing?: number, price?: number }, sheet?: { length?: number, width?: number, price?: number, kerf?: number, edgeNailSpacing?: number, fieldNailSpacing?: number, clips?: boolean, clipPrice?: number, nailBox?: number }, roofing?: { capNailsPerFoot?: number, starterNailsPerFoot?: number, waste?: number, bundlesPerSquare?: number, underlaymentRoll?: number, ridgeBundleFeet?: number, starterBundleFeet?: number, dripEdgePiece?: number, nailsPerSquare?: number, nailsPerLb?: number, nailBoxLb?: number, iceShield?: number, iceShieldRoll?: number, iceShieldWaste?: number, iceShieldWidth?: number, iceShieldLap?: number, valleyFeet?: number, valleyRollFeet?: number, valleyWaste?: number, underlaymentNailsPerSquare?: number, underlaymentNailBox?: number, dripEdgeNailSpacing?: number, dripEdgeNailBox?: number } }} Roof */
 
 export function sampleRoof() {
   return { id: "Main roof", width: 336, length: 480, pitch: 4, overhang: 12, gableOverhang: 12, rafter: "2x8", spacing: 16, ridge: "2x10", ceilingJoist: "2x6", collarTies: true };
@@ -83,6 +88,8 @@ function roofingSettingErrors(r) {
   num(g, "iceShieldWaste", 1, 2, "Ice shield waste factor");
   num(g, "valleyWaste", 1, 2, "Valley flashing waste factor");
   num(g, "iceShield", 0, 240, "Ice shield width");
+  num(g, "iceShieldWidth", 6, 120, "Ice shield roll width");
+  num(g, "iceShieldLap", 0, 24, "Ice shield head lap");
   num(g, "valleyFeet", 0, 5000, "Valley feet");
   return e;
 }
@@ -409,7 +416,7 @@ function layoutHip(r, plan) {
     dripEdgePieces: Math.ceil(eaveFeet * 12 / g.dripEdgePiece - 1e-9),
     ridgeBundles: Math.ceil(ridgeFeet / g.ridgeBundleFeet - 1e-9),
     starterBundles: Math.ceil(eaveFeet / g.starterBundleFeet - 1e-9),
-    ...iceShield(g, eaveFeet, overhang, k),
+    ...iceShield(g, eaveFeet, overhang, k, 8),
     eaveFeet, rakeFeet: 0, ridgeFeet, hipFeet, assumptions: g,
   };
   if (rest > EPS) notes.push(`The top course of each plane is ${formatInches(rest)} wide, ripped from ${ripped} sheet${ripped === 1 ? "" : "s"}.`);
@@ -419,7 +426,7 @@ function layoutHip(r, plan) {
   notes.push("The hip offcuts not placed and the length offcuts are not reused, so the sheet count is an upper bound; end joints are not placed over rafters.");
   if (r.pitch < 4) notes.push("Under 4:12 most shingle makers need a low-slope underlayment and special installation; check the product's rules.");
   notes.push("Common, jack and hip sizes, spacing, the ridge, collar ties and ceiling joists are your inputs and are not checked against a span table or code; the hip's backing and side bevels, birdsmouth depth, hurricane ties and bracing are not in the takeoff. Jacks are measured to the hip's face (half its thickness off the run).");
-  notes.push("Shingle, felt, ridge and hip-cap quantities use the coverage in `roofing` (15% waste for a hip roof) and ignore vents, flashing and nails.");
+  notes.push("Shingle, felt, ridge and hip-cap quantities use the coverage in `roofing` (15% waste for a hip roof) and ignore vents and flashing; roofing nails use the typed rate in `roofing` (320 a square unless you set `nailsPerSquare`), not your shingle maker's nailing schedule.");
   return {
     ok: true, shape: "hip", id, width: W, length: L, pitch: r.pitch, overhang, gableOverhang: 0, spacing, rafterSize: size, hipSize,
     rafterLength: commonLen, hipLength: hipLen, slope, rise, centres, rafters, hips, jacks, ridges, ceilingJoists, collarTies, trusses: null, courses,
@@ -634,7 +641,7 @@ function layoutRoofCore(r, plan) {
   if (r.pitch < 4) notes.push("Under 4:12 most shingle makers need a low-slope underlayment and special installation; check the product's rules.");
   if (truss) notes.push(`${trusses.count} trusses of ${formatLength(r.width)} span at ${sp} o.c. are a purchased line from the truss maker's drawings; the rake overhang, the truss design and the bracing are theirs and the engineer's.`);
   else notes.push("Rafter size, spacing, the ridge, collar ties and ceiling joists are your inputs and are not checked against a span table or code; hurricane ties and bracing are not in the takeoff.");
-  notes.push("Shingle, felt, drip edge and ridge quantities use the coverage in `roofing` and ignore valleys, hips, vents, flashing and nails.");
+  notes.push("Shingle, felt, drip edge and ridge quantities use the coverage in `roofing` and ignore valleys, hips, vents and flashing; roofing nails use the typed rate in `roofing` (320 a square unless you set `nailsPerSquare`), not your shingle maker's nailing schedule.");
   const bm = truss ? null : birdsmouth(r.rafter ?? "2x8", r.pitch, r.plateWidth, r.maxNotchFraction);
   if (bm && !bm.ok) notes.push(`The birdsmouth on a ${bm.size} at ${r.pitch}:12 over a ${formatInches(bm.bearing)} plate is ${formatInches(bm.notch)} deep, ${(100 * bm.fraction).toFixed(0)}% of the rafter against your ${(100 * bm.maxFraction).toFixed(0)}% limit; the seat can bear at most ${formatInches(bm.maxBearing)}. Use a deeper rafter, a narrower seat with a raised heel, or trusses.`);
   const out = {
@@ -786,8 +793,9 @@ function addWing(base, r, plan, w) {
     valleyFlashingRolls: Math.ceil(valleyFeet * (g.valleyWaste ?? 1.1) / (g.valleyRollFeet ?? 50) - 1e-9),
     eaveFeet, rakeFeet, ridgeFeet, valleyFeet, assumptions: g,
   };
-  const notes = base.notes.filter((n) => !/ignore valleys, hips/.test(n) && !/^Wing sheathing counts/.test(n));
+  const notes = base.notes.filter((n) => !/ignore valleys, hips/.test(n) && !/^Shingle, felt, drip edge, ridge and valley/.test(n) && !/^Wing sheathing counts/.test(n));
   notes.push(...wingNotes);
+  notes.push("Shingle, felt, drip edge, ridge and valley flashing quantities use the coverage in `roofing` with the wing planes added, and ignore vents and other flashing; roofing nails use the typed rate in `roofing` (320 a square unless you set `nailsPerSquare`), not your shingle maker's nailing schedule.");
   notes.push(`${base.wing ? "Second cross wing" : "Cross wing"} ${formatLength(w.width)} wide, ${formatLength(P)} out from the main wall, centred ${formatLength(at)} along the ridge on the ${side} side: ${wingRafters.length} wing rafters, ${wingJacks.length + interrupted} valley jacks (${interrupted} of them main-roof rafters cut short at the valley), 2 ${valleySize} valleys of ${formatInches(valleyLen)}, a ${formatLength(P + e + rake)} wing ridge. The wing is ${wp}:12 against the main roof's ${r.pitch}:12, so its ridge meets the main roof ${formatLength(e)} inside the main wall.`);
   if (!w.valley) notes.push(`Valleys are ${valleySize}, as the rafters; a valley is normally one size deeper so the jacks bear on its face (set \`wing.valley\`).`);
   notes.push("Wing sheathing counts each course at its longer edge, and each main course is shortened by the width the wing covers at the course's top edge (the triangles beside the valleys stay whole), so the sheet count is a mild upper bound. Wing collar ties follow the main roof's rule (every other pair of wing commons); valley backing is framed only when `valleyBacking` is set (one board per valley, valley length and size, no bevel rip or lap), nor saddles, the main wall's extra header or the wing's own plates; valley flashing length is `roofing.valleyFeet`.");
@@ -832,7 +840,7 @@ export function roofText(l) {
   out.push(`  Roof sheathing: ${l.sheets.count} sheets of ${SHEET.width} x ${SHEET.length} in for ${l.sheets.area.toFixed(0)} sq ft (${(100 * l.sheets.waste).toFixed(1)}% offcut)${l.sheets.nails ? `, ${l.sheets.nails} nails` : ""}${l.sheets.clips ? `, ${l.sheets.clips} H-clips${l.sheets.clipCost != null ? ` (${l.sheets.clipCost.toFixed(2)})` : ""}` : ""}`);
   for (const c of l.courses) out.push(`    ${c.plane ? `${c.plane} planes, ` : ""}course at ${formatLength(c.y)} up the slope (${formatInches(c.width)} wide): ${c.pieces.map((p) => (p.offcut ? `[hip offcut ${formatInches(p.length)}${p.cutFrom ? `, cut down from ${formatInches(p.cutFrom)}` : ""}]` : formatInches(p.length))).join(" + ")}`);
   const g = l.roofing;
-  out.push(`  Roofing: ${g.squares.toFixed(1)} squares -> ${g.shingleBundles} bundles of shingles, ${g.underlaymentRolls} rolls of underlayment, ${g.dripEdgePieces} drip edge pieces, ${g.ridgeBundles} ridge cap and ${g.starterBundles} starter bundles, ${g.nailLb.toFixed(0)} lb of roofing nails (${g.nailBoxes} box${g.nailBoxes === 1 ? "" : "es"})${g.valleyFlashingRolls ? `, ${g.valleyFlashingRolls} valley flashing roll${g.valleyFlashingRolls === 1 ? "" : "s"} (${g.valleyFeet.toFixed(0)} ft)` : ""}${g.iceShieldRolls ? `, ${g.iceShieldRolls} roll${g.iceShieldRolls === 1 ? "" : "s"} of ice and water shield at the eaves (${g.iceShieldArea.toFixed(0)} sq ft)` : ""}`);
+  out.push(`  Roofing: ${g.squares.toFixed(1)} squares -> ${g.shingleBundles} bundles of shingles, ${g.underlaymentRolls} rolls of underlayment, ${g.dripEdgePieces} drip edge pieces, ${g.ridgeBundles} ridge cap and ${g.starterBundles} starter bundles, ${g.nailLb.toFixed(0)} lb of roofing nails (${g.nailBoxes} box${g.nailBoxes === 1 ? "" : "es"})${g.valleyFlashingRolls ? `, ${g.valleyFlashingRolls} valley flashing roll${g.valleyFlashingRolls === 1 ? "" : "s"} (${g.valleyFeet.toFixed(0)} ft)` : ""}${g.iceShieldRolls ? `, ${g.iceShieldRolls} roll${g.iceShieldRolls === 1 ? "" : "s"} of ice and water shield at the eaves (${g.iceShieldCourses} course${g.iceShieldCourses === 1 ? "" : "s"}, ${g.iceShieldLaid.toFixed(0)} sq ft laid)` : ""}`);
   for (const n of l.notes) out.push(`  - ${n}`);
   return out;
 }

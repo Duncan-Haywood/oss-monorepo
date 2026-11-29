@@ -36,6 +36,8 @@
 //   the last email drafted to the GC's PM from PayApps (change_orders.last_emailed_on) when it came
 //   after the date sent, so nobody chases twice in a week without knowing; with no date sent
 //   recorded and a request already drafted, it asks for the date sent instead (lastFollowUp).
+// - jointToSuppliers: of the money paid, the shares of joint checks endorsed over to a supplier
+//   (src/shared/payments.ts). Paid as far as the application goes; never cash the contractor kept.
 // - closedShort: applications paid short whose balance was closed (src/shared/payments.ts). The
 //   balance is neither paid nor outstanding: it is counted under its reason (backcharged, disputed,
 //   written off). A disputed balance gets a next step, since the contractor still claims it.
@@ -59,7 +61,12 @@ import { type LateInterestTerms, lateInterest, rateLabel } from "./late-interest
 import { type LienDeadline, lienDeadlineText, stateBondText } from "./lien-deadline";
 import { formatCents } from "./money";
 import type { ApplicationSummary, Totals } from "./payapp-math";
-import { expectedCents, type PaymentInput, paymentPosition } from "./payments";
+import {
+  expectedCents,
+  jointToSuppliersCents,
+  type PaymentInput,
+  paymentPosition,
+} from "./payments";
 import type { MillerTier, StateBondCheck } from "./public-jobs";
 import {
   type TxRetainageDates,
@@ -364,6 +371,8 @@ export interface CashReportProject {
   percentComplete: number; // 0..100, one decimal
   appliedCents: number;
   paidCents: number;
+  /** Of paidCents, joint-check shares endorsed over to suppliers (src/shared/payments.ts). */
+  jointToSuppliersCents: number;
   outstandingCents: number;
   outstanding: OutstandingApp[];
   payTermsDays: number | null;
@@ -432,6 +441,8 @@ export interface CashReport {
     contractSumToDateCents: number;
     appliedCents: number;
     paidCents: number;
+    /** Of paidCents, joint-check shares endorsed over to suppliers, across jobs. */
+    jointToSuppliersCents: number;
     outstandingCents: number;
     retainageHeldCents: number;
     /** Retainage held on jobs whose work is complete: money that should be billed now. */
@@ -754,11 +765,13 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
   const horizon = addDays(asOf, FORECAST_DAYS);
   let appliedCents = 0;
   let paidCents = 0;
+  let jointCents = 0;
   const outstanding: OutstandingApp[] = [];
   for (const a of sent) {
     appliedCents += a.summary.currentPaymentDueCents;
     const pos = positionOf(a);
     paidCents += pos.paidCents;
+    jointCents += jointToSuppliersCents(a.payments ?? []);
     if ((a.status === "submitted" || a.status === "certified") && pos.remainingCents > 0) {
       const ageDays = daysBetween(a.applicationDate, asOf);
       const dueOn = payDueOn(terms, basis, a, outerDays);
@@ -974,6 +987,7 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
         : 0,
     appliedCents,
     paidCents,
+    jointToSuppliersCents: jointCents,
     outstandingCents,
     outstanding,
     payTermsDays: terms,
@@ -1026,6 +1040,7 @@ export function cashReport(projects: CashReportProjectInput[], asOf: string): Ca
       contractSumToDateCents: sum((r) => r.contractSumToDateCents),
       appliedCents: sum((r) => r.appliedCents),
       paidCents: sum((r) => r.paidCents),
+      jointToSuppliersCents: sum((r) => r.jointToSuppliersCents),
       outstandingCents: sum((r) => r.outstandingCents),
       retainageHeldCents: sum((r) => r.retainageHeldCents),
       retainageOnCompleteJobsCents: sum((r) => (r.workComplete ? r.retainageHeldCents : 0)),

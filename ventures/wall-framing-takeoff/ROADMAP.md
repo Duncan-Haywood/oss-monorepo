@@ -354,7 +354,7 @@ Ticked items are on `main`.
 From [`2026-11-19-wall-framing-takeoff-r5.json`](../../portfolio/quality/audits/2026-11-19-wall-framing-takeoff-r5.json). The zero-flow water-supply branch it found is fixed (design flow never falls below the largest fixture a run feeds).
 
 - Two-face outlet cable holes: fixed 2026-11-28 (re-audit [`2026-11-28-wall-framing-takeoff-reaudit.json`](../../portfolio/quality/audits/2026-11-28-wall-framing-takeoff-reaudit.json)): a hand-counted interior-wall test now catches a dropped two-face multiplier.
-- Supply sizing: one velocity limit for hot and cold (copper hot water is usually held near 5 ft/s), and unknown segment keys such as `maxSize` are ignored without a message (re-audit 2026-11-28).
+- Supply sizing: one velocity limit for hot and cold (copper hot water is usually held near 5 ft/s). Still one limit per plan; since 2026-11-29 the page says so and tells you to size a hot branch as its own plan. Unknown keys (`maxSize`, a `minsize` typo) at plan, segment and fixture-type level are refused with the field list and a did-you-mean since 2026-11-29 (test in `supplysize.test.mjs`).
 - Jack geometry is guarded by two tests; a hand-checked jack/king assertion in the CLI layer would harden it.
 - No default header span table, even as a labelled example.
 - `layoutGable` still repeats `layoutWall`'s opening loop (engine.mjs is 1,718 lines).

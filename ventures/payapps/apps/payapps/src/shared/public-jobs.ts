@@ -5,33 +5,34 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-one states of
-//    STATE_BOND_RULES (stateBondClaim, at the end of this file) on the job page.
+//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-eight states
+//    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
+//    the job page. Kentucky is the exception: a lien on the funds the public body owes the
+//    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
 // 2. Retainage caps. Many states cap the retainage a public owner may hold. The job's rates are
-//    checked against the cap in the 25 states the public guide lists.
+//    checked against the cap in the 31 states the public guide lists.
 //
 // Sources. Miller Act rules ported from ventures/pay-app-guides/millerbond.mjs (40 U.S.C. 3131 and
 // 3133 read on govinfo.gov and law.cornell.edu on 2026-11-25; J.W. Bateson Co. v. United States,
 // 434 U.S. 586 (1978)). Retainage caps from the table in
-// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 23
-// states"), read on each legislature's own site on 2026-11-24, 2026-11-25 and 2026-11-28 (the last
-// seven rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
+// ventures/pay-app-guides/retainage-explained.html ("Retainage caps on public construction, 31
+// states"), read on each legislature's own site on 2026-11-24, 2026-11-25 and 2026-11-28 (the
+// 2026-11-28 rows' text kept in ventures/pay-app-guides/sources/retainage-caps.txt); that page says which
 // rows were re-read from the statute page itself. Statutes change and have exceptions not modeled
 // here: every result carries its citation and link, and the panel says it is not legal advice.
 //
 // Day counting (as the public calculator): 90 calendar days starting the day after the last day,
 // and a year as the same calendar date a year later (29 February to 28 February, the earlier
-// date). A date on a weekend moves back to the Friday before, the same safe side the lien deadline
-// takes. Pure functions, no I/O.
+// date). A date on a weekend or an observed federal holiday moves back to the business day before,
+// the same safe side the lien deadline takes. Pure functions, no I/O.
+
+import { actByOnOrBefore } from "./federal-holidays";
 
 // Small date helpers kept here (not imported from lien-deadline.ts, which imports this file).
 const DAY_MS = 86_400_000;
 const addDays = (iso: string, days: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
-function businessDayOnOrBefore(iso: string): string {
-  const d = new Date(`${iso}T00:00:00Z`).getUTCDay();
-  return d === 6 ? addDays(iso, -1) : d === 0 ? addDays(iso, -2) : iso;
-}
+const businessDayOnOrBefore = (iso: string) => actByOnOrBefore(iso).on;
 
 export const PUBLIC_OWNERS = ["federal", "state_local"] as const;
 export type PublicOwner = (typeof PUBLIC_OWNERS)[number];
@@ -58,13 +59,13 @@ export function addOneYear(iso: string): string {
 export interface MillerDates {
   /** Second tier (or tier not given): the 90-day notice to the prime, statute's date. Null for first tier. */
   noticeOn: string | null;
-  /** The notice date, or the Friday before it on a weekend. */
+  /** The notice date, or the business day before it on a weekend or federal holiday. */
   noticeDueOn: string | null;
   /** The first day a suit may be filed: day 91 (§ 3133(b)(1)). */
   suitFromOn: string;
   /** The one-year limit on the suit (§ 3133(b)(4)), statute's date. */
   suitByOn: string;
-  /** The suit limit, or the Friday before it on a weekend. */
+  /** The suit limit, or the business day before it on a weekend or federal holiday. */
   suitDueOn: string;
 }
 
@@ -130,6 +131,19 @@ export interface RetainageCap {
 }
 
 export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
+  AL: {
+    name: "Alabama",
+    citation: "Ala. Code \u00a7 39-2-12(c)",
+    url: "https://alison.legislature.state.al.us/code-of-alabama?section=39-2-12",
+    cap: "5% of the work done and materials stored, and none withheld once the job is 50% complete",
+    capBps: 500,
+    lowerBps: 0,
+    lowerWhen:
+      "once the job is 50% complete: no further retainage is withheld, and what was held stays until final completion and acceptance",
+    flowsDown: false,
+    notes:
+      "No retainage at all on Alabama Department of Transportation highway, bridge and road contracts. An escrow account or deposited securities may replace retainage where the contract allows (\u00a7 39-2-12(e)-(g)).",
+  },
   AZ: {
     name: "Arizona",
     citation: "A.R.S. § 34-221",
@@ -151,6 +165,16 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     flowsDown: true,
     notes:
       'A higher rate is allowed only if the project is first found "substantially complex" (at a public hearing for local agencies).',
+  },
+  CO: {
+    name: "Colorado",
+    citation: "C.R.S. \u00a7 24-91-103(1)(a)",
+    url: "https://leg.colorado.gov/sites/default/files/images/olls/crs2024-title-24.pdf",
+    cap: "5% (at least 95% of the value of completed work paid) on contracts over $150,000",
+    capBps: 500,
+    flowsDown: false,
+    notes:
+      "The statute covers a public entity's contracts over $150,000 for a highway, public building, public work or improvement; a smaller contract is not limited by it. The withheld percentage may be kept until the contract is completed and finally accepted, with final settlement within 60 days after that (\u00a7 24-91-103(1)(b)); the entity may release it earlier to a contractor or sub whose work is finally accepted, with the surety's written approval ((1)(c)).",
   },
   DE: {
     name: "Delaware",
@@ -217,6 +241,18 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     notes:
       "Roads, highways and bridges are outside the act (K.S.A. 16-1902), and its rights cannot be waived by contract (K.S.A. 16-1901). Remaining retainage on undisputed payments is released within 30 days after substantial completion.",
   },
+  LA: {
+    name: "Louisiana",
+    citation: "La. R.S. 38:2248(A)",
+    url: "https://legis.la.gov/legis/Law.aspx?d=94968",
+    cap: "10% of the contract price on projects under $500,000; 5% at $500,000 or more",
+    capBps: 1000,
+    lowerBps: 500,
+    lowerWhen: "on a project of $500,000 or more",
+    flowsDown: false,
+    notes:
+      "Held until 45 days after the formal acceptance is recorded, or a notice of default. The public entity may withhold no more than the value of the punch list, and completed punch list items are paid when the 45-day lien period ends (\u00a7 38:2248(B)); these rules cannot be waived and do not apply to the Department of Transportation and Development.",
+  },
   MA: {
     name: "Massachusetts",
     citation: "M.G.L. c. 30 § 39G",
@@ -228,6 +264,16 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     flowsDown: false,
     notes:
       "Private jobs: Acts of 2014, chapter 276, caps retainage at 5% of each progress payment.",
+  },
+  MD: {
+    name: "Maryland",
+    citation: "Md. Code, State Fin. & Proc. \u00a7 13-225(b), (c)",
+    url: "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsf&section=13-225&enactments=false",
+    cap: "5% of the total amount, on a State construction contract with 100% payment and performance security",
+    capBps: 500,
+    flowsDown: true,
+    notes:
+      "State procurement contracts for construction. The prime may not hold a higher percentage from a sub than the State holds from it, nor a sub from its own subs (\u00a7 13-225(c), (d)), though either may withhold more for a sub's poor performance. Retainage may go in an interest-bearing escrow account (\u00a7 15-108). A county or city job may follow local law.",
   },
   ME: {
     name: "Maine",
@@ -295,6 +341,19 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     flowsDown: false,
     notes:
       "At 95% complete the governing body may pay up to 95% of what it has retained; the rest is paid when the architect or engineer approves. Retained money may be invested for the contractor's benefit. An estimate unpaid more than 30 days after approval earns interest (\u00a7 48-01.2-14).",
+  },
+  NJ: {
+    name: "New Jersey",
+    citation: "N.J.S.A. 40A:11-16.3, 18A:18A-40.3",
+    url: "https://pub.njleg.gov/statutes/",
+    cap: "2% of each partial payment on a local contracting unit's contract over $100,000 (school boards: 5% without a performance bond, or once $500,000 or less is outstanding)",
+    capBps: 200,
+    exceptionBps: 500,
+    exception:
+      "only on a board of education contract where the contractor has no performance bond, or the outstanding balance is $500,000 or less (N.J.S.A. 18A:18A-40.3)",
+    flowsDown: false,
+    notes:
+      "Applies when the contractor agrees to withholding rather than depositing bonds instead (N.J.S.A. 40A:11-16.1, 18A:18A-40.2). The amount withheld goes in an interest-bearing account and is paid in full within 45 days of final acceptance (40A:11-16.3(b)). State agency contracts are not covered by these sections.",
   },
   NV: {
     name: "Nevada",
@@ -403,6 +462,16 @@ export const RETAINAGE_CAPS: Record<string, RetainageCap> = {
     notes:
       "A bond can replace cash retainage. Release 60 days after completion, subject to claims and tax liens.",
   },
+  WY: {
+    name: "Wyoming",
+    citation: "W.S. 16-6-702(b)",
+    url: "https://wyoleg.gov/statutes/compress/title16.pdf",
+    cap: "5% of the calculated value of any work completed",
+    capBps: 500,
+    flowsDown: false,
+    notes:
+      "Held in an account in the contractor's name assigned to the public entity, and due on the 41st day after the substantial completion notice is first published and posted (W.S. 16-6-116(a)(iii)). With satisfactory progress the entity may pay out of it early on the contractor's written request and the surety's written approval. Federally funded contracts with other retention rules are excluded (W.S. 16-6-706).",
+  },
 };
 
 export const RETAINAGE_CAP_STATES = Object.keys(RETAINAGE_CAPS).sort();
@@ -471,7 +540,8 @@ export function retainageCapCheck(
 // ventures/pay-app-guides/sources/state-bond-claims.txt). Only the dates a statute states in
 // days, months or years from a day PayApps knows (the last day of labor or material, or the day
 // the public body accepted the work) are dated; the rest are listed with the day they wait for.
-// A date on a weekend moves back to the Friday before (the safe side); holidays are not modeled.
+// A date on a weekend or an observed federal holiday moves back to the business day before (the safe
+// side); state-only holidays are not modeled.
 
 /** One step of a state bond claim. */
 export interface BondClaimStep {
@@ -484,7 +554,7 @@ export interface BondClaimStep {
   rule: string;
   /** The statute's date, or null when it waits on a day not entered (see waitsFor). */
   statutoryOn: string | null;
-  /** statutoryOn, or the Friday before it on a weekend. */
+  /** statutoryOn, or the business day before it on a weekend or federal holiday. */
   dueOn: string | null;
   /** The day the date is counted from, when it is not entered or not knowable here. */
   waitsFor: string | null;
@@ -498,11 +568,37 @@ export interface StateBondRule {
   /** Read on the legislature's own site. */
   checkedOn: string;
   notes: string[];
+  /**
+   * The statute's own words when it reaches claimants at any tier below a subcontractor
+   * (Oklahoma's "regardless of tier"), so the remote-tier caution is replaced by them.
+   */
+  anyTier?: string;
+  /**
+   * The statute's own words when it limits claimants below a subcontractor more narrowly than the
+   * generic caution says (Massachusetts reaches only those in contract with the GC's own sub).
+   */
+  remoteTier?: string;
+  /**
+   * What the remedy is called when it is not a claim on the bond (Kentucky's lien on the funds the
+   * public body owes the contractor, KRS 376.210): heads the panel and the reminders.
+   */
+  remedy?: string;
+  /** Replaces "There is no lien on public work, so the bond is the security" in the reminder. */
+  security?: string;
 }
 
 interface BondDays {
   lastOn: string | null;
   acceptedOn: string | null;
+  /** The day a notice of completion, acceptance or cessation was recorded (California, § 9356(a)). */
+  recordedOn: string | null;
+  /**
+   * California: the contractor says none was recorded and the 15 days after completion in which one
+   * may be (§ 9204(a)) have passed, so the § 9356(b) and § 9560(b) periods (90 and 75 days) apply.
+   */
+  noneRecorded?: boolean;
+  /** The day the lien statement was filed with the county clerk (Kentucky, KRS 376.230). */
+  filedOn: string | null;
 }
 
 /** The 15th day of the nth month after the month of `iso` (Texas Gov't Code ch. 2253). */
@@ -535,6 +631,64 @@ function step(
 const days = (n: number) => (iso: string) => addDays(iso, n);
 
 export const STATE_BOND_RULES: Record<string, StateBondRule> = {
+  DC: {
+    name: "District of Columbia",
+    law: "D.C. Code §§ 2-201.01 to 2-201.03",
+    url: "https://code.dccouncil.gov/us/dc/council/code/sections/2-201.02",
+    checkedOn: "2026-11-28",
+    notes: [
+      "A suit may be brought once you are unpaid 90 days after your last day (§ 2-201.02(a)).",
+      "The notice goes by registered mail to the contractor at any place it keeps an office or does business, or its residence, or is served as the U.S. Marshal serves a summons, and states with substantial accuracy the amount claimed and who you worked for (§ 2-201.02(a)).",
+      "The suit is brought in the name of the District of Columbia for your use, in the Superior Court, within one year after your last day (§ 2-201.02(b)).",
+      "Payment bonds are required on District public works contracts over $25,000 and cover one-half of a contract up to $1,000,000, 40% up to $5,000,000 and $2,500,000 above that (§ 2-201.01(a)), and the Mayor may waive them (§ 2-201.01(b)): ask for the bond. A claimant who says it was not paid gets a certified copy of the bond and contract (§ 2-201.03).",
+    ],
+  },
+  OK: {
+    name: "Oklahoma",
+    law: "61 O.S. §§ 1, 2",
+    url: "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=85198",
+    checkedOn: "2026-11-28",
+    anyTier:
+      'Oklahoma\'s notice reaches anyone in contract with a subcontractor "regardless of tier" (61 O.S. § 2(B)(1)), so the bond covers you if you give it.',
+    notes: [
+      "A claimant in contract with a subcontractor, at any tier, gives written notice to the contractor and the surety within 90 days after its last day, by registered or certified mail to the contractor at any place it keeps an office or does business, with a copy to the surety, stating with substantial accuracy the amount claimed and who you worked for (61 O.S. § 2(B)(1)).",
+      "The suit limit is one year from your last day, or two years if you filed a claim within that first year (61 O.S. § 2(A)). PayApps dates both; the second applies only once a claim is filed.",
+      "The bond is filed with the public body that let the contract, which gives a copy to anyone claiming under it (61 O.S. § 2(A)). Bonds are required on contracts over $100,000 (61 O.S. § 1(A)).",
+      "On an at-risk construction management contract, only those in direct contract with the party that furnished the bond may claim on it (61 O.S. § 2(B)(2)).",
+    ],
+  },
+  KY: {
+    name: "Kentucky",
+    law: "KRS 376.195 to 376.260",
+    url: "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35308",
+    checkedOn: "2026-11-28",
+    remedy: "lien on public funds",
+    security:
+      "Kentucky gives a lien on the funds the public body owes the contractor (KRS 376.210(1)), and it reaches only the balance still unpaid when the attested copy is delivered (§ 376.210(3)), so file and deliver early: send it by a method with proof of delivery (certified mail, return receipt) and ask a construction attorney if payment is not certain.",
+    notes: [
+      "Kentucky is different: on state, county and city work you get a lien on the funds the public body owes the contractor, not on the property and not, under these sections, a bond claim (KRS 376.210(1)). It attaches only to the balance unpaid from the day the clerk's attested copy is delivered to the public body (§ 376.210(3)), so file and deliver as early as you can.",
+      "The statement is due, whichever is later, within 60 days after the last day of the month you last furnished or by the date of substantial completion (§ 376.230(1)). PayApps dates the 60 days, which is never later than the real deadline. File it, verified by affidavit, in the county clerk's office of the county where the public owner's seat of government is (§ 376.230(2)), stating the amount due, your last day and the name of the improvement.",
+      "Then deliver an attested copy to the public body and file with it a signed copy of your letter to the contractor, with the post office receipt showing you sent the contractor an attested copy by certified mail, return receipt requested, or by registered mail (§ 376.240). The public body withholds the amount from the contractor's payments (§ 376.250(1)).",
+      "If the contractor does not file a written protest with the public body within 30 days of the delivery, the public body pays you the amount withheld. If it does, the public body mails you notice of the protest, and the lien is released unless you sue and have the summons served on the public body within 30 days after that notice is mailed (§ 376.250(2)-(4)).",
+      "Otherwise the suit must begin within six months from filing the statement with the clerk (§ 376.260(1)), in the Circuit Court of the county where the improvement is, or of the main campus's county for a public university (§ 376.250(5)). The six months count from the day the statement is filed in the clerk's office, so keep the clerk's file-stamped copy.",
+      "Claiming more than is actually due makes you liable for the damage, court costs and attorney's fees included (§ 376.220(3)). A statement that you expect to furnish, filed before you start, makes the lien relate back to that filing (§ 376.210(2)).",
+      "Construction contracts over $100,000 also need a payment bond (KRS 45A.190(2)(b) for the state, 45A.435(1)(b) for local agencies), but those sections set no notice or suit dates for a claim on it: read the bond. The purchasing agency gives you a certified copy for a reasonable fee (KRS 45A.195(2), 45A.440(2)).",
+    ],
+  },
+  AL: {
+    name: "Alabama",
+    law: "Ala. Code \u00a7 39-1-1",
+    url: "https://alison.legislature.state.al.us/code-of-alabama?section=39-1-1",
+    checkedOn: "2026-11-28",
+    anyTier:
+      'Alabama\'s bond covers "any person that has furnished labor, materials, or supplies for or in the prosecution of a public work" (§ 39-1-1(b)), with no tier named, so the steps above apply to you; whether a court reaches a supplier far down the chain is a question for a construction attorney.',
+    notes: [
+      "Alabama asks no notice to the contractor from anyone. The one notice is to the surety, of the amount claimed and the nature of the claim; registered or certified mail to any of its offices is enough, and the suit may not be filed until 45 days after it (\u00a7 39-1-1(b)). Send it as soon as payment is clearly late.",
+      "If the surety or contractor does not pay in full within 45 days of the mailing, you may also recover a reasonable attorney fee and interest from the date of the notice (\u00a7 39-1-1(b)).",
+      "The suit limit runs from the final settlement of the contract, a day PayApps does not know. After completion the contractor must publish a notice of completion for at least three weeks (a county newspaper, its website, or the awarding authority's notice website), and final settlement cannot come until 30 days after that notice ends (\u00a7 39-1-1(f)): watch for it, and ask the awarding authority for the settlement date.",
+      "The payment bond is required on contracts of $100,000 or more (\u00a7 39-1-1(e)). On written application saying you supplied work and were not paid, the authority gives you a certified copy of the bond and contract (\u00a7 39-1-1(c)).",
+    ],
+  },
   AK: {
     name: "Alaska",
     law: "AS 36.25.010, 36.25.020",
@@ -543,7 +697,7 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     notes: [
       "A suit may be brought once you are unpaid 90 days after your last day (AS 36.25.020(a)).",
       "The notice goes by registered mail to the contractor's office, place of business or residence (or is served as a summons may be), and states with substantial accuracy the amount claimed and who you worked for (AS 36.25.020(b)).",
-      "The suit limit is one year after the date of final settlement of the contract (AS 36.25.020(c)), a day PayApps does not know: ask the public body for it. The suit is brought in the name of the state or political subdivision for your use, and is subject to the contractor registration rule of AS 08.18.151.",
+      "The suit limit is one year after the date of final settlement of the contract (AS 36.25.020(c)), a day PayApps does not know: ask the public body for it. The suit is brought in the name of the state or political subdivision for your use, and if your work needs a contractor registration, you must allege and prove you were registered when you contracted (AS 08.18.151).",
       "Payment bonds are required on contracts over $100,000 and cover one-half of a contract up to $1,000,000, 40% up to $5,000,000 and $2,500,000 above that (AS 36.25.010(a)(2)): on a large job the bond may not cover every claim. A municipality may exempt some contractors on projects up to $400,000 (AS 36.25.025).",
     ],
   },
@@ -551,11 +705,26 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     name: "Arizona",
     law: "A.R.S. § 34-223",
     url: "https://www.azleg.gov/ars/34/00223.htm",
-    checkedOn: "2026-11-27",
+    checkedOn: "2026-11-28",
     notes: [
       "A suit may be brought once you are unpaid 90 days after your last day (§ 34-223(A)).",
       "The 90-day notice may go by any means with written third-party verification of delivery, to the contractor's office, place of business or residence, and states the amount claimed and who you worked for.",
       "The contracting body must give a certified copy of the bond and contract on written request (§ 34-223(C)).",
+      "The preliminary twenty-day notice is due within 20 days after you first furnish to the jobsite. A later one is still worth giving: it covers what you furnished in the 20 days before it was served and everything after (§ 33-992.01(C), (E), which § 34-223(A)(1) applies). It may go by first class mail with a certificate of mailing, or registered or certified mail, and is served when mailed (§ 33-992.01(F)). It describes the work and its estimated total price, names you and whoever hired you, and identifies the jobsite (§ 33-992.01(C)(1)-(4)).",
+    ],
+  },
+  CA: {
+    name: "California",
+    law: "Cal. Civ. Code §§ 9100-9566",
+    url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=9558",
+    checkedOn: "2026-11-28",
+    notes: [
+      "Until you enter the day a notice of completion, acceptance or cessation was recorded, every date here counts from acceptance as if the public body recorded one that same day, the earliest the deadlines can fall. It may be recorded up to 15 days after completion (\u00a7 9204); once it is, the stop payment notice is due 30 days after the recording (\u00a7 9356(a)) and the two suits and the late bond notice move with it, so enter the recording date and PayApps counts from it. If none is ever recorded, the stop payment notice runs to 90 days after completion (\u00a7 9356(b)) and the late bond notice to 75 days (\u00a7 9560(b)); PayApps keeps the earlier dates unless you mark that none was recorded, and even then only once the 15 days in which one may be recorded have passed. Ask the public body, or the county recorder, whether and when one was recorded.",
+      "Completion is the earlier of acceptance and 60 days in a row with no labor on the whole project (§ 9200; the 60 days do not apply to State Contract Act contracts). If work stopped for 60 days before acceptance, the dates run from then.",
+      "The stop payment notice is signed and verified, states the amount due for work through its date (§ 9352), and goes to the public body's disbursing officer, or for a state contract to the director of the department that awarded it (§ 9354). Pay the public body $10 with it and it must tell you the deadline to sue (§ 9362).",
+      "A claimant who missed the preliminary notice can still claim on the bond with written notice to the surety and the bond principal within 15 days after a notice of completion is recorded, or 75 days after completion if none is (\u00a7 9560(b), (c)). For a claimant without a direct contract with the prime, subdivision (c) does not apply once every progress payment not disputed in good faith has been made to the sub you supplied, or that sub was terminated with those payments made (\u00a7 9560(d)): give the preliminary notice on time rather than count on it.",
+      "A payment bond is required on a public works contract over $25,000 (§ 9550(a)); § 9550 does not cover a state entity's contract, which Public Contract Code § 7103 bonds. A direct contractor (the prime) has no stop payment notice or bond claim (§ 9100(b)). The prevailing party in a bond suit gets a reasonable attorney's fee (§ 9564(c)).",
+      "Read from california.public.law, which republishes the official text, since the official site (leginfo.legislature.ca.gov) could not be reached on the day it was read.",
     ],
   },
   CO: {
@@ -574,11 +743,11 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     name: "Florida",
     law: "Fla. Stat. § 255.05",
     url: "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299/0255/Sections/0255.05.html",
-    checkedOn: "2026-11-27",
+    checkedOn: "2026-11-28",
     notes: [
       "Laborers are exempt from the notice to contractor. Notices are served as § 713.18 provides.",
       "A notice of nonpayment that includes retainage must say how much of the claim is retainage, and a willfully exaggerated one forfeits the claim.",
-      "A suit for retainage has the same one-year limit but may not be brought until the conditions in § 255.05(10) are met (for example, the public entity paid the retainage to the contractor and the time to pass it on ran out).",
+      "A suit for retainage has the same one-year limit but may not be brought until one of four conditions is met: the public entity paid your retainage to the contractor and the time to pass it on (§ 218.735 or § 255.073(3)) ran out; you finished your work and 70 days have passed since the contractor sent its final payment request; 160 days have passed since substantial completion (or beneficial occupancy, if the contract does not define it); or the contractor did not answer, within 10 days, your written question on any of those. If none is met in time, the one year runs on until 120 days after one is (§ 255.05(10)).",
       "The contractor can shorten the time to sue to 60 days by recording and serving a notice of contest of your claim (§ 255.05(2)(a)1).",
     ],
   },
@@ -599,7 +768,7 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     url: "https://www.legis.iowa.gov/docs/code/573.pdf",
     checkedOn: "2026-11-28",
     notes: [
-      "The claim is against the retained fund and the bond together: file an itemized, sworn, written statement with the officer, board or commission that let the contract (a county highway job: the county auditor, § 573.8). A claim filed after the 30 days still counts while the public body has not paid the full contract price and no action is pending (§ 573.10(2)).",
+      "The claim is against the retained fund and the bond together: file an itemized, sworn, written statement with the officer, board or commission that let the contract (a county highway job: the county auditor; a farm-to-market highway job paid from farm-to-market funds: the auditor of the state department of transportation, § 573.8(1)). A claim filed after the 30 days still counts while the public body has not paid the full contract price and no action is pending (§ 573.10(2)).",
       "The action is brought in equity in the county of the improvement, not before 30 days after completion and final acceptance (§ 573.16(1)). If the contractor serves you a written demand to sue, sue within 30 days or the funds are released (§ 573.16(2)).",
       "Where the public body releases retained funds at 95% completion, the same 30 and 60 days count from the day 95% of the contract was completed instead (§ 573.15A). Ask the public body which it used.",
       "A supplier furnishing only materials to a subcontractor who furnishes only materials has no claim (§ 573.7(2)). The start-of-work notice does not apply to highway, bridge or culvert projects (§ 573.15(2)).",
@@ -613,7 +782,7 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     notes: [
       "Louisiana counts from the recordation of the public body's acceptance of the work (or of its notice of the contractor's default) in the parish mortgage records, not from your last day. Enter the day the acceptance was recorded as the acceptance date; the parish clerk of court can confirm it.",
       "The sworn statement is both filed with the public body and recorded with the recorder of mortgages of the parish where the work is (§ 38:2242(B)); a claimant who skipped it has no action on the bond (§ 38:2247(A)). The notice to the contractor goes by registered or certified mail to any office it keeps in Louisiana.",
-      "A material supplier has a second route: a notice of nonpayment to the general contractor, the surety and the owner no sooner than 45 days after delivery, then a payment notice once unpaid 90 days after delivery; the surety pays within ten days (§ 38:2247(B), (C)). A supplier to a sub on a recorded contract also sends notice of nonpayment within 75 days from the last day of the month of delivery to keep its privilege (§ 38:2242(F)).",
+      "A material supplier has a second route: a notice of nonpayment to the general contractor, the surety and the owner no sooner than 45 days after delivery, then a payment notice once unpaid 90 days after delivery; the surety pays within ten days (§ 38:2247(B), (C)). A supplier to a sub on a recorded contract also sends notice of nonpayment to the general contractor and the owner by certified mail within 75 days from the last day of the month of delivery, or by the end of the statutory lien period if that comes first, to keep its privilege (§ 38:2242(F)).",
       "A claimant who recovers the full sworn claim after amicable demand and 30 days unpaid is allowed 10% attorney's fees (§ 38:2246). The payment bond is required on contracts over $25,000 per project, for at least half the contract price (§ 38:2241(A)(2)).",
     ],
   },
@@ -621,12 +790,14 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     name: "Massachusetts",
     law: "Mass. Gen. Laws ch. 149, § 29",
     url: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section29",
-    checkedOn: "2026-11-27",
+    checkedOn: "2026-11-28",
+    remoteTier:
+      "Massachusetts gives the 65-day notice route only to a claimant \"having a contractual relationship with a subcontractor performing labor or both performing labor and furnishing materials pursuant to a contract with the general contractor\" (ch. 149, § 29). Read on its face, that stops at the GC's own sub's subs and suppliers: if you contracted further down the chain, the bond may not reach you, and a construction attorney can say.",
     notes: [
       "The claim is enforced by a petition in equity in the superior court. A claimant in contract with the prime may file once unpaid 65 days after the amount was due; no decree is entered before the 70th day after your last day (§ 29, second and fifth paragraphs).",
       "The 65-day notice goes by registered or certified mail to the contractor's office, place of business or residence, or as civil process may be served, and states the amount claimed and who you worked for.",
       "Specially fabricated material is covered only if the sub's supplier tells the contractor of the order and its amount within 20 days after the written final approval to use it.",
-      "The bond is required on public works contracts over $25,000. A decree for a claimant includes reasonable legal fees.",
+      "The bond is required on public works contracts over $25,000 and must be for at least one-half of the contract price, so if it is only half, on a troubled job it may not cover every claim. A decree for a claimant includes reasonable legal fees, based on the time spent and the results (§ 29, first and fifth paragraphs).",
     ],
   },
   MD: {
@@ -681,7 +852,7 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     url: "https://www.revisor.mn.gov/statutes/cite/574.31",
     checkedOn: "2026-11-27",
     notes: [
-      "Everyone furnishing labor and materials gives the notice, first-tier subs included, personally or by certified mail to the surety and the contractor at the addresses stated in the bond. The statute sets out a sworn form for it (§ 574.31, subd. 2(a)).",
+      "Everyone furnishing labor and materials gives the notice, first-tier subs included, personally or by certified mail to the surety and the contractor at the addresses stated in the bond. The notice specifies the nature and amount of the claim, and a notice substantially in the form the statute gives is sufficient (§ 574.31, subd. 2(a)).",
       "If the contractor's bond fails to state both its and the surety's addresses (§ 574.28), no notice is needed (subd. 2(b)).",
       "The one-year suit limit can be extended by a written stipulation with the surety, or by a certified-mail notice to the surety 90 days before the limit that it does not object to within 30 days (subd. 2(d)).",
     ],
@@ -697,13 +868,39 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
       "Payment bonds are required on public work contracts over $100,000, other than the highway contracts of NRS chapter 408 (NRS 339.025).",
     ],
   },
+  NJ: {
+    name: "New Jersey",
+    law: "N.J.S.A. 2A:44-143 to 2A:44-148",
+    url: "https://pub.njleg.gov/statutes/",
+    checkedOn: "2026-11-28",
+    notes: [
+      "If you have no direct contract with the prime, give the prime written notice that you are a beneficiary of the bond before you start any work, by certified mail or another way that gives proof of delivery. Late notice is not fatal, but your bond rights run only from the day it is given (\u00a7 2A:44-145, first paragraph).",
+      "The bond covers subcontractors and suppliers in contract with the prime and those in contract with a first-tier subcontractor; a claimant further down is not a beneficiary (\u00a7 2A:44-143(a)(1)).",
+      "The statement of the amount due goes to the sureties on the bond, and the suit clock needs it sent to the contractor too: no suit until 90 days after both have it, and in no event later than one year from your last day (\u00a7\u00a7 2A:44-145, 2A:44-146). Send it early enough that the 90 days end well before the year does.",
+      "The public body may waive the bond on contracts up to $200,000 (the State's building division) or $100,000 (a county, municipality or school district), or set it below 100% (\u00a7 2A:44-143(a)(2), (3)): ask the public body for the bond before you rely on it.",
+      "Money the State, a county, a municipality or a school district pays the contractor on a public improvement is a trust fund until labor and material claims on that contract are paid (\u00a7 2A:44-148).",
+    ],
+  },
+  PA: {
+    name: "Pennsylvania",
+    law: "Public Works Contractors' Bond Law of 1967 (Act 385) \u00a7 4; 62 Pa.C.S. \u00a7 903(d); 42 Pa.C.S. \u00a7 5523(3)",
+    url: "https://www.palegis.us/statutes/unconsolidated/law-information?sessYr=1967&sessInd=0&actNum=385",
+    checkedOn: "2026-11-28",
+    notes: [
+      "Two statutes: a Commonwealth agency's job is under the Procurement Code, 62 Pa.C.S. \u00a7 903 (bonds on contracts over $100,000, adjusted yearly), and a county, city, borough, township, school district or authority's job under the Public Works Contractors' Bond Law of 1967 (bonds on contracts over $10,000 for most local bodies, \u00a7 3.1). The claim steps are the same.",
+      "Anyone may sue once unpaid 90 days after your last day (Act 385 \u00a7 4(a); \u00a7 903(d)(1)).",
+      "The 90-day notice states with substantial accuracy the amount claimed and who you worked for. Under Act 385 it goes by registered or certified mail to the contractor's office, under \u00a7 903 by registered mail; either may instead be served the way a summons is.",
+      "The one-year limit on actions on a payment bond (42 Pa.C.S. \u00a7 5523(3)) does not say which day it counts from, so PayApps does not date it. On the safe side, file within one year of your last day, and ask a construction attorney which day the courts use.",
+      "On an affidavit that you furnished work and were not fully paid, the contracting body gives you a certified copy of the bond and the contract for its copying cost (Act 385 \u00a7 6).",
+    ],
+  },
   OR: {
     name: "Oregon",
     law: "ORS 279C.600-279C.610",
     url: "https://www.oregonlegislature.gov/bills_laws/ors/ors279C.html",
     checkedOn: "2026-11-27",
     notes: [
-      "Everyone gives the notice of claim, first-tier subs included, to the contractor and the contracting agency, by registered or certified mail or by hand, in the form ORS 279C.605(3) sets out, signed.",
+      "Everyone gives the notice of claim, first-tier subs included, to the contractor and the contracting agency, by registered or certified mail or by hand, in the form ORS 279C.605(3) sets out.",
       "A claim for an employee benefit fund contribution has 200 days instead of 180 (ORS 279C.605(2)).",
     ],
   },
@@ -782,7 +979,7 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     notes: [
       "The statute asks for no notice before suit; the one limit is six months from completion of the public improvement, a day PayApps does not know. Ask the public body when the project was complete, and do not wait for acceptance.",
       "The bond is required on contracts over $100,000 and is filed with the clerk of the district court of the county where the work is (K.S.A. 60-1111(a), (b)): ask the clerk for a copy.",
-      "A state contract secured by a certificate of deposit instead of a bond takes a claim with the director of purchases under K.S.A. 60-1112 (K.S.A. 60-1111(c)).",
+      "A state contract secured by a certificate of deposit instead of a bond takes a claim with the director of purchases (K.S.A. 60-1111(c)), who holds the certificate at least six months after final acceptance and may pay a claim the contractor does not dispute; a disputed one goes to the district court of the county of the work (K.S.A. 60-1112(b), (c)(2)).",
     ],
   },
   NE: {
@@ -827,7 +1024,7 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     notes: [
       "A suit may be brought once you are unpaid 90 days after your last day (§ 48-01.2-11).",
       "The notice goes by registered mail to the contractor's office, place of business or residence, and states the amount claimed and who you worked for (§ 48-01.2-11).",
-      "Bonds are required on public improvements over $250,000 (§ 48-01.2-10). The governing body gives a certified copy of the bond and contract to a claimant who files an affidavit of nonpayment (§ 48-01.2-11).",
+      "Bonds are required on public improvements over $250,000, and the bond also covers interest at the § 13-01-14 rate on bills and claims not paid within 90 days (§ 48-01.2-10(1)). The governing body gives a certified copy of the bond and contract to a claimant who files an affidavit of nonpayment (§ 48-01.2-11).",
     ],
   },
   SC: {
@@ -868,11 +1065,11 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     name: "Washington",
     law: "RCW 39.08.030, 39.08.065",
     url: "https://app.leg.wa.gov/rcw/default.aspx?cite=39.08.030",
-    checkedOn: "2026-11-27",
+    checkedOn: "2026-11-28",
     notes: [
-      "The notice is filed with the public body, not the contractor, in the form RCW 39.08.030 sets out, and becomes a public record.",
-      "Attorney fees are not allowed in a suit brought before 30 days after the notice is filed.",
-      "This section states no suit deadline; read the bond and ask a construction attorney.",
+      "The notice is filed with the public body, not the contractor, in the form RCW 39.08.030(1) sets out (the public body, your name, the amount, the principal and surety, and the work), signed by you, and becomes a public record (RCW 39.08.030(1)(b)).",
+      "The court adds reasonable attorneys' fees for a claimant who recovers, but not in a suit brought before 30 days after the notice is filed (RCW 39.08.030(1)(b)).",
+      "RCW 39.08.030 states no suit deadline; read the bond and ask a construction attorney.",
     ],
   },
   WY: {
@@ -880,12 +1077,27 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     law: "W.S. 16-6-112 to 16-6-117",
     url: "https://wyoleg.gov/statutes/compress/title16.pdf",
     checkedOn: "2026-11-28",
+    anyTier:
+      'Wyoming\'s bond is for the use and benefit of "any person performing any work or labor or furnishing any material or goods of any kind which were used in the execution of the contract" (W.S. 16-6-112(a)(ii)), with no tier named, so the steps above apply to you; whether a court reaches a supplier far down the chain is a question for a construction attorney.',
     notes: [
       "The statute asks for no notice before suit, from any tier. When you sue, notify the obligee named in the bond (the public entity) of the action, the parties, the bond and the amount and nature of your claim; no judgment is entered for 30 days after that notice (W.S. 16-6-113).",
       "The suit limit is one year after the date of final completion, which the public entity posts on the state procurement website or its own (W.S. 16-6-115, 16-6-116(a)(iv)): look it up there.",
       "Watch for the notice of substantial completion the public entity publishes for two weeks: on the forty-first day after it the GC is paid its retainage (W.S. 16-6-116(a)(ii), (iii)), so raise an unpaid balance before then.",
       "Before that payment the contractor files a sworn statement that every claim is paid or disputed; a disputed claim may be filed as a claim against the contractor's surety bond (W.S. 16-6-117).",
       "Bonds are required on contracts over $150,000; smaller contracts may carry another guarantee the public entity approves (W.S. 16-6-112(a)).",
+    ],
+  },
+  HI: {
+    name: "Hawaii",
+    law: "HRS §§ 103D-324, 103D-325",
+    url: "https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0103D/HRS_0103D-0324.htm",
+    checkedOn: "2026-11-29",
+    notes: [
+      "Everyone the bond covers, first-tier subs included, gives the notice: written notice to the contractor and the surety within 90 days from your last day, stating with substantial accuracy the amount claimed and who you worked for. It is a condition of the suit (§ 103D-324(d)).",
+      "Serve it by registered or certified mail to the contractor and the surety at any place they keep an office or do business, or in any way a summons may be served (§ 103D-324(d)).",
+      "A suit may be brought once you are unpaid 90 days after your last day, in the circuit court of the circuit where the project is (§ 103D-324(d), (e)).",
+      "The suit limit is one year after the last labor or material on the whole contract (§ 103D-324(e)), a day PayApps does not know. PayApps dates one year from your own last day, which is never later.",
+      "The payment bond is required on construction contracts over $25,000, for 100% of the price, unless the policy board's rules say otherwise (§ 103D-324(a)). If it cannot pay every claim, the State is paid first and claimants share the rest pro rata (§ 103D-324(d)). Anyone may get a certified copy of the bond from the State for the cost of copying and postage (§ 103D-325(b)).",
     ],
   },
 };
@@ -896,6 +1108,146 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
   const L = d.lastOn;
   const A = d.acceptedOn;
   switch (state) {
+    case "DC":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the contractor written notice of your claim by registered mail",
+            citation: "D.C. Code § 2-201.02(a)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond in the name of the District, in the Superior Court",
+            citation: "D.C. Code § 2-201.02(b)",
+            rule: `within one year after ${LAST}`,
+          },
+          L,
+          addOneYear,
+          LAST,
+        ),
+      ];
+    case "OK":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the contractor and the surety written notice of your claim by registered or certified mail",
+            citation: "61 O.S. § 2(B)(1)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "File a claim on the bond, or bring suit on it",
+            citation: "61 O.S. § 2(A)",
+            rule: `within one year from ${LAST}`,
+          },
+          L,
+          addOneYear,
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the bond, if you filed a claim within the first year",
+            citation: "61 O.S. § 2(A), claim filed",
+            rule: `within two years from ${LAST}`,
+          },
+          L,
+          (from) => addOneYear(addOneYear(from)),
+          LAST,
+        ),
+      ];
+    case "KY": {
+      // § 376.230(1): 60 days after the last day of the month of the last furnishing, or substantial
+      // completion if later; the 60 days are the earlier, so the safe date.
+      const monthEnd = (iso: string) => {
+        const [y, m] = iso.split("-").map(Number) as [number, number, number];
+        return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+      };
+      const FILED = "the day you file the lien statement with the county clerk";
+      // Once the filing day is entered, the filing step is done (no longer dated, so the reminders
+      // move on), the delivery is due at once (the statute sets no day: undated, nothing waited on)
+      // and the six-month suit of § 376.260(1) is dated from it.
+      const F = d.filedOn;
+      const file: BondClaimStep = F
+        ? {
+            who: "all",
+            act: "File a lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is",
+            citation: "KRS 376.230",
+            rule: `filed on ${F}`,
+            statutoryOn: null,
+            dueOn: null,
+            waitsFor: null,
+          }
+        : step(
+            {
+              who: "all",
+              act: "File a lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is",
+              citation: "KRS 376.230",
+              rule: `within 60 days after the last day of the month of ${LAST}, or by substantial completion if later; dated from the first, the earlier`,
+            },
+            L,
+            (from) => addDays(monthEnd(from), 60),
+            LAST,
+          );
+      const deliver = {
+        who: "all" as const,
+        act: "Deliver the attested copy to the public body, with your certified-mail letter sending one to the contractor and its receipt",
+        citation: "KRS 376.240",
+        rule: "as soon as the statement is filed: the lien reaches only the balance unpaid from the delivery",
+      };
+      return [
+        file,
+        F
+          ? {
+              ...deliver,
+              rule: `now: the statement was filed on ${F}, and the lien reaches only the balance unpaid from the delivery`,
+              statutoryOn: null,
+              dueOn: null,
+              waitsFor: null,
+            }
+          : step(deliver, null, null, FILED),
+        step(
+          {
+            who: "all",
+            act: "Bring suit to enforce the lien in the Circuit Court of the county where the improvement is",
+            citation: "KRS 376.260(1)",
+            rule: F
+              ? `within six months from filing the statement on ${F}; within 30 days after the public body mails you notice of a contractor's protest, if one is filed (§ 376.250(4)), which comes first if it does`
+              : "within six months from filing the statement; within 30 days after the public body mails you notice of a contractor's protest, if one is filed (§ 376.250(4))",
+          },
+          F,
+          (from) => addMonths(from, 6),
+          FILED,
+        ),
+      ];
+    }
+    case "AL":
+      return [
+        step(
+          {
+            who: "all",
+            act: "Give the surety written notice of the amount and nature of your claim, then bring suit on the payment bond",
+            citation: "Ala. Code \u00a7 39-1-1(b)",
+            rule: "the suit not until 45 days after the notice to the surety, and within one year from the date of final settlement of the contract",
+          },
+          null,
+          null,
+          "the date of final settlement of the contract",
+        ),
+      ];
     case "AK":
       return [
         step(
@@ -941,8 +1293,8 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           {
             who: "not-prime",
             act: "Give the contractor the preliminary twenty-day notice",
-            citation: "A.R.S. § 34-223(A)(1), § 33-992.01",
-            rule: "as § 33-992.01 provides, at the start of your work",
+            citation: "A.R.S. § 34-223(A)(1), § 33-992.01(C), (E)",
+            rule: "within 20 days after you first furnish to the jobsite; a later notice covers only what you furnished from 20 days before it on",
           },
           null,
           null,
@@ -1093,6 +1445,89 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           LAST,
         ),
       ];
+    case "CA": {
+      // § 9356(a): 30 days after a recorded notice of completion, acceptance or cessation. With the
+      // recording date entered, count from it; without, count from acceptance as if one were recorded
+      // that day (§ 9204 lets it be recorded on completion), the earliest the period can end.
+      const R = d.recordedOn;
+      // § 9356(b), § 9560(b): none recorded, and too late for one to be (§ 9204(a)).
+      const none = !R && !!A && d.noneRecorded === true;
+      const base = R ?? A;
+      const spnEnds = none && A ? addDays(A, 90) : base ? addDays(base, 30) : null;
+      const RECORDED = "the day the notice of completion was recorded";
+      const COMPLETED =
+        "completion (the day the public body accepted the work), with no notice of completion recorded";
+      const PERIOD = R
+        ? "the end of the stop payment notice period (30 days after the recorded notice of completion)"
+        : none
+          ? "the end of the stop payment notice period (90 days after completion, none recorded)"
+          : "the end of the stop payment notice period (30 days after acceptance at the earliest)";
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the preliminary notice to the public body and the direct contractor",
+            citation: "Cal. Civ. Code §§ 9300, 9304",
+            rule: "when you start: a stop payment notice or bond claim covers only work provided within 20 days before it is given and after",
+          },
+          null,
+          null,
+          "the day you first furnished",
+        ),
+        step(
+          {
+            who: "all",
+            act: "Give the public body a stop payment notice",
+            citation: "Cal. Civ. Code § 9356",
+            rule: R
+              ? `within 30 days after ${RECORDED}`
+              : none
+                ? `within 90 days after ${COMPLETED} (§ 9356(b))`
+                : `within 30 days after a notice of completion is recorded, or 90 days after completion if none is; dated from ${ACCEPTED}, the earliest`,
+          },
+          base,
+          days(none ? 90 : 30),
+          ACCEPTED,
+        ),
+        step(
+          {
+            who: "not-prime",
+            act: "If you did not give the preliminary notice, give written notice of your claim to the surety and the bond principal",
+            citation: "Cal. Civ. Code § 9560(b), (c)",
+            rule: R
+              ? `within 15 days after ${RECORDED}`
+              : none
+                ? `within 75 days after ${COMPLETED} (§ 9560(b))`
+                : `within 15 days after a notice of completion is recorded, or 75 days after completion if none is; dated from ${ACCEPTED}, the earliest`,
+          },
+          base,
+          days(none ? 75 : 15),
+          ACCEPTED,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Sue the public body and the direct contractor to enforce the stop payment notice",
+            citation: "Cal. Civ. Code § 9502(a), (b)",
+            rule: "at least 10 days after giving the notice, and not later than 90 days after the stop payment notice period ends",
+          },
+          spnEnds,
+          days(90),
+          PERIOD,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond",
+            citation: "Cal. Civ. Code § 9558",
+            rule: "any time after you stop providing work, and not later than six months after the stop payment notice period ends",
+          },
+          spnEnds,
+          (iso) => addMonths(iso, 6),
+          PERIOD,
+        ),
+      ];
+    }
     case "CO": {
       const SETTLED = "the final settlement date the public body publishes";
       return [
@@ -1179,6 +1614,67 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           L,
           addOneYear,
           LAST,
+        ),
+      ];
+    case "NJ":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the prime written notice that you are a beneficiary of the payment bond",
+            citation: "N.J.S.A. 2A:44-145 (notice before work)",
+            rule: "before you start any work; rights run only from the day it is given",
+          },
+          null,
+          null,
+          "the day you start work, which this notice must come before",
+        ),
+        step(
+          {
+            who: "all",
+            act: "Send the sureties and the contractor a statement of the amount due",
+            citation: "N.J.S.A. 2A:44-145",
+            rule: `within one year from ${LAST}, early enough that 90 days pass before the suit limit`,
+          },
+          L,
+          addOneYear,
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond",
+            citation: "N.J.S.A. 2A:44-146",
+            rule: `not before 90 days after the statement of the amount due, and within one year from ${LAST}`,
+          },
+          L,
+          addOneYear,
+          LAST,
+        ),
+      ];
+    case "PA":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the prime written notice of your claim",
+            citation: "Act 385 \u00a7 4(b); 62 Pa.C.S. \u00a7 903(d)(2)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond",
+            citation: "42 Pa.C.S. \u00a7 5523(3)",
+            rule: "within one year; the statute does not say from which day",
+          },
+          null,
+          null,
+          "the day the claim accrued, which the statute does not name (count from your last day to be safe)",
         ),
       ];
     case "MD":
@@ -1468,9 +1964,9 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
             who: "all",
             act: "Mail the prime contractor and the surety notice of a retainage claim",
             citation: "Tex. Gov't Code § 2253.046",
-            rule: "on or before the 90th day after final completion of the public work contract (not needed if a prior claim included it)",
+            rule: "on or before the 90th day after final completion of the public work contract (not needed if a prior claim included it); PayApps counts from your last day or the acceptance, whichever is earlier, since the contract cannot be finally completed before your own work ends and acceptance can come after completion",
           },
-          A,
+          [L, A].filter((x): x is string => x !== null).sort()[0] ?? null,
           days(90),
           "the day the public work contract was finally completed",
         ),
@@ -1678,6 +2174,31 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           "the final settlement of the prime contract",
         ),
       ];
+    case "HI":
+      return [
+        step(
+          {
+            who: "all",
+            act: "Give the contractor and the surety written notice of your claim by registered or certified mail",
+            citation: "HRS § 103D-324(d)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond in the circuit court where the project is",
+            citation: "HRS § 103D-324(e)",
+            rule: `within one year after the last labor or material on the contract (dated from ${LAST}, never later)`,
+          },
+          L,
+          addOneYear,
+          LAST,
+        ),
+      ];
     case "VA":
       return [
         step(
@@ -1752,24 +2273,63 @@ export type StateBondCheck =
  */
 export function stateBondClaim(
   state: string | null | undefined,
-  input: { tier: MillerTier | null; lastFurnishedOn: string | null; acceptedOn: string | null },
+  input: {
+    tier: MillerTier | null;
+    lastFurnishedOn: string | null;
+    acceptedOn: string | null;
+    /** A recorded notice of completion, acceptance or cessation; only California counts from it. */
+    completionRecordedOn?: string | null;
+    /**
+     * California: the contractor checked that no notice of completion was recorded. It changes the
+     * dates only once 15 days after acceptance have passed (§ 9204(a)), counted against `today`.
+     */
+    noNoticeRecorded?: boolean;
+    /** Today (YYYY-MM-DD), for the § 9204(a) window; without it the mark changes no date. */
+    today?: string | null;
+    /** The day the lien statement was filed with the county clerk; only Kentucky counts from it. */
+    lienFiledOn?: string | null;
+  },
 ): StateBondCheck | null {
   const s = state?.trim().toUpperCase();
   if (!s) return null;
   const rule = STATE_BOND_RULES[s];
   if (!rule) return { kind: "unsupported", state: s };
-  const all = stateBondSteps(s, { lastOn: input.lastFurnishedOn, acceptedOn: input.acceptedOn });
+  const recordedOn = s === "CA" ? (input.completionRecordedOn ?? null) : null;
+  // § 9204(a): a notice of completion may be recorded on or within 15 days after completion. Until
+  // that window closes one may still be, so the earlier dates stand even with the mark.
+  const marked = s === "CA" && !recordedOn && input.noNoticeRecorded === true;
+  const recordableUntil = marked && input.acceptedOn ? addDays(input.acceptedOn, 15) : null;
+  const windowClosed = !!(recordableUntil && input.today && input.today > recordableUntil);
+  const all = stateBondSteps(s, {
+    lastOn: input.lastFurnishedOn,
+    acceptedOn: input.acceptedOn,
+    recordedOn,
+    noneRecorded: windowClosed,
+    filedOn: s === "KY" ? (input.lienFiledOn ?? null) : null,
+  });
   const steps = input.tier === "first" ? all.filter((x) => x.who === "all") : all;
   const dated = steps
     .filter((x) => x.dueOn !== null)
     .sort((a, b) => (a.dueOn as string).localeCompare(b.dueOn as string));
   const notes = [...rule.notes];
+  if (marked && windowClosed) {
+    notes.unshift(
+      `You marked that no notice of completion was recorded, and the 15 days after acceptance in which the public body may record one ended ${recordableUntil} (§ 9204(a)), so PayApps counts the stop payment notice to 90 days after completion (§ 9356(b)) and the late notice to the surety to 75 days (§ 9560(b)). Completion is the earlier of acceptance and 60 days in a row with no labor on the project (§ 9200): if work stopped that long before acceptance, the dates run from then, so enter that day as the acceptance date. Check with the county recorder before relying on the later dates.`,
+    );
+  } else if (marked && recordableUntil) {
+    notes.unshift(
+      `You marked that no notice of completion was recorded. The public body may still record one through ${recordableUntil}, 15 days after completion (§ 9204(a)), so PayApps keeps the earlier dates until that day has passed; after it, with none recorded, the stop payment notice runs to 90 days after completion (§ 9356(b)) and the late notice to the surety to 75 days (§ 9560(b)).`,
+    );
+  }
   if (input.tier === null) {
     notes.unshift(
       "Who did you contract with? The notices marked for those not in contract with the prime apply only if you contracted with a subcontractor; PayApps shows them until you say, since sending them never hurts.",
     );
   }
-  if (input.tier === "remote") {
+  const remoteWords = rule.anyTier ?? rule.remoteTier;
+  if (input.tier === "remote" && remoteWords) {
+    notes.unshift(remoteWords);
+  } else if (input.tier === "remote") {
     notes.unshift(
       `${rule.name}'s statute names claimants who contracted with the prime or with a subcontractor. Whether one further down the chain is covered turns on how the state reads "subcontractor": PayApps shows the subcontractor's steps, and a construction attorney can say if the bond reaches you.`,
     );

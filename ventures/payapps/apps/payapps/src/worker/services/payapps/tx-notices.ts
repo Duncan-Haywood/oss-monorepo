@@ -2,7 +2,8 @@
 // job's state is TX: whether the job is a residential construction project (saved with the job; it
 // turns on the per-month reminder), the months the job's pay apps leave unpaid with each month's
 // notice date (src/shared/tx-notices.ts), and each notice recorded per recipient with how it went
-// (§ 53.003(b)) and the mail or tracking number. Crew plan and up, like the notice. Not legal advice.
+// (§ 53.003(b)) and the mail or tracking number, with its receipts and proof of receipt kept as files
+// (./tx-notice-files.ts). Crew plan and up, like the notice. Not legal advice.
 import {
   TX_DELIVERY_METHOD_LABELS,
   TX_DELIVERY_METHODS,
@@ -10,7 +11,11 @@ import {
   TX_NOTICE_RECIPIENTS,
   txSendTiming,
 } from "@lien-waivers";
-import type { TxNoticeSendBody, TxRetainageDatesBody } from "@shared/api/schemas";
+import type {
+  TxAffidavitFilingBody,
+  TxNoticeSendBody,
+  TxRetainageDatesBody,
+} from "@shared/api/schemas";
 import type { TxNoticeLogDto, TxNoticeSendDto, TxRetainageDto } from "@shared/api/types";
 import { expectedCents, paymentPosition } from "@shared/payments";
 import { type TxRetainageDates, txRetainageDeadlines, txUnpaidMonths } from "@shared/tx-notices";
@@ -20,6 +25,7 @@ import { projects, txNoticeSends } from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
 import { assertLienWaivers } from "../billing";
 import { loadBundle, paymentsOf } from "./bundle";
+import { purgeTxNoticeFiles, txNoticeFileCounts } from "./tx-notice-files";
 
 type SendRow = typeof txNoticeSends.$inferSelect;
 type ProjectKind = "commercial" | "residential";
@@ -31,6 +37,8 @@ async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
       txContractEndedOn: projects.txContractEndedOn,
       txOriginalEndedOn: projects.txOriginalEndedOn,
       txOriginalEndedHow: projects.txOriginalEndedHow,
+      txAffidavitFiledOn: projects.txAffidavitFiledOn,
+      txAffidavitRecording: projects.txAffidavitRecording,
       isSample: projects.isSample,
     })
     .from(projects)
@@ -40,7 +48,7 @@ async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
   return p;
 }
 
-function timing(r: SendRow, residential: boolean) {
+function timing(r: SendRow, residential: boolean, affidavitFiledOn: string | null) {
   try {
     return txSendTiming({
       kind: r.kind,
@@ -48,14 +56,20 @@ function timing(r: SendRow, residential: boolean) {
       residential,
       method: r.method,
       sentOn: r.sentOn,
+      affidavitFiledOn,
     });
   } catch (e) {
     throw badRequest(e instanceof Error ? e.message : "Bad date");
   }
 }
 
-export function txSendDto(r: SendRow, kind: ProjectKind | null): TxNoticeSendDto {
-  const t = timing(r, kind === "residential");
+export function txSendDto(
+  r: SendRow,
+  kind: ProjectKind | null,
+  affidavitFiledOn: string | null = null,
+  fileCount = 0,
+): TxNoticeSendDto {
+  const t = timing(r, kind === "residential", affidavitFiledOn);
   return {
     id: r.id,
     kind: r.kind,
@@ -69,6 +83,7 @@ export function txSendDto(r: SendRow, kind: ProjectKind | null): TxNoticeSendDto
     dueOn: t.due?.due ?? null,
     onTime: t.onTime,
     timing: t.text,
+    fileCount,
   };
 }
 
@@ -114,10 +129,12 @@ const retainageDatesOf = (p: {
   txContractEndedOn: string | null;
   txOriginalEndedOn: string | null;
   txOriginalEndedHow: TxRetainageDates["originalEndedHow"];
+  txAffidavitFiledOn: string | null;
 }): TxRetainageDates => ({
   contractEndedOn: p.txContractEndedOn,
   originalEndedOn: p.txOriginalEndedOn,
   originalEndedHow: p.txOriginalEndedHow,
+  affidavitFiledOn: p.txAffidavitFiledOn,
 });
 
 export async function txNoticeLog(
@@ -126,7 +143,7 @@ export async function txNoticeLog(
   projectId: string,
   recipientPrefill: TxNoticeLogDto["recipientPrefill"],
 ): Promise<TxNoticeLogDto> {
-  const [p, rows] = await Promise.all([
+  const [p, rows, counts] = await Promise.all([
     loadProject(ctx, orgId, projectId),
     ctx.db
       .select()
@@ -134,14 +151,18 @@ export async function txNoticeLog(
       .where(and(eq(txNoticeSends.orgId, orgId), eq(txNoticeSends.projectId, projectId)))
       .orderBy(asc(txNoticeSends.sentOn), asc(txNoticeSends.createdAt))
       .all(),
+    txNoticeFileCounts(ctx, orgId, projectId),
   ]);
   const kind = p.txProjectKind ?? null;
   const { balances, retainageHeldCents } = await appBalances(ctx, orgId, projectId);
   const unpaidMonths = kind ? txUnpaidMonths(balances, rows, kind === "residential") : [];
   const dates = retainageDatesOf(p);
   const deadlines = txRetainageDeadlines(dates, rows);
+  const f = deadlines.filed;
   const retainage: TxRetainageDto = {
-    ...dates,
+    contractEndedOn: dates.contractEndedOn,
+    originalEndedOn: dates.originalEndedOn,
+    originalEndedHow: dates.originalEndedHow,
     retainageHeldCents,
     notice: deadlines.notice
       ? {
@@ -159,10 +180,21 @@ export async function txNoticeLog(
           holidays: deadlines.affidavit.holidays,
         }
       : null,
+    filing: f
+      ? {
+          filedOn: f.filedOn,
+          recording: p.txAffidavitRecording,
+          late: f.late,
+          copyDue: f.copy.due,
+          copyHolidays: f.copy.holidays,
+          copyMissing: f.copy.missing,
+          suitDue: f.suit?.due ?? null,
+        }
+      : null,
   };
   return {
     projectKind: kind,
-    sends: rows.map((r) => txSendDto(r, kind)),
+    sends: rows.map((r) => txSendDto(r, kind, p.txAffidavitFiledOn, counts.get(r.id) ?? 0)),
     unpaidMonths,
     methods: TX_DELIVERY_METHODS.map((id) => ({ id, label: TX_DELIVERY_METHOD_LABELS[id] })),
     recipients: TX_NOTICE_RECIPIENTS.map((id) => ({ id, label: TX_NOTICE_RECIPIENT_LABELS[id] })),
@@ -219,6 +251,36 @@ export async function setTxRetainageDates(
   return { ...next, changed, isSample: p.isSample };
 }
 
+/**
+ * The day the retainage lien affidavit was filed with the county clerk (§ 53.052(d)) and its
+ * instrument number; null clears both. A future day is refused, like the contract end dates.
+ */
+export async function setTxAffidavitFiling(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  input: TxAffidavitFilingBody,
+) {
+  await assertLienWaivers(ctx, orgId);
+  const p = await loadProject(ctx, orgId, projectId);
+  const today = ctx.now().toISOString().slice(0, 10);
+  if (input.filedOn && input.filedOn > today) {
+    throw badRequest("Enter the day it was filed, not a planned one");
+  }
+  const next = {
+    txAffidavitFiledOn: input.filedOn,
+    txAffidavitRecording: input.filedOn ? input.recording?.trim() || null : null,
+  };
+  await ctx.db
+    .update(projects)
+    .set(next)
+    .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)));
+  const changed =
+    p.txAffidavitFiledOn !== next.txAffidavitFiledOn ||
+    p.txAffidavitRecording !== next.txAffidavitRecording;
+  return { ...next, changed, isSample: p.isSample };
+}
+
 /** Record a Texas notice of claim as sent to one recipient. */
 export async function recordTxNoticeSend(
   ctx: AppContext,
@@ -234,7 +296,7 @@ export async function recordTxNoticeSend(
     orgId,
     projectId,
     kind: input.kind,
-    workMonth: input.kind === "retainage" ? null : (input.workMonth ?? null),
+    workMonth: input.kind === "labor-materials" ? (input.workMonth ?? null) : null,
     recipient: input.recipient,
     recipientNameAddress: input.recipientNameAddress,
     method: input.method,
@@ -244,7 +306,7 @@ export async function recordTxNoticeSend(
     createdBy: userId,
     createdAt: ctx.now(),
   };
-  const send = txSendDto(row, p.txProjectKind ?? null);
+  const send = txSendDto(row, p.txProjectKind ?? null, p.txAffidavitFiledOn);
   await ctx.db.insert(txNoticeSends).values(row);
   return { send, isSample: p.isSample };
 }
@@ -269,6 +331,8 @@ export async function deleteTxNoticeSend(
     )
     .get();
   if (!r) throw notFound("Notice");
+  // The objects first: the rows cascade with the record, the objects would not.
+  await purgeTxNoticeFiles(ctx, orgId, sendId);
   await ctx.db
     .delete(txNoticeSends)
     .where(and(eq(txNoticeSends.id, sendId), eq(txNoticeSends.orgId, orgId)));

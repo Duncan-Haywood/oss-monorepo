@@ -191,3 +191,19 @@ test("POST /v1/repair fixes totals and lists what is left", async () => {
   assert.equal(bad.status, 400);
   await s.close();
 });
+
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-11-28.
+test("batch: a non-string document name is a 400 naming the field, not a 500", async () => {
+  const s = await start();
+  for (const name of [5, {}, ["a.json"], true]) {
+    const r = await fetch(`${s.base}/v1/validate/batch`, { method: "POST", body: JSON.stringify({ documents: [{ name, content: "{}" }] }) });
+    assert.equal(r.status, 400, JSON.stringify(name));
+    assert.match((await r.json()).error, /documents\[0\]\.name must be a string/);
+  }
+  // null and an absent name keep the default name, as before.
+  for (const doc of [{ name: null, content: "{}" }, { content: "{}" }]) {
+    const r = await fetch(`${s.base}/v1/validate/batch`, { method: "POST", body: JSON.stringify({ documents: [doc] }) });
+    assert.equal(r.status, 200);
+  }
+  await s.close();
+});

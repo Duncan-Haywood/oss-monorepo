@@ -3,12 +3,35 @@
 
 import type { AffirmationKind, CmmcStatus, Deadline } from "@shared/affirmation";
 import type { AssetCategory, SpecializedType } from "@shared/assets";
-import type { FamilyCode, ImplementationStatus, PartialCreditKey } from "@shared/controls";
+import type {
+  AsFound,
+  AsLeft,
+  CalPerformer,
+  GaugeKind,
+  GaugeOwner,
+  GaugeStatus,
+} from "@shared/calibration";
+import type {
+  FamilyCode,
+  ImplementationStatus,
+  MetExceptionKind,
+  PartialCreditKey,
+} from "@shared/controls";
 import type { DocEventKind, DocKind, DocOrigin, DocStatus } from "@shared/document-control";
 import type { ObjectiveResult, PoamStatus } from "@shared/enums";
+import type { IrAction, IrContact, IrPhase, IrTestKind } from "@shared/incident-response";
+import type { Affects, ClauseAnswer, IncidentRole, TimelineEntry, Tri } from "@shared/incidents";
 import type { AuditStatus, CaSource, FindingKind } from "@shared/internal-audits";
+import type {
+  ReviewAction,
+  ReviewFacts,
+  ReviewInputKey,
+  ReviewOutputKey,
+  ReviewStatus,
+} from "@shared/management-review";
 import type { DepartureKind } from "@shared/personnel";
 import type { QualityStatus } from "@shared/quality";
+import type { MonthlyResult, ObjectiveDirection } from "@shared/quality-objectives";
 import type { PolicyStatus } from "@shared/security-policies";
 import type { ControlShare, EspData } from "@shared/service-providers";
 import type { InfoFlowed, SupplierLevel, SupplierStatus } from "@shared/suppliers";
@@ -16,6 +39,7 @@ import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -59,6 +83,10 @@ export const controlRecord = sqliteTable(
     controlId: text("control_id").notNull(),
     status: text("status").$type<ImplementationStatus>().notNull().default("not_assessed"),
     partialCredit: text("partial_credit").$type<PartialCreditKey>(),
+    /** 32 CFR 170.24(b)(1)(i)-(ii): enduring exception or temporary deficiency (Level 2, implemented). */
+    metException: text("met_exception").$type<MetExceptionKind>(),
+    /** The SSP description and mitigations, or the operational plan of action. */
+    metExceptionDetail: text("met_exception_detail").notNull().default(""),
     ownerUserId: text("owner_user_id").references(() => user.id, { onDelete: "set null" }),
     notes: text("notes").notNull().default(""),
     /** The accepted implementation statement (human-reviewed). Only this goes in the SSP. */
@@ -606,4 +634,209 @@ export const correctiveAction = sqliteTable(
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("corrective_action_org_ref_uq").on(t.orgId, t.ref)],
+);
+
+/**
+ * A cyber incident on the register (IR.L2-3.6.1, 3.6.2; src/shared/incidents): when it was
+ * discovered and reported (instants, ISO 8601 UTC), the DoD report number, whether DFARS
+ * 252.204-7012 applies, the checklist ticks and a timeline. The clocks and the stage are read from
+ * these fields, never stored.
+ */
+export const incident = sqliteTable(
+  "incident",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    title: text("title").notNull(),
+    clause: text("clause").$type<ClauseAnswer>().notNull().default("unsure"),
+    affects: text("affects").$type<Affects>().notNull().default("unsure"),
+    role: text("role").$type<IncidentRole>().notNull().default("prime"),
+    higherTier: text("higher_tier").notNull().default(""),
+    contractRef: text("contract_ref").notNull().default(""),
+    discoveredAt: text("discovered_at").notNull(),
+    reportedAt: text("reported_at"),
+    reportNumber: text("report_number").notNull().default(""),
+    higherTierNotifiedAt: text("higher_tier_notified_at"),
+    malware: text("malware").$type<Tri>().notNull().default("unknown"),
+    cloud: text("cloud").$type<Tri>().notNull().default("unknown"),
+    systems: text("systems").notNull().default(""),
+    summary: text("summary").notNull().default(""),
+    steps: json<Record<string, boolean>>("steps").notNull(),
+    timeline: json<TimelineEntry[]>("timeline").notNull(),
+    /** YYYY-MM-DD handling finished, or null while open. */
+    closedOn: text("closed_on"),
+    lessons: text("lessons").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("incident_org_idx").on(t.orgId, t.discoveredAt)],
+);
+
+/**
+ * The incident response plan (IR.L2-3.6.1, 3.6.2[c]-[d]; src/shared/incident-response): one per
+ * organization. Who leads, reports on DIBNet and holds the medium assurance certificate, who is told,
+ * the shop's procedure per phase, and the test interval it chose.
+ */
+export const incidentResponsePlan = sqliteTable("incident_response_plan", {
+  orgId: text("org_id")
+    .primaryKey()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  lead: text("lead").notNull().default(""),
+  deputy: text("deputy").notNull().default(""),
+  dibnetReporter: text("dibnet_reporter").notNull().default(""),
+  certificateHolder: text("certificate_holder").notNull().default(""),
+  certificateExpires: text("certificate_expires"),
+  internalOfficials: text("internal_officials").notNull().default(""),
+  externalAuthorities: text("external_authorities").notNull().default(""),
+  contacts: json<IrContact[]>("contacts").notNull(),
+  phases: json<Partial<Record<IrPhase, string>>>("phases").notNull(),
+  testIntervalMonths: integer("test_interval_months").notNull().default(12),
+  approvedOn: text("approved_on"),
+  approvedBy: text("approved_by").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** A test of the incident response capability (IR.L2-3.6.3): a tabletop, walkthrough or simulation. */
+export const incidentResponseTest = sqliteTable(
+  "incident_response_test",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    heldOn: text("held_on").notNull(),
+    kind: text("kind").$type<IrTestKind>().notNull(),
+    scenario: text("scenario").notNull(),
+    participants: text("participants").notNull().default(""),
+    phases: json<IrPhase[]>("phases").notNull(),
+    findings: text("findings").notNull().default(""),
+    actions: json<IrAction[]>("actions").notNull(),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("incident_response_test_org_idx").on(t.orgId, t.heldOn)],
+);
+
+/**
+ * The gauge and instrument list (ISO 9001 7.1.5): one row per gauge, with its interval. Its last
+ * calibration and due date are read from `gauge_calibration`, newest first.
+ */
+export const gauge = sqliteTable(
+  "gauge",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    /** The number on its sticker or engraving, unique per org. */
+    tag: text("tag").notNull(),
+    description: text("description").notNull(),
+    kind: text("kind").$type<GaugeKind>().notNull(),
+    manufacturer: text("manufacturer").notNull().default(""),
+    serial: text("serial").notNull().default(""),
+    /** Range and resolution as the shop writes them ("0-1 in x 0.0001"). */
+    range: text("range").notNull().default(""),
+    location: text("location").notNull().default(""),
+    owner: text("owner").$type<GaugeOwner>().notNull().default("company"),
+    /** The machinist an employee-owned gauge belongs to, or who it is issued to. */
+    assignedTo: text("assigned_to").notNull().default(""),
+    status: text("status").$type<GaugeStatus>().notNull().default("active"),
+    intervalMonths: integer("interval_months"),
+    /** How it is calibrated: the procedure or work instruction number, or the lab's method. */
+    method: text("method").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("gauge_org_tag_uq").on(t.orgId, t.tag)],
+);
+
+/**
+ * One calibration of a gauge: kept, never edited, except the impact record of an out-of-tolerance
+ * result, which is written once the parts it measured have been looked at.
+ */
+export const gaugeCalibration = sqliteTable(
+  "gauge_calibration",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    gaugeId: text("gauge_id")
+      .notNull()
+      .references(() => gauge.id, { onDelete: "cascade" }),
+    calibratedOn: text("calibrated_on").notNull(),
+    performer: text("performer").$type<CalPerformer>().notNull(),
+    performedBy: text("performed_by").notNull(),
+    asFound: text("as_found").$type<AsFound>().notNull(),
+    asLeft: text("as_left").$type<AsLeft>().notNull(),
+    /** The readings, as found and as left, in the shop's own words or the lab's. */
+    readings: text("readings").notNull().default(""),
+    certificateNo: text("certificate_no").notNull().default(""),
+    traceability: text("traceability").notNull().default(""),
+    /** The interval that applied and the due date it gave, kept as recorded. */
+    intervalMonths: integer("interval_months"),
+    dueOn: text("due_on"),
+    /** The certificate file, held as evidence; its name and hash stay if the file is deleted. */
+    evidenceId: text("evidence_id").references(() => evidence.id, { onDelete: "set null" }),
+    fileName: text("file_name"),
+    fileSha256: text("file_sha256"),
+    /** Out of tolerance: what was measured with it since the last good calibration, and what was done. */
+    impact: text("impact").notNull().default(""),
+    impactOn: text("impact_on"),
+    /** A corrective action raised for it (CA-0007), as text so either record can be deleted. */
+    correctiveActionRef: text("corrective_action_ref").notNull().default(""),
+    recordedBy: text("recorded_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("gauge_calibration_gauge_idx").on(t.orgId, t.gaugeId, t.calibratedOn)],
+);
+
+/**
+ * An ISO 9001 management review (clause 9.3; src/shared/management-review): the meeting, the period
+ * it looked at, who took part, the notes on each input, the decisions and the actions. While a draft,
+ * the figures for each input are worked out from the records when read; finalising keeps them as
+ * they stood (`facts`), so the minutes do not change when a record does. After that, only an action's
+ * done date is written.
+ */
+export const managementReview = sqliteTable(
+  "management_review",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    heldOn: text("held_on").notNull(),
+    periodFrom: text("period_from").notNull(),
+    periodTo: text("period_to").notNull(),
+    attendees: text("attendees").notNull().default(""),
+    status: text("status").$type<ReviewStatus>().notNull().default("draft"),
+    inputs: json<Partial<Record<ReviewInputKey, string>>>("inputs").notNull(),
+    outputs: json<Partial<Record<ReviewOutputKey, string>>>("outputs").notNull(),
+    actions: json<ReviewAction[]>("actions").notNull(),
+    facts: json<ReviewFacts>("facts"),
+    nextReviewOn: text("next_review_on"),
+    finalisedOn: text("finalised_on"),
+    finalisedBy: text("finalised_by").references(() => user.id, { onDelete: "set null" }),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("management_review_org_idx").on(t.orgId, t.heldOn)],
+);
+
+/** ISO 9001 6.2 quality objectives: the register, with a result per month kept as JSON. */
+export const qualityObjective = sqliteTable(
+  "quality_objective",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    title: text("title").notNull(),
+    measure: text("measure").notNull().default(""),
+    unit: text("unit").notNull().default(""),
+    direction: text("direction").$type<ObjectiveDirection>().notNull(),
+    target: real("target").notNull(),
+    owner: text("owner").notNull().default(""),
+    startMonth: text("start_month").notNull(),
+    retiredOn: text("retired_on"),
+    results: json<MonthlyResult[]>("results").notNull(),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("quality_objective_org_idx").on(t.orgId)],
 );

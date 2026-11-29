@@ -90,6 +90,21 @@ or give it to customers; each message becomes an RFQ in the shop's inbox.
   ("New address": mail to the old one is refused from then on) or turn it off
   (`GET|DELETE /inbound-email`, `POST /inbound-email/rotate`). The token sits on `shop_settings`
   (unique index), so one address maps to one shop.
+- **A later email in the thread:** a message whose In-Reply-To or References names an emailed
+  RFQ's Message-ID, from that RFQ's sender, while the RFQ is still "new" or "extracted", goes onto
+  that RFQ instead of opening another (`threadParent`, `addFollowUp`). Its readable attachments are
+  stored there: a file the RFQ already holds (same SHA-256) is skipped, so a redelivery or a
+  re-attached drawing adds nothing, and new STEP/DXF files link to parts by the upload rule. What
+  the buyer wrote above the quoted message (`newReplyText` in `src/shared/reply-text.ts` cuts at
+  "On ... wrote:", Gmail's wrapped form of it, "-----Original Message-----" and an Outlook
+  "From:/Sent:" block, and drops `>` lines) is added to the end of the RFQ's email text under
+  "--- Later email in this thread from <sender> ---", so the estimator sees it and the next "Read
+  with AI" reads it (2026-11-29; before then a text-only reply opened a new RFQ). Text the body
+  already holds is not added twice, and a reply that is only the quoted message adds nothing. An
+  intake note says what was added and from whom, and on an RFQ already read by the AI asks for
+  another read. A different sender (a forward), a quoted or archived RFQ or a failed DMARC check
+  opens a new RFQ as before. Tests: `test/worker/inbound-thread.test.ts`,
+  `src/shared/reply-text.test.ts`.
 - **What is kept:** subject, the envelope sender (`rfqs.from_address`, shown as "Received by
   email from"), the Message-ID (a unique index per shop, so a redelivery returns the same RFQ), the
   text body (the first text/plain part, else the HTML part turned into text by a scanner, never
@@ -157,7 +172,13 @@ Each member chooses "Email me when an RFQ arrives" for themselves on the RFQs pa
 (`PUT /inbound-email/notify` `{ notify }`, any role; `notifyMe` on `GET /inbound-email`; table
 `member_notifications`, migration 0010). Off by default; nobody can set it for someone else.
 
-- **When:** once per new emailed RFQ, after it is stored. A redelivery of the same Message-ID, a
+- **When:** once per new emailed RFQ, after it is stored, and once per later email in an RFQ's
+  thread whose files were added to it ("Files added to an RFQ by email: <subject>", 2026-11-29), or
+  whose new text alone was added ("A reply was added to an RFQ by email: <subject>", 2026-11-29:
+  "make that 200 pcs" matters as much as a new drawing). The reply's text is never in the notice;
+  a reply that is only the quoted message adds nothing and sends nothing. On an RFQ already
+  extracted, the notice says to press "Re-extract" instead of "Extract with AI".
+  A redelivery of the same Message-ID, a
   refused message and a manually pasted RFQ send nothing.
 - **To whom:** current members of that shop with it on (a removed member's row is ignored), one
   message each with only their own address in To, at most 25 per RFQ. Where sign-in needs a confirmed

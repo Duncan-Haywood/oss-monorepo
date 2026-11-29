@@ -130,7 +130,7 @@ Phase 2 would have started requiring third-party Level 2 certification on
 [13 July 2026](https://www.war.gov/News/Releases/Release/Article/4542563/forging-the-arsenal-of-freedom-department-of-war-suspends-cmmc-phase-ii-require/).
 Level 1 and Level 2 self-assessments still apply, and so does DFARS
 252.204-7012. We found no announced restart date. The
-[Level 1 vs Level 2 guide](https://marisstella.app/machine-shop-guides/cmmc-level-1-vs-level-2.html)
+[Level 1 vs Level 2 guide](https://marisstella.app/cmmc/cmmc-level-1-vs-level-2)
 carries this status box, dated so a reader can see how old it is.
 
 ## The quoting side
@@ -244,3 +244,40 @@ Every quotation on the page is checked by a test against the text saved from
 the guides, with each file's hash pinned, so a quote cannot drift from its
 source. The SPRS screens themselves can change faster than the guides do,
 which is why each guide's date is on the page.
+
+## Update, 29 November 2026: the 3-point partial credit after the FIPS 140-2 sunset
+
+The partial credit for 3.13.11 turns on one word, *validated*, and that word
+got harder to check this autumn. NIST's Cryptographic Module Validation
+Program (CMVP) accepted FIPS 140-2 modules for protecting CUI "through
+September 21, 2026", and its transition schedule reads "September 22, 2026
+All FIPS 140-2 certificates are placed on the Historical List". A disk
+encryption tool or VPN whose certificate was Active last year may now be
+Historical.
+
+[FIPS-validated encryption for CMMC](https://marisstella.app/cmmc/fips-validated-encryption-cmmc)
+puts the pieces in one place, each quoted word for word from a saved copy of
+its source (32 CFR 170.21 and 170.24 from the eCFR, three CMVP pages and the
+SP 800-171 Rev. 2 text, read 29 November 2026, with the hashes pinned in the
+site's tests):
+
+- **Points:** 5 if CUI is not encrypted, 3 if it is encrypted but not
+  FIPS-validated, 0 once it is. The table on the page comes from the
+  calculator's own `deduction()`, so the two cannot disagree.
+- **POA&M:** 3.13.11 is the only requirement worth more than 1 point that
+  may be open on a Level 2 POA&M, and only in its 3-point state.
+- **What a certificate covers:** CMVP issues certificates "for
+  cryptographic modules", not for products, and a module's description "may
+  not necessarily reflect" how it behaves in its approved mode. "AES-256" on
+  a spec sheet is not a certificate.
+- **Historical is not Revoked:** CMVP says a Historical certificate is not
+  revoked, that agencies should keep such modules out of new systems, and
+  that agencies may make their own risk determination.
+
+What the page does not say is how a CMMC assessor will score a module whose
+FIPS 140-2 certificate is now Historical. 32 CFR 170 says "FIPS-validated"
+and never mentions CMVP's lists, CMVP's guidance is written for federal
+agencies, and none of the sources the page read is a DoD statement on it. So the page gives a
+place-by-place checklist (laptops, file server, VPN, email, USB drives,
+phones, backups) of what to write down for each module, and says to ask your
+assessor or prime before marking 3.13.11 met on a Historical module.

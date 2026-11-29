@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01EhTJVQ1C74eUgeFY7GMFJm",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T17:56:08Z",
+  "ended": "2026-11-28T18:09:44Z",
+  "wall_minutes": 13.76,
+  "tokens_in": 5301622,
+  "tokens_out": 27880,
+  "cost_usd": 2.4303,
+  "tool_calls": 55,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20188",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First seeded-error mutator dropped call arguments, which made syntax errors; tsc then reports only syntax errors, hiding the semantic comparison. Removed that mutation kind and reran."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Says a rewrite in another language is worth proposing only with a profile of our own tight loop; does not mention adopting an upstream native port of a tool (TypeScript 7) as an option, which turned out to be the lever."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/history/payapps-typecheck-perf-2026-11-28.md",
+    "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new section)"
+  ],
+  "goal": null,
+  "notes": "Metric: PayApps `pnpm typecheck` wall time. Before 24.6 s (prior write-up), with raw tsc 5.9.3 25.7-27.1 s on this container (--extendedDiagnostics, date +%s.%N). After: 4.65 s via pnpm typecheck, raw tsc 7.0.2 4.13-4.53 s (3 runs), same 4-core container. Parity: 4 seeds x 60 mutated files gave identical file(line,col) TScode sets (62/57/68/65). A parallel client/worker split was measured first (27.1 -> 20.4 s) and rejected; it also exposed @types/node leaking globally through undici-types. Other bets measured, not changed: jobshop-quote 14.8->4.0 s, cmmc 11.3->3.1 s, seller-books 11.9->2.7 s. All payapps-ci jobs except e2e run locally green.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "bd4671ee-f368-5129-ae9c-7b8fe7e69d23",
+    "transcripts": 1,
+    "first": "2026-11-28T17:56:08Z",
+    "last": "2026-11-28T18:09:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 103,
+        "output": 27880,
+        "thinking": 7522,
+        "cache_read": 5197414,
+        "cache_write_5m": 0,
+        "cache_write_1h": 104105,
+        "api_equivalent_usd": 2.4303,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 103,
+      "output": 27880,
+      "thinking": 7522,
+      "cache_read": 5197414,
+      "cache_write_5m": 0,
+      "cache_write_1h": 104105,
+      "api_equivalent_usd": 2.4303,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 55,
+    "tools": {
+      "Bash": 52,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.76,
+      "active_minutes": 13.76,
+      "model_minutes": 5.26,
+      "tool_minutes": 8.5,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "profiling tsc, trying a split, evaluating TS7 and writing a seeded-error parity harness, CI run, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 164.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

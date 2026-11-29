@@ -385,13 +385,14 @@ ${CLAUSES.map(block).join("\n")}
 <h2>What to do when a PO lists them</h2>
 <ol>
   <li><strong>Look at what the order will send you</strong>, not only the clause list, which is often boilerplate. POs, schedules
-  and ordinary paperwork are FCI. A drawing or data marked CUI is usually covered defense information (7012 defines it). Ask the buyer in writing when it
+  and ordinary paperwork are FCI. A drawing or data marked CUI is usually covered defense information (7012 defines it). <a href="/fci-vs-cui">FCI vs CUI</a> sorts the usual paperwork. Ask the buyer in writing when it
   is unclear.</li>
   <li><strong>FCI only:</strong> meet the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a>; if 7021 names
   Level 1 (Self), enter the self-assessment in SPRS and affirm every year.</li>
   <li><strong>CUI:</strong> work through the <a href="/cmmc-level-2-requirements">110 NIST SP 800-171 requirements</a>, write the
   SSP, score it with the <a href="/sprs-score-calculator">SPRS score calculator</a> and get the score into SPRS before you bid
-  (7019). Check <a href="/cmmc-poam-eligible-requirements">which gaps may sit on a POA&amp;M</a> if 7021 names Level 2.</li>
+  (7019). Cloud services that hold the CUI need the FedRAMP Moderate baseline or equivalent:
+  <a href="/cmmc-cloud-service-providers">do you need GCC High?</a> Check <a href="/cmmc-poam-eligible-requirements">which gaps may sit on a POA&amp;M</a> if 7021 names Level 2.</li>
   <li><strong>Your own suppliers:</strong> if you send FCI or CUI on to a heat treater, plater, lab or overflow shop, the
   flow-down rows above apply to you as the buyer.</li>
 </ol>

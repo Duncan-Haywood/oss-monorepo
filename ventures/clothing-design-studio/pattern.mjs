@@ -21,7 +21,7 @@
  */
 import { garmentMeasurements, BODY_CHEST_CM } from "./fit.mjs";
 import { SLEEVE_CM_M } from "./tryon.mjs";
-import { neckAndShoulder, gradeRule, NECKBAND } from "./grade.mjs";
+import { neckAndShoulder, gradeRule, NECKBAND, ARMHOLE_MIN_WIDTH_CM } from "./grade.mjs";
 
 const r2 = v => Math.round(v * 100) / 100;
 const KAPPA = 0.5522847498;
@@ -120,7 +120,7 @@ export function bodyBlock(g, { garment = "tee", sizeChart = BODY_CHEST_CM, grade
   const ns = neckAndShoulder(g, { garment, sizeChart, grade });
   const hn = ns.halfNeckCm;                              // half neck width
   const frontDrop = 0.08 * bc, backDrop = 2.5;
-  const sx = Math.min(Q - 4, ns.shoulderPointCm);        // shoulder point, from the fold
+  const sx = Math.min(Q - ARMHOLE_MIN_WIDTH_CM, ns.shoulderPointCm); // shoulder point, from the fold (the cap binds only under a factory's own shoulder grade)
   const sd = 0.04 * bc;                                  // shoulder slope drop
   const ad = ns.armholeDepthCm;                          // armhole depth from the high point, graded in grade.mjs (until 2026-11-25 0.235 x each size's chest, +1.88 cm a size)
   return { Q, hn, frontDrop, backDrop, sx, sd, ad, L: g.length, flatBicep: ns.flatBicepCm };
@@ -365,7 +365,7 @@ export function draft(garment, size, { fit = "regular", sizeChart = BODY_CHEST_C
   try { gradeRule(o.grade); } catch (e) { return { ok: false, error: e.message }; }
   const b = bodyBlock(g, { garment, sizeChart, grade: o.grade });
   if (o.rib) b.L -= o.hemRibCm;
-  if (!(b.Q - b.sx > 3 && b.ad > b.sd + 8 && b.L > b.ad + 10)) return { ok: false, error: "This size and fit leave no room for an armhole and a body length." };
+  if (!(b.Q - b.sx >= ARMHOLE_MIN_WIDTH_CM - 1e-6 && b.ad > b.sd + 8 && b.L > b.ad + 10)) return { ok: false, error: "This size and fit leave no room for an armhole and a body length." };
   const front = bodyPiece(b, "front", o), back = bodyPiece(b, "back", o);
   const sleeve = sleevePiece(g, b, front, back, garment, o);
   if (sleeve.error) return { ok: false, error: sleeve.error };
@@ -399,8 +399,11 @@ export function draft(garment, size, { fit = "regular", sizeChart = BODY_CHEST_C
   };
   const notes0 = [];
   checks.neckWidthCm = r2(2 * b.hn); checks.acrossShoulderCm = r2(2 * b.sx); // the spec sheet's neck and shoulder points (spec.mjs reads these)
-  checks.shoulderSetByArmhole = b.sx < neckAndShoulder(g, { garment, sizeChart, grade: o.grade }).shoulderPointCm - 1e-9;
-  if (checks.shoulderSetByArmhole) notes0.push(`Shoulder: the grade asks for ${r2(neckAndShoulder(g, { garment, sizeChart, grade: o.grade }).acrossShoulderCm)} cm across, but the block keeps the armhole at least 4 cm wide at this chest, so it is ${checks.acrossShoulderCm} cm (the spec sheet prints the same). A pattern maker would narrow the shoulder or add chest ease here.`);
+  const ns = neckAndShoulder(g, { garment, sizeChart, grade: o.grade });
+  checks.shoulderGradeStepCm = r2(ns.shoulderGradePerCm * 8); // across shoulder per 8 cm body-chest step, the same in every size of the run
+  checks.shoulderSetByArmhole = b.sx < ns.shoulderPointCm - 1e-9;
+  if (ns.shoulderGradeRaised) notes0.push(`Shoulder grade: the typical +${r2(gradeRule(o.grade).shoulder * 8)} cm across shoulder per 8 cm chest step would leave the run's smallest size an armhole under ${ARMHOLE_MIN_WIDTH_CM} cm wide at this fit, so the whole run grades the shoulder +${checks.shoulderGradeStepCm} cm a step instead, evenly from M${ns.shoulderNarrowedCm > 0.005 ? `, and every size's shoulder ${r2(ns.shoulderNarrowedCm)} cm narrower than the block's ratio (a steeper grade than that would be unusual)` : ""} (the spec sheet prints the same). A factory's own shoulder grade replaces this (grade: { shoulder }).`);
+  if (checks.shoulderSetByArmhole) notes0.push(`Shoulder: the grade asks for ${r2(ns.acrossShoulderCm)} cm across, but the block keeps the armhole at least ${ARMHOLE_MIN_WIDTH_CM} cm wide at this chest, so it is ${checks.acrossShoulderCm} cm (the spec sheet prints the same). A pattern maker would narrow the shoulder or add chest ease here.`);
   if (neckband) {
     checks.neckOpeningCm = r2(neckband.neckOpening); checks.neckbandLengthCm = r2(neckband.ribLen); checks.neckbandWidthCm = NECKBAND.widthCm[garment];
     notes0.push(`Neckband: cut one ${checks.neckbandLengthCm} x ${r2(2 * checks.neckbandWidthCm)} cm rib strip plus seam allowance, join it into a loop, fold it to ${checks.neckbandWidthCm} cm and stretch it onto the ${checks.neckOpeningCm} cm neck seam (${Math.round(NECKBAND.ratio * 100)}%, a typical ratio for 1x1 rib; a firmer rib wants nearer 90%, check on the sample).`);

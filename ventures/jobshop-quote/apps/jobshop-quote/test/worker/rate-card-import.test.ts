@@ -128,6 +128,43 @@ describe("rate-card import", () => {
     expect((await card(other)).finishingOps).toEqual([]);
   });
 
+  it("saves an outside service's vendor and supplier code from the sheet", async () => {
+    const t = await setupTenant();
+    const res = await json<RateCardImportResultDto>(
+      post(t, {
+        kind: "finishing-ops",
+        rows: [
+          {
+            row: 2,
+            values: {
+              name: "Anodize Type II",
+              perPartCents: 300,
+              vendor: "Acme Plating",
+              supplierCode: "SP-0042",
+            },
+          },
+          {
+            row: 3,
+            values: { name: "Tumble", perPartCents: 25, outsideService: false, vendor: "Bob" },
+          },
+        ],
+      }),
+    );
+    expect(res).toEqual({ created: 2, updated: 0 });
+    const ops = (await card(t)).finishingOps;
+    // The server re-plans the rows: a vendor makes it an outside service, in-house drops the vendor.
+    expect(ops.find((o) => o.name === "Anodize Type II")).toMatchObject({
+      outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-0042",
+    });
+    expect(ops.find((o) => o.name === "Tumble")).toMatchObject({
+      outsideService: false,
+      vendor: null,
+      supplierCode: null,
+    });
+  });
+
   it("only touches the caller's shop when names match another shop's rates", async () => {
     const a = await setupTenant();
     const b = await setupTenant();

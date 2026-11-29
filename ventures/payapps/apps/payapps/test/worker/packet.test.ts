@@ -2,7 +2,7 @@
 // index and the attached PDFs and photos in one PDF; the default selection (no signed copy, no
 // spreadsheet), a chosen selection and order, a damaged upload listed rather than fatal, roles and
 // tenancy.
-import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
+import type { PayAppDetailDto, ProjectDetailDto, ProjectDto, RfiDto } from "@shared/api/types";
 import { PdfReader } from "@shared/pdf/reader";
 import { describe, expect, it } from "vitest";
 import { PdfDocument } from "../../src/worker/services/export/pdf";
@@ -207,5 +207,74 @@ describe("backup packet", () => {
       as: other.userId,
       expect: 404,
     });
+  });
+  it("adds the RFIs a change order prices, each with its answer and files, the response included", async () => {
+    const t = await draftApp();
+    const base = t.appPath.slice(0, t.appPath.indexOf("/pay-apps/"));
+    const job = await call<ProjectDetailDto>(base, { as: t.as });
+    const after = await call<ProjectDetailDto>(`${base}/change-orders`, {
+      method: "POST",
+      as: t.as,
+      expect: 201,
+      json: {
+        number: "8",
+        description: "Reroute supply duct at C/4",
+        items: [{ sovLineId: job.sovLines[0]?.id, amountCents: 420_000 }],
+      },
+    });
+    const coId = after.changeOrders[0]?.id as string;
+    const coPath = `${base}/change-orders/${coId}`;
+    await upload(coPath, t.as, "Duct quote.pdf", pdf(1), "backup");
+    const rfi = await call<RfiDto>(`${base}/rfis`, {
+      method: "POST",
+      as: t.as,
+      expect: 201,
+      json: {
+        subject: "Duct clash at grid C/4",
+        question: "The supply duct hits the beam at C/4. Can we drop it 6 inches?",
+        sentOn: "2026-01-05",
+        answeredOn: "2026-01-09",
+        answeredBy: "A. Ruiz",
+        answer: "Drop the duct 6 inches and add two offsets.",
+        changeOrderId: coId,
+      },
+    });
+    const rfiPath = `${base}/rfis/${rfi.id}`;
+    await upload(rfiPath, t.as, "M-201 markup.pdf", pdf(1), "backup");
+    await upload(rfiPath, t.as, "ASI-4 response.pdf", pdf(2), "signed");
+    // An RFI on the job that is not linked stays out.
+    await call(`${base}/rfis`, {
+      method: "POST",
+      as: t.as,
+      expect: 201,
+      json: { subject: "Ceiling height in corridor", question: "Confirm 9 ft?" },
+    });
+
+    const request = latin1(
+      new Uint8Array(await (await api(`${coPath}/request.pdf`, { as: t.as })).arrayBuffer()),
+    );
+    expect(request).toContain("(Based on RFI)");
+    expect(request).toContain("(Answered 2026-01-09 by A. Ruiz.)");
+    expect(request).toContain("(Drop the duct 6 inches and add two offsets.)");
+    expect(request).toContain("(ASI-4 response.pdf)");
+    expect(request).not.toContain("Ceiling height");
+
+    const res = await api(`${coPath}/packet.pdf`, { as: t.as });
+    expect(res.status).toBe(200);
+    // The quote, the RFI as a PDF, its markup and the GC's response.
+    expect(res.headers.get("X-Packet-Files")).toBe("4");
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const text = latin1(bytes);
+    expect(text).toContain("(RFI 001: question and answer)");
+    expect(text).toContain("(Request for Information No. 001)");
+    expect(text.indexOf("(Duct quote.pdf)")).toBeLessThan(text.indexOf("(M-201 markup.pdf)"));
+    expect(text.indexOf("(M-201 markup.pdf)")).toBeLessThan(text.indexOf("(ASI-4 response.pdf)"));
+    // Lead 1+ pages, index, quote 1, RFI PDF 1+, markup 1, response 2.
+    expect((await PdfReader.open(bytes)).pages().length).toBeGreaterThanOrEqual(7);
+
+    // Unlinking the RFI takes it off the request and out of the packet.
+    await call(rfiPath, { method: "PATCH", as: t.as, json: { changeOrderId: null } });
+    const unlinked = await api(`${coPath}/packet.pdf`, { as: t.as });
+    expect(unlinked.headers.get("X-Packet-Files")).toBe("1");
   });
 });

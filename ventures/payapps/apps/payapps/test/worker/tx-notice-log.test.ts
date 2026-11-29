@@ -1,9 +1,16 @@
 // Texas notices of claim sent, through the HTTP API: tracking a job (residential or not), the
 // unpaid months read from its sent pay apps with each month's § 53.056 date, a notice recorded per
 // recipient and month with its timing, the cash report's reminder until both recipients have one,
-// the job history, the plan and role gates, and tenant isolation.
+// the job history, the plan and role gates, and tenant isolation. Retainage: the saved contract end
+// dates, and the filed lien affidavit with its § 53.055 copies (part 4).
 
-import { txMonthlyNoticeDue, txRetainageAffidavitDue, txRetainageNoticeDue } from "@lien-waivers";
+import {
+  txAffidavitCopyDue,
+  txForeclosureSuitDue,
+  txMonthlyNoticeDue,
+  txRetainageAffidavitDue,
+  txRetainageNoticeDue,
+} from "@lien-waivers";
 import type {
   JobEventDto,
   NoticeOverviewDto,
@@ -370,5 +377,130 @@ describe("Texas retainage dates (§§ 53.057(a-1), 53.052(d))", () => {
       json,
     });
     expect(res.status).toBe(404);
+  });
+});
+
+describe("Texas retainage lien affidavit filed (§§ 53.052(d), 53.055, 53.158(a))", () => {
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  const put = (json: Record<string, unknown>, user = as) =>
+    api(`${base}/notices/tx/affidavit-filing`, { method: "PUT", as: user, json });
+  /** An original contract end whose retainage affidavit is due within the next 30 days. */
+  const endedFor = () => {
+    for (let n = 45; n <= 140; n++) {
+      const d = daysTo(txRetainageAffidavitDue(daysAgo(n).slice(0, 7)).due);
+      if (d >= 1 && d <= 30) return daysAgo(n);
+    }
+    throw new Error("no end date with the affidavit due within 30 days");
+  };
+  const ended = endedFor();
+  const filedOn = daysAgo(1);
+  const MUST =
+    "Texas lien affidavit for retainage ($500.00 held): if the retainage is still unpaid";
+
+  it("until it is filed the reminder to file runs; the filing stops it and asks for the copies", async () => {
+    await setKind("commercial");
+    await call(`${base}/notices/tx/retainage-dates`, {
+      method: "PUT",
+      as,
+      json: { contractEndedOn: ended, originalEndedOn: ended, originalEndedHow: "completed" },
+    });
+    expect((await overview()).tx?.retainage.filing).toBeNull();
+    expect(await cashActions()).toContain(MUST);
+    const res = await put({ filedOn, recording: " 2026-0123456 " });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ filedOn, recording: "2026-0123456" });
+    const affidavitDue = txRetainageAffidavitDue(ended.slice(0, 7)).statutory;
+    const copy = txAffidavitCopyDue(filedOn);
+    expect((await overview()).tx?.retainage.filing).toEqual({
+      filedOn,
+      recording: "2026-0123456",
+      late: false,
+      copyDue: copy.due,
+      copyHolidays: copy.holidays,
+      copyMissing: ["owner", "original-contractor"],
+      suitDue: txForeclosureSuitDue(affidavitDue).due,
+    });
+    const a = await cashActions();
+    expect(a).not.toContain(MUST);
+    expect(a).toContain(
+      `Texas lien affidavit for retainage filed ${filedOn}: send a copy to the owner and the original contractor`,
+    );
+    expect(a).toContain(`by ${copy.due}`);
+  });
+
+  it("a copy per recipient, timed from the filing, stops the copies' reminder", async () => {
+    const copy = txAffidavitCopyDue(filedOn);
+    const first = await record({ kind: "affidavit-copy", recipient: "owner", sentOn: filedOn });
+    expect(first).toMatchObject({
+      kind: "affidavit-copy",
+      workMonth: null,
+      dueOn: copy.due,
+      onTime: true,
+    });
+    expect(first.timing).toMatch(/^On time: sent .* \(§ 53\.055\)\.$/);
+    expect(await cashActions()).toContain("send a copy to the original contractor");
+    const second = await record({
+      kind: "affidavit-copy",
+      recipient: "original-contractor",
+      sentOn: today(),
+      workMonth: "2020-01",
+    });
+    expect(second.workMonth).toBeNull();
+    const o = await overview();
+    expect(o.tx?.retainage.filing?.copyMissing).toEqual([]);
+    // Copies are not retainage notices: the retainage notice is still missing for both.
+    expect(o.tx?.retainage.notice?.missing).toEqual(["owner", "original-contractor"]);
+    expect(await cashActions()).not.toMatch(/send a copy|its copy to/);
+    for (const id of [first.id, second.id]) {
+      await call(`${base}/notices/tx/sends/${id}`, { method: "DELETE", as });
+    }
+  });
+
+  it("refuses a future day and a bad value (400)", async () => {
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    for (const json of [
+      { filedOn: tomorrow },
+      { filedOn: "2027-02-30" },
+      { filedOn: filedOn, recording: "x".repeat(101) },
+      { recording: "123" },
+    ]) {
+      expect((await put(json)).status, JSON.stringify(json)).toBe(400);
+    }
+  });
+
+  it("the history records filing and clearing; clearing brings the reminder to file back", async () => {
+    expect((await put({ filedOn: null, recording: "ignored" })).status).toBe(200);
+    expect((await overview()).tx?.retainage.filing).toBeNull();
+    expect(await cashActions()).toContain(MUST);
+    const texts = (await history()).map((e) => e.text);
+    expect(texts).toContain(
+      `Texas lien affidavit for retainage filed with the county clerk ${filedOn}, instrument 2026-0123456`,
+    );
+    expect(texts).toContain("Texas lien affidavit for retainage: filing cleared");
+    expect(
+      texts.some((t) =>
+        t.startsWith("Copy of the Texas lien affidavit for retainage to the owner"),
+      ),
+    ).toBe(true);
+  });
+
+  it("viewers cannot save it; another org sees 404", async () => {
+    const viewer = await createTestUser();
+    await addToOrg(orgId, viewer.id, "viewer");
+    expect((await put({ filedOn }, viewer.id)).status).toBe(403);
+    const other = await setupTenant("owner");
+    await grantPlan(other.orgId, "crew", "active");
+    const res = await api(`${base.replace(orgId, other.orgId)}/notices/tx/affidavit-filing`, {
+      method: "PUT",
+      as: other.userId,
+      json: { filedOn },
+    });
+    expect(res.status).toBe(404);
+    await call(`${base}/notices/tx/retainage-dates`, {
+      method: "PUT",
+      as,
+      json: { contractEndedOn: null, originalEndedOn: null, originalEndedHow: null },
+    });
+    await setKind(null);
   });
 });

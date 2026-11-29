@@ -121,6 +121,25 @@ class ResearchPublishTest(unittest.TestCase):
         for name in ("Inter.woff2", "Newsreader.woff2", "JetBrainsMono.woff2"):
             self.assertTrue((self.out / "fonts" / name).is_file(), name)
 
+    def test_project_and_topic_pages_share_one_stylesheet_each(self):
+        # The constant head CSS (fonts, tokens, rules, topic colours) is one file per template,
+        # not 11 KB inlined on each of 1,081 pages
+        # (docs/history/research-pages-perf-2026-11-28-shared-stylesheet.md).
+        topics = [t / "index.html" for t in (self.out / "topics").iterdir()]
+        for name, pages, root in (("project.css", [d / "index.html" for d in self.projects], "../"),
+                                  ("topic.css", topics, "../../")):
+            css = (self.out / name).read_text()
+            self.assertIn("@font-face{font-family:'Inter'", css)
+            self.assertIn("url(fonts/Inter.woff2)", css)  # relative to research/, where the faces are
+            self.assertIn("--c:var(--t-", css)  # every topic's colour variable
+            self.assertNotIn("{{", css)
+            self.assertGreater(len(pages), 10)
+            for page in pages:
+                html = page.read_text()
+                self.assertIn(f'<link rel="stylesheet" href="{root}{name}">', html, page)
+                self.assertIn(f'<link rel="preload" href="{root}fonts/Inter.woff2"', html, page)
+                self.assertNotIn("<style>", html, page)
+
     def test_figures_reserve_their_box(self):
         imgs = 0
         for d in self.projects:
@@ -209,10 +228,13 @@ class ResearchIndexLengthTest(unittest.TestCase):
             self.assertIn(f'href="../../{slug}/"', body)
             self.assertEqual(body.count('<p class="res">'), 1, slug)
             self.assertIn("<details><summary>Result and abstract</summary>", body)
-        self.assertIn("-webkit-line-clamp:2", page)
-        self.assertIn(".proj:has(details[open]) .res{display:block", page)
+        # The rules live in the stylesheet every topic page links (research/topic.css).
+        self.assertIn('<link rel="stylesheet" href="../../topic.css">', page)
+        css = (self.out / "topic.css").read_text()
+        self.assertIn("-webkit-line-clamp:2", css)
+        self.assertIn(".proj:has(details[open]) .res{display:block", css)
         self.assertIn('<form class="find" role="search" hidden', page)
-        self.assertIn(".find[hidden]{display:none}", page)
+        self.assertIn(".find[hidden]{display:none}", css)
 
     def test_empty_topic_filter_hands_its_words_to_the_index_search(self):
         """A filter that matches nothing in its topic links to the index search with the same words,

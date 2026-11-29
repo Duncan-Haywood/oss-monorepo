@@ -194,6 +194,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   with them is told why, and the xrechnung profile checks BR-DEX-10 to -14 as XR-010 and XR-011
   (README, "Third-party payments in the extension"). The suite's last INV-029 false positive is gone.
 
+- Skonto in BT-20 (2026-11-28, skonto-br-de-18): KoSIT's BR-DE-18 tests only payment-terms lines that
+  begin with "#", so Skonto in words or a `SKONTO#…` line without its leading "#" passed the official rules
+  and no buyer system could read it; `XR-013` (a warning, both copies) now reports both and names the line
+  to add, explained from templates in EN/DE/FR/NL. The creator (`generate.mjs`, also the PDF converter's
+  writer) trimmed the line break BR-DE-18 needs after a Skonto line, so a correct line came out failing; it
+  now keeps it (`paymentTermsText`). The UBL and CII readers carry BT-20 as `payment.terms_note`. The paid
+  `skonto-form` safe fix rewrites slips of writing (decimal comma, lower case, spaces, a missing "#" at
+  either end, two entries on one line, no closing break) and leaves Skonto in words to a human.
+  `skonto.test.mjs` here; `ventures/einvoice-preflight/skonto-bench.mjs` measures 16 forms in UBL and CII.
+
 ## Must do before a public launch
 
 - Owner: the licence decision on the third-party rule sets in `plain/` (EUPL-1.2, MPL-2.0,
@@ -305,6 +315,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   (`leitweg-form.test.mjs`). Measured on the free tool (`ventures/einvoice-preflight/leitweg-id-bench.mjs`):
   the official EN 16931 and KoSIT rules flag 1 of 11 buyer-reference mistakes (the missing one,
   BR-DE-15). Front door: the German page `leitweg-id-pruefen.html` with an in-browser check-digit field.
+
+- German "E-Rechnung Pflicht 2027" front door (2026-11-29, e-rechnung-pflicht-2027): the free tool's
+  `pflicht-2027.mjs` turns the year of the supply, the issuer's prior-year Gesamtumsatz (800,000 euro for
+  2027), recipient and the § 33 / § 34a UStDV exceptions (not under § 13b) into which formats may still be
+  sent (e-invoice, paper, PDF with consent, non-e-invoice EDI), each rule quoting BMF FAQ question 11. The
+  page `e-rechnung-pflicht-2027.html` evaluates it in the browser and prints its decision table, bound by
+  `e-rechnung-pflicht-2027.test.mjs`. The answer engine is free; the paid workspace is the step after "yes".
+
+- Free-edition checker fixes ported (2026-11-28, einvoice-pro-free-fixes): strict ISO dates in one
+  `parseIsoDate`, one cent-rounding helper with the 10^13-unit fix, credit-note gross read as the CLI
+  reads it, a negative invoice's sign on the header base, Verifactu chain findings matched by the whole
+  record id, a 400 for a wrong-typed batch name, and INV-038's fix with two decimals. 6 free tests that
+  failed on this copy now pass here (docs/reports/2026-11-27-einvoice-free-paid-drift.md, "2026-11-28").
 
 ## Next (by what stands between the bet and a paying accountant)
 

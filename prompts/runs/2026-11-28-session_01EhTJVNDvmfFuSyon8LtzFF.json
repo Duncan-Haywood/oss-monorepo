@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01EhTJVNDvmfFuSyon8LtzFF",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T21:55:53Z",
+  "ended": "2026-11-28T22:03:38Z",
+  "wall_minutes": 7.93,
+  "tokens_in": 8747557,
+  "tokens_out": 34451,
+  "cost_usd": 3.5877,
+  "tool_calls": 75,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20232",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Running `adversarial_gate/gate.py analyze --diff` locally reports 0 blocking because workflow-escalation needs base/head trees; only the 2026-11-27 report told me a jobshop allowlist entry was needed. The CLAUDE.md gate paragraph could say to pass --base-tree/--head-tree for workflow changes."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "`git stash -u` fails after `git add -N` (intent-to-add) with 'not uptodate. Cannot merge'; a git worktree for the separate allowlist PR worked."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took bet #2 (jobshop-quote) instead of bet #1: payapps' Next list is all 'if people ask' items and the lien-deadline series had overlapping same-day runs, while Job Shop Quote could not take a payment at all (deploy read an unset key, no webhook destination, no checkout page).",
+      "did": "Ported PayApps' paid-path wiring to Job Shop Quote.",
+      "result": "Checkout now needs only the owner's host approval in Paddle and one variable."
+    },
+    {
+      "file": "system harness branch rule",
+      "why": "The gate reads main's allowlist, so the allowlist entries had to land in a separate PR first; pushed it from a second branch, claude/hopeful-meitner-vfz6cg-allowlist.",
+      "did": "PR #20230 then PR #20232.",
+      "result": "see PRs"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: this is billing infrastructure with nothing for a customer to read until paid plans go on sale; the agent report docs/reports/2026-11-28-jobshop-checkout-page.md carries it.",
+      "did": "agent doc only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-11-28-jobshop-checkout-page.md"
+  ],
+  "goal": null,
+  "notes": "Local: jobshop-quote worker 56 files/334 tests, unit 75 files, billing package 35 tests, tsc, biome, validate_workflows, ci_policy_check, check_billing_copies, secrets_inventory, dogfood_workflows all clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4e8996d8-be7f-56e3-9460-052c232737d4",
+    "transcripts": 1,
+    "first": "2026-11-28T21:55:53Z",
+    "last": "2026-11-28T22:03:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 71,
+        "input": 138,
+        "output": 34451,
+        "thinking": 4940,
+        "cache_read": 8600156,
+        "cache_write_5m": 0,
+        "cache_write_1h": 147263,
+        "api_equivalent_usd": 3.5877,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 71,
+      "input": 138,
+      "output": 34451,
+      "thinking": 4940,
+      "cache_read": 8600156,
+      "cache_write_5m": 0,
+      "cache_write_1h": 147263,
+      "api_equivalent_usd": 3.5877,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 75,
+    "tools": {
+      "Bash": 71,
+      "mcp__github__create_pull_request": 2,
+      "ToolSearch": 1,
+      "mcp__github__pull_request_read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.93,
+      "active_minutes": 7.93,
+      "model_minutes": 5.9,
+      "tool_minutes": 2.03,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "porting a Paddle checkout page, webhook setup and deploy steps with tests to a second app",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 167.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

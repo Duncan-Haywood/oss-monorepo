@@ -15,8 +15,9 @@
 # input), as PayApps' deploy does. Before its first run, the launch review
 # ventures/jobshop-quote/docs/legal/OPERATOR.md asks for (margins at full allowance, every legal page
 # read against the product) is recorded in apps/jobshop-quote/docs/LAUNCH-REVIEW.md. Paid plans stay
-# dark: checkout turns on only when the owner sets JOBSHOP_BILLING_PROVIDER=paddle and the two Paddle
-# secrets (apps/jobshop-quote/docs/BILLING.md). AI extraction stays off (503 on "Extract with AI")
+# dark: checkout turns on only when JOBSHOP_BILLING_PROVIDER=paddle (a variable); the deploy itself reads
+# the owner's Paddle key (its own name or the shared one), creates the notification destination and the
+# checkout page's client-side token (apps/jobshop-quote/docs/BILLING.md). AI extraction stays off (503 on "Extract with AI")
 # until the owner sets the app's own JOBSHOP_ANTHROPIC_API_KEY: unlike the private workflow, this one
 # does not fall back to the shared ANTHROPIC_API_KEY, so no LLM spend starts without that choice. The
 # plan ceilings and GLOBAL_DAILY_LLM_CAP_USD in wrangler.jsonc bound the spend once it does.
@@ -185,9 +186,12 @@ jobs:
       - name: Sync the Paddle catalog
         id: paddle
         env:
-          BILLING_API_KEY: ${{ secrets.JOBSHOP_BILLING_API_KEY }}
+          # The app's own key wins; else the owner's one shared Paddle key (BILLING_API_KEY, or its other
+          # spelling PADDLE_API_KEY), as PayApps and Seller Books read it. Items stay tagged
+          # custom_data.app=jobshop-quote (docs/reports/2026-11-27-one-paddle-key-for-every-deploy.md).
+          BILLING_API_KEY: ${{ secrets.JOBSHOP_BILLING_API_KEY || secrets.BILLING_API_KEY || secrets.PADDLE_API_KEY }}
         run: |
-          if [[ -z "$BILLING_API_KEY" ]]; then echo "JOBSHOP_BILLING_API_KEY not set: paid plans stay dark"; exit 0; fi
+          if [[ -z "$BILLING_API_KEY" ]]; then echo "No Paddle key (JOBSHOP_BILLING_API_KEY, BILLING_API_KEY, PADDLE_API_KEY): paid plans stay dark"; exit 0; fi
           out="$RUNNER_TEMP/paddle-price-ids.json"
           if node ../../packages/billing/scripts/paddle-catalog.ts --catalog billing/paddle-catalog.json --apply --price-ids-out "$out" \
              && ids="$(jq -c . "$out")"; then
@@ -216,6 +220,66 @@ jobs:
           fi
           if ! APPLY=1 node ./scripts/email-routing.mjs; then
             echo "::warning title=Inbound email stays off::Email Routing could not be set up (see the log; the token needs Email Routing Rules Edit and Zone Settings Edit). RFQs by email stay off this deploy."
+          fi
+
+      # Paddle notification destination as code (packages/billing/src/paddle-webhook.ts): one destination
+      # for <APP_URL>/api/billing/webhook, found by URL or created, its signing secret pushed to the
+      # Worker as BILLING_WEBHOOK_SECRET through a 0600 file the secret sync deletes. Kept inactive until
+      # JOBSHOP_BILLING_PROVIDER=paddle, so Paddle never retries into a webhook that answers 503. An
+      # owner-set JOBSHOP_BILLING_WEBHOOK_SECRET wins and the destination is left alone. A failure warns
+      # and the deploy goes on with checkout dark.
+      - name: Paddle notification destination
+        id: paddle_webhook
+        env:
+          BILLING_API_KEY: ${{ secrets.JOBSHOP_BILLING_API_KEY || secrets.BILLING_API_KEY || secrets.PADDLE_API_KEY }}
+          HAS_OWNER_SECRET: ${{ secrets.JOBSHOP_BILLING_WEBHOOK_SECRET != '' }}
+          BILLING_PROVIDER: ${{ vars.JOBSHOP_BILLING_PROVIDER || 'none' }}
+          APP_URL: ${{ steps.urls.outputs.app_url }}
+        run: |
+          if [[ -z "$BILLING_API_KEY" ]]; then echo "No Paddle key: no notification destination"; echo "state=no key" >>"$GITHUB_OUTPUT"; exit 0; fi
+          if [[ "$HAS_OWNER_SECRET" == "true" ]]; then echo "JOBSHOP_BILLING_WEBHOOK_SECRET is set: using it, not managing the destination"; echo "state=owner secret" >>"$GITHUB_OUTPUT"; exit 0; fi
+          if [[ "$APP_URL" == *.workers.dev* ]]; then echo "::warning title=No notification destination::$APP_URL is a workers.dev address; the destination waits for the custom domain."; echo "state=skipped (workers.dev)" >>"$GITHUB_OUTPUT"; exit 0; fi
+          active=false
+          [[ "$BILLING_PROVIDER" == "paddle" ]] && active=true
+          umask 077
+          out="$RUNNER_TEMP/paddle-webhook.json"
+          if node ../../packages/billing/scripts/paddle-webhook.ts --app jobshop-quote --app-url "$APP_URL" --active "$active" --apply --secret-out "$out" \
+             && [[ -s "$out" ]]; then
+            echo "::add-mask::$(jq -r .BILLING_WEBHOOK_SECRET "$out")"
+            { echo "secret_file=$out"; echo "state=$( [[ $active == true ]] && echo active || echo inactive)"; } >>"$GITHUB_OUTPUT"
+          else
+            rm -f "$out"
+            echo "::warning title=Paddle notification destination failed::The app still deploys; checkout stays dark until BILLING_WEBHOOK_SECRET is set (see the log above for the permission the key needs)."
+            echo "state=failed" >>"$GITHUB_OUTPUT"
+          fi
+
+      # Paddle Checkout's page as code (packages/billing/src/paddle-checkout-page.ts): the public
+      # client-side token Paddle.js needs on <APP_URL>/pay (found by name or created), and the account's
+      # default payment link set to <APP_URL>/pay only when the account has none (PayApps' deploy
+      # usually set it first; one Paddle account serves every app). Without the token the Worker keeps
+      # Paddle checkout off (ports/billing.ts). The token reaches the Worker as BILLING_CLIENT_TOKEN
+      # through a 0600 file the secret sync deletes. A failure warns and the deploy goes on.
+      - name: Paddle checkout page
+        id: paddle_checkout
+        env:
+          BILLING_API_KEY: ${{ secrets.JOBSHOP_BILLING_API_KEY || secrets.BILLING_API_KEY || secrets.PADDLE_API_KEY }}
+          APP_URL: ${{ steps.urls.outputs.app_url }}
+        run: |
+          if [[ -z "$BILLING_API_KEY" ]]; then
+            echo "No Paddle key: no checkout page"
+            echo "state=no key" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$APP_URL" == *.workers.dev* ]]; then echo "::warning title=No checkout page::$APP_URL is a workers.dev address; the checkout page waits for the custom domain."; echo "state=skipped (workers.dev)" >>"$GITHUB_OUTPUT"; exit 0; fi
+          umask 077
+          out="$RUNNER_TEMP/paddle-client-token.json"
+          if node ../../packages/billing/scripts/paddle-checkout-page.ts --app jobshop-quote --app-url "$APP_URL" --apply --token-out "$out" \
+             && [[ -s "$out" ]]; then
+            { echo "token_file=$out"; echo "state=token set"; } >>"$GITHUB_OUTPUT"
+          else
+            rm -f "$out"
+            echo "::warning title=Paddle checkout page failed::The app still deploys; Paddle checkout stays off until the client-side token is set (see the log above for the permission the key needs)."
+            echo "state=failed" >>"$GITHUB_OUTPUT"
           fi
 
       - name: Deploy
@@ -256,22 +320,37 @@ jobs:
           # The app's own key only (no shared fallback), so its spend is the owner's explicit choice and
           # can be capped and rotated apart from other products'.
           S_ANTHROPIC_API_KEY: ${{ secrets.JOBSHOP_ANTHROPIC_API_KEY }}
-          S_BILLING_API_KEY: ${{ secrets.JOBSHOP_BILLING_API_KEY }}
+          S_BILLING_API_KEY: ${{ secrets.JOBSHOP_BILLING_API_KEY || secrets.BILLING_API_KEY || secrets.PADDLE_API_KEY }}
           S_BILLING_WEBHOOK_SECRET: ${{ secrets.JOBSHOP_BILLING_WEBHOOK_SECRET }}
           S_BILLING_PRICE_IDS: ${{ steps.paddle.outputs.price_ids || secrets.JOBSHOP_BILLING_PRICE_IDS }}
           S_QBO_CLIENT_ID: ${{ secrets.JOBSHOP_QBO_CLIENT_ID }}
           S_QBO_CLIENT_SECRET: ${{ secrets.JOBSHOP_QBO_CLIENT_SECRET }}
           S_QBO_TOKEN_KEY: ${{ secrets.JOBSHOP_QBO_TOKEN_KEY }}
+          # Written by the "Paddle notification destination" step (0600), only when no owner-set secret exists.
+          WEBHOOK_FILE: ${{ steps.paddle_webhook.outputs.secret_file }}
+          # Written by the "Paddle checkout page" step (0600): the public client-side token.
+          CLIENT_TOKEN_FILE: ${{ steps.paddle_checkout.outputs.token_file }}
         run: |
           umask 077
           file="$RUNNER_TEMP/worker-env.json"
-          trap 'rm -f "$file"' EXIT
+          trap 'rm -f "$file" ${WEBHOOK_FILE:+"$WEBHOOK_FILE"} ${CLIENT_TOKEN_FILE:+"$CLIENT_TOKEN_FILE"}' EXIT
           node -e '
+            const fs = require("node:fs");
             const out = {};
             for (const [k, v] of Object.entries(process.env)) {
               if (k.startsWith("S_") && v && v.trim()) out[k.slice(2)] = v;
             }
-            require("node:fs").writeFileSync(process.argv[1], JSON.stringify(out));
+            const hook = process.env.WEBHOOK_FILE;
+            if (!out.BILLING_WEBHOOK_SECRET && hook && fs.existsSync(hook)) {
+              const v = JSON.parse(fs.readFileSync(hook, "utf8")).BILLING_WEBHOOK_SECRET;
+              if (typeof v === "string" && v.startsWith("pdl_ntfset_")) out.BILLING_WEBHOOK_SECRET = v;
+            }
+            const tok = process.env.CLIENT_TOKEN_FILE;
+            if (tok && fs.existsSync(tok)) {
+              const v = JSON.parse(fs.readFileSync(tok, "utf8")).BILLING_CLIENT_TOKEN;
+              if (typeof v === "string" && /^(live|test)_[A-Za-z0-9]{10,}$/.test(v)) out.BILLING_CLIENT_TOKEN = v;
+            }
+            fs.writeFileSync(process.argv[1], JSON.stringify(out));
             console.log(`syncing ${Object.keys(out).length} secret(s): ${Object.keys(out).sort().join(", ") || "none"}`);
           ' "$file"
           if [[ "$(jq 'length' "$file")" -gt 0 ]]; then
@@ -321,10 +400,14 @@ jobs:
         env:
           APP_URL: ${{ steps.urls.outputs.app_url }}
           VERSION: ${{ steps.deploy.outputs.version_id }}
+          HOOK_STATE: ${{ steps.paddle_webhook.outputs.state }}
+          CHECKOUT_STATE: ${{ steps.paddle_checkout.outputs.state }}
         run: |
           {
             echo "### jobshop-quote-deploy"
             echo "- url: ${APP_URL:-n/a}"
+            echo "- Paddle notification destination: ${HOOK_STATE:-n/a}"
+            echo "- Paddle checkout page (client-side token): ${CHECKOUT_STATE:-n/a}"
             echo "- version: \`${VERSION:-n/a}\` (rollback: \`pnpm exec wrangler rollback <version-id> --name jobshop-quote\`)"
             echo "- commit: \`$GITHUB_SHA\`"
           } >>"$GITHUB_STEP_SUMMARY"

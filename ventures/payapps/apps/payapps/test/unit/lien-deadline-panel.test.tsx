@@ -22,6 +22,8 @@ function project(fields: Partial<ProjectDetailDto>): ProjectDetailDto {
     lastFurnishedOn: null,
     workCompletedOn: null,
     noticeOfCompletionOn: null,
+    noNoticeOfCompletion: false,
+    kyLienFiledOn: null,
     publicOwner: null,
     millerTier: null,
     retainagePctBps: 1000,
@@ -96,6 +98,8 @@ it("saves the state and last day through the job's PATCH", async () => {
     lastFurnishedOn: "2026-10-31",
     workCompletedOn: null,
     noticeOfCompletionOn: null,
+    noNoticeOfCompletion: false,
+    kyLienFiledOn: null,
     publicOwner: null,
     millerTier: null,
   });
@@ -176,7 +180,87 @@ it("leaves an acceptance-based step undated until the acceptance day is entered,
   });
 });
 
+it("dates a Kentucky public job's suit from the filing day, and saves the day only on a KY public job", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(
+      new Response("{}", { status: 200, headers: { "content-type": "application/json" } }),
+    );
+  show(project({ publicOwner: "state_local", lienState: "KY", lastFurnishedOn: "2026-07-10" }));
+  // The delivery and the suit both wait on the filing day.
+  expect(
+    screen.getAllByText(/Not dated: PayApps needs the day you file the lien statement/),
+  ).toHaveLength(2);
+  fireEvent.change(
+    screen.getByLabelText("Day the lien statement was filed with the county clerk"),
+    {
+      target: { value: "2026-09-10" },
+    },
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    publicOwner: "state_local",
+    lienState: "KY",
+    kyLienFiledOn: "2026-09-10",
+  });
+  cleanup();
+  // Saved: the suit is dated six months on, and the filing step reads as done.
+  show(
+    project({
+      publicOwner: "state_local",
+      lienState: "KY",
+      lastFurnishedOn: "2026-07-10",
+      kyLienFiledOn: "2026-09-10",
+    }),
+  );
+  expect(screen.getByText(/Bring suit to enforce the lien .* by 2027-03-10/)).toBeTruthy();
+  expect(screen.getByText(/filed on 2026-09-10 \(KRS 376\.230\)/)).toBeTruthy();
+  // Another state's public job shows no filing field and saves null.
+  cleanup();
+  show(project({ publicOwner: "state_local", lienState: "VA" }));
+  expect(
+    screen.queryByLabelText("Day the lien statement was filed with the county clerk"),
+  ).toBeNull();
+});
+
 it("names the states it covers for a state it does not", () => {
-  show(project({ publicOwner: "state_local", lienState: "PA" }));
-  expect(screen.getByText(/does not list PA's bond claim steps yet/)).toBeTruthy();
+  show(project({ publicOwner: "state_local", lienState: "GA" }));
+  expect(screen.getByText(/does not list GA's bond claim steps yet/)).toBeTruthy();
+});
+
+it("saves California's 'none recorded' mark, and counts 90 days once the recording window has closed", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(
+      new Response("{}", { status: 200, headers: { "content-type": "application/json" } }),
+    );
+  const accepted = addDays(today, -20);
+  const { unmount } = show(
+    project({
+      publicOwner: "state_local",
+      lienState: "CA",
+      millerTier: "second",
+      workCompletedOn: accepted,
+      noNoticeOfCompletion: true,
+    }),
+  );
+  // Twenty days after acceptance, the § 9204(a) window (15 days) has closed.
+  expect(screen.getAllByText(/You marked that no notice of completion was recorded/).length).toBe(
+    1,
+  );
+  expect(
+    screen.getAllByText(new RegExp(`${addDays(accepted, 90)}|90 days after completion`)).length,
+  ).toBeGreaterThan(0);
+  unmount();
+  show(project({ publicOwner: "state_local", lienState: "CA", workCompletedOn: accepted }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /None was recorded/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    noticeOfCompletionOn: null,
+    noNoticeOfCompletion: true,
+  });
 });

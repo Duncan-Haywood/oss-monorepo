@@ -18,6 +18,9 @@ export const CHANGE_ORDER_NOTICE =
   "and every amount against the subcontract before sending; this form changes nothing until both " +
   "parties sign it.";
 
+/** Lines of an RFI's answer quoted on the request; the RFI PDF in the backup has the rest. */
+export const RFI_ANSWER_LINES = 8;
+
 /** "$1,234.56", or "($1,234.56)" for a deduction. */
 const usd = (cents: number) => (cents < 0 ? `($${fmtAmount(-cents)})` : `$${fmtAmount(cents)}`);
 
@@ -96,6 +99,43 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
     ensure(14);
     y += 13;
     page.text(M, y, l, { size: 9.5 });
+  }
+
+  // The RFIs it prices: each answer is why the work changed, so the GC sees it next to the scope.
+  // A long answer is cut at RFI_ANSWER_LINES; the RFI itself goes with the backup in full.
+  if (data.rfis.length > 0) {
+    y += 26;
+    ensure(40);
+    page.text(M, y, data.rfis.length === 1 ? "Based on RFI" : "Based on RFIs", {
+      size: 11,
+      font: "bold",
+    });
+    for (const r of data.rfis) {
+      y += 16;
+      ensure(30);
+      page.text(M + 6, y, fitText(`${r.label}: ${r.subject}`, width - 12, 9.5, "bold"), {
+        size: 9.5,
+        font: "bold",
+      });
+      y += 13;
+      const by = r.answeredOn
+        ? `Answered ${r.answeredOn}${r.answeredBy ? ` by ${r.answeredBy}` : ""}.`
+        : "Not answered yet.";
+      page.text(M + 6, y, fitText(by, width - 12, 9), { size: 9 });
+      if (r.answer) {
+        const lines = r.answer
+          .split(/\r?\n/)
+          .filter((p) => p.trim())
+          .flatMap((p) => wrapText(p, width - 24, 9));
+        const shown = lines.slice(0, RFI_ANSWER_LINES);
+        if (lines.length > shown.length) shown.push("... (the full answer is in the RFI attached)");
+        for (const l of shown) {
+          ensure(13);
+          y += 12;
+          page.text(M + 16, y, fitText(l, width - 24, 9), { size: 9 });
+        }
+      }
+    }
   }
 
   // Price by line.

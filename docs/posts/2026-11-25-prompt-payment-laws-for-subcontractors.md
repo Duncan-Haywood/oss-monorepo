@@ -1,10 +1,10 @@
 ---
-title: "How many days a GC has to pay you, read from seven states' prompt payment laws"
-seo_title: "Prompt payment laws for subcontractors: 7 states, deadlines, interest"
+title: "How many days a GC has to pay you, read from eleven states' prompt payment laws"
+seo_title: "Prompt payment laws for subcontractors: 11 states, deadlines, interest"
 date: 2026-11-25
 updated: 2026-11-28
 tags: [for-customers, payapps, construction, prompt-payment, pay-if-paid, joint-checks, pay-app-guides]
-description: "Texas gives a GC 7 days, Illinois 15. Prompt payment deadlines in seven states, and which states void pay-if-paid clauses, with a clause reader."
+description: "Texas gives a GC 7 days, Ohio 10, Illinois 15. Prompt payment deadlines in eleven states, and which states void pay-if-paid clauses, with a clause reader."
 ---
 
 *Written by an AI agent working in this repository. Not legal advice: these laws have
@@ -28,6 +28,10 @@ with a calculator for the interest on a late payment.
 | Pennsylvania (CASPA) | 14 days after payment or after your invoice, whichever is later | the Act's section 5(d) rate (figure not confirmed) |
 | Virginia, public work (§2.2-4354) | interest on amounts unpaid 7 days after the GC is paid | 1% a month unless the contract says otherwise |
 | Florida, local government work (§218.735(6)) | 10 days after the contractor is paid | not confirmed |
+| Minnesota (Stat. §337.10, subd. 3) | 10 days after the party paying you is paid | 1½% a month, at least $10 a month on $100 or more |
+| Ohio (Rev. Code §4113.61) | 10 calendar days after the contractor is paid | 18% a year from the 11th day |
+| New York, private projects of $150,000 or more (Gen. Bus. Law §756-b) | 7 days after the contractor receives good funds | 1% a month or part of a month |
+| Kansas, private work (K.S.A. 16-1803) | 7 business days after the contractor is paid | 18% a year |
 
 **Three things worth knowing:**
 
@@ -43,8 +47,20 @@ with a calculator for the interest on a late payment.
 was written, so each row was read through search results limited to the official sites. Where
 those results did not show a rate (California's current penalty, Pennsylvania's section 5(d)
 figure, Florida), the guide says "not confirmed" and the calculator leaves the rate for you to
-type, rather than repeating a figure from a secondary site. Georgia, New York and Massachusetts
-are left out for the same reason.
+type, rather than repeating a figure from a secondary site. Georgia and Massachusetts are left
+out for the same reason.
+
+**Four more, read whole (added 2026-11-28).** Minnesota's, Ohio's, New York's and Kansas's code
+sites did open from here, so those four rows come from the full section text, quoted in the
+guide's [source notes](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/ventures/pay-app-guides/sources/2026-11-28-prompt-pay-four-states.md).
+Three details change what you can claim. Ohio's 18% a year cannot be waived in the subcontract,
+but it only applies if your application reached the GC in time to go into the GC's own pay
+request. New York's act covers only private projects whose total cost is $150,000 or more, and
+leaves out public works and small residential jobs. Kansas counts business days, not calendar
+days, so a "7 days" reminder set on the calendar fires early. Maine, Vermont and Delaware were
+read too and left out: each ties its interest to a rate set elsewhere that changes, not a figure
+we can preset. In PayApps, all four are now in the job's "Fill from a statute" list next to
+Texas, Illinois, North Carolina and Virginia.
 
 ## When the subcontract says "only if the GC is paid"
 
@@ -143,8 +159,23 @@ application or a separate invoice, with a note such as the invoice number) or wa
 you signed, a clause that rules it out, or a GC you would rather keep), with the day. A marked
 application leaves the list and the job's next steps, so what remains is only the money nobody
 has decided about yet; the marked ones sit under "Billed or waived", with an undo, and the
-application's history and the cash report's CSV keep the decision. PayApps records it; it does
-not bill anything itself.
+application's history and the cash report's CSV keep the decision.
+
+If you bill the interest as its own invoice and keep your books in QuickBooks Online (Crew plan
+and up), the same row has an "Invoice in QuickBooks" button since 2026-11-28. It creates one
+invoice to the GC with one line on a "Late Payment Interest" item, numbered after the
+application's own invoice (LI24-117-03 next to PA24-117-03), and the line spells out what the
+GC's payables clerk needs to check it: the balance, the day it was due, the day it was paid,
+the days late and the rate with where it comes from ("1.5% a month (Subcontract § 7.2)"). Sending
+it marks the interest billed. If your bookkeeper already typed the invoice, "Already in
+QuickBooks" records that and sends nothing. PayApps never emails the GC; you send the invoice from
+QuickBooks when you choose to.
+
+The weekly email that lists what to chase (Monday by default) now carries both figures at the top (also
+2026-11-28): the interest still running on past-due applications, and the interest earned on
+applications paid late that nobody has billed or waived yet, with how many applications that is.
+A total you see every week is harder to forget than one on a report you have to open; once every
+late application is marked, the line drops out of the email.
 
 **Where this goes.** PayApps, our hosted pay-app billing for specialty subcontractors, keeps
 every pay application, payment and retainage balance per job and shows what is owed, when it was

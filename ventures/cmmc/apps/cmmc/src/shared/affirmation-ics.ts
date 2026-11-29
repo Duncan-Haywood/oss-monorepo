@@ -25,10 +25,20 @@
 // planned internal audits (9.2), and each open corrective action's due date or the date to check it
 // worked (10.2), one event per kind and date with a count. Never a document's title, an audit's
 // title or a nonconformity's text: those can name a customer, a part or a person.
+//
+// Gauge calibration due dates (ISO 9001 7.1.5) go in the same way: one event per date with the number
+// of gauges in use falling due, never a gauge's id, description or location.
+//
+// The next ISO 9001 management review (9.3) and the due dates of open actions from final reviews go
+// in the same way: one event per kind and date with a count, never an action's text or owner.
 
 import { type AffirmationSchedule, addDays, DUE_SOON_DAYS } from "./affirmation";
+import type { CalibrationDueDate } from "./calibration";
 import type { DocumentReviewDate } from "./document-control";
+import type { IrDueDate, IrDueKind } from "./incident-response";
+import type { IncidentDueDate } from "./incidents";
 import type { QualityDueDate, QualityDueKind } from "./internal-audits";
+import type { ReviewDueDate, ReviewDueKind } from "./management-review";
 import { TRAINING_INFO, type TrainingDueDate } from "./personnel";
 import type { SupplierDueDate } from "./suppliers";
 
@@ -119,6 +129,39 @@ const QUALITY_NOTE: Record<QualityDueKind, string> = {
     "The date set to check that corrective actions worked (ISO 9001 clause 10.2). Record what was checked and whether the action was effective on the Audits tab, which lists which actions.",
 };
 
+const INCIDENT_HOLD_NOTE =
+  "The earliest day the images of the affected systems and the monitoring/packet capture data for these incidents may be released: DFARS 252.204-7012(e) asks for them to be kept for at least 90 days from submitting the cyber incident report, computed from the report times on the Incidents tab. Keep them longer if DoD has asked for them or your contract or counsel says so.";
+
+const CALIBRATION_NOTE =
+  "The calibration due date of gauges in use, from the last calibration and each gauge's interval on the Gauges tab (ISO 9001 clause 7.1.5). The Gauges tab's recall list says which gauges. Record each calibration there, which sets the next date; a gauge past its date should not be used to accept parts until it is calibrated. The interval is your organization's choice.";
+
+const REVIEW_NOTE: Record<ReviewDueKind, string> = {
+  review:
+    "The next management review (ISO 9001 clause 9.3), from the date the last review's minutes set or 12 months after it. Start the review on the Mgmt review tab: the figures for the period are filled in from the workspace's records. The standard asks for reviews at planned intervals; the interval is your organization's choice.",
+  action:
+    "The due date of actions set by a management review (ISO 9001 clause 9.3.3) and not yet marked done. The Mgmt review tab lists which actions and who owns them; mark each one done there.",
+};
+
+const IR_NOTE: Record<IrDueKind, string> = {
+  test: "The next test of the incident response capability (NIST SP 800-171 3.6.3), from the last test recorded on the Incidents tab and the plan's interval. A one-hour tabletop exercise counts; record it there, which sets the next date. NIST sets no interval: it is your organization's choice.",
+  certificate:
+    "The expiry date recorded for the DoD-approved medium assurance certificate used to report cyber incidents at dibnet.dod.mil (DFARS 252.204-7012(c)(3)). Renew it before this date, so a report can be filed within 72 hours, and update the date in the incident response plan.",
+  action:
+    "The due date of actions from incident response tests that are not yet marked done. The Incidents tab lists which actions and who owns them.",
+};
+
+const irSummary = (kind: IrDueKind, n: number) =>
+  kind === "test"
+    ? "Incident response test due"
+    : kind === "certificate"
+      ? "DIBNet medium assurance certificate expires"
+      : `Incident response test action due: ${n} ${n === 1 ? "action" : "actions"}`;
+
+const reviewSummary = (kind: ReviewDueKind, n: number) =>
+  kind === "review"
+    ? "Management review due"
+    : `Management review action due: ${n} ${n === 1 ? "action" : "actions"}`;
+
 const qualitySummary = (kind: QualityDueKind, n: number) => {
   if (kind === "audit") return `Internal audit planned: ${n} ${n === 1 ? "audit" : "audits"}`;
   const what = `${n} corrective ${n === 1 ? "action" : "actions"}`;
@@ -139,6 +182,14 @@ export interface CalendarInput {
   documentReviews?: readonly DocumentReviewDate[];
   /** Planned audits and corrective-action dates, grouped (internal-audits.qualityDueDates). */
   qualityDue?: readonly QualityDueDate[];
+  /** Days incident image holds end (incidents.incidentHoldDates); omitted adds none. */
+  incidentHolds?: readonly IncidentDueDate[];
+  /** Gauges in use falling due for calibration, grouped (calibration.calibrationDueDates). */
+  calibrationDue?: readonly CalibrationDueDate[];
+  /** The next management review and its open actions' due dates (management-review.reviewDueDates). */
+  reviewDue?: readonly ReviewDueDate[];
+  /** The next incident response test, the DIBNet certificate's expiry and open test actions. */
+  irDue?: readonly IrDueDate[];
   now: Date;
 }
 
@@ -152,6 +203,10 @@ export function renderAffirmationCalendar({
   supplierDue = [],
   documentReviews = [],
   qualityDue = [],
+  incidentHolds = [],
+  calibrationDue = [],
+  reviewDue = [],
+  irDue = [],
   now,
 }: CalendarInput): string {
   const stamp = icsStamp(now);
@@ -240,6 +295,48 @@ export function renderAffirmationCalendar({
       q.due,
       qualitySummary(q.kind, q.count),
       QUALITY_NOTE[q.kind],
+    );
+  }
+  for (const h of incidentHolds) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(h.date) || h.count < 1) continue;
+    event(
+      `cmmc-${uidPart(orgId)}-incident-hold-${icsDate(h.date)}`,
+      h.date,
+      `Incident image hold ends: ${h.count} ${h.count === 1 ? "incident" : "incidents"}`,
+      INCIDENT_HOLD_NOTE,
+    );
+  }
+  for (const d of calibrationDue) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.due) || d.gauges < 1) continue;
+    event(
+      `cmmc-${uidPart(orgId)}-calibration-${icsDate(d.due)}`,
+      d.due,
+      `Calibration due: ${d.gauges} ${d.gauges === 1 ? "gauge" : "gauges"}`,
+      CALIBRATION_NOTE,
+    );
+  }
+  for (const d of reviewDue) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.due) || d.count < 1) continue;
+    // One "next review" event per org (its UID has no date, so a new review moves it); actions per date.
+    event(
+      d.kind === "review"
+        ? `cmmc-${uidPart(orgId)}-mgmt-review`
+        : `cmmc-${uidPart(orgId)}-mgmt-review-action-${icsDate(d.due)}`,
+      d.due,
+      reviewSummary(d.kind, d.count),
+      REVIEW_NOTE[d.kind],
+    );
+  }
+  for (const d of irDue) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.due) || d.count < 1) continue;
+    // The test and the certificate are one event each (no date in the UID, so a new date moves it).
+    event(
+      d.kind === "action"
+        ? `cmmc-${uidPart(orgId)}-ir-action-${icsDate(d.due)}`
+        : `cmmc-${uidPart(orgId)}-ir-${d.kind}`,
+      d.due,
+      irSummary(d.kind, d.count),
+      IR_NOTE[d.kind],
     );
   }
   lines.push("END:VCALENDAR");

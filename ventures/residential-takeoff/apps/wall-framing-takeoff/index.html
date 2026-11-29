@@ -123,6 +123,7 @@
     <div class="grid">
       <div><label for="skImg">Trace over a picture or a plan PDF (optional; stays on your device)</label><input id="skImg" type="file" accept="image/*,application/pdf,.pdf"><span id="skPdfPageWrap" hidden> <label for="skPdfPage">Sheet</label><select id="skPdfPage"></select></span></div>
       <div><label for="skPdfSnap"><input id="skPdfSnap" type="checkbox" checked> Snap wall clicks to a plan PDF's line ends</label></div>
+      <div><button type="button" class="secondary" id="skFindWalls" disabled>Find walls: click two corners of a box round the floor plan</button></div>
       <div><label for="skScaleLen">Real distance between two points on it</label><input id="skScaleLen" placeholder="e.g. 24 ft"></div>
       <div><button type="button" class="secondary" id="skScale" disabled>Set scale: click the two points</button> <button type="button" class="secondary" id="skMovePic" disabled>Move picture: click a spot, then where it goes</button> <button type="button" class="secondary" id="skLevel" disabled>Straighten picture: click two points that should be level</button> <button type="button" class="secondary" id="skPlumb" disabled>…or plumb (straight up and down)</button> <button type="button" class="secondary" id="skImgOff" disabled>Remove picture</button></div>
       <div><label for="skImgOpacity">Picture strength</label><input id="skImgOpacity" type="range" min="10" max="100" value="45"></div>
@@ -173,7 +174,7 @@
     <button type="button" class="secondary" id="example">Load the example house</button>
     <button type="button" class="secondary" id="clear">Start empty</button>
     <button type="button" class="secondary" id="csv">Download CSV</button>
-    <button type="button" class="secondary" id="mlCsv" title="One list a lumberyard can quote from: boards by size and length, the members they are cut into, wall sheathing (if ticked), and the roof's sheets, squares, roofing and ridge, hip, valley, eave and rake lengths (if the roof is on), siding boards, wrap, corner boards, trim, flashing and nails (if siding is on), and soffit panels, fascia boards and J-channel (if soffit and fascia is on)">Download supplier material list (CSV)</button>
+    <button type="button" class="secondary" id="mlCsv" title="One list a lumberyard can quote from: boards by size and length, the members they are cut into, wall sheathing (if ticked), and the roof's sheets, squares, roofing and ridge, hip, valley, eave and rake lengths (if the roof is on), siding boards, wrap, corner boards, trim, flashing and nails (if siding is on), soffit panels, fascia boards and J-channel (if soffit and fascia is on), and the dormer's own boards and areas (if a dormer is on)">Download supplier material list (CSV)</button>
     <button type="button" class="secondary" id="drawings">Download wall drawings (printable)</button>
     <button type="button" class="secondary" id="drawingsPdf">Download wall drawings (PDF)</button>
     <button type="button" class="secondary" id="openingsCsvBtn" title="Doors and windows grouped into marks, with rough and unit sizes, header, sill height and where each sits">Download door and window schedule (CSV)</button>
@@ -392,7 +393,7 @@
     <p><input type="checkbox" id="rfOn" style="width:auto"> <label for="rfOn" style="display:inline">Also frame a roof, gable or hip (rafters, ridge, ceiling joists, collar ties, roof sheathing, shingles and felt; the lumber joins the order)</label></p>
     <div class="grid" id="rfFields" hidden>
       <div><label for="rfShape">Roof shape</label><select id="rfShape"><option value="gable" selected>gable</option><option value="hip">hip (four planes; length must be at least width)</option><option value="outline">any outline, square-cornered or with angled sides (all-hip, every side an eave; type its corners)</option></select></div>
-      <div id="rfOutlineBox" style="grid-column:1/-1" hidden><label for="rfOutline">Roof outline: the outside of the exterior walls, one corner per line as <code>x, y</code> (lengths like <code>34'</code> or <code>408</code> in), in order round the house. Sides along x or y are framed and sheathed; an angled side (a bay, a 45-degree corner) gets the squares, eave length and roof lines only. Opening a DXF fills it from the exterior walls, or from the eave line when the drawing has one on a roof layer (its overhang is measured against the walls and fills the eave overhang).</label><textarea id="rfOutline" rows="6" placeholder="0, 0
+      <div id="rfOutlineBox" style="grid-column:1/-1" hidden><label for="rfOutline">Roof outline: the outside of the exterior walls, one corner per line as <code>x, y</code> (lengths like <code>34'</code> or <code>408</code> in), in order round the house. Every outline is framed and sheathed in courses, an outline with an angled side (a bay, a 45-degree corner) included: each plane's courses run square to its own eave side. Opening a DXF fills it from the exterior walls, or from the eave line when the drawing has one on a roof layer (its overhang is measured against the walls and fills the eave overhang).</label><textarea id="rfOutline" rows="6" placeholder="0, 0
 40', 0
 40', 20'
 20', 20'
@@ -470,7 +471,7 @@
   </section>
   <section class="card" aria-labelledby="h-pkg" id="pkgCard" hidden>
     <h2 id="h-pkg">Branded bid package</h2>
-    <p class="note">The proposal above on your letterhead, plus a quantities appendix with no unit prices, as one page you print or save as PDF. Unlock it with a Job report licence key: Buy opens Paddle's checkout and the key appears here when payment completes. The code is source-visible, so the key is an honest-buyer convenience, not copy protection; the free proposal above is unchanged. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded, and the key is checked in this browser, not sent anywhere.</p>
+    <p class="note">The proposal above on your letterhead, plus a quantities appendix with no unit prices, as one page you print or save as PDF. Unlock it with a Job report licence key: Buy opens Paddle's checkout and the key appears here when payment completes. The code is source-visible, so the key is an honest-buyer convenience, not copy protection; the free proposal above is unchanged. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds; <a href="./refunds.html">Refund Policy</a>, <a href="./terms.html">Terms of Sale</a>). Nothing you type is uploaded, and the key is checked in this browser, not sent anywhere.</p>
     <p id="buyRow" hidden><a id="buyLink" class="button" rel="noopener" target="_blank">Buy a licence key</a></p>
     <p><label>Licence key <input id="pkgKey" aria-label="Licence key" style="width:18em" autocomplete="off"></label> <button type="button" class="secondary" id="pkgCheck">Check key</button> <span id="pkgState" role="status"></span></p>
     <div id="pkgFields" hidden>
@@ -615,9 +616,10 @@
     <p><strong>No warranty.</strong> This tool is provided as-is, without warranty of any kind, express or implied. It is not engineering, construction, building-code, legal or financial advice, and it does not replace a qualified professional, your plans or your building department. Header sizes, jack counts and stud spacing are your inputs and are not checked against any span table or code. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, including every length before you cut. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Independent.</strong> Not affiliated with any lumberyard, builder, code body or software company. No lumber price is stated or implied; prices are what you type.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you enter, or that a URL will keep working. Do not use this as a system of record: save your plan file. Your last entries stay in this browser's local storage only.</p>
-    <p>Everything runs in your browser. Your plan and any price list you load are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>takeoff_run</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>material_list_downloaded</code>, <code>budget_csv_downloaded</code>, <code>price_list_loaded</code>, <code>proposal_previewed</code>, <code>proposal_printed</code>, <code>proposal_downloaded</code>, <code>bid_package_unlocked</code>, <code>bid_package_opened</code>, <code>bids_leveled</code>, <code>change_order_saved</code>, <code>sensitivity_run</code>, <code>drawings_downloaded</code>, <code>drawings_pdf_downloaded</code>, <code>openings_csv_downloaded</code>, <code>panel_order_downloaded</code>, <code>floor_on</code>, <code>roof_on</code>, <code>foundation_on</code>, <code>drywall_on</code>, <code>insulation_on</code>, <code>trim_on</code>, <code>siding_on</code>, <code>eaves_on</code>, <code>gutters_on</code>, <code>dormer_on</code>, <code>stairs_on</code>, <code>deck_on</code>, <code>fasteners_on</code>, <code>schedule_run</code>, <code>schedule_example_loaded</code>, <code>plan_saved</code>, <code>plan_opened</code>, <code>dxf_opened</code>, <code>dxf_roof_layer</code>, <code>ifc_opened</code>, <code>sketch_wall</code>, <code>sketch_opening</code>, <code>sketch_move</code>, <code>sketch_used</code>, <code>sketch_trace_image</code>, <code>sketch_trace_pdf</code>, <code>sketch_trace_scaled</code>, <code>sketch_trace_moved</code>, <code>sketch_trace_straightened</code>) are counted only in local storage on your device, never with anything you typed.</p>
+    <p>Everything runs in your browser. Your plan and any price list you load are never uploaded; there are no accounts and no cookies. Our host adds cookieless Cloudflare Web Analytics, which counts page views as aggregate statistics (<a href="./privacy.html">Privacy notice</a>). Anonymous feature events (<code>takeoff_run</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>material_list_downloaded</code>, <code>budget_csv_downloaded</code>, <code>price_list_loaded</code>, <code>proposal_previewed</code>, <code>proposal_printed</code>, <code>proposal_downloaded</code>, <code>bid_package_unlocked</code>, <code>bid_package_opened</code>, <code>bids_leveled</code>, <code>change_order_saved</code>, <code>sensitivity_run</code>, <code>drawings_downloaded</code>, <code>drawings_pdf_downloaded</code>, <code>openings_csv_downloaded</code>, <code>panel_order_downloaded</code>, <code>floor_on</code>, <code>roof_on</code>, <code>foundation_on</code>, <code>drywall_on</code>, <code>insulation_on</code>, <code>trim_on</code>, <code>siding_on</code>, <code>eaves_on</code>, <code>gutters_on</code>, <code>dormer_on</code>, <code>stairs_on</code>, <code>deck_on</code>, <code>fasteners_on</code>, <code>schedule_run</code>, <code>schedule_example_loaded</code>, <code>plan_saved</code>, <code>plan_opened</code>, <code>dxf_opened</code>, <code>dxf_roof_layer</code>, <code>ifc_opened</code>, <code>sketch_wall</code>, <code>sketch_opening</code>, <code>sketch_move</code>, <code>sketch_used</code>, <code>sketch_trace_image</code>, <code>sketch_trace_pdf</code>, <code>sketch_walls_found</code>, <code>sketch_trace_scaled</code>, <code>sketch_trace_moved</code>, <code>sketch_trace_straightened</code>) are counted only in local storage on your device, never with anything you typed.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../cut-list-optimizer/">cut list optimizer</a> for sheet goods and shop stock, and the <a href="../tile-layout-planner/">tile layout planner</a>. Before you submit a building permit packet, the <a href="../permit-packet-preflight/">permit packet preflight</a> checks your files against the city's own checklist. Command line and source: <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/residential-takeoff" rel="noopener">residential-takeoff on GitHub</a>; the MIT free edition is <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/wall-framing-takeoff" rel="noopener">wall-framing-takeoff</a>.</p>
+    <p><a href="./terms.html">Terms of Sale</a> · <a href="./refunds.html">Refund Policy</a> · <a href="./privacy.html">Privacy notice</a> · Maris Stella Labs LLC, Colorado, USA, <a href="mailto:hello@marisstella.app">hello@marisstella.app</a></p>
     <p class="support">Source visible. The <a href="LICENSE" rel="noopener">code is all rights reserved</a>; the free edition it grew from stays MIT. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Sponsoring</a> is optional and never changes what the tool does.</p>
   </footer>
 
@@ -1210,7 +1212,7 @@
         const legend = roofPlanLegend(p).map((r) => `<li>${key(`border-top:${r.width + 1}px solid ${r.stroke}`)} ${esc(r.label)} (${r.count})</li>`).join("");
         $("#roofOut").innerHTML = `<h3 style="font-size:1rem">Roof plan (from above, plan north up)</h3><div id="roofPlan">${roofPlanSvg(p)}</div><p class="note">Eave sides are dimensioned along the eave edge; the bid package prints this drawing.</p>
           <ul class="note" id="roofPlanLegend" style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px"><li>${key("height:10px;background:#f3efe4;border:1px solid #33302a")} eave line</li><li>${key("border-top:1px dashed #33302a")} outside of the walls</li>${legend}</ul>
-          <pre style="white-space:pre-wrap;overflow-x:auto">${esc(text.join("\n"))}</pre><p class="note">The outline is framed as an all-hip roof: every side is an eave and every plane is at the one pitch typed. ${rf && rf.ok ? "Its rafters, hips, valleys and ridge boards are in the lumber order and cut list above, pooled with the walls." : ro.angled ? "The outline has angled sides, so its rafters and sheathing courses are not laid out; the squares, eave length and roof lines are." : "It is not in the lumber order until the framing above has no problems."} The drawing is to scale from your corners; it is not a construction drawing. Check rafter, hip and valley sizes, spacing and bracing against your span tables or engineer.</p>`;
+          <pre style="white-space:pre-wrap;overflow-x:auto">${esc(text.join("\n"))}</pre><p class="note">The outline is framed as an all-hip roof: every side is an eave and every plane is at the one pitch typed. ${rf && rf.ok ? `Its rafters, hips, valleys and ridge boards are in the lumber order and cut list above, pooled with the walls.${ro.angled ? " The outline has angled sides: each plane's rafters and sheathing courses run square to its own eave side." : ""}` : "It is not in the lumber order until the framing above has no problems."} The drawing is to scale from your corners; it is not a construction drawing. Check rafter, hip and valley sizes, spacing and bracing against your span tables or engineer.</p>`;
         return;
       }
       if (!roof) return;
@@ -1741,7 +1743,7 @@
       if (!gate.allowed) { $("#errors").textContent = gate.reason + " Enter it in the branded bid package card below."; $("#pkgCard").hidden = false; return; }
       const at = last;
       const sheathing = $("#sheath").checked ? sheathe({ ...at.plan, sheathing: { ...defaultSheathing(), ...($("#sheathH").checked ? { orientation: "horizontal" } : {}), ...($("#sheathO").checked ? { overhang: true } : {}), ...(Number($("#sheathR").value) > 0 ? { rimLap: Number($("#sheathR").value) } : {}) } }, at.result) : null;
-      const m = materialList({ ...at.result, ...(sheathing?.ok ? { sheathing } : {}), ...(at.roof ? { roof: at.roof } : {}), ...(at.roofOutline?.ok ? { roofOutline: at.roofOutline, roofFrame: at.roofFrame, ...(at.roofSheathing?.ok ? { roofSheathing: at.roofSheathing } : {}) } : {}), ...(at.siding?.ok ? { siding: at.siding } : {}), ...(at.eaves?.ok ? { eaves: at.eaves } : {}) });
+      const m = materialList({ ...at.result, ...(sheathing?.ok ? { sheathing } : {}), ...(at.roof ? { roof: at.roof } : {}), ...(at.roofOutline?.ok ? { roofOutline: at.roofOutline, roofFrame: at.roofFrame, ...(at.roofSheathing?.ok ? { roofSheathing: at.roofSheathing } : {}) } : {}), ...(at.siding?.ok ? { siding: at.siding } : {}), ...(at.eaves?.ok ? { eaves: at.eaves } : {}), ...(at.dormer?.ok ? { dormer: at.dormer } : {}) }, { stock: at.plan.stock, kerf: at.plan.kerf });
       download("material-list.csv", "text/csv", materialListCsv(m));
       record("material_list_downloaded");
     });
@@ -1978,7 +1980,7 @@
       };
       let GridSnapsCtor = null;
       const el = (name, attrs, text) => { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text; return n; };
-      let trace = null, traceHref = "", scalePts = null, movePts = null, levelPts = null, levelAxis = "h";
+      let trace = null, traceHref = "", scalePts = null, movePts = null, levelPts = null, levelAxis = "h", boxPts = null, pdfPage = null;
       // The picture is kept on this device only: downscaled to a JPEG data URL with its placement.
       const TKEY = KEY + ".trace";
       let traceSaved = "";
@@ -2011,7 +2013,8 @@
         for (let y = minY; y <= maxY; y += 12) svg.append(el("line", { x1: minX, y1: y, x2: maxX, y2: y, stroke: y % 120 === 0 ? "#cfc8b4" : "#ebe6d8", "stroke-width": y % 120 === 0 ? 1.2 : 0.6 }));
         if (trace) svg.insertBefore(el("image", { href: traceHref, x: trace.x, y: trace.y, width: trace.w, height: trace.h, ...(trace.a ? { transform: `rotate(${trace.a} ${trace.x + trace.w / 2} ${trace.y + trace.h / 2})` } : {}), opacity: Number($("#skImgOpacity").value) / 100, preserveAspectRatio: "none", "pointer-events": "none" }), svg.firstChild);
         const fs = Math.max(8, wpx / 55);
-        if (scalePts || levelPts) for (const p of scalePts || levelPts) svg.append(el("circle", { cx: p.x, cy: p.y, r: 5, fill: "none", stroke: "#2b6cb0", "stroke-width": 2 }));
+        if (boxPts && boxPts.length && hover) svg.append(el("rect", { x: Math.min(boxPts[0].x, hover.x), y: Math.min(boxPts[0].y, hover.y), width: Math.abs(hover.x - boxPts[0].x), height: Math.abs(hover.y - boxPts[0].y), fill: "rgba(43,108,176,0.08)", stroke: "#2b6cb0", "stroke-width": 2, "stroke-dasharray": "8 5" }));
+        if (scalePts || levelPts || boxPts) for (const p of scalePts || levelPts || boxPts) svg.append(el("circle", { cx: p.x, cy: p.y, r: 5, fill: "none", stroke: "#2b6cb0", "stroke-width": 2 }));
         for (const w of sk.walls) {
           svg.append(el("line", { x1: w.a.x, y1: w.a.y, x2: w.b.x, y2: w.b.y, stroke: "#33302a", "stroke-width": 5, "stroke-linecap": "round" }));
           svg.append(el("text", { x: (w.a.x + w.b.x) / 2, y: (w.a.y + w.b.y) / 2 - 7, "font-size": fs, "text-anchor": "middle", fill: "#555044" }, formatLength(wallLength(w))));
@@ -2074,11 +2077,29 @@
           return;
         }
         const raw = cursor(e), tool = $("#skTool").value;
-        hover = tool === "wall" ? target(raw) : raw;
+        hover = tool === "wall" && !boxPts ? target(raw) : raw;
         draw();
       });
-      svg.addEventListener("click", (e) => {
+      svg.addEventListener("click", async (e) => {
         const raw = cursor(e), tool = $("#skTool").value;
+        if (boxPts) {
+          boxPts.push({ x: raw.x, y: raw.y });
+          if (boxPts.length < 2) { $("#skInfo").textContent = "Now click the opposite corner of the box."; draw(); return; }
+          const [p1, p2] = boxPts;
+          boxPts = null; hover = null;
+          const { findWalls } = await import("./planpdf.mjs");
+          const r = findWalls(pdfPage, trace, { x0: p1.x, y0: p1.y, x1: p2.x, y1: p2.y });
+          if (!r.ok) { draw(); $("#skInfo").textContent = r.error; return; }
+          snap();
+          let added = 0;
+          for (const w of r.walls) if (addWall(sk, w.a, w.b)) added++;
+          if (!added) history.pop(); else record("sketch_walls_found");
+          draw();
+          $("#skInfo").textContent = added
+            ? `Found ${added} wall${added === 1 ? "" : "s"} drawn as two face lines or a filled band (about ${formatLength(r.thickness)} apart on average), placed on their centre lines. Check them against the drawing: walls drawn as a single line are not found, a wall broken by a door gap comes in as pieces, and a wall that runs less than 2 ft past a corner is cut back to it. Move, delete or add walls, then add the doors and windows. Undo takes them all back.`
+            : r.walls.length ? "Those walls are already in the sketch." : `No walls drawn as two parallel face lines 2.5 to 14 in apart were found among the ${r.lines} lines in that box. Check the sheet's scale, or trace the walls by clicking.`;
+          return;
+        }
         if (movePts) {
           movePts.push({ x: raw.x, y: raw.y });
           if (movePts.length < 2) { $("#skInfo").textContent = "Now click where that spot should go."; return; }
@@ -2138,7 +2159,7 @@
       $("#skImg").addEventListener("change", (e) => {
         const f = /** @type {HTMLInputElement} */ (e.target).files?.[0];
         if (f && (f.type === "application/pdf" || /\.pdf$/i.test(f.name))) { openPlanPdf(f); return; }
-        $("#skPdfPageWrap").hidden = true; pdfUV = null; pdfDoc = null;
+        $("#skPdfPageWrap").hidden = true; pdfUV = null; pdfDoc = null; pdfPage = null; boxPts = null; $("#skFindWalls").disabled = true;
         if (!f || !/^image\//.test(f.type)) return;
         const url = URL.createObjectURL(f), im = new Image();
         im.onload = () => {
@@ -2170,8 +2191,8 @@
         if (traceHref.startsWith("blob:")) URL.revokeObjectURL(traceHref);
         const data = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(u.svg);
         traceHref = data.length < 4e6 ? data : URL.createObjectURL(new Blob([u.svg], { type: "image/svg+xml" }));
-        trace = u.trace; pdfUV = u.uv; pdfSnapsFor = null; scalePts = null; movePts = null; levelPts = null;
-        enableTrace(true); record("sketch_trace_pdf");
+        trace = u.trace; pdfUV = u.uv; pdfSnapsFor = null; scalePts = null; movePts = null; levelPts = null; boxPts = null; pdfPage = page;
+        enableTrace(true); $("#skFindWalls").disabled = false; record("sketch_trace_pdf");
         draw(); // before the note: draw() rewrites the info line
         const ft = formatLength(trace.w);
         $("#skInfo").textContent = (u.scale
@@ -2197,17 +2218,21 @@
       $("#skScale").addEventListener("click", () => {
         if (!trace) return;
         if (!(parseLength($("#skScaleLen").value) > 0)) { $("#skInfo").textContent = "Type the real distance between the two points first (for example 24 ft)."; return; }
-        finish(); movePts = null; levelPts = null; scalePts = []; $("#skInfo").textContent = "Click one end of that distance on the picture.";
+        finish(); movePts = null; levelPts = null; boxPts = null; scalePts = []; $("#skInfo").textContent = "Click one end of that distance on the picture.";
+      });
+      $("#skFindWalls").addEventListener("click", () => {
+        if (!trace || !pdfPage) return;
+        finish(); scalePts = null; movePts = null; levelPts = null; boxPts = []; $("#skInfo").textContent = "Click one corner of a box round the floor plan (leave out the title block and details).";
       });
       $("#skMovePic").addEventListener("click", () => {
         if (!trace) return;
-        finish(); scalePts = null; levelPts = null; movePts = []; $("#skInfo").textContent = "Click a spot on the picture (a wall corner, say).";
+        finish(); scalePts = null; levelPts = null; boxPts = null; movePts = []; $("#skInfo").textContent = "Click a spot on the picture (a wall corner, say).";
       });
       for (const [id, axis] of [["#skLevel", "h"], ["#skPlumb", "v"]]) $(id).addEventListener("click", () => {
         if (!trace) return;
-        finish(); scalePts = null; movePts = null; levelAxis = axis; levelPts = []; $("#skInfo").textContent = "Click one end of a line on the picture that should be " + (axis === "v" ? "plumb" : "level") + " (a wall edge, say).";
+        finish(); scalePts = null; movePts = null; boxPts = null; levelAxis = axis; levelPts = []; $("#skInfo").textContent = "Click one end of a line on the picture that should be " + (axis === "v" ? "plumb" : "level") + " (a wall edge, say).";
       });
-      $("#skImgOff").addEventListener("click", () => { enableTrace(false); pdfUV = null; pdfDoc = null; $("#skPdfPageWrap").hidden = true; levelPts = null; movePts = null; if (traceHref.startsWith("blob:")) URL.revokeObjectURL(traceHref); trace = null; traceHref = ""; scalePts = null; draw(); });
+      $("#skImgOff").addEventListener("click", () => { enableTrace(false); pdfUV = null; pdfDoc = null; pdfPage = null; boxPts = null; $("#skFindWalls").disabled = true; $("#skPdfPageWrap").hidden = true; levelPts = null; movePts = null; if (traceHref.startsWith("blob:")) URL.revokeObjectURL(traceHref); trace = null; traceHref = ""; scalePts = null; draw(); });
       $("#skImgOpacity").addEventListener("input", draw);
       $("#skUndo").addEventListener("click", () => { const h = history.pop(); if (h) { sk = JSON.parse(h); chain = null; hover = null; draw(); } });
       $("#skClear").addEventListener("click", () => { if (!sk.walls.length) return; snap(); sk = emptySketch(); chain = null; hover = null; draw(); });

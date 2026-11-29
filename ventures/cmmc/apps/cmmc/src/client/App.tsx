@@ -23,6 +23,9 @@ const Dashboard = lazy(() => import("./views/Dashboard").then((m) => ({ default:
 const DocumentsView = lazy(() =>
   import("./views/Documents").then((m) => ({ default: m.DocumentsView })),
 );
+const IncidentsView = lazy(() =>
+  import("./views/Incidents").then((m) => ({ default: m.IncidentsView })),
+);
 const PeopleView = lazy(() => import("./views/People").then((m) => ({ default: m.PeopleView })));
 const PoamView = lazy(() => import("./views/Poam").then((m) => ({ default: m.PoamView })));
 const PoliciesView = lazy(() =>
@@ -36,6 +39,8 @@ const SettingsView = lazy(() =>
   import("./views/Settings").then((m) => ({ default: m.SettingsView })),
 );
 const SspView = lazy(() => import("./views/Ssp").then((m) => ({ default: m.SspView })));
+const GaugesView = lazy(() => import("./views/Gauges").then((m) => ({ default: m.GaugesView })));
+const ReviewsView = lazy(() => import("./views/Reviews").then((m) => ({ default: m.ReviewsView })));
 const SuppliersView = lazy(() =>
   import("./views/Suppliers").then((m) => ({ default: m.SuppliersView })),
 );
@@ -48,12 +53,15 @@ type Tab =
   | "providers"
   | "people"
   | "suppliers"
+  | "incidents"
   | "policies"
   | "ssp"
   | "affirmations"
   | "quality"
   | "documents"
   | "audits"
+  | "gauges"
+  | "reviews"
   | "settings"
   | "billing";
 const TABS: { key: Tab; label: string }[] = [
@@ -64,12 +72,15 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "providers", label: "Providers" },
   { key: "people", label: "People" },
   { key: "suppliers", label: "Suppliers" },
+  { key: "incidents", label: "Incidents" },
   { key: "policies", label: "Policies" },
   { key: "ssp", label: "SSP" },
   { key: "affirmations", label: "Affirmations" },
   { key: "quality", label: "ISO 9001" },
   { key: "documents", label: "Documents" },
   { key: "audits", label: "Audits" },
+  { key: "gauges", label: "Gauges" },
+  { key: "reviews", label: "Mgmt review" },
   { key: "settings", label: "Settings" },
   { key: "billing", label: "Billing" },
 ];
@@ -374,8 +385,11 @@ function Workspace({ me }: { me: Me }) {
                 onOpenPolicies={() => setTab("policies")}
                 onOpenPeople={() => setTab("people")}
                 onOpenSuppliers={() => setTab("suppliers")}
+                onOpenIncidents={() => setTab("incidents")}
                 onOpenDocuments={() => setTab("documents")}
                 onOpenAudits={() => setTab("audits")}
+                onOpenGauges={() => setTab("gauges")}
+                onOpenReviews={() => setTab("reviews")}
               />
             )}
             {tab === "controls" && (
@@ -393,6 +407,12 @@ function Workspace({ me }: { me: Me }) {
             {tab === "audits" && (
               <AuditsView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
             )}
+            {tab === "gauges" && (
+              <GaugesView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
+            )}
+            {tab === "reviews" && (
+              <ReviewsView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
+            )}
             {tab === "poam" && <PoamView orgId={orgId} info={org.data} />}
             {tab === "people" && (
               <PeopleView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
@@ -406,6 +426,7 @@ function Workspace({ me }: { me: Me }) {
             {tab === "suppliers" && (
               <SuppliersView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
             )}
+            {tab === "incidents" && <IncidentsView orgId={orgId} info={org.data} />}
             {tab === "policies" && (
               <PoliciesView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
             )}

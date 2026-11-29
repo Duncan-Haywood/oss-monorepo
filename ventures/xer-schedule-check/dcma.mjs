@@ -128,7 +128,7 @@ export function assess(xer, opts = {}) {
   const floatH = (t) => (stored(t) !== null ? stored(t) : res.get(t.id)?.tf ?? null);
   const label = (t) => `${t.code} ${t.name}`.trim();
   const checks = [];
-  const add = (c) => checks.push({ items: [], note: "", ...c });
+  const add = (c) => checks.push({ items: [], note: "", na: false, ...c });
 
   // relationships whose successor is in the population
   const openIds = new Set(open.map((t) => t.id));
@@ -243,11 +243,13 @@ export function assess(xer, opts = {}) {
     const matched = useBl ? all.filter((t) => !t.span && bl.finish.has(t.code)).length : null;
     const ofAll = all.filter((t) => !t.span).length;
     baseInfo = useBl ? { source: "file", matched, activities: ofAll, due: due.length } : { source: "planned dates", matched: null, activities: ofAll, due: due.length };
-    add({ id: 11, name: "Missed tasks", value: pct(missed.length, due.length), unit: "%", threshold: "<= 5%", pass: pct(missed.length, due.length) <= 5, count: missed.length, total: due.length,
+    // nothing due by the data date: nothing to measure, so n/a, not a pass
+    const na11 = due.length === 0;
+    add({ id: 11, name: "Missed tasks", value: na11 ? null : pct(missed.length, due.length), unit: "%", threshold: "<= 5%", pass: na11 ? null : pct(missed.length, due.length) <= 5, na: na11, count: missed.length, total: due.length,
       items: missed.map((t) => ({ tid: t.id, code: t.code, name: t.name, why: t.actEnd === null ? `${word} ${formatDate(bFin(t))}, not finished` : `${useBl ? "baseline finish" : "planned"} ${formatDate(bFin(t))}, finished ${formatDate(t.actEnd)}` })),
-      note: useBl
+      note: (na11 ? `No activity ${useBl ? "had a baseline finish" : "was planned to finish"} by the data date, so there is nothing to measure yet: not measured, and left out of the pass count. ` : "") + (useBl
         ? `Activities whose baseline finish is on or before the data date that finished late or have not finished, against the baseline file (${matched} of ${ofAll} activities matched by activity ID; activities added since the baseline are not counted).`
-        : "Activities planned to finish by the data date that finished late or have not finished. No baseline file given, so planned dates stand in for the baseline; that holds only on started or finished activities: P6 resets a not-started activity's planned dates to its early dates when it schedules, so late work not yet started is not counted. Open the baseline project's XER to count it." });
+        : "Activities planned to finish by the data date that finished late or have not finished. No baseline file given, so planned dates stand in for the baseline; that holds only on started or finished activities: P6 resets a not-started activity's planned dates to its early dates when it schedules, so late work not yet started is not counted. Open the baseline project's XER to count it.") });
     // DCMA's BEI: activities finished to date over those the baseline had due by now
     const doneAll = counted.filter((t) => t.status === "TK_Complete").length;
     const bei = due.length ? doneAll / due.length : null;
@@ -290,16 +292,19 @@ export function assess(xer, opts = {}) {
       cpli = cpl > 0 ? (cpl + tf) / cpl : null;
       note = target !== null
         ? `Critical path length ${round1(cpl)} days from the data date to the forecast finish ${formatDate(p.finish)}; ${round1(tf)} days to the must-finish-by date ${formatDate(target)}.`
-        : "The project has no must-finish-by date, so its critical path has no float to measure against (CPLI = 1).";
+        : "The project has no must-finish-by date, so its critical path has no float to measure against: not measured, and left out of the pass count. Set the project's must-finish-by date to the contract completion date to score it.";
     }
-    add({ id: 13, name: "Critical path length index (CPLI)", value: cpli === null ? null : round3(cpli), unit: "", threshold: ">= 0.95", pass: cpli !== null && cpli >= 0.95, count: 0, total: 0, note });
+    // no target date: DCMA measures CPLI against the contract finish, so a
+    // file without one cannot be scored (it read 1.0 and passed before)
+    const na13 = cpli !== null && p.mustFinish == null;
+    add({ id: 13, name: "Critical path length index (CPLI)", value: cpli === null || na13 ? null : round3(cpli), unit: "", threshold: ">= 0.95", pass: na13 ? null : cpli !== null && cpli >= 0.95, na: na13, count: 0, total: 0, note });
   }
   // 14 BEI
   {
     const b = checks.bei;
     delete checks.bei;
-    add({ id: 14, name: "Baseline execution index (BEI)", value: b.value === null ? null : round3(b.value), unit: "", threshold: ">= 0.95", pass: b.value === null ? true : b.value >= 0.95, count: b.finished, total: b.due,
-      note: b.due ? `${b.finished} activities finished of ${b.due} ${b.useBl ? "due by the data date on the baseline file" : "planned to finish by the data date (planned dates as the baseline: no baseline file given)"}.` : `No activity was ${b.useBl ? "due by the data date on the baseline file" : "planned to finish by the data date"}, so there is nothing to measure yet.` });
+    add({ id: 14, name: "Baseline execution index (BEI)", value: b.value === null ? null : round3(b.value), unit: "", threshold: ">= 0.95", pass: b.value === null ? null : b.value >= 0.95, na: b.value === null, count: b.finished, total: b.due,
+      note: b.due ? `${b.finished} activities finished of ${b.due} ${b.useBl ? "due by the data date on the baseline file" : "planned to finish by the data date (planned dates as the baseline: no baseline file given)"}.` : `No activity was ${b.useBl ? "due by the data date on the baseline file" : "planned to finish by the data date"}, so there is nothing to measure yet: not measured, and left out of the pass count.` });
   }
 
   // ---- beyond the 14 points
@@ -544,7 +549,10 @@ export function assess(xer, opts = {}) {
     longestPath: longest,
     baseline: baseInfo,
     warnings: [...result.warnings, ...baseWarnings],
-    passed: checks.filter((c) => c.pass).length,
+    // points with nothing to measure (na) are neither passes nor failures
+    passed: checks.filter((c) => c.pass === true).length,
+    measured: checks.filter((c) => !c.na).length,
+    notMeasured: checks.filter((c) => c.na).map((c) => c.id),
   };
   // the activities each check counts over (relationship checks: each
   // relationship's successor), for a breakdown by WBS or activity code

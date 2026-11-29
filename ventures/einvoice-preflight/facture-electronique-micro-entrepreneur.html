@@ -20,7 +20,7 @@
 <header>
 <h1>Facture électronique pour micro-entrepreneur, en franchise en base de TVA</h1>
 <p class="lede">Une facture « TVA non applicable, art. 293 B du CGI » doit, elle aussi, passer à la facture électronique. Nous avons écrit la facture d'un micro-entrepreneur fictif, puis l'avons vérifiée avec les règles officielles, celles qu'appliquent les plateformes agréées : voici ce qu'elle doit contenir, et ce que chaque oubli déclenche.</p>
-<p><a class="cta" href="create.html?profile=france" hreflang="en">Créer ma facture (profil France)</a> <a class="cta alt" href="./?profil=france#drop">Vérifier une facture existante</a></p>
+<p><a class="cta" href="creer-facture-electronique.html">Créer ma facture (profil France)</a> <a class="cta alt" href="./?profil=france#drop">Vérifier une facture existante</a></p>
 <p class="fine">Gratuit, sans compte ; le fichier ne quitte pas votre ordinateur. L'interface du créateur et du vérificateur est en anglais ; le bouton « Load example » du créateur remplit la facture de cette page.</p>
 </header>
 <section>
@@ -72,6 +72,7 @@
 <p>La même facture correcte, écrite en UBL au lieu de CII, ne déclenche aucune erreur non plus. Écrite avec le profil EN 16931 seul, sans les champs français, elle en déclenche cinq : le SIREN (BR-FR-10), le cadre de facturation (BR-FR-08) et les trois notes codées (BR-FR-05).</p>
 <p class="fine">Mesure du 28 novembre 2026, refaite à chaque modification par le test de cette page (<code>micro-entrepreneur-bench.mjs</code>, dans le code source). Une observation sur des fichiers générés, pas une attestation de validité : c'est votre plateforme agréée qui accepte ou rejette une facture. Les SIREN et numéros de TVA de l'exemple sont inventés, avec des clés de contrôle valides.</p>
 </section>
+<p>Vous facturez d'autres entreprises : depuis le 1er septembre 2026, vos factures portent aussi le SIREN du client, la catégorie de l'opération et, le cas échéant, l'option pour les débits et l'adresse de livraison. Voir <a href="nouvelles-mentions-obligatoires-facture-2026.html">les quatre nouvelles mentions obligatoires</a>, mesurées de la même façon.</p>
 <section>
 <h2>Pour les experts-comptables</h2>
 <p>Vos clients micro-entrepreneurs vont vous demander pourquoi leur facture est rejetée. Un service payant, qui explique chaque règle enfreinte en français clair, propose un fichier corrigé et vérifie les factures de nombreux clients à la fois, est en développement. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et calendrier</a>.</p>

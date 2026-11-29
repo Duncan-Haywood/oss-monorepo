@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, facebook-marketplace, poshmark, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -671,6 +671,20 @@ against a real export. If a column is renamed, the import names the columns
 it expected instead of guessing. If a row's columns don't add up to its
 `total`, the import still brings it in and warns you, naming the line.
 
+**Update, 2026-11-28.** The same month is now worked on its own page,
+[Amazon seller taxes](https://marisstella.app/seller-books/amazon-taxes),
+with one more check: line 1 less every line after it comes to −$23.19,
+exactly the nine booked rows' totals added up, so the month lost money
+before the items' cost came off. The month's $200.00 transfer to the bank
+is in none of the lines; counting deposits as income would have reported
+$200.00 of sales for that losing month. The page quotes Amazon's own
+Marketplace Tax Collection help page, which we read in a browser on
+2026-11-28: "As the marketplace facilitator, Amazon calculates, collects,
+remits, and refunds sales tax on third party sellers transactions destined
+to states where this legislation is enacted." It states no Amazon fee rate.
+The column caveat above still stands: Seller Central's help pages still
+showed us no text, so the layout has not been checked against a real export.
+
 ## Three lists your preparer will ask for (added 2026-11-26)
 
 Three worksheet figures come up most often when a preparer asks you to back
@@ -738,6 +752,36 @@ Some limits, said plainly:
 
 Keeping a receipt is a record, not a ruling: whether a cost is deductible is
 still a question for you or your preparer.
+
+## The receipt for what you paid for stock (added 2026-11-28)
+
+Expenses are the smaller half. For most resellers the largest deduction is
+cost of goods sold, and every dollar of it starts as a purchase: a $30
+estate-sale haul, a $4.99 shirt from the thrift store, a pallet invoice.
+Publication 583's section on inventory is short: "Your supporting documents
+should show the amount paid and that the amount was for inventory." It names
+canceled checks, cash register tape receipts, credit card sales slips and
+invoices.
+
+So Seller Books now keeps receipts on purchases too, with the same file rules
+as expense receipts. A receipt on a lot covers every item in it, so the
+estate-sale receipt is attached once, not to each of the twelve things in the
+box. An item bought on its own carries its own. On the Inventory page, each
+lot and item row says how many receipts it has (an item in a lot with one
+says "Lot's receipt"), and a new box, "Receipts for what you paid", counts
+the year's purchases: for example "9 of 12 items bought in 2026 with a cost
+have a receipt", then the cost with none and the costliest items missing
+one, so the receipts worth finding come first.
+
+The year-end ZIP gets a second folder, `purchase-receipts/`, for the lots and
+items bought that year, each named by the purchase date, the vendor (or the
+lot's name) and what was paid. Expense and purchase receipts share the same
+50 MB a shop for now. Deleting a lot or an item deletes its receipts, and
+the shop's data export lists every purchase receipt by name, size and
+SHA-256.
+
+As before, the app reads nothing off the receipt: the cost is what you typed
+or the item's share of its lot.
 
 ## Two of the same thing in one order (added 2026-11-26)
 
@@ -1187,6 +1231,125 @@ some states) and the sales tax Poshmark's Posh Remit collects for you.
 Poshmark's own fee article did not load when we checked on 2026-11-28, so
 the page states no rate as Poshmark's; the fees above match what
 third-party fee pages report, and your own report is what counts.
+
+## eBay: your payout is not your sales (added 2026-11-28)
+
+eBay's Transaction report has one row per ledger entry: the sale with its
+fees in their own columns, then refunds, labels, promoted listing charges
+and payouts as rows of their own, often days apart. Take the rows of the
+sample report Seller Books' eBay importer is tested on (invented, fees
+included; a payout row and a sale in pounds are skipped):
+
+| Row | Item subtotal | Shipping | eBay's tax | Fees | Net |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Order: jeans | $40.00 | $5.00 | $3.30 | $6.34 | $38.66 |
+| Order: Pyrex set | $1,250.00 | $0.00 | $78.13 | $187.28 | $1,062.72 |
+| Refund: jeans | | | ($3.30) | ($5.94) | ($39.06) |
+| Shipping label | | | | | ($8.75) |
+| Promoted Listings fee | | | | | ($12.40) |
+
+Line 1 is $1,295.00, item subtotals plus shipping, with the $81.43 of
+sales tax eBay collected left out. Line 2 takes the $45.00 refund (the
+$48.30 the buyer got back, less the tax that went back through eBay), line
+8 the $12.40 of promoted listings (advertising, not a selling fee), line 10
+$187.68 of fees after the credit, line 27a the $8.75 label. What is left,
+$1,041.17, is exactly the net of the rows. The new page,
+[eBay taxes](https://marisstella.app/seller-books/ebay-taxes), quotes
+eBay's own fee page (read 2026-11-28: 13.6% of the total for most
+categories, which includes sales tax, plus $0.40 an order over $10) and
+its sales tax page, and works that rate on the jeans: $6.97 on a $48.30
+total.
+
+## Mercari: the 1099-K counts more, and a sale counts when it completes (added 2026-11-28)
+
+Earlier in this post we said we could not find a marketplace stating on a
+page we could check whether its 1099-K includes the sales tax it collected.
+Mercari does. Its help page "1099-K related FAQs" (read 2026-11-28) says
+"Payments are calculated based on unadjusted gross payments", and lists the
+item price, the shipping the buyer paid and the sales tax the buyer paid,
+before fees. It also says "Only completed transactions are reported on the
+1099-K." So a Mercari form is gross of everything, and it follows the date
+a sale completed, not the date it sold.
+
+Seller Books' Mercari importer already dates each sale by its Completed
+Date and books only completed orders. Take the three completed rows of the
+sample Gross Sales Report it is tested on (invented; a cancelled order, one
+in transit and a row with an impossible date are skipped and named):
+
+| Item | Completed | Item price | Buyer shipping | Seller shipping | Fees | Net proceeds |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Nintendo DS Lite | 2026-02-05 | $45.00 | $0.00 | $7.50 | $4.50 | $33.00 |
+| Lego minifig lot | 2026-02-08 | $20.00 | $5.99 | $0.00 | $3.85 | $16.15 |
+| Vintage tee | 2026-01-03 | $15.00 | $0.00 | $5.00 | $1.50 | $8.50 |
+
+$57.65 reached the balance. On the worksheet, line 1 is $85.99 (the items
+and the shipping the buyer paid), line 10 $9.85 and line 27a $18.49 (every
+label, since Mercari buys it with the shipping money), and line 1 less those
+two is the $57.65 again. Counted the way Mercari's page describes, with the
+$6.40 of buyers' sales tax added, the same sales come to $92.39. The tee sold
+on 30 December and completed on 3 January, so it is a 2026 sale, as on
+Mercari's form; booked by sold date it would sit in the wrong year's return.
+The new page, [Mercari taxes](https://marisstella.app/seller-books/mercari-taxes),
+works the same three sales and quotes Mercari's Sales Tax Policy, under
+which Mercari collects and remits sales tax for its sellers. It states no
+Mercari fee rate: your report's charged amounts are what count.
+
+## Etsy: two downloads, one month (added 2026-11-28)
+
+Etsy splits a month across two files. The Orders file has each order's
+price, coupon, shipping, sales tax and card processing fee; the monthly
+payment account statement has the transaction, listing and Etsy Ads fees,
+labels and refunds, and repeats the sales and processing fees, so those
+rows are skipped. Take the two sample files Seller Books' Etsy importer is
+tested on (invented):
+
+| Order | Item after coupon | Shipping | Sales tax | Processing fee |
+| --- | ---: | ---: | ---: | ---: |
+| 3011111111 (vase, 10% coupon) | $34.20 | $6.50 | $0.00 | $1.47 |
+| 3022222222 (two items) | $64.00 | $8.00 | $6.62 | $2.61 |
+
+From the statement: $2.22 and $0.42 of transaction fees on the vase, a
+$0.20 listing fee, a $5.10 label, $3.00 of Etsy Ads and a $20.00 partial
+refund with $1.30 of transaction fee credited back. Line 1 is $112.70
+(the $6.62 of tax Etsy remits is left out), line 2 $20.00, line 8 $3.00,
+line 10 $5.62, line 27a $5.10, leaving $78.98, the same figure the app's
+own books test reaches. The new page,
+[Etsy taxes](https://marisstella.app/seller-books/etsy-taxes), quotes
+Etsy's fees article (read 2026-11-28: "$0.20 per listing" and "6.5% of
+the total order amount", shipping and gift wrap included) and its US sales
+tax article, and says plainly where the sample is short: it has no
+transaction fee rows for the second order, which at 6.5% of $72.00 would
+add $4.68 to line 10.
+
+## Depop: the payout leaves out the label, the boost and the refund (added 2026-11-28)
+
+Depop's sales download (Selling Hub, Stats, Download sales) lists each
+sale's item price, the buyer's shipping, the USPS label, the sales tax, the
+Depop Payments, Depop and boosting fees, any refund, and the total paid to
+you. Seller Books reads it as two kinds of entry: the sale, with the label
+on line 27a, the processing and selling fees on line 10 and boosting on
+line 8 (it is paid promotion), and the refund as its own row on line 2.
+The two invented rows the importer is tested on:
+
+| Item | Price | Buyer shipping | Label | Payments fee | Boost | Paid out | Refunded |
+|---|---|---|---|---|---|---|---|
+| Baby tee | $22.00 | $5.00 | $5.00 | $1.29 | $1.76 | $18.95 | none |
+| Chore coat | $95.00 | $0.00 | $12.40 | $3.95 | $0.00 | $78.65 | $95.00 |
+
+$97.60 was paid out, but line 1 is $122.00 (price plus the buyer's
+shipping). Line 8 takes $1.76, line 10 $5.24 and line 27a $17.40, which
+brings it back to $97.60 exactly; the $9.36 of sales tax is in neither
+figure. The coat's $95.00 refund then comes off on line 2. The download has
+no refund date, so the refund is booked on the sale date and the import
+says so; move it if the refund fell in January. The Depop fee column reads
+$0.00 on both rows: Depop's own post of 15 July 2024 says "Zero selling
+fees are available to sellers located in the U.S. and to USD sales only",
+while the payment processing fee still applies. The new page,
+[Depop taxes](https://marisstella.app/seller-books/depop-taxes), has the
+1099-K threshold and the rest. Depop's fee article did not load when we
+checked on 2026-11-28, so neither the page nor this post states a
+processing or boosting rate as Depop's; your download's figures are what
+was charged.
 
 ## A free inventory spreadsheet, if you are not ready for books yet (added 2026-11-27)
 

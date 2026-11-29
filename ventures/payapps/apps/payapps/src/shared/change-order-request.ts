@@ -2,7 +2,14 @@
 // the contract stands before and after it. Pure: built from the rows the project already holds, so
 // the PDF (services/export/change-order-pdf.ts) and its tests share one model. Nothing is estimated:
 // every amount is a change order item the contractor entered or a sum of them.
-import { type AttachmentCategory, CHANGE_ORDER_CATEGORY_LABELS } from "./attachments";
+import {
+  type AttachmentCategory,
+  CHANGE_ORDER_CATEGORY_LABELS,
+  RFI_CATEGORY_LABELS,
+} from "./attachments";
+
+// rfi.ts's rfiLabel, repeated: rfi.ts imports change-order-email.ts, which imports this file.
+const rfiLabel = (n: number) => `RFI ${String(n).padStart(3, "0")}`;
 
 export type ChangeOrderRequestStatus = "pending" | "approved" | "rejected";
 
@@ -40,6 +47,32 @@ export interface ChangeOrderRequestInput {
   today: string;
   /** Files attached to this change order, oldest first (names as stored). */
   files?: { fileName: string; category: AttachmentCategory }[];
+  /**
+   * The RFIs this change order prices (their change order set to this one), with their files
+   * oldest first. Their answers are the basis of the request; the RFI and every file kept with it,
+   * the GC's response included, go with it as backup.
+   */
+  rfis?: ChangeOrderRfiInput[];
+}
+
+export interface ChangeOrderRfiInput {
+  number: number;
+  subject: string;
+  answeredOn: string | null;
+  answeredBy: string | null;
+  answer: string | null;
+  files: { fileName: string; category: AttachmentCategory }[];
+}
+
+/** One RFI the request is based on, as the request prints it. */
+export interface ChangeOrderRfiBasis {
+  /** "RFI 003" */
+  label: string;
+  subject: string;
+  answeredOn: string | null;
+  answeredBy: string | null;
+  /** The answer as entered, trimmed; null when none was entered. */
+  answer: string | null;
 }
 
 /** One file listed on the request as backup sent with it. */
@@ -77,6 +110,8 @@ export interface ChangeOrderRequestData {
    * GC's answer, not backup sent with the request.
    */
   backup: ChangeOrderBackupItem[];
+  /** The answered (or still open) RFIs this change order prices, by RFI number. */
+  rfis: ChangeOrderRfiBasis[];
   contract: {
     originalCents: number;
     /** Net of every other approved change order (this one excluded). */
@@ -114,6 +149,7 @@ export function buildChangeOrderRequest(input: ChangeOrderRequestInput): ChangeO
   const totalCents = sum(co.items);
   const beforeCents = input.project.originalContractSumCents + approvedChangesCents;
   const { originalContractSumCents, ...project } = input.project;
+  const rfis = [...(input.rfis ?? [])].sort((a, b) => a.number - b.number);
 
   return {
     contractor: input.contractor,
@@ -129,12 +165,22 @@ export function buildChangeOrderRequest(input: ChangeOrderRequestInput): ChangeO
     date: co.submittedOn ?? input.today,
     lines,
     totalCents,
-    backup: (input.files ?? [])
-      .filter((f) => f.category !== "signed")
-      .map((f) => ({
-        fileName: f.fileName,
-        kind: (CHANGE_ORDER_CATEGORY_LABELS[f.category] ?? "Other").split(" (")[0] as string,
-      })),
+    backup: [
+      ...(input.files ?? [])
+        .filter((f) => f.category !== "signed")
+        .map((f) => ({
+          fileName: f.fileName,
+          kind: (CHANGE_ORDER_CATEGORY_LABELS[f.category] ?? "Other").split(" (")[0] as string,
+        })),
+      ...rfis.flatMap((r) => rfiBackup(r)),
+    ],
+    rfis: rfis.map((r) => ({
+      label: rfiLabel(r.number),
+      subject: r.subject.trim(),
+      answeredOn: r.answeredOn,
+      answeredBy: r.answeredBy?.trim() || null,
+      answer: r.answer?.trim() || null,
+    })),
     contract: {
       originalCents: originalContractSumCents,
       approvedChangesCents,
@@ -144,6 +190,27 @@ export function buildChangeOrderRequest(input: ChangeOrderRequestInput): ChangeO
       otherPendingCount: pending.length,
     },
   };
+}
+
+/** The kind printed for the RFI's own PDF in the backup list and the packet index. */
+export const RFI_AS_BACKUP_KIND = "question and answer";
+
+/**
+ * An RFI's entries in the request's backup list, in packet order: the RFI itself as a PDF (the
+ * question and the answer), then every file kept with it, the GC's response included, since the
+ * response is what the change order rests on. Names match what the packet merges.
+ */
+export function rfiBackup(
+  r: Pick<ChangeOrderRfiInput, "number" | "subject" | "files">,
+): ChangeOrderBackupItem[] {
+  const label = rfiLabel(r.number);
+  return [
+    { fileName: `${label}: ${r.subject.trim()}`, kind: `${label}: ${RFI_AS_BACKUP_KIND}` },
+    ...r.files.map((f) => ({
+      fileName: f.fileName,
+      kind: `${label}: ${(RFI_CATEGORY_LABELS[f.category] ?? "Other").split(" (")[0]}`,
+    })),
+  ];
 }
 
 /** "co-7-riverside-clinic.pdf": the change order number and the job number or name. */

@@ -2,9 +2,16 @@
 // Links inside bodies use site paths ("/pricing"); the build prefixes the base path.
 // Copy rules: see the header of site.mjs and docs/CLAIMS.md.
 
+import { hashPage } from "./artifact-hashes.mjs";
 import { assessmentSheetPage } from "./assessment-sheet.mjs";
+import { cloudProvidersPage } from "./cloud-providers.mjs";
+import { TIMELINE_PATH, timelinePage } from "./cmmc-timeline.mjs";
 import { COMPARE_PATH, comparePage } from "./compare.mjs";
+import { crmPage } from "./crm-reader.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
+import { fciCuiPage } from "./fci-cui.mjs";
+import { FIPS_PATH, fipsPage } from "./fips.mjs";
+import { gaugeLogPage } from "./gauge-log.mjs";
 import { appLegalUrl, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
 import { level2RequirementsPage } from "./level2-requirements.mjs";
@@ -14,6 +21,7 @@ import { poamTemplatePage } from "./poam-template.mjs";
 import { REV3_PATH, rev2VsRev3Page } from "./rev2-vs-rev3.mjs";
 import {
   CONSENT_TEXT,
+  GUIDES,
   JOBSHOP,
   SHORT_NAME,
   SITE_NAME,
@@ -190,6 +198,10 @@ const sprsFaq = [
     a: "No, except for the two partial credits (3.5.3 and 3.13.11). A requirement counts as met only when every one of its NIST SP 800-171A assessment objectives is met.",
   },
   {
+    q: "What about a machine that cannot meet a requirement, like an old CNC controller?",
+    a: "32 CFR 170.24(b)(1) assesses two cases as met at Level 2: an enduring exception, where full compliance is not feasible (test equipment, a controller on a vendor-locked OS), described with its mitigations in the system security plan; and a temporary deficiency after implementation, addressed in an operational plan of action. The CMMC Workspace records either on an implemented requirement, with its description, and prints both in the SSP. Neither can cover 3.12.4, the SSP itself: an exception has to be described in the SSP, and without an up to date SSP no assessment can be completed. Level 1 has no such exception.",
+  },
+  {
     q: "Is this score official?",
     a: "No. It applies the published scoring rules to your ticks. Your shop's senior official makes the self-assessment and posts the score and affirmation in SPRS, and the score is only as good as the evidence behind each tick.",
   },
@@ -232,8 +244,8 @@ ${open ? shotsSection() : ""}
     (${cite("cfr-170-21", "32 CFR 170.21")} lists the ones that can't).</p></li>
     <li><h3>SPRS score</h3><p>Your score under the ${cite("dod-methodology", "DoD Assessment Methodology")}, recalculated as you
     close items, with the point value of each open requirement so you fix the expensive ones first.</p></li>
-    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control, internal audits and corrective actions next to the security
-    work, because the same people do both in a small shop.</p></li>
+    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control, internal audits, corrective actions, the gauge calibration list (start from the free <a href="/gauge-calibration-log-template">gauge calibration log</a>), quality objectives with a result per month, and the
+    management review, its figures filled in from those records and its next date and open actions in your own calendar, next to the security work, because the same people do both in a small shop.</p></li>
   </ul>
 </section>
 <section>
@@ -241,7 +253,7 @@ ${open ? shotsSection() : ""}
   <p>Shops of roughly 5 to 100 people that machine or fabricate parts for defense or aerospace primes, have no full-time
   security staff, and need to post a Level 1 or Level 2 self-assessment. DoD estimates ${cite("venable-size", "229,818 small entities")}
   among the 337,968 contractors the CMMC rule affects.</p>
-  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>.</p>
+  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 </section>
 <section>
   <h2>What it is not</h2>
@@ -283,6 +295,7 @@ ${statusBox()}
 <h2>Which level does my shop need?</h2>
 <p>Look at what you receive. Purchase orders, delivery schedules and ordinary contract paperwork are FCI, which means Level 1.
 Drawings, specifications or data marked CUI (often with a distribution statement and a CUI banner) mean Level 2.
+How to tell the two apart, with the legal definitions and the usual paperwork sorted, is on <a href="/fci-vs-cui">FCI vs CUI</a>.
 All 15 Level 1 requirements, with the objectives an assessment checks, are on the <a href="/cmmc-level-1-requirements">Level 1 requirements</a> page.
 The solicitation names the level (DFARS 252.204-7025); what each cyber clause on the order asks is on
 <a href="/dfars-cybersecurity-clauses">DFARS cybersecurity clauses explained</a>. When in doubt, ask your prime or the contracting officer in writing.</p>
@@ -296,11 +309,27 @@ encryption can cost 5 points each, and without an SSP the assessment cannot be c
 cloud services), and for each requirement how it is met. The Plan of Action and Milestones lists each requirement that is not
 met yet, what you will do and by when. Not every requirement may be on it: see
 <a href="/cmmc-poam-eligible-requirements">which requirements can go on a POA&amp;M</a>, all 110 listed.</p>
+<h2>What usually puts a small shop in Level 2 scope</h2>
+<p>CUI rarely stays in one place. A drawing arrives by email, is saved to a shared folder, opened on a CAM workstation, turned
+into a program that goes to a machine controller, and printed for the operator and the inspector. Each of those is a system or
+a piece of media that may be in scope. Shops often cut the work by keeping CUI in one enclave: one email account or file share
+for CUI jobs, a small set of workstations, and a written procedure for prints. Whether that fits your shop is a scoping
+decision under 32 CFR 170.19, worth getting right before you write the SSP; the free
+<a href="${GUIDES.url}cmmc-scoping-worksheet.html">CMMC scoping worksheet</a> sorts your
+assets into its categories.</p>
+<h2>Two common mistakes</h2>
+<ul>
+  <li><strong>Posting 110 because the policies exist.</strong> A requirement is met when it is implemented and you have
+  evidence, not when a template says it is. A senior official affirms the score you post, and a false affirmation carries
+  legal risk.</li>
+  <li><strong>Treating the Phase 2 suspension as a pause on everything.</strong> DFARS 252.204-7012 and the SPRS score
+  requirements of 7019 and 7020 did not stop on 13 Jul 2026.</li>
+</ul>
 <h2>Where does the rollout stand?</h2>
 <p>Phase 1, in effect since 10 Nov 2025, mainly brings Level 1 and Level 2 self-assessments into contracts (${cite("dod-cio-cmmc", "DoD CIO")}).
 Phase 2 would have made third-party Level 2 assessments a general contract condition from 10 Nov 2026; it was suspended on
 13 Jul 2026 while a reform task force reviews the program (${cite("war-gov-phase2", "release")}). The underlying rule, 32 CFR Part 170, was not repealed,
-and the safeguarding duties of ${cite("dfars-7012", "DFARS 252.204-7012")} still apply to CUI.</p>
+and the safeguarding duties of ${cite("dfars-7012", "DFARS 252.204-7012")} still apply to CUI. Every phase, its date and the November 2028 switch are on the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 <h2>Where does ISO 9001 fit?</h2>
 <p>ISO 9001 (and AS9100 for aerospace) is a quality management standard, separate from CMMC. It does not count toward a CMMC
 assessment, but both need controlled documents, records, internal audits and corrective actions, so a small shop can run them
@@ -327,13 +356,17 @@ ${open ? 'Everything on the left is in the workspace today; what each plan inclu
   <ul class="check">
     <li>Asks plain questions about your shop (machines, network, who has access, which vendors and clouds) and drafts the SSP from your answers only. Anything you have not answered stays marked as a gap; nothing is filled in for you.</li>
     <li>Tracks each of the 15 Level 1 or 110 Level 2 requirements as met, not met or not applicable, with the evidence you attach.</li>
+    <li>Hashes every evidence file with SHA-256 as it arrives and downloads the <a href="/cmmc-artifact-hashing">artifact hash list</a> a C3PAO asks for, with a keep-until date six years from your CMMC Status Date.</li>
     <li>Imports the self-assessment spreadsheet you already keep: choose the Excel workbook (or a CSV), preview which requirements change, then apply. The workbook is read in your browser and only the assessment sheet is sent. Statuses, owners, notes and implementation statements come across; rows it cannot read are listed by line, not guessed.</li>
     <li>Keeps the Level 2 asset inventory by the five scoping categories of 32 CFR 170.19(c), and imports the asset list you already have (an Excel workbook, a CSV, or the CSV from the free scoping worksheet). The category is your decision: a row without one is listed, not guessed. Link your network diagram of the assessment scope to the inventory, and the SSP names it.</li>
+    <li>Records your external service providers (MSP, MSSP, cloud) by table 4 of 32 CFR 170.19(c)(2): what each holds, the FedRAMP basis for a cloud provider with CUI, and which requirements it carries or shares, read from the provider's own customer responsibility matrix (.xlsx or CSV) in your browser. The SSP's provider section is written from it. Try the reader free on <a href="/cmmc-customer-responsibility-matrix">the CRM page</a>.</li>
     <li>Calculates your SPRS score with the DoD Assessment Methodology weights and shows which open items cost the most points.</li>
     <li>Builds the POA&amp;M, flags requirements that may not sit on one, and reminds owners before the 180-day close-out. Already keep one in Excel? Import it: dates written month first (12/31/2026) or day first (31/12/2026) are read in the order the sheet uses, and anything unclear is listed by line, not guessed.</li>
     <li>Keeps the subcontractor and supplier register DFARS 252.204-7021 asks for: what each order sends (CUI, FCI or neither), the level flowed down, the supplier's CMMC status, its date and latest affirmation, and whether the status was checked before award, with the date each stops being current. Imports the approved-supplier list you already keep in Excel; what an order sends is never guessed, and an approval column such as "Approved" is never read as a CMMC status.</li>
     <li>Reminds the senior official about the annual affirmation and keeps the record of what was affirmed and when.</li>
-    <li>Keeps ISO 9001 / AS9100 records (document control, internal audits, corrective actions) beside the CMMC work, and imports the master document list you already keep in Excel. A revision counts as released only where your list gives its approval date; the rest come in as drafts, listed by line, not guessed. Link the approved file of each revision as its controlled copy: the history keeps its name and SHA-256, so you can show an auditor which file was released.</li>
+    <li>Keeps ISO 9001 / AS9100 records (document control, internal audits, corrective actions) beside the CMMC work, and imports the master document list you already keep in Excel. A revision counts as released only where your list gives its approval date; the rest come in as drafts, listed by line, not guessed. Link the approved file of each revision as its controlled copy: the history keeps its name and SHA-256, so you can show an auditor which file was released. Each internal audit downloads as a report: scope, auditor, findings with what was seen and the corrective action each opened, and what is still open. Keeps the gauge list too: every caliper, micrometer and pin gauge with its interval, certificate and due date, a recall list of what is overdue or due in 30 days (on the dashboard, and as alarms in your own calendar 60 and 7 days ahead), and, when a gauge is found out of tolerance, a record of what it measured since its last good calibration. Already keep a gauge list in Excel? Import it (or start from the free <a href="/gauge-calibration-log-template">gauge calibration log template</a>, whose columns it reads): a last calibration is recorded only where the list gives its result or you state it, so nothing on the list is a calibration nobody can vouch for.</li>
+    <li>Keeps your quality objectives (ISO 9001 6.2) as records: on-time delivery, returns in ppm, first article passed first time, each with an at-least or at-most target, an owner and a result per month. The management review then fills in its objectives input from those months (met in 8 of 11, the latest result, the months nobody recorded) instead of someone copying figures off a whiteboard, and the results download as a CSV.</li>
+    <li>Keeps the cyber incident register (3.6.1, 3.6.2) with the DFARS 252.204-7012 clocks: the DIBNet report due 72 hours after discovery and images kept at least 90 days after it. Beside it, the incident response plan an assessor asks to see before any incident: who leads, who files on DIBNet and holds the medium assurance certificate (with its expiry in your calendar), who inside and outside the company is told, and your own procedure for each of the six phases 3.6.1 names. Record each tabletop exercise for 3.6.3, with its findings and actions, and the next test date follows from the interval you choose. On every plan, the free one included.</li>
     <li>Exports the SSP, POA&amp;M and score worksheet as documents you own and can hand to an assessor or prime.</li>
   </ul>
 </section>
@@ -419,7 +452,7 @@ ${RESULT_MARKER}
 <h2>How the score works</h2>
 <p>Start at 110. Each of the 110 requirements you do not fully meet subtracts its point value: 5, 3 or 1. Two requirements
 have a partial value of 3 instead of 5: multi-factor authentication (3.5.3) used for remote and privileged users but not yet
-for everyone, and encryption of CUI (3.13.11) that is not FIPS-validated. The system security plan (3.12.4) has no points,
+for everyone, and encryption of CUI (3.13.11) that is not FIPS-validated (<a href="${FIPS_PATH}">what FIPS-validated means</a>). The system security plan (3.12.4) has no points,
 but without one no score can be produced. With every point-bearing requirement open, the score is ${MIN_SCORE}.</p>
 ${renderForm()}
 <h2>Common questions</h2>
@@ -440,9 +473,16 @@ ${cta}`,
     level2RequirementsPage({ cite, statusBox, sourcesList, cta }),
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
+    fciCuiPage({ cite, statusBox, sourcesList, cta }),
+    timelinePage({ cite, statusBox, sourcesList, cta }),
+    crmPage({ cite, statusBox, sourcesList, cta, open }),
+    cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
+    fipsPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
+    hashPage({ cite, statusBox, sourcesList, cta, open }),
     assessmentSheetPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     poamTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
+    gaugeLogPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     comparePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     open
       ? pricingPage(launch)

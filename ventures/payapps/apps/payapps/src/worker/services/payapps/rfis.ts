@@ -344,3 +344,38 @@ export async function companyRfiInputs(
 export async function listOverdueRfis(ctx: AppContext, orgId: string): Promise<OverdueRfi[]> {
   return overdueRfis(await companyRfiInputs(ctx, orgId), today(ctx));
 }
+
+/**
+ * The RFIs a change order prices (their change order set to it), by number, with every file kept
+ * with each, oldest first: the request's "Based on RFI" section and its backup.
+ */
+export async function rfisForChangeOrder(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  changeOrderId: string,
+) {
+  const rows = await ctx.db
+    .select()
+    .from(rfis)
+    .where(
+      and(
+        eq(rfis.orgId, orgId),
+        eq(rfis.projectId, projectId),
+        eq(rfis.changeOrderId, changeOrderId),
+      ),
+    )
+    .orderBy(asc(rfis.number))
+    .all();
+  return Promise.all(
+    rows.map(async (r) => ({
+      id: r.id,
+      number: r.number,
+      subject: r.subject,
+      answeredOn: r.answeredOn,
+      answeredBy: r.answeredBy,
+      answer: r.answer,
+      fileRows: await rfiFileRows(ctx, orgId, projectId, r.id),
+    })),
+  );
+}

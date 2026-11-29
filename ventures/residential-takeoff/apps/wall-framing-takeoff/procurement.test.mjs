@@ -84,3 +84,14 @@ test("schedule start, notBefore and deadline refuse a day that does not exist", 
   assert.match(r.errors.join(" "), /notBefore/);
   assert.equal(schedule({ ...sampleSchedule(), start: "2028-02-29" }).ok, true);
 });
+test("an array order is refused as not an object, and bufferDays outside 0 to 365 is refused (red team 2026-11-29)", () => {
+  const sched = { ok: true, rows: [{ id: "A", name: "Framing", startDate: "2026-06-01", critical: false }] };
+  const arr = procurement(sched, [["A", 28]]);
+  assert.equal(arr.ok, false);
+  assert.match(arr.errors.join(" "), /not an object/);
+  for (const b of [400, -5]) {
+    const r = procurement(sched, [{ item: "Trusses", for: "A", leadDays: 28, bufferDays: b }]);
+    assert.equal(r.ok, false, String(b));
+    assert.match(r.errors.join(" "), /bufferDays/);
+  }
+});

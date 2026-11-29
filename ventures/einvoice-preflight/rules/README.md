@@ -13,9 +13,14 @@ to fix it, a minimal corrected XML snippet, and links the free checker. A paid
 fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
-Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and over 30 of the
+Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 50 of the
 EN 16931 and Peppol BIS rules that guard the fields and sums invoices most often
-get wrong. That selection is our judgement from the rules the checker's examples
+get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
+category or breakdown, the seller's VAT number, rates on S and AE lines, the
+reverse-charge and intra-community identifiers, delivery date and country, one E
+breakdown, an empty IBAN, the document type code, BT-7 with BT-8, an empty
+invoicing period; each explanation written from the rule's `test` expression in
+both syntaxes). That selection is our judgement from the rules the checker's examples
 and fixes hit, not a measured ranking of search volume.
 
 ## How it is built

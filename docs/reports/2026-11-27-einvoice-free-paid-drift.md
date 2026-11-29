@@ -43,6 +43,34 @@ failures and 17 skipped (before: 2,392 tests, 1 failure from this container's pd
 150 skipped), plus 298 `pro/` and 27 worker tests passing. The 17 left need `node build-schematron.mjs`,
 which clones upstream repositories and runs Saxon; the free CI doesn't run it either.
 
+## 2026-11-28: the checker fixes ported (PR einvoice-pro-free-fixes)
+
+Six of the items below are now in the paid copy, each with the free edition's test appended to the
+paid test file of the same name (or, for rounding, `large-amount-rounding.test.mjs` copied whole):
+
+- dates: `period.mjs`'s strict `parseIsoDate` (ASCII digits, years 1-99 kept), now the one copy that
+  `terms.mjs` and `checks.mjs` import;
+- cents: `numbers.mjs` `roundHalfUpToCents` with the 2026-11-28 reaudit's 10^13-unit fix, imported by
+  `checks.mjs`, `adjustment.mjs`, `breakdown.mjs` and `linenet.mjs` instead of four local copies
+  (`cfdi.mjs` and `repair-ubl.mjs` keep their own n-decimal roundings, as the free tree does);
+- `creditlink.mjs`: the gross read by `parseDecimal`, so hex, binary and 1e15+ add nothing;
+- `adjustment.mjs`: a negative invoice may carry its sign on the header base;
+- Verifactu: chain findings matched by the whole IDFactura label (F1 no longer takes F10's);
+- `server.mjs`: a non-string batch document name is a 400;
+- and the blocking INV-038 fix text gives the tax with two decimals (`38.00`, not `38`), so the
+  committed `sample-audit-pack.html` was rebuilt.
+
+Probe, the same as above: the free tests for these modules copied into a copy of the paid tree.
+On `origin/main` 6 of 125 failed; with the port, 0 (the Python parity test, which needs the free
+edition's Python package, left out both times). Paid suites after the port: checker 2,418 pass,
+17 skipped, 0 fail; `pro/` and `worker/` 331 of 331.
+
+Still open from the list below: the Python parity tests (`adjustment-parity`, `date-parity`) need
+the free tree's Python CLI, which the paid edition does not ship; `mandate-calendar.mjs` and
+`whichapplies.mjs` (page and CLI only); the page-only items. `breakdown.mjs`'s BR-CO-17 tolerance
+has diverged on both sides on purpose (the paid side scopes it by BT-24 to EN 16931 files, the free
+side by `cenRules`), so neither copy was overwritten.
+
 ## What is still open: free tests that fail on the paid code
 
 Probe: every free `*.test.mjs` copied into the paid tree and run. Leaving out the expected failures

@@ -18,6 +18,13 @@ The pay-app billing app is meant to import it.
 
 ## Current status: Arizona, California, Florida, Georgia, Michigan, Mississippi, Nevada, Texas, Utah and Wyoming encoded and verified, Missouri's one residential form and Massachusetts' partial waiver as alternatives; no listed state pending
 
+**2026-11-28: Ohio's notice of furnishing.** `src/oh-notice.ts` holds `ohNoticeOfFurnishing()`, offered
+by `noticeForms("OH")`: Ohio Rev. Code § 1311.05(B)'s form, which the notice "shall be in substantially",
+printed whole (the private-improvements line, captions under each blank, the WARNING TO OWNER).
+`test/oh-notice.test.ts` reads the form out of `sources/oh-1311.txt` (codes.ohio.gov, read 2026-11-28)
+and compares the printed notice with it blank for blank. No deadline counting yet; the public
+improvement notice (§ 1311.261) is not encoded.
+
 **2026-11-28: Michigan's notice of furnishing.** `src/mi-notice.ts` holds `miNoticeOfFurnishing()`,
 offered by `noticeForms("MI")`: Mich. Comp. Laws § 570.1109(4)'s form, which a notice not on the form
 attached to the notice of commencement "must be in substantially", printed whole (captions under each
@@ -70,8 +77,8 @@ signature and jurat twice, above and below the NOTICE, as the bill does; both ar
 no line for the claimant's name, so a "Claimant" line is added above the signature, as for Georgia.
 `test/ms.test.ts` and `test/whole-form.test.ts` check the wording (the affidavit as a whole too);
 dropping "OR PREMISES" from the interim form or the second signature block from the final form each
-failed them. Not done: the time computation of § 85-7-425 (it points to § 1-3-67, not read, so the clock
-does not move a weekend or holiday deadline); § 85-7-433(4)'s notice of contest of lien and (5)'s pre-lien
+failed them. The time computation of § 85-7-425 (it points to § 1-3-67) is done 2026-11-28: `src/ms-dates.ts`,
+checked against `sources/ms-1-3-67-and-3-3-7.txt`. Not done: § 85-7-433(4)'s notice of contest of lien and (5)'s pre-lien
 notice (residential).
 
 **2026-11-26: Georgia encoded from the Acts that wrote it.** The official Code of Georgia is published

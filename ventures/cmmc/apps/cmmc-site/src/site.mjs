@@ -22,6 +22,15 @@ export const JOBSHOP = {
     "Turn an RFQ package (drawings, quantities, material) into a priced quote you check before it goes out.",
 };
 
+/**
+ * The free machine-shop guides on the same domain (ventures/machine-shop-guides): the front door both products share.
+ * Guide topics live on one of the two sites, never both (docs/reports/2026-11-28-cmmc-front-door-duplicates.md).
+ */
+export const GUIDES = {
+  name: "Machine shop guides",
+  url: "https://marisstella.app/machine-shop-guides/",
+};
+
 /** Date the CMMC phase status and the competitor prices were last re-verified. */
 export const STATUS_CHECKED = "2026-11-24";
 
@@ -78,11 +87,36 @@ export const SOURCES = [
     checked: STATUS_CHECKED,
   },
   {
+    id: "cfr-170-3",
+    title: "32 CFR 170.3, Applicability (the four implementation phases in (e))",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-A/section-170.3",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Read from the eCFR versioner API at the 2026-11-01 point in time, 29 Nov 2026; one version listed, dated 16 Dec 2024.",
+  },
+  {
+    id: "fr-2025-17359",
+    title:
+      "DFARS: Assessing Contractor Implementation of Cybersecurity Requirements (DFARS Case 2019-D041), final rule, 90 FR 43560",
+    url: "https://www.federalregister.gov/documents/2025/09/10/2025-17359/defense-federal-acquisition-regulation-supplement-assessing-contractor-implementation-of",
+    publisher: "Federal Register",
+    checked: "2026-11-29",
+    note: "Published 10 Sep 2025, effective 10 Nov 2025 (Federal Register API, read 29 Nov 2026); no later CMMC rule was listed there.",
+  },
+  {
     id: "cfr-170-21",
     title: "32 CFR 170.21, Plan of Action and Milestones requirements",
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.21",
     publisher: "eCFR",
     checked: STATUS_CHECKED,
+  },
+  {
+    id: "cfr-170-19",
+    title: "32 CFR 170.19, CMMC scoping",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.19",
+    publisher: "eCFR",
+    checked: "2026-11-26",
+    note: "Table 4 to (c)(2)(i), external service provider scoping, and (c)(2)(ii), the SSP, service description and CRM; read in full from the eCFR versioner API, 26 Nov 2026 (apps/cmmc/docs/SOURCES.md).",
   },
   {
     id: "far-52-204-21",
@@ -114,6 +148,22 @@ export const SOURCES = [
     publisher: "eCFR",
     checked: "2026-11-27",
     note: "Level 2 (Self): assessed against NIST SP 800-171A every three years, results in SPRS, affirmed at each assessment and annually; a POA&M closed out within 180 days. Read on the LII copy of the eCFR.",
+  },
+  {
+    id: "cfr-170-17",
+    title: "32 CFR 170.17, CMMC Level 2 certification assessment and affirmation requirements",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.17",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Paragraph (c)(4), artifact retention and integrity, and (a)(1)(i), what goes into eMASS; read on the eCFR versioner API (2026-11-01 point in time), 29 Nov 2026; text kept in fixtures/cfr170/.",
+  },
+  {
+    id: "fips-180-4",
+    title: "FIPS 180-4, Secure Hash Standard (SHS)",
+    url: "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+    publisher: "NIST",
+    checked: "2026-11-29",
+    note: 'Specifies the SHA family of hash algorithms, SHA-256 among them, used "to detect whether messages have been changed since the digests were generated".',
   },
   {
     id: "cfr-170-14",
@@ -149,6 +199,14 @@ export const SOURCES = [
     note: "The assessment objectives Level 1 and Level 2 requirements are checked against.",
   },
   {
+    id: "iso-9001-2015",
+    title: "ISO 9001:2015, Quality management systems: Requirements",
+    url: "https://www.iso.org/standard/62085.html",
+    publisher: "ISO",
+    checked: "2026-11-26",
+    note: "Named for clause 7.1.5's number and heading only (monitoring and measuring resources); no text of the standard is quoted. apps/cmmc checked the clause headings against the standard's contents page on 26 Nov 2026 (its docs/SOURCES.md).",
+  },
+  {
     id: "nist-800-171r2",
     title: "NIST SP 800-171 Rev. 2, Protecting CUI in Nonfederal Systems and Organizations",
     url: "https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final",
@@ -164,12 +222,60 @@ export const SOURCES = [
     note: "Scoring starts at 110 and subtracts 1, 3 or 5 points per requirement not met; the lowest score is -203.",
   },
   {
+    id: "nist-cmvp",
+    title: "Cryptographic Module Validation Program (CMVP)",
+    url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "FIPS 140-2 modules accepted for protecting CUI through September 21, 2026, then placed on the Historical list; saved in apps/cmmc-site/fixtures/fips/.",
+  },
+  {
+    id: "nist-cmvp-modules",
+    title: "CMVP Validated Modules (and the validated modules search)",
+    url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "What Active, Historical and Revoked certificates mean; certificates are issued for cryptographic modules.",
+  },
+  {
+    id: "nist-cmvp-transition",
+    title: "FIPS 140-3 Transition Effort",
+    url: "https://csrc.nist.gov/projects/fips-140-3-transition-effort",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "Transition schedule: all FIPS 140-2 certificates placed on the Historical List on September 22, 2026.",
+  },
+  {
     id: "dfars-7012",
     title:
       "DFARS 252.204-7012, Safeguarding Covered Defense Information and Cyber Incident Reporting",
     url: "https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting.",
     publisher: "Acquisition.gov",
     checked: STATUS_CHECKED,
+  },
+  {
+    id: "cfr-2002-4",
+    title: "32 CFR 2002.4, Definitions (Controlled Unclassified Information)",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002/subpart-A/section-2002.4",
+    publisher: "eCFR",
+    checked: "2026-11-28",
+    note: "CUI, CUI Basic and CUI Specified; read on the eCFR versioner API, 28 Nov 2026; text kept in fixtures/cui/.",
+  },
+  {
+    id: "cfr-2002-20",
+    title: "32 CFR 2002.20, Marking (Controlled Unclassified Information)",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002/subpart-B/section-2002.20",
+    publisher: "eCFR",
+    checked: "2026-11-28",
+    note: "Banner, designation indicator, unmarked CUI, packages and transmittal documents; read 28 Nov 2026; text kept in fixtures/cui/.",
+  },
+  {
+    id: "cui-registry",
+    title: "CUI Registry: category list",
+    url: "https://www.archives.gov/cui/registry/category-list",
+    publisher: "National Archives (NARA), CUI Executive Agent",
+    checked: "2026-11-28",
+    note: "The categories and their markings, Basic or Specified.",
   },
   {
     id: "dfars-7008",

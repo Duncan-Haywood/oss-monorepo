@@ -25,3 +25,17 @@ test("bad lines are refused with a reason; comments and blanks are skipped", () 
   assert.equal(orderByFromLines("# note\n\nDoors, 5, 0, 2026-06-01").ok, true);
   assert.equal(orderByFromLines("").ok, false);
 });
+test("a two-digit year is refused, not dated 0026 and called 730,000 days late (red team 2026-11-29)", async () => {
+  // A browser date box keeps "26" as 0026; before this the item came back late by 730,727 days.
+  for (const d of ["0026-05-01", "0202-05-01", "1026-05-01", "1989-12-31", "2101-01-01"]) {
+    const r = orderByFromLines(`Windows, 30, 5, ${d}`, "2026-11-29");
+    assert.equal(r.ok, false, d);
+    assert.match(r.errors.join(" "), /need date/, d);
+  }
+  assert.equal(orderByFromLines("Windows, 30, 5, 1990-06-01").ok, true);
+  assert.equal(orderByFromLines("Windows, 30, 5, 2100-06-01").ok, true);
+  const { procurement } = await import("./procurement.mjs");
+  const sched = { ok: true, rows: [{ id: "A", name: "Framing", startDate: "2026-06-01", critical: false }] };
+  assert.equal(procurement(sched, [{ item: "Trusses", for: "A", leadDays: 28 }], "0026-11-29").ok, false);
+  assert.equal(procurement(sched, [{ item: "Trusses", for: "A", leadDays: 28 }], "2026-11-29").ok, true);
+});

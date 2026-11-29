@@ -1982,4 +1982,57 @@ subscription, should a scheduled venture run default to launch work
 - Not done (reduced pass): audit, drift report, a new candidate.
 - Metric: share of reviews whose record says derive was skipped or stopped
   (E127 and E128 before this change: 2 of 2). Compare at the next two reviews.
+- Result (E129): helped, 1 of 1 so far. `fetch --limit 300` finished in
+  about 4 minutes and `build` (now with 21 days of main for rework) wrote
+  11,416 rows; nothing was skipped or stopped. Recheck at the next review.
+
+## E129: Review 2026-11-28, second session (reduced pass)
+
+- Routed by `review_when_due` (129 merged runs since E128, about 9 hours
+  after it: E127's `review_every = 120` keeps holding at about three a day).
+- Change (step 5, friction on `platform/ci/slug_dupe.py`, 6 live reports in
+  3 days): a title keyword with a space or colon ("prompts: review",
+  "reaudit: ifc-quantity-takeoff") was refused as "not a venture slug",
+  although `CLAUDE.md` says to run it with `<slug-or-keyword>`; this review's
+  own claim check hit it. Such a keyword is now searched in commit subjects
+  (case-insensitive) and PR titles, skipping the `ventures/` and branch
+  checks no keyword can match. Tested
+  (`test_title_keyword_is_searched_not_refused`).
+- Decisions (step 3): process 2 (152 runs, 82%) vs process 1 (873, 86%) and
+  review 2 (25, 100%) vs review 1 (104, 93%): "keep collecting: the intervals
+  overlap". No ventures candidate since E127; writing one is left for a full
+  review.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: `slug_dupe.py` friction reports that say a keyword was refused
+  (2 of the 6 live ones); compare at the next review.
+- Result (E130): helped. No record since E129 reports a refused keyword (the
+  four later `slug_dupe` reports are about what titles cannot carry, not a
+  refusal), and this review's own `slug_dupe.py "prompts: review"` claim
+  check ran cleanly.
+
+## E130: Review 2026-11-29 (reduced pass)
+
+- Routed by `review_when_due` (129 merged runs since E129).
+- Measured: `derive.py fetch --limit 300 && build` finished (about 12 min,
+  11,568 records); nothing skipped, so E128's change holds (2 of 2).
+- Change (step 5, the file with the most friction: `platform/ci/roadmap_claim.py`,
+  188 reports since 2026-11-28, 24 of them on 2026-11-29 after yesterday's
+  eight fixes): `--bets` named a growth topic "untouched" when it had shipped
+  long ago, because the app's ROADMAP keeps only "Done (recent)" (seller-books'
+  'mileage log' and 'quarterly estimated tax', two records today; a third
+  record's deviation said the same of inventory and mileage). Growth topics
+  now also read the basenames of the app's tracked source files (tests left
+  out), by `topic_done`'s rarest-word rule, and show them ("source files:
+  mileage, mileage-import"); a topic named in the code is never "untouched".
+  Tested (`test_growth_topic_shipped_in_code_is_not_untouched`, 57 of 57).
+- Seen, not fixed: most of the remaining `roadmap_claim.py` friction is one
+  cause: every bet's Next list waits on demand while no bet has a customer
+  (also the top `bets.md` cluster). That is a product and demand question for
+  the owner and the ventures prompt, not a tool bug; earlier reviews and
+  process runs already logged it.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: `roadmap_claim.py` friction reports saying a shipped topic was
+  named untouched (2 on 2026-11-29); compare at the next review.
 - Result: (next review)

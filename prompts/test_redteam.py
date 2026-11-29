@@ -139,6 +139,10 @@ class CampaignTest(unittest.TestCase):
         (app / "src" / "a.test.ts").write_text("import './a';\n")
         (app / "src" / "b.ts").write_text("export const b = 2 > 1;\n")
         self.assertIsNone(redteam.suite_for(app / "src" / "a.ts", self.repo))  # no node_modules
+        # ...and targets can say so: a.ts is out of reach only for want of an install.
+        self.assertEqual(redteam.vitest_gap(app / "src" / "a.ts", self.repo), app)
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "b.ts", self.repo))  # no sibling
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "a.test.ts", self.repo))
         vitest = app / "node_modules" / ".bin" / "vitest"
         vitest.parent.mkdir(parents=True)
         vitest.write_text("#!/bin/sh\n")
@@ -146,6 +150,13 @@ class CampaignTest(unittest.TestCase):
                          ([str(vitest), "run", "--config", "vitest.unit.config.ts", "src/a.test.ts"],
                           app))
         self.assertIsNone(redteam.suite_for(app / "src" / "b.ts", self.repo))  # no sibling test
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "a.ts", self.repo))  # installed now
+        # Another suite in the directory that imports a.ts runs with the sibling; one that
+        # imports a file merely named like it ("./ab") does not.
+        (app / "src" / "c.test.ts").write_text('import { a } from "./a.js";\n')
+        (app / "src" / "d.test.ts").write_text('import { ab } from "./ab";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo)[0][-2:],
+                         ["src/a.test.ts", "src/c.test.ts"])
         self.assertIsNone(redteam.suite_for(app / "src" / "a.test.ts", self.repo))
 
     def test_typescript_declarations_are_not_mutated(self):
@@ -416,6 +427,32 @@ class OpenDefects(unittest.TestCase):
         parked = redteam.open_defects(recs, blocked=True)
         self.assertEqual([(d["file"], d["blocked"]) for d in parked],
                          [("x.mjs", "a help-center eval set")])
+
+
+class SiblingCopiesTest(unittest.TestCase):
+    def test_names_other_ventures_copies(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            for v in ("a", "b", "c"):
+                f = repo / "ventures" / v / "packages" / "billing" / "src" / "grace.ts"
+                f.parent.mkdir(parents=True)
+                f.write_text("x")
+            (repo / "ventures" / "d" / "packages" / "billing" / "src").mkdir(parents=True)
+            target = repo / "ventures" / "a" / "packages" / "billing" / "src" / "grace.ts"
+            sibs = redteam.sibling_copies(target, repo)
+            self.assertEqual([s.relative_to(repo).parts[1] for s in sibs], ["b", "c"])
+            note = redteam.sibling_note(target, repo)
+            self.assertIn("2 sibling copies (b, c)", note)
+            self.assertIn("check_billing_copies.py", note)
+
+    def test_app_file_has_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            f = repo / "ventures" / "a" / "apps" / "x" / "src" / "m.ts"
+            f.parent.mkdir(parents=True)
+            f.write_text("x")
+            self.assertEqual(redteam.sibling_copies(f, repo), [])
+            self.assertIsNone(redteam.sibling_note(f, repo))
 
 
 if __name__ == "__main__":

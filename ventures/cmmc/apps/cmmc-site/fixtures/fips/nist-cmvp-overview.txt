@@ -1,0 +1,16 @@
+Welcome to the CMVP The Cryptographic Module Validation Program (CMVP) is a joint effort between the National Institute of Standards and Technology under the Department of Commerce and the Canadian Centre for Cyber Security, a branch of the Communications Security Establishment.
+The goal of the CMVP is to promote the use of validated cryptographic modules and provide Federal agencies with a security metric to use in procuring equipment containing validated cryptographic modules.
+CMVP has over 1,000 validated modules that are currently active, with over 5,000 modules validated since the beginning of the program.
+Cryptographic and Security Testing Laboratories (CSTLs) verify each module meets a set of testable cryptographic and security requirements.
+Each CSTL submission reviewed and validated by CMVP.
+Each CSTL is an independent laboratory accredited by NVLAP.
+As of September 22, 2020, CMVP began validating cryptographic modules to Federal Information Processing Standard (FIPS) 140-3, Security Requirements for Cryptographic Modules.
+CMVP accepted cryptographic module submissions to Federal Information Processing Standard (FIPS) 140-2, Security Requirements for Cryptographic Modules until March 31, 2022.
+As of April 1, 2022, the CMVP no longer accepted FIPS 140-2 submissions for new validation certificates except as indicated in the table below.
+Newly Posted Position in CMVP We're excited that we have a job posting on USAJOBS for the Cryptographic Validation Program Standards Lead position at CMVP.
+Come join our team and make a significant difference in the trust the federal government has in our use of cryptographic modules.
+Cryptographic Validation Program Standards Lead USAJOBs posting Applicability of Validated Modules FIPS 140-3 validations are currently being accepted.
+Upon validation, modules will be placed on the Active list for 5 years (or 2 years for Interim Validations) and may be used for new and existing systems.
+Modules validated as conforming to FIPS 140-2 can continue to be accepted by the Federal agencies of both countries for the protection of controlled unclassified information (United States) or Designated Information (Canada) through September 21, 2026.
+After that time CMVP will place the FIPS 140-2 validated modules on the Historical list, allowing agencies to continue using these modules for existing systems only.
+Agencies should continue to make use of FIPS 140-2 modules until replacement FIPS 140-3 modules become available.

@@ -6,12 +6,18 @@
 // in the job history. Crew plan and up, like the notice itself. Retainage (part 3): the day this
 // company's contract and the original contract ended, saved with the job, give the 30-day retainage
 // notice (§ 53.057(a-1)) and the retainage lien affidavit (§ 53.052(d)) dates, and the reminder.
+// Part 4: the day the affidavit was filed and its instrument number, saved with the job, stop the
+// "must be filed" reminder and give the § 53.055 copies' date (each copy recorded as a notice) and
+// the § 53.158(a) suit date. Part 5: each record keeps its own files (the certified mail receipt,
+// the return receipt or tracking record, the file-stamped affidavit), and each file lands in the job
+// history.
 import type { TxNoticeLogDto } from "@shared/api/types";
 import { formatCents } from "@shared/money";
 import { txMonthName } from "@shared/tx-notices";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
+import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -48,6 +54,24 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
     onSuccess: refresh,
   });
 
+  const [filing, setFiling] = useState({
+    filedOn: r.filing?.filedOn ?? "",
+    recording: r.filing?.recording ?? "",
+  });
+  const saveFiling = useMutation({
+    mutationFn: (clear: boolean) =>
+      api(`${base}/notices/tx/affidavit-filing`, {
+        method: "PUT",
+        body: clear
+          ? { filedOn: null, recording: null }
+          : { filedOn: filing.filedOn || null, recording: filing.recording.trim() || null },
+      }),
+    onSuccess: (_d, clear) => {
+      if (clear) setFiling({ filedOn: "", recording: "" });
+      return refresh();
+    },
+  });
+
   const firstMissing = log.unpaidMonths.find((m) => m.missing.length > 0);
   const [form, setForm] = useState({
     kind: "labor-materials",
@@ -74,7 +98,7 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
         method: "POST",
         body: {
           kind: form.kind,
-          workMonth: form.kind === "retainage" ? null : form.workMonth || null,
+          workMonth: form.kind === "labor-materials" ? form.workMonth || null : null,
           recipient: form.recipient,
           recipientNameAddress: form.recipientNameAddress,
           method: form.method,
@@ -93,6 +117,8 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
     mutationFn: (id: string) => api(`${base}/notices/tx/sends/${id}`, { method: "DELETE" }),
     onSuccess: refresh,
   });
+  // The one record whose files are open (the panel loads its list when shown).
+  const [filesFor, setFilesFor] = useState<string | null>(null);
 
   return (
     <div className="grid gap-3 border-t pt-3">
@@ -225,6 +251,88 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
             (§ 53.052(d), the 15th day of the third month after the original contract ended).
           </p>
         )}
+        <div className="grid gap-2 border-t pt-2">
+          <p className="font-medium">Lien affidavit for retainage filed</p>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <label>
+              <span className="block text-slate-600">Day filed with the county clerk</span>
+              <input
+                className="input"
+                type="date"
+                value={filing.filedOn}
+                onChange={(e) => setFiling((f) => ({ ...f, filedOn: e.target.value }))}
+              />
+            </label>
+            <label className="sm:col-span-2">
+              <span className="block text-slate-600">Instrument or document number (optional)</span>
+              <input
+                className="input"
+                value={filing.recording}
+                maxLength={100}
+                onChange={(e) => setFiling((f) => ({ ...f, recording: e.target.value }))}
+              />
+            </label>
+          </div>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              className="btn w-auto"
+              disabled={saveFiling.isPending || !filing.filedOn}
+              onClick={() => saveFiling.mutate(false)}
+            >
+              Save filing
+            </button>
+            {r.filing && (
+              <button
+                type="button"
+                className="link text-red-700"
+                disabled={saveFiling.isPending}
+                onClick={() => {
+                  if (window.confirm("Clear the affidavit's filing? Its reminder comes back."))
+                    saveFiling.mutate(true);
+                }}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          {saveFiling.error && <ErrorText error={saveFiling.error} />}
+          {r.filing ? (
+            <>
+              {r.filing.late && r.affidavit && (
+                <p className="text-red-700">
+                  Filed after {r.affidavit.due}, the § 53.052(d) date. Ask a construction lawyer
+                  whether the retainage lien holds.
+                </p>
+              )}
+              <p>
+                Send a copy of the filed affidavit to the owner and the original contractor by{" "}
+                <strong>{r.filing.copyDue}</strong>
+                {r.filing.copyHolidays.length > 0
+                  ? ` (moved past ${r.filing.copyHolidays.join(" and ")})`
+                  : ""}
+                , five days after filing (§ 53.055).{" "}
+                {r.filing.copyMissing.length === 0
+                  ? "Recorded for both."
+                  : `Record each copy below as "Copy of the filed lien affidavit"; not recorded for ${r.filing.copyMissing.map((x) => label(x, log.recipients).toLowerCase()).join(" or ")}.`}
+              </p>
+              {r.filing.suitDue && (
+                <p>
+                  A suit to foreclose the lien must be brought by{" "}
+                  <strong>{r.filing.suitDue}</strong>, the first anniversary of the last day to file
+                  (§ 53.158(a)), unless the record owner agrees in writing to extend it and the
+                  agreement is recorded. The cash page reminds 60 days ahead while retainage is
+                  held.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-slate-600">
+              Once it is filed, save the day here: the reminder to file stops, and the copies'
+              five-day date and the suit date follow.
+            </p>
+          )}
+        </div>
       </div>
 
       {log.sends.length > 0 && (
@@ -234,9 +342,11 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
               <p className="font-medium">
                 {s.kind === "retainage"
                   ? "Unpaid retainage"
-                  : s.workMonth
-                    ? `${txMonthName(s.workMonth)} work`
-                    : "Unpaid labor or materials"}
+                  : s.kind === "affidavit-copy"
+                    ? "Copy of the filed lien affidavit"
+                    : s.workMonth
+                      ? `${txMonthName(s.workMonth)} work`
+                      : "Unpaid labor or materials"}
                 , to {label(s.recipient, log.recipients).toLowerCase()}
                 {s.amountCents !== null ? `, ${formatCents(s.amountCents)}` : ""}
               </p>
@@ -245,16 +355,45 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
                 {label(s.method, log.methods)}
                 {s.tracking ? `, ${s.tracking}` : ""}. {s.timing}
               </p>
-              <button
-                type="button"
-                className="link text-red-700"
-                disabled={remove.isPending}
-                onClick={() => {
-                  if (window.confirm("Delete this record of a notice sent?")) remove.mutate(s.id);
-                }}
-              >
-                Delete
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  className="link"
+                  aria-expanded={filesFor === s.id}
+                  onClick={() => setFilesFor(filesFor === s.id ? null : s.id)}
+                >
+                  {s.fileCount > 0
+                    ? `Receipts and proof (${s.fileCount})`
+                    : "Attach receipt or proof"}
+                </button>
+                <button
+                  type="button"
+                  className="link text-red-700"
+                  disabled={remove.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        s.fileCount > 0
+                          ? `Delete this record of a notice sent and its ${s.fileCount} file${s.fileCount === 1 ? "" : "s"}?`
+                          : "Delete this record of a notice sent?",
+                      )
+                    )
+                      remove.mutate(s.id);
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+              {filesFor === s.id && (
+                <div className="mt-2 rounded bg-slate-50 p-2">
+                  <AttachmentsPanel
+                    base={`${base}/notices/tx/sends/${encodeURIComponent(s.id)}`}
+                    holder="txNotice"
+                    embedded
+                    onChanged={refresh}
+                  />
+                </div>
+              )}
             </li>
           ))}
         </ul>
@@ -273,9 +412,10 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
             >
               <option value="labor-materials">Unpaid labor or materials (§ 53.056)</option>
               <option value="retainage">Unpaid retainage (§ 53.057)</option>
+              <option value="affidavit-copy">Copy of the filed lien affidavit (§ 53.055)</option>
             </select>
           </label>
-          {form.kind !== "retainage" && (
+          {form.kind === "labor-materials" && (
             <label>
               <span className="block text-slate-600">Month of the unpaid work</span>
               <input

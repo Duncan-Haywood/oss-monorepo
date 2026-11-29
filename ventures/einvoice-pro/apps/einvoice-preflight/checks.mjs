@@ -9,7 +9,7 @@ import { inspectDocumentType } from "./document.mjs";
 import { inspectPartyEndpoint, inspectPartyIdentifiers, inspectLineSchemedIds } from "./endpoint.mjs";
 import { inspectPaymentIban } from "./iban.mjs";
 import { inspectPaymentMeans } from "./means.mjs";
-import { inspectInvoicePeriod } from "./period.mjs";
+import { inspectInvoicePeriod, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
 import { inspectTaxExemption } from "./tax.mjs";
@@ -18,18 +18,14 @@ import { inspectLineExtension } from "./lineext.mjs";
 import { inspectPaymentTerms } from "./terms.mjs";
 import { inspectNlVatShape, inspectPartyVat } from "./vat.mjs";
 import { acceptedLineNet, flatTaxTotal, isNegativeInvoice, summedLineNet, taxGroups, taxPercentOf } from "./linenet.mjs";
-import { parseDecimal } from "./numbers.mjs";
+import { parseDecimal, roundHalfUpToCents } from "./numbers.mjs";
 import { inspectXmlValues } from "./xmlvalues.mjs";
 import { XRECHNUNG_EXTENSION } from "./profile.mjs";
 
 // numbers.mjs: the same reading as the CLI (no 0x64, no 1e400).
 const parseNumber = parseDecimal;
 
-export function roundHalfUpToCents(value) {
-  if (!Number.isFinite(value)) return null;
-  const sign = value < 0 ? -1 : 1;
-  return (sign * Math.round(Number((Math.abs(value) * 100).toPrecision(15)))) / 100;
-}
+export { roundHalfUpToCents };
 
 // Hungarian VAT is stated in whole forints, so a HUF invoice may round its tax
 // total to the unit instead of the cent. Accepted only when the stated total is
@@ -42,25 +38,6 @@ export function wholeUnitTaxAgrees(currency, stated, expected) {
 function money(value) {
   const parsed = parseNumber(value);
   return parsed === null ? null : roundHalfUpToCents(parsed);
-}
-
-function isoDate(value) {
-  if (typeof value !== "string" || value.length !== 10 || value[4] !== "-" || value[7] !== "-") {
-    return null;
-  }
-  const year = Number(value.slice(0, 4));
-  const month = Number(value.slice(5, 7));
-  const day = Number(value.slice(8, 10));
-  if (![year, month, day].every((part) => Number.isInteger(part))) return null;
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return date;
 }
 
 // BT-110 equal to the breakdown rows' sum (BR-CO-14), each row within BR-CO-17's one-unit
@@ -99,6 +76,9 @@ export function checkInvoice(invoice) {
   const issueDate = isoDate(invoice.issue_date);
   if (issueDate === null) {
     fail("INV-003", "Issue date is not an ISO date.", "Use YYYY-MM-DD, for example 2026-08-24.", "/issue_date");
+  } else if (issueDate.getUTCFullYear() < 1900) {
+    // A date box keeps a two-digit year "26" as 0026: valid ISO, but no real invoice carries it.
+    fail("INV-003", `Issue date ${invoice.issue_date} has a year before 1900, which looks like a two-digit year typo.`, "Write the full four-digit year, for example 2026-08-24.", "/issue_date", "warning");
   }
 
   if ("due_date" in invoice && invoice.due_date !== null && invoice.due_date !== "") {
