@@ -30,7 +30,10 @@ const project = {
 
 // Each test waits up to 5 s for the sheet to be read and up to 5 s more for the save, but vitest's
 // default 5 s per-test limit cut in first: under the full suite's load the first read timed out
-// in CI on 2026-11-28 and twice on 2026-11-29, while alone it takes about 90 ms.
+// in CI on 2026-11-28 and twice on 2026-11-29, while alone it takes about 90 ms. The later red
+// (deploy run 46282437650) was a real bug, not the limit: the save read the form from a closure
+// useMutation had not refreshed yet, so it saw the form from before the fill. It now saves the form
+// it is handed (opening-balance.tsx, `save.mutate({ form, showReleased })`).
 vi.setConfig({ testTimeout: 15_000 });
 afterEach(() => vi.unstubAllGlobals());
 
