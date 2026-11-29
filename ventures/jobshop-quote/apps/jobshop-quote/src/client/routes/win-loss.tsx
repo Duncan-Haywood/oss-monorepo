@@ -37,6 +37,7 @@ export function WinLossPage() {
             value={range}
             onChange={(e) => setRange(e.target.value as WinLossWindow)}
             aria-label="Decided within"
+            className="w-auto"
           >
             {WIN_LOSS_WINDOWS.map((w) => (
               <option key={w} value={w}>

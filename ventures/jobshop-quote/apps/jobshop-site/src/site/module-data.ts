@@ -40,7 +40,14 @@ export interface ModuleData {
   faq: ModuleFaq;
   /** A still of the app (a key of SHOTS in ./pages) and its caption, where one shows this module. */
   shot?: {
-    key: "quoteLine" | "rateCard" | "customerPdf" | "customerPage" | "quoteLog";
+    key:
+      | "quoteLine"
+      | "rateCard"
+      | "customerPdf"
+      | "customerPage"
+      | "quoteLog"
+      | "winLoss"
+      | "shopLoad";
     caption: string;
   };
 }
@@ -339,9 +346,9 @@ export const MODULES: readonly ModuleData[] = [
       a: "Won divided by won plus lost, from the quotes your shop marked won or lost (or the customer answered online). Expired quotes are listed but left out of the rate.",
     },
     shot: {
-      key: "quoteLog",
+      key: "winLoss",
       caption:
-        "The quote log for a made-up shop, with its win rate from the quotes marked won and lost, and the reason a lost one was lost.",
+        "The Win/loss page for a made-up shop: win rate, won value and markup on won and lost quotes, then the same by estimator, customer, markup band and material. Three decided quotes, so every row is marked few.",
     },
   },
   {
@@ -514,6 +521,11 @@ export const MODULES: readonly ModuleData[] = [
     faq: {
       q: "Is this a full scheduling system?",
       a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. It does not track work done on the floor or move jobs around for you.",
+    },
+    shot: {
+      key: "shopLoad",
+      caption:
+        "Shop load for a made-up shop: each machine's hours a day, open hours and the day it is booked until, and the two won jobs with their due dates and the day their machine work is done. The dates follow the day the screenshot was taken.",
     },
   },
   {
