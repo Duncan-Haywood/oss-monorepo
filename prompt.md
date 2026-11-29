@@ -29,7 +29,7 @@ reads `origin/security-alerts:QUEUE.md`, the claim branches and the triage notes
   harmless goes in `platform/security/codeql-triage.json` with its reason; the queue then
   lists it under "Triaged, awaiting dismissal", which is not work for a session.
   The queue mirrors the last *completed* analysis of `main`, about an hour behind merges:
-  QUEUE.md names the scanned commit, so check `git log <sha>..origin/main` for a bulk fix first.
+  `--claim` skips an alert whose flagged line has left main since the scan; one that only moved is still offered.
 - It says `Unavailable:`: the alerts cannot be read (usually CodeQL has no analysis on
   `main`). Check the last `CodeQL` and `Security alert queue` runs on `main`, fix what
   is broken if it is outside the control plane, and otherwise note it in the run record's

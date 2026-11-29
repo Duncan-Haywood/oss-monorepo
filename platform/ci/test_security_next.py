@@ -241,3 +241,66 @@ class BatchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FixedSinceScanTest(unittest.TestCase):
+    """An alert whose flagged line left main after the scan is not offered (#1544, #1547)."""
+
+    OLD = "a\n  x.replaceAll('®', '®');\nb\n"
+
+    def test_line_gone(self):
+        why = security_next.line_gone(self.OLD, 2, "a\n  x.replaceAll('®', '&reg;');\nb\n")
+        self.assertIn("line 2", why)
+
+    def test_moved_line_stays(self):
+        self.assertIsNone(security_next.line_gone(self.OLD, 2, "new\nlines\na\nx.replaceAll('®', '®');\n"))
+
+    def test_file_gone(self):
+        self.assertEqual(security_next.line_gone(self.OLD, 2, None), "the file is gone from main")
+
+    def test_blank_or_out_of_range_line_is_unknown(self):
+        self.assertIsNone(security_next.line_gone("a\n\nb\n", 2, "c\n"))
+        self.assertIsNone(security_next.line_gone(self.OLD, 9, "c\n"))
+
+    def test_gone_since_scan_reads_git(self):
+        from unittest import mock
+        sha = "0a16cf65b9baf495e1d142b84f404a0ae1947a0c"
+        calls = []
+
+        def fake_git(*args, check=True):
+            calls.append(args)
+            out, code = "", 0
+            if args[:2] == ("show", "origin/security-alerts:alerts/1547.md"):
+                out = f"- Last seen on commit: `{sha}`\n"
+            elif args[:2] == ("show", f"{sha}:t.mjs"):
+                out = self.OLD
+            elif args[:2] == ("show", "origin/main:t.mjs"):
+                out = "a\nb\n"
+            return subprocess.CompletedProcess(args, code, out, "")
+
+        alert = {"number": 1547, "rule": "js/identity-replacement", "where": "t.mjs:2"}
+        with mock.patch.object(security_next, "git", fake_git):
+            keep, gone = security_next.drop_fixed([alert, {**alert, "number": 1548}])
+        self.assertEqual(keep, [{**alert, "number": 1548}])  # its alert file names no commit
+        self.assertEqual([a["number"] for a, _ in gone], [1547])
+        self.assertEqual(sum(1 for c in calls if c[0] == "fetch"), 1)
+
+    def test_main_does_not_claim_a_fixed_alert(self):
+        import contextlib
+        import io
+        from unittest import mock
+        alerts, _ = parse_queue(BATCH_QUEUE)
+        claimed = []
+        buf = io.StringIO()
+        with mock.patch.object(security_next, "git",
+                               lambda *a, check=True: subprocess.CompletedProcess(
+                                   a, 0, BATCH_QUEUE if a[0] == "show" else "", "")), \
+                mock.patch.object(security_next, "gone_since_scan",
+                                  lambda a, f: "line 128 gone" if a["number"] == 1489 else None), \
+                mock.patch.object(security_next, "claim", lambda n: claimed.append(n) or "abc123def4567890"), \
+                mock.patch.object(security_next, "triaged_on_main", lambda: set()), \
+                contextlib.redirect_stdout(buf):
+            code = security_next.main(["--claim", "--no-batch"])
+        self.assertEqual(code, 0)
+        self.assertEqual(claimed, [1490])
+        self.assertIn("fixed since the scan, not offered: #1489", buf.getvalue())

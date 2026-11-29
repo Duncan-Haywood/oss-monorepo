@@ -1,0 +1,32 @@
+{
+  "id": "P114",
+  "title": "security_next --claim handed out alerts an earlier PR had already fixed after the scanned commit",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "QUEUE.md mirrors the last completed CodeQL analysis of main, about an hour behind merges, so an alert fixed in that hour is still queued. --claim claimed it anyway and the security run that won it found out only after diffing by hand, as each alert file's step 0 asks.",
+  "evidence": [
+    "run record 2026-11-29-session_01EhTJVLJZH5Es5eZuU1i (doc_friction, prompt.md): security_next.py --claim handed out alert #1544, which an earlier PR had already fixed after the scanned commit",
+    "2026-11-29 ~18:30 UTC: the queue's only alert, #1547 (zelle-taxes.test.mjs:98, scanned at 0a16cf65b9ba), was claimed although its flagged line is no longer on origin/main (git show origin/main:<path> | grep finds no match)"
+  ],
+  "change": "drop_fixed(): for each workable alert, fetch the alert file's 'Last seen on commit' at depth 1 (about 1.5 s, once per sha) and compare the flagged line with main's copy. A line that appears on no line of main, or a file gone from main, is listed as 'fixed since the scan, not offered' and never claimed; a line that only moved stays workable; anything git cannot read stays workable.",
+  "touches": [
+    "platform/ci/security_next.py",
+    "platform/ci/test_security_next.py",
+    "prompt.md"
+  ],
+  "metric": "security-track run records whose outcome or notes say the claimed alert was already fixed on main (prompts/runs/*.json, track security or step-0 runs)",
+  "baseline": "2026-11-29: at least 2 alerts (#1544, #1547) handed out after their fix had merged",
+  "opened": "2026-11-29",
+  "source": "process run (critique, doc_friction on prompt.md step 0)",
+  "pr": "this",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-11-29",
+      "status": "done",
+      "note": "test_security_next 26 pass; live drop_fixed on #1547 returned it as fixed (line 98 gone from main) in 1.4 s."
+    }
+  ]
+}
