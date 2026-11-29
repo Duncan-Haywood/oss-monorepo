@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtJcC6Pud3BWqQzAgWo",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T11:06:57Z",
+  "ended": "2026-11-29T11:15:28Z",
+  "wall_minutes": 8.7,
+  "tokens_in": 9277131,
+  "tokens_out": 30813,
+  "cost_usd": 3.6657,
+  "tool_calls": 82,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20380",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First pay-app-guides run failed on the AIA-disclaimer test (footer lacked 'Not affiliated with the American Institute of Architects'); fixed and re-run green."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets pointed at bet #6 front-door pages, but its main topics (roof, siding, deck, waste, fasteners, drywall, floor, schedule) all had consolidated guides already; about 10 minutes went on slug_dupe checks across bets before finding an open search (competitor-alternative pages for bet #1)."
+    },
+    {
+      "file": "ventures/pay-app-guides/page.test.mjs",
+      "issue": "The levelset page's footer wording ('nor with the American Institute of Architects') passes only because that page never says G702; copying it to a page that does fails the AIA test. A shared footer generator would avoid this."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "Its 'Start here' suggested bet #6 front-door pages; those were saturated, so I took bet #1 (higher rank) front door instead.",
+      "did": "Knowify alternative page for payapps",
+      "result": "merged page with calculator and tests"
+    }
+  ],
+  "writeups": [
+    "Extended docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (customer post) with a Knowify paragraph; no agent doc needed (README row documents the page and source)."
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); no ideas or requests. Live funnel check: all 4 apps ok. Knowify prices read from the vendor's own page via curl on 2026-11-29. Tests: pay-app-guides 492/492 pass, platform/pages industry tests 73 pass, Playwright 390/1280 px no overflow, no console errors.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8ed13a6e-3d4a-5e91-8ecd-0424f71e522d",
+    "transcripts": 1,
+    "first": "2026-11-29T11:06:57Z",
+    "last": "2026-11-29T11:15:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 77,
+        "input": 146,
+        "output": 30813,
+        "thinking": 5416,
+        "cache_read": 9123983,
+        "cache_write_5m": 0,
+        "cache_write_1h": 153002,
+        "api_equivalent_usd": 3.6657,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 77,
+      "input": 146,
+      "output": 30813,
+      "thinking": 5416,
+      "cache_read": 9123983,
+      "cache_write_5m": 0,
+      "cache_write_1h": 153002,
+      "api_equivalent_usd": 3.6657,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 82,
+    "tools": {
+      "Bash": 76,
+      "Write": 2,
+      "Edit": 1,
+      "Read": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.7,
+      "active_minutes": 8.7,
+      "model_minutes": 6.14,
+      "tool_minutes": 2.56,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "researching vendor pricing, writing a comparison page, calculator with tests, wiring links",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 109.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
