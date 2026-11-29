@@ -377,6 +377,44 @@ test("TX dates: § 53.055 copy of the filed affidavit, 5 days after filing", () 
   assert.equal(late.onTime, false);
   assert.match(late.text, /^Late: sent 2027-03-16, after 2027-03-15/);
   assert.equal(timing("2027-03-16", null).onTime, null);
+  // A copy of the lien affidavit for unpaid work counts from its own filing day, not the retainage one.
+  const work = (sentOn: string) =>
+    txSendTiming({
+      kind: "lien-affidavit-copy",
+      workMonth: null,
+      residential: false,
+      method: "certified-mail",
+      sentOn,
+      affidavitFiledOn: "2027-01-04",
+      lienAffidavitFiledOn: "2027-03-08",
+    });
+  assert.equal(work("2027-03-15").onTime, true);
+  assert.equal(work("2027-03-16").onTime, false);
+  assert.match(work("2027-03-15").text, /filed on 2027-03-08/);
+  const noFiling = txSendTiming({
+    kind: "lien-affidavit-copy",
+    workMonth: null,
+    residential: false,
+    method: "certified-mail",
+    sentOn: "2027-03-15",
+    affidavitFiledOn: "2027-03-08",
+  });
+  assert.equal(noFiling.onTime, null);
+});
+
+test("TX dates: § 53.052(b)-(c) lien affidavit for unpaid work, fourth month (third residential)", () => {
+  const s = section("53.052");
+  assert.ok(
+    s.includes(
+      "a claimant other than an original contractor claiming the lien must file an affidavit with the county clerk not later than the 15th day of the fourth month after the later of",
+    ),
+  );
+  assert.ok(s.includes("not later than the 15th day of the third month after the later of"));
+  // Last work in November 2026: 15 March 2027 (a Monday); residential, 15 February 2027, Presidents' Day.
+  assert.equal(txLienAffidavitDue("2026-11", false).due, "2027-03-15");
+  const r = txLienAffidavitDue("2026-11", true);
+  assert.equal(r.statutory, "2027-02-15");
+  assert.equal(r.due, "2027-02-16");
 });
 
 test("TX dates: § 53.158(a) suit to foreclose, the anniversary of the last day to file", () => {

@@ -10,7 +10,9 @@
 // "must be filed" reminder and give the § 53.055 copies' date (each copy recorded as a notice) and
 // the § 53.158(a) suit date. Part 5: each record keeps its own files (the certified mail receipt,
 // the return receipt or tracking record, the file-stamped affidavit), and each file lands in the job
-// history.
+// history. Part 6: the lien affidavit for unpaid work (§ 53.052(b)-(c)), dated from the job's last day
+// of work, and its filing, which ends the job's Texas lien deadline line and gives its own § 53.055
+// copies (recorded as "lien-affidavit-copy") and § 53.158(a) suit date.
 import type { TxNoticeLogDto } from "@shared/api/types";
 import { formatCents } from "@shared/money";
 import { txMonthName } from "@shared/tx-notices";
@@ -69,6 +71,28 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
     onSuccess: (_d, clear) => {
       if (clear) setFiling({ filedOn: "", recording: "" });
       return refresh();
+    },
+  });
+
+  const w = log.workAffidavit;
+  const [workFiling, setWorkFiling] = useState({
+    filedOn: w.filing?.filedOn ?? "",
+    recording: w.filing?.recording ?? "",
+  });
+  const saveWorkFiling = useMutation({
+    mutationFn: (clear: boolean) =>
+      api(`${base}/notices/tx/lien-affidavit-filing`, {
+        method: "PUT",
+        body: clear
+          ? { filedOn: null, recording: null }
+          : {
+              filedOn: workFiling.filedOn || null,
+              recording: workFiling.recording.trim() || null,
+            },
+      }),
+    onSuccess: (_d, clear) => {
+      if (clear) setWorkFiling({ filedOn: "", recording: "" });
+      return qc.invalidateQueries();
     },
   });
 
@@ -165,6 +189,113 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
           ))}
         </ul>
       )}
+
+      <div className="grid gap-2 rounded border p-2">
+        <p className="font-medium">Lien affidavit for unpaid work (§ 53.052(b)-(c))</p>
+        <p className="text-slate-600">
+          {w.outstandingCents > 0
+            ? `${formatCents(w.outstandingCents)} is unpaid on this job's sent pay apps.`
+            : "No sent pay app on this job has a balance."}{" "}
+          To keep the lien, the affidavit is filed with the county clerk where the job is by the
+          15th day of the {log.projectKind === "residential" ? "third" : "fourth"} month after the
+          month you last provided labor or materials, then a copy goes to the owner and the original
+          contractor within five days (§ 53.055).
+        </p>
+        {w.affidavit ? (
+          <p>
+            Last day of work {w.lastFurnishedOn}: file by <strong>{w.affidavit.due}</strong>
+            {w.affidavit.holidays.length > 0
+              ? ` (moved past ${w.affidavit.holidays.join(" and ")})`
+              : ""}
+            . The job's lien deadline line on the cash page reminds until the filing is saved here.
+          </p>
+        ) : (
+          <p className="text-slate-600">
+            Enter your last day of work in the job's lien deadline panel to get the date. Specially
+            fabricated materials not delivered count from the month they would have been (§
+            53.052(b)(2)); if that is later, count from it.
+          </p>
+        )}
+        <div className="grid gap-2 sm:grid-cols-3">
+          <label>
+            <span className="block text-slate-600">Day filed with the county clerk</span>
+            <input
+              className="input"
+              type="date"
+              value={workFiling.filedOn}
+              onChange={(e) => setWorkFiling((f) => ({ ...f, filedOn: e.target.value }))}
+            />
+          </label>
+          <label className="sm:col-span-2">
+            <span className="block text-slate-600">Instrument or document number (optional)</span>
+            <input
+              className="input"
+              value={workFiling.recording}
+              maxLength={100}
+              onChange={(e) => setWorkFiling((f) => ({ ...f, recording: e.target.value }))}
+            />
+          </label>
+        </div>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            className="btn w-auto"
+            disabled={saveWorkFiling.isPending || !workFiling.filedOn}
+            onClick={() => saveWorkFiling.mutate(false)}
+          >
+            Save filing
+          </button>
+          {w.filing && (
+            <button
+              type="button"
+              className="link text-red-700"
+              disabled={saveWorkFiling.isPending}
+              onClick={() => {
+                if (
+                  window.confirm("Clear the affidavit's filing? The lien deadline line comes back.")
+                )
+                  saveWorkFiling.mutate(true);
+              }}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        {saveWorkFiling.error && <ErrorText error={saveWorkFiling.error} />}
+        {w.filing && (
+          <>
+            {w.filing.late && w.affidavit && (
+              <p className="text-red-700">
+                Filed after {w.affidavit.due}, the § 53.052 date. Ask a construction lawyer whether
+                the lien holds.
+              </p>
+            )}
+            <p>
+              Send a copy of the filed affidavit to the owner and the original contractor by{" "}
+              <strong>{w.filing.copyDue}</strong>
+              {w.filing.copyHolidays.length > 0
+                ? ` (moved past ${w.filing.copyHolidays.join(" and ")})`
+                : ""}
+              , five days after filing (§ 53.055).{" "}
+              {w.filing.copyMissing.length === 0
+                ? "Recorded for both."
+                : `Record each copy below as "Copy of the filed lien affidavit for unpaid work"; not recorded for ${w.filing.copyMissing.map((x) => label(x, log.recipients).toLowerCase()).join(" or ")}.`}
+            </p>
+            {w.filing.suitDue ? (
+              <p>
+                A suit to foreclose the lien must be brought by <strong>{w.filing.suitDue}</strong>,
+                the first anniversary of the last day to file (§ 53.158(a)), unless the record owner
+                agrees in writing to extend it and the agreement is recorded. The cash page reminds
+                60 days ahead while the job's pay apps have a balance.
+              </p>
+            ) : (
+              <p className="text-slate-600">
+                Enter your last day of work to get the § 53.158(a) suit date.
+              </p>
+            )}
+          </>
+        )}
+      </div>
 
       <div className="grid gap-2 rounded border p-2">
         <p className="font-medium">Retainage (§ 53.057)</p>
@@ -314,7 +445,7 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
                 , five days after filing (§ 53.055).{" "}
                 {r.filing.copyMissing.length === 0
                   ? "Recorded for both."
-                  : `Record each copy below as "Copy of the filed lien affidavit"; not recorded for ${r.filing.copyMissing.map((x) => label(x, log.recipients).toLowerCase()).join(" or ")}.`}
+                  : `Record each copy below as "Copy of the filed lien affidavit for retainage"; not recorded for ${r.filing.copyMissing.map((x) => label(x, log.recipients).toLowerCase()).join(" or ")}.`}
               </p>
               {r.filing.suitDue && (
                 <p>
@@ -343,10 +474,12 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
                 {s.kind === "retainage"
                   ? "Unpaid retainage"
                   : s.kind === "affidavit-copy"
-                    ? "Copy of the filed lien affidavit"
-                    : s.workMonth
-                      ? `${txMonthName(s.workMonth)} work`
-                      : "Unpaid labor or materials"}
+                    ? "Copy of the filed lien affidavit for retainage"
+                    : s.kind === "lien-affidavit-copy"
+                      ? "Copy of the filed lien affidavit for unpaid work"
+                      : s.workMonth
+                        ? `${txMonthName(s.workMonth)} work`
+                        : "Unpaid labor or materials"}
                 , to {label(s.recipient, log.recipients).toLowerCase()}
                 {s.amountCents !== null ? `, ${formatCents(s.amountCents)}` : ""}
               </p>
@@ -412,7 +545,12 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
             >
               <option value="labor-materials">Unpaid labor or materials (§ 53.056)</option>
               <option value="retainage">Unpaid retainage (§ 53.057)</option>
-              <option value="affidavit-copy">Copy of the filed lien affidavit (§ 53.055)</option>
+              <option value="lien-affidavit-copy">
+                Copy of the filed lien affidavit for unpaid work (§ 53.055)
+              </option>
+              <option value="affidavit-copy">
+                Copy of the filed lien affidavit for retainage (§ 53.055)
+              </option>
             </select>
           </label>
           {form.kind === "labor-materials" && (
