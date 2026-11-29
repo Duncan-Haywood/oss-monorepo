@@ -176,6 +176,13 @@ export const projects = sqliteTable(
     txAffidavitFiledOn: text("tx_affidavit_filed_on"),
     txAffidavitRecording: text("tx_affidavit_recording"),
     /**
+     * Texas lien affidavit for unpaid labor or materials (§ 53.052(b)-(c), migration 0102): the day
+     * it was filed with the county clerk and the clerk's instrument number. The filing stops the
+     * job's Texas lien deadline line and starts the § 53.055 copies' five days; null when not filed.
+     */
+    txLienAffidavitFiledOn: text("tx_lien_affidavit_filed_on"),
+    txLienAffidavitRecording: text("tx_lien_affidavit_recording"),
+    /**
      * Georgia: whether a notice of commencement (O.C.G.A. § 44-14-361.5) was filed for the job (true
      * filed, false not filed, null not known), and the contractor's name and address as that notice
      * shows them. They preselect the answer on an affidavit of nonpayment's copy to the contractor

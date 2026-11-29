@@ -2,11 +2,14 @@
 // unpaid months read from its sent pay apps with each month's § 53.056 date, a notice recorded per
 // recipient and month with its timing, the cash report's reminder until both recipients have one,
 // the job history, the plan and role gates, and tenant isolation. Retainage: the saved contract end
-// dates, and the filed lien affidavit with its § 53.055 copies (part 4).
+// dates, and the filed lien affidavit with its § 53.055 copies (part 4). The lien affidavit for
+// unpaid work (part 6): dated from the job's last day of work, its filing ends the Texas lien
+// deadline line and asks for its own copies.
 
 import {
   txAffidavitCopyDue,
   txForeclosureSuitDue,
+  txLienAffidavitDue,
   txMonthlyNoticeDue,
   txRetainageAffidavitDue,
   txRetainageNoticeDue,
@@ -501,6 +504,126 @@ describe("Texas retainage lien affidavit filed (§§ 53.052(d), 53.055, 53.158(a
       as,
       json: { contractEndedOn: null, originalEndedOn: null, originalEndedHow: null },
     });
+    await setKind(null);
+  });
+});
+
+describe("Texas lien affidavit for unpaid work filed (§§ 53.052(b), 53.055, 53.158(a))", () => {
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  const put = (json: Record<string, unknown>, user = as) =>
+    api(`${base}/notices/tx/lien-affidavit-filing`, { method: "PUT", as: user, json });
+  /** A last day of work whose § 53.052(b) date is 1 to 40 days ahead (the lien line shows at 45). */
+  const lastFor = () => {
+    for (let n = 60; n <= 170; n++) {
+      const d = daysTo(txLienAffidavitDue(daysAgo(n).slice(0, 7), false).due);
+      if (d >= 1 && d <= 40) return daysAgo(n);
+    }
+    throw new Error("no last day with the affidavit due within 40 days");
+  };
+  const last = lastFor();
+  const filedOn = daysAgo(1);
+  const LIEN = "Texas lien deadline";
+
+  it("dated from the last day of work; until filed the job's lien deadline line reminds", async () => {
+    await setKind("commercial");
+    await call(base, {
+      method: "PATCH",
+      as,
+      json: { lienState: "TX", lienResidential: false, lastFurnishedOn: last },
+    });
+    const due = txLienAffidavitDue(last.slice(0, 7), false);
+    const w = (await overview()).tx?.workAffidavit;
+    expect(w).toMatchObject({
+      lastFurnishedOn: last,
+      outstandingCents: 450_000,
+      affidavit: { statutory: due.statutory, due: due.due, holidays: due.holidays },
+      filing: null,
+    });
+    const a = await cashActions();
+    expect(a).toContain(LIEN);
+    expect(a).toContain(`by ${due.due}`);
+  });
+
+  it("the filing ends the lien line and asks for its own copies, not the retainage ones", async () => {
+    const res = await put({ filedOn, recording: " 2026-0099887 " });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ filedOn, recording: "2026-0099887" });
+    const due = txLienAffidavitDue(last.slice(0, 7), false);
+    const copy = txAffidavitCopyDue(filedOn);
+    const o = await overview();
+    expect(o.tx?.workAffidavit.filing).toEqual({
+      filedOn,
+      recording: "2026-0099887",
+      late: false,
+      copyDue: copy.due,
+      copyHolidays: copy.holidays,
+      copyMissing: ["owner", "original-contractor"],
+      suitDue: txForeclosureSuitDue(due.statutory).due,
+    });
+    // The retainage affidavit is a separate filing.
+    expect(o.tx?.retainage.filing).toBeNull();
+    let a = await cashActions();
+    expect(a).not.toContain(LIEN);
+    expect(a).toContain(
+      `Texas lien affidavit for unpaid work filed ${filedOn}: send a copy to the owner and the original contractor`,
+    );
+    // A copy of the retainage affidavit does not count for this one.
+    const wrong = await record({ kind: "affidavit-copy", recipient: "owner", sentOn: filedOn });
+    expect(wrong.onTime).toBeNull();
+    expect((await overview()).tx?.workAffidavit.filing?.copyMissing).toEqual([
+      "owner",
+      "original-contractor",
+    ]);
+    const ids = [wrong.id];
+    for (const recipient of ["owner", "original-contractor"]) {
+      const s = await record({ kind: "lien-affidavit-copy", recipient, sentOn: filedOn });
+      expect(s).toMatchObject({ kind: "lien-affidavit-copy", dueOn: copy.due, onTime: true });
+      ids.push(s.id);
+    }
+    expect((await overview()).tx?.workAffidavit.filing?.copyMissing).toEqual([]);
+    a = await cashActions();
+    expect(a).not.toMatch(/unpaid work filed .*send a copy/);
+    for (const id of ids) await call(`${base}/notices/tx/sends/${id}`, { method: "DELETE", as });
+  });
+
+  it("refuses a future day and a bad value (400); viewers 403; another org 404", async () => {
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    for (const json of [
+      { filedOn: tomorrow },
+      { filedOn: "2027-02-30" },
+      { filedOn, recording: "x".repeat(101) },
+      { recording: "123" },
+    ]) {
+      expect((await put(json)).status, JSON.stringify(json)).toBe(400);
+    }
+    const viewer = await createTestUser();
+    await addToOrg(orgId, viewer.id, "viewer");
+    expect((await put({ filedOn }, viewer.id)).status).toBe(403);
+    const other = await setupTenant("owner");
+    await grantPlan(other.orgId, "crew", "active");
+    const res = await api(`${base.replace(orgId, other.orgId)}/notices/tx/lien-affidavit-filing`, {
+      method: "PUT",
+      as: other.userId,
+      json: { filedOn },
+    });
+    expect(res.status).toBe(404);
+  });
+
+  it("the history records filing and clearing; clearing brings the lien line back", async () => {
+    expect((await put({ filedOn: null, recording: "ignored" })).status).toBe(200);
+    expect((await overview()).tx?.workAffidavit.filing).toBeNull();
+    expect(await cashActions()).toContain(LIEN);
+    const texts = (await history()).map((e) => e.text);
+    expect(texts).toContain(
+      `Texas lien affidavit for unpaid work filed with the county clerk ${filedOn}, instrument 2026-0099887`,
+    );
+    expect(texts).toContain("Texas lien affidavit for unpaid work: filing cleared");
+    expect(
+      texts.some((t) =>
+        t.startsWith("Copy of the Texas lien affidavit for unpaid work to the original contractor"),
+      ),
+    ).toBe(true);
+    await call(base, { method: "PATCH", as, json: { lienState: null, lastFurnishedOn: null } });
     await setKind(null);
   });
 });

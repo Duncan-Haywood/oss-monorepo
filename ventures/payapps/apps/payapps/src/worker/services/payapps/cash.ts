@@ -113,6 +113,10 @@ export function toCashInput(
             originalEndedHow: p.txOriginalEndedHow ?? null,
             affidavitFiledOn: p.txAffidavitFiledOn ?? null,
           },
+          workAffidavit: {
+            lastFurnishedOn: p.lastFurnishedOn ?? null,
+            filedOn: p.txLienAffidavitFiledOn ?? null,
+          },
         }
       : null,
     changeOrders: b.changeOrders.map((co) => ({

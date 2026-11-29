@@ -949,10 +949,15 @@ export const txAffidavitFilingSchema = z.object({
   recording: z.string().trim().max(100).nullish(),
 });
 export type TxAffidavitFilingBody = z.infer<typeof txAffidavitFilingSchema>;
+/**
+ * PUT /projects/:id/notices/tx/lien-affidavit-filing: the day the lien affidavit for unpaid labor or
+ * materials was filed (§ 53.052(b)-(c)) and its instrument number; same body as the retainage one.
+ */
+export const txLienAffidavitFilingSchema = txAffidavitFilingSchema;
 /** POST /projects/:id/notices/tx/sends: a Texas notice of claim recorded as sent to one recipient. */
 export const txNoticeSendSchema = z
   .object({
-    kind: z.enum(["labor-materials", "retainage", "affidavit-copy"]),
+    kind: z.enum(["labor-materials", "retainage", "affidavit-copy", "lien-affidavit-copy"]),
     workMonth: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM")

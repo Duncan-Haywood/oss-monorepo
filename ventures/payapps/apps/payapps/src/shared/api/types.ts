@@ -800,6 +800,19 @@ export interface TxNoticeLogDto {
   recipientPrefill: Partial<Record<TxNoticeRecipient, string>>;
   /** The saved contract end dates and the retainage deadlines they give (§§ 53.057, 53.052(d)). */
   retainage: TxRetainageDto;
+  /** The lien affidavit for unpaid labor or materials (§ 53.052(b)-(c)) and its filing. */
+  workAffidavit: TxWorkAffidavitDto;
+}
+
+export interface TxWorkAffidavitDto {
+  /** The job's last day of work as saved on the job page; null when not entered. */
+  lastFurnishedOn: string | null;
+  /** What the job's sent pay apps leave unpaid, retainage on them included, cents. */
+  outstandingCents: number;
+  /** § 53.052(b)-(c): null until the last day of work is saved. */
+  affidavit: { statutory: string; due: string; holidays: string[] } | null;
+  /** The saved filing; same shape as the retainage affidavit's. Copies are "lien-affidavit-copy". */
+  filing: TxRetainageDto["filing"];
 }
 
 export interface TxRetainageDto {

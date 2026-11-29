@@ -21,6 +21,7 @@ import {
   projectSchema,
   sovLineSchema,
   txAffidavitFilingSchema,
+  txLienAffidavitFilingSchema,
   txNoticeSendSchema,
   txProjectKindSchema,
   txRetainageDatesSchema,
@@ -161,6 +162,7 @@ import {
   deleteTxNoticeSend,
   recordTxNoticeSend,
   setTxAffidavitFiling,
+  setTxLienAffidavitFiling,
   setTxProjectKind,
   setTxRetainageDates,
 } from "../../services/payapps/tx-notices";
@@ -956,6 +958,33 @@ routes.put(
       ]);
     }
     return c.json({ filedOn: r.txAffidavitFiledOn, recording: r.txAffidavitRecording });
+  },
+);
+
+routes.put(
+  "/:projectId/notices/tx/lien-affidavit-filing",
+  editor,
+  validate("json", txLienAffidavitFilingSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const r = await setTxLienAffidavitFiling(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.req.valid("json"),
+    );
+    if (r.changed) {
+      await log(c, { id: projectId, isSample: r.isSample }, [
+        {
+          action: "tx_lien_affidavit_filing_set",
+          data: {
+            date: r.txLienAffidavitFiledOn,
+            txAffidavitRecording: r.txLienAffidavitRecording,
+          },
+        },
+      ]);
+    }
+    return c.json({ filedOn: r.txLienAffidavitFiledOn, recording: r.txLienAffidavitRecording });
   },
 );
 

@@ -19,6 +19,12 @@
 // contractor are due within five days (recorded as "affidavit-copy" notices), and the § 53.158(a)
 // suit to foreclose by the first anniversary of the last day to file; both remind while retainage is
 // held.
+//
+// Part 6 (2026-11-29): the lien affidavit for unpaid labor or materials (§ 53.052(b), (c)), due the
+// 15th day of the fourth month after the month of the job's last day of work (third, residential),
+// read from the last-furnished day saved on the job. Its filing day, saved with the job, gives the
+// § 53.055 copies ("lien-affidavit-copy" notices) and the § 53.158(a) suit, and stops the job's
+// Texas lien deadline line, which until then is what reminds to file.
 import {
   TX_NOTICE_RECIPIENTS,
   type TxDeadline,
@@ -26,6 +32,7 @@ import {
   type TxNoticeRecipient,
   txAffidavitCopyDue,
   txForeclosureSuitDue,
+  txLienAffidavitDue,
   txMonthlyNoticeDue,
   txRetainageAffidavitDue,
   txRetainageNoticeDue,
@@ -331,6 +338,100 @@ export function txRetainageTexts(
       const when = left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`;
       out.push(
         `Texas lien affidavit for retainage (${held} held): if the retainage is still unpaid, the affidavit must be filed with the county clerk ${when}, by ${a.due} (Tex. Prop. Code § 53.052(d)), and notice of it sent as § 53.055 requires.`,
+      );
+    }
+  }
+  return out;
+}
+
+/** The dates a Texas job saves for its lien affidavit for unpaid labor or materials (§ 53.052(b)-(c)). */
+export interface TxWorkAffidavitDates {
+  /** YYYY-MM-DD the company last provided labor or materials (the job's last-furnished day). */
+  lastFurnishedOn: string | null;
+  /** YYYY-MM-DD the affidavit was filed with the county clerk; null until then. */
+  filedOn: string | null;
+}
+
+export interface TxWorkAffidavit {
+  /** § 53.052(b)-(c): null until the last day of work is saved. */
+  affidavit: TxDeadline | null;
+  /** Set once the filing day is saved. */
+  filed: TxAffidavitFiled | null;
+}
+
+/**
+ * The lien affidavit for unpaid work: its last day from the job's last-furnished day, and once filed
+ * the § 53.055 copies (with who has no "lien-affidavit-copy" recorded) and the § 53.158(a) suit.
+ * Dates that do not parse give null rather than an error (the API checks them on save).
+ */
+export function txWorkAffidavit(
+  dates: TxWorkAffidavitDates,
+  residential: boolean,
+  sends: readonly TxSendFacts[],
+): TxWorkAffidavit {
+  let affidavit: TxDeadline | null = null;
+  try {
+    if (dates.lastFurnishedOn) {
+      affidavit = txLienAffidavitDue(dates.lastFurnishedOn.slice(0, 7), residential);
+    }
+  } catch {
+    affidavit = null;
+  }
+  let filed: TxAffidavitFiled | null = null;
+  try {
+    if (dates.filedOn) {
+      const copied = new Set(
+        sends.filter((s) => s.kind === "lien-affidavit-copy").map((s) => s.recipient),
+      );
+      filed = {
+        filedOn: dates.filedOn,
+        late: affidavit ? dates.filedOn > affidavit.due : null,
+        copy: {
+          ...txAffidavitCopyDue(dates.filedOn),
+          missing: TX_NOTICE_RECIPIENTS.filter((r) => !copied.has(r)),
+        },
+        // As for retainage: counted from the unextended last day, so it can only remind early.
+        suit: affidavit ? txForeclosureSuitDue(affidavit.statutory) : null,
+      };
+    }
+  } catch {
+    filed = null;
+  }
+  return { affidavit, filed };
+}
+
+/**
+ * The cash page's (and the weekly email's) sentences for a filed Texas lien affidavit for unpaid work,
+ * while the job's sent pay apps still have a balance: the § 53.055 copies while one is not recorded
+ * (from the filing day until 30 days after their date), and the § 53.158(a) suit in the 60 days up to
+ * its date. Before the filing there is nothing here: the job's lien deadline line reminds to file.
+ */
+export function txWorkAffidavitTexts(
+  d: TxWorkAffidavit,
+  outstandingCents: number,
+  asOf: string,
+): string[] {
+  const f = d.filed;
+  if (!f || outstandingCents <= 0) return [];
+  const owed = formatCents(outstandingCents);
+  const out: string[] = [];
+  const c = f.copy;
+  const left = days(asOf, c.due);
+  if (c.missing.length > 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {
+    const who = c.missing.map((r) => WHO[r]).join(" and ");
+    const rolled = c.holidays.length ? `, moved past ${c.holidays.join(" and ")}` : "";
+    out.push(
+      left >= 0
+        ? `Texas lien affidavit for unpaid work filed ${f.filedOn}: send a copy to ${who} ${left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`}, by ${c.due}${rolled} (Tex. Prop. Code § 53.055), and record it on the job.`
+        : `Texas lien affidavit for unpaid work filed ${f.filedOn}: its copy to ${who} was due ${c.due} and none is recorded (Tex. Prop. Code § 53.055). If you sent it, record it on the job; if not, ask a construction lawyer whether the lien still holds.`,
+    );
+  }
+  const s = f.suit;
+  if (s) {
+    const until = days(asOf, s.due);
+    if (until >= 0 && until <= TX_SUIT_REMINDER_DAYS) {
+      out.push(
+        `Texas lien for unpaid work (${owed} owed): a suit to foreclose it must be brought by ${s.due}, ${until === 0 ? "today" : until === 1 ? "tomorrow" : `in ${until} days`}, the first anniversary of the last day to file the affidavit (Tex. Prop. Code § 53.158(a)), unless the record owner agreed in writing to extend it and the agreement was recorded. Talk to a construction lawyer.`,
       );
     }
   }
