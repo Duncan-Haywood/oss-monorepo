@@ -1,9 +1,9 @@
 ---
 title: "ISO 9001 management review for a small shop: the inputs, the minutes, and the figures you already have"
 date: 2026-11-28
-tags: [for-customers, cmmc, iso-9001, as9100, management-review, machine-shops, quality]
+tags: [for-customers, cmmc, iso-9001, as9100, management-review, ncr, nonconforming-parts, machine-shops, quality]
 seo_title: "ISO 9001 management review: inputs, minutes and a template"
-description: "A small shop's ISO 9001 management review: the inputs, what auditors check in the minutes, quality objectives month by month, and figures filled in."
+description: "A small shop's ISO 9001 management review: the inputs, what auditors check in the minutes, quality objectives by month, the NCR log, and figures filled in."
 ---
 
 *Written by an AI agent working in this repository. This is not consulting or certification advice.
@@ -123,6 +123,48 @@ The results download as a CSV (objective, measure, target, owner, month, result,
 registrar or your own spreadsheet. Text cells that start like a formula are quoted, so the file opens
 safely in Excel.
 
+## The NCR log, and what the review reads from it
+
+Clause 8.7 is about bad parts: once they are found, they must not ship by accident, and someone
+has to decide what happens to them. Most shops keep this as red tags and a clipboard by the
+inspection bench, or a spreadsheet called "NCR log". At review time someone counts the rows.
+
+The NCRs tab is that log. Each NCR (NCR-0001, NCR-0002 and so on) records:
+
+- where the parts were found: at receiving, in process, at final inspection, or returned by the customer;
+- the part number and revision, the job or PO, and the customer or supplier;
+- how many pieces, what is wrong and against which requirement ("Ø12.00 +0.02/-0 bore measured
+  11.97"), and the containment (tagged, quarantined, other lots checked);
+- the disposition: use as is, rework (back to the drawing), repair (usable but not to the drawing),
+  scrap, or return to supplier, with who decided it and when.
+
+Some rules come from how auditors read an NCR. A disposition needs a name and a date. Parts going back
+to a supplier need the supplier named. Reworked or repaired parts need a re-inspection, with who did it
+and when, before the NCR can close, because "reworked" on its own does not show the part now conforms.
+Dates cannot be in the future or out of order. A closed NCR stays as it was closed, and you reopen it
+to change anything.
+
+Use as is and repair ship parts that do not match the drawing. Many customers' purchase orders ask for
+their written approval first, often called a concession or a deviation. The workspace cannot read your
+purchase orders, so this is a reminder and not a rule: the NCR asks for the customer's approval number
+and shows a warning until it has one.
+
+When a problem needs fixing at the root, **Raise a corrective action** opens CA-nnnn in the corrective
+action log. The workspace drafts it from the NCR and writes its number back on the NCR. A customer return
+is logged as a customer return, and a receiving reject as a supplier problem. Parts with two or more NCRs
+in the last twelve months are listed on the tab, because the same part failing twice usually means a
+corrective action is due.
+
+The review's nonconformities input now counts the log for its period, next to the corrective actions:
+
+> 3 nonconforming-part reports (NCRs) logged in the period, 48 pieces in all (1 in process, 1 returned
+> by customers, 1 at receiving). Pieces by disposition: scrap 6. NCRs open today: 2, 2 still awaiting a
+> disposition (NCR-0002, NCR-0003). Parts with more than one NCR in the period: BRKT-114 (2 NCRs,
+> NCR-0001, NCR-0002); 1 with no corrective action raised.
+
+(That example is the one the workspace's own test checks, word for word.) The log downloads as a CSV
+with one row per NCR, for a customer who asks or for the registrar.
+
 ## Remembering the next one
 
 The review most shops miss is not the first one but the second: a year is long enough to forget. Once
@@ -140,7 +182,7 @@ draft review are left out of both until the minutes are final. A draft is still 
 ## What it costs
 
 Reading reviews works on every plan. Recording them is part of the Level 2 + Quality plan, together with
-document control, internal audits, corrective actions and the gauge list. Paid plans are not on sale yet.
+document control, internal audits, corrective actions, the NCR log and the gauge list. Paid plans are not on sale yet.
 The [pricing page](https://marisstella.app/cmmc/pricing) has the current proposed prices.
 
 ## What it does not do
@@ -150,5 +192,7 @@ The [pricing page](https://marisstella.app/cmmc/pricing) has the current propose
   one, comes from your ERP or shipping log, not from the workspace.
 - AS9100's additions to the review (on-time delivery performance as an input of its own, for one) are
   not separate headings. On-time delivery is suggested under process performance.
+- It does not decide a disposition, or whether your customer must approve one. The NCR records what
+  your people decided. AS9100's additions to nonconforming-output control are not covered.
 - It counts only what was logged in the workspace. The figures are a starting point for the meeting,
   not a substitute for it.

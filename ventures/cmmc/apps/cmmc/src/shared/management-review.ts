@@ -14,6 +14,7 @@
 import { addDays, daysBetween, isIsoDate } from "./affirmation";
 import type { AsFound } from "./calibration";
 import type { CaSource, FindingKind } from "./internal-audits";
+import { type NcrLike, ncrFacts } from "./nonconforming";
 import { objectiveFacts, type QualityObjectiveLike } from "./quality-objectives";
 import { addMonths } from "./security-policies";
 
@@ -282,6 +283,8 @@ export interface FactsInput {
   incidents: readonly FactsIncident[];
   /** The quality objectives register (6.2) with its monthly results. */
   objectives: readonly QualityObjectiveLike[];
+  /** The nonconforming-parts log (8.7). Optional so older callers and tests need not pass it. */
+  ncrs?: readonly NcrLike[];
 }
 
 const inPeriod = (d: string | null, from: string, to: string) => !!d && d >= from && d <= to;
@@ -368,6 +371,9 @@ export function reviewFacts(d: FactsInput): ReviewFacts {
       );
     }
   }
+
+  // c 4, continued: nonconforming parts (8.7), from the NCR log.
+  facts.nonconformities.push(...ncrFacts(d.ncrs ?? [], from, to, today));
 
   // c 6: internal audits.
   if (d.audits.length) {

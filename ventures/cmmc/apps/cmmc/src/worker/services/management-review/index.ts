@@ -38,6 +38,7 @@ import { newId } from "../../lib/ids";
 import { audit } from "../audit";
 import { assertQualityPlan } from "../billing";
 import { gaugeList } from "../calibration";
+import { listNcrRows } from "../nonconforming";
 import { getOrg } from "../orgs";
 import { listObjectiveRows } from "../quality-objectives";
 import { listSuppliers } from "../suppliers";
@@ -115,8 +116,8 @@ function previousFinal(rows: readonly ReviewRow[], r: Pick<ReviewRow, "id" | "he
 /** Everything the figures are worked out from, read once for all the drafts on a page. */
 async function loadRecords(ctx: AppContext, orgId: string) {
   const on = today(ctx);
-  const [cas, audits, findings, gauges, cals, suppliers, incidents, objectives] = await Promise.all(
-    [
+  const [cas, audits, findings, gauges, cals, suppliers, incidents, objectives, ncrs] =
+    await Promise.all([
       ctx.db.select().from(correctiveAction).where(eq(correctiveAction.orgId, orgId)).all(),
       ctx.db.select().from(internalAudit).where(eq(internalAudit.orgId, orgId)).all(),
       ctx.db
@@ -141,8 +142,8 @@ async function loadRecords(ctx: AppContext, orgId: string) {
         .where(eq(incident.orgId, orgId))
         .all(),
       listObjectiveRows(ctx, orgId),
-    ],
-  );
+      listNcrRows(ctx, orgId),
+    ]);
   const auditOn = new Map(audits.map((a) => [a.id, a.completedOn ?? a.plannedOn]));
   return {
     today: on,
@@ -168,6 +169,7 @@ async function loadRecords(ctx: AppContext, orgId: string) {
       closedOn: i.closedOn,
     })),
     objectives,
+    ncrs,
   } satisfies Omit<FactsInput, "periodFrom" | "periodTo" | "previous">;
 }
 
