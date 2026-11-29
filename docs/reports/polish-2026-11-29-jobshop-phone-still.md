@@ -1,6 +1,6 @@
 ---
 kind: polish
-topics: [product-build, site-design]
+topics: [product-build, browser]
 date: 2026-11-29
 ---
 
