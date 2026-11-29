@@ -2,9 +2,11 @@
 // lives only in D1 (never in the key, so user input cannot shape the path). Contents are never logged.
 // R2 encrypts objects at rest (AES-256) by default; this is NOT a CUI enclave, so every upload must
 // carry the uploader's attestation that the file contains no CUI (docs/SECURITY.md).
+
+import { type ArtifactLine, artifactLines } from "@shared/artifact-list";
 import { and, desc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { evidence } from "../../db/schema";
+import { affirmation, evidence } from "../../db/schema";
 import { AppError, badRequest, notFound } from "../../lib/errors";
 import { sha256Hex } from "../../lib/hash";
 import { newId } from "../../lib/ids";
@@ -118,6 +120,25 @@ export async function listEvidence(ctx: AppContext, orgId: string, controlId?: s
     .orderBy(desc(evidence.createdAt))
     .all();
   return rows.map(toDto);
+}
+
+/**
+ * The artifact hash list (32 CFR 170.17(c)(4)): every evidence file with its stored SHA-256, and
+ * how long to keep it, from the CMMC Status Dates recorded on the affirmations page.
+ */
+export async function artifactList(ctx: AppContext, orgId: string): Promise<ArtifactLine[]> {
+  const [rows, dates] = await Promise.all([
+    ctx.db.select().from(evidence).where(eq(evidence.orgId, orgId)).all(),
+    ctx.db
+      .select({ d: affirmation.cmmcStatusDate })
+      .from(affirmation)
+      .where(eq(affirmation.orgId, orgId))
+      .all(),
+  ]);
+  return artifactLines(
+    rows.map(toDto),
+    dates.map((r) => r.d),
+  );
 }
 
 async function getRow(ctx: AppContext, orgId: string, id: string) {
