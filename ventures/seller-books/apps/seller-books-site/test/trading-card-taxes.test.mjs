@@ -9,9 +9,9 @@ import { build, fileFor } from "../build.mjs";
 import { BASE_PATH, NOT_TAX_ADVICE } from "../src/content.mjs";
 import {
   CARD_BOX_EXAMPLE,
-  REG_161_6_QUOTE,
   cardBoxYear,
   cardBreakLines,
+  REG_161_6_QUOTE,
   splitLot,
 } from "../src/pages.mjs";
 
@@ -30,7 +30,9 @@ after(() => rmSync(out, { recursive: true, force: true }));
 
 describe("the trading card taxes page", () => {
   test("both splits are what the app's lot split gives", async () => {
-    const { allocateLotCost } = await import("../../seller-books/src/worker/services/books/lots.ts");
+    const { allocateLotCost } = await import(
+      "../../seller-books/src/worker/services/books/lots.ts"
+    );
     const ex = CARD_BOX_EXAMPLE;
     const total = ex.boxCents + ex.shippingCents;
     for (const split of ["even", "value"]) {
