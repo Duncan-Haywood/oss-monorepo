@@ -626,22 +626,18 @@
   <script type="module">
     import { takeoff, samplePlan, defaultStock, parseLength, formatLength, formatInches, toCsv, verifyWall, PRECUT, DEPTH } from "./engine.mjs";
     import { expandSteppedWalls } from "./stepwall.mjs";
-    import { planFromDxf } from "./dxf.mjs";
     import { loadIfcEngine, openingSizes } from "./ifcwasm.mjs";
-    import { emptySketch, addWall, addOpening, snapPoint, pointAtLength, nearestWall, moveCorner, moveWall, moveOpening, resizeOpening, removeWall, removeOpening, openingEnds, planFromSketch, wallLength, restoreSketch, fitTrace, rescaleTrace, moveTrace, levelTrace, traceCorners } from "./sketch.mjs";
+    import { emptySketch, addWall, addOpening, snapPoint, pointAtLength, nearestWall, moveCorner, moveWall, moveOpening, resizeOpening, removeWall, removeOpening, openingEnds, wallLength, restoreSketch, fitTrace, rescaleTrace, moveTrace, levelTrace, traceCorners } from "./sketch.mjs";
     import { panelMaxError, panelOrder, panelOrderText, panelPullText } from "./panels.mjs";
     import { budget, budgetCsv, priceSheet } from "./budget.mjs";
-    import { readPriceList, applyPriceList } from "./pricelist.mjs";
     import { proposal, proposalText, proposalHtml } from "./bidletter.mjs";
     import { bidPackageHtml } from "./bidpackage.mjs";
     import { checkLicence } from "./licence.mjs";
-    import { materialList, materialListCsv } from "./materiallist.mjs";
     import { entitlement, allowed } from "./plans.mjs";
     import { isDark, createBillingProvider } from "./billing.mjs";
     import { levelBids } from "./bidlevel.mjs";
     import { budgetDiff } from "./compare.mjs";
     import { sensitivity } from "./sensitivity.mjs";
-    import { schedule, scheduleText, sampleSchedule, resolveRates } from "./schedule.mjs";
     import { resolveHeaders } from "./headers.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
     // The plan sections below (sheathing, floor, roof, stair, deck, foundation, finishes) are
@@ -1706,10 +1702,11 @@
       const out = $("#priceListOut");
       if (!file) return;
       if (file.size > 2_000_000) { out.innerHTML = `<div class="err">The price list is over 2 MB; keep only the products this job uses.</div>`; return; }
-      const list = readPriceList(await file.text());
+      const pl = await lib("./pricelist.mjs"); if (!pl) return;
+      const list = pl.readPriceList(await file.text());
       if (!list.ok) { out.innerHTML = `<div class="err"><ul>${list.errors.concat(list.skipped.slice(0, 10).map((x) => `line ${x.line} "${x.text.slice(0, 60)}": ${x.why}`)).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`; return; }
       const current = { stock: ui.stock.map((x) => ({ size: x.size, length: parseLength(String(x.length)), price: Number(x.price), ...(x.label ? { label: x.label } : {}) })).filter((x) => x.length > 0) };
-      const ap = applyPriceList(current, list);
+      const ap = pl.applyPriceList(current, list);
       ui.stock = ap.plan.stock.map((x) => ({ size: x.size, length: formatLength(x.length), price: x.price, label: x.label || "" }));
       renderStock();
       for (const [k, v] of Object.entries(ap.prices)) setPriceLine(k, String(v));
@@ -1737,14 +1734,14 @@
     // checked in the bid-package card unlocks it too.
     const BILLING = createBillingProvider();
     let paidVerdict = null;
-    $("#mlCsv").addEventListener("click", () => {
+    $("#mlCsv").addEventListener("click", async () => {
       if (!(run() && last)) return;
       const gate = allowed("material-list-export", entitlement({ dark: isDark(), valid: paidVerdict?.valid, plan: paidVerdict?.plan }));
       if (!gate.allowed) { $("#errors").textContent = gate.reason + " Enter it in the branded bid package card below."; $("#pkgCard").hidden = false; return; }
-      const at = last;
+      const at = last, ml = await lib("./materiallist.mjs"); if (!ml) return;
       const sheathing = $("#sheath").checked ? sheathe({ ...at.plan, sheathing: { ...defaultSheathing(), ...($("#sheathH").checked ? { orientation: "horizontal" } : {}), ...($("#sheathO").checked ? { overhang: true } : {}), ...(Number($("#sheathR").value) > 0 ? { rimLap: Number($("#sheathR").value) } : {}) } }, at.result) : null;
-      const m = materialList({ ...at.result, ...(sheathing?.ok ? { sheathing } : {}), ...(at.roof ? { roof: at.roof } : {}), ...(at.roofOutline?.ok ? { roofOutline: at.roofOutline, roofFrame: at.roofFrame, ...(at.roofSheathing?.ok ? { roofSheathing: at.roofSheathing } : {}) } : {}), ...(at.siding?.ok ? { siding: at.siding } : {}), ...(at.eaves?.ok ? { eaves: at.eaves } : {}), ...(at.dormer?.ok ? { dormer: at.dormer } : {}), ...(at.drywall?.ok ? { drywall: at.drywall } : {}) }, { stock: at.plan.stock, kerf: at.plan.kerf });
-      download("material-list.csv", "text/csv", materialListCsv(m));
+      const m = ml.materialList({ ...at.result, ...(sheathing?.ok ? { sheathing } : {}), ...(at.roof ? { roof: at.roof } : {}), ...(at.roofOutline?.ok ? { roofOutline: at.roofOutline, roofFrame: at.roofFrame, ...(at.roofSheathing?.ok ? { roofSheathing: at.roofSheathing } : {}) } : {}), ...(at.siding?.ok ? { siding: at.siding } : {}), ...(at.eaves?.ok ? { eaves: at.eaves } : {}), ...(at.dormer?.ok ? { dormer: at.dormer } : {}), ...(at.drywall?.ok ? { drywall: at.drywall } : {}) }, { stock: at.plan.stock, kerf: at.plan.kerf });
+      download("material-list.csv", "text/csv", ml.materialListCsv(m));
       record("material_list_downloaded");
     });
     $("#csv").addEventListener("click", () => { if (run() && last) { download("framing-takeoff.csv", "text/csv", toCsv(last.result)); record("csv_downloaded"); } });
@@ -1836,7 +1833,8 @@
             if (!dxfText) { $("#status").textContent = `Could not read walls from ${file.name}.`; return; }
             dxfNote = ` IFC read in your browser (lowest storey first; pick another above).`;
           }
-          const r = planFromDxf(dxfText ?? await file.text(), ifcSizes ? { openingSize: ifcSizes } : {});
+          const dx = await lib("./dxf.mjs"); if (!dx) return;
+          const r = dx.planFromDxf(dxfText ?? await file.text(), ifcSizes ? { openingSize: ifcSizes } : {});
           if (!r.ok) { $("#status").textContent = `Could not read ${file.name}: ${r.errors.join(" ")}`; return; }
           plan = r.plan;
           if (r.outline) {
@@ -1894,7 +1892,8 @@
     $("#ifcStorey").addEventListener("change", async () => {
       if (!ifcBytes) return;
       const eng = await loadIfcEngine();
-      const r = planFromDxf(eng.dxf(ifcBytes, Number($("#ifcStorey").value)), { openingSize: openingSizes(eng.plan(ifcBytes, Number($("#ifcStorey").value))) });
+      const dx = await lib("./dxf.mjs"); if (!dx) return;
+      const r = dx.planFromDxf(eng.dxf(ifcBytes, Number($("#ifcStorey").value)), { openingSize: openingSizes(eng.plan(ifcBytes, Number($("#ifcStorey").value))) });
       if (!r.ok) { $("#status").textContent = `Could not read that storey of ${ifcName}: ${r.errors.join(" ")}`; return; }
       const base = samplePlan(), plan = r.plan;
       for (const k of ["studSpacing", "studLength", "kerf", "topPlateLap", "cornerExtraStuds", "teeExtraStuds", "defaultHeaderHeight", "stock"]) if (!(k in plan)) plan[k] = base[k];
@@ -1918,8 +1917,9 @@
     $("#faOn").addEventListener("change", () => { $("#faFields").hidden = !$("#faOn").checked; if ($("#faOn").checked) record("fasteners_on"); });
     $("#dwOn").addEventListener("change", () => { $("#dwFields").hidden = !$("#dwOn").checked; if ($("#dwOn").checked) record("drywall_on"); });
     $("#fnOn").addEventListener("change", () => { $("#fnFields").hidden = !$("#fnOn").checked; if ($("#fnOn").checked) record("foundation_on"); });
-    $("#schedEx").addEventListener("click", () => { $("#schedIn").value = JSON.stringify(sampleSchedule(), null, 2); $("#schedOut").innerHTML = ""; record("schedule_example_loaded"); });
-    $("#schedRun").addEventListener("click", () => {
+    $("#schedEx").addEventListener("click", async () => { const sm = await lib("./schedule.mjs"); if (!sm) return; $("#schedIn").value = JSON.stringify(sm.sampleSchedule(), null, 2); $("#schedOut").innerHTML = ""; record("schedule_example_loaded"); });
+    $("#schedRun").addEventListener("click", async () => {
+      const sm = await lib("./schedule.mjs"); if (!sm) return;
       let input;
       try { input = JSON.parse($("#schedIn").value); } catch (e) { $("#schedOut").innerHTML = `<div class="err">That is not valid JSON: ${esc(e.message)}</div>`; return; }
       if (!input || typeof input !== "object") input = {};
@@ -1929,10 +1929,10 @@
       if (wx.length) input.weatherDays = [...(input.weatherDays || []), ...wx];
       if ((input.activities || []).some((a) => a && a.per != null)) {
         if (!last || !last.result.ok) { $("#schedOut").innerHTML = `<div class="err">An activity with "per" and "rate" takes its days from the takeoff. Run the takeoff above first, then find the critical path.</div>`; return; }
-        input = resolveRates(input, { ...last.result, floor: last.floor, roof: last.roof, foundation: last.foundation, drywall: last.drywall, insulation: last.insulation, trim: last.trim, siding: last.siding, eaves: last.eaves, gutters: last.gutters, fasteners: last.fasteners });
+        input = sm.resolveRates(input, { ...last.result, floor: last.floor, roof: last.roof, foundation: last.foundation, drywall: last.drywall, insulation: last.insulation, trim: last.trim, siding: last.siding, eaves: last.eaves, gutters: last.gutters, fasteners: last.fasteners });
       }
-      const s = schedule(input);
-      $("#schedOut").innerHTML = `<pre style="white-space:pre-wrap;overflow-x:auto">${esc(scheduleText(s).join("\n"))}</pre>`;
+      const s = sm.schedule(input);
+      $("#schedOut").innerHTML = `<pre style="white-space:pre-wrap;overflow-x:auto">${esc(sm.scheduleText(s).join("\n"))}</pre>`;
       if (s.ok) record("schedule_run");
     });
     $("#rfOn").addEventListener("change", () => { $("#rfFields").hidden = !$("#rfOn").checked; if ($("#rfOn").checked) record("roof_on"); });
@@ -2236,8 +2236,9 @@
       $("#skImgOpacity").addEventListener("input", draw);
       $("#skUndo").addEventListener("click", () => { const h = history.pop(); if (h) { sk = JSON.parse(h); chain = null; hover = null; draw(); } });
       $("#skClear").addEventListener("click", () => { if (!sk.walls.length) return; snap(); sk = emptySketch(); chain = null; hover = null; draw(); });
-      $("#skUse").addEventListener("click", () => {
-        const r = planFromSketch(sk);
+      $("#skUse").addEventListener("click", async () => {
+        const sp = await lib("./sketchplan.mjs"); if (!sp) return;
+        const r = sp.planFromSketch(sk);
         if (!r.ok) { $("#skInfo").textContent = r.errors.join(" "); return; }
         const base = samplePlan(), plan = r.plan;
         for (const k of ["studSpacing", "studLength", "kerf", "topPlateLap", "cornerExtraStuds", "teeExtraStuds", "defaultHeaderHeight", "stock"]) if (!(k in plan)) plan[k] = base[k];

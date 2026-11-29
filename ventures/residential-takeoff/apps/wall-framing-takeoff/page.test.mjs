@@ -58,13 +58,33 @@ test("every static control has a label, and generated rows label their inputs", 
 
 test("the module script imports only local files, its names exist, and it parses", async () => {
   const html = page("index.html");
-  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./bidletter.mjs", "./bidlevel.mjs", "./bidpackage.mjs", "./billing.mjs", "./budget.mjs", "./compare.mjs", "./dxf.mjs", "./engine.mjs", "./headers.mjs", "./ifcwasm.mjs", "./licence.mjs", "./materiallist.mjs", "./panels.mjs", "./plans.mjs", "./pricelist.mjs", "./schedule.mjs", "./sensitivity.mjs", "./sketch.mjs", "./stepwall.mjs", "./usage.mjs"]);
+  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./bidletter.mjs", "./bidlevel.mjs", "./bidpackage.mjs", "./billing.mjs", "./budget.mjs", "./compare.mjs", "./engine.mjs", "./headers.mjs", "./ifcwasm.mjs", "./licence.mjs", "./panels.mjs", "./plans.mjs", "./sensitivity.mjs", "./sketch.mjs", "./stepwall.mjs", "./usage.mjs"]);
   const names = html.match(/import \{([^}]+)\} from "\.\/engine\.mjs"/)[1].split(",").map((s) => s.trim());
   const engine = await import("./engine.mjs");
   for (const name of names) assert.ok(name in engine, name);
   const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(src.replace(/^\s*import .*$/gm, "")));
   assert.doesNotMatch(page("engine.mjs"), /^\s*import\s/m);
+});
+
+// The DXF reader (46 kB raw), the schedule solver, sketch-to-plan, the price-list
+// reader and the material list run only on one click or file pick each, so they
+// are not on the first screen's static graph (docs/history/
+// residential-takeoff-page-perf-2026-11-29.md). This keeps them off it and checks
+// each loaded module has the names the page reads from it.
+test("click-only modules load on use, not with the page", async () => {
+  const html = page("index.html");
+  const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+  const statics = [...src.matchAll(/^\s*import [^;]*from "([^"]+)"/gm)].map((m) => m[1]);
+  const uses = { "./dxf.mjs": ["planFromDxf"], "./schedule.mjs": ["schedule", "scheduleText", "sampleSchedule", "resolveRates"], "./sketchplan.mjs": ["planFromSketch"], "./pricelist.mjs": ["readPriceList", "applyPriceList"], "./materiallist.mjs": ["materialList", "materialListCsv"] };
+  for (const [m, names] of Object.entries(uses)) {
+    assert.ok(!statics.includes(m), `${m} is a static import`);
+    assert.ok(src.includes(`await lib("${m}")`), `${m} is not loaded with lib()`);
+    const mod = await import(m);
+    for (const n of names) assert.equal(typeof mod[n], "function", `${m} ${n}`);
+  }
+  assert.doesNotMatch(page("sketch.mjs"), /from "\.\/dxf\.mjs"/, "sketch.mjs must not pull the DXF reader onto the page's static graph");
+  assert.equal((src.match(/await lib\("\.\/dxf\.mjs"\); if \(!dx\) return;/g) || []).length, 2);
 });
 
 test("plan-section modules load on the first run that needs them, and bind what they export", async () => {
@@ -234,7 +254,7 @@ test("the page offers a header table and the engine's auto header option", () =>
 
 test("the schedule card is wired to schedule.mjs and its events are declared", () => {
   const html = page("index.html");
-  assert.match(html, /from "\.\/schedule\.mjs"/);
+  assert.match(html, /await lib\("\.\/schedule\.mjs"\)/);
   for (const id of ["schedIn", "schedEx", "schedRun", "schedOut", "schedHol", "schedWx"]) assert.match(html, new RegExp(`id="${id}"`));
   for (const ev of ["schedule_run", "schedule_example_loaded"]) assert.match(html, new RegExp(`<code>${ev}</code>`));
 });
@@ -660,8 +680,8 @@ test("every page links to every other page (internal linking for readers and cra
 
 test("the schedule card resolves per/rate durations from the takeoff before it runs", () => {
   const html = page("index.html");
-  assert.match(html, /import \{[^}]*resolveRates[^}]*\} from "\.\/schedule\.mjs"/);
-  assert.match(html, /resolveRates\(input, \{ \.\.\.last\.result/);
+  assert.match(html, /const sm = await lib\("\.\/schedule\.mjs"\); if \(!sm\) return;/);
+  assert.match(html, /sm\.resolveRates\(input, \{ \.\.\.last\.result/);
 });
 
 test("index.html price hint lists every labor rate the budget reads", () => {
