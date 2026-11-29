@@ -41,6 +41,8 @@ Hosts an item names (wyoleg.gov,
 ksef.podatki.gov.pl) are probed through this session's proxy (egress_probe.py, a few seconds,
 --no-probe skips): the listing shows each one's state, and an ask whose named hosts all refuse
 is gated "waits on a source" for this session only, since egress differs per environment.
+When three unrelated canary hosts are all blocked too, a NO OUTSIDE HOSTS line says the
+session reaches no outside source at all, which an item that names no host cannot show.
 A bet whose production deploy on main is red (deploy_health.py, the Actions API) is printed
 first as DEPLOY RED, since nothing merged behind a red deploy is live (--no-probe skips it).
 """
@@ -258,6 +260,25 @@ def probe_hosts(hosts, timeout: int = 6) -> dict[str, str]:
     with ThreadPoolExecutor(max_workers=16) as ex:
         states = ex.map(lambda h: egress_probe.curl_probe(f"https://{h}/", timeout)[0], hosts)
     return dict(zip(hosts, states))
+
+
+# Hosts nothing here depends on, probed once a listing to tell "this item's hosts refuse" from
+# "this session reaches no outside host at all". Some environments refuse every CONNECT
+# (even example.com); there an item that names no host (payapps #25's remaining states) still
+# needs one, and four runs on 2026-11-29 spent three or four probes each learning that.
+CANARY_HOSTS = ("en.wikipedia.org", "law.cornell.edu", "www.example.com")
+
+
+def egress_line(reach: dict[str, str] | None = None) -> str | None:
+    """A warning when every canary host is blocked by the proxy, else None (probed if not given)."""
+    if reach is None:
+        reach = probe_hosts(CANARY_HOSTS)
+    if not reach or any(reach.get(h) != "blocked" for h in CANARY_HOSTS):
+        return None
+    return (f"NO OUTSIDE HOSTS: this session's proxy refuses every host tried ({', '.join(CANARY_HOSTS)}), "
+            "so an item or page that needs an outside source (a statute, a standard, a government "
+            "page) cannot be built here, even one that names no host. Take work whose sources are "
+            "already in the repository (`egress_probe.py <host>` checks one).")
 
 
 def host_gate(ask: str, reach: dict[str, str] | None) -> tuple[str, str] | None:
@@ -1393,6 +1414,9 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
     print_unblockers(tasks_yaml or TASKS_YAML, tag)
     now = time.time()
     if probe:
+        closed = egress_line()
+        if closed:
+            print(closed)
         print_red_deploys(bets, repo)
         print_stalled_bet_prs(PUBLIC_ROOT, now)
     start = None
@@ -1679,6 +1703,9 @@ def main(argv: list[str] | None = None) -> int:
     if not items:
         print("  (no `## Next` list: claim what you build with --slug <short-name> --note ...)")
     reach = None if a.no_probe else probe_hosts(h for _, t in items for h in hosts_in(t))
+    closed = None if a.no_probe else egress_line()
+    if closed:
+        print(closed)
     rows, open_now = item_marks(a.app, items, claims, info, merged, now, stale_s, tag, reach)
     for i, slug, text, mark, parts in rows:
         if slug in claims:

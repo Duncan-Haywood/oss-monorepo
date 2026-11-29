@@ -1059,13 +1059,27 @@ class ClaimRaceTest(unittest.TestCase):
             return {"wyoleg.gov": "blocked"}
         with mock.patch.object(rc, "probe_hosts", fake):
             _, out = self.main(self.a)
-            self.assertEqual(seen, [["wyoleg.gov"]])
+            self.assertEqual(seen, [["wyoleg.gov"], sorted(rc.CANARY_HOSTS)])
+            self.assertNotIn("NO OUTSIDE HOSTS", out)  # the canaries were not blocked
             self.assertIn('[free, waits on a source: "wyoleg.gov: blocked in this session"]', out)
             self.assertIn("hosts (probed now): wyoleg.gov (blocked)", out)
             self.assertIn("Free and not gated: #1, #2, #4", out)
             _, out = self.main(self.a, "--no-probe")
-            self.assertEqual(len(seen), 1)
+            self.assertEqual(len(seen), 2)
             self.assertIn("Free and not gated: #1, #2, #3, #4", out)
+
+    def test_egress_line_only_when_every_canary_is_blocked(self):
+        # 2026-11-29: four runs probed host after host before learning the proxy refused all.
+        blocked = {h: "blocked" for h in rc.CANARY_HOSTS}
+        self.assertIn("NO OUTSIDE HOSTS", rc.egress_line(blocked))
+        self.assertIsNone(rc.egress_line({**blocked, "law.cornell.edu": "ok"}))
+        self.assertIsNone(rc.egress_line({**blocked, "en.wikipedia.org": "refused"}))  # the site answered
+        self.assertIsNone(rc.egress_line({}))  # ROADMAP_CLAIM_PROBE=off: unknown, say nothing
+        with mock.patch.object(rc, "probe_hosts", lambda hosts, timeout=6: {h: "blocked" for h in hosts}):
+            _, out = self.main(self.a)
+            self.assertIn("NO OUTSIDE HOSTS", out)
+            _, out = self.main(self.a, "--no-probe")
+            self.assertNotIn("NO OUTSIDE HOSTS", out)
 
     def test_release(self):
         self.main(self.a, "--claim", "3")
