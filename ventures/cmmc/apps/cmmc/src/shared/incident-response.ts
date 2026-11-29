@@ -362,6 +362,55 @@ export function irObjectives(
   return out;
 }
 
+/**
+ * One line per 3.6.x requirement for the SSP, keyed "IR.L2-3.6.1" etc., read from the plan and the
+ * tests on `today`. The SSP goes to primes and assessors, so these lines carry no names, no contact
+ * details and no incident count or titles: only whether each record exists, its dates, and what is
+ * still missing. They say what the workspace holds, not that the capability works.
+ */
+export function irSspLines(
+  plan: IrPlanFields | null,
+  tests: readonly IrTestFields[],
+  today: string,
+): Record<string, string> {
+  const where = `Incident response records (Incidents tab, as of ${today})`;
+  const ids = IR_CONTROL_IDS.map((n) => `IR.L2-${n}`);
+  if (!plan && tests.length === 0)
+    return Object.fromEntries(
+      ids.map((id) => [id, `- ${where}: _No incident response plan or test recorded yet._`]),
+    );
+  const p = plan ?? EMPTY_PLAN;
+  const missing = IR_PHASES.filter((ph) => !p.phases[ph.key]?.trim()).map((ph) =>
+    ph.label.toLowerCase(),
+  );
+  const written = IR_PHASES.length - missing.length;
+  const approval = !plan
+    ? "no plan recorded yet."
+    : p.approvedOn
+      ? `plan approved on ${p.approvedOn}.`
+      : "plan drafted, not approved yet.";
+  const phases = `Written procedures for ${written} of ${IR_PHASES.length} activities (preparation, detection, analysis, containment, recovery, user response)${missing.length ? `; not yet written: ${missing.join(", ")}` : ""}.`;
+  const listed = (s: string) => (s.trim() ? "listed in the plan" : "not yet listed");
+  const cert = certificateState(plan, today);
+  const certLine: Record<CertificateState, string> = {
+    unnamed: "no holder named yet",
+    no_date: "holder named, expiry date not recorded",
+    current: `holder named, expires ${p.certificateExpires}`,
+    expiring: `holder named, expires ${p.certificateExpires} (within ${IR_DUE_SOON_DAYS} days)`,
+    expired: `holder named, expired ${p.certificateExpires}`,
+  };
+  const last = latestTest(tests);
+  const due = nextTestDue(p, tests);
+  const testLine = !last
+    ? "No test recorded yet."
+    : `Last tested ${last}; next test due ${due}${due !== null && due < today ? " (overdue)" : ""}.`;
+  return {
+    "IR.L2-3.6.1": `- ${where}: ${approval[0]?.toUpperCase()}${approval.slice(1)} ${phases}`,
+    "IR.L2-3.6.2": `- ${where}: Incidents are recorded in the workspace's incident register, which tracks the DFARS 252.204-7012(c) 72-hour report clock. Authorities to whom incidents are reported: ${listed(p.externalAuthorities)}. Organizational officials to whom incidents are reported: ${listed(p.internalOfficials)}. DoD-approved medium assurance certificate (7012(c)(3)): ${certLine[cert]}.`,
+    "IR.L2-3.6.3": `- ${where}: ${testLine} Test interval: every ${p.testIntervalMonths} months (the organization's choice; NIST SP 800-171 Rev. 2 sets none).`,
+  };
+}
+
 export interface IrAttention {
   timing: IrTiming;
   lastTest: string | null;
