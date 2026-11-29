@@ -230,6 +230,18 @@ export const SHOTS = {
     height: 860,
     alt: "The quote log in Job Shop Quote for a made-up shop: totals for open quotes (1), win rate (50%, 1 won of 2 decided), won ($536.25) and quoted ($1,635.25); a follow-up card with one follow-up coming up in the next 7 days and the days-after-sending setting; and four quotes, Q-1004 draft for Example Robotics LLC ($422.12), Q-1003 lost on lead time to Demo Aero Components ($635.00), Q-1002 won from Sample Fluidics Inc. ($536.25) and Q-1001 sent to Example Robotics LLC ($464.00).",
   },
+  winLoss: {
+    file: "win-loss-desktop.webp",
+    width: 1280,
+    height: 860,
+    alt: "The Win/loss page in Job Shop Quote for a made-up shop over the last 12 months: win rate 67% (2 won of 3 decided), $1,000.25 won, and the markup on won and lost quotes; then win rate and won value by estimator, by customer (Example Robotics LLC and Sample Fluidics Inc. one won each, Demo Aero Components one lost), by markup band and by material, each row marked few because it rests on under five decided quotes.",
+  },
+  shopLoad: {
+    file: "shop-load-desktop.webp",
+    width: 1280,
+    height: 860,
+    alt: "The Shop load page in Job Shop Quote for a made-up shop: a note that open jobs are won quotes not yet shipped, placed on the machines by due date at each machine's hours a day, an estimate rather than a schedule; a Machines table with a Haas VF-2 at 16 hours a day holding 26.8 hours of open work across 2 jobs and booked 1.7 working days ahead, and an Okuma lathe at 8 hours a day and free; and the two open jobs, Q-1002 for Sample Fluidics Inc. and Q-1001 for Example Robotics LLC, each with its due date, the day its machine work is done and its hours.",
+  },
 } as const;
 
 type Shot = (typeof SHOTS)[keyof typeof SHOTS];

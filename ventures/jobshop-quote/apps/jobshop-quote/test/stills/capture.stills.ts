@@ -369,6 +369,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
       outcome: "draft",
     },
   ] as const;
+  let sensorPlatesUrl = "";
   for (const m of more) {
     await page.getByRole("link", { name: "RFQs" }).click();
     const rfq = card(page, "New RFQ");
@@ -410,6 +411,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await field(ln, "Cycle min/pc").fill(m.cycle);
     await ln.getByRole("button", { name: "Save line" }).click();
     await expect(ln.getByText("priced", { exact: true })).toBeVisible();
+    if (m.outcome === "won") sensorPlatesUrl = page.url();
     if (m.outcome === "draft") continue;
     await page.getByRole("button", { name: "Mark sent" }).click();
     const outcome = card(page, "Outcome");
@@ -427,6 +429,50 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await expect(card(page, "Quote log").getByRole("row")).toHaveCount(5);
   await shot(page, "quote-log-desktop");
 
+  // Shop load and win/loss, after the quote log still so it keeps its four quotes as they were. The
+  // first quote (sent, above) is won too, and both won jobs get a quantity ordered and a due date a
+  // few weeks out, so shop load has two open jobs to put on the mill. The dates follow the day the
+  // stills are taken; the site's captions say so.
+  const isoIn = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+  await page.goto(quoteUrl);
+  const firstOutcome = card(page, "Outcome");
+  await field(firstOutcome, "PO number").fill("PO-2291");
+  await firstOutcome.getByRole("button", { name: "Won", exact: true }).click();
+  await expect(page.getByText("won", { exact: true }).first()).toBeVisible();
+  for (const [url, ordered, dueIn] of [
+    [quoteUrl, "50", 21],
+    [sensorPlatesUrl, "100", 14],
+  ] as const) {
+    await page.goto(url);
+    const job = card(page, /^Job$/);
+    await expect(job).toBeVisible();
+    await field(job, "Due").fill(isoIn(dueIn));
+    await job.getByLabel(/quantity ordered$/).fill(ordered);
+    await job.getByRole("button", { name: "Save job" }).click();
+    await settle(page);
+  }
+  await page.goto(`${orgPath}/shop-load`);
+  const loadMachines = card(page, "Machines");
+  for (const [name, hours] of [
+    ["Haas VF-2", "16"],
+    ["Okuma LB3000 lathe", "8"],
+  ] as const) {
+    const row = loadMachines.getByRole("row").filter({ hasText: name });
+    await row.getByLabel("Hours per day").fill(hours);
+    await row.getByRole("button", { name: "Save" }).click();
+    await settle(page);
+  }
+  await expect(card(page, "Open jobs (2)")).toBeVisible();
+  await expect(loadMachines.getByRole("row").filter({ hasText: "Haas VF-2" })).toContainText(
+    "2 jobs",
+  );
+  await shot(page, "shop-load-desktop");
+
+  await page.goto(`${orgPath}/win-loss`);
+  await expect(page.getByRole("heading", { level: 1, name: "Win/loss" })).toBeVisible();
+  await expect(page.getByText("2 won / 3 decided")).toBeVisible();
+  await shot(page, "win-loss-desktop");
+
   for (const name of [
     "quote-log-desktop",
     "rate-card-desktop",
@@ -434,6 +480,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     "quote-phone",
     "customer-quote-phone",
     "customer-pdf",
+    "shop-load-desktop",
+    "win-loss-desktop",
   ])
     await toSite(page, name);
   expect(orgPath).toMatch(/^\/app\//);
