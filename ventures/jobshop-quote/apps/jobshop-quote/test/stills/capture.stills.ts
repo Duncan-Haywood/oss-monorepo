@@ -102,18 +102,26 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await expect(machines.getByRole("cell", { name })).toBeVisible();
   }
   const materials = card(page, "Materials");
-  for (const [name, perLb, density, min] of [
-    ["Aluminum 6061-T6 plate", "4.50", "0.0975", "25"],
-    ["303 stainless bar", "6.20", "0.289", "40"],
-  ] as const) {
-    await field(materials, "Name").fill(name);
-    await field(materials, "$/lb").fill(perLb);
-    await field(materials, "Density lb/in³").fill(density);
-    await field(materials, "Scrap %").fill("10");
-    await field(materials, "Minimum charge $").fill(min);
-    await materials.getByRole("button", { name: "Add material" }).click();
-    await expect(materials.getByRole("cell", { name })).toBeVisible();
-  }
+  await field(materials, "Name").fill("Aluminum 6061-T6 plate");
+  await field(materials, "$/lb").fill("4.50");
+  await field(materials, "Density lb/in³").fill("0.0975");
+  await field(materials, "Scrap %").fill("10");
+  await field(materials, "Minimum charge $").fill("25");
+  await materials.getByRole("button", { name: "Add material" }).click();
+  await expect(materials.getByRole("cell", { name: "Aluminum 6061-T6 plate" })).toBeVisible();
+  // Bar stock by the foot, as a supplier's bar price list quotes it: $9.50/ft is the $6.20/lb the
+  // shop pays for 303, at 1.532 lb a foot of 0.75 in round. Bought in 12 ft bars with a 3 in
+  // remnant, so the turned part's breakdown says how many parts a bar makes and charges whole bars.
+  await field(materials, "Name").fill("303 stainless bar");
+  await field(materials, "Priced").selectOption("per_ft");
+  await field(materials, "$ per foot").fill("9.50");
+  await field(materials, "Stock size").fill("0.75 in round");
+  await field(materials, "Cut allowance (in)").fill("0.125");
+  await field(materials, "Bar length (in)").fill("144");
+  await field(materials, "Remnant (in)").fill("3");
+  await field(materials, "Minimum charge $").fill("40");
+  await materials.getByRole("button", { name: "Add material" }).click();
+  await expect(materials.getByRole("cell", { name: "303 stainless bar" })).toBeVisible();
   const finishing = card(page, "Finishing and outside services");
   await field(finishing, "Name").fill("Anodize Type II black");
   await field(finishing, "$ per part").fill("3");
@@ -486,6 +494,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
 
   // A turned part for the lathe, so shop load has two machines loaded rather than a busy mill and
   // an idle lathe: 303 stainless round bar, 0.75 in across and 2.25 in a part (with the cut-off),
+  // bought by the foot in 12 ft bars (59 parts a bar after the cut allowance and remnant),
   // one turning op on the Okuma, quoted at 50, 200 and 500 and won at 200, due in 18 days. Its priced
   // line is the turned-part still: figures hand-checked in costing.test.ts ("the marketing stills'
   // turned valve stem").
@@ -532,13 +541,14 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   const turnedRows = turnedLine.locator("table tbody tr");
   await expect(turnedRows).toHaveCount(3);
   for (const [i, unit, total] of [
-    [0, "$13.07", "$653.50"],
-    [1, "$11.60", "$2,320.00"],
-    [2, "$11.30", "$5,650.00"],
+    [0, "$13.46", "$673.00"],
+    [1, "$11.98", "$2,396.00"],
+    [2, "$11.41", "$5,705.00"],
   ] as const) {
     await expect(turnedRows.nth(i).locator("td").nth(7)).toHaveText(unit);
     await expect(turnedRows.nth(i).locator("td").nth(8)).toHaveText(total);
   }
+  await expect(turnedLine.getByText(/59 parts per bar, whole bars charged/)).toBeVisible();
   await turnedLine.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.evaluate(() => window.scrollBy(0, -16));
   await shot(page, "quote-line-turned-desktop");
