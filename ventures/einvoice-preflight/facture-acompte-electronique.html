@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facture d'acompte électronique : code 386 et facture de solde</title>
+<meta name="description" content="Facture d'acompte en facture électronique : le code 386, la facture de solde qui déduit l'acompte, et ce que les règles BR-FR laissent passer, mesuré.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/facture-acompte-electronique.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Facture d'acompte électronique : code 386 et facture de solde">
+<meta property="og:description" content="Facture d'acompte en facture électronique : le code 386, la facture de solde qui déduit l'acompte, et ce que les règles BR-FR laissent passer, mesuré.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/facture-acompte-electronique.html">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quel code pour une facture d'acompte électronique ?", "acceptedAnswer": {"@type": "Answer", "text": "386, « facture d'acompte » dans la liste UNTDID 1001. C'est l'un des 16 codes que la règle française BR-FR-04 accepte. La facture de solde qui suit est une facture ordinaire, 380. Les codes allemands du bâtiment (875, 876, 877) et la facture partielle 326 sont rejetés par BR-FR-04 : nous l'avons mesuré en UBL et en CII."}}, {"@type": "Question", "name": "Comment déduire l'acompte dans la facture de solde ?", "acceptedAnswer": {"@type": "Answer", "text": "Deux façons ont passé toutes les règles dans notre mesure : la facture de solde sur le prix total, avec l'acompte payé TTC en « montant déjà payé » (BT-113), ou l'acompte déduit par une ligne négative hors taxe avec sa TVA. Le net à payer est le même ; la TVA affichée sur la facture de solde ne l'est pas. Laquelle convient à votre comptabilité, voyez-le avec votre expert-comptable."}}, {"@type": "Question", "name": "Le validateur voit-il un acompte oublié ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Une facture de solde qui redemande le prix total a passé toutes les règles officielles, comme une facture qui ne déduit l'acompte que pour son montant hors taxe. Seule l'incohérence entre « déjà payé » et « net à payer » est rejetée (BR-CO-16). Les factures d'acompte ne sont pas dans le fichier : aucune règle ne peut savoir ce qui a été payé."}}, {"@type": "Question", "name": "La TVA est-elle due sur un acompte ?", "acceptedAnswer": {"@type": "Answer", "text": "Pour une livraison de biens, oui depuis le 1er janvier 2023 : la TVA est exigible à l'encaissement de l'acompte, à concurrence du montant encaissé (BOFiP, BOI-TVA-BASE-20-10, § 65, art. 269, 2-a du CGI). La facture d'acompte porte toutes les mentions obligatoires d'une facture. Pour les prestations de services et votre cas précis, voyez votre expert-comptable."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="verifier-facture-electronique.html">Vérifier une facture électronique</a> · <a href="creer-facture-electronique.html">Créer une facture électronique</a> · <a href="br-fr-error-codes.html">Codes d'erreur BR-FR</a></p>
+<header>
+<h1>Facture d'acompte et facture de solde en facture électronique</h1>
+<p class="lede">Un menuisier, un installateur, un bureau d'études demandent souvent un acompte à la commande, puis facturent le solde. Avec la réforme, ces deux factures partent aussi en facture électronique, à partir de septembre 2026 pour les grandes entreprises et de septembre 2027 pour les PME et les micro-entreprises. Deux questions se posent : quel code de type (BT-3) mettre, et comment déduire l'acompte dans la facture de solde. Nous avons mesuré les deux avec les règles officielles.</p>
+<p><a class="cta" href="creer-facture-electronique.html">Créer une facture d'acompte (profil France)</a> <a class="cta alt" href="./?profil=france#drop">Vérifier une facture existante</a></p>
+<p class="fine">Gratuit, sans compte ; le fichier ne quitte pas votre ordinateur.</p>
+</header>
+<section>
+<h2>Les codes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Code (BT-3)</th><th scope="col">Signification</th><th scope="col">En France</th></tr></thead>
+<tbody>
+<tr><td>386</td><td>Facture d'acompte</td><td>accepté (BR-FR-04)</td></tr>
+<tr><td>380</td><td>Facture commerciale</td><td>accepté ; c'est le code de la facture de solde</td></tr>
+<tr><td>326</td><td>Facture partielle</td><td>rejeté (BR-FR-04)</td></tr>
+<tr><td>875, 876, 877</td><td>Facture de situation, de solde partiel et de solde du bâtiment (codes utilisés en Allemagne)</td><td>rejetés (BR-FR-04)</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">La règle <a href="rules/fr/br-fr-04.html">BR-FR-04</a> des règles BR-FR de FNFE-MPE, que les plateformes agréées appliquent, n'accepte que 16 codes : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502 et 503. Pour l'avoir (381) et la facture rectificative (384), voyez <a href="creer-facture-electronique.html">Créer une facture électronique</a>.</p>
+</section>
+<section>
+<h2>Mesuré : quel code passe</h2>
+<p>Notre exemple est inventé : une menuiserie de Lyon fournit et pose six fenêtres pour une société de Paris, 12 000,00 euros HT à 20 %, avec un acompte de 30 % facturé et payé à la commande. Le créateur de cet outil a écrit la même facture avec chaque code, en UBL et en CII, avec le profil France ; chaque fichier a été vérifié avec les règles officielles (le Schematron EN 16931 du CEN et les règles BR-FR de FNFE-MPE) et avec les contrôles propres à cet outil.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">UBL</th><th scope="col">CII</th><th scope="col">ce que fait le créateur</th></tr></thead>
+<tbody>
+<tr data-code="380"><td>380</td><td>aucun message</td><td>aucun message</td><td>écrit le fichier</td></tr>
+<tr data-code="386"><td>386</td><td>aucun message</td><td>aucun message</td><td>écrit le fichier</td></tr>
+<tr data-code="326"><td>326</td><td>rejetée : BR-FR-04</td><td>rejetée : BR-FR-04</td><td>refuse, et propose 386 ou 380</td></tr>
+<tr data-code="875"><td>875</td><td>rejetée : BR-FR-04</td><td>rejetée : BR-FR-04</td><td>refuse, et propose 386 ou 380</td></tr>
+<tr data-code="877"><td>877</td><td>rejetée : BR-FR-04</td><td>rejetée : BR-FR-04</td><td>refuse, et propose 386 ou 380</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Mesuré le 29 novembre 2026 avec <code>facture-acompte-bench.mjs</code> dans le code source de cet outil ; chaque case est liée au résultat du script. La facture d'acompte en Factur-X (PDF) a passé les mêmes règles sans message. « Aucun message » veut dire que le fichier passe les règles, pas que la TVA est juste pour une vente réelle, ni qu'une plateforme agréée l'acceptera.</p>
+<p><strong>Ce que la mesure a trouvé dans notre propre outil :</strong> jusqu'au 29 novembre 2026, le créateur refusait le code 386 et écrivait sans rien dire, avec le profil France, des factures 326, 875, 876 ou 877 que BR-FR-04 rejette ; nos contrôles propres ne le voyaient pas non plus, seules les règles officielles le signalaient. Depuis, le créateur écrit la facture d'acompte 386, refuse les autres codes avec le profil France, et le contrôle FR-010 de cet outil reprend la liste de BR-FR-04.</p>
+<p class="fine">Une facture d'acompte 386 envoyée à un client allemand reçoit un avertissement, pas un rejet : <a href="rules/de/br-de-17.html">BR-DE-17</a> en XRechnung et DE-R-017 en Peppol, qui n'y prévoient que 326, 380, 384, 389, 381 et 875 à 877. Le contrôle XR-007 de cet outil est ici plus strict que la règle officielle : il traite ce code comme une erreur.</p>
+</section>
+<section>
+<h2>Mesuré : déduire l'acompte dans la facture de solde</h2>
+<p>Le même chantier : la facture d'acompte <code>FA-2026-0041</code> du 5 octobre 2026, 3 600,00 euros HT, 720,00 de TVA, 4 320,00 TTC, payée. La facture de solde (380) porte sur 12 000,00 HT, soit 14 400,00 TTC ; il reste 10 080,00 euros à payer. Nous l'avons écrite de neuf façons et vérifiée comme ci-dessus.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Facture de solde</th><th scope="col">TVA</th><th scope="col">déjà payé (BT-113)</th><th scope="col">net à payer (BT-115)</th><th scope="col">règles officielles</th><th scope="col">cet outil</th></tr></thead>
+<tbody>
+<tr data-final="0"><td>prix total, acompte TTC en « déjà payé », facture d'acompte citée avec sa date (BT-25, BT-26), UBL</td><td>2 400,00</td><td>4 320,00</td><td>10 080,00</td><td>aucun message</td><td>aucun message</td></tr>
+<tr data-final="1"><td>la même en CII</td><td>2 400,00</td><td>4 320,00</td><td>10 080,00</td><td>aucun message</td><td>aucun message</td></tr>
+<tr data-final="3"><td>acompte déduit par une ligne négative (HT, TVA 20 %), facture d'acompte citée</td><td>1 680,00</td><td>0,00</td><td>10 080,00</td><td>aucun message</td><td>aucun message</td></tr>
+<tr data-final="4"><td>acompte ni déduit ni cité : le prix total redemandé</td><td>2 400,00</td><td>0,00</td><td>14 400,00</td><td>aucun message</td><td>aucun message</td></tr>
+<tr data-final="5"><td>facture d'acompte citée, rien de déduit</td><td>2 400,00</td><td>0,00</td><td>14 400,00</td><td>aucun message</td><td>aucun message (le créateur avertit)</td></tr>
+<tr data-final="6"><td>acompte déduit, facture d'acompte non citée</td><td>2 400,00</td><td>4 320,00</td><td>10 080,00</td><td>aucun message</td><td>aucun message (le créateur avertit)</td></tr>
+<tr data-final="7"><td>« déjà payé » renseigné, mais net à payer non diminué</td><td>2 400,00</td><td>4 320,00</td><td>14 400,00</td><td>rejetée : BR-CO-16</td><td>erreur INV-029</td></tr>
+<tr data-final="8"><td>acompte déduit pour son seul montant HT (3 600,00)</td><td>2 400,00</td><td>3 600,00</td><td>10 800,00</td><td>aucun message</td><td>aucun message</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Mesuré le 29 novembre 2026 avec <code>facture-acompte-bench.mjs</code>. La même facture de solde en Factur-X (PDF) a passé les règles sans message. Chiffres inventés ; aucune affirmation sur la présentation que votre comptabilité exige.</p>
+<p><strong>Ce qui passe sans être vu :</strong> les règles ne vérifient que la cohérence des montants entre eux : net à payer = total TTC moins déjà payé (BR-CO-16). Elles ne peuvent pas savoir si l'acompte a été déduit, ni s'il l'a été pour son montant TTC, car la facture d'acompte n'est pas dans le fichier. Une facture de solde à 14 400,00 au lieu de 10 080,00 a passé toutes les règles ; une facture qui ne déduit que 3 600,00 HT et réclame 720,00 de trop aussi. Citer la facture d'acompte en BT-25 n'est exigé nulle part.</p>
+<p><strong>Les deux façons justes ne donnent pas la même facture :</strong> en « déjà payé », la facture de solde affiche toute la TVA de la vente (2 400,00) ; avec une ligne négative, elle n'affiche que la TVA du solde (1 680,00), puisque celle de l'acompte est sur la facture d'acompte. Le montant à payer est le même. Laquelle convient à vos déclarations de TVA et à celles de votre client, c'est à voir avec votre expert-comptable avant la première facture de solde électronique.</p>
+<p><strong>Ce que fait le créateur :</strong> il écrit une facture de solde qui cite une facture précédente sans rien déduire, mais avertit que le client se verra redemander le prix total ; et il avertit quand un montant déjà payé ne cite aucune facture d'acompte. Vous pouvez citer les factures d'acompte par leur numéro ; chacune devient une référence BT-25.</p>
+</section>
+<section>
+<h2>La TVA sur l'acompte, en deux phrases</h2>
+<p>Pour une livraison de biens, la TVA est exigible au moment de l'encaissement de l'acompte, à concurrence du montant encaissé, pour les acomptes encaissés depuis le 1er janvier 2023 ; les factures d'acompte doivent porter l'ensemble des mentions obligatoires d'une facture (<a href="https://bofip.impots.gouv.fr/bofip/534-PGP.html" rel="noopener">BOFiP, BOI-TVA-BASE-20-10, § 65</a>, qui cite l'art. 269, 2-a du CGI et l'art. 242 nonies A de l'annexe II). Pour une facture d'acompte, la date de la vente à indiquer est la date à laquelle l'acompte est versé (<a href="https://entreprendre.service-public.fr/vosdroits/F31808" rel="noopener">entreprendre.service-public.fr</a>).</p>
+<p class="fine">Lus directement le 29 novembre 2026. Pour les prestations de services, la TVA sur les débits et votre cas précis, voyez votre expert-comptable : cette page ne dit que ce que ces deux textes disent.</p>
+</section>
+<section>
+<h2>Avant d'envoyer</h2>
+<ul>
+<li><strong>La facture d'acompte en 386,</strong> avec toutes les mentions d'une facture, y compris les quatre nouvelles (<a href="nouvelles-mentions-obligatoires-facture-2026.html">nouvelles mentions obligatoires</a>).</li>
+<li><strong>La facture de solde en 380,</strong> sur le prix total, l'acompte déduit pour son montant TTC (ou par une ligne négative avec sa TVA), et le net à payer recalculé par vous : aucun validateur ne voit un acompte oublié.</li>
+<li><strong>Citer chaque facture d'acompte</strong> avec son numéro et sa date en BT-25 et BT-26 (en UBL une <code>cac:BillingReference</code> chacune, en CII un <code>ram:InvoiceReferencedDocument</code>), pour que le client rapproche les deux factures.</li>
+<li><strong>Pas de code allemand :</strong> 875, 876, 877 et 326 sont rejetés en France, même pour un chantier.</li>
+<li><strong>En sous-traitance BTP,</strong> l'autoliquidation a son propre exemple dans le créateur (<a href="creer-facture-electronique.html">Créer une facture électronique</a>).</li>
+</ul>
+</section>
+<section>
+<h2>Pour les experts-comptables et les équipes de facturation</h2>
+<p>Un service payant, qui explique chaque règle enfreinte en français clair, propose un fichier corrigé et vérifie les factures de nombreux clients à la fois, est en développement. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et calendrier</a>.</p>
+</section>
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Quel code pour une facture d'acompte électronique ?</h3>
+<p>386, « facture d'acompte » dans la liste UNTDID 1001. C'est l'un des 16 codes que la règle française BR-FR-04 accepte. La facture de solde qui suit est une facture ordinaire, 380. Les codes allemands du bâtiment (875, 876, 877) et la facture partielle 326 sont rejetés par BR-FR-04 : nous l'avons mesuré en UBL et en CII.</p>
+<h3>Comment déduire l'acompte dans la facture de solde ?</h3>
+<p>Deux façons ont passé toutes les règles dans notre mesure : la facture de solde sur le prix total, avec l'acompte payé TTC en « montant déjà payé » (BT-113), ou l'acompte déduit par une ligne négative hors taxe avec sa TVA. Le net à payer est le même ; la TVA affichée sur la facture de solde ne l'est pas. Laquelle convient à votre comptabilité, voyez-le avec votre expert-comptable.</p>
+<h3>Le validateur voit-il un acompte oublié ?</h3>
+<p>Non. Une facture de solde qui redemande le prix total a passé toutes les règles officielles, comme une facture qui ne déduit l'acompte que pour son montant hors taxe. Seule l'incohérence entre « déjà payé » et « net à payer » est rejetée (BR-CO-16). Les factures d'acompte ne sont pas dans le fichier : aucune règle ne peut savoir ce qui a été payé.</p>
+<h3>La TVA est-elle due sur un acompte ?</h3>
+<p>Pour une livraison de biens, oui depuis le 1er janvier 2023 : la TVA est exigible à l'encaissement de l'acompte, à concurrence du montant encaissé (BOFiP, BOI-TVA-BASE-20-10, § 65, art. 269, 2-a du CGI). La facture d'acompte porte toutes les mentions obligatoires d'une facture. Pour les prestations de services et votre cas précis, voyez votre expert-comptable.</p>
+</section>
+<footer>
+<p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice). <strong>Vérifiez le résultat vous-même avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs déclinent toute responsabilité pour les dommages liés à son utilisation.</p>
+<p><strong>Rien ne quitte votre navigateur.</strong> Tous les contrôles s'exécutent localement. Cette page ne charge aucun script et ne compte rien. Les dates et les obligations peuvent changer ; seuls les textes publiés par la DGFiP font foi.</p>
+<p class="support">Free to use and source available. Gratuit et au code ouvert : le <a href="LICENSE" rel="noopener">code est sous licence FSL-1.1-MIT</a> ; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+</main>
+</body></html>
