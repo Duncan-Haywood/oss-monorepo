@@ -69,8 +69,7 @@ describe("the Shopify taxes page", () => {
       assert.equal(o.taxCents, money(r.Taxes), o.order);
       assert.equal(o.refundedCents, money(r["Refunded Amount"]), o.order);
     });
-    for (const [label] of SHOPIFY_ORDERS_LEFT_OUT)
-      assert.ok(heads.has(label.split(",")[0]), label);
+    for (const [label] of SHOPIFY_ORDERS_LEFT_OUT) assert.ok(heads.has(label.split(",")[0]), label);
     const imp = appFile("src/worker/services/importers/shopify.ts");
     assert.match(imp, /const items = Math\.max\(0, total - shipping - taxes\)/);
     assert.match(imp, /refundCents: refunded,/);
@@ -98,12 +97,21 @@ describe("the Shopify taxes page", () => {
     );
     const imp = appFile("src/worker/services/importers/shopify.ts");
     assert.match(imp, /refundCents: -amount,/);
-    assert.match(imp, /type === "bill payment" \|\| type === "bill refund"\) kind = "subscription"/);
-    assert.match(imp, /"marketplace sales tax": "Marketplace sales tax collected and remitted by Shopify"/);
+    assert.match(
+      imp,
+      /type === "bill payment" \|\| type === "bill refund"\) kind = "subscription"/,
+    );
+    assert.match(
+      imp,
+      /"marketplace sales tax": "Marketplace sales tax collected and remitted by Shopify"/,
+    );
     assert.match(imp, /Unknown transaction type/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
-    assert.match(sc, /else if \(c\.kind === "subscription"\) add\("27a:software", c\.amountCents\)/);
+    assert.match(
+      sc,
+      /else if \(c\.kind === "subscription"\) add\("27a:software", c\.amountCents\)/,
+    );
   });
 
   test("the Schedule C lines, by hand, on the page", () => {
@@ -117,7 +125,16 @@ describe("the Shopify taxes page", () => {
       box1a: 14300,
     });
     const html = htmlOf(page());
-    for (const s of ["$169.00", "$20.00", "$19.75", "$39.00", "$90.25", "$143.00", "$114.40", "$10.00"])
+    for (const s of [
+      "$169.00",
+      "$20.00",
+      "$19.75",
+      "$39.00",
+      "$90.25",
+      "$143.00",
+      "$114.40",
+      "$10.00",
+    ])
       assert.ok(html.includes(s), s);
     for (const [row] of [...SHOPIFY_ORDERS_LEFT_OUT, ...SHOPIFY_PAYMENTS_LEFT_OUT])
       assert.ok(html.includes(row.replaceAll("'", "&#39;")), row);

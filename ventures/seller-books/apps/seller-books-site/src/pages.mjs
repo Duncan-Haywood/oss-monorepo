@@ -3024,27 +3024,68 @@ export const SHOPIFY_ORDERS = [
 ];
 /** The orders export's rows left out, with the reason. */
 export const SHOPIFY_ORDERS_LEFT_OUT = [
-  ["#1003, linen napkins, $35.00", "Financial status pending: no money was captured, so nothing was earned yet."],
-  ["#1004, an enamel pin, CAD 35.00", "Not in US dollars: Seller Books reads USD only and says so."],
+  [
+    "#1003, linen napkins, $35.00",
+    "Financial status pending: no money was captured, so nothing was earned yet.",
+  ],
+  [
+    "#1004, an enamel pin, CAD 35.00",
+    "Not in US dollars: Seller Books reads USD only and says so.",
+  ],
 ];
 /** The Payments file's rows the importer keeps, in file order: fee, return or cost, in cents (signed). */
 export const SHOPIFY_PAYMENTS_KEPT = [
   { row: "Charge on #1001", what: "processing fee", line: "10", cents: 304 },
   { row: "Charge on #1002", what: "processing fee", line: "10", cents: 171 },
-  { row: "Chargeback on #1001, 20 May", what: "return of the disputed $94.40", line: "2", cents: 9440 },
-  { row: "Adjustment on #1001, 20 May", what: "the chargeback's $15.00 fee", line: "10", cents: 1500 },
-  { row: "Bill payment, 28 May", what: "the Shopify bill paid from the balance", line: "27a", cents: 3900 },
-  { row: "Chargeback won on #1001, 10 June", what: "the dispute won, the return reversed", line: "2", cents: -9440 },
+  {
+    row: "Chargeback on #1001, 20 May",
+    what: "return of the disputed $94.40",
+    line: "2",
+    cents: 9440,
+  },
+  {
+    row: "Adjustment on #1001, 20 May",
+    what: "the chargeback's $15.00 fee",
+    line: "10",
+    cents: 1500,
+  },
+  {
+    row: "Bill payment, 28 May",
+    what: "the Shopify bill paid from the balance",
+    line: "27a",
+    cents: 3900,
+  },
+  {
+    row: "Chargeback won on #1001, 10 June",
+    what: "the dispute won, the return reversed",
+    line: "2",
+    cents: -9440,
+  },
 ];
 /** The Payments file's rows left out, with the reason. */
 export const SHOPIFY_PAYMENTS_LEFT_OUT = [
-  ["Refund on #1002, $20.00, no fee", "The refund is already in the orders export's Refunded Amount; counting it here too would count it twice."],
+  [
+    "Refund on #1002, $20.00, no fee",
+    "The refund is already in the orders export's Refunded Amount; counting it here too would count it twice.",
+  ],
   ["Charge on #1004, not in US dollars", "Left out like the order it pays for."],
   ["Reserved funds, $50.00", "Money held back from a payout, not income or a cost."],
-  ["Shop Cash credit on #1002, $2.00", "Part of the order's payment; the order's total already counts it."],
-  ["Marketplace sales tax on #1002, $3.60", "Tax Shopify collected and remitted on a Shop channel order: not yours, and already kept out of income."],
-  ["Refund failure on #1002, $20.00", "A refund that did not go through: check the order's Refunded Amount."],
-  ["Loan withdrawal, $10.00", "A type the importer does not know: named in the skip list, never guessed."],
+  [
+    "Shop Cash credit on #1002, $2.00",
+    "Part of the order's payment; the order's total already counts it.",
+  ],
+  [
+    "Marketplace sales tax on #1002, $3.60",
+    "Tax Shopify collected and remitted on a Shop channel order: not yours, and already kept out of income.",
+  ],
+  [
+    "Refund failure on #1002, $20.00",
+    "A refund that did not go through: check the order's Refunded Amount.",
+  ],
+  [
+    "Loan withdrawal, $10.00",
+    "A type the importer does not know: named in the skip list, never guessed.",
+  ],
 ];
 /** The two files' Schedule C lines: 1 gross receipts, 2 returns, 10 fees, 27a software and subscriptions. */
 export function shopifyLines(orders = SHOPIFY_ORDERS, kept = SHOPIFY_PAYMENTS_KEPT) {
