@@ -558,10 +558,6 @@ class AnalyzeMediaTests(unittest.TestCase):
             )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @unittest.skipUnless(FFMPEG, "ffmpeg is required")
 class LumaWeightTests(unittest.TestCase):
     """Cull luma is Rec. 709 / sRGB, not ffmpeg's BT.601 ``format=gray`` default.
@@ -592,3 +588,7 @@ class LumaWeightTests(unittest.TestCase):
         # so a red JPEG still reads as Rec. 709 luma, not its stored Y plane (~76).
         self.assertAlmostEqual(self._mean_luma("0xFF0000", ".jpg", "-q:v", "1"), 54, delta=3)
         self.assertAlmostEqual(self._mean_luma("0x787878", ".jpg", "-q:v", "1"), 120, delta=2)
+
+
+if __name__ == "__main__":
+    unittest.main()
