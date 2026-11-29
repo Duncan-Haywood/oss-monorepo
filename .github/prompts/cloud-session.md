@@ -117,6 +117,9 @@ with `"$PY"`: a torch-free `python3` passes for pytest/numpy alone, and a later 
 `pip install torch` lands in another interpreter (30 min lost, 2026-10-26). Torch-class
 installs (CPU wheel since 2026-10-28) take a few min: `run_in_background`, and the path is the last stdout line.
 
+Lint a venture's changed files with `python3 platform/ci/venture_lint.py` (`--fix` to apply
+fixes): it runs the Biome version the venture pins, as its CI does, with no `pnpm install`.
+
 ## Long commands
 
 A foreground command times out (2 min default, 10 min at most) and foreground
