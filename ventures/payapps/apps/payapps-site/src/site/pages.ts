@@ -764,6 +764,10 @@ export function pricingFaq(ctx: SiteContext): readonly Faq[] {
       a: "Nothing is hidden or deleted. You can still read, export and download everything on every job. Starting new pay apps or jobs past the Free limits needs a paid plan again.",
     },
     {
+      q: "Can I get all my data out?",
+      a: "Yes, on every plan and after you cancel. A company admin downloads every record in one ZIP from the Billing page: a spreadsheet per table (jobs, schedules of values, change orders, pay apps, payments, waivers, notices, logs, costs), the same data as JSON, and the attached files if you choose. Each pay app also downloads as PDF, CSV and Excel.",
+    },
+    {
       q: "Why price by jobs and not by contract value?",
       a: "Our costs grow with the number of jobs we help you set up and bill, not with their dollar value, and a flat monthly price is easier to plan for than a percentage of what you bill.",
     },
