@@ -11,6 +11,7 @@ import type {
   TmTicketUpdateBody,
 } from "@shared/api/schemas";
 import type {
+  TmOtherRateSheetDto,
   TmRateSheetDto,
   TmSignRequestDto,
   TmTicketDto,
@@ -703,6 +704,66 @@ export async function saveTmRateSheet(
   const out = await rateSheetDto(ctx, tenant.orgId, projectId);
   if (!out) throw notFound("Rate sheet");
   return out;
+}
+
+/** How many other jobs' sheets the copy picker offers: the most recently changed first. */
+export const MAX_OTHER_RATE_SHEETS = 25;
+
+/**
+ * The rate sheets on the company's other jobs (closed ones too, never the sample job), newest
+ * change first, for "Copy from another job": a GC that sets the same T&M exhibit on every
+ * subcontract, or a contractor's own standard rates, typed once. Read only; copying fills the form
+ * and nothing is saved until the editor saves it.
+ */
+export async function otherTmRateSheets(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+): Promise<TmOtherRateSheetDto[]> {
+  await getProjectRow(ctx, orgId, projectId);
+  const list = await ctx.db
+    .select({
+      projectId: tmRateSheets.projectId,
+      projectName: projects.name,
+      gcName: projects.gcName,
+      status: projects.status,
+      isSample: projects.isSample,
+      labor: tmRateSheets.labor,
+      material: tmRateSheets.material,
+      equipment: tmRateSheets.equipment,
+      laborMarkupBps: tmRateSheets.laborMarkupBps,
+      materialMarkupBps: tmRateSheets.materialMarkupBps,
+      equipmentMarkupBps: tmRateSheets.equipmentMarkupBps,
+      source: tmRateSheets.source,
+      updatedAt: tmRateSheets.updatedAt,
+    })
+    .from(tmRateSheets)
+    .innerJoin(
+      projects,
+      and(eq(projects.id, tmRateSheets.projectId), eq(projects.orgId, tmRateSheets.orgId)),
+    )
+    .where(and(eq(tmRateSheets.orgId, orgId), eq(projects.isSample, false)))
+    .orderBy(desc(tmRateSheets.updatedAt))
+    .all();
+  return list
+    .filter((r) => r.projectId !== projectId)
+    .slice(0, MAX_OTHER_RATE_SHEETS)
+    .map((r) => ({
+      projectId: r.projectId,
+      projectName: r.projectName,
+      gcName: r.gcName,
+      closed: r.status === "closed",
+      sheet: {
+        labor: r.labor,
+        material: r.material,
+        equipment: r.equipment,
+        laborMarkupBps: r.laborMarkupBps,
+        materialMarkupBps: r.materialMarkupBps,
+        equipmentMarkupBps: r.equipmentMarkupBps,
+        source: r.source,
+      },
+      updatedAt: r.updatedAt.toISOString(),
+    }));
 }
 
 /** Removes the job's rate sheet; new tickets go back to the rates and markups of earlier tickets. */

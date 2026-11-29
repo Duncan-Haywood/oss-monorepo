@@ -1676,6 +1676,17 @@ export interface TmRateSheetDto extends TmRateSheet {
   updatedAt: string;
 }
 
+/** Another job's rate sheet, offered as a starting point for this job's (GET rate-sheet/others). */
+export interface TmOtherRateSheetDto {
+  projectId: string;
+  projectName: string;
+  gcName: string;
+  /** Closed jobs are offered too: last year's job is often the best template. */
+  closed: boolean;
+  sheet: TmRateSheet;
+  updatedAt: string;
+}
+
 export interface TmTicketLogDto {
   projectName: string;
   gcName: string;
