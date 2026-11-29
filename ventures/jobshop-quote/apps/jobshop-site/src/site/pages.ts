@@ -198,13 +198,13 @@ export const SHOTS = {
     file: "quote-line-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "Job Shop Quote on a laptop: a draft quote line for part BRK-1001 Rev B, a motor mount bracket in 6061-T6 aluminum plate, from a 4 by 3 by 0.5 inch blank with one operation, Op 10 mill on a Haas VF-2, 60 minutes setup and 12 minutes a part, and black anodize. The price table beside it shows quantities 10, 50 and 100 at $46.40, $26.80 and $25.85 a part ($464.00, $1,340.00 and $2,585.00), with the material, setup, run and finish cost of each, and a breakdown saying which rate each figure came from.",
+    alt: "Job Shop Quote on a laptop: a draft quote line for part BRK-1001 Rev B, a motor mount bracket in 6061-T6 aluminum plate, from a 4 by 3 by 0.5 inch blank with one operation, Op 10 mill on a Haas VF-2, 60 minutes setup and 12 minutes a part, and black anodize. The price table beside it shows quantities 10, 50 and 100 at $56.35, $33.05 and $31.87 a part ($563.50, $1,652.50 and $3,187.00), with the material, setup, run and finish cost of each, and a breakdown saying which rate each figure came from.",
   },
   quotePhone: {
     file: "quote-phone.webp",
     width: 390,
-    height: 311,
-    alt: "The same quote line on a phone: the price table for quantities 10, 50 and 100 (material, setup, run, finish and extras; swipe for unit price and total), and the breakdown: 0.585 lb of 6061-T6 a part at $4.50/lb plus 10% scrap, 60 minutes setup and 12 minutes a part at $95.00 an hour, anodize at $3.00 a part with a $150.00 lot minimum, and 0% markups.",
+    height: 327,
+    alt: "The same quote line on a phone: the price table for quantities 10, 50 and 100 (material, setup, run, finish and extras; swipe for unit price and total), and the breakdown: 0.585 lb of 6061-T6 a part at $4.50/lb plus 10% scrap, 60 minutes setup and 12 minutes a part at $95.00 an hour, anodize at $3.00 a part with a $150.00 lot minimum, and markups of 25% on labor, 20% on material and 15% on outside services.",
   },
   rateCard: {
     file: "rate-card-desktop.webp",
@@ -216,7 +216,7 @@ export const SHOTS = {
     file: "customer-pdf.webp",
     width: 1275,
     height: 750,
-    alt: "The top of the quote PDF the customer receives, on the shop's letterhead: a made-up logo (a hexagon and the words Example Precision), the shop's name, address, phone and email, and QUOTE with quote number Q-1001, the date and a valid-until date a month later; prepared for Example Robotics LLC, Dana Example, with a lead time of 3-4 weeks ARO; part BRK-1001 Rev B, motor mount bracket, at 10, 50 and 100 pieces for $46.40, $26.80 and $25.85 each ($464.00, $1,340.00 and $2,585.00); and the shop's terms, Net 30, FOB our dock. No costs, rates or markup appear.",
+    alt: "The top of the quote PDF the customer receives, on the shop's letterhead: a made-up logo (a hexagon and the words Example Precision), the shop's name, address, phone and email, and QUOTE with quote number Q-1001, the date and a valid-until date a month later; prepared for Example Robotics LLC, Dana Example, with a lead time of 3-4 weeks ARO; part BRK-1001 Rev B, motor mount bracket, at 10, 50 and 100 pieces for $56.35, $33.05 and $31.87 each ($563.50, $1,652.50 and $3,187.00); and the shop's terms, Net 30, FOB our dock. No costs, rates or markup appear.",
   },
   customerPage: {
     file: "customer-quote-phone.webp",
@@ -228,13 +228,13 @@ export const SHOTS = {
     file: "quote-log-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "The quote log in Job Shop Quote for a made-up shop: totals for open quotes (1), win rate (50%, 1 won of 2 decided), won ($536.25) and quoted ($1,635.25); a follow-up card with one follow-up coming up in the next 7 days and the days-after-sending setting; and four quotes, Q-1004 draft for Example Robotics LLC ($422.12), Q-1003 lost on lead time to Demo Aero Components ($635.00), Q-1002 won from Sample Fluidics Inc. ($536.25) and Q-1001 sent to Example Robotics LLC ($464.00).",
+    alt: "The quote log in Job Shop Quote for a made-up shop: totals for open quotes (1), win rate (50%, 1 won of 2 decided), won ($664.75) and quoted ($2,124.85); a follow-up card with one follow-up coming up in the next 7 days and the days-after-sending setting; and four quotes, Q-1004 draft for Example Robotics LLC ($524.72), Q-1003 lost on lead time to Demo Aero Components ($896.60), Q-1002 won from Sample Fluidics Inc. ($664.75) and Q-1001 sent to Example Robotics LLC ($563.50).",
   },
   winLoss: {
     file: "win-loss-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "The Win/loss page in Job Shop Quote for a made-up shop over the last 12 months: win rate 67% (2 won of 3 decided), $1,000.25 won, and the markup on won and lost quotes; then win rate and won value by estimator, by customer (Example Robotics LLC and Sample Fluidics Inc. one won each, Demo Aero Components one lost), by markup band and by material, each row marked few because it rests on under five decided quotes.",
+    alt: "The Win/loss page in Job Shop Quote for a made-up shop over the last 12 months: win rate 67% (2 won of 3 decided), $1,228.25 won, 22.8% markup on cost on the won quotes and 41.2% on the lost one; then win rate and won value by estimator, by customer (Example Robotics LLC and Sample Fluidics Inc. one won each, Demo Aero Components one lost), by markup band (both wins at 15% to 25%, the loss at 35% to 50%) and by material, each row marked few because it rests on under five decided quotes.",
   },
   shopLoad: {
     file: "shop-load-desktop.webp",

@@ -7,6 +7,15 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Zelle against typed-in sales (2026-11-29, zelle-deposit-check): the deposit check ("Did I import everything?")
+  sets each month's Zelle deposits that name no platform against the direct sales typed in that month and names
+  every month with Zelle money above them ("up to $X may be sales not in the books"); typed-in sales above the Zelle
+  total are not flagged, since they include cash. The Imports page shows the month table and lists every deposit
+  that names no platform with a tick box (a split bill, money from family). The site's `/zelle-taxes` page runs an
+  invented month through the same function. Tests: `test/unit/reconcile-payouts.test.ts`,
+  `test/worker/payout-reconcile.test.ts`, site `test/zelle-taxes.test.mjs`. Next, if sellers ask: the same check
+  for cash deposits paid in at a branch.
+
 - Mileage log, Schedule C Part IV (2026-11-29, mileage-log-part-iv): the worksheet filled only line 44a; now the
   seller saves the vehicle for each tax year (migration 0020, `vehicle_year`; `PUT/DELETE .../reports/vehicle/:year`,
   editors) and every Part IV line is on the worksheet page, CSV, PDF, year-end README and shop export: 43, 44a from the
