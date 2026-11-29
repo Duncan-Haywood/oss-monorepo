@@ -828,6 +828,14 @@ class ClaimRaceTest(unittest.TestCase):
                              None, 0.0, 3600.0, None, [], stems)
         self.assertIn("mileage log (no live claim; source files: mileage)", out.getvalue())
         self.assertIn("Untouched topic: 'inventory and cost of goods'", out.getvalue())
+        # With every topic touched, one named in source files is not "least-worked, 0 merged"
+        # ahead of one with a merged claim's worth of nothing (PR #20449's record, 2026-11-29).
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc.growth_topics(5, "seller-books", ["quarterly estimated tax", "mileage log"],
+                             None, 0.0, 3600.0, None, ["mileage log: trips"], stems)
+        self.assertIn("Least-worked topic (1 merged claim(s), ROADMAP Done item(s) or source file(s)",
+                      out.getvalue())
 
     def test_growth_topic_with_merged_claims_is_not_untouched(self):
         # 2026-11-27 friction (eight runs): "Untouched topic: 'PDF to ZUGFeRD conversion'" in the

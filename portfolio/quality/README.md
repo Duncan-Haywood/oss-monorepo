@@ -48,8 +48,10 @@ the audit.
 On another mode's day `sample` prints that mode's command and post name
 instead of a draw (`--anyway` draws; that round is a deviation to record). The
 track prompt's steps 1 and 5 (the `quality-audit-round-<n>` post) are for a
-sample round; census and fix sessions name posts `<date>-quality-census-*` and
-`<date>-quality-fix-*`.
+sample round; census sessions name posts `<date>-quality-census-*`. Fix and
+re-audit sessions extend the subject's existing quality post with a dated
+section, and write `<date>-quality-fix-*` or `-reaudit-*` only when the
+subject has none (consolidated posts, `CLAUDE.md`).
 
 Census audits use stratum `venture`, `research` or `platform` like sampled
 ones, and the full rubric, and set `"drawn_by": "census"` (a re-audit that

@@ -1042,7 +1042,9 @@ def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, di
         note += f"; source files: {', '.join(named[:3])}" if named else ""
         cells.append(f"{t} ({note})")
         if not live:
-            free.append((max(len(merged_t), listed), t))
+            # Source files count too: E130 stopped calling such a topic untouched, but it still won
+            # "least-worked, 0 merged" (seller-books 'quarterly estimated tax', PR #20449's record).
+            free.append((max(len(merged_t), listed, len(named)), t))
             if not merged_t and not listed and not named:
                 untouched.append(t)
     print("  Growth path (bets.md), claims whose slug names each topic: " + "; ".join(cells))
@@ -1051,7 +1053,7 @@ def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, di
     elif free:
         fewest = min(n for n, _ in free)
         pick = spread([t for n, t in free if n == fewest], tag)[0]
-        label = (f"Least-worked topic ({fewest} merged claim(s) or ROADMAP Done item(s): "
+        label = (f"Least-worked topic ({fewest} merged claim(s), ROADMAP Done item(s) or source file(s): "
                  "read them first, and build a part they do not cover)")
     else:
         pick = None

@@ -11,7 +11,10 @@ Entry format:
 - Change: what changed, in which file (a candidate prompt, or a doc edit).
 - Why: the failure or friction in the records that prompted it, with counts.
 - Measure: the metric it should move, and the run window to compare.
-- Result: (next review) helped / no change / worse / too few runs, with numbers.
+- Result (E131): partly helped. No record after E130 merged calls a shipped
+  topic "untouched", but one (PR #20449, 17:26 UTC) got seller-books'
+  'quarterly estimated tax' as "least-worked, 0 merged claims": source files
+  stopped the untouched label, not the least-worked count. Fixed in E131. helped / no change / worse / too few runs, with numbers.
 ```
 
 ## E0: One repository, one prompt system (2026-10-12)
@@ -2035,4 +2038,34 @@ subscription, should a scheduled venture run default to launch work
 - Not done (reduced pass): audit, drift report, a new candidate.
 - Metric: `roadmap_claim.py` friction reports saying a shipped topic was
   named untouched (2 on 2026-11-29); compare at the next review.
+- Result: (next review)
+
+## E131: Review 2026-11-29, second session (reduced pass)
+
+- Routed by `review_when_due` (127 merged runs since E130).
+- Measured: `derive.py fetch --limit 300 && build` finished (about 14 min,
+  11,709 records); nothing skipped (E128 holds, 3 of 3).
+- Checked first: most of 2026-11-29's 96 `roadmap_claim.py` friction reports
+  (jobshop-quote #17 "free" with mid-item gates, payapps #25's blocked statute
+  hosts, re-landed PRs under "Finish first") were already fixed on main by
+  process runs (PRs #20357, #20367, #20385); `--bets` now shows no false free
+  item. Not re-fixed.
+- Changes (step 5, two small fixes, each tested):
+  1. (Dropped at merge: a parallel run landed the same `route` change, a
+     reason saying why a due review was not taken, on main first; main's
+     version kept.)
+  2. `quality_audit.py` (deviations, the most-departed default:
+     `prompts/quality/prompt-0.md`, 123): fix and re-audit sessions are told to
+     extend the subject's existing quality post, and to write a new
+     `quality-fix-*`/`-reaudit-*` file only when none exists, as runs were
+     already doing under `CLAUDE.md`'s consolidated-posts rule. README matches.
+  3. `roadmap_claim.py` growth topics: source-file hits count toward
+     "least-worked" (E130's follow-up, above).
+- Decisions (step 3): process 2 (159 runs, 83%) vs process 1 (892, 86%) and
+  review 2 (25, 100%) vs review 1 (106, 93%): "keep collecting: the intervals
+  overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: quality-track deviations citing the post name (most of the last
+  three) and `roadmap_claim.py` reports of a shipped topic as least-worked
+  (1 since E130); compare at the next review.
 - Result: (next review)

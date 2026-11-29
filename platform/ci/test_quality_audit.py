@@ -296,6 +296,8 @@ class ModeNote(unittest.TestCase):
         for cmd, post in q.MODE_STEPS.values():
             self.assertTrue(cmd.startswith("python3 platform/ci/quality_audit.py "))
             self.assertIn("docs/posts/<date>-quality-", post)
+        for mode in ("fix", "reaudit"):  # consolidated posts: extend first, new file only if none
+            self.assertTrue(q.MODE_STEPS[mode][1].startswith("extend the subject's existing post"))
 
     def test_sample_withholds_the_draw_on_another_modes_day(self):
         # Five quality runs on 2026-11-17 reported the draw-versus-mode clash although a NOTE sat above the draw.
