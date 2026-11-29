@@ -4,7 +4,7 @@ seo_title: "Contracted vs suppressed weir in a detention outlet: L' = L - 0.2H"
 date: 2026-11-27
 updated: 2026-11-29
 tags: [quality-audit, stormwater-detention-sizer, for-customers, contractors, site-work]
-description: "Our detention pond sizer treated a riser slot as a full-width weir. Now contracted by default (L' = L - 0.2H), warns when the head is too deep, and takes NRCS Type I, IA, II and III 24-hour storms."
+description: "Our detention pond sizer now models a riser slot as a contracted weir (L' = L - 0.2H) and takes NRCS Type I, IA, II and III 24-hour storms."
 ---
 
 The [Detention Pond Sizer](../../ventures/stormwater-detention-sizer/) sizes a

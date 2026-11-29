@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKmqqYU7QJQhSDLHwRn",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T13:10:02Z",
+  "ended": "2026-11-29T13:25:02Z",
+  "wall_minutes": 15.21,
+  "tokens_in": 7725478,
+  "tokens_out": 38978,
+  "cost_usd": 3.4045,
+  "tool_calls": 64,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20404",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Own test assumed the Type II peak block is 11.9-12.0 h; the table puts it at 11.8-11.9 h (13.7%). Fixed the test, not the data."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "queue --paid listed only three rows, all already claimed or in an open PR, and none of the ranked bets' subjects (payapps, residential-takeoff) has an audit yet, so a paid fix was impossible; fell back to a bet front door from the medium queue."
+    },
+    {
+      "file": "ventures/stormwater-detention-sizer/page.test.mjs",
+      "issue": "A purity test banned any import in detention.mjs, which blocked splitting a 964-value data table into its own module; loosened it to allow only that local import and checked the table file itself."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Fix-mode post naming suggests a new <date>-quality-fix-<slug>.md; CLAUDE.md (2026-11-24) says consolidate posts. Extended the existing 2026-11-27 quality-fix post on this tool instead.",
+      "did": "Added an 'Update, 2026-11-29' section and updated: front matter",
+      "result": "One post per tool fix series."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-27-quality-fix-a-riser-slot-is-not-a-full-width-weir.md (extended)"
+  ],
+  "goal": null,
+  "notes": "Quality mode fix (seed of queue 2026-11-29-6364). Subject ventures/stormwater-detention-sizer (payapps front door per verticals.json), defect 2026-11-26 audit #2 (medium scope-gap, NRCS 24-h distributions). Fix PR #20404. Tables: WinTR-20 0.1-h ordinates; USEPA SWC/SWMM-CAT copy and wepppyo3 installer extract agree on all 964 values; Type II matches TR-55 B-2 at tabulated hours. Independent recompute: TR-55 graphical peak 12.59 cfs (table 4-1 coefficients confirmed in USEPA/opp-efed-sam tr_55.csv) vs sizer 13.44. Tests 43/43 pass locally (node --test '*.test.mjs'), NRCS subset rerun after the last test edit. Mutations 3/3 caught. Playwright 390px walk clean. Score not raised; a later reaudit checks it.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b6333042-5c94-50bb-9622-8897eff6f9f5",
+    "transcripts": 1,
+    "first": "2026-11-29T13:10:02Z",
+    "last": "2026-11-29T13:25:15Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 123,
+        "output": 38978,
+        "thinking": 8826,
+        "cache_read": 7586972,
+        "cache_write_5m": 0,
+        "cache_write_1h": 138383,
+        "api_equivalent_usd": 3.4045,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 123,
+      "output": 38978,
+      "thinking": 8826,
+      "cache_read": 7586972,
+      "cache_write_5m": 0,
+      "cache_write_1h": 138383,
+      "api_equivalent_usd": 3.4045,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 64,
+    "tools": {
+      "Bash": 62,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.21,
+      "active_minutes": 15.21,
+      "model_minutes": 7.8,
+      "tool_minutes": 7.41,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "civil-engineering developer: source and verify NRCS tables, wire into engine/UI, tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 176.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
