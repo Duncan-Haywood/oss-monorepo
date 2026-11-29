@@ -216,6 +216,19 @@ export function unreadableValues(nodes) {
   return out;
 }
 
+// An amount written the German or French way, 350,00 or 1.234,56: xs:decimal takes only a point,
+// so Saxon stops on the file just as it does for a no-break space (FORG0001). Named so the
+// finding says what to change instead of blaming a space (added 2026-11-29, empfang-bench.mjs).
+const DECIMAL_COMMA = /^[ \t\n\r]*[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+),\d+[ \t\n\r]*$/;
+export function decimalCommaValues(nodes) {
+  const out = [];
+  for (const n of nodes) {
+    const value = n.nodeType === 2 ? n.value : n.textContent;
+    if (value && DECIMAL_COMMA.test(value)) out.push({ path: locate(n), value: value.trim(), comma: true });
+  }
+  return out;
+}
+
 // One registration per fontoxpath module (Node's and the page's bundle are separate copies).
 const registered = new WeakSet();
 function registerXmlWhitespace(fontoxpath) {
@@ -323,14 +336,20 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
     const { castFailed, ...rest } = result;
     let doc;
     try { doc = parseXml(xml.replace(/^\uFEFF/, "")); } catch { return rest; }
-    const fields = unreadableValues(evaluateXPathToNodes("//*[not(*)] | //@*", doc, null, null, {}));
+    const leaves = evaluateXPathToNodes("//*[not(*)] | //@*", doc, null, null, {});
+    const spaces = unreadableValues(leaves);
+    const fields = spaces.length ? spaces : decimalCommaValues(leaves);
     const where = fields.length ? fields : [{ path: "/", value: "" }];
-    const extra = where.map(({ path, value }) => ({
+    const extra = where.map(({ path, value, comma }) => ({
       rule: "XML-VALUE-01",
-      message: value
+      message: comma
+        ? `"${value}" is written with a decimal comma, so it is not a valid number in XML, which takes a point (${value.replace(/\./g, "").replace(",", ".")}). The official validators (Saxon) stop on the whole file here (FORG0001) and report no rule.`
+        : value
         ? `"${visibleSpaces(value)}" holds a ${spaceName(value)}, so it is not a valid number or date in XML. The official validators (Saxon) stop on the whole file here (FORG0001) and report no rule.`
         : "A value in this file cannot be read as the number or date a rule expects, so the official validators (Saxon) stop on the whole file (FORG0001) and report no rule.",
-      fix: "Write the value with no space characters other than an ordinary space, tab or line break at its ends (no no-break space, U+00A0, or similar). Spreadsheets and copied text often add one.",
+      fix: comma
+        ? "Write amounts and quantities with a decimal point and no thousands separator (1234.56, not 1.234,56). Invoicing software that formats numbers for display can write them this way."
+        : "Write the value with no space characters other than an ordinary space, tab or line break at its ends (no no-break space, U+00A0, or similar). Spreadsheets and copied text often add one.",
       path,
       severity: "fatal",
       source: castFailed,
