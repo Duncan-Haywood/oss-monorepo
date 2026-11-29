@@ -16,6 +16,19 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Vendor and supplier code columns in the rate-card spreadsheet (2026-11-29, `rate-card-vendor-columns`):
+  the finishing import reads a "Vendor" (or "Supplier", "Supplier name", "Outside vendor name") column
+  as the outside service's vendor and a "Supplier code" ("Approval code", "Special process supplier
+  code", "Vendor #") column as the customer's approval code, so both reach the first article's Form 2
+  without retyping. Before, a "Vendor" header was read as the yes/no outside-service flag and a column of
+  vendor names failed every row; a yes/no cell in it is still read that way. A row with a vendor and no
+  outside-service mark is saved as an outside service (said in the preview); a row the sheet marks
+  in-house drops its vendor and code, as the editor does; the server re-plans the rows with the same
+  rules. A "CAGE code" column is left out with the reason (it names the vendor, not the customer's
+  approval). The CSV export, blank template and workbook carry both columns, the workbook as text so
+  a code like "0042" keeps its zero. `src/shared/rate-card-import.ts`, tests beside it and in
+  `test/worker/rate-card-import.test.ts`.
+
 - Minimum charge guide (2026-11-28, `minimum-order-charge-guide`): https://marisstella.app/jobshop/machine-shop-minimum-charge,
   a made-up spacer anodized and bare at 1 to 100 parts, which of the three minimums (material minimum,
   vendor lot charge, line minimum) sets each price and where each lets go, and a line minimum worked out
@@ -1323,8 +1336,8 @@ checks the pair. No customers yet.
     drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done
     2026-11-28; Form 2's entries saved per row and the quote's outside services on it, done
     2026-11-28; the vendor and its approval code saved on the rate card's outside-service step and
-    filled into the row, done 2026-11-28; next for the forms: vendor and code columns in the
-    rate-card spreadsheet, if shops keep vendors there); results for more than one
+    filled into the row, done 2026-11-28; vendor and code columns in the rate-card spreadsheet
+    import, export and workbook, done 2026-11-29, rate-card-vendor-columns); results for more than one
     part per sheet done 2026-11-29 (fai-multi-part-results: up to 10 serial numbers per sheet, a
     result per part per row, each part judged alone and the row rejecting by part name, per-part
     counts, a Results column per serial number in the CSV, the serial numbers on Form 1; next, if

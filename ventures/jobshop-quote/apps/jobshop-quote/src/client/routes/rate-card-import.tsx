@@ -458,7 +458,9 @@ export function RateCardImport({ orgId, card }: { orgId: string; card: RateCardD
                 ? "Each row names a mill or lathe and a material already on the card, with its removal rate in in³/min (cm³/min and mm³/min columns are converted exactly): a pair with a rate updates it, a new pair adds one. "
                 : kind === "drill-feeds"
                   ? "Each row names a drilling machine and a material already on the card, with its feed in in/min (a mm/min column is converted exactly; a feed per revolution is refused, since it needs the spindle speed): a pair with a feed updates it, a new pair adds one. "
-                  : "Rows match the card by name: a name already on the card updates that rate, a new name adds one. "}
+                  : kind === "finishing-ops"
+                    ? 'Rows match the card by name: a name already on the card updates that rate, a new name adds one. A "Vendor" column ("Acme Plating") and a "Supplier code" column (the customer\'s approval code) go on the first article\'s Form 2; a row with a vendor is an outside service unless the sheet marks it in-house. '
+                    : "Rows match the card by name: a name already on the card updates that rate, a new name adds one. "}
           Columns the sheet does not have, and blank cells, leave that value as it is. Quotes keep
           their saved prices until you press Re-price.{" "}
           <button
