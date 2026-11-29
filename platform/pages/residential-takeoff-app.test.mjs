@@ -12,7 +12,9 @@ test('copies the app, its imported modules and the wasm, and leaves tests and ca
   const out = tmp();
   try {
     const written = await buildResidentialTakeoffApp(out);
-    for (const f of ['index.html', 'engine.mjs', 'materiallist.mjs', 'roofplan.mjs', 'hipframe.mjs', 'checkout.mjs', 'ifc-engine.wasm', 'LICENSE.txt', 'llms.txt', 'sitemap.xml']) {
+    // pdf/drawings/openingschedule/dxf/schedule/sketchplan/pricelist/materiallist load on a button
+    // press through the page's lib() helper; the build must follow those too (2026-11-29).
+    for (const f of ['index.html', 'engine.mjs', 'materiallist.mjs', 'pricelist.mjs', 'schedule.mjs', 'sketchplan.mjs', 'dxf.mjs', 'pdf.mjs', 'drawings.mjs', 'openingschedule.mjs', 'roofplan.mjs', 'hipframe.mjs', 'checkout.mjs', 'ifc-engine.wasm', 'LICENSE.txt', 'llms.txt', 'sitemap.xml']) {
       assert.ok(written.includes(`residential-takeoff/${f}`), f);
       assert.ok(existsSync(path.join(out, 'residential-takeoff', f)), f);
     }

@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { inflateSync } from "node:zlib";
 import { samplePdf, SAMPLE } from "./sample.mjs";
 import { readPlanPdf, planUnderlay, underlayScale, uvToGrid, GridSnaps, snapPoints, pageSvg, toDisplay, findWalls } from "./planpdf.mjs";
-import { emptySketch, addWall, planFromSketch } from "./sketch.mjs";
+import { emptySketch, addWall } from "./sketch.mjs";
+import { planFromSketch } from "./sketchplan.mjs";
 
 const inflate = async (b) => { try { return inflateSync(b); } catch { return null; } };
 const read = () => readPlanPdf(samplePdf(), inflate);
