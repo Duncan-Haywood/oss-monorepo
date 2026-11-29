@@ -2,7 +2,7 @@
 title: "You received an XRechnung and it opens as code: how to read it"
 seo_title: "How to open an XRechnung (XML invoice) you received, free"
 date: 2026-11-28
-tags: [for-customers, einvoice-preflight, e-invoicing, xrechnung, zugferd, factur-x, germany, accountants]
+tags: [for-customers, einvoice-preflight, e-invoicing, xrechnung, zugferd, factur-x, germany, france, accountants]
 description: "An XRechnung is XML with no page. How to read one you received, field by field, and create one when you must send it, with free browser tools."
 ---
 
@@ -66,6 +66,44 @@ XRechnung rules selected
 It reads UBL and CII invoices under EN 16931: XRechnung, Peppol BIS Billing,
 ZUGFeRD from 2.0 and Factur-X. It does not read ZUGFeRD 1.0 or national
 formats such as Italy's FatturaPA, and says so when given one.
+
+## In France: the same viewer, in French
+
+France's turn came on 1 September 2026: since then every business
+established in France must be able to receive e-invoices, through a
+certified platform (*plateforme agréée*) it chooses
+([impots.gouv.fr](https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique)).
+Most platforms show the invoices they receive, so the viewer is for the
+times you have only the file: an XML exported from a platform or an
+accounting program, a Factur-X a foreign supplier emailed, or an invoice a
+client or an accounting firm forwards.
+
+[Visualiser une facture électronique](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/visualiser-facture-electronique.html)
+(added 2026-11-29) is the German viewer's French twin: the same readers and
+the same page, with French words and French number and date formats
+(1 716,00 EUR, 02/11/2026). It also shows what French invoices carry and
+German ones mostly do not:
+
+- the seller's and buyer's **SIREN** (or SIRET), named as such when the file
+  gives the identifier with its scheme (ICD 0002 or 0009);
+- the **billing framework** (*cadre de facturation*, BT-23) in words for the
+  nine codes our French creator writes (S1 "prestation de services", B4
+  "livraison de biens, facture définitive après acompte"), and as written for
+  the other eleven codes the BR-FR rules allow;
+- the **coded notes** the French rules require, with their subject named:
+  late-payment penalties (PMD), the €40 recovery fee (PMT) and early-payment
+  discount (AAB).
+
+Its "Voir un exemple" button builds the French creator's services invoice in
+the browser and shows it. We read all six French creator examples (services,
+goods at two rates, a micro-entrepreneur, construction reverse charge, an
+intra-EU supply, a credit note), each as CII and as UBL, back through the
+viewer in its test: all twelve show the SIREN, the framework and the net
+à payer, and none shows a German word. Its "Vérifier cette facture" button
+opens the checker with the French BR-FR rules ticked.
+
+The same limits apply: it displays the file and recomputes nothing, and the
+printout is a reading aid, not the invoice.
 
 ## When it is your turn to send one
 
