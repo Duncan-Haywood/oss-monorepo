@@ -1129,8 +1129,20 @@ nothing to copy. No customers yet. Paid plans are dark
   90 days after the earlier of completion or termination of the project, a `completion` rule with
   no notice of completion: `nocDays` is now optional, and the panel asks for completion only).
   Excerpts in `ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-ky-dc.md`. Next, if
-  contractors there ask: Indiana, Oklahoma, Louisiana, New Mexico, Illinois, Pennsylvania, New
-  Jersey, Massachusetts, Tennessee and Wisconsin, each from statute text.
+  contractors there ask: Indiana, Oklahoma, Louisiana, New Mexico, Illinois, New Jersey,
+  Massachusetts, Tennessee and Wisconsin, each from statute text.
+
+  Pennsylvania 2026-11-29 (lien-deadline-pennsylvania), thirty-two states and DC in all, in this app
+  and the free calculator together: the Mechanics' Lien Law of 1963 § 502(a) (49 P.S. § 1502), the
+  claim filed with the prothonotary 6 months after the completion of the claimant's work, notice of
+  the filing served on the owner within 1 month; the sub's formal notice of intention at least 30
+  days before filing (§ 501(b.1)), the searchable-project Notice of Furnishing (§ 501.3(b)), the
+  $500 floor and the paid-in-full home exception (§ 301) in the notes, the notice dated in the
+  calculator. Read from the act's text on palegis.us (the `view-statute?...&iFrame=true` URL serves
+  the whole act as text; the plain page is a shell). Excerpts in
+  `ventures/mechanics-lien-deadline-calculator/sources/2026-11-29-pennsylvania.md`. Tried and not
+  served to the session that day: Wisconsin, West Virginia, Connecticut, Illinois, Massachusetts and
+  New Hampshire (connection reset, 503 or empty reply), Oklahoma (bot check).
 - Notices of claim: Texas, part 3, retainage (2026-11-27, Crew and up;
   texas-notices-of-claim-part-3-retainage). Under the Texas log, "Retainage (§ 53.057)" saves the day
   this company's contract was completed, terminated or abandoned and the day the original contract

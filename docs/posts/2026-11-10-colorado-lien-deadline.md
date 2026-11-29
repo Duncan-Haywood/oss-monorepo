@@ -1,12 +1,28 @@
 ---
-title: "Mechanics lien deadlines in thirty-one states and DC, now with Kentucky and the District of Columbia"
-seo_title: "Mechanics lien deadlines by state: 31 states and DC, statute for each"
+title: "Mechanics lien deadlines in thirty-two states and DC, now with Pennsylvania"
+seo_title: "Mechanics lien deadlines by state: 32 states and DC, statute for each"
 date: 2026-11-10
 tags: [construction, subcontractors, mechanics-lien, lien-waivers, pay-app-guides, payapps, for-customers]
-description: "Lien filing deadlines for subcontractors in 31 states and DC, with the statute for each, in a free calculator and on every job in PayApps."
+description: "Lien filing deadlines for subcontractors in 32 states and DC, with the statute for each, in a free calculator and on every job in PayApps."
 ---
 
-The free [mechanics lien deadline calculator](https://marisstella.app/mechanics-lien-deadline-calculator/) takes your first and last day on a job and shows the two dates that keep a lien alive: the early notice and the lien filing. It covers thirty-one states and the District of Columbia.
+The free [mechanics lien deadline calculator](https://marisstella.app/mechanics-lien-deadline-calculator/) takes your first and last day on a job and shows the two dates that keep a lien alive: the early notice and the lien filing. It covers thirty-two states and the District of Columbia.
+
+## Pennsylvania (added 2026-11-29)
+
+Pennsylvania's Mechanics' Lien Law of 1963 is an unconsolidated act, served whole, as amended, on the General Assembly's own site (palegis.us). It is now in PayApps and the free calculator, held equal by the same parity test; the quoted sentences are in the fourth [sources file](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/ventures/mechanics-lien-deadline-calculator/sources/2026-11-29-pennsylvania.md).
+
+| State | Lien deadline, for a sub or supplier | Statute |
+|---|---|---|
+| Pennsylvania | File the claim with the prothonotary within 6 months after the completion of your work, then serve the owner written notice of the filing within 1 month and file the affidavit of service within 20 days after serving. A subcontractor first gives the owner a formal written notice of intention to file at least 30 days before filing | Mechanics' Lien Law of 1963 §§ 501(b.1), 502(a) (49 P.S. §§ 1501, 1502) |
+
+Three traps:
+
+- **The real deadline is 30 days earlier.** Six months looks generous, but a sub's claim is valid only if the formal notice of intention reached the owner at least 30 days before the claim was filed. Wait until month six to send it and the claim can no longer be timely. The calculator dates the notice 30 days before the filing deadline; PayApps names it next to the deadline.
+- **On a home, the owner paying in full ends your lien.** On the owner's own residence of one or two units, or a single townhouse, a subcontractor has no lien once the owner has paid the contractor the full contract price (§ 301(b)). File early on residential work, not on the last day.
+- **An owner or contractor can shorten the clock.** Once your work is complete, either can file a rule requiring you to file your claim within 30 days after notice of it or be barred (§ 506(a)). Neither tool can know of one, so watch for it.
+
+Wisconsin, West Virginia, Connecticut, Illinois, Massachusetts and New Hampshire were tried the same day, but their code sites did not answer the session, and Oklahoma's sits behind a bot check; they stay out rather than be guessed.
 
 ## Kentucky and the District of Columbia (added 2026-11-28)
 

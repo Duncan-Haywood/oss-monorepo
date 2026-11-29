@@ -229,6 +229,23 @@ describe("lienDeadline: Kentucky and the District of Columbia (read 2026-11-28)"
   });
 });
 
+describe("lienDeadline: Pennsylvania (read 2026-11-29)", () => {
+  // 2026-09-01 is a Tuesday; +6 months = 2027-03-01 (Mon). 2026-06-20 + 6 months = 2026-12-20 (Sun),
+  // so the act-by date is Fri 2026-12-18.
+  it("the claim 6 months after the last day, the same on a home, with the 30-day notice in the notes", () => {
+    const d = deadline({ state: "PA", lastFurnishedOn: "2026-09-01" });
+    expect(d.statutoryOn).toBe("2027-03-01");
+    expect(d.dueOn).toBe("2027-03-01");
+    expect(d.citation).toBe("Mechanics' Lien Law of 1963 § 502(a), 49 P.S. § 1502");
+    expect(d.notes.join(" ")).toMatch(/at least 30 days before the claim is filed/);
+    expect(d.notes.join(" ")).toMatch(/within one month after filing/);
+    expect(lienDateFields("PA")).toEqual({ completion: false, noticeOfCompletion: false });
+    const home = deadline({ state: "PA", lastFurnishedOn: "2026-06-20", residential: true });
+    expect(home.statutoryOn).toBe("2026-12-20");
+    expect(home.dueOn).toBe("2026-12-18");
+  });
+});
+
 describe("lienDeadline: the nine states added 2026-11-28 (statute text read that day)", () => {
   // 2026-09-01 is a Tuesday. +90 = 2026-11-30 (Mon), +120 = 2026-12-30 (Wed), +180 = 2027-02-28
   // (Sun, so the act-by date is Fri 2027-02-26), +3 months = 2026-12-01 (Tue).

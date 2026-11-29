@@ -682,6 +682,32 @@ STATE_RULES.DC = {
   lienExtra: "A subcontractor, supplier or laborer hired by the contractor with the owner has the contractor's rights (§ 40-303.01). The notice of intent may be recorded during construction or within 90 days after the earlier of completion or termination of the project, and a copy goes to the owner by certified mail within 5 business days of recording (§ 40-301.02(a)). There is no notice of completion to enter here.",
 };
 
+// Added 2026-11-29 (lien-deadline-pennsylvania), from the Mechanics' Lien Law
+// of 1963 (Act 497) as served by the General Assembly's own site that day;
+// excerpts in sources/2026-11-29-pennsylvania.md:
+//   - § 502(a): every claimant files the claim with the prothonotary within six
+//     months after the completion of its work, and serves notice of the filing
+//     on the owner within one month after filing.
+//   - § 501(b.1): a subcontractor's claim is valid only if a formal written
+//     notice of intention to file was given to the owner at least 30 days
+//     before the claim is filed.
+//   - § 301(b): no subcontractor lien on a one- or two-unit (or single
+//     townhouse) residence of the owner once the owner paid the contractor the
+//     full contract price. Only a note: the clock itself is the same.
+STATE_RULES.PA = {
+  name: "Pennsylvania",
+  citation: "Mechanics' Lien Law of 1963 §§ 501(b.1), 502(a), 49 P.S. §§ 1501, 1502",
+  sources: [
+    { label: "Mechanics' Lien Law of 1963, Act 497 (§§ 301, 501, 502), Pennsylvania General Assembly", url: "https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=HTM&SessYr=1963&ActNum=0497.&SessInd=0" },
+  ],
+  prelim: { type: "days_before_lien", days: 30 },
+  lien: { type: "months_after_last", months: 6 },
+  lienLabel: "file a claim with the prothonotary",
+  prelimLabel: "formal notice of intention to file a claim",
+  prelimExtra: "A subcontractor's claim is valid only if this written notice reached the owner at least 30 days before the claim is filed (§ 501(b.1)), so the date shown is 30 days before the lien deadline. It states who you are, who hired you, the amount, the work and the date you completed it, and goes by first class, registered or certified mail or by hand (§ 501(c), (d)). On a searchable project whose owner filed a Notice of Commencement in the State Construction Notices Directory, a subcontractor also files a Notice of Furnishing there within 45 days after first working or delivering to the site (§ 501.3(b)).",
+  lienExtra: "The claim is filed within six months after the completion of your work, and written notice of the filing is served on the owner within one month after filing, with an affidavit of service filed within 20 days after service (§ 502(a)). The claim must exceed $500 (§ 301(a)). On the owner's own residence of one or two units, or a single townhouse, a subcontractor has no lien once the owner has paid the contractor the full contract price (§ 301(b)), so file early on a home.",
+};
+
 export const PROJECT_TYPES = ["commercial", "residential"];
 // "first": you contract with the general (original) contractor.
 // "second": you contract with a subcontractor or a supplier (sub-sub or

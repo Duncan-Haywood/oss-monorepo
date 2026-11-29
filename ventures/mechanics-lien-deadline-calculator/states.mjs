@@ -3,7 +3,7 @@
 // calculator shows, and the calculator itself fixed to that state.
 //
 // Why: people search "kentucky mechanics lien deadline", "how long to file a lien in ohio",
-// "maryland notice of intent to lien". The calculator (index.html) answers all thirty-two places
+// "maryland notice of intent to lien". The calculator (index.html) answers all thirty-three places
 // behind one dropdown, which a search engine reads as one page about lien deadlines in general; a
 // page per state can answer that search in full. Every date and sentence here comes from STATE_RULES
 // and lienDeadlines in calc.mjs, the same rules PayApps carries (payapps' lien-deadline-parity test
