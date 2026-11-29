@@ -234,7 +234,7 @@ test("BR-FR pages: one per rule code, English and French, the checker opened wit
 // What the BR-FR pages say fires, and what they say passes, on FNFE's own example invoice
 // (fixtures/fr-fnfe/uc1-en16931-ubl.xml) with one thing changed; the engine as above.
 test("BR-FR pages' claims hold on FNFE's example invoice under the official French rules", { skip: engine }, async () => {
-  const base = fs.readFileSync(new URL("../fixtures/fr-fnfe/uc1-en16931-ubl.xml", import.meta.url), "utf8").replace(/^﻿/, "");
+  const base = fs.readFileSync(new URL("../fixtures/fr-fnfe/uc1-en16931-ubl.xml", import.meta.url), "utf8").replace(/^\uFEFF/, "");
   const code = (id) => id.match(/^(BR-FR-(?:[A-Z]+-)?\d+)/)?.[1] || id;
   const fr = async (xml) => [...new Set((await runPlain(xml, { profile: "france" })).findings.filter((f) => f.source === "cius-fr-schematron").map((f) => code(f.rule)))].sort();
   const b2b = (x) => x.replace("<cbc:Note>#REG#", "<cbc:Note>#BAR#B2B</cbc:Note>\n<cbc:Note>#REG#");
