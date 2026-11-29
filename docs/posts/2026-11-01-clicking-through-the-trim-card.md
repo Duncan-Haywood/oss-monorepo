@@ -4,6 +4,7 @@ seo_title: "Clicking through the trim card"
 date: 2026-11-01
 tags: [wall-framing-takeoff, testing]
 description: Two trim fields in the wall framing tool were only checked by reading the page source. A Chromium click test now types into them and reads the result.
+folded_into: writing/trim-and-paint-takeoff-baseboard-casing-shoe-and-gallons-from-the-plan/
 ---
 
 The wall-framing-takeoff trim card gained shoe moulding and a scarf-overlap field on 2026-10-29, but the only test was a regex over `index.html` saying the field ids exist. That proves a box is on the page, not that typing in it changes the answer.
