@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-invoice validation errors explained: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="What 102 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
+<meta name="description" content="What 112 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-invoice validation errors explained: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="What 102 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
+<meta property="og:description" content="What 112 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do these rule ids come from?","acceptedAnswer":{"@type":"Answer","text":"From the official validation artefacts: the KoSIT XRechnung Schematron for BR-DE rules, the CEN/TC 434 EN 16931 validation artefacts for BR- rules, and OpenPeppol's BIS Billing 3 rules for PEPPOL- rules. Each page names the release and links it."}},{"@type":"Question","name":"Is a warning a rejection?","acceptedAnswer":{"@type":"Answer","text":"No. A rule with severity warning or information does not reject the invoice on its own in the official rule sets, but a receiving platform may be stricter. An error (fatal) rejects it."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>E-invoice validation errors, explained</h1>
-<p>102 validation rules that reject or flag e-invoices, each with what it means, the usual causes, how to fix it and a corrected XML snippet. Rule ids and messages come from the official rule sets cited on each page.</p>
+<p>112 validation rules that reject or flag e-invoices, each with what it means, the usual causes, how to fix it and a corrected XML snippet. Rule ids and messages come from the official rule sets cited on each page.</p>
 <nav class="langs" aria-label="Other languages"><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -107,6 +107,16 @@
 <li><a href="br-de-cvd-06-a.html"><strong>BR-DE-CVD-06-a</strong></a>: Line with a CVD vehicle category needs exactly one cva attribute</li>
 <li><a href="br-de-cvd-06-b.html"><strong>BR-DE-CVD-06-b</strong></a>: Line with a cva attribute needs exactly one CVD vehicle category</li>
 <li><a href="br-de-tmp-32.html"><strong>BR-DE-TMP-32</strong></a>: No delivery date or service period given</li>
+<li><a href="br-dex-01.html"><strong>BR-DEX-01</strong></a>: Attachment MIME code not allowed (XRechnung extension)</li>
+<li><a href="br-dex-09.html"><strong>BR-DEX-09</strong></a>: Amount due does not add up with third-party payments (extension)</li>
+<li><a href="br-dex-15.html"><strong>BR-DEX-15</strong></a>: CII file uses sub-invoice lines (XRechnung extension)</li>
+<li><a href="br-tmp-2.html"><strong>BR-TMP-2</strong></a>: External document location is not an absolute URL</li>
+<li><a href="br-tmp-3.html"><strong>BR-TMP-3</strong></a>: Gross and net price base quantity differ (CII)</li>
+<li><a href="br-tmp-4.html"><strong>BR-TMP-4</strong></a>: Supporting document has more than one description (CII)</li>
+<li><a href="br-tmp-5.html"><strong>BR-TMP-5</strong></a>: Several attachments in one supporting document (CII)</li>
+<li><a href="br-tmp-6.html"><strong>BR-TMP-6</strong></a>: UBL date is not written as YYYY-MM-DD</li>
+<li><a href="br-tmp-7.html"><strong>BR-TMP-7</strong></a>: CII date lacks format=&quot;102&quot; or is not YYYYMMDD</li>
+<li><a href="br-tmp-cvd-01.html"><strong>BR-TMP-CVD-01</strong></a>: Item classification scheme is not a UNTDID 7143 code (CVD)</li>
 </ul>
 </section>
 <section>

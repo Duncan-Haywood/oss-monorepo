@@ -81,7 +81,7 @@ export const DE = {
   "BR-TMP-7": "Datumsangaben in CII mit format=\"102\" als JJJJMMTT schreiben, also 20261015.",
 };
 
-/** The rule's own German page under rules/de/, when there is one (every BR-DE and CVD code has one). */
+/** The rule's own German page under rules/de/, when there is one (every BR-DE, CVD and BR-TMP code, and BR-DEX-01, -09 and -15). */
 export const rulePage = (code) => {
   const href = `rules/de/${code.toLowerCase()}.html`;
   return existsSync(new URL(`./${href}`, import.meta.url)) ? href : null;
@@ -219,7 +219,7 @@ ${list.map((r) => `<tr id="r-${r.code}"><td><strong>${rulePage(r.code) ? `<a hre
 <p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="leitweg-id-pruefen.html">Leitweg-ID prüfen</a> · <a href="gutschrift-e-rechnung.html">Gutschrift als E-Rechnung</a></p>
 <header>
 <h1>XRechnung-Fehler: welcher Fehler welchen Code auslöst</h1>
-<p class="lede">Lehnt der KoSIT-Validator oder die Rechnungseingangsplattform Ihre XRechnung ab, steht im Prüfbericht ein Code wie <code>BR-DE-15</code> und ein knapper Satz der KoSIT. Diese Seite geht den umgekehrten Weg: Wir haben ${c.total} typische Fehler einzeln in eine sonst gültige XRechnung eingebaut und notiert, welcher Code kommt. ${c.rejected} davon führten zur Ablehnung, ${c.warned} nur zu einer Warnung und ${c.info} zu einem bloßen Hinweis. Darunter stehen alle ${rows.length} Codes der XRechnung-Regeln mit einer Zeile, was zu tun ist; jeder BR-DE-Code führt zu seiner <a href="rules/de/">ausführlichen Erklärung</a> mit Ursachen und korrigiertem XML.</p>
+<p class="lede">Lehnt der KoSIT-Validator oder die Rechnungseingangsplattform Ihre XRechnung ab, steht im Prüfbericht ein Code wie <code>BR-DE-15</code> und ein knapper Satz der KoSIT. Diese Seite geht den umgekehrten Weg: Wir haben ${c.total} typische Fehler einzeln in eine sonst gültige XRechnung eingebaut und notiert, welcher Code kommt. ${c.rejected} davon führten zur Ablehnung, ${c.warned} nur zu einer Warnung und ${c.info} zu einem bloßen Hinweis. Darunter stehen alle ${rows.length} Codes der XRechnung-Regeln mit einer Zeile, was zu tun ist; jeder BR-DE-, CVD- und BR-TMP-Code sowie BR-DEX-01, -09 und -15 führt zu seiner <a href="rules/de/">ausführlichen Erklärung</a> mit Ursachen und korrigiertem XML.</p>
 <p><a class="cta" href="./?profil=xrechnung#drop">XRechnung kostenlos prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
 </header>
 <section id="messung">
