@@ -29,6 +29,9 @@ The stock bought for resale carries its receipts the same way (purchase receipts
 pallet receipt covers every item in it, or on an item bought on its own. The Inventory page counts the year's purchases
 that have a receipt behind their cost and lists the costliest that do not, and the year-end ZIP has them in
 `purchase-receipts/`, named by purchase date, vendor and amount (`services/books/purchase-receipts.ts`, migration 0019).
+A sourcing sheet with a "Receipt" column (each purchase's photo or PDF file name) brings its receipts in with it: the
+seller picks those files beside the sheet, and the import keeps each one on the lot its rows make or on the row's first
+item, a file shared by several purchases once (`services/importers/inventory-store.ts`, `receiptPlan`).
 "Fill from a receipt photo" on the "Add a lot" form reads a photo of the haul's receipt on the seller's own device and
 fills in the total, the date, where it was bought and a lot name, each shown with the receipt line it came from; the photo
 is then kept as the lot's receipt unless the seller unticks it. The OCR is Tesseract 5 in WebAssembly (tesseract.js,
