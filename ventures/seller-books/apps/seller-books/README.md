@@ -29,6 +29,17 @@ The stock bought for resale carries its receipts the same way (purchase receipts
 pallet receipt covers every item in it, or on an item bought on its own. The Inventory page counts the year's purchases
 that have a receipt behind their cost and lists the costliest that do not, and the year-end ZIP has them in
 `purchase-receipts/`, named by purchase date, vendor and amount (`services/books/purchase-receipts.ts`, migration 0019).
+"Fill from a receipt photo" on the "Add a lot" form reads a photo of the haul's receipt on the seller's own device and
+fills in the total, the date, where it was bought and a lot name, each shown with the receipt line it came from; the photo
+is then kept as the lot's receipt unless the seller unticks it. The OCR is Tesseract 5 in WebAssembly (tesseract.js,
+Apache-2.0, with the English `tessdata_best` model), served by the app under `<base>/ocr/` (`vite.config.ts`), so the
+photo is not uploaded to be read and no CDN is fetched; the first read loads about 7 MB. Page segmentation 6 (one block)
+keeps a label and its amount on one line: on the test photo, turned 2 degrees, modes 3 and 4 dropped the whole amount
+column (`src/client/lib/ocr.ts`). The reading is `src/shared/receipt-read.ts`: a total line (grand total, amount due,
+total; never subtotal, savings or item counts), else the card line, else the largest amount marked as a guess; the
+first date that is not a return-by date, in the future or over ten years old; the first line that reads as a name.
+Tests: `src/shared/receipt-read.test.ts`, `src/shared/receipt-ocr.test.ts` (the real engine on a made-up photo,
+`scripts/make-receipt-fixture.mjs`) and `test/e2e/21-receipt-photo.spec.ts` (in Chromium, nothing fetched off the host).
 Expenses can be typed in or read from a bank or card statement CSV, each line with a suggested category and
 the ones that are really inventory, marketplace fees or fuel left unticked with the reason; a merchant filed
 before starts with the seller's own latest category.

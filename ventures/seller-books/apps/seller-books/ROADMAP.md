@@ -18,6 +18,9 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   re-import. The "Add a lot" form takes lines pasted from a spreadsheet (tab-separated, a header row left
   out; `src/shared/lot-lines.ts`). Tests: `test/unit/inventory-sheet-lots.test.ts`,
   `src/shared/lot-lines.test.ts`, `test/worker/inventory-import.test.ts`.
+- Receipt photo into a lot (2026-11-29, receipt-photo-ocr): "Fill from a receipt photo" on the "Add a lot" form reads
+  the photo in the browser (Tesseract WebAssembly served under `<base>/ocr/`), fills the total, date, store and lot name
+  with the lines they came from, and keeps the photo as the lot's receipt (README, "purchase receipts").
 - Purchase receipts (2026-11-28, purchase-receipts): receipts on a lot (covering its items) or a loose item, in D1
   with expense receipts' checks and one shared storage allowance (migration 0019); "Receipts for what you paid" on the
   Inventory page counts the year's purchases with and without one and names the costliest without; the year-end ZIP's
@@ -39,7 +42,9 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   different purchase dates (a haul bought over a weekend) read as one lot, if sellers ask
 - Lot split by value, part 3: a per-lot note when its split changed after one of its items sold in a year
   the seller has marked filed (`filed-inventory`), if sellers ask
-- Purchase receipts, part 2: read a receipt photo's total and date (in the browser) to prefill a new lot, and attach a
-  receipt from the sourcing-sheet import's row, if sellers ask
+- Purchase receipts, part 3 (part 2, a receipt photo read in the browser into the "Add a lot" form and kept as the
+  lot's receipt, done 2026-11-29, receipt-photo-ocr): attach a receipt from the sourcing-sheet import's row; measure the
+  reading on real thrift, estate-sale and wholesale receipt photos (the only photo tested is made up) and on HEIC
+  files from desktop browsers, if sellers ask
 - Paid plans on: once the owner verifies Paddle, set the billing secrets and the site's launch switch
   (docs/BILLING.md) — owner step

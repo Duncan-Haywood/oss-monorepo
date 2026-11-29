@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { alias } from "../../aliases.ts";
+import { ocrAssets } from "../../vite.config.ts";
 import { E2E_AUTH_SECRET } from "./secret.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
@@ -17,6 +18,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    ocrAssets(),
     cloudflare({
       configPath: fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url)),
       persistState: { path: ".wrangler/e2e" },
