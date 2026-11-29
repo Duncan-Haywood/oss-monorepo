@@ -188,7 +188,7 @@ export const SOURCES = [
     url: "https://www.iso.org/standard/62085.html",
     publisher: "ISO",
     checked: "2026-11-26",
-    note: "Named for clause 7.1.5's number and heading only (monitoring and measuring resources); no text of the standard is quoted. apps/cmmc checked the clause headings against the standard's contents page on 26 Nov 2026 (its docs/SOURCES.md); iso.org returned 403 through this session's proxy on 29 Nov 2026.",
+    note: "Named for clause 7.1.5's number and heading only (monitoring and measuring resources); no text of the standard is quoted. apps/cmmc checked the clause headings against the standard's contents page on 26 Nov 2026 (its docs/SOURCES.md).",
   },
   {
     id: "nist-800-171r2",

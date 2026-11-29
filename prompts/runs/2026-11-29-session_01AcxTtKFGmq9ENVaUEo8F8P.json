@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "A source note said \"this session's proxy\" on a public page; venture-preflight's check_agent_text_on_pages caught it and I reworded it."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,7 +55,7 @@
     "docs/posts/2026-11-28-gauge-calibration-list-for-small-shops.md (extended with a template section, not a new post)"
   ],
   "goal": null,
-  "notes": "cmmc-site node tests 136 pass (LibreOffice recalc included); apps/cmmc vitest gauge-log-import + poam-template-import 6 pass; tsc 0 errors; biome clean; venture-preflight cmmc run in background (see PR).",
+  "notes": "cmmc-site node tests 136 pass (LibreOffice recalc included); apps/cmmc vitest gauge-log-import + poam-template-import 6 pass; tsc 0 errors; biome clean; venture-preflight cmmc failed once on an agent phrase, fixed, rerun.",
   "corrections": [],
   "redteam": null,
   "usage": {
