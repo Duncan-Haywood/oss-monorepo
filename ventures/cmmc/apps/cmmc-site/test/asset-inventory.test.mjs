@@ -119,6 +119,8 @@ const L = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.label]));
 const ok = { diagram: "Yes", reviewedOn: d(-10) };
 const a = (name, category, extra = {}) => ({ name, category, ...ok, ...extra });
 
+const soffice = spawnSync("soffice", ["--version"], { stdio: "ignore" }).status === 0;
+
 // [row, want check]
 const CASES = [
   [a("A CUI PC", L.cui), CHECK_TEXT.complete],
@@ -144,11 +146,9 @@ const CASES = [
   ],
 ];
 
-test("LibreOffice recalculates each row's check and the Summary", (t) => {
-  if (spawnSync("soffice", ["--version"], { stdio: "ignore" }).status !== 0) {
-    t.skip("no soffice");
-    return;
-  }
+test("LibreOffice recalculates each row's check and the Summary", {
+  skip: !soffice && "soffice not installed",
+}, () => {
   const dir = mkdtempSync(join(tmpdir(), "cmmc-asset-lo-"));
   try {
     const cases = {
@@ -250,11 +250,9 @@ test("LibreOffice recalculates each row's check and the Summary", (t) => {
   }
 });
 
-test("Summary verdict names a missing CUI asset before anything else", (t) => {
-  if (spawnSync("soffice", ["--version"], { stdio: "ignore" }).status !== 0) {
-    t.skip("no soffice");
-    return;
-  }
+test("Summary verdict names a missing CUI asset before anything else", {
+  skip: !soffice && "soffice not installed",
+}, () => {
   const dir = mkdtempSync(join(tmpdir(), "cmmc-asset-lo2-"));
   try {
     const f = join(dir, "nocui.xlsx");
