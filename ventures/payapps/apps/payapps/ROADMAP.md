@@ -3523,9 +3523,17 @@ nothing to copy. No customers yet. Paid plans are dark
   the reminder, done 2026-11-27): files per record (the mail log or USPS tracking printout
   § 713.18(2)(c) says to keep), the company's tier so the contractor's copy joins the reminder, and
   § 713.18(3)'s returned-mail rule, if contractors use the log
-- Texas notices of claim, part 7 (part 6, the § 53.052(b) affidavit for unpaid work filed, done
-  2026-11-29, tx-lien-affidavit-filed): the lien affidavit itself drafted from the job (§ 53.054's
-  contents, with the notices' dates and methods from the log), if contractors use the log
+- Texas notices of claim, part 8 (part 7, the § 53.054 lien affidavit itself drafted from the job,
+  done 2026-11-29, tx-lien-affidavit-draft: "Draft the affidavit" in the "Lien affidavit for unpaid
+  work" box fills the company, the unpaid amount on sent pay apps, the owner, the GC as employer and
+  original contractor, the unpaid months (item 3) and each notice of claim logged as sent to the owner
+  with its date and method (item 8); the county and the legal description are typed; an original
+  contractor leaves items 3 and 8 off; a homestead prints § 53.254(f)'s notice first; each heading is
+  § 53.054(a)'s phrase, checked against `packages/lien-waivers/sources/tx-53-054.txt`; routes
+  `GET/POST .../notices/tx/lien-affidavit(.pdf)`, tests `test/worker/tx-lien-affidavit.test.ts`,
+  `test/unit/tx-lien-affidavit.test.tsx`, `packages/lien-waivers/test/tx-affidavit.test.ts`): the
+  same draft for the retainage affidavit (§ 53.052(d)), and the filed affidavit's copies sent from the
+  app, if contractors use the draft
 - RFIs, part 4: (part 3, the RFI's answer and files on the change order request and in its packet,
   done 2026-11-28, rfi-answer-on-change-order) an RFI's daily report or photos from the same day
   offered as change order backup, if people ask

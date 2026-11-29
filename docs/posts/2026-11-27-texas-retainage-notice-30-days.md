@@ -1,9 +1,9 @@
 ---
-title: "Texas retainage notice for subcontractors: the 30 days, the lien affidavit, its 5-day copies and the suit"
+title: "Texas retainage notice for subcontractors: the 30 days, what the lien affidavit must say, and the copies"
 seo_title: "Texas notice of claim for unpaid retainage: 30-day deadline, § 53.057"
 date: 2026-11-27
 tags: [payapps, for-customers, construction, subcontractors, retainage, texas, lien-notices]
-description: "Texas retainage under Tex. Prop. Code ch. 53: the 30-day notice, the § 53.052(d) affidavit, its 5-day § 53.055 copies and the § 53.158 suit, with dates."
+description: "Texas retainage, Tex. Prop. Code ch. 53: the 30-day notice, the lien affidavit and the eight items § 53.054 requires, the 5-day copies and the suit."
 ---
 
 On a private Texas job, a subcontractor's monthly notices of claim protect the money billed each
@@ -83,6 +83,41 @@ affidavit as required by Section 53.055."
 | May 2027 | Sun 15 Aug 2027 | Mon 16 Aug 2027 |
 | September 2027 | Wed 15 Dec 2027 | Wed 15 Dec 2027 |
 
+## What the affidavit must say
+
+The statute gives no form for the affidavit. Section 53.054(a) says it "must be signed by the
+person claiming the lien or by another person on the claimant's behalf and must contain
+substantially" eight things:
+
+1. "a sworn statement of the amount of the claim";
+2. "the name and last known address of the owner or reputed owner";
+3. "a general statement of the kind of work done and materials furnished by the claimant and, for a
+   claimant other than an original contractor, a statement of each month in which the work was done
+   and materials furnished for which payment is requested";
+4. "the name and last known address of the person by whom the claimant was employed or to whom the
+   claimant furnished the materials or labor";
+5. "the name and last known address of the original contractor";
+6. "a description, legally sufficient for identification, of the property sought to be charged with
+   the lien";
+7. "the claimant's name, mailing address, and, if different, physical address"; and
+8. "for a claimant other than an original contractor, a statement identifying the date each notice
+   of the claim was sent to the owner and the method by which the notice was sent."
+
+Items 3 and 8 are where a subcontractor's paperwork shows. The months are the months of unpaid work,
+and the notices are the monthly and retainage notices you already sent, each with its date and
+method. If those notices were never logged, this is the day someone goes looking for certified mail
+receipts. Item 6 is the other trap: a street address may not be "legally sufficient for
+identification". The lot, block and subdivision from the deed or the appraisal district record is
+the safer description.
+
+The statute also says what the affidavit does not need. It "is not required to set forth individual
+items of work done or material furnished or specially fabricated" (§ 53.054(c)), and you "may attach
+to the affidavit a copy of any applicable written agreement or contract and a copy of each notice
+sent to the owner" (§ 53.054(b)). On a homestead, § 53.254(f) requires this line at the top of the
+page, "in a size equal to at least 10-point boldface": "NOTICE: THIS IS NOT A LIEN. THIS IS ONLY AN
+AFFIDAVIT CLAIMING A LIEN." A homestead lien has other conditions too, starting with a written
+contract signed before the work began, so talk to a lawyer before you file one.
+
 ## After you file: five days for the copies, a year to sue
 
 Filing the affidavit starts two more clocks. Section 53.055(a): "A person who files an affidavit
@@ -136,6 +171,17 @@ you record each copy in the same log as the notices, to the owner and to the GC,
 late. The cash page and the weekly email name whoever still needs a copy, and in the last 60 days
 before the one-year date they name the suit. A filing after the § 53.052(d) date is marked late on
 the job.
+
+Update, 2026-11-29: PayApps now drafts the affidavit itself. In the "Lien affidavit for unpaid
+work" box on a Texas job, "Draft the affidavit" fills in your company, what the job's sent pay apps
+leave unpaid, the owner, the GC, every month of unpaid work and every notice of claim logged as sent
+to the owner, one line each with its date, method and tracking number. You type the county and the
+legal description, check every line, and print a PDF to sign before a notary. Each numbered heading
+is the statute's own phrase. The title, the sworn sentences and the notary block are our wording,
+because the statute prescribes none. If you contracted with the owner directly, one tick leaves off
+the months and the notices, which only a subcontractor or supplier lists. Another tick adds the
+homestead notice at the top. Printing saves nothing. After filing, you save the filing day in the
+same box, and the copies and the suit date follow as above.
 
 PayApps does not decide whether the statute applies to your job (a public job, a pre-2022 contract,
 or a subcontract with its own terms changes things). It works out the dates from what you enter and
