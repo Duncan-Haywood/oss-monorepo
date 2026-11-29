@@ -358,6 +358,28 @@ def test_record_verdict_refuses_a_regex_that_matches_nothing(tmp_path, capsys):
     assert (rec["file"], rec["verdict"], rec["by"]) == ("a.md", "fixed", "#2") and rec["at"].endswith("Z")
 
 
+def test_record_verdict_widens_to_the_whole_cluster_and_refuses_a_sprawling_regex(tmp_path, capsys):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    write(runs, "r1.json", "2026-11-10", [{"file": "a.md", "issue": "the done list is very long to scan"}])
+    write(runs, "r2.json", "2026-11-11", [{"file": "a.md", "issue": "scan of the done list very long, takes ages"}])
+    write(runs, "r3.json", "2026-11-11", [{"file": "a.md", "issue": "proxy refused the archive host outright"}])
+    v = tmp_path / "v.json"
+    args = ["--runs", str(runs), "--verdicts", str(v), "--record-verdict", "a.md", "--verdict", "fixed", "--by", "#3"]
+    assert fr.main(args + ["--match", "to scan$"]) == 0
+    assert "1 cluster(s)" in capsys.readouterr().out
+    rx = fr.load_verdicts(v)[0]["re"]
+    assert rx.search("scan of the done list very long, takes ages")  # the sibling report, not caught by the regex
+    assert not rx.search("proxy refused the archive host outright")  # another cluster is left alone
+    topics = ["router draw", "pytest missing", "proxy blocks irs", "shallow clone", "stale ledger",
+              "lint step", "wait tool"]
+    for k, t in enumerate(topics):
+        write(runs, f"s{k}.json", "2026-11-12", [{"file": "a.md", "issue": f"zz {t}"}])
+    v.unlink()
+    assert fr.main(args + ["--match", "zz"]) == 2 and not v.exists()
+    assert "narrow it" in capsys.readouterr().err
+
+
 def test_real_verdicts_file_is_well_formed_and_each_matches_a_report():
     raw = json.loads(fr.VERDICTS.read_text())
     loaded = fr.load_verdicts()
