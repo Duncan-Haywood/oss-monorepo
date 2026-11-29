@@ -109,7 +109,8 @@ export function estimate(jobs, { gcPays = false, rate = PROCORE_PAY.rate, cap = 
 
 /** "$1,234.50" */
 export function usd(x) {
-  return `$${x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const text = `$${Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return x < 0 && /[1-9]/.test(text) ? `-${text}` : text;
 }
 
 /** One CSV cell, with spreadsheet formula injection defused (a leading =, +, -, @, tab or CR). */
