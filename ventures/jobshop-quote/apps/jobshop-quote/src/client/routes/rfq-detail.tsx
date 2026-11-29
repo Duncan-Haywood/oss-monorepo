@@ -24,6 +24,7 @@ import { revisionMatchesForPrefill } from "@shared/repeat-parts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { ControlledData } from "../components/controlled-data";
 import { ToleranceCheck } from "../components/tolerance-check";
 import {
   Badge,
@@ -173,6 +174,7 @@ export function RfqDetailPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-4">
           <Customer orgId={orgId} rfq={r} editable={editable} onSaved={setData} />
+          <ControlledData orgId={orgId} rfq={r} editable={editable} onSaved={setData} />
           {(r.extractionWarnings.length > 0 || r.missingInfo.length > 0) && (
             <Card title="Check before quoting">
               {r.extractionWarnings.map((w) => (

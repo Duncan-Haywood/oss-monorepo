@@ -17,16 +17,6 @@ import { browserOcr } from "../lib/ocr";
 import { ErrorText } from "./error";
 import { MoneyInput } from "./money-input";
 
-/** The form as typed: the save takes a copy of it, never this render's closure. */
-type OpeningForm = {
-  appNumber: string;
-  periodTo: string;
-  previousCertificatesCents: number;
-  retainageHeldCents: number | null;
-  completed: Record<string, number>;
-  released: Record<string, number>;
-};
-
 export function OpeningBalance(props: {
   project: ProjectDetailDto;
   path: string;
@@ -35,7 +25,7 @@ export function OpeningBalance(props: {
   const { project: p, path, onSaved } = props;
   const locked = p.payApps.length > 0;
   const [open, setOpen] = useState(p.opening !== null);
-  const [form, setForm] = useState<OpeningForm>(() => ({
+  const [form, setForm] = useState(() => ({
     appNumber: String(p.opening?.appNumber ?? ""),
     periodTo: p.opening?.periodTo ?? "",
     previousCertificatesCents: p.opening?.previousCertificatesCents ?? 0,
@@ -49,12 +39,12 @@ export function OpeningBalance(props: {
   );
   /** Released before the move on a line; 0 while the column is hidden, so a hidden figure is never saved. */
   const released = (id: string) => (showReleased ? (form.released[id] ?? 0) : 0);
-  // The form goes in as the mutation's variables rather than being read from this render's closure:
-  // useMutation takes a new mutationFn only in an effect after the render, so a save clicked between
-  // a fill and that effect validated the form as it was before the fill ("Enter the number of the
-  // last application" over a filled-in 4; CI, 2026-11-29).
+  // The form goes in as the mutation's variables, read when Save is pressed. A closure over `form` would
+  // be the last render's: useMutation takes a new mutationFn only in an effect, so a Save pressed right
+  // after a sheet filled the form could send (or reject) the figures from before the fill.
+  type SaveInput = { form: typeof form; showReleased: boolean; lines: typeof p.sovLines };
   const save = useMutation({
-    mutationFn: ({ form, showReleased }: { form: OpeningForm; showReleased: boolean }) => {
+    mutationFn: ({ form, showReleased, lines }: SaveInput) => {
       const released = (id: string) => (showReleased ? (form.released[id] ?? 0) : 0);
       const appNumber = Number(form.appNumber);
       if (!Number.isInteger(appNumber) || appNumber < 1)
@@ -68,7 +58,7 @@ export function OpeningBalance(props: {
           periodTo: form.periodTo,
           previousCertificatesCents: form.previousCertificatesCents,
           retainageHeldCents: form.retainageHeldCents,
-          lines: p.sovLines
+          lines: lines
             .filter((l) => (form.completed[l.id] ?? 0) > 0 || released(l.id) > 0)
             .map((l) => ({
               sovLineId: l.id,
@@ -223,7 +213,7 @@ export function OpeningBalance(props: {
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate({ form, showReleased });
+          save.mutate({ form, showReleased, lines: p.sovLines });
         }}
       >
         <div className="grid gap-3 sm:grid-cols-4">

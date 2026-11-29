@@ -28,13 +28,17 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets put the red payapps deploy first, which was right; finding the failing test meant pulling a 159k-char job log through the MCP and grepping it, since get_job_logs tail_lines cut off before the FAIL line."
+    },
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "A red deploy draws every concurrent ventures run to the same fix (deploy_health / roadmap_claim --bets put it first). slug_dupe found nothing at the check, but #20437 landed the same slug about 15 minutes later. A claim branch for 'fix red deploy <app>' (like security_next --claim) would stop the duplicate."
     }
   ],
   "deviations": [
@@ -49,7 +53,7 @@
     "docs/reports/2026-11-29-usemutation-stale-closure.md"
   ],
   "goal": null,
-  "notes": "Security queue empty (exit 3), ideas inbox empty. The payapps deploy was red on opening-balance.test.tsx. The CI dump showed a validation error over a filled form: useMutation's mutationFn closure was stale after the async sheet fill. Fixed by passing the form as mutate variables. Local: biome ci clean, typecheck clean, test:unit 183 files / 1844 passed / 4 skipped.",
+  "notes": "Security queue empty (exit 3), ideas inbox empty. The payapps deploy was red on opening-balance.test.tsx. The CI dump showed a validation error over a filled form: useMutation's mutationFn closure was stale after the async sheet fill. Fixed by passing the form as mutate variables. Local: biome ci clean, typecheck clean, test:unit 183 files / 1844 passed / 4 skipped. Before merge, main had PR #20437 from a parallel session with the same fix and slug (opened in the minutes between my slug_dupe check and my PR). Took main's code in the merge; this PR lands only the agent doc and this record.",
   "corrections": [],
   "redteam": null,
   "usage": {

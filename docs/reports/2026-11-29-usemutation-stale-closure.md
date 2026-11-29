@@ -18,9 +18,10 @@ render commits but before its passive effect runs (likely on a loaded CI
 runner), `mutate()` calls the previous render's `mutationFn`, which closes over
 the form as it was before the fill.
 
-**Fix.** `OpeningBalance` now passes the form as the mutation's variables:
-`save.mutate({ form, showReleased })`. The `mutationFn` reads only what it is
-handed.
+**Fix.** `OpeningBalance` now passes the form as the mutation's variables
+(`save.mutate({ form, showReleased, lines })`), so `mutationFn` reads only what
+it is handed. PR #20437 landed it; PR #20438 reached the same fix in parallel
+and kept only this note.
 
 **For the next run.** The same "mutationFn reads component state" pattern is in
 most of payapps' 63 components that call `useMutation`. It is harmless when a
