@@ -23,9 +23,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
+import { KeptDraftNote, QueuedNote, useDeviceDraft } from "../components/device-draft";
 import { ErrorText } from "../components/error";
 import { SignaturePad } from "../components/signature-pad";
 import { api, projectPath } from "../lib/api";
+import { nextTicketNumber, useOutbox } from "../lib/outbox";
 import { RateSheetPanel } from "./tm-rate-sheet";
 
 interface LaborForm {
@@ -96,6 +98,33 @@ export const emptyTmForm = (
 });
 
 const moneyText = (c: number | null) => (c === null ? "" : centsToDecimal(c));
+
+const lines = (v: unknown, keys: string[]) =>
+  Array.isArray(v) &&
+  v.every((l) => !!l && typeof l === "object" && keys.every((k) => typeof l[k] === "string"));
+
+/** A ticket form read back from this device's storage (lib/outbox.ts). */
+export function isTmForm(v: unknown): v is TmForm {
+  const f = v as Record<string, unknown> | null;
+  return (
+    !!f &&
+    [
+      "number",
+      "workDate",
+      "description",
+      "location",
+      "directedBy",
+      "reference",
+      "laborMarkup",
+      "materialMarkup",
+      "equipmentMarkup",
+      "notes",
+    ].every((k) => typeof f[k] === "string") &&
+    lines(f.labor, ["trade", "workers", "hoursEach", "rate"]) &&
+    lines(f.material, ["description", "quantity", "unit", "unitCost"]) &&
+    lines(f.equipment, ["description", "hours", "rate"])
+  );
+}
 
 export const tmFormOf = (t: TmTicketDto): TmForm => ({
   number: String(t.number),
@@ -918,14 +947,26 @@ export function TmTicketsPage() {
   const refresh = () => qc.invalidateQueries({ queryKey: key });
   const today = new Date().toISOString().slice(0, 10);
 
+  const draft = useDeviceDraft("tm-ticket", orgId, projectId, form, isTmForm);
+  const outbox = useOutbox();
+  const [queued, setQueued] = useState(false);
   const add = useMutation({
-    mutationFn: (f: TmForm) =>
-      api<TmTicketDto>(base, {
-        method: "POST",
-        body: tmTicketBody(f, q.data?.latestDate ?? f.workDate),
-      }),
+    mutationFn: (f: TmForm) => {
+      const body = tmTicketBody(f, q.data?.latestDate ?? f.workDate);
+      return draft.saveOrQueue(() => api<TmTicketDto>(base, { method: "POST", body }), {
+        path: base,
+        body,
+        label: `T&M ticket ${body.number}, ${f.workDate}`,
+        form: f,
+      });
+    },
     onSuccess: async (t) => {
       setForm(null);
+      if (t === "queued") {
+        setQueued(true);
+        return;
+      }
+      setQueued(false);
       setOpen(t.id);
       await refresh();
     },
@@ -1047,19 +1088,37 @@ export function TmTicketsPage() {
         onSaved={refresh}
       />
 
-      {d.canEdit && !form && (
+      {queued && <QueuedNote what="the ticket" />}
+
+      {d.canEdit && !form && draft.kept && (
+        <KeptDraftNote
+          what={`T&M ticket ${draft.kept.form.number}`}
+          kept={draft.kept}
+          onContinue={(f) => {
+            setQueued(false);
+            setForm(f);
+          }}
+          onDiscard={() => {
+            draft.clear();
+            setQueued(false);
+          }}
+        />
+      )}
+
+      {d.canEdit && !form && !draft.kept && (
         <button
           type="button"
           className="btn"
-          onClick={() =>
+          onClick={() => {
+            setQueued(false);
             setForm(
               emptyTmForm(
-                d.nextNumber,
+                nextTicketNumber(outbox, base, d.nextNumber),
                 today,
                 d.rateSheet || latest ? startingMarkups(d.rateSheet, latest) : undefined,
               ),
-            )
-          }
+            );
+          }}
         >
           New T&amp;M ticket
         </button>
@@ -1086,7 +1145,14 @@ export function TmTicketsPage() {
               <button type="submit" className="btn" disabled={add.isPending}>
                 Save ticket
               </button>
-              <button type="button" className="btn-secondary" onClick={() => setForm(null)}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  draft.clear();
+                  setForm(null);
+                }}
+              >
                 Cancel
               </button>
             </div>

@@ -3278,8 +3278,32 @@ nothing to copy. No customers yet. Paid plans are dark
   offline fallback). Checked by hand in Chromium against `pnpm preview`: the worker controls the page,
   58 entries cached, none under `/api/`, and an offline reload shows the shell and the banner. Why:
   daily reports, T&M tickets and punch-list photos are filled in on the job site, often on a phone with
-  poor signal; an icon on the home screen is how a field app gets opened at all. Next (part 2): drafts
-  of a daily report or T&M ticket kept on the device while offline and sent when the signal returns.
+  poor signal; an icon on the home screen is how a field app gets opened at all. Part 2 is the next
+  entry.
+- Installable app, part 2 (2026-11-29, every plan, payapps-offline-drafts): a new daily report or
+  T&M ticket is kept on the device while it is typed, and one saved with no signal waits in a device
+  outbox and goes to the server by itself when the connection is back (`src/client/lib/outbox.ts`,
+  `components/device-draft.tsx`, `components/outbox-panel.tsx`). The draft is saved to local storage
+  on every change, under the signed-in user, company and job, and offered back ("Continue it" or
+  "Discard") when the page is opened again; Save and Cancel clear it. Save checks the form with the
+  same rules as online first, then, when the browser is offline or the request never reaches the
+  server (fetch's TypeError, not a server answer), queues the exact request body. A strip under the
+  offline banner on every page lists what waits and sends it when the app opens, when the browser
+  reports the connection back, when the app returns to the front and every 30 s, one send at a time,
+  oldest first, only for the user who wrote it. A 401, 408, 429 or 5xx stops the run and waits; any
+  other refusal (a report already there for that day, a ticket number taken meanwhile) stays listed
+  with the server's message and "Edit" (the form goes back as the page's draft), "Try again" or
+  "Discard"; nothing is dropped without the user's say. A replay whose first try did land answers
+  the same 409 (one report per day, one number per ticket), never a duplicate. A new ticket's number
+  starts past any ticket already waiting for that job. Sign-out asks first when anything waits, then
+  clears the drafts and the outbox; `/api/me` failing for lack of signal no longer reads as signed
+  out (it throws, so the last answer is kept). Tests: `src/client/lib/outbox.test.ts` (order,
+  refusal, lost connection, transient answers, one flush at a time, Edit, ticket numbers, drafts,
+  sign-out) and `test/unit/offline-daily-report.test.tsx` (a save with no network queued, a draft
+  surviving the page, the strip sending and showing a 409). Left out, next if contractors ask: pages
+  opened for the first time offline (the service worker still caches no company data, so a job page
+  needs one load with signal), photos taken offline (they need the saved report's id), and edits to
+  an existing report offline.
 
 ## Must do before a public launch
 

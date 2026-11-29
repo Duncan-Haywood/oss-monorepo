@@ -4,16 +4,26 @@ import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { ApiError, api } from "../lib/api";
 import { launchNotice } from "../lib/launch-notice";
+import {
+  clearDeviceWork,
+  browserStore as deviceStore,
+  isNetworkFailure,
+  readOutbox,
+} from "../lib/outbox";
 import { promptInstall, useInstallPrompt, useOnline } from "../lib/pwa";
 import { browserStore, clearSignupSource, pendingSignupSource } from "../lib/signup-source";
 import { AcceptLegal, LegalLinks } from "../pages/legal";
+import { OutboxPanel } from "./outbox-panel";
 
 export const meQuery = {
   queryKey: ["me"],
   queryFn: async () => {
     try {
       return await api<MeDto>("/api/me");
-    } catch {
+    } catch (e) {
+      // A request that never reached the server (no signal on site) is not a sign-out: throwing
+      // keeps the last answer, so the app, its drafts and the outbox stay with the same user.
+      if (isNetworkFailure(e)) throw e;
       return null;
     }
   },
@@ -56,7 +66,17 @@ export function Layout() {
     );
   }, [signedInId]);
   const signOut = async () => {
+    // Drafts and the outbox belong to whoever is signed in on this device; signing out forgets them.
+    const unsent = readOutbox(deviceStore()).filter((i) => i.userId === signedInId).length;
+    if (
+      unsent > 0 &&
+      !window.confirm(
+        `${unsent === 1 ? "1 item" : `${unsent} items`} kept on this device has not reached the server. Signing out deletes ${unsent === 1 ? "it" : "them"}. Sign out anyway?`,
+      )
+    )
+      return;
     await api("/api/auth/sign-out", { method: "POST", body: {} });
+    clearDeviceWork(deviceStore());
     await qc.invalidateQueries();
   };
   return (
@@ -66,10 +86,11 @@ export function Layout() {
       </div>
       {!online && (
         <div role="status" className="bg-slate-800 px-4 py-1 text-center text-xs text-white">
-          You are offline. Nothing loads or saves until the connection is back; your last saved work
-          is safe on the server.
+          You are offline. Pages do not load until the connection is back. A new daily report or
+          T&amp;M ticket saved now is kept on this device and sent when the signal returns.
         </div>
       )}
+      {signedInId && <OutboxPanel userId={signedInId} />}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/" className="shrink-0 text-lg font-bold">
