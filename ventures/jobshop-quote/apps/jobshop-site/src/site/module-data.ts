@@ -525,7 +525,7 @@ export const MODULES: readonly ModuleData[] = [
     shot: {
       key: "shopLoad",
       caption:
-        "Shop load for a made-up shop: each machine's hours a day, open hours and the day it is booked until, and the two won jobs with their due dates and the day their machine work is done. The dates follow the day the screenshot was taken.",
+        "Shop load for a made-up shop: each machine's hours a day, open hours and the day it is booked until, and the two won jobs (a bracket on the mill, turned fittings on the lathe) with their due dates and the day their machine work is done. The dates follow the day the screenshot was taken.",
     },
   },
   {
