@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-factuur foutmeldingen uitgelegd: Peppol BIS en EN 16931</title>
-<meta name="description" content="Wat 35 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
+<meta name="description" content="Wat 50 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,28 +11,35 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-factuur foutmeldingen uitgelegd: Peppol BIS en EN 16931">
-<meta property="og:description" content="Wat 35 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
+<meta property="og:description" content="Wat 50 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Waar komen deze regel-ID's vandaan?","acceptedAnswer":{"@type":"Answer","text":"Uit de officiële validatieartefacten: de EN 16931-validatieartefacten van CEN/TC 434 voor de BR-regels en de BIS Billing 3-regels van OpenPeppol voor de PEPPOL-regels. Elke pagina noemt de versie en linkt ernaar."}},{"@type":"Question","name":"Is een waarschuwing een weigering?","acceptedAnswer":{"@type":"Answer","text":"Nee. Een regel met ernst waarschuwing of informatie weigert de factuur in de officiële regelsets niet op zich, maar een ontvangend platform of accesspoint kan strenger zijn. Een fout (fatal) leidt tot weigering."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Foutmeldingen bij e-facturen, uitgelegd</h1>
-<p>35 validatieregels waarop e-facturen worden geweigerd of gemarkeerd, elk met wat de regel betekent, de gebruikelijke oorzaken, de oplossing en een gecorrigeerd XML-fragment. Regel-ID's en meldingen komen uit de officiële regelsets die op elke pagina worden genoemd. De Duitse XRechnung-regels (BR-DE) staan alleen in het Duits, Frans en Engels.</p>
+<p>50 validatieregels waarop e-facturen worden geweigerd of gemarkeerd, elk met wat de regel betekent, de gebruikelijke oorzaken, de oplossing en een gecorrigeerd XML-fragment. Regel-ID's en meldingen komen uit de officiële regelsets die op elke pagina worden genoemd. De Duitse XRechnung-regels (BR-DE) staan alleen in het Duits, Frans en Engels.</p>
 <nav class="langs" aria-label="Andere talen"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a></nav>
 </header>
 <section>
 <h2>Basisregels EN 16931 (alle e-facturen in de EU)</h2>
 <p class="note"><a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
 <ul class="rules">
+<li><a href="br-16.html"><strong>BR-16</strong></a>: De factuur heeft geen factuurregel</li>
 <li><a href="br-27.html"><strong>BR-27</strong></a>: Nettoprijs van het artikel is negatief</li>
 <li><a href="br-49.html"><strong>BR-49</strong></a>: Betaalinstructies zonder code voor het betaalmiddel</li>
+<li><a href="br-50.html"><strong>BR-50</strong></a>: Overschrijving opgegeven maar het rekeningnummer is leeg</li>
 <li><a href="br-61.html"><strong>BR-61</strong></a>: Overschrijving zonder rekening om op te betalen</li>
 <li><a href="br-62.html"><strong>BR-62</strong></a>: Elektronisch adres van de verkoper heeft geen schema-identificatie</li>
 <li><a href="br-63.html"><strong>BR-63</strong></a>: Elektronisch adres van de koper heeft geen schema-identificatie</li>
+<li><a href="br-ae-02.html"><strong>BR-AE-02</strong></a>: Verlegde regels zonder identificatie van verkoper en koper</li>
+<li><a href="br-ae-05.html"><strong>BR-AE-05</strong></a>: Een verlegde regel heeft een btw-tarief dat niet nul is</li>
 <li><a href="br-ae-10.html"><strong>BR-AE-10</strong></a>: Btw-uitsplitsing met verlegging heeft geen vrijstellingsreden</li>
+<li><a href="br-cl-01.html"><strong>BR-CL-01</strong></a>: De documenttypecode is geen factuur- of creditnotacode</li>
 <li><a href="br-cl-14.html"><strong>BR-CL-14</strong></a>: Landcode is geen ISO 3166-1-code</li>
 <li><a href="br-cl-23.html"><strong>BR-CL-23</strong></a>: Eenheid is geen code uit UN/ECE-aanbeveling 20/21</li>
+<li><a href="br-co-03.html"><strong>BR-CO-03</strong></a>: Zowel een btw-datum als een code voor die datum opgegeven</li>
+<li><a href="br-co-04.html"><strong>BR-CO-04</strong></a>: Een factuurregel heeft geen btw-categoriecode</li>
 <li><a href="br-co-09.html"><strong>BR-CO-09</strong></a>: Btw-nummer begint niet met een geldige landcode</li>
 <li><a href="br-co-10.html"><strong>BR-CO-10</strong></a>: Som van de nettoregelbedragen klopt niet met de factuurregels</li>
 <li><a href="br-co-13.html"><strong>BR-CO-13</strong></a>: Totaal zonder btw klopt niet met regels, kortingen en toeslagen</li>
@@ -40,10 +47,18 @@
 <li><a href="br-co-15.html"><strong>BR-CO-15</strong></a>: Totaal met btw is niet totaal zonder btw plus btw</li>
 <li><a href="br-co-16.html"><strong>BR-CO-16</strong></a>: Te betalen bedrag is niet totaal min vooruitbetaald plus afronding</li>
 <li><a href="br-co-17.html"><strong>BR-CO-17</strong></a>: Btw-bedrag in de uitsplitsing klopt niet met grondslag maal tarief</li>
+<li><a href="br-co-18.html"><strong>BR-CO-18</strong></a>: De factuur heeft geen btw-uitsplitsing</li>
+<li><a href="br-co-19.html"><strong>BR-CO-19</strong></a>: Een factuurperiode zonder begin- of einddatum</li>
 <li><a href="br-co-26.html"><strong>BR-CO-26</strong></a>: Verkoper heeft geen identificatie, registratienummer of btw-nummer</li>
 <li><a href="br-dec-23.html"><strong>BR-DEC-23</strong></a>: Nettoregelbedrag heeft meer dan twee decimalen</li>
+<li><a href="br-e-01.html"><strong>BR-E-01</strong></a>: Vrijgestelde regels vragen precies één btw-uitsplitsing E</li>
 <li><a href="br-e-10.html"><strong>BR-E-10</strong></a>: Btw-uitsplitsing met vrijstelling heeft geen vrijstellingsreden</li>
+<li><a href="br-ic-02.html"><strong>BR-IC-02</strong></a>: Intracommunautaire levering zonder beide btw-nummers</li>
+<li><a href="br-ic-11.html"><strong>BR-IC-11</strong></a>: Intracommunautaire levering zonder leveringsdatum of factuurperiode</li>
+<li><a href="br-ic-12.html"><strong>BR-IC-12</strong></a>: Intracommunautaire levering zonder land van levering</li>
 <li><a href="br-s-01.html"><strong>BR-S-01</strong></a>: Regels met normaal tarief maar geen btw-uitsplitsing voor categorie S</li>
+<li><a href="br-s-02.html"><strong>BR-S-02</strong></a>: Regels met normaal tarief maar geen btw- of belastingnummer van de verkoper</li>
+<li><a href="br-s-05.html"><strong>BR-S-05</strong></a>: Een regel met normaal tarief heeft een btw-tarief van nul</li>
 <li><a href="br-s-08.html"><strong>BR-S-08</strong></a>: Belastbaar bedrag bij normaal tarief klopt niet met de regels</li>
 <li><a href="br-s-09.html"><strong>BR-S-09</strong></a>: Btw-bedrag bij normaal tarief is niet belastbaar bedrag maal tarief</li>
 <li><a href="br-z-10.html"><strong>BR-Z-10</strong></a>: Btw-uitsplitsing met nultarief mag geen vrijstellingsreden hebben</li>
