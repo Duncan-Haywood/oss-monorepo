@@ -41,7 +41,7 @@
 // Its text still takes its place in the search, so no other row's balloon moves. Clicked balloons
 // are listed in `byClick`; a click off the page, or on a page the file does not have, is ignored.
 
-import { parseZone, zoneCell, zoneGrid, zoneReader } from "./drawing-zones";
+import { parseZone, type SavedGrids, sheetGrid, zoneCell, zoneReader } from "./drawing-zones";
 import { type CharacteristicDraft, draftCharacteristics } from "./fai-characteristics";
 import { latin1 } from "./pdf-pages";
 import { balanced, type PdfLayout, type PdfPage, readPdfLayout, type TextRun } from "./pdf-text";
@@ -217,6 +217,12 @@ export interface BalloonOptions {
    * is drawn there, found or not; a repeat takes the first spot clicked on any of its rows.
    */
   points?: Readonly<Record<string, BalloonPoint>>;
+  /**
+   * Zone grids saved with the sheet, by 0-based page, for pages whose border labels are not in the
+   * text layer (drawn as lines, read by OCR in the browser). Used for zones and zone-placed balloons
+   * only where the text gives no grid.
+   */
+  grids?: SavedGrids;
 }
 
 /**
@@ -234,7 +240,8 @@ export function placeBalloons(
   opts: BalloonOptions = {},
 ): BalloonResult {
   const lines = linesOf(layout.runs);
-  const zoneOf = zoneReader(layout);
+  const grids = opts.grids ?? {};
+  const zoneOf = zoneReader(layout, grids);
   // Used match starts per line, so two characteristics with the same text take different places.
   const used = new Map<number, Set<number>>();
   const placements: BalloonPlacement[] = [];
@@ -346,7 +353,7 @@ export function placeBalloons(
     const typed = m.rows.map((no) => locations[no]).find((l) => l && parseZone(l));
     const spot =
       typed && placements.length < MAX_BALLOONS
-        ? placeInZone(layout, m.label, typed, placements)
+        ? placeInZone(layout, m.label, typed, placements, grids)
         : null;
     if (!spot) {
       unplaced.push(m.label);
@@ -477,13 +484,14 @@ export function placeInZone(
   label: string,
   typed: string,
   others: BalloonPlacement[],
+  grids: SavedGrids = {},
 ): Omit<BalloonPlacement, "zone"> | null {
   const z = parseZone(typed);
   if (!z) return null;
   const pageIndex = pageOfZone(layout, z.sheet);
   if (pageIndex === null) return null;
   const page = layout.pages[pageIndex];
-  const grid = zoneGrid(layout, pageIndex);
+  const grid = sheetGrid(layout, pageIndex, grids);
   if (!page || !grid) return null;
   const cell = zoneCell(grid, z.letter, z.number);
   if (!cell) return null;

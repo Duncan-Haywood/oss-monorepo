@@ -4,7 +4,9 @@
 // rows, and the inspector's rows are ballooned where they click.
 
 import type { RfqDetailDto } from "@shared/api";
+import { zoneGrid } from "@shared/drawing-zones";
 import type { FaiSheetDto } from "@shared/fai-results";
+import { type PdfLayout, readPdfLayout } from "@shared/pdf-text";
 import { describe, expect, it } from "vitest";
 import { scannedDrawing } from "../../src/worker/services/rfq/balloons";
 import { drawingPdf, scanPdf } from "../fixtures/drawing-pdf";
@@ -137,6 +139,74 @@ describe("drawing zones", () => {
       api(t.path(`/rfqs/${rfq.id}/files/${rfq.files[0]?.id}/first-article`), { as: t.userId }),
     );
     expect(sheet.zones).toEqual({});
+    // The screen is offered the browser's read of its border.
+    expect(sheet.bordersUnread).toEqual([0]);
+    expect(sheet.bordersRead).toEqual([]);
+  });
+
+  // A border whose labels are drawn as lines: the text gives no grid, the browser reads the border
+  // by OCR (client/lib/ocr.ts readBorders) and the grid is saved with the sheet. Stood in for here by
+  // the grid the text layer of the same drawing with its labels as text gives.
+  it("takes the zones from a border grid saved from the browser, and keeps it", async () => {
+    const zonedLayout = (await readPdfLayout(ZONED)) as PdfLayout;
+    const grid = zoneGrid(zonedLayout, 0);
+    expect(grid).not.toBeNull();
+    const t = await setupTenant();
+    const zoned = await rfqWith(t, "BRK-1001-zoned.pdf", ZONED, "application/pdf");
+    const textZones = await json<FaiSheetDto>(
+      api(t.path(`/rfqs/${zoned.id}/files/${zoned.files[0]?.id}/first-article`), {
+        as: t.userId,
+      }),
+    );
+    expect(textZones.bordersUnread).toEqual([]);
+
+    const rfq = await rfqWith(t, "BRK-1001.pdf", DRAWING, "application/pdf");
+    const f = rfq.files[0];
+    const sheetPath = t.path(`/rfqs/${rfq.id}/files/${f?.id}/first-article`);
+    const saved = await json<FaiSheetDto>(
+      api(sheetPath, {
+        method: "PUT",
+        as: t.userId,
+        json: { entries: {}, added: [], grids: { "0": grid } },
+      }),
+    );
+    expect(saved.bordersUnread).toEqual([]);
+    expect(saved.bordersRead).toEqual([0]);
+    // The same zones as the drawing whose labels are text.
+    expect(saved.zones).toEqual(textZones.zones);
+    expect(Object.keys(saved.zones).length).toBeGreaterThan(0);
+
+    // A later save without grids keeps the one saved.
+    const first = saved.rows[0]?.no ?? "";
+    const again = await json<FaiSheetDto>(
+      api(sheetPath, {
+        method: "PUT",
+        as: t.userId,
+        json: { entries: { [first]: { result: "accept" } }, added: [] },
+      }),
+    );
+    expect(again.zones).toEqual(textZones.zones);
+    const csv = (
+      await (await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/form3.csv`), { as: t.userId })).text()
+    )
+      .trimEnd()
+      .split("\r\n");
+    const head = csv.findIndex((r) => r.startsWith("Char. No.,"));
+    expect(csv.slice(head + 1).map((r) => r.split(",")[1])).toEqual(
+      again.rows.map((r) => textZones.zones[r.no]),
+    );
+
+    // A grid that is not a border's is refused.
+    const bad = await api(sheetPath, {
+      method: "PUT",
+      as: t.userId,
+      json: {
+        entries: {},
+        added: [],
+        grids: { "0": { rows: { labels: ["A"], centres: [1] }, cols: grid?.cols } },
+      },
+    });
+    expect(bad.status).toBe(400);
   });
 });
 

@@ -975,6 +975,8 @@ export async function getFaiSheet(
     addedFound: places.found,
     byZone: places.byZone,
     byClick: places.byClick,
+    bordersUnread: places.bordersUnread,
+    bordersRead: places.bordersRead,
     partNumber: part?.partNumber ?? null,
     revision: part?.revision ?? null,
     general: draft.general.map((g) => g.text),
@@ -1000,7 +1002,7 @@ export async function saveFaiSheet(
   fileId: string,
   input: FaiSaveInput,
 ): Promise<FaiSheetDto> {
-  const { draft } = await loadDrawing(ctx, orgId, rfqId, fileId);
+  const { draft, saved, scanned } = await loadDrawing(ctx, orgId, rfqId, fileId);
   const known = new Set([
     ...draft.characteristics.map((c) => c.no),
     ...addedNumbers(draft.characteristics, input.added.length),
@@ -1027,6 +1029,9 @@ export async function saveFaiSheet(
     }
     if (Object.keys(kept).length) entries[no] = kept;
   }
+  // Border grids read in the browser merge over those saved before, sheet by sheet. A scan keeps
+  // none: its grid is read with its rows each time, and its zones go into the rows themselves.
+  const grids = scanned ? {} : { ...(saved?.grids ?? {}), ...(input.grids ?? {}) };
   const now = ctx.now();
   await ctx.db
     .insert(faiInspections)
@@ -1037,12 +1042,13 @@ export async function saveFaiSheet(
       entries,
       added: input.added,
       parts,
+      grids,
       updatedBy: userId,
       updatedAt: now,
     })
     .onConflictDoUpdate({
       target: faiInspections.fileId,
-      set: { entries, added: input.added, parts, updatedBy: userId, updatedAt: now },
+      set: { entries, added: input.added, parts, grids, updatedBy: userId, updatedAt: now },
     });
   ctx.logger.info("rfq.fai_saved", {
     orgId,
@@ -1051,6 +1057,7 @@ export async function saveFaiSheet(
     entries: Object.keys(entries).length,
     added: input.added.length,
     parts: parts.length,
+    grids: Object.keys(grids).length,
   });
   return getFaiSheet(ctx, orgId, rfqId, fileId);
 }

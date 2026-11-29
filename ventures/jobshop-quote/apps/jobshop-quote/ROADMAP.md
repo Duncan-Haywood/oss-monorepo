@@ -1146,8 +1146,30 @@ checks the pair. No customers yet.
   200 dpi scan): the grid A to D by 8 to 1, and "4.000 ±.005" D7, "1/4-20 UNC-2B" C4, both "2X Ø.250"
   rows B3, the zones the Chromium original's text layer gives; with the real engine in Node
   (`src/shared/zone-labels.test.ts`) and in Chromium (`test/e2e/20-fai-scan-ocr.spec.ts`, the
-  saved rows' Zone). A border drawn as lines on a PDF that has a text layer (labels as stroked
-  glyphs) is still not read: that file takes the text-layer route, not OCR.
+  saved rows' Zone). A border drawn as lines on a PDF that has a text layer is read since
+  2026-11-29 (fai-stroked-zones, above).
+- First article zones from a border drawn as outlines (2026-11-29, fai-stroked-zones, every plan). A
+  CAD export often outlines its border's lettering, so the PDF's text layer carries the callouts but
+  not the zone letters and numbers: the text reader found no grid and every row's Zone stayed blank,
+  and the OCR border read only ran on scans. Now the sheet tells the screen which of the first ten
+  sheets have no grid from their text (`bordersUnread`), and "Read the border's zones" renders just
+  those sheets with pdf.js and reads each border mark alone with the same engine and code a scan's
+  border uses (`src/client/lib/ocr.ts` `readBorders`; the sheet's own text is not read again). The
+  grid is saved with the sheet (`fai_inspections.grids`, migration 0049; validated by
+  `zoneGridSchema`: 3 to 26 single letters and 3 to 50 numbers, each with its position, sheets 0 to
+  9; a later save merges over it sheet by sheet, a scan keeps none), and every zone reader on the
+  server takes it where the text gives none (`sheetGrid` in `src/shared/drawing-zones.ts`): the
+  rows' zones offered by "Fill zones", Form 3's Reference Location and the balloons placed by a
+  typed zone. The text's own grid always wins. Fixture: `test/fixtures/pdf/zoned-drawing-outlined-border.pdf`
+  (callouts as text, border labels as DejaVu Sans outlines; `scripts/fixtures/stroked-border-drawing.py`
+  and `.mjs`). Tests: `src/shared/fai-saved-grids.test.ts` (no grid from the text, the four callouts
+  in D7, C4, B3 and C6 from a saved grid, a typed zone ballooned on it, the text winning, the
+  schema), `test/worker/fai-balloons.test.ts` (save, keep, CSV, a bad grid refused) and
+  `test/e2e/22-fai-outlined-border.spec.ts` (Chromium, the real engine: the read says "zones A to D by
+  1 to 8", and the saved rows' zones are D7, C4, B3 and C6). Not done: labels drawn as single-stroke
+  lines (Hershey-style CAD fonts) are tested only through the scan path's mark finder, and a border
+  read is offered only for sheets whose text has no grid at all, not for one whose text grid is
+  partial.
 - First article OCR reads text running up the sheet (2026-11-29, fai-ocr-vertical). Tesseract's
   sparse mode reads only text that runs across, so the scan's vertical "2.200 ±.005" (a part's
   height, dimensioned up the sheet as drawings do) was never drafted. Each sheet is now read twice
@@ -1342,9 +1364,11 @@ checks the pair. No customers yet.
     result per part per row, each part judged alone and the row rejecting by part name, per-part
     counts, a Results column per serial number in the CSV, the serial numbers on Form 1; next, if
     shops ask: a nonconformance number per part rather than per row, and the ballooned PDF's
-    title naming the parts). Zones, next: a border
-    whose labels are drawn as lines (OCR or glyph shapes) (a clicked row's zone is read at the click
-    since 2026-11-28, fai-click-balloons). Balloons: a text-placed balloon that had to step past
+    title naming the parts). Zones: a border
+    whose labels are drawn as outlines on a PDF with a text layer, read by OCR in the browser and
+    saved with the sheet, done 2026-11-29 (fai-stroked-zones); next, if shops send them: a sheet whose
+    text gives part of a grid (one axis as text, the other outlined) (a clicked row's zone is read
+    at the click since 2026-11-28, fai-click-balloons). Balloons: a text-placed balloon that had to step past
     the balloons already there (a notes block, a title block) or was pulled in at the page's edge
     has a leader back to the gap before its callout since 2026-11-29 (fai-text-leaders: on the
     test bracket, note 2 and the FINISH line); next, if shops ask, a leader from a text-placed

@@ -4,6 +4,7 @@
 // the draft missed, and sees each row's accept / reject as they type (shared/fai-results.ts judges
 // it, the same code the server and the CSV use). Saved per drawing file.
 
+import type { ZoneGrid } from "@shared/drawing-zones";
 import {
   type Form2Entry,
   type Form2Row,
@@ -64,9 +65,12 @@ export function FirstArticlePage() {
   const [openOnly, setOpenOnly] = useState(false);
   // The row whose balloon is being placed on the drawing.
   const [picking, setPicking] = useState<string | null>(null);
+  // Border grids read in this browser and not yet saved, by 0-based sheet.
+  const [grids, setGrids] = useState<Record<string, ZoneGrid> | null>(null);
 
   useEffect(() => {
     if (!sheet.data) return;
+    setGrids(null);
     setEntries(Object.fromEntries(sheet.data.rows.map((r) => [r.no, r.entry])));
     setAdded(sheet.data.added);
     setParts(sheet.data.parts ?? []);
@@ -89,7 +93,7 @@ export function FirstArticlePage() {
     mutationFn: () =>
       api<FaiSheetDto>(path, {
         method: "PUT",
-        body: { entries, added, parts } as Record<string, unknown>,
+        body: { entries, added, parts, ...(grids ? { grids } : {}) } as Record<string, unknown>,
       }),
     onSuccess: (d) => queryClient.setQueryData(key, d),
   });
@@ -314,6 +318,17 @@ export function FirstArticlePage() {
           </label>
           <ErrorText error={save.error} />
         </div>
+        {editable && s.pdf && !s.scanned && rows.length > 0 && (
+          <BorderReader
+            url={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/download`)}
+            unread={s.bordersUnread ?? []}
+            read={s.bordersRead ?? []}
+            onRead={(g) => {
+              setGrids((old) => ({ ...(old ?? {}), ...g }));
+              setDirty(true);
+            }}
+          />
+        )}
       </Card>
 
       <Card title="Characteristics">
@@ -778,6 +793,107 @@ function Row({
         )}
       </td>
     </tr>
+  );
+}
+
+/** "A to D by 1 to 8": a grid's letters and numbers as the border prints them, lowest first. */
+function gridSpan(g: ZoneGrid): string {
+  const ends = (labels: string[], num: boolean) => {
+    const sorted = [...labels].sort((a, b) => (num ? Number(a) - Number(b) : a.localeCompare(b)));
+    return `${sorted[0]} to ${sorted.at(-1)}`;
+  };
+  return `${ends(g.rows.labels, false)} by ${ends(g.cols.labels, true)}`;
+}
+
+/**
+ * For a PDF whose text gives no zones because its border's letters and numbers are drawn as lines
+ * (CAD exports often outline the border font): reads just the border by OCR in the browser, one
+ * mark at a time, as a scan's border is read. The grid is saved with the sheet, and the rows' zones
+ * then come from it, in the Zone column's fill, Form 3 and the zone-placed balloons.
+ */
+function BorderReader({
+  url,
+  unread,
+  read,
+  onRead,
+}: {
+  url: string;
+  unread: number[];
+  read: number[];
+  onRead: (grids: Record<string, ZoneGrid>) => void;
+}) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const [result, setResult] = useState<string[] | null>(null);
+  if (unread.length === 0 && read.length === 0) return null;
+  const run = async () => {
+    setError(null);
+    setResult(null);
+    setStatus("Loading the OCR engine (about 7 MB, once)…");
+    try {
+      const { readBorders } = await import("../lib/ocr");
+      const reads = await readBorders(url, unread.length ? unread : read, (i, n) =>
+        setStatus(`Reading the border of sheet ${i} of ${n}… (in your browser)`),
+      );
+      const found: Record<string, ZoneGrid> = {};
+      const lines: string[] = [];
+      for (const r of reads) {
+        if (r.grid) {
+          found[String(r.page)] = r.grid;
+          lines.push(`Sheet ${r.page + 1}: zones ${gridSpan(r.grid)}.`);
+        } else lines.push(`Sheet ${r.page + 1}: no zone letters and numbers read on its border.`);
+      }
+      setResult(lines);
+      if (Object.keys(found).length > 0) onRead(found);
+    } catch (e) {
+      setError(e instanceof Error ? e : new Error(String(e)));
+    } finally {
+      setStatus(null);
+    }
+  };
+  const found = result?.some((l) => l.includes(": zones "));
+  return (
+    <div className="mt-3 border-t border-stone-200 pt-3 text-sm" data-testid="fai-border-reader">
+      {unread.length > 0 ? (
+        <p className="mb-2 text-stone-600">
+          No zone letters and numbers were found in this drawing&apos;s text
+          {unread.length > 1 ? ` on ${unread.length} sheets` : ""}. If its border has them drawn as
+          lines (CAD programs often export the border&apos;s lettering that way), read the border in
+          your browser (the drawing is not sent anywhere) and each row&apos;s Zone is filled from
+          where its callout is once you save.
+        </p>
+      ) : (
+        <p className="mb-2 text-stone-600" data-testid="fai-border-saved">
+          The zones on {read.length > 1 ? `${read.length} sheets` : "this drawing"} come from its
+          border as read in the browser. Check them against the drawing.
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          onClick={run}
+          disabled={status !== null}
+          data-testid="fai-border-read"
+        >
+          {unread.length > 0 ? "Read the border's zones" : "Read the border again"}
+        </Button>
+        {status && <span className="text-stone-700">{status}</span>}
+        <ErrorText error={error} />
+      </div>
+      {result && (
+        <ul className="mt-2 text-stone-700" data-testid="fai-border-result">
+          {result.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+          {found && (
+            <li className="text-sky-800">
+              Save results to apply it: the rows&apos; zones are then offered under &quot;Fill zones
+              from the drawing&apos;s border&quot;.
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
   );
 }
 
