@@ -2,8 +2,9 @@
 title: "Quality fix: our detention sizer treated a riser slot as a full-width weir"
 seo_title: "Contracted vs suppressed weir in a detention outlet: L' = L - 0.2H"
 date: 2026-11-27
+updated: 2026-11-29
 tags: [quality-audit, stormwater-detention-sizer, for-customers, contractors, site-work]
-description: "Our detention pond sizer treated a riser slot as a full-width weir. Now contracted by default (L' = L - 0.2H), with a warning when the head is too deep."
+description: "Our detention pond sizer now models a riser slot as a contracted weir (L' = L - 0.2H) and takes NRCS Type I, IA, II and III 24-hour storms."
 ---
 
 The [Detention Pond Sizer](../../ventures/stormwater-detention-sizer/) sizes a
@@ -59,14 +60,49 @@ Hydraulics*). A slot that narrow and that deep is acting as an orifice.
   both sides of L/3, the time-step limit at two Tc values, the small-orifice
   warning and the bound finding; 38 tests in all.
 
+## Update, 2026-11-29: NRCS 24-hour storms
+
+Round 108's other open finding was the storm itself. The tool built every
+storm as an alternating block from an IDF curve, while most US drainage
+manuals ask for a 24-hour depth from NOAA Atlas 14 spread by an NRCS
+distribution: Type II across most of the interior, Type III on the Gulf and
+Atlantic coasts, Types I and IA on the Pacific side. An engineer checking a
+model built that way had to redo the hydrology by hand.
+
+Each storm now has a **rainfall pattern** choice: the IDF curve as before, or
+NRCS Type I, IA, II or III with a 24-hour depth in inches. The distributions
+are the 0.1-hour tables NRCS WinTR-20 ships, copied as published, not fitted.
+We took them from two independent copies: the US EPA's processing scripts
+for its stormwater calculators, and an extract of the WinTR-20 3.30.1
+installer. The two agree on all 964 ordinates. The tests also pin Type II
+against TR-55 (1986) table B-2 at every hour it tabulates, from 2.2% of the
+day's rain at hour 2 to 66.3% at noon.
+
+Laid out at 6-minute steps, the table shows how sharp a Type II storm is:
+the 6 minutes from 11.8 to 11.9 hours carry **13.7%** of the whole day's
+rain. For other steps the tool interpolates linearly between ordinates, as
+WinTR-20 does, and every step size that divides the day conserves the
+24-hour depth exactly.
+
+On the same 5-acre site with 3.5 in (2-year) and 8 in (100-year) Type II
+storms, `node cli.mjs --smallPattern II --smallDepth 3.5 --largePattern II
+--largeDepth 8 --dtMin 1.2` sizes a 6.9 in orifice and a 1.35 ft weir. The
+basin is 6.03 ft deep with freeboard, and the developed 2-year peak is 13.44
+cfs. TR-55's graphical method (chapter 4, table 4-1 coefficients for Type II at
+Ia/P 0.10, as in the EPA's `tr_55.csv`) puts that peak at 12.6 cfs. The
+triangular unit hydrograph usually runs a little high, and these two agree
+within 7%. The storm depths are illustrative, not any real place's Atlas 14
+values.
+
 ## What is still not at the bar
 
 The tool warns about an over-deep weir but does not model the alternative: a
 rectangular orifice for the upper stage, with the change from weir to orifice
-flow as the water tops the opening. Its storm is an alternating block from an
-IDF curve, not an NRCS Type II or III 24-hour distribution, which most US
-drainage manuals require. Both are listed in the tool's README under "Known
-gaps". It is a screening tool for a first layout and for checking someone
+flow as the water tops the opening. It has the four legacy NRCS types but not
+the newer Atlas 14-based NRCS distributions some states have adopted, and it
+uses the triangular, not the curvilinear, unit hydrograph. So its peaks will
+not match TR-20 or HydroCAD to the decimal. These are listed in the tool's
+README under "Known gaps". It is a screening tool for a first layout and for checking someone
 else's model, not a stamped design.
 
 A later quality round re-audits the tool. This fix does not change its

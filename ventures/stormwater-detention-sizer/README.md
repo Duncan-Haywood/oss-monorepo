@@ -17,7 +17,10 @@ stage should be checked as an orifice. The example's storm coefficients are illu
 
 ## Model
 
-- Rain: alternating-block hyetograph from intensity = a / (t + b)^n (in/hr, t in minutes) over the storm duration.
+- Rain, per storm: an alternating-block hyetograph from intensity = a / (t + b)^n (in/hr, t in minutes) over the
+  storm duration, or a 24-hour depth (the NOAA Atlas 14 point value) spread by an NRCS Type I, IA, II or III 24-hour
+  distribution (`--smallPattern II --smallDepth 3.5`). The distributions are the 0.1-hour WinTR-20 tables in
+  `nrcs-distributions.mjs`, interpolated linearly for other steps; an NRCS storm needs a 24-hour duration.
 - Runoff: NRCS curve number on cumulative rain, Q = (P - Ia)² / (P - Ia + S), S = 1000/CN - 10, Ia = 0.2 S.
 - Unit hydrograph: NRCS triangular, Tp = Δt/2 + 0.6 Tc, qp = PRF x A(sq mi) / Tp (PRF 484 by default), base set
   so it carries exactly 1 inch; ordinates are step means of the triangle, so volume is conserved exactly.
@@ -36,7 +39,8 @@ stage should be checked as an orifice. The example's storm coefficients are illu
   post-development Tc); an orifice under 3 in; an orifice search that hits its 96 in bound (the small storm does not
   control the low outlet, so the diameter is not a design value).
 
-Not modelled: NRCS 24-hour distributions and Atlas 14 temporal patterns, multiple subareas and reaches, infiltration,
+Not modelled: Atlas 14 temporal-distribution quartiles and the newer Atlas 14-based NRCS distributions (NOAA_A to D
+and regional ones), the curvilinear (rather than triangular) unit hydrograph, multiple subareas and reaches, infiltration,
 tailwater, barrel or culvert control, the emergency spillway, water-quality and channel-protection volumes, metric units.
 
 ## Known gaps
@@ -47,12 +51,14 @@ From [quality round 108](../../portfolio/quality/audits/2026-11-26-stormwater-de
 - **No orifice or riser-slot model for the upper stage.** When the weir head passes L/3 the tool warns but still
   sizes a weir; the example's own second stage (2.21 ft over a 1.10 ft slot) is such a case. A rectangular-orifice
   stage, with the transition from weir to orifice flow as the water tops the opening, is the next fix.
-- **No NRCS Type II/III 24-hour distribution**; the hyetograph is an alternating block from the IDF.
+- ~~No NRCS Type II/III 24-hour distribution~~: Types I, IA, II and III added 2026-11-29 (quality fix).
 
 ## Spec sources
 
 The professional who would sign this off: a licensed civil (water resources) engineer; none has yet. Rules: USDA NRCS National Engineering Handbook part 630,
-chapter 10 (runoff equation; TR-55 eq. 2-3) and chapter 16 (triangular unit hydrograph, PRF 484); Chow, Maidment and
+chapter 4 (the Type I, IA, II and III 24-hour distributions, as the 0.1-hour WinTR-20 tables; two independent copies,
+USEPA/Data-Processing-for-SWC-and-SWMM-CAT and an extract of the WinTR-20 3.30.1 installer, agree to every digit, and
+the tests pin TR-55 table B-2's tabulated hours), chapter 10 (runoff equation; TR-55 eq. 2-3) and chapter 16 (triangular unit hydrograph, PRF 484); Chow, Maidment and
 Mays, *Applied Hydrology* (1988), sections 8.2 (level-pool routing) and 14.4 (alternating-block storm). Tests pin
 hand calculations (runoff at CN 80 and 61, unit hydrograph peak for 1 sq mi, basin volume, orifice and weir flows),
 the exact linear-reservoir solution, mass conservation and an independent RK4 integration (peaks within 0.5 %).
