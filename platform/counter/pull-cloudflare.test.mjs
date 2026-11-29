@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clientClass, isPagePath, zoneDays, classifyDay, workerDays, mergeDays, summarise, window, ADAPTIVE_LIMIT } from './pull-cloudflare.mjs';
+import { clientClass, isPagePath, zoneDays, classifyDay, workerDays, rumDay, rumSource, mergeDays, summarise, window, ADAPTIVE_LIMIT, RUM_LIMIT } from './pull-cloudflare.mjs';
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36';
 const YANDEX = 'Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)';
@@ -91,4 +91,44 @@ test('the window resumes two days before the last complete day, inside the 30-da
 test('the summary says how much was ordinary browsers', () => {
   const [line] = summarise({ '2026-10-30': { zone: { requests: 500, page_views: 80 }, traffic: { classes: { browser: 20, yandexbot: 360, script: 40 } } } });
   assert.equal(line, '2026-10-30: 500 requests, 80 page views; browser 20 of 420 eyeball requests (yandexbot 360, script 40)');
+});
+
+test('Web Analytics referrers become a class, never a host', () => {
+  assert.equal(rumSource(''), 'direct');
+  assert.equal(rumSource(null), 'direct');
+  assert.equal(rumSource('www.google.com'), 'google');
+  assert.equal(rumSource('marisstella.app'), 'internal');
+  assert.equal(rumSource('cmmc.marisstella.app'), 'internal');
+  assert.equal(rumSource('someones-blog.example'), 'other');
+  assert.equal(rumSource('marisstella.app.evil.example'), 'other');
+});
+
+test('Web Analytics rows keep our hosts only, paths without queries, and referrer classes', () => {
+  const rows = [
+    { count: 5, sum: { visits: 3 }, dimensions: { requestHost: 'marisstella.app', requestPath: '/cmmc/', refererHost: 'www.google.com' } },
+    { count: 2, sum: { visits: 0 }, dimensions: { requestHost: 'marisstella.app', requestPath: '/cmmc/pricing', refererHost: 'marisstella.app' } },
+    { count: 1, sum: { visits: 1 }, dimensions: { requestHost: 'marisstella.app', requestPath: '/cmmc/?q=person@example.com', refererHost: '' } },
+    { count: 4, sum: { visits: 4 }, dimensions: { requestHost: 'PayApps.marisstella.app', requestPath: '/', refererHost: 'news.ycombinator.com' } },
+    { count: 1, sum: { visits: 1 }, dimensions: { requestHost: 'marisstella.app', requestPath: '/wp-login.php', refererHost: '' } },
+    { count: 9, sum: { visits: 9 }, dimensions: { requestHost: 'spoofed.example', requestPath: '/', refererHost: '' } },
+    { count: 1, sum: { visits: 1 }, dimensions: { requestHost: 'marisstella.app', requestPath: '/<script>', refererHost: '' } },
+  ];
+  const d = rumDay(rows);
+  assert.equal(d.page_views, 14, 'the spoofed host is not counted');
+  assert.equal(d.visits, 10);
+  assert.equal(d.truncated, false);
+  assert.deepEqual(Object.keys(d.hosts), ['marisstella.app', 'payapps.marisstella.app']);
+  const apex = d.hosts['marisstella.app'];
+  assert.deepEqual(apex.pages, { '/cmmc/': 6, '/cmmc/pricing': 2 }, 'query dropped, probe and odd paths not listed');
+  assert.deepEqual(apex.sources, { direct: 3, google: 5, internal: 2 });
+  assert.deepEqual(d.hosts['payapps.marisstella.app'].sources, { hackernews: 4 });
+  assert.ok(!JSON.stringify(d).includes('example.com'), 'no query text is kept');
+  assert.ok(!JSON.stringify(d).includes('ycombinator'), 'no referrer host is kept');
+  assert.equal(rumDay(Array.from({ length: RUM_LIMIT }, () => rows[0])).truncated, true);
+});
+
+test('a re-pull with fewer Web Analytics page views does not shrink the day', () => {
+  const old = { '2026-11-20': { rum: { page_views: 40, visits: 20, hosts: {} } } };
+  assert.equal(mergeDays(old, { '2026-11-20': { rum: { page_views: 3, visits: 1, hosts: {} } } })['2026-11-20'].rum.page_views, 40);
+  assert.equal(mergeDays(old, { '2026-11-20': { rum: { page_views: 41, visits: 21, hosts: {} } } })['2026-11-20'].rum.page_views, 41);
 });
