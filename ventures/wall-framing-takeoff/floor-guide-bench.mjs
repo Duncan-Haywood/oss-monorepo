@@ -3,6 +3,7 @@
 // guide quotes; floor-guide-bench.test.mjs pins them, so a change to floor.mjs that moves a number fails a test.
 import { layoutFloor, floorCuts } from "./floor.mjs";
 import { optimizeStock } from "./engine.mjs";
+import { pathToFileURL } from "node:url";
 
 const ft = (f, i = 0) => f * 12 + i;
 /** 16 ft boards are the longest a yard stocks by default here; 8-16 ft in 2 ft steps, priced at $1 a foot. */
@@ -58,4 +59,4 @@ export function run() {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) console.log(JSON.stringify(run(), null, 1));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) console.log(JSON.stringify(run(), null, 1));
