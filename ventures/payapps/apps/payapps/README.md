@@ -15,6 +15,14 @@ pnpm dev                      # http://localhost:5173
 pnpm typecheck && pnpm test:unit && pnpm test:worker && pnpm build
 ```
 
+## Installable app
+
+PayApps is a progressive web app: `public/manifest.webmanifest` and a service worker that the build
+generates (`src/client/pwa/service-worker.ts`, emitted as `dist/client/sw.js`) let it install to a phone or
+desktop and open with no signal. The worker caches only the static shell and the build's hashed files, never
+`/api/*`, `/pay/*` or `/ocr/*`, and is registered only in production builds (`vite dev` runs without it).
+To check it by hand: `pnpm build && pnpm preview`, open DevTools > Application > Service workers.
+
 ## Browser tests
 
 `pnpm test:e2e` (`scripts/e2e-run.sh`) runs the Playwright suite in `test/e2e` against the real Worker and

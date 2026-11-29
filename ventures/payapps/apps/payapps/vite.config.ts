@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { alias } from "./aliases.ts";
+import { serviceWorkerSource } from "./src/client/pwa/service-worker.ts";
 
 const require = createRequire(import.meta.url);
 const tesseractJs = require.resolve("tesseract.js/package.json");
@@ -54,8 +55,28 @@ export function ocrAssets(): Plugin {
   };
 }
 
+/**
+ * The service worker (src/client/pwa/service-worker.ts), emitted as /sw.js in the browser build
+ * with the build's own file list, so each deploy installs a new worker and drops the old cache.
+ * Not served by `vite dev`: main.tsx registers it only in a production build.
+ */
+export function pwaServiceWorker(): Plugin {
+  return {
+    name: "payapps-service-worker",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      if (this.environment?.name !== "client") return;
+      this.emitFile({
+        type: "asset",
+        fileName: "sw.js",
+        source: serviceWorkerSource(Object.keys(bundle)),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cloudflare(), ocrAssets()],
+  plugins: [react(), tailwindcss(), cloudflare(), ocrAssets(), pwaServiceWorker()],
   resolve: { alias },
   // Worker source maps stay (upload_source_maps sends them to Cloudflare, not to the public). The
   // browser bundle gets none: dist/client is served as public assets, and its .map files would

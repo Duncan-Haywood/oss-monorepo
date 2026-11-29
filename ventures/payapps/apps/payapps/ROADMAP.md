@@ -1946,6 +1946,18 @@ nothing to copy. No customers yet. Paid plans are dark
   ask: the WH-38 filled once BOLI's file downloads, the hold on the cash report for a prime's subs who
   have not filed, and the apprenticeship utilization share on enhanced reporting jobs.
 
+- State coverage in the owner's metrics (2026-11-29, state-coverage-metrics): `GET /api/admin/metrics`
+  now carries `coverage`, one row per rule set and state the jobs name: lien-deadline for a private
+  job, bond-claim and retainage-cap for a state or local public job (federal jobs are under the
+  Miller Act everywhere and are not counted), each with jobs, companies, paying companies and
+  whether PayApps has that state's rules. Uncovered rows with companies on them sort first, so the
+  dozen state items below that wait "if contractors ask" (bond claims in AR, CT, GA, HI, IN, MS, NH,
+  NM, TN, VT, WV, WI; more lien deadline and retainage cap states) can be picked by a count instead
+  of a guess. Cross-tenant, so it selects ids, the two-letter state, the public-owner kind and plan
+  status only (a test checks a job's name never appears). Contract: `Coverage` in
+  `packages/admin-metrics`; code `src/worker/services/admin/coverage.ts`. Next: show it in the
+  owner console beside the activation table, and name the top uncovered state in the weekly
+  owner summary, once a real company is counted.
 - Getting started, part 5 (2026-11-26): where companies stall, in the owner's metrics.
   `GET /api/admin/metrics` now carries `activation`: for every company, and for those that signed
   up inside the window, how many reached each checklist step (job, schedule of values, pay
@@ -3239,6 +3251,24 @@ nothing to copy. No customers yet. Paid plans are dark
   and plan gates, tenant isolation). The Texas lien notice guide names it. Why: the lien affidavit
   must state "the date each notice of the claim was sent to the owner and the method by which the
   notice was sent" (§ 53.054(a)(8)), so the receipt is what the claim rests on months later.
+- Installable app, part 1 (2026-11-29, every plan, payapps-installable-app): PayApps installs to a
+  phone's home screen or a desktop as its own window (`public/manifest.webmanifest`, icons in
+  `public/icons/` incl. a maskable one and the Apple touch icon), with an "Install app" button in the
+  header when Chrome, Edge or Android offer their prompt (`src/client/lib/pwa.ts`; Safari and Firefox
+  use their own Add to Home Screen menu). A service worker generated at build time
+  (`src/client/pwa/service-worker.ts`, emitted as `/sw.js` by `pwaServiceWorker` in `vite.config.ts`,
+  production builds only) caches the app shell and the build's hashed files (about 1.8 MB) on
+  install, serves page loads network first with the shell as the offline fallback, and drops the
+  previous deploy's cache on activate. It never touches `/api/*`, `/pay/*`, `/ocr/*`, other origins
+  or non-GET requests, so Cache Storage holds no company data and sign-out leaves nothing to clear.
+  Offline, a banner says nothing loads or saves until the connection is back. Tests:
+  `src/client/pwa/service-worker.test.ts` (the routing table, the precache list, and the generated
+  worker run against a fake service-worker global: install, activate, an API request left alone, the
+  offline fallback). Checked by hand in Chromium against `pnpm preview`: the worker controls the page,
+  58 entries cached, none under `/api/`, and an offline reload shows the shell and the banner. Why:
+  daily reports, T&M tickets and punch-list photos are filled in on the job site, often on a phone with
+  poor signal; an icon on the home screen is how a field app gets opened at all. Next (part 2): drafts
+  of a daily report or T&M ticket kept on the device while offline and sent when the signal returns.
 
 ## Must do before a public launch
 
