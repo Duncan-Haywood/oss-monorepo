@@ -4,6 +4,7 @@ seo_title: "Free flooring calculator: boxes, tile, grout and carpet"
 date: 2026-11-05
 tags: [wall-framing-takeoff, calculators, construction]
 description: "The framing takeoff's flooring engine now has its own free page: plank boxes with waste, tiles with thinset and grout, carpet from the roll."
+folded_into: writing/flooring-takeoff-plank-boxes-tile-grout-and-carpet-from-the-roll/
 ---
 
 Yesterday the framing takeoff gained a flooring engine with no page. Today it has one: `flooring-calculator.html`, free, running in the browser, nothing sent anywhere.

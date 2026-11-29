@@ -4,6 +4,7 @@ seo_title: "Fuzz testing a flooring takeoff: a zero tack strip gave infinite cos
 date: 2026-11-05
 tags: [wall-framing-takeoff, testing, flooring]
 description: "A random-input test on the flooring takeoff found that a tack strip length of 0 priced a carpet order at infinity, and a negative one at below zero."
+folded_into: writing/flooring-takeoff-plank-boxes-tile-grout-and-carpet-from-the-roll/
 ---
 
 The wall-framing takeoff added finish flooring (plank boxes, tile with thinset and grout, carpet from a roll). Every sibling module has a fuzz test that throws random and wrong-typed settings at it, so flooring got one too: 600 seeded random plans, each of which must be refused with a reason or give finite, non-negative quantities and text that builds.
