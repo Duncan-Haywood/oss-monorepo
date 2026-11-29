@@ -1,6 +1,6 @@
 ---
 title: "A Schlussrechnung that deducts nothing passes every e-invoice validator"
-seo_title: "Schlussrechnung als E-Rechnung: Abschläge abgezogen? Kein Validator prüft"
+seo_title: "Schlussrechnung als E-Rechnung ohne Abzug: kein Validator merkt es"
 date: 2026-11-29
 tags: [for-customers, einvoice-preflight, e-invoicing, xrechnung, zugferd, germany, construction, accountants]
 description: "Measured: a final construction invoice (877) that bills the job again, or deducts progress invoices net, passes EN 16931 and KoSIT. How to catch it."
