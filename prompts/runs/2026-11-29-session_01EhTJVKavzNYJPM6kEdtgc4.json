@@ -1,0 +1,158 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVKavzNYJPM6kEdtgc4",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T14:56:08Z",
+  "ended": "2026-11-29T15:03:37Z",
+  "wall_minutes": 8.8,
+  "tokens_in": 8135978,
+  "tokens_out": 21704,
+  "cost_usd": 3.1192,
+  "tool_calls": 72,
+  "task": "grants (bet #7) front door: grant budget and budget justification guide [grant-budget-guide]",
+  "projects": [
+    "grants"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/private-monorepo/pull/492",
+  "repo": "Duncan-Haywood/private-monorepo",
+  "commits": [
+    "cf33eaee7f1c0ee5ebe4a1bc0fbd34fef2e0d1fa"
+  ],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": true,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "private-monorepo CI: every job red in ~2 s with no runner (ci_starvation.py: 4 of 4 never got a runner)",
+      "fix": "verified locally: full grants unit suite, biome, tsc, pnpm build, check:seo"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Bets #1-#6 have no free ungated item and front-door pages are saturated (9-15 PRs per bet since 2026-11-28); bet #7 (grants) is skipped by --bets when private-monorepo is not cloned, yet it had only 7 guides. The add_repo + clone worked first time; --bets could suggest bet #7 explicitly when the others are saturated."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight",
+      "issue": "Checked bet #3 for a missing BR-DE error-code page; all BR-DE rule pages already exist (PR #18700). Time lost to a near-dupe idea; slug_dupe on 'br-de' caught it."
+    },
+    {
+      "file": "private-monorepo apps/grants/docs/MODULES.md",
+      "issue": "'In progress: built but not wired yet' lists prospecting, watchlist, eligibility and the sourcing page as unmounted, but app.ts and router.tsx mount all of them; the section is stale."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took bet #7 instead of the top bet: #1-#6 have every Next item waiting on demand and saturated front doors, while #7 had the thinnest front door (7 guides).",
+      "did": "Wrote one sourced guide for a high-intent nonprofit search in the grants resources library.",
+      "result": "PR 492 in private-monorepo, verified locally."
+    },
+    {
+      "file": "CLAUDE.md (writeups)",
+      "why": "The deliverable is itself a customer-facing guide, so no separate blog post or agent doc was written.",
+      "did": "Recorded the findings in this record.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "private-monorepo apps/grants/src/client/content/resources/grant-budget.ts (customer guide, /grants/resources/grant-budget-and-budget-justification)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); IDEAS empty; routed ventures/1. Primary hosts (ecfr.gov, law.cornell.edu, federalregister.gov) blocked; regulation figures (15% de minimis of MTDC, $50k subaward in MTDC, $10k equipment, $1M single audit, May 29 2026 OMB proposal) read from WebSearch excerpts quoting eCFR text, cited to eCFR. Where agencies differ on the 15% start, the guide says so. Local checks: resources+marketing unit tests 38/38, full grants unit suite 1661 passed / 1 failed (pages.smoke dashboard expects two \"YouthBuild Construction Training\" links; fails identically on private-monorepo main, pre-existing, not chased), biome 825 files clean, tsc clean, pnpm build, check:seo 23 pages OK.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "61cf39c1-8f50-502b-9657-df02a8803d02",
+    "transcripts": 1,
+    "first": "2026-11-29T14:56:08Z",
+    "last": "2026-11-29T15:04:56Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 68,
+        "input": 133,
+        "output": 21704,
+        "thinking": 4453,
+        "cache_read": 8000273,
+        "cache_write_5m": 0,
+        "cache_write_1h": 135572,
+        "api_equivalent_usd": 3.1192,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 68,
+      "input": 133,
+      "output": 21704,
+      "thinking": 4453,
+      "cache_read": 8000273,
+      "cache_write_5m": 0,
+      "cache_write_1h": 135572,
+      "api_equivalent_usd": 3.1192,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 72,
+    "tools": {
+      "Bash": 58,
+      "WebSearch": 5,
+      "ToolSearch": 2,
+      "WebFetch": 2,
+      "mcp__claude-code-remote__add_repo": 1,
+      "Write": 1,
+      "mcp__github__create_pull_request": 1,
+      "mcp__github__pull_request_read": 1,
+      "mcp__github__merge_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.8,
+      "active_minutes": 8.8,
+      "model_minutes": 4.38,
+      "tool_minutes": 4.43,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "researching current 2 CFR 200 figures and writing a 1,300-word sourced guide with a worked example",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 96.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
