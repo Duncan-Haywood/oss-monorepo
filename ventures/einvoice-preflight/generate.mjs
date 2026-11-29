@@ -266,7 +266,11 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       err(`${path}.tax_percent`, "Croatia's standard-rate labels are HR:PDV25, HR:PDV13 and HR:PDV5 (HR-BR-CL-1): use 25, 13 or 5.");
     }
     if (NEEDS_REASON.has(category) && !reason) {
-      err(`${path}.tax_reason`, `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
+      // EN 16931 accepts a VATEX code alone (BR-AE-10 and the like), but the creator wants the
+      // text: German law asks for the words on the invoice itself (§ 14a Abs. 5 UStG for AE).
+      err(`${path}.tax_reason`, category === "AE"
+        ? `Category AE needs an exemption reason as text, even with a VATEX code: in Germany § 14a (5) UStG asks for "Steuerschuldnerschaft des Leistungsempfängers" on the invoice.`
+        : `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
     }
     if (percent === null) return null;
     if (fr && !reason_code && category === "E" && /293\s*B/i.test(reason)) reason_code = "VATEX-FR-FRANCHISE";
@@ -430,6 +434,11 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   // A legal registration id (legal_id, BT-30: a French SIREN, for one) satisfies it too.
   else if (seller.name && !seller.vat_id && !seller.company_id && !seller.legal_id) {
     err("seller.company_id", "With no VAT ID, EN 16931 still needs a seller identifier (BR-CO-26: BT-29, BT-30 or BT-31); a tax number (BT-32) does not count. Give company_id: a register number (e.g. HRB 12345), or the supplier number your customer gave you.");
+  }
+  // Reverse charge (AE, in Germany § 13b UStG) needs the buyer's VAT ID (BT-48) or legal
+  // registration (BT-47) (BR-AE-02 to -04); the seller's VAT ID or tax number is required above.
+  if (items.some((l) => l.category === "AE") && !buyer.vat_id && !buyer.legal_id) {
+    err("buyer.vat_id", "Reverse charge (AE) needs the buyer's VAT ID (BT-48) or legal registration ID (BT-47) (BR-AE-02): ask your customer for their VAT ID (in Germany the USt-IdNr.), or give their register number (e.g. HRB 12345) as legal_id.");
   }
   // Intra-community supply (K) needs the date of supply and the country the goods go to (BR-IC-11, -12).
   const hasK = lines.some((l) => l.category === "K");
