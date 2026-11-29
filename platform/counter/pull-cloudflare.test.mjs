@@ -122,7 +122,7 @@ test('Web Analytics rows keep our hosts only, paths without queries, and referre
   assert.deepEqual(apex.pages, { '/cmmc/': 6, '/cmmc/pricing': 2 }, 'query dropped, probe and odd paths not listed');
   assert.deepEqual(apex.sources, { direct: 3, google: 5, internal: 2 });
   assert.deepEqual(d.hosts['payapps.marisstella.app'].sources, { hackernews: 4 });
-  assert.ok(!JSON.stringify(d).includes('example.com'), 'no query text is kept');
+  assert.doesNotMatch(JSON.stringify(d), /person@example\.com|\?q=/, 'no query text is kept');
   assert.ok(!JSON.stringify(d).includes('ycombinator'), 'no referrer host is kept');
   assert.equal(rumDay(Array.from({ length: RUM_LIMIT }, () => rows[0])).truncated, true);
 });

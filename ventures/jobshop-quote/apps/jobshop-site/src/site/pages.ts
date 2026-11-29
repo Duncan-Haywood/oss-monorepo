@@ -16,6 +16,12 @@ import { ANNUAL_DISCOUNT, EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/pl
 import { appLink, CMMC_SITE_URL, CONTACT_EMAIL, type Launch, PUBLISHER, SITE_NAME } from "./config";
 import { EXAMPLE as CYCLE_EXAMPLE, cycleTimeExample, DEEP_HOLE_RATIO } from "./cycle-time-example";
 import { EXAMPLE as FAI_EXAMPLE, type FaiVariant, priceFaiExample } from "./fai-example";
+import {
+  crossoverQuantity,
+  EXAMPLE as FIVE_AXIS_EXAMPLE,
+  type FiveAxisBreak,
+  priceRouting,
+} from "./five-axis-example";
 import { EXAMPLE as HW_EXAMPLE, priceHardwareExample } from "./hardware-example";
 import { type Html, html } from "./html";
 import {
@@ -2686,6 +2692,193 @@ ${ctaBand(ctx, "Quote your next plasma job this way", ctx.launch.open ? "The Ear
 }
 
 /**
+ * A guide aimed at the searches 5-axis shops and their buyers make ("how to quote 5-axis machining",
+ * "5-axis vs 3-axis cost", "5-axis machining hourly rate", "3+2 machining cost"). Method plus one
+ * made-up 6061 housing with features on five faces, quoted on a 3-axis VMC with a setup per face and
+ * on a 5-axis machine run 3+2 in one clamping, both priced in ./five-axis-example to the cent the
+ * app's costing engine gives, with the quantity where the cheaper routing changes
+ * (apps/jobshop-quote/test/unit/site-five-axis-example.test.ts). No industry figures are quoted.
+ */
+export function fiveAxisGuidePage(ctx: RenderContext): Html {
+  const e = FIVE_AXIS_EXAMPLE;
+  const three = priceRouting(e, e.threeAxis);
+  const five = priceRouting(e, e.fiveAxis);
+  const [t1, t10, t50] = three.breaks;
+  const [f1, f10, f50] = five.breaks;
+  if (!t1 || !t10 || !t50 || !f1 || !f10 || !f50)
+    throw new Error("the 5-axis guide example quotes three quantities");
+  const cross = crossoverQuantity(e);
+  if (cross === null) throw new Error("the 5-axis guide example has a crossover quantity");
+  const [tc] = priceRouting(e, e.threeAxis, [cross]).breaks;
+  const [fc] = priceRouting(e, e.fiveAxis, [cross]).breaks;
+  if (!tc || !fc) throw new Error("the crossover prices");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const programMinutes = (ops: typeof e.threeAxis.operations) =>
+    ops.filter((o) => o.machine === 2).reduce((s, o) => s + o.setupMinutes, 0);
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const lines: [string, (b: FiveAxisBreak) => string][] = [
+    ["Material (blank)", (b) => usdCents(b.materialCents)],
+    ["Setups and programming", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Anodize (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const routingTable = (r: typeof three, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption} Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const opList = (ops: typeof e.threeAxis.operations) =>
+    html`<ul>${ops.map(
+      (o) =>
+        html`<li>${o.label}: ${machineName(o.machine)} at ${rateOf(o.machine)} an hour, ${[o.setupMinutes > 0 ? `${o.setupMinutes} min ${o.machine === 2 ? "once per job" : "setup"}` : "", o.cycleMinutesPerPart > 0 ? `${o.cycleMinutesPerPart} min a part` : ""].filter(Boolean).join(", ")}.</li>`,
+    )}</ul>`;
+  const runEach = (r: typeof three) => usdCents(Math.round(r.runCostPerPartCents));
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote 5-axis machining</h1>
+    <p class="lead">A 5-axis machine costs more an hour, so it is easy to quote a 5-axis job as a
+    3-axis job at a higher rate and lose it, or to put everything on the 5-axis and lose money on the
+    long runs. What it really changes is the setups. Here is the method, and one made-up part quoted
+    both ways at ${t1.quantity}, ${t10.quantity} and ${t50.quantity} ${plural(t50.quantity)}, with the
+    quantity where the cheaper machine changes.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Count the faces the features are on.</strong> On a 3-axis mill every face with a
+      pocket, hole or thread is its own setup, plus one to face the side it was held by. Note which
+      features must hold a position to features on another face: on a 3-axis machine each re-clamp
+      adds its own error to that tolerance.</li>
+      <li><strong>Decide 3+2 or simultaneous.</strong> Most prismatic parts are 3+2 (or
+      "positional") work: the table tilts to a face, locks, and the spindle cuts as on a 3-axis
+      machine. Simultaneous 5-axis, with every axis moving, is for blends, impellers and undercuts, and
+      takes longer to program and to prove out. Quote the one the part needs.</li>
+      <li><strong>Price the workholding.</strong> A 5-axis part is usually held by a dovetail or a
+      tall grip on extra stock so the tool can reach every side, which means a taller blank, an
+      operation to prepare it and one to cut it off. A 3-axis routing needs jaws or fixtures for each
+      side instead.</li>
+      <li><strong>Price the programming as its own line.</strong> CAM time, collision checks in
+      simulation and the first-part prove-out are paid once per job. Put them at their own rate, not
+      hidden in the machine's setup.</li>
+      <li><strong>Time each operation at its machine's rate.</strong> Setup minutes, then cycle
+      minutes a part, including loading, indicating and inspecting in every op, at that machine's own
+      hourly rate.</li>
+      <li><strong>Quote every quantity both ways.</strong> The 5-axis routing usually saves setups and
+      costs more per part; the quantity where the two lines cross decides which machine you quote on,
+      and it moves with every part.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName} machined from ${e.materialName}, 4 × 3 × 2 in finished, with pockets, holes and threads on its
+    top, both sides and both ends: ${e.faces} faces with features, anodized by a vendor.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical rates,
+    times or prices for any machine, material or region. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> ${usdCents(e.pricePerLbCents)} a pound at ${AL6061_LB_PER_IN3}
+      lb/cu in, plus ${pctBps(e.scrapBps)} for the saw and facing, with a
+      ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>Fallout:</strong> ${pctBps(e.falloutBps)} of parts started, rounded up to a whole
+      part, so one good part means starting ${t1.starts} and fifty means ${t50.starts}.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material,
+      ${pctBps(e.outsideServiceMarkupBps)} on the anodize, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Routing 1: ${e.threeAxis.name}</h3>
+    <p>A ${e.threeAxis.blank.lengthIn} × ${e.threeAxis.blank.widthIn} ×
+    ${e.threeAxis.blank.thicknessIn} in blank (${three.blankWeightLb.toFixed(2)} lb), ${e.faces}
+    vise setups on the VMC, the sides and ends in soft jaws:</p>
+    ${opList(e.threeAxis.operations)}
+    ${routingTable(three, `The housing on a 3-axis VMC: ${three.setupMinutes} min of setups and programming, ${three.cycleMinutesPerPart} min of machine and bench time a part.`)}
+
+    <h3>Routing 2: ${e.fiveAxis.name}</h3>
+    <p>A ${e.fiveAxis.blank.lengthIn} × ${e.fiveAxis.blank.widthIn} × ${e.fiveAxis.blank.thicknessIn} in
+    blank (${five.blankWeightLb.toFixed(2)} lb, the extra ${(e.fiveAxis.blank.thicknessIn - e.threeAxis.blank.thicknessIn).toFixed(2)}
+    in for the dovetail), all ${e.faces} faces cut 3+2 in one clamping:</p>
+    ${opList(e.fiveAxis.operations)}
+    ${routingTable(five, `The housing on a 5-axis machine, 3+2: ${five.setupMinutes} min of setups and programming, ${five.cycleMinutesPerPart} min of machine and bench time a part.`)}
+
+    <p>What the two tables show:</p>
+    <ul>
+      <li><strong>The 5-axis wins on setups, not on the rate.</strong> Its setups and programming are
+      ${usdCents(five.setupCostCents)} against ${usdCents(three.setupCostCents)}, even with
+      ${programMinutes(e.fiveAxis.operations)} min of programming against
+      ${programMinutes(e.threeAxis.operations)}. Its run cost a part is ${runEach(five)} against
+      ${runEach(three)}: fewer minutes at a higher rate came to almost the same.</li>
+      <li><strong>The one-off and the short run go to the 5-axis.</strong> At ${t1.quantity}
+      ${plural(t1.quantity)} it quotes ${usdCents(f1.totalCents)} against ${usdCents(t1.totalCents)};
+      at ${t10.quantity}, ${usdCents(f10.totalCents)} against ${usdCents(t10.totalCents)}.</li>
+      <li><strong>The long run goes to the 3-axis.</strong> The dovetail stock adds material to every
+      part, and at ${t50.quantity} the 3-axis quotes ${usdCents(t50.totalCents)} against
+      ${usdCents(f50.totalCents)}. The lines cross at ${cross} ${plural(cross)}
+      (${usdCents(tc.totalCents)} against ${usdCents(fc.totalCents)}): below that, quote the 5-axis;
+      from there up, the 3-axis, unless the tolerances between faces need one clamping.</li>
+      <li><strong>The crossover is this part's, not a rule.</strong> More faces, tighter positions
+      between faces or a costlier 3-axis fixture move it up; a cheaper 5-axis rate or a shorter cycle on it
+      moves it up too; a part with two faces may never cross.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Quoting a 5-axis job at the 3-axis cycle with a higher rate.</strong> The saving is in
+      the setups you no longer do; the time a part changes too, so build both from the operations.</li>
+      <li><strong>Leaving out the dovetail.</strong> The taller blank, preparing it and cutting it off
+      are on every part.</li>
+      <li><strong>Hiding programming in the setup.</strong> A 5-axis program and its simulation take
+      longer than a 3-axis one; on a one-off they can be the biggest line.</li>
+      <li><strong>Quoting every job on the 5-axis because it is there.</strong> On a long run of a part
+      with two or three faces, a 3-axis or a fixture plate with several parts may well be cheaper.</li>
+      <li><strong>Forgetting the tolerance between faces.</strong> If a hole on one end must be true to
+      a bore on the top, the 3-axis routing needs inspection and perhaps a fixture to hold it; price
+      that, or quote the one-clamping routing.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>Each machine goes on your rate card with its own hourly and setup rate, CAM programming
+    included. On a quote line you list the operations (here a programming line with setup minutes only,
+    then each op on its machine), choose the blank from your material list, and add the anodize as an
+    outside service with its lot minimum. ${SITE_NAME} prices every quantity break, every figure
+    showing the rate it came from, and a line missing a time or a material is blocked rather than priced
+    as if it were free. To compare routings, copy the line and change its operations and blank. It does
+    not choose the routing or time the 5-axis program for you; from a STEP file it gives the blank size
+    and a roughing, drilling and tapping time you can start from. Both routings above are priced to the
+    cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Building the cycle times:
+    <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
+    machining time</a>; the whole quote for a milled part:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; the rate for each machine:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
+    hourly rate</a>; the break points:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the rates, times and prices in it are made up. Check every
+    quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next 5-axis job both ways", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches lathe shops make ("how to quote CNC turning", "how to quote lathe
  * work", "turned parts cost", "bar stock cost per part"). Method plus one made-up stainless pin: rpm
  * from surface speed, minutes per pass from the feed per revolution, roughing passes from the stock to
@@ -4720,6 +4913,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-wire-edm": wireEdmGuidePage,
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
+  "/how-to-quote-5-axis-machining": fiveAxisGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,
   "/how-to-quote-cnc-turning": turningGuidePage,
   "/how-to-quote-outside-processing": outsideProcessingGuidePage,

@@ -328,7 +328,8 @@ class ClaimRaceTest(unittest.TestCase):
         env = mock.patch.dict(os.environ, {"ROADMAP_CLAIM_RUN": run or str(repo)})
         # Hermetic: --bets would read the live Actions API (deploy_health.py) for red deploys.
         deploys = mock.patch.object(rc, "print_red_deploys", lambda *a, **k: [])
-        with patch, env, deploys, contextlib.redirect_stdout(buf):
+        stalled = mock.patch.object(rc, "print_stalled_bet_prs", lambda *a, **k: 0)
+        with patch, env, deploys, stalled, contextlib.redirect_stdout(buf):
             code = rc.main([*([app] if app else []), "--repo", str(repo), *argv])
         return code, buf.getvalue()
 
@@ -954,6 +955,36 @@ class ClaimRaceTest(unittest.TestCase):
             self.assertEqual(out.count("Start here"), 1, out)
             self.assertIn("  Or a new product item: fewest live claims: bet #", out)
         self.assertEqual(picks, {"1", "2"})
+
+    def test_stalled_bet_prs_lead_the_listing(self):
+        # 2026-11-29: ten finished bet PRs sat open 4-19 h while --bets sent runs to new pages.
+        tsv = ("20101\t2026-11-28T12:08:33Z\tfalse\twall-framing-takeoff (bet #6 front door): template\n"
+               "20331\t2026-11-29T07:02:31Z\tfalse\tjobshop-site (bet #2 front door): 5-axis\n"
+               "19267\t2026-11-26T07:35:36Z\ttrue\tpaid apps (2/2): bet #1 guidance\n"
+               "19553\t2026-11-27T02:18:33Z\tfalse\tbets: SMB owner-profile sweep\n"
+               "18000\t2026-11-20T00:00:00Z\tfalse\tParked: bet #3 page (do not merge)\n"
+               "20292\t2026-11-29T03:23:45Z\tfalse\tpayapps (bet #1): lien deadline in Pennsylvania\n"
+               "bad line\n")
+        rows = rc.parse_pr_rows(tsv)
+        self.assertEqual(len(rows), 6)
+        now = rc.calendar.timegm((2026, 11, 29, 7, 30, 0, 0, 0, 0))
+        self.assertEqual([r["number"] for r in rc.stalled_bet_prs(rows, now)], [20101, 20292])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows), 2)
+        out = buf.getvalue()
+        self.assertIn("Finish first: 2 open bet PR(s) quiet 2+ h", out)
+        self.assertIn("  - #20101 (last moved 19 h ago) wall-framing-takeoff", out)
+        self.assertLess(out.index("#20101"), out.index("#20292"))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=[]), 0)
+        self.assertEqual(buf.getvalue(), "")
+        # open_pr_titles reads the same (cached) search.
+        with mock.patch.object(rc, "open_bet_prs", lambda r: rows):
+            self.assertIn("payapps (bet #1): lien deadline in Pennsylvania", rc.open_pr_titles(Path(".")))
+        with mock.patch.object(rc, "open_bet_prs", lambda r: None):
+            self.assertIsNone(rc.open_pr_titles(Path(".")))
 
     def test_near_least_spreads_ties_but_keeps_a_clear_leader(self):
         counts = {1: 8, 2: 7, 3: 9, 4: 14, 5: 7}

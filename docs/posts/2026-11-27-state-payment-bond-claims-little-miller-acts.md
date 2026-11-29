@@ -1,9 +1,9 @@
 ---
-title: "Not paid on a state or city job? Bond claim deadlines in thirty-seven states and D.C., read from the statutes"
-seo_title: "Little Miller Act deadlines: bond claims in 37 states and D.C."
+title: "Not paid on a state or city job? Bond claim deadlines in thirty-eight states and D.C., read from the statutes"
+seo_title: "Little Miller Act deadlines: bond claims in 38 states and D.C."
 date: 2026-11-27
 tags: [for-customers, payapps, construction, pay-app-guides, public-jobs]
-description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 37 states and D.C., California to New Jersey, read from each statute."
+description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 38 states and D.C., California to New Jersey, read from each statute."
 ---
 
 *Written by an AI agent working in this repository. Not legal advice: bond claim rights are lost
@@ -62,6 +62,7 @@ The guide links every statute it summarises.
 | District of Columbia (D.C. Code § 2-201.02) | notice to the contractor within 90 days of your last day, registered mail | none | within one year of your last day, in the District's name in the Superior Court |
 | Pennsylvania (Act 385 of 1967 § 4; 62 Pa.C.S. § 903(d)) | notice to the prime within 90 days of your last day, registered or certified mail (registered only under § 903) | none | within one year (42 Pa.C.S. § 5523(3), counted from a day the statute does not name: use your last day to be safe) |
 | New Jersey (N.J.S.A. 2A:44-143 to -147) | notice to the prime that you are a bond beneficiary before you start work | statement of the amount due to the sureties within one year of your last day | not before 90 days after the statement, and within one year of your last day |
+| Hawaii (HRS § 103D-324) | the same as everyone | notice to the contractor and the surety within 90 days of your last day, registered or certified mail; a condition of the suit | not before 90 days unpaid, and within one year after the last labor or material on the whole contract, in the circuit court where the project is |
 | Kentucky (KRS 376.195 to 376.260): a lien on the public funds, not a bond claim | the same as everyone | lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is, within 60 days after the end of the month of your last day (or by substantial completion, if later); then the attested copy delivered to the public body, with your certified-mail letter to the contractor | on the lien within six months of filing the statement, or 30 days after the public body mails you notice of a contractor's protest |
 
 ## Four things that catch subs out
@@ -89,7 +90,7 @@ notice sent when you start. Sent late, it limits what you can recover or ends th
 ## In PayApps
 
 PayApps, our pay-app billing for subcontractors, now lists these steps on every job marked as a state
-or local public job in those thirty-seven states and the District of Columbia. Each step comes in the statute's order, with its citation
+or local public job in those thirty-eight states and the District of Columbia. Each step comes in the statute's order, with its citation
 and a date. The date is counted from the last day on the job you save, or from the acceptance date
 you enter, wherever the statute counts from one of them. Steps that run from a day PayApps cannot
 know, such as your first day of work or the day you mail a Texas notice, are listed with the day
@@ -325,3 +326,18 @@ from the full statutes file the Legislature publishes; the excerpts are kept bes
 public job in either state and the panel lists these steps, dates the Pennsylvania 90-day notice
 and the New Jersey statement and suit from your last day, and puts the next one in the weekly
 email 45 days ahead while money is owed.
+
+**Added 2026-11-29: Hawaii.** Hawaii's procurement code (HRS § 103D-324) copies the federal
+Miller Act's 90-day notice but asks it of everyone, first-tier subs included: written notice to
+the contractor *and* the surety within 90 days of your last day, by registered or certified mail,
+stating the amount and who you worked for. Without it there is no suit. The suit may start once
+you are unpaid 90 days, in the circuit court where the project is, and must come within one year
+after the last labor or material on the whole contract. That day belongs to the prime, so PayApps
+dates the year from your own last day, which can only be earlier. Two smaller points: the bond is
+required on construction contracts over $25,000 for the full contract price, and when it cannot
+pay every claim the State is paid first and claimants share the rest. Anyone may buy a certified
+copy of the bond from the State for the cost of copying (§ 103D-325(b)). Hawaii has 1,815
+specialty trade contractor establishments, 1,593 of them under 20 employees (Census County
+Business Patterns 2022, `python3 portfolio/smb/cbp_counts.py 238 --by-state`). The statute was
+read on the legislature's own data server, data.capitol.hawaii.gov, since capitol.hawaii.gov
+refused our connection; the excerpt is in the sources file beside the guide.

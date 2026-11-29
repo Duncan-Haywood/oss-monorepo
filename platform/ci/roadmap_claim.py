@@ -47,6 +47,7 @@ first as DEPLOY RED, since nothing merged behind a red deploy is live (--no-prob
 from __future__ import annotations
 
 import argparse
+import calendar
 import hashlib
 import os
 import re
@@ -1093,6 +1094,50 @@ def front_door_log(repo: Path, days: int = 7) -> tuple[dict[int, list[str]], str
     return front_door_subjects(subjects, added), (dates[-1] if dates else None)
 
 
+_OPEN_BET_PRS: dict[str, list[dict] | None] = {}
+
+
+def open_bet_prs(repo: Path) -> list[dict] | None:
+    """Open PRs on `repo`'s GitHub origin whose title says "bet", else None (one search, cached).
+
+    Each row: {"number", "updated" (epoch s), "draft", "title"}. Uses the same
+    unauthenticated-friendly search slug_dupe.py does.
+    """
+    key = str(repo)
+    if key in _OPEN_BET_PRS:
+        return _OPEN_BET_PRS[key]
+    url = git(str(repo), "remote", "get-url", "origin").stdout.strip()
+    m = re.search(r"(?:github\.com[:/]|/git/)([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    rows = None
+    if m:
+        q = f"repo:{m.group(1)}/{m.group(2)} is:pr is:open in:title bet"
+        try:
+            r = subprocess.run(["gh", "api", "-X", "GET", "search/issues", "-f", f"q={q}",
+                                "-f", "per_page=100", "--jq",
+                                '.items[] | [.number, .updated_at, (.draft // false), .title] | @tsv'],
+                               capture_output=True, text=True, timeout=20)
+            rows = parse_pr_rows(r.stdout) if r.returncode == 0 else None
+        except (OSError, subprocess.TimeoutExpired):
+            rows = None
+    _OPEN_BET_PRS[key] = rows
+    return rows
+
+
+def parse_pr_rows(tsv: str) -> list[dict]:
+    rows = []
+    for line in tsv.splitlines():
+        parts = line.split("\t", 3)
+        if len(parts) != 4 or not parts[0].isdigit():
+            continue
+        try:
+            updated = calendar.timegm(time.strptime(parts[1], "%Y-%m-%dT%H:%M:%SZ"))
+        except ValueError:
+            continue
+        rows.append({"number": int(parts[0]), "updated": updated,
+                     "draft": parts[2] == "true", "title": parts[3]})
+    return rows
+
+
 def open_pr_titles(repo: Path) -> list[str] | None:
     """Titles of the open PRs on `repo`'s GitHub origin that name a bet, else None.
 
@@ -1100,20 +1145,47 @@ def open_pr_titles(repo: Path) -> list[str] | None:
     and they all took it: at 2026-11-28 ~13:00 UTC eight bet #5 front-door PRs (#20122 to
     #20154) were open while --bets still said "Fewest front-door PRs: bet #5", and three
     records that day named the pile-up (seller-books Etsy/Whatnot/Mercari/Depop/StockX pages).
-    Uses the same unauthenticated-friendly search slug_dupe.py does.
     """
-    url = git(str(repo), "remote", "get-url", "origin").stdout.strip()
-    m = re.search(r"(?:github\.com[:/]|/git/)([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
-    if not m:
-        return None
-    q = f"repo:{m.group(1)}/{m.group(2)} is:pr is:open in:title bet"
-    try:
-        r = subprocess.run(["gh", "api", "-X", "GET", "search/issues", "-f", f"q={q}",
-                            "-f", "per_page=100", "--jq", ".items[].title"],
-                           capture_output=True, text=True, timeout=20)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    return r.stdout.splitlines() if r.returncode == 0 else None
+    rows = open_bet_prs(repo)
+    return None if rows is None else [r["title"] for r in rows]
+
+
+STALL_S = 2 * 3600  # land-your-work.md: a ready PR whose branch is quiet 2+ h is anyone's to land
+BET_TITLE = re.compile(r"\bbet #\d")
+HELD = re.compile(r"parked|do not merge|not for merge|in progress|wip\b|needs owner|owner approval", re.I)
+
+
+def stalled_bet_prs(rows: list[dict] | None, now: float) -> list[dict]:
+    """Non-draft open PRs naming a bet that have not moved in STALL_S, oldest first."""
+    return sorted((r for r in rows or [] if not r["draft"] and BET_TITLE.search(r["title"])
+                   and not HELD.search(r["title"]) and now - r["updated"] >= STALL_S),
+                  key=lambda r: r["updated"])
+
+
+def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8) -> int:
+    """Lead with finished bet work that sits unmerged; returns how many were listed.
+
+    On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
+    open 4 to 19 hours, most green but conflicted, while this listing sent every venture run
+    to new front-door pages; the open ones even counted as work done on their bet. One run
+    record named it ("9+ finished bet front-door PRs sit green but conflicted for 13+ hours.
+    Nothing in the routing surfaces those stalled PRs before new work"). A PR that is written
+    and verified is the cheapest revenue work there is: it needs a main merge, not a session.
+    """
+    if rows is None:
+        rows = open_bet_prs(repo)
+    stalled = stalled_bet_prs(rows, now)
+    if not stalled:
+        return 0
+    print(f"Finish first: {len(stalled)} open bet PR(s) quiet {STALL_S // 3600}+ h. Landing one "
+          f"(merge main in, re-verify, merge) ships finished work before new work starts. "
+          f"`stalled_prs.py` says which are green, conflicted or red; one on another session's "
+          f"branch is re-landed from yours (land-your-work.md, \"Other agents' unlanded work\"):")
+    for r in stalled[:show]:
+        print(f"  - #{r['number']} (last moved {age(r['updated'], now)}) {r['title'][:110]}")
+    if len(stalled) > show:
+        print(f"  - ... and {len(stalled) - show} more")
+    return len(stalled)
 
 
 def near_least(options: list, count, tag: str | None) -> list:
@@ -1221,9 +1293,10 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         return remote[r]
 
     print_unblockers(tasks_yaml or TASKS_YAML, tag)
+    now = time.time()
     if probe:
         print_red_deploys(bets, repo)
-    now = time.time()
+        print_stalled_bet_prs(PUBLIC_ROOT, now)
     start = None
     launch_start = None
     landed: set[str] | None = None

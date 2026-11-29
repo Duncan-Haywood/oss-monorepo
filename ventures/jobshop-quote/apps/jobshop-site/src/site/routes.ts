@@ -196,6 +196,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-5-axis-machining",
+      label: "How to quote 5-axis machining",
+      title: `How to quote 5-axis machining · ${SITE_NAME}`,
+      description:
+        "Quote 5-axis machining against 3-axis: setups per face, 3+2 in one clamping, dovetail stock, CAM programming and the quantity where the cheaper machine changes.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-cnc-turning",
       label: "How to quote CNC turning and lathe parts",
       title: `How to quote CNC turning and lathe parts · ${SITE_NAME}`,

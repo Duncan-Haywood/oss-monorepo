@@ -3043,6 +3043,18 @@ nothing to copy. No customers yet. Paid plans are dark
   (`stateBondClaim`'s `noNoticeRecorded` and `today`; other states ignore both). Read from the
   excerpts already in `ventures/pay-app-guides/sources/state-bond-claims.txt`; tests in
   `src/shared/state-bond.test.ts` and `test/unit/lien-deadline-panel.test.tsx`.
+- Public jobs, part 2, Hawaii (2026-11-29, every plan, state-bond-claims-hawaii): HRS §§ 103D-324,
+  103D-325, read on data.capitol.hawaii.gov (capitol.hawaii.gov returns 403 through the proxy). Two
+  dated steps, both for everyone: the notice to the contractor and the surety within 90 days of the
+  last day (a condition of the suit), and the suit within one year, which the statute counts from the
+  last labor or material on the whole contract, dated here from the company's own last day (never
+  later). Notes: service by registered or certified mail or as a summons, the 90-day wait before suit,
+  the $25,000 bond threshold, the State's priority on the bond and the certified copy (§ 103D-325(b)).
+  The front door gains `hawaii-payment-bond-claims.html` and the hub's row, FAQ and counts (38 states
+  and D.C.); the customer post gains a Hawaii section. Indiana and Vermont were left to the run that
+  claimed them (state-bond-claims-in-vt); Connecticut, West Virginia, New Hampshire, Illinois and
+  Wisconsin timed out, and Lexis (where Arkansas, Georgia, Tennessee and Mississippi publish their
+  codes), Justia and FindLaw returned 403, on 2026-11-29.
 - Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
   `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
   (every step's day count, start day, who gives it, recipient and citation; every note). One date was
@@ -3454,5 +3466,5 @@ nothing to copy. No customers yet. Paid plans are dark
   as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
   dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
   ca-no-notice-recorded);
-  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28), if contractors mark public jobs (ilga.gov and
+  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)
