@@ -79,3 +79,24 @@ test("CMMC Workspace: own host, /signup link, and the free plan its plans.ts def
   assert.match(s, /Level 2, with the SPRS score and the POA&amp;M, is a paid plan that is not on sale yet/);
   assert.doesNotMatch(s.slice(s.indexOf("CMMC Workspace")), /\$\d/, "no CMMC price while checkout is dark");
 });
+
+test("each page's module line is the module page's own label and description, and the page exists", async () => {
+  const { PAGE_MODULES, moduleLine } = await import("./cta.mjs");
+  const data = readFileSync(new URL("../jobshop-quote/apps/jobshop-site/src/site/module-data.ts", import.meta.url), "utf8");
+  const exportDir = new URL("../jobshop-quote/apps/jobshop-site/catalogue-export/", import.meta.url);
+  for (const [page, m] of Object.entries(PAGE_MODULES)) {
+    // The module's block in module-data.ts starts at its path; its label and description follow it.
+    const at = data.indexOf(`    path: "${m.path}",`);
+    assert.ok(at >= 0, `${page}: ${m.path} is not a module in module-data.ts`);
+    const block = data.slice(at, data.indexOf("\n  },\n  {", at) >>> 0 || undefined);
+    assert.ok(block.includes(`label: "${m.label}",`), `${page}: label drifted from module-data.ts`);
+    assert.ok(block.replace(/\s+/g, " ").includes(JSON.stringify(m.description)), `${page}: description drifted from module-data.ts`);
+    const html = readFileSync(new URL(`${m.path.slice(1)}.html`, exportDir), "utf8");
+    assert.match(html, new RegExp(`rel="canonical" href="https://marisstella\\.app/jobshop${m.path}"`));
+    // The free page itself exists and carries the line.
+    const own = readFileSync(new URL(page, import.meta.url), "utf8");
+    assert.ok(own.includes(moduleLine(page)), `${page}: run node cta.mjs`);
+  }
+  assert.equal(moduleLine("rfq-review.html"), "");
+  assert.match(status("first-article-inspection.html"), /href="https:\/\/marisstella\.app\/jobshop\/first-article-inspection-software"/);
+});

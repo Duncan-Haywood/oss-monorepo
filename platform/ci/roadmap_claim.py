@@ -292,18 +292,43 @@ _BARE_NEXT = re.compile(r"(?:^|[;,:]\s*)next\b,?", re.I)
 
 def _split(text: str) -> list[str]:
     """Clauses at bracket depth 0, cut at ';' and at '. ' before a capital or a bracket."""
-    out, buf, depth = [], [], 0
+    return [c for _, c in _split_sentences(text)]
+
+
+def _split_sentences(text: str) -> list[tuple[int, str]]:
+    """(sentence number, clause) for each clause _split would give."""
+    out, buf, depth, n = [], [], 0, 0
     for i, ch in enumerate(text):
         depth += ch in "([" and 1 or (ch in ")]" and depth > 0 and -1 or 0)
         rest = text[i + 1:i + 3]
         # "Miss. Code Ann." and "Code Civ. Proc." are abbreviations, not sentence ends.
         abbrev = re.search(r"(?:^|\W)[A-Z][a-z]{0,3}$", text[:i])
-        if depth == 0 and (ch == ";" or (ch == "." and not abbrev and re.match(r"\s[A-Z(`*]", rest))):
-            out.append("".join(buf))
+        end = ch == "." and not abbrev and re.match(r"\s[A-Z(`*]", rest)
+        if depth == 0 and (ch == ";" or end):
+            out.append((n, "".join(buf)))
             buf = []
+            n += bool(end)
         else:
             buf.append(ch)
-    return [c.strip() for c in out + ["".join(buf)] if c.strip()]
+    return [(k, c.strip()) for k, c in out + [(n, "".join(buf))] if c.strip()]
+
+
+# State, not an ask: "a PDF with no text layer opens the screen with no drafted rows since
+# 2026-11-28". Read with bracketed notes taken out and only where no condition or "next" opens
+# work. jobshop-quote #17's only "free" asks were such clauses (plus a bracketed note left
+# after "done <date>" and a bug report whose fix closed the sentence), so --bets sent about
+# twenty sessions (2026-11-28 to 29) to an item whose every real ask is "if shops send/ask".
+_SINCE = re.compile(r"\bsince \d{4}-\d\d-\d\d\b")
+_OPENS = re.compile(r"\b(?:if|once|until|unless|next|then|todo|still)\b", re.I)
+
+
+def _bare(clause: str) -> str:
+    """A clause with its depth-0 bracket groups taken out."""
+    out, last = [], 0
+    for a, b in _parens(clause):
+        out.append(clause[last:a])
+        last = b
+    return " ".join("".join(out + [clause[last:]]).split())
 
 
 def _parens(clause: str) -> list[tuple[int, int]]:
@@ -332,7 +357,21 @@ def open_asks(text: str) -> list[str]:
     nexts = [m.end() for m in _NEXT.finditer(text)]
     text = text[nexts[-1]:] if nexts and not any(a < nexts[-1] < b for a, b in _parens(text)) else text
     asks: list[str] = []
-    for clause in _split(text):
+    split = _split_sentences(text)
+    # A sentence whose last clause is done, with no condition or "next" anywhere in it, is
+    # history: "The draft missed its Ra 63 row ...; a string drawn ... now starts a new line,
+    # done 2026-11-29 (fai-surface-finish)."
+    closed = set()
+    for k in {k for k, _ in split}:
+        parts = [c for j, c in split if j == k]
+        tail = _bare(parts[-1])
+        dones = list(_DONE.finditer(tail))
+        if dones and not tail[dones[-1].end():].strip(" :,.") and not any(
+                _OPENS.search(_bare(c)) for c in parts):
+            closed.add(k)
+    for k, clause in split:
+        if k in closed:
+            continue
         kept, last, whole_done = [], 0, False
         for a, b in _parens(clause):
             inner = clause[a + 1:b - 1]
@@ -350,11 +389,22 @@ def open_asks(text: str) -> list[str]:
                 if n:
                     asks.extend(open_asks(inner[n[-1]:]) or [inner[n[-1]:].strip()])
         clause = " ".join("".join(kept + [clause[last:]]).split())
-        if whole_done or _DONE_CLAUSE.search(clause):
+        # A trailing done note closes its clause, except a clause that names its own condition
+        # ("next, if shops ask, a leader ... (... done 2026-11-28, ...)"): that ask is still open,
+        # and gated, and dropping it left only history as the item's "free" asks.
+        if whole_done and not (_OPENS.search(_bare(clause)) and _match(_bare(clause))):
+            continue
+        if _DONE_CLAUSE.search(clause):
+            continue
+        if _SINCE.search(_bare(clause)) and not _OPENS.search(_bare(clause)):
             continue
         dones = list(_DONE.finditer(clause))
         if dones:
             clause = clause[dones[-1].end():].strip(" :,.")
+            # What is left after "done <date>" may be only its bracketed note ("(fai-ocr-down:
+            # ...)"), which describes the done work.
+            if not _bare(clause).strip(" :,.)"):
+                clause = ""
         if clause:
             asks.append(clause)
     long = [a for a in asks if len(a.split()) >= 5]

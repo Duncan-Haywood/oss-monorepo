@@ -61,6 +61,11 @@ Today an estimator opens the customer's model in CAD (SolidWorks, Fusion, a free
   and says what the free plan covers and what is off (paid plans, AI reading);
   the CMMC workspace still links to
   <https://marisstella.app/industries/manufacturing/>.
+  Ten pages also name the Job Shop Quote module that does their job and link its
+  page under `https://marisstella.app/jobshop/` (`PAGE_MODULES` in `cta.mjs`; the
+  label and description are the module's own from
+  `../jobshop-quote/apps/jobshop-site/src/site/module-data.ts`, and
+  `cta.test.mjs` fails when they drift or the module page leaves the export).
 
 ## Disclaimer
 

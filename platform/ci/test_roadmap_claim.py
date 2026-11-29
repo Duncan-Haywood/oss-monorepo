@@ -173,6 +173,24 @@ class ParseTest(unittest.TestCase):
                    "Purchase orders read as commitments are done (2026-11-26)")
         self.assertEqual(rc.gate(history), "waits on demand")
         self.assertEqual(len(rc.open_asks(history)), 1)
+        # jobshop-quote #17, --bets' only "free" pick for ~20 sessions (2026-11-28 to 29): its
+        # "free" asks were all history ("... since <date>", a done note's leftover bracket, a
+        # bug report whose fix closes the sentence); its real asks all wait on shops.
+        fai = ("Balloons: a leader since 2026-11-29 (fai-text-leaders); next, if shops ask, a "
+               "leader to a far feature (rows found are ballooned since 2026-11-28; a click "
+               "balloon done 2026-11-28, fai-click-balloons). The clicked balloons make a scan "
+               "workable, and a PDF with no text layer opens the screen since 2026-11-28 "
+               "(fai-scanned-drawing); text read by a third pass, done 2026-11-29 (fai-ocr-down: "
+               "the scan drafts it once; the third pass adds nothing). The draft missed its Ra 63 "
+               "row, because the reader glued two callouts; a string drawn back now starts a new "
+               "line, done 2026-11-29 (fai-surface-finish).")
+        self.assertEqual(rc.gate(fai), "waits on demand")
+        self.assertEqual(len(rc.open_asks(fai)), 1)
+        # A sentence closed by a done clause still keeps an ask it names with "next".
+        self.assertEqual(rc.open_asks("CSV export done 2026-11-28; next, the XLSX file for the bank. "
+                                      "PDF done 2026-11-29"), ["the XLSX file for the bank"])
+        # "since" without a date, or with a condition, is not history.
+        self.assertEqual(len(rc.open_asks("rebuild the rows changed since the last import")), 1)
         # Statute abbreviations are not sentence ends.
         self.assertEqual(len(rc.open_asks("Waivers, if asked: move the day once Miss. Code Ann. "
                                           "§ 1-3-67 is read")), 1)
