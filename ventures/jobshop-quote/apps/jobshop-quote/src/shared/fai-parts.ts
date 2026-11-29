@@ -23,6 +23,17 @@ export function partResult(
   return (i === 0 ? entry?.result : entry?.more?.[i - 1]) ?? "";
 }
 
+/**
+ * One part's nonconformance number on a row: its own (`partNcr[i]`), else the row's `ncr`, which
+ * stands for every part that has none of its own (how a sheet saved before per-part numbers reads).
+ */
+export function partNcr(
+  entry: { ncr?: string; partNcr?: string[] } | undefined,
+  i: number,
+): string {
+  return entry?.partNcr?.[i]?.trim() || entry?.ncr?.trim() || "";
+}
+
 /** Accepted, rejected and open rows for each part on the sheet (rows marked n/a left out). */
 export interface PartSummary {
   label: string;

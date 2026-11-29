@@ -114,7 +114,7 @@ export function FirstArticlePage() {
     setParts((p) => [...(p.length ? p : [""]), ""].slice(0, MAX_PARTS));
     setDirty(true);
   };
-  // A part taken off the sheet takes its results with it; the parts after it move up one place.
+  // A part taken off the sheet takes its results and its own NCR with it; the parts after it move up one place.
   const removePart = (i: number) => {
     const n = partCount(parts);
     setEntries((e) => {
@@ -123,7 +123,15 @@ export function FirstArticlePage() {
         const all = Array.from({ length: n }, (_, k) => partResult(en, k));
         all.splice(i, 1);
         const [first, ...more] = all;
-        next[no] = { ...en, result: first ?? "", more: more.length > 0 ? more : undefined };
+        // Its own nonconformance number goes with it too.
+        const ncrs = Array.from({ length: n }, (_, k) => en.partNcr?.[k] ?? "");
+        ncrs.splice(i, 1);
+        next[no] = {
+          ...en,
+          result: first ?? "",
+          more: more.length > 0 ? more : undefined,
+          partNcr: ncrs.some((x) => x.trim()) ? ncrs : undefined,
+        };
       }
       return next;
     });
@@ -777,6 +785,29 @@ function Row({
                     {r.perPart[i]}
                   </span>
                 )}
+                {(r.perPart?.[i] === "reject" || e.partNcr?.[i]) && (
+                  <Input
+                    aria-label={`nonconformance number for ${r.no}, ${partLabel(parts, i)}`}
+                    className="w-20"
+                    value={e.partNcr?.[i] ?? ""}
+                    placeholder={e.ncr?.trim() || "NCR no."}
+                    title={
+                      e.ncr?.trim()
+                        ? `Blank uses the row's number, ${e.ncr.trim()}`
+                        : "This part's nonconformance number"
+                    }
+                    maxLength={MAX_FIELD_LENGTH}
+                    disabled={!editable || na}
+                    onChange={(ev) => {
+                      const ncrs = Array.from(
+                        { length: partCount(parts) },
+                        (_, k) => e.partNcr?.[k] ?? "",
+                      );
+                      ncrs[i] = ev.target.value;
+                      onChange({ partNcr: ncrs });
+                    }}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -785,7 +816,12 @@ function Row({
         )}
       </td>
       <td className="p-1">{text("tooling", MAX_FIELD_LENGTH, "w-24")}</td>
-      <td className="p-1">{text("ncr", MAX_FIELD_LENGTH, "w-20")}</td>
+      <td className="p-1">
+        {text("ncr", MAX_FIELD_LENGTH, "w-20")}
+        {partCount(parts) > 1 && (
+          <div className="text-xs text-stone-500">every part without its own</div>
+        )}
+      </td>
       <td className="p-1">
         <Badge tone={TONE[r.verdict]}>{r.verdict}</Badge>
         {r.reason && r.verdict !== "n/a" && (

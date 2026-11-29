@@ -1362,9 +1362,11 @@ checks the pair. No customers yet.
     import, export and workbook, done 2026-11-29, rate-card-vendor-columns); results for more than one
     part per sheet done 2026-11-29 (fai-multi-part-results: up to 10 serial numbers per sheet, a
     result per part per row, each part judged alone and the row rejecting by part name, per-part
-    counts, a Results column per serial number in the CSV, the serial numbers on Form 1; next, if
-    shops ask: a nonconformance number per part rather than per row, and the ballooned PDF's
-    title naming the parts). Zones: a border
+    counts, a Results column per serial number in the CSV, the serial numbers on Form 1); a
+    nonconformance number per part done 2026-11-29 (fai-nc-per-part: `partNcr` on the entry, the
+    row's number standing for every rejecting part without its own, the reason naming the parts
+    still without one, a Nonconformance Number column per serial number in the CSV, moved with its
+    part when one is taken off); next, if shops ask: the ballooned PDF's title naming the parts. Zones: a border
     whose labels are drawn as outlines on a PDF with a text layer, read by OCR in the browser and
     saved with the sheet, done 2026-11-29 (fai-stroked-zones); next, if shops send them: a sheet whose
     text gives part of a grid (one axis as text, the other outlined) (a clicked row's zone is read

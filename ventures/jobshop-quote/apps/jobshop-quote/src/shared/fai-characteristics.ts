@@ -29,7 +29,7 @@
 // read instead as the general tolerance and shown in the header, and bare numbers (scale, dates,
 // sheet numbers and drawing numbers are bare numbers too).
 
-import { partCount, partLabel, partResult, summariseParts } from "./fai-parts";
+import { partCount, partLabel, partNcr, partResult, summariseParts } from "./fai-parts";
 import type { FaiRowDto, FaiSummary } from "./fai-results";
 
 export type CharacteristicKind = "dimension" | "gdt" | "thread" | "surface" | "note" | "material";
@@ -547,10 +547,17 @@ export function form3Csv(
     }
     return `${out.join("\r\n")}\r\n`;
   }
-  // With several parts, the Results column becomes one column per part, named by its serial number.
+  // With several parts, the Results and Nonconformance Number columns each become one column per
+  // part, named by its serial number (the later column first, so the earlier index still holds).
   const resultsAt = FORM3_COLUMNS.indexOf("Results");
+  const ncrAt = FORM3_COLUMNS.indexOf("Nonconformance Number");
   const head: string[] = [...FORM3_COLUMNS];
   if (n > 1) {
+    head.splice(
+      ncrAt,
+      1,
+      ...Array.from({ length: n }, (_, i) => `Nonconformance Number (${partLabel(parts, i)})`),
+    );
     head.splice(
       resultsAt,
       1,
@@ -567,7 +574,13 @@ export function form3Csv(
       r.requirement,
       ...Array.from({ length: n }, (_, i) => (e.notApplicable ? "N/A" : partResult(e, i))),
       e.tooling ?? "",
-      e.ncr ?? "",
+      ...(n > 1
+        ? Array.from({ length: n }, (_, i) =>
+            // A rejecting part shows the number that covers it (its own or the row's); any other
+            // part only a number entered for it.
+            r.perPart?.[i] === "reject" ? partNcr(e, i) : (e.partNcr?.[i]?.trim() ?? ""),
+          )
+        : [e.ncr ?? ""]),
       r.kind === "added" ? "Added by inspector" : KIND_LABEL[r.kind],
       r.lower,
       r.upper,

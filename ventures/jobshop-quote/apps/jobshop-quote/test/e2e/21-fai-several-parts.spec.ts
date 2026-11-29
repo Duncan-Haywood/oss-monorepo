@@ -48,6 +48,10 @@ test("three parts on one sheet are judged per part and land in the CSV", async (
   await expect(page.getByTestId("fai-parts-summary")).toContainText(
     "S/N 003: 0 accepted, 1 rejected",
   );
+  // The rejecting part gets its own nonconformance number box; the accepted ones do not.
+  await expect(page.getByLabel(`nonconformance number for ${no}, S/N 001`)).toHaveCount(0);
+  await page.getByLabel(`nonconformance number for ${no}, S/N 003`).fill("NCR-31");
+  await expect(hole).not.toContainText("enter a nonconformance number");
 
   await page.getByRole("button", { name: "Save results" }).click();
   await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
@@ -59,10 +63,12 @@ test("three parts on one sheet are judged per part and land in the CSV", async (
   const csv = await (await page.request.get(csvHref)).text();
   expect(csv).toContain("Results (S/N 001),Results (S/N 002),Results (S/N 003)");
   expect(csv).toContain(",3.2505,3.2510,3.2561,");
+  expect(csv).toContain(",,,NCR-31,");
 
   // Taking part 2 off moves part 3's result up a place.
   await page.getByTestId("fai-remove-part-2").click();
   await expect(page.getByLabel(`result for ${no}, S/N 003`)).toHaveValue("3.2561");
   await expect(page.getByLabel(`result for ${no}, S/N 001`)).toHaveValue("3.2505");
   await expect(page.getByLabel(`result for ${no}, S/N 002`)).toHaveCount(0);
+  await expect(page.getByLabel(`nonconformance number for ${no}, S/N 003`)).toHaveValue("NCR-31");
 });
