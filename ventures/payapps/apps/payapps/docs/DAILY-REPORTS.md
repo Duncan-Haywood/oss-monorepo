@@ -16,7 +16,9 @@ the shared `AttachmentsPanel` (`holder="dailyReport"`).
 - Hours lost to weather or another delay (0-24, quarter hours; null when not stated).
 - The schedule activity the delay held up (optional; one of the job's activities). The job schedule groups
   the lost hours by it into a delay log, printed as a PDF and attachable to a change order as backup for a
-  time extension (`src/shared/schedule-delays.ts`). Deleting the activity keeps the report and its hours,
+  time extension (`src/shared/schedule-delays.ts`). The attach form counts the days the picked log covers
+  (`delayDaysPicked`, one per date) and, on a pending change order, "Ask for N calendar days" sets the time it
+  requests to that count, only on the click (2026-11-29). Deleting the activity keeps the report and its hours,
   untied.
 - Crew lines (up to 40): the company (blank for the contractor's own crew), the trade, workers and hours
   each (quarter hours). Workers and man-hours are totalled per report and for the job.

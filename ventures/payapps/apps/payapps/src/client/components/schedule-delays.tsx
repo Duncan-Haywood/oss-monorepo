@@ -2,8 +2,8 @@
 // held up (src/shared/schedule-delays.ts through GET .../schedule/delays), with the delay log as a
 // PDF; and, on a change order, the log attached as the backup for the time it asks for. Nothing is
 // sent and nothing decides how much time a delay earns.
-import type { DelayLogDto } from "@shared/api/types";
-import { DELAY_LOG_NOTE, delayTotalsText } from "@shared/schedule-delays";
+import type { DelayLogDto, ProjectDetailDto } from "@shared/api/types";
+import { DELAY_LOG_NOTE, delayDaysPicked, delayTotalsText } from "@shared/schedule-delays";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
@@ -91,9 +91,22 @@ export function ScheduleDelays({ url }: { /** `.../projects/:projectId/schedule`
 
 /**
  * In a change order's files: print the delay log (every activity, or one) and keep it with the
- * change order as backup. `base` is `.../projects/:projectId/change-orders/:coId`.
+ * change order as backup. `base` is `.../projects/:projectId/change-orders/:coId`. The days the
+ * picked log covers can also become the change order's requested time, when the user clicks it.
  */
-export function DelayBackup({ projectBase, base }: { projectBase: string; base: string }) {
+export function DelayBackup({
+  projectBase,
+  base,
+  scheduleDays,
+  onScheduleSet,
+}: {
+  projectBase: string;
+  base: string;
+  /** The change order's calendar days requested (null: not stated). */
+  scheduleDays?: number | null;
+  /** The job as the PUT .../schedule answer returns it. */
+  onScheduleSet?: (p: ProjectDetailDto) => void;
+}) {
   const qc = useQueryClient();
   const scheduleUrl = `${projectBase}/schedule`;
   const q = useQuery({
@@ -115,9 +128,17 @@ export function DelayBackup({ projectBase, base }: { projectBase: string; base: 
       return qc.invalidateQueries({ queryKey: ["attachments", base] });
     },
   });
+  const setTime = useMutation({
+    mutationFn: (days: number) =>
+      api<ProjectDetailDto>(`${base}/schedule`, { method: "PUT", body: { scheduleDays: days } }),
+    onSuccess: (p) => onScheduleSet?.(p),
+  });
   const log = q.data;
   if (!log || log.dayCount === 0 || !log.canEdit) return null;
   const tied = log.groups.filter((g) => g.activityId);
+  const picked = delayDaysPicked(log, { activityId, from, to });
+  // The schema's limit (five years); a log never comes near it, but the button must not send more.
+  const offer = picked.days > 0 && picked.days <= 1825 && onScheduleSet ? picked.days : null;
   return (
     <form
       className="mt-2 flex flex-wrap items-end gap-2 text-sm"
@@ -171,6 +192,33 @@ export function DelayBackup({ projectBase, base }: { projectBase: string; base: 
       </button>
       {done && <span className="pb-2 text-green-700">{done}</span>}
       <ErrorText error={attach.error} />
+      <p className="w-full text-xs text-slate-600">
+        {picked.days === 0
+          ? "No day with a recorded delay in this range."
+          : `${picked.days} day${picked.days === 1 ? "" : "s"} with a recorded delay` +
+            (picked.firstOn && picked.lastOn && picked.firstOn !== picked.lastOn
+              ? `, ${picked.firstOn} to ${picked.lastOn}`
+              : picked.firstOn
+                ? `, on ${picked.firstOn}`
+                : "") +
+            "."}{" "}
+        {offer !== null &&
+          (scheduleDays === offer ? (
+            <span>The change order asks for that many calendar days.</span>
+          ) : (
+            <button
+              type="button"
+              className="underline"
+              disabled={setTime.isPending}
+              title="Sets the contract time this change order requests to the days in the log above. Each day a report records a delay counts once; whether those days earn time, and how many, is for the subcontract and the GC"
+              onClick={() => setTime.mutate(offer)}
+            >
+              Ask for {offer} calendar day{offer === 1 ? "" : "s"}
+              {scheduleDays === null || scheduleDays === undefined ? "" : ` (now ${scheduleDays})`}
+            </button>
+          ))}
+      </p>
+      <ErrorText error={setTime.error} />
     </form>
   );
 }
