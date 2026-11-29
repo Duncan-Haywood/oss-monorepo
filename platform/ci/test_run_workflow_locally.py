@@ -3043,23 +3043,50 @@ class DeferredPageChecks(unittest.TestCase):
         code, out = self._run(["docs/posts/p.md", "prompts/runs/r.json", "ventures/x/a.py"], root)
         self.assertEqual((code, out), (0, ""))
 
-    def test_the_sweep_calls_it_only_when_portfolio_pages_is_deferred(self):
-        sel = DeferHeavyOnProse.SEL
+    def _sweep(self, changed, page_rc, **kw):
+        # page_checks is stubbed: left real, it ran every platform/pages test
+        # file inside this unit test (76 of the suite's 93 s, 2026-11-29).
         args = argparse.Namespace(for_changes="origin/main", list=False, workflow_timeout=0,
                                   no_post_check=True, no_browser_sweeps=True,
-                                  no_research_tests=True, full=False, only=None)
+                                  no_research_tests=True, full=False, only=None, **kw)
+        with mock.patch.object(runner, "changed_paths", return_value=changed), \
+             mock.patch.object(runner, "pick_workflows",
+                               return_value=(DeferHeavyOnProse.SEL, [])), \
+             mock.patch.object(runner, "uncommitted_note", return_value=None), \
+             mock.patch.object(runner, "_run_selected", return_value=0), \
+             mock.patch.object(runner, "page_checks", return_value=page_rc) as wide, \
+             mock.patch.object(runner, "deferred_page_checks", return_value=1) as pc, \
+             contextlib.redirect_stdout(io.StringIO()):
+            code = runner.run_for_changes(args)
+        return code, wide, pc
+
+    def test_the_sweep_calls_it_only_when_portfolio_pages_is_deferred(self):
         for changed, expect in ((["ventures/x/index.html"], True),
                                 (["platform/pages/build.mjs"], False)):
-            with mock.patch.object(runner, "changed_paths", return_value=changed), \
-                 mock.patch.object(runner, "pick_workflows", return_value=(sel, [])), \
-                 mock.patch.object(runner, "uncommitted_note", return_value=None), \
-                 mock.patch.object(runner, "_run_selected", return_value=0), \
-                 mock.patch.object(runner, "deferred_page_checks", return_value=1) as pc, \
-                 contextlib.redirect_stdout(io.StringIO()):
-                code = runner.run_for_changes(args)
+            code, wide, pc = self._sweep(changed, 0, no_page_checks=True)
+            wide.assert_not_called()
             self.assertEqual(pc.called, expect, changed)
             if expect:
                 self.assertEqual(code, 1)
+
+    def test_the_wide_page_checks_cover_it(self):
+        # page_checks() runs a superset of PAGE_CHECKS; a verdict from it
+        # (pass or fail) means the narrow slice would only repeat files.
+        for page_rc in (0, 1):
+            code, wide, pc = self._sweep(["ventures/x/index.html"], page_rc)
+            wide.assert_called_once()
+            pc.assert_not_called()
+            self.assertEqual(code, runner.NO_VERDICT if page_rc == 0 else 1)
+        # A timed-out wide run gave no verdict, so the narrow slice still runs.
+        code, wide, pc = self._sweep(["ventures/x/index.html"], runner.NO_VERDICT)
+        pc.assert_called_once()
+        self.assertEqual(code, 1)
+
+    def test_no_page_checks_file_is_left_out_of_the_wide_run(self):
+        # The skip above is sound only while no PAGE_CHECKS file is one
+        # page_checks() leaves out.
+        from run_venture_tests import PAGE_CHECKS
+        self.assertFalse(set(PAGE_CHECKS) & set(runner.PAGE_CHECK_SKIP))
 
 
 class BrowserSweepPrecheck(unittest.TestCase):
