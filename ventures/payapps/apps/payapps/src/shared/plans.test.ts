@@ -12,7 +12,14 @@ import {
   hostingMicros,
 } from "@billing";
 import { describe, expect, it } from "vitest";
-import { catalog, FAIR_USE_ACTIVE_JOBS, PLAN_LIST, type Plan } from "./plans";
+import {
+  catalog,
+  FAIR_USE_ACTIVE_JOBS,
+  PLAN_LIST,
+  type Plan,
+  PUBLIC_PLANS,
+  STORAGE_FEATURE,
+} from "./plans";
 
 // PayApps makes no LLM calls. Per active job per month we budget R2 storage for pay-app PDFs and
 // backup (~50 MB at $0.015/GB) plus D1 reads/writes: a generous $0.05 job-month.
@@ -66,5 +73,42 @@ describe("plans", () => {
     const want = `${JSON.stringify(generated(), null, 2)}\n`;
     if (process.env.UPDATE_PADDLE_CATALOG === "1") writeFileSync(FILE, want);
     expect(readFileSync(FILE, "utf8")).toBe(want);
+  });
+  // The plans page sells the feature lines; billing enforces the fields. Nothing tied the two
+  // together, so Solo granting 6 jobs while selling 5, or 20 GB sold as 20 / GB bytes, passed every
+  // test (red team 2026-11-29: 6 of 8 plans.ts mutants escaped).
+  const linesOf = (p: Plan): string[] =>
+    p.features.flatMap((f) => {
+      const parent = /^Everything in (\w+)$/.exec(f)?.[1];
+      const from = parent && PLAN_LIST.find((q) => q.name === parent);
+      return from ? linesOf(from) : [f];
+    });
+  const count = (n: number | null, noun: string) =>
+    n === null ? `Unlimited ${noun}s` : `${n} ${noun}${n === 1 ? "" : "s"}`;
+
+  it("each plan's job and user lines are the limits billing enforces", () => {
+    for (const p of PLAN_LIST) {
+      expect(p.features, p.key).toContain(count(p.maxActiveJobs, "active job"));
+      expect(p.features, p.key).toContain(count(p.maxMembers, "user"));
+    }
+  });
+
+  it("each public plan's storage line is the storage it grants", () => {
+    const unit = { MB: 1024 ** 2, GB: 1024 ** 3 } as const;
+    for (const p of PUBLIC_PLANS) {
+      const lines = p.features.filter((f) => STORAGE_FEATURE.test(f));
+      expect(lines, p.key).toHaveLength(1);
+      const [, n, u] = /\b(\d+)\s*(MB|GB)\b/.exec(lines[0] ?? "") ?? [];
+      expect(Number(n) * unit[u as keyof typeof unit], p.key).toBe(p.attachmentStorageBytes);
+    }
+  });
+
+  it("a public plan lists lien waivers, QuickBooks and job costing exactly when it grants them", () => {
+    const sells = (p: Plan, re: RegExp) => linesOf(p).some((f) => re.test(f));
+    for (const p of PUBLIC_PLANS) {
+      expect(sells(p, /lien-waiver/i), `${p.key} lienWaivers`).toBe(p.lienWaivers);
+      expect(sells(p, /QuickBooks/), `${p.key} quickbooks`).toBe(p.quickbooks);
+      expect(sells(p, /^Job costing/), `${p.key} jobCosting`).toBe(p.jobCosting);
+    }
   });
 });
