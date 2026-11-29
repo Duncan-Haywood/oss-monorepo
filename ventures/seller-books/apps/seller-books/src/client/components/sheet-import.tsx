@@ -9,6 +9,8 @@ interface SheetSummary {
   dryRun: boolean;
   rowCount: number;
   itemsCreated: number;
+  lotsCreated?: { name: string; acquiredDate: string; itemCount: number; note: string }[];
+  lotsAlreadyInBooks?: number;
   duplicatesSkipped: number;
   rowsSkipped: number;
   salesLinked: number;
@@ -30,6 +32,9 @@ const FIELD_LABELS: Record<string, string> = {
   status: "Status",
   removed: "Date removed",
   sold: "Date sold (not used)",
+  source: "Where bought",
+  expected: "Expected price",
+  lot: "Lot",
 };
 
 export function SheetImport({ orgId }: { orgId: string }) {
@@ -53,9 +58,12 @@ export function SheetImport({ orgId }: { orgId: string }) {
       <h2 className="font-medium">Import your sourcing sheet</h2>
       <p className="text-sm text-stone-600">
         Save the spreadsheet you track purchases in as CSV. It needs a date bought, a cost (each or
-        for the row) and an item name or SKU; quantity, status ("kept", "donated") and date removed
-        are read when present. Nothing is saved until you press Import, and importing the same sheet
-        again adds only new rows.
+        for the row) and an item name or SKU; quantity, status ("kept", "donated"), date removed,
+        where bought and an expected price are read when present. Rows with the same name in a lot
+        column and the same date become one lot (a bin or an estate-sale haul): a cost on only some
+        of its rows, or a "lot cost" column, is the lot's total, shared by its items by expected
+        price when each has one. Nothing is saved until you press Import, and importing the same
+        sheet again adds only new rows.
       </p>
       <input
         className="input"
@@ -95,6 +103,22 @@ export function SheetImport({ orgId }: { orgId: string }) {
             in your books, {count(s.rowsSkipped, "row")} skipped, {s.salesLinked} earlier{" "}
             {s.salesLinked === 1 ? "sale" : "sales"} {s.dryRun ? "would be" : ""} linked by SKU.
           </p>
+          {(s.lotsCreated?.length ?? 0) > 0 && (
+            <ul className="list-disc pl-5 text-xs text-stone-600">
+              {s.lotsCreated?.map((l) => (
+                <li key={`${l.name}|${l.acquiredDate}`}>
+                  {count(l.itemCount, "item")}: {l.note}
+                </li>
+              ))}
+            </ul>
+          )}
+          {(s.lotsAlreadyInBooks ?? 0) > 0 && (
+            <p className="text-xs text-stone-500">
+              {count(s.lotsAlreadyInBooks ?? 0, "lot")} with the same name and date already in your
+              books {s.lotsAlreadyInBooks === 1 ? "was" : "were"} left as{" "}
+              {s.lotsAlreadyInBooks === 1 ? "it is" : "they are"}.
+            </p>
+          )}
           <p className="text-xs text-stone-500">
             Columns read:{" "}
             {Object.entries(s.matched)
