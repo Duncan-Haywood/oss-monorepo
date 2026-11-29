@@ -159,6 +159,8 @@ export const tmSignRequests = sqliteTable(
     /** False when the email could not be sent (no mail service, or the send failed). */
     emailSent: integer("email_sent", { mode: "boolean" }).notNull().default(false),
     sentBy: text("sent_by").references(() => user.id, { onDelete: "set null" }),
+    /** When the sender was reminded that the link expires unsigned (one reminder per link). */
+    reminderSentAt: integer("reminder_sent_at", { mode: "timestamp_ms" }),
     createdAt: createdAt(),
   },
   (t) => [

@@ -1,12 +1,16 @@
 // Signing a T&M ticket through an emailed link (/tm-tickets/:id/sign-request, /api/tm-sign/:token):
 // the email and its link, the signer's view (no prices), signing once, the ticket recording where
 // the signature came from, the history, and every way a link stops working.
+import { env } from "cloudflare:workers";
 import type { JobEventDto, ProjectDto, TmRemoteSignDto, TmTicketDto } from "@shared/api/types";
 import { addDays } from "@shared/tm-tickets";
-import { testFakes } from "@worker/context";
-import { tmSignRequests } from "@worker/db/schema";
-import { SIGN_REQUEST_THROTTLE } from "@worker/services/payapps/tm-sign-requests";
-import { eq } from "drizzle-orm";
+import { createAppContext, testFakes } from "@worker/context";
+import { tmSignRequests, user } from "@worker/db/schema";
+import {
+  SIGN_REQUEST_THROTTLE,
+  sendSignRequestExpiryReminders,
+} from "@worker/services/payapps/tm-sign-requests";
+import { eq, inArray } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { SIGNATURE_JPEG_B64 } from "../fixtures/signature-jpeg";
 import { addToOrg, api, BASE, call, createTestUser, setupTenant, testDb } from "./helpers";
@@ -131,6 +135,20 @@ describe("T&M signature by email link", () => {
     // The sender hears about it.
     const notice = testFakes.email.sent.slice(before);
     expect(notice.some((m) => /T&M 1 on Mesa Clinic TI was signed/.test(m.subject))).toBe(true);
+    // The signer gets a copy of what they signed: quantities, their name and date, never prices,
+    // with the same link, which keeps showing the signed ticket.
+    const copy = notice.find((m) => m.to.includes(email));
+    expect(copy?.subject).toBe("Your copy: T&M 1 for Mesa Clinic TI (Test Mechanical), signed");
+    expect(copy?.text).toContain("Labor: Journeyman electrician, 2 × 3.5 h = 7 man-hours");
+    expect(copy?.text).toContain("Material: 3/4 in EMT, 40 ft");
+    expect(copy?.text).toContain(`Signed by Dana Ortiz, Superintendent, dated ${today()}`);
+    expect(copy?.text).toContain(`/sign/tm/${token}`);
+    expect(copy?.text).not.toMatch(/\$|98\.50|0\.87/);
+    expect(copy?.html).not.toMatch(/\$|98\.50/);
+    expect(copy?.replyTo).toMatch(/@example\.test$/);
+    const kept = await call<TmRemoteSignDto>(`/api/tm-sign/${token}`);
+    expect(kept.state).toBe("signed");
+    expect(kept.signed).toMatchObject({ name: "Dana Ortiz", title: "Superintendent" });
 
     const after = await getTicket(tm, as, ticket.id);
     expect(after).toMatchObject({
@@ -238,6 +256,64 @@ describe("T&M signature by email link", () => {
     expect((await post(token, sign())).status).toBe(410);
     const t = await getTicket(tm, as, ticket.id);
     expect(t.signRequest?.status).toBe("expired");
+  });
+
+  it("reminds the sender once, two days before an unsigned link expires", async () => {
+    const { tm, as, ticket } = await job();
+    const { email } = await send(tm, as, ticket.id);
+    const signedJob = await job();
+    const done = await send(signedJob.tm, signedJob.as, signedJob.ticket.id);
+    expect((await post(done.token, sign())).status).toBe(200);
+    const changedJob = await job();
+    await send(changedJob.tm, changedJob.as, changedJob.ticket.id);
+    await call(`${changedJob.tm}/${changedJob.ticket.id}`, {
+      method: "PATCH",
+      as: changedJob.as,
+      json: {
+        labor: [{ trade: "Journeyman electrician", workers: 3, hoursEach: 3.5, rateCents: 9850 }],
+      },
+    });
+
+    // Run the cron as if 13 days have passed: every link is inside its last two days.
+    const later = new Date(Date.now() + 13 * 24 * 60 * 60 * 1000);
+    const cronCtx = () => createAppContext(env, { now: () => later });
+    const before = testFakes.email.sent.length;
+    await sendSignRequestExpiryReminders(cronCtx());
+    const mine = testFakes.email.sent
+      .slice(before)
+      .filter((m) => m.text.includes(email) && /not signed yet/.test(m.subject));
+    expect(mine).toHaveLength(1);
+    expect(mine[0]?.subject).toBe(
+      "T&M 1 on Mesa Clinic TI is not signed yet: the link expires soon",
+    );
+    expect(mine[0]?.text).toContain("/tm-tickets");
+    expect(mine[0]?.text).not.toMatch(/\/sign\/tm\//);
+    // The signed and the changed tickets' links get none.
+    const senders = await testDb()
+      .select({ email: user.email })
+      .from(user)
+      .where(inArray(user.id, [signedJob.as, changedJob.as]));
+    expect(senders).toHaveLength(2);
+    expect(
+      testFakes.email.sent
+        .slice(before)
+        .some(
+          (m) => senders.some((x) => m.to.includes(x.email)) && /not signed yet/.test(m.subject),
+        ),
+    ).toBe(false);
+
+    // A second run sends nothing more for the same link.
+    const mid = testFakes.email.sent.length;
+    await sendSignRequestExpiryReminders(cronCtx());
+    expect(testFakes.email.sent.slice(mid).some((m) => m.text.includes(email))).toBe(false);
+
+    // Not yet due: a fresh link three days from now is left alone.
+    const fresh = await job();
+    const f = await send(fresh.tm, fresh.as, fresh.ticket.id);
+    const soon = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    const m2 = testFakes.email.sent.length;
+    await sendSignRequestExpiryReminders(createAppContext(env, { now: () => soon }));
+    expect(testFakes.email.sent.slice(m2).some((m) => m.text.includes(f.email))).toBe(false);
   });
 
   it("answers 404 for unknown or malformed links", async () => {

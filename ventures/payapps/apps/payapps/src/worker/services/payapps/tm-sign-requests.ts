@@ -13,11 +13,16 @@
 //  - the ticket records the address the link went to and when it was signed, for the PDF;
 //  - emails are throttled per company (30 an hour) and per ticket (5 a day), so a company account
 //    cannot be used to mail strangers in bulk; the sample job sends none;
+//  - on signing, the signer gets a copy of what they signed (work, quantities, their name and date,
+//    never prices) at the address the link went to, with the same link, which keeps showing the
+//    signed ticket; the sender gets a notice;
+//  - two days before an unsigned link expires, the sender is reminded once (the hourly cron,
+//    sendSignRequestExpiryReminders): the token is not stored, so only a new link can be sent;
 //  - logs carry ids only, never an address.
 import type { TmRemoteSignBody, TmSignRequestBody } from "@shared/api/schemas";
 import type { TmRemoteSignDto, TmTicketDto } from "@shared/api/types";
 import { priceTicket, signedFactsKey, tmLabel } from "@shared/tm-tickets";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, isNull, lte } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { tmSignRequests, type tmTickets, user } from "../../db/schema";
 import { AppError, badRequest, conflict, notFound, tooManyRequests } from "../../lib/errors";
@@ -41,6 +46,8 @@ export const SIGN_REQUEST_THROTTLE = {
 };
 
 const appUrl = (ctx: AppContext) => ctx.env.APP_URL.replace(/\/+$/, "");
+const ticketsUrl = (ctx: AppContext, orgId: string, projectId: string) =>
+  `${appUrl(ctx)}/orgs/${encodeURIComponent(orgId)}/projects/${encodeURIComponent(projectId)}/tm-tickets`;
 export const signLink = (ctx: AppContext, token: string) => `${appUrl(ctx)}/sign/tm/${token}`;
 
 function newToken(): string {
@@ -112,6 +119,83 @@ export function ticketSignedEmail(opts: {
     ],
     action: { label: "Open the T&M tickets", url: opts.url },
     footer: "You get this because you sent the signature request.",
+  });
+}
+
+/** A quantity line as the signer saw it: no rates, no costs. */
+export function quantityLines(t: {
+  labor: { trade: string; workers: number; hoursEach: number }[];
+  material: { description: string; quantity: number; unit: string | null }[];
+  equipment: { description: string; hours: number }[];
+}): string[] {
+  return [
+    ...t.labor.map(
+      (l) =>
+        `Labor: ${shortText(l.trade, 80)}, ${l.workers} × ${l.hoursEach} h = ${Math.round(l.workers * l.hoursEach * 100) / 100} man-hours`,
+    ),
+    ...t.material.map(
+      (m) =>
+        `Material: ${shortText(m.description, 80)}, ${m.quantity}${m.unit ? ` ${shortText(m.unit, 12)}` : ""}`,
+    ),
+    ...t.equipment.map((e) => `Equipment: ${shortText(e.description, 80)}, ${e.hours} h`),
+  ];
+}
+
+/** The signer's own copy of what they signed, sent to the address the link went to. */
+export function signedCopyEmail(opts: {
+  signerName: string;
+  signedTitle: string | null;
+  signedOn: string;
+  signedAt: Date;
+  contractorName: string;
+  projectName: string;
+  gcName: string;
+  ticketNumber: number;
+  workDate: string;
+  description: string;
+  location: string | null;
+  lines: string[];
+  link: string;
+}): RenderedEmail {
+  const label = tmLabel(opts.ticketNumber);
+  const who = opts.signedTitle?.trim()
+    ? `${opts.signerName}, ${opts.signedTitle.trim()}`
+    : opts.signerName;
+  const at = `${opts.signedAt.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  return render({
+    subject: `Your copy: ${label} for ${opts.projectName} (${opts.contractorName}), signed`,
+    greetingName: opts.signerName,
+    paragraphs: [
+      `You signed ${label} for ${opts.contractorName}, extra work on ${opts.projectName} on ${opts.workDate}, for ${opts.gcName}. This is your copy of what you signed.`,
+      `The work: ${shortText(opts.description, 600)}${opts.location?.trim() ? ` Location: ${shortText(opts.location, 120)}.` : ""}`,
+      ...opts.lines,
+      `Signed by ${who}, dated ${opts.signedOn}, through the emailed link at ${at}. Signing confirms the work and quantities, not prices: the contractor prices the ticket and bills it on a change order.`,
+    ],
+    action: { label: `View the signed ${label}`, url: opts.link },
+    footer: `If you did not sign this, reply to this email to tell ${opts.contractorName}. PayApps sends this on ${opts.contractorName}'s behalf.`,
+  });
+}
+
+export function signLinkExpiringEmail(opts: {
+  senderName: string | null;
+  signerName: string;
+  signerEmail: string;
+  projectName: string;
+  ticketNumber: number;
+  expiresAt: Date;
+  url: string;
+}): RenderedEmail {
+  const label = tmLabel(opts.ticketNumber);
+  const on = `${opts.expiresAt.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  return render({
+    subject: `${label} on ${opts.projectName} is not signed yet: the link expires soon`,
+    greetingName: opts.senderName ?? "",
+    paragraphs: [
+      `${opts.signerName} has not signed ${label} on ${opts.projectName} through the link sent to ${opts.signerEmail}. The link stops working on ${on}.`,
+      "An unsigned ticket is the hardest one to bill. From the job's T&M tickets you can send a new link (the old one closes), or have it signed on a phone or tablet on site.",
+    ],
+    action: { label: "Open the T&M tickets", url: opts.url },
+    footer: "You get this once per link, because you sent the signature request.",
   });
 }
 
@@ -368,25 +452,55 @@ export async function remoteSign(
   const signedRow = await getTmTicketRow(ctx, r.orgId, r.projectId, r.ticketId);
   const request = { ...r, status: "signed" as const, signedAt: now };
 
-  // Tell whoever sent the link (best effort; the signature stands either way).
-  if (r.sentBy) {
-    try {
-      const sender = await ctx.db
+  const project = await getProjectRow(ctx, r.orgId, r.projectId);
+  const sender = r.sentBy
+    ? await ctx.db
         .select({ name: user.name, email: user.email })
         .from(user)
         .where(eq(user.id, r.sentBy))
-        .get();
-      if (sender?.email && isSafeEmailAddress(sender.email)) {
-        const project = await getProjectRow(ctx, r.orgId, r.projectId);
+        .get()
+    : undefined;
+  const senderEmail = sender?.email && isSafeEmailAddress(sender.email) ? sender.email : null;
+
+  // The signer's copy, to the address the link went to (best effort; the signature stands).
+  try {
+    const company = await contractor(ctx, r.orgId);
+    await ctx.email.send({
+      to: [r.signerEmail],
+      ...signedCopyEmail({
+        signerName: signedRow.signedName ?? input.signedName.trim(),
+        signedTitle: signedRow.signedTitle,
+        signedOn: signedRow.signedOn ?? input.signedOn,
+        signedAt: now,
+        contractorName: company.name,
+        projectName: project.name,
+        gcName: project.gcName,
+        ticketNumber: signedRow.number,
+        workDate: signedRow.workDate,
+        description: signedRow.description,
+        location: signedRow.location,
+        lines: quantityLines(signedRow),
+        link: signLink(ctx, token),
+      }),
+      ...(senderEmail ? { replyTo: senderEmail } : {}),
+    });
+  } catch (e) {
+    ctx.logger.warn("tm_sign_request.copy_email_failed", { requestId: r.id, error: String(e) });
+  }
+
+  // Tell whoever sent the link (best effort; the signature stands either way).
+  if (sender) {
+    try {
+      if (senderEmail) {
         await ctx.email.send({
-          to: [sender.email],
+          to: [senderEmail],
           ...ticketSignedEmail({
             senderName: sender.name,
             signerName: input.signedName.trim(),
             signerEmail: r.signerEmail,
             projectName: project.name,
             ticketNumber: row.number,
-            url: `${appUrl(ctx)}/orgs/${encodeURIComponent(r.orgId)}/projects/${encodeURIComponent(r.projectId)}/tm-tickets`,
+            url: ticketsUrl(ctx, r.orgId, r.projectId),
           }),
         });
       }
@@ -395,4 +509,76 @@ export async function remoteSign(
     }
   }
   return { view: await view(ctx, request, signedRow), request, before, after };
+}
+
+/** How long before a link expires the sender is reminded that it is unsigned. */
+export const EXPIRY_REMINDER_BEFORE_MS = 2 * 24 * 60 * 60 * 1000;
+const REMINDERS_PER_RUN = 200;
+
+/**
+ * From the hourly cron: one email to the sender of each pending link that expires within two days,
+ * unsigned. Each link is claimed (reminder_sent_at) before its email, so overlapping runs send one.
+ * A link whose ticket was signed another way, billed or changed is claimed and skipped: it no longer
+ * signs anything, so there is nothing to remind about.
+ */
+export async function sendSignRequestExpiryReminders(
+  ctx: AppContext,
+  opts: { limit?: number } = {},
+): Promise<{ sent: number; skipped: number }> {
+  const now = ctx.now();
+  const due = await ctx.db
+    .select()
+    .from(tmSignRequests)
+    .where(
+      and(
+        eq(tmSignRequests.status, "pending"),
+        isNull(tmSignRequests.reminderSentAt),
+        gt(tmSignRequests.expiresAt, now),
+        lte(tmSignRequests.expiresAt, new Date(now.getTime() + EXPIRY_REMINDER_BEFORE_MS)),
+      ),
+    )
+    .limit(opts.limit ?? REMINDERS_PER_RUN);
+  let sent = 0;
+  let skipped = 0;
+  for (const r of due) {
+    try {
+      const claimed = await ctx.db
+        .update(tmSignRequests)
+        .set({ reminderSentAt: now })
+        .where(and(eq(tmSignRequests.id, r.id), isNull(tmSignRequests.reminderSentAt)))
+        .returning({ id: tmSignRequests.id });
+      if (claimed.length === 0) continue;
+      const t = await getTmTicketRow(ctx, r.orgId, r.projectId, r.ticketId);
+      const sender = r.sentBy
+        ? await ctx.db
+            .select({ name: user.name, email: user.email })
+            .from(user)
+            .where(eq(user.id, r.sentBy))
+            .get()
+        : undefined;
+      if (stateOf(ctx, r, t) !== "open" || !sender?.email || !isSafeEmailAddress(sender.email)) {
+        skipped++;
+        continue;
+      }
+      const project = await getProjectRow(ctx, r.orgId, r.projectId);
+      await ctx.email.send({
+        to: [sender.email],
+        ...signLinkExpiringEmail({
+          senderName: sender.name,
+          signerName: r.signerName,
+          signerEmail: r.signerEmail,
+          projectName: project.name,
+          ticketNumber: t.number,
+          expiresAt: r.expiresAt,
+          url: ticketsUrl(ctx, r.orgId, r.projectId),
+        }),
+      });
+      sent++;
+    } catch (e) {
+      skipped++;
+      ctx.logger.warn("tm_sign_request.reminder_failed", { requestId: r.id, error: String(e) });
+    }
+  }
+  if (due.length > 0) ctx.logger.info("tm_sign_request.reminders", { sent, skipped });
+  return { sent, skipped };
 }
