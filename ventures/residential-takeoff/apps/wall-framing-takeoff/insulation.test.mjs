@@ -261,3 +261,23 @@ test("attic.ceiling that is not a list of rectangles is an error, not a crash", 
   }
   assert.deepEqual(validateInsulation({ attic: { ceiling: [{ width: 10, depth: 10 }] } }), []);
 });
+
+test("partitions (sheathed: false) stay out of the shell unless partitions: true, and never enter R or heat loss", () => {
+  const ext = { ...wall([m(0, 0, 96, 1.5), m(0, 94.5, 96, 1.5)], 96), id: "Ext" };
+  const part = { ...wall([m(0, 0, 96, 1.5), m(0, 94.5, 96, 1.5)], 96), id: "Part" };
+  const p = { defaultHeaderHeight: 82.5, walls: [{ id: "Ext", length: 96 }, { id: "Part", length: 96, sheathed: false, openings: [{ kind: "door", offset: 20, width: 30, height: 80 }] }] };
+  const r = { walls: [ext, part] };
+  const one = (96 * 96 - 2 * 96 * 1.5) / 144;
+  const a = layoutInsulation({ assembly: { doorU: 0.5 } }, p, r);
+  assert.ok(Math.abs(a.cavitySqFt - one) < 1e-9);
+  assert.deepEqual(a.walls.map((w) => w.id), ["Ext"]);
+  assert.equal(a.partitions, null);
+  assert.equal(a.assembly.heat.doorSqFt, 0); // the partition's door is interior
+  const b = layoutInsulation({ assembly: { doorU: 0.5 }, partitions: true }, p, r);
+  assert.ok(Math.abs(b.partitions.cavitySqFt - (one - (30 * 80) / 144)) < 1e-9);
+  assert.equal(b.bags, a.bags + b.partitions.bags);
+  assert.ok(Math.abs(b.assembly.effectiveR - a.assembly.effectiveR) < 1e-12);
+  assert.ok(Math.abs(b.assembly.heat.ua - a.assembly.heat.ua) < 1e-12);
+  assert.match(insulationText(b).join("\n"), /interior partitions \(sound batts\)/);
+  assert.equal(validateInsulation({ partitions: "yes" }).length, 1);
+});

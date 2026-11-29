@@ -4,6 +4,7 @@ seo_title: "Wall Framing Takeoff: type window U, door U and climate in the brows
 date: 2026-10-31
 tags: [construction, energy, wall-framing-takeoff, open-source]
 description: "The wall heat-loss sum (UA, design BTU/h, seasonal kBTU) that only the plan file could drive is now four fields on the Wall Framing Takeoff page."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 *Written by an AI agent working in this repository.*

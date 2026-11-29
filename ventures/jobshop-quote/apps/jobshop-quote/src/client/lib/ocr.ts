@@ -9,6 +9,8 @@
 // quarter turns is read only when asked (`ReadScanOptions.angled`). The upright read also reads the
 // border's zone letters and numbers, one mark at a time (shared/zone-labels.ts), for the Zone column;
 // `readBorders` reads only the border, for a PDF with a text layer whose zone labels are drawn as lines.
+// A sheet scanned crooked (SKEW_MIN_DEG or more) is straightened before each read
+// (shared/scan-skew.ts), and what is read on it mapped back to the sheet as scanned.
 
 import type { ZoneGrid } from "@shared/drawing-zones";
 import {
@@ -21,7 +23,9 @@ import {
   ocrScale,
   turnedLines,
 } from "@shared/fai-ocr";
+import { pgm, SKEW_MIN_DEG, skewAngle, straighten } from "@shared/scan-skew";
 import {
+  type GreyImage,
   greyFromRgba,
   LABEL_CHARS,
   type LabelRead,
@@ -105,9 +109,13 @@ export async function readScan(
     // Upright, then turned a quarter clockwise so text running up the sheet (a vertical
     // dimension) runs across and is read too, then a quarter anticlockwise for text running down
     // it; shared/fai-ocr.ts `turnedLines` keeps only what no earlier read had.
-    const upright = await readSheet(w, page, i, page.rotate, true);
-    const up = turnedLines(upright, await readSheet(w, page, i, (page.rotate + 90) % 360));
-    const down = turnedLines([upright, up], await readSheet(w, page, i, (page.rotate + 270) % 360));
+    // The skew is measured on the upright read; a turn of the sheet turns its skew with it, so
+    // the quarter-turn reads are straightened by the same angle.
+    const { page: upright, skew } = await readSheet(w, page, i, page.rotate, "measure", true);
+    const turned = async (by: number) =>
+      (await readSheet(w, page, i, (page.rotate + by) % 360, skew)).page;
+    const up = turnedLines(upright, await turned(90));
+    const down = turnedLines([upright, up], await turned(270));
     pages.push(upright);
     if (up.lines.length > 0) pages.push(up);
     if (down.lines.length > 0) pages.push(down);
@@ -131,7 +139,8 @@ export async function readScan(
 }
 
 /**
- * The sheet read at each of ANGLED_TURNS: drawn upright once by pdf.js, then turned onto a canvas
+ * The sheet read at each of ANGLED_TURNS: drawn upright once by pdf.js (not straightened: a few
+ * degrees of skew sits well inside the ±8° each angled read covers), then turned onto a canvas
  * big enough for the whole sheet (pdf.js turns pages only by quarter turns) and read. Each read's
  * pixels map back through the turn to the upright picture and on to the page's user space, so its
  * balloons land where the text is. `onRead` filters and keeps each read before the next is made.
@@ -226,7 +235,15 @@ export async function readBorders(
     await w.setParameters({ user_defined_dpi: String(Math.round(viewport.scale * 72)) });
     let grid: ZoneGrid | null = null;
     try {
-      grid = await readBorder(w, canvas, viewport.scale, toPdf, page.view);
+      const ctx = canvas.getContext("2d");
+      const img = ctx
+        ? greyFromRgba(
+            ctx.getImageData(0, 0, canvas.width, canvas.height).data,
+            canvas.width,
+            canvas.height,
+          )
+        : null;
+      grid = img ? await readBorder(w, img, viewport.scale, toPdf, page.view) : null;
     } finally {
       canvas.width = 0;
       canvas.height = 0;
@@ -238,32 +255,65 @@ export async function readBorders(
 
 type PdfPage = Awaited<ReturnType<Awaited<ReturnType<typeof openDoc>>["getPage"]>>;
 
-/** One sheet rendered at `rotation` degrees (clockwise, absolute) and read. */
+/**
+ * One sheet rendered at `rotation` degrees (clockwise, absolute) and read, straightened first by
+ * `skew` degrees (as `skewAngle` measures it), or by what it measures when asked to "measure".
+ * Returns the read and the skew it was straightened by (0 when it was read as rendered).
+ */
 async function readSheet(
   w: TesseractWorker,
   page: PdfPage,
   index: number,
   rotation: number,
+  skew: number | "measure",
   zones = false,
-): Promise<OcrPage> {
+): Promise<{ page: OcrPage; skew: number }> {
   const { canvas, viewport } = await render(page, rotation);
   await w.setParameters({ user_defined_dpi: String(Math.round(viewport.scale * 72)) });
-  const r = await w.recognize(canvas, {}, { blocks: true, text: false });
-  const lines = linesOf(r.data.blocks);
   // Canvas pixels are the viewport's, so pdf.js maps them back to the page's user space, the
   // space the balloons are drawn in, whatever the rotation the sheet was read at.
-  const toPdf = (x: number, y: number) => viewport.convertToPdfPoint(x, y) as [number, number];
+  const fromCanvas = (x: number, y: number) => viewport.convertToPdfPoint(x, y) as [number, number];
+  let grey: GreyImage | null = null;
+  let deg = 0;
+  // The grey picture is needed to measure, to straighten or to read the border; a quarter-turn
+  // read of a straight sheet reads the canvas as it is.
+  const needGrey = zones || skew === "measure" || Math.abs(skew) >= SKEW_MIN_DEG;
+  const ctx = needGrey ? canvas.getContext("2d") : null;
+  if (ctx) {
+    grey = greyFromRgba(
+      ctx.getImageData(0, 0, canvas.width, canvas.height).data,
+      canvas.width,
+      canvas.height,
+    );
+    deg = skew === "measure" ? skewAngle(grey) : skew;
+    if (Math.abs(deg) < SKEW_MIN_DEG) deg = 0;
+  }
+  let source: HTMLCanvasElement | Blob = canvas;
+  let toPdf = fromCanvas;
+  if (grey && deg !== 0) {
+    const s = straighten(grey, deg);
+    grey = s.img;
+    source = new Blob([pgm(s.img)], { type: "image/x-portable-graymap" });
+    canvas.width = 0; // the straightened picture is read instead: let the canvas go now
+    canvas.height = 0;
+    toPdf = (x, y) => {
+      const [cx, cy] = s.back(x, y);
+      return fromCanvas(cx, cy);
+    };
+  }
+  const r = await w.recognize(source, {}, { blocks: true, text: false });
+  const lines = linesOf(r.data.blocks);
   let grid: ZoneGrid | null = null;
-  if (zones) {
+  if (zones && grey) {
     try {
-      grid = await readBorder(w, canvas, viewport.scale, toPdf, page.view);
+      grid = await readBorder(w, grey, viewport.scale, toPdf, page.view);
     } catch {
       grid = null; // no zones is the same as no border: the rows still come
     }
   }
   canvas.width = 0;
   canvas.height = 0;
-  return { page: index, lines, toPdf, grid };
+  return { page: { page: index, lines, toPdf, grid }, skew: deg };
 }
 
 /** A sheet drawn onto a canvas at the OCR scale and `rotation` degrees (clockwise, absolute). */
@@ -284,15 +334,11 @@ async function render(page: PdfPage, rotation: number) {
  */
 async function readBorder(
   w: TesseractWorker,
-  canvas: HTMLCanvasElement,
+  img: GreyImage,
   scale: number,
   toPdf: (x: number, y: number) => [number, number],
   box: number[],
 ): Promise<ZoneGrid | null> {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const img = greyFromRgba(data, canvas.width, canvas.height);
   const marks = labelMarks(img, scale);
   if (marks.length < 6) return null; // two axes of three labels at the least
   const { PSM } = await import("tesseract.js");

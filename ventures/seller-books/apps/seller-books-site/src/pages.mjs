@@ -267,6 +267,7 @@ const TAX_PAGE_LINKS = {
   paypal: `Taxes on sales paid by PayPal, goods and services or friends and family, the 1099-K, and one month of activity worked through: <a href="${href("/paypal-taxes")}">PayPal taxes</a>.`,
   venmo: `Taxes on sales paid by Venmo, goods and services or a friend paying you back, the 1099-K, and one month's statement worked through: <a href="${href("/venmo-taxes")}">Venmo taxes</a>.`,
   "cash-app": `Taxes on sales paid by Cash App, friends and family money, the 1099-K, and one month of activity worked through: <a href="${href("/cash-app-taxes")}">Cash App taxes</a>.`,
+  shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
 const taxLink = (slug) => {
@@ -2951,6 +2952,296 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Cash App taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /shopify-taxes: the search Shopify store owners who resell make ("do I pay taxes on Shopify sales",
+// "Shopify 1099-K", "Shopify marketplace sales tax"). The worked example is the app's own two Shopify
+// fixtures (apps/seller-books/test/fixtures/shopify-orders-export.csv and
+// shopify-payments-transactions.csv, invented files with Shopify's documented headers) taken through the
+// importer's rules (importers/shopify.ts): one sale per paid USD order, goods = Total - Shipping - Taxes,
+// shipping charged in gross receipts, the tax kept apart, Refunded Amount a return on the order's date;
+// from the Payments file only the fee on a charge (line 10), a chargeback a return and a won chargeback
+// its reversal, an adjustment a fee, a bill payment a subscription (line 27a); reserved funds, Shop Cash,
+// marketplace sales tax, refund failures, other currencies and unknown types are left out with a reason
+// (services/books/schedule-c.ts sums the lines). test/shopify-taxes.test.mjs re-reads both fixtures and the
+// importer and checks every figure. Shopify's wording is quoted from its help centre's Markdown copies, read
+// 2026-11-29 (the 1099-K page for Shopify Payments in the United States, and "Sales tax in Shop"); the IRS
+// wording is the "Understanding your Form 1099-K" text the PayPal page quotes (read 2026-11-28).
+export const SHOPIFY_CHECKED_ON = "2026-11-29";
+export const SHOPIFY_1099K_URL =
+  "https://help.shopify.com/en/manual/payments/shopify-payments/supported-countries/united-states/tax-reporting";
+export const SHOPIFY_SHOP_TAX_URL =
+  "https://help.shopify.com/en/manual/online-sales-channels/shop/sales-tax";
+export const SHOPIFY_1099K_GROSS_QUOTE =
+  "The form reports the gross amount of payments that you received through Shopify Payments during the year.";
+export const SHOPIFY_1099K_ONLY_QUOTE =
+  "The Form 1099-K that Shopify issues to you accounts only for transactions processed through Shopify Payments.";
+export const SHOPIFY_SHOP_TAX_QUOTE =
+  "As of January 1, 2025, the Shop channel automatically collects, remits, and files taxes for all orders shipping to or within the United States.";
+export const SHOPIFY_SHOP_PAY_QUOTE =
+  "Orders placed using Shop Pay on your online store checkout are excluded from these tax calculations, unless your US sales tax is managed by Shopify.";
+/** The orders the importer keeps from the orders export, in file order, in cents. */
+export const SHOPIFY_ORDERS = [
+  {
+    order: "#1001",
+    title: "Vintage denim jacket and a wool scarf",
+    totalCents: 9440,
+    shippingCents: 800,
+    taxCents: 640,
+    refundedCents: 0,
+    paidBy: "card, through Shopify Payments",
+  },
+  {
+    order: "#1002",
+    title: "Brass desk lamp",
+    totalCents: 4860,
+    shippingCents: 0,
+    taxCents: 360,
+    refundedCents: 2000,
+    paidBy: "card, through Shopify Payments",
+  },
+  {
+    order: "#1005",
+    title: "Three stoneware mugs, local pickup",
+    totalCents: 3600,
+    shippingCents: 0,
+    taxCents: 0,
+    refundedCents: 0,
+    paidBy: "not through Shopify Payments (no charge in that file)",
+  },
+];
+/** The orders export's rows left out, with the reason. */
+export const SHOPIFY_ORDERS_LEFT_OUT = [
+  [
+    "#1003, linen napkins, $35.00",
+    "Financial status pending: no money was captured, so nothing was earned yet.",
+  ],
+  [
+    "#1004, an enamel pin, CAD 35.00",
+    "Not in US dollars: Seller Books reads USD only and says so.",
+  ],
+];
+/** The Payments file's rows the importer keeps, in file order: fee, return or cost, in cents (signed). */
+export const SHOPIFY_PAYMENTS_KEPT = [
+  { row: "Charge on #1001", what: "processing fee", line: "10", cents: 304 },
+  { row: "Charge on #1002", what: "processing fee", line: "10", cents: 171 },
+  {
+    row: "Chargeback on #1001, 20 May",
+    what: "return of the disputed $94.40",
+    line: "2",
+    cents: 9440,
+  },
+  {
+    row: "Adjustment on #1001, 20 May",
+    what: "the chargeback's $15.00 fee",
+    line: "10",
+    cents: 1500,
+  },
+  {
+    row: "Bill payment, 28 May",
+    what: "the Shopify bill paid from the balance",
+    line: "27a",
+    cents: 3900,
+  },
+  {
+    row: "Chargeback won on #1001, 10 June",
+    what: "the dispute won, the return reversed",
+    line: "2",
+    cents: -9440,
+  },
+];
+/** The Payments file's rows left out, with the reason. */
+export const SHOPIFY_PAYMENTS_LEFT_OUT = [
+  [
+    "Refund on #1002, $20.00, no fee",
+    "The refund is already in the orders export's Refunded Amount; counting it here too would count it twice.",
+  ],
+  ["Charge on #1004, not in US dollars", "Left out like the order it pays for."],
+  ["Reserved funds, $50.00", "Money held back from a payout, not income or a cost."],
+  [
+    "Shop Cash credit on #1002, $2.00",
+    "Part of the order's payment; the order's total already counts it.",
+  ],
+  [
+    "Marketplace sales tax on #1002, $3.60",
+    "Tax Shopify collected and remitted on a Shop channel order: not yours, and already kept out of income.",
+  ],
+  [
+    "Refund failure on #1002, $20.00",
+    "A refund that did not go through: check the order's Refunded Amount.",
+  ],
+  [
+    "Loan withdrawal, $10.00",
+    "A type the importer does not know: named in the skip list, never guessed.",
+  ],
+];
+/** The two files' Schedule C lines: 1 gross receipts, 2 returns, 10 fees, 27a software and subscriptions. */
+export function shopifyLines(orders = SHOPIFY_ORDERS, kept = SHOPIFY_PAYMENTS_KEPT) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const onLine = (l) => sum(kept, (r) => (r.line === l ? r.cents : 0));
+  const line1 = sum(orders, (o) => o.totalCents - o.taxCents);
+  const line2 = sum(orders, (o) => o.refundedCents) + onLine("2");
+  const line10 = onLine("10");
+  const line27a = onLine("27a");
+  return {
+    line1,
+    line2,
+    line10,
+    line27a,
+    tax: sum(orders, (o) => o.taxCents),
+    net: line1 - line2 - line10 - line27a,
+    // What Shopify Payments' 1099-K would count for these orders: what buyers paid through it, tax and
+    // shipping included, before refunds and fees.
+    box1a: sum(orders, (o) => (o.paidBy.startsWith("card") ? o.totalCents : 0)),
+  };
+}
+
+function shopifyTaxes() {
+  const path = "/shopify-taxes";
+  const title = "Shopify taxes for resellers";
+  const description =
+    "Taxes on Shopify store sales: the Shopify Payments 1099-K, the tax the Shop channel collects, and one store's two exports worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
+  const L = shopifyLines();
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Shopify sales?",
+      a: "On the profit from what you sell, yes, whether or not a 1099-K arrives. Shopify is your shop and, if you use Shopify Payments, how buyers pay; what makes it income is that you sold something you bought or made to sell. Your own things sold for less than you paid are not income.",
+    },
+    {
+      q: "Will Shopify send me a 1099-K?",
+      a: `If you use Shopify Payments and pass the year's threshold. Shopify's help centre: “${SHOPIFY_1099K_GROSS_QUOTE}” And: “${SHOPIFY_1099K_ONLY_QUOTE}” Sales paid through PayPal, cash at a pickup or another gateway are not on it, but they are income all the same.`,
+    },
+    {
+      q: "Why doesn't my Shopify 1099-K match my income?",
+      a: `Box 1a is gross payments: what buyers paid, sales tax and shipping included, before refunds, chargebacks and fees. Gross receipts on Schedule C leave the sales tax out and count every sale, however it was paid. In the example on this page, Shopify Payments' form would count ${cents(L.box1a)} for the two card orders, while line 1 is ${cents(L.line1)} for all three.`,
+    },
+    {
+      q: "Do I pay sales tax on Shop app orders?",
+      a: `Usually not yourself. Shopify: “${SHOPIFY_SHOP_TAX_QUOTE}” The tax is taken out of your Shopify Payments payout as a “Marketplace sales tax” row. Orders on your own store's checkout are different: “${SHOPIFY_SHOP_PAY_QUOTE}” Shopify also says you might still need to include these transactions when you report to your state.`,
+    },
+    {
+      q: "Are Shopify fees and my Shopify plan deductible?",
+      a: "For a business, yes. The processing fee on each card payment and a chargeback's fee are commissions and fees (line 10). The monthly plan and apps are a software subscription, which Seller Books lists on line 27a. Shopify Shipping labels are postage. The plan and labels are billed on your Shopify bill, not taken from sales, so add them from the bill or from the card that paid it unless the bill was paid from your Payments balance.",
+    },
+    {
+      q: "Do I count my Shopify payouts as income?",
+      a: "No. A payout is the net of sales, refunds, fees, holds and marketplace tax, moved to your bank. Count the orders from the orders export and the fees from the Payments file, and leave the payouts out, or the same sale is counted twice.",
+    },
+  ];
+  const orderRows = SHOPIFY_ORDERS.map(
+    (o) =>
+      `        <tr><th scope="row">${esc(o.order)} ${esc(o.title)}</th><td>${amt(o.totalCents)}</td><td>${amt(o.shippingCents)}</td><td>${amt(o.taxCents)}</td><td>${amt(o.totalCents - o.shippingCents - o.taxCents)}</td><td>${amt(o.refundedCents)}</td></tr>`,
+  ).join("\n");
+  const ordersOut = SHOPIFY_ORDERS_LEFT_OUT.map(
+    ([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`,
+  ).join("\n");
+  const keptRows = SHOPIFY_PAYMENTS_KEPT.map(
+    (r) =>
+      `        <tr><th scope="row">${esc(r.row)}</th><td class="words">${esc(r.what)}</td><td>${esc(r.line)}</td><td>${amt(r.cents)}</td></tr>`,
+  ).join("\n");
+  const paymentsOut = SHOPIFY_PAYMENTS_LEFT_OUT.map(
+    ([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`,
+  ).join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A Shopify store is where a lot of resellers end up once the marketplaces' fees add up: vintage, sneakers, cards, refurbished electronics. Its money is split across two exports and a monthly bill, and its payouts are not your income. Here is what is taxable, what the Shopify Payments 1099-K counts, the sales tax the Shop channel collects for you, and one store's two exports worked into Schedule C lines.</p>
+  <h2>Is it taxable?</h2>
+  <p>What you sold decides it, not where. Selling your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>); things bought or made to sell are business or hobby income, on your store or anywhere else. A form arriving, or not, changes nothing about that.</p>
+  <h2>The Shopify Payments 1099-K</h2>
+  <p>Shopify's <a href="${SHOPIFY_1099K_URL}">1099-K page for US stores</a>: &ldquo;${esc(SHOPIFY_1099K_GROSS_QUOTE)}&rdquo; and &ldquo;${esc(SHOPIFY_1099K_ONLY_QUOTE)}&rdquo; The IRS threshold for payment apps and marketplaces: &ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states are lower; Shopify's page lists them. Two things follow. <a href="${href("/1099-k")}">Box 1a</a> is gross, with tax, shipping and refunded orders in it, so it will be higher than your sales. And it leaves out every sale not paid through Shopify Payments, so it can be lower too. Neither changes what you report.</p>
+  <h2>Sales tax: the Shop channel and your own checkout</h2>
+  <p>Shopify's <a href="${SHOPIFY_SHOP_TAX_URL}">Sales tax in Shop</a>: &ldquo;${esc(SHOPIFY_SHOP_TAX_QUOTE)}&rdquo; That tax is taken out of your Shopify Payments payout and shows in the transactions file as &ldquo;Marketplace sales tax&rdquo;. Your own store's checkout is not the Shop channel: &ldquo;${esc(SHOPIFY_SHOP_PAY_QUOTE)}&rdquo; So on most of your own store's orders, the tax the buyer paid is yours to send to the state, and whether you need a permit is your state's rule (see <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>). Either way, sales tax is not income: Seller Books keeps it out of line 1 and lists the tax on your own sales apart, by month.</p>
+  <h2>Two exports, one set of books</h2>
+  <p>The <strong>orders export</strong> (Orders &gt; Export) has one row per line item: Shopify says &ldquo;orders with multiple line items display their additional line items on separate lines. Many of the fields are left blank&rdquo;, so an order's totals sit on its first row. It has what each buyer paid, the shipping and tax, and the refunded amount, but no fees. The <strong>Shopify Payments transactions</strong> file (Finance &gt; Payouts, View transactions, Export) has every balance movement: the fee on each charge, chargebacks, adjustments and bills paid from the balance. It repeats the charges and refunds too, which is why counting both files whole would count each sale twice.</p>
+  <div class="worked">
+    <p class="muted">One invented store, May and June of one year: the two sample files ${esc(SITE_NAME)}'s Shopify importer is tested on, built to the column names on Shopify's help pages. Of the orders export's 5 orders, these 3 are paid sales in US dollars:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">Total</th><th scope="col">Shipping</th><th scope="col">Tax</th><th scope="col">Goods</th><th scope="col">Refunded</th></tr></thead>
+      <tbody>
+${orderRows}
+      </tbody>
+    </table></div>
+    <p>Goods is the total less shipping and tax, which holds whether a discount code was taken off before or after Shopify's Subtotal (the jacket's ${cents(500)} code here). The ${cents(L.tax)} of tax stays out of income. The other 2 orders are left out:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">Why it is left out</th></tr></thead>
+      <tbody>
+${ordersOut}
+      </tbody>
+    </table></div>
+    <p class="muted">Of the transactions file's 13 rows, these 6 are fees, returns or costs the orders export does not have:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">What it is</th><th scope="col">Line</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${keptRows}
+      </tbody>
+    </table></div>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (the three orders' goods and the shipping buyers paid); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the lamp's ${cents(2000)} refund; the jacket's chargeback and the won dispute cancel out within the year, though May alone would show ${cents(2000 + 9440)}); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (two processing fees and the chargeback fee); line 27a, software and subscriptions, <strong>${cents(L.line27a)}</strong> (the bill paid from the balance). That leaves ${cents(L.net)} before what the items cost you. For comparison, the Shopify Payments form would count ${cents(L.box1a)} for these orders: the two card orders' totals with their tax and shipping, before the lamp's refund and the fees; the mugs, not paid through Shopify Payments, are not on it.</p>
+    <p class="muted">The other 7 rows are left out, each for a reason:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Why it is not income or a fee here</th></tr></thead>
+      <tbody>
+${paymentsOut}
+      </tbody>
+    </table></div>
+    <p class="muted">The adjustment row could have been a fee refund or a Shopify Capital repayment instead: Shopify's file uses one type for all three, and a loan repayment is not a cost, so the import lists each adjustment's line for you to check against the Payouts page.</p>
+  </div>
+  <h2>What neither file has</h2>
+  <p>Your Shopify plan, apps and Shopify Shipping labels are on your Shopify bill. When the bill is paid from the Payments balance it shows as a bill payment (above); when a card pays it, add the plan and apps as a subscription expense and the labels as postage from the bill. Sales paid through PayPal or another gateway have their fees on that processor's statement. And what each item cost you is yours to add: see <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Import both files for the same months. Each order is one sale, dated by when it was paid; a refunded amount becomes a return on the order's date (the export gives no refund date, and the import says so); each Payments row is kept once, so importing a month twice does not count it twice. Every row left out is listed with its reason. More on the <a href="${href("/platforms/shopify")}">Shopify page</a>; selling on <a href="${href("/etsy-taxes")}">Etsy</a> or <a href="${href("/ebay-taxes")}">eBay</a> too? They go in the same books.</p>
+  <p class="muted">Shopify's help pages were read on ${esc(SHOPIFY_CHECKED_ON)} and the IRS page on ${esc(PAYPAL_CHECKED_ON)}; thresholds and rules change, so check them before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "shopify-taxes" })}</div>`;
+  const text = `# ${title}
+
+A Shopify store's money is split across the orders export, the Shopify Payments transactions file and the Shopify bill, and payouts are not income.
+
+## The Shopify Payments 1099-K
+
+Shopify (${SHOPIFY_1099K_URL}): "${SHOPIFY_1099K_GROSS_QUOTE}" "${SHOPIFY_1099K_ONLY_QUOTE}" IRS (${IRS_1099K}): "${IRS_1099K_THRESHOLD_QUOTE}" Box 1a is gross (tax, shipping, refunded orders in) and leaves out sales not paid through Shopify Payments.
+
+## Sales tax
+
+Shopify (${SHOPIFY_SHOP_TAX_URL}): "${SHOPIFY_SHOP_TAX_QUOTE}" It shows as "Marketplace sales tax" in the Payments file. "${SHOPIFY_SHOP_PAY_QUOTE}" Sales tax is not income.
+
+## Two exports worked through
+
+Invented example (the importer's sample files). Orders kept: ${SHOPIFY_ORDERS.map((o) => `${o.order} ${o.title}: total ${cents(o.totalCents)}, shipping ${cents(o.shippingCents)}, tax ${cents(o.taxCents)}, refunded ${cents(o.refundedCents)}`).join("; ")}. Left out: ${SHOPIFY_ORDERS_LEFT_OUT.map(([a]) => a).join("; ")}. Payments rows kept: ${SHOPIFY_PAYMENTS_KEPT.map((r) => `${r.row}, ${r.what}, line ${r.line}, ${cents(r.cents)}`).join("; ")}. Left out: ${SHOPIFY_PAYMENTS_LEFT_OUT.map(([a]) => a).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; ${cents(L.net)} before cost of goods. Shopify Payments' form would count ${cents(L.box1a)} for these orders.
+
+## Not in either file
+
+The plan, apps and Shopify Shipping labels (on the Shopify bill), other gateways' fees, and what each item cost. Shopify pages read ${SHOPIFY_CHECKED_ON}; IRS page read ${PAYPAL_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Shopify taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -6009,6 +6300,7 @@ export function allPages() {
     paypalTaxes(),
     venmoTaxes(),
     cashAppTaxes(),
+    shopifyTaxes(),
     etsyTaxes(),
     depopTaxes(),
     costOfGoodsSold(),

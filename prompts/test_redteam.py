@@ -158,6 +158,26 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo)[0][-2:],
                          ["src/a.test.ts", "src/c.test.ts"])
         self.assertIsNone(redteam.suite_for(app / "src" / "a.test.ts", self.repo))
+        # A suite elsewhere in the unit include that imports a.ts through an alias
+        # (`@shared/plans` from test/unit/, red team 2026-11-29) or a relative path runs
+        # too; a worker-pool suite (another config) and an alias to a namesake do not.
+        (app / "aliases.ts").write_text(
+            'export const alias = {\n  "@src": fileURLToPath(new URL("./src", import.meta.url)),\n'
+            '  "@other": fileURLToPath(new URL("./other", import.meta.url)),\n};\n')
+        unit = app / "test" / "unit"
+        unit.mkdir(parents=True)
+        (unit / "e.test.tsx").write_text('import { a } from "@src/a";\n')
+        (unit / "f.test.ts").write_text('vi.mock("../../src/a.ts");\n')
+        (unit / "g.test.ts").write_text('import { a } from "@other/a";\n')
+        (app / "src" / "h.worker.test.ts").write_text('import { a } from "./a";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo)[0][-4:],
+                         ["src/a.test.ts", "src/c.test.ts", "test/unit/e.test.tsx",
+                          "test/unit/f.test.ts"])
+        # With no sibling, an importer alone is enough to guard a file.
+        (app / "src" / "b.test.ts").unlink(missing_ok=True)
+        (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
+                         ["test/unit/b.test.ts"])
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"

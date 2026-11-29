@@ -39,6 +39,10 @@
     {
       "what": "e2e wait could match the first read's still-visible list",
       "fix": "wait for the 'turned N\u00b0 \u2026' status line before waiting for the result"
+    },
+    {
+      "what": "PR conflicted with fai-ocr-deskew (merged in parallel: whole-sheet straightening in ocr.ts, ROADMAP, site copy, post)",
+      "fix": "merged main: both kept (deskew for a crooked sheet, angled reads for one sloped callout on a straight sheet; angled reads not straightened, as skew is well inside their \u00b18\u00b0); after the merge: unit 1020, e2e scan spec 5/5, site 198 pass"
     }
   ],
   "integrity_issues": [],
@@ -64,7 +68,7 @@
     "docs/posts/2026-11-25-first-article-inspection-checker.md (extended: 'Text along a sloped edge' section; stale vertical-text line corrected)"
   ],
   "goal": null,
-  "notes": "Measured on the new 45\u00b0 fixture that Tesseract reads text only within about \u00b18\u00b0 of the read angle (read at 38-55\u00b0, not at 30/35/60), so the angled reads are 15\u00b0 apart, \u00b115..75\u00b0, 10 reads a sheet, opt-in. Local checks: jobshop-quote typecheck, unit 1013 pass, build ok; e2e test/e2e/20-fai-scan-ocr.spec.ts 4 pass (angled spec 32.8 s); jobshop-site unit 198 pass. risk_review: nothing blocked.",
+  "notes": "Measured on the new 45\u00b0 fixture that Tesseract reads text only within about \u00b18\u00b0 of the read angle (read at 38-55\u00b0, not at 30/35/60), so the angled reads are 15\u00b0 apart, \u00b115..75\u00b0, 10 reads a sheet, opt-in. Local checks: jobshop-quote typecheck, unit 1013 pass, build ok; e2e test/e2e/20-fai-scan-ocr.spec.ts 4 pass (angled spec 32.8 s); jobshop-site unit 198 pass. risk_review: nothing blocked. After merging main (fai-ocr-deskew): jobshop-quote unit 1020 pass, e2e 20-fai-scan-ocr 5 pass, jobshop-site 198 pass, biome clean.",
   "corrections": [],
   "redteam": null,
   "usage": {

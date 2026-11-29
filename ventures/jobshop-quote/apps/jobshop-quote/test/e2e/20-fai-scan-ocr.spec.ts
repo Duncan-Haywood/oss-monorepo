@@ -220,3 +220,49 @@ test("a scanned drawing's zoned border is read too, and each row's Zone filled f
   expect(loc("1/4-20")).toEqual(["C4"]);
   expect(loc("2X")).toEqual(["B3", "B3"]);
 });
+
+const SCAN_SKEW = readFileSync(
+  new URL("../fixtures/pdf/bracket-drawing-scan-skew.pdf", import.meta.url),
+);
+
+test("a scan fed in crooked is straightened before it is read, and its rows still come", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await signUpWithShop(page, { tag: "faiocrskew", shop: "E2E Scan Skew Shop" });
+  await page.getByRole("link", { name: "RFQs" }).click();
+  const newRfq = card(page, "New RFQ");
+  await field(newRfq, "Subject").fill("RFQ - bracket print scanned crooked");
+  await field(newRfq, "Paste the RFQ email").fill(EMAIL);
+  await field(newRfq, "Drawings and attachments").setInputFiles([
+    { name: "BRK-2001-scan-skew.pdf", mimeType: "application/pdf", buffer: SCAN_SKEW },
+  ]);
+  await newRfq.getByRole("button", { name: "Create and extract" }).click();
+  await page.waitForURL(/\/rfqs\/[^/]+$/);
+  await page.getByTestId("fai-scan-link").click();
+  await page.waitForURL(/\/first-article$/);
+  await page.getByTestId("fai-ocr-read").click();
+  const result = page.getByTestId("fai-ocr-result");
+  await expect(result).toBeVisible({ timeout: 120_000 });
+  // Turned 4°: read as scanned, the material note and the hole callouts were lost
+  // (shared/scan-skew.test.ts); straightened, they come back, and the vertical dimension too.
+  await expect(result).toContainText("4.000 ±.005");
+  await expect(result).toContainText("MATERIAL: 6061-T6 ALUMINUM");
+  await expect(result).toContainText("Ø.201 +.003/-.000");
+  await expect(result).toContainText("1/4-20 UNC-2B");
+  await expect(result.getByRole("checkbox", { name: /^Add 2\.200 ±\.005/ })).toHaveCount(1);
+
+  // Spotted on the crooked sheet as scanned: the material note, at about (517, 92) on the 0.4°
+  // scan, sits about (533, 102) here, turned 4.4° anticlockwise about the sheet's middle.
+  await page.getByTestId("fai-ocr-add").click();
+  await page.getByRole("button", { name: "Save results" }).click();
+  await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+  const sheetUrl = page.url().replace(/^https?:\/\/[^/]+\/app\//, "/api/orgs/");
+  const sheet = (await (await page.request.get(sheetUrl)).json()) as {
+    rows: { requirement: string; entry: { at?: { page: number; x: number; y: number } } }[];
+  };
+  const material = sheet.rows.find((r) => r.requirement.startsWith("MATERIAL"));
+  expect(material?.entry.at?.page).toBe(0);
+  expect(Math.abs((material?.entry.at?.x ?? 0) - 533)).toBeLessThan(15);
+  expect(Math.abs((material?.entry.at?.y ?? 0) - 102)).toBeLessThan(15);
+});

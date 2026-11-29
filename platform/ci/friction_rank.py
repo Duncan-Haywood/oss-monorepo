@@ -57,7 +57,10 @@ hearth-and-horizon Wet Bulb proposal gone from BIBLE.md, the flagships.yaml
 design, about 30 minutes for nothing a later run could see. So a run that
 settles a cluster records it in `friction_verdicts.json` beside this file
 (`--record-verdict FILE --match REGEX --verdict fixed|by-design --by WHAT
---note WHY`). A verdict answers every cluster in that file whose reports
+--note WHY`). `--record-verdict` widens the regex to every report in the clusters it
+touches (listing them; more than five asks for a narrower one), since a
+regex that caught one report's wording lost the row when that report aged
+out of the window. A verdict answers every cluster in that file whose reports
 match the regex and whose last report is no newer than the verdict; `--live`
 hides those, and a report filed after the verdict brings the cluster back
 with the old verdict shown, so a fix that did not hold is not buried.
@@ -90,6 +93,8 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "prompts" / "runs"
 VERDICTS = Path(__file__).resolve().parent / "friction_verdicts.json"
 VERDICT_KINDS = ("fixed", "by-design")
+MAX_VERDICT_CLUSTERS = 5  # more and --record-verdict asks for a narrower --match
+LITERAL_CHARS = 80  # a report's opening words, escaped, stand for it in a widened verdict
 
 STOP = set("""a an the and or of to in on for is are was were be been it its this that
 with as at by from not no but so if then than into out up has have had do does did
@@ -459,9 +464,23 @@ def record_verdict(file, match, verdict, by, note, path=VERDICTS, runs=RUNS, now
     except re.error as e:
         return f"--match is not a valid regex: {e}"
     f = norm_file(file)
-    n = sum(1 for _, _, ff, issue, _ in load(runs) if ff == f and rx.search(issue))
+    entries = [e for e in load(runs) if e[2] == f]
+    n = sum(1 for e in entries if rx.search(e[3]))
     if not n:
         return f"--match matches no recorded report for {f}; check the file name and the regex"
+    # The verdict should answer whole clusters, not the one report whose wording
+    # the regex caught: the 3-day window drops that report while the cluster's
+    # others stay, and the row comes back (doc friction, 2026-11-27..29, three
+    # sessions: 1 of 5 and 1 of 8 reports matched). So widen the regex to every
+    # report in the clusters it touches, and list them, so a broad one is seen.
+    hit = [c for c in cluster(entries) if any(rx.search(i) for i in c["issues"])]
+    if len(hit) > MAX_VERDICT_CLUSTERS:
+        rows = "\n".join(f"  {c['reports']} report(s): {c['example'][:100]}" for c in hit)
+        return (f"--match touches {len(hit)} clusters for {f} (more than {MAX_VERDICT_CLUSTERS}); "
+                f"narrow it so one verdict does not settle unrelated problems:\n{rows}")
+    extra = sorted({i[:LITERAL_CHARS] for c in hit for i in c["issues"] if not rx.search(i)})
+    if extra:
+        match = "(?:" + match + ")|" + "|".join(re.escape(i) for i in extra)
     try:
         raw = json.loads(Path(path).read_text())
     except (OSError, ValueError):
@@ -470,7 +489,11 @@ def record_verdict(file, match, verdict, by, note, path=VERDICTS, runs=RUNS, now
     raw.setdefault("verdicts", []).append(
         {"file": f, "match": match, "verdict": verdict, "by": by, "at": now, "note": note})
     Path(path).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
-    print(f"recorded: {verdict} for {f} (matches {n} report(s)); commit {Path(path).name} with your PR")
+    print(f"recorded: {verdict} for {f}: {len(hit)} cluster(s), every report in them "
+          f"({n} matched --match, {len(extra)} more added by their opening words); "
+          f"commit {Path(path).name} with your PR")
+    for c in hit:
+        print(f"  {c['sessions']} session(s), {c['reports']} report(s): {c['example'][:100]}")
     return None
 
 

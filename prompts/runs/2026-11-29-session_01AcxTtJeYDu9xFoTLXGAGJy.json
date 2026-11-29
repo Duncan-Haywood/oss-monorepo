@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtJeYDu9xFoTLXGAGJy",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T11:06:59Z",
+  "ended": "2026-11-29T11:12:48Z",
+  "wall_minutes": 6.07,
+  "tokens_in": 5691784,
+  "tokens_out": 28444,
+  "cost_usd": 2.7407,
+  "tool_calls": 55,
+  "task": "seller-books (bet #5) front door: /shopify-taxes page worked from the Shopify importer's two fixtures [shopify-taxes]",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20378",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets recommended bet #6 front-door pages as least worked, but #6 already has roof, siding, drywall, floor, deck and dormer takeoff guides; finding the real gap took a pages.mjs grep per bet. Listing which platform/topic pages each bet's site lacks would save that."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books-site/test/site.test.mjs",
+      "issue": "The honesty rule 'only $20,000 in a sentence naming the 1099-K' is not documented next to the tax pages' pattern; the first draft tripped it twice. A comment at the TAX_PAGE_LINKS table would warn the next page writer."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "Its 'Start here' pointed at bet #6 front-door pages, and #6 is saturated with guides; bet #5 had a clear gap (Shopify fully imported, no taxes page).",
+      "did": "Took bet #5's Shopify taxes page instead.",
+      "result": "Page shipped with a fixture-checked worked example."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/shopify-taxes, a customer-facing SEO page; no separate dev post, since the owner asked for customer pages over per-PR posts)"
+  ],
+  "goal": null,
+  "notes": "Shopify help pages read through their .md copies on 2026-11-29 (tax-reporting 200, shop/sales-tax 200, exporting-orders 200). Site suite: node --test 'test/*.test.mjs' 171/171 pass. Security queue: 0 alerts. IDEAS and requests: none.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4e7c27cd-252c-56ab-b7c8-f99db00d02ab",
+    "transcripts": 1,
+    "first": "2026-11-29T11:06:59Z",
+    "last": "2026-11-29T11:13:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 102,
+        "output": 28444,
+        "thinking": 5680,
+        "cache_read": 5559235,
+        "cache_write_5m": 0,
+        "cache_write_1h": 132447,
+        "api_equivalent_usd": 2.7407,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 102,
+      "output": 28444,
+      "thinking": 5680,
+      "cache_read": 5559235,
+      "cache_write_5m": 0,
+      "cache_write_1h": 132447,
+      "api_equivalent_usd": 2.7407,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 55,
+    "tools": {
+      "Bash": 50,
+      "ToolSearch": 2,
+      "WebSearch": 2,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.07,
+      "active_minutes": 6.07,
+      "model_minutes": 4.84,
+      "tool_minutes": 1.23,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "researching Shopify's 1099-K and Shop tax pages, working two exports to Schedule C, writing the page and its test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 145.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
