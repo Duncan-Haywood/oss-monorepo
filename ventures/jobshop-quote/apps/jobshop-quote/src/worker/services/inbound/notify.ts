@@ -1,6 +1,6 @@
 // "Email me when an RFQ arrives": each member of a shop chooses it for themselves (off by default),
 // and receiveEmail calls notifyRfqArrival once per new emailed RFQ, and once per later email in an
-// RFQ's thread whose files were added to it (never for a redelivery).
+// RFQ's thread that added files or new text to it ("make that 200 pcs"; never for a redelivery).
 //
 // Rules (docs/EMAIL.md, "RFQ arrival emails"):
 // - Only current members who turned it on, at most MAX_RECIPIENTS, one message each (no shared To).
@@ -38,8 +38,40 @@ export interface ArrivalFacts {
   fromAddress: string | null;
   filesStored: number;
   notes: number;
-  /** A later email in an emailed RFQ's thread whose files were added to that RFQ. */
+  /** A later email in an emailed RFQ's thread that added files or text to that RFQ. */
   followUp?: boolean;
+  /** On a follow-up: what the sender wrote above the quoted message went onto the RFQ's email text. */
+  textAdded?: boolean;
+  /** On a follow-up: the RFQ was already extracted, so the new text needs another extraction. */
+  reextract?: boolean;
+}
+
+function lead(shop: string, f: ArrivalFacts): string {
+  if (!f.followUp) return `A new RFQ arrived at ${shop}'s RFQ email address.`;
+  const what =
+    f.filesStored > 0 && f.textAdded
+      ? "its files were added to that RFQ, and its message to the end of the RFQ's email text."
+      : f.filesStored > 0
+        ? "its files were added to that RFQ."
+        : "its message was added to the end of that RFQ's email text (the reply had no new files).";
+  return `A later email in an RFQ's thread arrived at ${shop}'s RFQ email address; ${what}`;
+}
+
+function aiLine(f: ArrivalFacts): string {
+  if (f.followUp && f.reextract && f.textAdded) {
+    return 'The RFQ was extracted before this email: press "Re-extract" on the RFQ to include the new text, or edit the parts by hand.';
+  }
+  if (f.followUp && f.reextract) {
+    return 'The RFQ was extracted before this email: press "Re-extract" on the RFQ if the new files change the parts.';
+  }
+  return 'Nothing has been read by AI yet: press "Extract with AI" on the RFQ when you want it read.';
+}
+
+function subjectPrefix(f: ArrivalFacts): string {
+  if (!f.followUp) return "New RFQ by email";
+  return f.filesStored > 0
+    ? "Files added to an RFQ by email"
+    : "A reply was added to an RFQ by email";
 }
 
 export function arrivalEmail(appUrl: string, f: ArrivalFacts): { subject: string; text: string } {
@@ -51,9 +83,7 @@ export function arrivalEmail(appUrl: string, f: ArrivalFacts): { subject: string
       ? "none"
       : `${f.filesStored} stored${f.notes > 0 ? ` (${f.notes} intake note${f.notes === 1 ? "" : "s"} on the RFQ)` : ""}`;
   const text = [
-    f.followUp
-      ? `A later email in an RFQ's thread arrived at ${shop}'s RFQ email address; its files were added to that RFQ.`
-      : `A new RFQ arrived at ${shop}'s RFQ email address.`,
+    lead(shop, f),
     "",
     `Subject: ${subject}`,
     `Sent by: ${f.fromAddress ? defang(f.fromAddress, 120) : "unknown"} (as the email says; not verified)`,
@@ -61,13 +91,13 @@ export function arrivalEmail(appUrl: string, f: ArrivalFacts): { subject: string
     "",
     `Open it: ${base}/app/${encodeURIComponent(f.orgId)}/rfqs/${encodeURIComponent(f.rfqId)}`,
     "",
-    'Nothing has been read by AI yet: press "Extract with AI" on the RFQ when you want it read.',
+    aiLine(f),
     "",
     `You get this because you turned on "Email me when an RFQ arrives" for ${shop}.`,
     `Turn it off on the RFQs page: ${base}/app/${encodeURIComponent(f.orgId)}/rfqs`,
   ].join("\n");
   return {
-    subject: `${f.followUp ? "Files added to an RFQ by email" : "New RFQ by email"}: ${subject}`,
+    subject: `${subjectPrefix(f)}: ${subject}`,
     text,
   };
 }

@@ -2,7 +2,7 @@
 // `rfq@{domain}` with subaddressing on (scripts/email-routing.mjs; a catch-all is apex-only, so it
 // cannot serve a subdomain), hands the shops' mail to this worker's `email` handler (src/worker/index.ts), which calls
 // receiveEmail. The message is parsed (src/shared/mime.ts) into a new RFQ in that shop's inbox with
-// its body and readable attachments. No AI read happens here: the estimator presses "Read with AI",
+// its body and readable attachments. No AI read happens here: the estimator presses "Extract with AI",
 // so whoever learns the address cannot spend the shop's RFQ allowance or AI budget (docs/EMAIL.md).
 // A shop may also list who can email in (shared/sender-allowlist.ts); mail from anyone else is refused,
 // and a listed address counts only when Cloudflare's SPF/DKIM/DMARC results vouch for it
@@ -417,8 +417,9 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
         added: r.added.length,
         textAdded: r.textAdded,
       });
-      // Members who asked hear that the file arrived, as for a new RFQ; a redelivery stays quiet.
-      if (r.added.length > 0) {
+      // Members who asked hear that files or new text arrived, as for a new RFQ; a redelivery and a
+      // reply that is only the quoted message stay quiet. The notice never carries the text itself.
+      if (r.added.length > 0 || r.textAdded) {
         await notifyRfqArrival(ctx, {
           orgId,
           rfqId: parent,
@@ -427,6 +428,8 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
           filesStored: r.added.length,
           notes: notes.length + r.full.length,
           followUp: true,
+          textAdded: r.textAdded,
+          reextract: r.wasExtracted,
         });
       }
       return {
