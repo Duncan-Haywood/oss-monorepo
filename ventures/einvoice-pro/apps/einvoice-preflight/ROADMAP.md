@@ -355,6 +355,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   BR-TMP and BR-DEX-01, -09, -15 pages followed the same day (below). Open: the measured "only warned" cases are a
   candidate paid-tier warning ("passes KoSIT, a recipient may still reject").
 
+- Facture d'acompte and French "Facture d'acompte électronique" front door (2026-11-29,
+  facture-acompte-electronique): the free creator writes type 386 and, under the France profile, refuses
+  326 and 875-877, which `facture-acompte-bench.mjs` measured rejected by BR-FR-04 (the free copy wrote them
+  silently since the entry below); built-in FR-010 mirrors BR-FR-04's list. A French final invoice that
+  deducts nothing, or deducts the deposit net, passes every official rule, as in Germany. Open: port FR-010
+  when the paid copy gets the France profile; the paid-tier deposit-matching check below covers French
+  factures d'acompte too (same upload, BT-25 numbers against the deposit invoices' totals); built-in XR-007
+  blocks 386/383 where KoSIT's BR-DE-17 only warns.
+
 - Construction invoice types and German "Abschlagsrechnung als E-Rechnung" front door (2026-11-29,
   abschlagsrechnung-e-rechnung): the creator takes `type_code` (380, 326, 875, 876, 877) and
   `preceding_invoices` (each a BT-25 reference, UBL `cac:BillingReference`, CII

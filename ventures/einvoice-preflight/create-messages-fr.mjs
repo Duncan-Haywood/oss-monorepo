@@ -38,6 +38,15 @@ export const FR_MESSAGES = [
   [/^The allowances in VAT category (\w+) ([\d.]+) % are larger than/, (m) => `Les remises de la catégorie ${m[1]} à ${m[2]} % dépassent les lignes et majorations de cette catégorie : la base imposable serait négative.`],
   [/^Prepaid amount must be a number, 0 or more\.$/, "L'acompte déjà versé est un nombre positif ou nul."],
   [/^Prepaid amount is larger than the invoice total\.$/, "L'acompte déjà versé dépasse le montant de la facture."],
+  [/^A credit note is written with type code 381/, "Un avoir porte toujours le code 381 ; laissez le type vide."],
+  [/^Type code "(.*)" is not one this creator writes\./, (m) => `Le créateur n'écrit pas le code « ${m[1]} ». Codes possibles : 380 (facture), 386 (facture d'acompte) et, hors de France, 326, 875, 876 et 877.`],
+  [/^France rejects type code (\d+) \(BR-FR-04\)\./, (m) => `La France rejette le code ${m[1]} (BR-FR-04). Une facture d'acompte porte le code 386 ; la facture de solde est une facture 380 qui déduit ce qui a été payé (BT-113) et cite les factures d'acompte (BT-25).`],
+  [/^You name earlier invoices \(BT-25\) but deduct nothing/, "Vous citez des factures précédentes (BT-25) sans rien déduire : si ce sont des factures d'acompte payées, indiquez le montant payé TTC (BT-113), sinon le client se voit redemander le prix total."],
+  [/^You deduct an amount already paid \(BT-113\)/, "Vous déduisez un montant déjà payé (BT-113) : citez les factures d'acompte qu'il solde (BT-25, avec leur date), pour que le client les rapproche."],
+  [/^A prepayment invoice \(386\) bills the deposit itself/, "Une facture d'acompte (386) facture l'acompte lui-même ; un montant déjà payé (BT-113) va sur la facture de solde."],
+  [/^preceding_invoices must be a list/, "Les factures précédentes sont une liste de numéros (avec leur date)."],
+  [/^Each preceding invoice needs its number \(BT-25\)\.$/, "Chaque facture précédente citée a besoin de son numéro (BT-25)."],
+  [/^A preceding invoice's date must be a real date/, "La date d'une facture précédente citée doit être une date valide."],
   [/^France requires the corrected invoice's date \(BT-26\)/, "Sur un avoir, la date de la facture corrigée (BT-26) doit accompagner son numéro (BR-FR-CO-05)."],
   [/^A credit note should name the invoice it corrects \(BT-25\)\.$/, "Un avoir doit citer la facture qu'il corrige (BT-25)."],
   [/^The original invoice's date must be a real date/, "La date de la facture d'origine doit être une date valide."],
@@ -84,6 +93,7 @@ const FIELD = {
   original_invoice: "Facture d'origine", original_invoice_date: "Date de la facture d'origine",
   period: "Période", delivery_date: "Date de livraison", delivery_country: "Pays de livraison",
   delivery_address: "Adresse de livraison", allowances: "Remises", charges: "Majorations", format: "Format",
+  type_code: "Type", preceding_invoices: "Factures précédentes",
   billing_mode: "Cadre de facturation", notes: "Mentions", legal_id: "SIREN",
   name: "Nom", city: "Ville", street: "Rue", postal_code: "Code postal", country: "Pays", vat_id: "N° de TVA",
   company_id: "Identifiant", contact: "Contact", endpoint: "Adresse électronique",
@@ -93,7 +103,7 @@ const FIELD = {
 export function pathFr(path) {
   return String(path).split(".").map((part) => {
     const m = /^(\w+)\[(\d+)\]$/.exec(part);
-    if (m) return `${{ lines: "Ligne", allowances: "Remise", charges: "Majoration" }[m[1]] || m[1]} ${Number(m[2]) + 1}`;
+    if (m) return `${{ lines: "Ligne", allowances: "Remise", charges: "Majoration", preceding_invoices: "Facture précédente" }[m[1]] || m[1]} ${Number(m[2]) + 1}`;
     return ROLE[part] || FIELD[part] || part;
   }).join(" · ");
 }

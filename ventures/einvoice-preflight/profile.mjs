@@ -409,7 +409,12 @@ export const FRENCH_RULES = {
   "FR-007": "Early-payment discount (escompte) mention is missing (Code de commerce L441-9).",
   "FR-008": "Category of the operation (goods, services or mixed) is not stated; the reform adds it to the mandatory invoice data.",
   "FR-009": "A 14-digit SIRET is given as the legal registration id (scheme 0002), where FNFE-MPE's BR-FR-32 accepts only the 9-digit SIREN.",
+  "FR-010": "The document type code (BT-3) is not on the French list; FNFE-MPE's BR-FR-04 rejects it.",
 };
+
+// BR-FR-04: the 16 type codes France accepts. 326 and the construction codes 875-877, which XRechnung
+// allows, are rejected (facture-acompte-bench.mjs, 2026-11-29).
+const FR_TYPE_CODES = new Set(["380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503"]);
 
 function digitsOnly(value) {
   return String(value ?? "").replace(/[\s.\-]/g, "");
@@ -512,6 +517,18 @@ export function inspectFrenchProfile(invoice) {
         path,
       ));
     }
+  }
+
+  const typeCode = str(invoice.document_code);
+  if (typeCode && !FR_TYPE_CODES.has(typeCode)) {
+    findings.push(finding(
+      "FR-010",
+      `Document type code ${typeCode} (BT-3) is not one France accepts (BR-FR-04).`,
+      typeCode === "326" || /^87[567]$/.test(typeCode)
+        ? "A deposit invoice is 386 (facture d'acompte); the final invoice is 380 and deducts what was paid (BT-113), naming the deposit invoices (BT-25)."
+        : "Use 380 for an invoice, 381 for a credit note, 386 for a deposit invoice or 384 for a corrected invoice.",
+      "/document_code",
+    ));
   }
 
   const vat = digitsOnly(str(supplier.vat_id).replace(/^FR/i, ""));

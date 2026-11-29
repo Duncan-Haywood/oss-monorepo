@@ -47,6 +47,21 @@ built-in checks missed. XRechnung now takes the buyer's address when the goods g
 warns otherwise (same fix in the paid copy). It also measured that the Schematron v2.6.0 does not flag a
 missing BT-34 or BT-49; the creator warns.
 
+**Facture d'acompte and facture de solde (2026-11-29, `facture-acompte-electronique.html`).** The creator writes
+type 386 (prepayment invoice) in every profile. Under the France profile it accepts only 380 and 386 and refuses
+326, 875, 876 and 877 with a pointer to 386/380: `facture-acompte-bench.mjs` measured all four rejected by
+FNFE-MPE's BR-FR-04 (fatal, UBL and CII), which the creator had written silently since the German construction
+codes were added. New built-in check `FR-010` (`profile.mjs`, France profile) mirrors BR-FR-04's sixteen codes,
+so the checker now catches it without the official rules. The bench writes one invented job (12,000.00 net at
+20 %, a 4,320.00 gross deposit) and its final invoice nine ways: a final invoice that deducts nothing, or deducts
+the deposit net, passes every official rule; only BR-CO-16 catches a prepaid amount the due amount ignores. The
+creator warns (France) when a final invoice names earlier invoices but deducts nothing and no negative line, when
+it deducts without naming an invoice, on a 386 with a prepaid amount, and (XRechnung) on 386, which KoSIT's
+BR-DE-17 only warns on. Known mismatch, not fixed here: built-in `XR-007` blocks a code BR-DE-17 only warns on
+(386, 383); changing it moves the German credit-note page's table. French and German messages added. Tests:
+`facture-acompte-electronique.test.mjs` (8). The paid copy (`ventures/einvoice-pro`) has no France profile yet,
+so FR-010 and the France type-code rule are not ported.
+
 **Invoice creator, in French (2026-11-29, `creer-facture-electronique.html`).** The same form in French, with
 the France profile from the start (SIREN, billing mode BT-23, the coded PMD/PMT/AAB notes, VAT on debits, the
 delivery address), French messages (`create-messages-fr.mjs`, tested as the German ones are) and six French

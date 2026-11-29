@@ -70,7 +70,10 @@ export const HR_OUT_OF_SCOPE = {
 const hrOutOfScope = (label) => (Object.hasOwn(HR_OUT_OF_SCOPE, label) ? HR_OUT_OF_SCOPE[label] : { text: "", scheme: "VAT" });
 // Invoice type codes on which a line may go without a KPD class (HR-BR-25): advance invoices and credit notes.
 /** Invoice type codes (BT-3) the creator writes for an invoice, besides 381 for a credit note. */
-export const INVOICE_TYPE_CODES = new Set(["380", "326", "875", "876", "877"]);
+export const INVOICE_TYPE_CODES = new Set(["380", "326", "386", "875", "876", "877"]);
+// France's BR-FR-04 accepts 16 type codes and rejects 326, 875, 876 and 877; of the codes this creator
+// writes it keeps 380 and 386 (facture d'acompte). Measured in facture-acompte-bench.mjs.
+export const FR_INVOICE_TYPE_CODES = new Set(["380", "386"]);
 const HR_NO_KPD = new Set(["386", "81", "83", "261", "262", "296", "308", "381", "396", "420", "458", "532"]);
 
 const NEEDS_REASON = new Set(["E", "AE", "K", "G", "O"]);
@@ -178,7 +181,9 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
     if (kind === "credit_note") {
       if (typeCodeIn !== "381") err("type_code", "A credit note is written with type code 381; leave type_code empty.");
     } else if (!INVOICE_TYPE_CODES.has(typeCodeIn)) {
-      err("type_code", `Type code "${typeCodeIn}" is not one this creator writes. Use 380 (invoice), 326 (partial invoice), 875 (progress invoice, construction), 876 (partial final invoice, construction) or 877 (final invoice, construction).`);
+      err("type_code", `Type code "${typeCodeIn}" is not one this creator writes. Use 380 (invoice), 326 (partial invoice), 386 (prepayment invoice), 875 (progress invoice, construction), 876 (partial final invoice, construction) or 877 (final invoice, construction).`);
+    } else if (fr && !FR_INVOICE_TYPE_CODES.has(typeCodeIn)) {
+      err("type_code", `France rejects type code ${typeCodeIn} (BR-FR-04). Use 386 for a facture d'acompte and 380 for the final invoice (facture de solde), which deducts what was paid (BT-113) and names the acompte invoices (BT-25).`);
     } else typeCode = typeCodeIn;
   }
   const currency = (text(d.currency) || "EUR").toUpperCase();
@@ -398,6 +403,20 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   }
   if ((typeCode === "876" || typeCode === "877") && !prepaid && !text(d.original_invoice) && !preceding.length) {
     warn("prepaid", "A final invoice usually settles the progress invoices before it: enter what was paid on them (BT-113) and name them (BT-25), or ask your tax adviser how to settle them (§ 14 Abs. 5 UStG).");
+  }
+  // A French final invoice after deposits: BT-113 without BT-25 leaves the buyer unable to match the
+  // acomptes, and BT-25 without BT-113 bills the whole price again (facture-acompte-bench.mjs).
+  if (fr && typeCode === "380" && preceding.length && !prepaid && !(Array.isArray(d.lines) && d.lines.some((l) => num(l && l.quantity) < 0 || num(l && l.unit_price) < 0))) {
+    warn("prepaid", "You name earlier invoices (BT-25) but deduct nothing: if they are factures d'acompte that were paid, enter the amount paid, VAT included (BT-113), or the buyer is asked for the whole price again.");
+  }
+  if (fr && typeCode === "380" && prepaid && !preceding.length && !text(d.original_invoice)) {
+    warn("preceding_invoices", "You deduct an amount already paid (BT-113): name the factures d'acompte it settles (BT-25, with their dates) so the buyer can match them.");
+  }
+  if (typeCode === "386" && profile === "xrechnung") {
+    warn("type_code", "XRechnung's BR-DE-17 warns on 386: it lists 326, 380, 384, 389, 381 and 875 to 877. For construction, a progress invoice is 875; ask the buyer which code they accept.");
+  }
+  if (typeCode === "386" && prepaid) {
+    warn("prepaid", "A prepayment invoice (386) bills the deposit itself; an amount already paid (BT-113) belongs on the final invoice.");
   }
   const originalDate = text(d.original_invoice_date);
   if (originalDate && !dateOk(originalDate)) err("original_invoice_date", "The original invoice's date must be a real date as YYYY-MM-DD.");
