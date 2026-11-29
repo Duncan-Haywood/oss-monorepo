@@ -2,6 +2,7 @@
 // on the 2025 Form 2210 Schedule AI (irs.gov/pub/irs-pdf/f2210.pdf, read 2026-11-11 for ai-bookkeeper).
 import {
   annualizedSeTax,
+  BRACKETS,
   type EstimateInput,
   estimate,
   estimatedDueDates,
@@ -55,6 +56,44 @@ describe("self-employment tax", () => {
     const line29 = [0, 1, 2, 3].map((i) => annualizedSeTax(1e9, i, SS_WAGE_BASE[2025]).line29);
     expect(line29).toEqual([4_402_500, 7_337_500, 11_740_000, 17_610_000]);
   });
+  it("annualizes the first period's tax with the Schedule AI line 34 and 35 factors", () => {
+    // $10,000 to Mar 31: 9,235 net earnings; 9,235 x 0.496 = 4,580.56 social security (under the
+    // 46,125 prorated base); 9,235 x 0.116 = 1,071.26 Medicare; half 2,825.91; annualized 36,940.
+    expect(annualizedSeTax(1_000_000, 0, SS_WAGE_BASE[2026])).toEqual({
+      netEarnings: 3_694_000,
+      socialSecurity: 458_056,
+      medicare: 107_126,
+      tax: 565_182,
+      deduction: 282_591,
+      line29: 4_612_500,
+    });
+  });
+});
+
+describe("bracket tables", () => {
+  // Rev. Proc. 2024-40 (2025, standard deductions as amended by the 2025 law) and Rev. Proc. 2025-32
+  // (2026). A one-cent slip in a bound moves the tax by under a cent, so only a pinned copy catches it.
+  const t = (std: number, bounds: number[]) => ({
+    std: std * 100,
+    b: [
+      ...bounds.map((x, i) => [x * 100, [0.1, 0.12, 0.22, 0.24, 0.32, 0.35][i]]),
+      [Infinity, 0.37],
+    ],
+  });
+  it("matches the published brackets and standard deductions", () => {
+    expect(BRACKETS).toEqual({
+      2025: {
+        single: t(15750, [11925, 48475, 103350, 197300, 250525, 626350]),
+        mfj: t(31500, [23850, 96950, 206700, 394600, 501050, 751600]),
+        hoh: t(23625, [17000, 64850, 103350, 197300, 250500, 626350]),
+      },
+      2026: {
+        single: t(16100, [12400, 50400, 105700, 201775, 256225, 640600]),
+        mfj: t(32200, [24800, 100800, 211400, 403550, 512450, 768700]),
+        hoh: t(24150, [17700, 67450, 105700, 201750, 256200, 640600]),
+      },
+    });
+  });
 });
 
 describe("yearTax", () => {
@@ -72,6 +111,24 @@ describe("yearTax", () => {
       addlMedicare: 0,
       total: 742_693,
     });
+  });
+  it("phases QBI out over $75,000 from 2026 (it was $50,000)", () => {
+    // AGI 3,717,409 + 21,817,591 other = 25,535,000; less 1,610,000 = 23,925,000 before QBI, which is
+    // 3,750,000 over the 20,175,000 threshold: half the 2026 range, so half of 20% x 3,717,409.
+    const t = yearTax(4_000_000, {
+      year: 2026,
+      filing: "single",
+      wages: 0,
+      otherIncome: 21_817_591,
+    });
+    expect(t?.qbiDeduction).toBe(371_741);
+  });
+  it("gives the $400 minimum QBI deduction from 2026 (IRC 199A(i))", () => {
+    // $2,000 profit: SE 282.59, half 141.30; QBI 1,858.70 x 20% = 371.74, under $400. Before QBI there is
+    // 21,858.70 - 16,100 = 5,758.70 of room, so the deduction is $400.
+    const ctx = { filing: "single", wages: 0, otherIncome: 2_000_000 } as const;
+    expect(yearTax(200_000, { ...ctx, year: 2026 })?.qbiDeduction).toBe(40_000);
+    expect(yearTax(200_000, { ...ctx, year: 2025 })?.qbiDeduction).toBe(37_174);
   });
   it("has no table for a year the IRS has not published", () => {
     expect(
