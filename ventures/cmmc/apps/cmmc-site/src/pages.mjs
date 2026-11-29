@@ -2,6 +2,7 @@
 // Links inside bodies use site paths ("/pricing"); the build prefixes the base path.
 // Copy rules: see the header of site.mjs and docs/CLAIMS.md.
 
+import { hashPage } from "./artifact-hashes.mjs";
 import { assessmentSheetPage } from "./assessment-sheet.mjs";
 import { cloudProvidersPage } from "./cloud-providers.mjs";
 import { TIMELINE_PATH, timelinePage } from "./cmmc-timeline.mjs";
@@ -10,12 +11,14 @@ import { crmPage } from "./crm-reader.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
 import { FIPS_PATH, fipsPage } from "./fips.mjs";
+import { gaugeLogPage } from "./gauge-log.mjs";
 import { appLegalUrl, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
 import { level2RequirementsPage } from "./level2-requirements.mjs";
 import { publicPlans } from "./plans.mjs";
 import { poamRulesPage } from "./poam-rules.mjs";
 import { poamTemplatePage } from "./poam-template.mjs";
+import { requirementPages } from "./requirement-pages.mjs";
 import { REV3_PATH, rev2VsRev3Page } from "./rev2-vs-rev3.mjs";
 import {
   CONSENT_TEXT,
@@ -242,7 +245,7 @@ ${open ? shotsSection() : ""}
     (${cite("cfr-170-21", "32 CFR 170.21")} lists the ones that can't).</p></li>
     <li><h3>SPRS score</h3><p>Your score under the ${cite("dod-methodology", "DoD Assessment Methodology")}, recalculated as you
     close items, with the point value of each open requirement so you fix the expensive ones first.</p></li>
-    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control, internal audits, corrective actions, the gauge calibration list, quality objectives with a result per month, and the
+    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control, internal audits, corrective actions, the gauge calibration list (start from the free <a href="/gauge-calibration-log-template">gauge calibration log</a>), quality objectives with a result per month, and the
     management review, its figures filled in from those records and its next date and open actions in your own calendar, next to the security work, because the same people do both in a small shop.</p></li>
   </ul>
 </section>
@@ -354,6 +357,7 @@ ${open ? 'Everything on the left is in the workspace today; what each plan inclu
   <ul class="check">
     <li>Asks plain questions about your shop (machines, network, who has access, which vendors and clouds) and drafts the SSP from your answers only. Anything you have not answered stays marked as a gap; nothing is filled in for you.</li>
     <li>Tracks each of the 15 Level 1 or 110 Level 2 requirements as met, not met or not applicable, with the evidence you attach.</li>
+    <li>Hashes every evidence file with SHA-256 as it arrives and downloads the <a href="/cmmc-artifact-hashing">artifact hash list</a> a C3PAO asks for, with a keep-until date six years from your CMMC Status Date.</li>
     <li>Imports the self-assessment spreadsheet you already keep: choose the Excel workbook (or a CSV), preview which requirements change, then apply. The workbook is read in your browser and only the assessment sheet is sent. Statuses, owners, notes and implementation statements come across; rows it cannot read are listed by line, not guessed.</li>
     <li>Keeps the Level 2 asset inventory by the five scoping categories of 32 CFR 170.19(c), and imports the asset list you already have (an Excel workbook, a CSV, or the CSV from the free scoping worksheet). The category is your decision: a row without one is listed, not guessed. Link your network diagram of the assessment scope to the inventory, and the SSP names it.</li>
     <li>Records your external service providers (MSP, MSSP, cloud) by table 4 of 32 CFR 170.19(c)(2): what each holds, the FedRAMP basis for a cloud provider with CUI, and which requirements it carries or shares, read from the provider's own customer responsibility matrix (.xlsx or CSV) in your browser. The SSP's provider section is written from it. Try the reader free on <a href="/cmmc-customer-responsibility-matrix">the CRM page</a>.</li>
@@ -361,7 +365,7 @@ ${open ? 'Everything on the left is in the workspace today; what each plan inclu
     <li>Builds the POA&amp;M, flags requirements that may not sit on one, and reminds owners before the 180-day close-out. Already keep one in Excel? Import it: dates written month first (12/31/2026) or day first (31/12/2026) are read in the order the sheet uses, and anything unclear is listed by line, not guessed.</li>
     <li>Keeps the subcontractor and supplier register DFARS 252.204-7021 asks for: what each order sends (CUI, FCI or neither), the level flowed down, the supplier's CMMC status, its date and latest affirmation, and whether the status was checked before award, with the date each stops being current. Imports the approved-supplier list you already keep in Excel; what an order sends is never guessed, and an approval column such as "Approved" is never read as a CMMC status.</li>
     <li>Reminds the senior official about the annual affirmation and keeps the record of what was affirmed and when.</li>
-    <li>Keeps ISO 9001 / AS9100 records (document control, internal audits, corrective actions) beside the CMMC work, and imports the master document list you already keep in Excel. A revision counts as released only where your list gives its approval date; the rest come in as drafts, listed by line, not guessed. Link the approved file of each revision as its controlled copy: the history keeps its name and SHA-256, so you can show an auditor which file was released. Each internal audit downloads as a report: scope, auditor, findings with what was seen and the corrective action each opened, and what is still open. Keeps the gauge list too: every caliper, micrometer and pin gauge with its interval, certificate and due date, a recall list of what is overdue or due in 30 days (on the dashboard, and as alarms in your own calendar 60 and 7 days ahead), and, when a gauge is found out of tolerance, a record of what it measured since its last good calibration. Already keep a gauge list in Excel? Import it: a last calibration is recorded only where the list gives its result or you state it, so nothing on the list is a calibration nobody can vouch for.</li>
+    <li>Keeps ISO 9001 / AS9100 records (document control, internal audits, corrective actions) beside the CMMC work, and imports the master document list you already keep in Excel. A revision counts as released only where your list gives its approval date; the rest come in as drafts, listed by line, not guessed. Link the approved file of each revision as its controlled copy: the history keeps its name and SHA-256, so you can show an auditor which file was released. Each internal audit downloads as a report: scope, auditor, findings with what was seen and the corrective action each opened, and what is still open. Keeps the gauge list too: every caliper, micrometer and pin gauge with its interval, certificate and due date, a recall list of what is overdue or due in 30 days (on the dashboard, and as alarms in your own calendar 60 and 7 days ahead), and, when a gauge is found out of tolerance, a record of what it measured since its last good calibration. Already keep a gauge list in Excel? Import it (or start from the free <a href="/gauge-calibration-log-template">gauge calibration log template</a>, whose columns it reads): a last calibration is recorded only where the list gives its result or you state it, so nothing on the list is a calibration nobody can vouch for.</li>
     <li>Keeps your quality objectives (ISO 9001 6.2) as records: on-time delivery, returns in ppm, first article passed first time, each with an at-least or at-most target, an owner and a result per month. The management review then fills in its objectives input from those months (met in 8 of 11, the latest result, the months nobody recorded) instead of someone copying figures off a whiteboard, and the results download as a CSV.</li>
     <li>Keeps the cyber incident register (3.6.1, 3.6.2) with the DFARS 252.204-7012 clocks: the DIBNet report due 72 hours after discovery and images kept at least 90 days after it. Beside it, the incident response plan an assessor asks to see before any incident: who leads, who files on DIBNet and holds the medium assurance certificate (with its expiry in your calendar), who inside and outside the company is told, and your own procedure for each of the six phases 3.6.1 names. Record each tabletop exercise for 3.6.3, with its findings and actions, and the next test date follows from the interval you choose. On every plan, the free one included.</li>
     <li>Exports the SSP, POA&amp;M and score worksheet as documents you own and can hand to an assessor or prime.</li>
@@ -468,6 +472,7 @@ ${cta}`,
     poamRulesPage({ cite, statusBox, sourcesList, cta }),
     level1RequirementsPage({ cite, statusBox, sourcesList, cta }),
     level2RequirementsPage({ cite, statusBox, sourcesList, cta }),
+    ...requirementPages({ cite, statusBox, sourcesList, cta }),
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
     fciCuiPage({ cite, statusBox, sourcesList, cta }),
@@ -476,8 +481,10 @@ ${cta}`,
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
     fipsPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
+    hashPage({ cite, statusBox, sourcesList, cta, open }),
     assessmentSheetPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     poamTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
+    gaugeLogPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     comparePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     open
       ? pricingPage(launch)

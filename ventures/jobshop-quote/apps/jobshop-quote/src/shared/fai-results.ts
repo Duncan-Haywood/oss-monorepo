@@ -17,6 +17,12 @@
 //   reject           needs a nonconformance number before the sheet counts as complete.
 //   not applicable   a drafted row the inspector marks as not a characteristic (a false read from
 //                    the text) is left out of the counts and printed as such, never deleted.
+//   several parts    a sheet can list up to MAX_PARTS parts by serial number (a PO that asks for
+//                    the first three pieces measured, a part off a multi-cavity or multi-fixture
+//                    setup). Each part gets its own result per row and is judged by the rules above;
+//                    the row rejects when any part rejects (naming the part), stays open while any
+//                    part has no result. Each rejecting part needs a nonconformance number: its own
+//                    (`partNcr`), or the row's, which stands for every part without one.
 
 import { z } from "zod";
 import {
@@ -24,6 +30,14 @@ import {
   type CharacteristicKind,
   MAX_CHARACTERISTICS,
 } from "./fai-characteristics";
+import {
+  MAX_PARTS,
+  type PartSummary,
+  partCount,
+  partLabel,
+  partNcr,
+  partResult,
+} from "./fai-parts";
 
 export const MAX_RESULT_LENGTH = 200;
 export const MAX_FIELD_LENGTH = 100;
@@ -31,18 +45,41 @@ export const MAX_REQUIREMENT_LENGTH = 300;
 export const MAX_ADDED_ROWS = 200;
 const EPS = 1e-9;
 
+export {
+  MAX_PARTS,
+  type PartSummary,
+  partCount,
+  partLabel,
+  partNcr,
+  partResult,
+  summariseParts,
+} from "./fai-parts";
+
 /** What the inspector writes on one row (Form 3's blank columns). */
 export interface FaiEntry {
   /** Drawing zone or sheet/view, e.g. "B3". */
   location?: string;
   /** Key characteristic designator, e.g. "KC". */
   designator?: string;
-  /** The measured value(s), or accept / reject. */
+  /** The measured value(s), or accept / reject: the first (or only) part's. */
   result?: string;
+  /**
+   * With several parts on the sheet: the results of parts 2, 3, … in the sheet's `parts` order
+   * (index 0 is part 2). Absent or shorter than the parts list means those parts are still open.
+   */
+  more?: string[];
   /** Designed or qualified tooling used, e.g. a gauge number. */
   tooling?: string;
-  /** Nonconformance report number, required on a reject. */
+  /**
+   * Nonconformance report number, required on a reject. With several parts it is the row's number,
+   * standing for every rejecting part that has none of its own in `partNcr`.
+   */
   ncr?: string;
+  /**
+   * With several parts: each part's own nonconformance number, in the sheet's `parts` order (index
+   * 0 is part 1). A part with none here falls back to the row's `ncr`.
+   */
+  partNcr?: string[];
   /** True when this drafted row is not a characteristic (a false read); kept, not counted. */
   notApplicable?: boolean;
   /**
@@ -141,6 +178,60 @@ export function judge(
   return { verdict: "accept", reason: null };
 }
 
+/**
+ * The verdict for one row over every part on the sheet, and each part's own verdict. With one part
+ * this is `judge`. With several, the row rejects when any part rejects (each rejecting part named),
+ * is open while any part has no accepted or rejected result, and accepts when every part does.
+ */
+export function judgeParts(
+  c: Pick<Characteristic, "lower" | "upper" | "record" | "unit">,
+  entry: FaiEntry | undefined,
+  parts: readonly string[] = [],
+): Judgement & { perPart?: Verdict[] } {
+  const n = partCount(parts);
+  if (n === 1) return judge(c, entry);
+  if (entry?.notApplicable) return { verdict: "n/a", reason: "marked not a characteristic" };
+  // Each part judged alone, with the row's NCR so a reject's "enter a nonconformance number" is
+  // said once for the row rather than per part.
+  const each = Array.from({ length: n }, (_, i) =>
+    judge(c, { ...entry, result: partResult(entry, i), ncr: "x" }),
+  );
+  const perPart = each.map((j) => j.verdict);
+  const named = (pick: (j: Judgement) => boolean, say: (j: Judgement) => string) =>
+    each.flatMap((j, i) => (pick(j) ? [`${partLabel(parts, i)}: ${say(j)}`] : []));
+  const rejects = named(
+    (j) => j.verdict === "reject",
+    (j) => j.reason ?? "rejected",
+  );
+  if (rejects.length) {
+    // Each rejecting part needs a nonconformance number: its own, or the row's for all of them.
+    const without = each.flatMap((j, i) =>
+      j.verdict === "reject" && !partNcr(entry, i) ? [partLabel(parts, i)] : [],
+    );
+    const reason = rejects.join("; ");
+    const ask =
+      without.length === 0
+        ? ""
+        : without.length === rejects.length
+          ? "; enter a nonconformance number"
+          : `; enter a nonconformance number for ${without.join(", ")}`;
+    return { verdict: "reject", reason: `${reason}${ask}`, perPart };
+  }
+  const empty = each.flatMap((j, i) =>
+    j.verdict === "open" && !partResult(entry, i).trim() ? [partLabel(parts, i)] : [],
+  );
+  const unread = named(
+    (j) => j.verdict === "open" && j.reason !== "no result yet",
+    (j) => j.reason ?? "open",
+  );
+  if (empty.length || unread.length) {
+    const why = [...unread, ...(empty.length ? [`no result yet for ${empty.join(", ")}`] : [])];
+    return { verdict: "open", reason: why.join("; "), perPart };
+  }
+  const notes = [...new Set(each.map((j) => j.reason).filter((r): r is string => !!r))];
+  return { verdict: "accept", reason: notes.length ? notes.join("; ") : null, perPart };
+}
+
 export interface FaiSummary {
   total: number;
   accepted: number;
@@ -153,7 +244,9 @@ export interface FaiSummary {
   complete: boolean;
 }
 
-export function summarise(rows: { verdict: Verdict; entry?: FaiEntry }[]): FaiSummary {
+export function summarise(
+  rows: { verdict: Verdict; entry?: FaiEntry; perPart?: Verdict[] }[],
+): FaiSummary {
   const s: FaiSummary = {
     total: 0,
     accepted: 0,
@@ -172,7 +265,11 @@ export function summarise(rows: { verdict: Verdict; entry?: FaiEntry }[]): FaiSu
     if (r.verdict === "accept") s.accepted++;
     else if (r.verdict === "reject") {
       s.rejected++;
-      if (!(r.entry?.ncr ?? "").trim()) s.rejectsWithoutNcr++;
+      // With several parts, every rejecting part needs a number (its own or the row's).
+      const missing = r.perPart
+        ? r.perPart.some((v, i) => v === "reject" && !partNcr(r.entry, i))
+        : !(r.entry?.ncr ?? "").trim();
+      if (missing) s.rejectsWithoutNcr++;
     } else s.open++;
   }
   s.complete = s.total > 0 && s.open === 0 && s.rejectsWithoutNcr === 0;
@@ -197,8 +294,13 @@ export const faiEntrySchema = z
     location: field,
     designator: field,
     result: z.string().trim().max(MAX_RESULT_LENGTH).optional(),
+    more: z
+      .array(z.string().trim().max(MAX_RESULT_LENGTH))
+      .max(MAX_PARTS - 1)
+      .optional(),
     tooling: field,
     ncr: field,
+    partNcr: z.array(z.string().trim().max(MAX_FIELD_LENGTH)).max(MAX_PARTS).optional(),
     notApplicable: z.boolean().optional(),
     at: z
       .object({
@@ -224,12 +326,42 @@ export const faiAddedRowSchema = z
     message: "The lower limit is above the upper limit.",
   });
 
+/** Sheets a saved border grid can be for: the first ten, as many as the browser's OCR reads. */
+export const MAX_SAVED_GRIDS = 10;
+
+const coord = z.number().finite().min(-1e5).max(1e5);
+const axisSchema = (label: z.ZodString, max: number) =>
+  z
+    .object({ labels: z.array(label).min(3).max(max), centres: z.array(coord).min(3).max(max) })
+    .strict()
+    .refine((a) => a.labels.length === a.centres.length, {
+      message: "Each zone label needs its position.",
+    });
+
+/** One sheet's zone grid as the browser read it from the border (shared/drawing-zones ZoneGrid). */
+export const zoneGridSchema = z
+  .object({
+    rows: axisSchema(z.string().regex(/^[A-Z]$/), 26),
+    cols: axisSchema(z.string().regex(/^[1-9]\d?$/), 50),
+  })
+  .strict();
+
 export const faiSaveSchema = z
   .object({
     entries: z
       .record(z.string().regex(CHAR_NO), faiEntrySchema)
       .refine((e) => Object.keys(e).length <= MAX_ENTRIES, { message: "Too many rows." }),
     added: z.array(faiAddedRowSchema).max(MAX_ADDED_ROWS),
+    /** Serial numbers of the parts inspected on this sheet; none or one means a single part. */
+    parts: z.array(z.string().trim().max(MAX_FIELD_LENGTH)).max(MAX_PARTS).optional(),
+    /**
+     * Zone grids read in the browser from borders whose labels are drawn as lines, by 0-based
+     * page ("0" to "9"). Merged over the grids saved before; absent keeps them as they are.
+     */
+    grids: z
+      .record(z.string().regex(/^\d$/), zoneGridSchema)
+      .refine((g) => Object.keys(g).length <= MAX_SAVED_GRIDS, { message: "Too many sheets." })
+      .optional(),
   })
   .strict();
 export type FaiSaveInput = z.infer<typeof faiSaveSchema>;
@@ -248,6 +380,8 @@ export interface FaiRowDto {
   entry: FaiEntry;
   verdict: Verdict;
   reason: string | null;
+  /** With several parts on the sheet: each part's verdict, in the parts order. */
+  perPart?: Verdict[];
 }
 
 export interface FaiSheetDto {
@@ -276,13 +410,25 @@ export interface FaiSheetDto {
   byZone?: string[];
   /** Rows (drafted or added) whose balloon is drawn where the inspector clicked on the drawing. */
   byClick?: string[];
+  /**
+   * 0-based sheets of a PDF with a text layer whose border gave no zone grid from its text and has
+   * none saved (labels drawn as lines, or no zoned border at all): the screen offers to read their
+   * borders by OCR in the browser. Only the first MAX_SAVED_GRIDS sheets are listed.
+   */
+  bordersUnread?: number[];
+  /** 0-based sheets whose zones come from a border grid read in the browser and saved. */
+  bordersRead?: number[];
   partNumber: string | null;
   revision: string | null;
   general: string[];
   truncated: boolean;
   rows: FaiRowDto[];
   added: FaiAddedRow[];
+  /** Serial numbers of the parts inspected on this sheet (empty or one: a single part). */
+  parts: string[];
   summary: FaiSummary;
+  /** Per part, when the sheet lists several. */
+  partSummaries: PartSummary[];
   updatedAt: string | null;
 }
 
@@ -294,17 +440,29 @@ export function buildRows(
   >[],
   added: FaiAddedRow[],
   entries: Record<string, FaiEntry>,
+  parts: readonly string[] = [],
 ): FaiRowDto[] {
   const rows: FaiRowDto[] = draft.map((c) => {
     const entry = entries[c.no] ?? {};
     const { no, kind, requirement, lower, upper, unit, record, line } = c;
-    return { no, kind, requirement, lower, upper, unit, record, line, entry, ...judge(c, entry) };
+    return {
+      no,
+      kind,
+      requirement,
+      lower,
+      upper,
+      unit,
+      record,
+      line,
+      entry,
+      ...judgeParts(c, entry, parts),
+    };
   });
   const nos = addedNumbers(draft, added.length);
   added.forEach((a, i) => {
     const no = nos[i] as string;
     const entry = entries[no] ?? {};
-    rows.push({ no, kind: "added", ...a, line: null, entry, ...judge(a, entry) });
+    rows.push({ no, kind: "added", ...a, line: null, entry, ...judgeParts(a, entry, parts) });
   });
   return rows;
 }

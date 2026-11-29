@@ -258,6 +258,8 @@ export function projectDto(p: ProjectRow): ProjectDto {
     lastFurnishedOn: p.lastFurnishedOn,
     workCompletedOn: p.workCompletedOn,
     noticeOfCompletionOn: p.noticeOfCompletionOn,
+    noNoticeOfCompletion: p.noNoticeOfCompletion,
+    kyLienFiledOn: p.kyLienFiledOn ?? null,
     publicOwner: p.publicOwner,
     millerTier: p.millerTier,
     procoreSsov: parsePlacement(p.procoreSsov),

@@ -3,6 +3,7 @@
 
 import { AFFIRMATION_KINDS, CMMC_STATUSES } from "@shared/affirmation";
 import { renderAffirmationCalendar } from "@shared/affirmation-ics";
+import { artifactListCsv, artifactManifest } from "@shared/artifact-list";
 import {
   ASSET_CATEGORIES,
   ASSET_RULE_VERIFICATION,
@@ -239,6 +240,7 @@ import {
   requireFamilyControl,
 } from "../../services/drafting/procedure";
 import {
+  artifactList,
   deleteEvidence,
   downloadEvidence,
   listEvidence,
@@ -583,6 +585,29 @@ routes.get(
       items: await listEvidence(c.var.ctx, c.var.tenant.orgId, c.req.valid("query").controlId),
     }),
 );
+
+// The artifact hash list a C3PAO uploads to eMASS (32 CFR 170.17(c)(4)), as CSV, and the same
+// hashes in `sha256sum -c` format for checking the shop's own copies. Every plan: it only reads.
+routes.get("/evidence/artifact-list.csv", async (c) => {
+  const csv = artifactListCsv(await artifactList(c.var.ctx, c.var.tenant.orgId));
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="cmmc-artifact-hashes.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.get("/evidence/artifact-list.sha256", async (c) => {
+  const text = artifactManifest(await artifactList(c.var.ctx, c.var.tenant.orgId));
+  return new Response(text, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="cmmc-artifacts.sha256"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
 
 routes.post("/evidence", requireRole("editor"), async (c) => {
   const t = c.var.tenant;

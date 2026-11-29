@@ -409,6 +409,26 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   (about 65% of the light) found by the red glow of a visual fault locator.
   The chapel's prayer leader leads the prayers for the dying; the anointing
   waits for the priest behind the landslide.
+- *(Done: The Ninth Morning, Dalayap, Pampanga, 2053; text only.)* **The ninth morning.** Prisoner's dilemma and tit for tat
+  (subjects.txt, unused): two bibingka stalls side by side outside an invented
+  parish in Pampanga for the nine dawn Masses of Simbang Gabi, 16 to 24 December
+  2053. A returned ship's cook undercuts the old seller on the second morning, she
+  matches, both lose; his phone assistant lays out the payoffs (cutting pays more
+  whatever she does, and both cutting pays each less than neither), declines to
+  help draft a price agreement (Philippine Competition Act, RA 10667, 2015), and
+  explains Axelrod's tournaments (about 1980; Rapoport's TIT FOR TAT won). The
+  last-morning temptation (backward induction) is answered by what the matrix
+  leaves out: they will be neighbours on the same street next December.
+- *(Done: Forty-Four in February, Karuthi (invented), near Othaya, Nyeri County, Kenya, Sat 12 Jan to Tue 26 Mar 2058; text only.)* 80/20 log 1,600 of 2,000 h by 12 of 60 (top three 900, 45%, not the 64% a recursive 80/20 gives); equal share 33.3 h/yr, 2 h 47 min a month, four times the 48's 8.3 h average; February 124 of 167 h, 43 of 60; dry-run lockout 14 to 16 Feb, bottom kiosk about a day dry; pump about 5 m3/h at 50 Hz, about 4 at 44 against a dry-season yield of about 4, 7 sun hours = 28 m3 = 280 households x 100 L; five critical tasks with one name each; kiosk walks 8 per kiosk, 6.5 a year, 3.25 h each, 156 h, share 20% to 25.8%; pull about 105 kg on 70 m (all figures illustrative). **Forty-Four in February** (proposed 2026-11-29): the
+  80/20 rule in a volunteer rota. A village water committee near Othaya, Nyeri
+  County, Kenya, January to March 2058, reads its year's log: 12 of 60 members
+  logged 1,600 of 2,000 hours, and the chair tries an equal rota (33 hours a
+  year, 2.8 a month each). February's pump lockout (dry-run trips at the
+  borehole's dry-season yield) shows the risk was never fairness but one name
+  on each critical task; the fix is a second name per task, the old mechanic's
+  undocumented rule (turn the drive down to 44 Hz in February) written down,
+  and a count of covered tasks instead of hours. Not Arrow (*Three Winners for
+  One Hall*) nor the Pareto front (*Four of the Six*).
 
 ## For Other Minds
 
@@ -641,3 +661,12 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   it", as his twelfth-century lives tell it; the fine clothes given up, the barefoot peacemaker,
   and the white canons at Prémontré (Christmas 1121). An invented girl in Xanten sees him before
   and after and learns the verse.
+- *(Done: Faustina and the Soup at the Gate, Kraków, 2026-11-29.)* **Faustina and the Soup at the Gate**  Kraków
+  (Łagiewniki), about 1937: Sister Faustina Kowalska on duty at the convent
+  gate, and an invented girl, Zosia, who is afraid of the big gate, the dark
+  road home and the ragged old man in the soup queue. Faustina gives her five
+  words to say when she is afraid ("Jesus, I trust in you") and treats every
+  caller as if he were Christ. The young man at the gate is told after the
+  story as what Faustina wrote in her diary, a private revelation, never as
+  something a character saw. Feast 5 October (optional memorial in the General
+  Roman Calendar since 2020).

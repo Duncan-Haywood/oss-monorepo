@@ -126,10 +126,25 @@ test("the French form shows the creator's messages in French", () => {
   assert.ok(seen > 40, `only ${seen} messages exercised`);
 });
 
+// Strip tags until nothing changes, so no tag-shaped text can survive a single pass (CodeQL alert same rule as #1542).
+const plain = (s) => {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/<[^>]+>/g, "");
+  } while (s !== prev);
+  return s;
+};
+
+test("plain() strips tags, nested brackets included", () => {
+  assert.equal(plain("a <b>bold</b> c"), "a bold c");
+  assert.equal(plain("<p>x<<br>y</p>"), "xy");
+});
+
 test("the FAQ in the JSON-LD is the FAQ on the page", () => {
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">(\{"@context": ?"https:\/\/schema\.org", ?"@type": ?"FAQPage"[\s\S]*?)<\/script>/)[1]);
   const faq = html.match(/<section id="faq">([\s\S]*?)<\/section>/)[1];
-  const visible = [...faq.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => [m[1], m[2].replace(/<[^>]+>/g, "")]);
+  const visible = [...faq.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => [m[1], plain(m[2])]);
   assert.deepEqual(ld.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), visible);
 });
 

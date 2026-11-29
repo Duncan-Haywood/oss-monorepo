@@ -2,7 +2,7 @@
 // docs/TM-TICKETS.md). The labor, equipment and material rates and the markups the subcontract
 // fixes: new tickets start from its markups and "Fill blank rates" takes its rates first. Saved
 // whole; saving it never reprices a ticket already written.
-import type { TmRateSheetDto } from "@shared/api/types";
+import type { TmOtherRateSheetDto, TmRateSheetDto } from "@shared/api/types";
 import { centsToDecimal, formatCents, parseDollarsToCents } from "@shared/money";
 import {
   bpsText,
@@ -100,6 +100,22 @@ export function rateSheetBody(f: RateSheetForm): TmRateSheet {
   return sheet;
 }
 
+/**
+ * The form filled from another job's sheet: the same rates and markups, and a "where from" that
+ * says which job they came from, since this job's subcontract may set its own (the editor checks
+ * and saves; nothing is saved by copying).
+ */
+export function copiedFormOf(o: TmOtherRateSheetDto): RateSheetForm {
+  const from = `Copied from ${o.projectName}${o.sheet.source ? ` (${o.sheet.source})` : ""}`;
+  return { ...rateSheetFormOf(o.sheet), source: from.slice(0, 300) };
+}
+
+/** The picker's label for one job's sheet. */
+export function otherSheetLabel(o: TmOtherRateSheetDto): string {
+  const n = count(o.sheet);
+  return `${o.projectName} (${o.gcName}${o.closed ? ", closed" : ""}): ${n} rate${n === 1 ? "" : "s"}, changed ${o.updatedAt.slice(0, 10)}`;
+}
+
 const count = (s: TmRateSheet) => s.labor.length + s.equipment.length + s.material.length;
 
 export function RateSheetPanel({
@@ -118,6 +134,10 @@ export function RateSheetPanel({
   onSaved: () => Promise<unknown>;
 }) {
   const [form, setForm] = useState<RateSheetForm | null>(null);
+  const [picking, setPicking] = useState(false);
+  const others = useMutation({
+    mutationFn: () => api<TmOtherRateSheetDto[]>(`${base}/rate-sheet/others`),
+  });
   const save = useMutation({
     mutationFn: (f: RateSheetForm) =>
       api(`${base}/rate-sheet`, { method: "PUT", body: rateSheetBody(f) }),
@@ -144,7 +164,10 @@ export function RateSheetPanel({
             <button
               type="button"
               className="underline"
-              onClick={() => setForm(rateSheetFormOf(sheet))}
+              onClick={() => {
+                setPicking(false);
+                setForm(rateSheetFormOf(sheet));
+              }}
             >
               {sheet ? "Edit the rate sheet" : "Set up a rate sheet"}
             </button>
@@ -152,11 +175,25 @@ export function RateSheetPanel({
               <button
                 type="button"
                 className="underline"
-                onClick={() => setForm(rateSheetFormOf(draft))}
+                onClick={() => {
+                  setPicking(false);
+                  setForm(rateSheetFormOf(draft));
+                }}
               >
                 Start from the rates on this job's tickets
               </button>
             )}
+            <button
+              type="button"
+              className="underline"
+              disabled={others.isPending}
+              onClick={() => {
+                setPicking(true);
+                others.mutate();
+              }}
+            >
+              Copy from another job
+            </button>
             {sheet && (
               <button
                 type="button"
@@ -178,6 +215,47 @@ export function RateSheetPanel({
           </span>
         )}
       </div>
+
+      {!form && picking && (
+        <section className="space-y-1" aria-label="Copy a rate sheet from another job">
+          {others.isPending && <p className="text-slate-600">Reading your other jobs' sheets…</p>}
+          {others.data && others.data.length === 0 && (
+            <p className="text-slate-600">
+              None of your other jobs has a rate sheet yet. Set one up here and the next job can
+              copy it.
+            </p>
+          )}
+          {others.data && others.data.length > 0 && (
+            <>
+              <p className="text-slate-600">
+                Pick a job to fill the form with its rates and markups. Check them against this
+                job's subcontract before you save{sheet ? "; saving replaces this job's sheet" : ""}
+                .
+              </p>
+              <ul className="space-y-1">
+                {others.data.map((o) => (
+                  <li key={o.projectId}>
+                    <button
+                      type="button"
+                      className="text-left underline"
+                      onClick={() => {
+                        setPicking(false);
+                        setForm(copiedFormOf(o));
+                      }}
+                    >
+                      {otherSheetLabel(o)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <button type="button" className="underline" onClick={() => setPicking(false)}>
+            Close
+          </button>
+          <ErrorText error={others.error} />
+        </section>
+      )}
 
       {!form && !sheet && (
         <p className="text-slate-600">

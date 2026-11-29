@@ -297,8 +297,15 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
     sibling = path.with_name(path.stem + ".test.ts")
     if not sibling.is_file():
         return None
+    # Other suites in the directory that import the file guard it too: payapps'
+    # state-bond.test.ts catches a lien-deadline.ts mutant that the sibling alone
+    # let through, so running only the sibling read caught mutants as escaped
+    # (red team 2026-11-29). Same rule as the node branch's importers above.
+    spec = re.compile(r"""["']\./""" + re.escape(path.stem) + r"""(?:\.[cm]?[jt]s)?["']""")
+    importers = sorted(t for t in path.parent.glob("*.test.ts") if t != sibling
+                       and spec.search(t.read_text(encoding="utf-8", errors="replace")))
     return ([str(vitest), "run", "--config", VITEST_UNIT_CONFIG,
-             sibling.relative_to(app).as_posix()], app)
+             *(t.relative_to(app).as_posix() for t in [sibling, *importers])], app)
 
 
 def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:

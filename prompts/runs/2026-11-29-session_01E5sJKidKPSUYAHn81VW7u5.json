@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKidKPSUYAHn81VW7u5",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T06:09:48Z",
+  "ended": "2026-11-29T06:17:41Z",
+  "wall_minutes": 8.06,
+  "tokens_in": 9313030,
+  "tokens_out": 31606,
+  "cost_usd": 3.5671,
+  "tool_calls": 86,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20326",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets named payapps #25 (more state bond claims) as the free item, but every state legislature host it needs was refused by this session's proxy (all CONNECT 403, not only the three listed), so the pick could not be worked; an earlier claim said iga.in.gov and legislature.vermont.gov answered, but here they did not either"
+    },
+    {
+      "file": "portfolio/monetization/bets.md",
+      "issue": "every bet's Next list is free only for items gated 'if contractors/shops ask'; with no customers the gates leave almost nothing ungated, so runs pile onto the one free item (3-4 live claims each on payapps and jobshop-quote)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "why": "took the California 'no notice recorded' mark, listed as 'if contractors ask', because its statute text was already in the repo and the gap meant California public jobs showed dates up to 60 days early with no way to correct them",
+      "did": "built it gated on the \u00a7 9204(a) window, so the later dates show only once a notice can no longer be recorded",
+      "result": "shipped with tests; dates worked by hand match"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-27-state-payment-bond-claims-little-miller-acts.md (extended: 'Added 2026-11-29')"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty. Local verification: payapps unit 1736 pass, worker 678 pass, tsc clean, biome clean on changed files, pay-app-guides bond-states/page tests 40 pass, bond-states --check clean. Network: only package registries and api.github.com answered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b2eb87c1-b41a-5c4e-b892-b8f336c7c6e3",
+    "transcripts": 1,
+    "first": "2026-11-29T06:09:48Z",
+    "last": "2026-11-29T06:17:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 154,
+        "output": 31606,
+        "thinking": 7673,
+        "cache_read": 9175464,
+        "cache_write_5m": 0,
+        "cache_write_1h": 137412,
+        "api_equivalent_usd": 3.5671,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 154,
+      "output": 31606,
+      "thinking": 7673,
+      "cache_read": 9175464,
+      "cache_write_5m": 0,
+      "cache_write_1h": 137412,
+      "api_equivalent_usd": 3.5671,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 86,
+    "tools": {
+      "Bash": 84,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.06,
+      "active_minutes": 8.06,
+      "model_minutes": 6.08,
+      "tool_minutes": 1.98,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "statute reading, schema+migration, UI, tests and post for one deadline rule",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 168.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -13,6 +13,30 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Artifact hash list (2026-11-29, artifact-hash-list, every plan): 32 CFR 170.17(c)(4) asks the shop for "a
+  list of the artifact names, the return value of the hashing algorithm, and the hashing algorithm" for the
+  C3PAO to upload to eMASS, and 170.16(c)(4)/170.17(c)(4) keep the evidence six years from the CMMC Status
+  Date (read on the eCFR versioner API, 2026-11-01 point in time, 29 Nov 2026; the text is saved in
+  `apps/cmmc-site/fixtures/cfr170/`, hash-pinned in that site's `test/artifact-hashes.test.mjs`). Every
+  upload already stored its SHA-256, so "Artifact hashes (CSV)" on the Controls tab
+  (`GET .../evidence/artifact-list.csv`) lists name, hash, algorithm first, then the requirement, title,
+  size, upload date and "keep until" (six years from the latest status date on the Affirmations page on or
+  after the upload; a February 29 status date keeps to March 1), and flags one name for two contents or the
+  same file twice. ".sha256" (`.../evidence/artifact-list.sha256`) is the same hashes in `sha256sum -c`
+  format for the copies kept on the shop's own drive. Pure in `src/shared/artifact-list.ts`. Front door: the
+  free in-browser hasher at https://marisstella.app/cmmc/cmmc-artifact-hashing, for files with CUI that
+  never come here. Not done: hashing files that live only in the shop's systems from inside the app.
+- Incidents, part 3a (2026-11-29, ssp-incident-response, Level 2 SSP): the SSP's 3.6.1, 3.6.2 and 3.6.3
+  requirements each print one line from the Incidents tab, as of the day it is generated, beside the evidence
+  count and the People tab's lines: whether the plan is approved and on what date, how many of the six 3.6.1
+  activities have a written procedure and which do not; that incidents go in the register with the 7012(c)
+  72-hour clock, whether the authorities and the officials told are listed, and the medium assurance
+  certificate's state (no holder, no expiry date, expires, within 60 days, expired); the last test, the next
+  due date (overdue marked) and the interval, said to be the shop's choice. The SSP goes to primes and
+  assessors, so the lines carry no names, contacts, incident count or titles (tests check all four).
+  `irSspLines` in `src/shared/incident-response.ts`, `renderSsp({ incidentResponse })`; unit, render and
+  worker tests.
+
 - Incident response plan and tests (2026-11-28, incident-response-plan, every plan): Incidents, part 2. Under
   the register, one plan per org for 3.6.1 and 3.6.2[c]-[d]: lead, deputy, who files on DIBNet, who holds the
   DFARS 252.204-7012(c)(3) medium assurance certificate and its expiry (quoted verbatim from the DITA source the
@@ -693,16 +717,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives): a
   "Raise a corrective action" from a review action or from an objective missed two months running, a
   reminder in the calendar file when last month's result is not in, if shops ask
-- Gauges and calibration, part 4 (part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
+- Gauges and calibration, part 4 (the free gauge calibration log template on the marketing site, its headers the
+  import's, done 2026-11-29, gauge-calibration-log-template; part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
   2026-11-28; part 2, due dates in the calendar file and link and the dashboard card, done 2026-11-28;
   part 3, an existing gauge list from CSV/.xlsx with last calibrations recorded only where their result is
   known, done 2026-11-28; the "Raise a corrective action" button that opens CA-nnnn from an
   out-of-tolerance result and writes its number on the calibration, done 2026-11-28): AS9100 and
   customer flow-down asks (gauge R&R records), and the gauge's CA stage (closed or not) shown on the
   calibration, if shops ask
-- Incidents, part 3 (part 1, the register, and part 2, the response plan and tests, done 2026-11-28): evidence
-  files linked to an incident or a test, the SSP's 3.6.x statements naming the plan and the register, and a test
-  action raised as a corrective action, if shops ask
+- Incidents, part 3 (part 1, the register, and part 2, the response plan and tests, done 2026-11-28; the SSP's
+  3.6.x lines from the plan and tests done 2026-11-29): evidence files linked to an incident or a test, and a
+  test action raised as a corrective action, if shops ask
 - Internal audits, part 4 (calendar dates and the dashboard card done 2026-11-27; the audit report
   done 2026-11-28): evidence files linked to a finding or an effectiveness check, and the report as a
   PDF, if shops ask

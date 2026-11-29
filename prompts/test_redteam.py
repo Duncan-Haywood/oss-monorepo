@@ -151,6 +151,12 @@ class CampaignTest(unittest.TestCase):
                           app))
         self.assertIsNone(redteam.suite_for(app / "src" / "b.ts", self.repo))  # no sibling test
         self.assertIsNone(redteam.vitest_gap(app / "src" / "a.ts", self.repo))  # installed now
+        # Another suite in the directory that imports a.ts runs with the sibling; one that
+        # imports a file merely named like it ("./ab") does not.
+        (app / "src" / "c.test.ts").write_text('import { a } from "./a.js";\n')
+        (app / "src" / "d.test.ts").write_text('import { ab } from "./ab";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo)[0][-2:],
+                         ["src/a.test.ts", "src/c.test.ts"])
         self.assertIsNone(redteam.suite_for(app / "src" / "a.test.ts", self.repo))
 
     def test_typescript_declarations_are_not_mutated(self):

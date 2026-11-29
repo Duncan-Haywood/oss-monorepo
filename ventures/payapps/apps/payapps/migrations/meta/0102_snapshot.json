@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "2a696e62-a0d2-4e18-b6c8-9449e57db5c6",
+  "id": "844ec241-0015-49a1-a9bd-e0b182d9f5fd",
   "prevId": "ba142884-64df-45d4-aca6-d179c3fa2a3b",
   "tables": {
     "account": {
@@ -7176,20 +7176,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "tx_lien_affidavit_filed_on": {
-          "name": "tx_lien_affidavit_filed_on",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "tx_lien_affidavit_recording": {
-          "name": "tx_lien_affidavit_recording",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "ga_noc_filed": {
           "name": "ga_noc_filed",
           "type": "integer",
@@ -10542,6 +10528,185 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "tm_sign_requests": {
+      "name": "tm_sign_requests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ticket_id": {
+          "name": "ticket_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "signer_name": {
+          "name": "signer_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "signer_email": {
+          "name": "signer_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "facts_key": {
+          "name": "facts_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "signed_at": {
+          "name": "signed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "email_sent": {
+          "name": "email_sent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "sent_by": {
+          "name": "sent_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "tm_sign_requests_token_uq": {
+          "name": "tm_sign_requests_token_uq",
+          "columns": [
+            "token_hash"
+          ],
+          "isUnique": true
+        },
+        "tm_sign_requests_ticket_idx": {
+          "name": "tm_sign_requests_ticket_idx",
+          "columns": [
+            "org_id",
+            "ticket_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "tm_sign_requests_org_id_organization_id_fk": {
+          "name": "tm_sign_requests_org_id_organization_id_fk",
+          "tableFrom": "tm_sign_requests",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tm_sign_requests_project_id_projects_id_fk": {
+          "name": "tm_sign_requests_project_id_projects_id_fk",
+          "tableFrom": "tm_sign_requests",
+          "tableTo": "projects",
+          "columnsFrom": [
+            "project_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tm_sign_requests_ticket_id_tm_tickets_id_fk": {
+          "name": "tm_sign_requests_ticket_id_tm_tickets_id_fk",
+          "tableFrom": "tm_sign_requests",
+          "tableTo": "tm_tickets",
+          "columnsFrom": [
+            "ticket_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tm_sign_requests_sent_by_user_id_fk": {
+          "name": "tm_sign_requests_sent_by_user_id_fk",
+          "tableFrom": "tm_sign_requests",
+          "tableTo": "user",
+          "columnsFrom": [
+            "sent_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "tm_ticket_files": {
       "name": "tm_ticket_files",
       "columns": {
@@ -10841,6 +11006,20 @@
         "signature_jpeg": {
           "name": "signature_jpeg",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "signed_remote_email": {
+          "name": "signed_remote_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "signed_remote_at": {
+          "name": "signed_remote_at",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

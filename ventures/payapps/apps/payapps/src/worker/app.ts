@@ -25,6 +25,7 @@ import companySubmittalRoutes from "./routes/org/company-submittals";
 import dailyReportRoutes from "./routes/org/daily-reports";
 import digestRoutes from "./routes/org/digest";
 import estimateRoutes from "./routes/org/estimates";
+import exportRoutes from "./routes/org/export";
 import gettingStartedRoutes from "./routes/org/getting-started";
 import insuranceRoutes from "./routes/org/insurance";
 import jobCostRoutes from "./routes/org/job-cost";
@@ -44,6 +45,7 @@ import timesheetRoutes from "./routes/org/timesheets";
 import tmTicketRoutes from "./routes/org/tm-tickets";
 import orgRoutes from "./routes/orgs";
 import payRoutes from "./routes/pay";
+import tmSignRoutes from "./routes/tm-sign";
 import unsubscribeRoutes from "./routes/unsubscribe";
 import type { AppEnv } from "./types";
 
@@ -79,6 +81,8 @@ export function createApp() {
   app.route("/api/legal", legalRoutes);
   // Public: the weekly email's signed unsubscribe link works without signing in (and from mail apps).
   app.route("/api/unsubscribe", unsubscribeRoutes);
+  // Public: a T&M ticket's emailed signature link (routes/tm-sign.ts); the token is the credential.
+  app.route("/api/tm-sign", tmSignRoutes);
   app.use("/api/*", sessionMiddleware);
   app.route("/api/me", meRoutes);
   // Platform admin (owner) API: PLATFORM_ADMIN_EMAILS session or the console's service token.
@@ -93,6 +97,7 @@ export function createApp() {
   org.route("/members", memberRoutes);
   org.route("/billing", orgBillingRoutes);
   org.route("/reports", reportRoutes);
+  org.route("/export", exportRoutes);
   org.route("/getting-started", gettingStartedRoutes);
   org.route("/digest", digestRoutes);
   org.route("/insurance", insuranceRoutes);

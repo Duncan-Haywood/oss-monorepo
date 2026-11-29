@@ -19,6 +19,7 @@ import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import {
   faiForm2,
+  faiInspections,
   finishingOps,
   organization,
   quotes,
@@ -123,9 +124,16 @@ async function load(ctx: AppContext, orgId: string, rfqId: string, fileId: strin
     )
     .orderBy(desc(quotes.updatedAt))
     .get();
+  // The serial numbers listed on the Form 3 screen fill Form 1's Serial Number.
+  const sheet = await ctx.db
+    .select({ parts: faiInspections.parts })
+    .from(faiInspections)
+    .where(and(eq(faiInspections.fileId, fileId), eq(faiInspections.orgId, orgId)))
+    .get();
   return {
     file: f,
     draft: draftForms({
+      serials: sheet?.parts ?? [],
       text: f.extractedText,
       fileName: f.fileName,
       part: part ?? null,

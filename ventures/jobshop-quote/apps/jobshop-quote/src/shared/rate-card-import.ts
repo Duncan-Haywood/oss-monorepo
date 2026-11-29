@@ -76,6 +76,9 @@ export interface FinishingImportValues {
   perPartCents?: number;
   lotChargeCents?: number;
   outsideService?: boolean;
+  /** The outside service's vendor and the customer's approval code for it (AS9102 Form 2). */
+  vendor?: string;
+  supplierCode?: string;
   leadDays?: number | null;
   active?: boolean;
 }
@@ -121,7 +124,8 @@ type Reader =
   | "kind"
   | "basis"
   | "bool"
-  | "boolInverted";
+  | "boolInverted"
+  | "vendor";
 interface Column {
   field: string;
   label: string;
@@ -412,8 +416,31 @@ const FINISHING_RULES: Rule[] = [
       read: "boolInverted",
     },
   },
+  // The customer's approval code for the vendor (AS9102 Form 2, "Special Process Supplier Code").
+  // Before the vendor rules: "Vendor code" and "Supplier approval no." are codes, not names.
   {
-    test: (h) => rx(h, /outside|vendor|outsourced?|subcontract|sub-contract|external/),
+    test: (h) => rx(h, /\bcage\b/),
+    col: {
+      refuse:
+        'a CAGE code names the vendor, not the customer\'s approval of it: rename the column "Supplier code" if your customer approves vendors by CAGE code',
+    },
+  },
+  {
+    test: (h) =>
+      rx(h, /approval|special process|\bspsc\b/) ||
+      (rx(h, /vendor|supplier/) && rx(h, /(\b(code|no\.?|number|num|id)|#)$/)),
+    col: { field: "supplierCode", label: "Supplier code", read: "text" },
+  },
+  // "Vendor": usually who does it ("Acme Plating"); a cell that says yes or no is read as the
+  // outside-service flag, as this column was before vendors were kept (readRateSheet).
+  {
+    test: (h) =>
+      rx(h, /^(vendor|supplier|processor|plater|finisher|source)s?( name)?\??$/) ||
+      rx(h, /\b(vendor|supplier) name\b/),
+    col: { field: "vendor", label: "Vendor", read: "vendor" },
+  },
+  {
+    test: (h) => rx(h, /outside|outsourced?|subcontract|sub-contract|external/),
     col: { field: "outsideService", label: "Outside service", read: "bool" },
   },
   {
@@ -504,7 +531,15 @@ export const TEMPLATE_HEADERS: Record<RateImportKind, string[]> = {
     "Scrap %",
     "Minimum charge",
   ],
-  "finishing-ops": ["Finish", "Per part", "Lot charge", "Outside service", "Lead days"],
+  "finishing-ops": [
+    "Finish",
+    "Per part",
+    "Lot charge",
+    "Outside service",
+    "Vendor",
+    "Supplier code",
+    "Lead days",
+  ],
 };
 
 interface Mapped {
@@ -724,6 +759,8 @@ function readCell(col: Column, s: string, currency: string | null): Read<unknown
       const r = readBool(s);
       return r.ok ? ok(!r.value) : r;
     }
+    case "vendor":
+      return ok(clean(s).slice(0, 120));
   }
 }
 
@@ -777,6 +814,7 @@ export function readRateSheet(
     ignored: m.ignored,
   };
   const nameCol = [...m.cols.entries()].find(([, c]) => c.field === "name")?.[0] ?? 0;
+  const outsideCol = [...m.cols.values()].some((c) => c.field === "outsideService");
   const seen = new Map<string, number>();
   for (let r = hr + 1; r < grid.length; r++) {
     const cells = grid[r] ?? [];
@@ -805,6 +843,15 @@ export function readRateSheet(
       if (col.field === "name") continue;
       const cell = cells[i] ?? "";
       if (clean(cell) === "" || clean(cell) === "-" || clean(cell) === "–") continue;
+      // A "Vendor" cell that says yes or no ("x", "in-house") is the outside-service flag, unless
+      // the sheet has its own outside-service column.
+      if (col.read === "vendor") {
+        const flag = readBool(cell);
+        if (flag.ok) {
+          if (!outsideCol) values.outsideService = flag.value;
+          continue;
+        }
+      }
       const res = readCell(col, cell, currency);
       if (!res.ok) errs.push(`${col.label}: ${res.error}`);
       else {
@@ -907,6 +954,8 @@ const FIELD_LABELS: Record<string, string> = {
   perPartCents: "Per part",
   lotChargeCents: "Lot charge",
   outsideService: "Outside service",
+  vendor: "Vendor",
+  supplierCode: "Supplier code",
   leadDays: "Lead days",
   active: "Active",
   name: "Name",
@@ -960,6 +1009,8 @@ export function planRateImport(
     const incoming: Record<string, unknown> = { ...r.values };
     if (incoming.active === undefined) incoming.active = true;
     if (kind === "materials") keepOneUnit(incoming);
+    if (kind === "finishing-ops")
+      vendorRules(incoming, cur as FinishingOpDto | undefined, warnings);
     let merged: Record<string, unknown>;
     if (cur) {
       const { id: _id, ...curFields } = cur as unknown as Record<string, unknown>;
@@ -1027,6 +1078,34 @@ function keepOneUnit(v: Record<string, unknown>): void {
     const hasB = v[b] !== undefined && v[b] !== null;
     if (hasA && !hasB) v[b] = null;
     else if (hasB && !hasA) v[a] = null;
+  }
+}
+
+/**
+ * A vendor or supplier code belongs to an outside service, as in the editor (rate-card.tsx saves
+ * them only for one). A row that names a vendor without saying whether the step goes out is an
+ * outside service (said so); a row the sheet marks in-house drops the vendor and code it carries.
+ */
+function vendorRules(
+  v: Record<string, unknown>,
+  cur: FinishingOpDto | undefined,
+  warnings: string[],
+): void {
+  const named = typeof v.vendor === "string" && v.vendor !== "";
+  const coded = typeof v.supplierCode === "string" && v.supplierCode !== "";
+  if (!named && !coded) return;
+  const outside = v.outsideService ?? cur?.outsideService;
+  if (outside === undefined || (v.outsideService === undefined && outside === false)) {
+    v.outsideService = true;
+    warnings.push(
+      `${named ? `vendor "${v.vendor}"` : "a supplier code"} given, so saved as an outside service`,
+    );
+  } else if (outside === false) {
+    delete v.vendor;
+    delete v.supplierCode;
+    warnings.push(
+      `marked in-house, so its ${named && coded ? "vendor and supplier code are" : named ? "vendor is" : "supplier code is"} not saved`,
+    );
   }
 }
 
@@ -1115,6 +1194,8 @@ function exportCells(kind: RateImportKind, r: Existing): string[] {
     money(f.perPartCents),
     money(f.lotChargeCents),
     yesNo(f.outsideService),
+    f.vendor ?? "",
+    f.supplierCode ?? "",
     int(f.leadDays),
     yesNo(f.active),
   ];

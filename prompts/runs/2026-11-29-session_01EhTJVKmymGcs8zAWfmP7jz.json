@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVKmymGcs8zAWfmP7jz",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T04:56:39Z",
+  "ended": "2026-11-29T05:07:52Z",
+  "wall_minutes": 11.38,
+  "tokens_in": 14600159,
+  "tokens_out": 52588,
+  "cost_usd": 5.4699,
+  "tool_calls": 100,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20310",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First worker test run failed: drawingZones called placeBalloons without the saved grids; fixed before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets lists every bet's Next items as waiting on demand except one, so on a saturated roadmap the choice comes down to reading 'Not done' lines in Done entries (this gap sat in fai-ocr-zones' entry, not in Next)."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "python3 is 3.11 but pip installs into 3.13; fontTools was only importable with python3.13."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new blog post: the feature is a narrow piece of an existing module and posts are being consolidated. The module's marketing page line and llms-full.txt were updated instead.",
+      "did": "Updated jobshop-site module-data and re-exported the catalogue copy",
+      "result": "site tests pass"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry fai-stroked-zones)",
+    "jobshop-site first-article-inspection-software page line"
+  ],
+  "goal": null,
+  "notes": "Security queue: none workable (exit 3). Ideas inbox empty. Routed ventures/1. Took the gap that jobshop-quote's ROADMAP named. Local verification: tsc clean; jobshop-quote unit 955/955, worker 349/349; jobshop-site 189/189 + 13/13; e2e 22 (new), 20 and 19 pass in Chromium with the real Tesseract engine.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "fda82b52-3582-55c2-a1ff-d216678d2b01",
+    "transcripts": 1,
+    "first": "2026-11-29T04:56:39Z",
+    "last": "2026-11-29T05:08:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 99,
+        "input": 190,
+        "output": 52588,
+        "thinking": 13271,
+        "cache_read": 14407995,
+        "cache_write_5m": 0,
+        "cache_write_1h": 191974,
+        "api_equivalent_usd": 5.4699,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 99,
+      "input": 190,
+      "output": 52588,
+      "thinking": 13271,
+      "cache_read": 14407995,
+      "cache_write_5m": 0,
+      "cache_write_1h": 191974,
+      "api_equivalent_usd": 5.4699,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 100,
+    "tools": {
+      "Bash": 97,
+      "Read": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.38,
+      "active_minutes": 11.38,
+      "model_minutes": 8.01,
+      "tool_minutes": 3.37,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 8.0,
+      "basis": "senior full-stack engineer: OCR border path reuse, schema+migration, fixture generation, unit/worker/e2e tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 800.0
+    },
+    "leverage": 146.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

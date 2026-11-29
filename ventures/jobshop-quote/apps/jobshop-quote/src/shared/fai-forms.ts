@@ -97,6 +97,8 @@ export interface FormsInput {
    * customer's approval code where the card has them.
    */
   outsideServices?: readonly (string | OutsideServiceInput)[] | null;
+  /** Serial numbers of the parts listed on the Form 3 screen, for Form 1's Serial Number. */
+  serials?: readonly string[] | null;
 }
 
 const MAX_TEXT = 200_000;
@@ -540,7 +542,17 @@ export function draftForms(input: FormsInput): FormsDraft {
   const form1: Form1Field[] = [
     f("Part Number", fill(partNo, "RFQ part", "not matched to an RFQ part: enter it")),
     f("Part Name", fill(part?.description, "RFQ part description", "enter the drawing title")),
-    f("Serial Number", ["", "enter the first article's serial or lot number"]),
+    f(
+      "Serial Number",
+      fill(
+        (input.serials ?? [])
+          .map((x) => x.trim())
+          .filter(Boolean)
+          .join(", "),
+        "parts listed on the Form 3 screen",
+        "enter the first article's serial or lot number",
+      ),
+    ),
     f("FAI Report Number", ["", "your report numbering"]),
     f(
       "Part Revision Level",

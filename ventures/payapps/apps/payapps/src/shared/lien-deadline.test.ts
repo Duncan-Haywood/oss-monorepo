@@ -191,6 +191,23 @@ describe("lienDeadline: Alabama, Alaska, Maine, Rhode Island and Wyoming (read 2
         .statutoryOn,
     ).toBe("2026-12-30");
   });
+  it("asks for the completion date in the notes only in Wyoming, and only until it is entered", () => {
+    // Red team 2026-11-29: an `||` for the `&&` gave every state the note, naming no completion.
+    const ask = /enter its date: the .* then count from it/;
+    expect(deadline({ state: "WY", lastFurnishedOn: "2026-09-01" }).notes.join(" ")).toMatch(ask);
+    expect(
+      deadline({
+        state: "WY",
+        lastFurnishedOn: "2026-09-01",
+        completedOn: "2026-08-01",
+      }).notes.join(" "),
+    ).not.toMatch(ask);
+    for (const state of ["FL", "AL", "RI"]) {
+      expect(deadline({ state, lastFurnishedOn: "2026-09-01" }).notes.join(" "), state).not.toMatch(
+        /enter its date/,
+      );
+    }
+  });
   it("Rhode Island's note says the lien covers only the last 200 days of work", () => {
     expect(LIEN_DEADLINE_RULES.RI.notes.join(" ")).toMatch(/200 days before the filing/);
   });

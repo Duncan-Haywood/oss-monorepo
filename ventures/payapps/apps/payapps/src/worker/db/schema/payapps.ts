@@ -176,7 +176,7 @@ export const projects = sqliteTable(
     txAffidavitFiledOn: text("tx_affidavit_filed_on"),
     txAffidavitRecording: text("tx_affidavit_recording"),
     /**
-     * Texas lien affidavit for unpaid labor or materials (§ 53.052(b)-(c), migration 0102): the day
+     * Texas lien affidavit for unpaid labor or materials (§ 53.052(b)-(c), migration 0106): the day
      * it was filed with the county clerk and the clerk's instrument number. The filing stops the
      * job's Texas lien deadline line and starts the § 53.055 copies' five days; null when not filed.
      */
@@ -202,6 +202,18 @@ export const projects = sqliteTable(
     lastFurnishedOn: text("last_furnished_on"),
     workCompletedOn: text("work_completed_on"),
     noticeOfCompletionOn: text("notice_of_completion_on"),
+    /**
+     * A Kentucky state or local job: the day the lien statement on public funds was filed with the
+     * county clerk (KRS 376.230), which dates the six-month suit of KRS 376.260(1) (migration 0104).
+     */
+    kyLienFiledOn: text("ky_lien_filed_on"),
+    /**
+     * California public job: the contractor checked that no notice of completion was recorded, so
+     * once § 9204(a)'s 15 days pass the bond dates count 90 and 75 days from completion (migration 0105).
+     */
+    noNoticeOfCompletion: integer("no_notice_of_completion", { mode: "boolean" })
+      .notNull()
+      .default(false),
     /**
      * A public job (src/shared/public-jobs.ts): "federal" counts the Miller Act instead of a lien,
      * "state_local" shows no lien date and checks the state's retainage cap; null: private (migration 0087).

@@ -40,11 +40,12 @@ crews frame it. Jacks run from the bottom plate to the header.
 ## What is still open
 
 - **One velocity limit for hot and cold.** Copper hot water is usually held near 5 ft/s, while the
-  default limit is 8 ft/s for every run. If you size hot-water runs, type the lower limit.
+  default limit is 8 ft/s for every run. If you size hot-water runs, type the lower limit. Since
+  2026-11-29 the page says this next to the sizing rule (see the update below).
 - **No header span table.** Header sizes come from the table you copy out of your code book or
   your engineer's schedule. The tool doesn't hold code values.
 - **Unknown keys are ignored.** A supply plan with a misspelled or made-up key (the audit-fix test
-  itself uses `maxSize`, which is not a field) runs without a message.
+  itself uses `maxSize`, which is not a field) runs without a message. Fixed 2026-11-29, below.
 - **Code shape.** The gable-wall layout still repeats the plain wall's opening loop.
 
 One defect was still open when this re-audit began. If you dropped the "times two faces" from the
@@ -59,3 +60,34 @@ before this PR's fixes. A later round will check them.
 
 The page is free and runs in your browser. It is not the IPC or UPC fixture-unit method an inspector
 checks, and it does not replace a licensed plumber or your building department.
+
+## Update, 2026-11-29: a typo is now an error, not a silent default
+
+The day after this re-audit, a fix session took the unknown-keys defect. A plan for the pipe
+sizer is a small JSON object, and the sizer used to read only the fields it knew. Anything else
+was dropped without a word. That matters because a plausible-looking field does nothing. Type
+`minsize: "1"` for `minSize: "1"`, and the run you meant to hold at 1 in can be sized smaller,
+with nothing telling you the field was never read. The repository's own test showed the trap: it
+gave a shower branch `maxSize: "1/2"`, read as if the run were capped at 1/2 in. There is no
+such field, so the sizer picked 3/4 in on pressure and the test passed anyway.
+
+Now every key in the plan, in each pipe run and in each fixture type is checked against the
+fields the sizer reads. An unknown key stops the run with a message that names it and lists the
+real fields. When only the capitals differ, it suggests the field you meant:
+
+```
+Segment bath-1: minsize is not a field (did you mean minSize?); fields are id, parent, lengthFt, riseFt, fittingsFt, fixtures, minSize.
+```
+
+The page itself only sends fields the sizer knows, so nothing typed into the form changes. The
+old test now says what really happens: no cap, 3/4 in, 2.20 ft/s. That speed is easy to check
+by hand: 2.5 gpm is 0.00557 cubic feet a second, and a 0.681 in bore is 0.002529 square feet.
+A new test feeds the sizer a made-up segment field, a case slip, a wrong-case plan field, an
+unknown fixture field and a 500-character hostile key. Deleting the segment check makes it fail
+(`quality_mutate.py`, caught). The whole suite passes: 1,346 tests, one skipped.
+
+The page also states the hot-water limit now. It says that one velocity limit and one water
+temperature apply to every run. To size a hot-water branch, run it as its own plan with its
+temperature and a lower limit. The sizer still doesn't tell hot runs from cold. That gap stays
+on the [ROADMAP](../../ventures/wall-framing-takeoff/ROADMAP.md), and a later round will
+re-audit both fixes.

@@ -3,6 +3,7 @@ title: "What does a framing change cost? A change-order diff for the takeoff"
 date: 2026-11-01
 tags: [wall-framing-takeoff, construction, estimating]
 description: The framing takeoff can now compare two plans and show the budget difference line by line, so a design change has a price before anyone argues about it.
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 A builder rarely asks "what does this house cost?" once. The question that comes back all week is "what does it cost if we change this?": 24 in spacing instead of 16, a wider window, a taller wall. Re-running a budget and subtracting by eye is how mistakes get into change orders.

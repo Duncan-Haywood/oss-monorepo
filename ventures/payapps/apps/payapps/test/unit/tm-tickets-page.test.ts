@@ -87,6 +87,8 @@ const saved: TmTicketDto = {
   signedTitle: null,
   signedOn: null,
   hasSignatureImage: false,
+  signedRemotely: null,
+  signRequest: null,
   changeOrderId: null,
   changeOrderNumber: null,
   stage: "unsigned",
