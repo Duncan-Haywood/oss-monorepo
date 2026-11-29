@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   runoffDepth, idfIntensity, alternatingBlock, excessIncrements, triangularUH, convolve, hydrograph,
   pondStorage, pondArea, orificeFlow, weirFlow, weirEffectiveLength, outletFlow, route, analyze, parseInput, sampleInput, reportCsv, CFS_HR_PER_INCH_SQMI,
+  nrcsCumulativeFraction, nrcsHyetograph, patternOf,
 } from "./detention.mjs";
+import { NRCS_24H } from "./nrcs-distributions.mjs";
 
 const close = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ""} ${a} vs ${b} (tol ${tol})`);
 
@@ -326,4 +328,98 @@ test("an orifice search that hits its bound says the diameter is not a design va
   assert.equal(a.outlet.orificeAtCap, true);
   assert.ok(a.findings.some((f) => /not a design value/.test(f.title)));
   assert.equal(analyze(sampleInput()).outlet.orificeAtCap, false);
+});
+
+// --- NRCS 24-hour distributions (quality round 108's open scope gap) -------
+
+
+test("NRCS tables are the TR-55 (1986) table B-2 ordinates at its tabulated hours", () => {
+  // TR-55 Appendix B, table B-2 (Type II column), as transcribed independently
+  // in carterjen3ct/flood-erosion-model lookups.py and the SWMM5 example sets
+  const typeII = { 2: 0.022, 4: 0.048, 6: 0.080, 8: 0.120, 9: 0.147, 9.5: 0.163, 10: 0.181, 10.5: 0.204, 11: 0.235, 11.5: 0.283, 12: 0.663, 12.5: 0.735, 13: 0.772, 13.5: 0.799, 14: 0.820, 16: 0.880, 20: 0.952, 24: 1 };
+  for (const [h, f] of Object.entries(typeII)) assert.ok(Math.abs(nrcsCumulativeFraction("II", Number(h)) - f) < 0.0006, `II at ${h} h`);
+  // the shape each type is known by: Type III half the day's rain at noon, Type I's burst at hour 10, IA's at hour 8
+  assert.equal(nrcsCumulativeFraction("III", 12), 0.5);
+  assert.ok(Math.abs(nrcsCumulativeFraction("III", 12.5) - 0.702) < 0.0006);
+  assert.ok(Math.abs(nrcsCumulativeFraction("I", 10) - 0.515) < 0.0006);
+  assert.ok(Math.abs(nrcsCumulativeFraction("IA", 8) - 0.425) < 0.0006);
+  for (const [t, v] of Object.entries(NRCS_24H)) {
+    assert.equal(v.length, 241, t);
+    assert.equal(v[0], 0, t);
+    assert.equal(v[240], 1, t);
+    for (let i = 1; i < v.length; i++) assert.ok(v[i] >= v[i - 1], `${t} is cumulative at ${i}`);
+  }
+});
+
+test("NRCS hyetograph conserves the 24-hour depth and lands on the 0.1-hour ordinates", () => {
+  for (const type of ["I", "IA", "II", "III"]) {
+    for (const dt of [1.5, 3, 6, 15, 60]) {
+      const r = nrcsHyetograph(type, 4.2, dt);
+      assert.equal(r.length, 1440 / dt);
+      assert.ok(Math.abs(r.reduce((s, x) => s + x, 0) - 4.2) < 1e-9, `${type} ${dt}`);
+      assert.ok(r.every((x) => x >= 0));
+    }
+  }
+  // 6-minute steps sit on the table: step k ends at ordinate k
+  const r6 = nrcsHyetograph("II", 1, 6);
+  assert.ok(Math.abs(r6[119] - (NRCS_24H.II[120] - NRCS_24H.II[119])) < 1e-12);
+  // 3-minute steps split each 0.1-hour block evenly (linear interpolation)
+  const r3 = nrcsHyetograph("II", 1, 3);
+  assert.ok(Math.abs(r3[238] - r3[239]) < 1e-12 && Math.abs(r3[238] + r3[239] - r6[119]) < 1e-12);
+  // the Type II burst: 11.8 to 11.9 h carries 13.7% of the day's rain (0.43079 -> 0.56786)
+  assert.equal(r6.indexOf(Math.max(...r6)), 118);
+  assert.ok(Math.abs(r6[118] - 0.13707) < 1e-9);
+  assert.throws(() => nrcsHyetograph("II", 1, 7), /divide 24 hours/);
+});
+
+test("pattern names: blank is the IDF curve; Type II, ii, SCS 2 all read as II", () => {
+  assert.equal(patternOf("", "p"), "idf");
+  assert.equal(patternOf(undefined, "p"), "idf");
+  for (const s of ["II", "ii", "Type II", "type 2", "SCS II", "NRCS Type II", "2"]) assert.equal(patternOf(s, "p"), "II", s);
+  assert.equal(patternOf("1a", "p"), "IA");
+  assert.equal(patternOf("Type III", "p"), "III");
+  assert.throws(() => patternOf("IV", "p"), /IDF curve or NRCS Type/);
+});
+
+const nrcsInput = () => ({ ...sampleInput(), smallPattern: "II", smallDepth: "3.5", smallA: "", smallB: "", smallN: "", largePattern: "II", largeDepth: "8", largeA: "", largeB: "", largeN: "", dtMin: "1.2" });
+
+test("sizing with NRCS Type II storms: runoff by hand, peaks held, depth from the highest stage", () => {
+  const a = analyze(nrcsInput());
+  assert.equal(a.error, undefined, a.error);
+  const [s2, s100] = a.storms;
+  assert.equal(s2.pattern, "II");
+  assert.ok(Math.abs(s2.depthIn - 3.5) < 1e-9 && Math.abs(s100.depthIn - 8) < 1e-9);
+  // TR-55 eq. 2-3/2-4 by hand: CN 85, S = 1.7647, Ia = 0.3529, Q(3.5) = 3.1471^2 / 4.9118 = 2.0164 in
+  assert.ok(Math.abs(s2.postRunoffIn - 2.0164) < 1e-3, s2.postRunoffIn);
+  // CN 61, S = 6.3934, Ia = 1.2787, Q(8) = 6.7213^2 / 13.1148 = 3.4447 in
+  assert.ok(Math.abs(s100.preRunoffIn - 3.4447) < 1e-3, s100.preRunoffIn);
+  for (const s of a.storms) assert.ok(s.peakOut <= s.allow * (1 + 1e-6), s.label);
+  assert.ok(Math.abs(a.requiredDepthFt - (Math.max(s2.peakStage, s100.peakStage) + 1)) < 1e-9);
+  // the developed peak arrives just after the noon burst
+  const tPeak = s100.inflow.indexOf(s100.postPeak) * 1.2 / 60;
+  assert.ok(tPeak > 11.9 && tPeak < 12.4, tPeak);
+  // independent check: TR-55 (1986) chapter 4 graphical peak, log qu = C0 + C1 log Tc + C2 (log Tc)^2 with
+  // table 4-1's Type II coefficients at Ia/P 0.10 and 0.15 (also in USEPA/opp-efed-sam Tables/tr_55.csv);
+  // Ia/P = 0.1008, Tc 0.2 h: qu = 799.5 csm/in, qp = 799.5 x 5/640 x 2.0164 = 12.59 cfs. The triangular
+  // unit hydrograph runs a little above it.
+  const lt = Math.log10(0.2), qu10 = 10 ** (2.55323 - 0.61512 * lt - 0.16403 * lt * lt), qu15 = 10 ** (2.53125 - 0.61698 * lt - 0.15217 * lt * lt);
+  const ia = 0.2 * (1000 / 85 - 10), qu = qu10 + (qu15 - qu10) * (ia / 3.5 - 0.1) / 0.05;
+  const tr55 = qu * (5 / 640) * s2.postRunoffIn;
+  assert.ok(Math.abs(tr55 - 12.59) < 0.01, tr55);
+  assert.ok(s2.postPeak > tr55 && s2.postPeak < tr55 * 1.1, `${s2.postPeak} vs TR-55 ${tr55}`);
+  // the CSV carries the NRCS rain
+  assert.match(reportCsv(a).split("\n")[0], /2-year rain in/);
+});
+
+test("NRCS storms: a 24-hour duration and a depth are required, and one storm can be IDF", () => {
+  assert.match(analyze({ ...nrcsInput(), durationHr: "6" }).error, /lasts 24 hours/);
+  assert.match(analyze({ ...nrcsInput(), smallDepth: "" }).error, /24-hour rainfall depth: enter a number/);
+  assert.match(analyze({ ...nrcsInput(), smallPattern: "Type V" }).error, /rainfall pattern/);
+  // a blank large depth drops the large storm, as a blank large a does for IDF
+  assert.equal(analyze({ ...nrcsInput(), largeDepth: "" }).storms.length, 1);
+  const mixed = analyze({ ...nrcsInput(), largePattern: "idf", largeA: "85", largeB: "10", largeN: "0.8" });
+  assert.equal(mixed.error, undefined);
+  assert.deepEqual(mixed.storms.map((s) => s.pattern), ["II", "idf"]);
+  // the default example is unchanged: both storms from the IDF curve
+  assert.deepEqual(analyze(sampleInput()).storms.map((s) => s.pattern), ["idf", "idf"]);
 });
