@@ -112,6 +112,20 @@ verified.
 pnpm typecheck && pnpm test:unit && pnpm test:worker && pnpm build
 ```
 
+## Trying it on a sample shop
+
+A new seller without their reports to hand can press "Try a sample shop" on the shops page (`POST
+/api/orgs/sample`, `src/shared/sample-shop.ts`, `services/books/sample-shop.ts`). It makes a separate shop
+named "Sample shop (made-up data)", so nothing made up can reach the seller's own books or Schedule C, and
+fills it through the real importers: a sourcing sheet of nine invented items, then an eBay Transaction report of
+seven invented sales (six link to their items by SKU, one has no SKU so the "link sales" step has something
+to show), shipping labels and a Promoted Listings fee, plus three expenses and three sourcing trips. The dates
+are spread over the current year up to yesterday (last year in the first four weeks of January), so the Profit
+& loss page opens on them. It stays inside the Free plan's limits (one platform, under 25 orders a month); no
+limit is lifted for it. One per user; deleting it from Shop settings lets the user make another. Every page of
+it carries a "Sample shop" banner, and the admin metrics leave sample shops out of the shop counts. Tests:
+`src/shared/sample-shop.test.ts`, `test/worker/sample-shop.test.ts` (the P&L totals worked by hand).
+
 ## Tests
 
 - `pnpm test:unit` (importers, lots, P&L and worksheet arithmetic) and `pnpm test:worker` (every route in

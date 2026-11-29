@@ -7,6 +7,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sample shop (2026-11-29, seller-books-sample-shop): "Try a sample shop" on the shops page makes a separate,
+  bannered shop of made-up data through the real importers (sourcing sheet, eBay Transaction report) plus
+  expenses and trips, dated this year so the P&L opens on it; one per user, Free plan limits unchanged, left
+  out of the admin shop counts (README, "Trying it on a sample shop"). Next, if sellers ask: a second
+  platform's report in the sample (needs a paid plan's limits, so not on Free), and the banner naming the year
+  when the sample is dated last year.
 - Self-employment tax page (2026-11-29, self-employment-tax): the site's `/self-employment-tax` walks the 2026
   Schedule SE (read from irs.gov's PDF this day: line 7 is $184,500, matching `SS_WAGE_BASE[2026]`) and shows
   `selfEmploymentTax` at six profits, the $433.13 line where the tax starts, and a $20,000 profit with and without
