@@ -2100,6 +2100,181 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote CNC routing
+
+Source: https://marisstella.app/jobshop/how-to-quote-cnc-routing
+
+Guide
+
+## How to quote CNC routing
+
+A router quote is mostly the sheet. The spindle time is a few minutes a part once
+you count the passes the depth needs, the pockets and the holes, but the sheet is bought whole, its
+loading and tool changes are paid once per sheet, and one part more than a sheet holds buys
+another. Here is the method and a worked example at 1, 17,
+18 and 68 access panels.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Material and thickness, every
+through profile, pocket and hole, the tightest tolerance and where it is, the edge finish (as cut,
+flame polished, radiused), inside corners sharper than the bit can cut, and whether the customer
+supplies the sheet.
+
+- Count the passes. A through cut in 1/2 in sheet may be two or three passes,
+depending on the material, the bit and how the part is held. Path × passes is what the spindle
+travels: a part with the same outline cut in one pass takes half the time.
+
+- Time each feature at its feed. Profiles at their feed (an inside cutout often
+slower than the outside), a ramp or plunge at each contour on each pass, pockets as their area ÷
+the stepover at the pocketing feed, and each drilled hole at its cycle time.
+
+- Count what happens once per sheet. Loading the sheet, checking the vacuum,
+clearing the skeleton and each tool change happen per sheet, not per part. Divide them by the parts
+the sheet holds.
+
+- Buy whole sheets from the nest. Nest the part with the gap the bit and the
+tabs need, count the parts per sheet and buy sheets, not square inches, unless you can sell the
+drop. Then add the bench: breaking tabs, cleaning edges, deburring holes, and any edge finish.
+
+- Quote every quantity, and the sheet breaks. The program and the machine setup
+are paid once per run. Repeat the sum at each break, and check the quantity just past a full
+sheet: it is where the price each jumps.
+
+### A worked example
+
+An access panel cut from 1/2 in natural HDPE, 11.75 × 17.75 in with
+1/2 in corner radii, a 4 × 6 in window, six 0.257 in mounting holes drilled on the router and
+a 2 × 3.5 in label recess, cut from a 48 × 96 in sheet with tabs holding the parts. Every
+number here is made up to show the arithmetic; they are not typical feeds, depths of cut,
+bit lives, prices or rates for any router, bit, material or region. Use your own.
+
+- Outside profile: 58.14 in, 0.5 in deep at 0.25 in a pass, so 2 passes: 116.28 in ÷ 200 in/min = 0.581 min.
+
+- Window: 19.57 in, 0.5 in deep at 0.25 in a pass, so 2 passes: 39.14 in ÷ 160 in/min = 0.245 min (slower, for the inside corners).
+
+- Ramps: 5 (each contour on each pass, plus the pocket) ×
+2 s = 0.167 min.
+
+- Pocket: 7 sq in ÷ 0.15 in stepover =
+46.67 in of path at 150 in/min =
+0.311 min.
+
+- Holes: 6 × 4 s =
+0.400 min. With the profiles, ramps and pocket, the spindle runs
+1.704 min a part, rounded up to 1.71 min.
+
+- Once per sheet: 6 min to load, check the vacuum
+and clear the skeleton, plus 2 tool changes × 15
+s: 6.50 min ÷ 17 parts = 0.39
+min a part, rounded up.
+
+- CNC router: $110.00 an hour, with a
+30 min program and nest and a 20 min setup (zero the machine,
+check the spoilboard and the bits) once per run.
+
+- Material: $185.00 a 48 × 96 in sheet. With a
+0.375 in gap between parts and from the edge, the app's rectangular nest fits
+17 panels on a sheet, mixing the two orientations.
+
+- Bit wear: $0.09 a spindle minute (the
+bits' price divided by the minutes they last in this material) × 1.71 =
+$0.15 a part.
+
+- Bench: $60.00 an hour,
+2 min a part to break the tabs, clean the edges, inspect.
+
+- Markup: 20% on material and bit wear, none on labor
+(the shop rates are taken to hold the margin already); a $150.00 minimum per
+line.
+
+The made-up access panel at four quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 access panel17 access panels18 access panels68 access panels
+
+Sheets bought1124Material (whole sheets)$185.00$185.00$370.00$740.00Setups$91.67$91.67$91.67$91.67Run time$5.86$99.46$105.30$397.80Bit wear$0.15$2.55$2.70$10.20Cost$282.68$378.68$569.67$1,239.67Markup$37.03$37.51$74.54$150.04Price each$319.71$24.49$35.79$20.44Line total$319.71$416.33$644.22$1,389.92
+
+What the table shows:
+
+- The one-off is a sheet and a setup. At 1 panel the sheet
+and the setups are 98% of the cost, so it is priced at $319.71. Say
+on the quote that the price includes the whole sheet, or quote the part from a remnant if you
+have one.
+
+- The price each jumps one part past a full sheet. 17 panels
+fill one sheet at $24.49 each; 18 need a second
+sheet and are $35.79 each. Offer the full-sheet quantity as a break, or
+price the extra part from the drop if you can sell or reuse it.
+
+- Passes cost more than inches. The two profiles are
+77.71 in of outline,
+but at 0.25 in a pass the spindle travels it twice: 0.83
+min of the 1.71.
+
+- At volume it is still the sheet. At 68 panels the
+4 sheets are 60% of the cost
+and run time 32%; the sheet is
+$10.88 a panel. A tighter nest or a better sheet price moves this quote
+more than a faster feed.
+
+### Mistakes that lose money on jobs you win
+
+- Timing one pass. A through cut in thick sheet is often two or more passes, and
+a finishing pass for a clean edge is another.
+
+- Pricing the part's share of the sheet. Unless you can sell the drop, the
+customer's 18 parts bought 2 sheets.
+
+- Leaving out the per-sheet time. Loading, the vacuum check, clearing the
+skeleton and tool changes are real minutes, and on small parts they can outweigh the cut.
+
+- Forgetting the tabs and the edges. Breaking tabs, sanding the tab marks,
+deburring holes and flame polishing acrylic are bench minutes on every part.
+
+- Sharp inside corners. A router leaves the bit's radius in every inside
+corner. A drawing that needs a square corner needs a smaller bit, a relief or a hand finish:
+quote it.
+
+- Pricing bits into nothing. Compression and O-flute bits wear quickly in some
+plastics and composites; price them per spindle minute or hold them in the rate.
+
+### Doing it in Job Shop Quote
+
+From a DXF Job Shop Quote measures the cut length and counts the contours, and suggests one "Cut
+from DXF" operation at your router's feed and pierce time (here, the ramp) for the line's
+material, from your own feed chart. For this part that is 82.55 in (the outside, the window and the
+six holes as cut) and 8 contours, 0.68 min at the outside's
+200 in/min. It times one pass at one feed, does not see pockets, and times the
+holes as cut contours rather than drilled, so for a part cut in two passes, as here, you change that time or split it into operations
+as above (1.71 min), and add the per-sheet share yourself. From the DXF's
+flat size and the sheet size and gap on the material row, it nests the part and counts the sheets each quantity needs, so
+the jump past a full sheet shows on the quote. The router and the bench each bill at their own
+rate, bit wear rides as an extra per part, every quantity break shows the rate it came from, and a
+line missing a time or a material is blocked rather than priced as if it were free. The example
+above is priced to the cent the app gives for the same inputs, checked by a test in its code. You
+can see how a quote is built.
+
+Metal sheet that is laser cut and bent:
+how to quote sheet metal and laser
+cut parts; thick plate or a material a router cannot cut:
+how to quote waterjet
+cutting; the parts per sheet and the sheet's price:
+machining material cost; the
+breaks themselves:
+quantity price breaks; the shop
+rates:
+how to work out a machine shop
+hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the feeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next router job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote 5-axis machining
 
 Source: https://marisstella.app/jobshop/how-to-quote-5-axis-machining
@@ -4428,6 +4603,7 @@ Start free
 - How to quote hardware insertion and kitting
 - How to quote waterjet cutting
 - How to quote plasma cutting
+- How to quote CNC routing
 - How to quote 5-axis machining
 - How to work out a machine shop hourly rate
 
