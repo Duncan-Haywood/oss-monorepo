@@ -27,11 +27,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 5,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "biome formatting missed before the first push (fixed in a follow-up commit)",
+    "changed-ventures red from a main-side regression in prompts/test_polish_next.py (#20322), fixed in this PR"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -59,7 +62,7 @@
     "docs/posts/2026-11-24-one-page-for-machine-shops.md (update: quoting plasma work)"
   ],
   "goal": "bet #2 traffic: an SEO guide for CNC plasma shops linking into Job Shop Quote sign-up",
-  "notes": "Security queue empty (security_next exit 3); IDEAS.md and requests empty. Local checks: jobshop-site typecheck + test (13 files/190 tests unit, 2/13 worker) pass; jobshop-quote typecheck + test:unit (86 files/968 tests) pass; run_venture_tests.py jobshop-quote exit 0; risk_review.py: nothing blocked, no checks triggered. venture-preflight run in background, result appended below if it finishes before merge.",
+  "notes": "Security queue empty (security_next exit 3); IDEAS.md and requests empty. Local checks: jobshop-site typecheck + test (13 files/190 tests unit, 2/13 worker) pass; jobshop-quote typecheck + test:unit (86 files/968 tests) pass; run_venture_tests.py jobshop-quote exit 0; risk_review.py: nothing blocked, no checks triggered. venture-preflight jobshop-quote: clean. After merging main (conflict in a regenerated catalogue page, fixed by re-exporting), changed-ventures failed on main's own prompts/test_polish_next.py (#20322 left its __main__ guard before ClaimTest); fixed forward in this PR by moving the guard to the end.",
   "corrections": [],
   "redteam": null,
   "usage": {
