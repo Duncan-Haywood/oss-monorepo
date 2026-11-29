@@ -78,6 +78,27 @@ describe("STEP solids", () => {
     ]);
   });
 
+  it("measures a perforated plate: 400 holes, each on its own axis", () => {
+    // 20 × 20 holes in three sizes: the cylinder grouping and hole-axis matching run through a
+    // spatial index, and the sampled loops are packed (cad-features-step-perf-2026-11-29.md)
+    const w = new StepWriter();
+    const zHoles = [];
+    for (let i = 0; i < 20; i++)
+      for (let j = 0; j < 20; j++)
+        zHoles.push({ x: 5 + i * 10, y: 5 + j * 10, r: 2 + ((i + j) % 3) });
+    const r = extractStep(w.file([plate(w, { w: 200, h: 200, t: 5, zHoles })]));
+    const body = r.solid?.bodies[0];
+    const counts = [0, 0, 0];
+    for (const h of zHoles) counts[h.r - 2] = (counts[h.r - 2] as number) + 1;
+    assert.deepEqual(
+      body?.cylinders,
+      [4, 6, 8].map((diameter, i) => ({ diameter, kind: "hole", count: counts[i], depth: 5 })),
+    );
+    assert.equal(body?.holeAxes?.length, 400);
+    const holeArea = zHoles.reduce((s, h) => s + Math.PI * h.r * h.r, 0);
+    rel(r.solid?.totalVolume, (200 * 200 - holeArea) * 5, 1e-4);
+  });
+
   it("handles holes on two axes", () => {
     const w = new StepWriter();
     const s = plate(w, {
