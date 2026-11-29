@@ -3,6 +3,7 @@ title: "Fuzzing the stud drilling check"
 date: 2026-11-04
 description: "400 random walls and pipe runs against the wall-framing takeoff's new drilling check. It held, and a one-number mutation breaks the test."
 tags: [wall-framing-takeoff, testing, construction]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 # Fuzzing the stud drilling check

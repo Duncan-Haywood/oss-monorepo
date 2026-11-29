@@ -4,6 +4,7 @@ seo_title: "A framing takeoff CLI that silently ignored a mistyped panel size"
 date: 2026-11-03
 tags: [wall-framing-takeoff, construction, testing]
 description: "--panel-max=zzz printed the plain order as if nothing was wrong. The framing CLI now refuses mistyped rim-lap, panel-max and sheathing-psf values."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 In the wall-framing takeoff CLI, `--panel-max=zzz` did not fail. The size parsed to zero, the panel feature switched itself off, and the tool printed an ordinary order. A framer who mistyped `12ft` would get a normal-looking result and no panelised walls. `--rim-lap` and `--sheathing-psf` did the same.

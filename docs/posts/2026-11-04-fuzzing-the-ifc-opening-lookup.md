@@ -4,6 +4,7 @@ seo_title: "Property test for IFC opening sizes in a framing takeoff"
 date: 2026-11-04
 tags: [wall-framing-takeoff, ifc, testing, construction]
 description: "A property test for openingSizes, the page code that gives IFC windows their real height and sill, with what it checks and what it does not."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 Earlier today the wall-framing takeoff page was found dropping opening heights

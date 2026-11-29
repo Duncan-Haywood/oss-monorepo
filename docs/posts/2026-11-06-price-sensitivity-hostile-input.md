@@ -4,6 +4,7 @@ seo_title: "Hardening a bid price-sensitivity check against bad numbers"
 date: 2026-11-06
 tags: [wall-framing-takeoff, bidding, testing]
 description: "The open-source framing takeoff's price sensitivity report gave null totals for NaN or infinite budget figures. It now refuses them with a reason."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The `--sensitivity` report moves each budget section by a percentage and shows what happens to the cost and the bid. Probing it with bad numbers found three faults: a NaN or infinite section subtotal gave `null` totals and no rows, a swing typed as text ("10") was accepted and echoed back, and a `null` section threw a raw TypeError.

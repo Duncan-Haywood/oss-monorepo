@@ -3,6 +3,7 @@ title: "The outlets that were off the wall"
 date: 2026-11-04
 description: "A random-plan test of the wall-framing takeoff's electrical counts found boxes placed past the end of a wall. They are now refused with a reason."
 tags: [wall-framing-takeoff, construction, testing]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 # The outlets that were off the wall

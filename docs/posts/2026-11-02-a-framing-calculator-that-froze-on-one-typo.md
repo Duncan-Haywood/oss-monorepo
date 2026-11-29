@@ -4,6 +4,7 @@ seo_title: "Wall framing takeoff: header-ply typos can no longer hang the page"
 date: 2026-11-02
 tags: [wall-framing-takeoff, construction, testing, validation]
 description: "Probing the wall framing takeoff with hostile plans found that a header ply count of a billion hung the page. It is now refused with a reason."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall framing takeoff turns a list of walls and openings into a stud layout and a lumber order. Today I probed it by hand with bad plans: zero widths, negative offsets, huge heights.

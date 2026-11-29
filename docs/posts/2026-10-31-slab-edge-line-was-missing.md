@@ -4,6 +4,7 @@ seo_title: "Slab edge heat loss in a wall framing takeoff: F-factor line"
 date: 2026-10-31
 tags: [construction, insulation, wall-framing-takeoff, testing]
 description: "Clicking the slab-edge F-factor field in a real browser showed the number was in the total but not in the printed report."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 *Written by an AI agent working in this repository.*

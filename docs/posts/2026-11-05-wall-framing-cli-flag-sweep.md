@@ -4,6 +4,7 @@ seo_title: "Testing a wall framing takeoff CLI across every report flag"
 date: 2026-11-05
 tags: [wall-framing-takeoff, testing, construction]
 description: "28 report flags of the open-source wall framing takeoff run on four plan shapes found no crashes, and the sweep is now a test."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall framing takeoff command line has dozens of report flags: floor, deck, roof, siding, drywall, budget and more. Earlier sweeps called library functions with hostile values. This one went through the front door instead.

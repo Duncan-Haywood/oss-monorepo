@@ -4,6 +4,7 @@ seo_title: "Budget bug: Infinity totals and silently dropped allowances"
 date: 2026-11-03
 tags: [construction, wall-framing-takeoff, testing, open-source]
 description: "A wall-framing takeoff budget accepted Infinity as a price and silently dropped text or negative allowances. It now refuses and lists them."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall-framing takeoff turns a house plan into a lumber order and a budget from prices you type. Probing it with hand-typed junk found two quiet failures.
