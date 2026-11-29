@@ -22,13 +22,14 @@ export const PLATFORMS = [
   "cashapp",
   // Imported only through the column-mapped CSV (importers/mapped.ts): none of these publishes its
   // export's column names (Reverb lists its orders export's fields, but not their exact header text, and Discogs documents its fee statement's columns but
-  // not its orders export's), so
+  // not its orders export's; OfferUp documents no sales export at all), so
   // the seller says which column is which (docs/IMPORTERS.md).
   "grailed",
   "stockx",
   "vinted",
   "reverb",
   "discogs",
+  "offerup",
   "other",
 ] as const;
 export type Platform = (typeof PLATFORMS)[number];
@@ -63,6 +64,7 @@ export const PLATFORM_LABELS: Record<SaleChannel, string> = {
   vinted: "Vinted",
   reverb: "Reverb",
   discogs: "Discogs",
+  offerup: "OfferUp",
   other: "Another marketplace",
   direct: "Direct sales",
 };

@@ -4,6 +4,7 @@ import { parseCsv } from "@shared/csv";
 import {
   quarterOf,
   SELLER_TAX_CAVEATS,
+  SELLER_TAX_CHANNELS,
   salesTaxCsvRows,
   sellerSalesTaxRows,
   taxCollector,
@@ -189,5 +190,12 @@ describe("Square refunds carry the tax handed back", () => {
       "0.00",
       "",
     ]);
+  });
+});
+
+describe("OfferUp (column-mapped)", () => {
+  it("counts the tax on shipped OfferUp sales as OfferUp's: it collects it as the marketplace", () => {
+    expect(taxCollector("offerup")).toBe("marketplace");
+    expect(SELLER_TAX_CHANNELS).not.toContain("offerup");
   });
 });

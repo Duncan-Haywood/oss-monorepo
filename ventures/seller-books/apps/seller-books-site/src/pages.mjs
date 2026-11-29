@@ -270,6 +270,7 @@ const TAX_PAGE_LINKS = {
   reverb: `Taxes on Reverb sales, your own gear or gear you flip, the 1099-K and the sales tax Reverb collects, with one month of orders worked through: <a href="${href("/reverb-taxes")}">Reverb taxes</a>.`,
   grailed: `Taxes on Grailed sales, your own wardrobe or pieces you flip, the 1099-K and the sales tax Grailed collects, with one month of sales worked through: <a href="${href("/grailed-taxes")}">Grailed taxes</a>.`,
   discogs: `Taxes on Discogs sales, your own collection or records you flip, the 1099-K and the sales tax Discogs collects, with one month of orders worked through: <a href="${href("/discogs-taxes")}">Discogs taxes</a>.`,
+  offerup: `Taxes on OfferUp sales, local cash pickups and shipped orders, the 1099-K that counts only shipped sales and the sales tax OfferUp collects, with one month worked through: <a href="${href("/offerup-taxes")}">OfferUp taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   square: `Taxes on sales you take on Square at a market or pop-up, the sales tax you collect, gift cards and refunds, with one month worked through: <a href="${href("/square-taxes")}">Square taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
@@ -2527,6 +2528,221 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Grailed taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /offerup-taxes: the searches OfferUp sellers make ("do I pay taxes on OfferUp sales", "OfferUp 1099-K",
+// "selling stuff on OfferUp taxes"). OfferUp is mostly local pickups, paid in cash or off the app, plus
+// shipped sales paid through OfferUp. The worked month is the app's own fixture
+// (apps/seller-books/test/fixtures/offerup-shipped-sales.csv, invented): OfferUp offers no sales export we
+// could find (docs/IMPORTERS.md, "OfferUp"), so the fixture is a sheet a seller keeps of their shipped sales,
+// and apps/seller-books/test/unit/mapped-import.test.ts runs it through the real column-mapped import with the
+// suggested mapping; the local cash sale is a direct sale, typed in. test/offerup-taxes.test.mjs re-reads the
+// fixture here. help.offerup.com does not answer this environment: its sales tax and 1099-K articles were read
+// through search-engine excerpts on 2026-11-29, so nothing is quoted from OfferUp and no fee rate is stated.
+export const OFFERUP_CHECKED_ON = "2026-11-29";
+export const OFFERUP_TAX_URL = "https://help.offerup.com/hc/en-us/articles/360032329751";
+export const OFFERUP_1099K_URL = "https://help.offerup.com/hc/en-us/articles/360032336471";
+/**
+ * The fixture's rows (shipped sales), in file order (cents). `kind`: "business" (bought to resell;
+ * `costCents`), "personal" (the seller's own; `paidCents`) or "cancelled". `mfTaxCents` is the tax OfferUp
+ * collected as the marketplace: the buyer's, not the seller's.
+ */
+export const OFFERUP_EXAMPLE = [
+  {
+    id: "O-501",
+    title: "Cast-iron skillet set (bought to resell)",
+    kind: "business",
+    status: "Sold",
+    itemCents: 8500,
+    mfTaxCents: 723,
+    feeCents: 980,
+    payoutCents: 7520,
+    costCents: 1200,
+  },
+  {
+    id: "O-502",
+    title: "Vintage Pyrex bowls (bought to resell)",
+    kind: "business",
+    status: "Sold",
+    itemCents: 6400,
+    mfTaxCents: 544,
+    feeCents: 745,
+    payoutCents: 5655,
+    costCents: 900,
+  },
+  {
+    id: "O-503",
+    title: "Kids' bike",
+    kind: "cancelled",
+    status: "Cancelled",
+    itemCents: 12000,
+    mfTaxCents: 0,
+    feeCents: 0,
+    payoutCents: 0,
+  },
+  {
+    id: "O-504",
+    title: "Stand mixer (my own kitchen)",
+    kind: "personal",
+    status: "Sold",
+    itemCents: 15000,
+    mfTaxCents: 1275,
+    feeCents: 1820,
+    payoutCents: 13180,
+    paidCents: 32900,
+  },
+];
+/** The same month's local pickup, paid in cash: in no OfferUp file, typed in as a direct sale. */
+export const OFFERUP_LOCAL = {
+  title: "Oak side table (bought to resell), local pickup, cash",
+  itemCents: 4000,
+  costCents: 1000,
+};
+/** The month's figures: Schedule C lines from the business sales, and the shipped gross a 1099-K counts. */
+export function offerupLines(rows = OFFERUP_EXAMPLE, local = OFFERUP_LOCAL) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const biz = rows.filter((r) => r.kind === "business");
+  const sold = rows.filter((r) => r.kind !== "cancelled");
+  const shipped1 = sum(biz, (r) => r.itemCents);
+  const line1 = shipped1 + local.itemCents;
+  const line10 = sum(biz, (r) => r.feeCents);
+  const cogs = sum(biz, (r) => r.costCents) + local.costCents;
+  return {
+    shipped1,
+    line1,
+    line10,
+    cogs,
+    payouts: sum(biz, (r) => r.payoutCents),
+    profit: line1 - line10 - cogs,
+    taxCollected: sum(sold, (r) => r.mfTaxCents),
+    shippedGross: sum(sold, (r) => r.itemCents),
+  };
+}
+
+function offerupTaxes() {
+  const path = "/offerup-taxes";
+  const title = "OfferUp taxes for resellers";
+  const description =
+    "Do you pay taxes on OfferUp sales? Cash pickups and shipped orders, the 1099-K that counts only shipped sales, OfferUp's sales tax, a month worked out.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = offerupLines();
+  const own = OFFERUP_EXAMPLE.find((r) => r.kind === "personal");
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on OfferUp sales?",
+      a: "On things you bought to resell, yes, on the profit, whether you were paid in cash at a pickup or through the app, and whether or not a form arrives. Your own furniture, tools or electronics sold for less than you paid are not income, and the loss is not deductible. Buying at garage sales, thrift stores or estate sales and reselling on OfferUp is usually a business, reported on Schedule C, where OfferUp's fees and what each item cost come off before any tax.",
+    },
+    {
+      q: "Does OfferUp report cash sales to the IRS?",
+      a: "OfferUp says its 1099-K covers shipped sales paid through the app, not in-person sales. That changes the paperwork, not the tax: income from reselling is reportable whether it was paid in cash, by Zelle at a pickup or through OfferUp. Keep a note of every local sale, with what the item cost you, so the books are complete.",
+    },
+    {
+      q: "Will I get a 1099-K from OfferUp?",
+      a: `OfferUp says it sends one when your shipped sales pass the federal line, and the IRS line is: “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower. The form counts gross shipped sales, before fees, your own things and your flips alike. Below the line there may be no form, and the profit is reportable either way.`,
+    },
+    {
+      q: "Are OfferUp fees tax deductible?",
+      a: "For a business, yes: the fee OfferUp takes on a shipped sale is a cost of selling (Schedule C line 10, commissions and fees), and promoting a listing is advertising (line 8). On your own things sold at a loss they deduct nothing, because that sale is not income to begin with.",
+    },
+    {
+      q: "Do I collect sales tax on OfferUp sales?",
+      a: "OfferUp says it collects and sends the sales tax on shipped sales in most states, as the marketplace facilitator, so that tax is the buyer's and not your income. It says it does not collect on in-person sales. Whether your state wants tax on a local resale, and whether you need a permit, depends on the state: see sales tax for resellers.",
+    },
+  ];
+  const row = (r) => {
+    const note =
+      r.kind === "business"
+        ? `cost ${cents(r.costCents)}`
+        : r.kind === "personal"
+          ? `your own; paid ${cents(r.paidCents)}`
+          : "not a sale";
+    return `        <tr><th scope="row">${esc(r.id)} ${esc(r.title)}</th><td>${esc(r.status)}</td><td>${cents(r.itemCents)}</td><td>${cents(r.mfTaxCents)}</td><td>${cents(r.feeCents)}</td><td>${cents(r.payoutCents)}</td><td>${esc(note)}</td></tr>`;
+  };
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Most OfferUp sales are local: a buyer comes to the door, pays cash and drives off. Some are shipped and paid through the app. The tax treats both the same; the paperwork does not. OfferUp's 1099-K counts only the shipped ones. Here is what is taxable, what the form counts, the sales tax OfferUp handles, and one invented month of OfferUp sales, a cash pickup included, worked into Schedule C lines.</p>
+  <h2>Your own things or things you flip</h2>
+  <p>A couch, a drill or a phone you bought to use and sell for less than you paid is a personal item sold at a loss: not income, and the loss is not deductible. Sold for more than you paid, it is a capital gain. Both stay off Schedule C (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things you buy to resell, from garage sales, estate sales, thrift stores, liquidation pallets or other listings, are business or hobby income, however the buyer paid. A business reports gross sales on Schedule C and deducts what made them: OfferUp's fees, <a href="${href("/cost-of-goods-sold")}">what each item cost</a>, and <a href="${href("/mileage-deduction")}">the miles</a> to source it and to meet buyers.</p>
+  <h2>Cash at the door is still a sale</h2>
+  <p>A local pickup paid in cash leaves no record at OfferUp and no form. It is income all the same, and it is the sale most often left out of an OfferUp seller's books, which also leaves out what the item cost. Write each one down when it happens: the date, what sold, what you were paid and what you paid for it.</p>
+  <h2>The 1099-K</h2>
+  <p>OfferUp says its Form 1099-K reports the gross of your shipped sales processed through the app, and that in-person sales are not on it (<a href="${OFFERUP_1099K_URL}">OfferUp on the 1099-K</a>). The federal line: &ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds. So the form can read lower than your sales, because it leaves out the cash pickups, and higher than your profit, because it is before fees and costs and counts your own things too. More on matching a form to your books: <a href="${href("/1099-k")}">Form 1099-K for resellers</a>; if local buyers paid you by Venmo, PayPal or Cash App, see <a href="${href("/venmo-taxes")}">Venmo taxes</a> too, since that money can be on another form.</p>
+  <h2>One month worked through</h2>
+  <div class="worked">
+    <p class="muted">Four invented shipped sales, as a seller might keep them in a sheet: two things bought to resell, one cancelled order and a mixer from the seller's own kitchen. Every figure, the fees and costs included, is made up; none is an OfferUp rate.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Sale</th><th scope="col">Status</th><th scope="col">Sale price</th><th scope="col">Tax (OfferUp's)</th><th scope="col">OfferUp fee</th><th scope="col">Payout</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+${OFFERUP_EXAMPLE.map(row).join("\n")}
+      </tbody>
+    </table></div>
+    <p>The same month, one local pickup that no file shows: ${esc(OFFERUP_LOCAL.title)}, ${cents(OFFERUP_LOCAL.itemCents)}, bought for ${cents(OFFERUP_LOCAL.costCents)}.</p>
+    <p>Leave out the cancelled order (no sale) and the mixer (your own, sold for ${cents(own.itemCents)} after costing ${cents(own.paidCents)}). The two shipped flips and the cash pickup give, on the Schedule C worksheet: line 1, gross receipts, ${cents(L.shipped1)} shipped plus ${cents(OFFERUP_LOCAL.itemCents)} in cash, without the tax OfferUp collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees, OfferUp's fees on the two flips, <strong>${cents(L.line10)}</strong>; cost of goods sold (Part III, onto line 4), all three items, <strong>${cents(L.cogs)}</strong>. The two flips' payouts add up to ${cents(L.payouts)}, their prices less the fees. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>A gross figure of the kind the form reports would count the shipped sales before fees and without OfferUp's tax: ${cents(L.shippedGross)} for this month. It includes the ${cents(own.itemCents)} mixer, which belongs at the top of Schedule 1 if the form includes it, not on Schedule C, and it leaves out the ${cents(OFFERUP_LOCAL.itemCents)} cash table, which does belong on Schedule C. A form and a business can disagree in both directions in the same month.</p>
+  </div>
+  <h2>Sales tax</h2>
+  <p>OfferUp says it calculates, collects and sends the sales tax on shipped sales in most states, under marketplace facilitator laws, and not on in-person sales (<a href="${OFFERUP_TAX_URL}">OfferUp on sales tax</a>). In the example, the ${cents(L.taxCollected)} collected on the shipped orders is the buyer's, already handled, so it stays out of your sales and your income. ${esc(SITE_NAME)} keeps the tax on OfferUp's shipped sales out of your books and off the tax you collected yourself. For local sales, the rules are your state's: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>OfferUp offers no sales export we could find, so keep a sheet of your shipped sales (one row per sale: date, price, the fee and the payout) and import it as CSV. ${esc(SITE_NAME)} suggests a match for each column and you confirm it once: the fee on line 10, and no column of the tax OfferUp collected counted as money; cancelled orders skipped. The choice is saved for the next file, and a re-imported file adds nothing twice. Type each cash pickup in as a direct sale. ${esc(SITE_NAME)} books every row you import and cannot tell your own things from stock, so leave personal sales out of the sheet. Record what each item cost, link it to its sale, and cost of goods follows. Sell on Facebook Marketplace, eBay or Mercari too? They go in the same books (see the <a href="${href("/platforms/offerup")}">OfferUp page</a> and <a href="${href("/facebook-marketplace-taxes")}">Facebook Marketplace taxes</a>).</p>
+  <p class="muted">OfferUp's sales tax and 1099-K articles were read through search-engine excerpts on ${esc(OFFERUP_CHECKED_ON)} (OfferUp's help centre did not answer our reader directly), so nothing here is quoted from OfferUp. Fees, thresholds and the states OfferUp collects in change, so check OfferUp's help centre and the IRS before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "ou" })}</div>`;
+  const text = `# ${title}
+
+Local cash pickups and shipped sales are taxed alike; OfferUp's 1099-K counts only the shipped ones.
+
+## Your own things or things you flip
+
+Personal items sold for less than you paid: not income, loss not deductible. Sold for more: a capital gain. Things bought to resell: Schedule C, however the buyer paid, less OfferUp's fees, cost of goods and mileage.
+
+## Cash at the door is still a sale
+
+A cash pickup leaves no OfferUp record and no form; it is income all the same. Write each one down with what the item cost.
+
+## The 1099-K
+
+OfferUp says its 1099-K reports gross shipped sales processed through the app, not in-person sales (${OFFERUP_1099K_URL}). "${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower.
+
+## One month worked through
+
+Invented shipped sales: ${OFFERUP_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): price ${cents(r.itemCents)}, OfferUp-collected tax ${cents(r.mfTaxCents)}, fee ${cents(r.feeCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Local cash pickup: ${OFFERUP_LOCAL.title}, ${cents(OFFERUP_LOCAL.itemCents)}, cost ${cents(OFFERUP_LOCAL.costCents)}. Line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, cost of goods ${cents(L.cogs)}; flips' payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Shipped gross without tax: ${cents(L.shippedGross)}, which includes the seller's own mixer and leaves out the cash sale.
+
+## Sales tax
+
+OfferUp says it collects and remits sales tax on shipped sales in most states (${OFFERUP_TAX_URL}), not on in-person sales; that tax is kept out of income.
+
+## Keeping the books
+
+No OfferUp sales export we could find: a sheet of shipped sales, imported as CSV by matching its columns once; cash pickups typed in as direct sales; personal sales left out. Read ${OFFERUP_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "OfferUp taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -7204,6 +7420,7 @@ export function allPages() {
     reverbTaxes(),
     discogsTaxes(),
     grailedTaxes(),
+    offerupTaxes(),
     amazonTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),

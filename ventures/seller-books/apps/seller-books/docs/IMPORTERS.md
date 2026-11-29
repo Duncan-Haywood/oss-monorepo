@@ -611,6 +611,28 @@ this environment); the orders export's exact header text was not seen. So `disco
   the real import with the suggested mapping; the site's `/discogs-taxes` page works that month to Schedule C,
   and `seller-books-site/test/discogs-taxes.test.mjs` checks the page against the fixture.
 
+### OfferUp (added 2026-11-29, column-mapped)
+
+OfferUp is a local marketplace with nationwide shipping. Its help centre documents no sales export that we could
+find, so `offerup` is a column-mapped platform: a seller keeps a sheet of their shipped sales and matches its
+columns once. help.offerup.com and offerup.com refuse this environment (403 at the proxy), so its articles were read
+through search-engine excerpts on 2026-11-29 and nothing is quoted from them.
+
+- **Sales tax:** OfferUp's "Understanding sales tax" article
+  (help.offerup.com, article 360032329751) says it calculates, collects and remits sales tax on shipped sales under
+  marketplace facilitator laws in most states (Delaware, Montana, New Hampshire and Oregon named as exceptions),
+  and not on in-person or off-platform sales. A matched file holds shipped sales, so OfferUp's tax counts as the
+  marketplace's (`taxCollector("offerup") === "marketplace"`); in-person sales are typed in as direct sales, and
+  any tax the seller charged on those is theirs.
+- **1099-K:** its "Form 1099-K and tax reporting" article (article 360032336471) says the form counts only shipped
+  sales processed through Stripe, at the federal $20,000 and 200-transaction line (some states lower), and that
+  in-person sales facilitated by OfferUp are not on it. The books count both kinds either way.
+- **Fees:** no OfferUp rate is stated anywhere in the app or the site; the fee is the column the seller marks.
+- **Test:** `test/unit/mapped-import.test.ts`, "the /offerup-taxes worked month":
+  `test/fixtures/offerup-shipped-sales.csv` (invented) through the real import with the suggested mapping; the
+  site's `/offerup-taxes` page works that month to Schedule C, with one local cash sale typed in, and
+  `seller-books-site/test/offerup-taxes.test.mjs` checks the page against the fixture.
+
 ## Your own sourcing sheet (inventory, not a marketplace report)
 
 `POST /api/orgs/:orgId/inventory/items/import`, on the Inventory page. Not a platform export: the columns are
