@@ -4,6 +4,7 @@ seo_title: "Property-testing a hand-written PDF generator for shop drawings"
 date: 2026-11-02
 tags: [testing, pdf, wall-framing-takeoff, construction]
 description: "A seeded fuzz test checks 150 random plans with hostile labels for a well-formed file."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall-framing takeoff prints its shop drawings as a PDF it writes itself: no library, just object offsets, a cross-reference table and escaped text. That is easy to get subtly wrong, and a viewer that cannot open the file is the kind of failure a builder finds on site.

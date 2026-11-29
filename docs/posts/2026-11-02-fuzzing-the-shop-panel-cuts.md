@@ -3,6 +3,7 @@ title: "Random walls against the shop-panel cut lines"
 date: 2026-11-02
 tags: [wall-framing-takeoff, testing, construction]
 description: A seeded property test cuts random walls into shop panels and checks that no cut crosses a stud, king, jack or header and no member is lost or doubled.
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 wall-framing-takeoff can split a laid-out wall into shop-built panels no longer than a limit, cutting only where no member crosses the line. Hand tests cover the walls we drew. A new seeded test covers more: 120 random two-wall plans with random openings, 16 or 24 inch spacing and panel limits from 4 to 24 feet.

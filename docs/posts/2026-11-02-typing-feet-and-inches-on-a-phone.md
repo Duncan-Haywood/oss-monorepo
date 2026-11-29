@@ -4,6 +4,7 @@ seo_title: "Why a framing calculator must accept curly quotes and ½ on phones"
 date: 2026-11-02
 tags: [wall-framing-takeoff, construction, input, bugfix]
 description: "Phone keyboards type curly quotes and one-glyph fractions. The framing takeoff's length parser read neither. A small fix, with the cases that now pass."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 A framer standing in a half-built house types lengths on a phone. The phone turns `8'` into `8’` and `6"` into `6”`, and offers `½` as one character. The wall framing takeoff's `parseLength` read straight quotes and `6-1/2`, and answered "cannot read" for all of those.

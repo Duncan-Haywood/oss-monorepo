@@ -4,6 +4,7 @@ seo_title: "How to test a construction change-order diff with property tests"
 date: 2026-11-02
 tags: [construction, testing, wall-framing-takeoff]
 description: "A change-order tool must say the same thing backwards: swap the two plans and every difference flips sign. That one rule caught a planted bug in seconds."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 A change order answers one question: what does the design change do to the price? The wall-framing-takeoff tool answers it by matching the lines of two budgets by section and item and reporting the differences.

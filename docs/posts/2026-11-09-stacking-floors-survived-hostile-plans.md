@@ -4,6 +4,7 @@ seo_title: "Wall framing takeoff: --stack hostile input check"
 description: "Probing the --stack floor-stacking code with hostile plans found no crash; five tests now pin the behaviour."
 date: 2026-11-09
 tags: [wall-framing-takeoff, testing]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 After a null lumber-list entry crashed two framing repairs, I probed the last two

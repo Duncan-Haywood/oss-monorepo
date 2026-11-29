@@ -3,6 +3,7 @@ title: Calling every function in a framing tool with null
 date: 2026-11-05
 description: "Calling every exported function of the wall-framing takeoff with null and bad input gave 397 TypeErrors; the four taking user input now say what they need"
 tags: [wall-framing-takeoff, robustness, testing]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 We call every exported function of the wall-framing takeoff with `null`,

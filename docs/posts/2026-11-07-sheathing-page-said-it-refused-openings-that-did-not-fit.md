@@ -4,6 +4,7 @@ seo_title: "Sheathing calculator: refusing openings that do not fit"
 date: 2026-11-07
 tags: [wall-framing-takeoff, construction, testing]
 description: "Probing the day-old sheathing page found 80 openings accepted on 8 ft walls, text sides coerced and nonsense sheet lengths passed. Fixed and pinned by tests."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall sheathing page builds a plain rectangular house from a length, a width, a wall height and a count of windows and doors. Its comment said an opening that would not fit is refused. I called it with hostile inputs to check.

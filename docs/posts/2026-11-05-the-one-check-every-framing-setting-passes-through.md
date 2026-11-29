@@ -4,6 +4,7 @@ seo_title: "Testing the number check behind a framing takeoff's settings"
 date: 2026-11-05
 tags: [wall-framing-takeoff, testing, product]
 description: "A 13-line helper refuses text, NaN, Infinity and negative prices in every settings box of the wall framing takeoff. It now has its own test."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 Every settings box in the wall framing takeoff (paint, siding, insulation, trim) starts with the same check: is this really a number? "12" typed as text slips past a `>=` test and breaks the arithmetic later, so one small helper, `textNumberErrors`, refuses it first. It also refuses NaN, Infinity, objects and booleans, and holds any field ending in "price" to 0 to 1,000,000,000.

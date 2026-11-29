@@ -3,6 +3,7 @@ title: "Fuzzing the stucco takeoff found nothing, and that is a result"
 date: 2026-11-07
 description: "300 random wall runs through the stucco takeoff: stock always covers the area, waste never shrinks an order, and hostile settings are refused with a reason."
 tags: [wall-framing-takeoff, testing, construction]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The stucco takeoff landed earlier today with hand-checked tests on one invented house. Hand tests only prove the cases someone thought of, so I added a seeded fuzz test: 300 random wall runs with windows, unsheathed walls and random typed settings.
