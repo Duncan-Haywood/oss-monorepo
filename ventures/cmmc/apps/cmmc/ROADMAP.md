@@ -800,8 +800,10 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 - Suppliers, part 2 (the register checked against DFARS 252.204-7021 done 2026-11-26; calendar and dashboard
   done 2026-11-26; the level suggested from 32 CFR 170.23, quoted from eCFR, done 2026-11-26, part 4): save
   the prime contract's level per supplier (a form-only input now) if shops flow down under several primes;
-  the supplier list import (part 5, done 2026-11-28): check its header words against real ASLs once shops
-  share them
+  the supplier list import (part 5, done 2026-11-28; the free approved supplier list template on the
+  marketing site, its CMMC headers the import's and its ISO 9001 8.4 columns kept in the file, done 2026-11-29,
+  approved-supplier-list-template): check its header words against real ASLs once shops share them; import the
+  ISO approval columns too if shops ask
 - Enduring exceptions, part 3 (part 2, the eCFR text pinned and 3.12.4 refused, done 2026-11-28):
   carry temporary deficiencies into a dated operational-plan-of-action list with review dates if
   shops ask
