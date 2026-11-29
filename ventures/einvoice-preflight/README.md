@@ -58,6 +58,10 @@ and FNFE-MPE's BR-FR rules: all 18 pass. Its first run found a creator bug: a CI
 original invoice (BT-25) but dropped its date (BT-26), which BR-FR-CO-05 (fatal) rejects; the UBL writer kept
 it. The CII writer now writes `FormattedIssueDateTime` (same fix in the paid copy), so German credit notes carry
 the date too. The French guides' "Créer ma facture" buttons now open this page instead of the English form.
+A parallel session found the same bug the same day (PR #20270, closed into this one). It added a France-profile
+warning, shown in French, when a credit note cites an invoice without its date (the file is still written, but
+a platform would refuse it on BR-FR-CO-05), the paid copy's regression test for BT-26, and the front page's link
+to this page.
 
 **XRechnung viewer, in German (2026-11-28, `xrechnung-anzeigen.html`).** A received XRechnung
 (UBL or CII) or the XML inside a ZUGFeRD / Factur-X PDF shown as a readable invoice: document type,

@@ -520,6 +520,10 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
         if (!notes.some((n) => n.subject === code)) err("notes", `France requires a note with subject code ${code} (BR-FR-05), e.g. { "subject": "${code}", "text": "${example}" }.`);
       }
     }
+    // BR-FR-CO-05 (fatal): a credit note names the corrected invoice with its date (BT-25 and BT-26).
+    if (kind === "credit_note" && text(d.original_invoice) && !originalDate) {
+      warn("original_invoice_date", "France requires the corrected invoice's date (BT-26) next to its number on a credit note (BR-FR-CO-05).");
+    }
     if (!seller.endpoint) warn("seller.endpoint", "France requires the seller's electronic address (BT-34, BR-FR-13): the address your platform registered for you in the directory (annuaire).");
     if (!buyer.endpoint) warn("buyer.endpoint", "France requires the buyer's electronic address (BT-49, BR-FR-12): look it up in the directory (annuaire), or ask your customer or your platform.");
   }

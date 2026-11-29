@@ -211,3 +211,16 @@ test("XRechnung intra-community supply: the deliver-to address carries the buyer
   const other = generateInvoice({ ...d, delivery_country: "IT" }, { format: "ubl", profile: "xrechnung" });
   assert.ok(other.warnings.some((w) => /BR-DE-10/.test(w.message)));
 });
+
+// Found 2026-11-29 by the free edition's French creator bench: the CII writer had dropped the
+// preceding invoice's date (BT-26) that the UBL writer kept (fixed in PR #20269; test PR #20270).
+test("a CII credit note carries the preceding invoice's date (BT-26) when it is given", () => {
+  const d = {
+    document_type: "credit_note", number: "AV-1", issue_date: "2026-11-02", original_invoice: "F-1", original_invoice_date: "2026-10-01",
+    seller: { name: "S", city: "Lyon", country: "FR", vat_id: "FR11123456782" }, buyer: { name: "B", country: "FR" },
+    lines: [{ description: "x", quantity: 1, unit_price: 10, tax_percent: 20 }],
+  };
+  const cii = generateInvoice(d, { format: "cii", profile: "en16931" }).xml;
+  assert.match(cii, /<ram:InvoiceReferencedDocument><ram:IssuerAssignedID>F-1<\/ram:IssuerAssignedID><ram:FormattedIssueDateTime><qdt:DateTimeString xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" format="102">20261001<\/qdt:DateTimeString><\/ram:FormattedIssueDateTime>/);
+  assert.doesNotMatch(generateInvoice({ ...d, original_invoice_date: "" }, { format: "cii", profile: "en16931" }).xml, /qdt/);
+});

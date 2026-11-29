@@ -38,6 +38,7 @@ export const FR_MESSAGES = [
   [/^The allowances in VAT category (\w+) ([\d.]+) % are larger than/, (m) => `Les remises de la catégorie ${m[1]} à ${m[2]} % dépassent les lignes et majorations de cette catégorie : la base imposable serait négative.`],
   [/^Prepaid amount must be a number, 0 or more\.$/, "L'acompte déjà versé est un nombre positif ou nul."],
   [/^Prepaid amount is larger than the invoice total\.$/, "L'acompte déjà versé dépasse le montant de la facture."],
+  [/^France requires the corrected invoice's date \(BT-26\)/, "Sur un avoir, la date de la facture corrigée (BT-26) doit accompagner son numéro (BR-FR-CO-05)."],
   [/^A credit note should name the invoice it corrects \(BT-25\)\.$/, "Un avoir doit citer la facture qu'il corrige (BT-25)."],
   [/^The original invoice's date must be a real date/, "La date de la facture d'origine doit être une date valide."],
   [/^Period start and end must be real dates/, "Le début et la fin de la période doivent être des dates valides."],
