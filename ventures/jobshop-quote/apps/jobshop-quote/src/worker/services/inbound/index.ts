@@ -10,6 +10,7 @@
 import type { InboundEmailDto } from "@shared/api";
 import { addressOf, parseEmail } from "@shared/mime";
 import { messageIdsIn, threadChain } from "@shared/quote-email";
+import { newReplyText } from "@shared/reply-text";
 import {
   MAX_REFUSED_SENDERS,
   parseSenderEntry,
@@ -22,7 +23,7 @@ import type { AppContext } from "../../context";
 import { rfqs, shopSettings } from "../../db/schema";
 import { AppError } from "../../lib/errors";
 import {
-  addFollowUpFiles,
+  addFollowUp,
   createEmailedRfq,
   isAcceptedFile,
   MAX_FILE_BYTES,
@@ -395,19 +396,27 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
     return { ok: false, reason: "The email had no text or readable attachments" };
   }
 
-  // A later email in an open emailed RFQ's thread, from the same sender, with files: the model or
-  // drawing that came after the RFQ goes onto that RFQ instead of opening a second one.
+  // A later email in an open emailed RFQ's thread, from the same sender: the model or drawing that
+  // came after the RFQ, and what the buyer wrote above the quoted message ("qty is now 200"), go onto
+  // that RFQ instead of opening a second one. A reply that is only the quoted message adds nothing.
   const sender = envelopeFrom ?? headerFrom;
   const forged = auth.checked && auth.dmarc === "fail";
-  if (files.length > 0 && sender && !forged) {
+  if (sender && !forged) {
     const parent = await threadParent(ctx, orgId, email.inReplyTo, email.references, sender);
     if (parent) {
-      const r = await addFollowUpFiles(ctx, orgId, parent, {
+      const replyText = newReplyText(bodyText);
+      const r = await addFollowUp(ctx, orgId, parent, {
         fromAddress: sender,
         files,
+        replyText,
+        maxBodyChars: MAX_BODY_CHARS,
         intakeNotes: notes,
       });
-      log.info("inbound.rfq_follow_up", { rfqId: parent, added: r.added.length });
+      log.info("inbound.rfq_follow_up", {
+        rfqId: parent,
+        added: r.added.length,
+        textAdded: r.textAdded,
+      });
       // Members who asked hear that the file arrived, as for a new RFQ; a redelivery stays quiet.
       if (r.added.length > 0) {
         await notifyRfqArrival(ctx, {
@@ -423,7 +432,7 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
       return {
         ok: true,
         rfqId: parent,
-        duplicate: r.added.length === 0 && r.full.length === 0,
+        duplicate: r.added.length === 0 && r.full.length === 0 && !r.textAdded,
         followUp: true,
       };
     }
