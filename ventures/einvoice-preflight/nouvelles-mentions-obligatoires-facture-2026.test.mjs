@@ -101,7 +101,7 @@ test("its buttons open the creator and the checker with the France profile; the 
   assert.match(html, /href="\.\/\?profil=france#drop"/);
   const create = read("create.html");
   for (const id of ["vat_on_debits", "da_street", "da_city", "da_postal_code", "da_country", "da_name"]) assert.match(create, new RegExp(`id="${id}"`), id);
-  assert.match(create, /d\.delivery_address = da/);
+  assert.match(read("create-form.mjs"), /d\.delivery_address = da/);
 });
 
 test("linked from the French checker page, the micro-entrepreneur page, the France guide, the creator, the sitemap and llms.txt", () => {

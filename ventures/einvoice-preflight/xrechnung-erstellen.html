@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XRechnung erstellen: kostenlos im Browser, auch als ZUGFeRD-PDF</title>
+  <meta name="description" content="XRechnung kostenlos erstellen: XRechnung 3.0 als UBL, CII oder ZUGFeRD-PDF, mit Beispielen für § 13b, § 19 UStG und Behörden. Ohne Upload, ohne Konto.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.invalid/einvoice-preflight/xrechnung-erstellen.html">
+  <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/xrechnung-erstellen.html">
+  <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/create.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="XRechnung erstellen: kostenlos im Browser">
+  <meta property="og:description" content="XRechnung 3.0 (UBL oder CII) oder ZUGFeRD-PDF aus einem Formular, vor dem Download geprüft. Kein Konto, kein Upload.">
+  <meta property="og:url" content="https://example.invalid/einvoice-preflight/xrechnung-erstellen.html">
+  <meta property="og:locale" content="de_DE">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XRechnung erstellen","inLanguage":"de","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in a web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"featureList":"XRechnung 3.0 als UBL und CII, ZUGFeRD-/Factur-X-PDF (PDF/A-3), Rechnungen und Rechnungskorrekturen, mehrere Steuersätze, § 13b UStG, innergemeinschaftliche Lieferung, Kleinunternehmer § 19 UStG, Leitweg-ID, Prüfung vor dem Download, nur im Browser"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wie erstelle ich eine XRechnung kostenlos?","acceptedAnswer":{"@type":"Answer","text":"Füllen Sie das Formular auf dieser Seite aus, wählen Sie XRechnung UBL, XRechnung CII oder ZUGFeRD-PDF und klicken Sie auf „E-Rechnung erstellen“. Summen und Steueraufschlüsselung werden berechnet, die Datei wird vor dem Download geprüft. Alles läuft in Ihrem Browser; es gibt kein Konto, und nichts wird hochgeladen."}},{"@type":"Question","name":"Welche Angaben braucht eine XRechnung?","acceptedAnswer":{"@type":"Answer","text":"Neben den Pflichtangaben nach § 14 UStG verlangt die XRechnung eine Käuferreferenz (BT-10, bei Behörden die Leitweg-ID), einen Ansprechpartner des Verkäufers mit Name, Telefon und E-Mail, Straße und Postleitzahl des Verkäufers, die elektronischen Adressen von Verkäufer und Käufer (BT-34, BT-49), Zahlungsangaben und das Liefer- oder Leistungsdatum. Gibt die Rechnung eine Lieferanschrift an, braucht sie auch deren Ort und Postleitzahl."}},{"@type":"Question","name":"XRechnung oder ZUGFeRD: was soll ich erstellen?","acceptedAnswer":{"@type":"Answer","text":"Beide sind E-Rechnungen im Sinne von § 14 UStG, solange sie der Norm EN 16931 folgen; bei ZUGFeRD heißt das ab Profil EN 16931 (Comfort), MINIMUM und BASIC WL reichen nicht. Behörden verlangen in der Regel die XRechnung. Geschäftskunden, die eine lesbare Seite wollen, bekommen mit der ZUGFeRD-PDF beides: die Seite zum Ansehen und die XML-Daten im Anhang."}},{"@type":"Question","name":"Ab wann muss ich E-Rechnungen ausstellen?","acceptedAnswer":{"@type":"Answer","text":"Empfangen können müssen alle Unternehmen seit dem 1. Januar 2025. Ausstellen müssen inländische B2B-Rechnungen ab dem 1. Januar 2027 Unternehmen mit mehr als 800.000 Euro Vorjahresumsatz, ab dem 1. Januar 2028 alle. Für Kleinbetragsrechnungen bis 250 Euro und für Kleinunternehmer gelten Ausnahmen."}},{"@type":"Question","name":"Wie verschicke ich die XRechnung?","acceptedAnswer":{"@type":"Answer","text":"An Geschäftskunden genügt die E-Mail mit der Datei als Anhang. Behörden nehmen XRechnungen über ihre Eingangsplattform (beim Bund ZRE oder OZG-RE) oder über Peppol an; die Leitweg-ID nennt der Auftraggeber. Dieses Werkzeug erstellt die Datei, es verschickt sie nicht."}}]}</script>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #15202b; background: #eef2f6; }
+    body { max-width: 1080px; margin: 0 auto; padding: 32px 18px 64px; }
+    h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 12px; }
+    p { line-height: 1.5; }
+    a { color: #0b5f8a; overflow-wrap: anywhere; }
+    .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: #0b5f8a; margin: 0 0 6px; }
+    .lede { font-size: 1.05rem; max-width: 70ch; color: #3d4f5f; }
+    section { background: #fff; border: 1px solid #d3dbe4; border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 24px #15202b10; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    label { display: block; font-size: .82rem; font-weight: 600; color: #3d4f5f; }
+    input, select, textarea { width: 100%; box-sizing: border-box; margin-top: 3px; font: inherit; font-size: .95rem; padding: 8px; border: 1px solid #9aabbb; border-radius: 6px; background: #fff; }
+    .lines { width: 100%; border-collapse: collapse; }
+    .lines-scroll, .table-wrap { overflow-x: auto; max-width: 100%; }
+    .lines td { padding: 3px; vertical-align: top; }
+    .lines th { font-size: .75rem; text-align: left; color: #52606d; }
+    .lines .hr, #lines td:nth-child(8), #lines td:nth-child(9), #adjustments td:nth-child(7) { display: none; }
+    table.data { width: 100%; border-collapse: collapse; font-size: .92rem; margin: .6rem 0; }
+    table.data th, table.data td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #d3dbe4; vertical-align: top; }
+    table.data th { font-size: .78rem; color: #3d4f5f; }
+    button { background: #0b5f8a; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+    button.secondary { background: #e8eef4; color: #15202b; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: end; }
+    .actions label { min-width: 16rem; flex: 1 1 16rem; }
+    .totals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .metric { min-width: 7rem; background: #eef3f7; border-radius: 8px; padding: .6rem; }
+    .metric strong, .metric span { display: block; }
+    .metric span { color: #52606d; font-size: .8rem; }
+    .err { color: #a61b1b; } .warn { color: #8a5a00; } .ok { color: #116329; font-weight: 700; }
+    .muted, .fine { font-size: .88rem; color: #3d4f5f; }
+    ul.msgs { padding-left: 1.1rem; margin: .4rem 0; }
+    pre { background: #0f1b26; color: #d7e3ee; padding: 12px; border-radius: 8px; overflow: auto; max-height: 360px; font-size: 12px; }
+    .cta { display: inline-block; background: #0b5f8a; color: #fff; padding: .6rem 1rem; border-radius: 10px; text-decoration: none; font-weight: 600; margin: .2rem .4rem .2rem 0; }
+    .cta.alt { background: #fff; color: #0b5f8a; border: 1px solid #0b5f8a; }
+    footer { margin-top: 28px; font-size: .84rem; color: #3d4f5f; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-anzeigen.html">XRechnung anzeigen</a> · <a href="create.html" hreflang="en" lang="en">English</a></p>
+  <h1>XRechnung erstellen, kostenlos und ohne Konto</h1>
+  <p class="lede">Ab 2027 müssen größere Unternehmen ihren Geschäftskunden E-Rechnungen schicken, ab 2028 alle; Behörden verlangen die XRechnung schon heute. Füllen Sie das Formular aus und laden Sie eine XRechnung 3.0 als XML (UBL oder CII) oder als ZUGFeRD-PDF herunter: eine druckbare Seite mit den XML-Daten im Anhang. Summen und Steueraufschlüsselung werden berechnet, die Datei wird vor dem Download geprüft. <strong>Nichts wird hochgeladen</strong>; alles läuft in Ihrem Browser.</p>
+  <p><a class="cta" href="#formular">Zum Formular</a> <a class="cta alt" href="#gemessen">Gemessen: sechs Rechnungen, offizielle Regeln</a></p>
+
+  <section id="formular">
+    <h2>Rechnung</h2>
+    <div class="actions" style="margin:0 0 14px">
+      <label>Mit einem Beispiel beginnen <select id="exampleCase">
+        <option value="regel">Rechnung mit 19 % und 7 % USt</option>
+        <option value="behoerde">Rechnung an eine Behörde (Leitweg-ID)</option>
+        <option value="kleinunternehmer">Kleinunternehmer (§ 19 UStG)</option>
+        <option value="bauleistung">Bauleistung, Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)</option>
+        <option value="eu">Innergemeinschaftliche Lieferung nach Österreich</option>
+        <option value="gutschrift">Rechnungskorrektur (Gutschrift im Sinne einer Stornorechnung)</option>
+      </select></label>
+      <button type="button" class="secondary" id="example">Beispiel laden</button>
+    </div>
+    <div class="grid">
+      <label>Format <select id="format"><option value="ubl">XRechnung als XML (UBL 2.1)</option><option value="cii">XRechnung als XML (UN/CEFACT CII)</option><option value="facturx">ZUGFeRD-PDF (PDF/A-3, CII im Anhang)</option></select></label>
+      <label>Regelwerk <select id="profile"><option value="xrechnung">XRechnung 3.0</option><option value="en16931">EN 16931 (ZUGFeRD-Profil EN 16931, ohne XRechnung-Zusatzregeln)</option><option value="peppol">Peppol BIS Billing 3.0</option></select></label>
+      <label>Art <select id="document_type"><option value="invoice">Rechnung</option><option value="credit_note">Rechnungskorrektur (Gutschrift)</option></select></label>
+      <label>Rechnungsnummer <input id="number" value="RE-2026-001"></label>
+      <label>Rechnungsdatum <input id="issue_date" type="date"></label>
+      <label>Fällig am <input id="due_date" type="date"></label>
+      <label>Liefer-/Leistungsdatum <input id="delivery_date" type="date"></label>
+      <label>Leistungszeitraum von <input id="period_start" type="date"></label>
+      <label>Leistungszeitraum bis <input id="period_end" type="date"></label>
+      <label>Währung <input id="currency" value="EUR" maxlength="3"></label>
+      <label>Käuferreferenz (bei Behörden: Leitweg-ID) <input id="buyer_reference"></label>
+      <label>Bestellnummer des Kunden <input id="order_reference"></label>
+      <label>Ursprüngliche Rechnung (bei Korrektur) <input id="original_invoice"></label>
+      <label>Datum der ursprünglichen Rechnung <input id="original_invoice_date" type="date"></label>
+      <label>Lieferland (ISO; bei K das Land des Käufers) <input id="delivery_country" maxlength="2"></label>
+      <label>Bereits gezahlt (Anzahlung) <input id="prepaid" type="number" step="0.01" min="0" value="0"></label>
+      <label>Zahlungsbedingungen <input id="terms" value="Zahlbar innerhalb von 30 Tagen ohne Abzug"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Verkäufer (Sie)</h2>
+    <div class="grid" id="seller">
+      <label>Name <input data-k="name"></label><label>Straße und Hausnummer <input data-k="street"></label>
+      <label>PLZ <input data-k="postal_code"></label><label>Ort <input data-k="city"></label>
+      <label>Land (ISO) <input data-k="country" maxlength="2" value="DE"></label>
+      <label>USt-IdNr. <input data-k="vat_id" placeholder="DE123456789"></label>
+      <label>Steuernummer (ohne USt-IdNr.) <input data-k="tax_number" placeholder="12/345/67890"></label>
+      <label>Verkäuferkennung: Registernummer oder Lieferantennummer (ohne USt-IdNr. nötig) <input data-k="company_id" placeholder="HRB 12345"></label>
+      <label>Schema der elektronischen Adresse <input data-k="endpoint_scheme" value="EM"></label>
+      <label>Elektronische Adresse (EM: Ihre Rechnungs-E-Mail) <input data-k="endpoint_id"></label>
+      <label>Ansprechpartner <input data-k="contact_name"></label><label>Telefon <input data-k="contact_phone"></label>
+      <label>E-Mail <input data-k="contact_email" type="email"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Käufer</h2>
+    <div class="grid" id="buyer">
+      <label>Name <input data-k="name"></label><label>Straße und Hausnummer <input data-k="street"></label>
+      <label>PLZ <input data-k="postal_code"></label><label>Ort <input data-k="city"></label>
+      <label>Land (ISO) <input data-k="country" maxlength="2" value="DE"></label>
+      <label>USt-IdNr. (bei § 13b und EU-Lieferung nötig) <input data-k="vat_id"></label>
+      <label>Schema der elektronischen Adresse (Behörde: 0204) <input data-k="endpoint_scheme" value="EM"></label>
+      <label>Elektronische Adresse (E-Mail für Eingangsrechnungen oder Leitweg-ID) <input data-k="endpoint_id"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Zahlung</h2>
+    <div class="grid" id="payment">
+      <label>IBAN <input data-k="iban"></label><label>BIC (optional) <input data-k="bic"></label>
+      <label>Kontoinhaber <input data-k="account_name"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Positionen</h2>
+    <div class="lines-scroll"><table class="lines"><thead><tr><th>Bezeichnung</th><th>Menge</th><th>Einheit</th><th>Einzelpreis (netto)</th><th>USt %</th><th>Kategorie</th><th>Befreiungsgrund</th><th class="hr">KPD</th><th class="hr">HR</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+    <div class="actions"><button type="button" class="secondary" id="addLine">+ Position</button></div>
+    <h3 style="font-size:1rem;margin:1rem 0 .3rem">Ab- und Zuschläge auf die ganze Rechnung</h3>
+    <div class="lines-scroll"><table class="lines"><thead><tr><th>Art</th><th>Grund</th><th>Betrag (netto)</th><th>USt %</th><th>Kategorie</th><th>Befreiungsgrund</th><th class="hr">HR</th><th></th></tr></thead><tbody id="adjustments"></tbody></table></div>
+    <div class="actions"><button type="button" class="secondary" id="addAdjustment">+ Ab- oder Zuschlag</button></div>
+    <p class="muted">Ein Rabatt auf die ganze Rechnung ist ein <b>Abschlag</b>, Versand oder Verpackung ein <b>Zuschlag</b>; beide zählen in der Zeile ihres Steuersatzes. 0 % braucht eine Kategorie: <b>E</b> steuerbefreit (auch Kleinunternehmer, § 19 UStG), <b>AE</b> Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG), <b>K</b> innergemeinschaftliche Lieferung, <b>G</b> Ausfuhr, <b>Z</b> Nullsatz, <b>O</b> nicht steuerbar. Alle außer Z brauchen einen Befreiungsgrund. Die Spalten KPD und HR gelten nur für Kroatien; lassen Sie sie leer.</p>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <section>
+    <div class="actions" style="margin-top:0">
+      <button type="button" id="generate">E-Rechnung erstellen</button>
+      <button type="button" class="secondary" id="download" disabled>XML herunterladen</button>
+    </div>
+    <div id="result" aria-live="polite"></div>
+    <pre id="xml" data-phone-scroll-ok hidden></pre>
+  </section>
+
+  <section id="gemessen">
+    <h2>Gemessen: sechs typische Rechnungen, drei Formate, die offiziellen Regeln</h2>
+    <p>Jedes der sechs Beispiele oben wurde mit diesem Formular als XRechnung UBL, XRechnung CII und ZUGFeRD-PDF (XRechnung-Profil) geschrieben und mit den veröffentlichten Regeln geprüft: dem Schematron der EN 16931 (CEN, validation-1.3.17) und dem XRechnung-Schematron der KoSIT (v2.6.0, für XRechnung 3.0). Stand 29. November 2026, gemessen mit <code>xrechnung-erstellen-bench.mjs</code>.</p>
+    <div class="table-wrap"><table class="data" id="bench">
+      <thead><tr><th scope="col">Fall</th><th scope="col">XRechnung UBL</th><th scope="col">XRechnung CII</th><th scope="col">ZUGFeRD-PDF</th></tr></thead>
+      <tbody>
+        <tr data-key="regel"><td>Rechnung mit 19 % und 7 % USt</td><td>ohne Befund</td><td>ohne Befund</td><td>ohne Befund</td></tr>
+        <tr data-key="behoerde"><td>Rechnung an eine Behörde (Leitweg-ID)</td><td>ohne Befund</td><td>ohne Befund</td><td>ohne Befund</td></tr>
+        <tr data-key="kleinunternehmer"><td>Kleinunternehmer (§ 19 UStG)</td><td>ohne Befund</td><td>ohne Befund</td><td>ohne Befund</td></tr>
+        <tr data-key="bauleistung"><td>Bauleistung, Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG)</td><td>ohne Befund</td><td>ohne Befund</td><td>ohne Befund</td></tr>
+        <tr data-key="eu"><td>Innergemeinschaftliche Lieferung nach Österreich</td><td>ohne Befund</td><td>ohne Befund</td><td>ohne Befund</td></tr>
+        <tr data-key="gutschrift"><td>Rechnungskorrektur (Gutschrift im Sinne einer Stornorechnung)</td><td>ohne Befund</td><td>ohne Befund</td><td>ohne Befund</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Was die Messung gefunden hat:</strong> Im ersten Lauf fielen alle drei Dateien der innergemeinschaftlichen Lieferung durch, mit BR-DE-10 und BR-DE-11 („Deliver to city“ und „Deliver to post code“ müssen übermittelt werden). Die EN 16931 verlangt bei Kategorie K das Lieferland (BR-IC-12), und der Ersteller schrieb eine Lieferanschrift, die nur aus dem Land bestand. Die XRechnung verlangt in jeder Lieferanschrift auch Ort und Postleitzahl. Unser eigener, eingebauter Prüfer meldete nichts; nur das offizielle Schematron fand es. Seit dem 29. November 2026 übernimmt der Ersteller die Anschrift des Käufers, wenn in dessen Land geliefert wird, und warnt sonst.</p>
+    <p>Die XML-Dateien sind 4,5 bis 7,6 kB groß, die PDFs 44 bis 48 kB. Die Messung prüft die Geschäftsregeln (Schematron), nicht das XML-Schema (XSD), und sie sagt nichts darüber, ob die gewählte Steuerbehandlung für Ihren Umsatz stimmt. Ob § 13b oder § 19 UStG auf eine echte Rechnung zutrifft, klären Sie mit Ihrer Steuerberatung.</p>
+  </section>
+
+  <section>
+    <h2>Was eine XRechnung zusätzlich verlangt</h2>
+    <p>Die Pflichtangaben einer Rechnung nach § 14 Abs. 4 UStG gelten auch für die E-Rechnung. Die XRechnung (der deutsche Standard der KoSIT auf Basis der EN 16931) verlangt außerdem Angaben, die auf einer Papierrechnung oft fehlen. Das Formular warnt, wenn eine davon fehlt:</p>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th scope="col">Angabe</th><th scope="col">Feld</th><th scope="col">Regel</th></tr></thead>
+      <tbody>
+        <tr><td>Käuferreferenz: bei Behörden die <a href="leitweg-id-pruefen.html">Leitweg-ID</a>, sonst die Referenz, die Ihr Kunde vorgibt</td><td>BT-10</td><td>BR-DE-15</td></tr>
+        <tr><td>Ansprechpartner des Verkäufers mit Name, Telefon und E-Mail</td><td>BG-6</td><td>BR-DE-2, -5, -6, -7</td></tr>
+        <tr><td>Ort und Postleitzahl des Verkäufers</td><td>BT-37, BT-38</td><td>BR-DE-3, -4</td></tr>
+        <tr id="e-adresse"><td>Elektronische Adresse von Verkäufer und Käufer (z. B. E-Mail mit Schema EM)</td><td>BT-34, BT-49</td><td>verlangt die Spezifikation XRechnung 3.0; das Schematron v2.6.0 meldet das Fehlen nicht (gemessen), der Empfänger kann die Datei trotzdem ablehnen</td></tr>
+        <tr><td>Zahlungsangaben, bei Überweisung die IBAN</td><td>BG-16</td><td>BR-DE-1</td></tr>
+        <tr><td>Liefer- oder Leistungsdatum oder Leistungszeitraum</td><td>BT-72, BG-14</td><td>BR-DE-TMP-32</td></tr>
+        <tr><td>Bei einer Lieferanschrift: deren Ort und Postleitzahl</td><td>BT-77, BT-78</td><td>BR-DE-10, -11</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fine">Was jede BR-DE-Regel bedeutet und wie man sie behebt, steht in den <a href="rules/de/">Erklärungen der Fehlermeldungen</a>.</p>
+  </section>
+
+  <section>
+    <h2>Was dieses Werkzeug nicht tut</h2>
+    <p>Es erstellt die Datei und prüft sie; es <strong>verschickt</strong> sie nicht, <strong>archiviert</strong> sie nicht und signiert nichts. Bewahren Sie die XML oder PDF so auf, wie Sie sie verschickt haben: Für die Aufbewahrung zählt bei der E-Rechnung die strukturierte Datei, nicht ein Ausdruck. Es schlägt keine Leitweg-ID und keine Peppol-ID nach. Die Prüfung vor dem Download ist eine Form- und Rechenprüfung; für die vollständige Prüfung mit dem offiziellen Schematron öffnen Sie die fertige Datei im <a href="./?profil=xrechnung#drop" hreflang="en">Prüfer mit den XRechnung-Regeln</a>.</p>
+    <p>Sie haben eine XRechnung bekommen und wollen sie lesen? <a href="xrechnung-anzeigen.html">XRechnung anzeigen</a>. Nicht sicher, welches Format? <a href="xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD?</a> Als Kleinunternehmer? <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>.</p>
+  </section>
+
+  <section>
+    <h2>Für Steuerberater und Rechnungsteams</h2>
+    <p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und viele Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+  </section>
+
+  <section id="faq">
+    <h2>Häufige Fragen</h2>
+    <h3>Wie erstelle ich eine XRechnung kostenlos?</h3>
+    <p>Füllen Sie das Formular auf dieser Seite aus, wählen Sie XRechnung UBL, XRechnung CII oder ZUGFeRD-PDF und klicken Sie auf „E-Rechnung erstellen“. Summen und Steueraufschlüsselung werden berechnet, die Datei wird vor dem Download geprüft. Alles läuft in Ihrem Browser; es gibt kein Konto, und nichts wird hochgeladen.</p>
+    <h3>Welche Angaben braucht eine XRechnung?</h3>
+    <p>Neben den Pflichtangaben nach § 14 UStG verlangt die XRechnung eine Käuferreferenz (BT-10, bei Behörden die Leitweg-ID), einen Ansprechpartner des Verkäufers mit Name, Telefon und E-Mail, Straße und Postleitzahl des Verkäufers, die elektronischen Adressen von Verkäufer und Käufer (BT-34, BT-49), Zahlungsangaben und das Liefer- oder Leistungsdatum. Gibt die Rechnung eine Lieferanschrift an, braucht sie auch deren Ort und Postleitzahl.</p>
+    <h3>XRechnung oder ZUGFeRD: was soll ich erstellen?</h3>
+    <p>Beide sind E-Rechnungen im Sinne von § 14 UStG, solange sie der Norm EN 16931 folgen; bei ZUGFeRD heißt das ab Profil EN 16931 (Comfort), MINIMUM und BASIC WL reichen nicht. Behörden verlangen in der Regel die XRechnung. Geschäftskunden, die eine lesbare Seite wollen, bekommen mit der ZUGFeRD-PDF beides: die Seite zum Ansehen und die XML-Daten im Anhang.</p>
+    <h3>Ab wann muss ich E-Rechnungen ausstellen?</h3>
+    <p>Empfangen können müssen alle Unternehmen seit dem 1. Januar 2025. Ausstellen müssen inländische B2B-Rechnungen ab dem 1. Januar 2027 Unternehmen mit mehr als 800.000 Euro Vorjahresumsatz, ab dem 1. Januar 2028 alle. Für Kleinbetragsrechnungen bis 250 Euro und für Kleinunternehmer gelten Ausnahmen.</p>
+    <h3>Wie verschicke ich die XRechnung?</h3>
+    <p>An Geschäftskunden genügt die E-Mail mit der Datei als Anhang. Behörden nehmen XRechnungen über ihre Eingangsplattform (beim Bund ZRE oder OZG-RE) oder über Peppol an; die Leitweg-ID nennt der Auftraggeber. Dieses Werkzeug erstellt die Datei, es verschickt sie nicht.</p>
+  </section>
+</main>
+<footer>
+  <p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice), kein zertifiziertes Rechnungssystem und keine Archivierung. <strong>Prüfen Sie das Ergebnis selbst und mit dem Prüfer Ihres Empfängers, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+  <p><strong>Nichts verlässt Ihren Browser.</strong> Rechnungsdaten werden nie hochgeladen (never uploaded); es gibt keine Konten, Cookies oder Analysedienste. Optionale anonyme Zähler auf Ihrem Gerät speichern nur den Ereignisnamen und den Tag. <label style="display:inline"><input id="usageOptOut" type="checkbox" style="width:auto"> Nicht speichern</label></p>
+  <p>Kostenlos und quelloffen (FSL-1.1-MIT). <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+
+<script type="module">
+  import { initCreator } from "./create-form.mjs";
+  import { DE_EXAMPLES } from "./create-examples-de.mjs";
+  import { messageDe, pathDe } from "./create-messages-de.mjs";
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  initCreator({
+    locale: "de",
+    units: [["C62", "Stück"], ["HUR", "Stunde"], ["DAY", "Tag"], ["MON", "Monat"], ["KGM", "kg"], ["SET", "Satz"]],
+    line: { description: "Bezeichnung", quantity: "Menge", unit: "Einheit", unitPrice: "Einzelpreis (netto)", vatPercent: "USt-Satz", vatCategory: "Steuerkategorie", reason: "Befreiungsgrund", reasonPlaceholder: "bei 0 % (außer Z)", kpd: "KPD (nur Kroatien)", hrLabel: "HR-Kennzeichen (nur Kroatien)", remove: "Position entfernen" },
+    adjustment: { type: "Abschlag oder Zuschlag", charge: "Zuschlag", allowance: "Abschlag", reason: "Grund", reasonPlaceholder: "Versand", amount: "Betrag (netto)", remove: "Ab- oder Zuschlag entfernen" },
+    none: "keins", auto: "auto",
+    totals: { net: "Summe Positionen", allowances: "Abschläge", charges: "Zuschläge", tax: "USt", gross: "Brutto", due: "Zahlbetrag" },
+    loadFailed: "Der PDF-Ersteller und die Prüfung wurden nicht geladen. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    facturxProfile: "<b>Die ZUGFeRD-PDF gibt es mit den Regelwerken XRechnung und EN 16931.</b> Peppol BIS wird als XML über das Peppol-Netz verschickt, nicht als PDF: wählen Sie UBL oder CII.",
+    pdfFailed: (m) => `Die PDF konnte nicht erstellt werden: ${esc(m)}`,
+    notCreated: "Noch nicht erstellt. Bitte zuerst beheben:",
+    created: "E-Rechnung erstellt.",
+    profileExpects: "Das gewählte Regelwerk verlangt außerdem:",
+    preflightFound: (n) => `Die Prüfung hat ${n} Befund(e) in der erstellten Datei (Meldungen auf Englisch, Erklärungen unter „Fehlermeldungen erklärt“):`,
+    preflightNone: "Prüfung: ohne Befund.",
+    pdfNote: (file) => `Die PDF ist PDF/A-3b mit der CII-XML als Anhang ${esc(file)}; die XML steht unten. Die gedruckte Seite zeigt dieselben Daten.`,
+    caveat: "Die Prüfung vor dem Download ist eine Form- und Rechenprüfung, keine vollständige Schema- oder Schematron-Validierung. Prüfen Sie die Datei vor dem Versand im Prüfer mit den XRechnung-Regeln oder im Validator Ihres Empfängers (z. B. dem KoSIT-Validator).",
+    downloadPdf: "PDF herunterladen", downloadXml: "XML herunterladen",
+    message: messageDe,
+    path: pathDe,
+  }, DE_EXAMPLES);
+</script>
+</body>
+</html>

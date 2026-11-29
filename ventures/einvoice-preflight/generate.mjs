@@ -406,7 +406,7 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   // The deliver-to address (BT-70, BT-75 to BT-80). France made it a mandatory mention from
   // 1 September 2026 when the goods go somewhere other than the billing address (DGFiP FAQ 3.4).
   const da = d.delivery_address && typeof d.delivery_address === "object" ? d.delivery_address : null;
-  const deliveryAddress = da ? {
+  let deliveryAddress = da ? {
     name: text(da.name), street: text(da.street), street2: text(da.street2),
     city: text(da.city), postal_code: text(da.postal_code), country: text(da.country).toUpperCase(),
   } : null;
@@ -416,6 +416,17 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   }
   const deliveryCountry = text(d.delivery_country).toUpperCase() || (deliveryAddress && deliveryAddress.country) || (hasK ? buyer.country : "");
   if (deliveryCountry && !/^[A-Z]{2}$/.test(deliveryCountry)) err("delivery_country", "Deliver-to country must be a 2-letter ISO code (BT-80).");
+  // XRechnung: a deliver-to address (BG-15) needs its city and post code (BR-DE-10, BR-DE-11, fatal in
+  // KoSIT's Schematron). Before 2026-11-29 an intra-community supply (K) was written with the country
+  // alone and every such XRechnung failed both rules (xrechnung-erstellen-bench.mjs). When the goods go
+  // to the buyer's country and no other address is given, the buyer's address is the deliver-to address.
+  if (profile === "xrechnung" && deliveryCountry && !(deliveryAddress && deliveryAddress.city && deliveryAddress.postal_code)) {
+    if (!deliveryAddress && deliveryCountry === buyer.country && buyer.city && buyer.postal_code) {
+      deliveryAddress = { name: "", street: buyer.street, street2: "", city: buyer.city, postal_code: buyer.postal_code, country: deliveryCountry };
+    } else {
+      warn("delivery_address", "XRechnung requires the deliver-to city (BT-77) and post code (BT-78) whenever a deliver-to address or country is given (BR-DE-10, BR-DE-11): add them in delivery_address, or give the buyer's city and post code when the goods go to the buyer.");
+    }
+  }
   if (deliveryAddress && text(d.delivery_country) && deliveryAddress.country && text(d.delivery_country).toUpperCase() !== deliveryAddress.country) {
     err("delivery_country", "delivery_country and delivery_address.country differ: give the country once, in delivery_address.");
   }

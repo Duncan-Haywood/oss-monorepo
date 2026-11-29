@@ -191,3 +191,23 @@ test("a malformed delivery date is refused", () => {
   assert.equal(out.ok, false);
   assert.ok(out.errors.some((e) => e.path === "delivery_date"));
 });
+
+// 2026-11-29 (xrechnung-erstellen-bench.mjs in the free edition): an intra-community supply (K) was
+// written with a deliver-to address holding only the country, which KoSIT's BR-DE-10 and BR-DE-11
+// (fatal) reject. XRechnung now takes the buyer's address when the goods go to the buyer's country.
+test("XRechnung intra-community supply: the deliver-to address carries the buyer's city and post code", () => {
+  const d = {
+    number: "1", issue_date: "2026-11-02", delivery_date: "2026-11-02", buyer_reference: "AT-PO-1",
+    seller: { name: "S", street: "a", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976", contact: { name: "a", phone: "+49 30 1", email: "a@b.example" }, endpoint: { scheme: "EM", id: "a@b.example" } },
+    buyer: { name: "K", street: "Ringstraße 5", postal_code: "1010", city: "Wien", country: "AT", vat_id: "ATU13585627", endpoint: { scheme: "EM", id: "k@b.example" } },
+    payment: { iban: "DE02120300000000202051" },
+    lines: [{ description: "x", quantity: 1, unit_price: 10, tax_percent: 0, tax_category: "K", tax_reason: "Steuerfreie innergemeinschaftliche Lieferung" }],
+  };
+  const ubl = generateInvoice(d, { format: "ubl", profile: "xrechnung" });
+  assert.ok(ubl.ok);
+  assert.match(ubl.xml, /<cac:Address><cbc:StreetName>Ringstraße 5<\/cbc:StreetName><cbc:CityName>Wien<\/cbc:CityName><cbc:PostalZone>1010<\/cbc:PostalZone><cac:Country>/);
+  const cii = generateInvoice(d, { format: "cii", profile: "xrechnung" });
+  assert.match(cii.xml, /<ram:PostalTradeAddress><ram:PostcodeCode>1010<\/ram:PostcodeCode><ram:LineOne>Ringstraße 5<\/ram:LineOne><ram:CityName>Wien<\/ram:CityName><ram:CountryID>AT</);
+  const other = generateInvoice({ ...d, delivery_country: "IT" }, { format: "ubl", profile: "xrechnung" });
+  assert.ok(other.warnings.some((w) => /BR-DE-10/.test(w.message)));
+});
