@@ -21,6 +21,7 @@ import { AttachmentsPanel } from "../components/attachments";
 import { BillingCutoff } from "../components/billing-cutoff";
 import { ChangeOrderEmailDraft } from "../components/change-order-email";
 import { Closeout } from "../components/closeout";
+import { DailyReportBackup } from "../components/daily-report-backup";
 import { ErrorText } from "../components/error";
 import { GcBillingContact, GcContact } from "../components/gc-billing-contact";
 import { GcpaySov } from "../components/gcpay-sov";
@@ -865,6 +866,10 @@ export function ProjectPage() {
                         base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
                         scheduleDays={c.scheduleDays}
                         onScheduleSet={c.status === "pending" ? setData : undefined}
+                      />
+                      <DailyReportBackup
+                        projectBase={path("")}
+                        base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
                       />
                     </td>
                   </tr>

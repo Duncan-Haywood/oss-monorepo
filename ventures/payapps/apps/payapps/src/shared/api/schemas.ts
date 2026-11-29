@@ -611,6 +611,15 @@ export const delayBackupSchema = z
     to: isoDate.nullish(),
   })
   .strict();
+/** One daily report printed and kept with a change order as backup; `withFiles` adds the day's
+ * photos and files after it (the report's own packet), else the report alone. */
+export const dailyReportBackupSchema = z
+  .object({
+    reportId: z.string().min(1).max(64),
+    withFiles: z.boolean().default(true),
+  })
+  .strict();
+export type DailyReportBackupBody = z.infer<typeof dailyReportBackupSchema>;
 export type DelayLogQuery = z.infer<typeof delayLogQuerySchema>;
 export type DelayBackupBody = z.infer<typeof delayBackupSchema>;
 export type DailyReportInputBody = z.infer<typeof dailyReportSchema>;

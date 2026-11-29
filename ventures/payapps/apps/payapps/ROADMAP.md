@@ -3524,7 +3524,12 @@ nothing to copy. No customers yet. Paid plans are dark
   stamp read from the PDF; and the spec reader for UFGS SD lists and up to 400 pages, all done
   2026-11-26)
 - Daily reports, part 3b (part 3a, the "weekdays without a daily report" line in the weekly email, is
-  done 2026-11-27): a report picked as backup on a change order or RFI, if contractors ask; the
+  done 2026-11-27; a report picked as backup on a change order, done 2026-11-29,
+  daily-report-co-backup: "Daily report backup" in a change order's files prints the chosen report,
+  with its photos and files after it by default or alone, and keeps it as a pricing-backup file, so it
+  is in the request's backup list, the change order packet and its history; a copy as of then, like
+  the delay log; route `POST .../change-orders/:coId/daily-report-backup`, test
+  `test/worker/daily-report-co-backup.test.ts`): the same on an RFI, if contractors ask; the
   company's holidays left out of the missing days, if a holiday listed as missing turns out to annoy
 - T&M tickets, part 3 (part 2 is done 2026-11-26: the rate sheet, the weekly-email line, photos and
   files per ticket with the "PDF + photos" and "CO backup + photos" packets, and ticket rows in the

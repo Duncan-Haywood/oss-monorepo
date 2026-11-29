@@ -8,6 +8,7 @@ import {
   changeOrderScheduleSchema,
   changeOrderSchema,
   changeOrderSentSchema,
+  dailyReportBackupSchema,
   delayBackupSchema,
   flFirstFurnishedSchema,
   flNoticeDeliveredSchema,
@@ -65,6 +66,7 @@ import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
 import { certifiedPayrollPdf } from "../../services/export/certified-payroll-pdf";
 import { changeOrderPdf } from "../../services/export/change-order-pdf";
+import { dailyReportFileName, dailyReportPdf } from "../../services/export/daily-report-export";
 import { delayLogFileName, delayLogPdf } from "../../services/export/delay-log-export";
 import { swornStatementPdf } from "../../services/export/sworn-statement-pdf";
 import { noticePdf } from "../../services/export/waiver-pdf";
@@ -90,6 +92,7 @@ import {
   setChangeOrderSchedule,
   setChangeOrderSubmitted,
 } from "../../services/payapps/change-orders";
+import { loadDailyReportDocument } from "../../services/payapps/daily-reports";
 import { loadChangeOrderRequest } from "../../services/payapps/documents";
 import {
   deleteFlNoticeSend,
@@ -125,7 +128,11 @@ import {
   renderProjectNotice,
   setCaFirstFurnished,
 } from "../../services/payapps/notices";
-import { buildChangeOrderPacket, packetResponse } from "../../services/payapps/packet";
+import {
+  buildChangeOrderPacket,
+  buildDailyReportPacket,
+  packetResponse,
+} from "../../services/payapps/packet";
 import {
   addSovLines,
   createProject,
@@ -1589,6 +1596,57 @@ routes.post(
         },
       ]);
     }
+    return c.json(added, 201);
+  },
+);
+
+// One daily report (with its photos and files, or alone) printed and kept with the change order as
+// backup: the day the extra work or the conditions were recorded, under the same file rules as an
+// upload. A copy as of now; editing the report later does not change what the GC was sent.
+routes.post(
+  "/:projectId/change-orders/:coId/daily-report-backup",
+  editor,
+  validate("json", dailyReportBackupSchema),
+  async (c) => {
+    const { orgId, projectId, coId } = coIds(c);
+    const p = await detail(c, projectId);
+    const co = findCo(p, coId);
+    if (!co) throw notFound("Change order");
+    const { reportId, withFiles } = c.req.valid("json");
+    // 404 when the report is not on this job of this company.
+    const doc = await loadDailyReportDocument(c.var.ctx, orgId, projectId, { reportId });
+    let bytes: Uint8Array;
+    let name: string;
+    if (withFiles) {
+      const packet = await buildDailyReportPacket(c.var.ctx, orgId, projectId, reportId);
+      bytes = new Uint8Array(packet.length);
+      let at = 0;
+      for (const chunk of packet.chunks) {
+        bytes.set(chunk, at);
+        at += chunk.length;
+      }
+      name = packet.included.length ? packet.fileName : dailyReportFileName(doc);
+      if (!packet.included.length) bytes = dailyReportPdf(doc);
+    } else {
+      bytes = dailyReportPdf(doc);
+      name = dailyReportFileName(doc);
+    }
+    const file = new File([bytes.slice().buffer], name, { type: "application/pdf" });
+    const added = await addChangeOrderAttachment(
+      c.var.ctx,
+      orgId,
+      projectId,
+      coId,
+      { file, category: "backup" },
+      c.var.tenant.userId,
+    );
+    await log(c, p, [
+      {
+        action: "change_order_file_added",
+        subjectId: coId,
+        data: { changeOrderNumber: co.number, fileName: added.fileName },
+      },
+    ]);
     return c.json(added, 201);
   },
 );
