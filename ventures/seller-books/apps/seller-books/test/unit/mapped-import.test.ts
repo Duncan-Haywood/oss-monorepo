@@ -316,3 +316,51 @@ describe("a fee statement like Discogs'", () => {
     ]);
   });
 });
+
+// The worked month on the site's /discogs-taxes page (seller-books-site/src/pages.mjs, DISCOGS_EXAMPLE) is
+// this fixture, invented in the same layout as DISCOGS_LIKE. It goes through the real import with the
+// suggested mapping, so the page's figures are what the importer books: the tax Discogs collected stays out
+// (no column of it is suggested), the cancelled order is skipped, and the fees land on their own lines.
+describe("the /discogs-taxes worked month", () => {
+  const text = readFileSync(
+    new URL("../fixtures/discogs-orders-like.csv", import.meta.url),
+    "utf8",
+  );
+  const s = suggestMapping(headerRow(text));
+  const r = parseMappedCsv(text, "discogs", {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  });
+
+  it("books three sales with no sales tax of the seller's, and skips the cancelled order", () => {
+    expect(
+      r.sales.map((x) => [x.externalId, x.itemCents, x.shippingChargedCents, x.salesTaxCents]),
+    ).toEqual([
+      ["D-201", 4500, 600, 0],
+      ["D-202", 8000, 800, 0],
+      ["D-204", 3000, 600, 0],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
+  });
+
+  it("files the Discogs fee and the PayPal fee, and the payout is the sale less them", () => {
+    expect(r.sales.map((x) => x.fees.map((f) => [f.kind, f.amountCents]))).toEqual([
+      [
+        ["marketplace_fee", 459],
+        ["payment_processing", 213],
+      ],
+      [
+        ["marketplace_fee", 880],
+        ["payment_processing", 362],
+      ],
+      [
+        ["marketplace_fee", 360],
+        ["payment_processing", 166],
+      ],
+    ]);
+    expect(r.sales.map((x) => x.netCents)).toEqual([4428, 7558, 3074]);
+  });
+});
