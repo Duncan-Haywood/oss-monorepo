@@ -97,7 +97,8 @@ test("no price claim, no validity claim, and the paid service is described as no
 });
 
 test("its buttons open the creator and the checker with the France profile; the creator has the fields", () => {
-  assert.match(html, /href="creer-facture-factur-x\.html"/);
+  assert.match(html, /href="creer-facture-electronique\.html"/); // the French creator, since 2026-11-29
+  assert.match(read("creer-facture-electronique.html"), /<option value="france">/);
   assert.match(html, /href="\.\/\?profil=france#drop"/);
   for (const page of ["create.html", "creer-facture-factur-x.html"]) {
     const create = read(page);

@@ -1,5 +1,5 @@
-// The e-invoice creator's form logic, shared by create.html (English) and xrechnung-erstellen.html
-// (German). Each page holds its own labelled form and passes its strings; the ids, the draft it
+// The e-invoice creator's form logic, shared by create.html (English), xrechnung-erstellen.html
+// (German) and creer-facture-electronique.html (French). Each page holds its own labelled form and passes its strings; the ids, the draft it
 // builds and the files it writes are the same. Until 2026-11-29 this was create.html's inline script.
 //
 // The Factur-X writer and the preflight (about 800 kB compressed together) load on first use: the form
@@ -238,6 +238,7 @@ export function initCreator(t = {}, examples = EN_EXAMPLES) {
     if (ex.format) $("format").value = ex.format;
     set("seller", ex.seller); set("buyer", ex.buyer); set("payment", ex.payment);
     for (const [id, v] of Object.entries(ex.fields || {})) if ($(id)) $(id).value = v;
+    if ($("vat_on_debits")) $("vat_on_debits").checked = Boolean(ex.vatOnDebits);
     if (ex.sameDeliveryDate) $("delivery_date").value = $("issue_date").value;
     if (ex.originalDateFromIssue) $("original_invoice_date").value = $("issue_date").value;
     if (ex.dueInDays && !$("due_date").value) $("due_date").value = new Date(Date.parse($("issue_date").value) + ex.dueInDays * 864e5).toISOString().slice(0, 10);

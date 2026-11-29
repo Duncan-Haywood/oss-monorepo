@@ -408,6 +408,18 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
         intakeNotes: notes,
       });
       log.info("inbound.rfq_follow_up", { rfqId: parent, added: r.added.length });
+      // Members who asked hear that the file arrived, as for a new RFQ; a redelivery stays quiet.
+      if (r.added.length > 0) {
+        await notifyRfqArrival(ctx, {
+          orgId,
+          rfqId: parent,
+          subject: email.subject,
+          fromAddress: sender,
+          filesStored: r.added.length,
+          notes: notes.length + r.full.length,
+          followUp: true,
+        });
+      }
       return {
         ok: true,
         rfqId: parent,

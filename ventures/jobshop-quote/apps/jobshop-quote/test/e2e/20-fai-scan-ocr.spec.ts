@@ -43,6 +43,8 @@ test("a scanned drawing's rows are read by OCR in the browser and ballooned on t
   const result = page.getByTestId("fai-ocr-result");
   await expect(result).toBeVisible({ timeout: 120_000 });
   await expect(result).toContainText("4.000 ±.005");
+  // Printed up the sheet: read by the second pass, on the sheet turned a quarter.
+  await expect(result).toContainText("2.200 ±.005");
   await expect(result).toContainText("Ø.201 +.003/-.000");
   await expect(result).toContainText("MATERIAL: 6061-T6 ALUMINUM");
   await expect(result).toContainText("unsure read");

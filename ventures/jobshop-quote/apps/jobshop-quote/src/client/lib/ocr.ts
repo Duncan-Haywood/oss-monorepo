@@ -7,7 +7,7 @@
 // engine and 2.9 MB of model (gzipped), the model kept in the browser's IndexedDB afterwards.
 // What the words become is pure and tested: shared/fai-ocr.ts.
 
-import { MAX_OCR_SHEETS, type OcrLine, type OcrPage, ocrScale } from "@shared/fai-ocr";
+import { MAX_OCR_SHEETS, type OcrLine, type OcrPage, ocrScale, turnedLines } from "@shared/fai-ocr";
 import { openDoc } from "../components/drawing-picker";
 
 /** Where vite.config.ts puts the engine's files in the built app. */
@@ -69,34 +69,53 @@ export async function readScan(
   for (let i = 0; i < n; i++) {
     progress?.(i + 1, n);
     const page = await doc.getPage(i + 1);
-    const base = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({ scale: ocrScale(base.width, base.height) });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
-    await page.render({ canvas, viewport }).promise;
-    await w.setParameters({ user_defined_dpi: String(Math.round(viewport.scale * 72)) });
-    const r = await w.recognize(canvas, {}, { blocks: true, text: false });
-    const lines: OcrLine[] = [];
-    for (const b of (r.data.blocks ?? []) as unknown as TesseractBlock[])
-      for (const p of b.paragraphs)
-        for (const l of p.lines)
-          lines.push({
-            words: l.words.map((wd) => ({
-              text: wd.text,
-              ...wd.bbox,
-              ...(wd.confidence === undefined ? {} : { confidence: wd.confidence }),
-            })),
-          });
-    // Canvas pixels are the viewport's, so pdf.js maps them back to the page's user space, the
-    // space the balloons are drawn in, whatever the page's rotation.
-    pages.push({
-      page: i,
-      lines,
-      toPdf: (x, y) => viewport.convertToPdfPoint(x, y) as [number, number],
-    });
-    canvas.width = 0;
-    canvas.height = 0;
+    // Upright, then turned a quarter clockwise so text running up the sheet (a vertical
+    // dimension) runs across and is read too; shared/fai-ocr.ts `turnedLines` keeps only what the
+    // upright read did not have.
+    const upright = await readSheet(w, page, i, page.rotate);
+    const turned = await readSheet(w, page, i, (page.rotate + 90) % 360);
+    pages.push(upright);
+    const extra = turnedLines(upright, turned);
+    if (extra.lines.length > 0) pages.push(extra);
   }
   return { pages, sheets: doc.numPages };
+}
+
+type PdfPage = Awaited<ReturnType<Awaited<ReturnType<typeof openDoc>>["getPage"]>>;
+
+/** One sheet rendered at `rotation` degrees (clockwise, absolute) and read. */
+async function readSheet(
+  w: TesseractWorker,
+  page: PdfPage,
+  index: number,
+  rotation: number,
+): Promise<OcrPage> {
+  const base = page.getViewport({ scale: 1, rotation });
+  const viewport = page.getViewport({ scale: ocrScale(base.width, base.height), rotation });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
+  await page.render({ canvas, viewport }).promise;
+  await w.setParameters({ user_defined_dpi: String(Math.round(viewport.scale * 72)) });
+  const r = await w.recognize(canvas, {}, { blocks: true, text: false });
+  const lines: OcrLine[] = [];
+  for (const b of (r.data.blocks ?? []) as unknown as TesseractBlock[])
+    for (const p of b.paragraphs)
+      for (const l of p.lines)
+        lines.push({
+          words: l.words.map((wd) => ({
+            text: wd.text,
+            ...wd.bbox,
+            ...(wd.confidence === undefined ? {} : { confidence: wd.confidence }),
+          })),
+        });
+  canvas.width = 0;
+  canvas.height = 0;
+  // Canvas pixels are the viewport's, so pdf.js maps them back to the page's user space, the
+  // space the balloons are drawn in, whatever the rotation the sheet was read at.
+  return {
+    page: index,
+    lines,
+    toPdf: (x, y) => viewport.convertToPdfPoint(x, y) as [number, number],
+  };
 }

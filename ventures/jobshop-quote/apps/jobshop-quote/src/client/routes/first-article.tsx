@@ -692,8 +692,9 @@ function ScanReader({
         Reads the printed text on this scan in your browser (the drawing is not sent anywhere) and
         lists the dimensions, tolerances, notes and material lines it finds, each with its balloon
         on its callout. OCR misreads small print, so check every row against the drawing; rows with
-        a character the reader was unsure of are marked. Dimensions drawn without text, and text
-        running up the sheet, still need adding by hand.
+        a character the reader was unsure of are marked. Each sheet is read twice, upright and
+        turned, so text running up the sheet is read too; dimensions drawn without text still need
+        adding by hand.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={run} disabled={busy} data-testid="fai-ocr-read">
