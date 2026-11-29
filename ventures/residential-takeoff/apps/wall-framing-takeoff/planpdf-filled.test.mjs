@@ -64,13 +64,13 @@ const K = 48 / 72; // grid inches per point
 const g = (x, y) => [Math.round(x * K), Math.round((792 - y) * K)];
 const BOX = { x0: 60 * K, y0: (792 - 600) * K, x1: 640 * K, y1: (792 - 150) * K };
 
-async function walls(opts) {
+async function walls(opts, find = { cased: false }) {
   const { pages, error } = await readPlanPdf(sheet(opts), inflate);
   assert.equal(error, null);
   const u = planUnderlay(pages[0]);
   assert.ok(u.ok);
   // no scale check on this small sheet: place it at the printed 1/4" = 1'-0" so the test reads grid inches
-  const r = findWalls(pages[0], { x: 0, y: 0, w: 1224 * K, h: 792 * K }, BOX);
+  const r = findWalls(pages[0], { x: 0, y: 0, w: 1224 * K, h: 792 * K }, BOX, find);
   assert.ok(r.ok, /** @type {any} */ (r).error);
   return /** @type {any} */ (r);
 }
@@ -110,7 +110,7 @@ test("the white mask behind a dimension's text is not a wall; with no text on it
 test("the partition's door gap with its swing drawn joins the two filled pieces into one wall with a 36 in door", async () => {
   const plain = await walls();
   const r = await walls({ swing: true });
-  assert.equal(plain.openings.length, 0, "no swing, no door: the pieces stay apart");
+  assert.equal(plain.openings.length, 0, "no swing, and empty gaps left alone: the pieces stay apart");
   assert.equal(r.walls.length, plain.walls.length - 1);
   assert.equal(r.openings.length, 1, JSON.stringify(r.openings));
   const o = r.openings[0], w = r.walls[o.wall];
@@ -122,4 +122,16 @@ test("the partition's door gap with its swing drawn joins the two filled pieces 
   const doorLo = w.a.y < w.b.y ? w.a.y + o.offset : w.a.y - o.offset - o.width;
   assert.ok(doorLo > lo && doorLo + o.width < hi, JSON.stringify({ w, o }));
   assert.ok(Math.abs(doorLo + o.width - (792 - LOWER[1]) * K) < 0.1, "the door runs to the hinge jamb, the lower piece's end (grid y runs down the sheet)");
+});
+
+test("by default the same gap with no swing comes in as a cased opening on one wall, marked to confirm", async () => {
+  const plain = await walls(undefined, {});
+  const swung = await walls({ swing: true }, {});
+  assert.equal(plain.walls.length, swung.walls.length, "one partition either way");
+  assert.equal(plain.openings.length, 1, JSON.stringify(plain.openings));
+  const [c] = plain.openings, [d] = swung.openings;
+  assert.equal(c.kind, "door");
+  assert.equal(c.cased, true);
+  assert.equal(d.cased, undefined, "a gap with its swing drawn is a door, nothing to confirm");
+  assert.deepEqual([c.wall, c.offset, c.width], [d.wall, d.offset, d.width], "the cased opening is where the door would be");
 });

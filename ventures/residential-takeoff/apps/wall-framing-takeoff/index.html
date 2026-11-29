@@ -123,7 +123,7 @@
     <div class="grid">
       <div><label for="skImg">Trace over a picture or a plan PDF (optional; stays on your device)</label><input id="skImg" type="file" accept="image/*,application/pdf,.pdf"><span id="skPdfPageWrap" hidden> <label for="skPdfPage">Sheet</label><select id="skPdfPage"></select></span></div>
       <div><label for="skPdfSnap"><input id="skPdfSnap" type="checkbox" checked> Snap wall clicks to a plan PDF's line ends</label></div>
-      <div><button type="button" class="secondary" id="skFindWalls" disabled>Find walls: click two corners of a box round the floor plan</button></div>
+      <div><button type="button" class="secondary" id="skFindWalls" disabled>Find walls: click two corners of a box round the floor plan</button> <label for="skCased"><input id="skCased" type="checkbox" checked> Join an empty gap in a wall as a cased opening</label></div>
       <div><label for="skScaleLen">Real distance between two points on it</label><input id="skScaleLen" placeholder="e.g. 24 ft"></div>
       <div><button type="button" class="secondary" id="skScale" disabled>Set scale: click the two points</button> <button type="button" class="secondary" id="skMovePic" disabled>Move picture: click a spot, then where it goes</button> <button type="button" class="secondary" id="skLevel" disabled>Straighten picture: click two points that should be level</button> <button type="button" class="secondary" id="skPlumb" disabled>…or plumb (straight up and down)</button> <button type="button" class="secondary" id="skImgOff" disabled>Remove picture</button></div>
       <div><label for="skImgOpacity">Picture strength</label><input id="skImgOpacity" type="range" min="10" max="100" value="45"></div>
@@ -2091,20 +2091,21 @@
           const [p1, p2] = boxPts;
           boxPts = null; hover = null;
           const { findWalls } = await import("./planpdf.mjs");
-          const r = findWalls(pdfPage, trace, { x0: p1.x, y0: p1.y, x1: p2.x, y1: p2.y });
+          const r = findWalls(pdfPage, trace, { x0: p1.x, y0: p1.y, x1: p2.x, y1: p2.y }, { cased: $("#skCased").checked });
           if (!r.ok) { draw(); $("#skInfo").textContent = r.error; return; }
           snap();
-          let added = 0, doors = 0, windows = 0;
+          let added = 0, doors = 0, windows = 0, cased = 0;
           const ids = r.walls.map((w) => { const nw = addWall(sk, w.a, w.b); if (nw) added++; return nw ? nw.id : null; });
           for (const o of r.openings || []) {
             if (ids[o.wall] == null || !addOpening(sk, ids[o.wall], o.kind, o.offset + o.width / 2, o.width).ok) continue;
-            if (o.kind === "door") doors++; else windows++;
+            if (o.cased) cased++; else if (o.kind === "door") doors++; else windows++;
           }
           if (!added) history.pop(); else record("sketch_walls_found");
           draw();
+          const casedNote = (n) => n ? ` ${n} gap${n === 1 ? "" : "s"} with nothing drawn in ${n === 1 ? "it" : "them"} joined as ${n === 1 ? "a cased opening" : "cased openings"} (a doorway with no door, framed like a door: header, kings and jacks), shown as door${n === 1 ? "" : "s"}; if one is really two separate walls that line up, Undo, untick "Join an empty gap", and find again.` : "";
           const ops = doors + windows ? ` ${[doors ? `${doors} door${doors === 1 ? "" : "s"}` : "", windows ? `${windows} window${windows === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ")} placed where a wall's gap has a swing arc or a line of glass drawn in it, widths from the gap; check each (a sliding door with no swing comes in as a window).` : "";
           $("#skInfo").textContent = added
-            ? `Found ${added} wall${added === 1 ? "" : "s"} drawn as two face lines or a filled band (about ${formatLength(r.thickness)} apart on average), placed on their centre lines.${ops} Check them against the drawing: walls drawn as a single line are not found, a gap with nothing drawn in it (a cased opening) comes in as two walls, and a wall that runs less than 2 ft past a corner is cut back to it. Move, delete or add walls, then add the doors and windows still missing. Undo takes them all back.`
+            ? `Found ${added} wall${added === 1 ? "" : "s"} drawn as two face lines or a filled band (about ${formatLength(r.thickness)} apart on average), placed on their centre lines.${ops}${casedNote(cased)} Check them against the drawing: walls drawn as a single line are not found${$("#skCased").checked ? "" : ", a gap with nothing drawn in it (a cased opening) comes in as two walls"}, and a wall that runs less than 2 ft past a corner is cut back to it. Move, delete or add walls, then add the doors and windows still missing. Undo takes them all back.`
             : r.walls.length ? "Those walls are already in the sketch." : `No walls drawn as two parallel face lines 2.5 to 14 in apart were found among the ${r.lines} lines in that box. Check the sheet's scale, or trace the walls by clicking.`;
           return;
         }
