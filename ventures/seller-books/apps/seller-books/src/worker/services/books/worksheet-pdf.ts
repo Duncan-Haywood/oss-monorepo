@@ -4,9 +4,11 @@
 // every page say so. No timestamp in the file, so the copy in the year-end ZIP is byte for byte this one.
 import { PdfDocument, type PdfPage, wrapText } from "../../lib/pdf";
 import type { ScLine, ScWorksheet } from "./schedule-c";
+import type { PartIV } from "./vehicle";
 
 export interface WorksheetPdfInput {
-  worksheet: ScWorksheet & { businessMiles: number };
+  /** `partIV` given = every Part IV line; omitted = line 44a alone. */
+  worksheet: ScWorksheet & { businessMiles: number; partIV?: PartIV };
   /** The shop's name, printed under the title. */
   shopName: string;
   /** Cents per mile the seller chose; null when line 9 uses the IRS rate on each trip's date. */
@@ -121,12 +123,22 @@ export function scheduleCPdf(input: WorksheetPdfInput): Uint8Array<ArrayBuffer> 
   for (const l of ws.partIII) lineRow(l);
   y += 8;
   section("Part IV  Information on your vehicle");
-  row({
-    line: "44a",
-    label: "Business miles",
-    amount: ws.businessMiles.toFixed(1),
-    note: mileageNote(input.mileageRate),
-  });
+  if (ws.partIV) {
+    for (const l of ws.partIV.lines) {
+      const note =
+        l.line === "44a"
+          ? [l.note, mileageNote(input.mileageRate)].filter(Boolean).join(" ")
+          : l.note;
+      row({ line: l.line, label: l.label, amount: l.value ?? "", ...(note ? { note } : {}) });
+    }
+  } else {
+    row({
+      line: "44a",
+      label: "Business miles",
+      amount: ws.businessMiles.toFixed(1),
+      note: mileageNote(input.mileageRate),
+    });
+  }
   if (ws.otherExpenses.length > 0) {
     y += 8;
     section("Part V  Other expenses");

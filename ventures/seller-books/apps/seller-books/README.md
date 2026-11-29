@@ -72,7 +72,7 @@ The same rows also download as QuickBooks Online journal entries: one balanced s
 per month, income and fees on their own accounts and the net on a clearing account per platform, ready for
 QuickBooks' journal-entry import.
 Shop settings holds the shop's name, a download of every record the shop holds as one JSON file (imports, sales
-and fees, charges, inventory, mileage, expenses, home office, filed inventory and the members; owner and admins),
+and fees, charges, inventory, mileage, the vehicle's Part IV details, expenses, home office, filed inventory and the members; owner and admins),
 and deleting the shop (the owner, by typing its name; refused while a paid plan is still set to renew, so a
 deleted shop is never billed again).
 The worksheet also downloads as a PDF, laid out by Schedule C part with the shop's name on it, to print or hand over.
@@ -83,6 +83,12 @@ December 31 at cost (Part III line 41), the mileage log with each trip's date, p
 miles, and each trip's IRS standard mileage rate on its date, totalling to line 9), and every expense with the
 line it lands on. Line 9 prices each trip at the IRS business rate in force on the day it was driven (2022 and
 2026 changed on July 1); a rate the seller types in replaces it for every trip.
+Schedule C Part IV is filled whole, not just line 44a: the seller saves the vehicle's details per tax year (line 43's
+date placed in service, odometer readings at the start and end of the year or the year's total miles, commuting miles,
+and the yes/no answers to lines 45 to 47b), and the worksheet, its CSV and PDF and the year-end README carry every
+line, with 44c worked out as the total less business and commuting miles. It warns when business and commuting miles
+exceed the total, when a business trip is logged before the vehicle went into business use, when 47a says "No" with
+trips logged, and names the lines still blank (`src/worker/services/books/vehicle.ts`, table `vehicle_year`).
 Equipment the seller keeps and uses (a camera, label printer, shelving, a laptop) has its own expense category:
 $2,500 or less an item lands on line 27a under the de minimis safe harbor, with a reminder of the election
 statement the return needs, and anything over it goes through Form 4562: the worksheet works out line 13

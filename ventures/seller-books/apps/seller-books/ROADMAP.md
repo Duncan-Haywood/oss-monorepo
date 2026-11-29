@@ -7,6 +7,15 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Mileage log, Schedule C Part IV (2026-11-29, mileage-log-part-iv): the worksheet filled only line 44a; now the
+  seller saves the vehicle for each tax year (migration 0020, `vehicle_year`; `PUT/DELETE .../reports/vehicle/:year`,
+  editors) and every Part IV line is on the worksheet page, CSV, PDF, year-end README and shop export: 43, 44a from the
+  log, 44b, 44c from the typed total or the odometer readings, 45 to 47b (47b only after a Yes). Checks: miles above the
+  total, a typed total that differs from the odometer, line 43 after the year or after the first logged trip, 47a "No"
+  with trips logged, blank lines named; a vehicle in service before the year gets Pub 463's first-year note on the
+  standard rate. The site's mileage page says what Part IV asks. Line wording follows the 2025 form; irs.gov could not
+  be read from the session, so re-check it against the 2026 form when it is final. Tests:
+  `test/unit/vehicle-part-iv.test.ts`, `test/worker/vehicle.test.ts`.
 - Purchase receipts, part 3a (2026-11-29, sourcing-row-receipt): a "Receipt" column in the sourcing sheet
   (receipt, receipt file, receipt photo and the like) names each purchase's photo or PDF; the seller picks
   those files with the sheet, the preview says how many it found, and on import each file is uploaded to the
@@ -46,6 +55,8 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Next
 
+- Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
+  4562), with each trip tagged to its vehicle, if sellers ask
 - Sourcing-sheet lots, part 2: a lot whose items sit on rows with
   different purchase dates (a haul bought over a weekend) read as one lot, if sellers ask
 - Lot split by value, part 3: a per-lot note when its split changed after one of its items sold in a year

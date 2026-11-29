@@ -285,6 +285,8 @@ export interface YearEndReadmeInput {
     partIII: ReadmeLine[];
     warnings: string[];
     businessMiles: number;
+    /** Schedule C Part IV (vehicle.ts); left out, the README names line 44a alone. */
+    partIV?: { lines: { line: string; value: string | null }[] };
   };
   mileageRate: number | null;
   counts: {
@@ -313,6 +315,17 @@ const usd = (cents: number | null | undefined) => {
   return cents < 0 ? `($${s})` : `$${s}`;
 };
 
+/** Part IV's other lines for the README's headline figures; a blank line reads "not entered". */
+function partIVReadme(p: YearEndReadmeInput["worksheet"]["partIV"]): string[] {
+  if (!p) return [];
+  const v = (n: string) => p.lines.find((l) => l.line === n)?.value ?? "not entered";
+  return [
+    `  Line 43   Vehicle in business use from ${v("43")}`,
+    `  Line 44b  Commuting miles              ${v("44b")}`,
+    `  Line 44c  Other miles                  ${v("44c")}`,
+  ];
+}
+
 /** The package's README.txt: plain text with CRLF line ends, so Notepad shows it as written. */
 export function yearEndReadme(r: YearEndReadmeInput): string {
   const f = yearEndPackageFiles(r.year);
@@ -335,6 +348,7 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
     `  Line 31   Net profit or (loss)         ${usd(line("31"))}`,
     `  Line 41   Inventory at end of year     ${usd(part3("41"))}`,
     `  Line 44a  Business miles               ${r.worksheet.businessMiles.toFixed(1)}`,
+    ...partIVReadme(r.worksheet.partIV),
     "",
     "THE FILES",
     `  ${f.worksheet}`,

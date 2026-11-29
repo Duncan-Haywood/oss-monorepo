@@ -3,6 +3,12 @@ import { PLATFORM_LABELS, PLATFORMS, type Platform } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import {
+  type PartIVLine,
+  PartIVLines,
+  type Vehicle,
+  VehicleForm,
+} from "../components/vehicle-card";
 import { api, orgPath, usd } from "../lib/api";
 import { apiUrl } from "../lib/base-path";
 import { useOrgId } from "./org";
@@ -36,6 +42,8 @@ interface Worksheet {
     unpricedMiles: number;
   } | null;
   homeOffice: HomeOffice | null;
+  vehicle: Vehicle | null;
+  partIV: { lines: PartIVLine[] };
   openingInventory: { booksCents: number; filedCents: number | null };
   unlinkedSales: {
     orders: number;
@@ -592,7 +600,7 @@ export function ScheduleCPage() {
           </section>
           <section className="card">
             <h2 className="mb-2 font-medium">Part IV: vehicle</h2>
-            <p className="text-sm">Line 44a business miles: {ws.businessMiles.toFixed(1)}</p>
+            <PartIVLines lines={ws.partIV.lines} />
             {ws.mileagePricing && ws.mileagePricing.byRate.length > 0 && (
               <table className="mt-2 text-sm">
                 <caption className="text-left text-slate-600">Line 9 by rate</caption>
@@ -618,6 +626,12 @@ export function ScheduleCPage() {
                 </tbody>
               </table>
             )}
+            <VehicleForm
+              key={`${year}-${JSON.stringify(ws.vehicle)}`}
+              orgId={orgId}
+              year={year}
+              saved={ws.vehicle}
+            />
           </section>
           <HomeOfficeCard
             key={`${year}-${JSON.stringify(ws.homeOffice)}`}

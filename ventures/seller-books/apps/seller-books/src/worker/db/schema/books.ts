@@ -366,6 +366,35 @@ export const homeOffice = sqliteTable(
 );
 
 /**
+ * The vehicle behind line 9 for one tax year, for Schedule C Part IV (services/books/vehicle.ts). Business
+ * miles (line 44a) come from the mileage log; everything here is typed in by the seller. Miles are x 10
+ * (one decimal place); a yes/no answer is null until the seller gives it.
+ */
+export const vehicleYear = sqliteTable(
+  "vehicle_year",
+  {
+    orgId: orgId(),
+    year: integer("year").notNull(),
+    /** Line 43: the day the vehicle was placed in service for business (YYYY-MM-DD). */
+    placedInService: text("placed_in_service"),
+    /** Odometer on January 1 (or the day the vehicle was bought) and on December 31 (or when sold). */
+    odometerStartTenths: integer("odometer_start_tenths"),
+    odometerEndTenths: integer("odometer_end_tenths"),
+    /** Every mile driven in the year, business or not; when null, the odometer readings give it. */
+    totalMilesTenths: integer("total_miles_tenths"),
+    /** Line 44b. */
+    commuteMilesTenths: integer("commute_miles_tenths"),
+    /** Lines 45, 46, 47a and 47b. */
+    offDutyPersonalUse: bool("off_duty_personal_use"),
+    anotherVehicle: bool("another_vehicle"),
+    evidence: bool("evidence"),
+    evidenceWritten: bool("evidence_written"),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("vehicle_year_org_year_idx").on(t.orgId, t.year)],
+);
+
+/**
  * Line 41 (inventory at end of year) as the seller reported it on the filed return for `year`, typed in by
  * the seller. The next year's worksheet uses it as line 35 and compares it with the items on hand in the
  * books on December 31 (services/books/schedule-c.ts).

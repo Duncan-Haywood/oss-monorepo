@@ -15,6 +15,7 @@ import {
   platformCharge,
   sale,
   saleFee,
+  vehicleYear,
 } from "../../db/schema";
 import { notFound } from "../../lib/errors";
 import type { DepAsset, DepreciationMethod, RecoveryYears } from "./depreciation";
@@ -29,6 +30,7 @@ import {
 } from "./schedule-c";
 import { buildStockReport, type StockSaleInput } from "./stock";
 import { splitCents } from "./units";
+import { buildPartIV, type VehicleInput } from "./vehicle";
 
 /**
  * The sum of a sale row's itemised fees, as a correlated subquery for a select from `sale`. The columns are
@@ -433,22 +435,99 @@ export async function scheduleCWorksheet(
   year: number,
   mileageRateCents: number | null,
 ) {
-  const [input, miles, home] = await Promise.all([
+  const [input, miles, home, vehicle] = await Promise.all([
     loadScheduleCInput(ctx, orgId, year, mileageRateCents),
     businessMiles(ctx, orgId, `${year}-01-01`, `${year}-12-31`),
     getHomeOffice(ctx, orgId, year),
+    getVehicle(ctx, orgId, year),
   ]);
+  const ws = buildScheduleC({
+    ...input,
+    businessMiles: miles.miles,
+    mileage: miles.byTrip,
+    homeOffice: home,
+  });
+  const firstTrip = miles.byTrip.reduce<string | null>(
+    (min, t) => (min == null || t.date < min ? t.date : min),
+    null,
+  );
+  const partIV = buildPartIV(year, vehicle, {
+    businessMiles: miles.miles,
+    trips: miles.trips,
+    firstTrip,
+  });
   return {
-    ...buildScheduleC({
-      ...input,
-      businessMiles: miles.miles,
-      mileage: miles.byTrip,
-      homeOffice: home,
-    }),
+    ...ws,
+    warnings: [...ws.warnings, ...partIV.warnings],
     mileageRateCents,
     businessMiles: miles.miles,
     homeOffice: home,
+    vehicle,
+    partIV,
   };
+}
+
+const fromTenths = (n: number | null) => (n == null ? null : n / 10);
+const toTenths = (n: number | null) => (n == null ? null : Math.round(n * 10));
+
+/** The seller's vehicle entry for `year` (Schedule C Part IV), or null when none is saved. */
+export async function getVehicle(
+  ctx: AppContext,
+  orgId: string,
+  year: number,
+): Promise<VehicleInput | null> {
+  const [row] = await ctx.db
+    .select()
+    .from(vehicleYear)
+    .where(and(eq(vehicleYear.orgId, orgId), eq(vehicleYear.year, year)));
+  if (!row) return null;
+  return {
+    placedInService: row.placedInService,
+    odometerStart: fromTenths(row.odometerStartTenths),
+    odometerEnd: fromTenths(row.odometerEndTenths),
+    totalMiles: fromTenths(row.totalMilesTenths),
+    commuteMiles: fromTenths(row.commuteMilesTenths),
+    offDutyPersonalUse: row.offDutyPersonalUse,
+    anotherVehicle: row.anotherVehicle,
+    evidence: row.evidence,
+    evidenceWritten: row.evidenceWritten,
+  };
+}
+
+export async function putVehicle(
+  ctx: AppContext,
+  orgId: string,
+  year: number,
+  v: VehicleInput,
+): Promise<void> {
+  const values = {
+    placedInService: v.placedInService,
+    odometerStartTenths: toTenths(v.odometerStart),
+    odometerEndTenths: toTenths(v.odometerEnd),
+    totalMilesTenths: toTenths(v.totalMiles),
+    commuteMilesTenths: toTenths(v.commuteMiles),
+    offDutyPersonalUse: v.offDutyPersonalUse,
+    anotherVehicle: v.anotherVehicle,
+    evidence: v.evidence,
+    // 47b is asked only after a "Yes" on 47a.
+    evidenceWritten: v.evidence === true ? v.evidenceWritten : null,
+  };
+  await ctx.db
+    .insert(vehicleYear)
+    .values({ orgId, year, ...values })
+    .onConflictDoUpdate({
+      target: [vehicleYear.orgId, vehicleYear.year],
+      set: { ...values, updatedAt: new Date() },
+    });
+}
+
+/** Removes the year's vehicle entry; false when there was none. */
+export async function deleteVehicle(ctx: AppContext, orgId: string, year: number) {
+  const res = await ctx.db
+    .delete(vehicleYear)
+    .where(and(eq(vehicleYear.orgId, orgId), eq(vehicleYear.year, year)))
+    .returning({ year: vehicleYear.year });
+  return res.length > 0;
 }
 
 /** Every item bought by December 31 of `year`, with its lot's name, for the closing inventory list. */

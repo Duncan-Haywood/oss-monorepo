@@ -3496,6 +3496,10 @@ function mileageDeduction() {
       a: `Either, under the IRS rules for choosing between them (Publication 463). ${SITE_NAME} prices line 9 at the standard rate, or at a rate you type in; if you deduct actual expenses, the trip log is still your record of business use.`,
     },
     {
+      q: "What goes in Schedule C Part IV?",
+      a: "The car behind line 9: the date it went into business use (line 43), its business, commuting and other miles for the year (44a to 44c), whether it was available for personal use off duty and whether there is another car for personal use (45, 46), and whether you have written evidence for the deduction (47a, 47b). The other miles are the year's total, from the odometer, less business and commuting miles.",
+    },
+    {
       q: "Can I import trips from a mileage tracker app?",
       a: `Yes. Export your drives as CSV and ${SITE_NAME} reads the business trips, asks for a purpose where one is missing, and leaves personal drives out with the reason. Reading the same file again adds nothing twice.`,
     },
@@ -3535,8 +3539,17 @@ ${rows}
 ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("\n")}
     </tbody>
   </table></div>
+  <h2>Part IV: the questions about your car</h2>
+  <p>Claiming car expenses on line 9 brings Part IV of Schedule C with it (unless the car goes on Form 4562 instead). Besides the business miles (line 44a), it asks:</p>
+  ${list([
+    "Line 43: the date the car was placed in service for business",
+    "Line 44b and 44c: your commuting miles and your other miles for the year, so the year's total miles on the car are needed too",
+    "Lines 45 and 46: whether the car was available for personal use off duty, and whether you or your spouse have another car for personal use",
+    "Lines 47a and 47b: whether you have evidence for the deduction, and whether it is written",
+  ])}
+  <p>The total is the one people miss: it comes from the odometer, so note the reading on January 1 and again on December 31. A trip log covers the business miles; it does not tell you the rest.</p>
   <h2>Mileage in ${esc(SITE_NAME)}</h2>
-  <p>Type trips in as you go, or import a mileage tracker app's CSV export: business drives come in, personal ones are left out with the reason, and a trip without a purpose waits for one. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> prices each trip at the IRS rate for its date, so 2026's two rates are handled without a spreadsheet, and says which rate covered how many miles. If you'd rather use one rate, type it in and every trip uses it. At year end the mileage log downloads as a CSV, one row per trip with its date, purpose, miles, rate and amount, totalling exactly to line 9. A date the IRS table has no rate for yet is left out of line 9 and named, never guessed.</p>
+  <p>Type trips in as you go, or import a mileage tracker app's CSV export: business drives come in, personal ones are left out with the reason, and a trip without a purpose waits for one. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> prices each trip at the IRS rate for its date, so 2026's two rates are handled without a spreadsheet, and says which rate covered how many miles. If you'd rather use one rate, type it in and every trip uses it. At year end the mileage log downloads as a CSV, one row per trip with its date, purpose, miles, rate and amount, totalling exactly to line 9. A date the IRS table has no rate for yet is left out of line 9 and named, never guessed. Save the car's details for the year (the date it went into business use, the odometer at each end of the year or the total, commuting miles, the yes-or-no questions) and the worksheet fills every Part IV line, works out line 44c, and says what is still blank or does not add up: more business miles than the car drove, or a trip logged before the car went into business use.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -3570,9 +3583,13 @@ Each needs its date, destination, business reason and miles. Car expense rules a
 
 ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
+## Schedule C Part IV
+
+Line 43 (date placed in service for business), 44a business miles, 44b commuting miles, 44c other miles (the year's total from the odometer, less 44a and 44b), 45 (available for personal use off duty), 46 (another vehicle for personal use), 47a and 47b (evidence, and whether written). Note the odometer on January 1 and December 31.
+
 ## Mileage in ${SITE_NAME}
 
-Trips typed in or imported from a mileage tracker's CSV (business drives only, a purpose required). The worksheet prices each trip at the IRS rate for its date, or at one rate you type in; the year-end mileage log CSV totals to line 9.
+Trips typed in or imported from a mileage tracker's CSV (business drives only, a purpose required). The worksheet prices each trip at the IRS rate for its date, or at one rate you type in; the year-end mileage log CSV totals to line 9. With the car's details saved for the year, the worksheet fills every Part IV line, works out 44c, and flags blank lines, business miles above the year's total and trips logged before the car went into business use.
 
 ## Questions
 
