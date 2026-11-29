@@ -126,9 +126,22 @@ in order:
    - outlines with angled sides (bays, 45-degree corners): **done 2026-11-27** for the squares, eave
      length and roof lines (angled-outline-roof-lines: `skeleton.mjs`, the straight skeleton of the mitred
      eave line; the same lines as `hiproof.mjs` on 300 random square-cornered outlines, turned and mirrored;
-     a 45-degree bay by hand; invariants on 800 random angled outlines; `eval-angled-roof-click.mjs`). Next:
-     rafters and sheathing courses on the angled planes (`hipframe.mjs` and `outlinesheathing.mjs` still
-     take square-cornered outlines only and say so), and a DXF exterior loop with angled walls;
+     a 45-degree bay by hand; invariants on 800 random angled outlines; `eval-angled-roof-click.mjs`). Rafters on
+     the angled planes: **done 2026-11-28** (rafters-on-angled-planes: `planeFaces` in `hipframe.mjs` traces the eave
+     sides and roof lines as a planar graph, each eave side's face is its plane; rafters square to their side, cut back
+     by THICK / 2 over the sine of the angle at a hip or valley; 60 turned houses frame as they do square, 150 clipped and
+     bay outlines checked end by end against the roof lines' heights; the faces also frame square-cornered outlines,
+     identical to the L-infinity rule except where two collinear eave sides share the plane above a bump-out, which the
+     old rule framed twice, rafters 4 in apart; `hipframe-angled.test.mjs`, `eval-angled-roof-click.mjs`). Sheathing
+     courses on the angled planes: **done 2026-11-28** (angled-plane-sheathing-courses: `faceSection` in
+     `outlinesheathing.mjs`, each plane's section at a depth from its traced face; turned rectangles, Ls and Zs sheathe
+     piece for piece as square, framed joints and blocks the same; 120 clipped and 60 bay outlines covered point by point,
+     areas checked; `outlinesheathing-angled.test.mjs`). The offcuts cut at angled hips and valleys reused: **done
+     2026-11-28** (angled-hip-valley-offcuts: `runEnds` reads each run end's rate m, the plan inches it moves per inch
+     of depth; offcuts pool by band and rate, so a triangle goes only to a corner of the same angle, by the same
+     translation, turn and cut-down as at a square corner; the square-only layout is laid too and the cheaper kept. 40 x
+     24 ft bay house at 6:12: 48 to 47 sheets; 100 seeded bay houses 3,678 to 3,581 sheets, 2.64% fewer; 100 clipped
+     outlines 4,666 to 4,611, 1.18%; never more; `angled-offcut-bench.mjs`). Next: a DXF exterior loop with angled walls;
    - read the roof outline from a roof-plan layer in a DXF, not only from the exterior
      wall loop: **done 2026-11-27** (roof-outline-from-dxf-roof-layer: `roofdxf.mjs`, the outer
      boundary of the roof layer's lines, ridges and hips inside ignored; the overhang measured
@@ -145,6 +158,12 @@ in order:
      cannot split;
    - the IFC path returns no exterior loop on the Schultz model (0 exterior walls), so
      no roof outline and no wall sheathing there yet.
+   - the dormer on the material list: **done 2026-11-28** (dormer-framing-guide: a "Dormer" section,
+     the dormer's pieces bought from the plan's stock list by `optimizeStock`, its roof, wall and
+     opening areas; a size with no board long enough stays as cut lengths; CLI and page CSV; the
+     shed dormer's note no longer says an opening it framed is uncounted, and a dormer meeting the main
+     roof more than 20 ft back says to check the main roof's run; the guide
+     `docs/posts/2026-11-28-dormer-framing-takeoff-...` folds 12 thin dormer posts).
    - siding on the material list: **done 2026-11-26** (`materiallist.mjs` "Siding" section from
      `siding.mjs`: boards, battens, starter, corners, wrap, trim, flashing, tape, caulk, nails, net
      area; the payapps estimate import reads it as a "Siding" bid item, checked by hand on the
@@ -510,6 +529,12 @@ Ticked items are on `main`.
 - 2026-11-27: Checkout on Paddle, part 1 (checkout-on-paddle-part-1). The Lemon Squeezy licence-key design (`licence.mjs` posting to a public validate URL, `checkout.mjs` with checkout links and variant ids) is replaced by the portfolio's shared Paddle path, `platform/billing/`, which the free edition's bid package already uses: the paid edition is its own catalogue product, `residential-takeoff`, a one-off "Job report" (`catalogue.mjs` gained `dir`, since this page lives under `apps/`; `sync.mjs` writes `paddle.mjs` and `checkout.mjs` here). Buy opens Paddle's overlay with a random claim code; the owner's billing Worker signs an Ed25519 key from Paddle's `transaction.completed` webhook; the page fetches it by claim code, checks it offline against the public key and keeps it in this browser. A valid key is the Job report plan (`billing.mjs` `PRODUCT_PLAN`), and the free edition's bid-package key is another product and unlocks nothing here. The ROADMAP's plan of a separate Worker that asks Paddle's API with an owner key, and its own deploy workflow, was dropped: the shared Worker needs no Paddle API key and already exists. Still dark: the catalogue has no Paddle values, so no Buy button and every feature open. Tests: `billing.test.mjs`, `licence.test.mjs` (the shared `testkit.mjs` contract), `licence-fuzz.test.mjs`, `checkout.test.mjs` (generated copy), `platform/billing/billing.test.mjs` (`ventureDir`). Not run against Paddle: the sandbox purchase is the owner's step.
 
 - 2026-11-28: supplier price lists, part 1 (`pricelist.mjs`, CLI `--price-list=FILE`, page file input under "Lumber you can buy"): a yard's CSV reprices the lumber list and fills the budget's prices; unlisted lengths of a priced size dropped, unpriced sizes named, every unread row listed. `pricelist-bench.mjs`: 1.3-5.3% cheaper lumber than optimising on length then pricing, on invented lists; 0% on the flat control. Next, if people use it: a real yard's export run through it, and the suite's per-org price list (step 4 above).
+- 2026-11-29: ice and water shield counted in whole courses (underlayment-ice-shield-rolls). `roof.mjs`'s `iceShield` ordered the eave strip's area x 1.10 / 200 sq ft, as if a 36 in roll could be cut to the 37.9 to 46.9 in that 24 in inside the wall takes behind a 12 in overhang; laying the courses out (free edition's `underlayment-bench.mjs`, 16 houses x gable and hip) showed it 1 or 2 rolls short on all 32 roofs (37 rolls against 56 laid on the gables, 57 against 80 on the hips). Now: courses of `iceShieldWidth` (36 in) lapped `iceShieldLap` (3 in), each hip course shortened at its 8 diagonal ends and lapped 6 in over each hip, `iceShieldCourses` and `iceShieldLaid` reported, default waste 1.05 for end laps; never under the laid count, at most one roll over, in both editions (`roof.test.mjs` hand sums). The material list and budget follow by themselves. The underlayment rule was checked the same way and is within one roll. Typed roll sizes and laps, invented houses; no roofer's order compared.
+
+- Sale terms (2026-11-28, takeoff-sale-terms): Terms of Sale, Refund Policy and Privacy notice
+  pages (`terms.html`, `refunds.html`, `privacy.html`) served beside the app for Paddle's website
+  review; the footer's "no analytics vendors" line corrected to name the host's cookieless Cloudflare
+  Web Analytics, and the page added to the analytics-claims guard.
 
 ## Known gaps (quality audit 2026-11-19)
 
@@ -532,8 +557,19 @@ From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/a
    real inches (`wallsDxf` in its `measure.mjs`) that this app opens with `planFromDxf`
    (`pdf-takeoff-walls.test.mjs`); and the sketch takes a vector plan PDF as its underlay at its
    printed scale, with clicks snapping to its line ends (README, "Plan PDF underlay", `planpdf.mjs`).
-   Next: find the wall runs without clicking them (the parallel face-line pairs `pairDoubleLines`
-   already reads in a DXF, taken from the PDF's painted segments at the sheet's checked scale, inside
-   a box the user drags round the floor plan, offered as a sketch to correct), measured against a real
-   permit set before saying it works, if people use either hand-off.
+   Find walls in a box, done 2026-11-28 (find-walls-plan-pdf; README, "Find walls in a plan PDF"):
+   two clicks round the floor plan, the PDF's stroked face-line pairs read by `pairDoubleLines` at the
+   sheet's scale, joined at corners and tees, offered as a sketch to correct. Measured on a real CAD
+   plan, done 2026-11-29 (find-walls-real-sheet, `docs/plan-pdf-real-sheet.md`): the VA Small Home
+   prototype, two sheets; door leaves, thresholds, a leader and fill edges came in as walls, so pairs
+   whose faces are drawn along under 30% of their length are now dropped (175 to 161 and 166 to 158
+   walls; 21 wrong finds and 1 real wall dropped). The same check inside the pairing, done
+   2026-11-29 (pairing-face-check, `planpdf-pairing.test.mjs`): a pair under 30% is turned down before
+   it is taken, so its lines stay free for the right partner (the page 47 Den wall's case, reproduced
+   on a made-up page; the real sheet was not reachable to re-bench, wbdg.org 403). Next: re-run
+   `planpdf-real-bench.mjs` on the VA sheet when it can be fetched, slab edges merged onto exterior walls, and
+   a residential permit set counted wall by wall against a hand-traced ground truth;
+   walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
+   (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); next, a door gap bridged into
+   one wall with a door, if people use it.
 

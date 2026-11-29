@@ -3,6 +3,7 @@ title: "From a framing takeoff to a proposal a customer can read"
 date: 2026-11-01
 tags: [wall-framing-takeoff, construction, estimating]
 description: The framing takeoff turns its priced budget into a customer letter with no visible margin, and refuses to issue one while any line is unpriced.
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 A takeoff is for the builder. The customer wants a price by section, what is in and what is not, and how long the number holds. `node cli.mjs plan.json --proposal` now writes that from the same budget.

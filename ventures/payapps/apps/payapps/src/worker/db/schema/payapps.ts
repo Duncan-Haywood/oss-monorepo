@@ -26,6 +26,7 @@ import { INSURANCE_KINDS } from "@shared/insurance";
 import { COMMITMENT_KINDS, COST_CATEGORIES } from "@shared/job-cost";
 import { JOB_EVENT_ACTIONS, type JobEventData } from "@shared/job-history";
 import { LATE_INTEREST_METHODS, LATE_INTEREST_PERIODS } from "@shared/late-interest";
+import { MILLER_SERVICE_METHODS } from "@shared/miller-log";
 import { PAY_APP_EVENT_ACTIONS, type PayAppEventData } from "@shared/pay-app-history";
 import { MILLER_TIERS, PUBLIC_OWNERS } from "@shared/public-jobs";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
@@ -168,6 +169,13 @@ export const projects = sqliteTable(
       enum: ["completed", "terminated", "abandoned"],
     }),
     /**
+     * Texas retainage lien affidavit (§ 53.052(d), migration 0097): the day it was filed with the
+     * county clerk, and the clerk's instrument or document number. The filing stops the "must be
+     * filed" reminder and starts the § 53.055 copies' five days; null when not filed.
+     */
+    txAffidavitFiledOn: text("tx_affidavit_filed_on"),
+    txAffidavitRecording: text("tx_affidavit_recording"),
+    /**
      * Georgia: whether a notice of commencement (O.C.G.A. § 44-14-361.5) was filed for the job (true
      * filed, false not filed, null not known), and the contractor's name and address as that notice
      * shows them. They preselect the answer on an affidavit of nonpayment's copy to the contractor
@@ -187,6 +195,18 @@ export const projects = sqliteTable(
     lastFurnishedOn: text("last_furnished_on"),
     workCompletedOn: text("work_completed_on"),
     noticeOfCompletionOn: text("notice_of_completion_on"),
+    /**
+     * A Kentucky state or local job: the day the lien statement on public funds was filed with the
+     * county clerk (KRS 376.230), which dates the six-month suit of KRS 376.260(1) (migration 0104).
+     */
+    kyLienFiledOn: text("ky_lien_filed_on"),
+    /**
+     * California public job: the contractor checked that no notice of completion was recorded, so
+     * once § 9204(a)'s 15 days pass the bond dates count 90 and 75 days from completion (migration 0105).
+     */
+    noNoticeOfCompletion: integer("no_notice_of_completion", { mode: "boolean" })
+      .notNull()
+      .default(false),
     /**
      * A public job (src/shared/public-jobs.ts): "federal" counts the Miller Act instead of a lien,
      * "state_local" shows no lien date and checks the state's retainage cap; null: private (migration 0087).
@@ -468,6 +488,14 @@ export const payAppPayments = sqliteTable(
     receivedOn: text("received_on").notNull(),
     /** Check number, ACH trace or other reference the bookkeeper matches against. */
     reference: text("reference"),
+    /**
+     * A joint check: the supplier (or sub-subcontractor) the GC named as a second payee, and the
+     * share of the check endorsed over to it (src/shared/payments.ts, jointShareProblem). The whole
+     * amount still counts against the application; the share is money that never reached the
+     * contractor. Both null on an ordinary payment.
+     */
+    jointPayee: text("joint_payee"),
+    jointPayeeCents: cents("joint_payee_cents"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
@@ -650,6 +678,67 @@ export const flNoticeSends = sqliteTable(
 );
 
 /**
+ * A Miller Act 90-day notice the company recorded as sent to the prime contractor on a federal job
+ * (40 U.S.C. § 3133(b)(2)), with how it went, the delivery date from the return receipt or carrier
+ * record, and the mail or tracking number (migration 0098). src/shared/miller-log.ts reads it.
+ */
+export const millerNoticeSends = sqliteTable(
+  "miller_notice_sends",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    /** The prime contractor's name and the address it went to. */
+    recipientNameAddress: text("recipient_name_address").notNull(),
+    method: text("method", { enum: MILLER_SERVICE_METHODS }).notNull(),
+    /** ISO date mailed or handed to the carrier; for a process server, the day served. */
+    sentOn: text("sent_on").notNull(),
+    /** ISO date delivered, from the return receipt or the carrier's record; null until entered. */
+    deliveredOn: text("delivered_on"),
+    /** The certified or registered mail number, or the carrier's tracking number. */
+    tracking: text("tracking"),
+    /** The amount the notice claimed, in cents, as printed (null when not entered). */
+    amountClaimedCents: integer("amount_claimed_cents"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("miller_notice_sends_project_idx").on(t.orgId, t.projectId)],
+);
+
+/**
+ * Files kept with a Miller Act notice recorded as sent: the mailing receipt, the return receipt or
+ * the carrier's delivery record, the process server's proof (migration 0099). § 3133(b)(2)(A) asks
+ * for written, third-party verification of delivery, and that proof is what a surety asks for
+ * first. Keys under orgs/{orgId}/projects/{projectId}/miller-notices/{sendId}/.
+ */
+export const millerNoticeFiles = sqliteTable(
+  "miller_notice_files",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    sendId: text("send_id")
+      .notNull()
+      .references(() => millerNoticeSends.id, { onDelete: "cascade" }),
+    r2Key: text("r2_key").notNull(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    category: text("category", { enum: ATTACHMENT_CATEGORIES }).notNull().default("backup"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("miller_notice_files_send_idx").on(t.orgId, t.sendId),
+    uniqueIndex("miller_notice_files_key_uq").on(t.r2Key),
+  ],
+);
+
+/**
  * A Texas notice of claim the company recorded as sent, one row per recipient (the owner or reputed
  * owner, the original contractor, §§ 53.056(a-1), 53.057(a-1)) and, for § 53.056, per month of
  * unpaid work, with how it went (§ 53.003(b)) and the mail or tracking number (migration 0084).
@@ -678,6 +767,37 @@ export const txNoticeSends = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("tx_notice_sends_project_idx").on(t.orgId, t.projectId)],
+);
+
+/**
+ * Files kept with a Texas notice of claim recorded as sent: the certified mail receipt, the return
+ * receipt or the private carrier's proof of receipt (§ 53.003(b)), and for a § 53.055 copy, the
+ * file-stamped affidavit (migration 0101). Keys under
+ * orgs/{orgId}/projects/{projectId}/tx-notices/{sendId}/ (services/payapps/tx-notice-files.ts).
+ */
+export const txNoticeFiles = sqliteTable(
+  "tx_notice_files",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    sendId: text("send_id")
+      .notNull()
+      .references(() => txNoticeSends.id, { onDelete: "cascade" }),
+    r2Key: text("r2_key").notNull(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    category: text("category", { enum: ATTACHMENT_CATEGORIES }).notNull().default("backup"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("tx_notice_files_send_idx").on(t.orgId, t.sendId),
+    uniqueIndex("tx_notice_files_key_uq").on(t.r2Key),
+  ],
 );
 
 /**

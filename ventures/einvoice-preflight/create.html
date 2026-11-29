@@ -41,7 +41,7 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow">E-INVOICING · FREE · NO ACCOUNT</p>
+  <p class="eyebrow">E-INVOICING · FREE · NO ACCOUNT · <a href="xrechnung-erstellen.html" hreflang="de" lang="de" style="color:inherit">Deutsch</a> · <a href="creer-facture-electronique.html" hreflang="fr" lang="fr" style="color:inherit">Français</a></p>
   <h1>Create an XRechnung or Peppol e-invoice</h1>
   <p>Germany already requires businesses to <em>receive</em> structured e-invoices, and sending becomes mandatory from 2027 (2028 for smaller firms); Belgium, Poland and France follow. A plain PDF is no longer enough. Fill in the form, get a UBL or CII XML file, or a Factur-X / ZUGFeRD PDF (a printable PDF/A-3 page with the CII XML inside, the hybrid format France and Germany both accept), and see it checked against <a href="index.html">the preflight rules</a> before you download it. Totals and the per-rate VAT breakdown are worked out for you. Nothing is uploaded.</p>
 
@@ -87,6 +87,15 @@
       <label>Pénalités de retard (PMD) <input id="note_PMD" value="Pénalités de retard : taux d'intérêt de la BCE majoré de 10 points."></label>
       <label>Indemnité de recouvrement (PMT) <input id="note_PMT" value="Indemnité forfaitaire pour frais de recouvrement : 40 euros."></label>
       <label>Escompte (AAB) <input id="note_AAB" value="Pas d'escompte pour paiement anticipé."></label>
+      <label><input id="vat_on_debits" type="checkbox"> Option pour le paiement de la TVA d'après les débits (BT-8)</label>
+    </div>
+    <p class="muted" style="font-size:.85rem">Adresse de livraison des biens, si elle diffère de l'adresse du client (BT-70, BT-75 à BT-80) : <a href="nouvelles-mentions-obligatoires-facture-2026.html">les quatre nouvelles mentions</a>.</p>
+    <div class="grid">
+      <label>Lieu de livraison (nom) <input id="da_name"></label>
+      <label>Rue <input id="da_street"></label>
+      <label>Code postal <input id="da_postal_code"></label>
+      <label>Ville <input id="da_city"></label>
+      <label>Pays (ISO) <input id="da_country" maxlength="2"></label>
     </div>
   </section>
 
@@ -160,203 +169,8 @@
   </footer>
 
   <script type="module">
-    import { generateInvoice } from "./generate.mjs";
-    // The Factur-X writer and the preflight (about 800 kB compressed together) load on first use: the form and its
-    // live totals need only generate.mjs. Any press, focus or key on the page starts the fetch.
-    let generateFacturX, FACTURX_PROFILES, preflightDocuments, buildJsonReport, heavyLoad = null;
-    const loadHeavy = () => (heavyLoad ||= Promise.all([import("./facturx-pdf.mjs"), import("./report.mjs")])
-      .then(([fx, rep]) => { ({ generateFacturX, FACTURX_PROFILES } = fx); ({ preflightDocuments, buildJsonReport } = rep); })
-      .catch((e) => { heavyLoad = null; throw e; }));
-    for (const t of ["pointerdown", "focusin", "keydown"]) document.addEventListener(t, () => loadHeavy().catch(() => {}), { once: true, passive: true });
-    import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
-
-    const $ = (id) => document.getElementById(id);
-    const optedOut = () => $("usageOptOut").checked;
-    const safe = (fn) => { try { fn(); } catch {} };
-    let lastXml = "", lastName = "invoice.xml";
-
-    function party(id) {
-      const v = {}; document.querySelectorAll(`#${id} [data-k]`).forEach((el) => { v[el.dataset.k] = el.value.trim(); });
-      const p = { name: v.name, street: v.street, postal_code: v.postal_code, city: v.city, country: v.country, vat_id: v.vat_id, tax_number: v.tax_number, company_id: v.company_id, legal_id: v.legal_id };
-      if (v.endpoint_id) p.endpoint = { scheme: v.endpoint_scheme, id: v.endpoint_id };
-      if (v.contact_name || v.contact_phone || v.contact_email) p.contact = { name: v.contact_name, phone: v.contact_phone, email: v.contact_email };
-      return p;
-    }
-    function lineRow(l = {}) {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td><input data-f="description" aria-label="Description" value=""></td><td><input data-f="quantity" aria-label="Quantity" type="number" step="any" value="1" style="width:5em"></td>
-        <td><select data-f="unit" aria-label="Unit"><option value="C62">piece</option><option value="HUR">hour</option><option value="DAY">day</option><option value="MON">month</option><option value="KGM">kg</option><option value="SET">set</option></select></td>
-        <td><input data-f="unit_price" aria-label="Unit price (net)" type="number" step="any" style="width:7em"></td><td><input data-f="tax_percent" aria-label="VAT percent" type="number" step="any" value="19" style="width:4.5em"></td>
-        <td><select data-f="tax_category" aria-label="VAT category"><option value="">auto</option><option>S</option><option>Z</option><option>E</option><option>AE</option><option>K</option><option>G</option><option>O</option></select></td>
-        <td><input data-f="tax_reason" aria-label="Exemption reason" placeholder="if 0% exempt"></td><td><input data-f="kpd" aria-label="KPD 2025 class (Croatia)" placeholder="62.20.30" style="width:6.5em"></td><td><select data-f="hr_label" aria-label="Croatian out-of-scope label"><option value="">none</option><option>POVNAK</option><option>PP</option><option>PPMV</option><option>N</option></select></td><td><button type="button" class="secondary" aria-label="Remove line">×</button></td>`;
-      for (const [k, v] of Object.entries(l)) { const el = tr.querySelector(`[data-f="${k}"]`); if (el) el.value = v; }
-      tr.querySelector("button").onclick = () => { tr.remove(); showTotals(); };
-      tr.addEventListener("input", showTotals);
-      $("lines").appendChild(tr);
-    }
-    function adjustmentRow(a = {}) {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td><select data-f="type" aria-label="Allowance or charge"><option value="charge">charge</option><option value="allowance">allowance</option></select></td>
-        <td><input data-f="reason" aria-label="Reason" placeholder="Delivery"></td><td><input data-f="amount" aria-label="Amount (net)" type="number" step="any" min="0" style="width:7em"></td>
-        <td><input data-f="tax_percent" aria-label="VAT percent" type="number" step="any" value="19" style="width:4.5em"></td>
-        <td><select data-f="tax_category" aria-label="VAT category"><option value="">auto</option><option>S</option><option>Z</option><option>E</option><option>AE</option><option>K</option><option>G</option><option>O</option></select></td>
-        <td><input data-f="tax_reason" aria-label="Exemption reason" placeholder="if 0% exempt"></td><td><select data-f="hr_label" aria-label="Croatian out-of-scope label"><option value="">none</option><option>POVNAK</option><option>PP</option><option>PPMV</option><option>N</option></select></td><td><button type="button" class="secondary" aria-label="Remove allowance or charge">×</button></td>`;
-      for (const [k, v] of Object.entries(a)) { const el = tr.querySelector(`[data-f="${k}"]`); if (el) el.value = v; }
-      tr.querySelector("button").onclick = () => { tr.remove(); showTotals(); };
-      tr.addEventListener("input", showTotals);
-      $("adjustments").appendChild(tr);
-    }
-    function adjustments() {
-      const out = { allowances: [], charges: [] };
-      for (const tr of $("adjustments").children) {
-        const o = {}; tr.querySelectorAll("[data-f]").forEach((el) => { o[el.dataset.f] = el.value; });
-        const { type, ...rest } = o;
-        (type === "allowance" ? out.allowances : out.charges).push(rest);
-      }
-      return out;
-    }
-    function lines() {
-      return [...$("lines").children].map((tr) => {
-        const o = {}; tr.querySelectorAll("[data-f]").forEach((el) => { o[el.dataset.f] = el.value; }); return o;
-      });
-    }
-    function draft() {
-      const g = (id) => $(id).value.trim();
-      const d = {
-        document_type: g("document_type"), number: g("number"), issue_date: g("issue_date"), due_date: g("due_date"), currency: g("currency"),
-        buyer_reference: g("buyer_reference"), order_reference: g("order_reference"), original_invoice: g("original_invoice"),
-        prepaid: g("prepaid") || 0, terms: g("terms"), seller: party("seller"), buyer: party("buyer"), lines: lines(),
-        delivery_date: g("delivery_date"), period: { start: g("period_start"), end: g("period_end") },
-        original_invoice_date: g("original_invoice_date"), delivery_country: g("delivery_country"),
-        ...adjustments(),
-      };
-      if ($("profile").value === "hr") Object.assign(d, { issue_time: g("issue_time"), process: g("process"), operator: { name: g("operator_name"), oib: g("operator_oib") } });
-      if ($("profile").value === "france") Object.assign(d, { billing_mode: g("billing_mode"), notes: ["PMD", "PMT", "AAB"].map((subject) => ({ subject, text: g(`note_${subject}`) })) });
-      const pay = {}; document.querySelectorAll("#payment [data-k]").forEach((el) => { pay[el.dataset.k] = el.value.trim(); });
-      d.payment = pay;
-      return d;
-    }
-    const opts = () => ({ format: $("format").value === "facturx" ? "cii" : $("format").value, profile: $("profile").value });
-    let fontBytes = null;
-    const loadFonts = async () => {
-      if (fontBytes) return fontBytes;
-      const get = async (n) => new Uint8Array(await (await fetch(`fonts/PreflightSans-${n}.ttf`)).arrayBuffer());
-      fontBytes = { regular: await get("Regular"), bold: await get("Bold") };
-      return fontBytes;
-    };
-    let lastBlob = null;
-    const money = (n, c) => new Intl.NumberFormat("en", { style: "currency", currency: /^[A-Z]{3}$/.test(c) ? c : "EUR" }).format(n);
-    const li = (items, cls) => items.length ? `<ul class="msgs ${cls}">${items.map((m) => `<li>${esc(m.path)}: ${esc(m.message)}</li>`).join("")}</ul>` : "";
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-    function showTotals() {
-      const r = generateInvoice(draft(), opts());
-      const t = r.totals;
-      const keys = ["net", ...(t && t.allowances ? ["allowances"] : []), ...(t && t.charges ? ["charges"] : []), "tax", "gross", "due"];
-      $("totals").innerHTML = t ? keys.map((k) => `<div class="metric"><strong>${money(k === "allowances" ? -t[k] : t[k], $("currency").value.toUpperCase())}</strong><span>${{ net: "Net of lines", allowances: "Allowances", charges: "Charges", tax: "VAT", gross: "Gross", due: "Amount due" }[k]}</span></div>`).join("") : "";
-    }
-    document.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", showTotals));
-
-    $("generate").onclick = async () => {
-      safe(() => recordUsage(usageStorage(), optedOut(), "einvoice_create_attempted"));
-      const pdfWanted = $("format").value === "facturx";
-      try { await loadHeavy(); } catch {
-        $("result").innerHTML = `<p class="err">The PDF writer and preflight did not load. Check your connection and try again.</p>`;
-        return;
-      }
-      if (pdfWanted && !Object.hasOwn(FACTURX_PROFILES, $("profile").value)) {
-        $("result").innerHTML = `<p class="err"><b>Factur-X takes the XRechnung, EN 16931 or France profile.</b> Peppol BIS travels as XML over the Peppol network, not as a PDF: pick UBL or CII for it.</p>`;
-        return;
-      }
-      let r = generateInvoice(draft(), opts());
-      if (r.ok && pdfWanted) {
-        try {
-          r = generateFacturX(draft(), { profile: $("profile").value, fonts: await loadFonts() });
-        } catch (e) {
-          $("result").innerHTML = `<p class="err">Could not build the PDF: ${esc(e.message)}</p>`;
-          return;
-        }
-      }
-      const out = $("result"), pre = $("xml");
-      $("download").disabled = true; pre.hidden = true;
-      if (!r.ok) { out.innerHTML = `<p class="err"><b>Not created yet — fix these first:</b></p>${li(r.errors, "err")}${li(r.warnings, "warn")}`; return; }
-      lastXml = r.xml; lastName = r.filename;
-      lastBlob = pdfWanted ? new Blob([r.pdf], { type: "application/pdf" }) : new Blob([r.xml], { type: "application/xml" });
-      const check = buildJsonReport(await preflightDocuments([{ name: r.filename, source: pdfWanted ? r.pdf : r.xml }]));
-      const findings = check.errors || [];
-      out.innerHTML = `<p class="ok">E-invoice created.</p>${li(r.warnings, "warn") ? `<p class="warn"><b>Your chosen profile also expects:</b></p>${li(r.warnings, "warn")}` : ""}` +
-        (findings.length ? `<p class="err"><b>Preflight found ${findings.length} issue(s) in the generated file:</b></p><ul class="msgs err">${findings.map((f) => `<li>${esc(f.rule)} ${esc(f.message)}</li>`).join("")}</ul>` : `<p class="ok">Preflight: no findings.</p>`) +
-        (pdfWanted ? `<p class="muted">The PDF is PDF/A-3b with the CII XML embedded as ${esc(FACTURX_PROFILES[$("profile").value].filename)}; the XML is shown below. Writer output checked with veraPDF; the printed page is drawn from the same data.</p>` : "") +
-        `<p class="muted">Preflight is a shape and arithmetic check, not a full schema or Schematron validation. Run it through your network's validator (e.g. the KoSIT validator for XRechnung) before sending.</p>`;
-      pre.textContent = r.xml; pre.hidden = false; $("download").disabled = false;
-      safe(() => recordUsage(usageStorage(), optedOut(), pdfWanted ? "einvoice_facturx_created" : "einvoice_created"));
-      $("download").textContent = pdfWanted ? "Download PDF" : "Download XML";
-    };
-    $("download").onclick = () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(lastBlob || new Blob([lastXml], { type: "application/xml" })); a.download = lastName; a.click();
-      URL.revokeObjectURL(a.href);
-    };
-    const showHr = () => { $("hrSection").hidden = $("profile").value !== "hr"; $("frSection").hidden = $("profile").value !== "france"; };
-    $("profile").addEventListener("change", showHr);
-    $("example").onclick = () => {
-      if ($("profile").value === "hr") return croatianExample();
-      if ($("profile").value === "france") return frenchExample();
-      const set = (root, vals) => Object.entries(vals).forEach(([k, v]) => { const el = document.querySelector(`#${root} [data-k="${k}"]`); if (el) el.value = v; });
-      set("seller", { name: "Muster Software GmbH", street: "Hauptstrasse 1", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976", endpoint_scheme: "EM", endpoint_id: "billing@muster.example", contact_name: "Erika Muster", contact_phone: "+49 30 123456", contact_email: "billing@muster.example" });
-      set("buyer", { name: "Kunde AG", street: "Marktplatz 2", postal_code: "20095", city: "Hamburg", country: "DE", endpoint_scheme: "EM", endpoint_id: "ap@kunde.example" });
-      set("payment", { iban: "DE02120300000000202051", bic: "BYLADEM1001", account_name: "Muster Software GmbH" });
-      $("buyer_reference").value = "04011000-12345-03";
-      $("delivery_date").value = $("issue_date").value;
-      $("lines").innerHTML = "";
-      lineRow({ description: "Consulting", quantity: 2, unit: "HUR", unit_price: 100, tax_percent: 19 });
-      lineRow({ description: "Printed handbook", quantity: 3, unit: "C62", unit_price: 50, tax_percent: 7 });
-      $("adjustments").innerHTML = "";
-      adjustmentRow({ type: "charge", reason: "Shipping", amount: 4.9, tax_percent: 7 });
-      showTotals();
-    };
-    // Made-up companies and operator; the OIB check digits are valid. The third line is exempt,
-    // so the file carries the HR extension.
-    function croatianExample() {
-      const set = (root, vals) => Object.entries(vals).forEach(([k, v]) => { const el = document.querySelector(`#${root} [data-k="${k}"]`); if (el) el.value = v; });
-      set("seller", { name: "Primjer Usluge d.o.o.", street: "Ilica 1", postal_code: "10000", city: "Zagreb", country: "HR", vat_id: "HR12345678903", endpoint_scheme: "", endpoint_id: "" });
-      set("buyer", { name: "Kupac Primjer d.d.", street: "Riva 5", postal_code: "21000", city: "Split", country: "HR", vat_id: "HR98765432106", endpoint_scheme: "", endpoint_id: "" });
-      set("payment", { iban: "HR1210010051863000160", bic: "", account_name: "Primjer Usluge d.o.o." });
-      $("currency").value = "EUR"; $("number").value = "42-1-1"; $("buyer_reference").value = "";
-      if (!$("due_date").value) $("due_date").value = new Date(Date.parse($("issue_date").value) + 30 * 864e5).toISOString().slice(0, 10);
-      $("issue_time").value = "09:30:00"; $("process").value = "P1"; $("operator_name").value = "Ana Operater"; $("operator_oib").value = "55556666775";
-      $("lines").innerHTML = "";
-      lineRow({ description: "IT podrška", quantity: 2, unit: "HUR", unit_price: 100, tax_percent: 25, kpd: "62.20.30" });
-      lineRow({ description: "Priručnik (tiskani)", quantity: 3, unit: "C62", unit_price: 20, tax_percent: 5, kpd: "58.11.11" });
-      lineRow({ description: "Tečaj", quantity: 1, unit: "C62", unit_price: 150, tax_percent: 0, tax_category: "E", tax_reason: "Oslobođeno PDV-a prema čl. 39. Zakona o PDV-u", kpd: "85.59.09" });
-      // A refundable deposit on the printed handbooks' packaging: outside the VAT base (HR:POVNAK).
-      $("adjustments").innerHTML = "";
-      adjustmentRow({ type: "charge", reason: "Povratna naknada", amount: 0.3, tax_percent: 0, hr_label: "POVNAK" });
-      showTotals();
-    }
-    // A micro-entrepreneur under the franchise en base (art. 293 B du CGI), made-up names; the SIRENs
-    // and the VAT numbers they give have valid check digits (micro-entrepreneur-bench.mjs).
-    function frenchExample() {
-      const set = (root, vals) => Object.entries(vals).forEach(([k, v]) => { const el = document.querySelector(`#${root} [data-k="${k}"]`); if (el) el.value = v; });
-      set("seller", { name: "Camille Martin EI", street: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR", vat_id: "FR11123456782", tax_number: "", company_id: "", legal_id: "123456782", endpoint_scheme: "0225", endpoint_id: "123456782", contact_name: "", contact_phone: "", contact_email: "" });
-      set("buyer", { name: "Atelier Exemple SARL", street: "4 avenue de la République", postal_code: "75011", city: "Paris", country: "FR", vat_id: "FR14987654324", legal_id: "987654324", endpoint_scheme: "0225", endpoint_id: "987654324" });
-      set("payment", { iban: "FR7630006000011234567890189", bic: "", account_name: "Camille Martin" });
-      $("currency").value = "EUR"; $("number").value = "F-2026-014"; $("buyer_reference").value = ""; $("terms").value = "Paiement à 30 jours";
-      $("billing_mode").value = "S1";
-      $("delivery_date").value = $("issue_date").value;
-      $("lines").innerHTML = "";
-      lineRow({ description: "Création d'un site vitrine", quantity: 1, unit: "C62", unit_price: 1200, tax_percent: 0, tax_category: "E", tax_reason: "TVA non applicable, art. 293 B du CGI" });
-      $("adjustments").innerHTML = "";
-      showTotals();
-    }
-    safe(() => { const want = new URLSearchParams(location.search).get("profile"); if (want && [...$("profile").options].some((o) => o.value === want)) $("profile").value = want; });
-    $("addLine").onclick = () => lineRow();
-    $("addAdjustment").onclick = () => adjustmentRow();
-    showHr();
-    $("issue_date").value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    lineRow();
-    showTotals();
-    safe(() => { $("usageOptOut").checked = readOptOut(usageStorage()); $("usageOptOut").addEventListener("change", () => writeOptOut(usageStorage(), $("usageOptOut").checked)); });
+    import { initCreator } from "./create-form.mjs";
+    initCreator();
   </script>
 </body>
 </html>

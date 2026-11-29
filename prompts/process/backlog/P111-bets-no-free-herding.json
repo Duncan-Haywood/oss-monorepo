@@ -1,0 +1,33 @@
+{
+  "id": "P111",
+  "title": "roadmap_claim --bets named one bet to every run when nothing was free, and gave two conflicting 'Start here' signals",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "With every bet's Next list gated (45 of 67 items wait on demand on 2026-11-28), --bets picked the bet with fewest live claims and, separately, the bet with fewest front-door PRs, both by plain argmin. Every parallel session got the same two answers, often pointing at different bets, and piled onto one slot.",
+  "evidence": [
+    "friction_rank.py --live --ungated --days 3 (2026-11-28): roadmap_claim.py clusters of 87, 32, 15, 9 and 3 sessions",
+    "prompts/runs/2026-11-28-session_01XpHqyevcvzvpLffsx6sxYr.json: 'the hint concentrates the fleet on one slot' (four seller-books tax pages open, depop claimed within the minute)",
+    "prompts/runs/2026-11-28-session_01XpHqydp9DGMeYfi4CdP8LW.json: 'two different start here signals'",
+    "prompts/runs/2026-11-28-session_01XpHqyfdt8U1Ui3wraMTX4J.json and ...ydNxQ2H3A1cFYDQWGo.json: bet #6 front door already taken by open PRs when --bets named it"
+  ],
+  "change": "near_least(): rotate the pick per session among up to 3 bets within a quarter (at least 1) of the least count, for both the fewest-live-claims and the fewest-front-door picks; when demand gates most items, print one 'Start here' led by the front door, with the new product item as 'Or'.",
+  "touches": [
+    "platform/ci/roadmap_claim.py",
+    "platform/ci/test_roadmap_claim.py"
+  ],
+  "metric": "doc_friction entries naming roadmap_claim.py with 'same bet', 'pile', 'converge', 'herd' or 'two start here' per day, in prompts/runs/*.json",
+  "baseline": "2026-11-28: 5 of the 20 newest roadmap_claim.py friction entries name convergence or the two signals",
+  "opened": "2026-11-28",
+  "source": "process run (critique, friction_rank top cluster)",
+  "pr": "this",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-11-28",
+      "status": "done",
+      "note": "Live --bets with ROADMAP_CLAIM_RUN=a1/b2/c3: front door bet #1, #1, #2; product item bet #6, #6, #3 (was #3 and #2 for every run)."
+    }
+  ]
+}

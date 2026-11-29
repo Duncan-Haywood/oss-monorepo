@@ -136,7 +136,7 @@ ${statusBox()}
   ${cite("dod-methodology", "DoD Assessment Methodology")}. Work it out with the <a href="/sprs-score-calculator">SPRS score calculator</a>.</li>
   <li><strong>Only 1-point requirements may be open.</strong> The ${c.fivePoint} requirements worth 5 points and the
   ${c.threePoint} worth 3 must be met. The one exception is 3.13.11 (CUI encryption): if CUI is encrypted but the
-  encryption is not FIPS-validated, it scores 3 and may go on the POA&amp;M.</li>
+  encryption is not FIPS-validated, it scores 3 and may go on the POA&amp;M (<a href="/fips-validated-encryption-cmmc">FIPS-validated encryption explained</a>).</li>
   <li><strong>Six requirements are never allowed</strong>, whatever their points: 3.1.20 (external connections), 3.1.22
   (publicly accessible content), 3.12.4 (the system security plan), and 3.10.3, 3.10.4 and 3.10.5 (escorting visitors,
   physical access logs, managing physical access devices). Five of the six are 1-point requirements, so the 1-point rule

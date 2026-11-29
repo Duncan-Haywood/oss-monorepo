@@ -1,0 +1,150 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01E5sJKnezDBL7EQHj517BH9",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T18:09:25Z",
+  "ended": "2026-11-28T18:19:04Z",
+  "wall_minutes": 9.85,
+  "tokens_in": 8649379,
+  "tokens_out": 116403,
+  "cost_usd": 6.2106,
+  "tool_calls": 105,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20189",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First sub-agent brief went out with an unfilled placeholder (STORIES_HERE); corrected by message before it started reading."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags story text as 'email sending or outreach' (a parish newsletter in fiction) and an HTML story page as 'personal data, tracking or forms'; false positives on a fiction-only diff."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "Next up list empty for all three shelves and every unused subject overlaps finished work (per the 11-27 pass), so creative runs drawn to this shelf default to revision passes."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Did a revision pass instead of a new story: audio cap exceeded (581/400 MB), Next up empty, and the 11-27 pass named this batch as next.",
+      "did": "Sixth revision pass on the 8 stories of 2026-11-24 using four sub-agent readers, editor verification of each fix.",
+      "result": "19 slips fixed in 6 stories; 4 proposals rejected with reasons."
+    },
+    {
+      "file": "docs/reports/hearth-and-horizon-revision-2026-11-27.md",
+      "why": "Earlier passes used one reader; eight stories (~42k words) is too much for one context.",
+      "did": "Two stories per sub-agent, findings only, editor applied.",
+      "result": "Worked; each agent re-derived its notes' seeded runs."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-14-hearth-and-horizon-fourth-revision-pass.md (new section: sixth pass)",
+    "docs/reports/hearth-and-horizon-revision-2026-11-28.md"
+  ],
+  "goal": null,
+  "notes": "Project: hearth-and-horizon (Hearth & Horizon shelf). Pieces revised: the-cakes-that-sold-out-at-three, the-last-bean-in-the-tin, the-stall-that-paid-double, the-tins-that-came-in-waves, the-tray-that-froze-first, the-yard-that-would-not-let-the-boy-go; clean: the-matches-on-the-vestry-floor, the-psalm-that-went-to-whoever-had-sung-it-most. Verification: node generate.mjs then node --test in ventures/hearth-and-horizon (22 pass, 0 fail); python3 platform/ci/check_posts.py ok; risk_review: nothing blocked. Text only, no audio (cap).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4752b9b3-b08f-5733-a4ed-069593308d1e",
+    "transcripts": 5,
+    "first": "2026-11-28T18:09:25Z",
+    "last": "2026-11-28T18:19:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 104,
+        "input": 218,
+        "output": 116403,
+        "thinking": 65618,
+        "cache_read": 8264489,
+        "cache_write_5m": 282879,
+        "cache_write_1h": 101793,
+        "api_equivalent_usd": 6.2106,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 104,
+      "input": 218,
+      "output": 116403,
+      "thinking": 65618,
+      "cache_read": 8264489,
+      "cache_write_5m": 282879,
+      "cache_write_1h": 101793,
+      "api_equivalent_usd": 6.2106,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.956,
+    "tool_calls": 105,
+    "tools": {
+      "Bash": 84,
+      "Agent": 4,
+      "SubagentHandback": 4,
+      "ToolSearch": 3,
+      "ReadNotifications": 2,
+      "Edit": 2,
+      "Read": 2,
+      "mcp__github__create_pull_request": 1,
+      "SendMessage": 1,
+      "Write": 1,
+      "WebSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.85,
+      "active_minutes": 5.98,
+      "model_minutes": 5.1,
+      "tool_minutes": 0.88,
+      "waiting_on_human_minutes": 3.88,
+      "human_prompts": 7,
+      "stalls": 0,
+      "subagent_minutes": 16.92
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an editor re-checking ~42k words of fiction with a calculator, about 45 min a story",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 96.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

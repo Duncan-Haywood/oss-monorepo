@@ -383,11 +383,26 @@ test("ice and water shield: opt-in, 24 in inside the wall, by hand", () => {
   const l = layoutRoof({ ...sampleRoof(), roofing: { iceShield: 24 } }, plan());
   const k = Math.sqrt(1 + (4 / 12) ** 2), area = l.roofing.eaveFeet * (12 + 24) * k / 12;
   assert.ok(Math.abs(l.roofing.iceShieldArea - area) < 1e-6);
-  assert.equal(l.roofing.iceShieldRolls, Math.ceil(area * 1.1 / 200 - 1e-9));
+  // 37.9 in up the slope is more than one 36 in roll: two whole courses along both eaves.
+  assert.equal(l.roofing.iceShieldCourses, 2);
+  assert.ok(Math.abs(l.roofing.iceShieldLaid - l.roofing.eaveFeet * 2 * 3) < 1e-6);
+  assert.equal(l.roofing.iceShieldRolls, Math.ceil(l.roofing.eaveFeet * 6 * 1.05 / 200 - 1e-9));
+  assert.ok(l.roofing.iceShieldRolls > Math.ceil(area * 1.1 / 200 - 1e-9), "the old area count was short");
   const t = layoutRoof({ ...sampleRoof(), roofing: { iceShield: 36, iceShieldRoll: 100, iceShieldWaste: 1 } }, plan());
-  assert.equal(t.roofing.iceShieldRolls, Math.ceil(t.roofing.eaveFeet * (12 + 36) * k / 12 / 100 - 1e-9));
+  assert.equal(t.roofing.iceShieldCourses, 2); // 50.6 in: 36 + 33
+  assert.equal(t.roofing.iceShieldRolls, Math.ceil(t.roofing.eaveFeet * 6 / 100 - 1e-9));
+  const wide = layoutRoof({ ...sampleRoof(), roofing: { iceShield: 24, iceShieldWidth: 48 } }, plan());
+  assert.equal(wide.roofing.iceShieldCourses, 1);
+  assert.ok(Math.abs(wide.roofing.iceShieldLaid - wide.roofing.eaveFeet * 4) < 1e-6);
+  assert.equal(layoutRoof({ ...sampleRoof(), roofing: { iceShield: 24, iceShieldWidth: 2 } }, plan()).ok, false);
   const h = layoutRoof(hipRoof({ roofing: { iceShield: 24 } }), plan());
-  assert.ok(h.roofing.iceShieldRolls >= 1);
+  // Hip: the second course starts 33 in up, so each of the 8 diagonal ends loses 33 / k, and every course laps 6 in over each hip.
+  const hk = Math.sqrt(1 + hipRoof().pitch ** 2 / 144), hd = (12 + 24) * hk, hc = hd <= 36 ? 1 : 1 + Math.ceil((hd - 36) / 33 - 1e-9);
+  let hin = 0;
+  for (let i = 0; i < hc; i++) hin += h.roofing.eaveFeet * 12 - 8 * (i * 33) / hk + 48;
+  assert.equal(h.roofing.iceShieldCourses, hc);
+  assert.ok(Math.abs(h.roofing.iceShieldLaid - hin * 3 / 12) < 1e-6);
+  assert.equal(h.roofing.iceShieldRolls, Math.ceil(hin * 3 / 12 * 1.05 / 200 - 1e-9));
   assert.match(roofText(l).join("\n"), /ice and water shield/);
 });
 
@@ -517,4 +532,23 @@ test("2026-11-09: validateRoof reports a missing stock list instead of throwing"
   const r = { ...sampleRoof(), wing: { width: 120, projection: 120, valley: "2x8" } };
   assert.doesNotThrow(() => validateRoof(r));
   assert.ok(validateRoof(r).some((m) => /No 2x8 boards/.test(m)));
+});
+
+test("the notes never say nails are ignored while the takeoff counts them (gable, hip, cross wing)", () => {
+  // Until 2026-11-28 the gable and hip notes said shingle quantities "ignore ... nails" while the
+  // same result (and the roof calculator page's output) listed pounds and boxes of roofing nails.
+  const p = { ...samplePlan(), walls: [], stock: [...samplePlan().stock, { size: "2x10", length: 288, price: 30 }, { size: "2x8", length: 288, price: 30 }] };
+  const roofs = [
+    sampleRoof(),
+    { ...sampleRoof(), width: 192, length: 288, shape: "hip" },
+    { ...sampleRoof(), wing: { width: 192, projection: 144 } },
+    { ...sampleRoof(), wing: { width: 120, projection: 96, at: 96 }, wing2: { width: 120, projection: 96, at: 384 } },
+  ];
+  for (const r of roofs) {
+    const l = layoutRoof(r, p);
+    assert.ok(l.ok, l.errors?.join("; "));
+    assert.ok(l.roofing.nails > 0);
+    for (const n of l.notes) assert.doesNotMatch(n, /ignore[^.;]*\bnails\b/, n);
+    assert.equal(l.notes.filter((n) => /roofing nails use the typed rate/.test(n)).length, 1, `${r.shape ?? "gable"}${r.wing ? " wing" : ""}${r.wing2 ? "s" : ""}`);
+  }
 });

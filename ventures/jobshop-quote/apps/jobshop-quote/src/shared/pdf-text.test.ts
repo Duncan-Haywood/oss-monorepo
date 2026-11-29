@@ -34,6 +34,28 @@ describe("extractPdfText", () => {
     expect(twelve).toContain("SHEET 11 OF 12 BRK-1001");
   });
 
+  it("splits two callouts on one baseline: a string drawn back to the left starts a new line", async () => {
+    // Chromium prints the drawing's "Ra 63" on the baseline of the position frame, 160 pt to its left.
+    const text = await extractPdfText(fixture("bracket-drawing-chrome.pdf"));
+    expect(text?.split("\n")).toContain("POSITION Ø.010 A B C");
+    expect(text?.split("\n")).toContain("Ra 63");
+    // A font with widths: a string well back is a new line, one well past is a new word, a kern
+    // split stays whole. W widths of 500: each glyph at size 10 advances 5 pt.
+    const widths = `<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /FirstChar 32 /LastChar 126 /Widths [${Array(95).fill(500).join(" ")}] >>`;
+    const pdf = onePage(
+      "BT /F1 10 Tf 1 0 0 1 200 700 Tm (A B C) Tj 1 0 0 1 100 700 Tm (Ra 63) Tj " +
+        "1 0 0 1 100 650 Tm (MA) Tj 1 0 0 1 110 650 Tm (TERIAL) Tj 1 0 0 1 200 650 Tm (6061) Tj ET",
+      widths,
+    );
+    expect(await extractPdfText(pdf)).toBe("A B C\nRa 63\nMATERIAL 6061");
+    // A font without widths has guessed advances: no split is measured from them.
+    const guessed = onePage(
+      "BT /F1 10 Tf 1 0 0 1 200 700 Tm (A B C) Tj 1 0 0 1 100 700 Tm (Ra 63) Tj ET",
+      HELVETICA,
+    );
+    expect(await extractPdfText(guessed)).toBe("A B CRa 63");
+  });
+
   it("reads every page of a LibreOffice file (content streams with indirect /Length)", async () => {
     // Page 15 is blank (LibreOffice's trailing page break; poppler's pdftotext reads it empty too).
     const text = await extractPdfText(fixture("sheets-15-libreoffice.pdf"));

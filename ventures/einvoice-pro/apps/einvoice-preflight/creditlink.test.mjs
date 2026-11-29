@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { preflightDocuments } from "./report.mjs";
+import { inspectCreditLinks } from "./creditlink.mjs";
 
 const SELLER = { id: "S1", name: "Supplier GmbH", vat_id: "DE136695976" };
 const invoice = (over = {}) => ({
@@ -62,4 +63,19 @@ test("findings carry no invoice number or amount", async () => {
   const result = await preflightDocuments([invoice(), credit("CN-1", 300)].map((d, i) => ({ name: `f${i}.json`, source: JSON.stringify(d) })));
   const text = JSON.stringify(result.reports[1].errors);
   assert.doesNotMatch(text, /INV-1001|CN-1|338|357/);
+});
+
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-11-28.
+const S1 = { id: "S1" };
+const doc = (over) => ({ invoice_number: "I1", currency: "EUR", supplier: S1, ...over });
+const cn = (number, gross) => doc({ invoice_number: number, document_type: "credit_note", original_invoice: "I1", totals: { gross } });
+const rules = (docs) => {
+  const out = inspectCreditLinks(docs.map((invoice, i) => ({ name: `f${i}`, invoice })));
+  return docs.map((_, i) => (out.get(`f${i}`) || []).map((f) => f.rule));
+};
+
+test("a gross the CLI does not read as a number (hex, binary, 1e15 or more) adds nothing, as in creditlink.py", () => {
+  for (const gross of ["0x64", "0b1111111", "1e20"]) {
+    assert.deepEqual(rules([doc({ totals: { gross: 50 } }), cn("C1", gross)]), [[], []], gross);
+  }
 });

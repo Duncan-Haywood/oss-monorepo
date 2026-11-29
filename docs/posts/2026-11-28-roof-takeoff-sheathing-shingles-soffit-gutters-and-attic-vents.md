@@ -94,8 +94,18 @@ to 2,000, with the reason. Those are sanity bounds, not a schedule.
 
 **Ice shield** is opt-in. Set `roofing.iceShield` to how far inside the wall it must reach (24 in
 is common where codes ask for it). Its depth up the slope is that plus the overhang, times the
-slope factor, and its area is that depth along every eave: 84 ft x 36 in x 1.054 = **265.6 sq ft,
-2 rolls** of 200 sq ft with 10% for laps. Rakes, valleys and penetrations are not counted.
+slope factor: (12 + 24) in x 1.054 = 37.9 in. That is more than one 36 in roll, so the membrane
+goes on in **two whole courses** (the second lapped 3 in over the first) along all 84 ft of eave:
+84 ft x 2 courses x 3 ft = 504 sq ft laid, **3 rolls** of 200 sq ft with 5% for end laps and
+remnants. Rakes, valleys and penetrations are not counted.
+
+Until 2026-11-29 the tool counted the strip's area instead (84 ft x 37.9 in = 265.6 sq ft, plus
+10%: 2 rolls), as if the roll could be cut to 37.9 in. Laying the courses out on 32 test roofs
+showed that count 1 or 2 rolls short on every one, and the roof takeoff now counts courses: the
+tables are on the
+[underlayment and ice shield rolls page](https://marisstella.app/wall-framing-takeoff/how-many-rolls-of-underlayment.html).
+The same page checks the underlayment rule (area x waste / roll coverage) against every course
+rolled out, for synthetic, #15 and #30 felt: within one roll either way on all 16 houses.
 
 **Valley flashing** appears when the roof has valleys, which is when it has a cross wing (below):
 valley feet times 1.1 for laps, over a 50 ft roll.
@@ -120,6 +130,26 @@ The wing changes the eaves too. It removes its own width plus an overhang either
 eave and adds two eaves of its own, from its gable end back to the valley. For a 12 ft wide wing 16
 ft out the eave line grows from 84 to **102 ft**, which the soffit, fascia and gutter counts below
 all follow. A wing at a different pitch from the main roof is noted and left out of those counts.
+
+## A bay window or a clipped corner: angled hips
+
+A 45-degree bay or a clipped corner puts hips that are not at 45 degrees in plan into the roof.
+Where a hip off a square corner moves a course's end one inch per inch up the plan, a hip off a
+bay's 135-degree corner moves it tan 22.5 degrees, 0.414 in per inch, on the wall beside the bay.
+The paid edition (`outlinesheathing.mjs` in `ventures/residential-takeoff/`) sheathes every plane
+of the all-hip roof over such an outline in courses, as it does a square one, and since 2026-11-28
+it reuses those angled offcuts too. The triangle off a bay's hip has legs of the course's plan
+depth times 0.414 along the eave and the course width up the slope. It fits face up only at
+another corner of the same angle, so offcuts are pooled by course width and corner angle and never
+mixed. The layout is also laid without them, and the tool keeps whichever needs fewer sheets.
+
+On a 40 x 24 ft house with a 4 ft wide, 2 ft deep bay, at 6:12 with a 12 in overhang, that is
+**47 sheets instead of 48** for 1,236 sq ft. Four triangles 17-13/16 in long come off the bay's
+hips (48 in / 1.118 x 0.4142) and fill or start corners of the same angle. Over 100 invented
+bay houses (`node angled-offcut-bench.mjs`) the order falls from 3,678 to 3,581 sheets, **2.6%
+fewer**, and it is lower on 62 of them. Over 100 invented outlines with clipped corners it falls
+1.2%. It is never higher on any of them. These are generated outlines, not real plans, and length
+offcuts are still not reused, so the count remains an upper bound.
 
 ## Soffit, fascia, J-channel and frieze
 

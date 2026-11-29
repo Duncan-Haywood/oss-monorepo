@@ -85,7 +85,7 @@ export function budget(result, prices = {}, allowances = {}) {
       if (g.pipeBoots) add("Roof", "Pipe boots", g.pipeBoots, "each", P("pipeBoot"), "roofing.pipeBoots typed count plus spares");
       if (g.underlaymentNailBoxes) add("Roof", "Underlayment cap nail boxes", g.underlaymentNailBoxes, "boxes", P("underlaymentNailBox"), `${g.underlaymentNails} cap nails (roofing.underlaymentNailsPerSquare typed)`);
       if (g.dripEdgeNailBoxes) add("Roof", "Drip edge nail boxes", g.dripEdgeNailBoxes, "boxes", P("dripEdgeNailBox"), `${g.dripEdgeNails} nails (roofing.dripEdgeNailSpacing and dripEdgeNailBox typed)`);
-      if (g.iceShieldRolls) add("Roof", "Ice and water shield rolls", g.iceShieldRolls, "rolls", P("iceShieldRoll"), `${g.iceShieldArea.toFixed(0)} sq ft along the eaves, ${g.assumptions.iceShield} in inside the wall`);
+      if (g.iceShieldRolls) add("Roof", "Ice and water shield rolls", g.iceShieldRolls, "rolls", P("iceShieldRoll"), `${g.iceShieldCourses ?? 1} course${(g.iceShieldCourses ?? 1) === 1 ? "" : "s"} along the eaves, ${(g.iceShieldLaid ?? g.iceShieldArea).toFixed(0)} sq ft laid, ${g.assumptions.iceShield} in inside the wall`);
       if (g.nailBoxes) add("Roof", "Roofing nail boxes", g.nailBoxes, "boxes", P("roofingNailBox"), `${g.nailLb.toFixed(0)} lb at ${g.assumptions.nailsPerSquare} nails per square, ${g.assumptions.nailBoxLb} lb boxes`);
     }
   }

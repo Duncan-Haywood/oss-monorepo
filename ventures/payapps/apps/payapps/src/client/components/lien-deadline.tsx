@@ -6,6 +6,7 @@
 // place, and a state or local one shows the state's payment bond claim steps (the states in
 // STATE_BOND_RULES) and its retainage cap on public work instead.
 import type { ProjectDetailDto } from "@shared/api/types";
+import { actByReason } from "@shared/federal-holidays";
 import {
   daysUntil,
   LIEN_DEADLINE_RULES,
@@ -51,6 +52,8 @@ export function LienDeadlinePanel(props: {
   const [last, setLast] = useState(p.lastFurnishedOn ?? "");
   const [completed, setCompleted] = useState(p.workCompletedOn ?? "");
   const [noc, setNoc] = useState(p.noticeOfCompletionOn ?? "");
+  const [noneRecorded, setNoneRecorded] = useState(p.noNoticeOfCompletion === true);
+  const [kyFiled, setKyFiled] = useState(p.kyLienFiledOn ?? "");
   const [owner, setOwner] = useState<PublicOwner | "">(p.publicOwner ?? "");
   const [tier, setTier] = useState<MillerTier | "">(p.millerTier ?? "");
   useEffect(() => {
@@ -63,12 +66,16 @@ export function LienDeadlinePanel(props: {
     setLast(p.lastFurnishedOn ?? "");
     setCompleted(p.workCompletedOn ?? "");
     setNoc(p.noticeOfCompletionOn ?? "");
+    setNoneRecorded(p.noNoticeOfCompletion === true);
+    setKyFiled(p.kyLienFiledOn ?? "");
   }, [
     p.lienState,
     p.lienResidential,
     p.lastFurnishedOn,
     p.workCompletedOn,
     p.noticeOfCompletionOn,
+    p.noNoticeOfCompletion,
+    p.kyLienFiledOn,
   ]);
 
   const save = useMutation({
@@ -85,7 +92,15 @@ export function LienDeadlinePanel(props: {
           lienResidential: residential,
           lastFurnishedOn: last || null,
           workCompletedOn: keepsCompletion ? completed || null : null,
-          noticeOfCompletionOn: fields?.noticeOfCompletion ? noc || null : null,
+          // A California public job counts its bond dates from a recorded notice of completion (§ 9356(a)).
+          noticeOfCompletionOn:
+            fields?.noticeOfCompletion || (owner === "state_local" && s === "CA")
+              ? noc || null
+              : null,
+          // §§ 9204(a), 9356(b): the mark means nothing once a recording date is entered.
+          noNoticeOfCompletion: owner === "state_local" && s === "CA" && !noc && noneRecorded,
+          // A Kentucky public job dates the six-month suit from the lien statement's filing (KRS 376.260(1)).
+          kyLienFiledOn: owner === "state_local" && s === "KY" ? kyFiled || null : null,
           publicOwner: owner || null,
           millerTier: owner ? tier || null : null,
         },
@@ -116,6 +131,10 @@ export function LienDeadlinePanel(props: {
           tier: p.millerTier ?? null,
           lastFurnishedOn: p.lastFurnishedOn ?? null,
           acceptedOn: p.workCompletedOn ?? null,
+          completionRecordedOn: p.noticeOfCompletionOn ?? null,
+          noNoticeRecorded: p.noNoticeOfCompletion === true,
+          today: today(),
+          lienFiledOn: p.kyLienFiledOn ?? null,
         })
       : null;
   // The next bond date still ahead (else the latest passed one) leads the summary.
@@ -161,7 +180,8 @@ export function LienDeadlinePanel(props: {
           <p className="text-slate-600">
             Public property cannot be liened, so PayApps shows no lien date on this job. Your
             security is the prime's payment bond under the state's own bond law (a "little Miller
-            Act"). PayApps lists its notice and suit steps for{" "}
+            Act"; Kentucky gives a lien on the funds the public body owes the prime instead).
+            PayApps lists its notice and suit steps for{" "}
             {STATE_BOND_STATES.map((s) => STATE_BOND_RULES[s]?.name).join(", ")}; elsewhere, read
             the bond and the statute for them.
           </p>
@@ -177,7 +197,10 @@ export function LienDeadlinePanel(props: {
         {bond?.kind === "checked" && (
           <div className="rounded border border-slate-200 p-3">
             <p className="font-medium">
-              Payment bond claim: {bond.rule.law}{" "}
+              {bond.rule.remedy
+                ? `${bond.rule.remedy.charAt(0).toUpperCase()}${bond.rule.remedy.slice(1)}`
+                : "Payment bond claim"}
+              : {bond.rule.law}{" "}
               <a
                 className="font-normal underline"
                 href={bond.rule.url}
@@ -213,7 +236,7 @@ export function LienDeadlinePanel(props: {
                     {x.statutoryOn &&
                       x.dueOn &&
                       x.statutoryOn !== x.dueOn &&
-                      `. The statute's date, ${x.statutoryOn}, is a weekend, so this is the Friday before it`}
+                      `. The statute's date, ${x.statutoryOn}, is ${actByReason(x.statutoryOn) ?? "not a business day"}, so this is the business day before it`}
                     {x.waitsFor && !x.dueOn && `. Not dated: PayApps needs ${x.waitsFor}`}.
                   </span>
                 </li>
@@ -278,7 +301,7 @@ export function LienDeadlinePanel(props: {
             <p className="text-slate-700">
               {d.rule} ({d.citation})
               {d.statutoryOn !== d.dueOn &&
-                `. The statute's date, ${d.statutoryOn}, is a weekend, so this is the Friday before it`}
+                `. The statute's date, ${d.statutoryOn}, is ${actByReason(d.statutoryOn) ?? "not a business day"}, so this is the business day before it`}
               .
             </p>
             {d.basis === "estimated" && (
@@ -299,6 +322,7 @@ export function LienDeadlinePanel(props: {
           <MillerNoticeDraft
             path={path}
             savedKey={`${p.millerTier ?? ""}|${p.lastFurnishedOn ?? ""}`}
+            onSaved={onSaved}
           />
         )}
         {r.kind === "unsupported" && (
@@ -401,6 +425,47 @@ export function LienDeadlinePanel(props: {
                   aria-label="Day the public body accepted the work"
                 />
               </label>
+              {upper === "CA" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Notice of completion, acceptance or cessation recorded on, if one was
+                  </span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={noc}
+                    onChange={(e) => setNoc(e.target.value)}
+                    aria-label="Day the public body recorded a notice of completion"
+                  />
+                </label>
+              )}
+              {upper === "CA" && !noc && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={noneRecorded}
+                    onChange={(e) => setNoneRecorded(e.target.checked)}
+                  />
+                  <span>
+                    None was recorded (checked with the public body or the county recorder): count
+                    90 and 75 days from completion once the 15 days to record one have passed
+                  </span>
+                </label>
+              )}
+              {upper === "KY" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Lien statement filed with the county clerk on, if it has been
+                  </span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={kyFiled}
+                    onChange={(e) => setKyFiled(e.target.value)}
+                    aria-label="Day the lien statement was filed with the county clerk"
+                  />
+                </label>
+              )}
             </div>
           )}
           {fields?.completion && (

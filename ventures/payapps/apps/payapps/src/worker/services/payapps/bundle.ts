@@ -12,6 +12,7 @@ import type {
 } from "@shared/api/types";
 import { parsePlacement } from "@shared/gc-export/procore-placement";
 import { type LienBillingApp, type LienDeadlineResult, lienDeadline } from "@shared/lien-deadline";
+import type { MillerNoticeRecord } from "@shared/miller-log";
 import {
   BLOCKING_WARNINGS,
   type ChangeOrderInput,
@@ -27,6 +28,7 @@ import type { AppContext } from "../../context";
 import {
   changeOrderItems,
   changeOrders,
+  millerNoticeSends,
   payAppLines,
   payAppPayments,
   payApps,
@@ -61,6 +63,8 @@ export interface ProjectBundle {
   /** Payments received, every application of the project, oldest first. */
   payments: PaymentRow[];
   computed: ComputedApplication[];
+  /** Federal jobs only: the Miller Act 90-day notices recorded as sent (empty otherwise). */
+  millerNotices?: MillerNoticeRecord[];
 }
 
 export async function loadBundle(
@@ -102,6 +106,20 @@ export async function loadBundle(
       .where(and(eq(payAppPayments.orgId, orgId), eq(payApps.projectId, projectId)))
       .orderBy(asc(payAppPayments.receivedOn), asc(payAppPayments.createdAt)),
   ]);
+  // Only a federal job's lien deadline reads them, so other jobs skip the query.
+  const millerNotices: MillerNoticeRecord[] =
+    project.publicOwner === "federal"
+      ? await ctx.db
+          .select({
+            method: millerNoticeSends.method,
+            sentOn: millerNoticeSends.sentOn,
+            deliveredOn: millerNoticeSends.deliveredOn,
+          })
+          .from(millerNoticeSends)
+          .where(
+            and(eq(millerNoticeSends.orgId, orgId), eq(millerNoticeSends.projectId, projectId)),
+          )
+      : [];
   const items = coItems.map((r) => r.item);
   const changeOrdersWithItems = cos.map((co) => ({
     ...co,
@@ -131,6 +149,7 @@ export async function loadBundle(
     lines: appLines,
     payments: payments.map((r) => r.payment),
     computed,
+    millerNotices,
   };
 }
 
@@ -239,6 +258,8 @@ export function projectDto(p: ProjectRow): ProjectDto {
     lastFurnishedOn: p.lastFurnishedOn,
     workCompletedOn: p.workCompletedOn,
     noticeOfCompletionOn: p.noticeOfCompletionOn,
+    noNoticeOfCompletion: p.noNoticeOfCompletion,
+    kyLienFiledOn: p.kyLienFiledOn ?? null,
     publicOwner: p.publicOwner,
     millerTier: p.millerTier,
     procoreSsov: parsePlacement(p.procoreSsov),
@@ -310,6 +331,8 @@ export const paymentDto = (p: PaymentRow): PaymentDto => ({
   amountCents: p.amountCents,
   receivedOn: p.receivedOn,
   reference: p.reference,
+  jointPayee: p.jointPayee,
+  jointPayeeCents: p.jointPayeeCents,
   createdAt: p.createdAt.toISOString(),
 });
 
@@ -444,7 +467,7 @@ export function lienBillingApps(b: Pick<ProjectBundle, "payApps" | "computed">):
 
 /** The job's lien deadline from its saved state and dates, else its billing (src/shared/lien-deadline.ts). */
 export function projectLienDeadline(
-  b: Pick<ProjectBundle, "project" | "payApps" | "computed">,
+  b: Pick<ProjectBundle, "project" | "payApps" | "computed" | "millerNotices">,
 ): LienDeadlineResult {
   const p = b.project;
   return lienDeadline({
@@ -455,6 +478,7 @@ export function projectLienDeadline(
     noticeOfCompletionOn: p.noticeOfCompletionOn,
     publicOwner: p.publicOwner,
     millerTier: p.millerTier,
+    millerNotices: b.millerNotices ?? [],
     apps: lienBillingApps(b),
   });
 }

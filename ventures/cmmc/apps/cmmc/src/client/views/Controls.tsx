@@ -1,5 +1,12 @@
-import type { ImplementationStatus, PartialCreditKey } from "@shared/controls";
-import { IMPLEMENTATION_STATUSES, PARTIAL_CREDIT_RULES } from "@shared/controls";
+import type { ImplementationStatus, MetExceptionKind, PartialCreditKey } from "@shared/controls";
+import {
+  EXCEPTION_REFUSED_REASON,
+  exceptionAllowed,
+  IMPLEMENTATION_STATUSES,
+  MET_EXCEPTION_KINDS,
+  MET_EXCEPTION_LABEL,
+  PARTIAL_CREDIT_RULES,
+} from "@shared/controls";
 import type { ObjectiveResult } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -68,6 +75,20 @@ export function ControlsView({
           title={`Level ${level} requirements`}
           actions={
             <div className="flex items-center gap-2">
+              <a
+                className={btnGhostCls}
+                href={`/api/orgs/${orgId}/evidence/artifact-list.csv`}
+                title="Every evidence file's name, SHA-256 hash and algorithm: the list a C3PAO uploads to eMASS (32 CFR 170.17(c)(4)), with how long to keep each file"
+              >
+                Artifact hashes (CSV)
+              </a>
+              <a
+                className={btnGhostCls}
+                href={`/api/orgs/${orgId}/evidence/artifact-list.sha256`}
+                title="The same hashes for sha256sum -c, to check the copies you keep on your own drive"
+              >
+                .sha256
+              </a>
               {info.role !== "viewer" && !importing && (
                 <button type="button" className={btnGhostCls} onClick={() => setImporting(true)}>
                   Import spreadsheet
@@ -224,11 +245,13 @@ function ControlDetail({
   const [notes, setNotes] = useState("");
   const [statement, setStatement] = useState("");
   const [draftText, setDraftText] = useState("");
+  const [exceptionDetail, setExceptionDetail] = useState("");
   useEffect(() => {
     setNotes(rec?.notes ?? "");
     setStatement(rec?.statement ?? "");
     setDraftText(rec?.draftStatement ?? "");
-  }, [rec?.notes, rec?.statement, rec?.draftStatement]);
+    setExceptionDetail(rec?.metExceptionDetail ?? "");
+  }, [rec?.notes, rec?.statement, rec?.draftStatement, rec?.metExceptionDetail]);
 
   if (detail.isLoading)
     return (
@@ -318,7 +341,67 @@ function ControlDetail({
               </select>
             </Field>
           )}
+          {status === "implemented" && c.level === 2 && exceptionAllowed(c.nistIds) && (
+            <Field
+              label="Exception (32 CFR 170.24(b)(1))"
+              hint="Only for an objective you cannot meet: it then counts as met if you describe it below."
+            >
+              <select
+                className={inputCls}
+                disabled={!canEdit}
+                value={rec?.metException ?? ""}
+                onChange={(e) =>
+                  save.mutate({
+                    metException: (e.target.value || null) as MetExceptionKind | null,
+                  })
+                }
+              >
+                <option value="">None</option>
+                {MET_EXCEPTION_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {MET_EXCEPTION_LABEL[k]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
         </div>
+        {status === "implemented" && c.level === 2 && !exceptionAllowed(c.nistIds) && (
+          <p className="mt-3 text-sm text-stone-600">
+            No exception option here: {EXCEPTION_REFUSED_REASON}.
+          </p>
+        )}
+        {status === "implemented" &&
+          c.level === 2 &&
+          exceptionAllowed(c.nistIds) &&
+          rec?.metException && (
+            <div className="mt-3">
+              <Field
+                label={
+                  rec.metException === "enduring_exception"
+                    ? "The exception and its mitigations (printed in the SSP)"
+                    : "The operational plan of action: deficiency reviews, milestones, progress (printed in the SSP)"
+                }
+                hint={
+                  exceptionDetail.trim()
+                    ? undefined
+                    : "Blank: the exception does not count, and a not-met objective still scores this requirement as not met."
+                }
+              >
+                <textarea
+                  className={inputCls}
+                  rows={3}
+                  disabled={!canEdit}
+                  value={exceptionDetail}
+                  onChange={(e) => setExceptionDetail(e.target.value)}
+                  onBlur={() =>
+                    exceptionDetail !== (rec?.metExceptionDetail ?? "") &&
+                    save.mutate({ metExceptionDetail: exceptionDetail })
+                  }
+                />
+              </Field>
+            </div>
+          )}
         <ErrorText error={save.error} />
       </Card>
 

@@ -8,13 +8,24 @@ import {
   normalize,
   verifyExtraction,
 } from "@shared/extraction";
+import { draftCharacteristics, form3Csv } from "@shared/fai-characteristics";
+import {
+  addedNumbers,
+  buildRows,
+  type FaiEntry,
+  type FaiSaveInput,
+  type FaiSheetDto,
+  MAX_PARTS,
+  summarise,
+  summariseParts,
+} from "@shared/fai-results";
 import type { CadUnit } from "@shared/geometry";
 import { countPdfPages, filePages, rfqUnitsForPages } from "@shared/pdf-pages";
 import { readRfqByRules } from "@shared/rule-reader";
 import { uploadMimeType } from "@shared/upload-pages";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { quotes, rfqCounts, rfqFiles, rfqParts, rfqs } from "../../db/schema";
+import { faiInspections, quotes, rfqCounts, rfqFiles, rfqParts, rfqs } from "../../db/schema";
 import { AppError, badRequest, conflict, notFound } from "../../lib/errors";
 import { sha256Hex } from "../../lib/hash";
 import { newId } from "../../lib/ids";
@@ -22,13 +33,15 @@ import { isCadFile, isMeasuredCadFile } from "../../ports/geometry";
 import { notifyAllowanceUsage } from "../allowance-notice";
 import { claimRfqRead, orgPlan, usage } from "../billing";
 import { getRateCardDto, loadRateCard } from "../ratecard";
+import { balloonOptions, drawingZones, scannedDrawing } from "./balloons";
 import { RFQ_EXTRACT_SYSTEM, rfqExtractPrompt } from "./prompts";
 
 /** The first warning on an RFQ the rule reader read, so nobody takes it for an AI read. */
 export const RULES_NOTE =
   "Read by rules, not AI (AI reading is not switched on): only labelled lines such as " +
-  '"Part number:", "Qty:" and "Material:", tables with a header row, and lines like ' +
-  '"25 pcs of BRK-1001" are read. Check every field against the RFQ and fill in the rest.';
+  '"Part number:", "Qty:" and "Material:", tables with a header row, numbered or bulleted lines ' +
+  'that start with a part number ("1) BRK-1001 Rev B, Qty 25"), and lines like "25 pcs of ' +
+  'BRK-1001" are read. Check every field against the RFQ and fill in the rest.';
 
 export const MAX_FILE_BYTES = 15 * 1024 * 1024;
 export const MAX_FILES = 10;
@@ -138,9 +151,115 @@ export async function createEmailedRfq(
   return rfqId;
 }
 
+/**
+ * A later email in an emailed RFQ's thread (services/inbound, `threadParent`): the model or drawing
+ * the customer sends after the RFQ, and what they wrote above the quoted message ("qty is now 200").
+ * Files are stored on that RFQ, linked to its parts by the same rule as an upload. The new text is
+ * added to the end of the RFQ's email text under a "Later email" line, so the estimator sees it and
+ * the next extraction ("Extract with AI" or "Re-extract") reads it. Both are noted under the RFQ's intake notes. A file the RFQ
+ * already holds (same bytes) and text it already ends with are skipped, so a second delivery of the
+ * same reply adds nothing. Returns what was added and the names left out for lack of room.
+ */
+export async function addFollowUp(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  input: {
+    fromAddress: string | null;
+    files: UploadedFile[];
+    /** The reply's own new text (shared/reply-text.ts `newReplyText`); empty for none. */
+    replyText?: string;
+    /** Characters the RFQ's email text may grow to; the rest of the reply is cut and noted. */
+    maxBodyChars?: number;
+    intakeNotes: string[];
+  },
+): Promise<{ added: string[]; full: string[]; textAdded: boolean; wasExtracted: boolean }> {
+  const row = await getRfqRow(ctx, orgId, rfqId);
+  const existing = await ctx.db
+    .select({ sha256: rfqFiles.sha256 })
+    .from(rfqFiles)
+    .where(and(eq(rfqFiles.orgId, orgId), eq(rfqFiles.rfqId, rfqId)))
+    .all();
+  const held = new Set(existing.map((e) => e.sha256));
+  const fresh: UploadedFile[] = [];
+  for (const f of input.files) {
+    const hash = await sha256Hex(f.bytes);
+    if (held.has(hash)) continue;
+    held.add(hash);
+    fresh.push(f);
+  }
+  const room = Math.max(0, MAX_FILES - existing.length);
+  const take = fresh.slice(0, room);
+  const full = fresh.slice(room).map((f) => f.name);
+  const ids: string[] = [];
+  for (const f of take) ids.push(await addFile(ctx, orgId, rfqId, f));
+  const added = take.map((f) => f.name);
+
+  const who = input.fromAddress ? ` from ${input.fromAddress}` : "";
+  // The reply's text, once: a redelivery finds the body already holding it.
+  const reply = (input.replyText ?? "").trim();
+  let bodyText = row.bodyText;
+  let textAdded = false;
+  let textCut = false;
+  if (reply && !bodyText.includes(reply)) {
+    const header = `--- Later email in this thread${who} ---`;
+    const sep = bodyText.trim() ? "\n\n" : "";
+    const limit = input.maxBodyChars ?? Number.POSITIVE_INFINITY;
+    const roomChars = limit - bodyText.length - sep.length - header.length - 1;
+    if (roomChars > 0) {
+      const kept = reply.slice(0, roomChars);
+      textCut = kept.length < reply.length;
+      bodyText = `${bodyText}${sep}${header}\n${kept}`;
+      textAdded = true;
+    } else {
+      textCut = true;
+    }
+  }
+
+  if (added.length > 0 || full.length > 0 || textAdded || textCut) {
+    const notes = [...row.intakeNotes];
+    const what = [
+      ...(added.length > 0 ? [added.join(", ")] : []),
+      ...(textAdded ? ["its message (at the end of the email text)"] : []),
+    ];
+    if (what.length > 0) {
+      const reread =
+        textAdded && row.status === "extracted" ? " Press Re-extract to include it." : "";
+      notes.push(`A later email in this thread${who} added ${what.join(" and ")}.${reread}`);
+    }
+    if (textCut) {
+      notes.push("The later email's text was cut: the RFQ's email text is at its length limit.");
+    }
+    for (const name of full) {
+      notes.push(
+        `${name} (a later email in this thread) was not stored: an RFQ holds at most ${MAX_FILES} files.`,
+      );
+    }
+    notes.push(...input.intakeNotes.map((n) => `Later email: ${n}`));
+    await ctx.db
+      .update(rfqs)
+      .set({ intakeNotes: notes.slice(-50), ...(textAdded ? { bodyText } : {}) })
+      .where(and(eq(rfqs.orgId, orgId), eq(rfqs.id, rfqId)));
+  }
+  if (ids.length > 0) await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: ids });
+  ctx.logger.info("inbound.follow_up", {
+    orgId,
+    rfqId,
+    added: added.length,
+    full: full.length,
+    textAdded,
+  });
+  return { added, full, textAdded, wasExtracted: row.status === "extracted" };
+}
+
 const mimeOf = (f: Pick<UploadedFile, "name" | "type">) => uploadMimeType(f.name, f.type);
 
-async function addFile(ctx: AppContext, orgId: string, rfqId: string, f: UploadedFile) {
+async function addFile(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  f: UploadedFile,
+): Promise<string> {
   const id = newId("rfl");
   const mimeType = mimeOf(f);
   const r2Key = `orgs/${orgId}/rfqs/${rfqId}/${id}`;
@@ -188,6 +307,7 @@ async function addFile(ctx: AppContext, orgId: string, rfqId: string, f: Uploade
     conversionError,
     geometry,
   });
+  return id;
 }
 
 export async function addFiles(
@@ -210,7 +330,11 @@ export async function addFiles(
       throw badRequest(`${f.name}: upload PDF drawings, text, images or CAD files`);
     }
   }
-  for (const f of files) await addFile(ctx, orgId, rfqId, f);
+  const added: string[] = [];
+  for (const f of files) added.push(await addFile(ctx, orgId, rfqId, f));
+  // A STEP/DXF added after the parts were entered (by hand, or extracted before the file came)
+  // reaches the parts it names, by the same rule as extraction.
+  await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: added });
   return getRfq(ctx, orgId, rfqId);
 }
 
@@ -497,9 +621,28 @@ async function assertRateRefs(ctx: AppContext, orgId: string, patch: PartPatch) 
   }
 }
 
+/** A CAD file the estimator picks for a part must be one of this RFQ's files, and measured. */
+async function assertGeometryFile(ctx: AppContext, orgId: string, rfqId: string, patch: PartPatch) {
+  if (!patch.geometryFileId) return;
+  const f = await ctx.db
+    .select({ geometry: rfqFiles.geometry })
+    .from(rfqFiles)
+    .where(
+      and(
+        eq(rfqFiles.id, patch.geometryFileId),
+        eq(rfqFiles.rfqId, rfqId),
+        eq(rfqFiles.orgId, orgId),
+      ),
+    )
+    .get();
+  if (!f) throw badRequest("CAD file is not on this RFQ");
+  if (!f.geometry) throw badRequest("That CAD file is not measured");
+}
+
 export async function addPart(ctx: AppContext, orgId: string, rfqId: string, patch: PartPatch) {
   await getRfqRow(ctx, orgId, rfqId);
   await assertRateRefs(ctx, orgId, patch);
+  await assertGeometryFile(ctx, orgId, rfqId, patch);
   const existing = await ctx.db
     .select({ position: rfqParts.position })
     .from(rfqParts)
@@ -514,6 +657,9 @@ export async function addPart(ctx: AppContext, orgId: string, rfqId: string, pat
     position: Math.max(-1, ...existing.map((e) => e.position)) + 1,
     origin: "user",
   });
+  if (patch.geometryFileId === undefined) {
+    await linkPartsToGeometry(ctx, orgId, rfqId, { partIds: [id] });
+  }
   return getRfq(ctx, orgId, rfqId);
 }
 
@@ -525,13 +671,28 @@ export async function updatePart(
   patch: PartPatch,
 ) {
   await assertRateRefs(ctx, orgId, patch);
+  await assertGeometryFile(ctx, orgId, rfqId, patch);
   if (Object.keys(patch).length === 0) return getRfq(ctx, orgId, rfqId);
+  const before = await ctx.db
+    .select({ partNumber: rfqParts.partNumber })
+    .from(rfqParts)
+    .where(and(eq(rfqParts.id, partId), eq(rfqParts.rfqId, rfqId), eq(rfqParts.orgId, orgId)))
+    .get();
   const res = await ctx.db
     .update(rfqParts)
     .set(patch)
     .where(and(eq(rfqParts.id, partId), eq(rfqParts.rfqId, rfqId), eq(rfqParts.orgId, orgId)))
     .returning({ id: rfqParts.id });
   if (res.length === 0) throw notFound("Part");
+  // A part number typed (or changed) by hand finds its measured STEP/DXF, unless the estimator chose
+  // the file, or none, in this same save; an unchanged number leaves an earlier "none" alone.
+  if (
+    patch.partNumber !== undefined &&
+    patch.partNumber !== before?.partNumber &&
+    patch.geometryFileId === undefined
+  ) {
+    await linkPartsToGeometry(ctx, orgId, rfqId, { partIds: [partId] });
+  }
   return getRfq(ctx, orgId, rfqId);
 }
 
@@ -559,6 +720,59 @@ export function geometryFileFor<F extends { fileName: string }>(
   return (
     named ?? (partCount === 1 && geometryFiles.length === 1 ? (geometryFiles[0] ?? null) : null)
   );
+}
+
+/**
+ * Link the RFQ's parts that have no CAD file yet to their measured file, by `geometryFileFor` (the
+ * rule extraction uses). `partIds` limits which parts are looked at, `fileIds` which files may be
+ * linked. A part that already has a file is never changed, so an estimator's choice stands.
+ */
+export async function linkPartsToGeometry(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  only: { partIds?: readonly string[]; fileIds?: readonly string[] },
+) {
+  const [files, parts] = await Promise.all([
+    ctx.db
+      .select({ id: rfqFiles.id, fileName: rfqFiles.fileName, geometry: rfqFiles.geometry })
+      .from(rfqFiles)
+      .where(and(eq(rfqFiles.orgId, orgId), eq(rfqFiles.rfqId, rfqId)))
+      .orderBy(asc(rfqFiles.createdAt))
+      .all(),
+    ctx.db
+      .select({
+        id: rfqParts.id,
+        partNumber: rfqParts.partNumber,
+        geometryFileId: rfqParts.geometryFileId,
+      })
+      .from(rfqParts)
+      .where(and(eq(rfqParts.orgId, orgId), eq(rfqParts.rfqId, rfqId)))
+      .all(),
+  ]);
+  const measured = files.filter((x) => x.geometry);
+  if (measured.length === 0) return;
+  const byFile = new Map<string, string[]>();
+  for (const p of parts) {
+    if (p.geometryFileId) continue;
+    if (only.partIds && !only.partIds.includes(p.id)) continue;
+    const file = geometryFileFor(p.partNumber, measured, parts.length);
+    if (!file || (only.fileIds && !only.fileIds.includes(file.id))) continue;
+    byFile.set(file.id, [...(byFile.get(file.id) ?? []), p.id]);
+  }
+  for (const [fileId, partIds] of byFile) {
+    await ctx.db
+      .update(rfqParts)
+      .set({ geometryFileId: fileId })
+      .where(
+        and(
+          eq(rfqParts.orgId, orgId),
+          eq(rfqParts.rfqId, rfqId),
+          inArray(rfqParts.id, partIds),
+          isNull(rfqParts.geometryFileId),
+        ),
+      );
+  }
 }
 
 /** A STEP/DXF file left unmeasured at upload because of its size, and not yet tried since. */
@@ -612,45 +826,7 @@ export async function measureFile(ctx: AppContext, orgId: string, rfqId: string,
     .update(rfqFiles)
     .set(geometry ? { geometry } : { conversionError: MEASURE_FAILED })
     .where(and(eq(rfqFiles.id, fileId), eq(rfqFiles.orgId, orgId)));
-  if (geometry) {
-    const [files, parts] = await Promise.all([
-      ctx.db
-        .select({ id: rfqFiles.id, fileName: rfqFiles.fileName, geometry: rfqFiles.geometry })
-        .from(rfqFiles)
-        .where(and(eq(rfqFiles.orgId, orgId), eq(rfqFiles.rfqId, rfqId)))
-        .orderBy(asc(rfqFiles.createdAt))
-        .all(),
-      ctx.db
-        .select({
-          id: rfqParts.id,
-          partNumber: rfqParts.partNumber,
-          geometryFileId: rfqParts.geometryFileId,
-        })
-        .from(rfqParts)
-        .where(and(eq(rfqParts.orgId, orgId), eq(rfqParts.rfqId, rfqId)))
-        .all(),
-    ]);
-    const measured = files.filter((x) => x.geometry);
-    const link = parts.filter(
-      (p) =>
-        !p.geometryFileId && geometryFileFor(p.partNumber, measured, parts.length)?.id === fileId,
-    );
-    if (link.length > 0) {
-      await ctx.db
-        .update(rfqParts)
-        .set({ geometryFileId: fileId })
-        .where(
-          and(
-            eq(rfqParts.orgId, orgId),
-            inArray(
-              rfqParts.id,
-              link.map((p) => p.id),
-            ),
-            isNull(rfqParts.geometryFileId),
-          ),
-        );
-    }
-  }
+  if (geometry) await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: [fileId] });
   return getRfq(ctx, orgId, rfqId);
 }
 
@@ -706,4 +882,186 @@ export async function getFile(ctx: AppContext, orgId: string, rfqId: string, fil
   const obj = await ctx.env.FILES.get(f.r2Key);
   if (!obj) throw notFound("File");
   return { file: f, body: obj.body };
+}
+
+/** One drawing file's text, its part and its drafted characteristics; 404 across shops. */
+async function loadDrawing(ctx: AppContext, orgId: string, rfqId: string, fileId: string) {
+  const f = await ctx.db
+    .select({
+      fileName: rfqFiles.fileName,
+      extractedText: rfqFiles.extractedText,
+      mimeType: rfqFiles.mimeType,
+      r2Key: rfqFiles.r2Key,
+      sizeBytes: rfqFiles.sizeBytes,
+      conversionError: rfqFiles.conversionError,
+    })
+    .from(rfqFiles)
+    .where(and(eq(rfqFiles.id, fileId), eq(rfqFiles.rfqId, rfqId), eq(rfqFiles.orgId, orgId)))
+    .get();
+  if (!f) throw notFound("File");
+  // A PDF that read without error but has no text is a scan: it opens with no drafted rows, and
+  // the inspector adds each characteristic and clicks its place on the drawing (scannedDrawing).
+  const scanned = !f.extractedText?.trim();
+  if (scanned && !scannedDrawing(f)) {
+    throw badRequest(
+      "No text was read from this file (a CAD file, or a file that could not be read), so there is nothing to list.",
+    );
+  }
+  const parts = await ctx.db
+    .select({ partNumber: rfqParts.partNumber, revision: rfqParts.revision })
+    .from(rfqParts)
+    .where(and(eq(rfqParts.rfqId, rfqId), eq(rfqParts.orgId, orgId)))
+    .orderBy(asc(rfqParts.position))
+    .all();
+  const upper = f.fileName.toUpperCase();
+  const part =
+    parts.find((p) => p.partNumber && upper.includes(p.partNumber.toUpperCase())) ??
+    (parts.length === 1 ? parts[0] : undefined);
+  const saved = await ctx.db
+    .select()
+    .from(faiInspections)
+    .where(and(eq(faiInspections.fileId, fileId), eq(faiInspections.orgId, orgId)))
+    .get();
+  return { file: f, part, draft: draftCharacteristics(f.extractedText), saved, scanned };
+}
+
+/**
+ * A draft AS9102 Form 3 characteristic list for one drawing file, as CSV, read from its text
+ * (shared/fai-characteristics.ts). The part number and revision come from the RFQ's part whose
+ * number the file name carries, or its only part. Refused when no text was read from the file.
+ * Once results are saved on the first article screen, the CSV carries them and each row's verdict.
+ */
+export async function characteristicsCsv(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  fileId: string,
+): Promise<{ csv: string; fileName: string; count: number }> {
+  const { file, part, draft, saved } = await loadDrawing(ctx, orgId, rfqId, fileId);
+  const { zones } = await drawingZones(ctx, orgId, file, draft, balloonOptions(draft, saved));
+  const header = {
+    fileName: file.fileName,
+    partNumber: part?.partNumber ?? null,
+    revision: part?.revision ?? null,
+  };
+  const base = file.fileName.replace(/\.[A-Za-z0-9]{1,5}$/, "") || "drawing";
+  if (!saved) {
+    const csv = form3Csv(draft, header, undefined, undefined, zones);
+    return { csv, fileName: `${base}-form3-draft.csv`, count: draft.characteristics.length };
+  }
+  const parts = saved.parts ?? [];
+  const rows = buildRows(draft.characteristics, saved.added, saved.entries, parts);
+  const csv = form3Csv(draft, header, rows, summarise(rows), zones, parts);
+  return { csv, fileName: `${base}-form3.csv`, count: rows.length };
+}
+
+/** The first article screen: the drafted rows, the inspector's added rows, entries and verdicts. */
+export async function getFaiSheet(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  fileId: string,
+): Promise<FaiSheetDto> {
+  const { file, part, draft, saved, scanned } = await loadDrawing(ctx, orgId, rfqId, fileId);
+  const added = saved?.added ?? [];
+  const parts = saved?.parts ?? [];
+  const rows = buildRows(draft.characteristics, added, saved?.entries ?? {}, parts);
+  const places = await drawingZones(ctx, orgId, file, draft, balloonOptions(draft, saved));
+  return {
+    fileName: file.fileName,
+    pdf: file.mimeType === "application/pdf",
+    scanned,
+    zones: places.zones,
+    addedFound: places.found,
+    byZone: places.byZone,
+    byClick: places.byClick,
+    bordersUnread: places.bordersUnread,
+    bordersRead: places.bordersRead,
+    partNumber: part?.partNumber ?? null,
+    revision: part?.revision ?? null,
+    general: draft.general.map((g) => g.text),
+    truncated: draft.truncated,
+    rows,
+    added,
+    parts,
+    summary: summarise(rows),
+    partSummaries: summariseParts(rows, parts),
+    updatedAt: saved ? saved.updatedAt.toISOString() : null,
+  };
+}
+
+/**
+ * Saves the inspector's entries and added rows for one drawing. Entries for numbers that are
+ * neither a drafted row nor an added row are dropped, and empty entries are not kept.
+ */
+export async function saveFaiSheet(
+  ctx: AppContext,
+  orgId: string,
+  userId: string,
+  rfqId: string,
+  fileId: string,
+  input: FaiSaveInput,
+): Promise<FaiSheetDto> {
+  const { draft, saved, scanned } = await loadDrawing(ctx, orgId, rfqId, fileId);
+  const known = new Set([
+    ...draft.characteristics.map((c) => c.no),
+    ...addedNumbers(draft.characteristics, input.added.length),
+  ]);
+  // One serial number means a single part; it is kept as the part's label for Form 1.
+  const parts = (input.parts ?? []).map((p) => p.trim()).slice(0, MAX_PARTS);
+  if (parts.length === 1 && !parts[0]) parts.length = 0;
+  const entries: Record<string, FaiEntry> = {};
+  for (const [no, e] of Object.entries(input.entries)) {
+    if (!known.has(no)) continue;
+    const kept: FaiEntry = {};
+    for (const k of ["location", "designator", "result", "tooling", "ncr"] as const) {
+      const v = e[k]?.trim();
+      if (v) kept[k] = v;
+    }
+    // Results of parts 2 on: only as many as the sheet has parts, trailing blanks dropped.
+    const more = (e.more ?? []).slice(0, Math.max(0, parts.length - 1)).map((m) => m.trim());
+    while (more.length && !more[more.length - 1]) more.pop();
+    if (more.length && parts.length > 1) kept.more = more;
+    // Each part's own nonconformance number: only as many as the sheet has parts.
+    const ncrs = (e.partNcr ?? []).slice(0, parts.length).map((m) => m.trim());
+    while (ncrs.length && !ncrs[ncrs.length - 1]) ncrs.pop();
+    if (ncrs.length && parts.length > 1) kept.partNcr = ncrs;
+    if (e.notApplicable) kept.notApplicable = true;
+    if (e.at) {
+      const r = (v: number) => Math.round(v * 100) / 100;
+      kept.at = { page: e.at.page, x: r(e.at.x), y: r(e.at.y) };
+    }
+    if (Object.keys(kept).length) entries[no] = kept;
+  }
+  // Border grids read in the browser merge over those saved before, sheet by sheet. A scan keeps
+  // none: its grid is read with its rows each time, and its zones go into the rows themselves.
+  const grids = scanned ? {} : { ...(saved?.grids ?? {}), ...(input.grids ?? {}) };
+  const now = ctx.now();
+  await ctx.db
+    .insert(faiInspections)
+    .values({
+      fileId,
+      orgId,
+      rfqId,
+      entries,
+      added: input.added,
+      parts,
+      grids,
+      updatedBy: userId,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: faiInspections.fileId,
+      set: { entries, added: input.added, parts, grids, updatedBy: userId, updatedAt: now },
+    });
+  ctx.logger.info("rfq.fai_saved", {
+    orgId,
+    rfqId,
+    fileId,
+    entries: Object.keys(entries).length,
+    added: input.added.length,
+    parts: parts.length,
+    grids: Object.keys(grids).length,
+  });
+  return getFaiSheet(ctx, orgId, rfqId, fileId);
 }

@@ -27,6 +27,17 @@ describe("describePayAppEvent", () => {
       }),
     ).toBe("Payment of $1,000.00 received 2026-02-01 (ACH 77) recorded; now paid in full");
     expect(
+      describePayAppEvent("payment_recorded", 3, {
+        amountCents: 100_000,
+        date: "2026-02-01",
+        reference: "1052",
+        jointPayee: "ABC Supply",
+        jointPayeeCents: 40_000,
+      }),
+    ).toBe(
+      "Payment of $1,000.00 received 2026-02-01 (1052), a joint check with ABC Supply ($400.00 to them), recorded",
+    );
+    expect(
       describePayAppEvent("waiver_status_changed", 3, {
         waiverKind: "conditional-progress",
         waiverStatus: "sent",

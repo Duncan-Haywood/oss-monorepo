@@ -80,5 +80,39 @@ The open items are listed in the product's `NEXT.md`. Each changes a published
 score across the page, CLI, written report, ribbon and trend views, so each
 needs its own change.
 
+## Fixed 2026-11-29: a point with nothing to measure is n/a, not a pass
+
+The worst of the open defects is fixed. Before the fix, three points scored
+PASS when the file gave them nothing to measure, and those passes counted in
+the headline "N of 14 pass":
+
+- **Missed tasks (11) and BEI (14)** with no activity due by the data date.
+  Before, missed tasks read 0% of 0 and BEI read n/a, and both showed PASS.
+  This happened on all four unprogressed public files.
+- **CPLI (13)** with no must-finish-by date. Before, the tool took zero float
+  against a missing target, so CPLI came out as exactly 1.0 and passed.
+
+On the public Expressway file, 3 of its 8 passes were of this kind. DCMA
+measures missed tasks and BEI over work the baseline had due by the data date,
+and CPLI against the contract completion date. Without that work or that date,
+the point has no score, and it should not count as a pass.
+
+Now each of those points reads **n/a**: on the page, in the CLI (`N/A`), in
+the written review, the WBS ribbon and the health trend. It is left out of the
+count, so the headline reads "5 of 13 pass (1 not measurable on this file:
+point 13)". The GAO view no longer counts these points as tests passed toward
+its practice ratings. The tool's own example has a must-finish-by date and work
+due, so it still reads 6 of 14 pass.
+
+The change comes with `dcma-na.test.mjs`. Two seeded bugs put the old
+behaviour back, one for missed tasks and one for CPLI, and the new tests catch
+both (`platform/ci/quality_mutate.py`). The full suite passes: 637 tests. A
+later audit will re-score the product. The fix doesn't change this audit's
+scores.
+
+Still open: the three seeded bugs listed above that the tests miss, and the
+two small departures from DCMA's counting rules (milestone exemptions, links
+out of LOE and WBS-summary activities).
+
 *Screening metrics, not a verdict on a schedule. Not affiliated with Oracle
 or the DCMA.*

@@ -52,6 +52,40 @@ class PolishNextTest(unittest.TestCase):
         marks = pn.taken([p])
         self.assertEqual(sorted(marks["polish-2026-11-26-alpha.md"]), [1, 3])
 
+    def test_short_form_and_lower_case_citations_mark_items(self):
+        # ~40 of 120 citing sentences in the notes use one of these forms (2026-11-28)
+        p = self.dir / "polish-2026-11-27-b.md"
+        p.write_text("Track: polish/0. Item 1 of\n`docs/reports/polish-2026-11-26-zeta.md`.\n"
+                     'Also item 2 of "still weakest" in `polish-2026-11-26-alpha.md`.\n')
+        self.assertEqual(pn.taken([p]), {"polish-2026-11-26-zeta.md": {1: p.name},
+                                         "polish-2026-11-26-alpha.md": {2: p.name}})
+
+    def test_item_carried_into_own_list_is_not_taken(self):
+        p = self.dir / "polish-2026-11-27-b.md"
+        p.write_text("Item 1 of `polish-2026-11-26-zeta.md`.\n\n## Still weakest\n\n"
+                     "1. new thing\n2. Item 2 of `polish-2026-11-26-zeta.md` is still open.\n")
+        self.assertEqual(pn.taken([p]), {"polish-2026-11-26-zeta.md": {1: p.name}})
+
+    def test_open_pr_bodies_mark_items(self):
+        import json
+        from unittest import mock
+        items = [{"number": 20159, "title": "polish: x", "author_association": "OWNER",
+                  "body": "Item 1 of `docs/reports/polish-2026-11-26-zeta.md`."},
+                 {"number": 7, "title": "unrelated", "body": None, "author_association": "OWNER"},
+                 {"number": 8, "title": "fork", "author_association": "NONE",  # a fork cannot hide items
+                  "body": "Item 2 of `docs/reports/polish-2026-11-26-zeta.md`."}]
+        run = mock.Mock(return_value=mock.Mock(returncode=0, stdout=json.dumps({"items": items})))
+        got = pn.open_pr_marks("o/r", run=run)
+        self.assertEqual(got, {"polish-2026-11-26-zeta.md": {1: "open PR #20159"}})
+        self.assertIn("repo:o/r is:pr is:open", " ".join(run.call_args[0][0]))
+
+    def test_open_pr_search_failure_is_none(self):
+        from unittest import mock
+        self.assertIsNone(pn.open_pr_marks(None))
+        run = mock.Mock(return_value=mock.Mock(returncode=1, stdout=""))
+        self.assertIsNone(pn.open_pr_marks("o/r", run=run))
+        self.assertIsNone(pn.open_pr_marks("o/r", run=mock.Mock(side_effect=OSError)))
+
     def test_citing_note_goes_above_the_note_it_cites(self):
         # Git says zeta is newer, but alpha cites zeta, so alpha was written later.
         history = ["polish-2026-11-26-zeta.md", "polish-2026-11-26-alpha.md"]
@@ -103,6 +137,59 @@ class ShallowBoundaryTest(unittest.TestCase):
             self.assertEqual(pn.commit_order(clone), ["polish-2026-11-03-c.md"])
             self.assertEqual(pn.shallow_boundary(src), set())
             self.assertEqual(pn.commit_order(src), ["polish-2026-11-03-c.md", "polish-2026-11-02-b.md", "polish-2026-11-01-a.md"])
+
+
+def _git(cwd, *args):
+    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True)
+
+
+class ClaimTest(unittest.TestCase):
+    """--claim against a real bare remote: the second run for one item gets the next one."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        self.bare, self.a, self.b = t / "origin.git", t / "a", t / "b"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.bare)], check=True)
+        for c in (self.a, self.b):
+            subprocess.run(["git", "clone", "-q", str(self.bare), str(c)], check=True,
+                           capture_output=True)
+        _git(self.a, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+             "commit", "-q", "--allow-empty", "-m", "base")
+        _git(self.a, "push", "-q", "origin", "HEAD:refs/heads/main")
+        for c in (self.a, self.b):
+            _git(c, "fetch", "-q", "origin")
+        self.note = "polish-2026-11-29-x.md"
+        self.cands = [(self.note, 1, "one"), (self.note, 2, "two")]
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_slug(self):
+        self.assertEqual(pn.claim_slug("polish-2026-11-29-Jobshop x.md", 2),
+                         "2026-11-29-jobshop-x-item-2")
+
+    def test_second_run_takes_next_item(self):
+        won = pn.take(self.cands, {}, root=self.a)
+        self.assertEqual(won[:2], (self.note, 1))
+        # run b has not read claims (its read raced a's push): the push itself must refuse
+        won_b = pn.take(self.cands, {}, root=self.b)
+        self.assertEqual(won_b[:2], (self.note, 2))
+        self.assertIsNone(pn.take(self.cands, {}, root=self.b))
+        claims = pn.read_claims(self.a)
+        self.assertEqual(set(claims), {"2026-11-29-x-item-1", "2026-11-29-x-item-2"})
+
+    def test_live_claim_marks_item_and_stale_one_does_not(self):
+        d = Path(self.tmp.name) / "notes"
+        d.mkdir()
+        (d / self.note).write_text("# X\n\n## Still weakest\n\n1. one\n2. two\n")
+        now = 10_000_000.0
+        claims = {"2026-11-29-x-item-1": (1, int(now - 600), "m"),
+                  "2026-11-29-x-item-2": (1, int(now - 7 * 3600), "m")}
+        marks = pn.claim_marks([d / self.note], claims, now)
+        self.assertEqual(list(marks[self.note]), [1])
+        nxt = pn.next_open([d / self.note], marks)
+        self.assertEqual(nxt[1], 2)
 
 
 if __name__ == "__main__":

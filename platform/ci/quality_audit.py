@@ -462,7 +462,9 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 def summarize(audits: list[dict]) -> dict:
     """The scoreboard. Uses each subject's latest audit, so a re-audit after a fix replaces the old row."""
     latest: dict[str, dict] = {}
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x.get("_file", ""))):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from quality_metrics import chronological
+    for a in chronological(audits):
         latest[a["subject"]] = a
     rows = [a for a in latest.values() if a.get("status") == "audited"]
     out = {"audits": len(audits), "subjects": len(latest), "unauditable": sum(1 for a in latest.values() if a.get("status") == "unauditable"), "strata": {}, "dimensions": {}, "defects": {s: 0 for s in SEVERITIES}, "rounds": {}}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkInvoice } from "./checks.mjs";
-import { inspectPaymentTerms, parseTermsDays } from "./terms.mjs";
+import { inspectPaymentTerms, parseIsoDate, parseTermsDays } from "./terms.mjs";
 import { parseUblInvoice } from "./ubl.mjs";
 import { parseCiiInvoice } from "./cii.mjs";
 
@@ -187,4 +187,14 @@ test("CII terms mismatch is INV-054", () => {
   const mapped = parseCiiInvoice(CII_WITH_TERMS.replace("20260923", "20260831"));
   const errors = checkInvoice(mapped);
   assert.ok(errors.some((item) => item.rule === "INV-054" && item.path === "/due_date"));
+});
+
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-11-28.
+test("terms parseIsoDate refuses a wrong length or dash position", () => {
+  assert.equal(parseIsoDate("2026-07-011"), null);
+  assert.equal(parseIsoDate("2026-07-0"), null);
+  assert.equal(parseIsoDate("2026x07-01"), null);
+  assert.equal(parseIsoDate("2026-07x01"), null);
+  assert.equal(parseIsoDate("2026-07- 1"), null);
+  assert.equal(parseIsoDate("2026-+7-01"), null);
 });

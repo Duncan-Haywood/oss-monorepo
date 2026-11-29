@@ -744,7 +744,7 @@ export function ProjectPage() {
                     <a
                       className="mr-2 text-xs underline"
                       href={path(`/change-orders/${encodeURIComponent(c.id)}/packet.pdf`)}
-                      title="The change order PDF, an index and its PDF and photo backup in one PDF (not the signed copy)"
+                      title="The change order PDF, an index and its PDF and photo backup in one PDF (not the signed copy), with any RFI it prices and that RFI's files"
                     >
                       PDF + backup
                     </a>

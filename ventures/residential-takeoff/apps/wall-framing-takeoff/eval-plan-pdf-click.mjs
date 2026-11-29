@@ -68,6 +68,18 @@ check(!/CHECK FAILED|NaN|undefined/.test(out), "takeoff runs on the traced walls
 await page.selectOption("#skPdfPage", "2");
 await page.waitForFunction(() => /half size/.test(document.querySelector("#skInfo").textContent));
 check(Math.abs((await imgW()) - 816) < 0.01, "the half-size print is placed at the real size too (" + await imgW() + ")");
+// find the walls: a box round the floor plan (on page 2, the half-size print placed at real size)
+await page.click("#skClear");
+check(!(await page.isDisabled("#skFindWalls")), "Find walls is on once a plan PDF is open");
+await page.click("#skFindWalls");
+await click(100 * k, (792 - 660) * k); await click(790 * k, (792 - 170) * k);
+await page.waitForFunction(() => /^Found \d+ wall/.test(document.querySelector("#skInfo").textContent));
+const found = await page.evaluate(() => [...document.querySelectorAll("#skSvg > text")].map((t) => t.textContent.replace(/\s/g, "")));
+check(found.length === 6 && found.filter((t) => t === "35'4\"").length === 2 && found.filter((t) => t === "23'4\"").length === 2, "the box finds 6 walls, the outside ones 35'-4\" and 23'-4\" on centres (" + found.join(", ") + ")");
+await page.click("#skUse");
+check(/Loaded into the walls and openings tables below \(6 walls/.test(await page.textContent("#skInfo")), "the found walls load into the takeoff: " + (await page.textContent("#skInfo")).slice(0, 90));
+await page.click("#skUndo");
+check(/Nothing drawn yet/.test(await page.textContent("#skInfo")), "one Undo takes the found walls back");
 // snapping can be turned off: the grid rules again
 await page.click("#skClear"); await page.uncheck("#skPdfSnap"); await page.selectOption("#skGrid", "1");
 await click(C[0][0] + 2, C[0][1] + 1.5); await click(C[1][0] + 5, C[1][1] + 1.5); await page.click("#skFinish");

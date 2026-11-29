@@ -257,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Claimed: pushed {BRANCH_PREFIX}{a['number']}. "
                       f"Read `git show origin/{QUEUE_BRANCH}:alerts/{a['number']}.md`; "
                       + work_hint(a["number"], sha, current_branch()))
+                print("Track: follow prompts/security/prompt-0.md; trailer `Prompt-Version: "
+                      "security/0`; record with `promptctl.py record --track security --version 0`.")
                 if not args.no_batch:
                     claim_batch(a, todo)
                 return 0
@@ -264,7 +266,11 @@ def main(argv: list[str] | None = None) -> int:
         print("Every workable alert was claimed while this ran: go to step 1.")
         return 3
     top = todo[0]["number"]
-    print(f"Next: `git show origin/{QUEUE_BRANCH}:alerts/{top}.md`; claim it with --claim.")
+    # Claim first, read after: a plain read lists the same top alert to every run that
+    # starts in the same few minutes, and reading it first is the window in which another
+    # run claims it (friction_rank cluster on prompt.md, five sessions 2026-11-26 to 29).
+    print(f"Next: claim it now with --claim, then read `git show origin/{QUEUE_BRANCH}:alerts/{top}.md` "
+          "(runs that read first lose the alert to one that claimed first).")
     return 0
 
 

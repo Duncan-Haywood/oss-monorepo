@@ -384,3 +384,38 @@ describe("activation funnel", () => {
     expect(stalled + a.complete).toBe(a.orgs);
   });
 });
+
+describe("state coverage", () => {
+  it("counts the states public and private jobs name, never their content", async () => {
+    const row = (m: ProductAdminMetrics, area: string, state: string) =>
+      m.coverage?.rows.find((r) => r.area === area && r.state === state);
+    const before = await call<ProductAdminMetrics>("/api/admin/metrics", { headers: bearer });
+    const t = await setupTenant("owner");
+    const job = await call<{ id: string }>(`/api/orgs/${t.orgId}/projects`, {
+      method: "POST",
+      as: t.userId,
+      expect: 201,
+      json: {
+        name: "Secret Courthouse",
+        gcName: "Harbor Builders",
+        originalContractSumCents: 500_000,
+      },
+    });
+    await call(`/api/orgs/${t.orgId}/projects/${job.id}`, {
+      method: "PATCH",
+      as: t.userId,
+      json: { lienState: "WV", publicOwner: "state_local" },
+    });
+    const res = await api("/api/admin/metrics", { headers: bearer });
+    const text = await res.text();
+    expect(text).not.toContain("Secret Courthouse");
+    const after = JSON.parse(text) as ProductAdminMetrics;
+    const wv = row(after, "bond-claim", "WV");
+    expect(wv?.covered).toBe(false);
+    expect(wv?.orgs).toBe((row(before, "bond-claim", "WV")?.orgs ?? 0) + 1);
+    expect(row(after, "retainage-cap", "WV")?.records).toBe(
+      (row(before, "retainage-cap", "WV")?.records ?? 0) + 1,
+    );
+    expect(after.coverage?.definition).toContain("bond claims");
+  });
+});

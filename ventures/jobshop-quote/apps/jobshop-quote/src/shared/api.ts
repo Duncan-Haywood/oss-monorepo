@@ -184,11 +184,15 @@ export type MaterialRateImportBody = z.infer<typeof materialRateImportSchema>;
 export const materialPriceImpactQuerySchema = z.object({
   minPct: z.coerce.number().min(0).max(1000).default(0),
 });
-/** A calendar day typed as YYYY-MM-DD (a supplier's price-list date), refused if it is not a real day. */
+/**
+ * A calendar day typed as YYYY-MM-DD (a supplier's price-list date, a due or ship day), refused if it
+ * is not a real day or its year is before 1900 (a two-digit typo: a browser date box keeps "26" as 0026).
+ */
 export const calendarDaySchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD")
   .refine((d) => {
+    if (d < "1900") return false;
     const t = Date.parse(`${d}T00:00:00Z`);
     return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d;
   }, "not a real day");
@@ -318,6 +322,9 @@ export const finishingOpFieldsSchema = z.object({
   perPartCents: cents,
   lotChargeCents: cents,
   outsideService: z.boolean(),
+  /** An outside service's vendor, and the customer's approval code for it (AS9102 Form 2). */
+  vendor: z.string().trim().max(120).nullable(),
+  supplierCode: z.string().trim().max(120).nullable(),
   leadDays: z.number().int().min(0).max(365).nullable(),
   active: z.boolean(),
 });
@@ -326,6 +333,8 @@ export const finishingOpInputSchema = finishingOpFieldsSchema.extend({
   perPartCents: ff.perPartCents.default(0),
   lotChargeCents: ff.lotChargeCents.default(0),
   outsideService: ff.outsideService.default(false),
+  vendor: ff.vendor.default(null),
+  supplierCode: ff.supplierCode.default(null),
   leadDays: ff.leadDays.default(null),
   active: ff.active.default(true),
 });
@@ -389,6 +398,8 @@ export const rfqPartPatchSchema = z
     finishingOpIds: z.array(z.string().max(40)).max(20),
     /** Hole diameters (in, from the part's CAD file) the estimator marked as threaded. */
     tappedHoleDiametersIn: z.array(z.number().positive().max(100)).max(50),
+    /** The RFQ's measured CAD file this part is made from; null for none. */
+    geometryFileId: z.string().max(40).nullable(),
     dueDate: z.iso.date().nullable(),
     notes: z.string().trim().max(2000).nullable(),
     confirmed: z.boolean(),
@@ -565,6 +576,8 @@ export interface FinishingOpDto {
   perPartCents: number;
   lotChargeCents: number;
   outsideService: boolean;
+  vendor: string | null;
+  supplierCode: string | null;
   leadDays: number | null;
   active: boolean;
 }

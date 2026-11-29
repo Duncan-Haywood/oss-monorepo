@@ -1,0 +1,168 @@
+{
+  "date": "2026-11-28",
+  "subject": "ventures/ids-model-check",
+  "stratum": "flagship",
+  "seed": "2026-11-28-4cbd",
+  "drawn_by": "reaudit",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a senior BIM information manager (ISO 19650) on a US MEP job, who checks first that temperatures exported in Fahrenheit (Revit, IfcOpenShell, Celsius-based encodings, a property's own unit) reach the IDS in kelvin, and that the tests would catch the conversion breaking",
+  "prior_audit": "portfolio/quality/audits/2026-11-28-ids-model-check-reaudit-2.json",
+  "prior_defects": [
+    {
+      "index": 0,
+      "severity": "medium",
+      "basis": "marked",
+      "status": "closed",
+      "what": "Base-offset and IFCRATIOMEASURE-factor mutants now fail engine.test.mjs (PR #20197's test); a GRAM-factor mutant is caught too."
+    },
+    {
+      "index": 1,
+      "severity": "low",
+      "basis": "open",
+      "status": "open",
+      "what": "README still 161,791 bytes of dated changelog under the Start here block; llms.txt still has one line over 10,000 characters."
+    }
+  ],
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "9 of 9 probe cases from NIST SP 811 factors pass, including two that must fail (-40 F read as -40, a 3.66 m near miss) and encodings on Celsius, gram and millimetre bases (node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28-b.mjs).",
+    "completeness": "The README's Start here paths (browser check, CLI, IDS editor) are unchanged since the last audit, which walked them; 629/629 tests cover them. No new feature claimed since.",
+    "verification": "629 pass with buildingSMART's corpora, 0 skipped. Both mutants that survived the last audit are now caught, plus a GRAM-factor mutant: 3 of 3 caught.",
+    "craft": "ids.mjs unitScale (lines 270-306) is short and commented with the IFC4 example it follows. The README remains a 161 KB changelog and llms.txt has a 10,000+ character line: the one open low defect.",
+    "claims": "334/334 buildingSMART pairs claim re-run (test 230 passed, not skipped). Served copy clean. Disclaimer present on index.html and the how-to pages.",
+    "fitness": "A US MEP BIM manager's Fahrenheit, cubic-foot, pound and foot exports reach the IDS in SI, so their spec checks give the right verdicts.",
+    "domain": "Unit handling follows IFC4's IfcConversionBasedUnitWithOffset definition and NIST SP 811 factors; IDS 1.0 tolerance applied (near miss rejected)."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "-40 F, Revit 5/9 IFCRATIOMEASURE on kelvin, offset -459.67",
+      "method": "NIST SP 811 (2008) appendix B factors, computed by hand; values neither engine.test.mjs nor the first re-audit probe uses",
+      "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28-b.mjs",
+      "expected": "(-40+459.67)/1.8 = 233.15 K (NIST SP 811 B.8)",
+      "observed": "pass, and -40 rejected",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "32 F as 5/9 DEGREE_CELSIUS, offset 32",
+      "method": "NIST SP 811 (2008) appendix B factors, computed by hand; values neither engine.test.mjs nor the first re-audit probe uses",
+      "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28-b.mjs",
+      "expected": "273.15 K",
+      "observed": "pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "98.6 F, IFC4 example encoding (1.8 K, -459.67), ranges 309..311 and 311..312 K",
+      "method": "NIST SP 811 (2008) appendix B factors, computed by hand; values neither engine.test.mjs nor the first re-audit probe uses",
+      "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28-b.mjs",
+      "expected": "310.15 K: in, then out",
+      "observed": "pass, fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "50 ft3 conversion unit on CUBIC_METRE",
+      "method": "NIST SP 811 (2008) appendix B factors, computed by hand; values neither engine.test.mjs nor the first re-audit probe uses",
+      "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28-b.mjs",
+      "expected": "1.4158423296 m3 (NIST: 1 ft3 = 0.028316846592 m3)",
+      "observed": "pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "2.5 lb on an unprefixed GRAM base (453.59237 g)",
+      "method": "NIST SP 811 (2008) appendix B factors, computed by hand; values neither engine.test.mjs nor the first re-audit probe uses",
+      "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28-b.mjs",
+      "expected": "1.133980925 kg (NIST: 1 lb = 0.45359237 kg)",
+      "observed": "pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "12 ft on a MILLI METRE base (304.8 mm), and 3.66 m as a near miss",
+      "method": "NIST SP 811 (2008) appendix B factors, computed by hand; values neither engine.test.mjs nor the first re-audit probe uses",
+      "command": "node ventures/ids-model-check/eval/reaudit-unit-probe-2026-11-28-b.mjs",
+      "expected": "3.6576 m passes; 3.66 m fails at IDS's tolerance",
+      "observed": "pass, fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "full suite with buildingSMART's corpora fetched",
+      "method": "run",
+      "command": "cd ventures/ids-model-check && sh ci-fetch.sh && node --test '*.test.mjs'",
+      "expected": "all pass, the 334-pair conformance test not skipped",
+      "observed": "629 pass, 0 fail, 0 skipped (test 230: buildingSMART's IDS test pairs all score right)",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "the two core unit mutants that survived the previous audit",
+      "method": "platform/ci/quality_mutate.py",
+      "command": "python3 platform/ci/quality_mutate.py ventures/ids-model-check/ids.mjs --old 'offset: base.offset - off * val * base.scale' --new 'offset: 0 - off * val * base.scale' -- node --test '*.test.mjs'",
+      "expected": "caught",
+      "observed": "both caught (base offset dropped; IFCRATIOMEASURE factor read as 1)",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "served llms.txt, sitemap and canonicals",
+      "method": "deploy rewrite replayed",
+      "command": "node platform/pages/served-copy.mjs ids-model-check",
+      "expected": "no placeholder or retired origin",
+      "observed": "none left",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "README findable usage and llms.txt line length",
+      "method": "wc / awk",
+      "command": "wc -c ventures/ids-model-check/README.md llms.txt; awk 'length>10000' llms.txt | wc -l",
+      "expected": "a README a BIM manager can scan; no 10,000-character lines",
+      "observed": "README 161,791 bytes (Start here block at top); llms.txt 57,522 bytes with 1 line over 10,000 characters",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "ids.mjs:303",
+      "change": "offset: base.offset - off * val * base.scale -> offset: 0 - off * val * base.scale",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "ids.mjs:293",
+      "change": "let val = Number(vc && vc.typed ? vc.value : vc) -> IFCRATIOMEASURE value read as 1",
+      "caught": true,
+      "test_cmd": "node --test engine.test.mjs"
+    },
+    {
+      "where": "ids.mjs:287",
+      "change": "GRAM f * 1e-3 -> f * 1e-2",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "what": "README is 161,791 bytes of dated changelog under a Start here block; llms.txt has a line over 10,000 characters. Carried from the previous audit.",
+      "where": "ventures/ids-model-check/README.md:1",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "PR #20197 closes the medium defect: the base-offset and ratio-factor mutants that survived all tests now fail engine.test.mjs, and a third (gram factor) is caught. Nine fresh NIST-derived unit cases pass, including two that must fail. 629/629 tests with buildingSMART's corpora. The README size is the only open defect, low. Scores unchanged; meets the bar on the computed gates."
+}

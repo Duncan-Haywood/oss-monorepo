@@ -191,3 +191,36 @@ test("a malformed delivery date is refused", () => {
   assert.equal(out.ok, false);
   assert.ok(out.errors.some((e) => e.path === "delivery_date"));
 });
+
+// 2026-11-29 (xrechnung-erstellen-bench.mjs in the free edition): an intra-community supply (K) was
+// written with a deliver-to address holding only the country, which KoSIT's BR-DE-10 and BR-DE-11
+// (fatal) reject. XRechnung now takes the buyer's address when the goods go to the buyer's country.
+test("XRechnung intra-community supply: the deliver-to address carries the buyer's city and post code", () => {
+  const d = {
+    number: "1", issue_date: "2026-11-02", delivery_date: "2026-11-02", buyer_reference: "AT-PO-1",
+    seller: { name: "S", street: "a", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976", contact: { name: "a", phone: "+49 30 1", email: "a@b.example" }, endpoint: { scheme: "EM", id: "a@b.example" } },
+    buyer: { name: "K", street: "Ringstraße 5", postal_code: "1010", city: "Wien", country: "AT", vat_id: "ATU13585627", endpoint: { scheme: "EM", id: "k@b.example" } },
+    payment: { iban: "DE02120300000000202051" },
+    lines: [{ description: "x", quantity: 1, unit_price: 10, tax_percent: 0, tax_category: "K", tax_reason: "Steuerfreie innergemeinschaftliche Lieferung" }],
+  };
+  const ubl = generateInvoice(d, { format: "ubl", profile: "xrechnung" });
+  assert.ok(ubl.ok);
+  assert.match(ubl.xml, /<cac:Address><cbc:StreetName>Ringstraße 5<\/cbc:StreetName><cbc:CityName>Wien<\/cbc:CityName><cbc:PostalZone>1010<\/cbc:PostalZone><cac:Country>/);
+  const cii = generateInvoice(d, { format: "cii", profile: "xrechnung" });
+  assert.match(cii.xml, /<ram:PostalTradeAddress><ram:PostcodeCode>1010<\/ram:PostcodeCode><ram:LineOne>Ringstraße 5<\/ram:LineOne><ram:CityName>Wien<\/ram:CityName><ram:CountryID>AT</);
+  const other = generateInvoice({ ...d, delivery_country: "IT" }, { format: "ubl", profile: "xrechnung" });
+  assert.ok(other.warnings.some((w) => /BR-DE-10/.test(w.message)));
+});
+
+// Found 2026-11-29 by the free edition's French creator bench: the CII writer had dropped the
+// preceding invoice's date (BT-26) that the UBL writer kept (fixed in PR #20269; test PR #20270).
+test("a CII credit note carries the preceding invoice's date (BT-26) when it is given", () => {
+  const d = {
+    document_type: "credit_note", number: "AV-1", issue_date: "2026-11-02", original_invoice: "F-1", original_invoice_date: "2026-10-01",
+    seller: { name: "S", city: "Lyon", country: "FR", vat_id: "FR11123456782" }, buyer: { name: "B", country: "FR" },
+    lines: [{ description: "x", quantity: 1, unit_price: 10, tax_percent: 20 }],
+  };
+  const cii = generateInvoice(d, { format: "cii", profile: "en16931" }).xml;
+  assert.match(cii, /<ram:InvoiceReferencedDocument><ram:IssuerAssignedID>F-1<\/ram:IssuerAssignedID><ram:FormattedIssueDateTime><qdt:DateTimeString xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" format="102">20261001<\/qdt:DateTimeString><\/ram:FormattedIssueDateTime>/);
+  assert.doesNotMatch(generateInvoice({ ...d, original_invoice_date: "" }, { format: "cii", profile: "en16931" }).xml, /qdt/);
+});

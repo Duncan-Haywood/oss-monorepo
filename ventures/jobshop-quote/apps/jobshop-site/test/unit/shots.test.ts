@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSite } from "@site/build";
 import { LAUNCH } from "@site/config";
-import { SHOTS } from "@site/pages";
+import { PHONE_SHOT_MAX_WIDTH, SHOTS } from "@site/pages";
 import { describe, expect, it } from "vitest";
 
 const SHOTS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "public", "shots");
@@ -47,6 +47,24 @@ describe("app screenshots", () => {
       }
     },
   );
+
+  it("never blows a phone still up to a desktop column", () => {
+    // A phone still in a figure of its own would otherwise run the column's width (1,670 px tall at
+    // 1280 on the quote-acceptance page before 2026-11-29).
+    for (const s of Object.values(SHOTS).filter((x) => x.width <= PHONE_SHOT_MAX_WIDTH)) {
+      for (const p of html) {
+        for (const fig of p.match(/<figure class="[^"]*"[\s\S]*?<\/figure>/g) ?? []) {
+          if (!fig.includes(`/shots/${s.file}"`)) continue;
+          expect(fig, s.file).toMatch(/^<figure class="[^"]*\bshot-phone\b/);
+        }
+      }
+    }
+  });
+
+  it("keeps the customer-page still short enough for the home band", () => {
+    // Cropped at the accept card: the terms are on the PDF still beside it.
+    expect(SHOTS.customerPage.height).toBeLessThanOrEqual(960);
+  });
 
   it("says the shop and part are made up, on the home page", () => {
     expect(files.get("index.html")).toContain("The shop, customer and part are made up");

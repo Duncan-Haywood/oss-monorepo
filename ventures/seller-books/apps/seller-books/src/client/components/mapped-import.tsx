@@ -1,4 +1,4 @@
-// Another marketplace's sales file (Grailed, StockX, Vinted, Reverb or any other): the seller picks the file, sees
+// Another marketplace's sales file (Grailed, StockX, Vinted, Reverb, Discogs or any other): the seller picks the file, sees
 // its own header row, and says which column is which. Nothing is uploaded until they press Import; the
 // columns they confirm are saved per platform on the server and offered again for the next file.
 import {
@@ -131,11 +131,11 @@ export function MappedImport({
     <section className="card space-y-3">
       <h2 className="font-medium">Another platform: match the columns yourself</h2>
       <p className="text-sm text-stone-600">
-        For Grailed, StockX, Vinted, Reverb or any marketplace without a report above: download its
-        sales file as CSV, choose it here and say which column is which. Only the columns you choose
-        are read, and fees come only from the columns you mark as fees. Your choices are saved for
-        the next file from the same platform. Seller Books is not affiliated with Grailed, StockX,
-        Vinted or Reverb.
+        For Grailed, StockX, Vinted, Reverb, Discogs or any marketplace without a report above:
+        download its sales file as CSV, choose it here and say which column is which. Only the
+        columns you choose are read, and fees come only from the columns you mark as fees. Your
+        choices are saved for the next file from the same platform. Seller Books is not affiliated
+        with Grailed, StockX, Vinted, Reverb or Discogs.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         <label>

@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01EhTJVPx46ao2LQawxciWBP",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T22:56:52Z",
+  "ended": "2026-11-28T23:01:27Z",
+  "wall_minutes": 4.77,
+  "tokens_in": 4066947,
+  "tokens_out": 23681,
+  "cost_usd": 2.0384,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20243",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "reaudit --paid lists for-profit subjects in order, but its top three each carry an 'open PR naming it' note for stale, unrelated perf/research PRs (#12592, #10600, #18235); I had to judge by hand that those don't conflict with a re-audit."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "The quality_mutate.py hint is clear, but the README doesn't say a TS subject's vitest file can be passed directly (npx vitest run src/lib/x.test.ts); it worked first time."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Steps 1-5 describe a sample round; today's mode was reaudit, so I followed the README's 'Five modes' row and named the post quality-reaudit-<slug> as sample instructs.",
+      "did": "reaudit of ventures/quick-pick-survey",
+      "result": "one audit file and one post, with two fixes and tests"
+    },
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "I did the single-subject re-audit myself rather than spawning an auditor agent, because one subject needed no fan-out.",
+      "did": "audited directly",
+      "result": "fine"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-quality-reaudit-quick-pick-survey.md",
+    "portfolio/quality/audits/2026-11-28-quick-pick-survey-reaudit.json"
+  ],
+  "goal": null,
+  "notes": "Mode reaudit (seed 2026-11-28-49c9, --paid). Subject: ventures/quick-pick-survey; meets the bar (3 on all seven). Prior defects: 3 closed, 1 partial, 2 open on arrival; this PR (#20243) closes the favourite-chance overclaim and the n log2 n gloss with two tests that are red on the old text (verified by restoring the old files). Still open: the conjoint invertMatrix nudge and MIN_RD feedback (low). Verification: node --test site/*.test.mjs 127 pass; vitest fast 521 pass; tsc clean; 4 of 4 seeded mutants caught. Independent recomputations: Glickman example, best-worst ll, BT MAP and log2(20!) all match.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "28e33a78-819d-56be-9f18-06d0b0c6301f",
+    "transcripts": 1,
+    "first": "2026-11-28T22:56:52Z",
+    "last": "2026-11-28T23:01:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 85,
+        "output": 23681,
+        "thinking": 4644,
+        "cache_read": 3970572,
+        "cache_write_5m": 0,
+        "cache_write_1h": 96290,
+        "api_equivalent_usd": 2.0384,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 85,
+      "output": 23681,
+      "thinking": 4644,
+      "cache_read": 3970572,
+      "cache_write_5m": 0,
+      "cache_write_1h": 96290,
+      "api_equivalent_usd": 2.0384,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 44,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.77,
+      "active_minutes": 4.77,
+      "model_minutes": 3.65,
+      "tool_minutes": 1.12,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a statistician re-checking six defects, recomputing four outputs and fixing two page claims",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 196.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

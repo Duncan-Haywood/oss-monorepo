@@ -35,6 +35,34 @@ one page, and a test (skipped where poppler is absent) repairs the credit note
 with defects, checks `pdfinfo` reads one page with no syntax error and that
 `pdfdetach` returns exactly the corrected XML. veraPDF and Acrobat are still unrun.
 
+**XRechnung creator, in German (2026-11-29, `xrechnung-erstellen.html`).** The creator's form with German
+labels, German messages (`create-messages-de.mjs`, a test fails when a message the form can produce has none)
+and six German example invoices (`create-examples-de.mjs`: 19 % and 7 %, a public body with a Leitweg-ID,
+§ 19 UStG, § 13b UStG construction work, an intra-community supply to Austria, a correcting credit note). The
+form logic moved out of `create.html` into `create-form.mjs`, which both pages load with their own strings.
+`xrechnung-erstellen-bench.mjs` writes each example as XRechnung UBL, CII and ZUGFeRD PDF and checks it with the
+official EN 16931 and KoSIT Schematron: all 18 pass. Its first run found a creator bug: an intra-community
+supply (K) got a deliver-to address with only the country, which BR-DE-10 and BR-DE-11 (fatal) reject and the
+built-in checks missed. XRechnung now takes the buyer's address when the goods go to the buyer's country, and
+warns otherwise (same fix in the paid copy). It also measured that the Schematron v2.6.0 does not flag a
+missing BT-34 or BT-49; the creator warns.
+
+**Invoice creator, in French (2026-11-29, `creer-facture-electronique.html`).** The same form in French, with
+the France profile from the start (SIREN, billing mode BT-23, the coded PMD/PMT/AAB notes, VAT on debits, the
+delivery address), French messages (`create-messages-fr.mjs`, tested as the German ones are) and six French
+examples (`create-examples-fr.mjs`: services at 20 % with VAT on debits, goods at 20 % and 5.5 % with an
+allowance, a micro-entrepreneur under art. 293 B du CGI, construction subcontracting under reverse charge
+(art. 283, 2 nonies du CGI), an intra-community supply to Germany, a credit note).
+`creer-facture-electronique-bench.mjs` writes each as Factur-X PDF, CII and UBL and runs the EN 16931 Schematron
+and FNFE-MPE's BR-FR rules: all 18 pass. Its first run found a creator bug: a CII credit note named the
+original invoice (BT-25) but dropped its date (BT-26), which BR-FR-CO-05 (fatal) rejects; the UBL writer kept
+it. The CII writer now writes `FormattedIssueDateTime` (same fix in the paid copy), so German credit notes carry
+the date too. The French guides' "Créer ma facture" buttons now open this page instead of the English form.
+A parallel session found the same bug the same day (PR #20270, closed into this one). It added a France-profile
+warning, shown in French, when a credit note cites an invoice without its date (the file is still written, but
+a platform would refuse it on BR-FR-CO-05), the paid copy's regression test for BT-26, and the front page's link
+to this page.
+
 **XRechnung viewer, in German (2026-11-28, `xrechnung-anzeigen.html`).** A received XRechnung
 (UBL or CII) or the XML inside a ZUGFeRD / Factur-X PDF shown as a readable invoice: document type,
 number, dates, Leitweg-ID, both parties, lines, VAT per rate or category, gross, prepaid, payable,
@@ -65,11 +93,11 @@ button for PDFs" item was already done: the page runs these on any dropped PDF.
 
 **XRechnung profile (Germany).** Tick "Also apply the German XRechnung rules"
 on the page, or call the API with `POST /v1/validate?profile=xrechnung`, to add
-ten rules, `XR-001`..`XR-009` and `XR-012`, that mirror the BR-DE business rules a German
+eleven rules, `XR-001`..`XR-009`, `XR-012` and `XR-013`, that mirror the BR-DE business rules a German
 public buyer's portal enforces: buyer reference (BT-10), Leitweg-ID check
 digits (ISO 7064 MOD 97-10, verified against published samples), payment
 instructions, seller contact, seller and buyer city and postcode, invoice type
-code, the XRechnung 3.x specification identifier, and a seller tax identifier. `XR-012` (2026-11-28, a warning) flags a buyer reference that is a valid Leitweg-ID once a "Leitweg-ID:" label is dropped or its spaces, dots or slashes are made hyphens, or a run of digits that passes MOD 97-10 (a Leitweg-ID with its hyphens left out, or a number that passes by chance, 104 of 100000..109999). The official EN 16931 and KoSIT rules do not look at the id at all: `leitweg-id-bench.mjs` measures eleven mistakes, quoted on `leitweg-id-pruefen.html` (the id is `XR-012` because the paid copy already uses 010 and 011 for third-party payments).
+code, the XRechnung 3.x specification identifier, and a seller tax identifier. `XR-012` (2026-11-28, a warning) flags a buyer reference that is a valid Leitweg-ID once a "Leitweg-ID:" label is dropped or its spaces, dots or slashes are made hyphens, or a run of digits that passes MOD 97-10 (a Leitweg-ID with its hyphens left out, or a number that passes by chance, 104 of 100000..109999). The official EN 16931 and KoSIT rules do not look at the id at all: `leitweg-id-bench.mjs` measures eleven mistakes, quoted on `leitweg-id-pruefen.html` (the id is `XR-012` because the paid copy already uses 010 and 011 for third-party payments). `XR-013` (2026-11-28, a warning) flags Skonto in the payment terms (BT-20) that KoSIT's BR-DE-18 lets through: Skonto written only in words, or a `SKONTO#TAGE=…` line without its leading `#` (BR-DE-18 tests only lines that begin with `#`), and names the `#SKONTO#TAGE=10#PROZENT=2.00#` line to add when the words hold one percentage and one number of days. The same day the creator stopped trimming the line break after a Skonto line: before, a correctly typed `#SKONTO#…#` came out failing BR-DE-18. `skonto-bench.mjs` measures sixteen ways to write it in UBL and CII: five correct forms pass, nine slips fail BR-DE-18, two pass the official rules and get only `XR-013`.
 Off by default. JS (page and API) only; the Python CLI does not apply it yet.
 It is an offline observation, not the KoSIT validator.
 
@@ -96,11 +124,12 @@ default, JS only, and an offline observation, not the OpenPeppol Schematron.
 The UN/CEFACT CII reader now also captures the party electronic address.
 
 **France profile.** Tick "Also apply the French rules" on the page, or call
-`POST /v1/validate?profile=france`, to add eight `FR-001`..`FR-008` rules for
+`POST /v1/validate?profile=france`, to add nine `FR-001`..`FR-009` rules for
 invoices to French buyers under the e-invoicing reform (reception mandatory
 from 1 September 2026, issuing phased in after): the seller and buyer SIREN or
 SIRET (`legal_id`, scheme 0002) must be present and pass the Luhn check digit
-(La Poste's SIREN 356000000 uses its documented digit-sum exception), the
+(La Poste's SIREN 356000000 uses its documented digit-sum exception), a SIRET
+under scheme 0002 is flagged since BR-FR-32 takes only the 9-digit SIREN (FR-009), the
 SIREN inside a French VAT number must be the seller's own, and the three
 mentions the Code de commerce has always required on a B2B invoice must
 appear in the notes or payment terms: late-payment penalty rate (L441-10),
@@ -1246,8 +1275,12 @@ CLI (`--format json`), and the rule ids are compared
   with "UBL document root must be Invoice, CreditNote, or DebitNote"; it now
   names the file's root and says the page and the Node API check that format.
 - **Known, not measured here:** the CLI has no warning or note severity, so it
-  is silent on INV-061/063/064 and PDF-001..006; Norway and Switzerland VAT and
-  the profile options are JS only; some fix texts differ. The comparison is on
+  is silent on INV-061/063/064 and PDF-001..006; the profile options are JS
+  only; some fix texts differ. Norway (organisasjonsnummer, MVA) and Switzerland
+  (UID, MWST/TVA/IVA) VAT check digits were JS only until the 2026-11-28 quality
+  re-audit, which found the CLI called every NO or CH `vat_id` an unrecognized
+  prefix (INV-022); they now run in `vat.py` and agree with `vat.mjs` and
+  python-stdnum 2.2 on 3,000 of 3,000 random numbers (`tests/test_vat.py`). The comparison is on
   rule ids, not messages, and on shipped files, not generated ones.
 
 The page now says exactly this under "Prefer a pipeline?".
@@ -1922,6 +1955,7 @@ Croatia's Fiskalizacija 2.0 made structured e-invoices compulsory for domestic B
 - **Croatia's out-of-scope labels.** A line or a charge with `hr_label` POVNAK (refundable deposit), PP (consumption tax), PPMV (special tax on motor vehicles) or N (another non-taxable fee, e.g. tourist tax) is written as the Porezna uprava's own samples write it: exempt (E, 0 %) in the EN layer with the reason `#HR:<label>#<text>`, an O row under the label and its tax scheme (OTH, LOC, CAR; VAT for N) in HRFISK20Data, the amount in `OutOfScopeOfVATAmount` and out of the HR tax base. A charge's tax category carries the label and the reason (HR-BR-11, -13). The default text is the authority's (Povratna naknada, Porez na potrošnju, Posebni porez na motorna vozila).
 - **Allowances and charges in every profile.** `allowances` and `charges` (`[{ reason, amount, tax_percent, tax_category, tax_reason }]`) write EN 16931 BG-20 / BG-21 in UBL and CII, count in their VAT row and in BT-107/108/109, and come back in `totals` (`allowances`, `charges`, `taxable`; absent when there are none, so old callers see the same shape). `create.html` has a table for them and an HR label column on lines; the Factur-X page prints them between the lines' total and the VAT rows.
 - **The creator writes French invoices (2026-11-28).** `--profile france` (CLI), `"profile":"france"` (`POST /v1/generate`) or "France (réforme 2026)" in `create.html` (also `create.html?profile=france`) writes what FNFE-MPE's BR-FR rules ask for beyond EN 16931: the SIREN as BT-30 (`legal_id`, scheme 0002; BT-47 for the buyer), the billing mode as BT-23 (`billing_mode`, BR-FR-08), the PMD, PMT and AAB notes with their subject codes (`notes: [{ subject, text }]`, BR-FR-05) and the VATEX code as BT-121 (`tax_reason_code`; an exempt line whose reason cites art. 293 B du CGI gets `VATEX-FR-FRANCHISE`). It refuses before writing a missing or unknown billing mode, a French seller without a SIREN, a SIRET or a bad check digit in its place, a missing coded note, or an invoice number BR-FR-01/-02 would reject; missing electronic addresses warn (BR-FR-12, -13). Before this, every French invoice it wrote failed BR-FR-05 (three times), -08 and -10 under the official rules. Measured by `micro-entrepreneur-bench.mjs`: the franchise-en-base invoice passes the EN 16931 Schematron and the BR-FR rules in CII and UBL, and each of nine single mistakes fires the rule the page `facture-electronique-micro-entrepreneur.html` names (BR-E-02 for no VAT number, BR-FR-10 and BR-FR-32 for a SIRET, ...). `FR-008` (operation category) is now also met by a BT-23 billing mode, whose letter states it. Factur-X takes the profile (EN 16931 level). Tests: `generate-france.test.mjs` (11), `facture-electronique-micro-entrepreneur.test.mjs` (10). Not in the paid edition's creator yet (NEXT.md).
+- **The four mentions of 1 September 2026 (2026-11-28).** The France profile also writes BT-8 for the VAT-on-debits option (`"vat_on_debits": true`: `DescriptionCode` 3 in UBL's `InvoicePeriod`, `DueDateTypeCode` 5 in each CII `ApplicableTradeTax`) and the full deliver-to address (`"delivery_address": { name, street, postal_code, city, country }`: BT-70, BT-75 to BT-80; refused without its country, BR-57, or with neither street nor city); `create.html` has both fields in its French section. It now refuses a 14-digit SIRET as the buyer's SIREN (BR-FR-32), suggesting the first 9 digits; the built-in checker flags a SIRET under scheme 0002 for either party as `FR-009`. Measured by `mentions-2026-bench.mjs` on one B2B invoice, one mention at a time (page `nouvelles-mentions-obligatoires-facture-2026.html`, fields from DGFiP's table of invoice data, MAJ août 2026): the official rules refuse a missing billing mode (BR-FR-08), a missing buyer SIREN only when a BAR "B2B" note is present (BR-FR-11), a SIRET as SIREN (BR-FR-32), an unlisted BT-8 code (BR-CL-06) and a deliver-to address with no country (BR-57); a wrong category letter, an uncoded debits option, BT-8 at 72 after opting, and a missing or country-only delivery address pass every rule. Tests: `nouvelles-mentions-obligatoires-facture-2026.test.mjs` (12).
 - **Checked.** The five authority samples with out-of-scope amounts rebuilt with the creator come out at the samples' own amounts due (130.00, 130.00, 128.00, 14,500.00, 135.00) with no HR rule under the plain route or the authority's XSLT under Saxon, and no EN 16931 fatal; so does a mixed file (HR:E line, deposit, PP, 25 % delivery, discount). 34 seeded edits (out-of-scope sum, HR base, a charge's label or reason, tax on an O row, an unknown label): same rule ids under both engines on 34 of 34. A German discount and shipping charge in XRechnung, Peppol and EN 16931, UBL and CII: no fatal, read-back totals match. `eval/hr-out-of-scope-creator-2026-11-14.md`, script `eval/hr-out-of-scope-creator.mjs`; tests `generate-charges.test.mjs` (15).
 - **Refused before writing.** An unknown label, a label with a category other than E or a rate above 0, a label on an allowance (HR-BR-30 names lines and charges only), a label outside the hr profile, an allowance or charge with no reason (BR-33, BR-38) or no positive amount, and allowances larger than their VAT row.
 - **Not done.** No real Croatian invoice with a deposit or PP, and no receiver's verdict. An HR:E line and an out-of-scope amount share the one EN E row (BR-E-01) with joined reasons, which both engines accept but no sample shows. Percent allowances, reason codes, line-level allowances and charges, cash accounting (`HRObracunPDVPoNaplati`) and the EUR VAT total of a non-EUR invoice are not written.

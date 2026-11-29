@@ -241,6 +241,21 @@ class LaunchListTest(unittest.TestCase):
         self.assertIn("native German", items[2])
         self.assertEqual(rc.launch_items(ROADMAP), [])
 
+    def test_drop_landed_removes_items_naming_a_merged_slug(self):
+        items = ["Part 3b: master list import, 2026-11-28 slug document-master-list-import",
+                 "Run `app-deploy` once"]
+        self.assertEqual(rc.drop_landed(items, {"document-master-list-import"}), items[1:])
+        self.assertEqual(rc.drop_landed(items, set()), items)
+
+    def test_landed_slugs_reads_bracketed_merge_subjects(self):
+        with tempfile.TemporaryDirectory() as d:
+            run(Path(d), "init", "-q", "-b", "main")
+            for msg in ("cmmc: import a master list [document-master-list-import] (#20049)",
+                        "docs: no slug here (#1)"):
+                run(Path(d), "-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q",
+                    "--allow-empty", "-m", msg)
+            self.assertEqual(rc.landed_slugs(d), {"document-master-list-import"})
+
     def test_launch_marks_gate_and_free(self):
         rows = rc.launch_marks(rc.launch_items(LAUNCH), {}, {}, 0.0, 3600)
         self.assertEqual([m.split(":")[0] for _, _, m in rows],
@@ -311,7 +326,10 @@ class ClaimRaceTest(unittest.TestCase):
         buf = io.StringIO()
         patch = mock.patch.object(rc.time, "time", lambda: now) if now else contextlib.nullcontext()
         env = mock.patch.dict(os.environ, {"ROADMAP_CLAIM_RUN": run or str(repo)})
-        with patch, env, contextlib.redirect_stdout(buf):
+        # Hermetic: --bets would read the live Actions API (deploy_health.py) for red deploys.
+        deploys = mock.patch.object(rc, "print_red_deploys", lambda *a, **k: [])
+        stalled = mock.patch.object(rc, "print_stalled_bet_prs", lambda *a, **k: 0)
+        with patch, env, deploys, stalled, contextlib.redirect_stdout(buf):
             code = rc.main([*([app] if app else []), "--repo", str(repo), *argv])
         return code, buf.getvalue()
 
@@ -762,6 +780,29 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(rc.topic_done("more sales platforms", done), 0)  # generic words alone
         self.assertEqual(rc.topic_words("policies"), rc.topic_words("policy"))
 
+    def test_growth_topic_shipped_in_code_is_not_untouched(self):
+        # 2026-11-29 friction (two runs): seller-books' 'mileage log' and 'quarterly estimated
+        # tax' read untouched because its ROADMAP keeps only "Done (recent)"; the source holds
+        # mileage.ts and estimated-tax.tsx. Tracked file basenames now count, tests left out.
+        app = Path(self.tmp.name) / "app"
+        for f in ("src/worker/importers/mileage.ts", "src/client/routes/estimated-tax.tsx",
+                  "src/worker/mileage.test.ts", "test/inventory.ts", "src/client/app.tsx"):
+            (app / f).parent.mkdir(parents=True, exist_ok=True)
+            (app / f).write_text("x\n")
+        subprocess.run(["git", "init", "-q", str(app)], check=True)
+        subprocess.run(["git", "-C", str(app), "add", "."], check=True)
+        stems = rc.source_stems(app)
+        self.assertEqual(stems, ["app", "estimated-tax", "mileage"])
+        self.assertEqual(rc.topic_hits("mileage log", stems), ["mileage"])
+        self.assertEqual(rc.topic_hits("quarterly estimated tax", stems), ["estimated-tax"])
+        self.assertEqual(rc.topic_hits("inventory and cost of goods", stems), [])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc.growth_topics(5, "seller-books", ["mileage log", "inventory and cost of goods"],
+                             None, 0.0, 3600.0, None, [], stems)
+        self.assertIn("mileage log (no live claim; source files: mileage)", out.getvalue())
+        self.assertIn("Untouched topic: 'inventory and cost of goods'", out.getvalue())
+
     def test_growth_topic_with_merged_claims_is_not_untouched(self):
         # 2026-11-27 friction (eight runs): "Untouched topic: 'PDF to ZUGFeRD conversion'" in the
         # same output that listed 8 merged claims on it. Untouched now means no claim at all.
@@ -886,12 +927,74 @@ class ClaimRaceTest(unittest.TestCase):
                      "payapps (bet #1) front door: invoice template [invoice-template]"):
             run(pub, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
                 "--allow-empty", "-m", subj)
-        with mock.patch.object(rc, "PUBLIC_ROOT", pub):
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: None):
             code, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
         self.assertEqual(code, 0, out)
-        self.assertIn("by bet: #1 2 (invoice-template, lien-waiver-form); #2 0.", out)
+        self.assertIn("by bet: #1 2 (invoice-template, lien-waiver-form); #2 0. Open PRs unchecked", out)
         self.assertIn("Fewest front-door PRs: bet #2.", out)
         self.assertNotIn("shallow-since", out)
+        # 2026-11-28: eight bet #5 front-door PRs were open while the merged-only tally still
+        # named bet #5 the least worked; open PRs now count toward the pick.
+        opened = ["quotes-site (bet #2) front door: RFQ checklist [rfq-a]",
+                  "quotes-site (bet #2) front door: tolerance page [tol-b]",
+                  "jobshop-quote (bet #2): STEP import [step]",
+                  "payapps (bet #1): retainage [ret]"]
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: opened):
+            code, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
+        self.assertIn("#1 2 (invoice-template, lien-waiver-form); #2 0 + 2 open (rfq-a, tol-b).", out)
+        self.assertRegex(out, r"Fewest front-door PRs \(merged and open\): bet #[12]\.")
+        # 2 + 0 against 0 + 2 is a tie: parallel sessions split between the two bets instead of
+        # every one taking the same front door (2026-11-28 friction, seller-books pile-up).
+        picks = set()
+        for run_id in ("s0", "s1", "s2", "s3", "s4", "s5"):
+            with mock.patch.object(rc, "PUBLIC_ROOT", pub), \
+                    mock.patch.object(rc, "open_pr_titles", lambda r: opened):
+                _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None, run=run_id)
+            picks.add(re.search(r"Fewest front-door PRs \(merged and open\): bet #(\d)", out).group(1))
+            # One "Start here", led by the front door; the product item is the alternative.
+            self.assertEqual(out.count("Start here"), 1, out)
+            self.assertIn("  Or a new product item: fewest live claims: bet #", out)
+        self.assertEqual(picks, {"1", "2"})
+
+    def test_stalled_bet_prs_lead_the_listing(self):
+        # 2026-11-29: ten finished bet PRs sat open 4-19 h while --bets sent runs to new pages.
+        tsv = ("20101\t2026-11-28T12:08:33Z\tfalse\twall-framing-takeoff (bet #6 front door): template\n"
+               "20331\t2026-11-29T07:02:31Z\tfalse\tjobshop-site (bet #2 front door): 5-axis\n"
+               "19267\t2026-11-26T07:35:36Z\ttrue\tpaid apps (2/2): bet #1 guidance\n"
+               "19553\t2026-11-27T02:18:33Z\tfalse\tbets: SMB owner-profile sweep\n"
+               "18000\t2026-11-20T00:00:00Z\tfalse\tParked: bet #3 page (do not merge)\n"
+               "20292\t2026-11-29T03:23:45Z\tfalse\tpayapps (bet #1): lien deadline in Pennsylvania\n"
+               "bad line\n")
+        rows = rc.parse_pr_rows(tsv)
+        self.assertEqual(len(rows), 6)
+        now = rc.calendar.timegm((2026, 11, 29, 7, 30, 0, 0, 0, 0))
+        self.assertEqual([r["number"] for r in rc.stalled_bet_prs(rows, now)], [20101, 20292])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows), 2)
+        out = buf.getvalue()
+        self.assertIn("Finish first: 2 open bet PR(s) quiet 2+ h", out)
+        self.assertIn("  - #20101 (last moved 19 h ago) wall-framing-takeoff", out)
+        self.assertLess(out.index("#20101"), out.index("#20292"))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=[]), 0)
+        self.assertEqual(buf.getvalue(), "")
+        # open_pr_titles reads the same (cached) search.
+        with mock.patch.object(rc, "open_bet_prs", lambda r: rows):
+            self.assertIn("payapps (bet #1): lien deadline in Pennsylvania", rc.open_pr_titles(Path(".")))
+        with mock.patch.object(rc, "open_bet_prs", lambda r: None):
+            self.assertIsNone(rc.open_pr_titles(Path(".")))
+
+    def test_near_least_spreads_ties_but_keeps_a_clear_leader(self):
+        counts = {1: 8, 2: 7, 3: 9, 4: 14, 5: 7}
+        firsts = {rc.near_least(list(counts), counts.get, f"{i:x}0")[0] for i in range(16)}
+        self.assertEqual(firsts, {2, 5, 1})  # 7, 7, 8: within a quarter of 7 (at least 1)
+        self.assertEqual(rc.near_least(list(counts), counts.get, None)[:3], [2, 5, 1])
+        self.assertEqual(sorted(rc.near_least(list(counts), counts.get, "ab")), [1, 2, 3, 4, 5])
+        lead = {1: 0, 2: 5, 3: 5}
+        self.assertEqual({rc.near_least([1, 2, 3], lead.get, f"{i:x}")[0] for i in range(16)}, {1})
+        self.assertEqual(rc.near_least([], len, "ab"), [])
 
     def test_listing_probes_named_hosts(self):
         road = self.a / "apps" / "payapps" / "ROADMAP.md"
@@ -916,6 +1019,27 @@ class ClaimRaceTest(unittest.TestCase):
         slug = rc.slugify(rc.next_items(ROADMAP)[2][1])
         self.assertEqual(self.main(self.a, "--release", slug)[0], 0)
         self.assertEqual(self.main(self.b, "--claim", "3")[0], 0)
+
+
+class RedDeployTest(unittest.TestCase):
+    def test_a_bet_with_a_red_deploy_leads_the_listing(self):
+        bets = [(1, "Pay apps", "payapps"), (2, "Quotes", "jobshop-quote")]
+        buf = io.StringIO()
+        red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 4, "2026-11-28T01:00:00Z")}
+        with contextlib.redirect_stdout(buf):
+            ranks = rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red)
+        self.assertEqual(ranks, [2])
+        self.assertIn("DEPLOY RED: bet #2 jobshop-quote: priv-jobshop-quote-deploy.yml failed 4 run(s)",
+                      buf.getvalue())
+
+    def test_green_or_unreadable_prints_nothing(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_red_deploys([(1, "Pay apps", "payapps")], rc.DEFAULT_REPO, red={}), [])
+        self.assertEqual(buf.getvalue(), "")
+
+    def test_bet_venture_maps_a_moved_app_to_its_venture(self):
+        self.assertEqual(rc.bet_venture("payapps", rc.DEFAULT_REPO), "payapps")
 
 
 if __name__ == "__main__":

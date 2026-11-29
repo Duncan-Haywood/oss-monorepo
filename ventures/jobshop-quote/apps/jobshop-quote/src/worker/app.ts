@@ -25,6 +25,7 @@ import {
 } from "./routes/org/shop";
 import { quoteJobRoutes, shopLoadRoutes } from "./routes/org/shop-load";
 import { costingRoutes, quoteRoutes, rfqRoutes } from "./routes/org/work";
+import payRoutes from "./routes/pay";
 import {
   authRoutes,
   healthRoutes,
@@ -45,6 +46,9 @@ export function createApp() {
   // The provider webhook is signed, not cookie-authenticated: it is mounted before the Origin check
   // and the session (services/billing.ts verifies the signature).
   app.route("/api/billing", billingRoutes);
+
+  // Paddle's checkout page (routes/pay.ts): outside /api, so wrangler.jsonc runs the Worker first on it.
+  app.route("/pay", payRoutes);
 
   app.use("/api/*", originCheck);
   // Durable per-IP and per-account limits in front of Better Auth (middleware/auth-rate-limit.ts).

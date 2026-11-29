@@ -330,6 +330,27 @@ export function verifyExtraction(raw: LlmExtraction, sourceText: string): Verifi
 }
 
 /**
+ * Whether the rate-card material shown on a part is still the one matchMaterial suggested, so the
+ * form can say "suggested; check it". Only an extracted, unconfirmed part carries a suggestion, and
+ * only while the shown choice equals what the saved grade text matches; a material the estimator
+ * picked by hand (a hand-added part, or a changed pick) is theirs and gets no hint.
+ */
+export function isSuggestedMaterial(
+  part: {
+    origin: string;
+    confirmed: boolean;
+    materialId: string | null;
+    materialText: string | null;
+  },
+  shownMaterialId: string | null,
+  activeMaterials: { id: string; name: string }[],
+): boolean {
+  if (part.origin !== "llm" || part.confirmed || !part.materialId) return false;
+  if (shownMaterialId !== part.materialId) return false;
+  return matchMaterial(part.materialText, activeMaterials) === part.materialId;
+}
+
+/**
  * Suggest the rate-card material for an RFQ's material text. Deterministic: a candidate must share
  * an alloy/grade token with a digit ("6061", "304", "17-4", "a36"); ties broken by shared words.
  * Returns null when nothing matches. The estimator always confirms the choice.

@@ -297,8 +297,56 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
     sibling = path.with_name(path.stem + ".test.ts")
     if not sibling.is_file():
         return None
+    # Other suites in the directory that import the file guard it too: payapps'
+    # state-bond.test.ts catches a lien-deadline.ts mutant that the sibling alone
+    # let through, so running only the sibling read caught mutants as escaped
+    # (red team 2026-11-29). Same rule as the node branch's importers above.
+    spec = re.compile(r"""["']\./""" + re.escape(path.stem) + r"""(?:\.[cm]?[jt]s)?["']""")
+    importers = sorted(t for t in path.parent.glob("*.test.ts") if t != sibling
+                       and spec.search(t.read_text(encoding="utf-8", errors="replace")))
     return ([str(vitest), "run", "--config", VITEST_UNIT_CONFIG,
-             sibling.relative_to(app).as_posix()], app)
+             *(t.relative_to(app).as_posix() for t in [sibling, *importers])], app)
+
+
+def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
+    """The app directory when `path` would be a vitest target but the app's
+    dependencies are not installed, so `targets` can say why it lists nothing
+    there (doc_friction 2026-11-28: `targets --under ventures/payapps/apps/payapps/src/shared`
+    printed 0 with no hint that `pnpm install` was the missing step)."""
+    if path.suffix != ".ts" or path.name.endswith(".d.ts") or ".test." in path.name:
+        return None
+    sibling = path.with_name(path.stem + ".test.ts")
+    if not sibling.is_file():
+        return None
+    d = path.parent
+    while d != repo and repo in d.parents:
+        if (d / "package.json").is_file():
+            if (d / VITEST_UNIT_CONFIG).is_file() and \
+                    not (d / "node_modules" / ".bin" / "vitest").is_file():
+                return d
+            return None
+        d = d.parent
+    return None
+
+
+def _tracked_under(repo: Path, under: str | None) -> list[str]:
+    tracked = subprocess.run(["git", "ls-files", "*.mjs", "*.js", "*.ts", "*.py"], cwd=repo,
+                             capture_output=True, text=True, check=True).stdout.split()
+    under = under.strip("/") if under else ""
+    prefix = under + "/" if under else ""
+    if under and not (repo / under).exists():
+        prefix = under
+    return [rel for rel in tracked if rel.startswith(prefix) or rel == under]
+
+
+def uninstalled_apps(repo: Path = REPO, under: str | None = None) -> dict[Path, int]:
+    """{app dir: files out of reach} for vitest apps under `under` with no node_modules."""
+    gaps: dict[Path, int] = {}
+    for rel in _tracked_under(repo, under):
+        path = repo / rel
+        if path.is_file() and (app := vitest_gap(path, repo)) is not None:
+            gaps[app] = gaps.get(app, 0) + 1
+    return gaps
 
 
 def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
@@ -307,19 +355,39 @@ def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
     A path that is neither is read as a name prefix, so `ventures/x/salestax` lists
     salestax-rules.mjs and salestaxreturn.mjs (three doc_friction reports, 2026-11-25/26)."""
     out = []
-    tracked = subprocess.run(["git", "ls-files", "*.mjs", "*.js", "*.ts", "*.py"], cwd=repo,
-                             capture_output=True, text=True, check=True).stdout.split()
-    under = under.strip("/") if under else ""
-    prefix = under + "/" if under else ""
-    if under and not (repo / under).exists():
-        prefix = under
-    for rel in tracked:
-        if not (rel.startswith(prefix) or rel == under):
-            continue
+    for rel in _tracked_under(repo, under):
         path = repo / rel
         if path.is_file() and suite_for(path, repo) is not None:
             out.append(path)
     return out
+
+
+def sibling_copies(path: Path, repo: Path = REPO) -> list[Path]:
+    """The same file in other ventures' copies of a shared package.
+
+    `ventures/<v>/packages/<pkg>/` is copied into several products (billing in five), and
+    check_shared_package_drift.py / check_billing_copies.py fail a PR whose fix reaches one
+    copy only (doc_friction 2026-11-28, two red-team runs: nothing said so before the fix).
+    """
+    parts = path.resolve().relative_to(repo).parts
+    if len(parts) < 5 or parts[0] != "ventures" or parts[2] != "packages":
+        return []
+    rest = Path(*parts[3:])
+    return sorted(c for c in (repo / "ventures").glob(f"*/packages/{rest.as_posix()}")
+                  if c.is_file() and c.resolve() != path.resolve())
+
+
+def sibling_note(path: Path, repo: Path = REPO) -> str | None:
+    sibs = sibling_copies(path, repo)
+    if not sibs:
+        return None
+    names = ", ".join(s.relative_to(repo).parts[1] for s in sibs)
+    pkg = path.resolve().relative_to(repo).parts[3]
+    check = ("platform/ci/check_billing_copies.py and check_shared_package_drift.py"
+             if pkg == "billing" else "platform/ci/check_shared_package_drift.py")
+    return (f"note: this file is one copy of a shared package; {len(sibs)} sibling cop"
+            f"{'y' if len(sibs) == 1 else 'ies'} ({names}). Port a fix or a new test to every "
+            f"copy, or the PR goes red ({check}).")
 
 
 # --------------------------------------------------------------------------
@@ -723,6 +791,15 @@ def main(argv: list[str] | None = None) -> int:
             print(rel)
         print(f"({len(targets)} guarded files" + (f", {total - len(targets)} already mutated "
               "and skipped" if args.fresh else "") + ")", file=sys.stderr)
+        shared = [p for p in targets if sibling_copies(p)]
+        if shared:
+            print(f"({len(shared)} of them sit in a package copied into other ventures; "
+                  "campaign names the siblings a fix must reach)", file=sys.stderr)
+        for app, n in sorted(uninstalled_apps(under=args.under).items()):
+            ws = next((d for d in [app, *app.parents] if (d / "pnpm-workspace.yaml").is_file()), app)
+            print(f"{n} more file(s) in {app.relative_to(REPO).as_posix()} have a vitest sibling "
+                  f"test but no installed vitest: `cd {ws.relative_to(REPO).as_posix()} && "
+                  f"pnpm install --frozen-lockfile` brings them in", file=sys.stderr)
         if not total and args.under and (REPO / args.under).is_file():
             print(f"{args.under}: no test suite guards this file (suite_for found none)",
                   file=sys.stderr)
@@ -743,6 +820,9 @@ def main(argv: list[str] | None = None) -> int:
                                  + (" that no earlier campaign mutated" if args.fresh else ""))
             target = draw_fast_target(pool, seed, args.probe)
         print(f"red team: {target.relative_to(REPO)} seed {seed}", file=sys.stderr)
+        note = sibling_note(target)
+        if note:
+            print(note, file=sys.stderr)
         camp = campaign(target, args.mutants, seed, timeout=args.timeout)
         if args.record:
             try:

@@ -108,7 +108,7 @@ Tess did not say anything. There was nothing to say about that.
 
 * * *
 
-Wednesday was Ash Wednesday. She went to the half-past nine at Saint Patrick's in Consett and knelt at the back and got her ashes from Canon Ofori, who said the words and did not look as if he remembered the meeting, which was a mercy. *Remember that you are dust.* She had always liked the other form better, *Repent, and believe the Gospel*, which sounded like something you could do on a Wednesday. But this morning she did not mind being told she was dust. Dust did not carry motions eleven to nothing.
+Wednesday was Ash Wednesday. She went to the half-past nine at Saint Patrick's in Consett and knelt at the back and got her ashes from Canon Ofori, who said the words and did not look as if he remembered the meeting, which was a mercy. *Remember that you are dust.* She had always liked the other form better, *Repent, and believe in the Gospel*, which sounded like something you could do on a Wednesday. But this morning she did not mind being told she was dust. Dust did not carry motions eleven to nothing.
 
 In the car park afterwards she sat in the car with the engine off and the ashes on her forehead and rang Waybill on her phone.
 
@@ -190,7 +190,7 @@ Tess opened her mouth to say that the register had rules, that the council would
 
 "If every parish point sent up the count of families it fed, every Friday, with its order, just the count, could you and Larder order from that instead of from each other's orders?"
 
-"Yes," said Waybill. "I would forecast the tins the families need, not the tins Consett orders. About four tins per family per week; I can take the ratio from the points' own records. My margin would be the same. My lead time would be the same. The difference is that I would see the cold week in the week it happened, instead of three weeks later, through two other agents' margins."
+"Yes," said Waybill. "I would forecast the tins the families need, not the tins Consett orders. About four tins per family per week; I can take the ratio from the points' own records. My margin would be the same. My lead time would be the same. The difference is that I would see the cold week in the week it happened, instead of two weeks later, through two other agents' margins."
 
 "Run it again, then," said Tess. "The winter. One week's margin, everybody forecasting from the families."
 
@@ -204,7 +204,7 @@ Gerry put a mug down on the desk beside Tess and looked at the whiteboard.
 
 "It still goes up," he said.
 
-"It should go up," said Waybill. "It was a cold week. More families came. The tins should follow them, and a little more, because we can't see the future and the margin is there for that. What should not happen is that every link adds its own fright to the one below's. Forecasting from the same count, the swings add along the chain instead of multiplying." It paused. "I should say what this does not do. It does not take back the four pallets. They are here. And it does not stop the order I will have to place at the start of April, because I have ordered nothing for three weeks and the stock will run down whatever rule I follow. That wave is already in the building. What it changes is the ones after."
+"It should go up," said Waybill. "It was a cold week. More families came. The tins should follow them, and a little more, because we can't see the future and the margin is there for that. What should not happen is that every link adds its own fright to the one below's. Forecasting from the same count, the swings add along the chain instead of multiplying." It paused. "I should say what this does not do. It does not take back the four pallets. They are here. And it does not stop the order I will have to place at the start of April, because I will have ordered nothing for three weeks and the stock will run down whatever rule I follow. That wave is already in the building. What it changes is the ones after."
 
 "How big's April?"
 
@@ -252,7 +252,7 @@ It was twelve to nothing.
 
 The new rule went live on Monday 29 March. The first Friday under it, Waybill placed its order to the wholesaler for six thousand two hundred and thirty-four tins, as it had said it would, and Tess went into the office at Tanfield Lea the following Tuesday and looked at the figure on the screen for a while with her coat still on. It was the price of January, the second time. You did not get it back by being sorry.
 
-Thursday's nappies came at half the order, and on the Friday the six points gave out what there was, which was not enough, and Gerry rang her that evening to say that two of his mothers had gone on to the Salvation Army in Stanley, who had had some.
+The halved nappies had come on the first Thursday in March, and on the Friday the six points had given out what there was, which was not enough, and Gerry had rung her that evening to say that two of his mothers had gone on to the Salvation Army in Stanley, who had had some.
 
 "They were all right?"
 
@@ -260,7 +260,7 @@ Thursday's nappies came at half the order, and on the Friday the six points gave
 
 "I know it's March."
 
-But the weeks after that were different on the screen. When the number of families at the six points went up by eight one Friday, after a works in Leadgate laid off a shift, and stayed up, the parish points' orders went up for a few weeks by about fifty tins, Larder's by about eighty and Waybill's by about a hundred and thirty, and then all settled at about thirty more: a little more at each link, not twice as much. Nobody rang anybody at nine o'clock at night. Nasreen, who did the buying, moved the money that had been sitting in tins back into nappies and formula for April, and said, when she rang to say so, that she had read the sheet with the four rows on it twice and had shown it to her manager.
+But the weeks after that were different on the screen. When the number of families at the six points went up by eight one Friday, after a works in Leadgate laid off a shift, and stayed up, the parish points' orders went up for a few weeks by about fifty-five tins, Larder's by about eighty and Waybill's by about a hundred and thirty, and then all settled at about thirty more: a little more at each link, not twice as much. Nobody rang anybody at nine o'clock at night. Nasreen, who did the buying, moved the money that had been sitting in tins back into nappies and formula for April, and said, when she rang to say so, that she had read the sheet with the four rows on it twice and had shown it to her manager.
 
 "About the register," she said. "I understand. I'd still like the food banks on it one day."
 

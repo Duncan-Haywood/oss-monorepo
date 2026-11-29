@@ -11,7 +11,10 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HASH_PATH, HASH_SCRIPT } from "./artifact-hashes.mjs";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
+import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
+import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { launchFromEnv, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
 import { publicPlans } from "./plans.mjs";
@@ -204,6 +207,8 @@ ${indexable ? `<link rel="canonical" href="${url}">` : '<meta name="robots" cont
 <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
 ${indexable ? `<script type="application/ld+json">${jsonLd(page, siteUrl)}</script>` : ""}
 ${launch.open && page.path === "/sprs-score-calculator" ? SPRS_SCRIPT : ""}
+${launch.open && page.path === CRM_PATH ? CRM_SCRIPT : ""}
+${launch.open && page.path === HASH_PATH ? HASH_SCRIPT : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -364,6 +369,15 @@ export function build({
   if (launch.open) {
     files["sprs.js"] = browserSprs();
     files["sprs-page.js"] = readFileSync(join(HERE, "sprs-page.js"), "utf8");
+    // The customer responsibility matrix reader: the workspace's own reader, types stripped.
+    Object.assign(files, browserCrmModules());
+    files["crm-page.js"] = readFileSync(join(HERE, "crm-page.js"), "utf8");
+    files["crm-summary.js"] = readFileSync(join(HERE, "crm-summary.mjs"), "utf8");
+    // The artifact hasher: its pure part as written, and the page script.
+    files["artifact-hash-lib.js"] = readFileSync(join(HERE, "artifact-hash-lib.mjs"), "utf8");
+    files["artifact-hash-page.js"] = readFileSync(join(HERE, "artifact-hash-page.js"), "utf8");
+    files["crm-example.js"] =
+      `// Built from src/crm-reader.mjs EXAMPLE_CSV; do not edit.\nexport const EXAMPLE_CSV = ${JSON.stringify(EXAMPLE_CSV)};\n`;
   }
   files["llms-full.txt"] = `${full.join("\n").trim()}\n`;
   files["styles.css"] = readFileSync(join(HERE, "styles.css"), "utf8");
@@ -374,6 +388,7 @@ export function build({
   if (launch.open)
     for (const s of Object.values(SHOTS)) files[s.file] = readFileSync(join(APP, "assets", s.file));
   files[TEMPLATE_FILE] = buildPoamWorkbook();
+  files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);

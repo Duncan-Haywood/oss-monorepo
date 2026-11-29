@@ -30,6 +30,9 @@
   `/poam/import`, `/suppliers/import` and the like): the browser sends one sheet as CSV text, the caps
   above apply, and only the parsed fields are written. The supplier import writes no field the form
   cannot, through the form's own validation and plan gate.
+- The gauge list import (`POST /gauges/import`) follows the same caps and writes only new gauges and
+  their last calibration, each through the form's `validateGauge` and `validateCalibration` and the
+  quality-plan gate; ids already listed are never changed.
 - The reader is bounded: rows past 100,000 and columns past 200 are ignored, ZIP64, encrypted and old
   OLE .xls files are refused with a message, and entries are inflated only on demand.
 
@@ -49,7 +52,13 @@
   `src/shared/document-control.ts`), and planned internal audits and each open corrective action's
   due or effectiveness-check date per kind (`qualityDueDates` in `src/shared/internal-audits.ts`;
   never a document's or audit's title or a nonconformity's text, which can name a customer, part
-  or person). No names, contacts or scores.
+  or person), and the day each cyber incident's 90-day image hold ends as one event per day with a
+  count (`incidentHoldDates` in `src/shared/incidents.ts`; never an incident's title, summary or
+  report number), and gauges' calibration due dates as one event per date with a count of gauges in
+  use (`calibrationDueDates` in `src/shared/calibration.ts`; never a gauge's id, description or
+  location), and the next management review's due date (one event per org) with open review actions'
+  due dates as one event per date with a count (`reviewDueDates` in `src/shared/management-review.ts`;
+  never an action's text or owner). No names, contacts or scores.
 - Admins make, reset (the old token stops at once) and delete it; each is audited. Malformed, unknown
   and revoked tokens all answer the same 404. `last_fetched_at` is written at most hourly.
 - The token sits in the URL path, so Cloudflare's request logs for this Worker can hold it; anyone
@@ -96,3 +105,14 @@ PBKDF2 password hashing, the `x-test-user-id` header honoured only when `APP_ENV
 - Org deletion / data export.
 - Proofreading the control library (docs/SOURCES.md).
 - Deploy workflow, production `APP_URL`, `AUTH_SECRET` and `ANTHROPIC_API_KEY` secrets.
+
+## Incident register
+
+- Incident rows can describe a live compromise, so they hold the same tenant scoping, audit log and
+  `no-store` downloads as every other record; only admins delete one (`DELETE /incidents/:id`), and
+  the form and Privacy Policy ask for a description of systems, never CUI, passwords or other secrets.
+- The CSV is formula-safe (`incidentsCsv`), the Markdown record escapes Markdown in every typed field,
+  and times are validated as UTC instants (no future discovery, no report before discovery).
+- The Level 2 SSP's 3.6.x lines (`irSspLines`) read the plan and tests but print only dates and
+  listed/not listed: never the lead, reporter, certificate holder, contacts, procedures, test scenarios
+  or how many incidents the register holds, since the SSP is shared with primes and assessors.

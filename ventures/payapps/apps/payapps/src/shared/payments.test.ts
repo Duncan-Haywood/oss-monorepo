@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   expectedCents,
+  jointCheckPayees,
+  jointCheckWaiverNote,
+  jointPayeesWithoutWaiver,
+  jointShareProblem,
+  jointToSuppliersCents,
   MAX_OWNER_PAID_BATCH,
   ownerPaidManyProblem,
   ownerPaidProblem,
@@ -229,5 +234,90 @@ describe("unrecordedPaidCents", () => {
     );
     expect(unrecordedPaymentProblem("paid", 5, "2026-03-01", "2026-02-01")).toMatch(/future/);
     expect(unrecordedPaymentProblem("paid", 5, "2026-01-01", "2026-02-01")).toBeNull();
+  });
+});
+
+describe("joint checks", () => {
+  it("takes both a supplier and its share, or neither", () => {
+    expect(jointShareProblem(100_000, null, null)).toBeNull();
+    expect(jointShareProblem(100_000, "  ", undefined)).toBeNull();
+    expect(jointShareProblem(100_000, "ABC Supply", 40_000)).toBeNull();
+    expect(jointShareProblem(100_000, "ABC Supply", 100_000)).toBeNull();
+    expect(jointShareProblem(100_000, "", 40_000)).toBe(
+      "Name the supplier the joint check was also made out to",
+    );
+    expect(jointShareProblem(100_000, "ABC Supply", null)).toBe(
+      "Enter ABC Supply's share of the joint check",
+    );
+    expect(jointShareProblem(100_000, "ABC Supply", 0)).toBe(
+      "The supplier's share must be more than $0.00",
+    );
+    expect(jointShareProblem(100_000, "ABC Supply", 100_001)).toBe(
+      "ABC Supply's share cannot be more than the $1,000.00 check",
+    );
+  });
+
+  it("sums the shares endorsed over, ignoring plain payments", () => {
+    expect(
+      jointToSuppliersCents([
+        { jointPayeeCents: 40_000 },
+        { jointPayeeCents: null },
+        {},
+        { jointPayeeCents: 5_000 },
+      ]),
+    ).toBe(45_000);
+  });
+
+  it("groups the suppliers by name, sums their shares and keeps the latest date", () => {
+    const payees = jointCheckPayees([
+      {
+        receivedOn: "2026-03-20",
+        reference: "1052",
+        jointPayee: "ABC Supply, Inc.",
+        jointPayeeCents: 30_000,
+      },
+      {
+        receivedOn: "2026-03-05",
+        reference: "1040",
+        jointPayee: "abc supply inc",
+        jointPayeeCents: 10_000,
+      },
+      {
+        receivedOn: "2026-03-10",
+        reference: null,
+        jointPayee: "Valley Lumber",
+        jointPayeeCents: 5_000,
+      },
+      { receivedOn: "2026-03-12", reference: "ACH 9" },
+    ]);
+    expect(payees).toEqual([
+      {
+        party: "abc supply inc",
+        cents: 40_000,
+        lastReceivedOn: "2026-03-20",
+        references: ["1040", "1052"],
+      },
+      { party: "Valley Lumber", cents: 5_000, lastReceivedOn: "2026-03-10", references: [] },
+    ]);
+    const [abc, valley] = payees;
+    if (!abc || !valley) throw new Error("fixture");
+    expect(jointCheckWaiverNote(abc)).toBe(
+      "Paid $400.00 by joint check (check 1040, 1052), last received 2026-03-20.",
+    );
+    expect(jointCheckWaiverNote(valley)).toBe(
+      "Paid $50.00 by joint check, last received 2026-03-10.",
+    );
+  });
+
+  it("offers a waiver only for suppliers with no unconditional one listed", () => {
+    const payees = jointCheckPayees([
+      { receivedOn: "2026-03-05", jointPayee: "ABC Supply", jointPayeeCents: 10_000 },
+      { receivedOn: "2026-03-05", jointPayee: "Valley Lumber", jointPayeeCents: 5_000 },
+    ]);
+    const open = jointPayeesWithoutWaiver(payees, [
+      { party: "abc supply.", kind: "unconditional-progress" },
+      { party: "Valley Lumber", kind: "conditional-progress" },
+    ]);
+    expect(open.map((j) => j.party)).toEqual(["Valley Lumber"]);
   });
 });

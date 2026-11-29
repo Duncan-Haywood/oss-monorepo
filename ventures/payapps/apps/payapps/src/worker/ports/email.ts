@@ -17,6 +17,45 @@ export interface EmailMessage {
   replyTo?: string;
   /** Extra headers, only the names in ALLOWED_HEADERS (List-Unsubscribe for the weekly email). */
   headers?: Record<string, string>;
+  /** Files sent with the message (a signed T&M ticket's PDF to its signer); see checkAttachments. */
+  attachments?: EmailFile[];
+}
+
+/** One attached file: PDF only, a plain file name, bytes in memory. */
+export interface EmailFile {
+  filename: string;
+  type: "application/pdf";
+  content: Uint8Array;
+}
+
+export const ATTACHMENT_LIMITS = { count: 3, totalBytes: 5 * 1024 * 1024 };
+const ATTACHMENT_TYPES = new Set(["application/pdf"]);
+
+/**
+ * Refuses anything but a few small PDFs, and gives each a plain one-line file name, so a caller
+ * cannot turn the app's mail into a way to deliver other kinds of file.
+ */
+export function checkAttachments(files: EmailFile[]): EmailFile[] {
+  if (files.length > ATTACHMENT_LIMITS.count) {
+    throw new Error("Email send failed: too many attachments");
+  }
+  let total = 0;
+  return files.map((f) => {
+    if (!ATTACHMENT_TYPES.has(f.type)) {
+      throw new Error("Email send failed: attachment type not allowed");
+    }
+    total += f.content.byteLength;
+    if (total > ATTACHMENT_LIMITS.totalBytes) {
+      throw new Error("Email send failed: attachments too large");
+    }
+    const base =
+      f.filename
+        .replace(/\.pdf$/i, "")
+        .replace(/[^A-Za-z0-9._-]+/g, "-")
+        .replace(/^[-.]+|[-.]+$/g, "")
+        .slice(0, 80) || "document";
+    return { filename: `${base}.pdf`, type: f.type, content: f.content };
+  });
 }
 
 /** The only extra headers a message may carry; anything else is refused. */
@@ -73,6 +112,12 @@ export interface EmailSendBinding {
     html?: string;
     replyTo?: string;
     headers?: Record<string, string>;
+    attachments?: {
+      disposition: "attachment";
+      filename: string;
+      type: string;
+      content: Uint8Array;
+    }[];
   }): Promise<{ messageId: string }>;
 }
 
@@ -103,6 +148,7 @@ export class CloudflareEmailSender implements EmailSender {
     assertAddresses("recipient", msg.to);
     if (msg.replyTo !== undefined) assertAddresses("reply-to", [msg.replyTo]);
     const headers = msg.headers !== undefined ? safeHeaders(msg.headers) : undefined;
+    const files = msg.attachments?.length ? checkAttachments(msg.attachments) : undefined;
     let res: { messageId: string };
     try {
       res = await this.binding.send({
@@ -113,6 +159,9 @@ export class CloudflareEmailSender implements EmailSender {
         ...(msg.html !== undefined ? { html: msg.html } : {}),
         ...(msg.replyTo !== undefined ? { replyTo: msg.replyTo } : {}),
         ...(headers !== undefined ? { headers } : {}),
+        ...(files !== undefined
+          ? { attachments: files.map((f) => ({ disposition: "attachment" as const, ...f })) }
+          : {}),
       });
     } catch (e) {
       // Cloudflare errors carry a `code` (E_SENDER_DOMAIN_NOT_AVAILABLE, E_RECIPIENT_SUPPRESSED, ...).
@@ -132,6 +181,8 @@ export class FakeEmailSender implements EmailSender {
   readonly delivers = false;
   readonly sent: EmailMessage[] = [];
   async send(msg: EmailMessage) {
+    // The same checks the real sender makes, so a test catches a file it would refuse.
+    if (msg.attachments?.length) checkAttachments(msg.attachments);
     this.sent.push(msg);
     return { id: `fake-email-${this.sent.length}` };
   }

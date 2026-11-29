@@ -34,6 +34,20 @@ describe("date helpers", () => {
     expect(businessDayOnOrBefore("2026-11-29")).toBe("2026-11-27"); // Sunday
     expect(businessDayOnOrBefore("2026-11-30")).toBe("2026-11-30"); // Monday
   });
+  it("moves a federal holiday back to the business day before, and a weekend past one", () => {
+    expect(businessDayOnOrBefore("2026-11-26")).toBe("2026-11-25"); // Thanksgiving Day
+    expect(businessDayOnOrBefore("2026-07-04")).toBe("2026-07-02"); // Saturday; Friday 3 July observed
+    expect(businessDayOnOrBefore("2026-09-07")).toBe("2026-09-04"); // Labor Day Monday: back past the weekend
+    expect(businessDayOnOrBefore("2026-11-27")).toBe("2026-11-27"); // the day after Thanksgiving is not federal
+  });
+});
+
+describe("the act-by date on a federal holiday", () => {
+  it("Washington: 90 days after 28 August 2026 is Thanksgiving, so the lien is due the Wednesday", () => {
+    const d = deadline({ state: "WA", lastFurnishedOn: "2026-08-28" });
+    expect(d.statutoryOn).toBe("2026-11-26");
+    expect(d.dueOn).toBe("2026-11-25");
+  });
 });
 
 describe("lienDeadline: each state's clock, worked by hand", () => {
@@ -135,6 +149,142 @@ describe("lienDeadline: completion states (California, Arizona)", () => {
       noticeOfCompletionOn: "2026-11-20",
     });
     expect(d.statutoryOn).toBe("2026-11-30");
+  });
+});
+
+describe("lienDeadline: Alabama, Alaska, Maine, Rhode Island and Wyoming (read 2026-11-28)", () => {
+  // 2026-09-01 is a Tuesday. +4 months = 2027-01-01 (Fri, New Year's Day, so the act-by date is
+  // Thu 2026-12-31), +120 = 2026-12-30 (Wed), +200 = 2027-03-20 (Sat, so Fri 2027-03-19).
+  const cases: [string, string, string, string][] = [
+    ["AL", "2027-01-01", "2026-12-31", "Ala. Code § 35-11-215"],
+    ["AK", "2026-12-30", "2026-12-30", "Alaska Stat. § 34.35.068"],
+    ["ME", "2026-12-30", "2026-12-30", "Me. Rev. Stat. tit. 10, § 3255(1)"],
+    ["RI", "2027-03-20", "2027-03-19", "R.I. Gen. Laws § 34-28-4(a)"],
+    ["WY", "2026-12-30", "2026-12-30", "Wyo. Stat. § 29-2-106(a)"],
+  ];
+  for (const [state, statutoryOn, dueOn, citation] of cases) {
+    it(`${state}: counted from the last day furnished`, () => {
+      const d = deadline({ state, lastFurnishedOn: "2026-09-01" });
+      expect(d.statutoryOn).toBe(statutoryOn);
+      expect(d.dueOn).toBe(dueOn);
+      expect(d.citation).toBe(citation);
+    });
+  }
+  it("only Wyoming asks for a completion date, and none asks for a notice of completion", () => {
+    for (const [state] of cases) {
+      expect(lienDateFields(state)).toEqual({
+        completion: state === "WY",
+        noticeOfCompletion: false,
+      });
+    }
+  });
+  it("Wyoming: substantial completion before the last day moves the date earlier, after it does not", () => {
+    const early = deadline({
+      state: "WY",
+      lastFurnishedOn: "2026-09-01",
+      completedOn: "2026-08-01",
+    });
+    expect(early.statutoryOn).toBe("2026-11-29");
+    expect(early.dueOn).toBe("2026-11-27");
+    expect(
+      deadline({ state: "WY", lastFurnishedOn: "2026-09-01", completedOn: "2026-10-01" })
+        .statutoryOn,
+    ).toBe("2026-12-30");
+  });
+  it("asks for the completion date in the notes only in Wyoming, and only until it is entered", () => {
+    // Red team 2026-11-29: an `||` for the `&&` gave every state the note, naming no completion.
+    const ask = /enter its date: the .* then count from it/;
+    expect(deadline({ state: "WY", lastFurnishedOn: "2026-09-01" }).notes.join(" ")).toMatch(ask);
+    expect(
+      deadline({
+        state: "WY",
+        lastFurnishedOn: "2026-09-01",
+        completedOn: "2026-08-01",
+      }).notes.join(" "),
+    ).not.toMatch(ask);
+    for (const state of ["FL", "AL", "RI"]) {
+      expect(deadline({ state, lastFurnishedOn: "2026-09-01" }).notes.join(" "), state).not.toMatch(
+        /enter its date/,
+      );
+    }
+  });
+  it("Rhode Island's note says the lien covers only the last 200 days of work", () => {
+    expect(LIEN_DEADLINE_RULES.RI.notes.join(" ")).toMatch(/200 days before the filing/);
+  });
+});
+
+describe("lienDeadline: Kentucky and the District of Columbia (read 2026-11-28)", () => {
+  // 2026-09-01 is a Tuesday. +6 months = 2027-03-01 (Mon); +90 days = 2026-11-30 (Mon);
+  // 2026-10-01 + 90 = 2026-12-30 (Wed).
+  it("Kentucky: the statement 6 months after the last day, with the owner notice in the notes", () => {
+    const d = deadline({ state: "KY", lastFurnishedOn: "2026-09-01" });
+    expect(d.statutoryOn).toBe("2027-03-01");
+    expect(d.dueOn).toBe("2027-03-01");
+    expect(d.citation).toBe("Ky. Rev. Stat. § 376.080(1)");
+    expect(d.notes.join(" ")).toMatch(/within 120 days after the last item/);
+    expect(d.notes.join(" ")).toMatch(/within 7 days of filing/);
+    expect(lienDateFields("KY")).toEqual({ completion: false, noticeOfCompletion: false });
+  });
+  it("District of Columbia: 90 days after completion or termination, from the last day when none is entered", () => {
+    const d = deadline({ state: "DC", lastFurnishedOn: "2026-09-01" });
+    expect(d.statutoryOn).toBe("2026-11-30");
+    expect(d.usedLastFurnishingAsCompletion).toBe(true);
+    expect(d.citation).toBe("D.C. Code §§ 40-301.02(a)(1), 40-303.01");
+    expect(d.rule).toMatch(/90 days after the earlier of completion or termination of the project/);
+    expect(lienDateFields("DC")).toEqual({ completion: true, noticeOfCompletion: false });
+  });
+  it("District of Columbia: an entered completion is used, and a notice of completion changes nothing", () => {
+    const d = deadline({
+      state: "DC",
+      lastFurnishedOn: "2026-09-01",
+      completedOn: "2026-10-01",
+      noticeOfCompletionOn: "2026-09-05",
+    });
+    expect(d.statutoryOn).toBe("2026-12-30");
+    expect(d.usedLastFurnishingAsCompletion).toBe(false);
+    expect(d.notes.join(" ")).not.toMatch(/records a notice of completion/);
+  });
+});
+
+describe("lienDeadline: the nine states added 2026-11-28 (statute text read that day)", () => {
+  // 2026-09-01 is a Tuesday. +90 = 2026-11-30 (Mon), +120 = 2026-12-30 (Wed), +180 = 2027-02-28
+  // (Sun, so the act-by date is Fri 2027-02-26), +3 months = 2026-12-01 (Tue).
+  const cases: [string, string, string, string][] = [
+    ["DE", "2026-12-30", "2026-12-30", "Del. Code tit. 25, § 2711(b)"],
+    ["ID", "2026-11-30", "2026-11-30", "Idaho Code § 45-507(2)"],
+    ["KS", "2026-12-01", "2026-12-01", "Kan. Stat. §§ 60-1102, 60-1103(a)"],
+    ["MD", "2027-02-28", "2027-02-26", "Md. Code, Real Prop. §§ 9-104, 9-105(a)"],
+    ["MT", "2026-11-30", "2026-11-30", "Mont. Code § 71-3-535(1)"],
+    ["NE", "2026-12-30", "2026-12-30", "Neb. Rev. Stat. § 52-137(1)"],
+    ["ND", "2026-11-30", "2026-11-30", "N.D. Cent. Code § 35-27-13"],
+    ["SC", "2026-11-30", "2026-11-30", "S.C. Code § 29-5-90"],
+    ["SD", "2026-12-30", "2026-12-30", "S.D. Codified Laws § 44-9-15"],
+  ];
+  for (const [state, statutoryOn, dueOn, citation] of cases) {
+    it(`${state}: counted from the last day furnished`, () => {
+      const d = deadline({ state, lastFurnishedOn: "2026-09-01" });
+      expect(d.statutoryOn).toBe(statutoryOn);
+      expect(d.dueOn).toBe(dueOn);
+      expect(d.citation).toBe(citation);
+    });
+  }
+  it("none of them asks for a completion date, and a residential job keeps the same clock", () => {
+    for (const [state] of cases) {
+      expect(lienDateFields(state)).toEqual({ completion: false, noticeOfCompletion: false });
+      expect(
+        deadline({ state, lastFurnishedOn: "2026-09-01", residential: true }).statutoryOn,
+      ).toBe(deadline({ state, lastFurnishedOn: "2026-09-01" }).statutoryOn);
+    }
+  });
+  it("Kansas counts calendar months, clamped at a short month", () => {
+    expect(deadline({ state: "KS", lastFurnishedOn: "2026-11-30" }).statutoryOn).toBe("2027-02-28");
+  });
+  it("Maryland names the 120-day notice of intention before the 180-day petition", () => {
+    const d = deadline({ state: "MD", lastFurnishedOn: "2026-09-01" });
+    expect(d.notes.join(" ")).toMatch(/within 120 days/);
+  });
+  it("Iowa is still not carried", () => {
+    expect(lienDeadline({ state: "IA", lastFurnishedOn: "2026-09-01" }).kind).toBe("unsupported");
   });
 });
 

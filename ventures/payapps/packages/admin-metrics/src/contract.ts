@@ -97,6 +97,33 @@ export interface SignupSources {
   rows: SignupSourceRow[];
 }
 
+/**
+ * Which jurisdiction a product's rules cover, counted from the jurisdictions its customers' records
+ * name (a job's state, say): the demand behind "if customers ask" work, read from rows rather than
+ * guessed. Counts and two-letter codes only, never tenant content.
+ */
+export interface CoverageRow {
+  /** The rule set, e.g. "lien-deadline", "bond-claim", "retainage-cap". */
+  area: string;
+  /** Two-letter code, or "(none)" when the record names no jurisdiction. */
+  state: string;
+  /** Whether the product's rules cover this jurisdiction for this area. */
+  covered: boolean;
+  /** Records (jobs) that name it. */
+  records: number;
+  /** Companies with at least one such record. */
+  orgs: number;
+  /** Of those companies, on a paid plan now. */
+  paying: number;
+}
+
+export interface Coverage {
+  /** What an area, a record and "covered" mean in this product, in words. */
+  definition: string;
+  /** Uncovered rows first, then by companies, records, area and state. */
+  rows: CoverageRow[];
+}
+
 /** GET /api/admin/metrics for a product app (signed-in accounts + Paddle subscriptions). */
 export interface ProductAdminMetrics {
   contractVersion: typeof ADMIN_CONTRACT_VERSION;
@@ -169,6 +196,11 @@ export interface ProductAdminMetrics {
    * far each group got. Absent or null when the product does not record a source.
    */
   sources?: SignupSources | null;
+  /**
+   * Which jurisdictions customers' records name and whether the product's rules cover them.
+   * Absent or null when the product has no jurisdiction-specific rules.
+   */
+  coverage?: Coverage | null;
 }
 
 /** GET /api/admin/metrics for a marketing site's early-access list. */

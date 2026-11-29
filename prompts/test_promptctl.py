@@ -188,6 +188,18 @@ class RouteTest(PromptTestCase):
             self.assertEqual(r["track"], "ventures")
         self.assertEqual(promptctl.route(self.fx.root, track="research")["track"], "research")
 
+    def test_a_security_alert_task_reaches_the_unweighted_security_track(self):
+        tracks = {"ventures": {"weight": 1}, "security": {"weight": 0},
+                  "research": {"weight": 0}}
+        task = "security: fix code-scanning alert #1546 (js/incomplete-url-substring-sanitization)"
+        self.assertEqual(promptctl.infer_track(task, tracks), "security")
+        # the exemption is for security only: a paused track stays paused
+        self.assertIsNone(promptctl.infer_track("finish the research paper", tracks))
+        # and the real routing names a security prompt that exists
+        real = promptctl.load_routing(promptctl.ROOT)["tracks"]["security"]
+        self.assertEqual(real["weight"], 0)
+        self.assertTrue(promptctl.prompt_path(promptctl.ROOT, "security", real["champion"]).is_file())
+
     def test_mrr_words_route_to_ventures(self):
         for task in ("work toward 10k MRR", "ship the paid tier for the top bet",
                      "a pricing page and checkout for payapps"):
@@ -669,9 +681,14 @@ class BacklogTest(PromptTestCase):
             self.assertTrue(any(message in e for e in errors), (message, errors))
 
     def test_duplicate_ids_are_refused(self):
+        # When what the checkout adds is unknown (None), the strict check applies. Pinned rather
+        # than read from the environment: on a push to main backlog_files_added returns set() by
+        # design, and this test failed main's Prompts run on every merge of 2026-11-28 while
+        # passing in every PR.
         self.put("P001-a.json", _item("P001"))
         self.put("P001-b.json", _item("P001"))
-        self.assertTrue(any("also used by" in e for e in promptctl.validate(self.fx.root)))
+        with unittest.mock.patch.object(promptctl, "backlog_files_added", lambda root=None: None):
+            self.assertTrue(any("also used by" in e for e in promptctl.validate(self.fx.root)))
 
     def test_duplicate_already_on_main_warns_and_one_this_branch_adds_fails(self):
         self.put("P001-a.json", _item("P001"))

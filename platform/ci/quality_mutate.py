@@ -168,6 +168,27 @@ def missing_install(repo: Path, cwd: Path) -> tuple[Path, str] | None:
     return None
 
 
+def pnpm_hint(repo: Path, cwd: Path, rel: Path, cmd: list[str]) -> str | None:
+    """After a red baseline in a pnpm workspace: the command must run in the package that
+    owns the subject (apps/<name>) through `pnpm exec`, since `npx`/`vitest` from the venture
+    root finds no binary or the wrong config. doc_friction 2026-11-28 (two runs): four failed
+    tries before `sh -c 'cd apps/jobshop-quote && pnpm exec vitest run ...'` worked."""
+    here, top = (repo / cwd).resolve(), repo.resolve()
+    chain = [here, *[p for p in here.parents if p == top or top in p.parents]]
+    if not any((d / "pnpm-workspace.yaml").is_file() or (d / "pnpm-lock.yaml").is_file() for d in chain):
+        return None
+    owner = next((d for d in (repo / rel).resolve().parents
+                  if (d / "package.json").is_file() and (d == here or here in d.parents)), None)
+    words = [w for w in cmd if not ENV_ASSIGN.match(w)]
+    first = Path(words[0]).name if words else ""
+    if first in ("sh", "bash") or (first == "pnpm" and owner in (None, here)):
+        return None
+    pkg = owner.relative_to(here).as_posix() if owner and owner != here else "."
+    tool = " ".join(words[1:] if first == "npx" else words) if first != "pnpm" else "vitest run <file>"
+    return (f"hint: {cwd.as_posix()}/ is a pnpm workspace; run the test from the package that owns "
+            f"the subject with pnpm exec, e.g. `-- sh -c 'cd {pkg} && pnpm exec {tool}'`.")
+
+
 ENV_ASSIGN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 
 
@@ -366,6 +387,9 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"hint: {where}/ has no node_modules, so its dependencies were never "
                           f"installed in this checkout: run `cd {where} && {need[1]}` first (the copy "
                           f"links it, so one install serves every mutant).", file=sys.stderr)
+                pnpm = None if is_shell(cmd) else pnpm_hint(repo, cwd, rel, cmd)
+                if pnpm:
+                    print(pnpm, file=sys.stderr)
                 for arg, local in hints:
                     print(f"hint: the command runs in {cwd.as_posix()}/, so `{arg}` is written from the "
                           f"repository root; write `{local}` (or prefix the command with "

@@ -122,6 +122,11 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-cnc-machining")}">How to quote a machining job</a></li>
             <li><a href="${href(ctx, "/how-to-quote-sheet-metal")}">How to quote sheet metal</a></li>
             <li><a href="${href(ctx, "/how-to-quote-welding")}">How to quote welding</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-hardware-insertion")}">How to quote hardware insertion</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-wire-edm")}">How to quote wire EDM</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-waterjet-cutting")}">How to quote waterjet cutting</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-5-axis-machining")}">How to quote 5-axis machining</a></li>
             <li><a href="${href(ctx, "/quantity-price-breaks")}">Quantity price breaks</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-turning")}">How to quote turned parts</a></li>
             <li><a href="${href(ctx, "/how-to-quote-outside-processing")}">How to quote outside processing</a></li>
@@ -132,6 +137,7 @@ ${body}
             <li><a href="${href(ctx, "/machine-shop-quote-template")}">Quote template</a></li>
             <li><a href="${href(ctx, "/rfq-review-checklist")}">RFQ review checklist</a></li>
             <li><a href="${href(ctx, "/how-to-price-a-rush-job")}">Pricing a rush job</a></li>
+            <li><a href="${href(ctx, "/machine-shop-minimum-charge")}">Minimum charges</a></li>
             <li><a href="${href(ctx, "/privacy")}">Privacy</a></li>
             <li><a href="${CMMC_SITE_URL}">CMMC Workspace</a></li>
           </ul>
