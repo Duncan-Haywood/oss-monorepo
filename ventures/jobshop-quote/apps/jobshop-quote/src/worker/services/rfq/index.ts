@@ -154,7 +154,7 @@ export async function createEmailedRfq(
  * the customer sends after the RFQ, and what they wrote above the quoted message ("qty is now 200").
  * Files are stored on that RFQ, linked to its parts by the same rule as an upload. The new text is
  * added to the end of the RFQ's email text under a "Later email" line, so the estimator sees it and
- * the next "Read with AI" reads it. Both are noted under the RFQ's intake notes. A file the RFQ
+ * the next extraction ("Extract with AI" or "Re-extract") reads it. Both are noted under the RFQ's intake notes. A file the RFQ
  * already holds (same bytes) and text it already ends with are skipped, so a second delivery of the
  * same reply adds nothing. Returns what was added and the names left out for lack of room.
  */
@@ -171,7 +171,7 @@ export async function addFollowUp(
     maxBodyChars?: number;
     intakeNotes: string[];
   },
-): Promise<{ added: string[]; full: string[]; textAdded: boolean }> {
+): Promise<{ added: string[]; full: string[]; textAdded: boolean; wasExtracted: boolean }> {
   const row = await getRfqRow(ctx, orgId, rfqId);
   const existing = await ctx.db
     .select({ sha256: rfqFiles.sha256 })
@@ -222,7 +222,7 @@ export async function addFollowUp(
     ];
     if (what.length > 0) {
       const reread =
-        textAdded && row.status === "extracted" ? " Press Read with AI again to include it." : "";
+        textAdded && row.status === "extracted" ? " Press Re-extract to include it." : "";
       notes.push(`A later email in this thread${who} added ${what.join(" and ")}.${reread}`);
     }
     if (textCut) {
@@ -247,7 +247,7 @@ export async function addFollowUp(
     full: full.length,
     textAdded,
   });
-  return { added, full, textAdded };
+  return { added, full, textAdded, wasExtracted: row.status === "extracted" };
 }
 
 const mimeOf = (f: Pick<UploadedFile, "name" | "type">) => uploadMimeType(f.name, f.type);
