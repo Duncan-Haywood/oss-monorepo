@@ -83,6 +83,25 @@ export function OrgLayout() {
         </button>
       </aside>
       <main className="flex-1 p-4 md:p-8">
+        {membership?.sample && (
+          <div
+            role="note"
+            className="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+            data-testid="sample-banner"
+          >
+            <strong>Sample shop.</strong> Every sale, item, fee, expense and trip here is made up,
+            to show what the books do with a seller's own reports; none of it is tax information
+            about anyone. When you are ready, go to{" "}
+            <Link to="/orgs" className="underline">
+              your shops
+            </Link>{" "}
+            and make your own, then delete this one from{" "}
+            <Link to="/o/$orgId/settings" params={{ orgId }} className="underline">
+              Shop settings
+            </Link>
+            .
+          </div>
+        )}
         {/* A user who has not accepted the current documents sees the notice instead of the books. */}
         <LegalGate>
           <Outlet />

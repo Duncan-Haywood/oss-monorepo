@@ -327,6 +327,8 @@ class ClaimRaceTest(unittest.TestCase):
         with mock.patch.object(rc, "PUBLIC_ROOT", pub):
             self.assertEqual(rc.app_home("payapps", str(missing)), (str(pub), app))
             self.assertEqual(rc.app_home("cmmc", str(missing)), (str(missing), missing / "apps" / "cmmc"))
+            # Work outside any app is claimed under the track's name, here, with no --repo.
+            self.assertEqual(rc.app_home("process", str(missing)), (str(pub), pub / "prompts" / "process"))
             code, out = self.main(missing)
             self.assertEqual(code, 0, out)
             self.assertIn("lives in this repository (ventures/payapps/apps/payapps)", out)

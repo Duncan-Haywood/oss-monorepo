@@ -1,5 +1,6 @@
 // The signed-in user, their memberships, and whether they accepted the current legal documents
 // (the documents themselves are public at /api/legal, routes/legal.ts).
+import { isSampleMetadata } from "@shared/sample-shop";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -18,11 +19,24 @@ routes.get("/", async (c) => {
   const user = c.var.user;
   if (!user) throw new Error("unreachable");
   const memberships = await c.var.ctx.db
-    .select({ orgId: organization.id, orgName: organization.name, role: member.role })
+    .select({
+      orgId: organization.id,
+      orgName: organization.name,
+      role: member.role,
+      metadata: organization.metadata,
+    })
     .from(member)
     .innerJoin(organization, eq(organization.id, member.organizationId))
     .where(eq(member.userId, user.id));
-  return c.json({ user, memberships, legal: await legalStatus(c.var.ctx, user.id) });
+  return c.json({
+    user,
+    // `sample`: the made-up sample shop (src/shared/sample-shop.ts); the client shows a banner on it.
+    memberships: memberships.map(({ metadata, ...m }) => ({
+      ...m,
+      sample: isSampleMetadata(metadata),
+    })),
+    legal: await legalStatus(c.var.ctx, user.id),
+  });
 });
 
 const acceptLegalSchema = z.object({ version: z.string().min(1).max(20) });

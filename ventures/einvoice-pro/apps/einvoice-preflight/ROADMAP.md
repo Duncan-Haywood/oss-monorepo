@@ -315,6 +315,14 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   (`leitweg-form.test.mjs`). Measured on the free tool (`ventures/einvoice-preflight/leitweg-id-bench.mjs`):
   the official EN 16931 and KoSIT rules flag 1 of 11 buyer-reference mistakes (the missing one,
   BR-DE-15). Front door: the German page `leitweg-id-pruefen.html` with an in-browser check-digit field.
+- § 13b UStG als E-Rechnung (2026-11-29, e-rechnung-reverse-charge-13b, front door): the German page
+  `ventures/einvoice-preflight/e-rechnung-reverse-charge-13b.html` (a construction sub's reverse-charge
+  XRechnung, category AE; § 13b Abs. 2 Nr. 4, § 14a Abs. 5 and § 14c Abs. 1 UStG quoted) and
+  `reverse-charge-bench.mjs`, thirteen variants measured: the official rules reject a customer with no
+  VAT ID or register number (BR-AE-02), which the built-in checks missed, so INV-068 now reports it in
+  both copies (explained here in en/de/fr/nl) and both creators refuse such a draft; they also reject
+  a Steuernummer-only seller (BR-CO-26, built-in still silent: NEXT.md's BR-CO-26 item), AE at 19 %
+  and AE with no reason; they pass a Bauleistung at 19 % or as E, and any wording of the reason.
 - Gutschrift als E-Rechnung (2026-11-28, gutschrift-e-rechnung, front door): the German page
   `ventures/einvoice-preflight/gutschrift-e-rechnung.html` (Gutschrift under § 14 Abs. 2 Satz 5 UStG vs
   the seller's credit note, codes 380/381/384/389) and `gutschrift-bench.mjs`, twelve credit-note files

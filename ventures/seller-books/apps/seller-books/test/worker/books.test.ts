@@ -62,7 +62,9 @@ describe("auth + orgs", () => {
     const me = await json<{ memberships: { orgId: string; role: string }[] }>(
       await api("/api/me", { headers: { Cookie: cookie } }),
     );
-    expect(me.memberships).toEqual([{ orgId, orgName: "Sam's Resale", role: "owner" }]);
+    expect(me.memberships).toEqual([
+      { orgId, orgName: "Sam's Resale", role: "owner", sample: false },
+    ]);
   });
 
   it("rejects cross-origin writes and anonymous access", async () => {

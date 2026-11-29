@@ -6410,7 +6410,7 @@ ${dueRows}
   </ul>
   <p>Last year's tax is on last year's return, so it is a number you know in April. This year's depends on sales you have not made yet. The rules are in section 6654 of the tax code and on <a href="${IRS_2210}">Form 2210</a>.</p>
   <h2>Self-employment tax is most of it for many sellers</h2>
-  <p>On top of income tax, reselling profit carries social security and Medicare: 15.3% of 92.35% of the profit (12.4% up to the year's social security wage base, $${num(SS_WAGE_BASE_2026)} in 2026, and 2.9% on all of it), and none when that 92.35% is under $400. Half of it is deducted before income tax is figured. See <a href="${IRS_SCHEDULE_SE}">Schedule SE</a>. Because the standard deduction can cover much of a small seller's income tax but not this, self-employment tax is often the larger part.</p>
+  <p>On top of income tax, reselling profit carries social security and Medicare: 15.3% of 92.35% of the profit (12.4% up to the year's social security wage base, $${num(SS_WAGE_BASE_2026)} in 2026, and 2.9% on all of it), and none when that 92.35% is under $400. Half of it is deducted before income tax is figured. See <a href="${IRS_SCHEDULE_SE}">Schedule SE</a>, and the line-by-line walk, worked at six profits and with a W-2 job, in <a href="${href("/self-employment-tax")}">self-employment tax for resellers</a>. Because the standard deduction can cover much of a small seller's income tax but not this, self-employment tax is often the larger part.</p>
   <h2>Sellers whose profit comes late: the annualized method</h2>
   <p>Many resellers sell most in November and December. Paying equal amounts from April means paying for profit not yet made. Form 2210's Schedule AI lets each payment follow the profit earned so far, annualized, so the early payments are smaller and the January one larger. You file Schedule AI with your return to use it, and use it for all four dates.</p>
   <div class="worked">
@@ -6480,6 +6480,214 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Quarterly estimated tax", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// Self-employment tax. Every figure in the tables is the app's own: test/self-employment-tax.test.mjs runs
+// apps/seller-books src/shared/estimated-tax.ts (selfEmploymentTax, SS_WAGE_BASE) on these profits and
+// wages and checks it gives these cents, so this page and the app's quarterly estimates never disagree.
+// The line numbers, the $184,500 wage base and the optional method's limits are from the 2026 Schedule SE
+// (irs.gov/pub/irs-pdf/f1040sse.pdf, "Created 4/27/26"), read with pdftotext on SE_TAX_CHECKED_ON.
+export const SE_TAX_CHECKED_ON = "2026-11-29";
+export const SE_FORM_URL = "https://www.irs.gov/pub/irs-pdf/f1040sse.pdf";
+const IRS_SE_TAX_TOPIC =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes";
+const IRS_FORM_8959 = "https://www.irs.gov/forms-pubs/about-form-8959";
+/** The 2026 form's line 4c wording, quoted by the test against the PDF text it was read from. */
+export const SE_LINE_4C_QUOTE = "If less than $400, stop; you don’t owe self-employment tax.";
+/** The smallest profit, in cents, whose 92.35% reaches $400 in the app's cent rounding. */
+export const SE_THRESHOLD_PROFIT_CENTS = 43313;
+/** A 2026 reseller with no W-2 job, at several Schedule C profits (cents), and what the app gives. */
+export const SE_TAX_TABLE = [
+  { profit: 43312, netEarnings: 39999, tax: 0, deduction: 0 },
+  { profit: 100000, netEarnings: 92350, tax: 14129, deduction: 7065 },
+  { profit: 750000, netEarnings: 692625, tax: 105972, deduction: 52986 },
+  { profit: 1000000, netEarnings: 923500, tax: 141296, deduction: 70648 },
+  { profit: 2500000, netEarnings: 2308750, tax: 353239, deduction: 176620 },
+  { profit: 5000000, netEarnings: 4617500, tax: 706478, deduction: 353239 },
+];
+/** One $20,000 reselling profit, with and without a W-2 job that has used most of the wage base. */
+export const SE_WAGES_EXAMPLE = {
+  profit: 2000000,
+  wages: 18000000,
+  withWages: { socialSecurity: 55800, medicare: 53563, tax: 109363 },
+  withoutWages: { socialSecurity: 229028, medicare: 53563, tax: 282591 },
+};
+/** 2026 nonfarm optional method limits, from Part II of the 2026 form. */
+export const SE_OPTIONAL_2026 = { maxIncome: 7560, profitBelow: 8186, ratio: "72.189%" };
+
+function selfEmploymentTaxPage() {
+  const path = "/self-employment-tax";
+  const title = "Self-employment tax for resellers";
+  const description =
+    "How Schedule SE taxes reseller profit in 2026: 15.3% of 92.35%, the $400 line, the $184,500 wage base a W-2 job uses up, worked at six profits.";
+  const w = SE_WAGES_EXAMPLE;
+  const o = SE_OPTIONAL_2026;
+  const pct = (part, whole) => `${((part / whole) * 100).toFixed(1)}%`;
+  const tableRows = SE_TAX_TABLE.map(
+    (r) =>
+      `      <tr><th scope="row">${dollars(r.profit)}</th><td>${dollars(r.netEarnings)}</td><td>${dollars(r.tax)}</td><td>${dollars(r.deduction)}</td></tr>`,
+  ).join("\n");
+  const lines = [
+    [
+      "2",
+      "Net profit from Schedule C, line 31: sales less fees, cost of goods sold, mileage and other expenses.",
+    ],
+    ["4a", "Line 3 (line 2 for most resellers) times 92.35%."],
+    ["4c", "If less than $400, stop: no self-employment tax."],
+    ["7", `The year's social security wage base: $${num(SS_WAGE_BASE_2026)} for 2026.`],
+    ["8a to 8d", "Social security wages from any W-2 job (boxes 3 and 7) and tips."],
+    ["9", "Line 7 less line 8d: how much of the wage base is left for the business."],
+    ["10", "The smaller of line 6 and line 9, times 12.4% (social security)."],
+    ["11", "Line 6 times 2.9% (Medicare), with no cap."],
+    ["12", "Lines 10 and 11 added: the self-employment tax, carried to Schedule 2."],
+    ["13", "Half of line 12, deducted on Schedule 1 before income tax is figured."],
+  ];
+  const mistakes = [
+    [
+      "Figuring it on sales or on the 1099-K",
+      "It is figured on Schedule C profit, after cost of goods sold. A seller with $20,000 of sales and $14,000 of fees, stock and miles starts Schedule SE from $6,000, not $20,000.",
+    ],
+    [
+      "Thinking a small profit is exempt from all tax",
+      "The $400 line is for self-employment tax only. Income tax and the filing rules are separate, and a profit under $400 is still reported.",
+    ],
+    [
+      "Paying social security twice with a W-2 job",
+      "Wages already taxed for social security use up the wage base first (lines 8 and 9). A seller whose job paid near the base pays mostly the 2.9% Medicare part.",
+    ],
+    [
+      "Forgetting the half you deduct",
+      "Half of the self-employment tax comes off income before income tax (line 13, Schedule 1). It does not lower the self-employment tax itself.",
+    ],
+    [
+      "Netting a spouse's business on a joint return",
+      "Each spouse with self-employment income files their own Schedule SE on their own business's profit; a joint return does not merge them.",
+    ],
+  ];
+  const faqs = [
+    {
+      q: "Do I pay self-employment tax on eBay, Poshmark or Mercari sales?",
+      a: "On the profit from reselling, yes, once 92.35% of the year's Schedule C profit is $400 or more. It does not depend on whether a Form 1099-K arrives. Selling your own used things for less than you paid is not a business and has no profit to tax.",
+    },
+    {
+      q: "What is the self-employment tax rate for 2026?",
+      a: `15.3% of 92.35% of profit: 12.4% for social security up to $${num(SS_WAGE_BASE_2026)} (less any W-2 social security wages) and 2.9% for Medicare on all of it. That is about 14.1% of profit for most small sellers. Above $200,000 ($250,000 on a joint return) of combined wages and self-employment income, a further 0.9% Additional Medicare Tax applies on Form 8959.`,
+    },
+    {
+      q: "How much profit before I owe self-employment tax?",
+      a: `Net earnings (92.35% of profit) of $400. That is a Schedule C profit of about $${(SE_THRESHOLD_PROFIT_CENTS / 100).toFixed(2)}. At ${dollars(SE_TAX_TABLE[0].profit)} the tax is $0; one cent more and the whole amount is taxed, about $61.`,
+    },
+    {
+      q: "Does a W-2 job lower my self-employment tax?",
+      a: `Only the social security part, and only once the job's wages have used up much of the wage base. With $${num(w.wages / 100)} of 2026 wages, a ${dollars(w.profit)} reselling profit owes ${dollars(w.withWages.tax)} instead of ${dollars(w.withoutWages.tax)}. Medicare's 2.9% is the same either way.`,
+    },
+    {
+      q: "Can I pay in to build social security credits in a low-profit year?",
+      a: `The nonfarm optional method on Part II of Schedule SE lets some sellers report more net earnings than their profit, which earns credits: for 2026, net nonfarm profit under $${num(o.profitBelow)} and under ${o.ratio} of gross income, $400 of net earnings in two of the prior three years, and at most five uses. It is a choice to pay more tax, not less; ask your tax preparer whether it is worth it for you.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Reselling profit carries social security and Medicare tax on top of income tax, because no employer pays its half. It is figured on Schedule SE from your Schedule C profit, and for many small sellers it is the larger part of the tax bill, since the standard deduction can cover their income tax but never covers this.</p>
+  <h2>The rule in one line</h2>
+  <p>15.3% of 92.35% of your Schedule C profit: 12.4% for social security, on earnings up to the year's wage base ($${num(SS_WAGE_BASE_2026)} for 2026) less any W-2 wages, and 2.9% for Medicare on all of it. None at all when that 92.35% is under $400. Half of the tax is then deducted before income tax.</p>
+  <h2>What 2026 looks like at six profits</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Schedule C profit</th><th scope="col">Net earnings (92.35%)</th><th scope="col">Self-employment tax</th><th scope="col">Half deducted</th></tr></thead>
+    <tbody>
+${tableRows}
+    </tbody>
+  </table></div>
+  <p class="muted">A single seller with no W-2 job, 2026. Figured by the same function as the quarterly estimates in ${esc(SITE_NAME)}, in cents; the form itself lets you round to whole dollars. ${dollars(SE_TAX_TABLE[0].profit)} is the largest profit with no self-employment tax (net earnings ${dollars(SE_TAX_TABLE[0].netEarnings)}, under $400). From there to the wage base the tax is ${pct(SE_TAX_TABLE[3].tax, SE_TAX_TABLE[3].profit)} of profit.</p>
+  <h2>Schedule SE, line by line</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Line</th><th scope="col">What goes on it</th></tr></thead>
+    <tbody>
+${lines.map(([l, t]) => `      <tr><th scope="row">${esc(l)}</th><td>${esc(t)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">Line numbers and the wage base are from the <a href="${SE_FORM_URL}">2026 Schedule SE</a> as posted on irs.gov, read ${esc(SE_TAX_CHECKED_ON)}. Lines 1a and 1b (farms) and 5a and 5b (church employees) do not apply to most resellers. More: <a href="${IRS_SCHEDULE_SE}">about Schedule SE</a> and the IRS <a href="${IRS_SE_TAX_TOPIC}">self-employment tax</a> page.</p>
+  <h2>With a W-2 job</h2>
+  <p>Wages taxed for social security count toward the same wage base first. Take a ${dollars(w.profit)} reselling profit in 2026:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><td></td><th scope="col">No W-2 job</th><th scope="col">$${num(w.wages / 100)} of W-2 wages</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Social security (line 10)</th><td>${dollars(w.withoutWages.socialSecurity)}</td><td>${dollars(w.withWages.socialSecurity)}</td></tr>
+      <tr><th scope="row">Medicare (line 11)</th><td>${dollars(w.withoutWages.medicare)}</td><td>${dollars(w.withWages.medicare)}</td></tr>
+      <tr><th scope="row">Self-employment tax (line 12)</th><td>${dollars(w.withoutWages.tax)}</td><td>${dollars(w.withWages.tax)}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">With the job, only $${num(SS_WAGE_BASE_2026 - w.wages / 100)} of the wage base is left (line 9), so only that much of the net earnings carries the 12.4%. A job paying less than that leaves room for all of a ${dollars(w.profit)} profit and changes nothing here. Above $200,000 of combined wages and self-employment income ($250,000 married filing jointly), <a href="${IRS_FORM_8959}">Form 8959</a> adds 0.9% Additional Medicare Tax.</p>
+  <h2>Mistakes that make it wrong</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
+    <tbody>
+${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p>Selling your own clothes or furniture for less than you paid is not a business, so there is no profit and no self-employment tax on it: see <a href="${href("/personal-items-or-business")}">personal items or a business</a>. Buying to resell is a business, part time or not.</p>
+  <h2>Paying it during the year</h2>
+  <p>No tax is withheld from payouts, so self-employment tax is part of the quarterly estimated payments. The <a href="${href("/quarterly-estimated-tax")}">quarterly estimated tax page</a> has the 2026 dates, the safe harbours and Form 2210's annualized method, which figures self-employment tax period by period for a seller whose profit comes late.</p>
+  <h2>Self-employment tax in ${esc(SITE_NAME)}</h2>
+  <p>The quarterly estimates page reads your Schedule C profit from your own books (imported sales less their fees, <a href="${href("/cost-of-goods-sold")}">cost of goods</a>, <a href="${href("/mileage-deduction")}">mileage</a> and expenses), takes the W-2 wages you type in against the wage base, and shows the self-employment tax for the year and in each period, with the half deducted before income tax. The profit it starts from is line 31 of the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>. It does not fill in Schedule SE or use the optional methods; your tax preparer or tax software does that.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "setax" })}</div>`;
+  const text = `# ${title}
+
+Reselling profit carries self-employment tax (social security and Medicare) on top of income tax, figured on Schedule SE from Schedule C profit.
+
+## The rule
+
+15.3% of 92.35% of Schedule C profit: 12.4% social security up to the wage base ($${num(SS_WAGE_BASE_2026)} for 2026) less W-2 social security wages, 2.9% Medicare on all. None when 92.35% of profit is under $400. Half deducted on Schedule 1. Above $200,000 ($250,000 joint) of wages plus self-employment income, 0.9% Additional Medicare Tax on Form 8959.
+
+## 2026, single, no W-2 job
+
+${mdList(SE_TAX_TABLE.map((r) => `Profit ${dollars(r.profit)}: net earnings ${dollars(r.netEarnings)}, self-employment tax ${dollars(r.tax)}, half deducted ${dollars(r.deduction)}`))}
+
+## Schedule SE lines (2026 form, ${SE_FORM_URL}, read ${SE_TAX_CHECKED_ON})
+
+${mdList(lines.map(([l, t]) => `Line ${l}: ${t}`))}
+
+## With a W-2 job
+
+${dollars(w.profit)} profit in 2026: no job, ${dollars(w.withoutWages.tax)} (social security ${dollars(w.withoutWages.socialSecurity)}, Medicare ${dollars(w.withoutWages.medicare)}); with $${num(w.wages / 100)} of W-2 wages, ${dollars(w.withWages.tax)} (social security ${dollars(w.withWages.socialSecurity)}, Medicare ${dollars(w.withWages.medicare)}).
+
+## Mistakes
+
+${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
+
+## In ${SITE_NAME}
+
+The quarterly estimates page figures self-employment tax for the year and each period from the books' Schedule C profit and the W-2 wages typed in. It does not fill in Schedule SE or use the optional methods.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Self-employment tax", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -8262,6 +8470,7 @@ export function allPages() {
     taxDeductions(),
     salesTax(),
     estimatedTax(),
+    selfEmploymentTaxPage(),
     compare(),
     sellerLedgerAlternative(),
     pricing(),

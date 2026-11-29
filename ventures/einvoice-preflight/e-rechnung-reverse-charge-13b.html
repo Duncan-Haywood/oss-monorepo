@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>§ 13b UStG als E-Rechnung: Reverse Charge in XRechnung</title>
+<meta name="description" content="Bauleistung mit Steuerschuldnerschaft des Leistungsempfängers als XRechnung: Kategorie AE, Hinweis, USt-IdNr. Gemessen, was die Regeln abweisen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-reverse-charge-13b.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="§ 13b UStG als E-Rechnung: Reverse Charge in XRechnung">
+<meta property="og:description" content="Bauleistung mit Steuerschuldnerschaft des Leistungsempfängers als XRechnung: Kategorie AE, Hinweis, USt-IdNr. Gemessen, was die Regeln abweisen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-reverse-charge-13b.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Welche Steuerkategorie hat eine Rechnung nach § 13b UStG in der XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Die Kategorie AE (Umkehrung der Steuerschuldnerschaft) mit 0 Prozent, auf jeder betroffenen Position und in der Steueraufschlüsselung, dazu ein Befreiungsgrund als Text (BT-120) oder als Code VATEX-EU-AE (BT-121). Die offiziellen Regeln verlangen einen von beiden (BR-AE-10); § 14a Abs. 5 UStG verlangt auf der Rechnung die Angabe „Steuerschuldnerschaft des Leistungsempfängers“."}}, {"@type": "Question", "name": "Muss die USt-IdNr. des Kunden auf einer § 13b-E-Rechnung stehen?", "acceptedAnswer": {"@type": "Answer", "text": "Für die offiziellen Regeln ja, oder ersatzweise seine Handelsregisternummer als rechtliche Registrierung (BT-47): Eine XRechnung mit AE-Positionen ohne beides wurde in unserer Messung mit BR-AE-02 abgewiesen. Viele Bauunternehmen nennen auf Papierrechnungen nur Name und Anschrift des Kunden; als E-Rechnung reicht das nicht."}}, {"@type": "Question", "name": "Reicht die Steuernummer des Verkäufers, wenn er keine USt-IdNr. hat?", "acceptedAnswer": {"@type": "Answer", "text": "Für BR-AE-02 ja, die Steuernummer (BT-32) zählt dort. Aber jede E-Rechnung nach EN 16931 braucht außerdem eine Kennung des Verkäufers, die keine Steuernummer ist (BR-CO-26): eine USt-IdNr., eine Handelsregisternummer (BT-30) oder eine Verkäuferkennung (BT-29). Nur mit Steuernummer wurde die Datei in unserer Messung abgewiesen."}}, {"@type": "Question", "name": "Merkt der Validator, wenn eine Bauleistung mit 19 Prozent statt nach § 13b abgerechnet wird?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Ob eine Leistung unter § 13b fällt, steht nicht in der Datei: Eine Bauleistung mit 19 Prozent Umsatzsteuer bestand in unserer Messung alle Regeln, ebenso eine als steuerfrei (E) markierte. Weist der Verkäufer die Steuer trotzdem aus, schuldet er sie nach § 14c UStG zusätzlich. Ob § 13b greift, klären Sie mit Ihrer Steuerberatung."}}, {"@type": "Question", "name": "Darf der Hinweis auf die Steuerschuldnerschaft nur als Code in der Datei stehen?", "acceptedAnswer": {"@type": "Answer", "text": "Die offiziellen Regeln nehmen den Code VATEX-EU-AE allein an. § 14a Abs. 5 UStG verlangt aber die Angabe „Steuerschuldnerschaft des Leistungsempfängers“ in der Rechnung; der Ersteller dieses Werkzeugs schreibt den Text deshalb immer mit und verweigert eine AE-Position ohne ihn."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="abschlagsrechnung-e-rechnung.html">Abschlagsrechnung als E-Rechnung</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>§ 13b UStG als E-Rechnung: Bauleistungen mit Reverse Charge richtig in die XRechnung</h1>
+<p class="lede">Ein Subunternehmer, der für einen Generalunternehmer baut, stellt seine Rechnung meist ohne Umsatzsteuer: Die Steuer schuldet der Kunde (§ 13b UStG). Ab 2027 muss auch diese Rechnung für viele Unternehmen eine E-Rechnung sein. Wir haben gemessen, woran eine solche XRechnung bei den offiziellen Prüfregeln scheitert: zum Beispiel an der fehlenden USt-IdNr. des Kunden, die auf einer Papierrechnung kein Prüfprogramm verlangt hat.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">§ 13b-Rechnung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Was das Gesetz verlangt</h2>
+<p><strong>Wer die Steuer schuldet:</strong> Für Bauleistungen, „die der Herstellung, Instandsetzung, Instandhaltung, Änderung oder Beseitigung von Bauwerken dienen, mit Ausnahme von Planungs- und Überwachungsleistungen“ (§ 13b Abs. 2 Nr. 4 UStG), schuldet der Leistungsempfänger die Steuer, wenn er ein Unternehmer ist, „der nachhaltig entsprechende Leistungen erbringt“; davon ist auszugehen, wenn ihm das Finanzamt das bescheinigt hat (§ 13b Abs. 5 Satz 2 UStG). Dasselbe gilt etwa für die Gebäudereinigung (§ 13b Abs. 2 Nr. 8).</p>
+<p><strong>Was auf die Rechnung muss:</strong> die Angabe „Steuerschuldnerschaft des Leistungsempfängers“ (§ 14a Abs. 5 Satz 1 UStG). Einen Steuerbetrag weist die Rechnung nicht aus (§ 14a Abs. 5 Satz 2).</p>
+<p><strong>Was passiert, wenn trotzdem Steuer draufsteht:</strong> Wer einen höheren Steuerbetrag ausweist, als er schuldet, „schuldet er auch den Mehrbetrag“ (§ 14c Abs. 1 UStG).</p>
+<p class="fine">Quellen: <a href="https://www.gesetze-im-internet.de/ustg_1980/__13b.html" rel="noopener">§ 13b UStG</a>, <a href="https://www.gesetze-im-internet.de/ustg_1980/__14a.html" rel="noopener">§ 14a UStG</a> und <a href="https://www.gesetze-im-internet.de/ustg_1980/__14c.html" rel="noopener">§ 14c UStG</a> bei gesetze-im-internet.de, am 29. November 2026 gelesen. Ob Ihre Leistung unter § 13b fällt, entscheidet nicht dieses Werkzeug; im Zweifel fragen Sie Ihre Steuerberatung.</p>
+</section>
+<section>
+<h2>So sieht das in der XRechnung aus</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Angabe</th><th scope="col">Feld</th><th scope="col">was hineingehört</th></tr></thead>
+<tbody>
+<tr><td>Steuerkategorie</td><td>BT-151 (Position), BT-118 (Aufschlüsselung)</td><td><code>AE</code>, Umkehrung der Steuerschuldnerschaft</td></tr>
+<tr><td>Steuersatz</td><td>BT-152, BT-119</td><td><code>0</code>; ein anderer Satz wird abgewiesen (<a href="rules/de/br-ae-05.html">BR-AE-05</a>)</td></tr>
+<tr><td>Hinweis</td><td>BT-120 (Text), BT-121 (Code)</td><td>„Steuerschuldnerschaft des Leistungsempfängers“ und der Code <code>VATEX-EU-AE</code>; einer von beiden ist Pflicht (<a href="rules/de/br-ae-10.html">BR-AE-10</a>)</td></tr>
+<tr><td>Verkäufer</td><td>BT-31 oder BT-32</td><td>USt-IdNr. oder Steuernummer (<a href="rules/de/br-ae-02.html">BR-AE-02</a>); ohne USt-IdNr. zusätzlich eine Handelsregisternummer (BT-30, <a href="rules/de/br-co-26.html">BR-CO-26</a>)</td></tr>
+<tr><td>Kunde</td><td>BT-48 oder BT-47</td><td>USt-IdNr. des Kunden oder seine Handelsregisternummer (<a href="rules/de/br-ae-02.html">BR-AE-02</a>)</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section>
+<h2>Gemessen: welche Fehler die Prüfung findet</h2>
+<p>Ausgangspunkt ist eine Rechnung, die der Ersteller dieses Werkzeugs als XRechnung in UBL erzeugt: ein Trockenbaubetrieb aus Leipzig an einen Generalunternehmer in Dresden, 120 m² Trockenbauwände und 35 m² Abhangdecke, 7.930 Euro netto, Kategorie AE mit Hinweis und Code, beide Seiten mit USt-IdNr. In jede Variante kam genau ein Fehler. Verweigert der Ersteller den Entwurf, wurde die Datei aus der richtigen durch eine gezielte Änderung im XML gemacht, damit beide Prüfungen trotzdem laufen: die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und die zusätzlichen Prüfungen dieses Werkzeugs.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">Ersteller</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: AE, 0 %, Hinweis und Code, USt-IdNr. beider Seiten</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Hinweis nur als Code VATEX-EU-AE, ohne Text</td><td>verweigert (Text fehlt)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Hinweis nur als Text, ohne Code</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Hinweis auf Englisch („Reverse charge“)</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>AE ganz ohne Hinweis (weder Text noch Code)</td><td>verweigert (Text fehlt)</td><td>abgewiesen: <a href="rules/de/br-ae-10.html">BR-AE-10</a></td><td>Fehler INV-035 (Befreiungsgrund fehlt)</td></tr>
+<tr><td>Kunde ohne USt-IdNr. (nur Name und Anschrift)</td><td>verweigert (USt-IdNr. des Kunden)</td><td>abgewiesen: <a href="rules/de/br-ae-02.html">BR-AE-02</a></td><td>Fehler INV-068 (Kennung des Kunden fehlt)</td></tr>
+<tr><td>Kunde ohne USt-IdNr., mit Handelsregisternummer (BT-47)</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Verkäufer nur mit Steuernummer, ohne USt-IdNr.</td><td>verweigert (Verkäuferkennung)</td><td>abgewiesen: <a href="rules/de/br-co-26.html">BR-CO-26</a></td><td>keine Meldung</td></tr>
+<tr><td>Verkäufer mit Steuernummer und Handelsregisternummer, ohne USt-IdNr.</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Bauleistung als S mit 19 % (Umsatzsteuer trotzdem ausgewiesen)</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>AE mit 19 % statt 0 %</td><td>verweigert (Steuersatz)</td><td>abgewiesen: <a href="rules/de/br-ae-05.html">BR-AE-05</a>, BR-CO-17</td><td>Fehler INV-018, INV-038 (Steuerbetrag passt nicht)</td></tr>
+<tr><td>als steuerfrei (E) statt AE, Hinweis § 13b</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>als nicht steuerbar (O) statt AE</td><td>verweigert (USt-IdNr. bei O)</td><td>abgewiesen: BR-O-02, BR-O-05</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 29. November 2026 mit <code>reverse-charge-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie umsatzsteuerlich richtig ist.</p>
+<p><strong>Was abgewiesen wird:</strong> Eine AE-Rechnung ohne USt-IdNr. oder Handelsregisternummer des Kunden (BR-AE-02). Auf Papier stand beim Kunden oft nur Name und Anschrift; die E-Rechnung braucht mehr. Bis zu dieser Messung meldeten die eigenen Prüfungen dieses Werkzeugs das nicht; seit 29. November 2026 tun sie es (INV-068), und der Ersteller verweigert einen solchen Entwurf. Ebenso abgewiesen: ein Verkäufer nur mit Steuernummer (BR-CO-26), ein anderer Satz als 0 % und eine AE-Rechnung ganz ohne Hinweis.</p>
+<p><strong>Was durchrutscht:</strong> Ob eine Leistung unter § 13b fällt, steht nicht in der Datei. Eine Bauleistung mit 19 % Umsatzsteuer besteht jede Prüfung, ebenso eine, die als steuerfrei (E) markiert ist. Im ersten Fall schuldet der Verkäufer die ausgewiesene Steuer nach § 14c UStG zusätzlich; im zweiten nennt die Datei einen falschen Grund für die fehlende Steuer.</p>
+<p><strong>Was keine Regel prüft:</strong> den Wortlaut des Hinweises. Der Code allein, ein englisches „Reverse charge“ oder ein beliebiger Text bestehen gleichermaßen. Der Ersteller schreibt deshalb immer den Text aus § 14a Abs. 5 UStG mit.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Die USt-IdNr. des Kunden einholen:</strong> am besten mit dem Auftrag oder dem Nachunternehmervertrag; ersatzweise seine Handelsregisternummer als rechtliche Registrierung (BT-47).</li>
+<li><strong>Die eigene Kennung prüfen:</strong> Ohne eigene USt-IdNr. gehört neben die Steuernummer Ihre Handelsregisternummer oder die Lieferantennummer, die Ihnen der Kunde gegeben hat.</li>
+<li><strong>AE auf jede betroffene Position, 0 %:</strong> und den Hinweis „Steuerschuldnerschaft des Leistungsempfängers“, zusätzlich den Code <code>VATEX-EU-AE</code>.</li>
+<li><strong>Abschläge genauso:</strong> Auch Abschlags- und Schlussrechnungen einer § 13b-Leistung tragen AE; die Codes für Abschlags-, Teilschluss- und Schlussrechnung stehen unter <a href="abschlagsrechnung-e-rechnung.html">Abschlagsrechnung als E-Rechnung</a>.</li>
+<li><strong>Die Bescheinigung im Blick behalten:</strong> Ob der Kunde Steuerschuldner ist, hängt an seiner Tätigkeit und der Bescheinigung des Finanzamts (§ 13b Abs. 5 Satz 2), nicht an der Datei. Liegt sie Ihnen vor, legen Sie eine Kopie zur Rechnung ab.</li>
+</ul>
+</section>
+<section>
+<h2>Für Bauunternehmen, Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Welche Steuerkategorie hat eine Rechnung nach § 13b UStG in der XRechnung?</h3>
+<p>Die Kategorie AE (Umkehrung der Steuerschuldnerschaft) mit 0 Prozent, auf jeder betroffenen Position und in der Steueraufschlüsselung, dazu ein Befreiungsgrund als Text (BT-120) oder als Code VATEX-EU-AE (BT-121). Die offiziellen Regeln verlangen einen von beiden (BR-AE-10); § 14a Abs. 5 UStG verlangt auf der Rechnung die Angabe „Steuerschuldnerschaft des Leistungsempfängers“.</p>
+<h3>Muss die USt-IdNr. des Kunden auf einer § 13b-E-Rechnung stehen?</h3>
+<p>Für die offiziellen Regeln ja, oder ersatzweise seine Handelsregisternummer als rechtliche Registrierung (BT-47): Eine XRechnung mit AE-Positionen ohne beides wurde in unserer Messung mit BR-AE-02 abgewiesen. Viele Bauunternehmen nennen auf Papierrechnungen nur Name und Anschrift des Kunden; als E-Rechnung reicht das nicht.</p>
+<h3>Reicht die Steuernummer des Verkäufers, wenn er keine USt-IdNr. hat?</h3>
+<p>Für BR-AE-02 ja, die Steuernummer (BT-32) zählt dort. Aber jede E-Rechnung nach EN 16931 braucht außerdem eine Kennung des Verkäufers, die keine Steuernummer ist (BR-CO-26): eine USt-IdNr., eine Handelsregisternummer (BT-30) oder eine Verkäuferkennung (BT-29). Nur mit Steuernummer wurde die Datei in unserer Messung abgewiesen.</p>
+<h3>Merkt der Validator, wenn eine Bauleistung mit 19 Prozent statt nach § 13b abgerechnet wird?</h3>
+<p>Nein. Ob eine Leistung unter § 13b fällt, steht nicht in der Datei: Eine Bauleistung mit 19 Prozent Umsatzsteuer bestand in unserer Messung alle Regeln, ebenso eine als steuerfrei (E) markierte. Weist der Verkäufer die Steuer trotzdem aus, schuldet er sie nach § 14c UStG zusätzlich. Ob § 13b greift, klären Sie mit Ihrer Steuerberatung.</p>
+<h3>Darf der Hinweis auf die Steuerschuldnerschaft nur als Code in der Datei stehen?</h3>
+<p>Die offiziellen Regeln nehmen den Code VATEX-EU-AE allein an. § 14a Abs. 5 UStG verlangt aber die Angabe „Steuerschuldnerschaft des Leistungsempfängers“ in der Rechnung; der Ersteller dieses Werkzeugs schreibt den Text deshalb immer mit und verweigert eine AE-Position ohne ihn.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

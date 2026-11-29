@@ -81,3 +81,46 @@ export function inspectTaxExemption(invoice) {
   });
   return findings;
 }
+
+// INV-068 (2026-11-29): reverse charge (category AE, in Germany § 13b UStG) names both
+// parties' tax ids. EN 16931 BR-AE-02 to -04: an invoice with an AE line, allowance or charge
+// carries the seller's VAT id (BT-31), tax number (BT-32) or tax representative's VAT id
+// (BT-63), and the buyer's VAT id (BT-48) or legal registration id (BT-47). The official rules
+// reject a file without them; before this, the built-in checks said nothing
+// (reverse-charge-bench.mjs: a German Bauleistung to a customer with no USt-IdNr.).
+const present = (value) => {
+  if (value && typeof value === "object" && !Array.isArray(value)) return present(value.id);
+  return typeof value === "string" && Boolean(value.trim());
+};
+
+export function inspectReverseChargeParties(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const rows = [
+    ...(Array.isArray(invoice.lines) ? invoice.lines : []),
+    ...(Array.isArray(invoice.tax_breakdown) ? invoice.tax_breakdown : []),
+  ];
+  const reverseCharge = rows.some((row) => row && typeof row === "object" && normalizeTaxCategory(row.tax_category) === "AE");
+  if (!reverseCharge) return [];
+  const findings = [];
+  const party = (key) => (invoice[key] && typeof invoice[key] === "object" && !Array.isArray(invoice[key]) ? invoice[key] : {});
+  const seller = party("supplier");
+  const buyer = party("customer");
+  const representative = party("tax_representative");
+  if (!present(seller.vat_id) && !present(seller.tax_number) && !present(representative.vat_id)) {
+    findings.push(finding(
+      "INV-068",
+      "A reverse-charge (AE) invoice is missing the seller's VAT ID or tax number (EN 16931 BR-AE-02).",
+      "Add the seller's VAT ID (in Germany the USt-IdNr.) or national tax number (Steuernummer).",
+      "/supplier/vat_id",
+    ));
+  }
+  if (!present(buyer.vat_id) && !present(buyer.legal_id)) {
+    findings.push(finding(
+      "INV-068",
+      "A reverse-charge (AE) invoice is missing the buyer's VAT ID or legal registration ID (EN 16931 BR-AE-02); the official rules reject it.",
+      "Ask your customer for their VAT ID (in Germany the USt-IdNr.) and add it as the buyer's VAT ID, or add their company register number (e.g. HRB 12345) as the buyer's legal registration ID (BT-47).",
+      "/customer/vat_id",
+    ));
+  }
+  return findings;
+}
