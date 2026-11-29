@@ -78,6 +78,34 @@ describe("reconcile1099k", () => {
     expect(r.findings.some((f) => /opposite directions/.test(f))).toBe(false);
   });
 
+  it("names one missing month on its own and several in one finding", () => {
+    const books = [m("2025-01", 2, 20_000)];
+    const one = Array(12).fill(null);
+    one[0] = 20_000;
+    one[4] = 5_000;
+    const single = reconcile1099k({
+      year: 2025,
+      platform: "ebay",
+      box1aCents: 25_000,
+      monthsCents: one,
+      books,
+    });
+    expect(single.findings.filter((f) => /orders for this platform/.test(f))).toEqual([
+      "May: the form shows $50.00 and the books have no 2025 orders for this platform that month. Import that month's report.",
+    ]);
+    const three = [20_000, null, 1_000, 2_000, null, null, null, null, null, null, null, 3_000];
+    const grouped = reconcile1099k({
+      year: 2025,
+      platform: "ebay",
+      box1aCents: 26_000,
+      monthsCents: three,
+      books,
+    });
+    expect(grouped.findings.filter((f) => /orders for this platform/.test(f))).toEqual([
+      "March, April and December: the form shows $60.00 across these 3 months and the books have no 2025 orders for this platform in any of them. Import those months' reports.",
+    ]);
+  });
+
   it("spots a month-end shift: two months off by the same amount in opposite directions", () => {
     const shifted = [m("2025-03", 4, 40_000), m("2025-04", 4, 40_000)];
     const months = [null, null, 30_000, 50_000, null, null, null, null, null, null, null, null];

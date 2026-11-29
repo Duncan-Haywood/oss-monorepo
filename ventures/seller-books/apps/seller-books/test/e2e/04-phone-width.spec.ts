@@ -2,7 +2,7 @@
 // must fit without the page itself scrolling sideways, and no table may scroll sideways inside its
 // own card either: wide tables of figures stack one block per row (.table-stack in styles.css).
 import { devices, expect, test } from "@playwright/test";
-import { card, importReport, nav, signUpWithShop } from "./helpers";
+import { card, importReport, labelled, nav, signUpWithShop } from "./helpers";
 
 test.use({ viewport: devices["iPhone 13"].viewport, hasTouch: true, isMobile: true });
 
@@ -102,4 +102,57 @@ test("the stock report's tables stack on a phone instead of scrolling", async ({
     );
   expect(scrolls).toEqual([]);
   expect(await page.locator("table.table-stack").count()).toBeGreaterThanOrEqual(3);
+});
+
+// The 1099-K check's results only exist once form figures are typed, so the page-wide pass above
+// never measures them. With every month typed, the month table (five columns) ran 46 px past the
+// card at 390 px and hid its Difference column; both result tables now stack.
+test("the 1099-K check's results fit a phone with every month typed", async ({ page }) => {
+  await signUpWithShop(page, { tag: "phone-1099k", shop: "Pocket Posh" });
+  await importReport(page, "Poshmark: My Sales Report", "poshmark-my-sales-report.csv");
+  await nav(page, "1099-K notes");
+  const rec = card(page, "Check a 1099-K against your books");
+  await labelled(rec, "Tax year").fill("2026");
+  await labelled(rec, "Platform").selectOption({ label: "Poshmark" });
+  await labelled(rec, "Box 1a gross amount ($)").fill("12,345.67");
+  await rec.getByText("Boxes 5a-5l, by month (optional)").click();
+  for (const m of [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ])
+    await rec.getByLabel(`Box 5 ${m}`).fill("1028.81");
+  await rec.getByRole("button", { name: "Compare" }).click();
+  const months = rec.getByTestId("reconcile-months");
+  await expect(months.locator('td[data-label="Difference"]').first()).toContainText("$928.81");
+  // The Difference figure ends inside the card, not past its edge.
+  const [cell, box] = [
+    await months.locator('td[data-label="Difference"]').first().boundingBox(),
+    await rec.boundingBox(),
+  ];
+  expect(cell && box && cell.x + cell.width <= box.x + box.width).toBe(true);
+  // A box that scrolls sideways (overflow auto or scroll), as in the page-wide pass; the stacked
+  // table's visually hidden header row clips by design and is not one.
+  const scrolls = await rec.locator("*").evaluateAll((els) =>
+    els
+      .filter((el) => {
+        const x = getComputedStyle(el).overflowX;
+        return (x === "auto" || x === "scroll") && el.scrollWidth - el.clientWidth > 1;
+      })
+      .map((el) => `${el.tagName}: ${el.scrollWidth - el.clientWidth}px`),
+  );
+  expect(scrolls).toEqual([]);
+  // Eleven months with no orders read as one finding, not eleven alike.
+  const findings = rec.getByTestId("reconcile-findings").locator("li");
+  await expect(findings.filter({ hasText: "February, March" })).toHaveCount(1);
+  await expect(findings.filter({ hasText: /Import that month's report/ })).toHaveCount(0);
 });
