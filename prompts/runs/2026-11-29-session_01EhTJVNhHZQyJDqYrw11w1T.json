@@ -32,12 +32,19 @@
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
-    "prompt.md step 0: security-fix runs had no track, so records scattered across ventures/process/quality (fixed here)",
-    "prompts/process/prompt-2.md: backlog has only owner rows; Critique via measure's friction list found this in ~5 min"
+    {
+      "file": "prompt.md",
+      "issue": "step 0 security-fix runs had no track, so records scattered across ventures/process/quality (fixed in this PR)"
+    },
+    {
+      "file": "prompts/process/prompt-2.md",
+      "issue": "backlog had only owner rows; Critique via measure's friction list found this in ~5 min, as the prompt says"
+    }
   ],
   "deviations": [
     {
-      "instruction": "goals.md, Write about the work (a post)",
+      "file": "prompts/goals.md",
+      "instruction": "Write about the work (a post)",
       "did": "No post or agent doc",
       "why": "A routing/record label change; the commit message and the new prompt file carry the reasoning",
       "result": "n/a"
