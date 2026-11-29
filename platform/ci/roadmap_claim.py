@@ -1160,14 +1160,54 @@ BET_TITLE = re.compile(r"\bbet #\d")
 HELD = re.compile(r"parked|do not merge|not for merge|in progress|wip\b|needs owner|owner approval", re.I)
 
 
-def stalled_bet_prs(rows: list[dict] | None, now: float) -> list[dict]:
-    """Non-draft open PRs naming a bet that have not moved in STALL_S, oldest first."""
+TITLE_SLUG = re.compile(r"\[([a-z0-9][a-z0-9-]*)\][^\[]*$")
+
+
+def relanded_prs(repo: Path) -> list[dict]:
+    """Merged PRs whose title says "re-land" (one search), else [] when GitHub is out of reach."""
+    url = git(str(repo), "remote", "get-url", "origin").stdout.strip()
+    m = re.search(r"(?:github\.com[:/]|/git/)([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    if not m:
+        return []
+    q = f"repo:{m.group(1)}/{m.group(2)} is:pr is:merged in:title re-landed"
+    try:
+        r = subprocess.run(["gh", "api", "-X", "GET", "search/issues", "-f", f"q={q}",
+                            "-f", "per_page=100", "-f", "sort=updated", "--jq",
+                            '.items[] | [.number, .updated_at, (.draft // false), .title] | @tsv'],
+                           capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return parse_pr_rows(r.stdout) if r.returncode == 0 else []
+
+
+def superseded(row: dict, others: list[dict]) -> int | None:
+    """The number of a newer PR that re-lands `row` (names its number or shares its [slug]), else None.
+
+    2026-11-29: "Finish first" listed #20159 and #20161 after other runs had re-landed both
+    (#20358, #20356, each "re-landed from PR #N ... [same-slug]"); two records that day spent
+    a slug_dupe round-trip finding out.
+    """
+    slug = TITLE_SLUG.search(row["title"])
+    ref = re.compile(rf"#{row['number']}\b")
+    for o in others:
+        if o["number"] <= row["number"]:
+            continue
+        o_slug = TITLE_SLUG.search(o["title"])
+        if ref.search(o["title"]) or (slug and o_slug and slug.group(1) == o_slug.group(1)):
+            return o["number"]
+    return None
+
+
+def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = ()) -> list[dict]:
+    """Non-draft open PRs naming a bet that have not moved in STALL_S and no newer PR re-lands, oldest first."""
+    others = list(rows or []) + list(relands)
     return sorted((r for r in rows or [] if not r["draft"] and BET_TITLE.search(r["title"])
-                   and not HELD.search(r["title"]) and now - r["updated"] >= STALL_S),
+                   and not HELD.search(r["title"]) and now - r["updated"] >= STALL_S
+                   and superseded(r, others) is None),
                   key=lambda r: r["updated"])
 
 
-def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8) -> int:
+def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=()) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1179,7 +1219,8 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8) -> i
     """
     if rows is None:
         rows = open_bet_prs(repo)
-    stalled = stalled_bet_prs(rows, now)
+        relands = relanded_prs(repo) if stalled_bet_prs(rows, now) else []
+    stalled = stalled_bet_prs(rows, now, relands)
     if not stalled:
         return 0
     print(f"Finish first: {len(stalled)} open bet PR(s) quiet {STALL_S // 3600}+ h. Landing one "
