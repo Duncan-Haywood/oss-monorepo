@@ -131,6 +131,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-tooling-and-nre")}">How to quote tooling and NRE</a></li>
             <li><a href="${href(ctx, "/quantity-price-breaks")}">Quantity price breaks</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-turning")}">How to quote turned parts</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-swiss-machining")}">How to quote Swiss machining</a></li>
             <li><a href="${href(ctx, "/how-to-quote-outside-processing")}">How to quote outside processing</a></li>
             <li><a href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">Estimating machining time</a></li>
             <li><a href="${href(ctx, "/machining-material-cost")}">Material cost</a></li>

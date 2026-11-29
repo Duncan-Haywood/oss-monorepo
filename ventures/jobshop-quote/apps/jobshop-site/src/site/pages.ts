@@ -86,6 +86,13 @@ import {
   usd,
 } from "./shop-rate";
 import {
+  priceSwissExample,
+  EXAMPLE as SWISS_EXAMPLE,
+  type SwissBreak,
+  crossoverQuantity as swissCrossover,
+  type TimedSwissCut,
+} from "./swiss-example";
+import {
   ISO2768_RANGES,
   ISO2768_ROWS,
   IT_ROWS,
@@ -3312,6 +3319,219 @@ ${ctaBand(ctx, "Quote your next turned part this way", ctx.launch.open ? "The Ea
 }
 
 /**
+ * A guide aimed at the searches Swiss shops and their estimators make ("how to quote Swiss
+ * machining", "Swiss screw machine quote", "Swiss turning cost per part", "Swiss vs CNC lathe").
+ * Method plus one made-up stainless pin quoted two ways: a Swiss-type lathe in one operation (the
+ * sub-spindle overlapped with the main side, ground bar, a longer remnant) and a CNC lathe with a bar
+ * feeder plus a back-end op and a mill op, both priced in ./swiss-example to the cent the app's costing
+ * engine gives, with the quantity where the Swiss starts to quote lower
+ * (apps/jobshop-quote/test/unit/site-swiss-example.test.ts). No industry figures are quoted.
+ */
+export function swissGuidePage(ctx: RenderContext): Html {
+  const e = SWISS_EXAMPLE;
+  const r = priceSwissExample(e);
+  const [s0, s1, s2] = r.swiss.breaks;
+  const [l0, l1, l2] = r.lathe.breaks;
+  if (!s0 || !s1 || !s2 || !l0 || !l1 || !l2)
+    throw new Error("the Swiss guide example quotes three quantities");
+  const cross = swissCrossover(e);
+  if (cross === null) throw new Error("the Swiss guide example has a crossover quantity");
+  const st = r.swissTimes;
+  const lt = r.latheTimes;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const qty = (n: number) => n.toLocaleString("en-US");
+  const min3 = (m: number) => m.toFixed(3);
+  const cutLine = (c: TimedSwissCut) =>
+    html`<li><strong>${c.label}:</strong> ${c.sfm} sfm on ${c.diameterIn} in asks
+      ${Math.round(c.rpmAsked).toLocaleString("en-US")} rpm${
+        c.limited ? html`, held to the ${c.maxRpm.toLocaleString("en-US")} rpm limit` : ""
+      }; ${c.lengthIn} in at ${c.iprIn} in/rev = ${min3(c.minutes)} min.</li>`;
+  const lines: [string, (b: SwissBreak, p: typeof r.swiss) => string][] = [
+    ["Bars pulled", (b, p) => String(p.bars[p.breaks.indexOf(b)] ?? "")],
+    ["Material (whole bars)", (b) => usdCents(b.materialCents)],
+    ["Setups and first article", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Passivation (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const routingTable = (p: typeof r.swiss, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption} Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${p.breaks.map((b) => html`<th scope="col">${qty(b.quantity)} pins</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${p.breaks.map((b) => html`<td>${cell(b, p)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const opList = (ops: typeof r.swiss.operations) =>
+    html`<ul>${ops.map(
+      (o) =>
+        html`<li>${o.label}: ${machineName(o.machine)} at ${rateOf(o.machine)} an hour, ${[o.setupMinutes > 0 ? `${o.setupMinutes} min setup` : "", o.cycleMinutesPerPart > 0 ? `${o.cycleMinutesPerPart.toFixed(2)} min a part` : ""].filter(Boolean).join(", ")}.</li>`,
+    )}</ul>`;
+  const barLine = (m: typeof e.swiss.material, p: typeof r.swiss) =>
+    html`${m.name}, ${usdCents(m.pricePerFootCents)} a foot in ${m.barLengthIn / 12} ft bars; ${e.partLengthIn} in
+    part + ${m.cutAllowanceIn} in part-off and facing = ${p.cutLengthIn.toFixed(2)} in a part; (${m.barLengthIn} −
+    ${m.barRemnantIn} in remnant) ÷ ${p.cutLengthIn.toFixed(2)} = ${p.partsPerBar} parts a bar`;
+  const swissRate = e.machines[e.swiss.machine]?.hourlyRateCents ?? 0;
+  const secondWorth = Math.round((1 / 60 / 60) * swissRate * s2.starts);
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote Swiss machining</h1>
+    <p class="lead">A Swiss-type lathe bills more an hour, takes hours to set up and wants ground bar,
+    and on a small, busy part it still wins, because it does in one cycle what a lathe needs three
+    operations for. Here is the method, the cycle time with the sub-spindle overlapped, and one made-up
+    pin quoted on a Swiss and on a lathe and mill at ${qty(s0.quantity)}, ${qty(s1.quantity)} and
+    ${qty(s2.quantity)}, with the quantity where the Swiss starts to quote lower.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what decides the machine.</strong> A small diameter against a long
+      length, cross holes and flats, back-side features, tight concentricity between the ends, and the
+      quantity. A part a lathe can finish in one op rarely needs a Swiss; one with work on both ends and
+      across it often does.</li>
+      <li><strong>Pick the bar.</strong> A guide bushing needs a bar held to a close diameter, usually
+      centerless ground, which costs more a foot than cold-drawn. Each bar also leaves a longer remnant
+      (the length between the guide bushing and the collet that the headstock cannot feed), so count
+      parts per bar with your machine's own remnant.</li>
+      <li><strong>Time the main side.</strong> Each cut: rpm = surface speed (sfm) × 12 ÷ (π ×
+      diameter), held to the spindle's or the live tool's top speed; minutes = length ÷ (feed per rev ×
+      rpm). Small diameters hit the limit, so a cut timed at the asked speed errs short. Add the tool
+      changes on the gang slide.</li>
+      <li><strong>Time the sub-spindle, and overlap it.</strong> Back-side work runs while the main side
+      cuts the next part, so the cycle is the longer of the two sides plus the pick-off that neither
+      side can overlap. If the back side is the longer one, it sets the pace, and moving a feature to the
+      main side saves time.</li>
+      <li><strong>Price the setup honestly.</strong> Tooling up a gang slide, fitting the guide bushing
+      to the bar, proving out both spindles and a first article: hours, not minutes, once per job.</li>
+      <li><strong>Quote the job on both routings if a lathe could make it.</strong> At low quantities
+      the Swiss's setup and bar lose; at volume its single cycle wins. Price every break both ways and
+      quote the lower, or quote the routing your capacity allows.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName}: 303 stainless from ${e.barDiameterIn} in bar, a 0.188 in body and a 0.125 in nose,
+    a 1/16 in cross hole, a drilled back end, ${e.partLengthIn} in long, deburred, inspected and
+    passivated by a vendor. <strong>Every number here is made up to show the arithmetic</strong>; they are
+    not recommended speeds, feeds, prices, rates or machine limits for any material, machine or region.
+    Use your own tooling maker's data and your own timing.</p>
+    <h3>On the Swiss: one operation</h3>
+    <p>Main side, one cut after another:</p>
+    <ul>
+      ${st.main.map(cutLine)}
+      <li><strong>Tool changes and moves:</strong> ${e.swiss.mainHandlingMinutes} min. Main side =
+      ${min3(st.mainMinutes)} min.</li>
+    </ul>
+    <p>Sub-spindle, during the next part's main side:</p>
+    <ul>
+      ${st.sub.map(cutLine)}
+      <li><strong>Moves:</strong> ${e.swiss.subHandlingMinutes} min. Sub side = ${min3(st.subMinutes)}
+      min.</li>
+    </ul>
+    <p>Cycle = the longer side, ${min3(Math.max(st.mainMinutes, st.subMinutes))} min, + ${e.swiss.transferMinutes}
+    min pick-off = ${min3(st.cycleMinutesExact)} min, rounded up to ${st.cycleMinutes.toFixed(2)} min
+    (${Math.round(st.cycleMinutes * 60)} seconds) a part. Timed one after another, the same cuts would
+    take ${min3(st.mainMinutes + st.subMinutes + e.swiss.transferMinutes)} min.</p>
+    <p>Bar: ${barLine(e.swiss.material, r.swiss)}.</p>
+    ${opList(r.swiss.operations)}
+    <h3>On a lathe and a mill: three operations</h3>
+    <ul>
+      ${lt.turn.map(cutLine)}
+      <li><strong>Op 1, with tool indexes, rapids and the bar pull</strong> (${e.lathe.turnHandlingMinutes}
+      min): ${min3(lt.turnMinutes)} min.</li>
+      ${lt.back.map(cutLine)}
+      <li><strong>Op 2, chucking each part again</strong> (${e.lathe.backLoadMinutes} min):
+      ${min3(lt.backMinutes)} min.</li>
+      ${lt.cross.map(cutLine)}
+      <li><strong>Op 3, loading the fixture</strong> (${e.lathe.crossLoadMinutes} min):
+      ${min3(lt.crossMinutes)} min.</li>
+    </ul>
+    <p>Bar: ${barLine(e.lathe.material, r.lathe)}.</p>
+    ${opList(r.lathe.operations)}
+    <p>Both: ${e.finishingName} at ${usdCents(e.finishingPerPartCents)} a part, minimum
+    ${usdCents(e.finishingLotChargeCents)} a lot; ${pctBps(e.falloutBps)} fallout;
+    ${pctBps(e.materialMarkupBps)} markup on material, ${pctBps(e.outsideServiceMarkupBps)} on the outside
+    service, none on labor (the shop rates are taken to hold the margin already); a
+    ${usdCents(e.minimumLineCents)} minimum per line.</p>
+    ${routingTable(r.swiss, "The made-up pin on the Swiss-type lathe, ground bar, whole bars charged.")}
+    ${routingTable(r.lathe, "The same pin on a CNC lathe and a mill, cold-drawn bar, whole bars charged.")}
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>At ${qty(s0.quantity)} pins the lathe quotes lower.</strong> ${usdCents(l0.unitPriceCents)}
+      each against ${usdCents(s0.unitPriceCents)}: the Swiss's ${usdCents(s0.setupCents)} of setup and
+      first article is more than the ${usdCents(l0.setupCents)} for three short lathe and mill setups and the same first article,
+      and ${qty(s0.starts)} parts are too few for the faster cycle to pay it back.</li>
+      <li><strong>From ${qty(cross)} pins the Swiss quotes lower.</strong> It runs a part in
+      ${r.swiss.cycleMinutesPerPart.toFixed(2)} machine-and-bench minutes against
+      ${r.lathe.cycleMinutesPerPart.toFixed(2)} over three operations, so run time at ${qty(s1.quantity)}
+      is ${usdCents(s1.runCents)} against ${usdCents(l1.runCents)}, and at ${qty(s2.quantity)}
+      ${usdCents(s2.runCents)} against ${usdCents(l2.runCents)}: ${usdCents(s2.unitPriceCents)} a pin
+      against ${usdCents(l2.unitPriceCents)}.</li>
+      <li><strong>The bar is a small share of a small part.</strong> Ground bar at
+      ${usdCents(e.swiss.material.pricePerFootCents)} a foot and a ${e.swiss.material.barRemnantIn} in
+      remnant cost ${usdCents(s2.materialCents - l2.materialCents)} more than cold-drawn at
+      ${qty(s2.quantity)} pins; it decides little here. On a larger diameter or an expensive alloy, the
+      remnant on every bar matters more.</li>
+      <li><strong>At volume, seconds are the price.</strong> Each second off the Swiss cycle is worth
+      ${usdCents(secondWorth)} on the ${qty(s2.quantity)}-pin order.</li>
+    </ul>
+    <p>The crossover belongs to this part, not to Swiss work in general. A longer setup, a slower cycle,
+    a back side that sets the pace, or a lathe with live tools and a sub-spindle of its own all move it.
+    So does capacity: a Swiss already booked for months quotes differently from one standing idle.</p>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Adding the two sides' times.</strong> The sub-spindle overlaps the main side; quote the
+      longer side plus the pick-off, and check which side sets the pace.</li>
+      <li><strong>Timing small diameters at the asked speed.</strong> A 0.06 in drill at a normal surface
+      speed asks more rpm than many live tools run; time it at the limit.</li>
+      <li><strong>Pricing cold-drawn bar for a guide bushing.</strong> Ground bar costs more, and a bar
+      that does not fit the bushing is a setup lost.</li>
+      <li><strong>Using a lathe's remnant.</strong> The Swiss leaves more of each bar; count parts per
+      bar with its own remnant.</li>
+      <li><strong>Quoting a short run at a long run's setup share.</strong> Hours of tooling up are paid
+      by the order, whatever its size; quote every break.</li>
+      <li><strong>Leaving out the second operations a lathe would need.</strong> When comparing, the
+      lathe's quote carries the back-end op, the mill op and their handling on every part.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not compute lathe or Swiss cycle times, and does not pick the machine: you work
+    out the times above and type them in. What it does do is the bar and the arithmetic around it. A
+    rate-card material can be priced by the foot, with the cut allowance, the bar length and the
+    remnant, so the ground bar and the cold-drawn bar are two materials with their own remnants. A quote
+    line counts parts per bar, charges whole bars for the parts started, prints the arithmetic, and puts
+    the bars to pull on the job traveler once the quote is won. Copy the line, change its material and
+    operations, and the same quantities are priced on both routings. The example above is priced to the
+    cent the app gives for the same inputs, both ways, and its crossover is checked, by a test in its
+    code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For lathe work in general, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to
+    quote CNC turning and lathe parts</a>; for choosing between machines on a milled part,
+    <a class="link" href="${href(ctx, "/how-to-quote-5-axis-machining")}">how to quote 5-axis machining</a>;
+    for the breaks themselves, <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price
+    breaks</a>; for passivation and plating lots,
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, feeds, limits, prices, times and rates in it are made
+    up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next Swiss job both ways", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches estimators make for work sent to a vendor ("how to quote outside
  * processing", "heat treat cost per pound", "how to quote anodizing", "outside service markup machine
  * shop", "plating lot charge"). Method plus one made-up steel block hardened by a heat treater who
@@ -5330,6 +5550,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-5-axis-machining": fiveAxisGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,
   "/how-to-quote-cnc-turning": turningGuidePage,
+  "/how-to-quote-swiss-machining": swissGuidePage,
   "/how-to-quote-outside-processing": outsideProcessingGuidePage,
   "/how-to-estimate-cnc-machining-time": cycleTimeGuidePage,
   "/machine-shop-quote-template": quoteTemplatePage,

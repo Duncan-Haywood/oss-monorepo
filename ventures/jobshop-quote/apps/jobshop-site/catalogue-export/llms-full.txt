@@ -2465,6 +2465,225 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote Swiss machining
+
+Source: https://marisstella.app/jobshop/how-to-quote-swiss-machining
+
+Guide
+
+## How to quote Swiss machining
+
+A Swiss-type lathe bills more an hour, takes hours to set up and wants ground bar,
+and on a small, busy part it still wins, because it does in one cycle what a lathe needs three
+operations for. Here is the method, the cycle time with the sub-spindle overlapped, and one made-up
+pin quoted on a Swiss and on a lathe and mill at 100, 1,000 and
+5,000, with the quantity where the Swiss starts to quote lower.
+
+### The method in six steps
+
+- Read the drawing for what decides the machine. A small diameter against a long
+length, cross holes and flats, back-side features, tight concentricity between the ends, and the
+quantity. A part a lathe can finish in one op rarely needs a Swiss; one with work on both ends and
+across it often does.
+
+- Pick the bar. A guide bushing needs a bar held to a close diameter, usually
+centerless ground, which costs more a foot than cold-drawn. Each bar also leaves a longer remnant
+(the length between the guide bushing and the collet that the headstock cannot feed), so count
+parts per bar with your machine's own remnant.
+
+- Time the main side. Each cut: rpm = surface speed (sfm) × 12 ÷ (π ×
+diameter), held to the spindle's or the live tool's top speed; minutes = length ÷ (feed per rev ×
+rpm). Small diameters hit the limit, so a cut timed at the asked speed errs short. Add the tool
+changes on the gang slide.
+
+- Time the sub-spindle, and overlap it. Back-side work runs while the main side
+cuts the next part, so the cycle is the longer of the two sides plus the pick-off that neither
+side can overlap. If the back side is the longer one, it sets the pace, and moving a feature to the
+main side saves time.
+
+- Price the setup honestly. Tooling up a gang slide, fitting the guide bushing
+to the bar, proving out both spindles and a first article: hours, not minutes, once per job.
+
+- Quote the job on both routings if a lathe could make it. At low quantities
+the Swiss's setup and bar lose; at volume its single cycle wins. Price every break both ways and
+quote the lower, or quote the routing your capacity allows.
+
+### A worked example
+
+A stainless pin: 303 stainless from 0.25 in bar, a 0.188 in body and a 0.125 in nose,
+a 1/16 in cross hole, a drilled back end, 0.75 in long, deburred, inspected and
+passivated by a vendor. Every number here is made up to show the arithmetic; they are
+not recommended speeds, feeds, prices, rates or machine limits for any material, machine or region.
+Use your own tooling maker's data and your own timing.
+
+#### On the Swiss: one operation
+
+Main side, one cut after another:
+
+- Turn the 0.188 in body: 350 sfm on 0.25 in asks
+5,348 rpm; 0.6 in at 0.0025 in/rev = 0.045 min.
+- Turn the 0.125 in nose: 350 sfm on 0.188 in asks
+7,111 rpm; 0.2 in at 0.0015 in/rev = 0.019 min.
+- Cross-drill a 1/16 in hole through: 100 sfm on 0.0625 in asks
+6,112 rpm, held to the 6,000 rpm limit; 0.22 in at 0.0008 in/rev = 0.046 min.
+- Part off: 200 sfm on 0.25 in asks
+3,056 rpm; 0.125 in at 0.001 in/rev = 0.041 min.
+
+- Tool changes and moves: 0.15 min. Main side =
+0.300 min.
+
+Sub-spindle, during the next part's main side:
+
+- Face the back end: 300 sfm on 0.25 in asks
+4,584 rpm; 0.125 in at 0.0015 in/rev = 0.018 min.
+- Drill 0.094 in × 0.25 deep in the back end: 100 sfm on 0.094 in asks
+4,064 rpm; 0.25 in at 0.0015 in/rev = 0.041 min.
+
+- Moves: 0.1 min. Sub side = 0.159
+min.
+
+Cycle = the longer side, 0.300 min, + 0.05
+min pick-off = 0.350 min, rounded up to 0.36 min
+(22 seconds) a part. Timed one after another, the same cuts would
+take 0.510 min.
+
+Bar: 303 stainless, 1/4 in centerless-ground bar, $1.60 a foot in 12 ft bars; 0.75 in
+part + 0.05 in part-off and facing = 0.80 in a part; (144 −
+10 in remnant) ÷ 0.80 = 167 parts a bar.
+
+- Swiss: turn, cross-drill, part off, back-work: Swiss-type lathe at $110.00 an hour, 240 min setup, 0.36 min a part.
+- Deburr and inspect: Bench at $55.00 an hour, 0.10 min a part.
+- First-article check: Bench at $55.00 an hour, 30 min setup.
+
+#### On a lathe and a mill: three operations
+
+- Turn the 0.188 in body: 350 sfm on 0.25 in asks
+5,348 rpm, held to the 4,000 rpm limit; 0.6 in at 0.0025 in/rev = 0.060 min.
+- Turn the 0.125 in nose: 350 sfm on 0.188 in asks
+7,111 rpm, held to the 4,000 rpm limit; 0.2 in at 0.0015 in/rev = 0.033 min.
+- Part off: 200 sfm on 0.25 in asks
+3,056 rpm; 0.125 in at 0.001 in/rev = 0.041 min.
+
+- Op 1, with tool indexes, rapids and the bar pull (0.4
+min): 0.534 min.
+
+- Face the back end: 300 sfm on 0.25 in asks
+4,584 rpm, held to the 4,000 rpm limit; 0.125 in at 0.0015 in/rev = 0.021 min.
+- Drill 0.094 in × 0.25 deep in the back end: 100 sfm on 0.094 in asks
+4,064 rpm, held to the 4,000 rpm limit; 0.25 in at 0.0015 in/rev = 0.042 min.
+
+- Op 2, chucking each part again (0.35 min):
+0.412 min.
+
+- Cross-drill a 1/16 in hole through: 100 sfm on 0.0625 in asks
+6,112 rpm; 0.22 in at 0.0008 in/rev = 0.045 min.
+
+- Op 3, loading the fixture (0.4 min):
+0.445 min.
+
+Bar: 303 stainless, 1/4 in cold-drawn bar, $1.20 a foot in 12 ft bars; 0.75 in
+part + 0.08 in part-off and facing = 0.83 in a part; (144 −
+6 in remnant) ÷ 0.83 = 166 parts a bar.
+
+- Op 1: turn and part off: CNC lathe with bar feeder at $85.00 an hour, 60 min setup, 0.54 min a part.
+- Op 2: face and drill the back end: CNC lathe with bar feeder at $85.00 an hour, 40 min setup, 0.42 min a part.
+- Op 3: cross-drill on the mill: Vertical mill at $75.00 an hour, 45 min setup, 0.45 min a part.
+- Deburr and inspect: Bench at $55.00 an hour, 0.10 min a part.
+- First-article check: Bench at $55.00 an hour, 30 min setup.
+
+Both: Passivation (outside vendor) at $0.08 a part, minimum
+$125.00 a lot; 2% fallout;
+20% markup on material, 15% on the outside
+service, none on labor (the shop rates are taken to hold the margin already); a
+$250.00 minimum per line.
+
+The made-up pin on the Swiss-type lathe, ground bar, whole bars charged. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line100 pins1,000 pins5,000 pins
+
+Bars pulled1731Material (whole bars)$19.20$134.40$595.20Setups and first article$467.50$467.50$467.50Run time$77.42$767.45$3,835.76Passivation (outside)$125.00$125.00$408.24Cost$689.12$1,494.35$5,306.70Markup$22.59$45.63$180.28Price each$7.12$1.54$1.10Line total$712.00$1,540.00$5,500.00
+
+The same pin on a CNC lathe and a mill, cold-drawn bar, whole bars charged. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line100 pins1,000 pins5,000 pins
+
+Bars pulled1731Material (whole bars)$14.40$100.80$446.40Setups and first article$225.42$225.42$225.42Run time$207.47$2,056.47$10,278.31Passivation (outside)$125.00$125.00$408.24Cost$572.29$2,507.69$11,358.37Markup$21.63$38.91$150.52Price each$5.94$2.55$2.31Line total$594.00$2,550.00$11,550.00
+
+What the tables show:
+
+- At 100 pins the lathe quotes lower. $5.94
+each against $7.12: the Swiss's $467.50 of setup and
+first article is more than the $225.42 for three short lathe and mill setups and the same first article,
+and 103 parts are too few for the faster cycle to pay it back.
+
+- From 197 pins the Swiss quotes lower. It runs a part in
+0.46 machine-and-bench minutes against
+1.51 over three operations, so run time at 1,000
+is $767.45 against $2,056.47, and at 5,000
+$3,835.76 against $10,278.31: $1.10 a pin
+against $2.31.
+
+- The bar is a small share of a small part. Ground bar at
+$1.60 a foot and a 10 in
+remnant cost $148.80 more than cold-drawn at
+5,000 pins; it decides little here. On a larger diameter or an expensive alloy, the
+remnant on every bar matters more.
+
+- At volume, seconds are the price. Each second off the Swiss cycle is worth
+$155.92 on the 5,000-pin order.
+
+The crossover belongs to this part, not to Swiss work in general. A longer setup, a slower cycle,
+a back side that sets the pace, or a lathe with live tools and a sub-spindle of its own all move it.
+So does capacity: a Swiss already booked for months quotes differently from one standing idle.
+
+### Mistakes that lose money on jobs you win
+
+- Adding the two sides' times. The sub-spindle overlaps the main side; quote the
+longer side plus the pick-off, and check which side sets the pace.
+
+- Timing small diameters at the asked speed. A 0.06 in drill at a normal surface
+speed asks more rpm than many live tools run; time it at the limit.
+
+- Pricing cold-drawn bar for a guide bushing. Ground bar costs more, and a bar
+that does not fit the bushing is a setup lost.
+
+- Using a lathe's remnant. The Swiss leaves more of each bar; count parts per
+bar with its own remnant.
+
+- Quoting a short run at a long run's setup share. Hours of tooling up are paid
+by the order, whatever its size; quote every break.
+
+- Leaving out the second operations a lathe would need. When comparing, the
+lathe's quote carries the back-end op, the mill op and their handling on every part.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not compute lathe or Swiss cycle times, and does not pick the machine: you work
+out the times above and type them in. What it does do is the bar and the arithmetic around it. A
+rate-card material can be priced by the foot, with the cut allowance, the bar length and the
+remnant, so the ground bar and the cold-drawn bar are two materials with their own remnants. A quote
+line counts parts per bar, charges whole bars for the parts started, prints the arithmetic, and puts
+the bars to pull on the job traveler once the quote is won. Copy the line, change its material and
+operations, and the same quantities are priced on both routings. The example above is priced to the
+cent the app gives for the same inputs, both ways, and its crossover is checked, by a test in its
+code. You can see how a quote is built.
+
+For lathe work in general, see how to
+quote CNC turning and lathe parts; for choosing between machines on a milled part,
+how to quote 5-axis machining;
+for the breaks themselves, quantity price
+breaks; for passivation and plating lots,
+how to quote outside
+processing.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, feeds, limits, prices, times and rates in it are made
+up. Check every quote before you send it.
+
+### Quote your next Swiss job both ways
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote outside processing
 
 Source: https://marisstella.app/jobshop/how-to-quote-outside-processing
@@ -4125,6 +4344,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 
 - How to quote a CNC machining job
 - How to quote CNC turning and lathe parts
+- How to quote Swiss machining
 - How to quote wire EDM work
 - How to quote outside processing (heat treat, plating)
 - How to set quantity price breaks
@@ -4424,6 +4644,7 @@ Start free
 
 - How to quote a CNC machining job
 - How to quote CNC turning and lathe parts
+- How to quote Swiss machining
 - How to quote sheet metal and laser cut parts
 - Machine shop markup and margin
 

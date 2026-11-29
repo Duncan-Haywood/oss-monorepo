@@ -226,6 +226,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-swiss-machining",
+      label: "How to quote Swiss machining",
+      title: `How to quote Swiss machining and Swiss-type turning · ${SITE_NAME}`,
+      description:
+        "Quote Swiss-type lathe work: sub-spindle overlap, spindle limits, ground bar and remnant, setup, and the quantity where a CNC lathe quotes lower.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-outside-processing",
       label: "How to quote outside processing",
       title: `How to quote outside processing and heat treat · ${SITE_NAME}`,
