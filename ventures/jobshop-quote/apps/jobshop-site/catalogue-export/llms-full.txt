@@ -846,6 +846,8 @@ compare it with other quoting software. Laser,
 plasma or press-brake work: see how to
 quote sheet metal and laser cut parts; thick plate on a waterjet:
 how to quote waterjet
+cutting; plate on a plasma table:
+how to quote plasma
 cutting; welded frames and fabrications:
 how to quote welding jobs. What to put on the quote you send, with a template to
 download: machine shop quote
@@ -1542,6 +1544,198 @@ engineering or financial advice, and the speeds, prices, times and rates in it a
 every quote before you send it.
 
 ### Quote your next waterjet job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote plasma cutting
+
+Source: https://marisstella.app/jobshop/how-to-quote-plasma-cutting
+
+Guide
+
+## How to quote plasma cutting
+
+A plasma quote is a few minutes of arc time, and on most parts the cut itself is
+the cheap part. Pierces wear the consumables, holes cut slower than outsides, and the dross, the
+plate and the finish's minimum decide the one-off. Here is the method, a worked example at
+1, 25 and 100 base plates, and the same plate
+with its bolt holes drilled instead.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Material and thickness, which
+holes must fit a bolt or a pin, the tightest tolerance and where it is, whether the cut edges
+will be welded, painted or galvanized, and the finish after cutting.
+
+- Measure the path and count the pierces. Add the length of every profile the
+torch follows, from the DXF or the drawing. Every closed contour, each hole included, is a
+pierce, and each pierce has a lead-in and lead-out the torch also travels.
+
+- Time each profile at the speed it is run at. Minutes = path ÷ cut speed, with
+the speed from your table's cut chart for that material, thickness and amperage. Holes are often
+run slower than the outside, with their own lead-ins, to come out rounder and straighter, so time
+them on their own.
+
+- Price the consumables by the start and by the minute. Electrode and nozzle
+life is counted in starts as much as in arc time, so a part with many holes wears them faster than
+its inches suggest. Price them as a cost per pierce plus a cost per arc-on minute for gas, power
+and wear, not hidden in the table's rate unless your rate already holds them.
+
+- Price the plate and the work after the table. The part's share of the plate
+is its outline plus the spacing to its neighbours in the nest, plus an allowance for the skeleton.
+Then grinding the dross and breaking the edges, drilling or reaming any hole that must fit, and
+the outside finish with its lot minimum, each at its own rate.
+
+- Quote every quantity. Loading the plate, setting the nest and checking the
+torch is setup, paid once per run; repeat the sum at each break, since setups, the finisher's
+minimum and the material minimum spread differently at each.
+
+### A worked example
+
+A 0.5 in thick base plate cut from A36 steel plate, 10 in square with
+1 in corner radii and four 7/8 in bolt holes: the outside cut at a speed for a plain edge, the
+holes slower for a rounder hole, the dross ground off and the edges broken, and the plates hot-dip
+galvanized by a vendor. Every number here is made up to show the arithmetic; they
+are not typical cut speeds, consumable lives, prices or rates for any table, torch, material or
+region. Use your own.
+
+- Material: the part's share of the plate, 10.5 ×
+10.5 × 0.5 in at 0.284 lb/cu in, is
+15.66 lb, at $0.65 a lb plus
+20% for the skeleton and the plate's edge, with a
+$40.00 supplier minimum per line.
+
+- Outside profile: (38.28 + 0.375) in = 38.655 in ÷ 70 in/min = 0.552 min, rounded up to 0.56 min.
+
+- Bolt holes: 4 × (2.75 + 0.375) in = 12.500 in ÷ 28 in/min = 0.446 min, rounded up to 0.45 min.
+
+- Pierces: 5 contours, so 5 pierces × 2 s
+= 0.167 min, rounded up to 0.17 min. With the
+cuts, the arc is on for 1.18 min a part over 51.16 in of
+path.
+
+- Plasma table: $95.00 an hour, run time
+and the 20 min setup (load the plate, set the nest, check the torch) alike.
+
+- Consumables: $0.40 a start (the electrode,
+nozzle and shield's price divided by the starts they last) × 5 =
+$2.00, plus $0.35 an arc-on
+minute × 1.18 = $0.41:
+$2.41 a part, 83% of it from the starts.
+
+- After the table: Bench at $60.00 an
+hour, 4 min a part to grind the dross and break the edges.
+
+- Hot-dip galvanize (outside vendor): $4.50 a part, minimum
+$150.00 a lot (many galvanizers price by the pound; turn their price
+into a figure per part from the finished weight).
+
+- Markup: 20% on material and consumables,
+15% on the galvanize, none on labor (the shop rates are taken to
+hold the margin already); a $125.00 minimum per line.
+
+The made-up base plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 base plate25 base plates100 base plates
+
+Material (plate share)$40.00$305.28$1,221.13Setups$31.67$31.67$31.67Run time$5.87$146.71$586.84Consumables$2.41$60.25$241.00Galvanize (outside)$150.00$150.00$450.00Cost$229.95$693.91$2,530.64Markup$30.98$95.61$359.93Price each$260.93$31.59$28.91Line total$260.93$789.75$2,891.00
+
+What the table shows:
+
+- The cut is the small part. The table's time and its consumables come to
+$4.28 a part, about 8.4¢ an inch
+of path. The plate is $12.21 a part at
+100, and grinding the dross is $4.00.
+A price per inch of cut leaves most of the quote out.
+
+- Holes cost more than their inches. The four holes are
+24% of the path but, cut slower and each with its
+own pierce, 50%
+of the arc time and 75% of the
+consumables.
+
+- Minimums decide the one-off. At 1 base plate
+the $31.67 setup, the $150.00 galvanize
+minimum and the $40.00 material minimum are
+96%
+of the cost, which is why the price each falls from $260.93 to
+$31.59 to $28.91.
+
+- At volume it is the plate. At 100 parts the material is
+48% of the cost and run time
+23%: a better nest or a better plate price
+moves this quote more than a faster cut.
+
+#### Cut the holes, or drill them?
+
+A plasma-cut hole is slightly tapered and can be out of round, so holes that must fit a bolt
+closely, take a thread or locate the part are often drilled or reamed after the table, and many
+shops will not cut a hole much smaller than the plate is thick. Priced here with the four holes
+drilled on the drill press at $70.00 an hour
+(15 min setup, 1.25 min a hole, 5.00
+min a part) and only the outside cut on the table (1 pierce,
+0.60 min of arc, $0.61 of consumables),
+the price each is $281.18, $35.04 and
+$31.84 instead of $260.93,
+$31.59 and $28.91. Drilling saves
+consumables and arc time but costs more in drill time and a second setup, so quote it when the
+drawing needs a hole the torch cannot give, and say on the quote which you priced.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing by the inch alone. Two parts with the same cut length can differ
+several times over in pierces, hole count, plate and grinding.
+
+- Leaving out the pierces. Every hole is a start on the electrode and nozzle,
+and thick plate needs a longer pierce delay, a higher pierce height, or a drilled start hole.
+
+- One speed for every feature. Holes and tight inside corners run slower than
+a straight outside; time them at the speed you will actually cut them.
+
+- Forgetting the dross. Grinding, breaking edges for paint or galvanize, and
+flattening a part that warped are bench time on every part.
+
+- Pricing the plate by the part's outline. The spacing in the nest, the
+skeleton and the plate's edge are paid for too, and a remnant you cannot sell is scrap.
+
+- Promising a hole the torch cannot hold. A bolt hole with a close fit, a
+tapped hole or a tight true position is a drilling, reaming or machining operation; quote it.
+
+### Doing it in Job Shop Quote
+
+From a DXF Job Shop Quote measures the cut length and counts the pierces, and suggests one "Cut
+from DXF" operation at your plasma table's speed and pierce time for the line's material and
+thickness, from your own cut chart. For this part that is 49.28 in and
+5 pierces, 0.88 min at the outside's 70
+in/min. It uses one speed for the whole path and adds no lead-ins, so when the holes run slower, as
+here, you change that time or split it into an operation per profile, as above
+(1.18 min). Each quote line then carries the plate from your rate card priced
+by the pound with its minimum, the table, bench and drill press each at its own rate, the
+consumables as an extra per part, and the galvanize as an outside service with its lot minimum.
+Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+or a material is blocked rather than priced as if it were free. The example above, and the same
+plate with drilled holes, are priced to the cent the app gives for the same inputs, checked by a
+test in its code. You can see how a quote is
+built.
+
+Thinner sheet that is laser cut and bent:
+how to quote sheet metal and laser
+cut parts; thick plate that needs a clean edge:
+how to quote waterjet
+cutting; the plates welded into a frame:
+how to quote welding jobs; the
+galvanize and its minimum:
+how to quote outside
+processing; the shop rates themselves:
+how to work out a machine shop
+hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next plasma job this way
 
 The Early access plan is free and needs no card.
 
@@ -3328,6 +3522,7 @@ Start free
 - How to quote sheet metal and laser cut parts
 - How to quote welding and fabrication jobs
 - How to quote waterjet cutting
+- How to quote plasma cutting
 - How to work out a machine shop hourly rate
 
 ### Common questions

@@ -1467,6 +1467,27 @@ too, which shows what over-specifying an edge costs. The page also says where
 the app stops: from a DXF it suggests one cut operation at a single speed, with
 no lead-ins, so a part that needs two edge qualities has its time split by hand.
 
+## Update, 29 November 2026: quoting plasma work
+
+On a plasma table the cut is usually the cheap part of the quote. The
+[plasma quoting guide](https://marisstella.app/jobshop/how-to-quote-plasma-cutting)
+works a made-up 1/2 inch steel base plate with four bolt holes through, priced
+at 1, 25 and 100 plates. The consumables are priced two ways at once: per start,
+because electrode and nozzle life is counted in starts, and per minute the arc
+is on. Five starts end up as 83% of the consumables. The four holes are a
+quarter of the path, but because they're cut slower and each one is its own
+pierce, they take half the arc time and three quarters of the consumables. At
+100 plates the steel is 48% of the cost and the cutting much less, so a better
+nest moves the price more than a faster cut does.
+
+The guide also prices the same plate with the holes drilled instead of cut,
+which a hole that has to fit a bolt closely often needs. Drilling saves arc time
+and consumables but adds drill time and a second setup, so here it costs more
+at every quantity. Quote it when the drawing needs it, and say on the quote
+which way you priced. The numbers are invented and labelled that way, and a test
+in Job Shop Quote's code checks both versions against the app's costing engine
+to the cent.
+
 ## Update, 29 November 2026: zones on a scanned drawing
 
 AS9102 Form 3 asks where each characteristic is on the drawing, usually as a

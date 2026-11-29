@@ -176,6 +176,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-plasma-cutting",
+      label: "How to quote plasma cutting",
+      title: `How to quote plasma cutting · ${SITE_NAME}`,
+      description:
+        "Quote CNC plasma cutting: path and pierces, holes slower than outsides, consumables per start and per minute, plate share, dross and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-cnc-turning",
       label: "How to quote CNC turning and lathe parts",
       title: `How to quote CNC turning and lathe parts · ${SITE_NAME}`,
