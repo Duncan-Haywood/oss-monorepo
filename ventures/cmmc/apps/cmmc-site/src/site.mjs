@@ -183,6 +183,14 @@ export const SOURCES = [
     note: "The assessment objectives Level 1 and Level 2 requirements are checked against.",
   },
   {
+    id: "iso-9001-2015",
+    title: "ISO 9001:2015, Quality management systems: Requirements",
+    url: "https://www.iso.org/standard/62085.html",
+    publisher: "ISO",
+    checked: "2026-11-26",
+    note: "Named for clause 7.1.5's number and heading only (monitoring and measuring resources); no text of the standard is quoted. apps/cmmc checked the clause headings against the standard's contents page on 26 Nov 2026 (its docs/SOURCES.md); iso.org returned 403 through this session's proxy on 29 Nov 2026.",
+  },
+  {
     id: "nist-800-171r2",
     title: "NIST SP 800-171 Rev. 2, Protecting CUI in Nonfederal Systems and Organizations",
     url: "https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final",
