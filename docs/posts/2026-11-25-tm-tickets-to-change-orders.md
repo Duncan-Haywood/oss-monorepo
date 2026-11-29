@@ -228,6 +228,14 @@ closed ones included, so last year's job can be the template. The copy fills the
 job it came from. Nothing is saved until you have checked the rates against this job's exhibit,
 because a new subcontract often moves a rate or a markup.
 
+Plenty of contractors bill the same rates on every job unless a subcontract says otherwise. For
+them, an admin can make one sheet the company default. Any job without a sheet of its own then
+starts its tickets from the default's markups and fills blank rates from it, and the job's page
+says it is using the default. When a job's exhibit sets different rates, you give that job its own
+sheet. That sheet starts as a copy of the default and replaces it on that job only. Editors see the
+default but cannot change it, since it reaches every job. As with a job's sheet, changing the
+default never reprices a ticket that has already been written.
+
 Signed tickets that are on no change order are also listed in the opt-in weekly email, one line
 per job, oldest work first. Each line gives the ticket numbers, what is priced so far and how
 many tickets still have no rate. Most subcontracts set a deadline for submitting extra work, so

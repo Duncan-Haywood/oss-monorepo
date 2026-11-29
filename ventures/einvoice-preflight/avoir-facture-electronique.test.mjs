@@ -20,7 +20,7 @@ const EXPECTED = [
   [[], [], [], []],
   [["INV-033"], [], ["BR-FR-CO-05_BT-3"], []],
   [["FR-011"], [], ["BR-FR-CO-05_BT-3"], []],
-  [[], [], [], []],
+  [[], ["INV-066 (warning)"], [], []],
   [[], [], [], []],
   [[], [], [], []],
   [["FR-012"], [], ["BR-FR-CO-04_BT-4"], []],
@@ -35,6 +35,7 @@ const EXPECTED = [
 const BUILTIN_CELL = {
   "": "aucun message",
   "INV-033": "erreur INV-033 (référence absente)",
+  "INV-066 (warning)": "avertissement INV-066 (double négatif)",
   "FR-011": "erreur FR-011 (date de la facture d'origine absente)",
   "FR-012": "erreur FR-012 (référence absente)",
   "INV-034": "erreur INV-034 (type de fichier et code discordants)",

@@ -16,7 +16,7 @@ const EXPECTED = [
   [[], [], [], []],
   [[], [], [], []],
   [["INV-033"], [], [], []],
-  [[], [], [], []],
+  [[], ["INV-066 (warning)"], [], []],
   [[], [], [], []],
   [[], [], [], []],
   [[], [], [], ["BR-DE-26 (warning)"]],
@@ -30,6 +30,7 @@ const EXPECTED = [
 const BUILTIN_CELL = {
   "": "keine Meldung",
   "INV-033": "Fehler INV-033 (Bezug fehlt)",
+  "INV-066 (warning)": "Warnung INV-066 (doppelt negativ)",
   "INV-033,XR-007": "Fehler XR-007 (Code), INV-033 (Bezug fehlt)",
   "INV-034": "Fehler INV-034 (Dateiart und Code passen nicht)",
   "INV-033,INV-034": "Fehler INV-034 (Dateiart und Code passen nicht), INV-033 (Bezug fehlt)",

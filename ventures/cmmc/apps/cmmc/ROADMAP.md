@@ -13,6 +13,12 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Risk assessment template (2026-11-29, risk-assessment-template, marketing site): `/cmmc-risk-assessment-template`
+  and a free `cmmc-risk-assessment-template.xlsx` for RA.L2-3.11.1-3.11.3: a risk register, a vulnerability list with
+  a worked-out Fix by, a scan log (scheduled or new-vulnerability; systems, applications or both) and a Settings sheet
+  holding the defined frequencies the SP 800-171A objectives ask for (our defaults). Linked from the three RA
+  requirement pages, home and the SSP template post. Next, if shops ask: a risk register and scan log inside the app,
+  with the scan due date in the calendar.
 - Incident response plan template (2026-11-29, incident-response-plan-template, marketing site):
   `/cmmc-incident-response-plan-template` and a free `cmmc-incident-response-plan-template.xlsx` for 3.6.1-3.6.3:
   the Incident response tab's own fields (lead, DIBNet reporter, certificate holder and expiry, officials and
