@@ -4,6 +4,7 @@ seo_title: "Wall brace count controls on the wall framing takeoff page"
 date: 2026-11-06
 tags: [wall-framing-takeoff, fasteners, construction]
 description: "The open-source wall framing takeoff page gained a tick, a spacing field and a price field for diagonal wall braces."
+folded_into: writing/wall-sheathing-takeoff-osb-sheets-nails-rim-lap-and-wall-bracing/
 ---
 
 Diagonal wall braces were only reachable from the command line and plan files. The page's nailing card now has three controls: a select to turn braces on, a spacing in inches (blank means 300) and a price per brace.
