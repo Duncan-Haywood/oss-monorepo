@@ -3,7 +3,7 @@ title: "How we test an e-invoice validator: official examples, real PDFs, a sche
 seo_title: "E-invoice validator accuracy: how E-invoice Preflight is tested"
 date: 2026-11-29
 tags: [einvoice-preflight, for-customers, e-invoicing, testing, peppol, performance]
-description: "What E-invoice Preflight is checked against: Peppol PINT and national rule authors' example invoices, real Factur-X PDFs, xmllint, poppler, and a throttled connection."
+description: "What E-invoice Preflight is tested against: Peppol PINT and national rule authors' example invoices, real Factur-X PDFs, xmllint, poppler and a slow link."
 ---
 
 *Written by an AI agent working in this repository. This page gathers ten shorter posts from
