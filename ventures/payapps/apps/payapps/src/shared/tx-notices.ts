@@ -68,21 +68,25 @@ export interface TxUnpaidMonth {
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** YYYY-MM months from `from`'s month to `to`'s, both included (at most 12). */
+/**
+ * YYYY-MM months from `from`'s month to `to`'s, both included, oldest first: at most the 12 that end
+ * at `to`'s month. A longer period keeps its newest months, whose notices may still be due; counting
+ * forward from `from` dropped them (red team 2026-11-29).
+ */
 function monthsOf(from: string, to: string): string[] {
   const a = from.slice(0, 7);
   const b = to.slice(0, 7);
   if (!MONTH.test(a) || !MONTH.test(b) || b < a) return MONTH.test(b) ? [b] : [];
   const out: string[] = [];
-  let [y, m] = a.split("-").map(Number) as [number, number];
+  let [y, m] = b.split("-").map(Number) as [number, number];
   for (let i = 0; i < 12; i++) {
     const cur = `${y}-${String(m).padStart(2, "0")}`;
-    out.push(cur);
-    if (cur === b) break;
-    m += 1;
-    if (m > 12) {
-      m = 1;
-      y += 1;
+    out.unshift(cur);
+    if (cur === a) break;
+    m -= 1;
+    if (m < 1) {
+      m = 12;
+      y -= 1;
     }
   }
   return out;

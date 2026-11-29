@@ -54,6 +54,18 @@ describe("Texas unpaid months from pay apps", () => {
     expect(months[0]?.missing).toEqual(["owner", "original-contractor"]);
   });
 
+  it("keeps the newest 12 months of a period longer than a year, so the notices still due survive", () => {
+    // Red team 2026-11-29: a first pay app billed from the job's start (January 2025) to March 2026
+    // kept January to December 2025 and dropped January to March 2026, whose notices were still due.
+    const months = txUnpaidMonths([app(1, "2025-01-01", "2026-03-31", 900_000)], [], false);
+    expect(months).toHaveLength(12);
+    expect(months[0]?.workMonth).toBe("2025-04");
+    expect(months.at(-1)).toMatchObject({ workMonth: "2026-03", dueOn: "2026-06-15" });
+    // A period of exactly twelve months keeps them all.
+    const year = txUnpaidMonths([app(1, "2025-04-01", "2026-03-31", 900_000)], [], false);
+    expect(year.map((m) => m.workMonth)).toEqual(months.map((m) => m.workMonth));
+  });
+
   it("a recorded notice clears its recipient for its month only; retainage notices do not count", () => {
     const months = txUnpaidMonths(
       [app(2, "2026-09-01", "2026-10-31", 1_000)],
