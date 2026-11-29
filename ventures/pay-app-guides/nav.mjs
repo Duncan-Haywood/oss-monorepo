@@ -69,6 +69,7 @@ export const GROUPS = [
     ["state-payment-bond-claims.html", "State public job bond claims (little Miller Acts)"],
     ["pay-app-cash-forecast.html", "When will I get paid? Cash forecast"],
     ["certificate-of-insurance-for-subcontractors.html", "Certificates of insurance (COI)"],
+    ["subcontractor-prequalification.html", "Subcontractor prequalification check (TRIR, EMR, bonding)"],
   ]],
   ["Billing by trade", [
     ["electrical-contractor-billing.html", "Electrical contractors"],
