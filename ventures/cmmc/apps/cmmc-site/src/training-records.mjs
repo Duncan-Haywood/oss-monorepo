@@ -521,13 +521,8 @@ export function buildTrainingRecordsWorkbook({ people = [], cached = true } = {}
 // ---- the page ----
 
 const reqPath = (id) => `/${id.toLowerCase().replaceAll(".", "-")}`;
-const CONTROL_ID = {
-  "3.2.1": "AT.L2-3.2.1",
-  "3.2.2": "AT.L2-3.2.2",
-  "3.2.3": "AT.L2-3.2.3",
-  "3.9.1": "PS.L2-3.9.1",
-  "3.9.2": "PS.L2-3.9.2",
-};
+/** "3.2.1" -> "AT.L2-3.2.1", "3.9.1" -> "PS.L2-3.9.1". */
+const controlId = (nistId) => `${nistId.startsWith("3.2.") ? "AT" : "PS"}.L2-${nistId}`;
 
 /**
  * @param {{ cite: (id: string, text?: string) => string, sourcesList: (ids: string[]) => string,
@@ -576,11 +571,11 @@ export function trainingRecordsPage({ cite, sourcesList, cta, paidOn }) {
 <p class="lead">A training and personnel log for a small defense shop, in Excel: who had security awareness, role-based
 and insider threat training and when it is due again (NIST SP 800-171 ${reqs
       .slice(0, 3)
-      .map((r) => `<a href="${reqPath(CONTROL_ID[r.nistId])}">${r.nistId}</a>`)
+      .map((r) => `<a href="${reqPath(controlId(r.nistId))}">${r.nistId}</a>`)
       .join(
         ", ",
       )}), who was screened before getting access to CUI, and when the access of people who left was removed
-(<a href="${reqPath(CONTROL_ID["3.9.1"])}">3.9.1</a>, <a href="${reqPath(CONTROL_ID["3.9.2"])}">3.9.2</a>). The five
+(<a href="${reqPath(controlId("3.9.1"))}">3.9.1</a>, <a href="${reqPath(controlId("3.9.2"))}">3.9.2</a>). The five
 CMMC Level 2 requirements about people, with a check on each row. No sign-up, no macros.</p>
 <p class="cta"><a class="button" href="/${TRAINING_FILE}" download>Download the training records (.xlsx)</a>
 <span class="muted">Excel, Google Sheets, LibreOffice or Numbers.</span></p>
@@ -602,7 +597,7 @@ CMMC Level 2 requirements about people, with a check on each row. No sign-up, no
 <table>
 <thead><tr><th>Requirement</th><th>Text</th></tr></thead>
 <tbody>
-${reqs.map((r) => `<tr><td><a href="${reqPath(CONTROL_ID[r.nistId])}">${CONTROL_ID[r.nistId]}</a></td><td>${xml(r.text)}</td></tr>`).join("\n")}
+${reqs.map((r) => `<tr><td><a href="${reqPath(controlId(r.nistId))}">${controlId(r.nistId)}</a></td><td>${xml(r.text)}</td></tr>`).join("\n")}
 </tbody>
 </table>
 <h2>What a self-assessment checks</h2>
