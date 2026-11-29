@@ -1366,7 +1366,7 @@ checks the pair. No customers yet.
     nonconformance number per part done 2026-11-29 (fai-nc-per-part: `partNcr` on the entry, the
     row's number standing for every rejecting part without its own, the reason naming the parts
     still without one, a Nonconformance Number column per serial number in the CSV, moved with its
-    part when one is taken off); next, if shops ask: the ballooned PDF's title naming the parts. Zones: a border
+    part when one is taken off); the ballooned PDF's document title naming the drawing and the sheet's serial numbers done 2026-11-29 (fai-ballooned-title: a new Info /Title as a UTF-16 hex string, the drawing's other Info entries kept). Zones: a border
     whose labels are drawn as outlines on a PDF with a text layer, read by OCR in the browser and
     saved with the sheet, done 2026-11-29 (fai-stroked-zones); next, if shops send them: a sheet whose
     text gives part of a grid (one axis as text, the other outlined) (a clicked row's zone is read

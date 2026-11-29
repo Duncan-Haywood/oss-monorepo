@@ -12,6 +12,7 @@ import {
   zonesByNo,
 } from "@shared/fai-balloons";
 import { type CharacteristicDraft, draftCharacteristics } from "@shared/fai-characteristics";
+import { MAX_PARTS } from "@shared/fai-parts";
 import {
   addedNumbers,
   type FaiAddedRow,
@@ -70,6 +71,20 @@ export function balloonOptions(
   return { added, skip, locations, points, grids: saved.grids ?? {} };
 }
 
+/**
+ * The ballooned PDF's document title: the drawing's name, "first article balloons", and the serial
+ * numbers of the parts on the sheet when any are typed (as the screen and the CSV label them), so
+ * the copy filed with each part's first article report says which parts it is for.
+ */
+export function balloonedTitle(base: string, parts: readonly string[] | null | undefined): string {
+  const serials = (parts ?? [])
+    .slice(0, MAX_PARTS)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const head = `${base} - first article balloons`;
+  return serials.length ? `${head}, S/N ${serials.join(", ")}` : head;
+}
+
 export interface BalloonedDrawing {
   pdf: Uint8Array;
   fileName: string;
@@ -111,12 +126,20 @@ export async function balloonedDrawing(
   if (!obj) throw notFound("File");
   const bytes = new Uint8Array(await obj.arrayBuffer());
   const saved = await ctx.db
-    .select({ added: faiInspections.added, entries: faiInspections.entries })
+    .select({
+      added: faiInspections.added,
+      entries: faiInspections.entries,
+      parts: faiInspections.parts,
+    })
     .from(faiInspections)
     .where(and(eq(faiInspections.fileId, fileId), eq(faiInspections.orgId, orgId)))
     .get();
   const draft = draftCharacteristics(f.extractedText);
-  const res = await balloonPdf(bytes, draft, balloonOptions(draft, saved));
+  const base = f.fileName.replace(/\.[A-Za-z0-9]{1,5}$/, "") || "drawing";
+  const res = await balloonPdf(bytes, draft, {
+    ...balloonOptions(draft, saved),
+    title: balloonedTitle(base, saved?.parts),
+  });
   if (!res) {
     throw badRequest(
       "This PDF could not be read for balloons (encrypted or damaged). Use the CSV and balloon by hand.",
@@ -132,7 +155,6 @@ export async function balloonedDrawing(
       "None of the listed characteristics were found in this PDF's text layer (the drawing's text may be drawn as lines), so no balloons were placed. Use the CSV.",
     );
   }
-  const base = f.fileName.replace(/\.[A-Za-z0-9]{1,5}$/, "") || "drawing";
   return {
     pdf: res.pdf,
     fileName: `${base}-ballooned.pdf`,

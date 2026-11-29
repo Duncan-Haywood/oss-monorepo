@@ -11,6 +11,7 @@ import {
   balloonStream,
   matchKey,
   placeBalloons,
+  withoutKey,
 } from "./fai-balloons";
 import { draftCharacteristics } from "./fai-characteristics";
 import { latin1 } from "./pdf-pages";
@@ -294,5 +295,69 @@ describe("placeBalloons with the inspector's rows", () => {
       "10",
       "11",
     ]);
+  });
+});
+
+describe("the ballooned file's title", () => {
+  const titleOf = (pdf: Uint8Array) => {
+    const text = latin1(pdf);
+    const tail = text.slice(text.lastIndexOf("startxref") - 400);
+    const ref = [...tail.matchAll(/\/Info (\d+) (\d+) R/g)].at(-1);
+    if (!ref) return null;
+    const obj = [
+      ...text.matchAll(
+        new RegExp(`(?:^|\\n)${ref[1]} ${ref[2]} obj\\n(<<[\\s\\S]*?>>)\\nendobj`, "g"),
+      ),
+    ].at(-1)?.[1];
+    return obj ?? null;
+  };
+  const decode = (hex: string) =>
+    String.fromCharCode(...(hex.slice(4).match(/.{4}/g) ?? []).map((h) => Number.parseInt(h, 16)));
+
+  it("names the parts in a new Info title and keeps the drawing's other Info entries", async () => {
+    const pdf = fixture("bracket-drawing-chrome.pdf");
+    const res = await balloonDrawing(pdf, (await extractPdfText(pdf)) ?? "", {
+      title: "BRK-1001 - first article balloons, S/N 101, (S/N) 102\\",
+    });
+    if (!res) throw new Error("no result");
+    checkClassicXref(res.pdf);
+    const info = titleOf(res.pdf) ?? "";
+    const hex = /\/Title <(FEFF[0-9A-F]*)>/.exec(info)?.[1] ?? "";
+    expect(decode(hex)).toBe("BRK-1001 - first article balloons, S/N 101, (S/N) 102\\");
+    // One title only, and the original Info's other entries (Chromium writes a Creator) kept.
+    expect(info.match(/\/Title/g)?.length).toBe(1);
+    const original = latin1(pdf);
+    if (/\/Creator/.test(original)) expect(info).toContain("/Creator");
+    // The text still reads the same.
+    expect(await extractPdfText(res.pdf)).toBe(await extractPdfText(pdf));
+  });
+
+  it("writes a title on a cross-reference-stream file with no Info of its own", async () => {
+    const res = await balloonPdf(xrefStreamPdf(), draftCharacteristics("1.250 ±.005"), {
+      title: "Ä part",
+    });
+    if (!res) throw new Error("no result");
+    const text = latin1(res.pdf);
+    const at = Number([...text.matchAll(/startxref\s+(\d+)/g)].at(-1)?.[1]);
+    const ref = /\/Info (\d+) 0 R/.exec(text.slice(at, at + 200))?.[1];
+    expect(ref).toBeDefined();
+    expect(text).toMatch(new RegExp(`${ref} 0 obj\\n<< /Title <FEFF00C400200070006100720074> >>`));
+  });
+
+  it("leaves the Info alone with no title asked for", async () => {
+    const pdf = fixture("bracket-drawing-chrome.pdf");
+    const res = await balloonDrawing(pdf, (await extractPdfText(pdf)) ?? "");
+    if (!res) throw new Error("no result");
+    expect(latin1(res.pdf).slice(pdf.length)).not.toContain("/Title");
+  });
+});
+
+describe("withoutKey", () => {
+  it("removes one top-level entry whatever its value, nested and escaped parentheses included", () => {
+    expect(withoutKey("/Title (a (b) \\) c) /Author (x)", "Title").trim()).toBe("/Author (x)");
+    expect(withoutKey("/A <</Title (in)>> /Title <FEFF0041> /B 1 0 R", "Title")).toBe(
+      "/A <</Title (in)>>  /B 1 0 R",
+    );
+    expect(withoutKey("/Author (x)", "Title")).toBe("/Author (x)");
   });
 });

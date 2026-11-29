@@ -283,6 +283,30 @@ describe("ballooned drawing with the inspector's rows", () => {
     ).toBe("A2");
   });
 
+  it("titles the ballooned PDF with the drawing's name and the sheet's serial numbers", async () => {
+    const t = await setupTenant();
+    const rfq = await rfqWith(t, "BRK-1001.pdf", DRAWING, "application/pdf");
+    const f = rfq.files[0];
+    const sheetPath = t.path(`/rfqs/${rfq.id}/files/${f?.id}/first-article`);
+    const titleOf = async () => {
+      const res = await api(t.path(`/rfqs/${rfq.id}/files/${f?.id}/ballooned.pdf`), {
+        as: t.userId,
+      });
+      expect(res.status).toBe(200);
+      const text = Buffer.from(await res.arrayBuffer()).toString("latin1");
+      const hex = [...text.matchAll(/\/Title <FEFF([0-9A-F]*)>/g)].at(-1)?.[1] ?? "";
+      return String.fromCharCode(...(hex.match(/.{4}/g) ?? []).map((h) => Number.parseInt(h, 16)));
+    };
+    expect(await titleOf()).toBe("BRK-1001 - first article balloons");
+    const put = await api(sheetPath, {
+      method: "PUT",
+      as: t.userId,
+      json: { parts: ["001", " 002 ", ""], entries: {}, added: [] },
+    });
+    expect(put.status).toBe(200);
+    expect(await titleOf()).toBe("BRK-1001 - first article balloons, S/N 001, 002");
+  });
+
   it("balloons a missing row in the zone the inspector typed for it, and says so", async () => {
     const t = await setupTenant();
     const rfq = await rfqWith(t, "BRK-1001.pdf", WITH_BASIC, "application/pdf");

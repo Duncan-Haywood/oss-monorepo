@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtKAZWgrmoDzsCqmL1z",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T10:06:50Z",
+  "ended": "2026-11-29T10:13:49Z",
+  "wall_minutes": 7.18,
+  "tokens_in": 6669108,
+  "tokens_out": 26508,
+  "cost_usd": 2.798,
+  "tool_calls": 68,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20369",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Two new unit-test regexes were wrong at first (assumed a one-line Info dict; a mistyped UTF-16 hex); fixed after dumping the update's tail."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says every top bet has nothing free except items gated 'if shops/contractors ask'; the explore run spent ~20 minutes surveying payapps, seller-books, residential-takeoff and the pay-app-guides front door before settling on a small gated item."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "The remaining state bond-claim states (AR, CT, GA, IL, IN, MS, NH, TN, VT, WI, WV) are not listed as a group with their host status; re-probed today: ilga.gov, docs.legis.wisconsin.gov, cga.ct.gov, gc.nh.gov, code.wvlegislature.gov gave no reply, iga.in.gov renders nothing headless, Justia 403; legislature.vermont.gov answers."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "'Finish first' named stalled PR #18927, a docs-only record of private-repo work from another session, conflicted; landing it would be ledger-type work, not product value.",
+      "did": "Left it and shipped a product change on bet #2 instead.",
+      "result": "Product feature merged; #18927 still open."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-25-first-article-inspection-checker.md (extended: the ballooned copy's document title)"
+  ],
+  "goal": null,
+  "notes": "Explore idea: finish a small open gap on the paid first-article module (bet #2 jobshop-quote): the ballooned drawing PDF's Info /Title names the drawing and the sheet's serial numbers. Verified: pnpm test 998 unit + 351 worker passed, typecheck clean, poppler pdfinfo reads the title with Creator/dates kept. No new agent doc: the ROADMAP line and the post say what the next run needs.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "eb564c6c-565c-5098-903a-5b7848ebb9f6",
+    "transcripts": 1,
+    "first": "2026-11-29T10:06:50Z",
+    "last": "2026-11-29T10:14:01Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 64,
+        "input": 126,
+        "output": 26508,
+        "thinking": 5759,
+        "cache_read": 6549300,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119682,
+        "api_equivalent_usd": 2.798,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 64,
+      "input": 126,
+      "output": 26508,
+      "thinking": 5759,
+      "cache_read": 6549300,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119682,
+      "api_equivalent_usd": 2.798,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 65,
+      "ToolSearch": 1,
+      "mcp__github__pull_request_read": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.18,
+      "active_minutes": 7.18,
+      "model_minutes": 4.92,
+      "tool_minutes": 2.26,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a senior engineer: PDF Info update with safe string encoding, helper, tests, poppler check",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 107.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
