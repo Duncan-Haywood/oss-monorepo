@@ -410,6 +410,17 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- **Forty-Four in February** *(Drafting, 2026-11-29.)* (proposed 2026-11-29): the
+  80/20 rule in a volunteer rota. A village water committee near Othaya, Nyeri
+  County, Kenya, January to March 2058, reads its year's log: 12 of 60 members
+  logged 1,600 of 2,000 hours, and the chair tries an equal rota (33 hours a
+  year, 2.8 a month each). February's pump lockout (dry-run trips at the
+  borehole's dry-season yield) shows the risk was never fairness but one name
+  on each critical task; the fix is a second name per task, the old mechanic's
+  undocumented rule (turn the drive down to 44 Hz in February) written down,
+  and a count of covered tasks instead of hours. Not Arrow (*Three Winners for
+  One Hall*) nor the Pareto front (*Four of the Six*).
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
