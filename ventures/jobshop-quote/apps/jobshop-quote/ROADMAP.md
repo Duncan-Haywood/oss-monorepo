@@ -1189,6 +1189,28 @@ checks the pair. No customers yet.
   sheet). Text running down the sheet (turned the other way) is not read; no drawing in the fixtures
   prints it.
 
+- Controlled data on an RFQ (2026-11-29, rfq-controlled-data). The Terms ("Controlled data") ask
+  shops not to upload CUI or ITAR/EAR technical data, and nothing checked for it; a buyer's packet can
+  carry a CUI banner the estimator never scrolled to. `src/shared/controlled-data.ts` reads the
+  subject, email text and every file's text for CUI banners (`CUI`, `CUI//SP-CTI`, the long form,
+  FOUO, NOFORN), ITAR and EAR notices (the acts, 22 CFR 120-130, 15 CFR 730-779, an ECCN, "whose
+  export is restricted"), and DoD distribution statements B to F ("stop"), and for EAR99, DFARS
+  252.204-7012, -7019/-7020, -7021/-7025, CMMC levels and NIST SP 800-171 ("check"). Capitals only for
+  the acronyms (Italian "cui" is a word), and a phrase that says the opposite ("No ITAR", "non-CUI",
+  "CUI: none", Distribution Statement A) never stops. `RfqDetailDto.controlled` carries the marks; the
+  RFQ page's "Controlled data" card lists each with its line and what it means, offers "Remove
+  <file>" and "Remove email text" (`DELETE /rfqs/:id/files/:fileId`, which deletes the stored bytes,
+  the row, its first-article sheets and parts' geometry links, and `DELETE /rfqs/:id/body-text`,
+  estimators and up), and for a flow-down links the free CMMC levels guide and the CMMC workspace (bet
+  #4, same buyers). A "stop" mark keeps the RFQ away from the model: "Extract" uses the rule reader,
+  counts no allowance and says why (`CONTROLLED_RULES_NOTE`). It reads words, not intent: the card and
+  the marketing site's CMMC page say a file with no marking can still be controlled. Tests:
+  `src/shared/controlled-data.test.ts` (10, legends, negations, false friends) and
+  `test/worker/controlled-data.test.ts` (5, the model never called on a CUI-marked RFQ, removal by an
+  estimator and not a viewer, the download 404 after). Next, if shops ask: the same scan at email
+  intake, so a marked emailed RFQ is flagged in the list and the notification; a scan of OCR'd scans
+  (today only the converter's text layer is read).
+
 ## Next
 
 3. **launch** (first deploy done 2026-11-27, run 46013246899; the run on
