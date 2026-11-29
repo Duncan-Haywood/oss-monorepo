@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVQBSzxZ5a5m8So2daz",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T00:56:09Z",
+  "ended": "2026-11-29T01:07:31Z",
+  "wall_minutes": 11.55,
+  "tokens_in": 9102675,
+  "tokens_out": 37193,
+  "cost_usd": 3.737,
+  "tool_calls": 78,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20266",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First turnedLines rule (drop on any overlap with a sure upright word) passed the Node real-engine test but failed the Chromium e2e: upright Chromium reads the vertical \u00b1 as a sure '+H'. Switched to a half-coverage rule; caught by running the e2e locally before pushing."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "security_next.py offered alert #1541 as workable, but another run had pushed its claim branch 11 s earlier; the queue listing lags the claim branches by seconds, so a run should always ls-remote before acting (I did)."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Default 'take the top bet' sends parallel runs to payapps, whose 25 Next items are all demand-gated; roadmap_claim.py --bets was what found free work (bet #2 item 17). The prompt could name --bets as the first step."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Top bet (payapps) had no free, ungated Next item and heavy parallel activity",
+      "did": "took bet #2 jobshop-quote item 17 per roadmap_claim.py --bets",
+      "result": "one vertical-dimension OCR slice shipped, no collisions"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No customer post: an OCR accuracy fix on an existing module, no new searchable topic for customers",
+      "did": "recorded the measurement in ROADMAP.md instead",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (Done entry fai-ocr-vertical with the measurement)"
+  ],
+  "goal": null,
+  "notes": "Local checks: vitest unit 919/919, e2e 20-fai-scan-ocr passes in Chromium, tsc clean, biome clean, run_venture_tests jobshop-quote exit 0.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a338b2e5-28e1-5618-9bc9-05ba367a00e2",
+    "transcripts": 1,
+    "first": "2026-11-29T00:56:09Z",
+    "last": "2026-11-29T01:07:42Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 73,
+        "input": 138,
+        "output": 37193,
+        "thinking": 10616,
+        "cache_read": 8952271,
+        "cache_write_5m": 0,
+        "cache_write_1h": 150266,
+        "api_equivalent_usd": 3.737,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 73,
+      "input": 138,
+      "output": 37193,
+      "thinking": 10616,
+      "cache_read": 8952271,
+      "cache_write_5m": 0,
+      "cache_write_1h": 150266,
+      "api_equivalent_usd": 3.737,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 78,
+    "tools": {
+      "Bash": 76,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.55,
+      "active_minutes": 11.55,
+      "model_minutes": 5.84,
+      "tool_minutes": 5.72,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "engineer: measure OCR miss, design turned pass, debug browser vs node difference, tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 133.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
