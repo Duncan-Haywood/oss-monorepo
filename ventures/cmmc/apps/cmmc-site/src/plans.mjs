@@ -54,7 +54,7 @@ const PLANS = [
       "10 users",
       "400 AI statement drafts a month",
       "50 GB of evidence",
-      "ISO 9001:2015 clause checklist: status, notes, readiness and a gap report, reusing your CMMC evidence",
+      "ISO 9001:2015 clause checklist and AS9100D's own aerospace sub-clauses: status, notes, readiness and a gap report, reusing your CMMC evidence",
       "Everything in Level 2",
     ],
   },

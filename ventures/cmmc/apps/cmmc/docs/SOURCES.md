@@ -96,9 +96,46 @@ from the CMMC library above:
   MP.L2-3.8.1 / AC.L2-3.1.3, since customer drawings are often CUI). It is a pointer to reuse a
   file, never an equivalence, and the UI says "meeting one never means meeting the other". A unit
   test checks every id exists in the library.
-- **Not covered:** AS9100D (SAE) adds aerospace requirements inside these clauses (risk, configuration
-  management, product safety, counterfeit parts, special processes). Its text is SAE's copyright too
-  and needs a source before it is added.
+- **AS9100D:** its own sub-clauses are now rows of their own (next section). Its additions inside these
+  ISO clauses (bold italic in the standard) are still not listed.
+
+## AS9100D (`src/shared/quality/as9100d.ts`)
+
+Added 2026-11-29 (as9100-additions-part-1). AS9100D is SAE's and EN 9100:2018 is CEN's (prepared by
+ASD-STAN); both include ISO 9001 text under ISO's permission. All three are copyrighted, so the rule is
+the same as for ISO 9001: numbers and short headings only, and prompts in this app's words. A unit test
+fails if a prompt says "shall".
+
+What was read, 2026-11-29, through the session's proxy (excerpts in `test/fixtures/as9100d-sources.txt`,
+which `src/shared/quality/as9100d.test.ts` checks every number and checked heading against):
+
+| Source | SHA-256 | What it gave |
+| --- | --- | --- |
+| IAQG, "IA9100 Key Change Summary", November 2023 (<https://iaqg.org/wp-content/uploads/2019/10/IA9100-Key-Changes-Clause-View.pdf>), the clause-by-clause comparison of the coming IA9100 against 9100:2016 | `aafae67e3de8fc80ed024a3dbdd3b229614d16614e94cef0178ca8e5187d4d8e` | 8.1.1 to 8.1.4 with headings, 8.5.1.3 "Production Process Verification" |
+| IAQG, "9100:2016-Series Clarifications", February 2024 (<https://iaqg.org/wp-content/uploads/2023/04/9100-2016-Series-Clarification-Table-2024-02-12.pdf>) | `5edf42abd8c66e738a360b7ee349e7f1541171a6926a32b65d7a8c7173a22df0` | 8.4.1.1, 8.5.1.1, 8.5.1.2 as clause numbers (no headings); "operational risk management" |
+| SIST EN 9100:2018 (identical to EN 9100:2018), publisher-licensed preview on standards.iteh.ai (<https://cdn.standards.iteh.ai/samples/63694/6a6173bd079540d8ac105d36230cb5d1/SIST-EN-9100-2018-EN-.pdf>), 15 pages | `d88f5d6d558a95fd751fff5f84c2f458c5dcc4e6ab0d66e806d3085893faf110` | the five aerospace terms in clause 3 (3.1 counterfeit part to 3.5 special requirements); its contents page lists top-level clauses only and the text stops at 4.4.2 |
+
+What that does and does not establish:
+
+- **8.1.1 heading.** The key-change summary prints "Operation risk management"; the clarification table
+  writes "operational risk management". The row uses the latter. Both are IAQG's.
+- **Three headings are ours.** No source in hand prints the headings of 8.4.1.1, 8.5.1.1 and 8.5.1.2, so
+  those rows carry a description ("Special processes: validation and control"), `headingChecked: false`,
+  and the page and the gap report mark them "(our description)".
+- **Numbers only from IAQG, not from the standard itself.** `AS9100D_VERIFICATION.checkedAgainstCopy` is
+  `false` and the page says the list was not checked against a full copy. The key-change summary compares
+  IA9100 with 9100:2016; it lists the 2016 numbers on the left, which is what is used. Sub-clauses other
+  sources name for 9100:2016 but none of these three does (8.3.4.1 and 8.3.4.2 on design verification and
+  validation testing, for example) are left out until a source is in hand.
+- **Additions inside ISO clauses are not rows.** AS9100D also adds text inside ISO clauses (on-time
+  delivery in 9.1.2, foreign object prevention in 8.5.4, the 4.4.2 documented information list, and more).
+  They are not separate rows, and the AS9100D note on the page tells the shop to read them in its own copy.
+- **The rows are kept apart.** They have their own readiness figure and are not counted in the ISO 9001
+  percentage, the dashboard card, or the internal audit clause list (`qualityClauseById` returns ISO rows
+  only; the checklist service also accepts `aerospaceClauseById`). The gap report adds an AS9100D section
+  only once a row has a status, an owner or a file.
+- Records go in the same `quality_clause_record` and `quality_evidence_link` tables under ids
+  `as9100d-<number>`, so no migration was needed.
 
 ## Document control (`src/shared/document-control.ts`)
 

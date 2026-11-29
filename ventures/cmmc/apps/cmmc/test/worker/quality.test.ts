@@ -219,3 +219,70 @@ describe("ISO 9001 checklist", () => {
     expect(del.status).toBe(404);
   });
 });
+
+describe("AS9100D aerospace additions", () => {
+  it("lists them apart, unstarted, and keeps them out of the ISO 9001 figures", async () => {
+    const t = await setupTenant();
+    let data = await checklist(t);
+    expect(data.aerospace.items.map((i) => i.number)).toEqual([
+      "8.1.1",
+      "8.1.2",
+      "8.1.3",
+      "8.1.4",
+      "8.4.1.1",
+      "8.5.1.1",
+      "8.5.1.2",
+      "8.5.1.3",
+    ]);
+    expect(data.aerospace.started).toBe(false);
+    expect(data.aerospace.verification.checkedAgainstCopy).toBe(false);
+    expect(data.items.some((i) => i.id.startsWith("as9100d-"))).toBe(false);
+    // An untouched aerospace block adds nothing to the report.
+    let md = await (await api(path(t, "/quality/report"), { as: t.userId })).text();
+    expect(md).not.toContain("AS9100D");
+
+    await json(patch(t, "as9100d-8.1.4", { status: "gap", notes: "No counterfeit procedure yet" }));
+    const fai = await upload(t, null, "FAI report, bracket 1234 rev C");
+    await json(
+      api(path(t, "/quality/as9100d-8.5.1.3/evidence"), {
+        method: "POST",
+        as: t.userId,
+        json: { evidenceId: fai.id },
+      }),
+      201,
+    );
+    await json(patch(t, "as9100d-8.5.1.3", { status: "in_place" }));
+    data = await checklist(t);
+    expect(data.aerospace.started).toBe(true);
+    expect(data.aerospace.readiness).toMatchObject({ total: 8, gaps: 1, inPlace: 1 });
+    expect(data.aerospace.readiness.openItems).toEqual(["8.1.4"]);
+    expect(data.aerospace.items.find((i) => i.number === "8.5.1.3")?.evidence).toEqual([
+      expect.objectContaining({ id: fai.id, via: "clause" }),
+    ]);
+    // The ISO 9001 readiness has not moved.
+    expect(data.readiness.total).toBe(47);
+    expect(data.readiness.percentInPlace).toBeNull();
+
+    md = await (await api(path(t, "/quality/report"), { as: t.userId })).text();
+    expect(md).toContain("## AS9100D / EN 9100:2018 aerospace additions");
+    expect(md).toContain("| 8.1.4 Prevention of counterfeit parts | Gap |");
+    expect(md).toContain(
+      "8.5.1.1 Production equipment, tools and software programs (our description)",
+    );
+    expect(md).toContain("FAI report, bracket 1234 rev C");
+  });
+
+  it("needs the same plan and role to record, and stays inside the organization", async () => {
+    const free = await setupTenant("owner", "Shop", null);
+    expect((await patch(free, "as9100d-8.1.1", { status: "gap" })).status).toBe(402);
+    const t = await setupTenant();
+    const viewer = await createTestUser("Viewer");
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    expect((await patch(t, "as9100d-8.1.1", { status: "gap" }, viewer.id)).status).toBe(403);
+    expect((await patch(t, "as9100d-9.9.9", { status: "gap" })).status).toBe(404);
+    await json(patch(t, "as9100d-8.1.1", { status: "in_place" }));
+    const other = await setupTenant();
+    const theirs = await checklist(other);
+    expect(theirs.aerospace.items.find((i) => i.number === "8.1.1")?.status).toBe("not_assessed");
+  });
+});

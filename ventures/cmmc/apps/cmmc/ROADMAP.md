@@ -13,6 +13,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- AS9100D aerospace additions, part 1 (2026-11-29, as9100-additions-part-1, Level 2 + Quality to record,
+  readable on every plan): the eight numbered sub-clauses AS9100D adds with no ISO 9001 counterpart (8.1.1
+  operational risk management, 8.1.2 configuration management, 8.1.3 product safety, 8.1.4 prevention of
+  counterfeit parts, 8.4.1.1 the approved supplier list and its review, 8.5.1.1 production equipment, tools
+  and programs, 8.5.1.2 special processes, 8.5.1.3 production process verification) as their own block on
+  the ISO 9001 tab, collapsed until opened or started. Same status, owner, notes and evidence as an ISO
+  clause, with a pointer to the tab where the records usually already live (Suppliers, Gauges, Documents,
+  People). Own readiness figure; the ISO 9001 percentage, the dashboard card and the internal audits'
+  clause list are unchanged. The gap report gains an AS9100D section once a row is started. Numbers from
+  two IAQG documents and the licensed EN 9100:2018 preview, hashed in docs/SOURCES.md ("AS9100D"); not
+  checked against a full copy, and the page says so; three headings are our description and say so. No
+  migration (ids `as9100d-<number>` in the existing tables). `src/shared/quality/as9100d.ts`, unit and
+  worker tests.
 - Nonconforming parts (2026-11-29, nonconforming-parts-log, Level 2 + Quality): the ISO 9001 8.7 NCR log a
   machine shop keeps as red tags or a spreadsheet, on its own NCRs tab. Where found, part/rev, job, pieces,
   what is wrong, containment; disposition (use as is, rework, repair, scrap, return to supplier) with who and
@@ -754,9 +767,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 - Nonconforming parts, part 2 (part 1, the NCR log, done 2026-11-29): photos and inspection reports as
   evidence files on an NCR, an NCR raised from an out-of-tolerance gauge's affected parts, a printable red
   tag, and scrap cost per NCR for the quality objectives, if shops ask
-- ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26): AS9100D's
-  aerospace additions once a source is in hand; filter the clause list to "mine" once shops with
-  several owners ask
+- ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26; AS9100D's own
+  sub-clauses done 2026-11-29, as9100-additions-part-1): AS9100D, part 2: the additions inside ISO
+  clauses (9.1.2 on-time delivery, 8.5.4 foreign objects and the rest) as notes on the ISO rows, and
+  the three headings that are our description, once a full copy or a source printing them is in hand;
+  a first article inspection log (AS9102 forms 1 to 3 per part and revision) and a counterfeit-parts
+  register on the 8.1.4 and 8.5.1.3 rows if aerospace shops ask; filter the clause list to "mine" once
+  shops with several owners ask
 - Import, part 4 (the POA&M sheet and its day/month date order done 2026-11-26): check the header
   phrases of both imports against a real NIST SSP/POA&M template or a prime's questionnaire once
   shops send real files
