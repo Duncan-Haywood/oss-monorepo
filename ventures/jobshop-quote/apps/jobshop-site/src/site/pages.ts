@@ -265,6 +265,40 @@ export function shotFigure(ctx: RenderContext, s: Shot, caption: string): Html {
 </figure>`;
 }
 
+/**
+ * The home band's "After it's sent" strip: what the app does with a quote once it has gone out, one
+ * thumbnail each (the full still opens on click) and the module page that explains it. Three desktop
+ * stills side by side at 1280 px take a third of the height one full-width still did.
+ */
+export const AFTER_SENT = [
+  {
+    shot: "quoteLog",
+    module: "follow-up",
+    title: "The quote log.",
+    caption:
+      "Every quote with its status and value, and the sent quotes due for a follow-up, so an open quote doesn't go quiet.",
+  },
+  {
+    shot: "winLoss",
+    module: "win-loss",
+    title: "Win/loss.",
+    caption:
+      "Your win rate and won value by customer, estimator, material and markup, and why you lost.",
+  },
+  {
+    shot: "shopLoad",
+    module: "shop-load",
+    title: "Shop load.",
+    caption:
+      "Won jobs placed on your machines by due date, so the next lead time you quote is behind the backlog.",
+  },
+] as const satisfies readonly {
+  shot: keyof typeof SHOTS;
+  module: string;
+  title: string;
+  caption: string;
+}[];
+
 function appShots(ctx: RenderContext): Html {
   return html`<section class="band band-muted" id="in-the-app" aria-labelledby="shots-heading">
   <div class="container">
@@ -292,7 +326,16 @@ function appShots(ctx: RenderContext): Html {
       </figure>
     </div>
     <h3 class="center shots-sub">After it's sent</h3>
-    ${shotFigure(ctx, SHOTS.quoteLog, "The quote log: every quote with its status and value, your win rate, and the sent quotes due for a follow-up, so an open quote doesn't go quiet. Four made-up quotes for three made-up customers.")}
+    <div class="shot-strip">
+      ${AFTER_SENT.map((a) => {
+        const m = MODULES.find((x) => x.id === a.module);
+        if (!m) throw new Error(`AFTER_SENT names module ${a.module}, which module-data.ts lacks`);
+        return html`<figure class="shot">
+        <a class="shot-link" href="${href(ctx, `/shots/${SHOTS[a.shot].file}`)}">${shotImg(ctx, SHOTS[a.shot])}</a>
+        <figcaption><strong>${a.title}</strong> ${a.caption} <a class="link" href="${href(ctx, m.path)}">${m.label} →</a></figcaption>
+      </figure>`;
+      })}
+    </div>
     <p class="center"><a class="link" href="${href(ctx, "/how-it-works")}">How the price is built, step by step →</a></p>
   </div>
 </section>`;
