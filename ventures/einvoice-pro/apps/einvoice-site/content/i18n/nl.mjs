@@ -159,6 +159,8 @@ ${c.deadlineSummary()}
 <h2>Al uw klanten in één oogopslag</h2>
 <p>De werkruimte toont elke klant met zijn status over de laatste 7 tot 365 dagen: welke klanten facturen hebben gestuurd die nog falen, welke regels het vaakst falen, en wie al een tijd niet is gecontroleerd. De klanten die u nodig hebben, staan bovenaan. Download dezelfde tabel als csv voor uw eigen dossier. Ze wordt opgebouwd uit de controlegeschiedenis alleen (bestandsnamen, controlesommen en regel-id's), dus ze telt niet mee voor uw factuurtegoed.</p>
 
+<h2>Eindfacturen die de voorschotten aftrekken</h2>
+<p>Voor klanten in de bouw: laad de voorschotfacturen van een opdracht (type 875 of 326) samen met de eindfactuur (877, of 876 voor een gedeeltelijke eindfactuur) op. Elk bestand wordt zoals gewoonlijk apart gecontroleerd; daarna wordt de eindfactuur tegen de andere gelezen: trekt ze af wat die gefactureerd hebben, trekt ze het bedrag zonder btw af in plaats van met btw, en welke voorschotfactuur wordt genoemd maar ontbreekt, of is opgeladen maar niet genoemd. Een eindfactuur die niets aftrekt, doorstaat elke officiële regel: geen validator meldt ze. Het zijn waarschuwingen ter beoordeling (een gedeeltelijke betaling of korting kan een verschil verklaren), geen fouten, zonder meerkost. De meldingen zelf zijn voorlopig in het Engels.</p>
 <h2>Prijzen voor kantoren</h2>
 ${c.plansTable()}
 <p class="small">Voorgestelde prijzen voor de vroege toegang, exclusief btw. Hoe we ze bepalen: ${c.a("pricing", "prijzen")}.</p>

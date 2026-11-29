@@ -381,6 +381,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   record id, a 400 for a wrong-typed batch name, and INV-038's fix with two decimals. 6 free tests that
   failed on this copy now pass here (docs/reports/2026-11-27-einvoice-free-paid-drift.md, "2026-11-28").
 
+- Final invoice against its progress invoices (2026-11-29, final-invoice-deductions): the "Open"
+  paid-tier check from abschlagsrechnung-e-rechnung. A batch with a Schlussrechnung (877) or
+  Teilschlussrechnung (876) returns `jobs`: the final invoice read with the 875/326 invoices it
+  settles (every BT-25, now kept as `preceding_invoices` by `ubl.mjs`/`cii.mjs`), `PRO-JOB-001`..`006`
+  (deducts nothing, net instead of gross, another amount, named but not uploaded, uploaded but not
+  named, matches as BT-113 or minus lines), DE/FR/EN, a card per job in the workspace, never blocking
+  (`pro/progress.mjs`, `pro/progress.test.mjs`, pro/README.md "Final invoices and progress
+  invoices"). Open: keep jobs in the run history and the dashboard; NL/PL text; the free tool's
+  `abschlagsrechnung-e-rechnung.html` pointing at it once the workspace is deployed.
+
 ## Next (by what stands between the bet and a paying accountant)
 
 1. Hosting, part 3 (part 2 done 2026-11-26: the Worker + D1 build, and the manual deploy workflow
