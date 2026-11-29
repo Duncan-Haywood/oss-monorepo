@@ -15,7 +15,21 @@ import {
   windowStart,
 } from "@admin-metrics";
 import { catalog } from "@shared/plans";
-import { and, count, desc, eq, gte, inArray, isNotNull, like, or, sql } from "drizzle-orm";
+import { SAMPLE_METADATA } from "@shared/sample-shop";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { billingEvents, member, organization, session, subscriptions, user } from "../../db/schema";
 import { signupSourceCounts } from "./sources";
@@ -36,6 +50,7 @@ export async function productMetrics(
   const weekSince = new Date(weekStart(now).getTime() - (weeks - 1) * 7 * DAY_MS);
   const seriesSince = weekSince < since ? weekSince : since;
 
+  const realShop = or(isNull(organization.metadata), ne(organization.metadata, SAMPLE_METADATA));
   const [
     users,
     verifiedUsers,
@@ -58,14 +73,17 @@ export async function productMetrics(
       .from(user)
       .where(gte(user.createdAt, seriesSince))
       .all(),
-    db.select({ n: count() }).from(organization).get(),
+    // Sample shops (src/shared/sample-shop.ts) are made-up data, not sellers' shops: left out.
+    db.select({ n: count() }).from(organization).where(realShop).get(),
     // Active = at least one member had a session that was created or refreshed inside the window.
     db
       .select({ n: sql<number>`count(distinct ${member.organizationId})`.mapWith(Number) })
       .from(member)
+      .innerJoin(organization, eq(organization.id, member.organizationId))
       .innerJoin(session, eq(session.userId, member.userId))
-      .where(gte(session.updatedAt, since))
+      .where(and(gte(session.updatedAt, since), realShop))
       .get(),
+
     db
       .select({
         planKey: subscriptions.planKey,

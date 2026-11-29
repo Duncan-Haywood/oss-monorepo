@@ -7,6 +7,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sample shop (2026-11-29, seller-books-sample-shop): "Try a sample shop" on the shops page makes a separate,
+  bannered shop of made-up data through the real importers (sourcing sheet, eBay Transaction report) plus
+  expenses and trips, dated this year so the P&L opens on it; one per user, Free plan limits unchanged, left
+  out of the admin shop counts (README, "Trying it on a sample shop"). Next, if sellers ask: a second
+  platform's report in the sample (needs a paid plan's limits, so not on Free), and the banner naming the year
+  when the sample is dated last year.
 - A fee the buyer paid is not the seller's (2026-11-29, vinted-buyer-fee): the column-mapped import no
   longer suggests a "Buyer Protection Fee" or "Buyer Fee" column as the seller's fee, nor "Vinted Fee" on a
   file imported as Vinted (Vinted charges sellers no selling fee; its fee is the buyer's,
