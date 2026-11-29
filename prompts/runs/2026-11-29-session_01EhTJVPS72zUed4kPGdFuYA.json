@@ -35,6 +35,10 @@
     {
       "file": "prompts/promptctl.py",
       "issue": "route drew ventures for a security-queue run (step 0); the --task phrase 'security: fix code-scanning alert' did not map to a security track, so the trailer says ventures/1 for a security fix."
+    },
+    {
+      "file": "platform/ci/ci_starvation.py",
+      "issue": "A rerun that ends 'failure' with zero jobs prints 'no jobs found' and exits 2 instead of classifying it as starved."
     }
   ],
   "deviations": [
@@ -53,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "node --test xrechnung-erstellen.test.mjs creer-facture-electronique.test.mjs: 24 pass, 0 fail, 3 skipped. risk_review: nothing blocked. Note: a single /<[^>]+>/g pass is actually idempotent (the earliest '<' with a later '>' is consumed), so the loop is defensive; fix follows the #1524 precedent rather than triaging as a false positive.",
+  "notes": "node --test xrechnung-erstellen.test.mjs creer-facture-electronique.test.mjs: 24 pass, 0 fail, 3 skipped. risk_review: nothing blocked. Note: a single /<[^>]+>/g pass is actually idempotent (the earliest '<' with a later '>' is consumed), so the loop is defensive; fix follows the #1524 precedent rather than triaging as a false positive. CI: risk-review, security-scan, adversarial-gate/rules, einvoice-preflight-ci, changed-ventures, validate, ci-policy all green. Portfolio Pages build/test and CodeQL js/python were cancelled mid-run, then the reruns (attempt 2) completed as failure with zero jobs (no runner assigned). Verified locally instead: run_workflow_locally.py priv-portfolio-pages.yml -> 11/11 run: steps passed.",
   "corrections": [],
   "redteam": null,
   "usage": {
