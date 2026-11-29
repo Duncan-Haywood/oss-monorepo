@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, trading-cards, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -227,6 +227,26 @@ what the "Add a lot" form does. The page also covers what counts in the
 unit's cost (the premium and any sales tax charged, not a refundable
 cleaning deposit) and why a pallet manifest's inflated retail prices still
 split correctly: only their proportions matter. It is not tax advice.
+
+### A box of cards, and a break (added 2026-11-29)
+
+Card sellers meet the same one-price problem in a sealed box, with a wider
+spread than any storage unit: one autograph can carry most of a box's value.
+The new [sports card and Pokémon card taxes](https://marisstella.app/seller-books/trading-card-taxes)
+page takes one invented hobby box, $300 plus $15 shipping, holding a numbered
+rookie autograph expected at $180, two parallels at $45 each, six inserts at
+$20 as one lot and the base cards at $25 as one lot. Split evenly, each
+listing carries $63.00, the base cards as much as the autograph. If the
+autograph ($170), one parallel ($50) and the base lot ($22) sell this year,
+the even split shows $53.00 of profit before fees, while the split by
+expected price shows a loss of $8.00: the box has not paid for itself yet,
+and $65.00 of cost, not $126.00, sits on the two listings left. The page
+also separates a collection sold off (not income at a loss; a capital gain
+on Form 8949 and Schedule D above what you paid) from cards bought to
+resell, and works a break, where every card ships the same night so the
+whole box is cost of goods: ten $36 spots against a $300 box is $60 before
+fees. A test runs the box through the app's own lot function. It is not
+tax advice.
 
 ## Which stores pay? Profit by where you buy (added 2026-11-27)
 
