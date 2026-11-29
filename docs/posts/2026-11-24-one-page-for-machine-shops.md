@@ -1466,3 +1466,26 @@ the cent. It runs the job a second time with the outside cut at the slow speed
 too, which shows what over-specifying an edge costs. The page also says where
 the app stops: from a DXF it suggests one cut operation at a single speed, with
 no lead-ins, so a part that needs two edge qualities has its time split by hand.
+
+## Update, 29 November 2026: zones on a scanned drawing
+
+AS9102 Form 3 asks where each characteristic is on the drawing, usually as a
+zone such as C4, read off the letters and numbers round the border. Job Shop
+Quote already filled the zone in on drawings that have a text layer, and it
+could read a scanned drawing's dimensions by OCR in the browser. It couldn't
+read a scan's zone border, so on a scan the inspector typed every zone by hand.
+The OCR read of the whole sheet skips the border labels: each one is a single
+character sitting between two frame lines, and on our test scan it read none of
+the 24.
+
+Now each label is found as a character-sized mark near the sheet's edge. Each
+one is cut out on its own, without the frame lines next to it, and read
+separately. On a noisy 200 dpi test scan all 24 labels came back right. The
+zones then follow the same rules as on a drawing with text: the labels must
+run in order and be evenly spaced. If one is misread on the top edge, it is
+taken from the bottom edge. A point beyond the labels that were read is left
+blank, and the screen doesn't guess it from the nearest label. On that scan,
+the rows drafted by OCR got D7, C4 and B3, the same zones the original PDF's
+text gives. The whole read still runs in the browser, and the drawing isn't
+sent anywhere. The [first article page](https://marisstella.app/jobshop/first-article-inspection-software)
+says what the screen does and where it stops.
