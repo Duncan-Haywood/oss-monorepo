@@ -115,8 +115,14 @@ export interface QuotaCheck {
   allowed: boolean;
 }
 
-/** Quota arithmetic for one metered unit in the current period. */
+/**
+ * Quota arithmetic for one metered unit in the current period. Fails closed on bad numbers: a
+ * negative or non-finite `requested` is never allowed (red team, 2026-11-29: `checkQuota(5, 5, -10)`
+ * said allowed, so a caller that adds `requested` to usage could wind the counter back), and a
+ * negative `used` (a corrupt counter) cannot raise `remaining` above `limit`.
+ */
 export function checkQuota(limit: number, used: number, requested = 1): QuotaCheck {
-  const remaining = Math.max(0, limit - used);
-  return { used, limit, remaining, allowed: requested <= remaining };
+  const remaining = Math.max(0, limit - Math.max(0, used));
+  const sane = Number.isFinite(requested) && requested >= 0;
+  return { used, limit, remaining, allowed: sane && requested <= remaining };
 }
