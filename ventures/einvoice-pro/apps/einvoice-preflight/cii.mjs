@@ -7,6 +7,7 @@
 import { parseXmlTree, registrationPlace, xmlValue } from "./ubl.mjs";
 import { parseDecimal } from "./numbers.mjs";
 import { unreadableLeaves } from "./xmlvalues.mjs";
+import { normalizeDocumentType } from "./document.mjs";
 
 const CII_NS = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
 
@@ -384,7 +385,10 @@ export function parseCiiInvoice(source) {
     issue_date: isoDate(nestedText(header, "IssueDateTime", "DateTimeString") || textOf(header, "DateTimeString")),
     currency: textOf(settlement, "InvoiceCurrencyCode"),
     source_format: "cii",
-    document_type: typeCode === "381" ? "credit_note" : "invoice",
+    // CII has one root for every kind, so the type code alone says what the document is: 261, 396,
+    // 502 and 503 are credit notes as 381 is, 383 a debit note (before 2026-11-29 only 381 counted,
+    // so a valid 261 self-billed credit note was called a mismatch, INV-034; avoir-bench.mjs).
+    document_type: ["credit_note", "debit_note"].includes(normalizeDocumentType(typeCode)) ? normalizeDocumentType(typeCode) : "invoice",
     supplier: partyFrom(firstChild(agreement, "SellerTradeParty")),
     customer: partyFrom(firstChild(agreement, "BuyerTradeParty")),
     lines,
@@ -422,6 +426,12 @@ export function parseCiiInvoice(source) {
   // BT-25: the invoice a credit note reverses (BG-3), in the settlement header.
   const original = nestedText(settlement, "InvoiceReferencedDocument", "IssuerAssignedID");
   if (original) invoice.original_invoice = original;
+  const originalDate = nestedText(settlement, "InvoiceReferencedDocument", "FormattedIssueDateTime", "DateTimeString");
+  if (original && originalDate) invoice.original_invoice_date = isoDate(originalDate) || originalDate;
+  if (lines.length && descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem")
+    .some((line) => nestedText(line, "SpecifiedLineTradeSettlement", "InvoiceReferencedDocument", "IssuerAssignedID"))) {
+    invoice.line_invoice_references = true;
+  }
   const buyerRef = textOf(agreement, "BuyerReference");
   if (buyerRef) invoice.buyer_reference = buyerRef;
   const specification = nestedText(firstChild(root, "ExchangedDocumentContext"), "GuidelineSpecifiedDocumentContextParameter", "ID");

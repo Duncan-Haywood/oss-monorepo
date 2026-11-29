@@ -504,13 +504,18 @@ function creditReasonCodes(root) {
 }
 
 function billingReference(root) {
+  return billingReferenceWithDate(root).id;
+}
+
+/** The first BillingReference/InvoiceDocumentReference with an ID, and its IssueDate (BT-26). */
+function billingReferenceWithDate(root) {
   for (const ref of descendants(root, "BillingReference")) {
     for (const invoiceRef of descendants(ref, "InvoiceDocumentReference")) {
       const value = textOf(invoiceRef, "ID", false);
-      if (value) return value;
+      if (value) return { id: value, date: textOf(invoiceRef, "IssueDate", false) };
     }
   }
-  return "";
+  return { id: "", date: "" };
 }
 
 export function parseUblInvoice(source) {
@@ -581,6 +586,7 @@ export function parseUblInvoice(source) {
     || textOf(root, "CreditNoteTypeCode", false)
     || textOf(root, "DebitNoteTypeCode", false);
   const original = billingReference(root);
+  const originalDate = billingReferenceWithDate(root).date;
   const reasons = creditReasonCodes(root);
   const invoice = {
     invoice_number: textOf(root, "ID"),
@@ -593,6 +599,7 @@ export function parseUblInvoice(source) {
     document_type: kind.type === "invoice" && normalizeDocumentType(typeCode) === "debit_note" ? "debit_note" : kind.type,
     ...(typeCode ? { document_code: typeCode } : {}),
     ...(original ? { original_invoice: original } : {}),
+    ...(original && originalDate ? { original_invoice_date: originalDate } : {}),
     ...(reasons.length ? { credit_reason_codes: reasons } : {}),
     currency: textOf(root, "DocumentCurrencyCode"),
     supplier: party(supplier),
