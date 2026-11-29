@@ -29,6 +29,7 @@ import type {
   ReviewOutputKey,
   ReviewStatus,
 } from "@shared/management-review";
+import type { Disposition, NcrSource } from "@shared/nonconforming";
 import type { DepartureKind } from "@shared/personnel";
 import type { QualityStatus } from "@shared/quality";
 import type { MonthlyResult, ObjectiveDirection } from "@shared/quality-objectives";
@@ -839,4 +840,40 @@ export const qualityObjective = sqliteTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("quality_objective_org_idx").on(t.orgId)],
+);
+
+/** Nonconforming parts (ISO 9001 8.7): one NCR per batch of bad pieces found, with its disposition. */
+export const nonconformingReport = sqliteTable(
+  "nonconforming_report",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    foundOn: text("found_on").notNull(),
+    source: text("source").$type<NcrSource>().notNull(),
+    partNumber: text("part_number").notNull().default(""),
+    partRev: text("part_rev").notNull().default(""),
+    jobRef: text("job_ref").notNull().default(""),
+    customer: text("customer").notNull().default(""),
+    supplier: text("supplier").notNull().default(""),
+    quantity: integer("quantity").notNull(),
+    description: text("description").notNull(),
+    containment: text("containment").notNull().default(""),
+    disposition: text("disposition").$type<Disposition>(),
+    dispositionBy: text("disposition_by").notNull().default(""),
+    dispositionOn: text("disposition_on"),
+    customerApproval: text("customer_approval").notNull().default(""),
+    dispositionNotes: text("disposition_notes").notNull().default(""),
+    reinspectedOn: text("reinspected_on"),
+    reinspectedBy: text("reinspected_by").notNull().default(""),
+    closedOn: text("closed_on"),
+    correctiveActionRef: text("corrective_action_ref").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("nonconforming_report_org_ref_uq").on(t.orgId, t.ref),
+    index("nonconforming_report_org_found_idx").on(t.orgId, t.foundOn),
+  ],
 );

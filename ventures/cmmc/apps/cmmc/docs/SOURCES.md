@@ -201,6 +201,20 @@ auditor's call. A month counts as missing only once it has ended, and a month wi
 missing, never as met or missed. The example objectives (on-time delivery, returns in ppm, first article
 passed first time) are common machine-shop practice, not taken from the standard.
 
+## Nonconforming parts (`src/shared/nonconforming.ts`)
+
+No source text is quoted. The module names ISO 9001:2015 clause 8.7 ("Control of nonconforming outputs",
+the heading checked against the contents page above) as a pointer only, and 10.2 for the corrective action
+an NCR can open. The NCR's fields (where found, part and revision, job, pieces, what is wrong, containment,
+disposition, who decided and when, customer approval, re-inspection) are the app's own reading of what an
+auditor of a small shop asks to see on a nonconforming-part record, not the standard's words. The five
+disposition words (use as is, rework, repair, scrap, return to supplier) are common shop vocabulary. The
+"customer approval" prompt on use-as-is and repair is a reminder, never a rule: whether a customer must
+approve is set by the customer's purchase order and quality clauses, which the app cannot read, and the
+page says to check them. "Repeat parts" (two or more NCRs on the same part number in the window, compared
+case-insensitively) is the app's own heuristic for where a corrective action may be due. AS9100D's
+additions to 8.7 are not covered.
+
 ## Suppliers (`src/shared/suppliers.ts`)
 
 Read on 2026-11-26. ecfr.gov and acquisition.gov refused this environment that day, so the DFARS text came

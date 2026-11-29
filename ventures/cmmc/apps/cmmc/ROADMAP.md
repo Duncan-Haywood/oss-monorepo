@@ -13,6 +13,14 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Nonconforming parts (2026-11-29, nonconforming-parts-log, Level 2 + Quality): the ISO 9001 8.7 NCR log a
+  machine shop keeps as red tags or a spreadsheet, on its own NCRs tab. Where found, part/rev, job, pieces,
+  what is wrong, containment; disposition (use as is, rework, repair, scrap, return to supplier) with who and
+  when; re-inspection required to close rework and repair; closed NCRs change only by reopening. A customer
+  approval prompt (never a rule) on use-as-is and repair. "Raise a corrective action" opens CA-nnnn drafted
+  from the NCR and links it back. Repeat parts (2+ NCRs in twelve months) listed; the management review's
+  nonconformities input counts the period's NCRs. CSV export. Migration 0026. `src/shared/nonconforming.ts`,
+  `src/worker/services/nonconforming`, `src/client/views/Ncrs.tsx`; tests in all three layers.
 - Artifact hash list (2026-11-29, artifact-hash-list, every plan): 32 CFR 170.17(c)(4) asks the shop for "a
   list of the artifact names, the return value of the hashing algorithm, and the hashing algorithm" for the
   C3PAO to upload to eMASS, and 170.16(c)(4)/170.17(c)(4) keep the evidence six years from the CMMC Status
@@ -743,6 +751,9 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   import's header words against real master lists once shops send theirs; a "file changed since
   release" warning if shops replace files in place (today a new upload is a new evidence row, so the
   recorded SHA-256 already pins the released bytes)
+- Nonconforming parts, part 2 (part 1, the NCR log, done 2026-11-29): photos and inspection reports as
+  evidence files on an NCR, an NCR raised from an out-of-tolerance gauge's affected parts, a printable red
+  tag, and scrap cost per NCR for the quality objectives, if shops ask
 - ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26): AS9100D's
   aerospace additions once a source is in hand; filter the clause list to "mine" once shops with
   several owners ask

@@ -114,6 +114,7 @@ import {
   REVIEW_SHORT_MAX,
   REVIEW_TEXT_MAX,
 } from "@shared/management-review";
+import { DISPOSITIONS, NCR_SHORT_MAX, NCR_SOURCES, NCR_TEXT_MAX } from "@shared/nonconforming";
 import {
   DEPARTURE_KINDS,
   DEPARTURE_LABEL,
@@ -298,6 +299,14 @@ import {
   setActionDone,
   updateReview,
 } from "../../services/management-review";
+import {
+  createNcr,
+  deleteNcr,
+  ncrList,
+  ncrLogCsv,
+  raiseCorrectiveActionFromNcr,
+  updateNcr,
+} from "../../services/nonconforming";
 import {
   addMember,
   getOrg,
@@ -2383,6 +2392,81 @@ routes.delete("/quality-objectives/:id/results/:month", requireRole("editor"), a
 routes.delete("/quality-objectives/:id", requireRole("editor"), async (c) => {
   const t = c.var.tenant;
   await deleteObjective(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- nonconforming parts (ISO 9001 8.7) ----
+// The NCR log: what was found wrong, the disposition, the re-inspection, and a corrective action
+// raised from it in one click. A closed NCR is changed only by reopening it.
+const ncrBody = z.object({
+  foundOn: date,
+  source: z.enum(NCR_SOURCES),
+  partNumber: text(NCR_SHORT_MAX).optional(),
+  partRev: text(40).optional(),
+  jobRef: text(NCR_SHORT_MAX).optional(),
+  customer: text(NCR_SHORT_MAX).optional(),
+  supplier: text(NCR_SHORT_MAX).optional(),
+  quantity: z.number().int().gte(1).lte(10_000_000),
+  description: z.string().trim().min(1).max(NCR_TEXT_MAX),
+  containment: text(NCR_TEXT_MAX).optional(),
+  disposition: z.enum(DISPOSITIONS).nullable().optional(),
+  dispositionBy: text(NCR_SHORT_MAX).optional(),
+  dispositionOn: date.nullable().optional(),
+  customerApproval: text(NCR_SHORT_MAX).optional(),
+  dispositionNotes: text(NCR_TEXT_MAX).optional(),
+  reinspectedOn: date.nullable().optional(),
+  reinspectedBy: text(NCR_SHORT_MAX).optional(),
+  closedOn: date.nullable().optional(),
+});
+
+routes.get("/ncrs", async (c) => c.json(await ncrList(c.var.ctx, c.var.tenant.orgId)));
+routes.get("/ncrs/export.csv", async (c) => {
+  const csv = await ncrLogCsv(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="nonconforming-parts.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/ncrs", requireRole("editor"), validate("json", ncrBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createNcr(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch("/ncrs/:id", requireRole("editor"), validate("json", ncrBody.partial()), async (c) => {
+  const t = c.var.tenant;
+  return c.json(
+    await updateNcr(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+  );
+});
+routes.post(
+  "/ncrs/:id/corrective-action",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      ownerUserId: z.string().max(64).nullable().optional(),
+      dueOn: date.nullable().optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await raiseCorrectiveActionFromNcr(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.valid("json"),
+      ),
+      201,
+    );
+  },
+);
+routes.delete("/ncrs/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteNcr(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
   return c.json({ ok: true });
 });
 
