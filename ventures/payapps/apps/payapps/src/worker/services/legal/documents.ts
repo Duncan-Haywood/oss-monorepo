@@ -159,7 +159,7 @@ No system is perfectly secure. We will notify affected customers of a security i
 
 ## Your rights and choices
 
-- **Access and export:** download any application as PDF or CSV, and reports as CSV, at any time.
+- **Access and export:** download any application as PDF or CSV, and reports as CSV, at any time. A company admin can also download all of the company's records at once (a spreadsheet per table and the same data as JSON, with the attached files if chosen) from the Billing page, on every plan.
 - **Correction:** edit your name, jobs and draft applications at any time. Submitted applications are kept as sent; record a correction on the next application.
 - **Deletion:** contact us to delete your account or your company's data.
 - Depending on where you live, you may have additional rights. Contact us to exercise them.

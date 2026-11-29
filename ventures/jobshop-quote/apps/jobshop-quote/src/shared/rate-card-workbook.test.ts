@@ -63,8 +63,9 @@ const finishing: FinishingOpDto[] = [
     perPartCents: 350,
     lotChargeCents: 15_000,
     outsideService: true,
-    vendor: null,
-    supplierCode: null,
+    // A code of digits with a leading zero stays text in Excel, so it imports unchanged.
+    vendor: "Acme Plating",
+    supplierCode: "0042",
     leadDays: 7,
     active: true,
   },
@@ -164,6 +165,12 @@ describe("rate card workbook", () => {
     expect(got[3]?.[want[0]?.indexOf("Stock description") ?? -1]).toBe("1.50");
     // The formula-looking name comes back without the CSV's protective apostrophe, as typed.
     expect((await tabGrid("Machines")).map((r) => r[0])).toContain("=HYPERLINK(1)");
+    const fin = await tabGrid("Finishing");
+    expect(fin[1]?.[fin[0]?.indexOf("Supplier code") ?? -1]).toBe("0042");
+    expect(fin[1]?.[fin[0]?.indexOf("Vendor") ?? -1]).toBe("Acme Plating");
+    const sheet = rateCardWorkbookSheets(card).find((t) => t.name === "Finishing");
+    const header = sheet?.grid[0] ?? [];
+    expect(sheet?.textColumns).toContain(header.indexOf("Supplier code"));
   });
 
   it.each(["machines", "materials", "finishing-ops"] as const)(

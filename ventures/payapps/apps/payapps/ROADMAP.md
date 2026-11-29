@@ -78,6 +78,22 @@ nothing to copy. No customers yet. Paid plans are dark
   library); export `src/worker/services/export/xlsx.ts`, tests beside it. Not done: the GC's own
   Excel template filled cell by cell (Trimble Pay's is, under GC portal exports); a signature or
   notary block (the PDF has them).
+- All of a company's data in one download (2026-11-29, company-data-export, every plan, admins). "Your data" on
+  the Billing page downloads `<company>-payapps-export-<date>.zip` (`GET /api/orgs/:orgId/export`): README.txt
+  (what each file is, the units, what was left out and why), data.json (every table's rows, with the API's
+  keys), `csv/<table>.csv` (one spreadsheet per table; a cell starting = + - @ is prefixed with ' so a
+  spreadsheet never runs it) and files.csv (every attached file, the record it belongs to and whether it is
+  in the ZIP). "With attached files" (`?files=1`) adds them under `files/<table>/<id>-<name>`, up to 25 MB
+  in all (`EXPORT_FILE_BYTES_CAP`; the Worker builds the ZIP in memory), the rest marked "not included" in
+  files.csv. The tables are read from the Drizzle schema, so a new table with `org_id` is exported with no
+  change here; one without it must be named in `EXCLUDED_TABLES` (with its reason, printed in the README) or
+  `SPECIAL_TABLES` (organization, members with name and email, invitations), or
+  `test/worker/company-export.test.ts` fails. Credential columns (`tokens_enc`, `token_hash`, `state_hash`,
+  anything named token, secret or password) and storage keys are never written. Why: buyers ask whether they
+  can leave with their data before they put a year of billing into a tool, and the Privacy Policy now says
+  they can. Code: `src/worker/services/export/company-export.ts`, `src/worker/routes/org/export.ts`. Not
+  done: more than 25 MB of files in one download (a streamed ZIP, once a company has that much), an import
+  of this ZIP into another company (moving a company between accounts), if people ask.
 - Mid-job start (2026-11-25): a job already billed elsewhere (a spreadsheet, other software)
   records its last application as the opening balance: its number (the first one here is the next
   number), its period end, its line 6 (carried into line 7), optional line 5a, and work completed

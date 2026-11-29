@@ -559,6 +559,7 @@ export const MODULES: readonly ModuleData[] = [
       'Columns found by name under a title block ("Shop rate ($/hr)", "Setup (hrs)", "Price per lb", "Lot minimum", "Lead time (weeks)"); rows matched to the card by name, updating only the columns the sheet has',
       "A preview of each row as new, updated (which fields) or made active again, then one write of every row, or nothing, with each bad row named",
       "Refuses what it cannot read for certain: a bare 0.05 for a percentage, $/kg columns, a material price that does not say per lb or per piece, a setup column with no unit",
+      'Each finishing step\'s vendor and the customer\'s approval code from "Vendor" and "Supplier code" columns, carried onto the first article\'s Form 2 so nobody retypes them',
       "Cut speeds from your laser or waterjet cut chart, and removal rates and drill feeds per material, from the same kinds of sheet; metric charts converted by exact factors, each conversion shown on the row",
       'Shop settings from the same workbook, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"',
     ],
