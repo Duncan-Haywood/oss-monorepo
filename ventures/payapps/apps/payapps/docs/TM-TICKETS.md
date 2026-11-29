@@ -98,6 +98,11 @@ another company gets 404 on every route, including billing its own change order 
   lists each priced line or markup that differs from the sheet ("Labor: Journeyman electrician
   $98.50 a man-hour; the rate sheet says $95.00.", `rateSheetDifferences`), since GCs check T&M
   pricing against the subcontract's rates. A person decides which one is right.
+- Copy from another job (2026-11-29, tm-rate-sheet-copy): `GET .../tm-tickets/rate-sheet/others`
+  (editors and up) lists the sheets on the company's other jobs, closed ones included and the sample
+  job left out, most recently changed first, at most 25 (`otherTmRateSheets`). Picking one fills the
+  form with its rates and markups and a "where from" of "Copied from <job> (<its source>)"; nothing is
+  saved until the editor checks the rates against this job's subcontract and saves.
 
 ## In the weekly email (part 2, 2026-11-26)
 
@@ -187,7 +192,7 @@ per-ticket throttle).
 
 ## Not yet
 
-Copying a rate sheet from another job or a company-wide default, and a daily report's crew turned
-into a ticket (ROADMAP "Next"). For signing by link (the signer's copy and the sender's expiry
+A company-wide default sheet (copying from another job covers it for now, done 2026-11-29), and a
+daily report's crew turned into a ticket (ROADMAP "Next"). For signing by link (the signer's copy and the sender's expiry
 reminder done 2026-11-29, tm-sign-copy-and-reminder): the signed ticket's PDF attached to the
 signer's copy, if signers ask for a file (the mail port sends no attachments today).
