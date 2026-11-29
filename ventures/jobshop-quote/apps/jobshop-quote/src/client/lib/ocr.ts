@@ -5,12 +5,22 @@
 // (vite.config.ts copies them in at build time), so the drawing is never uploaded anywhere and no
 // third-party CDN is fetched. Loaded only when the inspector asks for a read: about 3.9 MB of
 // engine and 2.9 MB of model (gzipped), the model kept in the browser's IndexedDB afterwards.
-// What the words become is pure and tested: shared/fai-ocr.ts. The upright read also reads the
+// What the words become is pure and tested: shared/fai-ocr.ts. Text at other angles than the
+// quarter turns is read only when asked (`ReadScanOptions.angled`). The upright read also reads the
 // border's zone letters and numbers, one mark at a time (shared/zone-labels.ts), for the Zone column;
 // `readBorders` reads only the border, for a PDF with a text layer whose zone labels are drawn as lines.
 
 import type { ZoneGrid } from "@shared/drawing-zones";
-import { MAX_OCR_SHEETS, type OcrLine, type OcrPage, ocrScale, turnedLines } from "@shared/fai-ocr";
+import {
+  ANGLED_MIN_DIGITS,
+  ANGLED_TURNS,
+  angledFrame,
+  MAX_OCR_SHEETS,
+  type OcrLine,
+  type OcrPage,
+  ocrScale,
+  turnedLines,
+} from "@shared/fai-ocr";
 import {
   greyFromRgba,
   LABEL_CHARS,
@@ -65,13 +75,25 @@ function engine(): Promise<TesseractWorker> {
   return worker;
 }
 
-/** Called before each sheet is read, so the screen can say which one it is on. */
-export type OcrProgress = (sheet: number, sheets: number) => void;
+/**
+ * Called before each sheet is read, so the screen can say which one it is on; `angle` is set
+ * (degrees clockwise) while the optional angled reads run.
+ */
+export type OcrProgress = (sheet: number, sheets: number, angle?: number) => void;
+
+export interface ReadScanOptions {
+  /**
+   * Also read text at angles between the quarter turns (an aligned dimension along a sloped edge):
+   * ten more reads a sheet (`ANGLED_TURNS`), so off unless the inspector asks.
+   */
+  angled?: boolean;
+}
 
 /** Reads the drawing at `url` (the app's own download route), up to MAX_OCR_SHEETS sheets. */
 export async function readScan(
   url: string,
   progress?: OcrProgress,
+  options: ReadScanOptions = {},
 ): Promise<{ pages: OcrPage[]; sheets: number }> {
   const doc = await openDoc(url);
   const w = await engine();
@@ -89,8 +111,88 @@ export async function readScan(
     pages.push(upright);
     if (up.lines.length > 0) pages.push(up);
     if (down.lines.length > 0) pages.push(down);
+    if (options.angled) {
+      const kept = [upright, up, down];
+      await readAngled(
+        w,
+        page,
+        i,
+        (a) => progress?.(i + 1, n, a),
+        (read) => {
+          const more = turnedLines(kept, read, ANGLED_MIN_DIGITS);
+          if (more.lines.length === 0) return;
+          kept.push(more);
+          pages.push(more);
+        },
+      );
+    }
   }
   return { pages, sheets: doc.numPages };
+}
+
+/**
+ * The sheet read at each of ANGLED_TURNS: drawn upright once by pdf.js, then turned onto a canvas
+ * big enough for the whole sheet (pdf.js turns pages only by quarter turns) and read. Each read's
+ * pixels map back through the turn to the upright picture and on to the page's user space, so its
+ * balloons land where the text is. `onRead` filters and keeps each read before the next is made.
+ */
+async function readAngled(
+  w: TesseractWorker,
+  page: PdfPage,
+  index: number,
+  progress: (angle: number) => void,
+  onRead: (read: OcrPage) => void,
+): Promise<void> {
+  const base = page.getViewport({ scale: 1, rotation: page.rotate });
+  const { scale } = angledFrame(base.width, base.height, 0);
+  const viewport = page.getViewport({ scale, rotation: page.rotate });
+  const upright = document.createElement("canvas");
+  upright.width = Math.floor(viewport.width);
+  upright.height = Math.floor(viewport.height);
+  const turned = document.createElement("canvas");
+  try {
+    await page.render({ canvas: upright, viewport }).promise;
+    await w.setParameters({ user_defined_dpi: String(Math.round(scale * 72)) });
+    for (const angle of ANGLED_TURNS) {
+      progress(angle);
+      const frame = angledFrame(base.width, base.height, angle);
+      turned.width = frame.width;
+      turned.height = frame.height;
+      const ctx = turned.getContext("2d");
+      if (!ctx) return;
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, frame.width, frame.height);
+      ctx.translate(frame.width / 2, frame.height / 2);
+      ctx.rotate((angle * Math.PI) / 180); // clockwise on a canvas, y down
+      ctx.drawImage(upright, -frame.uprightWidth / 2, -frame.uprightHeight / 2);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const r = await w.recognize(turned, {}, { blocks: true, text: false });
+      const toPdf = (x: number, y: number) =>
+        viewport.convertToPdfPoint(...frame.back(x, y)) as [number, number];
+      onRead({ page: index, lines: linesOf(r.data.blocks), toPdf });
+    }
+  } finally {
+    upright.width = 0;
+    upright.height = 0;
+    turned.width = 0;
+    turned.height = 0;
+  }
+}
+
+/** Tesseract's blocks as this module's lines of words. */
+function linesOf(blocks: unknown): OcrLine[] {
+  const lines: OcrLine[] = [];
+  for (const b of (blocks ?? []) as TesseractBlock[])
+    for (const p of b.paragraphs)
+      for (const l of p.lines)
+        lines.push({
+          words: l.words.map((wd) => ({
+            text: wd.text,
+            ...wd.bbox,
+            ...(wd.confidence === undefined ? {} : { confidence: wd.confidence }),
+          })),
+        });
+  return lines;
 }
 
 /** One sheet's border as read for `readBorders`: its grid, or null when no zone labels read. */
@@ -147,17 +249,7 @@ async function readSheet(
   const { canvas, viewport } = await render(page, rotation);
   await w.setParameters({ user_defined_dpi: String(Math.round(viewport.scale * 72)) });
   const r = await w.recognize(canvas, {}, { blocks: true, text: false });
-  const lines: OcrLine[] = [];
-  for (const b of (r.data.blocks ?? []) as unknown as TesseractBlock[])
-    for (const p of b.paragraphs)
-      for (const l of p.lines)
-        lines.push({
-          words: l.words.map((wd) => ({
-            text: wd.text,
-            ...wd.bbox,
-            ...(wd.confidence === undefined ? {} : { confidence: wd.confidence }),
-          })),
-        });
+  const lines = linesOf(r.data.blocks);
   // Canvas pixels are the viewport's, so pdf.js maps them back to the page's user space, the
   // space the balloons are drawn in, whatever the rotation the sheet was read at.
   const toPdf = (x: number, y: number) => viewport.convertToPdfPoint(x, y) as [number, number];

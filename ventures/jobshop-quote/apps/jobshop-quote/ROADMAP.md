@@ -1387,7 +1387,12 @@ checks the pair. No customers yet.
     the upright read and the second pass's kept lines so a vertical dimension is drafted once, done
     2026-11-29 (fai-ocr-down: the scan with its height turned to run down drafts "2.200 ±.005"
     spotted at the text's top; the original scan's third pass adds nothing). Next there, if shops
-    send scans: text at an angle other than a quarter turn; datum letters joined to
+    send scans: text at an angle other than a quarter turn read on request, done 2026-11-29
+    (fai-ocr-angled: an "Also read text at an angle" box adds ten reads a sheet turned 15° to 75°
+    each way on a canvas the whole sheet fits, kept only where no earlier read had the text and
+    with two digits or more; the 45° fixture's "2.200 ±.005" drafted once, spotted at its start,
+    and the plain scan gains no row; off by default since it more than quadruples the read);
+    datum letters joined to
     the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
     on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
     the real scan's "POSITION Ø.010 A B C" now drafted whole); the scan's zoned border read, each

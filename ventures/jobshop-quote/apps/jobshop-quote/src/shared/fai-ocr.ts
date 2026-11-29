@@ -20,6 +20,9 @@
 //   - Text running up the sheet (a vertical dimension) is read by a second pass on the sheet
 //     turned a quarter clockwise, and text running down it by a third turned a quarter the other
 //     way; only their lines over no word an earlier read had are kept (`turnedLines`).
+//   - Text at another angle (an aligned dimension along a sloped edge, as ISO drawings print them)
+//     is read only when the inspector asks: ten more reads of the sheet turned in 15° steps each
+//     way (`ANGLED_TURNS`, drawn by `angledFrame`), filtered the same way.
 // Pure: the engine and the page's pixel-to-PDF transform are inputs, so tests use fakes.
 
 import { type ZoneGrid, zoneWithin } from "./drawing-zones";
@@ -346,11 +349,20 @@ const round = (n: number) => Math.round(n * 100) / 100;
 /** A turned read's line must average at least this confidence to be kept (its noise does not). */
 export const TURNED_MIN_CONFIDENCE = 70;
 
-/** A word's box on the sheet in PDF points (any corner order the page's transform gives). */
+/**
+ * A word's box on the sheet in PDF points: the box round all four of its corners, since on a read
+ * turned by an angle that is not a quarter turn the word's box is a slanted rectangle on the sheet.
+ */
 function pdfBox(page: OcrPage, w: OcrWord): Box {
-  const a = page.toPdf(w.x0, w.y0);
-  const b = page.toPdf(w.x1, w.y1);
-  return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+  const pts = [
+    page.toPdf(w.x0, w.y0),
+    page.toPdf(w.x1, w.y0),
+    page.toPdf(w.x1, w.y1),
+    page.toPdf(w.x0, w.y1),
+  ];
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
 type Box = [number, number, number, number];
@@ -384,8 +396,16 @@ export const TURNED_COVERED = 0.5;
  * other way up) is read by a third pass turned a quarter anticlockwise and filtered the same way;
  * `earlier` then holds the upright read and what the clockwise pass kept, so a vertical dimension
  * both passes read (the anticlockwise one upside down, which is mostly noise) is kept once.
+ * The optional angled reads (`ANGLED_TURNS`) are filtered the same way, each against every read
+ * kept before it, so text two neighbouring angles both read is kept from the first, and with
+ * `minDigits` at ANGLED_MIN_DIGITS: ten reads of upright text at a slant turn up the odd sure lone
+ * digit (a "2" at 74 on the bracket scan), and no dimension worth a row has fewer than two.
  */
-export function turnedLines(earlier: OcrPage | readonly OcrPage[], turned: OcrPage): OcrPage {
+export function turnedLines(
+  earlier: OcrPage | readonly OcrPage[],
+  turned: OcrPage,
+  minDigits = 1,
+): OcrPage {
   const known: readonly OcrPage[] = Array.isArray(earlier) ? earlier : [earlier as OcrPage];
   const taken = known.flatMap((p) =>
     p.lines
@@ -395,7 +415,8 @@ export function turnedLines(earlier: OcrPage | readonly OcrPage[], turned: OcrPa
   );
   const lines = turned.lines.filter((l) => {
     const ws = l.words.filter((w) => w.text.trim());
-    if (ws.length === 0 || !ws.some((w) => /\d/.test(w.text))) return false;
+    if (ws.length === 0) return false;
+    if (ws.reduce((n, w) => n + (w.text.match(/\d/g)?.length ?? 0), 0) < minDigits) return false;
     const mean = ws.reduce((n, w) => n + (w.confidence ?? 100), 0) / ws.length;
     if (mean < TURNED_MIN_CONFIDENCE) return false;
     return !ws.some((w) => {
@@ -416,4 +437,68 @@ export function ocrScale(widthPt: number, heightPt: number, maxPixels = 16_000_0
   const want = 300 / 72;
   const fit = Math.sqrt(maxPixels / Math.max(1, widthPt * heightPt));
   return Math.max(0.5, Math.min(want, fit));
+}
+
+/**
+ * The turns, in degrees clockwise, of the optional angled reads: text within about 8° of a read's
+ * angle is read (measured on the 45° fixture: read at 38° to 55°, not at 30°, 35° or 60°), so 15°
+ * steps each way cover text at any slope between the quarter turns. Positive turns read text
+ * rising to the right; negative, text falling to the right.
+ */
+export const ANGLED_TURNS: readonly number[] = [45, 30, 60, 15, 75, -45, -30, -60, -15, -75];
+
+/** Digits a line of an angled read must have to be kept (`turnedLines`' `minDigits`). */
+export const ANGLED_MIN_DIGITS = 2;
+
+/** A canvas a sheet is drawn on turned by an angle, and the way back to the upright sheet. */
+export interface AngledFrame {
+  /** Pixels a point, for the upright sheet and the turned canvas alike. */
+  scale: number;
+  /** The upright sheet's size in pixels at `scale`. */
+  uprightWidth: number;
+  uprightHeight: number;
+  /** The turned canvas's size in pixels: the whole sheet fits on it, corners and all. */
+  width: number;
+  height: number;
+  /** A pixel on the turned canvas to the same spot on the upright sheet's pixels. */
+  back: (x: number, y: number) => [number, number];
+}
+
+/**
+ * The frame for reading a sheet of `widthPt` x `heightPt` points turned `degrees` clockwise about
+ * its middle. The canvas is the turned sheet's bounding box, so no corner is cut off (pdf.js turns
+ * a page only by quarter turns, and Tesseract's own turn keeps the canvas size and crops). The
+ * scale is the one every turn in `turns` fits at inside `maxPixels`, so the upright picture is
+ * drawn once for all the angled reads of a sheet.
+ */
+export function angledFrame(
+  widthPt: number,
+  heightPt: number,
+  degrees: number,
+  turns: readonly number[] = ANGLED_TURNS,
+  maxPixels = 16_000_000,
+): AngledFrame {
+  const box = (deg: number) => {
+    const t = (deg * Math.PI) / 180;
+    const c = Math.abs(Math.cos(t));
+    const s = Math.abs(Math.sin(t));
+    return [widthPt * c + heightPt * s, widthPt * s + heightPt * c] as const;
+  };
+  const scale = Math.min(...[degrees, ...turns].map((d) => ocrScale(...box(d), maxPixels)));
+  const [bw, bh] = box(degrees);
+  const uprightWidth = Math.floor(widthPt * scale);
+  const uprightHeight = Math.floor(heightPt * scale);
+  const width = Math.ceil(bw * scale);
+  const height = Math.ceil(bh * scale);
+  const t = (degrees * Math.PI) / 180;
+  const cos = Math.cos(t);
+  const sin = Math.sin(t);
+  // Turning clockwise by t (y down) takes an offset (dx, dy) from the middle to
+  // (dx cos t - dy sin t, dx sin t + dy cos t); back is the inverse.
+  const back = (x: number, y: number): [number, number] => {
+    const ex = x - width / 2;
+    const ey = y - height / 2;
+    return [uprightWidth / 2 + ex * cos + ey * sin, uprightHeight / 2 - ex * sin + ey * cos];
+  };
+  return { scale, uprightWidth, uprightHeight, width, height, back };
 }
