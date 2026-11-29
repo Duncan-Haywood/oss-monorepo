@@ -525,6 +525,23 @@ what the books expect, roughly a few days of payouts still held. The
 statement is not saved, and the check is a comparison of two sets of your
 own records, not tax or accounting advice.
 
+### Zelle money with no sale behind it (added 2026-11-29)
+
+Zelle moves money bank to bank, so no sales report ever exists for a
+Zelle sale, and Zelle's FAQ says it sends no Form 1099-K either. The sale is
+in the books only if you typed it in. So the deposit check now sets each
+month's Zelle deposits against the sales you typed in as made off the
+marketplaces. An invented September: three Zelle deposits of $45 (a
+dresser), $60 (a roommate's share of the bills) and $25 (a lamp), and only
+the dresser typed in. The check says $130 came in by Zelle against $45 of
+sales, so up to $85 may be missing. Untick the roommate, who was not a
+buyer, and $25 is left: the lamp. Type it in, with the lamp's cost, and
+nothing is left. Typed-in sales above the Zelle total are never flagged,
+because they include cash sales too. Every deposit that names no platform is
+listed with a tick box now, not only the matched ones. The figures above are
+run through the app's own check by a test on the
+[Zelle taxes page](https://marisstella.app/seller-books/zelle-taxes).
+
 ## Your own Shopify store, in the same books (added 2026-11-26)
 
 Plenty of resellers run a Shopify store beside the marketplaces, for repeat
