@@ -245,7 +245,9 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * result is a sketch to correct, not a takeoff: curves are not read, and a
  * wall broken by a door or window comes in whole, with the opening on it, only
  * where the gap has a swing arc or a glazing line drawn in it
- * (`bridgeDoorGaps`); `openings` lists those, by index into `walls`. `lines` counts the face lines read and
+ * (`bridgeDoorGaps`), or, unless `opts.cased` is false, with nothing drawn in
+ * it, as a cased opening (`cased: true`, framed like a door, for the user to
+ * confirm); `openings` lists those, by index into `walls`. `lines` counts the face lines read and
  * `filled` those that came from fills. A pair whose faces are drawn along
  * less than 30% of its length on either side is turned down (`faceCover`)
  * while pairing, so its lines stay free to pair with the right partner, and
@@ -254,9 +256,10 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
- * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
+ * @param {{ cased?: boolean }} [opts] `cased: false` leaves empty gaps as two walls
+ * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], openings: { wall: number, kind: "door" | "window", offset: number, width: number, cased?: true }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
  */
-export function findWalls(page, trace, box) {
+export function findWalls(page, trace, box, opts = {}) {
   if (!page || !trace) return { ok: false, error: "Open a plan PDF first." };
   const [W, H] = displaySize(page);
   if (!(W > 0) || !(H > 0)) return { ok: false, error: "That page has no size." };
@@ -298,16 +301,16 @@ export function findWalls(page, trace, box) {
   const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
   joinEnds(walls);
-  const bridged = bridgeDoorGaps(walls, marks, r.thickness);
+  const bridged = bridgeDoorGaps(walls, marks, r.thickness, { cased: opts.cased !== false });
   const q = (v) => Math.round(v * 16) / 16;
-  /** @type {{ wall: number, kind: "door" | "window", offset: number, width: number }[]} */
+  /** @type {{ wall: number, kind: "door" | "window", offset: number, width: number, cased?: true }[]} */
   const openings = [];
   /** @type {{ a: Pt, b: Pt, thickness: number }[]} */
   const out = [];
   for (const w of bridged) {
     const o = { a: { x: q(w.a.x), y: q(w.a.y) }, b: { x: q(w.b.x), y: q(w.b.y) }, thickness: w.thickness };
     if (Math.hypot(o.b.x - o.a.x, o.b.y - o.a.y) < 24) continue;
-    for (const op of w.openings) openings.push({ wall: out.length, kind: op.kind, offset: q(op.offset), width: q(op.width) });
+    for (const op of w.openings) openings.push({ wall: out.length, kind: op.kind, offset: q(op.offset), width: q(op.width), ...(op.cased ? { cased: /** @type {true} */ (true) } : {}) });
     out.push(o);
   }
   return { ok: true, walls: out, openings, lines: lines.length, filled, thickness: r.thickness, thin };
@@ -326,16 +329,23 @@ export const GAP_MIN = 18, GAP_MAX = 144; // inches: a closet door to a 12 ft sl
  * glass or sill of a window drawn with its faces broken) makes it a window.
  * Other marks strictly inside the gap and the wall band (a sliding or pocket
  * door's leaves at an angle, a bifold) make it a door. A gap with nothing in
- * it (a cased opening, or two separate walls that happen to line up) is left
- * as two walls, and so is one that another found wall ends in or crosses (a
- * hall meeting the wall). Walls are "in line" when within half a degree and
+ * it is most often a cased opening (a doorway with no door, a garage door
+ * drawn open, a pass-through), framed exactly like a door: a header over it,
+ * kings and jacks each side, the top plate running across. So with
+ * `opts.cased` (the default) it is joined too, as a door marked `cased: true`
+ * for the user to confirm, since two separate walls that happen to line up
+ * look the same on the sheet; with `cased: false` it stays two walls. A gap
+ * that another found wall ends in or crosses (a hall meeting the wall) is
+ * always left as two walls. Walls are "in line" when within half a degree and
  * an inch of each other's centre line. `GAP_MIN` to `GAP_MAX` wide.
  * @param {{ a: Pt, b: Pt, thickness: number }[]} walls
  * @param {{ a: Pt, b: Pt, curve: boolean }[]} marks every piece drawn in the box
  * @param {number} thickness the found walls' mean thickness
- * @returns {{ a: Pt, b: Pt, thickness: number, openings: { kind: "door" | "window", offset: number, width: number }[] }[]}
+ * @param {{ cased?: boolean }} [opts] `cased: false` leaves empty gaps as two walls
+ * @returns {{ a: Pt, b: Pt, thickness: number, openings: { kind: "door" | "window", offset: number, width: number, cased?: true }[] }[]}
  */
-export function bridgeDoorGaps(walls, marks, thickness) {
+export function bridgeDoorGaps(walls, marks, thickness, opts = {}) {
+  const cased = opts.cased !== false;
   const half = thickness / 2 + 1;
   /** @type {{ dx: number, dy: number, off: number, items: { i: number, t0: number, t1: number, p0: Pt, p1: Pt }[] }[]} */
   const groups = [];
@@ -350,13 +360,13 @@ export function bridgeDoorGaps(walls, marks, thickness) {
     const ta = w.a.x * dx + w.a.y * dy, tb = w.b.x * dx + w.b.y * dy;
     g.items.push(ta <= tb ? { i, t0: ta, t1: tb, p0: w.a, p1: w.b } : { i, t0: tb, t1: ta, p0: w.b, p1: w.a });
   });
-  const result = walls.map((w) => ({ ...w, openings: /** @type {{ kind: "door" | "window", offset: number, width: number }[]} */ ([]) }));
+  const result = walls.map((w) => ({ ...w, openings: /** @type {{ kind: "door" | "window", offset: number, width: number, cased?: true }[]} */ ([]) }));
   const gone = new Set();
   for (const g of groups) {
     if (g.items.length < 2) continue;
     g.items.sort((p, q) => p.t0 - q.t0);
     const along = (p) => p.x * g.dx + p.y * g.dy, across = (p) => -p.x * g.dy + p.y * g.dx - g.off;
-    /** What is drawn in the gap from `e` to `s` along this line: "door", "window" or null. */
+    /** What is drawn in the gap from `e` to `s` along this line: "door", "window", "cased" (nothing) or null (a hall: leave it). */
     const gapKind = (e, s) => {
       const inBand = (p, lo, hi) => { const t = along(p); return t > lo && t < hi && Math.abs(across(p)) <= half; };
       // another found wall ending in or crossing the gap: a hall or a tee, not an opening
@@ -378,7 +388,7 @@ export function bridgeDoorGaps(walls, marks, thickness) {
         const mid = { x: (m.a.x + m.b.x) / 2, y: (m.a.y + m.b.y) / 2 };
         if ([m.a, m.b, mid].some((p) => inBand(p, e + 1, s - 1))) other = true;
       }
-      return other ? "door" : null;
+      return other ? "door" : cased ? "cased" : null;
     };
     let cur = null;
     for (const it of g.items) {
@@ -391,7 +401,7 @@ export function bridgeDoorGaps(walls, marks, thickness) {
           // the host now runs p0 -> the new piece's far end; flip its openings if it ran the other way
           if (host.a !== cur.p0) host.openings = host.openings.map((o) => ({ ...o, offset: L0 - o.offset - o.width }));
           const start = cur.t0;
-          host.openings.push({ kind, offset: cur.t1 - start, width: gap });
+          host.openings.push(kind === "cased" ? { kind: "door", offset: cur.t1 - start, width: gap, cased: true } : { kind, offset: cur.t1 - start, width: gap });
           const next = result[it.i], L1 = Math.hypot(next.b.x - next.a.x, next.b.y - next.a.y), flip = next.a !== it.p0;
           for (const o of next.openings) host.openings.push({ ...o, offset: (flip ? L1 - o.offset - o.width : o.offset) + it.t0 - start });
           host.a = cur.p0; host.b = it.p1;
