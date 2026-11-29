@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtJ3seZiWFEmg4qGDzh",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T06:07:04Z",
+  "ended": "2026-11-29T06:17:29Z",
+  "wall_minutes": 10.78,
+  "tokens_in": 9293172,
+  "tokens_out": 42454,
+  "cost_usd": 3.8938,
+  "tool_calls": 86,
+  "task": "jobshop-site front-door guide: how to quote plasma cutting [how-to-quote-plasma-cutting]",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20325",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets recommended payapps #25 (more state bond claims), but the states left need hosts that refuse the cloud session (CT, NH, WV, WI, IL, NM, HI time out or 403; GA, TN, MS, AR codes are only on Lexis), and IN/VT were claimed by another run 23 s before mine. The 'free and not gated' label doesn't account for the host probe, so a run spends ~10 min finding that out."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--claim takes an item number, not a flag; claiming a new growth-path slug is `--slug X --note Y` with no --claim. The usage error only lists the arguments."
+    },
+    {
+      "file": "portfolio/usage/site-visits.json",
+      "issue": "Daily readings stop at 2026-11-19, so there's no traffic signal for choosing between front-door pages."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "the recommended payapps item #25 was blocked by unreachable statute hosts and a fresh parallel claim, and every other Next item on bets #1-#6 waits on demand, a source or an owner step",
+      "did": "opened a new growth-path item on bet #2 (a plasma quoting guide, a process the existing guides don't cover), following the waterjet guide's engine-checked pattern",
+      "result": "guide shipped; both priced variants agree with the costing engine to the cent"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (update: quoting plasma work)"
+  ],
+  "goal": "bet #2 traffic: an SEO guide for CNC plasma shops linking into Job Shop Quote sign-up",
+  "notes": "Security queue empty (security_next exit 3); IDEAS.md and requests empty. Local checks: jobshop-site typecheck + test (13 files/190 tests unit, 2/13 worker) pass; jobshop-quote typecheck + test:unit (86 files/968 tests) pass; run_venture_tests.py jobshop-quote exit 0; risk_review.py: nothing blocked, no checks triggered. venture-preflight run in background, result appended below if it finishes before merge.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d9f8689f-eb98-5095-94e5-e0eb5dc772ee",
+    "transcripts": 1,
+    "first": "2026-11-29T06:07:04Z",
+    "last": "2026-11-29T06:17:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 156,
+        "output": 42454,
+        "thinking": 7446,
+        "cache_read": 9141026,
+        "cache_write_5m": 0,
+        "cache_write_1h": 151990,
+        "api_equivalent_usd": 3.8938,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 156,
+      "output": 42454,
+      "thinking": 7446,
+      "cache_read": 9141026,
+      "cache_write_5m": 0,
+      "cache_write_1h": 151990,
+      "api_equivalent_usd": 3.8938,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 86,
+    "tools": {
+      "Bash": 82,
+      "Write": 1,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.78,
+      "active_minutes": 10.78,
+      "model_minutes": 7.48,
+      "tool_minutes": 3.29,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "an estimator-writer drafting a costed plasma guide with a checked worked example and engine test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 128.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
