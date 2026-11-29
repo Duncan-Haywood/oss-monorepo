@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 3,
   "outcome": "success",
@@ -35,6 +35,10 @@
     {
       "what": "Two Bash calls refused by the harness's removal safety check: one heredoc that wrote a test containing rmSync (the cleanup call every site test uses), and a following python heredoc with no removal at all",
       "fix": "wrote the test and the patch script with the Write tool instead"
+    },
+    {
+      "what": "seller-books-site CI failed on biome format/import order of the new test; venture-preflight and node --test do not run the venture's biome lint",
+      "fix": "npx -y -p @biomejs/biome@2.6.8 biome check --write apps/seller-books-site/"
     }
   ],
   "integrity_issues": [],
@@ -46,6 +50,10 @@
     {
       "file": "CLAUDE.md",
       "issue": "no hint that a Bash heredoc writing JS with rmSync trips the removal safety check; use the Write tool for test files"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "venture-preflight reports 'clean' without running the venture's own lint (biome), so a lint failure first shows in CI; the preflight could run `biome ci` for ventures with a biome.json"
     }
   ],
   "deviations": [
