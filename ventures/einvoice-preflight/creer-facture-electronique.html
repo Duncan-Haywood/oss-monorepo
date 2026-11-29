@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer une facture électronique gratuite : Factur-X, UBL, CII</title>
+  <meta name="description" content="Créez gratuitement une facture Factur-X, CII ou UBL conforme aux règles BR-FR : SIREN, cadre de facturation, mentions PMD/PMT/AAB. Sans compte ni envoi.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://example.invalid/einvoice-preflight/creer-facture-electronique.html">
+  <link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/creer-facture-electronique.html">
+  <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/xrechnung-erstellen.html">
+  <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/create.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Créer une facture électronique gratuite">
+  <meta property="og:description" content="Factur-X (PDF/A-3), CII ou UBL à partir d'un formulaire, contrôlé avant le téléchargement. Sans compte, sans envoi.">
+  <meta property="og:url" content="https://example.invalid/einvoice-preflight/creer-facture-electronique.html">
+  <meta property="og:locale" content="fr_FR">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Créer une facture électronique","inLanguage":"fr","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in a web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"featureList":"Factur-X (PDF/A-3, CII intégré), CII et UBL, factures et avoirs, plusieurs taux de TVA, autoliquidation BTP, livraison intracommunautaire, franchise en base (art. 293 B du CGI), SIREN, cadre de facturation, mentions PMD, PMT et AAB, contrôle avant le téléchargement, uniquement dans le navigateur"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment créer une facture électronique gratuitement ?", "acceptedAnswer": {"@type": "Answer", "text": "Remplissez le formulaire de cette page, choisissez Factur-X (PDF), CII ou UBL et cliquez sur « Créer la facture électronique ». Les totaux et le récapitulatif de TVA sont calculés, et le fichier est contrôlé avant le téléchargement. Tout se passe dans votre navigateur : il n'y a pas de compte et rien n'est envoyé."}}, {"@type": "Question", "name": "Factur-X, UBL ou CII : quel format choisir ?", "acceptedAnswer": {"@type": "Answer", "text": "Les trois formats du socle de la réforme sont acceptés. Factur-X est un PDF lisible qui contient le fichier CII en pièce jointe : votre client voit une facture ordinaire et sa plateforme lit les données. UBL et CII sont des fichiers XML seuls, utiles quand votre plateforme ou votre logiciel les demande. Le contenu est le même dans les trois."}}, {"@type": "Question", "name": "Quelles mentions une facture électronique doit-elle porter ?", "acceptedAnswer": {"@type": "Answer", "text": "Les mentions habituelles (numéro, dates, parties, lignes, taux et montants de TVA), plus ce que les règles BR-FR demandent : le SIREN du vendeur (BT-30), le cadre de facturation (BT-23, par exemple S1 pour des services ou B1 pour des biens), les trois mentions codées PMD, PMT et AAB (pénalités de retard, indemnité de 40 euros, escompte), et les adresses électroniques du vendeur et du client. Depuis le 1er septembre 2026 s'ajoutent le SIREN du client, la catégorie de l'opération, l'option pour la TVA sur les débits et l'adresse de livraison si elle diffère."}}, {"@type": "Question", "name": "À partir de quand dois-je émettre des factures électroniques ?", "acceptedAnswer": {"@type": "Answer", "text": "Toutes les entreprises établies en France doivent pouvoir recevoir des factures électroniques depuis le 1er septembre 2026, date à laquelle les grandes entreprises et les ETI doivent aussi les émettre. Les PME et les micro-entreprises doivent les émettre à partir du 1er septembre 2027. Vérifiez votre catégorie auprès de votre expert-comptable ou de la DGFiP."}}, {"@type": "Question", "name": "Comment envoyer la facture créée ?", "acceptedAnswer": {"@type": "Answer", "text": "Dans la réforme, les factures entre entreprises passent par une plateforme agréée choisie par chaque entreprise : vous déposez le fichier sur la vôtre, qui l'achemine vers celle de votre client. Cet outil crée et contrôle le fichier ; il ne l'envoie pas et ne remplace pas la plateforme, qui accepte ou rejette la facture."}}]}</script>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #15202b; background: #eef2f6; }
+    body { max-width: 1080px; margin: 0 auto; padding: 32px 18px 64px; }
+    h1 { font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.02; letter-spacing: -.03em; margin: 0 0 12px; }
+    p { line-height: 1.5; }
+    a { color: #0b5f8a; overflow-wrap: anywhere; }
+    .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: #0b5f8a; margin: 0 0 6px; }
+    .lede { font-size: 1.05rem; max-width: 70ch; color: #3d4f5f; }
+    section { background: #fff; border: 1px solid #d3dbe4; border-radius: 14px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 24px #15202b10; }
+    h2 { margin-top: 0; font-size: 1.15rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    label { display: block; font-size: .82rem; font-weight: 600; color: #3d4f5f; }
+    input, select, textarea { width: 100%; box-sizing: border-box; margin-top: 3px; font: inherit; font-size: .95rem; padding: 8px; border: 1px solid #9aabbb; border-radius: 6px; background: #fff; }
+    .lines { width: 100%; border-collapse: collapse; }
+    .lines-scroll, .table-wrap { overflow-x: auto; max-width: 100%; }
+    .lines td { padding: 3px; vertical-align: top; }
+    .lines th { font-size: .75rem; text-align: left; color: #52606d; }
+    .lines .hr, #lines td:nth-child(8), #lines td:nth-child(9), #adjustments td:nth-child(7) { display: none; }
+    table.data { width: 100%; border-collapse: collapse; font-size: .92rem; margin: .6rem 0; }
+    table.data th, table.data td { text-align: left; padding: 7px 9px; border-bottom: 1px solid #d3dbe4; vertical-align: top; }
+    table.data th { font-size: .78rem; color: #3d4f5f; }
+    button { background: #0b5f8a; color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+    button.secondary { background: #e8eef4; color: #15202b; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: end; }
+    .actions label { min-width: 16rem; flex: 1 1 16rem; }
+    .totals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .metric { min-width: 7rem; background: #eef3f7; border-radius: 8px; padding: .6rem; }
+    .metric strong, .metric span { display: block; }
+    .metric span { color: #52606d; font-size: .8rem; }
+    .err { color: #a61b1b; } .warn { color: #8a5a00; } .ok { color: #116329; font-weight: 700; }
+    .muted, .fine { font-size: .88rem; color: #3d4f5f; }
+    ul.msgs { padding-left: 1.1rem; margin: .4rem 0; }
+    pre { background: #0f1b26; color: #d7e3ee; padding: 12px; border-radius: 8px; overflow: auto; max-height: 360px; font-size: 12px; }
+    .cta { display: inline-block; background: #0b5f8a; color: #fff; padding: .6rem 1rem; border-radius: 10px; text-decoration: none; font-weight: 600; margin: .2rem .4rem .2rem 0; }
+    .cta.alt { background: #fff; color: #0b5f8a; border: 1px solid #0b5f8a; }
+    footer { margin-top: 28px; font-size: .84rem; color: #3d4f5f; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="verifier-facture-electronique.html">Vérifier une facture électronique</a> · <a href="xrechnung-erstellen.html" hreflang="de" lang="de">Deutsch</a> · <a href="create.html" hreflang="en" lang="en">English</a></p>
+  <h1>Créer une facture électronique, gratuitement et sans compte</h1>
+  <p class="lede">Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; les PME et les micro-entreprises doivent les émettre à partir du 1er septembre 2027. Remplissez le formulaire et téléchargez une facture Factur-X (un PDF lisible avec le fichier CII intégré), ou le fichier CII ou UBL seul. Le SIREN, le cadre de facturation et les mentions codées que demandent les règles BR-FR sont écrits pour vous, les totaux et la TVA sont calculés, et le fichier est contrôlé avant le téléchargement. <strong>Rien n'est envoyé</strong> : tout se passe dans votre navigateur.</p>
+  <p><a class="cta" href="#formulaire">Aller au formulaire</a> <a class="cta alt" href="#mesure">Mesuré : six factures, les règles officielles</a></p>
+
+  <section id="formulaire">
+    <h2>Facture</h2>
+    <div class="actions" style="margin:0 0 14px">
+      <label>Commencer par un exemple <select id="exampleCase">
+        <option value="services">Prestation de services à 20 %, TVA sur les débits</option>
+        <option value="biens">Vente de biens à 20 % et 5,5 %, avec une remise</option>
+        <option value="micro">Micro-entrepreneur en franchise en base (art. 293 B du CGI)</option>
+        <option value="btp">Sous-traitance BTP en autoliquidation (art. 283, 2 nonies du CGI)</option>
+        <option value="ue">Livraison intracommunautaire vers l'Allemagne</option>
+        <option value="avoir">Avoir sur une facture déjà émise</option>
+      </select></label>
+      <button type="button" class="secondary" id="example">Charger l'exemple</button>
+    </div>
+    <div class="grid">
+      <label>Format <select id="format"><option value="facturx">Factur-X (PDF/A-3, CII intégré)</option><option value="cii">CII seul (XML UN/CEFACT)</option><option value="ubl">UBL seul (XML UBL 2.1)</option></select></label>
+      <label>Règles <select id="profile"><option value="france">France, réforme 2026 (EN 16931 et BR-FR)</option><option value="en16931">EN 16931 seule (client hors de France)</option></select></label>
+      <label>Type <select id="document_type"><option value="invoice">Facture</option><option value="credit_note">Avoir</option></select></label>
+      <label>Numéro de facture <input id="number" value="F-2026-001"></label>
+      <label>Date de facture <input id="issue_date" type="date"></label>
+      <label>Date d'échéance <input id="due_date" type="date"></label>
+      <label>Date de livraison ou d'exécution <input id="delivery_date" type="date"></label>
+      <label>Période du <input id="period_start" type="date"></label>
+      <label>Période au <input id="period_end" type="date"></label>
+      <label>Devise <input id="currency" value="EUR" maxlength="3"></label>
+      <label>Référence acheteur (si le client en donne une) <input id="buyer_reference"></label>
+      <label>Bon de commande du client <input id="order_reference"></label>
+      <label>Facture d'origine (pour un avoir) <input id="original_invoice"></label>
+      <label>Date de la facture d'origine <input id="original_invoice_date" type="date"></label>
+      <label>Pays de livraison (ISO ; pour K, le pays du client) <input id="delivery_country" maxlength="2"></label>
+      <label>Acompte déjà versé <input id="prepaid" type="number" step="0.01" min="0" value="0"></label>
+      <label>Conditions de paiement <input id="terms" value="Paiement à 30 jours"></label>
+    </div>
+  </section>
+
+  <section id="frSection">
+    <h2>Mentions de la réforme</h2>
+    <p class="muted">Les règles BR-FR que les plateformes agréées appliquent demandent le cadre de facturation (BT-23) et les trois mentions codées PMD, PMT et AAB. Les textes ci-dessous sont des modèles ; adaptez-les à vos conditions générales.</p>
+    <div class="grid">
+      <label>Cadre de facturation (BT-23) <select id="billing_mode"><option value="S1">S1 – prestation de services</option><option value="B1">B1 – livraison de biens</option><option value="M1">M1 – biens et services</option><option value="S2">S2 – services, déjà payée</option><option value="B2">B2 – biens, déjà payée</option><option value="M2">M2 – mixte, déjà payée</option><option value="S4">S4 – services, facture définitive après acompte</option><option value="B4">B4 – biens, facture définitive après acompte</option><option value="M4">M4 – mixte, facture définitive après acompte</option></select></label>
+      <label>Pénalités de retard (PMD) <input id="note_PMD" value="Pénalités de retard : taux d'intérêt de la BCE majoré de 10 points."></label>
+      <label>Indemnité de recouvrement (PMT) <input id="note_PMT" value="Indemnité forfaitaire pour frais de recouvrement : 40 euros."></label>
+      <label>Escompte (AAB) <input id="note_AAB" value="Pas d'escompte pour paiement anticipé."></label>
+      <label><input id="vat_on_debits" type="checkbox" style="width:auto"> Option pour le paiement de la TVA d'après les débits (BT-8)</label>
+    </div>
+    <p class="muted">Adresse de livraison des biens, si elle diffère de l'adresse du client (BT-70, BT-75 à BT-80) : voir <a href="nouvelles-mentions-obligatoires-facture-2026.html">les quatre nouvelles mentions</a>.</p>
+    <div class="grid">
+      <label>Lieu de livraison (nom) <input id="da_name"></label>
+      <label>Rue <input id="da_street"></label>
+      <label>Code postal <input id="da_postal_code"></label>
+      <label>Ville <input id="da_city"></label>
+      <label>Pays (ISO) <input id="da_country" maxlength="2"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Vendeur (vous)</h2>
+    <div class="grid" id="seller">
+      <label>Nom ou raison sociale <input data-k="name"></label><label>Adresse <input data-k="street"></label>
+      <label>Code postal <input data-k="postal_code"></label><label>Ville <input data-k="city"></label>
+      <label>Pays (ISO) <input data-k="country" maxlength="2" value="FR"></label>
+      <label>SIREN, 9 chiffres (BT-30) <input data-k="legal_id" inputmode="numeric" placeholder="123456782"></label>
+      <label>N° de TVA intracommunautaire <input data-k="vat_id" placeholder="FR11123456782"></label>
+      <label>Schéma de l'adresse électronique (0225 : SIREN) <input data-k="endpoint_scheme" value="0225"></label>
+      <label>Adresse électronique (celle de l'annuaire) <input data-k="endpoint_id"></label>
+      <label>Contact <input data-k="contact_name"></label><label>Téléphone <input data-k="contact_phone"></label>
+      <label>E-mail <input data-k="contact_email" type="email"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Client</h2>
+    <div class="grid" id="buyer">
+      <label>Nom ou raison sociale <input data-k="name"></label><label>Adresse <input data-k="street"></label>
+      <label>Code postal <input data-k="postal_code"></label><label>Ville <input data-k="city"></label>
+      <label>Pays (ISO) <input data-k="country" maxlength="2" value="FR"></label>
+      <label>SIREN du client (BT-47) <input data-k="legal_id" inputmode="numeric"></label>
+      <label>N° de TVA (nécessaire pour l'autoliquidation et la livraison intracommunautaire) <input data-k="vat_id"></label>
+      <label>Schéma de l'adresse électronique (0225 : SIREN ; EM : e-mail) <input data-k="endpoint_scheme" value="0225"></label>
+      <label>Adresse électronique du client <input data-k="endpoint_id"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Paiement</h2>
+    <div class="grid" id="payment">
+      <label>IBAN <input data-k="iban"></label><label>BIC (facultatif) <input data-k="bic"></label>
+      <label>Titulaire du compte <input data-k="account_name"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Lignes</h2>
+    <div class="lines-scroll"><table class="lines"><thead><tr><th>Libellé</th><th>Quantité</th><th>Unité</th><th>Prix unitaire HT</th><th>TVA %</th><th>Catégorie</th><th>Motif d'exonération</th><th class="hr">KPD</th><th class="hr">HR</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+    <div class="actions"><button type="button" class="secondary" id="addLine">+ Ligne</button></div>
+    <h3 style="font-size:1rem;margin:1rem 0 .3rem">Remises et majorations sur toute la facture</h3>
+    <div class="lines-scroll"><table class="lines"><thead><tr><th>Type</th><th>Motif</th><th>Montant HT</th><th>TVA %</th><th>Catégorie</th><th>Motif d'exonération</th><th class="hr">HR</th><th></th></tr></thead><tbody id="adjustments"></tbody></table></div>
+    <div class="actions"><button type="button" class="secondary" id="addAdjustment">+ Remise ou majoration</button></div>
+    <p class="muted">Une remise sur toute la facture est une <b>remise</b>, des frais de port ou d'emballage une <b>majoration</b> ; chacune compte dans la ligne de son taux de TVA. Les taux français sont 20 %, 10 %, 5,5 % et 2,1 % (catégorie <b>S</b>, choisie toute seule). À 0 %, il faut une catégorie : <b>E</b> exonérée (aussi la franchise en base, art. 293 B du CGI), <b>AE</b> autoliquidation (par exemple la sous-traitance dans le BTP), <b>K</b> livraison intracommunautaire, <b>G</b> exportation, <b>O</b> hors champ. Toutes demandent un motif d'exonération. Les colonnes KPD et HR ne servent que pour la Croatie ; laissez-les vides.</p>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <section>
+    <div class="actions" style="margin-top:0">
+      <button type="button" id="generate">Créer la facture électronique</button>
+      <button type="button" class="secondary" id="download" disabled>Télécharger</button>
+    </div>
+    <div id="result" aria-live="polite"></div>
+    <pre id="xml" data-phone-scroll-ok hidden></pre>
+  </section>
+
+  <section id="mesure">
+    <h2>Mesuré : six factures courantes, trois formats, les règles officielles</h2>
+    <p>Chacun des six exemples ci-dessus a été écrit avec ce formulaire en Factur-X (PDF), CII et UBL, avec les règles « France », puis contrôlé avec les règles publiées : le Schematron de la norme EN 16931 (CEN, validation-1.3.17) et les règles BR-FR de la FNFE-MPE (norme AFNOR XP Z12-012, version 1.4.0.04 du 4 septembre 2026), celles que les plateformes agréées appliquent. Mesure du 29 novembre 2026, avec <code>creer-facture-electronique-bench.mjs</code>.</p>
+    <div class="table-wrap"><table class="data" id="bench">
+      <thead><tr><th scope="col">Cas</th><th scope="col">Factur-X (PDF)</th><th scope="col">CII</th><th scope="col">UBL</th></tr></thead>
+      <tbody>
+        <tr data-key="services"><td>Prestation de services à 20 %, TVA sur les débits</td><td>sans erreur</td><td>sans erreur</td><td>sans erreur</td></tr>
+        <tr data-key="biens"><td>Vente de biens à 20 % et 5,5 %, avec une remise</td><td>sans erreur</td><td>sans erreur</td><td>sans erreur</td></tr>
+        <tr data-key="micro"><td>Micro-entrepreneur en franchise en base (art. 293 B du CGI)</td><td>sans erreur</td><td>sans erreur</td><td>sans erreur</td></tr>
+        <tr data-key="btp"><td>Sous-traitance BTP en autoliquidation (art. 283, 2 nonies du CGI)</td><td>sans erreur</td><td>sans erreur</td><td>sans erreur</td></tr>
+        <tr data-key="ue"><td>Livraison intracommunautaire vers l'Allemagne</td><td>sans erreur</td><td>sans erreur</td><td>sans erreur</td></tr>
+        <tr data-key="avoir"><td>Avoir sur une facture déjà émise</td><td>sans erreur</td><td>sans erreur</td><td>sans erreur</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Ce que la mesure a trouvé :</strong> au premier passage, l'avoir était rejeté en Factur-X et en CII par la règle BR-FR-CO-05 (un avoir doit citer la facture d'origine avec sa date). Le créateur écrivait bien le numéro de la facture d'origine (BT-25), mais en CII il laissait sa date (BT-26) de côté, alors qu'il l'écrivait en UBL. Nos propres contrôles n'avaient rien vu ; seules les règles officielles l'ont trouvé. Depuis le 29 novembre 2026, la date est écrite dans les trois formats, aussi pour les XRechnung et ZUGFeRD allemandes.</p>
+    <p>Les fichiers XML pèsent de 4,6 à 8,1 ko, les PDF de 44 à 49 ko. La mesure contrôle les règles métier (Schematron), pas le schéma XML (XSD) ; elle ne vaut pas acceptation par une plateforme agréée et ne dit pas si le traitement de TVA choisi est le bon pour votre opération. Autoliquidation, franchise en base ou exonération : voyez-le avec votre expert-comptable.</p>
+  </section>
+
+  <section>
+    <h2>Ce que le formulaire écrit pour la réforme</h2>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th scope="col">Mention</th><th scope="col">Champ</th><th scope="col">Règle</th></tr></thead>
+      <tbody>
+        <tr><td>SIREN du vendeur, 9 chiffres (pas le SIRET), clé contrôlée</td><td>BT-30</td><td>BR-FR-10</td></tr>
+        <tr><td>SIREN du client français, pour l'acheminement</td><td>BT-47</td><td>BR-FR-32</td></tr>
+        <tr><td>Cadre de facturation : S1, B1, M1 et suivants</td><td>BT-23</td><td>BR-FR-08</td></tr>
+        <tr><td>Pénalités de retard, indemnité de 40 euros, escompte, chacun avec son code</td><td>BT-21, BT-22 (PMD, PMT, AAB)</td><td>BR-FR-05</td></tr>
+        <tr><td>Adresses électroniques du vendeur et du client</td><td>BT-34, BT-49</td><td>BR-FR-13, BR-FR-12</td></tr>
+        <tr><td>Numéro de facture de 35 caractères au plus, sans espace</td><td>BT-1</td><td>BR-FR-01, BR-FR-02</td></tr>
+        <tr><td>Pour un avoir : la facture d'origine et sa date</td><td>BT-25, BT-26</td><td>BR-FR-CO-05</td></tr>
+        <tr><td>Franchise en base : catégorie E et le code VATEX-FR-FRANCHISE, ajouté quand le motif cite l'art. 293 B</td><td>BT-118, BT-121</td><td>BR-E-10</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fine">Une règle rejetée sur une facture reçue ? <a href="br-fr-error-codes.html">Les codes d'erreur BR-FR expliqués</a> et les <a href="rules/fr/">explications des règles</a>.</p>
+  </section>
+
+  <section>
+    <h2>Ce que cet outil ne fait pas</h2>
+    <p>Il crée le fichier et le contrôle ; il ne l'<strong>envoie</strong> pas, ne l'<strong>archive</strong> pas et ne signe rien. Il ne remplace pas votre plateforme agréée : c'est elle qui transmet la facture et qui l'accepte ou la rejette. Il ne cherche pas l'adresse électronique de votre client dans l'annuaire. Le contrôle avant le téléchargement porte sur la forme et les calculs ; pour le contrôle complet avec les règles officielles, ouvrez le fichier dans le <a href="verifier-facture-electronique.html">vérificateur de factures électroniques</a>.</p>
+    <p>Micro-entrepreneur ? <a href="facture-electronique-micro-entrepreneur.html">Facture électronique en franchise en base</a>. Les mentions ajoutées le 1er septembre 2026 : <a href="nouvelles-mentions-obligatoires-facture-2026.html">nouvelles mentions obligatoires</a>. Vous facturez aussi en Allemagne ? <a href="xrechnung-erstellen.html" hreflang="de" lang="de">XRechnung erstellen</a>.</p>
+  </section>
+
+  <section>
+    <h2>Pour les experts-comptables et les équipes de facturation</h2>
+    <p>Un service payant, qui explique en français chaque règle non respectée, propose un fichier corrigé et contrôle les factures de nombreux clients à la fois, est en préparation. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et échéances</a>.</p>
+  </section>
+
+  <section id="faq">
+    <h2>Questions fréquentes</h2>
+    <h3>Comment créer une facture électronique gratuitement ?</h3>
+    <p>Remplissez le formulaire de cette page, choisissez Factur-X (PDF), CII ou UBL et cliquez sur « Créer la facture électronique ». Les totaux et le récapitulatif de TVA sont calculés, et le fichier est contrôlé avant le téléchargement. Tout se passe dans votre navigateur : il n'y a pas de compte et rien n'est envoyé.</p>
+    <h3>Factur-X, UBL ou CII : quel format choisir ?</h3>
+    <p>Les trois formats du socle de la réforme sont acceptés. Factur-X est un PDF lisible qui contient le fichier CII en pièce jointe : votre client voit une facture ordinaire et sa plateforme lit les données. UBL et CII sont des fichiers XML seuls, utiles quand votre plateforme ou votre logiciel les demande. Le contenu est le même dans les trois.</p>
+    <h3>Quelles mentions une facture électronique doit-elle porter ?</h3>
+    <p>Les mentions habituelles (numéro, dates, parties, lignes, taux et montants de TVA), plus ce que les règles BR-FR demandent : le SIREN du vendeur (BT-30), le cadre de facturation (BT-23, par exemple S1 pour des services ou B1 pour des biens), les trois mentions codées PMD, PMT et AAB (pénalités de retard, indemnité de 40 euros, escompte), et les adresses électroniques du vendeur et du client. Depuis le 1er septembre 2026 s'ajoutent le SIREN du client, la catégorie de l'opération, l'option pour la TVA sur les débits et l'adresse de livraison si elle diffère.</p>
+    <h3>À partir de quand dois-je émettre des factures électroniques ?</h3>
+    <p>Toutes les entreprises établies en France doivent pouvoir recevoir des factures électroniques depuis le 1er septembre 2026, date à laquelle les grandes entreprises et les ETI doivent aussi les émettre. Les PME et les micro-entreprises doivent les émettre à partir du 1er septembre 2027. Vérifiez votre catégorie auprès de votre expert-comptable ou de la DGFiP.</p>
+    <h3>Comment envoyer la facture créée ?</h3>
+    <p>Dans la réforme, les factures entre entreprises passent par une plateforme agréée choisie par chaque entreprise : vous déposez le fichier sur la vôtre, qui l'achemine vers celle de votre client. Cet outil crée et contrôle le fichier ; il ne l'envoie pas et ne remplace pas la plateforme, qui accepte ou rejette la facture.</p>
+  </section>
+</main>
+<footer>
+  <p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice), ni une plateforme agréée, ni un archivage. <strong>Vérifiez le résultat vous-même, et avec votre plateforme, avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs déclinent toute responsabilité pour les dommages liés à son utilisation.</p>
+  <p><strong>Rien ne quitte votre navigateur.</strong> Les données de facture ne sont jamais envoyées (never uploaded) ; il n'y a ni compte, ni cookie, ni outil d'analyse. Des compteurs anonymes facultatifs, sur votre appareil, ne gardent que le nom de l'événement et le jour. <label style="display:inline"><input id="usageOptOut" type="checkbox" style="width:auto"> Ne pas les enregistrer</label></p>
+  <p>Gratuit et au code ouvert (FSL-1.1-MIT). <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+
+<script type="module">
+  import { initCreator } from "./create-form.mjs";
+  import { FR_EXAMPLES } from "./create-examples-fr.mjs";
+  import { messageFr, pathFr } from "./create-messages-fr.mjs";
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  initCreator({
+    locale: "fr",
+    units: [["C62", "pièce"], ["HUR", "heure"], ["DAY", "jour"], ["MON", "mois"], ["KGM", "kg"], ["SET", "lot"]],
+    line: { description: "Libellé", quantity: "Quantité", unit: "Unité", unitPrice: "Prix unitaire HT", vatPercent: "Taux de TVA", vatCategory: "Catégorie de TVA", reason: "Motif d'exonération", reasonPlaceholder: "à 0 %", kpd: "KPD (Croatie seulement)", hrLabel: "Code HR (Croatie seulement)", remove: "Supprimer la ligne" },
+    adjustment: { type: "Remise ou majoration", charge: "majoration", allowance: "remise", reason: "Motif", reasonPlaceholder: "Frais de port", amount: "Montant HT", remove: "Supprimer la remise ou la majoration" },
+    none: "aucun", auto: "auto",
+    totals: { net: "Total des lignes HT", allowances: "Remises", charges: "Majorations", tax: "TVA", gross: "TTC", due: "Net à payer" },
+    loadFailed: "Le générateur de PDF et le contrôle ne se sont pas chargés. Vérifiez votre connexion et réessayez.",
+    facturxProfile: "<b>La facture Factur-X se crée avec les règles France ou EN 16931.</b>",
+    pdfFailed: (m) => `Impossible de créer le PDF : ${esc(m)}`,
+    notCreated: "Pas encore créée. À corriger d'abord :",
+    created: "Facture électronique créée.",
+    profileExpects: "Les règles choisies demandent aussi :",
+    preflightFound: (n) => `Le contrôle a trouvé ${n} point(s) dans le fichier créé (messages en anglais ; voir les codes d'erreur BR-FR expliqués) :`,
+    preflightNone: "Contrôle : rien à signaler.",
+    pdfNote: (file) => `Le PDF est au format PDF/A-3b, avec le fichier CII intégré sous le nom ${esc(file)} ; le XML est affiché ci-dessous. La page imprimable montre les mêmes données.`,
+    caveat: "Le contrôle avant le téléchargement porte sur la forme et les calculs ; ce n'est pas une validation complète par le schéma et le Schematron. Avant l'envoi, ouvrez le fichier dans le vérificateur, ou contrôlez-le avec votre plateforme.",
+    downloadPdf: "Télécharger le PDF", downloadXml: "Télécharger le XML",
+    message: messageFr,
+    path: pathFr,
+    pickExample: () => "services",
+  }, FR_EXAMPLES);
+</script>
+</body>
+</html>

@@ -59,7 +59,8 @@ test("the dates are the deadline file's own sentences, with its DGFiP sources", 
 });
 
 test("its buttons open the creator and the checker with the France profile, and both honour it", () => {
-  assert.match(html, /href="create\.html\?profile=france"/);
+  assert.match(html, /href="creer-facture-electronique\.html"/); // the French creator, since 2026-11-29
+  assert.match(read("creer-facture-electronique.html"), /<option value="france">/);
   assert.match(html, /href="\.\/\?profil=france#drop"/);
   const create = read("create.html");
   assert.match(create, /<option value="france">/);

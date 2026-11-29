@@ -911,7 +911,12 @@ export function toCii(doc) {
   if (t.prepaid) o.push(`        <ram:TotalPrepaidAmount>${fixed(t.prepaid)}</ram:TotalPrepaidAmount>`);
   o.push(`        <ram:DuePayableAmount>${fixed(t.due)}</ram:DuePayableAmount>`);
   o.push(`      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>`);
-  if (doc.original_invoice) o.push(`      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${esc(doc.original_invoice)}</ram:IssuerAssignedID></ram:InvoiceReferencedDocument>`);
+  // BT-25 with its date, BT-26 (qdt, declared here so files without a reference are unchanged): France's
+  // BR-FR-CO-05 rejects a credit note whose reference has no date (creer-facture-electronique-bench.mjs).
+  if (doc.original_invoice) {
+    const when = doc.original_invoice_date ? `<ram:FormattedIssueDateTime><qdt:DateTimeString xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" format="102">${doc.original_invoice_date.replace(/-/g, "")}</qdt:DateTimeString></ram:FormattedIssueDateTime>` : "";
+    o.push(`      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${esc(doc.original_invoice)}</ram:IssuerAssignedID>${when}</ram:InvoiceReferencedDocument>`);
+  }
   o.push(`    </ram:ApplicableHeaderTradeSettlement>`);
   o.push(`  </rsm:SupplyChainTradeTransaction>`);
   o.push(`</rsm:CrossIndustryInvoice>`);
