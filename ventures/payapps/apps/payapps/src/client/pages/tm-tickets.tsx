@@ -2,7 +2,14 @@
 // docs/TM-TICKETS.md). Extra work written up the day it is done (labor, material, equipment), signed
 // by the GC's representative on the device or on paper, priced, and billed on a change order. Each
 // ticket downloads as a priced PDF or a field copy; a change order's tickets as its backup PDF.
-import type { TmRateSheetDto, TmTicketDto, TmTicketLogDto } from "@shared/api/types";
+import type {
+  DailyReportDto,
+  DailyReportLogDto,
+  TmRateSheetDto,
+  TmTicketDto,
+  TmTicketLogDto,
+} from "@shared/api/types";
+import { dayLabel } from "@shared/daily-reports";
 import { centsToDecimal, formatCents, parseDollarsToCents } from "@shared/money";
 import {
   bpsText,
@@ -16,12 +23,13 @@ import {
   startingMarkups,
   TM_TICKETS_NOTE,
   type TmRates,
+  ticketCrewFromReport,
   tmLabel,
   tmTicketProblem,
 } from "@shared/tm-tickets";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
 import { KeptDraftNote, QueuedNote, useDeviceDraft } from "../components/device-draft";
 import { ErrorText } from "../components/error";
@@ -925,6 +933,100 @@ function TicketBody({
 
 const canBill = (t: TmTicketDto) => t.stage === "signed" && t.pricing.totalCents !== null;
 
+/** Where a new ticket's crew came from, shown above its labor lines until it is saved. */
+export interface FromReportNote {
+  reportDate: string;
+  manHours: number;
+  otherCompanies: string[];
+}
+
+/**
+ * A new ticket started from a daily report (`ticketCrewFromReport`): the report's date and the
+ * contractor's own crew as the labor lines, blank rates filled from the job's rates. The rest of the
+ * form (number, markups, any material or equipment typed) stays. Null when the report has no
+ * own-crew line to copy.
+ */
+export function tmFormFromDailyReport(
+  f: TmForm,
+  report: Pick<DailyReportDto, "reportDate" | "crew">,
+  rates: TmRates,
+): { form: TmForm; note: FromReportNote } | null {
+  const c = ticketCrewFromReport(report.crew);
+  if (c.labor.length === 0) return null;
+  const form = withJobRates(
+    {
+      ...f,
+      workDate: report.reportDate,
+      labor: c.labor.map((l) => ({
+        trade: l.trade,
+        workers: String(l.workers),
+        hoursEach: qtyText(l.hoursEach),
+        rate: "",
+      })),
+    },
+    rates,
+  );
+  return {
+    form,
+    note: { reportDate: report.reportDate, manHours: c.manHours, otherCompanies: c.otherCompanies },
+  };
+}
+
+/** The `?fromReport=<id>` the daily reports page links with, read once. */
+const fromReportParam = () =>
+  typeof window === "undefined"
+    ? null
+    : new URLSearchParams(window.location.search).get("fromReport");
+
+/** "Start from a daily report": the job's reports with an own-crew line, newest first. */
+function FromDailyReport({
+  reports,
+  onPick,
+}: {
+  reports: DailyReportDto[] | undefined;
+  onPick: (r: DailyReportDto) => void;
+}) {
+  if (!reports) return <p className="text-sm text-slate-500">Loading daily reports…</p>;
+  const usable = reports.filter((r) => ticketCrewFromReport(r.crew).labor.length > 0);
+  if (usable.length === 0) return null;
+  return (
+    <label className="block text-sm">
+      Start from a daily report{" "}
+      <select
+        className="input inline-block w-auto"
+        value=""
+        onChange={(e) => {
+          const r = usable.find((x) => x.id === e.target.value);
+          if (r) onPick(r);
+        }}
+      >
+        <option value="">Pick a day to copy its crew…</option>
+        {usable.map((r) => {
+          const c = ticketCrewFromReport(r.crew);
+          return (
+            <option key={r.id} value={r.id}>
+              {dayLabel(r.reportDate)}: {c.labor.map((l) => l.trade).join(", ")} (
+              {qtyText(c.manHours)} man-hours)
+            </option>
+          );
+        })}
+      </select>
+    </label>
+  );
+}
+
+function FromReportBanner({ note }: { note: FromReportNote }) {
+  return (
+    <p className="text-sm text-amber-800" role="status">
+      Crew copied from the daily report of {dayLabel(note.reportDate)} ({qtyText(note.manHours)}{" "}
+      man-hours). The report counts the whole day: change the workers and hours to the time spent on
+      this extra work before the GC signs.
+      {note.otherCompanies.length > 0 &&
+        ` Left off: ${note.otherCompanies.join(", ")} (other companies' crews are not this ticket's labor).`}
+    </p>
+  );
+}
+
 export function TmTicketsPage() {
   const { orgId, projectId } = useParams({ from: "/orgs/$orgId/projects/$projectId/tm-tickets" });
   const base = projectPath(orgId, projectId, "/tm-tickets");
@@ -932,6 +1034,13 @@ export function TmTicketsPage() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: key, queryFn: () => api<TmTicketLogDto>(base) });
   const [form, setForm] = useState<TmForm | null>(null);
+  const [fromReport, setFromReport] = useState<FromReportNote | null>(null);
+  const [wantReport, setWantReport] = useState<string | null>(fromReportParam);
+  const reportsQ = useQuery({
+    queryKey: ["daily-reports", orgId, projectId],
+    queryFn: () => api<DailyReportLogDto>(projectPath(orgId, projectId, "/daily-reports")),
+    enabled: form !== null || wantReport !== null,
+  });
   const [editing, setEditing] = useState<{ id: string; form: TmForm; signed: boolean } | null>(
     null,
   );
@@ -946,9 +1055,28 @@ export function TmTicketsPage() {
   );
   const refresh = () => qc.invalidateQueries({ queryKey: key });
   const today = new Date().toISOString().slice(0, 10);
-
   const draft = useDeviceDraft("tm-ticket", orgId, projectId, form, isTmForm);
   const outbox = useOutbox();
+  const newForm = (d: TmTicketLogDto) =>
+    emptyTmForm(
+      nextTicketNumber(outbox, base, d.nextNumber),
+      today,
+      d.rateSheet || d.items[0] ? startingMarkups(d.rateSheet, d.items[0]) : undefined,
+    );
+  // Opened from a daily report's "T&M ticket" link: start the new ticket from that report's crew.
+  useEffect(() => {
+    const d = q.data;
+    const reports = reportsQ.data?.items;
+    if (!wantReport || !d || !reports) return;
+    setWantReport(null);
+    const r = reports.find((x) => x.id === wantReport);
+    const started = d.canEdit && r ? tmFormFromDailyReport(newForm(d), r, d.rates) : null;
+    if (started) {
+      setForm(started.form);
+      setFromReport(started.note);
+    }
+  });
+
   const [queued, setQueued] = useState(false);
   const add = useMutation({
     mutationFn: (f: TmForm) => {
@@ -962,6 +1090,7 @@ export function TmTicketsPage() {
     },
     onSuccess: async (t) => {
       setForm(null);
+      setFromReport(null);
       if (t === "queued") {
         setQueued(true);
         return;
@@ -1027,7 +1156,6 @@ export function TmTicketsPage() {
   if (!q.data) return <p className="text-sm text-slate-500">Loading…</p>;
   const d = q.data;
   const s = d.summary;
-  const latest = d.items[0];
   const pickedTotal = d.items
     .filter((t) => picked.has(t.id))
     .reduce((sum, t) => sum + (t.pricing.totalCents ?? 0), 0);
@@ -1111,13 +1239,8 @@ export function TmTicketsPage() {
           className="btn"
           onClick={() => {
             setQueued(false);
-            setForm(
-              emptyTmForm(
-                nextTicketNumber(outbox, base, d.nextNumber),
-                today,
-                d.rateSheet || latest ? startingMarkups(d.rateSheet, latest) : undefined,
-              ),
-            );
+            setForm(newForm(d));
+            setFromReport(null);
           }}
         >
           New T&amp;M ticket
@@ -1127,6 +1250,17 @@ export function TmTicketsPage() {
       {form && (
         <section className="card space-y-2">
           <h2 className="font-semibold">New T&amp;M ticket</h2>
+          <FromDailyReport
+            reports={reportsQ.data?.items}
+            onPick={(r) => {
+              const started = tmFormFromDailyReport(form, r, d.rates);
+              if (started) {
+                setForm(started.form);
+                setFromReport(started.note);
+              }
+            }}
+          />
+          {fromReport && <FromReportBanner note={fromReport} />}
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -1151,6 +1285,7 @@ export function TmTicketsPage() {
                 onClick={() => {
                   draft.clear();
                   setForm(null);
+                  setFromReport(null);
                 }}
               >
                 Cancel

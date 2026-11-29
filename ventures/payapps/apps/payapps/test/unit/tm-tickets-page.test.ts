@@ -6,6 +6,7 @@ import { priceTicket } from "@shared/tm-tickets";
 import { expect, it } from "vitest";
 import {
   emptyTmForm,
+  tmFormFromDailyReport,
   tmFormOf,
   tmTicketBody,
   withJobRates,
@@ -136,4 +137,48 @@ it("fills only blank rates from the job's earlier tickets", () => {
   });
   expect(out.labor.map((l) => l.rate)).toEqual(["98.50", "60", ""]);
   expect(out.equipment[0]?.rate).toBe("35.00");
+});
+
+it("starts a ticket from a daily report: the day, the own crew, the job's rates", () => {
+  const started = tmFormFromDailyReport(
+    { ...emptyTmForm(7, "2026-11-28"), laborMarkup: "15" },
+    {
+      reportDate: "2026-11-24",
+      crew: [
+        { company: null, trade: "Electrician", workers: 2, hoursEach: 8 },
+        { company: "Acme Builders", trade: "Laborer", workers: 3, hoursEach: 8 },
+        { company: null, trade: "Apprentice", workers: 1, hoursEach: 6.5 },
+      ],
+    },
+    { labor: { electrician: 9850 }, material: {}, equipment: {} },
+  );
+  expect(started?.form.workDate).toBe("2026-11-24");
+  expect(started?.form.number).toBe("7");
+  expect(started?.form.laborMarkup).toBe("15");
+  expect(started?.form.labor).toEqual([
+    { trade: "Electrician", workers: "2", hoursEach: "8", rate: "98.50" },
+    { trade: "Apprentice", workers: "1", hoursEach: "6.5", rate: "" },
+  ]);
+  expect(started?.note).toEqual({
+    reportDate: "2026-11-24",
+    manHours: 22.5,
+    otherCompanies: ["Acme Builders"],
+  });
+  // The body it saves is a valid ticket once the work is described.
+  if (!started) throw new Error("expected a ticket");
+  const body = tmTicketBody({ ...started.form, description: "Extra conduit run" }, latest);
+  expect(body.labor).toHaveLength(2);
+});
+
+it("starts nothing from a report with no own-crew line", () => {
+  expect(
+    tmFormFromDailyReport(
+      emptyTmForm(1, "2026-11-28"),
+      {
+        reportDate: "2026-11-24",
+        crew: [{ company: "Acme Builders", trade: "Laborer", workers: 3, hoursEach: 8 }],
+      },
+      { labor: {}, material: {}, equipment: {} },
+    ),
+  ).toBeNull();
 });

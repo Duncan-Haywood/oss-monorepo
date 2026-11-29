@@ -234,6 +234,23 @@ many tickets still have no rate. Most subcontracts set a deadline for submitting
 a signed ticket three weeks old belongs on the week's list. It is in PayApps on
 every plan.
 
+## Write the ticket from the day's daily report
+
+The crew on extra work is usually the crew already written into that day's daily report. Typing
+the same trades, head counts and hours a second time is where a ticket goes unwritten, or gets
+written days later from memory. One habit helps: **write the daily report first, then the ticket
+from it, the same day**, and cut the hours down to the part of the day spent on the extra work.
+A ticket that claims the whole crew's whole day is the first thing a GC strikes, and the daily
+report sitting beside it shows the GC the rest of the day was base-contract work.
+
+In PayApps, each daily report with your own crew on it has a "T&M ticket" link, and a new
+ticket has "Start from a daily report". Either one copies the report's date and your own crew
+lines (trade, workers, hours each) into the ticket, with rates filled from the job's rate sheet.
+Crews of other companies on the report (the GC's laborers, another trade) are named and left
+off, because a T&M ticket bills your own forces. The form then says the hours are the whole
+day's and asks you to change them to the time spent on the extra work. Nothing is saved until
+you describe the work and save it. It is in PayApps on every plan.
+
 ## Photos of the work, and a record of what changed
 
 When a GC questions a T&M ticket, the questions are usually the same: was the work really
