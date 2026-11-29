@@ -709,6 +709,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `CalibrationCard`; unit, component and worker tests (grouping, skipped states, no gauge ids in the file
   or link, cross-tenant).
 
+- Level 1 requirement pages (2026-11-29, level-1-requirement-pages, cmmc-site): one page per Level 1 requirement at
+  `/ac-l1-b-1-i` and so on (the Level 1 page's anchors), for searches by requirement id: FAR text, objectives read as
+  FCI, our evidence example, and the Level 2 requirements it matches with their SPRS points, all from
+  `level1-requirements.mjs` and `requirement-pages.mjs`. Linked from the Level 1 hub and from each Level 2 page's "Also
+  in Level 1?" line. Each page's sign-up is tagged with its own path. Next: read which of them bring sign-ups once the
+  `from=` tags have counts.
+
 ## Next
 
 - Management review, part 4 (part 1 done 2026-11-28; part 2, the next review's due date and open review

@@ -185,6 +185,7 @@ function requirementBlock(r) {
 <p><strong>An assessment checks that:</strong></p>
 <ul>${r.objectives.map((o) => `<li><span class="muted">${o.id}</span> ${esc(o.text)}</li>`).join("")}</ul>
 <p><strong>What a small shop usually shows:</strong> ${esc(r.shows)}</p>
+<p><a href="/${r.id.toLowerCase().replaceAll(".", "-")}">${r.id} on its own page</a>, with the NIST SP 800-171 requirements it matches.</p>
 </section>`;
 }
 
@@ -256,7 +257,7 @@ ${statusBox()}
 ${reqs
   .map(
     (r) =>
-      `    <tr><th scope="row"><a href="${LEVEL1_PATH}#${r.id.toLowerCase().replaceAll(".", "-")}">${r.id}</a></th><td>${r.farRef}</td><td>${r.familyName}</td><td>${r.nistIds.join(", ")}</td><td>${r.objectives.length}</td></tr>`,
+      `    <tr><th scope="row"><a href="/${r.id.toLowerCase().replaceAll(".", "-")}">${r.id}</a></th><td>${r.farRef}</td><td>${r.familyName}</td><td>${r.nistIds.join(", ")}</td><td>${r.objectives.length}</td></tr>`,
   )
   .join("\n")}
   </tbody>
