@@ -4,6 +4,7 @@ seo_title: "Bid sensitivity calculator: what a lumber price swing does"
 date: 2026-11-06
 tags: [wall-framing-takeoff, bidding, construction]
 description: "A browser page that restacks your own bid when one section's price moves, and shows how far each can rise before a fixed bid loses its profit."
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 Lumber moves, labor moves, and a bid you already gave does not. The wall framing takeoff's `--sensitivity` report answers "what does a swing in one section do to the bid?" on the command line. It now has a page, `price-sensitivity-calculator.html`, that takes section subtotals and rates you type and runs the same code in the browser.
