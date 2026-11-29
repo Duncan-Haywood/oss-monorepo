@@ -124,7 +124,7 @@ def refresh_main(timeout: int = 60) -> bool:
     """`git fetch origin main` with no depth option, fail-soft, so origin/main reaches its tip.
 
     A shallow clone keeps its boundary (the fetch stops at commits it already has), so this does not
-    mark the tip shallow the way `fetch_main`'s --depth=1 would, which made `changes_since` say
+    mark the tip shallow the way a `--depth=1` fetch would, which made `changes_since` say
     "unknown" for every row. Used by `queue`; `deepen_for` still reaches back to old audits."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -276,15 +276,17 @@ def diff_paths(base: str = "origin/main", root: Path = ROOT) -> list[str] | None
 
 
 def fetch_main(timeout: int = 60) -> bool:
-    """`git fetch --depth=1 origin main`, fail-soft. `sample` read a stale
+    """Refresh origin/main, fail-soft. `sample` read a stale
     origin/main and drew a seed round 58 had already used (doc_friction,
-    2026-11-13); the README's "fetch first" step was the fix, so do it here."""
-    import subprocess
+    2026-11-13); the README's "fetch first" step was the fix, so do it here.
+    Through fetch_ref, not `--depth=1`: a depth fetch in a shallow clone cut HEAD and
+    origin/main to one commit (976 -> 1 measured, 2026-11-29), which every later history
+    read in the session (changes_since, measure, slug_dupe) then paid for."""
+    import io
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import shallow_repair  # SIGTERM on timeout, so git does not leave .git/shallow.lock behind
-        return shallow_repair.fetch(["-q", "--depth=1", "origin", "main"], cwd=ROOT,
-                                    timeout=timeout).returncode == 0
+        import fetch_ref  # via shallow_repair: SIGTERM on timeout, no .git/shallow.lock left behind
+        return fetch_ref.fetch_ref("main", cwd=ROOT, out=io.StringIO(), timeout=timeout) != 1
     except Exception:
         return False
 

@@ -555,7 +555,7 @@ def report(result: dict, keyword: str, now: datetime, hours: float,
         lines.append(f"LANDED: a PR merged since your clone of main names '{keyword}' and shares words "
                      f"of '{item}' (not an open claim, but this may be your item, already on main):")
         lines += ["  " + _line(r, now) for r in result["landed"]]
-        lines.append("Read its diff (`git fetch --depth=1 origin main`, then the flagship row): if it "
+        lines.append("Read its diff (`python3 platform/ci/fetch_ref.py main`, then the flagship row): if it "
                      "covers your item, take the next one; if yours is a different slice, go on and "
                      "say why in the run record.")
     elif me is None:
