@@ -150,18 +150,28 @@ export async function createEmailedRfq(
 }
 
 /**
- * Files from a later email in an emailed RFQ's thread (services/inbound, `threadParent`): the model
- * or drawing the customer sends after the RFQ. Stored on that RFQ, linked to its parts by the same
- * rule as an upload, and noted under the RFQ's intake notes. A file the RFQ already holds (same
- * bytes: a redelivery, or the original drawing re-attached) is skipped, so a second delivery of the
- * same reply adds nothing. Returns how many were added and the names left out for lack of room.
+ * A later email in an emailed RFQ's thread (services/inbound, `threadParent`): the model or drawing
+ * the customer sends after the RFQ, and what they wrote above the quoted message ("qty is now 200").
+ * Files are stored on that RFQ, linked to its parts by the same rule as an upload. The new text is
+ * added to the end of the RFQ's email text under a "Later email" line, so the estimator sees it and
+ * the next "Read with AI" reads it. Both are noted under the RFQ's intake notes. A file the RFQ
+ * already holds (same bytes) and text it already ends with are skipped, so a second delivery of the
+ * same reply adds nothing. Returns what was added and the names left out for lack of room.
  */
-export async function addFollowUpFiles(
+export async function addFollowUp(
   ctx: AppContext,
   orgId: string,
   rfqId: string,
-  input: { fromAddress: string | null; files: UploadedFile[]; intakeNotes: string[] },
-): Promise<{ added: string[]; full: string[] }> {
+  input: {
+    fromAddress: string | null;
+    files: UploadedFile[];
+    /** The reply's own new text (shared/reply-text.ts `newReplyText`); empty for none. */
+    replyText?: string;
+    /** Characters the RFQ's email text may grow to; the rest of the reply is cut and noted. */
+    maxBodyChars?: number;
+    intakeNotes: string[];
+  },
+): Promise<{ added: string[]; full: string[]; textAdded: boolean }> {
   const row = await getRfqRow(ctx, orgId, rfqId);
   const existing = await ctx.db
     .select({ sha256: rfqFiles.sha256 })
@@ -182,11 +192,41 @@ export async function addFollowUpFiles(
   const ids: string[] = [];
   for (const f of take) ids.push(await addFile(ctx, orgId, rfqId, f));
   const added = take.map((f) => f.name);
-  if (added.length > 0 || full.length > 0) {
-    const who = input.fromAddress ? ` from ${input.fromAddress}` : "";
+
+  const who = input.fromAddress ? ` from ${input.fromAddress}` : "";
+  // The reply's text, once: a redelivery finds the body already holding it.
+  const reply = (input.replyText ?? "").trim();
+  let bodyText = row.bodyText;
+  let textAdded = false;
+  let textCut = false;
+  if (reply && !bodyText.includes(reply)) {
+    const header = `--- Later email in this thread${who} ---`;
+    const sep = bodyText.trim() ? "\n\n" : "";
+    const limit = input.maxBodyChars ?? Number.POSITIVE_INFINITY;
+    const roomChars = limit - bodyText.length - sep.length - header.length - 1;
+    if (roomChars > 0) {
+      const kept = reply.slice(0, roomChars);
+      textCut = kept.length < reply.length;
+      bodyText = `${bodyText}${sep}${header}\n${kept}`;
+      textAdded = true;
+    } else {
+      textCut = true;
+    }
+  }
+
+  if (added.length > 0 || full.length > 0 || textAdded || textCut) {
     const notes = [...row.intakeNotes];
-    if (added.length > 0) {
-      notes.push(`A later email in this thread${who} added ${added.join(", ")}.`);
+    const what = [
+      ...(added.length > 0 ? [added.join(", ")] : []),
+      ...(textAdded ? ["its message (at the end of the email text)"] : []),
+    ];
+    if (what.length > 0) {
+      const reread =
+        textAdded && row.status === "extracted" ? " Press Read with AI again to include it." : "";
+      notes.push(`A later email in this thread${who} added ${what.join(" and ")}.${reread}`);
+    }
+    if (textCut) {
+      notes.push("The later email's text was cut: the RFQ's email text is at its length limit.");
     }
     for (const name of full) {
       notes.push(
@@ -196,17 +236,18 @@ export async function addFollowUpFiles(
     notes.push(...input.intakeNotes.map((n) => `Later email: ${n}`));
     await ctx.db
       .update(rfqs)
-      .set({ intakeNotes: notes.slice(-50) })
+      .set({ intakeNotes: notes.slice(-50), ...(textAdded ? { bodyText } : {}) })
       .where(and(eq(rfqs.orgId, orgId), eq(rfqs.id, rfqId)));
   }
   if (ids.length > 0) await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: ids });
-  ctx.logger.info("inbound.follow_up_files", {
+  ctx.logger.info("inbound.follow_up", {
     orgId,
     rfqId,
     added: added.length,
     full: full.length,
+    textAdded,
   });
-  return { added, full };
+  return { added, full, textAdded };
 }
 
 const mimeOf = (f: Pick<UploadedFile, "name" | "type">) => uploadMimeType(f.name, f.type);

@@ -1,5 +1,5 @@
 // A later email in an emailed RFQ's thread (services/inbound, threadParent): the customer's model or
-// drawing sent after the RFQ goes onto that RFQ, from the same sender only, never onto a quoted or
+// drawing sent after the RFQ, and what they wrote above the quoted message, go onto that RFQ, from the same sender only, never onto a quoted or
 // archived RFQ, never on a failed DMARC check, and a redelivery adds nothing.
 import { env } from "cloudflare:workers";
 import type { InboundEmailDto, RfqDetailDto, RfqDto } from "@shared/api";
@@ -91,8 +91,15 @@ describe("a later email in an emailed RFQ's thread", () => {
     // The drawing it re-attached is the same bytes, so only the new file is stored.
     expect(rfq.files.map((f) => f.fileName)).toEqual(["BRK-1001.pdf", "BRK-1001-notes.txt"]);
     expect(rfq.intakeNotes).toEqual([
-      `A later email in this thread from ${DANA} added BRK-1001-notes.txt.`,
+      `A later email in this thread from ${DANA} added BRK-1001-notes.txt and its message (at the end of the email text).`,
     ]);
+    // Only the new line, not the quoted earlier text.
+    expect(
+      rfq.bodyText.endsWith(
+        `--- Later email in this thread from ${DANA} ---\nHere is the notes file I forgot.`,
+      ),
+    ).toBe(true);
+    expect(rfq.bodyText).not.toContain("> earlier text");
     const list = await json<{ items: RfqDto[] }>(api(t.path("/rfqs"), { as: t.userId }));
     expect(list.items).toHaveLength(1);
 
@@ -100,6 +107,44 @@ describe("a later email in an emailed RFQ's thread", () => {
     expect(again).toEqual({ ok: true, rfqId, duplicate: true, followUp: true });
     const after = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
     expect(after.files).toHaveLength(2);
+    expect(after.intakeNotes).toHaveLength(1);
+    expect(after.bodyText).toBe(rfq.bodyText);
+  });
+
+  it("adds a text-only reply's new text to the RFQ instead of opening another", async () => {
+    const { t, address, rfqId } = await setup();
+    // The AI read it already: the note asks for another read.
+    await testDb().update(rfqs).set({ status: "extracted" }).where(eq(rfqs.id, rfqId));
+    const text =
+      "Make that 200 pcs of BRK-1001, and anodize clear.\r\n\r\nOn Tue, Nov 24, 2026 at 9:02 AM Shop <rfq@shop.test> wrote:\r\n> Thanks, we will quote it.";
+    const r = await send(address, reply("<t1@x.test>", { files: [], text }));
+    expect(r).toEqual({ ok: true, rfqId, duplicate: false, followUp: true });
+
+    const rfq = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
+    expect(rfq.files).toHaveLength(1);
+    expect(rfq.bodyText.startsWith(RFQ_EMAIL.trim().slice(0, 40))).toBe(true);
+    expect(
+      rfq.bodyText.endsWith(
+        `--- Later email in this thread from ${DANA} ---\nMake that 200 pcs of BRK-1001, and anodize clear.`,
+      ),
+    ).toBe(true);
+    expect(rfq.bodyText).not.toContain("we will quote it");
+    expect(rfq.intakeNotes).toEqual([
+      `A later email in this thread from ${DANA} added its message (at the end of the email text). Press Read with AI again to include it.`,
+    ]);
+    const list = await json<{ items: RfqDto[] }>(api(t.path("/rfqs"), { as: t.userId }));
+    expect(list.items).toHaveLength(1);
+
+    // A redelivery, and a reply that is only the quoted message, add nothing.
+    const again = await send(address, reply("<t1@x.test>", { files: [], text }));
+    expect(again).toEqual({ ok: true, rfqId, duplicate: true, followUp: true });
+    const quoted = await send(
+      address,
+      reply("<t2@x.test>", { files: [], text: "> Make that 200 pcs\r\n> of BRK-1001" }),
+    );
+    expect(quoted).toEqual({ ok: true, rfqId, duplicate: true, followUp: true });
+    const after = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
+    expect(after.bodyText).toBe(rfq.bodyText);
     expect(after.intakeNotes).toHaveLength(1);
   });
 
@@ -117,7 +162,7 @@ describe("a later email in an emailed RFQ's thread", () => {
     expect(r).toMatchObject({ ok: true, rfqId, followUp: true });
   });
 
-  it("opens a new RFQ for another sender, a quoted or archived RFQ, a failed DMARC check or no files", async () => {
+  it("opens a new RFQ for another sender, a quoted or archived RFQ or a failed DMARC check", async () => {
     const { t, address, rfqId } = await setup();
     const other = "buyer@elsewhere.test";
     const fromOther = await send(address, reply("<o1@x.test>", { from: other }), other);
@@ -131,8 +176,8 @@ describe("a later email in an emailed RFQ's thread", () => {
     );
     expect(forged.ok && forged.rfqId).not.toBe(rfqId);
 
-    const textOnly = await send(address, reply("<o3@x.test>", { files: [] }));
-    expect(textOnly.ok && textOnly.rfqId).not.toBe(rfqId);
+    const otherText = await send(address, reply("<o3@x.test>", { from: other, files: [] }), other);
+    expect(otherText.ok && otherText.rfqId).not.toBe(rfqId);
 
     for (const status of ["quoted", "archived"] as const) {
       await testDb().update(rfqs).set({ status }).where(eq(rfqs.id, rfqId));
@@ -142,5 +187,6 @@ describe("a later email in an emailed RFQ's thread", () => {
     const orig = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
     expect(orig.files).toHaveLength(1);
     expect(orig.intakeNotes).toEqual([]);
+    expect(orig.bodyText).not.toContain("Later email");
   });
 });
