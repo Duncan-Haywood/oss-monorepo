@@ -1229,6 +1229,11 @@ def open_pr_titles(repo: Path) -> list[str] | None:
 
 
 STALL_S = 2 * 3600  # land-your-work.md: a ready PR whose branch is quiet 2+ h is anyone's to land
+# Past this, a bet PR is not "finished work that needs a main merge" but a triage case: on
+# 2026-11-29 "Finish first" had led every --bets run with #18927 for 104 h, a docs-only PR
+# whose agent doc main already held, and two records said landing it was not worth a run.
+# Older PRs move to one line pointing at stalled_prs.py, which classifies them.
+STALE_S = 48 * 3600
 BET_TITLE = re.compile(r"\bbet #\d")
 HELD = re.compile(r"parked|do not merge|not for merge|in progress|wip\b|needs owner|owner approval", re.I)
 
@@ -1271,11 +1276,14 @@ def superseded(row: dict, others: list[dict]) -> int | None:
     return None
 
 
-def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = ()) -> list[dict]:
-    """Non-draft open PRs naming a bet that have not moved in STALL_S and no newer PR re-lands, oldest first."""
+def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (),
+                    max_age: float | None = None) -> list[dict]:
+    """Non-draft open PRs naming a bet that have not moved in STALL_S (nor, with `max_age`,
+    longer than that) and no newer PR re-lands, oldest first."""
     others = list(rows or []) + list(relands)
     return sorted((r for r in rows or [] if not r["draft"] and BET_TITLE.search(r["title"])
                    and not HELD.search(r["title"]) and now - r["updated"] >= STALL_S
+                   and (max_age is None or now - r["updated"] < max_age)
                    and superseded(r, others) is None),
                   key=lambda r: r["updated"])
 
@@ -1293,8 +1301,12 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if rows is None:
         rows = open_bet_prs(repo)
         relands = relanded_prs(repo) if stalled_bet_prs(rows, now) else []
-    stalled = stalled_bet_prs(rows, now, relands)
+    stalled = stalled_bet_prs(rows, now, relands, max_age=STALE_S)
+    old = len(stalled_bet_prs(rows, now, relands)) - len(stalled)
     if not stalled:
+        if old:
+            print(f"({old} bet PR(s) quiet {STALE_S // 3600}+ h: a triage case, not finished work; "
+                  f"`stalled_prs.py` classifies them.)")
         return 0
     print(f"Finish first: {len(stalled)} open bet PR(s) quiet {STALL_S // 3600}+ h. Landing one "
           f"(merge main in, re-verify, merge) ships finished work before new work starts. "
@@ -1304,6 +1316,8 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
         print(f"  - #{r['number']} (last moved {age(r['updated'], now)}) {r['title'][:110]}")
     if len(stalled) > show:
         print(f"  - ... and {len(stalled) - show} more")
+    if old:
+        print(f"  ({old} more quiet {STALE_S // 3600}+ h: triage with `stalled_prs.py`, not listed here.)")
     return len(stalled)
 
 

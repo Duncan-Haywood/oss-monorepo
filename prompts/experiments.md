@@ -2050,11 +2050,10 @@ subscription, should a scheduled venture run default to launch work
   hosts, re-landed PRs under "Finish first") were already fixed on main by
   process runs (PRs #20357, #20367, #20385); `--bets` now shows no false free
   item. Not re-fixed.
-- Changes (step 5, three small fixes, each tested):
-  1. `promptctl.py route`: when a review is due but this run is not sent to
-     it, the reason says why (`--skip-review`, an open review PR, or the
-     `review_when_due` share). A record asked why route printed 129/120 and
-     drew perf. `test_a_due_review_not_taken_says_why`.
+- Changes (step 5, two small fixes, each tested):
+  1. (Dropped at merge: a parallel run landed the same `route` change, a
+     reason saying why a due review was not taken, on main first; main's
+     version kept.)
   2. `quality_audit.py` (deviations, the most-departed default:
      `prompts/quality/prompt-0.md`, 123): fix and re-audit sessions are told to
      extend the subject's existing quality post, and to write a new

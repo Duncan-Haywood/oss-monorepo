@@ -289,9 +289,9 @@ REVIEW_CLAIM_HOURS = 24
 
 
 def live_review_claim(pulls: list[dict[str, Any]], now: datetime | None = None,
-                      hours: float = REVIEW_CLAIM_HOURS) -> bool:
-    """True when one of `pulls` (GitHub pulls API objects) is a live review claim:
-    titled "prompts: review" and updated within `hours`.
+                      hours: float = REVIEW_CLAIM_HOURS) -> dict[str, Any] | None:
+    """The first of `pulls` (GitHub pulls API objects) that is a live review
+    claim, titled "prompts: review" and updated within `hours`; else None.
 
     A claim expires because review runs that die leave their PR open: three
     abandoned ones from 2026-10-31 and 11-01 held the claim for over three
@@ -303,15 +303,16 @@ def live_review_claim(pulls: list[dict[str, Any]], now: datetime | None = None,
         try:
             updated = datetime.fromisoformat(str(p.get("updated_at", "")).replace("Z", "+00:00"))
         except ValueError:
-            return True  # unreadable date: keep the claim, as before
+            return p  # unreadable date: keep the claim, as before
         if (now - updated).total_seconds() < hours * 3600:
-            return True
-    return False
+            return p
+    return None
 
 
-def review_claimed(repo: str = "duncan-haywood/oss-monorepo") -> bool:
-    """True when an open PR titled "prompts: review", updated within the last
-    REVIEW_CLAIM_HOURS, already holds the review claim.
+def review_claimed(repo: str = "duncan-haywood/oss-monorepo") -> int | bool:
+    """The number of an open PR titled "prompts: review", updated within the
+    last REVIEW_CLAIM_HOURS, that already holds the review claim (True if it
+    has no number); False when none does.
 
     Reads the public pulls API, newest first; any failure (offline, rate limit,
     proxy) says False, so routing never blocks on the network."""
@@ -321,25 +322,10 @@ def review_claimed(repo: str = "duncan-haywood/oss-monorepo") -> bool:
                "&sort=updated&direction=desc")
         with urllib.request.urlopen(url, timeout=8) as r:
             pulls = json.load(r)
-        return live_review_claim(pulls)
+        claim = live_review_claim(pulls)
+        return (claim.get("number") or True) if claim else False
     except Exception:
         return False
-
-
-def review_skip_note(skip_review: bool, rng: random.Random, routing: dict[str, Any]) -> str:
-    """Why a due review is not taken by this run, or "" when it is.
-
-    Records asked why `route` printed 129/120 yet drew another track
-    (2026-11-29): the reason now says which of the three gates held it."""
-    if skip_review:
-        return "--skip-review"
-    if review_claimed():
-        return "an open 'prompts: review' PR already claims it"
-    share = float(routing.get("review_when_due", 1))
-    if rng.random() < share:
-        return ""
-    return (f"review_when_due = {share:g} sends only that share of runs to a due review, "
-            "so parallel scheduled runs do not all take it")
 
 
 def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False,
@@ -350,6 +336,8 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
     tracks = routing["tracks"]
     every = int(routing["review_every"])
     since = runs_since_review(load_runs(root))
+    share = float(routing.get("review_when_due", 1))
+    due, claim = since >= every, False
     inferred = infer_track(task, tracks) if task and track is None else None
     if inferred:
         track = inferred
@@ -360,7 +348,8 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
         if track not in tracks:
             raise SystemExit(f"unknown track {track!r}; tracks: {', '.join(tracks)}")
         reason = "chosen by the session (--track)"
-    elif (since >= every and not (skip_note := review_skip_note(skip_review, rng, routing))):
+    elif (due and not skip_review and not (claim := review_claimed())
+          and rng.random() < share):
         # Scheduled runs start in the same minute, so a due review goes to a
         # share of them rather than all of them at once.
         track = REVIEW
@@ -376,9 +365,19 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
             pick -= weight
             if pick < 0:
                 break
+        # Say why a due review was not taken: runs seeing "120/120" and a
+        # non-review track could not tell a claim from the draw (2026-11-29).
+        if not due:
+            why = ""
+        elif skip_review:
+            why = ", review due but skipped (--skip-review)"
+        elif claim:
+            pr = f"PR #{claim}" if claim is not True else "an open PR"
+            why = f", review due but claimed by {pr} titled 'prompts: review'"
+        else:
+            why = f", review due but this run not drawn for it (review_when_due {share:g})"
         reason = (f"weighted draw ({track} has weight {weights[track]:g} of {total:g}; "
-                  f"{since}/{every} runs toward the next review"
-                  + (f"; review due but not taken: {skip_note}" if since >= every else "") + ")")
+                  f"{since}/{every} runs toward the next review{why})")
 
     cfg = tracks[track]
     draw = rng.random()

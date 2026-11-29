@@ -486,7 +486,9 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
 
   // A turned part for the lathe, so shop load has two machines loaded rather than a busy mill and
   // an idle lathe: 303 stainless round bar, 0.75 in across and 2.25 in a part (with the cut-off),
-  // one turning op on the Okuma, won and due in 18 days.
+  // one turning op on the Okuma, quoted at 50, 200 and 500 and won at 200, due in 18 days. Its priced
+  // line is the turned-part still: figures hand-checked in costing.test.ts ("the marketing stills'
+  // turned valve stem").
   await page.getByRole("link", { name: "RFQs" }).click();
   const turnedRfq = card(page, "New RFQ");
   await field(turnedRfq, "Subject").fill("Valve stems");
@@ -508,7 +510,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await field(parts.first(), "Part number").fill("VS-75");
   const turned = card(page, /^VS-75/);
   await field(turned, "Description").fill("Valve stem");
-  await field(turned, "Quantities").fill("200");
+  await field(turned, "Quantities").fill("50, 200, 500");
   await field(turned, "Rate-card material").selectOption({ label: "303 stainless bar" });
   await turned.getByRole("button", { name: "Save" }).click();
   await settle(page);
@@ -527,6 +529,19 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await field(turnedLine, "Cycle min/pc").fill("4");
   await turnedLine.getByRole("button", { name: "Save line" }).click();
   await expect(turnedLine.getByText("priced", { exact: true })).toBeVisible();
+  const turnedRows = turnedLine.locator("table tbody tr");
+  await expect(turnedRows).toHaveCount(3);
+  for (const [i, unit, total] of [
+    [0, "$13.07", "$653.50"],
+    [1, "$11.60", "$2,320.00"],
+    [2, "$11.30", "$5,650.00"],
+  ] as const) {
+    await expect(turnedRows.nth(i).locator("td").nth(7)).toHaveText(unit);
+    await expect(turnedRows.nth(i).locator("td").nth(8)).toHaveText(total);
+  }
+  await turnedLine.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.evaluate(() => window.scrollBy(0, -16));
+  await shot(page, "quote-line-turned-desktop");
   await page.getByRole("button", { name: "Mark sent" }).click();
   const turnedOutcome = card(page, "Outcome");
   await field(turnedOutcome, "PO number").fill("PO-4460");
@@ -535,7 +550,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   const turnedJob = card(page, /^Job$/);
   await expect(turnedJob).toBeVisible();
   await field(turnedJob, "Due").fill(isoIn(18));
-  // One quantity quoted, so the job needs no quantity ordered.
+  await turnedJob.getByLabel(/quantity ordered$/).fill("200");
   await turnedJob.getByRole("button", { name: "Save job" }).click();
   await settle(page);
 
@@ -563,6 +578,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     "quote-log-desktop",
     "rate-card-desktop",
     "quote-line-desktop",
+    "quote-line-turned-desktop",
     "quote-phone",
     "customer-quote-phone",
     "customer-pdf",

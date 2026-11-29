@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKnQ4HouBanhHwBa5qb",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T18:18:18Z",
+  "ended": "2026-11-29T18:27:29Z",
+  "wall_minutes": 9.36,
+  "tokens_in": 6531825,
+  "tokens_out": 36622,
+  "cost_usd": 3.2207,
+  "tool_calls": 55,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20460",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A Python heredoc turned the JS escape \\uFEFF into a literal BOM in bledy-ksef-bench.mjs; check_hidden_unicode.py caught it, and it is fixed in the second commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets reported NO OUTSIDE HOSTS, so every source-dependent item was ruled out; only in-repo-sourced work (benches over existing rules) was possible. That saved time, and it is worth knowing before picking."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "Bet #1 (payapps) had no free, ungated Next item, so I took --bets' suggestion (fewest front doors: bet #3) and its least-worked growth topic (Polish KSeF), not the top bet.",
+      "did": "Polish front-door page for einvoice-preflight",
+      "result": "merged"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The front door is a page in the free tool, not paid-product code. Product items for every bet wait on demand or on sources the proxy blocks.",
+      "did": "a measured SEO page aimed at Polish searches for KSeF errors, linking to the paid service's early access",
+      "result": "merged"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-14-the-invisible-character-ksef-refuses.md (extended with the 21-mistake section, tagged for-customers)"
+  ],
+  "goal": null,
+  "notes": "Local checks: run_venture_tests.py einvoice-preflight 3056 tests ok (163 skipped: slimdom/fontoxpath); site page checks ok; check_hidden_unicode ok after fix; unwired_checks 329/332 pass, 3 skipped (missing npm pg/aws-sdk). venture-preflight run in background before merge.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cfa96834-29dc-5fb9-8b3c-5fd5e3315212",
+    "transcripts": 1,
+    "first": "2026-11-29T18:18:18Z",
+    "last": "2026-11-29T18:27:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 102,
+        "output": 36622,
+        "thinking": 7476,
+        "cache_read": 6380244,
+        "cache_write_5m": 0,
+        "cache_write_1h": 151479,
+        "api_equivalent_usd": 3.2207,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 102,
+      "output": 36622,
+      "thinking": 7476,
+      "cache_read": 6380244,
+      "cache_write_5m": 0,
+      "cache_write_1h": 151479,
+      "api_equivalent_usd": 3.2207,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 55,
+    "tools": {
+      "Bash": 53,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.36,
+      "active_minutes": 9.36,
+      "model_minutes": 6.49,
+      "tool_minutes": 2.88,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a bilingual e-invoicing developer writing a measured bench, page generator and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 186.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

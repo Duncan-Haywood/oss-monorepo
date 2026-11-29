@@ -42,6 +42,7 @@ export interface ModuleData {
   shot?: {
     key:
       | "quoteLine"
+      | "quoteLineTurned"
       | "rateCard"
       | "customerPdf"
       | "customerPage"
@@ -50,6 +51,8 @@ export interface ModuleData {
       | "shopLoad";
     caption: string;
   };
+  /** Further stills shown after the first, where one picture leaves out work the page sells. */
+  moreShots?: readonly { key: "quoteLineTurned"; caption: string }[];
 }
 
 /** The day these pages were written or last checked against the ROADMAP. */
@@ -105,6 +108,13 @@ export const MODULES: readonly ModuleData[] = [
       caption:
         "A priced line on a made-up bracket: one operation and a finish, every quantity break worked out, and the rate behind each figure listed under the table.",
     },
+    moreShots: [
+      {
+        key: "quoteLineTurned",
+        caption:
+          "A turned part on the same rate card: a round bar blank, one operation on the lathe at the lathe's own rate, and three quantity breaks. Made-up shop and part.",
+      },
+    ],
   },
   {
     id: "sheet-metal",
