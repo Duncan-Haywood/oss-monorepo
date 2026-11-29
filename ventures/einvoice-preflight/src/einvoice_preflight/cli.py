@@ -30,6 +30,18 @@ from .ubl import parse_ubl_invoice
 
 VERSION = "0.1.0"
 
+# A finding marked "warning" (INV-066) is listed but does not fail a file, as report.mjs's
+# NON_BLOCKING: the file still passes, and the exit code ignores it.
+NON_BLOCKING = frozenset({"note", "warning", "information"})
+
+
+def _is_blocking(finding: dict[str, Any]) -> bool:
+    return finding.get("severity") not in NON_BLOCKING
+
+
+def _blocking(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [f for f in findings if _is_blocking(f)]
+
 
 def _record_usage(path: str, event: str = "invoice_preflight_checked") -> None:
     """Record an aggregate event without affecting the validation result."""
@@ -111,7 +123,7 @@ def _sarif_report(
             rules.setdefault(rule, {"id": rule, "shortDescription": {"text": error["message"]}})
             results.append({
                 "ruleId": rule,
-                "level": "error",
+                "level": "error" if _is_blocking(error) else "warning",
                 "message": {"text": f'{error["message"]} Fix: {error["fix"]}'},
                 "properties": {"jsonPointer": error["path"]},
                 "locations": [{"physicalLocation": {"artifactLocation": {"uri": invoice_path.as_posix()}}}],
@@ -140,9 +152,9 @@ def _sarif_report(
 def _markdown_report(reports: list[tuple[Path, list[dict[str, str]]]], read_errors: list[dict[str, str]]) -> str:
     """Build a reviewable report containing filenames and observations only."""
     observations = sum(len(errors) for _, errors in reports)
-    failed = sum(bool(errors) for _, errors in reports)
+    failed = sum(bool(_blocking(errors)) for _, errors in reports)
     passed = len(reports) - failed
-    overall = "FAIL" if observations or read_errors else "PASS"
+    overall = "FAIL" if failed or read_errors else "PASS"
     rule_counts = Counter(error["rule"] for _, errors in reports for error in errors)
     rule_messages = {
         error["rule"]: error["message"]
@@ -175,7 +187,7 @@ def _markdown_report(reports: list[tuple[Path, list[dict[str, str]]]], read_erro
         if not errors:
             lines.extend(["", "Status: **PASS**", "", "No defects found in the supported checks.", ""])
             continue
-        lines.extend(["", "Status: **FAIL**", ""])
+        lines.extend(["", f"Status: **{'FAIL' if _blocking(errors) else 'PASS'}**", ""])
         for error in errors:
             lines.extend([
                 f"- **{_markdown_text(error['rule'])}** at `{_markdown_text(error['path']) or '/'}`: {_markdown_text(error['message'])}",
@@ -199,7 +211,7 @@ def _github_report(reports: list[tuple[Path, list[dict[str, str]]]], read_errors
         for error in errors:
             message = f"{error['message']} Fix: {error['fix']}"
             lines.append(
-                f"::error file={_github_property(path.as_posix())},line=1,"
+                f"::{'error' if _is_blocking(error) else 'warning'} file={_github_property(path.as_posix())},line=1,"
                 f"title={_github_property(error['rule'])}::{_github_message(message)}"
             )
     for error in read_errors:
@@ -299,13 +311,13 @@ def _json_report(
             {"rule": error["rule"], "occurrences": 0, "message": error["message"], "fix": error["fix"]},
         )
         detail["occurrences"] = int(detail["occurrences"]) + 1
-    exit_code = 2 if read_errors else (0 if not errors else 1)
+    exit_code = 2 if read_errors else (0 if not _blocking(errors) else 1)
     output: dict[str, Any] = {
         "schema_version": 1,
-        "status": "pass" if not errors and not read_errors else "fail",
+        "status": "pass" if not _blocking(errors) and not read_errors else "fail",
         "exit_code": exit_code,
         "files_checked": len(reports),
-        "files_failed": sum(bool(invoice_errors) for _, invoice_errors in reports),
+        "files_failed": sum(bool(_blocking(invoice_errors)) for _, invoice_errors in reports),
         "observations": len(errors),
         "rules": dict(sorted(rule_counts.items())),
         "fixes": [fix_details[rule] for rule in sorted(fix_details)],
@@ -343,7 +355,7 @@ def _jsonl_report(
             json.dumps(
                 {
                     "schema_version": 1,
-                    "status": "pass" if not errors else "fail",
+                    "status": "pass" if not _blocking(errors) else "fail",
                     "file": path.as_posix(),
                     "observations": len(errors),
                     "fixes": [fix_details[rule] for rule in sorted(fix_details)],
@@ -378,13 +390,13 @@ def _summary_report(
     """Build a compact, privacy-safe batch summary for CI logs."""
     findings = [error for _, errors in reports for error in errors]
     rule_counts = Counter(error["rule"] for error in findings)
-    status = "FAIL" if findings or read_errors else "PASS"
+    status = "FAIL" if _blocking(findings) or read_errors else "PASS"
     lines = [
         "E-invoice preflight summary",
         f"Overall: {status}",
         f"Checked: {len(reports)}",
-        f"Passed: {sum(not errors for _, errors in reports)}",
-        f"Failed: {sum(bool(errors) for _, errors in reports)}",
+        f"Passed: {sum(not _blocking(errors) for _, errors in reports)}",
+        f"Failed: {sum(bool(_blocking(errors)) for _, errors in reports)}",
         f"Observations: {len(findings)}",
         f"Read errors: {len(read_errors)}",
     ]
@@ -421,8 +433,8 @@ def _remediation_report(
         items.extend(grouped[rule] for rule in sorted(grouped))
     return {
         "schema_version": 1,
-        "status": "pass" if not items and not read_errors else "fail",
-        "exit_code": 2 if read_errors else (1 if items else 0),
+        "status": "pass" if not any(_blocking(e) for _, e in reports) and not read_errors else "fail",
+        "exit_code": 2 if read_errors else (1 if any(_blocking(e) for _, e in reports) else 0),
         "files_checked": len(reports),
         "observations": sum(len(errors) for _, errors in reports),
         "items": items,
@@ -520,7 +532,7 @@ def _csv_report(
             rows.extend(
                 {
                     "file": path.as_posix(),
-                    "status": "fail",
+                    "status": "fail" if _is_blocking(error) else "warning",
                     "rule": error["rule"],
                     "path": error["path"],
                     "message": error["message"],
@@ -552,7 +564,7 @@ def _junit_report(
     errors = 0
     for path, findings in reports:
         attributes = f" name={quoteattr(path.as_posix())} classname={quoteattr('einvoice-preflight')}"
-        if findings:
+        if _blocking(findings):
             failures += 1
             details = "\n".join(
                 f"[{finding['rule']}] {finding['path'] or '/'}: {finding['message']} Fix: {finding['fix']}"
@@ -582,12 +594,12 @@ def _html_report(
 ) -> str:
     """Build a standalone, privacy-safe report for browser review."""
     observations = sum(len(errors) for _, errors in reports)
-    failed = sum(bool(errors) for _, errors in reports)
+    failed = sum(bool(_blocking(errors)) for _, errors in reports)
     passed = len(reports) - failed
     rule_counts = Counter(error["rule"] for _, errors in reports for error in errors)
     rule_messages = {error["rule"]: error["message"] for _, errors in reports for error in errors}
     rule_fixes = {error["rule"]: error["fix"] for _, errors in reports for error in errors}
-    overall = "FAIL" if observations or read_errors else "PASS"
+    overall = "FAIL" if failed or read_errors else "PASS"
 
     def text(value: str) -> str:
         return html_escape(value, quote=True)
@@ -626,7 +638,8 @@ def _html_report(
                 f'<li><strong>{text(error["rule"])}</strong> at <code>{text(error["path"] or "/")}</code><br>{text(error["message"])}<br><span class="fix">Fix: {text(error["fix"])}</span></li>'
                 for error in errors
             )
-            body = f'<p class="status fail" role="status">FAIL</p><ul>{findings}</ul>'
+            body = (f'<p class="status fail" role="status">FAIL</p><ul>{findings}</ul>' if _blocking(errors)
+                    else f'<p class="status pass" role="status">PASS (warnings only)</p><ul>{findings}</ul>')
         else:
             body = '<p class="status pass" role="status">PASS</p><p>No defects found in the supported checks.</p>'
         heading_id = f"{section_id}-heading"
@@ -797,9 +810,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.invoice.is_dir():
         _add_batch_duplicate_findings(reports, invoices)
-        links = credit_link_findings(invoices)
-        for path, errors in reports:
-            errors.extend(links.get(path, []))
+    # Credit-note links run on a single file too (a batch of one), for INV-066.
+    links = credit_link_findings(invoices)
+    for path, errors in reports:
+        errors.extend(links.get(path, []))
 
     errors = [error for _, invoice_errors in reports for error in invoice_errors]
     has_read_errors = bool(read_errors)
@@ -828,11 +842,12 @@ def main(argv: list[str] | None = None) -> int:
         report = json.dumps(_sarif_report(reports, read_errors), indent=2) + "\n"
     elif args.format == "github":
         report = _github_report(reports, read_errors)
-    elif errors:
+    elif _blocking(errors):
         lines = [f"Preflight failed: {len(errors)} observation(s) across {len(reports)} invoice(s)"]
         for path, invoice_errors in reports:
             for error in invoice_errors:
-                lines.append(f"{path.as_posix()}: [{error['rule']}] {error['message']} Fix: {error['fix']}")
+                label = "" if _is_blocking(error) else " (warning)"
+                lines.append(f"{path.as_posix()}: [{error['rule']}]{label} {error['message']} Fix: {error['fix']}")
         for read_error in read_errors:
             lines.append(f"{read_error['file']}: Could not read invoice: {read_error['error']}")
         report = "\n".join(lines) + "\n"
@@ -841,6 +856,13 @@ def main(argv: list[str] | None = None) -> int:
             f"{read_error['file']}: Could not read invoice: {read_error['error']}"
             for read_error in read_errors
         ) + "\n"
+    elif errors:
+        # Warnings only: the files pass, and each warning is still listed.
+        lines = [f"Preflight passed with {len(errors)} warning(s) across {len(reports)} invoice(s)"]
+        for path, invoice_errors in reports:
+            for error in invoice_errors:
+                lines.append(f"{path.as_posix()}: [{error['rule']}] (warning) {error['message']} Fix: {error['fix']}")
+        report = "\n".join(lines) + "\n"
     else:
         report = f"Preflight passed: {len(reports)} invoice(s), no defects found in the supported checks.\n"
     if args.output:
@@ -853,4 +875,4 @@ def main(argv: list[str] | None = None) -> int:
         print(report, end="")
     if args.usage_file and args.format == "github":
         _record_usage(args.usage_file, "invoice_preflight_github_report")
-    return 2 if has_read_errors else (0 if not errors else 1)
+    return 2 if has_read_errors else (0 if not _blocking(errors) else 1)

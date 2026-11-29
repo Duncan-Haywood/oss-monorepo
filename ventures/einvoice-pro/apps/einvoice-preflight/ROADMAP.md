@@ -492,6 +492,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
    2026-11-27; the settlement on a schedule, a Durable Object alarm since no cron trigger is left,
    done 2026-11-27, below): the einvoice-site API page's link to the `api` plan's sign-up
    once the deploy has run (the page itself, done 2026-11-27, below).
-9. Negated credit note, part 2, if accountants ask (part 1, `INV-066`, done 2026-11-29, below): the
-   free tool's checker and its Python CLI, so `gutschrift-e-rechnung.html` can say the free check
-   warns too (the page says today that nothing flags it).
+9. Negated credit note, part 3, if accountants ask (part 1, `INV-066`, done 2026-11-29, below; part 2,
+   the free tool's checker and its Python CLI warn too and `gutschrift-e-rechnung.html` says so, done
+   2026-11-29, negated-credit-note-free, with the Python CLI treating a warning as non-blocking in every
+   output format): INV-066 checked on real ERP credit notes once accountants share them (only
+   hand-written and generated files are tested).
