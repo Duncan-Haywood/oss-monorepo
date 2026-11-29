@@ -134,6 +134,12 @@ import {
   priceWireEdmExample,
   upToHundredth,
 } from "./wire-edm-example";
+import {
+  attendedRateVariant as sinkerAttendedVariant,
+  EXAMPLE as SINKER_EXAMPLE,
+  P20_LB_PER_IN3,
+  priceSinkerEdmExample,
+} from "./sinker-edm-example";
 
 export interface RenderContext {
   /** "" or a path like "/jobshop": prefixed to every internal link. */
@@ -2550,13 +2556,237 @@ export function wireEdmGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
     processing</a>; machined parts: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how
     to quote a CNC machining job</a>; minimums on a line:
-    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>.</p>
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
+    cavities burned with an electrode: <a class="link" href="${href(ctx, "/how-to-quote-sinker-edm")}">how
+    to quote sinker EDM</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
     every quote before you send it.</p>
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next wire EDM job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches die and mold shops make ("how to quote sinker EDM", "ram EDM cost",
+ * "sinker EDM pricing", "how much does EDM cost per hour", "EDM electrode cost"). Method plus one
+ * made-up P20 mold insert with a ribbed cavity: the roughing burn from the volume left after rough
+ * milling, the finishing burn from the cavity's surface area, electrode changes per part, the graphite
+ * and graphite-mill time per electrode set with one set burning four inserts, burn time at an
+ * unattended rate against setup at an attended one, priced in ./sinker-edm-example to the cent the
+ * app's costing engine gives (apps/jobshop-quote/test/unit/site-sinker-edm-example.test.ts). No
+ * industry figures, removal rates or electrode wear figures are quoted.
+ */
+export function sinkerEdmGuidePage(ctx: RenderContext): Html {
+  const e = SINKER_EXAMPLE;
+  const r = priceSinkerEdmExample(e);
+  const attended = priceSinkerEdmExample(sinkerAttendedVariant(e));
+  const [small, mid, large] = r.breaks;
+  const [aSmall, , aLarge] = attended.breaks;
+  const [setsSmall, setsMid, setsLarge] = r.setsBurned;
+  if (!small || !mid || !large || !aSmall || !aLarge || !setsSmall || !setsMid || !setsLarge)
+    throw new Error("the sinker EDM guide example quotes three quantities");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const sinker = e.machines[e.sinker.machine];
+  const mill = e.machines[e.graphiteMill];
+  if (!sinker || sinker.setupRateCents === null || !mill)
+    throw new Error("the sinker EDM guide example has a separate setup rate and a graphite mill");
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const burnHours = r.burnMinutes / 60;
+  const burnCents = Math.round(burnHours * sinker.hourlyRateCents);
+  const attendedBurnCents = Math.round(burnHours * sinker.setupRateCents);
+  const finishCents = Math.round((r.finishMinutes / 60) * sinker.hourlyRateCents);
+  // One electrode set's cost before markup: its graphite and its graphite-mill run time.
+  const setCents =
+    e.graphitePerSetCents + Math.round((e.millMinutesPerSet / 60) * mill.hourlyRateCents);
+  // A quantity where the shares count more sets than the job burns: one part past a whole set.
+  const offQ = e.partsPerSet * 2;
+  const offCharged = 1 + (offQ - 1) / e.partsPerSet;
+  const offBurned = Math.ceil(offQ / e.partsPerSet);
+  const [square] = e.beforeOperations;
+  const [inspect] = e.afterOperations;
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Material (P20 block)", (b) => usdCents(b.materialCents)],
+    ["Setups and the first electrode set's mill time", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Graphite, dielectric and filters", (b) => usdCents(b.extrasCents)],
+    ["Polish (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote sinker EDM work</h1>
+    <p class="lead">A sinker (ram) EDM quote has two halves: the hours the machine burns, and the
+    electrodes it burns with. The burn comes from how much steel is left to remove and how fine the
+    finish must be; the electrodes are graphite, mill time and wear. Here is the method, a worked example
+    at ${small.quantity}, ${mid.quantity} and ${large.quantity} ${plural(large.quantity)}, and the
+    mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what changes the price.</strong> The steel and its hardness (burned
+      after heat treat or pre-hardened), the cavity's depth, its narrowest ribs and sharpest inside
+      corners, the surface finish on the burned faces (a texture number or an Ra), the tolerance on
+      depth and widths, and any limit on the recast layer. Ribs and corners a cutter cannot reach are why
+      the job is on a sinker at all; the finish decides how long the last electrode burns.</li>
+      <li><strong>Mill away what a cutter can.</strong> EDM removes steel slowly, so rough mill the
+      pocket first and quote only the volume left for the electrode: the ribs, the corners and the
+      stock left on the walls.</li>
+      <li><strong>Time the roughing burn from the volume.</strong> Roughing minutes = cubic inches left ÷
+      your removal rate for that electrode material, steel and depth, × 60. Use the rate from your own
+      machine's burn records or its technology tables.</li>
+      <li><strong>Time the finishing burn from the area.</strong> The finishing electrode works the
+      cavity's whole surface at low power: minutes = surface area ÷ your area rate for the finish the
+      drawing asks for, × 60. Add changing to and picking up each electrode on every part.</li>
+      <li><strong>Price the electrodes as sets.</strong> A set is every electrode one part needs (here a
+      roughing and a finishing electrode). Each set costs its graphite plus its graphite-mill time, and
+      programming them is once per job. Decide from your own records how many parts one set burns before
+      it wears past the tolerance; a larger order needs more sets.</li>
+      <li><strong>Decide the rate for burn time, then quote every quantity.</strong> A sinker can burn
+      while nobody stands at it. If yours does, price the setup at an attended rate and the burn at a
+      lower one, add the dielectric, filters and power per burn hour, the work before and after (squaring,
+      rough milling, polish, inspection), and repeat the sum at each break.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName} in pre-hardened P20 mold steel with a ribbed cavity: squared and the pocket rough milled,
+    a roughing and a finishing graphite electrode cut on a graphite mill, the ribs burned on a sinker,
+    the cavity polished by a vendor and the insert inspected. One electrode set burns ${e.partsPerSet}
+    inserts. <strong>Every number here is made up to show the arithmetic</strong>; they are not typical
+    removal rates, wear, prices or rates for any machine, graphite grade, steel or region. Use your
+    own.</p>
+    <ul>
+      <li><strong>Material:</strong> a ${e.blank.lengthIn} × ${e.blank.widthIn} × ${e.blank.thicknessIn} in
+      block at ${P20_LB_PER_IN3} lb/cu in is ${r.blankWeightLb.toFixed(2)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the saw cut, with a
+      ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>Roughing burn:</strong> ${e.roughVolumeIn3} cu in left after rough milling ÷
+      ${e.roughIn3PerHour} cu in an hour × 60 = ${r.roughMinutes.toFixed(2)} min a part.</li>
+      <li><strong>Finishing burn:</strong> ${e.finishAreaIn2} sq in of cavity surface ÷
+      ${e.finishIn2PerHour} sq in an hour × 60 = ${r.finishMinutes.toFixed(2)} min.</li>
+      <li><strong>Electrode changes:</strong> ${e.electrodesPerPart} electrodes ×
+      ${e.changeMinutesPerElectrode} min to change and pick up = ${r.changeMinutes} min. With the burns,
+      that is ${r.burnMinutes.toFixed(2)} min on the sinker a part.</li>
+      <li><strong>${machineName(e.sinker.machine)}:</strong> burn time at ${rateOf(e.sinker.machine)} an
+      hour (the machine runs unattended), the ${e.sinker.setupMinutes} min setup at
+      ${usdCents(sinker.setupRateCents)} an hour (someone indicates the block and sets the electrodes). In
+      ${SITE_NAME}'s rate card that is the machine's hourly rate and its setup rate.</li>
+      <li><strong>Electrode sets:</strong> ${usdCents(e.graphitePerSetCents)} of graphite and
+      ${e.millMinutesPerSet} min on the ${machineName(e.graphiteMill).toLowerCase()} at
+      ${rateOf(e.graphiteMill)} an hour per set, ${e.electrodeProgramMinutes} min to program and set up
+      once. The quote line carries the first set less one share on the lot
+      (${usdCents(r.graphiteLotCents)} of graphite and ${r.millSetupMinutes} min of setup with the
+      programming) and one share, ${e.partsPerSet === 1 ? "a whole set" : `1/${e.partsPerSet} of a set`},
+      on each part (${usdCents(r.graphitePerPartCents)} of graphite and ${r.millMinutesPerPart} min of mill
+      time). That counts ${setsSmall}, ${setsMid} and ${setsLarge} sets at ${small.quantity},
+      ${mid.quantity} and ${large.quantity}: exactly the sets each order burns.</li>
+      <li><strong>Around the sinker:</strong> ${machineName(square?.machine ?? 0)} at
+      ${rateOf(square?.machine ?? 0)} an hour, ${square?.setupMinutes ?? 0} min setup and
+      ${square?.cycleMinutesPerPart ?? 0} min a part to square the block and rough mill the pocket;
+      ${machineName(inspect?.machine ?? 3)} at ${rateOf(inspect?.machine ?? 3)} an hour,
+      ${inspect?.cycleMinutesPerPart ?? 0} min a part.</li>
+      <li><strong>Dielectric, filters and power:</strong> ${usdCents(e.consumablesPerBurnHourCents)} per
+      burn hour × ${burnHours.toFixed(4)} h = ${usdCents(r.consumablesCents)} a part.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material, graphite and consumables,
+      ${pctBps(e.outsideServiceMarkupBps)} on the polish, none on labor (the shop rates are taken to hold
+      the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up mold insert at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The rate for burn time is the biggest single decision.</strong> At
+      ${usdCents(sinker.hourlyRateCents)} an hour the ${r.burnMinutes.toFixed(2)} min on the sinker cost
+      ${usdCents(burnCents)} a part; at the attended ${usdCents(sinker.setupRateCents)} they would cost
+      ${usdCents(attendedBurnCents)}, and the price each would be ${usdCents(aSmall.unitPriceCents)} for
+      ${aSmall.quantity} and ${usdCents(aLarge.unitPriceCents)} at ${aLarge.quantity} instead of
+      ${usdCents(small.unitPriceCents)} and ${usdCents(large.unitPriceCents)}. Charge the lower rate only
+      for hours the machine really burns alone: a job that needs someone to flush a deep rib or swap
+      electrodes by hand is attended time.</li>
+      <li><strong>The finish is the longest burn.</strong> The finishing electrode's
+      ${r.finishMinutes.toFixed(0)} min, ${usdCents(finishCents)} a part, is more than the roughing.
+      A finer finish than the drawing needs costs that on every insert; one it does need and you left off
+      loses it.</li>
+      <li><strong>Electrodes decide the one-off.</strong> At ${small.quantity} ${plural(small.quantity)}
+      the setups with the first set's mill time (${usdCents(small.setupCents)}), the first set's graphite
+      and the polish minimum are
+      ${Math.round(((small.setupCents + e.graphitePerSetCents + small.finishingCents) / small.costCents) * 100)}%
+      of the cost. At ${large.quantity} the same setups are
+      ${usdCents(Math.round(large.setupCents / large.quantity))} an insert, which is why the price each
+      falls from ${usdCents(small.unitPriceCents)} to ${usdCents(mid.unitPriceCents)} to
+      ${usdCents(large.unitPriceCents)}.</li>
+      <li><strong>Shares and whole sets.</strong> One share a part counts whole sets only at quantities one
+      past a multiple of ${e.partsPerSet}. At ${offQ} inserts the shares count ${offCharged} sets while the
+      job burns ${offBurned}, about ${usdCents(Math.round((offCharged - offBurned) * setCents))} more than
+      the electrodes cost before markup (${usdCents(setCents)} a set). Treat that as the wear allowance it
+      is, or type the sets the order burns on the line by hand.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Quoting the whole cavity as a burn.</strong> Steel a cutter can reach is far cheaper to
+      mill; quote the volume that is left for the electrode, and the milling that leaves it.</li>
+      <li><strong>Forgetting electrode wear.</strong> One set rarely lasts a long order to tolerance. Count
+      the sets from your own records of how many parts one burns.</li>
+      <li><strong>Leaving out the programming and the graphite mill's setup.</strong> On a one-off they are
+      a large part of the cost, and they are there whether the order is one insert or fifty.</li>
+      <li><strong>One removal rate for every job.</strong> The rate changes with the electrode material,
+      the steel, the depth and how well the cavity flushes; a deep, narrow rib burns slower than an open
+      pocket. Keep a record of real burns.</li>
+      <li><strong>Billing unattended hours that were not.</strong> Deep ribs that need someone to flush or
+      lift the electrode turn burn time back into someone's time.</li>
+      <li><strong>Missing a finish, recast or polish note.</strong> A fine texture adds finishing passes and
+      often an extra electrode, a recast-layer limit adds passes at lower power, and a polished cavity
+      usually goes to a vendor with a lot minimum
+      (<a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+      processing</a>).</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not compute EDM burn times or design electrodes: you work out the times above and
+    type them in. Each quote line then carries the block from your rate card priced by the pound with its
+    minimum, one operation per station at that machine's rate (mill, graphite mill, sinker, bench), the
+    sinker's setup at its setup rate and its burn time at its hourly rate, the graphite and the dielectric
+    as extras (a lot amount and a per-part amount), and the polish as an outside service with its lot
+    minimum. Every quantity break then follows, every figure showing the rate it came from, and a line
+    missing a time or a material is blocked rather than priced as if it were free. The example above, and
+    the same job at the attended rate, are priced to the cent the app gives for the same inputs, checked by
+    a test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>Through-cuts and profiles in hardened plate: <a class="link" href="${href(ctx, "/how-to-quote-wire-edm")}">how
+    to quote wire EDM</a>; the electrodes and fixtures as a one-time charge instead:
+    <a class="link" href="${href(ctx, "/how-to-quote-tooling-and-nre")}">how to quote tooling and NRE</a>;
+    the shop rates themselves: <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to
+    work out a machine shop hourly rate</a>; how long a sinker job holds the machine:
+    <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">quoting lead times from shop
+    load</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the removal rates, wear, prices, times and rates in it are made
+    up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next sinker EDM job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -6023,6 +6253,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-wire-edm": wireEdmGuidePage,
+  "/how-to-quote-sinker-edm": sinkerEdmGuidePage,
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
   "/how-to-quote-surface-grinding": grindingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
