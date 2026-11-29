@@ -2,7 +2,7 @@
 title: "ZUGFeRD MINIMUM and BASIC WL are not e-invoices in Germany, and our checker now says so"
 seo_title: "Is ZUGFeRD MINIMUM an e-invoice in Germany? No: BASIC WL neither"
 date: 2026-11-26
-tags: [for-customers, einvoice-preflight, e-invoicing, zugferd, factur-x, xrechnung, leitweg-id, gutschrift, credit-note, abschlagsrechnung, construction, germany, france, accountants]
+tags: [for-customers, einvoice-preflight, e-invoicing, zugferd, factur-x, xrechnung, leitweg-id, gutschrift, credit-note, abschlagsrechnung, reverse-charge, construction, germany, france, accountants]
 description: "The BMF counts XRechnung and ZUGFeRD from 2.0.1 as e-invoices except MINIMUM and BASIC WL. How to spot the profile, and what our checker reports."
 ---
 
@@ -307,6 +307,27 @@ check is yours. The creator now warns when a final invoice deducts nothing.
 The tables are on the German page
 [Abschlagsrechnung als E-Rechnung](https://marisstella.app/einvoice-preflight/abschlagsrechnung-e-rechnung.html);
 `abschlagsrechnung-bench.mjs` reproduces them.
+
+**Update, 2026-11-29: reverse charge for construction work (§ 13b UStG).** A
+drywall or electrical sub working for a general contractor usually bills
+without VAT: the contractor owes it (§ 13b Abs. 2 Nr. 4 UStG), and the
+invoice must say "Steuerschuldnerschaft des Leistungsempfängers" (§ 14a
+Abs. 5). In XRechnung that is VAT category AE at 0 %. We wrote one invented
+drywall invoice (7,930 euro net) and changed one thing at a time, thirteen
+ways. The official rules rejected an AE invoice whose customer had neither a
+VAT ID (USt-IdNr.) nor a register number (BR-AE-02). On paper, a customer's
+name and address was enough. Our own extra checks said nothing about it, so
+they now do (INV-068, with the explanation in the paid copy in four
+languages), and the creator refuses such a draft. The rules also rejected a
+seller with only a Steuernummer (BR-CO-26), AE at 19 % and AE with no reason
+at all. They passed a Bauleistung billed at 19 % or marked exempt (E): the
+file cannot say whether § 13b applies, and VAT stated in error is owed anyway
+(§ 14c UStG). They also passed any wording of the reason, the VATEX code alone
+included.
+
+The table is on the German page
+[§ 13b UStG als E-Rechnung](https://marisstella.app/einvoice-preflight/e-rechnung-reverse-charge-13b.html);
+`reverse-charge-bench.mjs` reproduces it.
 
 This is not tax advice. Whether a particular invoice must be an e-invoice
 depends on the transaction and the dates above; your tax adviser decides.

@@ -222,7 +222,10 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       err(`${path}.tax_percent`, "Croatia's standard-rate labels are HR:PDV25, HR:PDV13 and HR:PDV5 (HR-BR-CL-1): use 25, 13 or 5.");
     }
     if (NEEDS_REASON.has(category) && !reason) {
-      err(`${path}.tax_reason`, `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
+      // German law asks for the words on the invoice itself (§ 14a Abs. 5 UStG for AE).
+      err(`${path}.tax_reason`, category === "AE"
+        ? `Category AE needs an exemption reason as text: in Germany § 14a (5) UStG asks for "Steuerschuldnerschaft des Leistungsempfängers" on the invoice.`
+        : `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
     }
     if (percent === null) return null;
     const en_reason = label && !reason.startsWith("#HR:") ? `#HR:${label}#${reason}` : reason;
@@ -384,6 +387,11 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   // Schematron rejects the file without one; the tax number does not count.
   else if (seller.name && !seller.vat_id && !seller.company_id) {
     err("seller.company_id", "With no VAT ID, EN 16931 still needs a seller identifier (BR-CO-26: BT-29, BT-30 or BT-31); a tax number (BT-32) does not count. Give company_id: a register number (e.g. HRB 12345), or the supplier number your customer gave you.");
+  }
+  // Reverse charge (AE, in Germany § 13b UStG) needs the buyer's VAT ID (BR-AE-02 to -04; the
+  // rule also takes a legal registration, BT-47, which this creator does not write).
+  if (items.some((l) => l.category === "AE") && !buyer.vat_id) {
+    err("buyer.vat_id", "Reverse charge (AE) needs the buyer's VAT ID (BT-48) (BR-AE-02): ask your customer for their VAT ID (in Germany the USt-IdNr.).");
   }
   // Intra-community supply (K) needs the date of supply and the country the goods go to (BR-IC-11, -12).
   const hasK = lines.some((l) => l.category === "K");

@@ -17,7 +17,7 @@ import { inspectPaymentMeans } from "./means.mjs";
 import { inspectInvoicePeriod, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
-import { inspectTaxExemption } from "./tax.mjs";
+import { inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
 import { inspectAccountingCurrencyTax } from "./taxcurrency.mjs";
 import { inspectLineExtension } from "./lineext.mjs";
 import { inspectPaymentTerms } from "./terms.mjs";
@@ -196,6 +196,9 @@ export function checkInvoice(invoice) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectDocumentType(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectReverseChargeParties(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectTaxExemption(invoice)) {

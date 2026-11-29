@@ -56,6 +56,9 @@ test("exempt and reverse-charge categories need a reason", () => {
   const d = draft();
   d.lines = [{ description: "Service", quantity: 1, unit_price: 500, tax_percent: 0, tax_category: "AE" }];
   assert.ok(generateInvoice(d).errors.some((e) => e.path === "lines[0].tax_reason"));
+  // Reverse charge also needs the buyer's VAT ID (BR-AE-02, 2026-11-29).
+  assert.ok(generateInvoice(d).errors.some((e) => e.path === "buyer.vat_id"));
+  d.buyer.vat_id = "DE123456788";
   d.lines[0].tax_reason = "Reverse charge";
   const out = generateInvoice(d);
   assert.equal(out.ok, true);
