@@ -14,7 +14,7 @@
 // of work, and its filing, which ends the job's Texas lien deadline line and gives its own § 53.055
 // copies (recorded as "lien-affidavit-copy") and § 53.158(a) suit date.
 import type { TxNoticeLogDto } from "@shared/api/types";
-import { formatCents } from "@shared/money";
+import { formatCents, parseDollarsToCents } from "@shared/money";
 import { txMonthName } from "@shared/tx-notices";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -114,10 +114,13 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
       recipientNameAddress:
         log.recipientPrefill[recipient as keyof TxNoticeLogDto["recipientPrefill"]] ?? "",
     }));
+  // An amount that does not read ("1,00", "12.345", "-5") blocks the record instead of being
+  // dropped or saved at 100 times its size.
+  const typedAmount = form.amount.trim() ? parseDollarsToCents(form.amount) : 0;
+  const amountInvalid = typedAmount === null || typedAmount < 0;
   const record = useMutation({
     mutationFn: () => {
-      const dollars = form.amount.replace(/[$,\s]/g, "");
-      const amountCents = dollars ? Math.round(Number(dollars) * 100) : null;
+      const amountCents = form.amount.trim() ? parseDollarsToCents(form.amount) : null;
       return api(`${base}/notices/tx/sends`, {
         method: "POST",
         body: {
@@ -128,7 +131,7 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
           method: form.method,
           sentOn: form.sentOn,
           tracking: form.tracking.trim() || null,
-          amountCents: amountCents !== null && Number.isFinite(amountCents) ? amountCents : null,
+          amountCents,
         },
       });
     },
@@ -615,8 +618,9 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
           <label>
             <span className="block text-slate-600">Claim amount on the notice (optional)</span>
             <input
-              className="input"
+              className={`input ${amountInvalid ? "border-red-500" : ""}`}
               inputMode="decimal"
+              aria-invalid={amountInvalid}
               value={form.amount}
               onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
             />
@@ -638,7 +642,7 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
         <button
           type="button"
           className="btn mt-2"
-          disabled={record.isPending}
+          disabled={record.isPending || amountInvalid}
           onClick={() => record.mutate()}
         >
           Record notice

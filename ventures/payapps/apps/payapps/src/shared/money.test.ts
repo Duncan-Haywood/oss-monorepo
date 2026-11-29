@@ -25,6 +25,24 @@ describe("money", () => {
     expect(parseDollarsToCents("1.234")).toBeNull();
     expect(parseDollarsToCents("abc")).toBeNull();
     expect(parseDollarsToCents("")).toBeNull();
+    // Parentheses alone (no decimals) and a one-cent negative keep their sign and size.
+    expect(parseDollarsToCents("(1000)")).toBe(-100_000);
+    expect(parseDollarsToCents("-0.01")).toBe(-1);
+    expect(parseDollarsToCents("(0.01)")).toBe(-1);
+  });
+
+  it("rejects commas that are not thousands separators", () => {
+    // A comma-decimal cell ("1234,56", a pencil pasted from a European-locale sheet) or a
+    // typo for a decimal point ("1,00") was read as 100 times the amount.
+    expect(parseDollarsToCents("1234,56")).toBeNull();
+    expect(parseDollarsToCents("1,00")).toBeNull();
+    expect(parseDollarsToCents("12,34,567.00")).toBeNull();
+    expect(parseDollarsToCents(",100")).toBeNull();
+    expect(parseDollarsToCents("1,000,")).toBeNull();
+    expect(parseDollarsToCents("1,234,567.89")).toBe(123_456_789);
+    expect(parseDollarsToCents("$ 12,345")).toBe(1_234_500);
+    expect(parseDollarsToCents("(1,000)")).toBe(-100_000);
+    expect(parseDollarsToCents("-1,000.5")).toBe(-100_050);
   });
 
   it("formats and parses percentages as basis points", () => {
@@ -35,6 +53,8 @@ describe("money", () => {
     expect(parsePercentToBps("7.5%")).toBe(750);
     expect(parsePercentToBps("101")).toBeNull();
     expect(parsePercentToBps("-1")).toBeNull();
+    expect(parsePercentToBps("12.345")).toBeNull();
+    expect(parsePercentToBps("12.34")).toBe(1234);
     // A wider cap for markups (an estimate takes up to 500%).
     expect(parsePercentToBps("150", 50_000)).toBe(15_000);
     expect(parsePercentToBps("500", 50_000)).toBe(50_000);

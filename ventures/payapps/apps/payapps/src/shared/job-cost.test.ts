@@ -322,6 +322,12 @@ describe("parseCostPaste", () => {
     expect(r.errors.map((e) => e.row)).toEqual([4, 5, 6]);
   });
 
+  it("reports a comma-decimal amount instead of booking 100 times it", () => {
+    const r = parseCostPaste(["2026-10-01\t1234,56\tlabor", "2026-10-02\t1,234.56\tlabor"].join("\n"));
+    expect(r.errors.map((e) => e.row)).toEqual([1]);
+    expect(r.rows.map((x) => x.amountCents)).toEqual([123_456]);
+  });
+
   it("validates calendar dates", () => {
     expect(parseCostDate("2028-02-29")).toBe("2028-02-29");
     expect(parseCostDate("2027-02-29")).toBeNull();

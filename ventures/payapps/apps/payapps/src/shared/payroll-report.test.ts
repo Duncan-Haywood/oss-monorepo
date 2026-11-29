@@ -88,6 +88,9 @@ describe("values", () => {
     expect(parsePayrollMoney("(12.5)")).toBe(-1_250);
     expect(parsePayrollMoney("")).toBe(0);
     expect(parsePayrollMoney("12.345")).toBeNull();
+    // A comma-decimal wage ("1600,00", a European-locale export) is refused, not read as $160,000.
+    expect(parsePayrollMoney("1600,00")).toBeNull();
+    expect(parsePayrollMoney(" - ")).toBe(0);
     expect(parseHours("38.5")).toBe(3_850);
     expect(parseHours("7.25")).toBe(725);
     expect(parseHours("eight")).toBeNull();
