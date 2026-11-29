@@ -17,8 +17,8 @@ export interface DrawingPoint {
   y: number;
 }
 
-type PdfJs = typeof import("pdfjs-dist");
-type PdfDoc = Awaited<ReturnType<PdfJs["getDocument"]>["promise"]>;
+export type PdfJs = typeof import("pdfjs-dist");
+export type PdfDoc = Awaited<ReturnType<PdfJs["getDocument"]>["promise"]>;
 
 let pdfjsLoad: Promise<PdfJs> | null = null;
 async function loadPdfJs(): Promise<PdfJs> {
@@ -35,7 +35,7 @@ async function loadPdfJs(): Promise<PdfJs> {
 
 // One open document per drawing URL, kept while the screen is open.
 const docs = new Map<string, Promise<PdfDoc>>();
-function openDoc(url: string): Promise<PdfDoc> {
+export function openDoc(url: string): Promise<PdfDoc> {
   let p = docs.get(url);
   if (!p) {
     p = (async () => {

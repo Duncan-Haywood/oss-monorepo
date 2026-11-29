@@ -3694,8 +3694,11 @@ export function faiGuidePage(ctx: RenderContext): Html {
     place: "place on drawing" on a row opens the drawing in the browser, and the balloon goes where you
     click, on any sheet, zoned border or not. The same click moves a balloon the text search put in
     the wrong place; the other balloons keep theirs. A scanned drawing, a PDF with no text in it,
-    opens the same screen with no rows listed: add each characteristic yourself, click its place on
-    the drawing, and the ballooned drawing and the CSV carry your rows and results the same way.
+    opens the same screen with a "Read the scan" button: the scan's text is read by OCR in your
+    browser (nothing is uploaded for it), the dimensions, tolerances, notes and material lines it
+    finds are listed for you to tick, rows with an unsure character are marked, and the ones you add
+    get their balloon on their callout. Add what OCR missed and click its place on the drawing; the
+    ballooned drawing and the CSV carry every row and result the same way.
     "Forms 1 and 2" drafts the other two forms: Form 1 from the
     RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
     list of every material, special process and functional test the drawing's text calls up (an
