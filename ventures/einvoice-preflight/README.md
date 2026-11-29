@@ -74,6 +74,20 @@ the XRechnung rules preset. Not shown: units, item ids, attachments, ZUGFeRD 1.0
 national formats. Usage event `xrechnung_viewed` (local, opt-out). Tested on every EN 16931 example
 in `examples/` and a hostile file (`xrechnung-anzeigen.test.mjs`), and in Chromium at 390 px.
 
+**Invoice viewer, in French (2026-11-29, `visualiser-facture-electronique.html`).** The same viewer for
+France, where every business must be able to receive e-invoices since 1 September 2026: `viewer.mjs`
+and `viewer-load.mjs` take `{ lang: "fr" }` (German stays the default, unchanged) and render French
+labels, French numbers (narrow no-break space thousands, `1 716,00`) and dates (`02/11/2026`). For
+French invoices it also names the SIREN / SIRET (legal id with ICD 0002 / 0009), the billing framework
+BT-23 in words for the nine codes the French creator writes (the other eleven BR-FR-08 codes shown as
+written), and UBL's coded notes (`#PMD#`, `#PMT#`, `#AAB#`, `#BAR#`) with their subject. The sample
+button builds the French creator's services invoice in the browser; "Vérifier cette facture" opens the
+checker with `?profil=france`. Usage event `facture_viewed` (local, opt-out). Tested on all six French
+creator examples as CII and UBL, a Factur-X PDF, a credit note, reverse charge, a hostile file and
+non-invoices (`visualiser-facture-electronique.test.mjs`), and in Chromium at 390 px. Linked both ways
+with the German viewer (hreflang) and from the French checker and creator, the front page, sitemap and
+llms.txt.
+
 **PDF envelope checks (2026-10-30, `pdf-envelope.mjs`).** A Factur-X PDF now also
 gets four checks on the PDF around the XML: PDF-001 (no PDF/A-3 marker in the
 XMP; a note, not blocking), PDF-002 (attachment not named factur-x.xml,
