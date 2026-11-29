@@ -1,0 +1,30 @@
+{
+  "id": "P113",
+  "title": "stalled_prs.py told runs to merge PRs whose edits target files main deleted (the gitops/ tree, renamed workflows)",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "Open PRs branched before the gitops/ deletion (2026-10-30) or a workflow's priv-* rename modify files main no longer has. stalled_prs.py listed them as 'ready' or 'orphan draft' (merge them), which no run can do without resurrecting the deleted tree, so they sat for 23 to 67 days and padded every listing.",
+  "evidence": [
+    "2026-11-29: 19 of 115 open PRs modified files missing on origin/main (scratch scan of each PR's file list against git ls-tree); 10 of them were in an actionable stalled_prs bucket, e.g. #7008 with 2,772 of 2,777 modified files under gitops/, #13545 editing branch-cleanup.yml (now priv-branch-cleanup.yml, change already there)"
+  ],
+  "change": "New 'obsolete' bucket: more than half the files a PR modifies are missing on main (gone/edited shown). Its advice: re-land any live part on today's main, or close with that evidence. The 10 it found on 2026-11-29 were closed with a comment each.",
+  "touches": [
+    "platform/ci/stalled_prs.py",
+    "platform/ci/test_stalled_prs.py"
+  ],
+  "metric": "open PRs in stalled_prs.py's obsolete bucket, and the total row count (python3 platform/ci/stalled_prs.py)",
+  "baseline": "2026-11-29 before the sweep: 81 stalled rows, 10 obsolete (listed as ready/orphan draft)",
+  "opened": "2026-11-29",
+  "source": "process run (critique, stalled PR lens)",
+  "pr": "this",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-11-29",
+      "status": "done",
+      "note": "test_stalled_prs 18 pass; live run listed exactly the 10, all closed with evidence (#6972 #7008 #7195 #7281 #7442 #8630 #11336 #11337 #12773 #13545)."
+    }
+  ]
+}
