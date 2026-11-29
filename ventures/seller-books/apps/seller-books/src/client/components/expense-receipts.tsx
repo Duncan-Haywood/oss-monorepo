@@ -21,7 +21,8 @@ interface Receipt {
   size: number;
 }
 
-async function uploadReceipt(orgId: string, base: string, file: File): Promise<Receipt> {
+/** One receipt file sent to an expense, lot or item (`base`, e.g. "/inventory/lots/<id>"). */
+export async function uploadReceipt(orgId: string, base: string, file: File): Promise<Receipt> {
   if (file.size > MAX_RECEIPT_BYTES) {
     throw new Error(
       `A receipt can be up to ${megabytes(MAX_RECEIPT_BYTES)}; ${file.name} is ${megabytes(file.size)}.`,

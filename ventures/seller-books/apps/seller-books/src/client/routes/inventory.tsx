@@ -1,9 +1,11 @@
 // Inventory: lots (bulk buys, cost spread over items) and single items.
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import { parseLotLines } from "@shared/lot-lines";
+import { centsToField } from "@shared/receipt-read";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { PurchaseReceipts } from "../components/expense-receipts";
+import { PurchaseReceipts, uploadReceipt } from "../components/expense-receipts";
+import { ReceiptPhotoReader } from "../components/receipt-photo-reader";
 import { SheetImport } from "../components/sheet-import";
 import { StockCount } from "../components/stock-count";
 import { api, dollarsToCents, orgPath, today, usd } from "../lib/api";
@@ -172,9 +174,11 @@ export function InventoryPage() {
     splitBy: "even" as "even" | "value",
     lines: "",
   });
+  // A receipt photo read into the form (ReceiptPhotoReader), kept with the new lot as its receipt.
+  const [lotPhoto, setLotPhoto] = useState<{ file: File; keep: boolean } | null>(null);
   const addLot = useMutation({
-    mutationFn: () =>
-      api<{ warnings: string[] }>(orgPath(orgId, "/inventory/lots"), {
+    mutationFn: async () => {
+      const res = await api<{ id: string; warnings: string[] }>(orgPath(orgId, "/inventory/lots"), {
         method: "POST",
         body: {
           name: lot.name,
@@ -184,8 +188,25 @@ export function InventoryPage() {
           splitBy: lot.splitBy,
           items: parseLotLines(lot.lines),
         },
-      }),
+      });
+      if (lotPhoto?.keep) {
+        try {
+          await uploadReceipt(orgId, `/inventory/lots/${res.id}`, lotPhoto.file);
+        } catch (e) {
+          const why = e instanceof Error ? e.message : String(e);
+          return {
+            ...res,
+            warnings: [
+              ...res.warnings,
+              `The lot was added, but its receipt photo was not kept (${why}). Add it from the lot's Receipt button.`,
+            ],
+          };
+        }
+      }
+      return res;
+    },
     onSuccess: () => {
+      setLotPhoto(null);
       setLot({
         name: "",
         acquiredDate: today(),
@@ -285,6 +306,29 @@ export function InventoryPage() {
           }}
         >
           <h2 className="font-medium">Add a lot (bin, pallet, estate-sale haul)</h2>
+          <ReceiptPhotoReader
+            today={today()}
+            onRead={(r, file) => {
+              setLot((l) => ({
+                ...l,
+                cost: r.total ? centsToField(r.total.value) : l.cost,
+                acquiredDate: r.date?.value ?? l.acquiredDate,
+                vendor: l.vendor || r.store?.value || "",
+                name: l.name || [r.store?.value, r.date?.value].filter(Boolean).join(" ") || "",
+              }));
+              setLotPhoto({ file, keep: true });
+            }}
+          />
+          {lotPhoto && (
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={lotPhoto.keep}
+                onChange={(e) => setLotPhoto({ ...lotPhoto, keep: e.target.checked })}
+              />
+              Keep it with the lot as its receipt ({lotPhoto.file.name})
+            </label>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <input
               className="input"

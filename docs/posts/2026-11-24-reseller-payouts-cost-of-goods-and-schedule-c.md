@@ -780,8 +780,48 @@ lot's name) and what was paid. Expense and purchase receipts share the same
 the shop's data export lists every purchase receipt by name, size and
 SHA-256.
 
-As before, the app reads nothing off the receipt: the cost is what you typed
-or the item's share of its lot.
+As before, the app reads nothing off a receipt you attach: the cost is what
+you typed or the item's share of its lot. The one exception is the photo you
+choose to read into a new lot, below.
+
+## Snap the haul's receipt, and the lot fills itself in (added 2026-11-29)
+
+Typing a lot in after a Saturday of thrift stores means copying the same
+three things off each receipt: the total, the date and the store. The "Add a
+lot" form now has **Fill from a receipt photo**. Pick or take a photo of the
+receipt and the form fills in:
+
+- **the total**, from the line labelled TOTAL, GRAND TOTAL, AMOUNT DUE or
+  BALANCE DUE (never the subtotal, "total savings" or the item count);
+- **the date**, the first one on the receipt that is not a return-by date;
+- **where**, from the store's name at the top, and a lot name made of the
+  store and the date, which you can change.
+
+Under the button, each value is shown with the receipt line it was read
+from, for example `$21.41 from "TOTAL $21.41"`, so checking it against the
+paper takes a glance. When no total line can be read it falls back to the
+card line and says so; failing that it shows the largest amount on the
+receipt and says to check it. When the lot is added, the photo is kept as
+the lot's receipt, so it lands in the year-end ZIP's `purchase-receipts/`
+folder with the rest; untick **Keep it with the lot as its receipt** if you
+only wanted the numbers.
+
+The photo is read on your phone or computer, not on our servers: the
+text-recognition engine (Tesseract, the open-source OCR engine, compiled to
+run in the browser) is downloaded from Seller Books itself, about 7 MB the
+first time; its language model is kept in the browser after that. Nothing is sent to read the photo,
+and the Privacy Policy now says so.
+
+Some limits, said plainly:
+
+- It reads US receipts: amounts like 12.34 and dates written month first.
+- It works best on a flat receipt photographed square-on, filling most of
+  the frame. Crumpled thermal paper and faded ink read worse, and a misread
+  amount is possible, which is why every value is shown with its line.
+- We have tested it on a receipt image we made ourselves, turned at an
+  angle, not yet on a pile of real receipts. If yours read badly, the
+  values are yours to correct before saving, and we would like to hear
+  which ones.
 
 ## Two of the same thing in one order (added 2026-11-26)
 

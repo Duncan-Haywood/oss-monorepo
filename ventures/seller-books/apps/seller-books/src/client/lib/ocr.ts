@@ -1,0 +1,54 @@
+// OCR for a receipt photo, in the browser (2026-11-29): Tesseract 5 compiled to WebAssembly (tesseract.js,
+// Apache-2.0) with the English LSTM model (tessdata_best, integer, from @tesseract.js-data/eng). The engine,
+// its worker and the model are served by this app under <base>/ocr/ (vite.config.ts copies them in at build
+// time), so the photo is never uploaded to read it and no third-party CDN is fetched. Loaded only when a
+// seller picks a photo to read: about 3.9 MB of engine and 2.9 MB of model (gzipped); the model is kept
+// in the browser's IndexedDB after the first read. The same build reads the fixture in receipt-ocr.test.ts.
+import { appPath } from "./base-path";
+
+/** Where vite.config.ts puts the engine's files in the built app. */
+export const OCR_PATH = "ocr";
+
+/** The photo types the engine reads. HEIC is not one: iPhones hand the page a JPEG when asked for an image. */
+export const OCR_ACCEPT = "image/jpeg,image/png,image/webp";
+
+/**
+ * Tesseract's settings for a till receipt: read the photo as one block of text (page segmentation 6), so a
+ * label and the amount at the far end of its row stay on one line. Measured on the test photo (a receipt
+ * turned 2 degrees, receipt-ocr.test.ts): automatic segmentation (3) and single-column (4) both found 27 of
+ * its 35 words and dropped the whole amount column, TOTAL's amount with it; 6 read all 35, row by row.
+ */
+export const RECEIPT_PARAMS = {
+  tessedit_pageseg_mode: "6",
+  preserve_interword_spaces: "1",
+} as const;
+
+type TesseractWorker = Awaited<ReturnType<typeof import("tesseract.js")["createWorker"]>>;
+let worker: Promise<TesseractWorker> | null = null;
+
+function engine(): Promise<TesseractWorker> {
+  worker ??= (async () => {
+    const { createWorker, OEM } = await import("tesseract.js");
+    const base = new URL(appPath(`/${OCR_PATH}`), window.location.origin).href;
+    const w = await createWorker("eng", OEM.LSTM_ONLY, {
+      workerPath: `${base}/worker.min.js`,
+      corePath: `${base}/core`,
+      langPath: `${base}/lang`,
+      workerBlobURL: false,
+      gzip: true,
+    });
+    await w.setParameters(RECEIPT_PARAMS as unknown as Parameters<typeof w.setParameters>[0]);
+    return w;
+  })().catch((e) => {
+    worker = null; // a failed load (offline) is tried again on the next photo
+    throw e;
+  });
+  return worker;
+}
+
+/** The text on a receipt photo, line by line. */
+export async function receiptText(photo: Blob): Promise<string> {
+  const w = await engine();
+  const r = await w.recognize(photo);
+  return r.data.text ?? "";
+}
