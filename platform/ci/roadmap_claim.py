@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import calendar
 import hashlib
+import json
 import os
 import re
 import secrets
@@ -64,6 +65,7 @@ PREFIX = "claim/"
 DEFAULT_REPO = "/home/user/private-monorepo"
 PUBLIC_ROOT = Path(__file__).resolve().parents[2]
 BETS_MD = Path(__file__).resolve().parents[2] / "portfolio" / "monetization" / "bets.md"
+ROUTING_JSON = Path(__file__).resolve().parents[2] / "prompts" / "routing.json"
 TASKS_YAML = Path(__file__).resolve().parents[2] / "portfolio" / "work" / "tasks.yaml"
 UNBLOCK_DIRECTION = "paid-bets"
 CACHE = "refs/roadmap-claims/"
@@ -743,8 +745,20 @@ def why_none(rows: list[tuple[int, str, str, str, list]]) -> tuple[str, Counter]
     return (f" ({cells})" if cells else ""), tally
 
 
+def track_names() -> set[str]:
+    """Work that belongs to no app (a process or polish fix) is claimed under its track's name."""
+    try:
+        tracks = json.loads(ROUTING_JSON.read_text(encoding="utf-8"))["tracks"]
+    except (OSError, ValueError, KeyError):
+        tracks = {}
+    return set(tracks) | {"quality-fix"}
+
+
 def app_home(app: str, repo: str) -> tuple[str, Path]:
     """(git repo to claim in, app directory) for `app`.
+
+    A track name (`process --slug X`) is claimed in this repository too: two runs on
+    2026-11-29 found it looked for a private-monorepo clone unless given --repo .
 
     PayApps moved from private-monorepo to ventures/payapps on 2026-11-27; its private copy
     is due for removal, so a run that read the private ROADMAP and claimed there would build
@@ -755,6 +769,8 @@ def app_home(app: str, repo: str) -> tuple[str, Path]:
         hits = sorted(h for h in root.glob(f"ventures/*/apps/{app}") if h.is_dir())
         if hits:
             return str(root), hits[0]
+        if app in track_names():
+            return str(root), root / "prompts" / app
     return repo, Path(repo) / "apps" / app
 
 
@@ -1588,7 +1604,10 @@ def main(argv: list[str] | None = None) -> int:
               f"(the same as --slug {a.claim}).")
         a.slug, a.claim = a.claim, None
     if not a.bets and not a.app:
-        ap.error("name an app, or pass --bets")
+        # CLAUDE.md's "--slug <slug> (anything else)" read as needing no app (2026-11-29, two runs).
+        ap.error("name an app, or pass --bets" + (
+            f"; for work outside any app, name your track: `roadmap_claim.py process --slug {a.slug}`"
+            if a.slug else ""))
 
     if a.bets:
         if not (Path(a.repo) / ".git").exists():
