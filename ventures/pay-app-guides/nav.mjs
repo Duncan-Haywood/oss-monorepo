@@ -41,6 +41,7 @@ export const GROUPS = [
     ["pay-application-software-compared.html", "Pay app software compared"],
     ["coconstruct-alternatives.html", "CoConstruct closing: your options"],
     ["levelset-alternatives.html", "Levelset alternative: service or software"],
+    ["knowify-alternatives.html", "Knowify alternative: billing-only for subs"],
   ]],
   ["Getting paid and lien waivers", [
     ["prompt-payment-laws.html", "Prompt payment laws by state"],
