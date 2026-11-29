@@ -387,6 +387,15 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   const hasK = lines.some((l) => l.category === "K");
   const deliveryCountry = text(d.delivery_country).toUpperCase() || (hasK ? buyer.country : "");
   if (deliveryCountry && !/^[A-Z]{2}$/.test(deliveryCountry)) err("delivery_country", "Deliver-to country must be a 2-letter ISO code (BT-80).");
+  // XRechnung: a deliver-to address (BG-15) needs its city and post code (BR-DE-10, BR-DE-11, fatal in
+  // KoSIT's Schematron). Before 2026-11-29 an intra-community supply (K) was written with the country
+  // alone and failed both (ventures/einvoice-preflight/xrechnung-erstellen-bench.mjs). When the goods go
+  // to the buyer's country, the buyer's address is the deliver-to address.
+  let deliveryAddress = null;
+  if (profile === "xrechnung" && deliveryCountry) {
+    if (deliveryCountry === buyer.country && buyer.city && buyer.postal_code) deliveryAddress = { street: buyer.street, city: buyer.city, postal_code: buyer.postal_code };
+    else warn("delivery_country", "XRechnung requires the deliver-to city (BT-77) and post code (BT-78) whenever a deliver-to country is given (BR-DE-10, BR-DE-11): deliver to the buyer's country, or leave the deliver-to country out.");
+  }
   if (hasK && !delivery && !(period && (period.start || period.end))) err("delivery_date", "An intra-community supply (K) needs the delivery date or the invoicing period (BR-IC-11).");
 
   // Croatia: the fields HR-CIUS 2025 makes compulsory, checked here so the file is not
@@ -467,7 +476,7 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       buyer_reference: text(d.buyer_reference), order_reference: text(d.order_reference),
       original_invoice: text(d.original_invoice), original_invoice_date: originalDate && dateOk(originalDate) ? originalDate : "", note: text(d.note),
       period: period && (period.start || period.end) ? { start: text(period.start), end: text(period.end) } : null,
-      delivery_date: delivery && dateOk(delivery) ? delivery : "", delivery_country: deliveryCountry,
+      delivery_date: delivery && dateOk(delivery) ? delivery : "", delivery_country: deliveryCountry, delivery_address: deliveryAddress,
       seller, buyer, lines, allowances, charges, breakdown, payment,
       issue_time: time, process: hrProcess, hr_extension: hrData,
       totals: { net: netTotal, allowances: allowanceTotal, charges: chargeTotal, taxable: taxBasis, tax: taxTotal, gross, prepaid, due: due_amount },
@@ -590,7 +599,9 @@ export function toUbl(doc) {
   o.push(`  <cac:AccountingCustomerParty>\n    <cac:Party>\n${ublParty(doc.buyer)}\n    </cac:Party>\n  </cac:AccountingCustomerParty>`);
   if (doc.delivery_date || doc.delivery_country) {
     const when = doc.delivery_date ? `<cbc:ActualDeliveryDate>${doc.delivery_date}</cbc:ActualDeliveryDate>` : "";
-    const where = doc.delivery_country ? `<cac:DeliveryLocation><cac:Address><cac:Country><cbc:IdentificationCode>${esc(doc.delivery_country)}</cbc:IdentificationCode></cac:Country></cac:Address></cac:DeliveryLocation>` : "";
+    const a = doc.delivery_address || {};
+    const addr = (a.street ? `<cbc:StreetName>${esc(a.street)}</cbc:StreetName>` : "") + (a.city ? `<cbc:CityName>${esc(a.city)}</cbc:CityName>` : "") + (a.postal_code ? `<cbc:PostalZone>${esc(a.postal_code)}</cbc:PostalZone>` : "");
+    const where = doc.delivery_country ? `<cac:DeliveryLocation><cac:Address>${addr}<cac:Country><cbc:IdentificationCode>${esc(doc.delivery_country)}</cbc:IdentificationCode></cac:Country></cac:Address></cac:DeliveryLocation>` : "";
     o.push(`  <cac:Delivery>${when}${where}</cac:Delivery>`);
   }
 
@@ -762,7 +773,11 @@ export function toCii(doc) {
   // there is nothing to put in it (PEPPOL-EN16931-R008 then warns, as Mustang does).
   if (doc.delivery_date || doc.delivery_country) {
     o.push(`    <ram:ApplicableHeaderTradeDelivery>`);
-    if (doc.delivery_country) o.push(`      <ram:ShipToTradeParty><ram:PostalTradeAddress><ram:CountryID>${esc(doc.delivery_country)}</ram:CountryID></ram:PostalTradeAddress></ram:ShipToTradeParty>`);
+    if (doc.delivery_country) {
+      const a = doc.delivery_address || {};
+      const addr = (a.postal_code ? `<ram:PostcodeCode>${esc(a.postal_code)}</ram:PostcodeCode>` : "") + (a.street ? `<ram:LineOne>${esc(a.street)}</ram:LineOne>` : "") + (a.city ? `<ram:CityName>${esc(a.city)}</ram:CityName>` : "");
+      o.push(`      <ram:ShipToTradeParty><ram:PostalTradeAddress>${addr}<ram:CountryID>${esc(doc.delivery_country)}</ram:CountryID></ram:PostalTradeAddress></ram:ShipToTradeParty>`);
+    }
     if (doc.delivery_date) o.push(`      <ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime>\n  ${ciiDate(doc.delivery_date)}\n      </ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>`);
     o.push(`    </ram:ApplicableHeaderTradeDelivery>`);
   } else {

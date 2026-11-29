@@ -3,7 +3,7 @@ title: "You received an XRechnung and it opens as code: how to read it"
 seo_title: "How to open an XRechnung (XML invoice) you received, free"
 date: 2026-11-28
 tags: [for-customers, einvoice-preflight, e-invoicing, xrechnung, zugferd, factur-x, germany, accountants]
-description: "Every German business must accept e-invoices since 2025, and an XRechnung is XML with no page. How to read one, field by field, with a free browser viewer."
+description: "Every German business must accept e-invoices since 2025, and an XRechnung is XML with no page. How to read one, field by field, with a free browser viewer, and how to create one when you have to send it."
 ---
 
 Since 1 January 2025 every business in Germany must be able to *receive*
@@ -66,6 +66,36 @@ XRechnung rules selected
 It reads UBL and CII invoices under EN 16931: XRechnung, Peppol BIS Billing,
 ZUGFeRD from 2.0 and Factur-X. It does not read ZUGFeRD 1.0 or national
 formats such as Italy's FatturaPA, and says so when given one.
+
+## When it is your turn to send one
+
+From 2027 (2028 for smaller firms) the same file goes the other way: you
+send it. The free creator now has a German form,
+[XRechnung erstellen](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/xrechnung-erstellen.html)
+(added 2026-11-29): fill it in, and download an XRechnung as UBL or CII
+XML, or a ZUGFeRD PDF that shows a page and carries the XML. Like the
+viewer it runs in your browser, with no account and no upload. It starts
+from six worked examples, so you do not begin from a blank form: an
+invoice at 19% and 7%, one to a public body with a Leitweg-ID, a
+Kleinunternehmer invoice (§ 19 UStG), construction work under reverse
+charge (§ 13b UStG), an intra-EU supply to Austria and a correcting credit
+note.
+
+We wrote each example in all three formats and ran the 18 files through the
+official rules, the EN 16931 Schematron and KoSIT's XRechnung Schematron
+v2.6.0. All 18 pass now, but the first run did not. The intra-EU supply
+failed in every format, on BR-DE-10 and BR-DE-11: XRechnung wants the city
+and post code of the deliver-to address, and the creator had written only
+the country. Our own built-in checks had not caught it; the official ones
+did. The creator now uses the buyer's address when the goods go to the
+buyer's country, and warns when they go somewhere else. The same run found
+a gap on the other side: the official Schematron does not flag an invoice
+with no electronic address for the seller or the buyer (BT-34, BT-49),
+although XRechnung 3.0 asks for both. The form warns about it, and a
+receiver may still reject the file.
+
+Two things the creator leaves to you: whether § 13b or § 19 really applies
+to a sale (ask your tax adviser), and sending and archiving the file.
 
 ## For accountants
 

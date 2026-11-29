@@ -35,6 +35,18 @@ one page, and a test (skipped where poppler is absent) repairs the credit note
 with defects, checks `pdfinfo` reads one page with no syntax error and that
 `pdfdetach` returns exactly the corrected XML. veraPDF and Acrobat are still unrun.
 
+**XRechnung creator, in German (2026-11-29, `xrechnung-erstellen.html`).** The creator's form with German
+labels, German messages (`create-messages-de.mjs`, a test fails when a message the form can produce has none)
+and six German example invoices (`create-examples-de.mjs`: 19 % and 7 %, a public body with a Leitweg-ID,
+§ 19 UStG, § 13b UStG construction work, an intra-community supply to Austria, a correcting credit note). The
+form logic moved out of `create.html` into `create-form.mjs`, which both pages load with their own strings.
+`xrechnung-erstellen-bench.mjs` writes each example as XRechnung UBL, CII and ZUGFeRD PDF and checks it with the
+official EN 16931 and KoSIT Schematron: all 18 pass. Its first run found a creator bug: an intra-community
+supply (K) got a deliver-to address with only the country, which BR-DE-10 and BR-DE-11 (fatal) reject and the
+built-in checks missed. XRechnung now takes the buyer's address when the goods go to the buyer's country, and
+warns otherwise (same fix in the paid copy). It also measured that the Schematron v2.6.0 does not flag a
+missing BT-34 or BT-49; the creator warns.
+
 **XRechnung viewer, in German (2026-11-28, `xrechnung-anzeigen.html`).** A received XRechnung
 (UBL or CII) or the XML inside a ZUGFeRD / Factur-X PDF shown as a readable invoice: document type,
 number, dates, Leitweg-ID, both parties, lines, VAT per rate or category, gross, prepaid, payable,
