@@ -16,6 +16,7 @@ import { ANNUAL_DISCOUNT, EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/pl
 import { appLink, CMMC_SITE_URL, CONTACT_EMAIL, type Launch, PUBLISHER, SITE_NAME } from "./config";
 import { EXAMPLE as CYCLE_EXAMPLE, cycleTimeExample, DEEP_HOLE_RATIO } from "./cycle-time-example";
 import { EXAMPLE as FAI_EXAMPLE, type FaiVariant, priceFaiExample } from "./fai-example";
+import { EXAMPLE as HW_EXAMPLE, priceHardwareExample } from "./hardware-example";
 import { type Html, html } from "./html";
 import {
   type MarkupBreak,
@@ -1829,6 +1830,211 @@ export function weldingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next weldment this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches sheet-metal and enclosure shops make ("how to quote PEM insertion",
+ * "self-clinching hardware cost", "hardware insertion cost per piece", "quoting hardware on sheet metal
+ * parts"). Method plus one made-up aluminum chassis panel: the hardware per part with a loss allowance,
+ * a non-stock standoff bought by the box, the press time one hardware type per pass, and a bag of loose
+ * screws, priced in ./hardware-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-hardware-example.test.ts). No industry figures or maker's prices
+ * are quoted.
+ */
+export function hardwareGuidePage(ctx: RenderContext): Html {
+  const e = HW_EXAMPLE;
+  const r = priceHardwareExample(e);
+  const [small, mid, large] = r.breaks;
+  const box = r.boxes[0];
+  const standoff = e.pressed.find((p) => p.boxOf !== null);
+  if (!small || !mid || !large || !box || !standoff)
+    throw new Error("the hardware guide example quotes three quantities and one boxed item");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const pressRate = e.machines[e.press.machine]?.hourlyRateCents ?? 0;
+  const pressRunCents = Math.round((r.pressMinutes / 60) * pressRate);
+  const pieceText = (c: number) => (Number.isInteger(c) ? usdCents(c) : `$${(c / 100).toFixed(3)}`);
+  const piecesPerPart = e.pressed.reduce((s, p) => s + p.perPart, 0);
+  // What the standoffs would add per panel if charged per piece instead of by the box.
+  const standoffPieceCents = standoff.perPart * standoff.pieceCents;
+  const boxPerPanel = (q: number) => Math.round(box.boxCents / q);
+  const forming = e.formingOperations;
+  const kitOp = e.otherOperations[0];
+  const firstPiece = e.otherOperations[1];
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Material (whole sheets)", (b) => usdCents(b.materialCents)],
+    ["Setup, tooling and first piece", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Hardware, standoff box and screw kit", (b) => usdCents(b.extrasCents)],
+    ["Conversion coat (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote hardware insertion and kitting</h1>
+    <p class="lead">Self-clinching nuts, studs and standoffs look like a few cents a piece on the quote.
+    The money is in what goes with them: one press pass per hardware type, pieces lost at the press, the
+    item only sold by the box, and the bag of screws someone counts by hand. Here is the method, a worked
+    example at ${small.quantity}, ${mid.quantity} and ${large.quantity} panels, and the mistakes that lose
+    money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the hardware table and the notes.</strong> Each item's type, thread, length,
+      material and finish, how many go in each part and which side they press from, any "or equivalent"
+      allowance, and any note about installing before or after the finish. A brand-name part with no
+      equivalent allowed is a question about lead time and price, not a guess.</li>
+      <li><strong>Price each item the way you buy it.</strong> Stocked items per piece, at what your
+      hardware costs you today. Items you only buy for this job by the box or reel: the whole box, once per
+      job, unless you will really use the rest.</li>
+      <li><strong>Add a loss allowance.</strong> Pieces are dropped, mis-fed or pressed crooked and drilled
+      out. Allow a share of the pieces used, measured on your own jobs, so the hardware on the quote covers
+      what you consume, not just what ships.</li>
+      <li><strong>Time the press one hardware type at a time.</strong> Each type needs its own punch and
+      anvil, so it is its own pass: the tooling set once per job, every part picked up and oriented again,
+      then each insert at its own seconds. Three types of hardware is three passes, even with only a few
+      pieces of each.</li>
+      <li><strong>Price the kit, the check and the order of operations.</strong> Loose screws counted and
+      bagged per part, a first-piece check of threads and push-out, and whether the finish goes on before
+      or after the hardware, which changes who does what and when.</li>
+      <li><strong>Add markup and quote every quantity.</strong> Tooling, the first piece, the box and the
+      finisher's minimum spread differently at each break, so repeat the sum at every one.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>An aluminum ${e.partName}: laser cut from ${e.materialName}, bent, sent out for a conversion coat,
+    then ${piecesPerPart} pieces of self-clinching hardware pressed in, and ${e.kit.description} shipped with
+    each. <strong>Every number here is made up to show the arithmetic</strong>; they are not typical
+    prices, times or rates for any hardware, maker, region or shop. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> ${e.sheetDescription} at ${usdCents(e.sheetPriceCents)}, ${e.partsPerSheet}
+      panels a sheet, whole sheets charged: ${Math.ceil(small.starts / e.partsPerSheet)} at
+      ${small.quantity}, ${Math.ceil(large.starts / e.partsPerSheet)} at ${large.quantity}.</li>
+      <li><strong>Cut and bend</strong>, timed as in the
+      <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">sheet-metal guide</a>:
+      ${forming.map((o, i) => html`${i > 0 ? "; " : ""}${o.label.toLowerCase()} on the ${machineName(o.machine)} at ${rateOf(o.machine)} an hour, ${o.setupMinutes} min setup and ${o.cycleMinutesPerPart} min a panel`)}.</li>
+      <li><strong>Hardware, stocked:</strong> ${e.pressed
+        .filter((p) => p.boxOf === null)
+        .map(
+          (p, i) =>
+            html`${i > 0 ? " and " : ""}${p.perPart} × ${p.description} at ${pieceText(p.pieceCents)}`,
+        )}
+      is ${usdCents(r.stockedNoLossCents)} a panel; with a ${pctBps(e.insertionLossBps)} loss allowance,
+      ${usdCents(r.stockedHardwareCents)}.</li>
+      <li><strong>Hardware, non-stock:</strong> ${standoff.perPart} × ${standoff.description} a panel,
+      sold only in a box of ${box.boxOf} at ${usdCents(box.boxCents)}. At ${large.quantity} panels with the
+      allowance that is ${box.piecesAtLargest} pieces, so one box covers every quantity quoted; it is
+      charged once per job.</li>
+      <li><strong>${machineName(e.press.machine)}</strong> at ${rateOf(e.press.machine)} an hour, one pass per
+      type, ${e.press.handlingMinutesPerPass} min to pick up, orient and set down each panel on each pass:
+      <ul>
+        ${r.passes.map(
+          (p) =>
+            html`<li>${p.description}: ${e.press.handlingMinutesPerPass} + ${p.pieces} × ${e.pressed.find((x) => x.description === p.description)?.insertSeconds ?? 0} s = ${p.minutes.toFixed(3)} min</li>`,
+        )}
+      </ul>
+      ${r.pressMinutes.toFixed(2)} min a panel (rounded up to the hundredth), and
+      ${e.pressed.length} × ${e.press.toolingMinutesPerType} = ${r.pressSetupMinutes} min of tooling set once
+      per job.</li>
+      <li><strong>${kitOp?.label ?? "Kit"}:</strong> ${e.kit.screwsPerPart} screws at
+      ${pieceText(e.kit.screwCents)} and a ${pieceText(e.kit.bagCents)} bag, ${usdCents(r.kitCents)} a panel,
+      and ${kitOp?.cycleMinutesPerPart ?? 0} min at the ${machineName(kitOp?.machine ?? 3).toLowerCase()}
+      (${rateOf(kitOp?.machine ?? 3)} an hour) to count, bag and label.</li>
+      <li><strong>${firstPiece?.label ?? "First piece"}:</strong> ${firstPiece?.setupMinutes ?? 0} min once
+      per job.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a panel, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot, before the hardware goes in.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material, hardware and the kit,
+      ${pctBps(e.outsideServiceMarkupBps)} on the outside service, none on labor (the shop rates are taken
+      to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up chassis panel at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} panels</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The press costs more than the stocked hardware.</strong> ${piecesPerPart} pieces at the
+      press are ${usdCents(pressRunCents)} a panel of time against ${usdCents(r.stockedHardwareCents)} of
+      stocked nuts and studs. A quote that adds up the pieces and stops there misses most of the cost.</li>
+      <li><strong>Hardware types, not pieces, drive the press time.</strong> Of the
+      ${r.pressMinutes.toFixed(2)} min a panel, ${(e.pressed.length * e.press.handlingMinutesPerPass).toFixed(2)}
+      min is handling the panel ${e.pressed.length} times, and each type adds ${e.press.toolingMinutesPerType}
+      min of tooling to the job. Two more nuts of a type already on the part cost seconds; one new type
+      costs a whole pass.</li>
+      <li><strong>The box decides the small order.</strong> The ${usdCents(box.boxCents)} box of standoffs is
+      ${usdCents(boxPerPanel(small.quantity))} a panel at ${small.quantity}, ${usdCents(boxPerPanel(mid.quantity))}
+      at ${mid.quantity} and ${usdCents(boxPerPanel(large.quantity))} at ${large.quantity}; priced per piece
+      it would have been ${usdCents(standoffPieceCents)} a panel at every quantity. Quoted per piece at
+      ${small.quantity}, the shop would buy the box and carry the rest on its shelf.</li>
+      <li><strong>The price each falls from ${usdCents(small.unitPriceCents)} to ${usdCents(mid.unitPriceCents)}
+      to ${usdCents(large.unitPriceCents)}.</strong> At ${small.quantity} panels the setups, the box and the
+      finisher's minimum are ${Math.round(((small.setupCents + box.boxCents + small.finishingCents) / small.costCents) * 100)}%
+      of the cost; at ${large.quantity} they are
+      ${Math.round(((large.setupCents + box.boxCents + large.finishingCents) / large.costCents) * 100)}%, and run
+      time (${usdCents(large.runCents)}) and sheet (${usdCents(large.materialCents)}) are what is left to win
+      on.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Hardware at catalog price, no allowance.</strong> The quote covers what ships; the shop
+      pays for what it consumes, including the pieces on the floor and the ones drilled out.</li>
+      <li><strong>Per-piece price for a non-stock item.</strong> If it only comes by the box, the box is
+      the cost of the job unless another job will use the rest.</li>
+      <li><strong>One press time for all hardware.</strong> Each type is a tooling change and another
+      pass of every part; studs and standoffs near a bend or on a flange can need a different anvil or a
+      slower, two-hand load.</li>
+      <li><strong>Ignoring the finish order.</strong> Hardware pressed before plating or painting can take
+      the finish in its threads, and hardware pressed after needs the coater's lot back before the press can
+      start. Agree the order with the customer and ask the hardware maker's guidance for the finish.</li>
+      <li><strong>Not quoting the hole.</strong> Self-clinching hardware needs its own hole size and
+      distance from the edge and bends, and a sheet hardness it can clinch into; a part that does not meet
+      them is a question before the quote, not rework after it.</li>
+      <li><strong>Leaving out counting and bagging.</strong> Loose hardware shipped with the part is
+      labor per part, a bag and a label, and a short count is a customer complaint.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not read hardware tables or time a press: you work out the hardware and the
+    times above and type them in. Each quote line then carries the sheet from your rate card bought whole,
+    one operation per station at that machine's rate (laser, brake, the insertion press with its tooling as
+    setup, the bench), the stocked hardware and the screw kit as extras per part, the standoff box as an
+    extra charged once per lot, and the conversion coat as an outside service with its lot minimum. Extras
+    are charged on the parts shipped and marked up at your material rate, so the loss allowance belongs in
+    the per-part figure, as above. Every quantity break then follows, every figure showing the rate it
+    came from, and a line missing a time or a material is blocked rather than priced as if it were free.
+    The example above is priced to the cent the app gives for the same inputs, checked by a test in its
+    code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For the cut and bend before the hardware, see
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal</a>; for the
+    finish, <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for small orders, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">minimum
+    charges</a>; for your shop rate itself,
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say how any maker's hardware must be installed, and the
+    prices, times, allowances and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next hardware job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -4274,6 +4480,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-cnc-machining": quoteGuidePage,
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
+  "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-wire-edm": wireEdmGuidePage,
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,
