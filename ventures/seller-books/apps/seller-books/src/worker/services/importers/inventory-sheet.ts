@@ -24,6 +24,18 @@
 //      its first row), and every item shares it.
 //   3. Every row has a cost: each item keeps its own, and the lot's total is their sum.
 //   Shared costs are split by expected price when every item has one, otherwise evenly (lots.ts).
+// - A receipt column ("receipt", "receipt file", "receipt photo") names the receipt's file on each row
+//   (2026-11-29, sourcing-row-receipt). The page uploads the files the seller picks with the sheet and
+//   keeps each on the purchase that names it (receiptPlan below): a lot's rows put theirs on the lot,
+//   a row outside a lot on its first item. Only a value ending in a receipt's extension is a file name;
+//   a link, a "yes" or a receipt number is left alone and counted in a warning.
+import {
+  MAX_RECEIPTS_PER_PURCHASE,
+  receiptBaseName,
+  receiptExtension,
+  receiptKey,
+} from "@shared/receipts";
+
 import { allocateLotCost, type LotSplit } from "../books/lots";
 import {
   type ColumnSpec,
@@ -52,6 +64,8 @@ export interface SheetItem {
   lot: number | null;
   /** False for a lot item whose cost is its share of the lot's total. */
   costIsManual: boolean;
+  /** Receipt file names on the item's row (its first item only for a row of several), as written. */
+  receipts: string[];
 }
 
 export interface SheetLot {
@@ -64,6 +78,8 @@ export interface SheetLot {
   itemCount: number;
   /** How the lot's cost was read, for the preview. */
   note: string;
+  /** Receipt file names on its rows, each once. */
+  receipts: string[];
 }
 
 export interface SheetParseResult {
@@ -88,7 +104,8 @@ type Field =
   | "sold"
   | "source"
   | "expected"
-  | "lot";
+  | "lot"
+  | "receipt";
 
 const SPEC: ColumnSpec<Field> = {
   bought: {
@@ -171,6 +188,21 @@ const SPEC: ColumnSpec<Field> = {
     ],
   },
   lot: { names: ["lot", "lot name", "lot #", "lot number", "lot id", "lot no"] },
+  receipt: {
+    names: [
+      "receipt",
+      "receipts",
+      "receipt file",
+      "receipt files",
+      "receipt file name",
+      "receipt filename",
+      "receipt photo",
+      "receipt image",
+      "receipt scan",
+      "receipt pdf",
+      "photo of receipt",
+    ],
+  },
   removed: {
     names: [
       "date removed",
@@ -211,6 +243,38 @@ const SOLD = /^sold/i;
 const usdText = (cents: number) =>
   `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+/**
+ * The receipt file names in one cell: separated by ";", "|" or a line break, or by commas when every
+ * part is a file name. A value that is not a file name (a link, "yes", a receipt number) gives none and
+ * says why, for the warning.
+ */
+export function readReceiptCell(raw: string): { names: string[]; link: boolean; other: boolean } {
+  const value = raw.trim();
+  if (!value) return { names: [], link: false, other: false };
+  if (/^https?:\/\//i.test(value)) return { names: [], link: true, other: false };
+  let parts = value.split(/[;|\n]/).map((p) => p.trim());
+  if (parts.length === 1) {
+    const commas = value.split(",").map((p) => p.trim());
+    if (commas.length > 1 && commas.every((p) => receiptExtension(p))) parts = commas;
+  }
+  const seen = new Set<string>();
+  const names: string[] = [];
+  let other = false;
+  for (const p of parts) {
+    if (!p) continue;
+    const base = receiptBaseName(p).slice(0, 200);
+    if (!base || !receiptExtension(base) || /^https?:/i.test(p)) {
+      other = true;
+      continue;
+    }
+    const k = base.toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    names.push(base);
+  }
+  return { names, link: false, other: other && names.length === 0 };
+}
+
 /** Splits a row total over `n` items: equal shares, leftover cents to the first items. */
 export function splitCents(totalCents: number, n: number): number[] {
   const base = Math.floor(totalCents / n);
@@ -243,6 +307,8 @@ export function parseInventorySheet(text: string): SheetParseResult {
   const warnings: string[] = [];
   let soldStatusRows = 0;
   let badExpected = 0;
+  let receiptLinks = 0;
+  let receiptOther = 0;
   let truncated = false;
   const groups = new Map<
     string,
@@ -256,6 +322,7 @@ export function parseInventorySheet(text: string): SheetParseResult {
         /** From the row-total column alone (the "lot cost" reading). */
         rowTotalCents: number | null;
         source: string | null;
+        receipts: string[];
       }[];
     }
   >();
@@ -353,6 +420,9 @@ export function parseInventorySheet(text: string): SheetParseResult {
       skip(`More than ${MAX_SHEET_ITEMS} items in one file; split the sheet.`);
       continue;
     }
+    const cell = readReceiptCell(row.get("receipt") ?? "");
+    if (cell.link) receiptLinks++;
+    else if (cell.other) receiptOther++;
     const made: SheetItem[] = [];
     for (let k = 0; k < quantity; k++) {
       made.push({
@@ -367,6 +437,8 @@ export function parseInventorySheet(text: string): SheetParseResult {
         estimatedValueCents,
         lot: null,
         costIsManual: true,
+        // One receipt covers the whole row, so it is kept once, on the row's first item.
+        receipts: k === 0 && !lotName ? cell.names : [],
       });
     }
     if (lotName) {
@@ -376,7 +448,14 @@ export function parseInventorySheet(text: string): SheetParseResult {
         g = { name: lotName, acquiredDate, rows: [] };
         groups.set(key, g);
       }
-      g.rows.push({ line: row.line, items: made, rowCostCents, rowTotalCents, source });
+      g.rows.push({
+        line: row.line,
+        items: made,
+        rowCostCents,
+        rowTotalCents,
+        source,
+        receipts: cell.names,
+      });
     } else items.push(...made);
   }
 
@@ -449,6 +528,18 @@ export function parseInventorySheet(text: string): SheetParseResult {
       i.lot = index;
       items.push(i);
     }
+    const lotReceipts: string[] = [];
+    const seenReceipts = new Set<string>();
+    for (const r of g.rows)
+      for (const n of r.receipts)
+        if (!seenReceipts.has(receiptKey(n))) {
+          seenReceipts.add(receiptKey(n));
+          lotReceipts.push(n);
+        }
+    if (lotReceipts.length > MAX_RECEIPTS_PER_PURCHASE)
+      warnings.push(
+        `${label} names ${lotReceipts.length} receipt files; a lot keeps up to ${MAX_RECEIPTS_PER_PURCHASE}, so only the first ${MAX_RECEIPTS_PER_PURCHASE} are attached.`,
+      );
     lots.push({
       name: g.name,
       acquiredDate: g.acquiredDate,
@@ -457,6 +548,7 @@ export function parseInventorySheet(text: string): SheetParseResult {
       vendor: g.rows.find((r) => r.source)?.source ?? null,
       itemCount: groupItems.length,
       note: `${label}: ${note}.`,
+      receipts: lotReceipts.slice(0, MAX_RECEIPTS_PER_PURCHASE),
     });
   }
 
@@ -474,6 +566,15 @@ export function parseInventorySheet(text: string): SheetParseResult {
       `${badExpected === 1 ? "1 row's" : `${badExpected} rows'`} expected price could not be read, so ${
         badExpected === 1 ? "it was" : "they were"
       } left without one.`,
+    );
+
+  if (receiptLinks > 0)
+    warnings.push(
+      `${receiptLinks === 1 ? "1 row's receipt is a link" : `${receiptLinks} rows' receipts are links`}, which are not fetched: download the files and choose them with the sheet.`,
+    );
+  if (receiptOther > 0)
+    warnings.push(
+      `${receiptOther === 1 ? "1 row's" : `${receiptOther} rows'`} receipt column has no file name ending in .pdf, .jpg, .jpeg, .png, .webp, .heic or .heif, so nothing is attached from ${receiptOther === 1 ? "it" : "them"}.`,
     );
 
   const matched: Record<string, string> = {};

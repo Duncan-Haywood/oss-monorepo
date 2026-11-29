@@ -10,6 +10,11 @@
 //   (ignoring case and spacing) and purchase date match; such a lot is left as it is, items and all, and
 //   its items count as already in the books.
 // - `dryRun` parses and counts without writing, so the page can show what would happen first.
+// - Receipt files the sheet names (inventory-sheet.ts) come back as a plan, `receipts`: which new lot or
+//   item each file goes on. The page uploads the files to those ids through the purchase-receipt routes,
+//   so the files never ride in this JSON request and each one gets the same checks as a typed-in upload.
+
+import { receiptKey } from "@shared/receipts";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { rowsPerInsert } from "../../db/client";
@@ -36,6 +41,53 @@ export interface InventoryImportSummary {
   skipped: { line: number; reason: string }[];
   warnings: string[];
   matched: Record<string, string>;
+  /** Receipt files the sheet names, and where each goes; `target` is set once the import has run. */
+  receipts: SheetReceipt[];
+}
+
+export interface SheetReceipt {
+  fileName: string;
+  /** Who the file belongs to, for the page: `lot "Estate sale" (2026-03-04)` or `"Blue vase", line 4`. */
+  purchase: string;
+  /** False when the purchase was already in the books, so nothing new is attached. */
+  attach: boolean;
+  target: { kind: "lot" | "item"; id: string } | null;
+}
+
+/** Receipts listed in the summary, at most; a sheet of 5,000 rows each with a photo is not a real case. */
+const MAX_PLAN = 1000;
+
+/**
+ * Each receipt file goes on one purchase, the first that names it: the sheet's lots in order, then its
+ * rows outside a lot. A file named by several purchases is kept once (storage is per shop), and the
+ * others are named in a warning.
+ */
+export function receiptPlan(
+  lots: { name: string; acquiredDate: string; receipts: string[]; id: string | null }[],
+  items: { item: SheetItem; id: string | null }[],
+): { receipts: SheetReceipt[]; shared: { fileName: string; purchases: number }[] } {
+  const receipts: SheetReceipt[] = [];
+  const byKey = new Map<string, { fileName: string; purchases: number }>();
+  const take = (fileName: string, purchase: string, target: SheetReceipt["target"]) => {
+    const k = receiptKey(fileName);
+    const seen = byKey.get(k);
+    if (seen) {
+      seen.purchases++;
+      return;
+    }
+    byKey.set(k, { fileName, purchases: 1 });
+    receipts.push({ fileName, purchase, attach: target != null, target });
+  };
+  for (const l of lots)
+    for (const f of l.receipts)
+      take(f, `lot "${l.name}" (${l.acquiredDate})`, l.id ? { kind: "lot", id: l.id } : null);
+  for (const { item, id } of items)
+    for (const f of item.receipts)
+      take(f, `"${item.title}", line ${item.line}`, id ? { kind: "item", id } : null);
+  return {
+    receipts: receipts.slice(0, MAX_PLAN),
+    shared: [...byKey.values()].filter((v) => v.purchases > 1),
+  };
 }
 
 const itemKey = (i: {
@@ -169,6 +221,30 @@ export async function importInventorySheet(
     }
   }
 
+  // A row's receipt goes on its first new item: when a re-import finds some of a row's copies already in
+  // the books, the receipt still lands on a copy made now.
+  const firstNewOnLine = new Map<number, string>();
+  fresh.forEach((item, k) => {
+    const id = rows[k]?.id;
+    if (item.lot == null && id && !firstNewOnLine.has(item.line)) firstNewOnLine.set(item.line, id);
+  });
+  const plan = receiptPlan(
+    newLots,
+    parsed.items
+      .filter((i) => i.lot == null && i.receipts.length > 0)
+      .map((item) => ({ item, id: firstNewOnLine.get(item.line) ?? null })),
+  );
+  const warnings = [...parsed.warnings];
+  if (plan.shared.length > 0) {
+    const named = plan.shared
+      .slice(0, 3)
+      .map((s) => `${s.fileName} (${s.purchases})`)
+      .join(", ");
+    warnings.push(
+      `${plan.shared.length === 1 ? "1 receipt file is" : `${plan.shared.length} receipt files are`} named by more than one purchase: ${named}${plan.shared.length > 3 ? ", …" : ""}. Each is kept once, on the first; give rows that share a receipt one lot name so it covers them all.`,
+    );
+  }
+
   const summary: InventoryImportSummary = {
     dryRun,
     rowCount: parsed.rowCount,
@@ -187,8 +263,10 @@ export async function importInventorySheet(
     salesLinked: links.length,
     totalCostCents: rows.reduce((s, r) => s + r.costCents, 0),
     skipped: parsed.skipped.slice(0, 100),
-    warnings: parsed.warnings,
+    warnings,
     matched: parsed.matched,
+    // The ids exist only once the rows are written; a preview says where each file would go.
+    receipts: plan.receipts.map((r) => (dryRun ? { ...r, target: null } : r)),
   };
   if (dryRun) return summary;
 
