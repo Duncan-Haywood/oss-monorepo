@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "biome ci formatting failure on the first commit, fixed by running biome format"
+  ],
   "integrity_issues": [],
   "doc_friction": [],
   "deviations": [
@@ -42,7 +44,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Alert #1549 is a test-only finding. The test now matches exact hrefs instead of doing a substring includes(). node --test on the file: 5/5 pass. risk_review: nothing blocked.",
+  "notes": "Alert #1549 is a test-only finding. The test now matches exact hrefs instead of doing a substring includes(). node --test on the file: 5/5 pass. risk_review: nothing blocked. run_workflow_locally --for-changes: the first pass failed biome ci on the new line's formatting, which the second commit fixed. Then biome ci was clean and 5/5 tests passed. pages, ventures-tests, conflict-markers and the rest of seller-books-ci passed, and the codeql and security-gate steps did not run locally.",
   "corrections": [],
   "redteam": null,
   "usage": {
