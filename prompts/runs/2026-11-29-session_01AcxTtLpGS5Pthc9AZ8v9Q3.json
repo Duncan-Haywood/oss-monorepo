@@ -27,13 +27,14 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 3,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "Ran llms-answers.mjs with '.' as the venture path, which wrote marisstella.app/./ URLs; caught by platform/pages llms-answers test, rerun with the full path."
+    "Ran llms-answers.mjs with '.' as the venture path, which wrote marisstella.app/./ URLs; caught by platform/pages llms-answers test, rerun with the full path.",
+    "CI outage repo-wide from 2026-11-29T03:01Z (first: push to main for #20287, which changed no workflow): every workflow run on every PR ends 'failure' in ~50 s with zero jobs; ci_starvation.py says 'No jobs found'. Required checks never report, so merge_pull_request returns 405. Auto-merge (squash) enabled on PR #20292 so it lands when runners return."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -44,6 +45,10 @@
     {
       "file": "prompts/ventures/prompt-1.md",
       "issue": "'Probe hosts before planning around them' names a few hosts; most state legislature code sites (WI, WV, CT, IL, MA, NH) reset or 503 through the proxy and WebFetch, which a list of known-good statute hosts would save the next run minutes on (palegis.us iframe URL, apps.legislature.ky.gov, code.dccouncil.gov work)."
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "issue": "'Reading CI' covers starved jobs (runner_id 0) but not runs that fail with no jobs at all; ci_starvation.py exits 0 ('No jobs found'), which reads as 'failure is real' though nothing ran. Merging on local checks is impossible here because required checks are rulesets."
     }
   ],
   "deviations": [],
@@ -52,7 +57,7 @@
     "ventures/mechanics-lien-deadline-calculator/sources/2026-11-29-pennsylvania.md"
   ],
   "goal": null,
-  "notes": "Security queue: 2 alerts, both claimed (exit 3). Routed ventures/1. Local checks: calculator node tests 82/82; payapps unit 1736 pass/4 skip; payapps worker lien-deadline 5/5; payapps-site unit 55/55; platform/pages checks 37/37. risk_review: nothing blocked.",
+  "notes": "Security queue: 2 alerts, both claimed (exit 3). Routed ventures/1. Local checks: calculator node tests 82/82; payapps unit 1736 pass/4 skip; payapps worker lien-deadline 5/5; payapps-site unit 55/55; platform/pages checks 37/37. risk_review: nothing blocked. CI: all runs since 03:01Z fail with 0 jobs (account-level, likely Actions allowance/billing); PR left open with auto-merge on.",
   "corrections": [],
   "redteam": null,
   "usage": {
