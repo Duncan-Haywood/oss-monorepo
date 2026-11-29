@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVPDDtMJTaojU7Nw4Wv",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T04:56:37Z",
+  "ended": "2026-11-29T05:04:17Z",
+  "wall_minutes": 7.9,
+  "tokens_in": 9650784,
+  "tokens_out": 38515,
+  "cost_usd": 3.8724,
+  "tool_calls": 78,
+  "task": "jobshop-quote ROADMAP #17: first article zones from a border drawn as lines (fai-line-zones)",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20309",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "First edit added spots/sheets to the wrong interface (BalloonedDrawing instead of DrawingPlaces): a string replace matched the first 'byClick: string[]; }'",
+      "fix": "tsc caught it; moved the fields"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Bet #1 (payapps) lists 25 Next items and all of them wait on demand, a source or a device, so every scheduled run falls through to bet #2. --bets says so, but only after the long per-item listing."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags 'personal data' on an e2e spec because the word 'email' appears in an invented RFQ fixture, and marks every venture file as sensitive, so the sensitive list is the whole diff"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the change is one feature line, so the existing first-article module page on jobshop-site (and its llms-full.txt) was extended instead, per the 2026-11-24 consolidation direction",
+      "did": "Extended module-data.ts and re-exported the catalogue",
+      "result": "Page and llms text updated in the same PR"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (fai-line-zones entry)",
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (first article module page line)"
+  ],
+  "goal": "bet #2 jobshop-quote: first article inspection depth for paying machine shops",
+  "notes": "Security queue: 2 alerts, both claimed (exit 3). Ideas inbox empty. The route draw picked ventures. Checks run locally: unit 953 passed, worker 348 passed, tsc and biome clean. Playwright e2e 20-fai-scan-ocr -g border: 2 passed (the new outlined-border case plus the existing scan-zone case). Real-engine Node test: all 24 outlined labels read; zones D7/C4/B3 B3 match the text-layer original. venture-preflight jobshop-quote: clean (exit 0).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "691d5d0c-c803-5c2d-ac61-7404db834d41",
+    "transcripts": 1,
+    "first": "2026-11-29T04:56:37Z",
+    "last": "2026-11-29T05:04:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 76,
+        "input": 143,
+        "output": 38515,
+        "thinking": 9561,
+        "cache_read": 9500459,
+        "cache_write_5m": 0,
+        "cache_write_1h": 150182,
+        "api_equivalent_usd": 3.8724,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 76,
+      "input": 143,
+      "output": 38515,
+      "thinking": 9561,
+      "cache_read": 9500459,
+      "cache_write_5m": 0,
+      "cache_write_1h": 150182,
+      "api_equivalent_usd": 3.8724,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 78,
+    "tools": {
+      "Bash": 74,
+      "Read": 1,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.9,
+      "active_minutes": 7.9,
+      "model_minutes": 5.96,
+      "tool_minutes": 1.94,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "senior engineer: fixture, OCR glue, server DTO, tests and e2e for one feature slice",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 258.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
