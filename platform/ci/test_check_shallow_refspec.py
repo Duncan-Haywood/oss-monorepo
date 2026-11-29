@@ -24,6 +24,26 @@ class UnforcedTest(unittest.TestCase):
         self.assertEqual(c.unforced("git fetch --depth=40 origin main"), [])
         self.assertEqual(c.unforced("git show origin/main:refs/x --depth"), [])
 
+    def test_depth_fetches_of_main_are_flagged(self):
+        # security_next.py's step-0 fetch left a 976-commit clone with 1 (2026-11-29).
+        self.assertTrue(c.cuts_main('git("fetch", "-q", "--depth=1", "origin", QUEUE_BRANCH, "main")'))
+        self.assertTrue(c.cuts_main("`git fetch --depth=40 origin main` and rerun"))
+        self.assertTrue(c.cuts_main('git(repo, "fetch", "--depth=200", "origin", "+refs/heads/main:refs/remotes/origin/main")'))
+        self.assertFalse(c.cuts_main("# the old `git fetch --depth=1 origin main` cut history"))
+        self.assertFalse(c.cuts_main('git("fetch", "--depth=1", "origin", "usage-data")'))
+        self.assertFalse(c.cuts_main('git("fetch", "origin", "main")'))
+        self.assertFalse(c.cuts_main('fetch --depth=1 origin domain-list'))
+
+    def test_scan_main_skips_the_files_that_describe_the_trap(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bad = "git fetch --depth=1 origin main\n"
+            rels = ["tool.py", "platform/ci/fetch_ref.py", "test_tool.py"]
+            for rel in rels:
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_text(bad)
+            self.assertEqual(c.scan_main(root, rels), [("tool.py", 1)])
+
     def test_scan_skips_workflows_tests_and_other_suffixes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

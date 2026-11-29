@@ -273,14 +273,37 @@ class FixedSinceScanTest(unittest.TestCase):
                 out = self.OLD
             elif args[:2] == ("show", "origin/main:t.mjs"):
                 out = "a\nb\n"
+            elif args[0] == "cat-file":
+                code = 0 if held else 1
             return subprocess.CompletedProcess(args, code, out, "")
 
         alert = {"number": 1547, "rule": "js/identity-replacement", "where": "t.mjs:2"}
+        held = False
         with mock.patch.object(security_next, "git", fake_git):
             keep, gone = security_next.drop_fixed([alert, {**alert, "number": 1548}])
         self.assertEqual(keep, [{**alert, "number": 1548}])  # its alert file names no commit
         self.assertEqual([a["number"] for a, _ in gone], [1547])
         self.assertEqual(sum(1 for c in calls if c[0] == "fetch"), 1)
+
+        # A scanned commit the clone already holds is read, not fetched: a depth-1 fetch of it
+        # would mark it shallow and cut the history below it (2026-11-29).
+        calls.clear()
+        held = True
+        with mock.patch.object(security_next, "git", fake_git):
+            keep, gone = security_next.drop_fixed([alert])
+        self.assertEqual([a["number"] for a, _ in gone], [1547])
+        self.assertEqual([c for c in calls if c[0] == "fetch"], [])
+
+    def test_refresh_keeps_main_history(self):
+        """main goes through fetch_ref; only the queue branch is fetched at depth 1."""
+        from unittest import mock
+        calls, refs = [], []
+        with mock.patch.object(security_next, "git",
+                               lambda *a, check=True: calls.append(a) or subprocess.CompletedProcess(a, 0, "", "")), \
+                mock.patch("fetch_ref.fetch_ref", lambda ref, **kw: refs.append(ref) or 0):
+            security_next.fetch_queue_and_main()
+        self.assertEqual(refs, ["main"])
+        self.assertTrue(all("main" not in " ".join(c) for c in calls), calls)
 
     def test_main_does_not_claim_a_fixed_alert(self):
         import contextlib
@@ -296,6 +319,7 @@ class FixedSinceScanTest(unittest.TestCase):
                                   lambda a, f: "line 128 gone" if a["number"] == 1489 else None), \
                 mock.patch.object(security_next, "claim", lambda n: claimed.append(n) or "abc123def4567890"), \
                 mock.patch.object(security_next, "triaged_on_main", lambda: set()), \
+                mock.patch.object(security_next, "fetch_queue_and_main", lambda: None), \
                 contextlib.redirect_stdout(buf):
             code = security_next.main(["--claim", "--no-batch"])
         self.assertEqual(code, 0)

@@ -32,7 +32,7 @@ setting, a library choice, a clone or an algorithm, never in a slow language.
 
 ## Where to look, in order
 
-Fetch `origin/main` before any sweep (`git fetch --depth=1 origin main`):
+Fetch `origin/main` before any sweep (`python3 platform/ci/fetch_ref.py main`):
 a clone hours stale once sent a run to a page another perf run had fixed the
 day before.
 

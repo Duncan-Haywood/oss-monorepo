@@ -23,7 +23,7 @@ record's `deviations`.
 step below. How to load them, and what an HTTP 500 from
 `create_pull_request` means, is in [`cloud-session.md`](cloud-session.md).
 
-**Branching from `main`?** Run `git fetch --depth=1 origin main` first: a
+**Branching from `main`?** Run `python3 platform/ci/fetch_ref.py main` first: a
 clone's local `origin/main` can be hours old, and `git checkout -B <branch>
 origin/main` then builds on an old base (a doc-friction report, 2026-11-08,
 cost a conflict on generated files). The session's pre-made branch is usually
@@ -141,7 +141,7 @@ Merging is every agent's job, not only the author's:
   Merging one through the API is fine, but a PR that needs a push first (a
   `main` merge for a conflict, a fix) is on a branch the cloud harness may
   not let you push to ("push to no other branch"). Then re-land it from your
-  own branch: `git fetch --depth=40 origin <its branch>`, `git merge FETCH_HEAD`
+  own branch: `python3 platform/ci/fetch_ref.py <its branch>`, `git merge origin/<its branch>`
   (or check out its files), merge `main`, verify, credit it in your PR body,
   and close the original as superseded once yours merges (two sessions,
   2026-11-27, worked this out from the harness text).
