@@ -141,16 +141,32 @@ const WEB_FILES = [
   ["/app/workspace-lib.mjs", "workspace-lib.mjs", "text/javascript; charset=utf-8"],
   ["/app/app.css", "app.css", "text/css; charset=utf-8"],
 ];
-/** @type {Record<string, { type: string, body: Buffer }> | null} */
+/** @type {Record<string, { type: string, body: Buffer, etag: string }> | null} */
 let webCache = null;
 const web = () =>
   (webCache ??= Object.fromEntries(
     WEB_FILES.map(([path, file, type]) => {
       const bytes = readAppFile(`pro/web/${file}`);
       if (!bytes) throw new Error(`missing pro/web/${file}`);
-      return [path, { type, body: Buffer.from(bytes) }];
+      const body = Buffer.from(bytes);
+      // Weak, because Cloudflare weakens a strong ETag when it compresses the body; the browser then
+      // revalidates with If-None-Match and gets a 304 instead of the whole file again (no-cache alone
+      // re-sent all ~150 kB on every visit; docs/history/einvoice-pro-app-revisit-perf-2026-11-29.md).
+      return [path, { type, body, etag: `W/"${createHash("sha256").update(body).digest("base64url").slice(0, 22)}"` }];
     }),
   ));
+/**
+ * True when an If-None-Match header names this ETag (weak comparison, RFC 9110 13.1.2).
+ * @param {string | string[] | undefined} header @param {string} etag
+ */
+export const etagMatches = (header, etag) => {
+  if (typeof header !== "string") return false;
+  const bare = etag.replace(/^W\//, "");
+  return header.split(",").some((t) => {
+    const v = t.trim();
+    return v === "*" || v.replace(/^W\//, "") === bare;
+  });
+};
 /** The notices and licences of the third-party rule sets, code and fonts the Service runs, in the order shown. */
 export const NOTICE_FILES = ["plain/NOTICE.txt", "plain/fontoxpath.LICENSE.txt", "plain/xspattern.LICENSE.txt", "plain/prsc.LICENSE.txt", "fonts/OFL.txt"];
 /** Rule sets a host may leave out (worker/build.mjs EXCLUDED); the notices page says which are not run. */
@@ -580,11 +596,9 @@ export function createProHandler(deps = {}) {
     }
     if (method === "GET" && WEB[p]) {
       const f = WEB[p];
-      return {
-        status: 200,
-        raw: f.body,
-        headers: { "content-type": f.type, "content-security-policy": WEB_CSP, "referrer-policy": "no-referrer", "cache-control": "no-cache" },
-      };
+      const headers = { "content-type": f.type, "content-security-policy": WEB_CSP, "referrer-policy": "no-referrer", "cache-control": "no-cache", etag: f.etag };
+      if (etagMatches(req.headers["if-none-match"], f.etag)) return { status: 304, raw: Buffer.alloc(0), headers };
+      return { status: 200, raw: f.body, headers };
     }
 
     if (method === "POST" && p === "/v1/signup") {
