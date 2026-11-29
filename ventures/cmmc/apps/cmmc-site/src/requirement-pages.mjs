@@ -15,6 +15,7 @@ import { FAMILY_SHOWS, LEVEL2_PATH, level2Requirements } from "./level2-requirem
 import { POAM_PATH } from "./poam-rules.mjs";
 import { crosswalk, REV3_PATH } from "./rev2-vs-rev3.mjs";
 import { CONDITIONAL_MIN_SCORE, FAMILIES, MAX_SCORE, PARTIAL } from "./sprs.mjs";
+import { NIST_IDS as TRAINING_IDS, TRAINING_PATH } from "./training-records.mjs";
 
 /** "AC.L2-3.1.1" -> "/ac-l2-3-1-1" (the same slug as the Level 2 page's anchor). */
 export const requirementPath = (code) => `/${code.toLowerCase().replaceAll(".", "-")}`;
@@ -149,7 +150,7 @@ lettered as there.</p>
 <ul>${r.objectives.map((o) => `<li><span class="muted">${o.id}</span> Determine if ${esc(o.text)}</li>`).join("")}</ul>
 <h2>What a small shop usually shows for ${r.familyName}</h2>
 <p>${esc(Object.hasOwn(FAMILY_SHOWS, r.family) ? FAMILY_SHOWS[r.family] : "")}</p>
-<p class="muted">Our own example for the whole family, not part of the rule: the objectives above are what an assessment checks.</p>
+${TRAINING_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${TRAINING_PATH}">training records template</a> (.xlsx): training dates with the next due worked out, screening before CUI access and access removed on departure, with a check on each person.</p>\n` : ""}<p class="muted">Our own example for the whole family, not part of the rule: the objectives above are what an assessment checks.</p>
 <h2>How it counts in the score</h2>
 <p>A Level 2 self-assessment starts at ${MAX_SCORE} and subtracts each requirement not met. A Conditional Level 2 (Self)
 status needs at least ${CONDITIONAL_MIN_SCORE} with only POA&amp;M-eligible requirements open, closed out within 180 days.

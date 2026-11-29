@@ -13,6 +13,15 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Training records template (2026-11-29, training-records-template, marketing site): `/cmmc-training-records-template`
+  and a free `cmmc-training-records-template.xlsx` for AT.L2-3.2.1-3.2.3 and PS.L2-3.9.1-3.9.2: a People sheet
+  whose first nineteen headers are `personnelCsv`'s export header word for word (so the roster import reads every
+  column but the worked-out ones), a Next due per training (EDATE on the Summary's interval, default 12 months,
+  "Not trained", blank where it does not apply), a Check today in `checkPersonnel`'s order, a Summary per
+  requirement and a Read me mapping the 13 SP 800-171A objectives (from official-text.json). Linked from home,
+  what it does and the five requirement pages. Tests: `apps/cmmc-site/test/training-records.test.mjs` (LibreOffice
+  recalculation), `test/unit/training-records-import.test.ts` (the app's importer on the published file). Next,
+  if shops ask: the interval read from the file's Summary into the org's refresher setting on import.
 - Visitor log template (2026-11-29, visitor-log-template, marketing site): `/cmmc-visitor-log-template` and
   a free `cmmc-visitor-log-template.xlsx` for PE.L1-b.1.ix (NIST SP 800-171 3.10.3-3.10.5): a Visitor log
   sheet (escort, sign-out, visitor badge) and an Access devices sheet (keys, badges, codes by label, holder,
