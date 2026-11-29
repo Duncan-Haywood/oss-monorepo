@@ -503,6 +503,14 @@
    "by": ".gitattributes",
    "at": "2026-11-29T05:11:09Z",
    "note": "the committed venture sitemap is never served: build.mjs renderVentureSitemap regenerates it from published pages; all committed sitemaps parse with one <loc> per <url> on 2026-11-29"
+  },
+  {
+   "file": "platform/ci/friction_rank.py",
+   "match": "record-verdict --match matched",
+   "verdict": "fixed",
+   "by": "process (critique) friction-rank-verdict-widen PR",
+   "at": "2026-11-29T11:21:44Z",
+   "note": "--record-verdict now widens the regex to every report in the clusters it touches and lists them"
   }
  ]
 }

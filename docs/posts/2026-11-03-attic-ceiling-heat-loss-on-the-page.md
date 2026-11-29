@@ -4,6 +4,7 @@ seo_title: "Attic ceiling heat loss in the wall framing takeoff page"
 date: 2026-11-03
 tags: [wall-framing-takeoff, insulation, construction]
 description: "The wall framing takeoff's insulation card can now add the flat ceiling under the attic to its heat-loss figure, from the page and not only the CLI."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 The wall-framing-takeoff insulation card could already add the ceiling under the attic to a house's heat loss, but only through a plan-file key or the command line. From 2026-11-03 the page has two controls for it: a typed whole-ceiling R, or an option that takes the attic fill's R plus the wall's film and drywall layers.

@@ -16,7 +16,7 @@ const DEFAULT_R = { "2x4": 15, "2x6": 21 };
 import { textNumberErrors } from "./numfields.mjs";
 /** @typedef {{ rValue?: number, rPerInch?: number, bagCuFt?: number, price?: number, heel?: number, baffles?: boolean, baffleLength?: number, baffleWidth?: number, ceiling?: { width: number, depth: number }[] }} Attic */
 /** @typedef {{ continuousR?: number, sheathingR?: number, drywallR?: number, insideFilmR?: number, outsideFilmR?: number, framingRPerInch?: number, assumedFramingFraction?: number, ceilingR?: number, ceilingFromAttic?: boolean, windowU?: number, doorU?: number, designDeltaF?: number, heatingDegreeDays?: number, heatingSystems?: {name?: string, efficiency: number, unitBtu: number, pricePerUnit: number}[], slabEdgeF?: number, ach50?: number, nFactor?: number, volumeCuFt?: number, ventFloorSqFt?: number, ventBedrooms?: number, ventRecoveryEff?: number }} Assembly */
-/** @typedef {{ bagSqFt?: number, waste?: number, rValue?: number, price?: number, attic?: Attic, rim?: boolean, assembly?: Assembly | boolean }} Insulation */
+/** @typedef {{ bagSqFt?: number, waste?: number, rValue?: number, price?: number, attic?: Attic, rim?: boolean, assembly?: Assembly | boolean, partitions?: boolean }} Insulation */
 
 // Typical handbook layer values (ASHRAE Fundamentals), typed defaults: replace with your product's
 // label figures. Wood framing is R-1.25 per inch; 25% is the usual guessed framing fraction of a 16 in wall.
@@ -31,6 +31,7 @@ export function validateInsulation(d) {
   if (d.attic && typeof d.attic === "object") e.push(...textNumberErrors(d.attic, ['rValue', 'rPerInch', 'bagCuFt', 'price', 'heel', 'baffleLength', 'baffleWidth']).map((x) => "Attic " + x));
   if (d.assembly && typeof d.assembly === "object") e.push(...textNumberErrors(d.assembly, ['ach50', 'assumedFramingFraction', 'ceilingR', 'continuousR', 'designDeltaF', 'doorU', 'drywallR', 'framingRPerInch', 'heatingDegreeDays', 'insideFilmR', 'nFactor', 'outsideFilmR', 'sheathingR', 'slabEdgeF', 'ventBedrooms', 'ventFloorSqFt', 'ventRecoveryEff', 'volumeCuFt', 'windowU']).map((x) => "Assembly " + x));
   if (e.length) return e;
+  if (d.partitions != null && typeof d.partitions !== "boolean") e.push("Insulation partitions is true (also fill interior partitions, e.g. sound batts) or false.");
   if (d.bagSqFt != null && !(d.bagSqFt >= 10 && d.bagSqFt <= 500)) e.push("Insulation bag coverage must be between 10 and 500 sq ft.");
   if (d.waste != null && !(d.waste >= 0 && d.waste <= 0.3)) e.push("Insulation waste must be between 0 and 0.3.");
   if (d.rValue != null && !(d.rValue > 0 && d.rValue <= 60)) e.push("R-value must be between 0 and 60.");
@@ -233,7 +234,8 @@ function effectiveR(walls, d) {
 function heatLoss(e, d, plan) {
   const a = e.settings;
   let win = 0, door = 0;
-  for (const w of plan.walls || []) for (const o of w.openings || []) {
+  // Interior doors (in sheathed:false partitions) are not in the shell.
+  for (const w of plan.walls || []) if (w.sheathed !== false) for (const o of w.openings || []) {
     const sq = (o.width * o.height) / 144;
     if (o.kind === "door") door += sq; else win += sq;
   }
@@ -271,15 +273,23 @@ function layoutWalls(d, plan, result) {
   /** @type {Map<string, number>} */
   const bySize = new Map();
   let framedSqIn = 0, panelSqIn = 0, openSqIn = 0;
+  /** @type {any[]} */
+  const partitions = [];
   for (const rw of result.walls) {
     const pw = plan.walls.find((/** @type {any} */ w) => w.id === rw.id) || {};
     const size = rw.stud || "2x4";
+    // A sheathed:false wall is an interior partition: no inside-outside heat flow, so it is left out of the
+    // shell (bags, effective R, heat loss) unless `partitions: true` asks for its cavities too (sound batts),
+    // which are then counted in their own row and never in the effective R or heat loss.
+    const interior = pw.sheathed === false;
+    if (interior && !d.partitions) continue;
     let top = 0;
     for (const m of rw.members) top = Math.max(top, m.y + m.h);
     const panel = rw.length * top;
     const framed = rw.members.reduce((/** @type {number} */ s, /** @type {any} */ m) => s + m.w * m.h, 0);
     const ro = (pw.openings || []).reduce((/** @type {number} */ s, /** @type {any} */ o) => s + o.width * o.height, 0);
     const cavity = Math.max(0, panel - framed - ro);
+    if (interior) { partitions.push({ id: rw.id, size, cavitySqFt: cavity / 144 }); continue; }
     panelSqIn += panel; framedSqIn += framed; openSqIn += ro;
     bySize.set(size, (bySize.get(size) || 0) + cavity);
     const opaque = framed + cavity; // panel less rough openings
@@ -290,11 +300,14 @@ function layoutWalls(d, plan, result) {
     const r = d.rValue ?? DEFAULT_R[/** @type {"2x4"|"2x6"} */ (size)] ?? null;
     return { size, cavitySqFt: sqFt, rValue: r, bags: Math.ceil((sqFt * (1 + waste)) / bag - 1e-9) };
   });
-  const bags = sizes.reduce((s, x) => s + x.bags, 0);
+  const partitionSqFt = partitions.reduce((s, x) => s + x.cavitySqFt, 0);
+  const partitionBags = d.partitions ? Math.ceil((partitionSqFt * (1 + waste)) / bag - 1e-9) : 0;
+  const bags = sizes.reduce((s, x) => s + x.bags, 0) + partitionBags;
   const assembly = d.assembly ? effectiveR(walls, d) : null;
   if (assembly) assembly.heat = heatLoss(assembly, d, plan);
   return {
     ok: true, errors: [], walls, sizes, bags, assembly, bagSqFt: bag, waste,
+    partitions: d.partitions ? { walls: partitions, cavitySqFt: partitionSqFt, bags: partitionBags } : null,
     cavitySqFt: sizes.reduce((s, x) => s + x.cavitySqFt, 0),
     framingShare: panelSqIn > 0 ? framedSqIn / panelSqIn : 0,
     openingSqFt: openSqIn / 144,
@@ -307,6 +320,8 @@ export function insulationText(d) {
   const l = [];
   l.push(`  ${d.bags} bags at ${d.bagSqFt} sq ft (${d.cavitySqFt.toFixed(0)} sq ft of open cavity plus ${(100 * d.waste).toFixed(0)}% waste; framing takes ${(100 * d.framingShare).toFixed(1)}% of the wall panels)`);
   for (const s of d.sizes) l.push(`    ${s.size} cavities: ${s.cavitySqFt.toFixed(0)} sq ft, R-${s.rValue ?? "?"} -> ${s.bags} bags`);
+  if (d.partitions) l.push(`    interior partitions (sound batts): ${d.partitions.cavitySqFt.toFixed(0)} sq ft -> ${d.partitions.bags} bags; not in the effective R or heat loss`);
+  else l.push("    exterior walls only: walls marked as partitions (no sheathing) are left out; set partitions to fill them too");
   if (d.cost != null) l.push(`  bags at ${d.price} each: ${d.cost.toFixed(2)}`);
   const e = d.assembly;
   if (e) {

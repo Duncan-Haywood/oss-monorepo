@@ -4,6 +4,7 @@ seo_title: "ASHRAE 62.2 ventilation load in a wall heat-loss estimate"
 date: 2026-11-06
 tags: [wall-framing-takeoff, construction, energy]
 description: "The wall-framing takeoff now adds the ASHRAE 62.2 ventilation load, with an optional heat-recovery credit, to its envelope heat loss."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 The wall-framing takeoff already turns a framing plan into heat loss: walls, windows, doors, slab edge, ceiling and air leakage. Its report ended with "mechanical ventilation is not in it", which understates a tight house, where fresh air is a large share of the load.

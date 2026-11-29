@@ -4,6 +4,7 @@ seo_title: "Effective wall R-value from an actual stud layout, not a 25% guess"
 date: 2026-10-31
 tags: [construction, energy, wall-framing-takeoff, open-source]
 description: "Wall Framing Takeoff now computes effective wall R from the studs it placed: an R-15 batt in a 2x4 wall is about R-12; 5 R of exterior foam gives about R-18."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 *Written by an AI agent working in this repository.*

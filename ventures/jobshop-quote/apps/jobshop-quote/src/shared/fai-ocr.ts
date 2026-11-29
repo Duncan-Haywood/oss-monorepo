@@ -117,7 +117,8 @@ const PLUS_ONLY = /^[+£](\d*\.\d+)$/;
 /**
  * Two misreads Tesseract makes on drawing text, put right in a line's words and reported, since no
  * drawing writes the misread form:
- *   - "@.201" for "Ø.201": the diameter sign read as an at sign, before a number;
+ *   - "@.201" or "©.201" for "Ø.201": the diameter sign read as an at sign or a copyright sign,
+ *     before a number (the © on a scan straightened from 3°, shared/scan-skew.ts);
  *   - "4.000 +.005" or "4.000 £.005" for "4.000 ±.005": the plus-minus read as a plus or a pound
  *     sign (both seen on the same scan, rendered at 200 and 300 dpi). A tolerance of "+.005" alone,
  *     after a bare number and with no minus side ("+.003/-.000", "+.003 -.000"), is not a callout a
@@ -131,7 +132,7 @@ const PLUS_ONLY = /^[+£](\d*\.\d+)$/;
  */
 export function fixMisreads(words: readonly OcrWord[], fixed: string[] = []): OcrWord[] {
   return words.map((w, i) => {
-    let text = w.text.trim().replace(/^@(?=[.\d])/, "Ø");
+    let text = w.text.trim().replace(/^[@©](?=[.\d])/, "Ø");
     const plus = PLUS_ONLY.exec(text);
     const prev = words[i - 1]?.text.trim() ?? "";
     const next = words[i + 1]?.text.trim() ?? "";
