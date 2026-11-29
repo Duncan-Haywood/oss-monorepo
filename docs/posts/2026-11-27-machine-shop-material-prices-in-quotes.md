@@ -172,6 +172,23 @@ drop, and charging whole sticks instead of the length used adds $3.39 a frame at
 one-off. Every rate and price in it is invented to show the method, and the guide's table is priced
 to the cent the app gives, both ways, by a test in its code.
 
+## When the customer supplies the material (added 2026-11-29)
+
+The other end of the material question is the job with no material price at all: the customer ships
+castings, forgings or bar and you quote the machining. Marking the line's material customer-supplied
+prices it with no material line, rather than as free stock, but three things change around it. You
+need more castings than parts, because a casting defect (porosity, shrink, short stock) only shows once
+you cut; the quote should say who pays for the machining on a bad one; and the material markup that
+carries some shops' margin is gone. The new guide,
+[How to quote machining castings](https://marisstella.app/jobshop/how-to-quote-castings), works a
+made-up aluminum pump housing three ways. At an assumed 2% shop scrap and 6% casting rejects the
+customer should ship 218 castings for 200 housings. Folding the rejects into the fallout adds $578.00
+to the 200-piece line, while billing the same 13 expected rejects at a stated $15.63 each (the work done
+before the defect shows) would recover $203.19, since fallout prices every extra start through the whole
+routing. The same housing from 6061 billet quotes $99.35 more a part at 200, which is what the
+customer's casting and its pattern have to beat. Every rate, time and reject rate in it is made up, and
+a test prices the guide's table to the cent the app gives, all three ways.
+
 ## What comes next
 
 Possible next steps, if shops ask for them: reading the supplier and date from the sheet's own

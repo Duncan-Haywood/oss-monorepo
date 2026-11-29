@@ -13,6 +13,11 @@ import {
   ROLES,
 } from "@shared/early-access";
 import { ANNUAL_DISCOUNT, EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/plans";
+import {
+  absorbedFalloutBps,
+  EXAMPLE as CAST_EXAMPLE,
+  priceCastingsExample,
+} from "./castings-example";
 import { appLink, CMMC_SITE_URL, CONTACT_EMAIL, type Launch, PUBLISHER, SITE_NAME } from "./config";
 import { EXAMPLE as CYCLE_EXAMPLE, cycleTimeExample, DEEP_HOLE_RATIO } from "./cycle-time-example";
 import { EXAMPLE as FAI_EXAMPLE, type FaiVariant, priceFaiExample } from "./fai-example";
@@ -6015,6 +6020,242 @@ export function toolingGuidePage(ctx: RenderContext): Html {
 ${ctaBand(ctx, "Quote the tooling once, and the part every time", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
+/**
+ * A guide aimed at the searches shops make when the customer sends the material ("how to quote
+ * machining castings", "customer supplied material quote", "machining castings porosity who pays",
+ * "free issue material machining quote", "quoting forgings"). Method plus one made-up aluminum pump
+ * housing from a customer's A356 sand casting, priced in ./castings-example three ways (casting defects
+ * billed, casting rejects absorbed in the fallout, machined from billet instead) to the cent the app's
+ * costing engine gives (apps/jobshop-quote/test/unit/site-castings-example.test.ts). No industry
+ * figures, reject rates or foundry prices are quoted.
+ */
+export function castingsGuidePage(ctx: RenderContext): Html {
+  const e = CAST_EXAMPLE;
+  const r = priceCastingsExample(e);
+  const [small, mid, large] = r.billed;
+  const [smallAbs, midAbs, largeAbs] = r.absorbed;
+  const [smallBil, midBil, largeBil] = r.billet;
+  if (
+    !small ||
+    !mid ||
+    !large ||
+    !smallAbs ||
+    !midAbs ||
+    !largeAbs ||
+    !smallBil ||
+    !midBil ||
+    !largeBil
+  )
+    throw new Error("the castings guide example quotes three quantities");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const qty = (n: number) => n.toLocaleString("en-US");
+  const housings = (n: number) => `${qty(n)} ${n === 1 ? "housing" : "housings"}`;
+  const handlingCents = e.extras.reduce((s, x) => s + x.lotCents, 0);
+  const handlingMarkupCents = Math.round(handlingCents * (e.materialMarkupBps / 10_000));
+  const billetMaterialMarkupCents = Math.round(
+    largeBil.materialCents * (e.materialMarkupBps / 10_000),
+  );
+  const lastI = r.billed.length - 1;
+  const absorbedExtraLarge = largeAbs.totalCents - large.totalCents;
+  const billedBackLarge = (r.expectedCastingRejects[lastI] ?? 0) * r.defectChargeCents;
+  const beforeDefect = e.operations.slice(0, e.opsBeforeDefect);
+  const lines: [string, (b: (typeof r.billed)[number]) => string][] = [
+    ["Material", (b) => usdCents(b.materialCents)],
+    ["Setup", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Impregnation (outside)", (b) => usdCents(b.finishingCents)],
+    ["Material handling", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote machining castings and customer-supplied material</h1>
+    <p class="lead">When the customer ships the castings, forgings or bar, the material line drops off
+    the quote, and with it the material markup, the shop's control over the stock and the easy answer to
+    "who pays when a part is scrapped". Here is the method, a worked example at ${housings(small.quantity)},
+    ${qty(mid.quantity)} and ${qty(large.quantity)}, priced two ways and against machining the same part
+    from billet, and the terms that keep a casting job from losing money.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the RFQ for whose material it is.</strong> "Castings supplied", "free issue",
+      "consigned material" or a casting part number on the drawing all mean the same thing: you price
+      the work and not the metal. Ask for the casting drawing too, since the machining stock it leaves,
+      the cast datums and the draft decide the first setup.</li>
+      <li><strong>Price the receiving.</strong> Somebody counts the castings against the packing slip,
+      checks them for obvious defects, short stock or the wrong revision, and logs them as the customer's
+      property. That is bench time per casting and a setup per lot, on the quote like any other
+      operation.</li>
+      <li><strong>Price the first setup from the cast surfaces.</strong> A casting has no square edges to
+      sweep in. Laying out the first one, setting datums from the cast features the drawing names and
+      proving the fixture or soft jaws is real time, and it is per job, not per part.</li>
+      <li><strong>Count the castings you need, and decide who pays for bad ones.</strong> Fallout on a
+      casting job has two causes: your own scrap and casting defects (porosity, shrink, inclusions, short
+      stock) that only show once you cut. Ask for enough castings to cover both. Then either state a
+      charge per casting rejected for a casting defect, or fold the expected rejects into your fallout
+      and price them in. The two are not the same price, as the example shows.</li>
+      <li><strong>Add what castings need that bar does not.</strong> Vacuum impregnation to seal
+      porosity, a pressure test, a wash: each with its vendor's lot minimum if it goes out. And a
+      handling charge for storing the customer's material, tracking it by lot and returning rejects with
+      a report.</li>
+      <li><strong>Put the margin back.</strong> With no material line there is no material markup. A shop
+      whose rates sit at cost and whose margin comes from marking up stock earns less on a casting job
+      than on the same part from bar, unless the rates or a handling charge carry it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>An ${e.partName} machined from an ${e.castingName}: received and checked, laid out from the cast
+    datums, machined in two setups on a vertical machining center, deburred, washed and inspected, then
+    sent out for vacuum impregnation. <strong>Every number here is made up to show the arithmetic</strong>;
+    they are not typical times, rates, prices or reject rates for any foundry, alloy, shop or region. Use
+    your own.</p>
+    <ul>
+      ${e.operations.map(
+        (
+          o,
+        ) => html`<li><strong>${o.label}</strong> on the ${machineName(o.machine).toLowerCase()} at
+      ${rateOf(o.machine)} an hour: ${o.setupMinutes} min setup${o.cycleMinutesPerPart > 0 ? `, ${o.cycleMinutesPerPart} min a casting` : ", no time per part"}.</li>`,
+      )}
+      <li><strong>${e.impregnation.name}:</strong> ${usdCents(e.impregnation.perPartCents)} a part,
+      minimum ${usdCents(e.impregnation.lotChargeCents)} a lot.</li>
+      <li><strong>${e.extras[0]?.label ?? "Handling"}:</strong> ${usdCents(handlingCents)} a lot.</li>
+      <li><strong>Fallout:</strong> the shop's own scrap is taken as ${pctBps(e.shopFalloutBps)}, and
+      ${pctBps(e.castingRejectBps)} of castings are expected to show a casting defect in op 1, so
+      ${pctBps(absorbedFalloutBps(e))} together.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on the handling charge,
+      ${pctBps(e.outsideServiceMarkupBps)} on the outside service, none on labor (the shop rates are taken
+      to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Castings to ask for</h3>
+    <p>Parts started are the quantity ÷ (1 − fallout), rounded up. At the combined
+    ${pctBps(absorbedFalloutBps(e))} the customer should ship ${r.castingsToRequest.map((c, i) => `${c} castings for ${qty(r.billed[i]?.quantity ?? 0)}`).join(", ")}.
+    That count is the same whichever way the bad ones are paid for: it is how many it takes to ship the
+    order good. Put it on the quote, so a short shipment is the customer's to fix before the job starts,
+    not yours to find on the last part.</p>
+
+    <h3>Who pays for a bad casting: two ways to price it</h3>
+    <p><strong>Billed:</strong> the quote is priced on your own ${pctBps(e.shopFalloutBps)} only
+    (${r.billed.map((b) => b.starts).join(", ")} starts), and says that a casting found defective during
+    machining is returned with a report and the work done on it is billed at a fixed
+    ${usdCents(r.defectChargeCents)}: the run time of ${beforeDefect
+      .filter((o) => o.cycleMinutesPerPart > 0)
+      .map((o) => o.label.toLowerCase())
+      .join(" and ")}, the operations done before a defect like this usually shows.
+    <strong>Absorbed:</strong> the expected rejects go into the fallout, so the quote is priced on
+    ${r.absorbed.map((b) => b.starts).join(", ")} starts and nothing more is billed.</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up pump housing from the customer's castings, casting defects billed separately. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.billed.map((b) => html`<th scope="col">${housings(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.billed.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+          <tr><th scope="row">Price each, rejects absorbed</th>${r.absorbed.map((b) => html`<td>${usdCents(b.unitPriceCents)}</td>`)}</tr>
+          <tr><th scope="row">Price each, machined from billet</th>${r.billet.map((b) => html`<td>${usdCents(b.unitPriceCents)}</td>`)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The billet routing machines the same housing from a ${e.billet.blank.lengthIn} × ${e.billet.blank.widthIn} ×
+    ${e.billet.blank.thicknessIn} in ${e.billet.name} blank (${r.billetBlankWeightLb.toFixed(2)} lb at
+    ${usdCents(e.billet.pricePerLbCents)} a pound plus ${pctBps(e.billet.scrapBps)} for kerf and facing):
+    ${e.billetOperations.map((o) => `${o.label.toLowerCase()} ${o.cycleMinutesPerPart} min`).join(", ")},
+    with no receiving check, no layout, no impregnation and no handling charge.</p>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>Absorbing rejects prices more work than the rejects cost you.</strong> At ${housings(small.quantity)}
+      the two policies match (${usdCents(small.unitPriceCents)} each): rounding up the starts already gives
+      one spare. At ${qty(mid.quantity)} and ${qty(large.quantity)} absorbing adds
+      ${usdCents(midAbs.totalCents - mid.totalCents)} and ${usdCents(absorbedExtraLarge)} to the line,
+      because fallout prices every extra start through the whole routing, op 2, deburr and impregnation
+      included, while a casting rejected in op 1 never gets that far. Billing the same
+      ${r.expectedCastingRejects[lastI] ?? 0} expected rejects at ${usdCents(r.defectChargeCents)} would
+      recover ${usdCents(billedBackLarge)}. Absorbing is simpler for the customer; billing quotes lower and
+      leaves the cost of a bad casting with the customer, who can take it up with the foundry.</li>
+      <li><strong>The receiving and layout decide the small order.</strong> At ${housings(small.quantity)}
+      the ${usdCents(small.setupCents)} of setup and the ${usdCents(e.impregnation.lotChargeCents)}
+      impregnation minimum are ${Math.round(((small.setupCents + small.finishingCents) / small.costCents) * 100)}%
+      of the cost; at ${qty(large.quantity)} the same setup is
+      ${usdCents(Math.round(large.setupCents / large.quantity))} a housing.</li>
+      <li><strong>The material markup is gone.</strong> At ${housings(large.quantity)} the billet quote
+      earns ${usdCents(billetMaterialMarkupCents)} of material markup. The casting quote has only the
+      ${usdCents(handlingMarkupCents)} on its handling charge. If your margin lives in the material markup,
+      a casting job at the same rates is thinner than it looks.</li>
+      <li><strong>Billet is the customer's comparison, not yours.</strong> Your casting price leaves out
+      the casting itself, which the customer buys from the foundry along with its pattern. At these
+      made-up figures, billet costs the customer ${usdCents(smallBil.unitPriceCents - small.unitPriceCents)},
+      ${usdCents(midBil.unitPriceCents - mid.unitPriceCents)} and ${usdCents(largeBil.unitPriceCents - large.unitPriceCents)}
+      more a housing at the three quantities: a casting that costs them less than that, its share of the pattern included,
+      is the cheaper route. Quoting both on a prototype or a first lot, before the pattern exists, is a
+      service the customer remembers.</li>
+    </ul>
+
+    <h2>Terms that belong on a casting quote</h2>
+    <ul>
+      <li><strong>The castings to ship</strong>, per quantity, and that the job starts when they arrive.</li>
+      <li><strong>Casting defects:</strong> what counts (porosity, shrink, inclusions, short stock, the
+      wrong revision), what happens to the part (returned with a report, or scrapped at the customer's
+      say), and the charge for work done on it, or the statement that rejects are priced in.</li>
+      <li><strong>The customer's material is the customer's</strong>: stored, tracked by lot and heat or
+      pour number where the drawing asks for it, and the leftovers returned or scrapped at their say.
+      Whether your insurance covers customer property in your shop is a question for your insurer, not
+      for this page.</li>
+      <li><strong>Certificates</strong> for the casting itself (material, X-ray, pressure test) come from
+      the foundry through the customer; say which ones you need before you start, and that yours cover
+      the machining only.</li>
+      <li><strong>Stock and datums:</strong> what you will do if a casting does not clean up, and who
+      approves a datum scheme that differs from the drawing.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing the machining as if it were bar.</strong> Receiving, layout and the first
+      setup from rough surfaces are real hours, and they are per job.</li>
+      <li><strong>Asking for exactly the order quantity.</strong> One bad casting on the last part means
+      a short shipment, a late order and a second setup when the replacement arrives.</li>
+      <li><strong>Leaving "who pays for porosity" unsaid.</strong> Without it on the quote, the hours on a
+      scrapped casting are argued over after the fact, usually at your expense.</li>
+      <li><strong>Forgetting the processes castings need.</strong> Impregnation, pressure testing and
+      washing out casting sand all have lot minimums that dominate a small order.</li>
+      <li><strong>Relying on the material markup for margin.</strong> It is not there on this job.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>Mark a quote line's material <strong>customer-supplied</strong> and ${SITE_NAME} prices it with no
+    material line at all, rather than as if the metal were free stock from your rate card; a line where
+    nobody chose either is blocked rather than priced. Receiving, layout and each setup go in as
+    operations at their machine's rate (a setup-only operation is allowed), the shop's fallout or the
+    combined one goes on the line, the impregnation is an outside service with its lot minimum and its own
+    markup, and the handling charge is a per-lot extra. The app does not compute reject rates, castings to
+    request or a defect charge: work those out as above and put them in the quote's notes and terms. The
+    example above is priced to the cent the app gives for the same inputs, all three ways, checked by a
+    test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>The rest of the price: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
+    quote a CNC machining job</a>, <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">outside
+    processing and its lot minimums</a>, <a class="link" href="${href(ctx, "/machine-shop-markup")}">markup
+    against margin</a>, and the terms on the quote you send, the
+    <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax, legal,
+    insurance, engineering or financial advice, does not say what a casting needs or what counts as a
+    defect under any standard, and the times, rates, prices and reject rates in it are made up. Check every
+    quote and its terms before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote the next job on the customer's castings this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
 /** Path → body renderer. The Worker uses earlyAccessPage directly for error re-renders. */
 export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/": homePage,
@@ -6048,6 +6289,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-first-article-inspection": faiGuidePage,
   "/machining-tolerances": toleranceGuidePage,
   "/how-to-quote-tooling-and-nre": toolingGuidePage,
+  "/how-to-quote-castings": castingsGuidePage,
   "/faq": faqPage,
   "/early-access": (ctx) => earlyAccessPage(ctx),
   "/early-access/thanks": thanksPage,

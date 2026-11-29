@@ -4617,6 +4617,210 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote machining castings
+
+Source: https://marisstella.app/jobshop/how-to-quote-castings
+
+Guide
+
+## How to quote machining castings and customer-supplied material
+
+When the customer ships the castings, forgings or bar, the material line drops off
+the quote, and with it the material markup, the shop's control over the stock and the easy answer to
+"who pays when a part is scrapped". Here is the method, a worked example at 10 housings,
+50 and 200, priced two ways and against machining the same part
+from billet, and the terms that keep a casting job from losing money.
+
+### The method in six steps
+
+- Read the RFQ for whose material it is. "Castings supplied", "free issue",
+"consigned material" or a casting part number on the drawing all mean the same thing: you price
+the work and not the metal. Ask for the casting drawing too, since the machining stock it leaves,
+the cast datums and the draft decide the first setup.
+
+- Price the receiving. Somebody counts the castings against the packing slip,
+checks them for obvious defects, short stock or the wrong revision, and logs them as the customer's
+property. That is bench time per casting and a setup per lot, on the quote like any other
+operation.
+
+- Price the first setup from the cast surfaces. A casting has no square edges to
+sweep in. Laying out the first one, setting datums from the cast features the drawing names and
+proving the fixture or soft jaws is real time, and it is per job, not per part.
+
+- Count the castings you need, and decide who pays for bad ones. Fallout on a
+casting job has two causes: your own scrap and casting defects (porosity, shrink, inclusions, short
+stock) that only show once you cut. Ask for enough castings to cover both. Then either state a
+charge per casting rejected for a casting defect, or fold the expected rejects into your fallout
+and price them in. The two are not the same price, as the example shows.
+
+- Add what castings need that bar does not. Vacuum impregnation to seal
+porosity, a pressure test, a wash: each with its vendor's lot minimum if it goes out. And a
+handling charge for storing the customer's material, tracking it by lot and returning rejects with
+a report.
+
+- Put the margin back. With no material line there is no material markup. A shop
+whose rates sit at cost and whose margin comes from marking up stock earns less on a casting job
+than on the same part from bar, unless the rates or a handling charge carry it.
+
+### A worked example
+
+An aluminum pump housing machined from an A356 sand casting (customer-supplied): received and checked, laid out from the cast
+datums, machined in two setups on a vertical machining center, deburred, washed and inspected, then
+sent out for vacuum impregnation. Every number here is made up to show the arithmetic;
+they are not typical times, rates, prices or reject rates for any foundry, alloy, shop or region. Use
+your own.
+
+- Receive, count and check castings on the bench at
+$55.00 an hour: 20 min setup, 1.5 min a casting.
+- Lay out first casting, set datums on the bench at
+$55.00 an hour: 45 min setup, no time per part.
+- Op 1: face and bore from cast datums on the vertical machining center at
+$95.00 an hour: 120 min setup, 9 min a casting.
+- Op 2: mill flange, drill and tap on the vertical machining center at
+$95.00 an hour: 60 min setup, 12 min a casting.
+- Deburr, wash and inspect on the bench at
+$55.00 an hour: 0 min setup, 5 min a casting.
+
+- Vacuum impregnation (outside vendor): $4.50 a part,
+minimum $250.00 a lot.
+
+- Customer material: store, track, return rejects with a report: $75.00 a lot.
+
+- Fallout: the shop's own scrap is taken as 2%, and
+6% of castings are expected to show a casting defect in op 1, so
+8% together.
+
+- Markup: 20% on material and on the handling charge,
+15% on the outside service, none on labor (the shop rates are taken
+to hold the margin already); a $300.00 minimum per line.
+
+#### Castings to ask for
+
+Parts started are the quantity ÷ (1 − fallout), rounded up. At the combined
+8% the customer should ship 11 castings for 10, 55 castings for 50, 218 castings for 200.
+That count is the same whichever way the bad ones are paid for: it is how many it takes to ship the
+order good. Put it on the quote, so a short shipment is the customer's to fix before the job starts,
+not yours to find on the last part.
+
+#### Who pays for a bad casting: two ways to price it
+
+Billed: the quote is priced on your own 2% only
+(11, 52, 205 starts), and says that a casting found defective during
+machining is returned with a report and the work done on it is billed at a fixed
+$15.63: the run time of receive, count and check castings and op 1: face and bore from cast datums, the operations done before a defect like this usually shows.
+Absorbed: the expected rejects go into the fallout, so the quote is priced on
+11, 55, 218 starts and nothing more is billed.
+
+The made-up pump housing from the customer's castings, casting defects billed separately. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 housings50 housings200 housings
+
+Material$0.00$0.00$0.00Setup$344.58$344.58$344.58Run time$431.30$2,038.83$8,037.71Impregnation (outside)$250.00$250.00$922.50Material handling$75.00$75.00$75.00Cost$1,100.88$2,708.41$9,379.79Markup$52.50$52.50$153.38Price each$115.34$55.22$47.67Line total$1,153.40$2,761.00$9,534.00
+Price each, rejects absorbed$115.34$57.58$50.56
+Price each, machined from billet$178.87$152.50$147.02
+
+The billet routing machines the same housing from a 6 × 5 ×
+3.5 in 6061-T6 plate blank (10.24 lb at
+$4.20 a pound plus 10% for kerf and facing):
+saw blank 3 min, op 1: rough and finish bore side 28 min, op 2: rough flange side, drill and tap 22 min, deburr and inspect 4 min,
+with no receiving check, no layout, no impregnation and no handling charge.
+
+What the table shows:
+
+- Absorbing rejects prices more work than the rejects cost you. At 10 housings
+the two policies match ($115.34 each): rounding up the starts already gives
+one spare. At 50 and 200 absorbing adds
+$118.00 and $578.00 to the line,
+because fallout prices every extra start through the whole routing, op 2, deburr and impregnation
+included, while a casting rejected in op 1 never gets that far. Billing the same
+13 expected rejects at $15.63 would
+recover $203.19. Absorbing is simpler for the customer; billing quotes lower and
+leaves the cost of a bad casting with the customer, who can take it up with the foundry.
+
+- The receiving and layout decide the small order. At 10 housings
+the $344.58 of setup and the $250.00
+impregnation minimum are 54%
+of the cost; at 200 the same setup is
+$1.72 a housing.
+
+- The material markup is gone. At 200 housings the billet quote
+earns $1,939.19 of material markup. The casting quote has only the
+$15.00 on its handling charge. If your margin lives in the material markup,
+a casting job at the same rates is thinner than it looks.
+
+- Billet is the customer's comparison, not yours. Your casting price leaves out
+the casting itself, which the customer buys from the foundry along with its pattern. At these
+made-up figures, billet costs the customer $63.53,
+$97.28 and $99.35
+more a housing at the three quantities: a casting that costs them less than that, its share of the pattern included,
+is the cheaper route. Quoting both on a prototype or a first lot, before the pattern exists, is a
+service the customer remembers.
+
+### Terms that belong on a casting quote
+
+- The castings to ship, per quantity, and that the job starts when they arrive.
+
+- Casting defects: what counts (porosity, shrink, inclusions, short stock, the
+wrong revision), what happens to the part (returned with a report, or scrapped at the customer's
+say), and the charge for work done on it, or the statement that rejects are priced in.
+
+- The customer's material is the customer's: stored, tracked by lot and heat or
+pour number where the drawing asks for it, and the leftovers returned or scrapped at their say.
+Whether your insurance covers customer property in your shop is a question for your insurer, not
+for this page.
+
+- Certificates for the casting itself (material, X-ray, pressure test) come from
+the foundry through the customer; say which ones you need before you start, and that yours cover
+the machining only.
+
+- Stock and datums: what you will do if a casting does not clean up, and who
+approves a datum scheme that differs from the drawing.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing the machining as if it were bar. Receiving, layout and the first
+setup from rough surfaces are real hours, and they are per job.
+
+- Asking for exactly the order quantity. One bad casting on the last part means
+a short shipment, a late order and a second setup when the replacement arrives.
+
+- Leaving "who pays for porosity" unsaid. Without it on the quote, the hours on a
+scrapped casting are argued over after the fact, usually at your expense.
+
+- Forgetting the processes castings need. Impregnation, pressure testing and
+washing out casting sand all have lot minimums that dominate a small order.
+
+- Relying on the material markup for margin. It is not there on this job.
+
+### Doing it in Job Shop Quote
+
+Mark a quote line's material customer-supplied and Job Shop Quote prices it with no
+material line at all, rather than as if the metal were free stock from your rate card; a line where
+nobody chose either is blocked rather than priced. Receiving, layout and each setup go in as
+operations at their machine's rate (a setup-only operation is allowed), the shop's fallout or the
+combined one goes on the line, the impregnation is an outside service with its lot minimum and its own
+markup, and the handling charge is a per-lot extra. The app does not compute reject rates, castings to
+request or a defect charge: work those out as above and put them in the quote's notes and terms. The
+example above is priced to the cent the app gives for the same inputs, all three ways, checked by a
+test in its code. You can see how a quote is
+built.
+
+The rest of the price: how to
+quote a CNC machining job, outside
+processing and its lot minimums, markup
+against margin, and the terms on the quote you send, the
+machine shop quote template.
+
+This page explains a common costing method. It is not accounting, tax, legal,
+insurance, engineering or financial advice, does not say what a casting needs or what counts as a
+defect under any standard, and the times, rates, prices and reject rates in it are made up. Check every
+quote and its terms before you send it.
+
+### Quote the next job on the customer's castings this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## FAQ
 
 Source: https://marisstella.app/jobshop/faq
@@ -4716,6 +4920,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote outside processing (heat treat, plating)
 - How to set quantity price breaks
 - How to quote tooling, fixtures and NRE
+- How to quote machining castings and customer-supplied material
 - How to work out a machine shop hourly rate
 - Machine shop markup and margin
 - Machine shop quote template (free CSV)
