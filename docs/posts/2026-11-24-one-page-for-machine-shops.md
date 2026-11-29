@@ -1601,3 +1601,25 @@ prices every line with the app's costing engine and checks each break to the
 cent. The app has no tooling field. The fixture's design and machining go on
 as operations with setup time only, and the bought items as extras per lot,
 which is how the page says to enter them.
+
+## Update, 29 November 2026: Swiss or lathe, priced both ways
+
+A Swiss-type lathe bills more an hour, takes hours to set up and wants ground
+bar. The [Swiss machining quoting guide](https://marisstella.app/jobshop/how-to-quote-swiss-machining)
+takes a made-up stainless pin with a cross hole and a drilled back end and
+quotes it two ways at 100, 1,000 and 5,000 pins. On the Swiss it is one
+operation: the back end is cut on the sub-spindle while the main side cuts the
+next part, so the cycle is the longer side plus the pick-off, 0.36 min, not
+the 0.51 min the cuts would take one after another. On a CNC lathe and a mill
+it is three operations, each handling every part, 1.51 machine-and-bench
+minutes a pin, with the small diameters held to the lathe's spindle limit. In
+this example the lathe quotes lower at 100 ($5.94 against $7.12 each), and the
+Swiss quotes lower from 197 pins on ($1.10 against $2.31 at 5,000).
+
+That crossover belongs to this part. The guide lists what moves it, from a
+back side that sets the pace to a lathe with live tools of its own. Job Shop
+Quote doesn't time lathe cuts or pick the machine. You type the times, set the
+ground and cold-drawn bar up as two materials with their own remnants, copy
+the quote line, and it prices both. The figures are invented and labelled that
+way, and a test in the app's code checks both routings and the crossover
+against its costing engine to the cent.

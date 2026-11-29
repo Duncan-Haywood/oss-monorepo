@@ -95,6 +95,22 @@ class QueueMarksClaimsTest(unittest.TestCase):
         self.assertIn("claimed 2 min ago by another session", out)
         self.assertIn("quality_audit.py claim <subject>", out)
 
+    def test_claim_shows_even_when_an_open_pr_names_the_row(self):
+        # 2026-11-29: a row named by an unrelated redteam PR hid its live claim, so `claim` said TAKEN.
+        audits = [{"subject": "ventures/aaa", "date": "2026-11-20", "_file": "2026-11-20-aaa.json",
+                   "defects": [{"severity": "high", "what": "bug", "where": "x"}]}]
+        args = argparse.Namespace(cmd="queue", severity="high", seed=None, limit=10, no_git=True,
+                                  no_prs=False, no_fetch=True)
+        buf = io.StringIO()
+        with mock.patch.object(m, "open_pr_titles", lambda: [(9, "redteam: ventures/aaa status logic")]), \
+                mock.patch.object(qc, "live_claims", lambda: {"ventures-aaa": (int(time.time()) - 60, "claim x")}), \
+                contextlib.redirect_stdout(buf):
+            m.main_metrics(args, audits, {}, None, None)
+        out = buf.getvalue()
+        self.assertIn("open PR naming it: #9", out)
+        self.assertIn("claimed 1 min ago by another session", out)
+        self.assertIn("1 shown already have", out)
+
 
 if __name__ == "__main__":
     unittest.main()

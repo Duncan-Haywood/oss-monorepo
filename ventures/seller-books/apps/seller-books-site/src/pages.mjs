@@ -265,8 +265,8 @@ const TAX_PAGE_LINKS = {
   depop: `Taxes on Depop sales, the 1099-K, boosting and refunds, with a sample download worked through: <a href="${href("/depop-taxes")}">Depop taxes</a>.`,
   etsy: `Taxes on Etsy sales, the 1099-K and the sales tax Etsy remits, with one month of the Orders file and statement worked through: <a href="${href("/etsy-taxes")}">Etsy taxes</a>.`,
   paypal: `Taxes on sales paid by PayPal, goods and services or friends and family, the 1099-K, and one month of activity worked through: <a href="${href("/paypal-taxes")}">PayPal taxes</a>.`,
-  venmo: `Taxes on sales paid by Venmo, tips, friends and family money, the 1099-K, and one statement worked through: <a href="${href("/venmo-cash-app-taxes")}">Venmo and Cash App taxes</a>.`,
-  "cash-app": `Taxes on sales paid by Cash App, friends and family money, the 1099-K, and one month's file worked through: <a href="${href("/venmo-cash-app-taxes")}">Venmo and Cash App taxes</a>.`,
+  venmo: `Taxes on sales paid by Venmo, goods and services or a friend paying you back, the 1099-K, and one month's statement worked through: <a href="${href("/venmo-taxes")}">Venmo taxes</a>.`,
+  "cash-app": `Taxes on sales paid by Cash App, friends and family money, the 1099-K, and one month of activity worked through: <a href="${href("/cash-app-taxes")}">Cash App taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
 const taxLink = (slug) => {
@@ -2515,7 +2515,7 @@ ${outRows}
   <h2>Sales tax</h2>
   <p>On a sale through a marketplace, the marketplace usually collects the sales tax. On a sale paid straight into your PayPal account, nobody collected it but you: whatever tax the buyer paid at your checkout is the state's money, to file and pay on your state return. ${esc(SITE_NAME)} keeps it out of gross receipts and lists it as sales tax you collected. Whether your state taxes the item, and whether you need a permit, is your state's rule: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
-  <p>Download the Activity CSV in US dollars and import it; each row is kept once by its transaction ID, so overlapping months are not counted twice. Payments received come in as sales with their fees, shipping and tax split out, refunds lower the month they were given, and every row left out is listed with its reason. Every payment received is imported as a sale, because the file cannot tell a buyer from a friend paying you back: delete the ones that were not sales. Supplies you paid for by PayPal go in as expenses, stock as inventory. More on the <a href="${href("/platforms/paypal")}">PayPal page</a>; paid by Venmo too? It goes in the same books (see <a href="${href("/platforms/venmo")}">Venmo</a>).</p>
+  <p>Download the Activity CSV in US dollars and import it; each row is kept once by its transaction ID, so overlapping months are not counted twice. Payments received come in as sales with their fees, shipping and tax split out, refunds lower the month they were given, and every row left out is listed with its reason. Every payment received is imported as a sale, because the file cannot tell a buyer from a friend paying you back: delete the ones that were not sales. Supplies you paid for by PayPal go in as expenses, stock as inventory. More on the <a href="${href("/platforms/paypal")}">PayPal page</a>; paid by Venmo too? It goes in the same books (see <a href="${href("/venmo-taxes")}">Venmo taxes</a>).</p>
   <p class="muted">The IRS page was read on ${esc(PAYPAL_CHECKED_ON)}; rules and thresholds change, so check it before you file.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -2577,230 +2577,193 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
-// /venmo-cash-app-taxes: the searches sellers paid by Venmo or Cash App make ("do I have to pay taxes on
-// Venmo", "Cash App taxes for selling", "Venmo 1099-K"). One page for both apps, since the tax answer is
-// the same and a local seller is often paid through both. The worked examples are the app's own fixtures
-// (apps/seller-books/test/fixtures/venmo-statement.csv and cashapp-report.csv, invented statements) taken
-// through the importers' rules (importers/venmo.ts, importers/cashapp.ts): a complete payment received is a
-// sale at what the buyer sent (a tip included), the fee column is a payment fee on line 10, part of it given
-// back on a refund; a refund sent is line 2; payments sent, transfers, card and investing rows, pending or
-// failed rows, refunds credited back and notices are left out with a reason (services/books/schedule-c.ts
-// sums the lines). test/venmo-cash-app-taxes.test.mjs re-reads both fixtures and checks every figure, and
-// the Venmo example's fees add up to the statement's own "Statement Period Venmo Fees". The IRS wording is
-// the same "Understanding your Form 1099-K" text the PayPal page quotes (read 2026-11-28). Venmo's and Cash
-// App's own help pages could not be read from the build environment (importers' headers), so the page
-// quotes neither and states no fee rate as theirs.
-/** The Venmo fixture's rows the importer keeps, in file order. kind: sale (a payment or a paid charge) or refund. */
+// /venmo-taxes: the search sellers paid by Venmo make ("do I pay taxes on Venmo sales", "Venmo 1099-K",
+// "is Venmo money taxable"). The worked example is the app's own Venmo fixture
+// (apps/seller-books/test/fixtures/venmo-statement.csv, an invented March statement) taken through the
+// importer's rules (importers/venmo.ts: a complete payment or charge received is a sale, Amount (total) read
+// as what the buyer sent with any tip included, Amount (fee) is a fee on line 10, a refund sent is line 2 with
+// the fee given back lowering line 10; transfers, Venmo card activity and rewards, pending rows, payments
+// sent and refunds credited to you are left out; services/books/schedule-c.ts sums the lines).
+// test/venmo-taxes.test.mjs re-reads the fixture and the importer and checks every figure, including that
+// the fees add up to the statement's own "Statement Period Venmo Fees" cell. The IRS wording is the PayPal
+// page's (read 2026-11-28; irs.gov refused this environment on 2026-11-29). Venmo's own pages did not answer
+// from this environment either, so nothing here quotes Venmo or states a Venmo fee rate.
+export const VENMO_CHECKED_ON = "2026-11-28";
+/**
+ * The rows of the app's Venmo fixture the importer keeps, in file order (oldest first). kind: sale (a
+ * payment or paid charge received) or refund (money sent back to a buyer). totalCents is Amount (total),
+ * signed as the statement shows it; tipCents is Amount (tip); feeCents is the fee charged (negative when
+ * given back, as on a refund).
+ */
 export const VENMO_EXAMPLE = [
   {
     title: "Vintage lamp, local pickup",
+    type: "Payment",
     kind: "sale",
-    amountCents: 2500,
+    totalCents: 2500,
     tipCents: 0,
     feeCents: 0,
   },
   {
-    title: "Wool coat, Facebook Marketplace",
+    title: "Wool coat, FB Marketplace",
+    type: "Payment",
     kind: "sale",
-    amountCents: 6350,
+    totalCents: 6350,
     tipCents: 0,
     feeCents: 131,
   },
   {
-    title: "Denim jacket, a request the buyer paid",
+    title: "Denim jacket",
+    type: "Charge",
     kind: "sale",
-    amountCents: 4000,
+    totalCents: 4000,
     tipCents: 500,
     feeCents: 86,
   },
   {
     title: "Refund on the denim jacket",
+    type: "Refund",
     kind: "refund",
-    amountCents: -2000,
+    totalCents: -2000,
     tipCents: 0,
     feeCents: -43,
   },
 ];
-/** The Venmo fixture's transactions the importer leaves out, in file order, with what to do about each. */
+/** The statement's own fee total for the period (its closing row), which the kept rows' fees add up to. */
+export const VENMO_PERIOD_FEES_CENTS = 174;
+/** The fixture's transaction rows the importer leaves out, in file order, with what to do about each. */
 export const VENMO_LEFT_OUT = [
-  ["Thrift haul you paid for, $30.00", "A payment you sent: enter it as inventory."],
-  ["Transfer to the bank, $100.00", "Your own money moving, not income or a cost."],
   [
-    "Record player, still pending, $80.00",
-    "Only complete payments are imported; it comes in with a later statement.",
+    "Thrift haul you paid for, $30.00",
+    "A payment you sent: stock you bought goes in Inventory, so its cost comes off when it sells.",
+  ],
+  ["Standard transfer to the bank, $100.00", "Your own money moving, not income or a cost."],
+  [
+    "Record player, payment still pending, $80.00",
+    "Only complete payments are imported; it comes in with the next statement.",
   ],
   [
     "Venmo debit card purchase at a supply store, $12.49",
-    "Card spending: enter it as an expense if it was for the business.",
+    "Card activity, not a sale: enter it as a supplies expense.",
   ],
   ["Credit card reward, $3.10", "A card reward, not a sale."],
   [
-    "Refund from the supply store for mailers, $8.00",
-    "Money back on something you bought: lower that cost instead.",
+    "Refund from a supply store for mailers, $8.00",
+    "Money back on something you bought: lower that expense instead.",
   ],
 ];
-/** The Cash App fixture's rows the importer keeps, in file order (Cash App lists newest first). */
-export const CASHAPP_EXAMPLE = [
-  { title: "Nike Air Max, pickup", kind: "sale", amountCents: 4500, feeCents: 0, netCents: 4500 },
-  { title: "Vintage Pyrex lot", kind: "sale", amountCents: 10000, feeCents: 275, netCents: 9725 },
-  { title: "Payment with no note", kind: "sale", amountCents: 3000, feeCents: 0, netCents: 3000 },
-  {
-    title: "Refund on a returned lamp",
-    kind: "refund",
-    amountCents: -2000,
-    feeCents: -55,
-    netCents: -1945,
-  },
-];
-/** The Cash App fixture's rows the importer leaves out, in file order. */
-export const CASHAPP_LEFT_OUT = [
-  ["Estate sale haul you paid for, $60.00", "A payment you sent: enter it as inventory."],
-  ["Cash Card purchase at USPS, $12.40", "Card spending: enter the postage as an expense."],
-  [
-    "Cash out to the bank, $150.00 and its $2.25 fee",
-    "Your own money moving. An instant transfer fee on business money can be entered as an expense.",
-  ],
-  ["Deposit from the bank, $200.00", "Your own money moving, not income."],
-  ["Bitcoin buy, $10.00", "Investing, not the resale business."],
-  ["Failed payment for a denim jacket, $25.00", "No money moved."],
-  ["Account notification, $0.00", "A notice, not a transaction."],
-  ["Shipping supplies you paid for, $18.00", "A payment you sent: enter it as a supplies expense."],
-];
-/** One app's example as Schedule C lines: 1 gross receipts (tips in), 2 returns, 10 payment fees. */
-export function p2pLines(rows) {
+/** The example's Schedule C lines: 1 gross receipts (tips included), 2 returns, 10 fees. */
+export function venmoLines(rows = VENMO_EXAMPLE) {
   const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
-  const line1 = sum((r) => (r.kind === "sale" ? r.amountCents : 0));
-  const line2 = sum((r) => (r.kind === "refund" ? -r.amountCents : 0));
-  const line10 = sum((r) => r.feeCents);
-  return { line1, line2, line10, net: line1 - line2 - line10 };
+  return {
+    line1: sum((r) => (r.kind === "sale" ? r.totalCents : 0)),
+    line2: sum((r) => (r.kind === "refund" ? -r.totalCents : 0)),
+    line10: sum((r) => r.feeCents),
+    tips: sum((r) => r.tipCents),
+  };
 }
 
-function venmoCashAppTaxes() {
-  const path = "/venmo-cash-app-taxes";
-  const title = "Venmo and Cash App taxes for resellers";
+function venmoTaxes() {
+  const path = "/venmo-taxes";
+  const title = "Venmo taxes for resellers";
   const description =
-    "Do you pay taxes on Venmo or Cash App sales? What is taxable, friends and family money, the 1099-K, and a month of each app's statement worked to Schedule C.";
+    "Do you pay taxes on Venmo sales? Goods and services or a friend paying you back, when a 1099-K comes, and one month's Venmo statement worked to Schedule C.";
   const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
-  const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
-  const V = p2pLines(VENMO_EXAMPLE);
-  const C = p2pLines(CASHAPP_EXAMPLE);
+  const L = venmoLines();
   const faqs = [
     {
-      q: "Do I have to pay taxes on Venmo or Cash App sales?",
-      a: "On the profit from things you bought to resell, yes, whether or not a form arrives. The app is only how the buyer paid you: what makes it income is what was sold. Your own things sold for less than you paid are not income, and neither is a friend paying you back.",
+      q: "Do I have to pay taxes on Venmo sales?",
+      a: "On the profit from things you bought to resell, yes, whether or not a form arrives. Venmo is only how the money reached you: what makes it income is what was sold. Your own things sold for less than you paid are not income, and neither is a roommate's share of the rent.",
     },
     {
-      q: "Will Venmo or Cash App send me a 1099-K?",
-      a: `Both are payment apps, which the IRS calls third party settlement organizations. In the IRS's words, “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower, and a form can arrive below the line. The income is reportable either way, and box 1a is gross payments, before refunds and fees.`,
+      q: "Does Venmo send a 1099-K?",
+      a: `Venmo is a payment app, which the IRS calls a third party settlement organization. In the IRS's words, “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower, and a form can arrive below the line. The income is reportable either way.`,
     },
     {
-      q: "Is money from friends on Venmo or Cash App taxable?",
-      a: `Not when it really is a gift or a repayment. The IRS: “${IRS_PERSONAL_PAYMENTS_QUOTE}” A buyer who sends a personal payment for a jacket has still bought a jacket, though: the sale is income however the payment was labelled.`,
+      q: "Is money from friends on Venmo taxable?",
+      a: `Not when it really is a gift or a repayment. The IRS: “${IRS_PERSONAL_PAYMENTS_QUOTE}” A buyer who pays for an item without marking it as a purchase is still paying for an item, though: the sale is income however the payment was labelled.`,
     },
     {
-      q: "Is a tip on a Venmo payment income?",
-      a: `Yes. A tip a buyer adds is part of what you were paid for the sale, so it goes in gross receipts with the price. In the Venmo example on this page, the denim jacket's ${cents(4000)} includes a ${cents(500)} tip.`,
+      q: "Are Venmo fees deductible?",
+      a: `Yes, for a business: the fee on a goods and services payment, or on a payment to a business profile, is a cost of selling and sits with the other fees on line 10. When you refund a buyer and part of the fee comes back, that part lowers the fee. In the example on this page, the refund gave back ${cents(43)}.`,
     },
     {
-      q: "Are Venmo and Cash App fees deductible?",
-      a: `Yes, for a business: the fee taken on a payment received is a cost of selling and sits with the other fees on line 10. When you refund a buyer, part of the fee may come back, and that part lowers the fee. In the examples here, ${cents(43)} and ${cents(55)} came back.`,
-    },
-    {
-      q: "Do I count both the Venmo payment and my bank deposit?",
-      a: "No. A transfer from Venmo or Cash App to your bank is your own money moving; count the payments the buyers sent, from the app's statement, and leave the transfer out. Count both and every sale is income twice.",
+      q: "Are tips on Venmo taxable?",
+      a: `A tip a buyer adds to a sale is part of what you earned from it, so it goes in gross receipts with the price. The example's denim jacket came with a ${cents(500)} tip, counted in its ${cents(4000)}.`,
     },
   ];
-  const venmoRows = VENMO_EXAMPLE.map(
+  const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
+  const exRows = VENMO_EXAMPLE.map(
     (r) =>
-      `        <tr><th scope="row">${esc(r.title)}${r.tipCents ? `<br><span class="muted">${esc(cents(r.tipCents))} tip in the amount</span>` : ""}</th><td>${amt(r.amountCents)}</td><td>${amt(r.feeCents)}</td></tr>`,
+      `        <tr><th scope="row">${esc(r.title)}<br><span class="muted">${esc(r.type)}${r.tipCents ? `, ${esc(cents(r.tipCents))} of it a tip` : ""}</span></th><td>${amt(r.totalCents)}</td><td>${r.feeCents ? amt(r.feeCents) : "none"}</td></tr>`,
   ).join("\n");
-  const cashRows = CASHAPP_EXAMPLE.map(
-    (r) =>
-      `        <tr><th scope="row">${esc(r.title)}</th><td>${amt(r.amountCents)}</td><td>${amt(r.feeCents)}</td><td>${amt(r.netCents)}</td></tr>`,
+  const outRows = VENMO_LEFT_OUT.map(
+    ([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`,
   ).join("\n");
-  const outTable = (rows) =>
-    `<div class="table-scroll"><table>
-      <thead><tr><th scope="col">Row</th><th scope="col">Why it is not income or a fee</th></tr></thead>
-      <tbody>
-${rows.map(([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`).join("\n")}
-      </tbody>
-    </table></div>`;
-  const lines = (L) =>
-    `line 1, gross receipts, <strong>${cents(L.line1)}</strong>; line 2, returns and allowances, <strong>${cents(L.line2)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong>`;
   const body = `<section class="wrap">
   <h1>${esc(title)}</h1>
-  <p class="lead">Venmo and Cash App are how local sales get paid: a porch pickup, a flea market table, a Facebook Marketplace meetup. They are also how friends split dinner, how you pay for a thrift haul and how money moves to your bank. So the balance is not the number you report. Here is what is taxable, when a 1099-K comes, and one month of each app's statement worked into Schedule C lines.</p>
+  <p class="lead">Venmo is where a lot of local sales get paid: a porch pickup, a flea market table, a Facebook Marketplace meetup. It is also where friends pay you back for dinner, where you pay for a thrift haul and where money moves to your bank. So the Venmo balance is not the number you report. Here is what is taxable, when a 1099-K comes, and one month's Venmo statement worked into Schedule C lines.</p>
   <h2>Is it taxable?</h2>
-  <p>What you sold decides it, not how you were paid. Selling your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things bought to resell are business or hobby income, paid by Venmo, Cash App, cash or anything else. Money that is not a sale is not income: the <a href="${IRS_1099K}">IRS page on Form 1099-K</a> says &ldquo;${esc(IRS_PERSONAL_PAYMENTS_QUOTE)}&rdquo;</p>
-  <h2>Personal payments and business payments</h2>
-  <p>Both apps separate payments for goods and services (a business profile or account, or a payment marked as a purchase) from personal ones. The 1099-K follows that split: it reports payments for goods or services, and the IRS asks you to keep the two apart: &ldquo;${esc(IRS_MARK_NON_BUSINESS_QUOTE)}&rdquo; The label does not change the tax. A buyer who pays for an item as a personal payment has still bought it, and that sale is income; it just reaches no form.</p>
-  <h2>When a 1099-K comes</h2>
-  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds, and you may get one below the line anyway. When one comes, <a href="${href("/1099-k")}">box 1a counts gross payments</a>, before refunds and fees, so it will not match your profit. No form does not mean no income.</p>
-  <h2>One month of Venmo</h2>
-  <p>Venmo's statement CSV (Statements, Download CSV) has one row per balance entry, a beginning and an ending balance row, and the period's Venmo fees at the bottom. A payment received reads &ldquo;+&rdquo;, one you sent &ldquo;&minus;&rdquo;; Amount (total) is what the buyer sent, any tip included, and Amount (fee) is Venmo's fee.</p>
+  <p>What you sold decides it, not how you were paid. Selling your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things bought to resell are business or hobby income, paid by Venmo, cash or anything else. And money that is not a sale at all is not income: the <a href="${IRS_1099K}">IRS page on Form 1099-K</a> says &ldquo;${esc(IRS_PERSONAL_PAYMENTS_QUOTE)}&rdquo;</p>
+  <h2>Goods and services, or a friend paying you back</h2>
+  <p>On a personal Venmo profile a payment can be marked as a purchase of goods or services, and a payment to a business profile is one. That label is what the 1099-K follows: the form reports payments for goods or services, and the IRS asks you to mark personal ones that way: &ldquo;${esc(IRS_MARK_NON_BUSINESS_QUOTE)}&rdquo; The label does not change the tax. A buyer who pays for a jacket as an ordinary payment has still bought a jacket, and that sale is income; it just reaches no form.</p>
+  <h2>When Venmo sends a 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds, and the IRS adds that you may get one below the line anyway. When one comes, <a href="${href("/1099-k")}">box 1a counts gross payments</a>, before refunds and fees, so it will not match your profit. No form does not mean no income. If you are paid by both Venmo and PayPal, each platform reports its own payments.</p>
+  <h2>What one month looks like</h2>
+  <p>Venmo's monthly statement (Statements, then Download CSV) has two title lines, a header, a row with the opening balance, one row per transaction and a closing row with the ending balance and the period's Venmo fees. Each transaction has a Type (Payment, Charge, Refund, Standard Transfer, Merchant Transaction and others), a Status, a Note, who it was from and to, and its amounts: total, tip and fee, signed from your side, so money in reads &ldquo;+&rdquo; and money out &ldquo;−&rdquo;.</p>
   <div class="worked">
     <p class="muted">One invented month: the sample statement ${esc(SITE_NAME)}'s Venmo importer is tested on. Of its 10 transactions, these 4 are income, refunds or fees:</p>
     <div class="table-scroll"><table>
-      <thead><tr><th scope="col">Row</th><th scope="col">Amount</th><th scope="col">Fee</th></tr></thead>
+      <thead><tr><th scope="col">Transaction</th><th scope="col">Amount</th><th scope="col">Venmo fee</th></tr></thead>
       <tbody>
-${venmoRows}
+${exRows}
       </tbody>
     </table></div>
-    <p>On the Schedule C worksheet: ${lines(V)} (two payment fees less the ${cents(43)} given back on the refund). That ${cents(V.line10)} is the statement's own fee total for the period, which is a quick check that no fee was missed. What the month earned before cost of goods: ${cents(V.net)}.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (three sales, the ${cents(L.tips)} tip included); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (half the jacket's price sent back); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (${cents(131)} and ${cents(86)} on two of the payments, less the ${cents(43)} given back on the refund). That fee figure is the statement's own: its closing row puts the period's Venmo fees at ${cents(VENMO_PERIOD_FEES_CENTS)}. Line 1 less those two is ${cents(L.line1 - L.line2 - L.line10)}. The items' cost and any postage come off after that.</p>
     <p class="muted">The other 6 transactions are left out, each for a reason:</p>
-    ${outTable(VENMO_LEFT_OUT)}
-  </div>
-  <h2>One month of Cash App</h2>
-  <p>Cash App's activity CSV (Statements, on cash.app in a browser) has one row per entry, newest first: Amount, Fee and Net Amount, where Net Amount is Amount plus the (negative) fee. Older files say &ldquo;Received P2P&rdquo; and &ldquo;Sent P2P&rdquo;; newer ones say &ldquo;P2P&rdquo; and give the direction by the sign.</p>
-  <div class="worked">
-    <p class="muted">One invented month: the sample file ${esc(SITE_NAME)}'s Cash App importer is tested on. Of its 12 rows, these 4 are income, refunds or fees:</p>
     <div class="table-scroll"><table>
-      <thead><tr><th scope="col">Row</th><th scope="col">Amount</th><th scope="col">Fee</th><th scope="col">Net</th></tr></thead>
+      <thead><tr><th scope="col">Transaction</th><th scope="col">Why it is not income or a fee</th></tr></thead>
       <tbody>
-${cashRows}
+${outRows}
       </tbody>
     </table></div>
-    <p>On the Schedule C worksheet: ${lines(C)} (the Pyrex lot's fee less the ${cents(55)} given back on the refund). Line 1 less the other two is ${cents(C.net)}, the four rows' Net Amount added up.</p>
-    <p class="muted">The other 8 rows are left out, each for a reason:</p>
-    ${outTable(CASHAPP_LEFT_OUT)}
+    <p class="muted">The lamp's buyer paid with no fee and the coat's with one: whether a payment carries a fee depends on how it was sent and to what kind of profile, so ${esc(SITE_NAME)} reads the fee column rather than applying a rate.</p>
   </div>
+  <h2>What the statement does not tell you</h2>
+  <p>A refund row names the buyer and the note, not the payment it refunds, so it is booked on its own date, in the month the money went back, and you check the sale it belongs to is in your books. The statement also cannot tell a buyer from a friend: every payment received looks the same. Write a note on each sale (the item is enough) and the sales are easy to keep apart from the dinner money.</p>
   <h2>Sales tax</h2>
-  <p>On a marketplace sale, the marketplace usually collects the sales tax. On a sale paid by Venmo or Cash App, nobody collected it but you: whether the item is taxable, and whether you need a permit, is your state's rule. See <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <p>On a marketplace sale, the marketplace usually collects the sales tax. On a sale paid by Venmo, nobody collected it but you. Whether your state taxes the item, and whether you need a permit for a flea market or a pop-up, is your state's rule: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
-  <p>Import each month's statement; each row is kept once by its ID, so overlapping files are not counted twice. Payments received come in as sales with their fees, refunds lower the month they were given, and every row left out is listed with its reason. Neither file can tell a buyer from a friend paying you back, so every payment received is imported as a sale and the import says so: delete the ones that were not sales. Stock you paid for goes in as inventory, supplies and postage as expenses. More on the <a href="${href("/platforms/venmo")}">Venmo</a> and <a href="${href("/platforms/cash-app")}">Cash App</a> pages; paid by <a href="${href("/paypal-taxes")}">PayPal</a> too? It goes in the same books. Typed-in sales are for what no statement covers, such as cash (see <a href="${href("/facebook-marketplace-taxes")}">Facebook Marketplace taxes</a>).</p>
-  <p class="muted">The IRS page was read on ${esc(PAYPAL_CHECKED_ON)}; rules and thresholds change, so check it before you file. The export layouts are the ones the importers read; see each platform page for what is confirmed.</p>
+  <p>Download each month's statement as a CSV and import it; each transaction is kept once by its ID, so importing a month twice does not count it twice. Payments received come in as sales with their fees, refunds you sent lower the month they were given, and every row left out is listed with its reason. Every payment received is imported as a sale, because the file cannot tell a buyer from a friend paying you back: delete the ones that were not sales. Stock you paid for by Venmo goes in as inventory, supplies as expenses. More on the <a href="${href("/platforms/venmo")}">Venmo page</a>; paid by PayPal or Cash App too? They go in the same books (see <a href="${href("/paypal-taxes")}">PayPal taxes</a> and <a href="${href("/platforms/cash-app")}">Cash App</a>).</p>
+  <p class="muted">The IRS page was read on ${esc(VENMO_CHECKED_ON)}; rules and thresholds change, so check it before you file.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
 </section>
-<div class="wrap">${callToAction(path, { idPrefix: "vc" })}</div>`;
+<div class="wrap">${callToAction(path, { idPrefix: "venmo" })}</div>`;
   const text = `# ${title}
 
-Venmo and Cash App hold local sales, plus repayments from friends, purchases and bank transfers, so the balance is not the number you report.
+Venmo holds local sales, plus friends paying you back, purchases and bank transfers, so the balance is not the number you report.
 
 ## Is it taxable?
 
 What was sold decides it, not how it was paid. Personal items sold at a loss are not income; items bought to resell are business or hobby income. IRS (${IRS_1099K}): "${IRS_PERSONAL_PAYMENTS_QUOTE}"
 
-## Personal and business payments
+## Goods and services, or a friend paying you back
 
-The 1099-K reports payments for goods or services. "${IRS_MARK_NON_BUSINESS_QUOTE}" A sale paid as a personal payment is still a sale.
+The 1099-K reports payments for goods or services. "${IRS_MARK_NON_BUSINESS_QUOTE}" A sale paid as an ordinary payment is still a sale.
 
-## When a 1099-K comes
+## When Venmo sends a 1099-K
 
 "${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. Box 1a is gross payments, before refunds and fees.
 
-## One month of Venmo
+## One month worked through
 
-Invented example (the importer's sample statement; 4 of 10 transactions count): ${VENMO_EXAMPLE.map((r) => `${r.title}: ${cents(r.amountCents)}, fee ${cents(r.feeCents)}`).join("; ")}. Schedule C: line 1 ${cents(V.line1)} (a ${cents(500)} tip in), line 2 ${cents(V.line2)}, line 10 ${cents(V.line10)}, equal to the statement's period fee total. Left out: ${VENMO_LEFT_OUT.map(([a]) => a).join("; ")}.
+Invented example (the importer's sample statement; 4 of 10 transactions count): ${VENMO_EXAMPLE.map((r) => `${r.title} (${r.type}): ${cents(r.totalCents)}, fee ${cents(r.feeCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)} (a ${cents(L.tips)} tip included), line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}, the statement's own period fee total. Left out: ${VENMO_LEFT_OUT.map(([a]) => a).join("; ")}.
 
-## One month of Cash App
+## Refunds
 
-Invented example (the importer's sample file; 4 of 12 rows count): ${CASHAPP_EXAMPLE.map((r) => `${r.title}: ${cents(r.amountCents)}, fee ${cents(r.feeCents)}, net ${cents(r.netCents)}`).join("; ")}. Schedule C: line 1 ${cents(C.line1)}, line 2 ${cents(C.line2)}, line 10 ${cents(C.line10)}; net ${cents(C.net)}. Left out: ${CASHAPP_LEFT_OUT.map(([a]) => a).join("; ")}.
-
-## Bank transfers
-
-A transfer from the app to your bank is your own money moving; count the buyers' payments, not the transfer, or each sale is counted twice. IRS page read ${PAYPAL_CHECKED_ON}.
+A refund row does not name the payment it refunds; it is booked on its own date.
 
 ## Questions
 
@@ -2814,7 +2777,180 @@ ${NOT_TAX_ADVICE}`;
     body,
     jsonLd: [
       webPage(path, title, description),
-      breadcrumbs([{ name: "Venmo and Cash App taxes", path }]),
+      breadcrumbs([{ name: "Venmo taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /cash-app-taxes: the search sellers paid by Cash App make ("do I have to pay taxes on Cash App", "Cash App
+// taxes for selling", "Cash App 1099-K"). The worked example is the app's own Cash App fixture
+// (apps/seller-books/test/fixtures/cashapp-report.csv, an invented month) taken through the importer's rules
+// (importers/cashapp.ts): a complete payment received is a sale at its Amount, before the fee; the Fee column
+// is a payment fee on line 10, part of it given back on a refund; a refund sent is line 2; payments sent,
+// Cash Card, cash-outs and deposits, Bitcoin, failed rows and notices are left out with a reason
+// (services/books/schedule-c.ts sums the lines). test/cash-app-taxes.test.mjs re-reads the fixture and the
+// importer and checks every figure. The IRS wording is the "Understanding your Form 1099-K" text the PayPal
+// and Venmo pages quote (read 2026-11-28). Cash App's own help pages render client-side and could not be read
+// (importers/cashapp.ts), so the page quotes nothing from Cash App and states no fee rate as theirs.
+/** The rows of the Cash App fixture the importer keeps, in file order (Cash App lists newest first). */
+export const CASHAPP_EXAMPLE = [
+  { title: "Nike Air Max, pickup", kind: "sale", amountCents: 4500, feeCents: 0, netCents: 4500 },
+  { title: "Vintage Pyrex lot", kind: "sale", amountCents: 10000, feeCents: 275, netCents: 9725 },
+  { title: "Payment with no note", kind: "sale", amountCents: 3000, feeCents: 0, netCents: 3000 },
+  {
+    title: "Refund on a returned lamp",
+    kind: "refund",
+    amountCents: -2000,
+    feeCents: -55,
+    netCents: -1945,
+  },
+];
+/** The fixture's rows the importer leaves out, in file order, with what to do about each. */
+export const CASHAPP_LEFT_OUT = [
+  ["Estate sale haul you paid for, $60.00", "A payment you sent: enter it as inventory."],
+  ["Cash Card purchase at USPS, $12.40", "Card spending: enter the postage as an expense."],
+  [
+    "Cash out to the bank, $150.00 and its $2.25 fee",
+    "Your own money moving. If the money was the business's, the transfer fee can be entered as an expense.",
+  ],
+  ["Deposit from the bank, $200.00", "Your own money moving, not income."],
+  ["Bitcoin buy, $10.00", "Investing, not the resale business."],
+  ["Failed payment for a denim jacket, $25.00", "No money moved."],
+  ["Account notification, $0.00", "A notice, not a transaction."],
+  ["Shipping supplies you paid for, $18.00", "A payment you sent: enter it as a supplies expense."],
+];
+/** The example's Schedule C lines: 1 gross receipts, 2 returns, 10 payment fees; net is what reached the balance. */
+export function cashAppLines(rows = CASHAPP_EXAMPLE) {
+  const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
+  const line1 = sum((r) => (r.kind === "sale" ? r.amountCents : 0));
+  const line2 = sum((r) => (r.kind === "refund" ? -r.amountCents : 0));
+  const line10 = sum((r) => r.feeCents);
+  return { line1, line2, line10, net: line1 - line2 - line10 };
+}
+
+function cashAppTaxes() {
+  const path = "/cash-app-taxes";
+  const title = "Cash App taxes for resellers";
+  const description =
+    "Do you pay taxes on Cash App sales? What is taxable, friends and family money, when a 1099-K comes, and one month of Cash App activity worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
+  const L = cashAppLines();
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Cash App sales?",
+      a: "On the profit from things you bought to resell, yes, whether or not a form arrives. Cash App is only how the buyer paid you: what makes it income is what was sold. Your own things sold for less than you paid are not income, and neither is a friend paying you back.",
+    },
+    {
+      q: "Will Cash App send me a 1099-K?",
+      a: `Cash App is a payment app, which the IRS calls a third party settlement organization. In the IRS's words, “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower, and a form can arrive below the line. The income is reportable either way, and box 1a is gross payments, before refunds and fees.`,
+    },
+    {
+      q: "Is money from friends on Cash App taxable?",
+      a: `Not when it really is a gift or a repayment. The IRS: “${IRS_PERSONAL_PAYMENTS_QUOTE}” A buyer who sends a personal payment for a pair of sneakers has still bought them, though: the sale is income however the payment was labelled.`,
+    },
+    {
+      q: "Are Cash App fees deductible?",
+      a: `Yes, for a business: the fee taken on a payment received is a cost of selling and sits with the other fees on line 10. When you refund a buyer, part of the fee may come back, and that part lowers the fee. In the example on this page, ${cents(55)} came back.`,
+    },
+    {
+      q: "Do I count both the Cash App payment and my bank deposit?",
+      a: "No. A cash-out from Cash App to your bank is your own money moving; count the payments the buyers sent, from Cash App's activity file, and leave the cash-out out. Count both and every sale is income twice.",
+    },
+  ];
+  const exRows = CASHAPP_EXAMPLE.map(
+    (r) =>
+      `        <tr><th scope="row">${esc(r.title)}</th><td>${amt(r.amountCents)}</td><td>${amt(r.feeCents)}</td><td>${amt(r.netCents)}</td></tr>`,
+  ).join("\n");
+  const outRows = CASHAPP_LEFT_OUT.map(
+    ([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`,
+  ).join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Cash App is how a lot of local sales get paid: a sneaker meetup, a flea market table, a Facebook Marketplace pickup. It is also where friends pay you back, where you pay for an estate sale haul and where money moves to your bank, so the balance is not the number you report. Here is what is taxable, when a 1099-K comes, and one month of Cash App activity worked into Schedule C lines.</p>
+  <h2>Is it taxable?</h2>
+  <p>What you sold decides it, not how you were paid. Selling your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things bought to resell are business or hobby income, paid by Cash App, cash or anything else. Money that is not a sale is not income: the <a href="${IRS_1099K}">IRS page on Form 1099-K</a> says &ldquo;${esc(IRS_PERSONAL_PAYMENTS_QUOTE)}&rdquo;</p>
+  <h2>Personal payments and business payments</h2>
+  <p>Cash App has personal and business accounts. The 1099-K reports payments for goods or services, and the IRS asks you to keep the personal ones apart: &ldquo;${esc(IRS_MARK_NON_BUSINESS_QUOTE)}&rdquo; The label does not change the tax. A buyer who pays a personal account for an item has still bought it, and that sale is income; it just reaches no form.</p>
+  <h2>When a 1099-K comes</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds, and you may get one below the line anyway. When one comes, <a href="${href("/1099-k")}">box 1a counts gross payments</a>, before refunds and fees, so it will not match your profit. No form does not mean no income.</p>
+  <h2>What one month looks like</h2>
+  <p>Cash App's activity CSV (Statements, on cash.app in a browser) has one row per entry, newest first: Amount, Fee and Net Amount, where Net Amount is Amount plus the (negative) fee. Older files say &ldquo;Received P2P&rdquo; and &ldquo;Sent P2P&rdquo;; newer ones say &ldquo;P2P&rdquo; and give the direction by the sign. The same file holds Cash Card spending, cash-outs, deposits and Bitcoin trades.</p>
+  <div class="worked">
+    <p class="muted">One invented month: the sample file ${esc(SITE_NAME)}'s Cash App importer is tested on. Of its 12 rows, these 4 are income, refunds or fees:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Amount</th><th scope="col">Fee</th><th scope="col">Net</th></tr></thead>
+      <tbody>
+${exRows}
+      </tbody>
+    </table></div>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (three payments received, at what the buyer sent); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the lamp's refund); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (the Pyrex lot's fee less the ${cents(55)} given back on the refund). Line 1 less the other two is ${cents(L.net)}, the four rows' Net Amount added up. The items' cost and the postage come off after that.</p>
+    <p class="muted">The other 8 rows are left out, each for a reason:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Why it is not income or a fee</th></tr></thead>
+      <tbody>
+${outRows}
+      </tbody>
+    </table></div>
+    <p class="muted">Two payments carry no fee and one does: whether a payment carries a fee depends on how it was sent and to what kind of account, so ${esc(SITE_NAME)} reads the Fee column rather than applying a rate.</p>
+  </div>
+  <h2>Sales tax</h2>
+  <p>On a marketplace sale, the marketplace usually collects the sales tax. On a sale paid by Cash App, nobody collected it but you: whether the item is taxable, and whether you need a permit, is your state's rule. See <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Import each month's activity CSV; each row is kept once by its transaction ID, so overlapping files are not counted twice. Payments received come in as sales with their fees, refunds lower the month they were given, and every row left out is listed with its reason. The file cannot tell a buyer from a friend paying you back, so every payment received is imported as a sale and the import says so: delete the ones that were not sales. Stock you paid for goes in as inventory, supplies and postage as expenses. More on the <a href="${href("/platforms/cash-app")}">Cash App page</a>; paid by <a href="${href("/venmo-taxes")}">Venmo</a> or <a href="${href("/paypal-taxes")}">PayPal</a> too? They go in the same books.</p>
+  <p class="muted">The IRS page was read on ${esc(PAYPAL_CHECKED_ON)}; rules and thresholds change, so check it before you file. The file layout is the one the importer reads; the Cash App page says what is confirmed.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "cashapp" })}</div>`;
+  const text = `# ${title}
+
+Cash App holds local sales, plus repayments from friends, purchases, Cash Card spending, Bitcoin and bank transfers, so the balance is not the number you report.
+
+## Is it taxable?
+
+What was sold decides it, not how it was paid. Personal items sold at a loss are not income; items bought to resell are business or hobby income. IRS (${IRS_1099K}): "${IRS_PERSONAL_PAYMENTS_QUOTE}"
+
+## Personal and business payments
+
+The 1099-K reports payments for goods or services. "${IRS_MARK_NON_BUSINESS_QUOTE}" A sale paid as a personal payment is still a sale.
+
+## When a 1099-K comes
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. Box 1a is gross payments, before refunds and fees.
+
+## One month worked through
+
+Invented example (the importer's sample file; 4 of 12 rows count): ${CASHAPP_EXAMPLE.map((r) => `${r.title}: ${cents(r.amountCents)}, fee ${cents(r.feeCents)}, net ${cents(r.netCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}; net ${cents(L.net)}. Left out: ${CASHAPP_LEFT_OUT.map(([a]) => a).join("; ")}.
+
+## Bank transfers
+
+A cash-out to your bank is your own money moving; count the buyers' payments, not the cash-out, or each sale is counted twice. IRS page read ${PAYPAL_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Cash App taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -5854,7 +5990,8 @@ export function allPages() {
     amazonTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),
-    venmoCashAppTaxes(),
+    venmoTaxes(),
+    cashAppTaxes(),
     etsyTaxes(),
     depopTaxes(),
     costOfGoodsSold(),

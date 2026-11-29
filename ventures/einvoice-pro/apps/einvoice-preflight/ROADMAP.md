@@ -322,6 +322,13 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   amounts (nothing flags it; Peppol BIS allows a negative credit-note total), warn on a 384 without
   BT-25 (BR-DE-26), and reject a root/code mismatch (BR-CL-01). Next item 9 below if accountants ask.
 
+- Negated credit note (2026-11-29, negated-credit-note): `INV-066`, a warning on a credit note (381)
+  whose gross total is negative, read from the gross first so a credit note with prepayments above its
+  total is not warned, and left alone when the note names a negative invoice from the same seller in
+  the batch (a negative credit reversing it). Runs on a single file as a batch of one; explained in
+  EN/DE/FR/NL. 5 tests in `creditlink.test.mjs`, one on the bench's own case 4 (the creator's XRechnung
+  credit note with every amount negated): the official EN 16931 and KoSIT rules pass it, this warns.
+
 - German "E-Rechnung Pflicht 2027" front door (2026-11-29, e-rechnung-pflicht-2027): the free tool's
   `pflicht-2027.mjs` turns the year of the supply, the issuer's prior-year Gesamtumsatz (800,000 euro for
   2027), recipient and the § 33 / § 34a UStDV exceptions (not under § 13b) into which formats may still be
@@ -406,6 +413,6 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
    2026-11-27; the settlement on a schedule, a Durable Object alarm since no cron trigger is left,
    done 2026-11-27, below): the einvoice-site API page's link to the `api` plan's sign-up
    once the deploy has run (the page itself, done 2026-11-27, below).
-9. Negated credit note, if accountants ask (waits on demand): a warning when a 381's amount due is
-   negative and the batch holds no negative invoice it balances (`creditlink.mjs` already pairs a credit
-   note with its original in a batch); measured on `gutschrift-bench.mjs`, where nothing flags it today.
+9. Negated credit note, part 2, if accountants ask (part 1, `INV-066`, done 2026-11-29, below): the
+   free tool's checker and its Python CLI, so `gutschrift-e-rechnung.html` can say the free check
+   warns too (the page says today that nothing flags it).

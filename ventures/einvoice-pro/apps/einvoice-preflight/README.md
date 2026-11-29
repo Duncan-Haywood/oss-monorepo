@@ -1041,7 +1041,11 @@ Credit notes are tied to their originals when both are in the batch (same seller
 reference matched ignoring case): `INV-056` for a currency mismatch, `INV-057` when
 the credit notes against one invoice add up to more than its gross total, `INV-058`
 when the named invoice in the batch belongs to a different seller. A credit note whose
-original is not in the batch is left alone. Tested on hand-written invoices (JS and
+original is not in the batch is left alone. `INV-066` (a warning, 2026-11-29) is a credit note whose
+gross total is negative: its amounts are negated twice and the buyer books a charge. The
+official EN 16931 and XRechnung rules pass that file (`gutschrift-bench.mjs` in the free
+tool, case 4). It is left alone when the note names a negative invoice in the batch from the
+same seller, which a negative credit reverses; it runs on a single file too. Tested on hand-written invoices (JS and
 Python CLI); not tried on real ERP exports.
 JSON output uses the same versioned summary fields for single files and
 directories: `schema_version` (currently `1`), `status`, `exit_code`,

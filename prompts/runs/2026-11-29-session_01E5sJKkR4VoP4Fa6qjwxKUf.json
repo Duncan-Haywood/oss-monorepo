@@ -31,28 +31,33 @@
   "outcome": "success",
   "errors": [
     "site.test.mjs 'honesty rules' failed once: the new page's description was 176 characters (limit 160); shortened to 157 and the suite passed 163/163",
-    "first run of the new test compared 0 with -0 (negated zero fee); fixed with 0 - x || 0"
+    "first run of the new test compared 0 with -0 (negated zero fee); fixed with 0 - x || 0",
+    "merge conflict with PR #20371 (venmo-taxes, a parallel run) landed while CI ran: kept its Venmo page and cut this PR down to a Cash App-only page, /cash-app-taxes"
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets recommended a front-door page for bet #5 but did not list which importer-backed platforms still lack a '<platform> taxes' page; found Venmo, Cash App, Shopify and Square by diffing content.mjs PLATFORMS against the pages list by hand"
+    },
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "checked venmo-taxes, cash-app-taxes and venmo at 10:00 UTC with no duplicate; a parallel run opened and merged venmo-taxes (PR #20371) within the next 30 minutes, so the overlap only showed as a merge conflict. The claim branch was venmo-cash-app-taxes, which roadmap_claim's slug match does not tie to venmo-taxes"
     }
   ],
   "deviations": [
     {
       "file": "CLAUDE.md",
       "why": "no separate blog post: the page itself is the customer-facing SEO page, and the owner's 2026-11-24 direction is to consolidate rather than add a short post per PR",
-      "did": "one combined Venmo and Cash App page instead of two thin ones, and no post",
-      "result": "one page that covers both searches"
+      "did": "one Cash App page (Venmo is covered by PR #20371's page) and no separate post",
+      "result": "the site now has a taxes page for every payment app it imports (PayPal, Venmo, Cash App)"
     }
   ],
   "writeups": [
-    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/venmo-cash-app-taxes, a customer SEO page)"
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/cash-app-taxes, a customer SEO page)"
   ],
   "goal": null,
-  "notes": "Security queue empty (security_next.py exit 3); IDEAS empty; routed ventures/1. Every bet's Next list waits on demand, so took a bet #5 front-door page (fewest front-door PRs). Claimed claim/seller-books/venmo-cash-app-taxes. Verified: node --test test/*.test.mjs in seller-books-site 163/163; biome check clean; venture-preflight.mjs seller-books: 'preflight clean for seller-books'. Remaining platforms without a taxes page: shopify, square.",
+  "notes": "Security queue empty (security_next.py exit 3); IDEAS empty; routed ventures/1. Every bet's Next list waits on demand, so took a bet #5 front-door page (fewest front-door PRs). Claimed claim/seller-books/venmo-cash-app-taxes. Verified: node --test test/*.test.mjs in seller-books-site 163/163; biome check clean; venture-preflight.mjs seller-books: 'preflight clean for seller-books'. After merging main (PR #20371 added /venmo-taxes) the page became /cash-app-taxes; site suite 166/166, biome clean. Remaining platforms without a taxes page: shopify, square.",
   "corrections": [],
   "redteam": null,
   "usage": {

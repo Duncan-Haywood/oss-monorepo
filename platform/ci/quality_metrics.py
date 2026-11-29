@@ -1089,11 +1089,12 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
         for r in rows[: args.limit]:
             print(f"[{r['severity']}] {r['subject']} ({r['audit']}#{r['index']}, {r['category']}): {r['what'][:200]}")
             naming = prs_naming(r["subject"], prs or [])
+            in_flight += bool(naming) or held(r)
             if naming:
-                in_flight += 1
+                # A title match can be unrelated work on the same subject (a redteam PR, 2026-11-29),
+                # so the claim line still prints below it: the claim is the one that says "taken".
                 print("    open PR naming it: " + "; ".join(f"#{n} {t[:80]}" for n, t in naming[:3]))
-            elif held(r):
-                in_flight += 1
+            if held(r):
                 ts, msg = claims[quality_claim.subject_slug(r["subject"])]
                 print(f"    claimed {max(0, int((now - ts) / 60))} min ago by another session: {msg[:90]}")
             if getattr(args, "no_git", False):

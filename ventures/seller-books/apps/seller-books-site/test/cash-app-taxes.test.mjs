@@ -1,5 +1,5 @@
-// The Venmo and Cash App taxes page: its worked examples are the app's own Venmo and Cash App fixtures, taken
-// through the importers' rules, so the page and the importers cannot drift apart.
+// The Cash App taxes page: its worked example is the app's own Cash App fixture, taken through the importer's
+// rules, so the page and the importer cannot drift apart.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,12 +10,10 @@ import { BASE_PATH, NOT_TAX_ADVICE } from "../src/content.mjs";
 import {
   CASHAPP_EXAMPLE,
   CASHAPP_LEFT_OUT,
+  cashAppLines,
   IRS_1099K_THRESHOLD_QUOTE,
   IRS_MARK_NON_BUSINESS_QUOTE,
   IRS_PERSONAL_PAYMENTS_QUOTE,
-  p2pLines,
-  VENMO_EXAMPLE,
-  VENMO_LEFT_OUT,
 } from "../src/pages.mjs";
 
 let out;
@@ -23,7 +21,7 @@ let pages;
 const base = () => join(out, BASE_PATH.slice(1));
 const read = (rel) => readFileSync(join(base(), rel), "utf8");
 const htmlOf = (page) => read(fileFor(page.path));
-const page = () => pages.find((p) => p.path === "/venmo-cash-app-taxes");
+const page = () => pages.find((p) => p.path === "/cash-app-taxes");
 const appFile = (rel) =>
   readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
 const quoted = (q) => q.replaceAll("'", "&#39;").replaceAll('"', "&quot;");
@@ -34,7 +32,7 @@ const money = (v) => {
 };
 
 before(() => {
-  out = mkdtempSync(join(tmpdir(), "seller-books-site-venmo-cashapp-"));
+  out = mkdtempSync(join(tmpdir(), "seller-books-site-cashapp-"));
   ({ pages } = build(out));
 });
 after(() => rmSync(out, { recursive: true, force: true }));
@@ -69,39 +67,7 @@ function csv(text) {
 }
 const named = (cols, cells) => Object.fromEntries(cols.map((k, i) => [k, cells[i] ?? ""]));
 
-describe("the Venmo and Cash App taxes page", () => {
-  test("the Venmo example is the fixture's kept transactions, and its fees are the statement's own total", () => {
-    const all = csv(appFile("test/fixtures/venmo-statement.csv"));
-    const head = all[2];
-    const rows = all.slice(3).map((c) => named(head, c));
-    const txns = rows.filter((r) => r.Datetime && r.Type);
-    assert.equal(txns.length, VENMO_EXAMPLE.length + VENMO_LEFT_OUT.length);
-    // importers/venmo.ts: card and transfer types out, complete only, refunds sent and payments received in.
-    const kept = txns.filter((r) => {
-      if (/credit card|debit card|venmo card|reward|cashback|merchant transaction/i.test(r.Type))
-        return false;
-      if (/transfer|add funds|cash ?out|withdraw|deposit|bank/i.test(r.Type)) return false;
-      if (!/^complete(d)?$/i.test(r.Status)) return false;
-      return money(r["Amount (total)"]) < 0 ? /refund/i.test(r.Type) : !/refund/i.test(r.Type);
-    });
-    assert.equal(kept.length, VENMO_EXAMPLE.length);
-    kept.forEach((r, i) => {
-      const ex = VENMO_EXAMPLE[i];
-      assert.equal(ex.kind, /refund/i.test(r.Type) ? "refund" : "sale", ex.title);
-      assert.equal(ex.amountCents, money(r["Amount (total)"]), ex.title);
-      assert.equal(ex.tipCents, money(r["Amount (tip)"]), ex.title);
-      // Venmo signs the fee against the seller; a fee given back on a refund is a credit.
-      assert.equal(ex.feeCents, 0 - money(r["Amount (fee)"]) || 0, ex.title);
-    });
-    const closing = rows.find((r) => !r.Datetime && r["Statement Period Venmo Fees"]);
-    assert.equal(p2pLines(VENMO_EXAMPLE).line10, money(closing["Statement Period Venmo Fees"]));
-    const imp = appFile("src/worker/services/importers/venmo.ts");
-    assert.match(imp, /itemCents: Math\.max\(0, total - tax\)/);
-    assert.match(imp, /refundCents: Math\.max\(0, Math\.abs\(total\) - tax\)/);
-    assert.match(imp, /amountCents: -Math\.abs\(feeRaw\)/);
-    assert.match(imp, /const COMPLETE = \/\^complete\(d\)\?\$\/i/);
-  });
-
+describe("the Cash App taxes page", () => {
   test("the Cash App example is the fixture's kept rows, in file order, figure for figure", () => {
     const [head, ...cells] = csv(appFile("test/fixtures/cashapp-report.csv").trim());
     const rows = cells.map((c) => named(head, c));
@@ -142,40 +108,23 @@ describe("the Venmo and Cash App taxes page", () => {
   });
 
   test("the Schedule C lines, by hand, on the page", () => {
-    assert.deepEqual(p2pLines(VENMO_EXAMPLE), {
-      line1: 12850,
-      line2: 2000,
-      line10: 174,
-      net: 10676,
-    });
-    assert.deepEqual(p2pLines(CASHAPP_EXAMPLE), {
+    assert.deepEqual(cashAppLines(), {
       line1: 17500,
       line2: 2000,
       line10: 220,
       net: 15280,
     });
     assert.equal(
-      p2pLines(CASHAPP_EXAMPLE).net,
+      cashAppLines().net,
       CASHAPP_EXAMPLE.reduce((a, r) => a + r.netCents, 0),
     );
     const html = htmlOf(page());
-    for (const s of [
-      "$128.50",
-      "$1.74",
-      "$106.76",
-      "$175.00",
-      "$2.20",
-      "$152.80",
-      "$0.43",
-      "$0.55",
-      "$5.00",
-    ])
+    for (const s of ["$175.00", "$20.00", "$2.20", "$152.80", "$0.55", "$97.25"])
       assert.ok(html.includes(s), s);
-    for (const [row] of [...VENMO_LEFT_OUT, ...CASHAPP_LEFT_OUT])
-      assert.ok(html.includes(row), row);
+    for (const [row] of CASHAPP_LEFT_OUT) assert.ok(html.includes(row), row);
   });
 
-  test("the IRS's own words with the source; nothing quoted from Venmo or Cash App; the disclaimer", () => {
+  test("the IRS's own words with the source; nothing quoted from Cash App; the disclaimer", () => {
     const html = htmlOf(page());
     for (const q of [
       IRS_1099K_THRESHOLD_QUOTE,
@@ -188,18 +137,18 @@ describe("the Venmo and Cash App taxes page", () => {
     );
     assert.ok(html.includes('"@type":"FAQPage"'));
     assert.ok(
-      !/venmo\.com|cash\.app\/help/.test(html),
-      "neither app's help pages were readable, so none is cited",
+      !/cash\.app\/help|cash\.app\/legal/.test(html),
+      "Cash App's help pages were not readable, so none is cited",
     );
     assert.ok(html.includes(quoted(NOT_TAX_ADVICE)) || html.includes(NOT_TAX_ADVICE));
   });
 
-  test("linked from both platform pages, every footer, llms.txt and the sitemap", () => {
-    const link = `href="${BASE_PATH}/venmo-cash-app-taxes"`;
-    for (const slug of ["venmo", "cash-app"])
+  test("linked from the Cash App platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/cash-app-taxes"`;
+    for (const slug of ["cash-app"])
       assert.ok(htmlOf(pages.find((p) => p.path === `/platforms/${slug}`)).includes(link), slug);
     assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
-    assert.ok(read("llms.txt").includes(`${BASE_PATH}/venmo-cash-app-taxes)`));
-    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/venmo-cash-app-taxes`));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/cash-app-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/cash-app-taxes`));
   });
 });
