@@ -176,6 +176,7 @@ describe("pages", () => {
         "Vinted",
         "Reverb",
         "Discogs",
+        "OfferUp",
       ],
     );
     for (const f of ["llms.txt", "llms-full.txt", "sitemap.xml", "robots.txt", "404.html"]) {
@@ -763,6 +764,7 @@ describe("the sales tax for resellers page", () => {
       "stockx",
       "vinted",
       "reverb",
+      "offerup",
     ])
       assert.ok(!channels.includes(m), m);
   });

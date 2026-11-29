@@ -9,7 +9,9 @@
 //
 // Grailed, StockX and Vinted (imported through the column-mapped CSV) are marketplaces that collect the
 // tax themselves (Vinted's help article 1014; StockX and Grailed by secondary sources, docs/IMPORTERS.md).
-// So is Reverb (its sales tax information page and help centre, docs/IMPORTERS.md, "Reverb").
+// So is Reverb (its sales tax information page and help centre, docs/IMPORTERS.md, "Reverb"), and OfferUp on
+// shipped sales, the only OfferUp sales a matched file holds: its in-person sales carry no OfferUp tax and are
+// typed in as direct sales (OfferUp's "Understanding sales tax" help article, docs/IMPORTERS.md, "OfferUp").
 // Discogs is mixed: it collects as the marketplace facilitator in the states where it qualifies, and the
 // tax a seller sets for the other states goes to the seller (its PayPal Payments Solution FAQ, docs/IMPORTERS.md,
 // "Discogs"). A matched file may hold both, so Discogs counts as the seller's, with a caveat, like Shopify.

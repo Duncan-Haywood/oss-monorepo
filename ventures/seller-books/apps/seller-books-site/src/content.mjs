@@ -34,7 +34,7 @@ import { launch } from "./launch.mjs";
 export const TAGLINE = "True profit and Schedule C books for resellers";
 
 const SUMMARY_BASE =
-  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App, and Grailed, StockX, Vinted, Reverb, Discogs or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
+  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
 
 /**
  * The Free plan, as apps/seller-books/src/shared/plans.ts sets it (test/site.test.mjs reads that file
@@ -365,6 +365,23 @@ export const PLATFORMS = [
     report:
       "the orders export from your Discogs seller dashboard, saved as CSV, with its columns matched once",
   },
+  // OfferUp documents no sales export, so it imports through the column-mapped CSV too
+  // (apps/seller-books/docs/IMPORTERS.md, "OfferUp"). Its in-person sales are typed in as direct sales.
+  {
+    slug: "offerup",
+    name: "OfferUp",
+    what: "local pickup and shipped sales of furniture, home goods, electronics, tools and almost anything else",
+    fees: [
+      "OfferUp's fee on shipped sales, from the fee column of your sheet that you mark as a fee",
+      "The payout, when your sheet has that column, to check the books against what reached your bank",
+    ],
+    quirks: [
+      "OfferUp publishes no sales export that we could find, so keep a sheet of your shipped sales and match its columns once; the choice is saved for your next file.",
+      "Local pickups paid in cash or off the app are not in any OfferUp file: type each one in as a direct sale, with what the item cost you, so it counts like any other sale.",
+      "OfferUp says it collects and sends the sales tax on shipped sales in most states, so that tax is kept out of your income and off the tax you collected yourself.",
+    ],
+    report: "a CSV sheet of your shipped OfferUp sales, with its columns matched once",
+  },
 ];
 /**
  * What the product does (home page and llms.txt). Every item is in the app today
@@ -379,7 +396,7 @@ export const FEATURES = [
       "Each sale's price, platform fees, postage and item cost in one ledger, from eBay to Square to any marketplace's CSV.",
     guide: "/platforms",
     title: "True profit per sale, across every platform",
-    body: "One ledger for eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App. Grailed, StockX, Vinted, Reverb, Discogs and any other marketplace come in from their own CSV: you say once which column is which, and Seller Books keeps the choice. Each sale shows what the buyer paid, every fee the platform took, shipping you paid, and what the item cost you, so the number at the bottom is profit, not payout. Sales with no marketplace report (cash at a market, a local pickup paid by Zelle) are typed in and counted the same way.",
+    body: "One ledger for eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App. Grailed, StockX, Vinted, Reverb, Discogs, OfferUp and any other marketplace come in from their own CSV: you say once which column is which, and Seller Books keeps the choice. Each sale shows what the buyer paid, every fee the platform took, shipping you paid, and what the item cost you, so the number at the bottom is profit, not payout. Sales with no marketplace report (cash at a market, a local pickup paid by Zelle) are typed in and counted the same way.",
   },
   {
     key: "fees",
@@ -531,7 +548,7 @@ export const TIERS = [
     platforms: "Every platform",
     for: "Reselling is your main work and you crosslist",
     includes: [
-      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, and Grailed, StockX, Vinted, Reverb, Discogs or any other marketplace by matching its columns",
+      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace by matching its columns",
       "About 600 orders a month (going over never locks anything)",
       "Monthly profit by platform",
       "Year-end inventory at cost",

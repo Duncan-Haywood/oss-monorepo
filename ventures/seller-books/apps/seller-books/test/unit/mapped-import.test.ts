@@ -437,3 +437,50 @@ describe("the /grailed-taxes worked month", () => {
     expect(r.sales.map((x) => x.netCents)).toEqual([12700, 8835, 31785]);
   });
 });
+
+// The worked month on the site's /offerup-taxes page (seller-books-site/src/pages.mjs, OFFERUP_EXAMPLE) is
+// this invented sheet of shipped OfferUp sales: OfferUp documents no sales export, so it is the kind of sheet a
+// seller keeps. With the suggested mapping, the tax OfferUp collected is left out, the service fee is a fee
+// (line 10) and the cancelled order is skipped. seller-books-site/test/offerup-taxes.test.mjs re-reads it.
+describe("the /offerup-taxes worked month", () => {
+  const text = readFileSync(
+    new URL("../fixtures/offerup-shipped-sales.csv", import.meta.url),
+    "utf8",
+  );
+  const s = suggestMapping(headerRow(text));
+  const r = parseMappedCsv(text, "offerup", {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  });
+
+  it("suggests every column but the tax OfferUp collected", () => {
+    expect(s.fields).toEqual({
+      orderId: "Order ID",
+      date: "Sold Date",
+      title: "Item",
+      status: "Status",
+      itemPrice: "Sale Price",
+      net: "Payout",
+    });
+    expect(s.fees).toEqual([{ column: "Service Fee", kind: "marketplace_fee" }]);
+    expect(s.priceIncludes).toEqual([]);
+  });
+
+  it("books three sales with no sales tax of the seller's, and skips the cancelled order", () => {
+    expect(r.platform).toBe("offerup");
+    expect(r.sales.map((x) => [x.externalId, x.itemCents, x.salesTaxCents, x.netCents])).toEqual([
+      ["O-501", 8500, 0, 7520],
+      ["O-502", 6400, 0, 5655],
+      ["O-504", 15000, 0, 13180],
+    ]);
+    expect(r.sales.map((x) => x.fees.map((f) => [f.kind, f.amountCents]))).toEqual([
+      [["marketplace_fee", 980]],
+      [["marketplace_fee", 745]],
+      [["marketplace_fee", 1820]],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
+  });
+});

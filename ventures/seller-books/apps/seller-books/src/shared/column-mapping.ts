@@ -18,6 +18,7 @@ export const MAPPED_PLATFORMS = [
   "vinted",
   "reverb",
   "discogs",
+  "offerup",
   "other",
 ] as const satisfies readonly Platform[];
 export type MappedPlatform = (typeof MAPPED_PLATFORMS)[number];
