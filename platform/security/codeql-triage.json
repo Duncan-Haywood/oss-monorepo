@@ -156,6 +156,9 @@
      "triaged": "2026-11-25"},
     {"number": 1434, "rule": "py/clear-text-logging-sensitive-data", "path": "portfolio/smb/cbp_counts.py",
      "reason": "The printed rows are public Census County Business Patterns aggregates (establishment and employee counts per NAICS code and state) read from the Bureau's published flat file; the 'private' source is CodeQL's name heuristic matching the 'state' key and the zip-file path, and no personal or secret data reaches the print.",
-     "triaged": "2026-11-27"}
+     "triaged": "2026-11-27"},
+    {"number": 1543, "rule": "js/incomplete-multi-character-sanitization", "path": "ventures/machine-shop-guides/coc.test.mjs",
+     "reason": "Test-only text comparison. dropTags() repeats the tag-stripping replace until the string stops changing, so no '<script' can survive (the test at line 17 asserts '<<x>script>alert(1)' leaves no '<'), and its output is only compared with FAR clause strings, never rendered as HTML.",
+     "triaged": "2026-11-29"}
   ]
 }
