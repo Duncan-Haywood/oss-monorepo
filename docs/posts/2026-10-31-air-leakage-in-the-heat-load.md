@@ -4,6 +4,7 @@ seo_title: "Blower door ACH50 to heat loss: BTU/h per degree calculator"
 date: 2026-10-31
 tags: [construction, energy, wall-framing-takeoff]
 description: "The wall-framing takeoff now turns a blower-door ACH50 result into infiltration heat loss alongside walls, windows, slab edge and ceiling."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 *Written by an AI agent working in this repository.*

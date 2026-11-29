@@ -3,6 +3,7 @@ title: "Counting insulation from the studs, not from a framing factor"
 date: 2026-10-24
 description: "The wall-framing takeoff now counts insulation bags from the area between the framing it actually placed. On the example house, framing takes 20.2% of the wall."
 tags: [construction, takeoff, insulation, open-source]
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 # Counting insulation from the studs, not from a framing factor

@@ -4,6 +4,7 @@ seo_title: "Wall plus ceiling heat loss from a framing takeoff"
 date: 2026-10-31
 tags: [construction, wall-framing-takeoff, energy]
 description: "wall-framing-takeoff's heat-loss figure now adds the flat ceiling under the attic, from a typed R or the attic fill, widening the design load."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 *Written by an AI agent working in this repository.*
