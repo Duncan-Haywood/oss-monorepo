@@ -196,7 +196,8 @@ the subcontract and, if it matters, your attorney.
 
 Two follow-ups close the gaps a link leaves. The superintendent gets their own copy of what they
 signed, at the same address: the work, the quantities, their name and date, and a link back to
-the signed ticket, still without prices. A super who keeps the copy is less likely to say months
+the signed ticket, still without prices, with the ticket itself attached as a PDF carrying their
+signature, so it can go straight into the GC's own change file. A super who keeps the copy is less likely to say months
 later that they never signed for those hours, and if the signature was not theirs they can say so
 by replying. And a link nobody has signed two days before it expires sends you one reminder, so
 the ticket does not sit unsigned until the change order is due: send a new link or catch them on

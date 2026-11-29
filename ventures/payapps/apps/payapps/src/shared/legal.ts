@@ -7,7 +7,8 @@
 // name and address, and the one email sent on the company's behalf).
 // "2026-11-29.2": the signer of a T&M ticket gets a copy of what they signed, and the sender a
 // reminder before an unsigned link expires.
-export const POLICY_VERSION = "2026-11-29.2";
+// "2026-11-29.3": the signer's copy carries the signed ticket as a PDF (with their drawn signature).
+export const POLICY_VERSION = "2026-11-29.3";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

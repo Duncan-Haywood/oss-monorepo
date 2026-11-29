@@ -3440,8 +3440,10 @@ nothing to copy. No customers yet. Paid plans are dark
   files per ticket with the "PDF + photos" and "CO backup + photos" packets, and ticket rows in the
   job history; part 3a, the signature by emailed link, done 2026-11-29, tm-remote-signature; a rate
   sheet copied from another job, done 2026-11-29, tm-rate-sheet-copy): a company default sheet and a
-  daily report's crew started as a ticket, if contractors ask (a reminder to the sender before a signing link expires and the signer's own
-  copy of what they signed, done 2026-11-29, tm-sign-copy-and-reminder)
+  daily report's crew started as a ticket, if contractors ask (a reminder to the sender before a
+  signing link expires and the signer's own copy of what they signed, done 2026-11-29,
+  tm-sign-copy-and-reminder; the signed ticket's PDF attached to that copy and downloadable from the
+  signed link, done 2026-11-29, tm-signer-copy)
 - Public jobs, part 2 (part 1 done 2026-11-27: the owner on the job, Miller Act dates, the 16-state
   retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27; the log
   of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log; the scanned
