@@ -82,6 +82,7 @@ export const MODULES: readonly ModuleData[] = [
         path: "/how-to-quote-outside-processing",
       },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
+      { label: "How to quote tooling, fixtures and NRE", path: "/how-to-quote-tooling-and-nre" },
       { label: "How to work out a machine shop hourly rate", path: "/machine-shop-hourly-rate" },
       { label: "Machine shop markup and margin", path: "/machine-shop-markup" },
       { label: "Machine shop quote template (free CSV)", path: "/machine-shop-quote-template" },
@@ -538,6 +539,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     guides: [
       { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
+      { label: "How to quote surface grinding", path: "/how-to-quote-surface-grinding" },
       { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
       {

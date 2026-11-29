@@ -186,6 +186,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-surface-grinding",
+      label: "How to quote surface grinding",
+      title: `How to quote surface grinding · ${SITE_NAME}`,
+      description:
+        "Quote surface grinding: stock per face, roughing, finishing and spark-out passes, strokes from the crossfeed, table speed, dressing and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plasma-cutting",
       label: "How to quote plasma cutting",
       title: `How to quote plasma cutting · ${SITE_NAME}`,
@@ -314,6 +324,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       changefreq: "monthly",
       priority: 0.7,
       lastmod: "2026-11-28",
+    },
+    {
+      path: "/how-to-quote-tooling-and-nre",
+      label: "How to quote tooling and NRE",
+      title: `How to quote tooling, fixtures and NRE charges · ${SITE_NAME}`,
+      description:
+        "Price a fixture or form tool as a one-time NRE line, in the lot, or spread over the forecast, and what each recovers by the repeat order. Worked example.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: "2026-11-29",
     },
     {
       path: "/faq",
