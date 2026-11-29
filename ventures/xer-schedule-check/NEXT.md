@@ -8,10 +8,6 @@ From `portfolio/quality/audits/2026-11-28-xer-schedule-check.json`; each changes
 a published score, so each needs its own change across the page, CLI, report,
 ribbon, trend and GAO views rather than a one-line fix:
 
-- Points with nothing to measure still score PASS and count in "N of 14 pass":
-  missed tasks 0/0 and BEI n/a on all four unprogressed public files, CPLI 1
-  when there is no must-finish-by date (`dcma.mjs`, points 11, 13, 14). Report
-  them n/a and out of the pass count.
 - Every start milestone is exempt from needing a predecessor and every finish
   milestone from a successor (`dcma.mjs`, point 1); assessors exempt only the
   project's start and finish (CCA exempts 3 open finish milestones).
