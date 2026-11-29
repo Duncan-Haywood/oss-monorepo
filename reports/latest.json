@@ -1,9 +1,9 @@
 {
- "generated_for": "2026-11-28",
- "data_through": "2026-11-28",
+ "generated_for": "2026-11-29",
+ "data_through": "2026-11-29",
  "latest_day": {
-  "day": "2026-11-28",
-  "page_loads": 21
+  "day": "2026-11-29",
+  "page_loads": 9
  },
  "weeks": [
   {
@@ -64,13 +64,13 @@
   {
    "week": "2026-W48",
    "monday": "2026-11-23",
-   "days": 6,
-   "page_loads": 472,
-   "tool_loads": 437,
-   "tools": 72,
+   "days": 7,
+   "page_loads": 511,
+   "tool_loads": 475,
+   "tools": 79,
    "top_tool": "secret-santa-draw",
    "feedback": 0,
-   "crawler_beacons": 103766
+   "crawler_beacons": 121544
   }
  ]
 }

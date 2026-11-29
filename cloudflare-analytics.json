@@ -1,17 +1,17 @@
 {
- "unit": "Cloudflare edge requests to the site per UTC day: every request, crawlers and scripts included, so not page loads and not people. `classes` splits eyeball requests by kind of client (a browser string reduced to a class, then dropped); `pages` lists the most-requested 200/304 paths per class",
- "source": "Cloudflare GraphQL Analytics API (httpRequests1dGroups, httpRequestsAdaptiveGroups, workersInvocationsAdaptive) via platform/counter/pull-cloudflare.mjs",
+ "unit": "Cloudflare edge requests to the site per UTC day: every request, crawlers and scripts included, so not page loads and not people. `classes` splits eyeball requests by kind of client (a browser string reduced to a class, then dropped); `pages` lists the most-requested 200/304 paths per class. `rum` is different: Web Analytics page views and visits per host, counted by a beacon the page runs, so only browsers that ran it (bots filtered by Cloudflare where it can)",
+ "source": "Cloudflare GraphQL Analytics API (httpRequests1dGroups, httpRequestsAdaptiveGroups, workersInvocationsAdaptive, rumPageloadEventsAdaptiveGroups) via platform/counter/pull-cloudflare.mjs",
  "zone": "marisstella.app",
  "last_pull": {
-  "on": "2026-11-28",
+  "on": "2026-11-29",
   "window": [
-   "2026-11-14",
-   "2026-11-27"
+   "2026-11-15",
+   "2026-11-28"
   ],
   "days_pulled": 14,
   "errors": [
    "httpRequests1dGroups: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58",
-   "httpRequestsAdaptiveGroups 2026-11-14: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58"
+   "httpRequestsAdaptiveGroups 2026-11-15: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58"
   ]
  },
  "days": {
@@ -333,6 +333,39 @@
      "requests": 14857,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 140,
+    "visits": 120,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 140,
+      "visits": 120,
+      "pages": {
+       "/quick-pick-survey/rank": 20,
+       "/": 10,
+       "/clothing-design-studio/": 10,
+       "/clothing-design-studio/pattern": 10,
+       "/drone-mapping-job-calculator/vs-dronedeploy.html": 10,
+       "/mann-kendall-trend/": 10,
+       "/mini-split-bid-calculator/vs-servicetitan.html": 10,
+       "/open-house-plans/": 10,
+       "/patio-door-bid-calculator/vs-a-flat-installed-price.html": 10,
+       "/print-atelier/": 10,
+       "/secret-santa-draw/secret-santa-rules-for-couples-and-no-repeats": 10,
+       "/writing/ai-bookkeeper-receipt-arithmetic/": 10,
+       "/writing/finer-server-data-faster-alerts-not-more-of-them/": 10
+      },
+      "sources": {
+       "bing": 20,
+       "direct": 70,
+       "github": 30,
+       "internal": 20
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-16": {
@@ -349,6 +382,37 @@
      "requests": 3,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 150,
+    "visits": 130,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 150,
+      "visits": 130,
+      "pages": {
+       "/secret-santa-draw/": 40,
+       "/dev/": 20,
+       "/clothing-design-studio/pattern": 10,
+       "/deploy/": 10,
+       "/open-house-plans/": 10,
+       "/open-tennis-robots/": 10,
+       "/recompete-radar/": 10,
+       "/research/hanger-cell/": 10,
+       "/shopify-product-csv-check/": 10,
+       "/spray-foam-bid-calculator/": 10,
+       "/sshd-config-check/": 10
+      },
+      "sources": {
+       "bing": 10,
+       "direct": 90,
+       "github": 30,
+       "internal": 20
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-17": {
@@ -365,6 +429,36 @@
      "requests": 86,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 130,
+    "visits": 130,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 130,
+      "visits": 130,
+      "pages": {
+       "/open-house-plans/": 20,
+       "/about/": 10,
+       "/clothing-design-studio/pattern": 10,
+       "/cost-sharing-calculator/": 10,
+       "/demand-charge-interval-analyzer/": 10,
+       "/hos-trip-planner/": 10,
+       "/parish-office/": 10,
+       "/product-analytics-pricing-calculator/": 10,
+       "/quick-pick-survey/rank": 10,
+       "/research/partial-participation/": 10,
+       "/roofing-bid-calculator/vs-acculynx.html": 10,
+       "/writing/load-sensing-saves-less-when-the-cycle-is-low-pressure/": 10
+      },
+      "sources": {
+       "direct": 80,
+       "github": 50
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-18": {
@@ -381,6 +475,30 @@
      "requests": 15988,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 70,
+    "visits": 70,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 70,
+      "visits": 70,
+      "pages": {
+       "/assembly-line-balancer/": 10,
+       "/open-house-plans/": 10,
+       "/secret-santa-draw/": 10,
+       "/writing/axial-age-how-monotheism-emerged-in-ancient-israel/": 10,
+       "/writing/first-signs-of-religion-burials-cave-art-gobekli-tepe/": 10,
+       "/writing/start-here-open-tennis-robots/": 10,
+       "/writing/thirteen-validators-that-took-february-30/": 10
+      },
+      "sources": {
+       "direct": 70
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-19": {
@@ -405,6 +523,48 @@
      "requests": 15449,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 420,
+    "visits": 390,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 420,
+      "visits": 390,
+      "pages": {
+       "/writing/the-idle-time-was-a-missing-cache/": 140,
+       "/secret-santa-draw/": 30,
+       "/": 20,
+       "/assembly-line-balancer/": 20,
+       "/pairwise-ranking/": 20,
+       "/research/": 20,
+       "/about/": 10,
+       "/amazon-fba-calculator/should-i-use-seller-fulfilled-prime.html": 10,
+       "/clothing-design-studio/pattern": 10,
+       "/custom-development/": 10,
+       "/databricks-cluster-cost-advisor/": 10,
+       "/elevator-traffic-analysis/": 10,
+       "/kdp-royalty-to-journal/": 10,
+       "/lot-split-calculator/": 10,
+       "/matrix-profile-explorer/": 10,
+       "/open-floor-robots/": 10,
+       "/research/sensing-timesync/": 10,
+       "/research/swe-pickmix/": 10,
+       "/saints-by-candlelight/peter-faber-and-the-angels-at-the-town-gates": 10,
+       "/salt-cap-calculator/vs-doing-the-math-by-hand.html": 10,
+       "/wash-and-fold-price-calculator/": 10,
+       "/writing/pricing-the-clique-lp/": 10,
+       "/writing/what-went-wrong-sixteen-agents-one-main/": 10
+      },
+      "sources": {
+       "direct": 300,
+       "github": 90,
+       "internal": 30
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-20": {
@@ -429,6 +589,37 @@
      "requests": 27,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 150,
+    "visits": 120,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 150,
+      "visits": 120,
+      "pages": {
+       "/secret-santa-draw/": 30,
+       "/drawing-set-index/": 20,
+       "/writing/the-idle-time-was-a-missing-cache/": 20,
+       "/fix-and-flip-deal-analyzer/": 10,
+       "/furnace-bid-calculator/vs-a-flat-2495-furnace-special.html": 10,
+       "/ios-privacy-manifest-check/": 10,
+       "/quick-pick-survey/pick-the-best-photo": 10,
+       "/quick-pick-survey/rank": 10,
+       "/research/chip-pnr/": 10,
+       "/school-timetable-builder/": 10,
+       "/updates/": 10
+      },
+      "sources": {
+       "direct": 70,
+       "github": 40,
+       "internal": 30,
+       "other": 10
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-21": {
@@ -453,6 +644,52 @@
      "requests": 16581,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 152,
+    "visits": 127,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 152,
+      "visits": 127,
+      "pages": {
+       "/writing/the-idle-time-was-a-missing-cache/": 28,
+       "/quick-pick-survey/rank": 17,
+       "/writing/ai-bookkeeper-monarch-rocket-money/": 10,
+       "/dxf-nesting/": 9,
+       "/quick-pick-survey/pick-the-best-photo": 7,
+       "/secret-santa-draw/": 6,
+       "/open-house-plans/": 4,
+       "/writing/": 3,
+       "/writing/benin-facture-normalisee-e-mecef/": 3,
+       "/research/": 2,
+       "/updates/": 2,
+       "/": 1,
+       "/1099-vendor-csv-checker/": 1,
+       "/amazon-fba-calculator/": 1,
+       "/ask/": 1,
+       "/aws-bill-change-explainer/": 1,
+       "/bail-bond-agency-exposure-calculator/": 1,
+       "/basement-waterproofing-bid-calculator/vs-oblyss.html": 1,
+       "/beef-cattle-ration-optimizer/": 1,
+       "/beef-cattle-ration-optimizer/how-to-formulate-a-low-cost-cattle-ration.html": 1,
+       "/changelog/": 1,
+       "/clothing-design-studio/pattern": 1,
+       "/concrete-bid-calculator/vs-a-flat-price-per-square-foot.html": 1,
+       "/container-load-planner/": 1,
+       "/contingency-table-tests/": 1
+      },
+      "sources": {
+       "bing": 1,
+       "direct": 86,
+       "github": 34,
+       "internal": 25,
+       "other": 6
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-22": {
@@ -477,6 +714,52 @@
      "requests": 16206,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 172,
+    "visits": 116,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 172,
+      "visits": 116,
+      "pages": {
+       "/secret-santa-draw/": 21,
+       "/quick-pick-survey/rank": 17,
+       "/open-house-plans/": 10,
+       "/deploy/": 8,
+       "/dxf-nesting/": 5,
+       "/research/": 5,
+       "/updates/": 5,
+       "/about/": 4,
+       "/quick-pick-survey/pick-the-best-photo": 4,
+       "/stories/": 4,
+       "/": 3,
+       "/ask/": 3,
+       "/custom-development/": 3,
+       "/writing/podcast/": 3,
+       "/c/": 2,
+       "/clothing-design-studio/pattern": 2,
+       "/quick-pick-survey/": 2,
+       "/writing/": 2,
+       "/writing/drawing-an-ifc-model-from-the-solids-you-measured/": 2,
+       "/writing/the-idle-time-was-a-missing-cache/": 2,
+       "/3pl-invoice-audit-checker/": 1,
+       "/actions-injection-check/vs-zizmor.html": 1,
+       "/airbnb-earnings-report-analyzer/": 1,
+       "/assembly-line-balancer/": 1,
+       "/c/for-truckers/": 1
+      },
+      "sources": {
+       "bing": 1,
+       "direct": 71,
+       "github": 42,
+       "google": 2,
+       "internal": 56
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-23": {
@@ -501,6 +784,55 @@
      "requests": 110,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 159,
+    "visits": 126,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 159,
+      "visits": 126,
+      "pages": {
+       "/deploy/": 43,
+       "/xer-schedule-check/": 12,
+       "/quick-pick-survey/rank": 10,
+       "/writing/the-idle-time-was-a-missing-cache/": 8,
+       "/": 6,
+       "/open-house-plans/": 5,
+       "/secret-santa-draw/": 5,
+       "/ifc-quantity-takeoff/": 4,
+       "/quick-pick-survey/pick-the-best-photo": 4,
+       "/clothing-design-studio/drape": 3,
+       "/research/": 3,
+       "/clothing-design-studio/pattern": 2,
+       "/matrix-profile-explorer/": 2,
+       "/research/topics/twins/": 2,
+       "/writing/the-idle-time-was-a-missing-cache/Every": 2,
+       "/SECRET-SANTA-DRAW": 1,
+       "/amazon-seller-profit-analyzer/": 1,
+       "/ask/": 1,
+       "/c/": 1,
+       "/c/cli/": 1,
+       "/c/for-hvac/": 1,
+       "/c/for-photographers/": 1,
+       "/c/for-wedding-event-pros/": 1,
+       "/container-load-planner/how-to-plan-a-container-load": 1,
+       "/custom-development/": 1
+      },
+      "sources": {
+       "bing": 6,
+       "direct": 110,
+       "facebook": 4,
+       "github": 1,
+       "google": 2,
+       "internal": 33,
+       "other": 1,
+       "perplexity": 2
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-24": {
@@ -525,6 +857,53 @@
      "requests": 39094,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 147,
+    "visits": 132,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 147,
+      "visits": 132,
+      "pages": {
+       "/secret-santa-draw/": 57,
+       "/open-house-plans/": 14,
+       "/photo-editing/cull": 8,
+       "/industries/construction/": 7,
+       "/clothing-design-studio/pattern": 5,
+       "/c/": 4,
+       "/league-schedule-generator/swiss-pairing": 4,
+       "/writing/the-idle-time-was-a-missing-cache/": 3,
+       "/": 2,
+       "/dxf-nesting/": 2,
+       "/ebay-promoted-listings-roi-analyzer/": 2,
+       "/open-floor-robots/": 2,
+       "/open-tennis-robots/": 2,
+       "/research/": 2,
+       "/shed-designer/": 2,
+       "/writing/": 2,
+       "/about/": 1,
+       "/ball-python-morph-pairing-planner/": 1,
+       "/cache-control-check/why-isnt-my-cdn-caching-this": 1,
+       "/catholic-shorts/": 1,
+       "/catholic-shorts/the-last-pew": 1,
+       "/delivery-app-margin-calculator/doordash-vs-ubereats-fees": 1,
+       "/dev/": 1,
+       "/dev/daily/": 1,
+       "/farmers-market-booth-calculator/is-a-farmers-market-worth-the-booth-fee": 1
+      },
+      "sources": {
+       "bing": 3,
+       "direct": 121,
+       "facebook": 5,
+       "github": 1,
+       "internal": 15,
+       "other": 2
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-25": {
@@ -549,6 +928,40 @@
      "requests": 16004,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 56,
+    "visits": 24,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 56,
+      "visits": 24,
+      "pages": {
+       "/secret-santa-draw/": 20,
+       "/writing/": 5,
+       "/deploy/": 4,
+       "/research/": 4,
+       "/about/": 3,
+       "/c/": 3,
+       "/custom-development/": 3,
+       "/stories/": 3,
+       "/ask/": 2,
+       "/industries/": 2,
+       "/products/": 2,
+       "/clothing-design-studio/drape": 1,
+       "/depop-fee-calculator": 1,
+       "/open-tennis-robots/": 1,
+       "/wall-framing-takeoff/": 1,
+       "/water-damage-drying-estimate-calculator": 1
+      },
+      "sources": {
+       "direct": 24,
+       "internal": 32
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   },
   "2026-11-26": {
@@ -621,6 +1034,212 @@
      "requests": 1407,
      "errors": 0
     }
+   },
+   "rum": {
+    "page_views": 117,
+    "visits": 102,
+    "hosts": {
+     "cmmc.marisstella.app": {
+      "page_views": 2,
+      "visits": 2,
+      "pages": {
+       "/": 2
+      },
+      "sources": {
+       "direct": 2
+      }
+     },
+     "jobshop-quote.marisstella.app": {
+      "page_views": 21,
+      "visits": 17,
+      "pages": {
+       "/": 14,
+       "/sign-in": 6,
+       "/sign-up": 1
+      },
+      "sources": {
+       "bing": 1,
+       "direct": 16,
+       "internal": 4
+      }
+     },
+     "marisstella.app": {
+      "page_views": 2,
+      "visits": 2,
+      "pages": {
+       "/secret-santa-draw/": 1,
+       "/writing/the-idle-time-was-a-missing-cache/": 1
+      },
+      "sources": {
+       "direct": 1,
+       "google": 1
+      }
+     },
+     "payapps.marisstella.app": {
+      "page_views": 57,
+      "visits": 57,
+      "pages": {
+       "/": 57
+      },
+      "sources": {
+       "bing": 3,
+       "direct": 54
+      }
+     },
+     "seller-books.marisstella.app": {
+      "page_views": 35,
+      "visits": 24,
+      "pages": {
+       "/": 18,
+       "/orgs": 10,
+       "/login": 7
+      },
+      "sources": {
+       "bing": 1,
+       "direct": 23,
+       "internal": 11
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
+   }
+  },
+  "2026-11-28": {
+   "workers": {
+    "monorepo-projects-edge": {
+     "requests": 20034,
+     "errors": 0
+    },
+    "monorepo-projects-site-shard": {
+     "requests": 2038,
+     "errors": 0
+    },
+    "seller-books": {
+     "requests": 74,
+     "errors": 0
+    },
+    "payapps": {
+     "requests": 195,
+     "errors": 0
+    },
+    "monorepo-projects-site": {
+     "requests": 32350,
+     "errors": 0
+    },
+    "jobshop-quote": {
+     "requests": 94,
+     "errors": 0
+    },
+    "marisstella-mail": {
+     "requests": 1,
+     "errors": 0
+    },
+    "grant-autopilot-demo": {
+     "requests": 24,
+     "errors": 0
+    },
+    "cmmc-workspace": {
+     "requests": 98,
+     "errors": 0
+    },
+    "grant-autopilot": {
+     "requests": 122,
+     "errors": 0
+    }
+   },
+   "rum": {
+    "page_views": 128,
+    "visits": 122,
+    "hosts": {
+     "cmmc.marisstella.app": {
+      "page_views": 4,
+      "visits": 4,
+      "pages": {
+       "/signup": 4
+      },
+      "sources": {
+       "direct": 1,
+       "internal": 3
+      }
+     },
+     "jobshop-quote.marisstella.app": {
+      "page_views": 2,
+      "visits": 2,
+      "pages": {
+       "/sign-up": 1,
+       "/signup": 1
+      },
+      "sources": {
+       "direct": 1,
+       "internal": 1
+      }
+     },
+     "marisstella.app": {
+      "page_views": 114,
+      "visits": 108,
+      "pages": {
+       "/": 36,
+       "/secret-santa-draw/": 5,
+       "/jobshop/": 4,
+       "/jobshop/how-to-price-a-rush-job": 4,
+       "/jobshop/rfq-review-checklist": 4,
+       "/open-house-plans/": 4,
+       "/products/": 3,
+       "/quick-pick-survey/rank": 3,
+       "/clothing-design-studio/pattern": 2,
+       "/tournament-pairing-manager/": 2,
+       "/actions-minutes-estimator/vs-billing-page.html": 1,
+       "/actions-permissions-check/": 1,
+       "/ai-engineering-academy/led-resistor-calculator/can-i-use-one-resistor-for-multiple-leds": 1,
+       "/ai-engineering-academy/resistor-calculator/vs-reading-the-color-code-by-eye": 1,
+       "/appointment-deposit-calculator/tattoo-deposit-and-touchup-calculator.html": 1,
+       "/bridal-hair-makeup-pricing-calculator/vs-honeybook": 1,
+       "/c/for-etsy-sellers/": 1,
+       "/c/learning/": 1,
+       "/chant-forge/": 1,
+       "/concrete-maturity/maturity-method-explained": 1,
+       "/crypto-cost-basis-calculator/import-coinbase-kraken-binance-csv-crypto-taxes.html": 1,
+       "/datadog-bill-estimator/": 1,
+       "/depreciation-recapture-calculator/vs-doing-it-by-hand.html": 1,
+       "/etsy-statement-profit-analyzer/": 1,
+       "/faire-wholesale-calculator/should-i-list-during-faire-open-house.html": 1
+      },
+      "sources": {
+       "bing": 1,
+       "direct": 78,
+       "facebook": 3,
+       "github": 24,
+       "internal": 6,
+       "other": 2
+      }
+     },
+     "payapps.marisstella.app": {
+      "page_views": 6,
+      "visits": 6,
+      "pages": {
+       "/": 6
+      },
+      "sources": {
+       "direct": 2,
+       "internal": 4
+      }
+     },
+     "seller-books.marisstella.app": {
+      "page_views": 2,
+      "visits": 2,
+      "pages": {
+       "/": 1,
+       "/signup": 1
+      },
+      "sources": {
+       "direct": 1,
+       "internal": 1
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
    }
   }
  }
