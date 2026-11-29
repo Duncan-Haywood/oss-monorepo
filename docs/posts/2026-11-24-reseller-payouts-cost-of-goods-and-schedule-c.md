@@ -156,6 +156,33 @@ on the Sales page, so the sale shows its real profit and the stock report its re
 whether to keep an inventory at all, or how to value damaged stock, is a
 question for your preparer. None of this is tax advice.
 
+### Unsold, donated or kept: which ones lower your profit (added 2026-11-29)
+
+"Can I write off unsold inventory?" is one of the most common year-end
+questions resellers ask, and the answer is no, not just for being unsold.
+The new [unsold, donated or damaged inventory](https://marisstella.app/seller-books/unsold-inventory)
+page sorts stock into four cases using the IRS's own words, read from
+irs.gov on 2026-11-29. Stock still on the shelf is line 41, at cost.
+Stock thrown away, lost or broken is gone from line 41, so its cost stays in
+cost of goods sold. Publication 538 says the same of a theft or casualty
+loss of stock held for sale, and says it cannot be claimed a second time.
+Stock kept for yourself comes off line 36 (Publication 334). Donated stock
+depends on when you bought it. Under Publication 526, stock bought and
+donated in the same year has a basis of zero and gets no charitable
+deduction, so its cost stays in cost of goods sold. Stock that was in
+opening inventory can be deducted as a charitable gift, at the lower of its
+value and its cost, and that amount then comes out of opening inventory.
+
+The page works one invented year of seven items. Three were on hand on
+January 1: a $60 coat donated in March, a $25 lamp that broke and a $40 batch
+of tees that never sold. Four were bought during the year: a $30 jacket kept
+to wear, a $50 mixer donated in September, $80 sneakers that sold and a $120
+lens still listed. With each item marked, Part III reads 35 $125.00, 36
+$250.00, 41 $160.00 and 42 $215.00. Left unmarked, cost of goods sold is
+$80.00, and line 41 carries $165.00 of stock that is not there into every
+later year. A test runs both versions through the app's own Schedule C
+worksheet. It is not tax advice.
+
 ## Has each lot paid for itself? (added 2026-11-26)
 
 The free tool ages what is left at December 31. Seller Books, the hosted
