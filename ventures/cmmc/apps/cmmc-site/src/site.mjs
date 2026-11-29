@@ -133,6 +133,22 @@ export const SOURCES = [
     note: "Level 2 (Self): assessed against NIST SP 800-171A every three years, results in SPRS, affirmed at each assessment and annually; a POA&M closed out within 180 days. Read on the LII copy of the eCFR.",
   },
   {
+    id: "cfr-170-17",
+    title: "32 CFR 170.17, CMMC Level 2 certification assessment and affirmation requirements",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.17",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Paragraph (c)(4), artifact retention and integrity, and (a)(1)(i), what goes into eMASS; read on the eCFR versioner API (2026-11-01 point in time), 29 Nov 2026; text kept in fixtures/cfr170/.",
+  },
+  {
+    id: "fips-180-4",
+    title: "FIPS 180-4, Secure Hash Standard (SHS)",
+    url: "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+    publisher: "NIST",
+    checked: "2026-11-29",
+    note: 'Specifies the SHA family of hash algorithms, SHA-256 among them, used "to detect whether messages have been changed since the digests were generated".',
+  },
+  {
     id: "cfr-170-14",
     title: "32 CFR 170.14, CMMC model",
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.14",

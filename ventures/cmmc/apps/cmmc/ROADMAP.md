@@ -13,6 +13,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Artifact hash list (2026-11-29, artifact-hash-list, every plan): 32 CFR 170.17(c)(4) asks the shop for "a
+  list of the artifact names, the return value of the hashing algorithm, and the hashing algorithm" for the
+  C3PAO to upload to eMASS, and 170.16(c)(4)/170.17(c)(4) keep the evidence six years from the CMMC Status
+  Date (read on the eCFR versioner API, 2026-11-01 point in time, 29 Nov 2026; the text is saved in
+  `apps/cmmc-site/fixtures/cfr170/`, hash-pinned in that site's `test/artifact-hashes.test.mjs`). Every
+  upload already stored its SHA-256, so "Artifact hashes (CSV)" on the Controls tab
+  (`GET .../evidence/artifact-list.csv`) lists name, hash, algorithm first, then the requirement, title,
+  size, upload date and "keep until" (six years from the latest status date on the Affirmations page on or
+  after the upload; a February 29 status date keeps to March 1), and flags one name for two contents or the
+  same file twice. ".sha256" (`.../evidence/artifact-list.sha256`) is the same hashes in `sha256sum -c`
+  format for the copies kept on the shop's own drive. Pure in `src/shared/artifact-list.ts`. Front door: the
+  free in-browser hasher at https://marisstella.app/cmmc/cmmc-artifact-hashing, for files with CUI that
+  never come here. Not done: hashing files that live only in the shop's systems from inside the app.
+
 - Incident response plan and tests (2026-11-28, incident-response-plan, every plan): Incidents, part 2. Under
   the register, one plan per org for 3.6.1 and 3.6.2[c]-[d]: lead, deputy, who files on DIBNet, who holds the
   DFARS 252.204-7012(c)(3) medium assurance certificate and its expiry (quoted verbatim from the DITA source the

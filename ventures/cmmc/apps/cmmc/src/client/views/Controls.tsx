@@ -75,6 +75,20 @@ export function ControlsView({
           title={`Level ${level} requirements`}
           actions={
             <div className="flex items-center gap-2">
+              <a
+                className={btnGhostCls}
+                href={`/api/orgs/${orgId}/evidence/artifact-list.csv`}
+                title="Every evidence file's name, SHA-256 hash and algorithm: the list a C3PAO uploads to eMASS (32 CFR 170.17(c)(4)), with how long to keep each file"
+              >
+                Artifact hashes (CSV)
+              </a>
+              <a
+                className={btnGhostCls}
+                href={`/api/orgs/${orgId}/evidence/artifact-list.sha256`}
+                title="The same hashes for sha256sum -c, to check the copies you keep on your own drive"
+              >
+                .sha256
+              </a>
               {info.role !== "viewer" && !importing && (
                 <button type="button" className={btnGhostCls} onClick={() => setImporting(true)}>
                   Import spreadsheet
