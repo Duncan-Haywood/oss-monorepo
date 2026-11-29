@@ -96,7 +96,7 @@ export const GDT_WORDS = [
 ];
 /** Position, flatness, straightness, circularity, cylindricity, perpendicularity, parallelism,
  * angularity, surface and line profile, runouts, concentricity, symmetry. */
-const GDT_SYMBOLS = "⌖⏥⏤○⌭⊥∥∠⌓⌒↗⌰◎⌯";
+export const GDT_SYMBOLS = "⌖⏥⏤○⌭⊥∥∠⌓⌒↗⌰◎⌯";
 
 function normalise(line: string): string {
   return line

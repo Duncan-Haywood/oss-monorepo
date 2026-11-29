@@ -144,6 +144,53 @@ describe("fixMisreads", () => {
   });
 });
 
+describe("fixMisreads on a feature control frame", () => {
+  const words = (...t: string[]) =>
+    t.map((text) => ({ text, x0: 0, y0: 0, x1: 1, y1: 1, confidence: 95 }));
+  const t = (...w: string[]) => fixMisreads(words(...w)).map((x) => x.text);
+
+  it("spaces out datum letters run on to the tolerance, after the symbol or the word", () => {
+    const fixed: string[] = [];
+    const out = fixMisreads(words("⌖", "@.010ABC"), fixed);
+    expect(out.map((w) => w.text)).toEqual(["⌖", "Ø.010 A B C"]);
+    expect(fixed).toEqual(["@.010ABC → Ø.010 A B C"]);
+    expect(out[1]?.confidence).toBeLessThan(60);
+    expect(t("POSITION", "Ø.010A")).toEqual(["POSITION", "Ø.010 A"]);
+    expect(t("TRUE", "POSITION:", ".014ⓂAB")).toEqual(["TRUE", "POSITION:", ".014 Ⓜ A B"]);
+    expect(t("|⌖|Ø.010|AB|")).toEqual(["⌖ Ø.010 A B"]);
+    expect(t("⌖Ø.010(M)BC")).toEqual(["⌖ Ø.010 (M) B C"]);
+  });
+
+  it("spaces out datum letters run together in a word of their own", () => {
+    expect(t("⌖", "Ø.010", "ABC")).toEqual(["⌖", "Ø.010", "A B C"]);
+    expect(t("⌖", "Ø.010", "Ⓜ", "AB")).toEqual(["⌖", "Ø.010", "Ⓜ", "A B"]);
+    expect(t("|⊥|.002", "AB")).toEqual(["|⊥|.002", "A B"]);
+  });
+
+  it("leaves letters alone outside a frame, callout words and datums already apart", () => {
+    expect(t("Ø.250", "TYP")).toEqual(["Ø.250", "TYP"]);
+    expect(t("4X", "Ø.201AB")).toEqual(["4X", "Ø.201AB"]);
+    expect(t("1.000", "AB")).toEqual(["1.000", "AB"]);
+    expect(t("FLATNESS", ".002MAX")).toEqual(["FLATNESS", ".002MAX"]);
+    expect(t("⌖", "Ø.010", "A", "B")).toEqual(["⌖", "Ø.010", "A", "B"]);
+    expect(t("⌖", "Ø.010|A|B")).toEqual(["⌖", "Ø.010|A|B"]);
+    // I, O and Q are never datums: "Ø.010IO" is not a frame's letters.
+    expect(t("⌖", "Ø.010IO")).toEqual(["⌖", "Ø.010IO"]);
+  });
+
+  it("drafts the frame whole: the tolerance row carries its datums", () => {
+    const d = draftFromOcr([{ page: 0, toPdf, lines: [line(100, 100, "⌖ @.010ABC")] }]);
+    expect(d.rows.map((r) => [r.kind, r.row.requirement, r.row.upper])).toEqual([
+      ["gdt", "⌖ Ø.010 A B C", 0.01],
+    ]);
+    expect(d.rows[0]?.at).toEqual({ page: 0, x: 25, y: 792 - 105 / PX });
+    expect(d.rows[0]?.unsure).toBe(true);
+    expect(d.fixed).toEqual(["@.010ABC → Ø.010 A B C"]);
+    const apart = draftFromOcr([{ page: 0, toPdf, lines: [line(100, 100, "⌖ Ø.010 ABC")] }]);
+    expect(apart.rows.map((r) => r.row.requirement)).toEqual(["⌖ Ø.010 A B C"]);
+  });
+});
+
 describe("ocrScale", () => {
   it("renders a letter sheet at 300 pixels an inch", () => {
     expect(ocrScale(612, 792)).toBeCloseTo(300 / 72);
@@ -209,6 +256,11 @@ describe("draftFromOcr on a real scan", () => {
           "FINISH: CLEAR ANODIZE",
         ]),
       );
+      // The frame's datums, read run on to the tolerance ("@.010AB"), are split back on.
+      const frame = d.rows.find((r) => r.kind === "gdt");
+      expect(frame?.row.requirement).toBe("POSITION Ø.010 A B C");
+      expect(frame?.row).toMatchObject({ lower: 0, upper: 0.01 });
+      expect(frame?.unsure).toBe(true);
       const dia = d.rows.filter((r) => r.row.requirement.includes("Ø.201"));
       expect(dia).toHaveLength(4);
       expect(dia[0]?.row).toMatchObject({ lower: 0.201, upper: 0.204, unit: "in" });
@@ -224,7 +276,7 @@ describe("draftFromOcr on a real scan", () => {
         expect(row.at?.y).toBeGreaterThan(0);
         expect(row.at?.y).toBeLessThan(619);
       }
-      expect(d.fixed.length).toBeGreaterThanOrEqual(2);
+      expect(d.fixed.length).toBeGreaterThanOrEqual(3);
     } finally {
       await w.terminate();
     }

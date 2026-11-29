@@ -19,7 +19,12 @@
 //     the callout; the balloons spread round it with leaders (fai-balloons.ts, `besideClick`).
 // Pure: the engine and the page's pixel-to-PDF transform are inputs, so tests use fakes.
 
-import { type CharacteristicKind, draftCharacteristics } from "./fai-characteristics";
+import {
+  type CharacteristicKind,
+  draftCharacteristics,
+  GDT_SYMBOLS,
+  GDT_WORDS,
+} from "./fai-characteristics";
 import { type FaiAddedRow, MAX_ADDED_ROWS, MAX_REQUIREMENT_LENGTH } from "./fai-results";
 
 /** A word the engine read, as a box in the rendered page's pixels (y down from the top-left). */
@@ -103,6 +108,11 @@ const PLUS_ONLY = /^[+£](\d*\.\d+)$/;
  *     sign (both seen on the same scan, rendered at 200 and 300 dpi). A tolerance of "+.005" alone,
  *     after a bare number and with no minus side ("+.003/-.000", "+.003 -.000"), is not a callout a
  *     drawing writes, so the sign is taken as ±.
+ *   - "⌖ Ø.010ABC" or "⌖ Ø.010 ABC" for "⌖ Ø.010 A B C": a feature control frame's datum letters
+ *     read with no space between them or after the tolerance (the frame's dividing lines are not
+ *     spaces to the engine). The drafter takes a datum as a letter on its own, so the joined form
+ *     lost the datums; they are split back, only in a frame (after a geometric tolerance's symbol
+ *     or word) and never for a word a callout writes there ("TYP", "MAX").
  * A word put right counts as unsure, so its row is checked first.
  */
 export function fixMisreads(words: readonly OcrWord[], fixed: string[] = []): OcrWord[] {
@@ -112,10 +122,71 @@ export function fixMisreads(words: readonly OcrWord[], fixed: string[] = []): Oc
     const prev = words[i - 1]?.text.trim() ?? "";
     const next = words[i + 1]?.text.trim() ?? "";
     if (plus && BARE_NUMBER.test(prev) && !/^[-/]/.test(next)) text = `±${plus[1]}`;
+    text = splitDatums(text, words, i);
     if (text === w.text.trim()) return w;
     fixed.push(`${w.text.trim()} → ${text}`);
     return { ...w, text, confidence: Math.min(w.confidence ?? 0, UNSURE_BELOW - 1) };
   });
+}
+
+const SYM = `[${GDT_SYMBOLS}]`;
+const MOD = String.raw`(?:Ⓜ|Ⓛ|Ⓢ|\([MLS]\))`;
+const TOL = String.raw`(?:[Ø⌀@])?(?:\d+(?:\.\d+)?|\.\d+)`;
+const LETTER = "[A-HJ-NP-Z]";
+/** A tolerance with its datums run on: "Ø.010ABC", "⌖Ø.010Ⓜ AB", "|⌖|Ø.010|AB|". */
+const RUN_ON = new RegExp(
+  String.raw`^\|*(?:(${SYM})\|*)?(${TOL})(?:\|*(${MOD}))?\|*(${LETTER}(?:\|?${LETTER}){0,2})\|*$`,
+  "u",
+);
+/** Datum letters run together in a word of their own: "ABC", "A|B". */
+const LETTERS_ONLY = new RegExp(String.raw`^\|*(${LETTER}(?:\|?${LETTER}){1,2})\|*$`, "u");
+const TOL_WORD = new RegExp(String.raw`^\|*(?:${SYM}\|*)?${TOL}\|*(?:${MOD}\|*)?$`, "u");
+const MOD_WORD = new RegExp(String.raw`^\|*${MOD}\|*$`, "u");
+const SYM_FIRST = new RegExp(String.raw`^\|*${SYM}`, "u");
+const SYM_LAST = new RegExp(`${SYM}$`, "u");
+/** Letters run on to the tolerance, its modifier or each other (a "|" already parts them). */
+const RUN_TOGETHER = /[\d)ⓂⓁⓈ][A-Z]|[A-Z]{2}/u;
+/** The last word of each geometric tolerance's name ("TRUE POSITION" ends "POSITION"). */
+const GDT_LAST = new Set(GDT_WORDS.map((g) => g.split(" ").at(-1) as string));
+const MAX_FRAME_WORD = 40;
+/** Letters a callout writes after a number that are not datums. */
+const NOT_DATUMS = new Set(["TYP", "MAX", "MIN", "REF", "BSC", "PL", "PLS", "DP", "CL", "EQ"]);
+
+/** True when the word names a geometric tolerance: ends in its symbol, or is its name's last word. */
+function gdtHead(word: string | undefined): boolean {
+  const t = (word ?? "").trim().replace(/[|:]+$/, "");
+  return SYM_LAST.test(t) || GDT_LAST.has(t.toUpperCase());
+}
+
+/** The word at `i` with a frame's run-together datum letters spaced out, or unchanged. */
+function splitDatums(text: string, words: readonly OcrWord[], i: number): string {
+  // A frame's cell is a few characters; a longer word is not one (and costs no regex time).
+  if (text.length > MAX_FRAME_WORD) return text;
+  const at = (k: number) => words[k]?.text.trim();
+  const spaced = (letters: string) => letters.replace(/\|/g, "").split("").join(" ");
+  const run = RUN_ON.exec(text);
+  if (run) {
+    const [, sym, tol, mod, letters = ""] = run;
+    if (
+      RUN_TOGETHER.test(text) &&
+      !NOT_DATUMS.has(letters.replace(/\|/g, "")) &&
+      (sym || gdtHead(at(i - 1)))
+    ) {
+      return [sym, tol, mod, spaced(letters)].filter(Boolean).join(" ");
+    }
+    return text;
+  }
+  const only = LETTERS_ONLY.exec(text);
+  if (only && RUN_TOGETHER.test(text) && !NOT_DATUMS.has((only[1] ?? "").replace(/\|/g, ""))) {
+    // After the tolerance (and its modifier, if a word of its own) in a frame.
+    let k = i - 1;
+    if (MOD_WORD.test(at(k) ?? "")) k -= 1;
+    const tol = at(k) ?? "";
+    if (TOL_WORD.test(tol) && (SYM_FIRST.test(tol) || gdtHead(at(k - 1)))) {
+      return spaced(only[1] ?? "");
+    }
+  }
+  return text;
 }
 
 /** The sheets' lines as text, top to bottom and left to right on each sheet, sheet by sheet. */
