@@ -100,8 +100,13 @@ export const laborManHours = (l: Pick<TmLaborLine, "workers" | "hoursEach">) =>
 /** Cents for a line, or null while its rate is not set. Rounded half up to the cent. */
 export const laborCents = (l: TmLaborLine) =>
   l.rateCents === null ? null : Math.round(l.workers * l.hoursEach * l.rateCents);
+// Quantities are in thousandths, which binary floats cannot hold exactly (0.145 x 100 is
+// 14.499999999999998), so count in whole thousandths: the product is an exact integer (up to
+// 1e9 x 1e6, under 2^53) and a true half cent divides to exactly .5, which rounds up.
 export const materialCents = (l: TmMaterialLine) =>
-  l.unitCostCents === null ? null : Math.round(l.quantity * l.unitCostCents);
+  l.unitCostCents === null
+    ? null
+    : Math.round((Math.round(l.quantity * 1000) * l.unitCostCents) / 1000);
 export const equipmentCents = (l: TmEquipmentLine) =>
   l.rateCents === null ? null : Math.round(l.hours * l.rateCents);
 
