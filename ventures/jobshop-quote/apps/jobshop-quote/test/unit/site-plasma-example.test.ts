@@ -74,9 +74,7 @@ function engine(e: PlasmaExample, site: PlasmaResult) {
     })),
     falloutBps: e.falloutBps,
     finishing: [{ opId: "galv" }],
-    extras: [
-      { label: "Consumables", perPartCents: site.consumablesCents, lotCents: 0 },
-    ],
+    extras: [{ label: "Consumables", perPartCents: site.consumablesCents, lotCents: 0 }],
   };
   const outcome = computeCost(card, inputs);
   if (!outcome.ok) throw new Error(JSON.stringify(outcome.issues));

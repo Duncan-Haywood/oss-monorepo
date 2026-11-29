@@ -47,6 +47,15 @@ import {
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
+import {
+  dxfMeasures as dxfPlasmaMeasures,
+  dxfSuggestionMinutes as dxfPlasmaSuggestionMinutes,
+  EXAMPLE as PLASMA_EXAMPLE,
+  type PlasmaProfile,
+  type PlasmaProfileTime,
+  priceDrilledVariant,
+  pricePlasmaExample,
+} from "./plasma-example";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
@@ -81,15 +90,6 @@ import {
   type JetProfileTime,
   priceWaterjetExample,
 } from "./waterjet-example";
-import {
-  dxfMeasures as dxfPlasmaMeasures,
-  dxfSuggestionMinutes as dxfPlasmaSuggestionMinutes,
-  EXAMPLE as PLASMA_EXAMPLE,
-  type PlasmaProfile,
-  type PlasmaProfileTime,
-  priceDrilledVariant,
-  pricePlasmaExample,
-} from "./plasma-example";
 import { priceWeldingExample, STEEL_LB_PER_IN3, EXAMPLE as WELD_EXAMPLE } from "./welding-example";
 import {
   attendedRateVariant,

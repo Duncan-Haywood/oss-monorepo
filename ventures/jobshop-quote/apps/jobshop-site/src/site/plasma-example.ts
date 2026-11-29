@@ -19,8 +19,8 @@
 // (labelled so on the page), never presented as industry figures. The one physical constant is the
 // density of steel.
 
-import { upToHundredth } from "./waterjet-example";
 import { startsFor } from "./quote-example";
+import { upToHundredth } from "./waterjet-example";
 import { STEEL_LB_PER_IN3 } from "./welding-example";
 
 export { STEEL_LB_PER_IN3 };
@@ -133,7 +133,10 @@ export interface PlasmaResult {
 const roundCents = (x: number) => Math.round(x + Number.EPSILON * Math.sign(x));
 const pct = (bps: number) => bps / 10_000;
 
-export function pricePlasmaExample(e: PlasmaExample, extraOperations: PlasmaOperation[] = []): PlasmaResult {
+export function pricePlasmaExample(
+  e: PlasmaExample,
+  extraOperations: PlasmaOperation[] = [],
+): PlasmaResult {
   if (e.profiles.length === 0) throw new Error("the torch cuts at least one profile");
   if (e.profiles.some((p) => p.speedInPerMin <= 0 || p.count < 1 || p.lengthIn <= 0))
     throw new Error("every profile has a length, a count and a cut speed above 0");
@@ -300,7 +303,12 @@ export const EXAMPLE: PlasmaExample = {
   scrapBps: 2_000,
   materialMinimumCents: 4_000,
   afterOperations: [
-    { label: "Grind the dross, break the edges", machine: 1, setupMinutes: 0, cycleMinutesPerPart: 4 },
+    {
+      label: "Grind the dross, break the edges",
+      machine: 1,
+      setupMinutes: 0,
+      cycleMinutesPerPart: 4,
+    },
   ],
   drill: { machine: 2, setupMinutes: 15 },
   machines: [
