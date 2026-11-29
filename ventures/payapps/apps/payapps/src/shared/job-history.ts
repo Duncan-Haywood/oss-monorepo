@@ -57,6 +57,8 @@ export const JOB_EVENT_ACTIONS = [
   "tx_affidavit_filing_set",
   "tx_notice_recorded",
   "tx_notice_deleted",
+  "tx_notice_file_added",
+  "tx_notice_file_deleted",
   "rfi_created",
   "rfi_sent_changed",
   "rfi_answered",
@@ -447,6 +449,10 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return `${txNotice(d)} recorded as sent`;
     case "tx_notice_deleted":
       return `${txNotice(d)}: record deleted`;
+    case "tx_notice_file_added":
+      return `${txNotice(d)}: file attached, ${d.fileName ?? ""}`;
+    case "tx_notice_file_deleted":
+      return `${txNotice(d)}: file removed, ${d.fileName ?? ""}`;
     case "rfi_created": {
       const sent = d.date ? `, sent to the GC ${d.date}` : ", not sent yet";
       return `${rfi(d)} entered${d.description ? `: ${d.description}` : ""}${sent}`;

@@ -255,3 +255,19 @@ test("amounts of 10^10 and more keep their cents (quality audit 2026-11-19: 12 s
     totals: { net: 12345678901.23, tax: 1358024679.14, gross: 13703703580.37 } };
   assert.deepEqual(checkInvoice(idr).filter((e) => e.severity !== "warning").map((e) => e.rule), []);
 });
+
+// Red team 2026-11-29: a browser date box keeps a two-digit year "26" as 0026, and 0026-08-24 is a
+// valid ISO date, so an invoice dated 26 AD passed with no finding and would be sent like that.
+test("an issue date before 1900 is flagged as a likely two-digit-year typo", () => {
+  for (const d of ["0026-08-24", "0202-08-24", "1026-08-24"]) {
+    const invoice = clone(VALID);
+    invoice.issue_date = d;
+    const found = checkInvoice(invoice).filter((error) => error.rule === "INV-003");
+    assert.equal(found.length, 1, d);
+    assert.equal(found[0].severity, "warning", d);
+    assert.match(found[0].message, /before 1900/);
+  }
+  const ok = clone(VALID);
+  ok.issue_date = "1999-12-31";
+  assert.deepEqual(checkInvoice(ok), []);
+});

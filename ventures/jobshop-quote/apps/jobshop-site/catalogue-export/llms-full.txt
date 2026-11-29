@@ -844,7 +844,9 @@ for the same inputs, checked by a test in its code. You can
 see how a quote is built or
 compare it with other quoting software. Laser,
 plasma or press-brake work: see how to
-quote sheet metal and laser cut parts; welded frames and fabrications:
+quote sheet metal and laser cut parts; thick plate on a waterjet:
+how to quote waterjet
+cutting; welded frames and fabrications:
 how to quote welding jobs. What to put on the quote you send, with a template to
 download: machine shop quote
 template. A customer who needs the parts sooner:
@@ -1358,6 +1360,188 @@ engineering or financial advice, and the speeds, prices, times and rates in it a
 every quote before you send it.
 
 ### Quote your next wire EDM job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote waterjet cutting
+
+Source: https://marisstella.app/jobshop/how-to-quote-waterjet-cutting
+
+Guide
+
+## How to quote waterjet cutting
+
+A waterjet quote is the minutes the jet is on, and those come from how far the
+nozzle travels, how fast it can go for the edge the drawing asks for, and how many times it has to
+pierce. Here is the method, a worked example at 1, 10 and
+50 flange plates, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Material and thickness, the
+edge quality each feature needs, the tightest tolerance and where it is, taper allowed on the cut
+faces, holes that are tapped, reamed or too small to cut, and any finish after cutting.
+
+- Measure the path and count the pierces. Add the length of every profile
+the nozzle follows, from the DXF or the drawing. Every closed contour, each hole included, is a
+pierce, and each pierce has a lead-in and lead-out that the jet also travels.
+
+- Time each profile at the speed its edge needs. Minutes = path ÷ cut speed.
+The speed comes from your machine's cut chart or its software for that material, thickness and
+edge quality: a rough separation cut is fast, a clean edge with little taper is much slower. A
+part can mix them, so time each profile on its own.
+
+- Add the pierces and the consumables. Pierce minutes = pierces × seconds per
+pierce ÷ 60, which in thick plate can be a real share of the cycle. Garnet flows the whole time
+the jet is on, and the orifice, mixing tube, seals and pump wear by the hour: price them as a
+cost per jet-on minute, not hidden in the shop rate unless your rate already holds them.
+
+- Price the plate and the work after the jet. The part's share of the plate is
+its outline plus the spacing to its neighbours in the nest, plus an allowance for the skeleton.
+Then the secondary work: reaming or tapping holes the jet cannot hold to size, deburring, the
+outside finish and its lot minimum, each at its own rate.
+
+- Quote every quantity. Loading the plate, setting the nest and zeroing the
+head is setup, paid once per run; repeat the sum at each break, since setups, the finisher's
+minimum and the material minimum spread differently at each.
+
+### A worked example
+
+A 1 in thick flange plate cut from 6061-T6 aluminium plate, 8 in square with rounded corners, a 3 in centre bore and
+six 1/2 in bolt holes: the outside cut at a speed for a plain edge, the bore and bolt holes at a
+slower one for a straighter edge, the bore then reamed to size on a mill, the edges deburred, and
+the plates clear anodized by a vendor. Every number here is made up to show the
+arithmetic; they are not typical cut speeds, prices or rates for any machine, abrasive,
+material or region. Use your own.
+
+- Material: the part's share of the plate, 8.5 ×
+8.5 × 1 in at 0.0975 lb/cu in, is
+7.04 lb, at $4.50 a lb plus
+15% for the skeleton and the plate's edge, with a
+$60.00 supplier minimum per line.
+
+- Outside profile: (30.3 + 0.25) in = 30.55 in ÷ 5 in/min = 6.110 min, rounded up to 6.11 min.
+
+- Bore: (9.42 + 0.25) in = 9.67 in ÷ 2.5 in/min = 3.868 min, rounded up to 3.87 min.
+
+- Bolt holes: 6 × (1.57 + 0.25) in = 10.92 in ÷ 2.5 in/min = 4.368 min, rounded up to 4.37 min.
+
+- Pierces: 8 contours, so 8 pierces × 20 s
+= 2.667 min, rounded up to 2.67 min. With the
+cuts, the jet is on for 17.02 min a part over 51.14 in of
+path.
+
+- Waterjet: $110.00 an hour, run time and
+the 30 min setup (load the plate, set the nest, zero the head) alike.
+
+- Abrasive and wear parts: 0.9 lb of garnet a minute at
+$0.30 a lb is $0.27 a minute; wear parts at
+$12.00 a jet-on hour add 20¢. Over
+17.02 min that is $8.00 a part.
+
+- After the jet: CNC mill at $90.00 an
+hour, 40 min setup and 8 min a part to ream the bore and
+chamfer the bolt holes; Bench at $60.00 an hour,
+6 min a part to deburr and inspect.
+
+- Clear anodize (outside vendor): $9.00 a part, minimum
+$125.00 a lot.
+
+- Markup: 20% on material and consumables,
+15% on the anodize, none on labor (the shop rates are taken to hold
+the margin already); a $150.00 minimum per line.
+
+The made-up flange plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 flange plate10 flange plates50 flange plates
+
+Material (plate share)$60.00$364.55$1,822.73Setups$115.00$115.00$115.00Run time$49.21$492.04$2,460.16Abrasive and wear parts$8.00$80.00$400.00Anodize (outside)$125.00$125.00$450.00Cost$357.21$1,176.59$5,247.89Markup$32.35$107.66$512.05Price each$389.56$128.43$115.20Line total$389.56$1,284.30$5,760.00
+
+What the table shows:
+
+- Edge quality is a price. Cutting the outside at the bore's slower speed too
+would put the jet on for 23.13 min instead of 17.02,
+and the price each would be $404.20 for 1 and
+$129.85 at 50 instead of
+$389.56 and $115.20. Cut each feature at the
+edge it needs and no finer.
+
+- A price per inch hides the pierces and the speed. Here the jet and its
+consumables come to $39.20 a part, about
+$0.77 an inch of path. The same inches on the outside alone, or
+in thinner plate, cost less; a rate per inch only holds for the material, thickness, edge and
+pierce count it came from.
+
+- Minimums decide the one-off. At 1 flange plate
+the $115.00 of setups, the $125.00 anodize
+minimum and the $60.00 material minimum are
+84%
+of the cost. At 50 the same setups are
+$2.30 a part, which is why the price each falls
+from $389.56 to $128.43 to
+$115.20.
+
+- At volume it is run time. At 50 parts, run time on the jet,
+the mill and the bench is 47% of the cost.
+Common-line cutting, stacking thin sheets, or a second head is where a lower price would come
+from.
+
+### Mistakes that lose money on jobs you win
+
+- One speed for every thickness. Cut speed does not fall in step with
+thickness: as a rough guide, plate twice as thick cuts at about half the speed or less. Keep speeds by material and thickness from your
+own cuts or your machine's software.
+
+- Leaving out the pierces. A part with many small holes in thick plate can spend
+more time piercing than cutting, and some materials need a slower low-pressure pierce or a drilled
+start hole.
+
+- Promising the jet will hold a bore or a thread. Waterjet edges taper and small
+holes wander; a reamed bore, a tapped hole or a tight true position is a secondary operation on
+another machine.
+
+- Pricing the plate by the part's outline. The spacing in the nest, the skeleton
+and the plate's edge are paid for too, and a remnant you cannot sell is scrap.
+
+- Hiding abrasive in an old shop rate. Garnet and pump rebuilds are a cost per
+jet-on minute; if your rate was set before their prices moved, every hour loses it.
+
+- Forgetting the work after the jet. Deburring, flattening, the finish and its
+minimum are often as much as the cut on a one-off.
+
+### Doing it in Job Shop Quote
+
+From a DXF flat pattern Job Shop Quote measures the cut length and counts the pierces, and suggests
+one "Cut from DXF" operation at your waterjet's speed and pierce time for the line's material and
+thickness, from your own cut chart. For this part that is 49.14 in and
+8 pierces, 12.50 min at the outside's 5
+in/min. It uses one speed for the whole path and adds no lead-ins, so when the bore and holes need a
+slower edge, as here, you change that time or split it into an operation per profile, as above
+(17.02 min). Each quote line then carries the plate from your rate card priced
+by the pound with its minimum, the jet, mill and bench each at its own rate, the abrasive and wear
+parts as an extra per part, and the anodize as an outside service with its lot minimum. Every
+quantity break follows, every figure showing the rate it came from, and a line missing a time or a
+material is blocked rather than priced as if it were free. The example above, and the same job at
+the slower speed throughout, are priced to the cent the app gives for the same inputs, checked by a
+test in its code. You can see how a quote is
+built.
+
+Thin sheet that is laser cut and bent:
+how to quote sheet metal and laser
+cut parts; the anodize and its minimum:
+how to quote outside
+processing; the shop rates themselves:
+how to work out a machine shop
+hourly rate; minimums on a line:
+machine shop minimum
+charges.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next waterjet job this way
 
 The Early access plan is free and needs no card.
 
@@ -2808,7 +2992,8 @@ the wrong place; the other balloons keep theirs. A scanned drawing, a PDF with n
 opens the same screen with a "Read the scan" button: the scan's text is read by OCR in your
 browser (nothing is uploaded for it), the dimensions, tolerances, notes and material lines it
 finds are listed for you to tick, rows with an unsure character are marked, and the ones you add
-get their balloon on their callout. Add what OCR missed and click its place on the drawing; the
+get their balloon on their callout and, on a sheet with a zoned border, their zone, read from the
+border's letters and numbers one at a time. Add what OCR missed and click its place on the drawing; the
 ballooned drawing and the CSV carry every row and result the same way.
 "Forms 1 and 2" drafts the other two forms: Form 1 from the
 RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
@@ -3142,6 +3327,7 @@ Start free
 
 - How to quote sheet metal and laser cut parts
 - How to quote welding and fabrication jobs
+- How to quote waterjet cutting
 - How to work out a machine shop hourly rate
 
 ### Common questions
@@ -3785,7 +3971,7 @@ Start free
 ### What it does not do yet
 
 - It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts
-- A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout, unsure reads marked. OCR misses dimensions drawn without text and text running up the sheet, which you add and click yourself. Encrypted PDFs are refused
+- A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout and its zone where the sheet has a zoned border, unsure reads marked. Each sheet is read upright and turned each way, so text running up or down the sheet is read too; OCR misses dimensions drawn without text, which you add and click yourself. Encrypted PDFs are refused
 - A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature
 - Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet
 

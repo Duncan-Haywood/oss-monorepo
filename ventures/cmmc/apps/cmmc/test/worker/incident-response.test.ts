@@ -116,6 +116,31 @@ describe("incident response plan", () => {
     expect(md).toContain("### User response (3.6.1[g])");
   });
 
+  it("puts the plan's state under 3.6.1-3.6.3 in the Level 2 SSP, without names", async () => {
+    const t = await setupTenant();
+    const ssp = async () =>
+      (await json<{ markdown: string }>(api(path(t, "/ssp?level=2"), { as: t.userId }))).markdown;
+    expect(await ssp()).toContain("_No incident response plan or test recorded yet._");
+    await json(
+      api(path(t, "/incident-response/plan"), { method: "PUT", as: t.userId, json: fullPlan }),
+    );
+    await json(
+      api(path(t, "/incident-response/plan/approve"), {
+        method: "POST",
+        as: t.userId,
+        json: { approvedBy: "Pat Kim, owner" },
+      }),
+    );
+    const md = await ssp();
+    expect(md).toContain(`Plan approved on ${day(0)}. Written procedures for 6 of 6 activities`);
+    expect(md).toContain(`holder named, expires ${day(30)} (within 60 days)`);
+    expect(md).toContain("No test recorded yet.");
+    for (const name of ["Dana", "Pat Kim", "Acme IT", "555-0100", "Sam Lee"])
+      expect(md).not.toContain(name);
+    const level1 = await json<{ markdown: string }>(api(path(t, "/ssp?level=1"), { as: t.userId }));
+    expect(level1.markdown).not.toContain("Incidents tab");
+  });
+
   it("rejects unknown phases and bad dates", async () => {
     const t = await setupTenant();
     for (const bad of [

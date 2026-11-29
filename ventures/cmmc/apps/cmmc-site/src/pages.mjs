@@ -5,10 +5,12 @@
 import { hashPage } from "./artifact-hashes.mjs";
 import { assessmentSheetPage } from "./assessment-sheet.mjs";
 import { cloudProvidersPage } from "./cloud-providers.mjs";
+import { TIMELINE_PATH, timelinePage } from "./cmmc-timeline.mjs";
 import { COMPARE_PATH, comparePage } from "./compare.mjs";
 import { crmPage } from "./crm-reader.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
+import { FIPS_PATH, fipsPage } from "./fips.mjs";
 import { appLegalUrl, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
 import { level2RequirementsPage } from "./level2-requirements.mjs";
@@ -250,7 +252,7 @@ ${open ? shotsSection() : ""}
   <p>Shops of roughly 5 to 100 people that machine or fabricate parts for defense or aerospace primes, have no full-time
   security staff, and need to post a Level 1 or Level 2 self-assessment. DoD estimates ${cite("venable-size", "229,818 small entities")}
   among the 337,968 contractors the CMMC rule affects.</p>
-  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>.</p>
+  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 </section>
 <section>
   <h2>What it is not</h2>
@@ -326,7 +328,7 @@ assets into its categories.</p>
 <p>Phase 1, in effect since 10 Nov 2025, mainly brings Level 1 and Level 2 self-assessments into contracts (${cite("dod-cio-cmmc", "DoD CIO")}).
 Phase 2 would have made third-party Level 2 assessments a general contract condition from 10 Nov 2026; it was suspended on
 13 Jul 2026 while a reform task force reviews the program (${cite("war-gov-phase2", "release")}). The underlying rule, 32 CFR Part 170, was not repealed,
-and the safeguarding duties of ${cite("dfars-7012", "DFARS 252.204-7012")} still apply to CUI.</p>
+and the safeguarding duties of ${cite("dfars-7012", "DFARS 252.204-7012")} still apply to CUI. Every phase, its date and the November 2028 switch are on the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 <h2>Where does ISO 9001 fit?</h2>
 <p>ISO 9001 (and AS9100 for aerospace) is a quality management standard, separate from CMMC. It does not count toward a CMMC
 assessment, but both need controlled documents, records, internal audits and corrective actions, so a small shop can run them
@@ -449,7 +451,7 @@ ${RESULT_MARKER}
 <h2>How the score works</h2>
 <p>Start at 110. Each of the 110 requirements you do not fully meet subtracts its point value: 5, 3 or 1. Two requirements
 have a partial value of 3 instead of 5: multi-factor authentication (3.5.3) used for remote and privileged users but not yet
-for everyone, and encryption of CUI (3.13.11) that is not FIPS-validated. The system security plan (3.12.4) has no points,
+for everyone, and encryption of CUI (3.13.11) that is not FIPS-validated (<a href="${FIPS_PATH}">what FIPS-validated means</a>). The system security plan (3.12.4) has no points,
 but without one no score can be produced. With every point-bearing requirement open, the score is ${MIN_SCORE}.</p>
 ${renderForm()}
 <h2>Common questions</h2>
@@ -471,8 +473,10 @@ ${cta}`,
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
     fciCuiPage({ cite, statusBox, sourcesList, cta }),
+    timelinePage({ cite, statusBox, sourcesList, cta }),
     crmPage({ cite, statusBox, sourcesList, cta, open }),
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
+    fipsPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
     hashPage({ cite, statusBox, sourcesList, cta, open }),
     assessmentSheetPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),

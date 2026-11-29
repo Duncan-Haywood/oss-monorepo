@@ -71,6 +71,16 @@ import {
   CALLOUTS as TOLERANCE_CALLOUTS,
 } from "./tolerance-example";
 import { priceTurningExample, EXAMPLE as TURN_EXAMPLE } from "./turning-example";
+import {
+  AL6061_LB_PER_IN3,
+  allFineVariant,
+  dxfMeasures,
+  dxfSuggestionMinutes,
+  EXAMPLE as JET_EXAMPLE,
+  type JetProfile,
+  type JetProfileTime,
+  priceWaterjetExample,
+} from "./waterjet-example";
 import { priceWeldingExample, STEEL_LB_PER_IN3, EXAMPLE as WELD_EXAMPLE } from "./welding-example";
 import {
   attendedRateVariant,
@@ -1454,7 +1464,9 @@ export function quoteGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a> or
     <a class="link" href="${href(ctx, "/compare")}">compare it with other quoting software</a>. Laser,
     plasma or press-brake work: see <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to
-    quote sheet metal and laser cut parts</a>; welded frames and fabrications:
+    quote sheet metal and laser cut parts</a>; thick plate on a waterjet:
+    <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
+    cutting</a>; welded frames and fabrications:
     <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote welding jobs</a>. What to put on the quote you send, with a template to
     download: <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote
     template</a>. A customer who needs the parts sooner:
@@ -2018,6 +2030,217 @@ export function wireEdmGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next wire EDM job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches waterjet shops make ("how to quote waterjet cutting", "waterjet
+ * cutting cost per inch", "waterjet pricing", "waterjet hourly rate"). Method plus one made-up 6061
+ * flange plate: path length per profile with a lead-in at each pierce, each profile at the speed its
+ * edge needs, pierce time, abrasive and wear parts per jet-on minute, the part's share of the plate,
+ * the reamed bore and the anodize, priced in ./waterjet-example to the cent the app's costing engine
+ * gives (apps/jobshop-quote/test/unit/site-waterjet-example.test.ts). No industry figures are quoted.
+ */
+export function waterjetGuidePage(ctx: RenderContext): Html {
+  const e = JET_EXAMPLE;
+  const r = priceWaterjetExample(e);
+  const fine = priceWaterjetExample(allFineVariant(e));
+  const [small, mid, large] = r.breaks;
+  const [fSmall, , fLarge] = fine.breaks;
+  if (!small || !mid || !large || !fSmall || !fLarge)
+    throw new Error("the waterjet guide example quotes three quantities");
+  const [outside, bore, bolts] = e.profiles;
+  const [outsideT, boreT, boltsT] = r.profileTimes;
+  if (!outside || !bore || !bolts || !outsideT || !boreT || !boltsT)
+    throw new Error("the waterjet guide example has three profiles");
+  const [ream, deburr] = e.afterOperations;
+  if (!ream || !deburr)
+    throw new Error("the waterjet guide example has two operations after the jet");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const jet = e.machines[e.jet.machine];
+  if (!jet) throw new Error("the waterjet guide example has a waterjet");
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const jetCents = Math.round((r.jetMinutes / 60) * jet.hourlyRateCents);
+  const jetPerInchCents = (jetCents + r.consumablesCents) / r.pathIn;
+  const dxf = dxfMeasures(e);
+  const dxfMinutes = dxfSuggestionMinutes(e, outside.speedInPerMin);
+  const abrasivePerMin = e.abrasiveLbPerMin * e.abrasivePerLbCents;
+  const wearPerMin = e.wearPerJetHourCents / 60;
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Material (plate share)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Abrasive and wear parts", (b) => usdCents(b.extrasCents)],
+    ["Anodize (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const profileLine = (p: JetProfile, t: JetProfileTime) =>
+    `${p.count === 1 ? "" : `${p.count} × `}(${p.lengthIn} + ${e.leadInIn}) in = ${t.pathIn.toFixed(2)} in ÷ ${p.speedInPerMin} in/min = ${t.minutesExact.toFixed(3)} min, rounded up to ${t.minutes.toFixed(2)} min`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote waterjet cutting</h1>
+    <p class="lead">A waterjet quote is the minutes the jet is on, and those come from how far the
+    nozzle travels, how fast it can go for the edge the drawing asks for, and how many times it has to
+    pierce. Here is the method, a worked example at ${small.quantity}, ${mid.quantity} and
+    ${large.quantity} ${plural(large.quantity)}, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what changes the price.</strong> Material and thickness, the
+      edge quality each feature needs, the tightest tolerance and where it is, taper allowed on the cut
+      faces, holes that are tapped, reamed or too small to cut, and any finish after cutting.</li>
+      <li><strong>Measure the path and count the pierces.</strong> Add the length of every profile
+      the nozzle follows, from the DXF or the drawing. Every closed contour, each hole included, is a
+      pierce, and each pierce has a lead-in and lead-out that the jet also travels.</li>
+      <li><strong>Time each profile at the speed its edge needs.</strong> Minutes = path ÷ cut speed.
+      The speed comes from your machine's cut chart or its software for that material, thickness and
+      edge quality: a rough separation cut is fast, a clean edge with little taper is much slower. A
+      part can mix them, so time each profile on its own.</li>
+      <li><strong>Add the pierces and the consumables.</strong> Pierce minutes = pierces × seconds per
+      pierce ÷ 60, which in thick plate can be a real share of the cycle. Garnet flows the whole time
+      the jet is on, and the orifice, mixing tube, seals and pump wear by the hour: price them as a
+      cost per jet-on minute, not hidden in the shop rate unless your rate already holds them.</li>
+      <li><strong>Price the plate and the work after the jet.</strong> The part's share of the plate is
+      its outline plus the spacing to its neighbours in the nest, plus an allowance for the skeleton.
+      Then the secondary work: reaming or tapping holes the jet cannot hold to size, deburring, the
+      outside finish and its lot minimum, each at its own rate.</li>
+      <li><strong>Quote every quantity.</strong> Loading the plate, setting the nest and zeroing the
+      head is setup, paid once per run; repeat the sum at each break, since setups, the finisher's
+      minimum and the material minimum spread differently at each.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.blank.thicknessIn} in thick ${e.partName} cut from ${e.materialName}, 8 in square with rounded corners, a 3 in centre bore and
+    six 1/2 in bolt holes: the outside cut at a speed for a plain edge, the bore and bolt holes at a
+    slower one for a straighter edge, the bore then reamed to size on a mill, the edges deburred, and
+    the plates clear anodized by a vendor. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical cut speeds, prices or rates for any machine, abrasive,
+    material or region. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> the part's share of the plate, ${e.blank.lengthIn} ×
+      ${e.blank.widthIn} × ${e.blank.thicknessIn} in at ${AL6061_LB_PER_IN3} lb/cu in, is
+      ${r.blankWeightLb.toFixed(2)} lb, at ${usdCents(e.pricePerLbCents)} a lb plus
+      ${pctBps(e.scrapBps)} for the skeleton and the plate's edge, with a
+      ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>Outside profile:</strong> ${profileLine(outside, outsideT)}.</li>
+      <li><strong>Bore:</strong> ${profileLine(bore, boreT)}.</li>
+      <li><strong>Bolt holes:</strong> ${profileLine(bolts, boltsT)}.</li>
+      <li><strong>Pierces:</strong> ${r.pierces} contours, so ${r.pierces} pierces × ${e.pierceSeconds} s
+      = ${r.pierceMinutesExact.toFixed(3)} min, rounded up to ${r.pierceMinutes.toFixed(2)} min. With the
+      cuts, the jet is on for ${r.jetMinutes.toFixed(2)} min a part over ${r.pathIn.toFixed(2)} in of
+      path.</li>
+      <li><strong>${machineName(e.jet.machine)}:</strong> ${rateOf(e.jet.machine)} an hour, run time and
+      the ${e.jet.setupMinutes} min setup (load the plate, set the nest, zero the head) alike.</li>
+      <li><strong>Abrasive and wear parts:</strong> ${e.abrasiveLbPerMin} lb of garnet a minute at
+      ${usdCents(e.abrasivePerLbCents)} a lb is ${usdCents(abrasivePerMin)} a minute; wear parts at
+      ${usdCents(e.wearPerJetHourCents)} a jet-on hour add ${wearPerMin.toFixed(0)}¢. Over
+      ${r.jetMinutes.toFixed(2)} min that is ${usdCents(r.consumablesCents)} a part.</li>
+      <li><strong>After the jet:</strong> ${machineName(ream.machine)} at ${rateOf(ream.machine)} an
+      hour, ${ream.setupMinutes} min setup and ${ream.cycleMinutesPerPart} min a part to ream the bore and
+      chamfer the bolt holes; ${machineName(deburr.machine)} at ${rateOf(deburr.machine)} an hour,
+      ${deburr.cycleMinutesPerPart} min a part to deburr and inspect.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and consumables,
+      ${pctBps(e.outsideServiceMarkupBps)} on the anodize, none on labor (the shop rates are taken to hold
+      the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up flange plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>Edge quality is a price.</strong> Cutting the outside at the bore's slower speed too
+      would put the jet on for ${fine.jetMinutes.toFixed(2)} min instead of ${r.jetMinutes.toFixed(2)},
+      and the price each would be ${usdCents(fSmall.unitPriceCents)} for ${fSmall.quantity} and
+      ${usdCents(fLarge.unitPriceCents)} at ${fLarge.quantity} instead of
+      ${usdCents(small.unitPriceCents)} and ${usdCents(large.unitPriceCents)}. Cut each feature at the
+      edge it needs and no finer.</li>
+      <li><strong>A price per inch hides the pierces and the speed.</strong> Here the jet and its
+      consumables come to ${usdCents(jetCents + r.consumablesCents)} a part, about
+      ${usdCents(Math.round(jetPerInchCents))} an inch of path. The same inches on the outside alone, or
+      in thinner plate, cost less; a rate per inch only holds for the material, thickness, edge and
+      pierce count it came from.</li>
+      <li><strong>Minimums decide the one-off.</strong> At ${small.quantity} ${plural(small.quantity)}
+      the ${usdCents(small.setupCents)} of setups, the ${usdCents(e.finishingLotChargeCents)} anodize
+      minimum and the ${usdCents(e.materialMinimumCents)} material minimum are
+      ${Math.round(((small.setupCents + small.finishingCents + small.materialCents) / small.costCents) * 100)}%
+      of the cost. At ${large.quantity} the same setups are
+      ${usdCents(Math.round(large.setupCents / large.quantity))} a part, which is why the price each falls
+      from ${usdCents(small.unitPriceCents)} to ${usdCents(mid.unitPriceCents)} to
+      ${usdCents(large.unitPriceCents)}.</li>
+      <li><strong>At volume it is run time.</strong> At ${large.quantity} parts, run time on the jet,
+      the mill and the bench is ${Math.round((large.runCents / large.costCents) * 100)}% of the cost.
+      Common-line cutting, stacking thin sheets, or a second head is where a lower price would come
+      from.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One speed for every thickness.</strong> Cut speed does not fall in step with
+      thickness: as a rough guide, plate twice as thick cuts at about half the speed or less. Keep speeds by material and thickness from your
+      own cuts or your machine's software.</li>
+      <li><strong>Leaving out the pierces.</strong> A part with many small holes in thick plate can spend
+      more time piercing than cutting, and some materials need a slower low-pressure pierce or a drilled
+      start hole.</li>
+      <li><strong>Promising the jet will hold a bore or a thread.</strong> Waterjet edges taper and small
+      holes wander; a reamed bore, a tapped hole or a tight true position is a secondary operation on
+      another machine.</li>
+      <li><strong>Pricing the plate by the part's outline.</strong> The spacing in the nest, the skeleton
+      and the plate's edge are paid for too, and a remnant you cannot sell is scrap.</li>
+      <li><strong>Hiding abrasive in an old shop rate.</strong> Garnet and pump rebuilds are a cost per
+      jet-on minute; if your rate was set before their prices moved, every hour loses it.</li>
+      <li><strong>Forgetting the work after the jet.</strong> Deburring, flattening, the finish and its
+      minimum are often as much as the cut on a one-off.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>From a DXF flat pattern ${SITE_NAME} measures the cut length and counts the pierces, and suggests
+    one "Cut from DXF" operation at your waterjet's speed and pierce time for the line's material and
+    thickness, from your own cut chart. For this part that is ${dxf.cutLengthIn.toFixed(2)} in and
+    ${dxf.pierceCount} pierces, ${dxfMinutes.toFixed(2)} min at the outside's ${outside.speedInPerMin}
+    in/min. It uses one speed for the whole path and adds no lead-ins, so when the bore and holes need a
+    slower edge, as here, you change that time or split it into an operation per profile, as above
+    (${r.jetMinutes.toFixed(2)} min). Each quote line then carries the plate from your rate card priced
+    by the pound with its minimum, the jet, mill and bench each at its own rate, the abrasive and wear
+    parts as an extra per part, and the anodize as an outside service with its lot minimum. Every
+    quantity break follows, every figure showing the rate it came from, and a line missing a time or a
+    material is blocked rather than priced as if it were free. The example above, and the same job at
+    the slower speed throughout, are priced to the cent the app gives for the same inputs, checked by a
+    test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>Thin sheet that is laser cut and bent:
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal and laser
+    cut parts</a>; the anodize and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; the shop rates themselves:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
+    hourly rate</a>; minimums on a line:
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum
+    charges</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+    every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next waterjet job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -3704,7 +3927,8 @@ export function faiGuidePage(ctx: RenderContext): Html {
     opens the same screen with a "Read the scan" button: the scan's text is read by OCR in your
     browser (nothing is uploaded for it), the dimensions, tolerances, notes and material lines it
     finds are listed for you to tick, rows with an unsure character are marked, and the ones you add
-    get their balloon on their callout. Add what OCR missed and click its place on the drawing; the
+    get their balloon on their callout and, on a sheet with a zoned border, their zone, read from the
+    border's letters and numbers one at a time. Add what OCR missed and click its place on the drawing; the
     ballooned drawing and the CSV carry every row and result the same way.
     "Forms 1 and 2" drafts the other two forms: Form 1 from the
     RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
@@ -4051,6 +4275,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
   "/how-to-quote-wire-edm": wireEdmGuidePage,
+  "/how-to-quote-waterjet-cutting": waterjetGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,
   "/how-to-quote-cnc-turning": turningGuidePage,
   "/how-to-quote-outside-processing": outsideProcessingGuidePage,

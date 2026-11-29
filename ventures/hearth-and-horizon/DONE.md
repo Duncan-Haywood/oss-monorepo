@@ -409,6 +409,16 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   (about 65% of the light) found by the red glow of a visual fault locator.
   The chapel's prayer leader leads the prayers for the dying; the anointing
   waits for the priest behind the landslide.
+- *(Done: The Ninth Morning, Dalayap, Pampanga, 2053; text only.)* **The ninth morning.** Prisoner's dilemma and tit for tat
+  (subjects.txt, unused): two bibingka stalls side by side outside an invented
+  parish in Pampanga for the nine dawn Masses of Simbang Gabi, 16 to 24 December
+  2053. A returned ship's cook undercuts the old seller on the second morning, she
+  matches, both lose; his phone assistant lays out the payoffs (cutting pays more
+  whatever she does, and both cutting pays each less than neither), declines to
+  help draft a price agreement (Philippine Competition Act, RA 10667, 2015), and
+  explains Axelrod's tournaments (about 1980; Rapoport's TIT FOR TAT won). The
+  last-morning temptation (backward induction) is answered by what the matrix
+  leaves out: they will be neighbours on the same street next December.
 
 ## For Other Minds
 
@@ -531,6 +541,7 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   long, the rest was waiting, ledge, weather and changes. A compressed plan
   fails too: the nine tightest past plans ran 1.45. The honest answer is about
   4 in 10 by the date; the owner pays the Grange's November rent if they are late.
+- *(Done: The Line Above Your Name, Toledo, 2026-11-29.)* **Unskilled and unaware, or just sorted**  An electrical contractor's office agent in Toledo, Ohio, 2060, charts a code-update quiz the Dunning-Kruger way: the bottom ten guessed the 59th percentile and scored the 12th, and the training manager moves to pull them off sign-off. An old master electrician asks what the top ten guessed. A constant guess of 61 for everyone draws nearly the same chart; sorted by guess, the guesses carry a little information at every level (r about 0.3); the other half of the quiz puts the bottom ten near the 23rd percentile. The fix is per-question "sure / not sure" boxes for everyone, not a label for ten.
 
 ## Little Lamps
 

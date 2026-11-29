@@ -26,6 +26,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   format for the copies kept on the shop's own drive. Pure in `src/shared/artifact-list.ts`. Front door: the
   free in-browser hasher at https://marisstella.app/cmmc/cmmc-artifact-hashing, for files with CUI that
   never come here. Not done: hashing files that live only in the shop's systems from inside the app.
+- Incidents, part 3a (2026-11-29, ssp-incident-response, Level 2 SSP): the SSP's 3.6.1, 3.6.2 and 3.6.3
+  requirements each print one line from the Incidents tab, as of the day it is generated, beside the evidence
+  count and the People tab's lines: whether the plan is approved and on what date, how many of the six 3.6.1
+  activities have a written procedure and which do not; that incidents go in the register with the 7012(c)
+  72-hour clock, whether the authorities and the officials told are listed, and the medium assurance
+  certificate's state (no holder, no expiry date, expires, within 60 days, expired); the last test, the next
+  due date (overdue marked) and the interval, said to be the shop's choice. The SSP goes to primes and
+  assessors, so the lines carry no names, contacts, incident count or titles (tests check all four).
+  `irSspLines` in `src/shared/incident-response.ts`, `renderSsp({ incidentResponse })`; unit, render and
+  worker tests.
 
 - Incident response plan and tests (2026-11-28, incident-response-plan, every plan): Incidents, part 2. Under
   the register, one plan per org for 3.6.1 and 3.6.2[c]-[d]: lead, deputy, who files on DIBNet, who holds the
@@ -714,9 +724,9 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   out-of-tolerance result and writes its number on the calibration, done 2026-11-28): AS9100 and
   customer flow-down asks (gauge R&R records), and the gauge's CA stage (closed or not) shown on the
   calibration, if shops ask
-- Incidents, part 3 (part 1, the register, and part 2, the response plan and tests, done 2026-11-28): evidence
-  files linked to an incident or a test, the SSP's 3.6.x statements naming the plan and the register, and a test
-  action raised as a corrective action, if shops ask
+- Incidents, part 3 (part 1, the register, and part 2, the response plan and tests, done 2026-11-28; the SSP's
+  3.6.x lines from the plan and tests done 2026-11-29): evidence files linked to an incident or a test, and a
+  test action raised as a corrective action, if shops ask
 - Internal audits, part 4 (calendar dates and the dashboard card done 2026-11-27; the audit report
   done 2026-11-28): evidence files linked to a finding or an effectiveness check, and the report as a
   PDF, if shops ask

@@ -113,3 +113,6 @@ PBKDF2 password hashing, the `x-test-user-id` header honoured only when `APP_ENV
   the form and Privacy Policy ask for a description of systems, never CUI, passwords or other secrets.
 - The CSV is formula-safe (`incidentsCsv`), the Markdown record escapes Markdown in every typed field,
   and times are validated as UTC instants (no future discovery, no report before discovery).
+- The Level 2 SSP's 3.6.x lines (`irSspLines`) read the plan and tests but print only dates and
+  listed/not listed: never the lead, reporter, certificate holder, contacts, procedures, test scenarios
+  or how many incidents the register holds, since the SSP is shared with primes and assessors.

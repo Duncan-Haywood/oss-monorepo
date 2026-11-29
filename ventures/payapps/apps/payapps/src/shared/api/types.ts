@@ -770,6 +770,8 @@ export interface TxNoticeSendDto {
   dueOn: string | null;
   onTime: boolean | null;
   timing: string;
+  /** Files kept with it: the receipts and proof of receipt (services/payapps/tx-notice-files.ts). */
+  fileCount: number;
 }
 
 /** A month of work the job's pay apps show as unpaid, with its § 53.056 notice date. */

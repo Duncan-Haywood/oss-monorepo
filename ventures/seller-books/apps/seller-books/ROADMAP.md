@@ -7,6 +7,17 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Lot split by value, part 2 (2026-11-29, lot-split-sheet-lots): the sourcing-sheet import reads an expected
+  price column (expected price, list price, asking price and the like; a bare "price" or "sale price" is not
+  taken) onto each item, and a lot column: rows with the same lot name (case and spacing ignored) and date
+  become one lot. Its cost is the "lot cost" column when the sheet has one (once or repeated; differing values
+  skip the lot), else the costs on its rows add up to its total, shared by every item when some rows have none
+  (the haul's receipt on its first row) or kept per item when every row has one. Shared costs are split by
+  expected price when every item has one, else evenly, by the lot page's own function; the preview says how
+  each lot's cost was read, and a lot already in the books under the same name and date is left alone on
+  re-import. The "Add a lot" form takes lines pasted from a spreadsheet (tab-separated, a header row left
+  out; `src/shared/lot-lines.ts`). Tests: `test/unit/inventory-sheet-lots.test.ts`,
+  `src/shared/lot-lines.test.ts`, `test/worker/inventory-import.test.ts`.
 - Purchase receipts (2026-11-28, purchase-receipts): receipts on a lot (covering its items) or a loose item, in D1
   with expense receipts' checks and one shared storage allowance (migration 0019); "Receipts for what you paid" on the
   Inventory page counts the year's purchases with and without one and names the costliest without; the year-end ZIP's
@@ -18,8 +29,8 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Next
 
-- Lot split by value, part 2: read an expected price (or list price) column from the sourcing-sheet import
-  (`services/importers/inventory-sheet.ts`) and the lot form's pasted lines from a spreadsheet, if sellers ask
+- Sourcing-sheet lots, part 2: a lot whose items sit on rows with
+  different purchase dates (a haul bought over a weekend) read as one lot, if sellers ask
 - Lot split by value, part 3: a per-lot note when its split changed after one of its items sold in a year
   the seller has marked filed (`filed-inventory`), if sellers ask
 - Purchase receipts, part 2: read a receipt photo's total and date (in the browser) to prefill a new lot, and attach a

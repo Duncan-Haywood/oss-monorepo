@@ -8,13 +8,16 @@
 // notice (§ 53.057(a-1)) and the retainage lien affidavit (§ 53.052(d)) dates, and the reminder.
 // Part 4: the day the affidavit was filed and its instrument number, saved with the job, stop the
 // "must be filed" reminder and give the § 53.055 copies' date (each copy recorded as a notice) and
-// the § 53.158(a) suit date.
+// the § 53.158(a) suit date. Part 5: each record keeps its own files (the certified mail receipt,
+// the return receipt or tracking record, the file-stamped affidavit), and each file lands in the job
+// history.
 import type { TxNoticeLogDto } from "@shared/api/types";
 import { formatCents } from "@shared/money";
 import { txMonthName } from "@shared/tx-notices";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
+import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -114,6 +117,8 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
     mutationFn: (id: string) => api(`${base}/notices/tx/sends/${id}`, { method: "DELETE" }),
     onSuccess: refresh,
   });
+  // The one record whose files are open (the panel loads its list when shown).
+  const [filesFor, setFilesFor] = useState<string | null>(null);
 
   return (
     <div className="grid gap-3 border-t pt-3">
@@ -350,16 +355,45 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
                 {label(s.method, log.methods)}
                 {s.tracking ? `, ${s.tracking}` : ""}. {s.timing}
               </p>
-              <button
-                type="button"
-                className="link text-red-700"
-                disabled={remove.isPending}
-                onClick={() => {
-                  if (window.confirm("Delete this record of a notice sent?")) remove.mutate(s.id);
-                }}
-              >
-                Delete
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  className="link"
+                  aria-expanded={filesFor === s.id}
+                  onClick={() => setFilesFor(filesFor === s.id ? null : s.id)}
+                >
+                  {s.fileCount > 0
+                    ? `Receipts and proof (${s.fileCount})`
+                    : "Attach receipt or proof"}
+                </button>
+                <button
+                  type="button"
+                  className="link text-red-700"
+                  disabled={remove.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        s.fileCount > 0
+                          ? `Delete this record of a notice sent and its ${s.fileCount} file${s.fileCount === 1 ? "" : "s"}?`
+                          : "Delete this record of a notice sent?",
+                      )
+                    )
+                      remove.mutate(s.id);
+                  }}
+                >
+                  Delete
+                </button>
+              </div>
+              {filesFor === s.id && (
+                <div className="mt-2 rounded bg-slate-50 p-2">
+                  <AttachmentsPanel
+                    base={`${base}/notices/tx/sends/${encodeURIComponent(s.id)}`}
+                    holder="txNotice"
+                    embedded
+                    onChanged={refresh}
+                  />
+                </div>
+              )}
             </li>
           ))}
         </ul>

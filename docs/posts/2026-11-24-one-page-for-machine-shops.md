@@ -1447,3 +1447,45 @@ part, revision, material and outside processes taken from the estimate, so
 nobody types them twice. The template is for shops that aren't using it yet.
 Both run in the browser. The template keeps nothing, and it inspects nothing:
 the certificate is the shop's own statement, signed by a person in the shop.
+
+## Update, 29 November 2026: quoting waterjet work
+
+Waterjet jobs get quoted by the inch more often than any other process, and a
+price per inch is only right for the plate, thickness, edge and hole count it
+came from. The [waterjet quoting guide](https://marisstella.app/jobshop/how-to-quote-waterjet-cutting)
+works one made-up job through: a 1 inch aluminium flange plate with a bore and
+six bolt holes. Each profile is timed at the speed its edge needs, the pierces
+are added, and the garnet and wear parts are charged per minute the jet is on.
+The part's share of the plate includes the skeleton, and the bore is reamed on
+a mill because the jet won't hold it to size. The example is quoted at 1, 10
+and 50 plates.
+
+The numbers are invented and labelled that way. A test in Job Shop Quote's code
+prices the same inputs with the app's costing engine and checks every figure to
+the cent. It runs the job a second time with the outside cut at the slow speed
+too, which shows what over-specifying an edge costs. The page also says where
+the app stops: from a DXF it suggests one cut operation at a single speed, with
+no lead-ins, so a part that needs two edge qualities has its time split by hand.
+
+## Update, 29 November 2026: zones on a scanned drawing
+
+AS9102 Form 3 asks where each characteristic is on the drawing, usually as a
+zone such as C4, read off the letters and numbers round the border. Job Shop
+Quote already filled the zone in on drawings that have a text layer, and it
+could read a scanned drawing's dimensions by OCR in the browser. It couldn't
+read a scan's zone border, so on a scan the inspector typed every zone by hand.
+The OCR read of the whole sheet skips the border labels: each one is a single
+character sitting between two frame lines, and on our test scan it read none of
+the 24.
+
+Now each label is found as a character-sized mark near the sheet's edge. Each
+one is cut out on its own, without the frame lines next to it, and read
+separately. On a noisy 200 dpi test scan all 24 labels came back right. The
+zones then follow the same rules as on a drawing with text: the labels must
+run in order and be evenly spaced. If one is misread on the top edge, it is
+taken from the bottom edge. A point beyond the labels that were read is left
+blank, and the screen doesn't guess it from the nearest label. On that scan,
+the rows drafted by OCR got D7, C4 and B3, the same zones the original PDF's
+text gives. The whole read still runs in the browser, and the drawing isn't
+sent anywhere. The [first article page](https://marisstella.app/jobshop/first-article-inspection-software)
+says what the screen does and where it stops.

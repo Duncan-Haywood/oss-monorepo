@@ -166,6 +166,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-waterjet-cutting",
+      label: "How to quote waterjet cutting",
+      title: `How to quote waterjet cutting · ${SITE_NAME}`,
+      description:
+        "Quote waterjet cutting: path and pierces, cut speed by edge quality, abrasive and wear parts per minute, plate share, secondary ops and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-cnc-turning",
       label: "How to quote CNC turning and lathe parts",
       title: `How to quote CNC turning and lathe parts · ${SITE_NAME}`,

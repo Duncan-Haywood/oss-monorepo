@@ -2,7 +2,8 @@
 // job's state is TX: whether the job is a residential construction project (saved with the job; it
 // turns on the per-month reminder), the months the job's pay apps leave unpaid with each month's
 // notice date (src/shared/tx-notices.ts), and each notice recorded per recipient with how it went
-// (§ 53.003(b)) and the mail or tracking number. Crew plan and up, like the notice. Not legal advice.
+// (§ 53.003(b)) and the mail or tracking number, with its receipts and proof of receipt kept as files
+// (./tx-notice-files.ts). Crew plan and up, like the notice. Not legal advice.
 import {
   TX_DELIVERY_METHOD_LABELS,
   TX_DELIVERY_METHODS,
@@ -24,6 +25,7 @@ import { projects, txNoticeSends } from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
 import { assertLienWaivers } from "../billing";
 import { loadBundle, paymentsOf } from "./bundle";
+import { purgeTxNoticeFiles, txNoticeFileCounts } from "./tx-notice-files";
 
 type SendRow = typeof txNoticeSends.$inferSelect;
 type ProjectKind = "commercial" | "residential";
@@ -65,6 +67,7 @@ export function txSendDto(
   r: SendRow,
   kind: ProjectKind | null,
   affidavitFiledOn: string | null = null,
+  fileCount = 0,
 ): TxNoticeSendDto {
   const t = timing(r, kind === "residential", affidavitFiledOn);
   return {
@@ -80,6 +83,7 @@ export function txSendDto(
     dueOn: t.due?.due ?? null,
     onTime: t.onTime,
     timing: t.text,
+    fileCount,
   };
 }
 
@@ -139,7 +143,7 @@ export async function txNoticeLog(
   projectId: string,
   recipientPrefill: TxNoticeLogDto["recipientPrefill"],
 ): Promise<TxNoticeLogDto> {
-  const [p, rows] = await Promise.all([
+  const [p, rows, counts] = await Promise.all([
     loadProject(ctx, orgId, projectId),
     ctx.db
       .select()
@@ -147,6 +151,7 @@ export async function txNoticeLog(
       .where(and(eq(txNoticeSends.orgId, orgId), eq(txNoticeSends.projectId, projectId)))
       .orderBy(asc(txNoticeSends.sentOn), asc(txNoticeSends.createdAt))
       .all(),
+    txNoticeFileCounts(ctx, orgId, projectId),
   ]);
   const kind = p.txProjectKind ?? null;
   const { balances, retainageHeldCents } = await appBalances(ctx, orgId, projectId);
@@ -189,7 +194,7 @@ export async function txNoticeLog(
   };
   return {
     projectKind: kind,
-    sends: rows.map((r) => txSendDto(r, kind, p.txAffidavitFiledOn)),
+    sends: rows.map((r) => txSendDto(r, kind, p.txAffidavitFiledOn, counts.get(r.id) ?? 0)),
     unpaidMonths,
     methods: TX_DELIVERY_METHODS.map((id) => ({ id, label: TX_DELIVERY_METHOD_LABELS[id] })),
     recipients: TX_NOTICE_RECIPIENTS.map((id) => ({ id, label: TX_NOTICE_RECIPIENT_LABELS[id] })),
@@ -326,6 +331,8 @@ export async function deleteTxNoticeSend(
     )
     .get();
   if (!r) throw notFound("Notice");
+  // The objects first: the rows cascade with the record, the objects would not.
+  await purgeTxNoticeFiles(ctx, orgId, sendId);
   await ctx.db
     .delete(txNoticeSends)
     .where(and(eq(txNoticeSends.id, sendId), eq(txNoticeSends.orgId, orgId)));
