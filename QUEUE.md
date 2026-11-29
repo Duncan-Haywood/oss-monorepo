@@ -7,9 +7,7 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `d034e74ce159` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat d034e74ce159 origin/main -- <path>` before fixing (each alert file says how).
-
-- [high] #1546 `js/incomplete-url-substring-sanitization` in `platform/counter/pull-cloudflare.test.mjs:125`: alerts/1546.md
+Empty: no open alerts awaiting a fix.
 
 ## Triaged, awaiting dismissal
 
