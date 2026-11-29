@@ -28,10 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "First page assembly duplicated <body> and dropped <style> (sliced the German page from the wrong line); caught by line check and rebuilt.",
-    "Three suite failures on first full run (two French page tests still expecting create.html?profile=france, a 168-char meta description, hand-edited llms Answers instead of the generator); all fixed."
+    "Three suite failures on first full run (two French page tests still expecting create.html?profile=france, a 168-char meta description, hand-edited llms Answers instead of the generator); all fixed.",
+    "Duplicate work: a parallel session (PR #20269, slug creer-facture-electronique) built the same French creator page, found the same CII BT-26 bug and merged while my PR #20270 waited on CI. slug_dupe.py ran clean twice (at selection and before the PR) because the other run's slug differed and its PR was opened after my check."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -46,15 +47,25 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets 'Start here' advice (front-door page for least-worked bet) was the useful pointer; every bet's Next list is gated on demand."
+    },
+    {
+      "file": "platform/ci/slug_dupe.py",
+      "issue": "Only matches slugs and keywords in titles; two runs picked bet #3's French creator within minutes under different slugs (creer-facture-factur-x vs creer-facture-electronique). The --bets 'Start here' hint sends parallel runs to the same least-worked bet. Suggest roadmap_claim --slug claims for front-door pages too, or a check by the files a run touches."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'Duplicate PRs': instead of closing #20270, merged main into it, dropped my duplicate page, bench and tests, and kept only what #20269 lacks.",
+      "did": "#20270 now ships the France-profile warning (in French) for a credit note that cites an invoice without its date, the paid copy's BT-26 regression test, and the front page's link to the French creator.",
+      "result": "A small, non-overlapping follow-up instead of two competing French pages, which would split search traffic."
+    }
+  ],
   "writeups": [
-    "docs/posts/2026-11-01-french-einvoice-checker-adds-operation-category.md (extended: six French invoices and the BR-FR-CO-05 credit-note bug)",
-    "ventures/einvoice-preflight/README.md (Factur-X creator section)"
+    "ventures/einvoice-preflight/README.md (follow-up note on the French creator section)"
   ],
   "goal": null,
-  "notes": "Security queue empty (all claimed). Ideas inbox empty. Routed ventures/1; bet #1-#6 Next items all wait on demand, so took bet #3's French front door per roadmap_claim --bets. Bench found a real creator bug (CII dropped BT-26) fixed in free and paid copies. Local: run_venture_tests einvoice-preflight einvoice-pro exit 0; new test 12/12; pro generate.test 19/19; Playwright 390px all six examples created with no findings.",
+  "notes": "Security queue empty (all claimed). Ideas inbox empty. Routed ventures/1; bet #1-#6 Next items all wait on demand, so took bet #3's French front door per roadmap_claim --bets. Bench found a real creator bug (CII dropped BT-26) fixed in free and paid copies. Local: run_venture_tests einvoice-preflight einvoice-pro exit 0; new test 12/12; pro generate.test 19/19; Playwright 390px all six examples created with no findings. Final PR scope after the collision: France warning + FR message + test (creer-facture-electronique.test.mjs 13/13), pro generate.test 19/19, index link; run_venture_tests einvoice-preflight einvoice-pro exit 0.",
   "corrections": [],
   "redteam": null,
   "usage": {

@@ -100,10 +100,8 @@ test("its buttons open the creator and the checker with the France profile; the 
   assert.match(html, /href="creer-facture-electronique\.html"/); // the French creator, since 2026-11-29
   assert.match(read("creer-facture-electronique.html"), /<option value="france">/);
   assert.match(html, /href="\.\/\?profil=france#drop"/);
-  for (const page of ["create.html", "creer-facture-factur-x.html"]) {
-    const create = read(page);
-    for (const id of ["vat_on_debits", "da_street", "da_city", "da_postal_code", "da_country", "da_name"]) assert.match(create, new RegExp(`id="${id}"`), `${page} ${id}`);
-  }
+  const create = read("create.html");
+  for (const id of ["vat_on_debits", "da_street", "da_city", "da_postal_code", "da_country", "da_name"]) assert.match(create, new RegExp(`id="${id}"`), id);
   assert.match(read("create-form.mjs"), /d\.delivery_address = da/);
 });
 

@@ -132,3 +132,17 @@ test("the FAQ in the JSON-LD is the FAQ on the page", () => {
   const visible = [...faq.matchAll(/<h3>([^<]+)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map((m) => [m[1], m[2].replace(/<[^>]+>/g, "")]);
   assert.deepEqual(ld.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), visible);
 });
+
+// A credit note that cites the invoice but not its date fails BR-FR-CO-05 (fatal) on a platform; the
+// France profile warns before writing it, in French on this page (added 2026-11-29, PR #20270).
+test("the France profile warns, in French, on a credit note that cites an invoice without its date", () => {
+  const undated = generateInvoice({ ...draftFor("avoir"), original_invoice_date: "" }, { format: "cii", profile: "france" });
+  assert.ok(undated.ok);
+  const w = undated.warnings.find((x) => x.path === "original_invoice_date");
+  assert.ok(w, JSON.stringify(undated.warnings));
+  assert.match(w.message, /BR-FR-CO-05/);
+  assert.match(messageFr(w.message), /^Sur un avoir, la date de la facture corrigée/);
+  // Dated, or under plain EN 16931, no such warning.
+  assert.ok(!generateInvoice(draftFor("avoir"), { format: "cii", profile: "france" }).warnings.some((x) => x.path === "original_invoice_date"));
+  assert.ok(!generateInvoice({ ...draftFor("avoir"), original_invoice_date: "" }, { format: "cii", profile: "en16931" }).warnings.some((x) => x.path === "original_invoice_date"));
+});

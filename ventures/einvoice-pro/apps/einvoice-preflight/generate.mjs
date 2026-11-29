@@ -730,10 +730,6 @@ export function toCii(doc) {
   o.push(`<rsm:CrossIndustryInvoice`);
   o.push(`    xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"`);
   o.push(`    xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"`);
-  // qdt only when BT-26 is written (the preceding invoice's date, qdt:DateTimeString), so files
-  // without it stay byte-for-byte as before.
-  const precedingDate = doc.original_invoice && doc.original_invoice_date;
-  if (precedingDate) o.push(`    xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100"`);
   o.push(`    xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">`);
   o.push(`  <rsm:ExchangedDocumentContext>`);
   if (prof.profileId) o.push(`    <ram:BusinessProcessSpecifiedDocumentContextParameter><ram:ID>${esc(prof.profileId)}</ram:ID></ram:BusinessProcessSpecifiedDocumentContextParameter>`);

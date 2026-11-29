@@ -520,7 +520,7 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
         if (!notes.some((n) => n.subject === code)) err("notes", `France requires a note with subject code ${code} (BR-FR-05), e.g. { "subject": "${code}", "text": "${example}" }.`);
       }
     }
-    // BR-FR-CO-05: a credit note names the preceding invoice with its date (BT-25 and BT-26).
+    // BR-FR-CO-05 (fatal): a credit note names the corrected invoice with its date (BT-25 and BT-26).
     if (kind === "credit_note" && text(d.original_invoice) && !originalDate) {
       warn("original_invoice_date", "France requires the corrected invoice's date (BT-26) next to its number on a credit note (BR-FR-CO-05).");
     }
@@ -807,10 +807,6 @@ export function toCii(doc) {
   o.push(`<rsm:CrossIndustryInvoice`);
   o.push(`    xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"`);
   o.push(`    xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"`);
-  // qdt only when BT-26 is written (the preceding invoice's date, qdt:DateTimeString), so files
-  // without it stay byte-for-byte as before.
-  const precedingDate = doc.original_invoice && doc.original_invoice_date;
-  if (precedingDate) o.push(`    xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100"`);
   o.push(`    xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">`);
   o.push(`  <rsm:ExchangedDocumentContext>`);
   const processId = doc.profile === "france" ? doc.process : prof.profileId;

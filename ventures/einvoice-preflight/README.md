@@ -35,19 +35,6 @@ one page, and a test (skipped where poppler is absent) repairs the credit note
 with defects, checks `pdfinfo` reads one page with no syntax error and that
 `pdfdetach` returns exactly the corrected XML. veraPDF and Acrobat are still unrun.
 
-**Factur-X creator, in French (2026-11-29, `creer-facture-factur-x.html`).** The same shared form
-(`create-form.mjs`) with French labels, French messages (`create-messages-fr.mjs`; a test fails when a
-message the France or EN 16931 profile can produce has none) and six French example invoices
-(`create-examples-fr.mjs`: services at 20 %, goods and services at 20 % and 5,5 % delivered elsewhere, a
-micro-entrepreneur under the franchise en base, construction subcontracting with autoliquidation (art. 283-2
-nonies du CGI), an intra-community supply to Belgium, a credit note). The France profile is the default and
-Factur-X the default format. `creer-facture-factur-x-bench.mjs` writes each example as CII, UBL and Factur-X
-and checks it with the official EN 16931 and BR-FR Schematron: all 18 pass. Its first run found a creator
-bug: the CII writer dropped the preceding invoice's date (BT-26) that the UBL writer kept, so every credit
-note in CII or Factur-X failed BR-FR-CO-05 (fatal) and the built-in checks missed it. CII now writes it
-(`qdt:DateTimeString`, XSD-checked; same fix in the paid copy), and the France profile warns on a credit
-note that cites an invoice without its date.
-
 **XRechnung creator, in German (2026-11-29, `xrechnung-erstellen.html`).** The creator's form with German
 labels, German messages (`create-messages-de.mjs`, a test fails when a message the form can produce has none)
 and six German example invoices (`create-examples-de.mjs`: 19 % and 7 %, a public body with a Leitweg-ID,
@@ -71,6 +58,10 @@ and FNFE-MPE's BR-FR rules: all 18 pass. Its first run found a creator bug: a CI
 original invoice (BT-25) but dropped its date (BT-26), which BR-FR-CO-05 (fatal) rejects; the UBL writer kept
 it. The CII writer now writes `FormattedIssueDateTime` (same fix in the paid copy), so German credit notes carry
 the date too. The French guides' "Créer ma facture" buttons now open this page instead of the English form.
+A parallel session found the same bug the same day (PR #20270, closed into this one). It added a France-profile
+warning, shown in French, when a credit note cites an invoice without its date (the file is still written, but
+a platform would refuse it on BR-FR-CO-05), the paid copy's regression test for BT-26, and the front page's link
+to this page.
 
 **XRechnung viewer, in German (2026-11-28, `xrechnung-anzeigen.html`).** A received XRechnung
 (UBL or CII) or the XML inside a ZUGFeRD / Factur-X PDF shown as a readable invoice: document type,
