@@ -21,9 +21,14 @@ import {
   type FaiSheetDto,
   MAX_ADDED_ROWS,
   MAX_FIELD_LENGTH,
+  MAX_PARTS,
   MAX_REQUIREMENT_LENGTH,
   MAX_RESULT_LENGTH,
+  partCount,
+  partLabel,
+  partResult,
   summarise,
+  summariseParts,
 } from "@shared/fai-results";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
@@ -53,6 +58,8 @@ export function FirstArticlePage() {
   const sheet = useQuery({ queryKey: key, queryFn: () => api<FaiSheetDto>(path) });
   const [entries, setEntries] = useState<Record<string, FaiEntry>>({});
   const [added, setAdded] = useState<FaiAddedRow[]>([]);
+  // Serial numbers of the parts inspected on this sheet; two or more give each its own results.
+  const [parts, setParts] = useState<string[]>([]);
   const [dirty, setDirty] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
   // The row whose balloon is being placed on the drawing.
@@ -62,6 +69,7 @@ export function FirstArticlePage() {
     if (!sheet.data) return;
     setEntries(Object.fromEntries(sheet.data.rows.map((r) => [r.no, r.entry])));
     setAdded(sheet.data.added);
+    setParts(sheet.data.parts ?? []);
     setDirty(false);
   }, [sheet.data]);
 
@@ -69,20 +77,53 @@ export function FirstArticlePage() {
     () => (sheet.data?.rows ?? []).filter((r) => r.kind !== "added"),
     [sheet.data],
   );
-  const rows = useMemo(() => buildRows(draft, added, entries), [draft, added, entries]);
+  const rows = useMemo(
+    () => buildRows(draft, added, entries, parts),
+    [draft, added, entries, parts],
+  );
   const summary = summarise(rows);
+  const perPart = summariseParts(rows, parts);
+  const nParts = partCount(parts);
 
   const save = useMutation({
     mutationFn: () =>
       api<FaiSheetDto>(path, {
         method: "PUT",
-        body: { entries, added } as Record<string, unknown>,
+        body: { entries, added, parts } as Record<string, unknown>,
       }),
     onSuccess: (d) => queryClient.setQueryData(key, d),
   });
 
   const setEntry = (no: string, patch: Partial<FaiEntry>) => {
     setEntries((e) => ({ ...e, [no]: { ...e[no], ...patch } }));
+    setDirty(true);
+  };
+  const setSerial = (i: number, v: string) => {
+    setParts((p) => {
+      const next = p.length ? [...p] : [""];
+      next[i] = v;
+      return next;
+    });
+    setDirty(true);
+  };
+  const addPart = () => {
+    setParts((p) => [...(p.length ? p : [""]), ""].slice(0, MAX_PARTS));
+    setDirty(true);
+  };
+  // A part taken off the sheet takes its results with it; the parts after it move up one place.
+  const removePart = (i: number) => {
+    const n = partCount(parts);
+    setEntries((e) => {
+      const next: Record<string, FaiEntry> = {};
+      for (const [no, en] of Object.entries(e)) {
+        const all = Array.from({ length: n }, (_, k) => partResult(en, k));
+        all.splice(i, 1);
+        const [first, ...more] = all;
+        next[no] = { ...en, result: first ?? "", more: more.length > 0 ? more : undefined };
+      }
+      return next;
+    });
+    setParts((p) => p.filter((_, k) => k !== i));
     setDirty(true);
   };
   const removeAdded = (index: number) => {
@@ -200,6 +241,57 @@ export function FirstArticlePage() {
           )}
           {summary.complete && <span className="text-green-800">Every row judged.</span>}
         </p>
+        {perPart.length > 0 && (
+          <ul
+            className="mt-1 flex flex-wrap gap-x-4 text-xs text-stone-700"
+            data-testid="fai-parts-summary"
+          >
+            {perPart.map((p) => (
+              <li key={p.label}>
+                {p.label}: {p.accepted} accepted, {p.rejected} rejected, {p.open} open
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-3 flex flex-wrap items-end gap-2 text-sm" data-testid="fai-parts">
+          <span className="text-stone-600">
+            {nParts > 1 ? `${nParts} parts on this sheet:` : "Serial number:"}
+          </span>
+          {(parts.length ? parts : [""]).map((p, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a part is its place on the sheet
+            <span key={`part-${i + 1}`} className="flex items-center gap-1">
+              <Input
+                aria-label={`Serial number of part ${i + 1}`}
+                className="w-28"
+                value={p}
+                placeholder={nParts > 1 ? `part ${i + 1}` : "optional"}
+                maxLength={MAX_FIELD_LENGTH}
+                disabled={!editable}
+                onChange={(ev) => setSerial(i, ev.target.value)}
+              />
+              {editable && nParts > 1 && (
+                <button
+                  type="button"
+                  className="text-xs text-red-700 underline"
+                  onClick={() => removePart(i)}
+                  data-testid={`fai-remove-part-${i + 1}`}
+                >
+                  remove
+                </button>
+              )}
+            </span>
+          ))}
+          {editable && nParts < MAX_PARTS && (
+            <Button variant="secondary" onClick={addPart} data-testid="fai-add-part">
+              Add a part
+            </Button>
+          )}
+          <span className="basis-full text-xs text-stone-500">
+            When the PO asks for more than one piece measured (the first three off, one per cavity
+            or fixture), add a part for each: every row gets a result per part, a row rejects if any
+            part does, and the CSV has a Results column per serial number.
+          </span>
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {editable && (
             <Button onClick={() => save.mutate()} disabled={save.isPending || !dirty}>
@@ -233,7 +325,7 @@ export function FirstArticlePage() {
                 <th className="p-1">Requirement</th>
                 <th className="p-1">Limits</th>
                 <th className="p-1">Zone</th>
-                <th className="p-1">Result</th>
+                <th className="p-1">{nParts > 1 ? "Results" : "Result"}</th>
                 <th className="p-1">Tooling</th>
                 <th className="p-1">NCR</th>
                 <th className="p-1">Verdict</th>
@@ -245,6 +337,7 @@ export function FirstArticlePage() {
                   key={r.no}
                   r={r}
                   zone={s.zones?.[r.no]}
+                  parts={parts}
                   onDrawing={
                     dirty
                       ? undefined
@@ -538,6 +631,7 @@ function Form2Cells({
 function Row({
   r,
   zone,
+  parts,
   onDrawing,
   editable,
   onPlace,
@@ -546,6 +640,8 @@ function Row({
 }: {
   r: FaiRowDto;
   zone?: string;
+  /** The sheet's serial numbers: two or more give the row a result box per part. */
+  parts: string[];
   /**
    * As last saved: the row's balloon is beside its text ("text"), in the zone typed for it
    * ("zone"), or not drawn ("missing", an added row whose text was not found and no zone typed).
@@ -633,7 +729,43 @@ function Row({
       </td>
       <td className="p-1 whitespace-nowrap">{limits}</td>
       <td className="p-1">{text("location", MAX_FIELD_LENGTH, "w-16")}</td>
-      <td className="p-1">{text("result", MAX_RESULT_LENGTH, "w-32")}</td>
+      <td className="p-1">
+        {partCount(parts) > 1 ? (
+          <div className="flex flex-col gap-1">
+            {Array.from({ length: partCount(parts) }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a part is its place on the sheet
+              <div key={`r-${i + 1}`} className="flex items-center gap-1 text-xs">
+                <span className="w-16 truncate text-stone-500" title={partLabel(parts, i)}>
+                  {partLabel(parts, i)}
+                </span>
+                <Input
+                  aria-label={`result for ${r.no}, ${partLabel(parts, i)}`}
+                  className="w-28"
+                  value={partResult(e, i)}
+                  maxLength={MAX_RESULT_LENGTH}
+                  disabled={!editable || na}
+                  onChange={(ev) => {
+                    if (i === 0) return onChange({ result: ev.target.value });
+                    const more = Array.from(
+                      { length: partCount(parts) - 1 },
+                      (_, k) => e.more?.[k] ?? "",
+                    );
+                    more[i - 1] = ev.target.value;
+                    onChange({ more });
+                  }}
+                />
+                {r.perPart?.[i] && r.perPart[i] !== "accept" && r.perPart[i] !== "n/a" && (
+                  <span className={r.perPart[i] === "reject" ? "text-red-700" : "text-amber-700"}>
+                    {r.perPart[i]}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          text("result", MAX_RESULT_LENGTH, "w-32")
+        )}
+      </td>
       <td className="p-1">{text("tooling", MAX_FIELD_LENGTH, "w-24")}</td>
       <td className="p-1">{text("ncr", MAX_FIELD_LENGTH, "w-20")}</td>
       <td className="p-1">

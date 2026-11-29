@@ -1298,8 +1298,12 @@ checks the pair. No customers yet.
     2026-11-28; Form 2's entries saved per row and the quote's outside services on it, done
     2026-11-28; the vendor and its approval code saved on the rate card's outside-service step and
     filled into the row, done 2026-11-28; next for the forms: vendor and code columns in the
-    rate-card spreadsheet, if shops keep vendors there): results for more than one
-    part per sheet, if shops use the screen. Zones, next: a border
+    rate-card spreadsheet, if shops keep vendors there); results for more than one
+    part per sheet done 2026-11-29 (fai-multi-part-results: up to 10 serial numbers per sheet, a
+    result per part per row, each part judged alone and the row rejecting by part name, per-part
+    counts, a Results column per serial number in the CSV, the serial numbers on Form 1; next, if
+    shops ask: a nonconformance number per part rather than per row, and the ballooned PDF's
+    title naming the parts). Zones, next: a border
     whose labels are drawn as lines (OCR or glyph shapes) (a clicked row's zone is read at the click
     since 2026-11-28, fai-click-balloons). Balloons, next:
     a leader line from a text-placed balloon to a feature far from its callout (clicked balloons

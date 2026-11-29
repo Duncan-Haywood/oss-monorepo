@@ -414,13 +414,14 @@ export const MODULES: readonly ModuleData[] = [
       "The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none",
       "An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand",
       "Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row",
+      "Several parts on one sheet when the PO asks for more than one piece measured (the first three off, one per cavity or fixture): list up to 10 serial numbers, enter a result per part on each row, and each part is judged on its own; a row rejects if any part does and names the part, the screen counts each part's accepted, rejected and open rows, the CSV has a Results column per serial number, and the serial numbers fill Form 1",
       "Forms 1 and 2 drafted beside it: Form 1 from the RFQ's part, the shop name, the won quote's PO and the title block; Form 2 from each material, special process and functional test the drawing calls up, plus the part's outside-service steps from the quote (a step the drawing does not call up is added with a flag to check), with the supplier code, approval and certificate number entered and saved per row and carried into the CSV; an outside service's vendor and the customer's approval code for it are saved once on the rate card and fill the special process row on every first article",
     ],
     limits: [
       "It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts",
       "A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout, unsure reads marked. Each sheet is read upright and turned each way, so text running up or down the sheet is read too; OCR misses dimensions drawn without text, which you add and click yourself. Encrypted PDFs are refused",
       "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature",
-      "Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet",
+      "Forms 1 and 2 are drafts too: your supplier code and the signatures are yours to fill, the serial number is filled only from the parts you list on the inspection screen, and an outside-service step whose name is no known special process is listed for you rather than placed",
     ],
     guides: [
       {

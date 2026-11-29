@@ -29,6 +29,7 @@
 // read instead as the general tolerance and shown in the header, and bare numbers (scale, dates,
 // sheet numbers and drawing numbers are bare numbers too).
 
+import { partCount, partLabel, partResult, summariseParts } from "./fai-parts";
 import type { FaiRowDto, FaiSummary } from "./fai-results";
 
 export type CharacteristicKind = "dimension" | "gdt" | "thread" | "surface" | "note" | "material";
@@ -477,8 +478,10 @@ export function form3Csv(
   rows?: FaiRowDto[],
   summary?: FaiSummary,
   zones: Record<string, string> = {},
+  parts: readonly string[] = [],
 ): string {
   const out: string[] = [];
+  const n = partCount(parts);
   const row = (cells: (string | number | null)[]) => out.push(cells.map(cell).join(","));
   row([
     rows
@@ -498,6 +501,9 @@ export function form3Csv(
         : "Add the drawing zone, any key characteristic designator, the results and the tooling."
     }`,
   ]);
+  if (rows && n > 1) {
+    row(["Parts", Array.from({ length: n }, (_, i) => partLabel(parts, i)).join("; ")]);
+  }
   if (summary) {
     row([
       "Results",
@@ -508,6 +514,14 @@ export function form3Csv(
           : "") +
         ". Verdicts are arithmetic on the limits listed here; the inspector signs the report.",
     ]);
+  }
+  if (rows && n > 1) {
+    for (const p of summariseParts(rows, parts)) {
+      row([
+        `Results, ${p.label}`,
+        `${p.accepted} accepted, ${p.rejected} rejected, ${p.open} open`,
+      ]);
+    }
   }
   if (draft.truncated)
     row(["Truncated", `Only the first ${MAX_CHARACTERISTICS} characteristics are listed.`]);
@@ -533,7 +547,17 @@ export function form3Csv(
     }
     return `${out.join("\r\n")}\r\n`;
   }
-  row([...FORM3_COLUMNS, ...FORM3_RESULT_COLUMNS]);
+  // With several parts, the Results column becomes one column per part, named by its serial number.
+  const resultsAt = FORM3_COLUMNS.indexOf("Results");
+  const head: string[] = [...FORM3_COLUMNS];
+  if (n > 1) {
+    head.splice(
+      resultsAt,
+      1,
+      ...Array.from({ length: n }, (_, i) => `Results (${partLabel(parts, i)})`),
+    );
+  }
+  row([...head, ...FORM3_RESULT_COLUMNS]);
   for (const r of rows) {
     const e = r.entry;
     row([
@@ -541,7 +565,7 @@ export function form3Csv(
       e.location ?? zones[r.no] ?? "",
       e.designator ?? "",
       r.requirement,
-      e.notApplicable ? "N/A" : (e.result ?? ""),
+      ...Array.from({ length: n }, (_, i) => (e.notApplicable ? "N/A" : partResult(e, i))),
       e.tooling ?? "",
       e.ncr ?? "",
       r.kind === "added" ? "Added by inspector" : KIND_LABEL[r.kind],
