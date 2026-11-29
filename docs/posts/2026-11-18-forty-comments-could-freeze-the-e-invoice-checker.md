@@ -4,6 +4,7 @@ seo_title: "A ReDoS in an XML sniffing regex, caught by our own sweep a day late
 date: 2026-11-18
 tags: [security, redos, regex, einvoice-preflight, regex-redos-check, performance]
 description: "A one-line regex that spotted France's e-reporting files backtracked 2^n ways on n XML comments. How we found it, the fix, and why CI missed it."
+folded_into: writing/how-we-test-an-e-invoice-validator/
 ---
 
 [einvoice-preflight](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/einvoice-preflight)

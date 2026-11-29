@@ -3,6 +3,7 @@ title: "Naming the fields on a free e-invoice builder"
 date: 2026-10-28
 description: "An accessibility sweep of ten flagship products found twelve unnamed form fields and one mislabelled button; here is what was wrong and what changed."
 tags: [accessibility, einvoice-preflight, site]
+folded_into: writing/how-we-test-an-e-invoice-validator/
 ---
 
 A screen reader reads a form field by its name. Twelve fields in the line-item table of the

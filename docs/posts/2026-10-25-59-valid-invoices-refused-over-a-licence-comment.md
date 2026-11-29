@@ -3,6 +3,7 @@ title: "59 valid e-invoices were refused because of a licence comment"
 date: 2026-10-25
 description: "Running einvoice-preflight over the ZUGFeRD corpus PDFs found it could open 40 of 126 valid files. The cause was a 4 KB sniff window."
 tags: [einvoice, zugferd, testing]
+folded_into: writing/how-we-test-an-e-invoice-validator/
 ---
 
 einvoice-preflight unwraps Factur-X and ZUGFeRD PDFs to the XML inside and

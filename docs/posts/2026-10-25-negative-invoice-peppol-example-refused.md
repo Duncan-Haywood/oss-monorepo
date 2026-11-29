@@ -4,6 +4,7 @@ seo_title: "The official Peppol negative-invoice example failed our checker"
 date: 2026-10-25
 description: "einvoice-preflight on Peppol BIS 3.0 and ZUGFeRD community sample invoices found five false positives, from negative invoices to a purchase-order placeholder."
 tags: [e-invoicing, peppol, testing]
+folded_into: writing/how-we-test-an-e-invoice-validator/
 ---
 
 `einvoice-preflight` checks UBL, CII and Factur-X invoices before you send

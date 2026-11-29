@@ -4,6 +4,7 @@ seo_title: "Why our Mexico RFC check took 5.7 s on a slow phone"
 date: 2026-11-22
 tags: [performance, web, e-invoicing, einvoice-preflight]
 description: "Our Mexico and Brazil e-invoice explainer pages held a 1 kB tax-ID check behind 340 kB of invoice rules. Loading the rules on demand cut 5.7 s to 0.6 s."
+folded_into: writing/how-we-test-an-e-invoice-validator/
 ---
 
 The [Mexico CFDI explainer](../../ventures/einvoice-preflight/mexico-cfdi-e-invoice-mandate.html)
