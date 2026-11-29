@@ -3032,6 +3032,17 @@ nothing to copy. No customers yet. Paid plans are dark
   exceptions in the notes. Without a recording the dates still count from acceptance, never late. Both
   the job page and the cash page and weekly email pass the date (`stateBondClaim`'s
   `completionRecordedOn`; other states ignore it). Tests in `src/shared/state-bond.test.ts`.
+- Public jobs, part 2, California with no notice of completion recorded (2026-11-29, every plan,
+  ca-no-notice-recorded): a California public job takes a "None was recorded" mark beside the
+  recording date (`noNoticeOfCompletion`, migration 0105). Once the 15 days after completion in which
+  the public body may record one have passed (§ 9204(a), counted against today, so the earlier dates
+  stand through the fifteenth day), the stop payment notice counts 90 days from completion
+  (§ 9356(b)), the late notice to the surety 75 days (§ 9560(b)), and the § 9502(b) and § 9558 suits
+  from the end of that 90-day period; a note says why and points to § 9200's 60-day cessation. A
+  recording date entered wins over the mark. The job page and the cash page and weekly email pass it
+  (`stateBondClaim`'s `noNoticeRecorded` and `today`; other states ignore both). Read from the
+  excerpts already in `ventures/pay-app-guides/sources/state-bond-claims.txt`; tests in
+  `src/shared/state-bond.test.ts` and `test/unit/lien-deadline-panel.test.tsx`.
 - Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
   `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
   (every step's day count, start day, who gives it, recipient and citation; every note). One date was
@@ -3439,6 +3450,7 @@ nothing to copy. No customers yet. Paid plans are dark
   email 45 days ahead, done 2026-11-27; MA, MI, MN, NV and OR added 2026-11-27, part 2d);
   California's stop payment notice and bond claim done 2026-11-28 (the recorded notice of completion
   as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
-  dates when none is ever recorded, from a "no notice recorded" mark, if contractors ask);
+  dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
+  ca-no-notice-recorded);
   more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)

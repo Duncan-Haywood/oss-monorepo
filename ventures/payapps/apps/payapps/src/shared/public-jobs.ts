@@ -592,6 +592,11 @@ interface BondDays {
   acceptedOn: string | null;
   /** The day a notice of completion, acceptance or cessation was recorded (California, § 9356(a)). */
   recordedOn: string | null;
+  /**
+   * California: the contractor says none was recorded and the 15 days after completion in which one
+   * may be (§ 9204(a)) have passed, so the § 9356(b) and § 9560(b) periods (90 and 75 days) apply.
+   */
+  noneRecorded?: boolean;
   /** The day the lien statement was filed with the county clerk (Kentucky, KRS 376.230). */
   filedOn: string | null;
 }
@@ -714,7 +719,7 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
     url: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=9558",
     checkedOn: "2026-11-28",
     notes: [
-      "Until you enter the day a notice of completion, acceptance or cessation was recorded, every date here counts from acceptance as if the public body recorded one that same day, the earliest the deadlines can fall. It may be recorded up to 15 days after completion (\u00a7 9204); once it is, the stop payment notice is due 30 days after the recording (\u00a7 9356(a)) and the two suits and the late bond notice move with it, so enter the recording date and PayApps counts from it. If none is ever recorded, the stop payment notice runs to 90 days after completion (\u00a7 9356(b)) and the late bond notice to 75 days (\u00a7 9560(b)); PayApps keeps the earlier dates. Ask the public body, or the county recorder, whether and when one was recorded.",
+      "Until you enter the day a notice of completion, acceptance or cessation was recorded, every date here counts from acceptance as if the public body recorded one that same day, the earliest the deadlines can fall. It may be recorded up to 15 days after completion (\u00a7 9204); once it is, the stop payment notice is due 30 days after the recording (\u00a7 9356(a)) and the two suits and the late bond notice move with it, so enter the recording date and PayApps counts from it. If none is ever recorded, the stop payment notice runs to 90 days after completion (\u00a7 9356(b)) and the late bond notice to 75 days (\u00a7 9560(b)); PayApps keeps the earlier dates unless you mark that none was recorded, and even then only once the 15 days in which one may be recorded have passed. Ask the public body, or the county recorder, whether and when one was recorded.",
       "Completion is the earlier of acceptance and 60 days in a row with no labor on the whole project (§ 9200; the 60 days do not apply to State Contract Act contracts). If work stopped for 60 days before acceptance, the dates run from then.",
       "The stop payment notice is signed and verified, states the amount due for work through its date (§ 9352), and goes to the public body's disbursing officer, or for a state contract to the director of the department that awarded it (§ 9354). Pay the public body $10 with it and it must tell you the deadline to sue (§ 9362).",
       "A claimant who missed the preliminary notice can still claim on the bond with written notice to the surety and the bond principal within 15 days after a notice of completion is recorded, or 75 days after completion if none is (\u00a7 9560(b), (c)). For a claimant without a direct contract with the prime, subdivision (c) does not apply once every progress payment not disputed in good faith has been made to the sub you supplied, or that sub was terminated with those payments made (\u00a7 9560(d)): give the preliminary notice on time rather than count on it.",
@@ -1432,12 +1437,18 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
       // recording date entered, count from it; without, count from acceptance as if one were recorded
       // that day (§ 9204 lets it be recorded on completion), the earliest the period can end.
       const R = d.recordedOn;
+      // § 9356(b), § 9560(b): none recorded, and too late for one to be (§ 9204(a)).
+      const none = !R && !!A && d.noneRecorded === true;
       const base = R ?? A;
-      const spnEnds = base ? addDays(base, 30) : null;
+      const spnEnds = none && A ? addDays(A, 90) : base ? addDays(base, 30) : null;
       const RECORDED = "the day the notice of completion was recorded";
+      const COMPLETED =
+        "completion (the day the public body accepted the work), with no notice of completion recorded";
       const PERIOD = R
         ? "the end of the stop payment notice period (30 days after the recorded notice of completion)"
-        : "the end of the stop payment notice period (30 days after acceptance at the earliest)";
+        : none
+          ? "the end of the stop payment notice period (90 days after completion, none recorded)"
+          : "the end of the stop payment notice period (30 days after acceptance at the earliest)";
       return [
         step(
           {
@@ -1457,10 +1468,12 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
             citation: "Cal. Civ. Code § 9356",
             rule: R
               ? `within 30 days after ${RECORDED}`
-              : `within 30 days after a notice of completion is recorded, or 90 days after completion if none is; dated from ${ACCEPTED}, the earliest`,
+              : none
+                ? `within 90 days after ${COMPLETED} (§ 9356(b))`
+                : `within 30 days after a notice of completion is recorded, or 90 days after completion if none is; dated from ${ACCEPTED}, the earliest`,
           },
           base,
-          days(30),
+          days(none ? 90 : 30),
           ACCEPTED,
         ),
         step(
@@ -1470,10 +1483,12 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
             citation: "Cal. Civ. Code § 9560(b), (c)",
             rule: R
               ? `within 15 days after ${RECORDED}`
-              : `within 15 days after a notice of completion is recorded, or 75 days after completion if none is; dated from ${ACCEPTED}, the earliest`,
+              : none
+                ? `within 75 days after ${COMPLETED} (§ 9560(b))`
+                : `within 15 days after a notice of completion is recorded, or 75 days after completion if none is; dated from ${ACCEPTED}, the earliest`,
           },
           base,
-          days(15),
+          days(none ? 75 : 15),
           ACCEPTED,
         ),
         step(
@@ -2226,6 +2241,13 @@ export function stateBondClaim(
     acceptedOn: string | null;
     /** A recorded notice of completion, acceptance or cessation; only California counts from it. */
     completionRecordedOn?: string | null;
+    /**
+     * California: the contractor checked that no notice of completion was recorded. It changes the
+     * dates only once 15 days after acceptance have passed (§ 9204(a)), counted against `today`.
+     */
+    noNoticeRecorded?: boolean;
+    /** Today (YYYY-MM-DD), for the § 9204(a) window; without it the mark changes no date. */
+    today?: string | null;
     /** The day the lien statement was filed with the county clerk; only Kentucky counts from it. */
     lienFiledOn?: string | null;
   },
@@ -2234,10 +2256,17 @@ export function stateBondClaim(
   if (!s) return null;
   const rule = STATE_BOND_RULES[s];
   if (!rule) return { kind: "unsupported", state: s };
+  const recordedOn = s === "CA" ? (input.completionRecordedOn ?? null) : null;
+  // § 9204(a): a notice of completion may be recorded on or within 15 days after completion. Until
+  // that window closes one may still be, so the earlier dates stand even with the mark.
+  const marked = s === "CA" && !recordedOn && input.noNoticeRecorded === true;
+  const recordableUntil = marked && input.acceptedOn ? addDays(input.acceptedOn, 15) : null;
+  const windowClosed = !!(recordableUntil && input.today && input.today > recordableUntil);
   const all = stateBondSteps(s, {
     lastOn: input.lastFurnishedOn,
     acceptedOn: input.acceptedOn,
-    recordedOn: s === "CA" ? (input.completionRecordedOn ?? null) : null,
+    recordedOn,
+    noneRecorded: windowClosed,
     filedOn: s === "KY" ? (input.lienFiledOn ?? null) : null,
   });
   const steps = input.tier === "first" ? all.filter((x) => x.who === "all") : all;
@@ -2245,6 +2274,15 @@ export function stateBondClaim(
     .filter((x) => x.dueOn !== null)
     .sort((a, b) => (a.dueOn as string).localeCompare(b.dueOn as string));
   const notes = [...rule.notes];
+  if (marked && windowClosed) {
+    notes.unshift(
+      `You marked that no notice of completion was recorded, and the 15 days after acceptance in which the public body may record one ended ${recordableUntil} (§ 9204(a)), so PayApps counts the stop payment notice to 90 days after completion (§ 9356(b)) and the late notice to the surety to 75 days (§ 9560(b)). Completion is the earlier of acceptance and 60 days in a row with no labor on the project (§ 9200): if work stopped that long before acceptance, the dates run from then, so enter that day as the acceptance date. Check with the county recorder before relying on the later dates.`,
+    );
+  } else if (marked && recordableUntil) {
+    notes.unshift(
+      `You marked that no notice of completion was recorded. The public body may still record one through ${recordableUntil}, 15 days after completion (§ 9204(a)), so PayApps keeps the earlier dates until that day has passed; after it, with none recorded, the stop payment notice runs to 90 days after completion (§ 9356(b)) and the late notice to the surety to 75 days (§ 9560(b)).`,
+    );
+  }
   if (input.tier === null) {
     notes.unshift(
       "Who did you contract with? The notices marked for those not in contract with the prime apply only if you contracted with a subcontractor; PayApps shows them until you say, since sending them never hurts.",
