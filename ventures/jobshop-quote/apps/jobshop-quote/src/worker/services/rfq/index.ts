@@ -149,6 +149,62 @@ export async function createEmailedRfq(
   return rfqId;
 }
 
+/**
+ * A later email in an emailed RFQ's thread (services/inbound): its new text goes under the RFQ's
+ * body after a "Follow-up email" line, its files join the RFQ's (STEP/DXF reach the parts they
+ * name, as an upload does), and its notes join the intake notes. Nothing already on the RFQ is
+ * changed, so values extracted from the first email keep their quotes. No AI read happens here.
+ */
+export async function addEmailedFollowUp(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  input: {
+    messageId: string | null;
+    fromAddress: string | null;
+    text: string;
+    intakeNotes: string[];
+    files: UploadedFile[];
+    maxBodyChars: number;
+  },
+): Promise<{ filesStored: number; notes: string[] }> {
+  const row = await getRfqRow(ctx, orgId, rfqId);
+  const existing = await ctx.db
+    .select({ id: rfqFiles.id })
+    .from(rfqFiles)
+    .where(and(eq(rfqFiles.orgId, orgId), eq(rfqFiles.rfqId, rfqId)))
+    .all();
+  const room = Math.max(0, MAX_FILES - existing.length);
+  const notes = [...input.intakeNotes];
+  for (const f of input.files.slice(room)) {
+    notes.push(`${f.name} was not stored: an RFQ holds at most ${MAX_FILES} files.`);
+  }
+  const files = input.files.slice(0, room);
+  const label = `--- Follow-up email${input.fromAddress ? ` from ${input.fromAddress}` : ""} ---`;
+  let bodyText = row.bodyText;
+  if (input.text) {
+    const joined = `${row.bodyText.trimEnd()}\n\n${label}\n${input.text}`;
+    if (joined.length <= input.maxBodyChars) bodyText = joined;
+    else notes.push("A follow-up email's text was not added: the RFQ's text is at its limit.");
+  }
+  const said = files.length > 0 ? files.map((f) => f.name).join(", ") : "no files";
+  notes.unshift(
+    `Follow-up email${input.fromAddress ? ` from ${input.fromAddress}` : ""} added: ${said}.`,
+  );
+  const intakeNotes = [...row.intakeNotes, ...notes].slice(-100);
+  const followUpMessageIds = input.messageId
+    ? [...row.followUpMessageIds, input.messageId].slice(-200)
+    : row.followUpMessageIds;
+  await ctx.db
+    .update(rfqs)
+    .set({ bodyText, intakeNotes, followUpMessageIds })
+    .where(and(eq(rfqs.id, rfqId), eq(rfqs.orgId, orgId)));
+  const added: string[] = [];
+  for (const f of files) added.push(await addFile(ctx, orgId, rfqId, f));
+  if (added.length > 0) await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: added });
+  return { filesStored: added.length, notes };
+}
+
 const mimeOf = (f: Pick<UploadedFile, "name" | "type">) => uploadMimeType(f.name, f.type);
 
 async function addFile(

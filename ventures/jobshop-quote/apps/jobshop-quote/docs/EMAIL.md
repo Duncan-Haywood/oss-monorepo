@@ -146,6 +146,21 @@ or give it to customers; each message becomes an RFQ in the shop's inbox.
   `dmarc=fail` adds an intake note warning the estimator that the From address may be forged.
   The alignment check compares domains without a public-suffix list (one equal to, or a subdomain
   of, the other), stricter than DMARC's organisational domain; `dmarc=pass` covers the rest.
+- **Follow-ups join their RFQ** (`addEmailedFollowUp`, `src/shared/reply-thread.ts`, 2026-11-29,
+  migration 0048). A later email in an emailed RFQ's thread ("here's the STEP file", "add qty 200")
+  is added to that RFQ instead of opening a second one. The parent is the first of the message's
+  `In-Reply-To`, then its `References` from newest to root, that is an RFQ's own Message-ID or one
+  of its follow-ups' (`rfqs.follow_up_message_ids`, which also makes a redelivery a no-op). It
+  joins only when its envelope sender or From address shares the domain of the RFQ's
+  `from_address` (the buyer or a colleague), the RFQ is not archived and the mail did not fail
+  DMARC; anything else is a new RFQ as before. What it adds: its files (the same 15 MB / 10 per RFQ
+  limits; a STEP/DXF reaches the part it names, as an upload does), the text above the quoted
+  earlier message (`newReplyText`: cut at "On ... wrote:", "-----Original Message-----" or an
+  Outlook "From:/Sent:" block, `>` lines dropped) under a `--- Follow-up email from <sender> ---`
+  line at the end of the body, and an intake note naming the files. Nothing already on the RFQ
+  changes, so extracted values keep their quotes; no AI read happens. Members who asked for arrival
+  emails get `RFQ follow-up by email: <subject>`. A forwarded copy (an estimator forwarding the
+  customer's reply) carries the forward's own Message-ID chain and still opens a new RFQ.
 - **Off by default.** With `INBOUND_EMAIL_DOMAIN` empty the RFQs page shows nothing, the API answers
   `available: false` and turning it on is a 503. To turn it on: set the deploy variable
   `JOBSHOP_INBOUND_EMAIL=on` and the `CLOUDFLARE_EMAIL_ROUTING_TOKEN` secret; the deploy applies
@@ -157,7 +172,7 @@ Each member chooses "Email me when an RFQ arrives" for themselves on the RFQs pa
 (`PUT /inbound-email/notify` `{ notify }`, any role; `notifyMe` on `GET /inbound-email`; table
 `member_notifications`, migration 0010). Off by default; nobody can set it for someone else.
 
-- **When:** once per new emailed RFQ, after it is stored. A redelivery of the same Message-ID, a
+- **When:** once per new emailed RFQ, or follow-up added to one, after it is stored. A redelivery of the same Message-ID, a
   refused message and a manually pasted RFQ send nothing.
 - **To whom:** current members of that shop with it on (a removed member's row is ignored), one
   message each with only their own address in To, at most 25 per RFQ. Where sign-in needs a confirmed

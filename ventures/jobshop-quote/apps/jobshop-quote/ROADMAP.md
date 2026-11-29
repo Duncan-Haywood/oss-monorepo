@@ -618,6 +618,12 @@ checks the pair. No customers yet.
   `Headers.get` value keeps only the first header) and two worker tests (six forgeries refused,
   including a sender-written "pass" below Cloudflare's, a pass for another domain, and the real
   buyer through both header paths).
+- Inbound RFQ email, follow-ups join their RFQ (2026-11-29, migration 0048): a later email in an
+  emailed RFQ's thread from the same company (sender domain), not archived and not failing DMARC,
+  adds its files (a STEP reaches the part it names) and its new text (quoted reply cut off) to that
+  RFQ instead of opening a second one; a redelivery is a no-op (`rfqs.follow_up_message_ids`), and
+  opted-in members get "RFQ follow-up by email". docs/EMAIL.md, "Follow-ups join their RFQ"; tests:
+  `src/shared/reply-thread.test.ts`, `test/worker/inbound-follow-up.test.ts`.
 
 - Removal rate per material (2026-11-25, item 5): a mill clears aluminum several times faster than
   steel and far faster than titanium, so one removal rate per machine mis-timed every "Rough from
