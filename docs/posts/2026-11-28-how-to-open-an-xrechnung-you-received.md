@@ -3,7 +3,7 @@ title: "You received an XRechnung and it opens as code: how to read it"
 seo_title: "How to open an XRechnung (XML invoice) you received, free"
 date: 2026-11-28
 tags: [for-customers, einvoice-preflight, e-invoicing, xrechnung, zugferd, factur-x, germany, accountants]
-description: "Every German business must accept e-invoices since 2025, and an XRechnung is XML with no page. How to read one, field by field, with a free browser viewer, and how to create one when you have to send it."
+description: "An XRechnung is XML with no page. How to read one you received, field by field, and create one when you must send it, with free browser tools."
 ---
 
 Since 1 January 2025 every business in Germany must be able to *receive*
