@@ -268,6 +268,7 @@ const TAX_PAGE_LINKS = {
   venmo: `Taxes on sales paid by Venmo, goods and services or a friend paying you back, the 1099-K, and one month's statement worked through: <a href="${href("/venmo-taxes")}">Venmo taxes</a>.`,
   "cash-app": `Taxes on sales paid by Cash App, friends and family money, the 1099-K, and one month of activity worked through: <a href="${href("/cash-app-taxes")}">Cash App taxes</a>.`,
   reverb: `Taxes on Reverb sales, your own gear or gear you flip, the 1099-K and the sales tax Reverb collects, with one month of orders worked through: <a href="${href("/reverb-taxes")}">Reverb taxes</a>.`,
+  grailed: `Taxes on Grailed sales, your own wardrobe or pieces you flip, the 1099-K and the sales tax Grailed collects, with one month of sales worked through: <a href="${href("/grailed-taxes")}">Grailed taxes</a>.`,
   discogs: `Taxes on Discogs sales, your own collection or records you flip, the 1099-K and the sales tax Discogs collects, with one month of orders worked through: <a href="${href("/discogs-taxes")}">Discogs taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
@@ -2304,6 +2305,227 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Discogs taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /grailed-taxes: the searches Grailed sellers make ("do I pay taxes on Grailed sales", "Grailed 1099-K",
+// "selling my clothes on Grailed taxes"). The worked month is the app's own fixture
+// (apps/seller-books/test/fixtures/grailed-sales-sheet.csv, invented): Grailed offers no sales export we
+// could find (docs/IMPORTERS.md, "Column-mapped CSV"), so the fixture is the kind of sheet a seller keeps of
+// their sold listings, and apps/seller-books/test/unit/mapped-import.test.ts runs it through the real
+// column-mapped import with the suggested mapping. test/grailed-taxes.test.mjs re-reads it here, so the page,
+// the fixture and the importer cannot drift apart. support.grailed.com and help.grailed.com do not answer
+// this environment: Grailed's fee article was read through search-engine excerpts on 2026-11-29, so nothing
+// is quoted from Grailed, no fee rate is stated as Grailed's, and nothing is said about who sends the 1099-K.
+export const GRAILED_CHECKED_ON = "2026-11-29";
+export const GRAILED_FEES_URL =
+  "https://support.grailed.com/hc/en-us/articles/30282580172045-What-are-the-fees";
+/**
+ * The fixture's rows, in file order (cents). `kind`: "business" (bought to resell; `costCents` is what it
+ * cost), "personal" (from the seller's own wardrobe; `paidCents` is what they paid) or "cancelled".
+ * `mfTaxCents` is the tax Grailed collected as the marketplace: the buyer's, not the seller's.
+ */
+export const GRAILED_EXAMPLE = [
+  {
+    id: "G-301",
+    title: "Selvedge jeans (bought to resell)",
+    kind: "business",
+    status: "Sold",
+    itemCents: 14000,
+    shippingCents: 1500,
+    mfTaxCents: 1240,
+    commissionCents: 1260,
+    processingCents: 590,
+    labelCents: 950,
+    payoutCents: 12700,
+    costCents: 4500,
+  },
+  {
+    id: "G-302",
+    title: "Vintage field jacket (bought to resell)",
+    kind: "business",
+    status: "Sold",
+    itemCents: 9500,
+    shippingCents: 1200,
+    mfTaxCents: 856,
+    commissionCents: 570,
+    processingCents: 420,
+    labelCents: 875,
+    payoutCents: 8835,
+    costCents: 2200,
+  },
+  {
+    id: "G-303",
+    title: "Leather boots",
+    kind: "cancelled",
+    status: "Cancelled",
+    itemCents: 21000,
+    shippingCents: 0,
+    mfTaxCents: 1680,
+    commissionCents: 0,
+    processingCents: 0,
+    labelCents: 0,
+    payoutCents: 0,
+  },
+  {
+    id: "G-304",
+    title: "Designer overcoat (my own wardrobe)",
+    kind: "personal",
+    status: "Sold",
+    itemCents: 38000,
+    shippingCents: 0,
+    mfTaxCents: 3040,
+    commissionCents: 3420,
+    processingCents: 1375,
+    labelCents: 1420,
+    payoutCents: 31785,
+    paidCents: 90000,
+  },
+];
+/** The month's figures: Schedule C lines from the business rows, and the gross every sold row adds to. */
+export function grailedLines(rows = GRAILED_EXAMPLE) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const biz = rows.filter((r) => r.kind === "business");
+  const sold = rows.filter((r) => r.kind !== "cancelled");
+  const line1 = sum(biz, (r) => r.itemCents + r.shippingCents);
+  const line10 = sum(biz, (r) => r.commissionCents + r.processingCents);
+  const postage = sum(biz, (r) => r.labelCents);
+  const cogs = sum(biz, (r) => r.costCents);
+  return {
+    line1,
+    line10,
+    postage,
+    cogs,
+    payouts: sum(biz, (r) => r.payoutCents),
+    profit: line1 - line10 - postage - cogs,
+    taxCollected: sum(sold, (r) => r.mfTaxCents),
+    soldGross: sum(sold, (r) => r.itemCents + r.shippingCents),
+  };
+}
+
+function grailedTaxes() {
+  const path = "/grailed-taxes";
+  const title = "Grailed taxes for resellers";
+  const description =
+    "Do you pay taxes on Grailed sales? Your own clothes or pieces you flip, the 1099-K, the sales tax Grailed collects, and a month worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = grailedLines();
+  const own = GRAILED_EXAMPLE.find((r) => r.kind === "personal");
+  const ownSale = own.itemCents + own.shippingCents;
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Grailed sales?",
+      a: "On pieces you bought to resell, yes, on the profit, whether or not a form arrives. Clothes from your own wardrobe sold for less than you paid are not income, and the loss is not deductible. Buying at thrift stores, sample sales or retail drops and selling on Grailed is usually a business, reported on Schedule C, where Grailed's commission, the processing fee, shipping labels and what each piece cost come off before any tax.",
+    },
+    {
+      q: "I'm selling my own clothes on Grailed. Is that taxable?",
+      a: `Clothes sold for less than you paid for them are not income. A piece that sold for more than you paid (a collaboration bought at retail that went up) is a capital gain, reported on Form 8949 and Schedule D, not Schedule C. Keep the receipt or order email for anything you sell above what you paid. In the month on this page, the overcoat is ${cents(ownSale)} of the ${cents(L.soldGross)} sold, bought for ${cents(own.paidCents)}: none of it is income.`,
+    },
+    {
+      q: "Will I get a 1099-K for Grailed sales?",
+      a: `A form comes from whoever processed the payments, and the IRS line is: “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower. The form counts gross payments, before fees, and counts your own wardrobe and your flips alike. Below the line there may be no form, and the profit is reportable either way.`,
+    },
+    {
+      q: "Are Grailed fees tax deductible?",
+      a: "For a business, yes: Grailed's commission and the payment processing fee are costs of selling (Schedule C line 10, commissions and fees), and the shipping labels you pay for are line 27a. On your own clothes sold at a loss they deduct nothing, because that sale is not income to begin with.",
+    },
+    {
+      q: "Do I collect sales tax on Grailed sales?",
+      a: "Grailed charges the buyer sales tax at checkout and sends it to the states with marketplace facilitator laws, so in those states it is the buyer's tax, handled by Grailed, and not your income. Sales you make off Grailed, at a pop-up or to a buyer paying you directly, are yours to collect and report where your state requires it.",
+    },
+  ];
+  const row = (r) => {
+    const note =
+      r.kind === "business"
+        ? `cost ${cents(r.costCents)}`
+        : r.kind === "personal"
+          ? `your own; paid ${cents(r.paidCents)}`
+          : "not a sale";
+    return `        <tr><th scope="row">${esc(r.id)} ${esc(r.title)}</th><td>${esc(r.status)}</td><td>${cents(r.itemCents)}</td><td>${cents(r.shippingCents)}</td><td>${cents(r.mfTaxCents)}</td><td>${cents(r.commissionCents)}</td><td>${cents(r.processingCents)}</td><td>${cents(r.labelCents)}</td><td>${cents(r.payoutCents)}</td><td>${esc(note)}</td></tr>`;
+  };
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">People selling on Grailed are selling one of two things: clothes from their own wardrobe, which are rarely taxable, or pieces they bought to sell, which is a business. A 1099-K counts both the same way. Here is how to tell them apart, what comes out of a Grailed sale, what the 1099-K counts and the sales tax Grailed handles, with one invented month of Grailed sales worked into Schedule C lines.</p>
+  <h2>Your own wardrobe or pieces you flip</h2>
+  <p>A jacket you bought to wear and sell for less than you paid is a personal item sold at a loss: not income, and the loss is not deductible. Sold for more than you paid (a limited release bought at retail), it is a capital gain. Both stay off Schedule C (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Pieces you buy to resell, from thrift stores, sample sales, outlets, drops or other marketplaces, are business or hobby income, whatever the forms say. A business reports gross sales on Schedule C and deducts what made them: Grailed's commission, the processing fee, shipping labels and mailers, <a href="${href("/cost-of-goods-sold")}">what each piece cost</a>, and <a href="${href("/mileage-deduction")}">the miles</a> to the stores you source from.</p>
+  <h2>What comes out of a Grailed sale</h2>
+  <p>Grailed takes a commission on each sale, and a payment processing fee comes off as well; a shipping label bought through Grailed comes out of the payout too (<a href="${GRAILED_FEES_URL}">Grailed on its fees</a>). Grailed has changed its commission more than once, and the processing fee differs for domestic and international sales, so this page states no rate: the books take each fee from your own records, sale by sale.</p>
+  <h2>The 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds. The form comes from whoever processed your payments, and it reports gross payments, before fees. That means it counts your own wardrobe and your flips alike, and is higher than your profit by the fees, the labels and what the pieces cost. More on matching a form to your books: <a href="${href("/1099-k")}">Form 1099-K for resellers</a>; if your Grailed money arrives through PayPal, see <a href="${href("/paypal-taxes")}">PayPal taxes</a> too, so the same sale is not counted twice.</p>
+  <h2>One month worked through</h2>
+  <div class="worked">
+    <p class="muted">Four invented sales, as a seller might keep them in a sheet: two pieces bought to resell, one cancelled order and a coat from the seller's own wardrobe. Every figure, the fees and costs included, is made up; none is a Grailed rate.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Sale</th><th scope="col">Status</th><th scope="col">Sold price</th><th scope="col">Shipping</th><th scope="col">Tax (Grailed's)</th><th scope="col">Commission</th><th scope="col">Processing</th><th scope="col">Label</th><th scope="col">Payout</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+${GRAILED_EXAMPLE.map(row).join("\n")}
+      </tbody>
+    </table></div>
+    <p>Leave out the cancelled order (no sale) and the overcoat (your own, sold for ${cents(ownSale)} after costing ${cents(own.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the sold prices and the shipping the buyers paid, without the tax Grailed collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees (commission and processing), <strong>${cents(L.line10)}</strong>; line 27a, postage, the two labels, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less line 10 and the labels. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>A gross figure of the kind the form reports would count every sold order before fees and without Grailed's tax: ${cents(L.soldGross)} for this month. The ${cents(L.soldGross - L.line1)} between that and line 1 is the overcoat, which belongs at the top of Schedule 1 if the form includes it, not on Schedule C. One designer piece of your own can be most of a month's gross, which is why a 1099-K from a Grailed seller often looks far larger than the business.</p>
+  </div>
+  <h2>Sales tax</h2>
+  <p>Grailed adds sales tax for the buyer at checkout and collects and sends it in the states whose marketplace facilitator laws require it. In the example, the ${cents(L.taxCollected)} collected on the sold orders is the buyer's, already handled, so it stays out of your sales and your income. ${esc(SITE_NAME)} keeps the tax on Grailed sales out of your books and off the tax you collected yourself. More: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Grailed offers no sales export we could find, so keep a sheet of your sold listings (one row per sale: date, price, shipping, each fee, the label and the payout) and import it as CSV. ${esc(SITE_NAME)} suggests a match for each column and you confirm it once: the commission and the processing fee on their own lines, the label as postage, and no column of the tax Grailed collected counted as money; cancelled orders skipped. The choice is saved for the next file, and a re-imported file adds nothing twice. ${esc(SITE_NAME)} books every row you import and cannot tell your own clothes from stock, so leave your personal sales out of the sheet. Record what each piece cost, link it to its sale, and cost of goods follows. Sell on eBay, Depop or StockX too? They go in the same books (see the <a href="${href("/platforms/grailed")}">Grailed page</a>).</p>
+  <p class="muted">Grailed's fee page was read through search-engine excerpts on ${esc(GRAILED_CHECKED_ON)} (Grailed's help centre did not answer our reader directly), and what this page says about Grailed's sales tax comes from secondary sources, not a Grailed page. Fees, thresholds and the states Grailed collects in change, so check Grailed's help centre and the IRS before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "gr" })}</div>`;
+  const text = `# ${title}
+
+Clothes from your own wardrobe sold at a loss are not income; pieces bought to resell are a business. A 1099-K counts both.
+
+## Your own wardrobe or pieces you flip
+
+Personal clothes sold for less than you paid: not income, loss not deductible. Sold for more: a capital gain (Form 8949, Schedule D). Pieces bought to resell: Schedule C, less Grailed's commission, the processing fee, shipping labels, cost of goods and mileage.
+
+## What comes out of a Grailed sale
+
+Grailed's commission, a payment processing fee, and a shipping label bought through Grailed (${GRAILED_FEES_URL}). No rate is stated here.
+
+## The 1099-K
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. The form comes from whoever processed the payments and reports gross, before fees.
+
+## One month worked through
+
+Invented sales: ${GRAILED_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): price ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, Grailed-collected tax ${cents(r.mfTaxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27a labels ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own coat (Schedule 1 entry space if reported).
+
+## Sales tax
+
+Grailed charges the buyer sales tax and remits it in the states with marketplace facilitator laws; that tax is kept out of income.
+
+## Keeping the books
+
+Grailed has no sales export we could find: a sheet of sold listings, imported as CSV by matching its columns once; personal sales left out. Read ${GRAILED_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Grailed taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -6750,6 +6972,7 @@ export function allPages() {
     stockxTaxes(),
     reverbTaxes(),
     discogsTaxes(),
+    grailedTaxes(),
     amazonTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),

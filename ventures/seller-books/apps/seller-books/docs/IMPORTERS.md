@@ -527,6 +527,10 @@ refund and net payout, plus up to six fee columns each filed under a fee kind. C
 - **Confidence:** nothing about any platform's layout is assumed, so there is nothing to verify per
   platform. The test fixture `test/fixtures/mapped-any-marketplace.csv` is written for the test and is not
   any platform's export.
+  `test/fixtures/grailed-sales-sheet.csv` (invented, added 2026-11-29) is a seller's own sheet of Grailed
+  sold listings, the kind this page asks Grailed sellers to keep: it goes through the real import with the
+  suggested mapping in `test/unit/mapped-import.test.ts` ("the /grailed-taxes worked month"), and the site's
+  `/grailed-taxes` page works the same month to Schedule C (`seller-books-site/test/grailed-taxes.test.mjs`).
 - **Order status (added 2026-11-28):** an optional column; a row whose status reads cancelled, canceled,
   voided, declined, failed or rejected is skipped with the status as the reason.
 - **A price that is an order total (added 2026-11-28):** `priceIncludes` (`shipping`, `salesTax`), two ticks
