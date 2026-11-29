@@ -2,7 +2,7 @@
 // src/shared/money.ts. Three copies elsewhere stripped every comma before reading the number, so
 // "1234,56" (a comma-decimal spreadsheet cell) or "1,00" (a typo for 1.00) became 100 times the
 // amount. This fails when a new copy of that comma-stripping pattern appears outside money.ts.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 

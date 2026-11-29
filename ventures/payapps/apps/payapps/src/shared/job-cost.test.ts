@@ -323,7 +323,9 @@ describe("parseCostPaste", () => {
   });
 
   it("reports a comma-decimal amount instead of booking 100 times it", () => {
-    const r = parseCostPaste(["2026-10-01\t1234,56\tlabor", "2026-10-02\t1,234.56\tlabor"].join("\n"));
+    const r = parseCostPaste(
+      ["2026-10-01\t1234,56\tlabor", "2026-10-02\t1,234.56\tlabor"].join("\n"),
+    );
     expect(r.errors.map((e) => e.row)).toEqual([1]);
     expect(r.rows.map((x) => x.amountCents)).toEqual([123_456]);
   });
