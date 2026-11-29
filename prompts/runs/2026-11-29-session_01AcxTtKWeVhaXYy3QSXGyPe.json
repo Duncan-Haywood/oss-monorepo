@@ -29,7 +29,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 4,
   "outcome": "success",
@@ -39,6 +39,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "targets --probe 20 reports any file in a big venture (einvoice-pro, residential-takeoff) as '>20s (too slow)' because it times the whole venture suite, so the venture I had just fixed could not be mutated; went with --under platform instead."
+    },
+    {
+      "file": "prompt.md / prompts/redteam/prompt-0.md (step 0)",
+      "issue": "Two red-team runs took the same open entry in the same hour (PR #20289 and this one); step 0 has no claim the way security_next.py --claim does, so open entries are raced."
     }
   ],
   "deviations": [
@@ -51,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Open list step 0: the 2026-11-28 ventures/ two-digit-year sweep is now done for every ranked bet in ventures/ (#1-#6); bet #7 lives in private-monorepo. Campaign on platform/ci/check_unreachable_exit.py: 6/8 caught, 2 gaps (capture_output, --help description) guarded, 8/8 after. Checks: run_venture_tests.py einvoice-pro residential-takeoff ok; unittest test_check_unreachable_exit ok. Guard: tests over every date the scheduler reads and the einvoice issue date; no new lint (most Date.UTC hits are internal date math, per the 2026-11-28 note).",
+  "notes": "Open list step 0: the 2026-11-28 ventures/ two-digit-year sweep is now done for every ranked bet in ventures/ (#1-#6); bet #7 lives in private-monorepo. Campaign on platform/ci/check_unreachable_exit.py: 6/8 caught, 2 gaps (capture_output, --help description) guarded, 8/8 after. Checks: run_venture_tests.py einvoice-pro residential-takeoff ok; unittest test_check_unreachable_exit ok. Guard: tests over every date the scheduler reads and the einvoice issue date; no new lint (most Date.UTC hits are internal date math, per the 2026-11-28 note). PR #20289 (another session, same hour) closed the 2026-11-28 sweep entry first with an einvoice invoice-creator fix; its patched_in text kept on merge. This PR's einvoice checks.mjs and takeoff schedule.mjs fixes are on different files and still apply. Actions outage 03:10-03:13 left every run red with zero jobs; one re-run each went green.",
   "corrections": [],
   "redteam": {
     "campaigns": [
