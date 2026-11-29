@@ -355,6 +355,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   Open: BR-DEX and BR-TMP codes have no `rules/de/` page yet; the measured "only warned" cases are a
   candidate paid-tier warning ("passes KoSIT, a recipient may still reject").
 
+- Construction invoice types and German "Abschlagsrechnung als E-Rechnung" front door (2026-11-29,
+  abschlagsrechnung-e-rechnung): the creator takes `type_code` (380, 326, 875, 876, 877) and
+  `preceding_invoices` (each a BT-25 reference, UBL `cac:BillingReference`, CII
+  `ram:InvoiceReferencedDocument`), warns on a 876/877 that deducts nothing, and the German, English and
+  French forms offer them. Fix: the built-in type-code map (`document.mjs`) lacked 875, 876 and nine
+  other codes of the official BR-CL-01 lists, so valid Abschlagsrechnungen failed INV-032.
+  `abschlagsrechnung-bench.mjs` measures: every code passes XRechnung UBL/CII and Peppol except 326 to an
+  Austrian buyer (PEPPOL-EN16931-P0112); a final invoice that deducts nothing, or deducts net instead of
+  gross, passes every rule; only BR-CO-16 catches a prepaid amount the due amount ignores. Open: a
+  paid-tier check that reads the progress invoices themselves (the accountant uploads the job's
+  invoices together) and says whether the final one deducts them, which no Schematron can. Also open: `document.mjs` maps a few codes (262, 296 and others) to a different kind than UBL's BR-CL-01 lists them under; left as it was.
+
 - Free-edition checker fixes ported (2026-11-28, einvoice-pro-free-fixes): strict ISO dates in one
   `parseIsoDate`, one cent-rounding helper with the 10^13-unit fix, credit-note gross read as the CLI
   reads it, a negative invoice's sign on the header base, Verifactu chain findings matched by the whole

@@ -69,6 +69,8 @@ export const HR_OUT_OF_SCOPE = {
 };
 const hrOutOfScope = (label) => (Object.hasOwn(HR_OUT_OF_SCOPE, label) ? HR_OUT_OF_SCOPE[label] : { text: "", scheme: "VAT" });
 // Invoice type codes on which a line may go without a KPD class (HR-BR-25): advance invoices and credit notes.
+/** Invoice type codes (BT-3) the creator writes for an invoice, besides 381 for a credit note. */
+export const INVOICE_TYPE_CODES = new Set(["380", "326", "875", "876", "877"]);
 const HR_NO_KPD = new Set(["386", "81", "83", "261", "262", "296", "308", "381", "396", "420", "458", "532"]);
 
 const NEEDS_REASON = new Set(["E", "AE", "K", "G", "O"]);
@@ -167,6 +169,18 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   const fr = profile === "france";
 
   const kind = /credit/i.test(text(d.document_type)) ? "credit_note" : "invoice";
+  // BT-3 for an invoice: 380 by default; 326 (Teilrechnung) and the construction codes 875
+  // (Abschlagsrechnung), 876 (Teilschlussrechnung) and 877 (Schlussrechnung) that XRechnung's
+  // BR-DE-17 lists. Measured per profile in abschlagsrechnung-bench.mjs.
+  const typeCodeIn = text(d.type_code);
+  let typeCode = kind === "credit_note" ? "381" : "380";
+  if (typeCodeIn) {
+    if (kind === "credit_note") {
+      if (typeCodeIn !== "381") err("type_code", "A credit note is written with type code 381; leave type_code empty.");
+    } else if (!INVOICE_TYPE_CODES.has(typeCodeIn)) {
+      err("type_code", `Type code "${typeCodeIn}" is not one this creator writes. Use 380 (invoice), 326 (partial invoice), 875 (progress invoice, construction), 876 (partial final invoice, construction) or 877 (final invoice, construction).`);
+    } else typeCode = typeCodeIn;
+  }
   const currency = (text(d.currency) || "EUR").toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) err("currency", "Currency must be a 3-letter ISO 4217 code such as EUR.");
   const number = text(d.number);
@@ -369,6 +383,22 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   if (kind === "credit_note" && !text(d.original_invoice)) {
     warn("original_invoice", "A credit note should name the invoice it corrects (BT-25).");
   }
+  // More preceding invoices (BG-3 repeats): a final invoice naming each progress invoice it settles.
+  const preceding = [];
+  if (d.preceding_invoices !== undefined && d.preceding_invoices !== null && d.preceding_invoices !== "") {
+    if (!Array.isArray(d.preceding_invoices)) err("preceding_invoices", "preceding_invoices must be a list of { number, date }.");
+    else d.preceding_invoices.forEach((p0, i) => {
+      const p = p0 && typeof p0 === "object" ? p0 : { number: p0 };
+      const n = text(p.number);
+      const when = text(p.date);
+      if (!n) return err(`preceding_invoices[${i}].number`, "Each preceding invoice needs its number (BT-25).");
+      if (when && !dateOk(when)) return err(`preceding_invoices[${i}].date`, "A preceding invoice's date must be a real date as YYYY-MM-DD.");
+      preceding.push({ number: n, date: when });
+    });
+  }
+  if ((typeCode === "876" || typeCode === "877") && !prepaid && !text(d.original_invoice) && !preceding.length) {
+    warn("prepaid", "A final invoice usually settles the progress invoices before it: enter what was paid on them (BT-113) and name them (BT-25), or ask your tax adviser how to settle them (§ 14 Abs. 5 UStG).");
+  }
   const originalDate = text(d.original_invoice_date);
   if (originalDate && !dateOk(originalDate)) err("original_invoice_date", "The original invoice's date must be a real date as YYYY-MM-DD.");
   if (hr && text(d.original_invoice) && !originalDate) err("original_invoice_date", "Croatia requires the referenced invoice's issue date (BT-26, HR-BR-6).");
@@ -464,7 +494,6 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       err("buyer.vat_id", "Croatia requires the buyer's VAT ID (BT-48) on an invoice with an S, Z, E or AE line, allowance or charge (HR-BR-S-1 to -AE-3).");
     }
     if (hasO) err("lines", "On a Croatian invoice use E with the reason (the Porezna uprava's own sample for a seller outside the VAT system writes E, HR:E, \"Nije u sustavu PDV-a\"): category O would forbid the VAT IDs that HR-CIUS requires (BR-O-02).");
-    const typeCode = kind === "credit_note" ? "381" : "380";
     lines.forEach((l, i) => {
       if (!l.kpd && !HR_NO_KPD.has(typeCode)) err(`lines[${i}].kpd`, "Croatia requires a KPD 2025 class on every invoice line, e.g. 62.20.30 for IT services (HR-BR-25).");
     });
@@ -545,9 +574,9 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
     errors,
     warnings,
     doc: {
-      profile, kind, number, issue_date: issue, due_date: due, currency,
+      profile, kind, type_code: typeCode, number, issue_date: issue, due_date: due, currency,
       buyer_reference: text(d.buyer_reference), order_reference: text(d.order_reference),
-      original_invoice: text(d.original_invoice), original_invoice_date: originalDate && dateOk(originalDate) ? originalDate : "", note: text(d.note),
+      original_invoice: text(d.original_invoice), original_invoice_date: originalDate && dateOk(originalDate) ? originalDate : "", preceding, note: text(d.note),
       period: period && (period.start || period.end) ? { start: text(period.start), end: text(period.end) } : null,
       delivery_date: delivery && dateOk(delivery) ? delivery : "", delivery_country: deliveryCountry,
       delivery_address: deliveryAddress, vat_on_debits: vatOnDebits,
@@ -653,7 +682,7 @@ export function toUbl(doc) {
   o.push(`  <cbc:IssueDate>${doc.issue_date}</cbc:IssueDate>`);
   if (hr && doc.issue_time) o.push(`  <cbc:IssueTime>${doc.issue_time}</cbc:IssueTime>`);
   if (!credit && doc.due_date) o.push(`  <cbc:DueDate>${doc.due_date}</cbc:DueDate>`);
-  o.push(`  <cbc:${credit ? "CreditNoteTypeCode>381</cbc:CreditNoteTypeCode" : "InvoiceTypeCode>380</cbc:InvoiceTypeCode"}>`);
+  o.push(`  <cbc:${credit ? "CreditNoteTypeCode>381</cbc:CreditNoteTypeCode" : `InvoiceTypeCode>${doc.type_code || "380"}</cbc:InvoiceTypeCode`}>`);
   if (doc.note) o.push(`  <cbc:Note>${esc(doc.note)}</cbc:Note>`);
   // A coded note in UBL: "#CODE#text", the convention of Peppol BIS and the French rules.
   for (const n of doc.notes || []) o.push(`  <cbc:Note>${esc(n.subject ? `#${n.subject}#${n.text}` : n.text)}</cbc:Note>`);
@@ -670,6 +699,10 @@ export function toUbl(doc) {
   if (doc.original_invoice) {
     const when = doc.original_invoice_date ? `<cbc:IssueDate>${doc.original_invoice_date}</cbc:IssueDate>` : "";
     o.push(`  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${esc(doc.original_invoice)}</cbc:ID>${when}</cac:InvoiceDocumentReference></cac:BillingReference>`);
+  }
+  for (const p of doc.preceding || []) {
+    const when = p.date ? `<cbc:IssueDate>${p.date}</cbc:IssueDate>` : "";
+    o.push(`  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${esc(p.number)}</cbc:ID>${when}</cac:InvoiceDocumentReference></cac:BillingReference>`);
   }
   const operator = hr && doc.seller.operator
     ? `\n    <cac:SellerContact>\n      <cbc:ID>${esc(doc.seller.operator.oib)}</cbc:ID>\n      <cbc:Name>${esc(doc.seller.operator.name)}</cbc:Name>\n    </cac:SellerContact>`
@@ -815,7 +848,7 @@ export function toCii(doc) {
   o.push(`  </rsm:ExchangedDocumentContext>`);
   o.push(`  <rsm:ExchangedDocument>`);
   o.push(`    <ram:ID>${esc(doc.number)}</ram:ID>`);
-  o.push(`    <ram:TypeCode>${doc.kind === "credit_note" ? 381 : 380}</ram:TypeCode>`);
+  o.push(`    <ram:TypeCode>${doc.kind === "credit_note" ? 381 : doc.type_code || 380}</ram:TypeCode>`);
   o.push(`    <ram:IssueDateTime>\n${ciiDate(doc.issue_date)}\n    </ram:IssueDateTime>`);
   if (doc.note) o.push(`    <ram:IncludedNote><ram:Content>${esc(doc.note)}</ram:Content></ram:IncludedNote>`);
   for (const n of doc.notes || []) o.push(`    <ram:IncludedNote><ram:Content>${esc(n.text)}</ram:Content>${n.subject ? `<ram:SubjectCode>${esc(n.subject)}</ram:SubjectCode>` : ""}</ram:IncludedNote>`);
@@ -917,9 +950,10 @@ export function toCii(doc) {
   o.push(`      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>`);
   // BT-25 with its date, BT-26 (qdt, declared here so files without a reference are unchanged): France's
   // BR-FR-CO-05 rejects a credit note whose reference has no date (creer-facture-electronique-bench.mjs).
-  if (doc.original_invoice) {
-    const when = doc.original_invoice_date ? `<ram:FormattedIssueDateTime><qdt:DateTimeString xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" format="102">${doc.original_invoice_date.replace(/-/g, "")}</qdt:DateTimeString></ram:FormattedIssueDateTime>` : "";
-    o.push(`      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${esc(doc.original_invoice)}</ram:IssuerAssignedID>${when}</ram:InvoiceReferencedDocument>`);
+  const refs = [...(doc.original_invoice ? [{ number: doc.original_invoice, date: doc.original_invoice_date }] : []), ...(doc.preceding || [])];
+  for (const r of refs) {
+    const when = r.date ? `<ram:FormattedIssueDateTime><qdt:DateTimeString xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" format="102">${r.date.replace(/-/g, "")}</qdt:DateTimeString></ram:FormattedIssueDateTime>` : "";
+    o.push(`      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${esc(r.number)}</ram:IssuerAssignedID>${when}</ram:InvoiceReferencedDocument>`);
   }
   o.push(`    </ram:ApplicableHeaderTradeSettlement>`);
   o.push(`  </rsm:SupplyChainTradeTransaction>`);
