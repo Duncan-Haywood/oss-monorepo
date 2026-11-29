@@ -215,7 +215,8 @@ for (const [mode, launch] of MODES) {
     /\b(?:we|it) guarantees?\b/i,
     /\bendorsed by\b(?! the DoD or the Cyber AB)/i,
     // NIST SP 800-171A 3.12.4[c], quoted word for word on the Level 2 requirements page.
-    /\b(?:approved|authorized|accredited) (?:by|C3PAO)\b(?! the designated authority as non-applicable)/i,
+    // 32 CFR 170.17 and 170.21's "an authorized or accredited C3PAO", quoted on the self vs C3PAO page.
+    /\b(?<!\bauthorized or )(?:approved|authorized|accredited) (?:by|C3PAO)\b(?! the designated authority as non-applicable)/i,
     /\bC3PAO (?:partner|approved)\b/i,
     /\bofficial (?:CMMC|DoD) (?:tool|partner|software)\b/i,
     /\btestimonial(?!s,)\b/i,

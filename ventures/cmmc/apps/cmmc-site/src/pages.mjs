@@ -22,6 +22,7 @@ import { poamRulesPage } from "./poam-rules.mjs";
 import { poamTemplatePage } from "./poam-template.mjs";
 import { requirementPages } from "./requirement-pages.mjs";
 import { REV3_PATH, rev2VsRev3Page } from "./rev2-vs-rev3.mjs";
+import { SELF_VS_C3PAO_PATH, selfVsC3paoPage } from "./self-vs-c3pao.mjs";
 import {
   CONSENT_TEXT,
   GUIDES,
@@ -290,7 +291,7 @@ ${statusBox()}
   <tbody>
     <tr><th scope="row">Protects</th><td>Federal Contract Information (FCI)</td><td>Controlled Unclassified Information (CUI)</td></tr>
     <tr><th scope="row">Requirements</th><td><a href="/cmmc-level-1-requirements">15 safeguarding requirements</a>, ${cite("far-52-204-21", "FAR 52.204-21")}</td><td><a href="/cmmc-level-2-requirements">110 requirements</a>, ${cite("nist-800-171r2", "NIST SP 800-171 Rev. 2")}</td></tr>
-    <tr><th scope="row">Assessment</th><td>Self-assessment every year</td><td>Self-assessment or third-party (C3PAO) assessment every three years, as the contract states</td></tr>
+    <tr><th scope="row">Assessment</th><td>Self-assessment every year</td><td>Self-assessment or third-party (C3PAO) assessment every three years, as the contract states (<a href="${SELF_VS_C3PAO_PATH}">self vs C3PAO, row by row</a>)</td></tr>
     <tr><th scope="row">Affirmation</th><td>Annual, by a senior official, in SPRS</td><td>After each assessment and annually, in SPRS</td></tr>
     <tr><th scope="row">POA&amp;M allowed?</th><td>No: every requirement must be met</td><td>Yes, for a conditional status: score of at least 88/110, only eligible items open, closed within 180 days (${cite("cfr-170-21", "32 CFR 170.21")})</td></tr>
     <tr><th scope="row">Score</th><td>Met or not met</td><td>SPRS score from 110 down to -203 (${cite("dod-methodology", "DoD Assessment Methodology")})</td></tr>
@@ -486,6 +487,7 @@ ${cta}`,
     fipsPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
     hashPage({ cite, statusBox, sourcesList, cta, open }),
+    selfVsC3paoPage({ cite, statusBox, sourcesList, cta }),
     assessmentSheetPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     poamTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     gaugeLogPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
