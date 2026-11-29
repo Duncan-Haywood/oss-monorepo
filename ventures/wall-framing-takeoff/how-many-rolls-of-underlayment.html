@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b26'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How many rolls of underlayment and ice and water shield, counted</title>
+  <meta name="description" content="Underlayment and ice and water shield laid course by course on 16 roofs. Area / roll coverage was right for felt, but ran 1 to 2 rolls short of ice shield on every roof.">
+  <meta property="og:title" content="How many rolls of underlayment and ice and water shield, counted">
+  <meta property="og:description" content="How many rolls of synthetic underlayment, #15 or #30 felt and ice and water shield a roof takes, laid course by course on 16 gable and hip roofs against area / coverage.">
+  <link rel="canonical" href="./how-many-rolls-of-underlayment.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many rolls of ice and water shield do I need?", "acceptedAnswer": {"@type": "Answer", "text": "Count courses, not area. A 36 in roll lapped 3 in covers 36 in up the slope with one course and 69 in with two. Running it 24 in inside the wall behind a 12 in overhang takes 37.9 in up a 4:12 roof and 46.9 in up a 10:12, so every eave needs two full courses. On a 24 x 36 ft gable that is 2 courses x 76 ft of eave, 152 ft of membrane, or 3 rolls of 66-2/3 ft; the area (240 sq ft) divided by 200 sq ft a roll, plus 10%, says 2."}}, {"@type": "Question", "name": "Why does the area method undercount ice and water shield?", "acceptedAnswer": {"@type": "Answer", "text": "Because the membrane comes in fixed widths. The area method orders exactly the strip the code asks for, say 38 in deep, as if the roll could be cut to 38 in; in practice the second course is a whole 36 in roll lapped over the first, so you lay 69 in of depth to cover 38. On the 32 test roofs (16 houses, gable and hip, 12 in overhang) the area method came out 1 or 2 rolls short every time: 37 rolls against 56 laid on the gables, 57 against 80 on the hips."}}, {"@type": "Question", "name": "How many rolls of synthetic underlayment for a 2,000 sq ft roof?", "acceptedAnswer": {"@type": "Answer", "text": "About 3 rolls of 48 in x 250 ft (1,000 sq ft each). On the test roofs of 1,901 to 2,213 sq ft, laying every course with 4 in head laps and 6 in end laps took 3 rolls, the same as area x 1.10 (gable) or 1.15 (hip) / 1,000. Across all 16 houses the rule ran 1 roll short on 1 gable and 2 hips, where the last course or the hip ends tipped a roll over."}}, {"@type": "Question", "name": "How many squares does a roll of #15 felt cover?", "acceptedAnswer": {"@type": "Answer", "text": "A 36 in x 144 ft roll is 432 sq ft of felt, sold as covering four squares (400 sq ft) once the 2 in head laps are taken out. Laid course by course on the test roofs, area x waste / 400 was never short on a gable and short by one roll on one small hip (24 x 36 ft at 4:12). #30 felt is half the length, 216 sq ft, and the same rule at 200 sq ft was short on 2 of the 16 hips."}}, {"@type": "Question", "name": "Can I order from these figures?", "acceptedAnswer": {"@type": "Answer", "text": "Not as a figure to order by. They are invented rectangular houses with a 12 in overhang and typed roll sizes and laps, with no valleys, dormers, skylights, chimneys, low-slope sections or rakes covered with membrane. Whether ice and water shield is required, and how far, is your building department's and the shingle maker's call; read the roll's instructions and ask your supplier about returns."}}]}</script>
+  <style>
+    :root { font: 17px system-ui, sans-serif; color: #1f2328; background: #f3f1ec; }
+    body { max-width: 760px; margin: auto; padding: 24px 16px; }
+    a { color: #1d5c7a; }
+    h1 { font-size: clamp(1.6rem, 4.4vw, 2.3rem); line-height: 1.15; color: #33302a; }
+    h2 { font-size: 1.15rem; margin-top: 28px; color: #33302a; }
+    h3 { font-size: 1rem; margin: 18px 0 2px; color: #33302a; }
+    p, li { line-height: 1.6; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #e3dfd3; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .cta { display: inline-block; background: #1d5c7a; color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+    footer { margin-top: 28px; border-top: 1px solid #dcd7cb; padding-top: 14px; font-size: .86rem; color: #555044; }
+    .scroll-note { font-size: .86rem; color: #555044; margin-top: 4px; }
+    table { display: block; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>How many rolls of underlayment and ice and water shield? Counted course by course on 16 roofs</h1>
+  <p>The usual way to order roofing underlayment is the roof's area, plus the shingle waste factor, divided by what a roll covers. This page rolls out every course on the same 16 rectangular roofs as the <a href="how-many-bundles-of-shingles.html">shingle bundle count</a> (four house sizes at four pitches, each as a gable and as a hip, 12 in overhang), counts the rolls, and checks the rule against the count, for synthetic underlayment, #15 and #30 felt, and ice and water shield at the eaves. The figures come from <code>underlayment-bench.mjs</code> in the tool's repository (measured 2026-11-29).</p>
+  <p><strong>The short answer:</strong> for underlayment the area rule is close, within one roll either way. For ice and water shield it is not: it ran 1 or 2 rolls short on all 32 roofs, because a 36 in roll cannot reach 24 in inside the wall in one course, and the second course is a whole roll wide.</p>
+  <p><a class="cta" href="roof-calculator.html">Count rolls for your roof</a></p>
+
+  <h2>Ice and water shield: count courses, not area</h2>
+  <p>Where it is required, ice and water shield runs from the eave to a point inside the exterior wall, commonly 24 in (check your building department). Measured level, that is the overhang plus 24 in; up the slope it is that times the slope factor. A 36 in roll lapped 3 in covers 36 in with one course, 69 in with two.</p>
+  <table>
+    <thead><tr><th>Pitch</th><th class="n">6 in overhang</th><th class="n">12 in overhang</th><th class="n">18 in overhang</th><th class="n">24 in overhang</th></tr></thead>
+    <tbody>
+      <tr><td>4:12</td><td class="n" data-ice="4-6">31.6 in, 1</td><td class="n" data-ice="4-12">37.9 in, 2</td><td class="n" data-ice="4-18">44.3 in, 2</td><td class="n" data-ice="4-24">50.6 in, 2</td></tr>
+      <tr><td>6:12</td><td class="n" data-ice="6-6">33.5 in, 1</td><td class="n" data-ice="6-12">40.2 in, 2</td><td class="n" data-ice="6-18">47.0 in, 2</td><td class="n" data-ice="6-24">53.7 in, 2</td></tr>
+      <tr><td>8:12</td><td class="n" data-ice="8-6">36.1 in, 2</td><td class="n" data-ice="8-12">43.3 in, 2</td><td class="n" data-ice="8-18">50.5 in, 2</td><td class="n" data-ice="8-24">57.7 in, 2</td></tr>
+      <tr><td>10:12</td><td class="n" data-ice="10-6">39.1 in, 2</td><td class="n" data-ice="10-12">46.9 in, 2</td><td class="n" data-ice="10-18">54.7 in, 2</td><td class="n" data-ice="10-24">62.5 in, 2</td></tr>
+    </tbody>
+  </table>
+  <div class="scroll-note">Depth up the slope to reach 24 in inside the wall, and the 36 in courses it takes. Only a 6 in overhang on a 4:12 or 6:12 roof gets by with one course.</div>
+  <p>The area rule (eave length × depth × 1.10 ÷ 200 sq ft a roll) orders the depth as if the roll could be cut to it. Laying two whole courses along every eave, rolls of 66-2/3 ft with 6 in end laps, a remnant starting the next course:</p>
+  <table>
+    <thead><tr><th>House</th><th class="n">Pitch</th><th class="n">Gable, area rule</th><th class="n">Gable, laid</th><th class="n">Hip, area rule</th><th class="n">Hip, laid</th></tr></thead>
+    <tbody>
+      <tr><td>24 x 36 ft</td><td class="n">4:12</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">4</td></tr>
+      <tr><td>28 x 40 ft</td><td class="n">4:12</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">5</td></tr>
+      <tr><td>32 x 48 ft</td><td class="n">4:12</td><td class="n">2</td><td class="n">4</td><td class="n">3</td><td class="n">5</td></tr>
+      <tr><td>36 x 60 ft</td><td class="n">4:12</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n">6</td></tr>
+      <tr><td>24 x 36 ft</td><td class="n">6:12</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">4</td></tr>
+      <tr><td>28 x 40 ft</td><td class="n">6:12</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">5</td></tr>
+      <tr><td>32 x 48 ft</td><td class="n">6:12</td><td class="n">2</td><td class="n">4</td><td class="n">4</td><td class="n">5</td></tr>
+      <tr><td>36 x 60 ft</td><td class="n">6:12</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n">6</td></tr>
+      <tr><td>24 x 36 ft</td><td class="n">8:12</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">4</td></tr>
+      <tr><td>28 x 40 ft</td><td class="n">8:12</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">5</td></tr>
+      <tr><td>32 x 48 ft</td><td class="n">8:12</td><td class="n">2</td><td class="n">4</td><td class="n">4</td><td class="n">5</td></tr>
+      <tr><td>36 x 60 ft</td><td class="n">8:12</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n">6</td></tr>
+      <tr><td>24 x 36 ft</td><td class="n">10:12</td><td class="n">2</td><td class="n">3</td><td class="n">3</td><td class="n">4</td></tr>
+      <tr><td>28 x 40 ft</td><td class="n">10:12</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td></tr>
+      <tr><td>32 x 48 ft</td><td class="n">10:12</td><td class="n">3</td><td class="n">4</td><td class="n">4</td><td class="n">5</td></tr>
+      <tr><td>36 x 60 ft</td><td class="n">10:12</td><td class="n">3</td><td class="n">4</td><td class="n">5</td><td class="n">6</td></tr>
+    </tbody>
+  </table>
+  <div class="scroll-note">Rolls of 36 in x 66-2/3 ft (200 sq ft). A gable has two eaves; a hip has four, and each course on a hip is cut on the diagonal at both ends and lapped 6 in over the hip. Rakes, valleys and penetrations are not covered.</div>
+  <ul>
+    <li><strong>Short on every roof:</strong> the area rule bought 1 or 2 rolls too few on all 16 gables and all 16 hips, 37 rolls against 56 laid on the gables and 57 against 80 on the hips.</li>
+    <li><strong>Worked example:</strong> a 24 x 36 ft gable at 4:12 has 76 ft of eave (38 ft a side with the rake overhangs). 24 in inside the wall is 37.9 in up the slope, 240 sq ft of strip; 240 × 1.10 ÷ 200 = 1.3, so 2 rolls. Two courses × 76 ft is 152 ft of membrane, 3 rolls.</li>
+    <li><strong>The roof takeoff now counts this way.</strong> From 2026-11-29 the roof calculator lays ice and water shield in whole courses (roll width and head lap are inputs) and orders the membrane those courses use, plus 5% for end laps and remnants. On the 32 roofs it is never under the laid count and at most one roll over.</li>
+  </ul>
+
+  <h2>Underlayment: the area rule is close</h2>
+  <p>Underlayment covers the whole roof, so a course that runs past the ridge or a diagonal hip cut matters less. The rule here is roof.mjs's: area × 1.10 (gable) or 1.15 (hip) ÷ the roll's rated coverage. Laid: every course from the eave up, rake to rake on a gable and hip to hip plus a 6 in lap on a hip, a roll's remnant starting the next course, a join costing one end lap, remnants under 24 in thrown away.</p>
+  <h3>Synthetic, 48 in x 250 ft, rated 1,000 sq ft (4 in head lap, 6 in end lap)</h3>
+  <table>
+    <thead><tr><th>House</th><th class="n">Pitch</th><th class="n">Gable, rule</th><th class="n">Gable, laid</th><th class="n">Hip, rule</th><th class="n">Hip, laid</th></tr></thead>
+    <tbody>
+      <tr data-roll="synthetic"><td>24 x 36 ft</td><td class="n">4:12</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">2</td></tr>
+      <tr data-roll="synthetic"><td>28 x 40 ft</td><td class="n">4:12</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">2</td></tr>
+      <tr data-roll="synthetic"><td>32 x 48 ft</td><td class="n">4:12</td><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">3</td></tr>
+      <tr data-roll="synthetic"><td>36 x 60 ft</td><td class="n">4:12</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">4</td></tr>
+      <tr data-roll="synthetic"><td>24 x 36 ft</td><td class="n">6:12</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">2</td></tr>
+      <tr data-roll="synthetic"><td>28 x 40 ft</td><td class="n">6:12</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">2</td></tr>
+      <tr data-roll="synthetic"><td>32 x 48 ft</td><td class="n">6:12</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">3</td></tr>
+      <tr data-roll="synthetic"><td>36 x 60 ft</td><td class="n">6:12</td><td class="n">3</td><td class="n">3</td><td class="n">4</td><td class="n">4</td></tr>
+      <tr data-roll="synthetic"><td>24 x 36 ft</td><td class="n">8:12</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">2</td></tr>
+      <tr data-roll="synthetic"><td>28 x 40 ft</td><td class="n">8:12</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">2</td></tr>
+      <tr data-roll="synthetic"><td>32 x 48 ft</td><td class="n">8:12</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">3</td></tr>
+      <tr data-roll="synthetic"><td>36 x 60 ft</td><td class="n">8:12</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td></tr>
+      <tr data-roll="synthetic"><td>24 x 36 ft</td><td class="n">10:12</td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n">2</td></tr>
+      <tr data-roll="synthetic"><td>28 x 40 ft</td><td class="n">10:12</td><td class="n">2</td><td class="n">3</td><td class="n">2</td><td class="n">3</td></tr>
+      <tr data-roll="synthetic"><td>32 x 48 ft</td><td class="n">10:12</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">3</td></tr>
+      <tr data-roll="synthetic"><td>36 x 60 ft</td><td class="n">10:12</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td></tr>
+    </tbody>
+  </table>
+  <h3>#15 felt, 36 in x 144 ft, rated 400 sq ft (2 in head lap, 4 in end lap)</h3>
+  <table>
+    <thead><tr><th>House</th><th class="n">Pitch</th><th class="n">Gable, rule</th><th class="n">Gable, laid</th><th class="n">Hip, rule</th><th class="n">Hip, laid</th></tr></thead>
+    <tbody>
+      <tr data-roll="felt15"><td>24 x 36 ft</td><td class="n">4:12</td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n">4</td></tr>
+      <tr data-roll="felt15"><td>28 x 40 ft</td><td class="n">4:12</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td></tr>
+      <tr data-roll="felt15"><td>32 x 48 ft</td><td class="n">4:12</td><td class="n">5</td><td class="n">5</td><td class="n">6</td><td class="n">6</td></tr>
+      <tr data-roll="felt15"><td>36 x 60 ft</td><td class="n">4:12</td><td class="n">7</td><td class="n">7</td><td class="n">8</td><td class="n">8</td></tr>
+      <tr data-roll="felt15"><td>24 x 36 ft</td><td class="n">6:12</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td></tr>
+      <tr data-roll="felt15"><td>28 x 40 ft</td><td class="n">6:12</td><td class="n">4</td><td class="n">4</td><td class="n">5</td><td class="n">5</td></tr>
+      <tr data-roll="felt15"><td>32 x 48 ft</td><td class="n">6:12</td><td class="n">6</td><td class="n">5</td><td class="n">6</td><td class="n">6</td></tr>
+      <tr data-roll="felt15"><td>36 x 60 ft</td><td class="n">6:12</td><td class="n">8</td><td class="n">7</td><td class="n">8</td><td class="n">8</td></tr>
+      <tr data-roll="felt15"><td>24 x 36 ft</td><td class="n">8:12</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td></tr>
+      <tr data-roll="felt15"><td>28 x 40 ft</td><td class="n">8:12</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n">5</td></tr>
+      <tr data-roll="felt15"><td>32 x 48 ft</td><td class="n">8:12</td><td class="n">6</td><td class="n">6</td><td class="n">6</td><td class="n">6</td></tr>
+      <tr data-roll="felt15"><td>36 x 60 ft</td><td class="n">8:12</td><td class="n">8</td><td class="n">8</td><td class="n">9</td><td class="n">9</td></tr>
+      <tr data-roll="felt15"><td>24 x 36 ft</td><td class="n">10:12</td><td class="n">4</td><td class="n">4</td><td class="n">4</td><td class="n">4</td></tr>
+      <tr data-roll="felt15"><td>28 x 40 ft</td><td class="n">10:12</td><td class="n">5</td><td class="n">5</td><td class="n">5</td><td class="n">5</td></tr>
+      <tr data-roll="felt15"><td>32 x 48 ft</td><td class="n">10:12</td><td class="n">7</td><td class="n">6</td><td class="n">7</td><td class="n">7</td></tr>
+      <tr data-roll="felt15"><td>36 x 60 ft</td><td class="n">10:12</td><td class="n">9</td><td class="n">8</td><td class="n">9</td><td class="n">9</td></tr>
+    </tbody>
+  </table>
+  <h3>#30 felt, 36 in x 72 ft, rated 200 sq ft (2 in head lap, 4 in end lap)</h3>
+  <table>
+    <thead><tr><th>House</th><th class="n">Pitch</th><th class="n">Gable, rule</th><th class="n">Gable, laid</th><th class="n">Hip, rule</th><th class="n">Hip, laid</th></tr></thead>
+    <tbody>
+      <tr data-roll="felt30"><td>24 x 36 ft</td><td class="n">4:12</td><td class="n">6</td><td class="n">6</td><td class="n">6</td><td class="n">7</td></tr>
+      <tr data-roll="felt30"><td>28 x 40 ft</td><td class="n">4:12</td><td class="n">8</td><td class="n">8</td><td class="n">8</td><td class="n">8</td></tr>
+      <tr data-roll="felt30"><td>32 x 48 ft</td><td class="n">4:12</td><td class="n">10</td><td class="n">10</td><td class="n">11</td><td class="n">11</td></tr>
+      <tr data-roll="felt30"><td>36 x 60 ft</td><td class="n">4:12</td><td class="n">14</td><td class="n">14</td><td class="n">15</td><td class="n">15</td></tr>
+      <tr data-roll="felt30"><td>24 x 36 ft</td><td class="n">6:12</td><td class="n">7</td><td class="n">7</td><td class="n">7</td><td class="n">7</td></tr>
+      <tr data-roll="felt30"><td>28 x 40 ft</td><td class="n">6:12</td><td class="n">8</td><td class="n">8</td><td class="n">9</td><td class="n">9</td></tr>
+      <tr data-roll="felt30"><td>32 x 48 ft</td><td class="n">6:12</td><td class="n">11</td><td class="n">10</td><td class="n">11</td><td class="n">11</td></tr>
+      <tr data-roll="felt30"><td>36 x 60 ft</td><td class="n">6:12</td><td class="n">15</td><td class="n">14</td><td class="n">16</td><td class="n">15</td></tr>
+      <tr data-roll="felt30"><td>24 x 36 ft</td><td class="n">8:12</td><td class="n">7</td><td class="n">7</td><td class="n">7</td><td class="n">8</td></tr>
+      <tr data-roll="felt30"><td>28 x 40 ft</td><td class="n">8:12</td><td class="n">9</td><td class="n">9</td><td class="n">9</td><td class="n">9</td></tr>
+      <tr data-roll="felt30"><td>32 x 48 ft</td><td class="n">8:12</td><td class="n">12</td><td class="n">12</td><td class="n">12</td><td class="n">12</td></tr>
+      <tr data-roll="felt30"><td>36 x 60 ft</td><td class="n">8:12</td><td class="n">16</td><td class="n">16</td><td class="n">17</td><td class="n">17</td></tr>
+      <tr data-roll="felt30"><td>24 x 36 ft</td><td class="n">10:12</td><td class="n">8</td><td class="n">7</td><td class="n">8</td><td class="n">8</td></tr>
+      <tr data-roll="felt30"><td>28 x 40 ft</td><td class="n">10:12</td><td class="n">10</td><td class="n">9</td><td class="n">10</td><td class="n">10</td></tr>
+      <tr data-roll="felt30"><td>32 x 48 ft</td><td class="n">10:12</td><td class="n">13</td><td class="n">12</td><td class="n">13</td><td class="n">13</td></tr>
+      <tr data-roll="felt30"><td>36 x 60 ft</td><td class="n">10:12</td><td class="n">17</td><td class="n">16</td><td class="n">18</td><td class="n">17</td></tr>
+    </tbody>
+  </table>
+  <div class="scroll-note">Rolls. The surface of each roof (with the 12 in overhang) is in the <a href="how-many-bundles-of-shingles.html">shingle table</a>: 1,041 to 3,067 sq ft.</div>
+  <ul>
+    <li><strong>#15 felt:</strong> never short on a gable (one roll over on 4 of 16), and short by one roll on one hip, the smallest at 4:12. The 400 sq ft rating already leaves out the 2 in head laps of a 432 sq ft roll, which is why the rule holds.</li>
+    <li><strong>#30 felt:</strong> never short on a gable; short by one roll on 2 of the 16 hips (24 x 36 ft at 4:12 and 8:12), one over on 2.</li>
+    <li><strong>Synthetic:</strong> short by one roll on 1 gable (28 x 40 ft at 10:12) and 2 hips (36 x 60 ft at 4:12, 28 x 40 ft at 10:12). A 48 in x 250 ft roll is 1,000 sq ft of material, and dividing by 1,000 counts its 4 in head laps (8% of the width) as coverage; with rolls this big, one extra course tips a whole roll.</li>
+    <li><strong>Material over the surface:</strong> the laid courses used 6.6 to 28.2% more material than the gables' surface and 18.5 to 40.3% more than the hips'. Most of it is the last course running past the ridge and the diagonal hip offcuts, which the rule's 10 or 15% waste and the rated coverage mostly absorb.</li>
+  </ul>
+
+  <h2>What this does not show</h2>
+  <p>Invented rectangular houses (24 x 36 to 36 x 60 ft) with a 12 in overhang all round, not a builder's real roof. No valleys, dormers, skylights, chimneys, low-slope sections, rake or valley membrane, double-layer underlayment below 4:12, torn or wasted rolls, and no prices. Roll sizes and laps are common figures typed by us, not any maker's instructions: read the roll's wrapper. Whether ice and water shield is required where you build, and how far up, is your building department's call.</p>
+
+  <h2>Common questions</h2>
+  <h3>How many rolls of ice and water shield do I need?</h3>
+  <p>Count courses, not area. A 36 in roll lapped 3 in covers 36 in up the slope with one course and 69 in with two. Running it 24 in inside the wall behind a 12 in overhang takes 37.9 in up a 4:12 roof and 46.9 in up a 10:12, so every eave needs two full courses. On a 24 x 36 ft gable that is 2 courses x 76 ft of eave, 152 ft of membrane, or 3 rolls of 66-2/3 ft; the area (240 sq ft) divided by 200 sq ft a roll, plus 10%, says 2.</p>
+  <h3>Why does the area method undercount ice and water shield?</h3>
+  <p>Because the membrane comes in fixed widths. The area method orders exactly the strip the code asks for, say 38 in deep, as if the roll could be cut to 38 in; in practice the second course is a whole 36 in roll lapped over the first, so you lay 69 in of depth to cover 38. On the 32 test roofs (16 houses, gable and hip, 12 in overhang) the area method came out 1 or 2 rolls short every time: 37 rolls against 56 laid on the gables, 57 against 80 on the hips.</p>
+  <h3>How many rolls of synthetic underlayment for a 2,000 sq ft roof?</h3>
+  <p>About 3 rolls of 48 in x 250 ft (1,000 sq ft each). On the test roofs of 1,901 to 2,213 sq ft, laying every course with 4 in head laps and 6 in end laps took 3 rolls, the same as area x 1.10 (gable) or 1.15 (hip) / 1,000. Across all 16 houses the rule ran 1 roll short on 1 gable and 2 hips, where the last course or the hip ends tipped a roll over.</p>
+  <h3>How many squares does a roll of #15 felt cover?</h3>
+  <p>A 36 in x 144 ft roll is 432 sq ft of felt, sold as covering four squares (400 sq ft) once the 2 in head laps are taken out. Laid course by course on the test roofs, area x waste / 400 was never short on a gable and short by one roll on one small hip (24 x 36 ft at 4:12). #30 felt is half the length, 216 sq ft, and the same rule at 200 sq ft was short on 2 of the 16 hips.</p>
+  <h3>Can I order from these figures?</h3>
+  <p>Not as a figure to order by. They are invented rectangular houses with a 12 in overhang and typed roll sizes and laps, with no valleys, dormers, skylights, chimneys, low-slope sections or rakes covered with membrane. Whether ice and water shield is required, and how far, is your building department's and the shingle maker's call; read the roll's instructions and ask your supplier about returns.</p>
+
+  <p><a class="cta" href="../residential-takeoff/">Get the roofing list from your plan</a></p>
+  <p>Related: <a href="roof-calculator.html">roof calculator (squares, bundles, underlayment, ice and water shield)</a>, <a href="how-many-bundles-of-shingles.html">how many bundles of shingles</a>, <a href="roof-sheathing-sheets.html">how many sheets of plywood for a roof</a>, <a href="ventilation-calculator.html">attic ventilation calculator</a>.</p>
+  <nav class="more-tools" aria-label="More building calculators"><h2>More free building calculators</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 28px"><div><h3 style="font-size:1rem;margin:16px 0 4px">Walls and framing</h3><ul style="margin:0;padding-left:1.1em"><li><a href="index.html">Wall framing takeoff</a></li><li><a href="how-many-studs-for-a-wall.html">How many studs for a wall</a></li><li><a href="how-to-do-a-framing-takeoff.html">How to do a framing takeoff</a></li><li><a href="header-calculator.html">Header size checker</a></li><li><a href="opening-schedule-calculator.html">Door and window schedule</a></li><li><a href="sheathing-calculator.html">Wall sheathing calculator</a></li><li><a href="brace-calculator.html">Wall brace calculator</a></li><li><a href="panel-calculator.html">Wall panel calculator</a></li><li><a href="fireblock-calculator.html">Fireblocking calculator</a></li><li><a href="nail-calculator.html">Framing nail calculator</a></li><li><a href="stud-drilling-checker.html">Can I drill this hole in a stud?</a></li><li><a href="board-foot-calculator.html">Board foot calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Floors, stairs and roofs</h3><ul style="margin:0;padding-left:1.1em"><li><a href="floor-calculator.html">Floor joist and subfloor calculator</a></li><li><a href="stair-stringer-calculator.html">Stair stringer calculator</a></li><li><a href="roof-calculator.html">Roof calculator</a></li><li><a href="dormer-calculator.html">Dormer framing calculator</a></li><li><a href="deck-lumber-calculator.html">Deck lumber calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Foundation and concrete</h3><ul style="margin:0;padding-left:1.1em"><li><a href="foundation-calculator.html">Foundation calculator</a></li><li><a href="concrete-calculator.html">Concrete calculator</a></li><li><a href="cmu-calculator.html">Concrete block (CMU) wall calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Exterior and envelope</h3><ul style="margin:0;padding-left:1.1em"><li><a href="siding-calculator.html">Siding calculator</a></li><li><a href="stucco-calculator.html">Stucco calculator</a></li><li><a href="soffit-fascia-calculator.html">Soffit and fascia calculator</a></li><li><a href="gutter-calculator.html">Gutter calculator</a></li><li><a href="ventilation-calculator.html">Attic ventilation calculator</a></li><li><a href="insulation-calculator.html">Insulation calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Interior finishes</h3><ul style="margin:0;padding-left:1.1em"><li><a href="drywall-calculator.html">Drywall calculator</a></li><li><a href="paint-calculator.html">Paint calculator</a></li><li><a href="trim-calculator.html">Baseboard and casing calculator</a></li><li><a href="flooring-calculator.html">Flooring calculator</a></li><li><a href="walltile-calculator.html">Shower and wall tile calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Plumbing, electrical and HVAC</h3><ul style="margin:0;padding-left:1.1em"><li><a href="plumbing-calculator.html">Plumbing rough-in calculator</a></li><li><a href="water-supply-sizing-calculator.html">Water supply pipe sizing</a></li><li><a href="electrical-calculator.html">Electrical rough-in calculator</a></li><li><a href="hvac-calculator.html">HVAC duct rough-in calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Site and landscape</h3><ul style="margin:0;padding-left:1.1em"><li><a href="fence-calculator.html">Fence calculator</a></li><li><a href="retaining-wall-calculator.html">Retaining wall block calculator</a></li><li><a href="paver-calculator.html">Paver patio calculator</a></li><li><a href="mulch-topsoil-gravel-calculator.html">Mulch, topsoil and gravel calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Schedule, bids and costs</h3><ul style="margin:0;padding-left:1.1em"><li><a href="schedule-calculator.html">Construction schedule (critical path)</a></li><li><a href="order-by-date-calculator.html">Order-by date calculator</a></li><li><a href="bid-leveling-calculator.html">Bid leveling calculator</a></li><li><a href="change-order-calculator.html">Change order calculator</a></li><li><a href="price-sensitivity-calculator.html">Bid price sensitivity</a></li><li><a href="branded-bid-package-for-framers.html">Branded bid package for framers</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Measured against the alternatives</h3><ul style="margin:0;padding-left:1.1em"><li><a href="vs-stud-per-foot-rule.html">Takeoff vs. the stud-per-foot rule</a></li><li><a href="vs-ordering-lumber-by-hand.html">Takeoff vs. ordering lumber by hand</a></li><li><a href="lumber-waste-factor.html">Framing lumber waste factor, measured</a></li><li><a href="roof-sheathing-sheets.html">Roof sheathing sheets, counted</a></li><li><a href="wall-sheathing-sheets.html">Wall sheathing sheets, counted</a></li><li><a href="roof-sheathing-waste-factor.html">Roof sheathing waste factor, hip vs. gable</a></li><li><a href="how-many-bundles-of-shingles.html">Shingle bundles and waste, hip vs. gable</a></li></ul></div></div></nav>
+  
+  <footer>
+    <p><strong>No warranty.</strong> This page and the tool it links to are provided free and as-is, without warranty of any kind, express or implied. They are not engineering, construction, building-code, legal or financial advice, and do not replace a qualified professional, your plans or your building department. Roll sizes, laps and the distance inside the wall are your inputs and are not checked against any code or an underlayment maker's instructions; follow the roll's instructions and your building department, not this page. <strong>You are responsible for reviewing and verifying the output before relying on it.</strong> To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
+    <p><strong>Independent.</strong> Not affiliated with any lumberyard, builder, code body, roofing maker or software company. The houses measured here are invented rectangles.</p>
+    <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice.</p>
+    <p>Free to use and source visible under an <a href="LICENSE" rel="noopener">all-rights-reserved notice</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional and never changes what the tool does.</p>
+  </footer>
+</body>
+</html>
