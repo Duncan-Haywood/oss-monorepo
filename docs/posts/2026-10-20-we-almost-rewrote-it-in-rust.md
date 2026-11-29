@@ -398,6 +398,19 @@ error in each of 60 random files, four times over. Both compilers reported
 the same 252 errors at the same line, column and error code. Notes:
 [`docs/history/payapps-typecheck-perf-2026-11-28.md`](/docs/history/payapps-typecheck-perf-2026-11-28.md).
 
+## 2026-11-29: a drilled plate ran a quoting server out of memory
+
+JobShop Quote measures a customer's STEP file on upload, in a server with
+128 MB of memory. A test plate with 196 holes, a 0.4 MB file, ran out.
+The profile was half garbage collection, and the heap held 1.2 GB for a
+3 MB plate. Each circle is traced at 1,440 points, and each point was a
+small JavaScript object costing about 106 bytes. Storing the points packed,
+24 bytes each, and computing them without throwaway objects took the heap to
+82 MB. A 1,600-hole plate went from 6 s to 2.4 s and now fits in 128 MB.
+Same answers was tested, not assumed: old and new code gave byte-identical
+results on 305 files. Notes:
+[`docs/history/cad-features-step-perf-2026-11-29.md`](/docs/history/cad-features-step-perf-2026-11-29.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
