@@ -515,6 +515,22 @@ describe("lienDeadlineText (cash page and weekly email)", () => {
   });
 });
 
+describe("lienDeadline: a federal job never takes a state's residential rule (red team 2026-11-29)", () => {
+  it("reports residentialRule false on a Miller Act date even when the job is marked residential", () => {
+    const r = lienDeadline({
+      state: "FL",
+      residential: true,
+      publicOwner: "federal",
+      millerTier: "second",
+      lastFurnishedOn: "2026-03-02",
+    });
+    if (r.kind !== "deadline") throw new Error(r.kind);
+    expect(r.deadline.state).toBe("US");
+    expect(r.deadline.residentialRule).toBe(false);
+    expect(r.deadline.usedLastFurnishingAsCompletion).toBe(false);
+  });
+});
+
 describe("lienDeadline: a stored date that is not a calendar day (red team 2026-11-27)", () => {
   // The API used to accept any NNNN-NN-NN, so rows may already hold "2026-13-01". The date math
   // threw RangeError on it, taking down the job page, the cash page and the weekly email.

@@ -66,6 +66,10 @@ describe("cutoff dates", () => {
 describe("parseBillingDay and billingDayPhrase", () => {
   it("parses 1-31, blank clears, anything else is invalid", () => {
     expect(parseBillingDay(" 25 ")).toBe(25);
+    // Both ends of the range are valid days (red team 2026-11-29: ">= 1" as "> 1" escaped).
+    expect(parseBillingDay("1")).toBe(1);
+    expect(parseBillingDay("01")).toBe(1);
+    expect(parseBillingDay("31")).toBe(31);
     expect(parseBillingDay("")).toBeNull();
     expect(parseBillingDay("0")).toBeUndefined();
     expect(parseBillingDay("32")).toBeUndefined();
