@@ -1447,3 +1447,22 @@ part, revision, material and outside processes taken from the estimate, so
 nobody types them twice. The template is for shops that aren't using it yet.
 Both run in the browser. The template keeps nothing, and it inspects nothing:
 the certificate is the shop's own statement, signed by a person in the shop.
+
+## Update, 29 November 2026: quoting waterjet work
+
+Waterjet jobs get quoted by the inch more often than any other process, and a
+price per inch is only right for the plate, thickness, edge and hole count it
+came from. The [waterjet quoting guide](https://marisstella.app/jobshop/how-to-quote-waterjet-cutting)
+works one made-up job through: a 1 inch aluminium flange plate with a bore and
+six bolt holes. Each profile is timed at the speed its edge needs, the pierces
+are added, and the garnet and wear parts are charged per minute the jet is on.
+The part's share of the plate includes the skeleton, and the bore is reamed on
+a mill because the jet won't hold it to size. The example is quoted at 1, 10
+and 50 plates.
+
+The numbers are invented and labelled that way. A test in Job Shop Quote's code
+prices the same inputs with the app's costing engine and checks every figure to
+the cent. It runs the job a second time with the outside cut at the slow speed
+too, which shows what over-specifying an edge costs. The page also says where
+the app stops: from a DXF it suggests one cut operation at a single speed, with
+no lead-ins, so a part that needs two edge qualities has its time split by hand.
