@@ -1,9 +1,9 @@
 ---
 title: "Quality fix: bonding capacity is the lesser of working capital and net worth"
-seo_title: "Bonding capacity calculator: aggregate limit from adjusted working capital and tangible net worth"
+seo_title: "Bonding capacity: the lesser of working capital and net worth limits"
 date: 2026-11-29
 tags: [quality-audit, surety-bond-capacity-calculator, for-customers, construction]
-description: "The surety bond capacity calculator now caps the aggregate at the lesser of adjusted working capital and tangible net worth multiples. A firm with $250k working capital and $150k net worth drops from a $5.0M program to $1.5M."
+description: "The surety bond calculator now caps the aggregate by tangible net worth: $250k working capital and $150k net worth drops from a $5.0M program to $1.5M."
 ---
 
 The [surety bond capacity calculator](../../ventures/surety-bond-capacity-calculator/)
