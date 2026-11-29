@@ -169,6 +169,67 @@ describe("computeCost", () => {
     ]);
   });
 
+  it("prices the marketing stills' turned valve stem at the stills shop's markups (hand-checked)", () => {
+    // test/stills/capture.stills.ts asserts these on screen before the turned-part still: VS-75, a
+    // 0.75 in x 2.25 in round blank of 303 stainless at $6.20/lb (0.289 lb/in3, 10% scrap, $40
+    // minimum), 45 min setup and 4 min a part on a $105/h lathe, no finish, labor 25%, material 20%.
+    const stillsCard: RateCard = {
+      ...card,
+      laborMarkupBps: 2_500,
+      materialMarkupBps: 2_000,
+      outsideServiceMarkupBps: 1_500,
+      minimumLineCents: 0,
+      machines: [
+        { id: "lathe", name: "Okuma LB3000", hourlyRateCents: 10_500, setupRateCents: null },
+      ],
+      materials: [
+        {
+          id: "ss",
+          name: "303 stainless bar",
+          pricingBasis: "per_lb",
+          pricePerLbCents: 620,
+          densityLbPerIn3: 0.289,
+          stockPriceCents: null,
+          stockDescription: null,
+          scrapBps: 1_000,
+          minChargeCents: 4_000,
+        },
+      ],
+    };
+    const r = priced(
+      {
+        quantities: [50, 200, 500],
+        customerSuppliedMaterial: false,
+        material: {
+          materialId: "ss",
+          blank: { shape: "round", diameterIn: 0.75, lengthIn: 2.25 },
+          partsPerStock: null,
+        },
+        operations: [
+          { machineId: "lathe", label: "Op 10 turn", setupMinutes: 45, cycleMinutesPerPart: 4 },
+        ],
+        finishing: [],
+        extras: [],
+      },
+      stillsCard,
+    );
+    // pi x 0.375^2 x 2.25 = 0.99402 in3 x 0.289 = 0.287272 lb; x $6.20 x 1.10 = 195.921 cents a part.
+    expect(r.blankWeightLb).toBeCloseTo(0.287272, 6);
+    // Setup 45 min at $105/h = 7,875; run 4 min = 700 a part.
+    // qty 50: 9,796 + 7,875 + 35,000 = 52,671; markup 1,959 + 10,719 = 12,678; 65,349 / 50 -> $13.07.
+    // qty 200: 39,184 + 7,875 + 140,000 = 187,059; markup 7,837 + 36,969 = 44,806; 231,865 / 200
+    //   -> $11.60.
+    // qty 500: 97,960 + 7,875 + 350,000 = 455,835; markup 19,592 + 89,469 = 109,061; 564,896 / 500
+    //   -> $11.30.
+    expect(
+      r.breaks.map((b) => [b.costCents, b.markupCents, b.unitPriceCents, b.totalCents]),
+    ).toEqual([
+      [52_671, 12_678, 1_307, 65_350],
+      [187_059, 44_806, 1_160, 232_000],
+      [455_835, 109_061, 1_130, 565_000],
+    ]);
+  });
+
   it("unit price falls as quantity rises (setup and lot charges amortise)", () => {
     const units = priced(bracket).breaks.map((b) => b.unitPriceCents);
     expect(units[0]).toBeGreaterThan(units[1] ?? 0);

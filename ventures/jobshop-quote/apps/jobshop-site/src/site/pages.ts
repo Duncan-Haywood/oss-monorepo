@@ -207,6 +207,12 @@ export const SHOTS = {
     height: 860,
     alt: "Job Shop Quote on a laptop: a draft quote line for part BRK-1001 Rev B, a motor mount bracket in 6061-T6 aluminum plate, from a 4 by 3 by 0.5 inch blank with one operation, Op 10 mill on a Haas VF-2, 60 minutes setup and 12 minutes a part, and black anodize. The price table beside it shows quantities 10, 50 and 100 at $56.35, $33.05 and $31.87 a part ($563.50, $1,652.50 and $3,187.00), with the material, setup, run and finish cost of each, and a breakdown saying which rate each figure came from.",
   },
+  quoteLineTurned: {
+    file: "quote-line-turned-desktop.webp",
+    width: 1280,
+    height: 860,
+    alt: "Job Shop Quote on a laptop: a quote line for a turned part, VS-75, a valve stem in 303 stainless bar, from a round blank 0.75 inch across and 2.25 inches long with one operation, Op 10 turn on an Okuma LB3000 lathe, 45 minutes setup and 4 minutes a part. The price table beside it shows quantities 50, 200 and 500 at $13.07, $11.60 and $11.30 a part ($653.50, $2,320.00 and $5,650.00), with the material, setup and run cost of each, and a breakdown saying which rate each figure came from.",
+  },
   quotePhone: {
     file: "quote-phone.webp",
     width: 390,
@@ -3782,6 +3788,7 @@ export function turningGuidePage(ctx: RenderContext): Html {
     the cent the app gives for the same inputs, both ways, checked by a test in its code. You can
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a> or read about
     <a class="link" href="${href(ctx, "/material-price-tracking")}">material price tracking</a>.</p>
+    ${shotFigure(ctx, SHOTS.quoteLineTurned, "A turned part priced in the app: a made-up stainless valve stem from a round bar blank, priced by the pound here rather than by the foot, one operation on the lathe at its own rate, and the price at 50, 200 and 500 pieces with the rate behind each figure listed under the table. Made-up shop and part.")}
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
