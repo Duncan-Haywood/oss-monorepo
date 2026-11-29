@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "Worker test first expected 403 for a non-member; the org middleware answers 404 by design, test aligned."
+    "Worker test first expected 403 for a non-member; the org middleware answers 404 by design, test aligned.",
+    "codeql gate (javascript-typescript) failed on artifact-hash-page.js: DOM text (file names) reinterpreted as HTML via innerHTML despite esc(); rewrote the render with DOM nodes and textContent and added a test forbidding innerHTML in that script."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "ventures/cmmc/apps/cmmc-site/src/cloud-providers.mjs",
       "issue": "Comment says the eCFR refused (403) on 28 Nov; this session the versioner API answered 200 once Accept-Encoding allowed compression (curl --compressed). A 406 'requires response compression' looks like a block but is not."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Its innerHTML prompt accepts 'escaped' as an answer, but CodeQL's js/xss-through-dom does not credit a local esc(); building with textContent from the start would have saved a ~40 min CodeQL round."
     }
   ],
   "deviations": [

@@ -108,5 +108,9 @@ test("the page shows every quotation, cites its sources and ships its script", (
   assert.ok(
     !/fetch\(|XMLHttpRequest|sendBeacon|localStorage/.test(pageJs + files["artifact-hash-lib.js"]),
   );
+  assert.ok(
+    !/innerHTML|outerHTML|insertAdjacentHTML/.test(pageJs),
+    "build the result with DOM nodes only",
+  );
   assert.ok(files["sitemap.xml"].includes("/cmmc-artifact-hashing"));
 });
