@@ -29,6 +29,7 @@ from typing import Any
 from xml.etree import ElementTree
 
 from .xmlvalues import unreadable_leaves
+from .document import normalize_document_type
 from .facturx import EmbeddedInvoiceError, extract_embedded_invoice_xml, looks_like_pdf
 
 __all__ = [
@@ -62,6 +63,11 @@ class DocumentError(Exception):
     while this says "there is no invoice here to check".
     """
 
+
+
+def _cii_kind(type_code: str) -> str:
+    kind = normalize_document_type(type_code) if type_code else None
+    return kind if kind in ("credit_note", "debit_note") else "invoice"
 
 def _reject_doctype(data: bytes) -> None:
     """Refuse a document type declaration before handing bytes to the parser.
@@ -402,8 +408,10 @@ def _parse_cii(root: Any) -> dict[str, Any]:
         "profile": _text(
             root, f"{{{RSM}}}ExchangedDocumentContext", f"{{{RAM}}}GuidelineSpecifiedDocumentContextParameter", f"{{{RAM}}}ID"
         ),
-        # UNTDID 1001: 381 is a credit note, 380 a commercial invoice.
-        "document_type": "credit_note" if type_code == "381" else "invoice",
+        # UNTDID 1001: CII has one root for every kind, so the code says what the document is:
+        # 381, 261, 396, 502 and 503 are credit notes, 383 a debit note (as cii.mjs, 2026-11-29;
+        # before, only 381 counted and a valid 261 was called a mismatch, avoir-bench.mjs).
+        "document_type": _cii_kind(type_code),
         "type_code": type_code,
         "invoice_number": _text(header, f"{{{RAM}}}ID"),
         "issue_date": _iso_date(_text(header, f"{{{RAM}}}IssueDateTime", f"{{{UDT}}}DateTimeString")),

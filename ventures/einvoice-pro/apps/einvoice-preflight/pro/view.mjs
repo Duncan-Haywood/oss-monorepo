@@ -328,7 +328,8 @@ export function renderInvoiceView(invoice, check, opts = {}) {
       ["due_date", t.due, "BT-9"],
       ["buyer_reference", t.buyerRef, "BT-10"],
       ["order_reference", t.order, "BT-13"],
-      ["original_invoice", t.preceding, "BT-25"],
+      // Every BT-25 when the file names several (a final invoice naming its progress invoices).
+      ["original_invoice", t.preceding, "BT-25", (v) => (Array.isArray(inv.preceding_invoices) && inv.preceding_invoices.length ? inv.preceding_invoices.join(", ") : flat(v))],
       ["delivery_date", t.delivery, "BT-72"],
       ["terms", t.terms, "BT-20"],
       ["tax_exemption_reason", t.exemption, "BT-120"],
@@ -407,7 +408,7 @@ export function renderInvoiceView(invoice, check, opts = {}) {
     if (notes.length) main += section(t.notes, "/notes", `<ul class="notes">${notes.map((/** @type {unknown} */ n, /** @type {number} */ i) => `<li>${esc(n)}${marks(at(`/notes/${i}`))}</li>`).join("")}</ul>`);
 
     // Anything the parser read that the sections above do not show, so the page hides nothing.
-    const SHOWN = new Set(["invoice_number", "issue_date", "document_code", "document_type", "currency", "due_date", "buyer_reference", "order_reference", "original_invoice", "delivery_date", "terms", "tax_exemption_reason", "profile_id", "specification_id", "period", "source_format", "supplier", "customer", "lines", "tax_breakdown", "totals", "payment", "notes"]);
+    const SHOWN = new Set(["invoice_number", "issue_date", "document_code", "document_type", "currency", "due_date", "buyer_reference", "order_reference", "original_invoice", "preceding_invoices", "delivery_date", "terms", "tax_exemption_reason", "profile_id", "specification_id", "period", "source_format", "supplier", "customer", "lines", "tax_breakdown", "totals", "payment", "notes"]);
     /** @type {[string, string][]} */
     const other = [];
     /** @param {any} v @param {string} p */

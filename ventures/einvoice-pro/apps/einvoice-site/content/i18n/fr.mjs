@@ -158,6 +158,8 @@ ${c.deadlineSummary()}
 <h2>Tous vos clients d'un coup d'œil</h2>
 <p>L'espace de travail affiche chaque client avec son état sur les 7 à 365 derniers jours : qui a envoyé des factures encore non conformes, les règles qui échouent le plus souvent et qui n'a pas été contrôlé récemment. Les clients à traiter apparaissent en premier. Le même tableau se télécharge en CSV pour vos propres dossiers. Il est construit uniquement à partir de l'historique des contrôles (noms de fichiers, empreintes et identifiants de règles) et ne compte donc pas dans votre quota de factures.</p>
 
+<h2>Factures finales qui déduisent les acomptes</h2>
+<p>Pour les clients du bâtiment : déposer les factures d'acompte d'un marché (type 875 ou 326) avec la facture finale (877, ou 876 pour une facture finale partielle). Chaque fichier est contrôlé seul comme d'habitude ; la facture finale est ensuite lue avec les autres : déduit-elle ce qu'elles ont facturé, déduit-elle le hors-taxe au lieu du TTC, quelle facture d'acompte est citée mais absente, ou déposée mais non citée. Une facture finale qui ne déduit rien passe toutes les règles officielles : aucun validateur ne la signale. Ce sont des avertissements à votre appréciation (un paiement partiel ou un escompte peut expliquer un écart), pas des erreurs, sans coût supplémentaire.</p>
 <h2>Tarifs pour les cabinets</h2>
 ${c.plansTable()}
 <p class="small">Prix d'accès anticipé proposés, hors TVA. Comment nous les fixons : ${c.a("pricing", "tarifs")}.</p>

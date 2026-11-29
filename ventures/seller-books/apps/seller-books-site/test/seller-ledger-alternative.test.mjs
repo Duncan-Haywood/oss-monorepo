@@ -12,6 +12,7 @@ import {
   SELLER_LEDGER_CHECKED_ON,
   SELLER_LEDGER_PLANS,
   SELLER_LEDGER_SOURCES,
+  stripTags,
 } from "../src/pages.mjs";
 
 const PATH = "/seller-ledger-alternative";
@@ -82,5 +83,15 @@ describe("the Seller Ledger alternative page", () => {
     assert.ok(read("llms.txt").includes(`${BASE_PATH}${PATH})`));
     assert.ok(read("sitemap.xml").includes(`${BASE_PATH}${PATH}<`));
     assert.ok(pages.some((p) => p.path === PATH && p.text.includes("Sources (search excerpts")));
+  });
+});
+
+describe("stripTags (the page's text version)", () => {
+  // A regression guard rather than a fail-without-fix test: with `[^>]+` one pass already
+  // leaves no `<` that has a `>` after it, so the loop only makes that hold by construction.
+  test("leaves no tag in nested fragments", () => {
+    for (const evil of ["a<scr<b>ipt>alert(1)</scr</b>ipt>b", "<<script>script>x", "<<b>b>c"])
+      assert.ok(!stripTags(evil).includes("<"), evil);
+    assert.equal(stripTags('<a href="/x">Pro</a> $10'), "Pro $10");
   });
 });

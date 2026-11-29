@@ -124,6 +124,8 @@ export const NL_TEXTS = {
   "FR-006": ["De vaste invorderingsvergoeding van 40 euro wordt niet vermeld (Code de commerce D441-5).", "Voeg de vermelding van de vaste invorderingsvergoeding van 40 euro toe."],
   "FR-007": ["De voorwaarde voor korting bij vervroegde betaling (escompte) staat niet vermeld (Code de commerce L441-9).", "Voeg de kortingsvoorwaarde toe, of vermeld dat er geen korting wordt gegeven bij vervroegde betaling."],
   "FR-008": ["De categorie van de verrichting (goederen, diensten of beide) staat niet vermeld; de hervorming maakt dat verplicht.", "Voeg een opmerking toe die zegt of de factuur goederen, diensten of beide betreft."],
+  "FR-011": ["De creditnota noemt de gecorrigeerde factuur zonder haar datum; de Franse platformregels (BR-FR-CO-05) weigeren dat.", "Voeg naast het nummer de datum van de oorspronkelijke factuur toe (BT-26)."],
+  "FR-012": ["De corrigerende factuur noemt geen eerdere factuur; de Franse platformregels (BR-FR-CO-04) vragen er precies één, met datum.", "Voeg nummer en datum van de gecorrigeerde factuur toe, of stuur een gewone factuur (380)."],
 
   // --- PDF (Factur-X / ZUGFeRD) ---
   "PDF-001": ["De PDF heeft geen PDF/A-3-markering. Veel ontvangers aanvaarden dat, maar Factur-X en ZUGFeRD vereisen PDF/A-3.", "Exporteer de factuur als PDF/A-3 vanuit uw software (een opmerking, niet blokkerend)."],

@@ -31,7 +31,7 @@
   <h1>Shower and wall tile calculator</h1>
   <p>Type each tiled surface in inches, with its niches or windows as openings. You get tiles with waste, thinset bags, grout, cement backer board with screws and waterproofing membrane, and a cost if you type prices. The same wall tile engine as the whole-house takeoff. Every default (tile size, coverage per bag) is a figure to replace with your product's own. Nothing leaves your browser.</p>
   <form id="f" onsubmit="return false">
-    <label for="json">Wall tile settings (JSON: surfaces with width, height in inches, openings, diagonal, trimEdges; tile sizes, joint, waste, coverage and prices)</label>
+    <label for="json">Wall tile settings (JSON: surfaces with width, height in inches, openings, diagonal, vertical, trimEdges; tile sizes, joint, waste, coverage and prices)</label>
     <textarea id="json" rows="16" spellcheck="false" style="width:100%;box-sizing:border-box;font:.9rem ui-monospace,monospace;padding:8px">{
   "backer": true,
   "membrane": true,
@@ -71,7 +71,7 @@
 
   <h2>How it is counted</h2>
   <ol>
-    <li><strong>Tiles.</strong> Net area (width x height less openings) plus waste, divided by one tile plus its joint, rounded up.</li>
+    <li><strong>Tiles.</strong> Net area (width x height less openings) plus waste, divided by one tile plus its joint, rounded up. Then each straight-laid surface is laid out row by row from a corner (the tile's length across; <code>"vertical": true</code> stands it on end): full tiles, the cut column and the cut row, with an offcut reused on the same wall when it fits again. If that count is larger, it is the order: on 12 x 24 in tile a 60 x 72 in tub surround takes 34 tiles laid out, against 33 from area plus 10%. The layout count has no spare for breakage, and running bond is not modelled.</li>
     <li><strong>Thinset and grout.</strong> Whole bags at a coverage you can change; grout from the joint volume.</li>
     <li><strong>Backer board and membrane.</strong> Gross area, because openings are cut out and not saved; whole sheets and whole gallons.</li>
   </ol>

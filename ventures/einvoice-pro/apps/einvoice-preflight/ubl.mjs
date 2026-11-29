@@ -503,14 +503,33 @@ function creditReasonCodes(root) {
   return codes;
 }
 
+// Every BT-25 the document names, in order (BG-3 repeats: a final invoice names each progress
+// invoice it settles). Kept on the model as preceding_invoices only when there are two or more, so
+// a one-reference file reads as before (added 2026-11-29, pro/progress.mjs).
+function billingReferences(root) {
+  const out = [];
+  for (const ref of descendants(root, "BillingReference")) {
+    for (const invoiceRef of descendants(ref, "InvoiceDocumentReference")) {
+      const value = textOf(invoiceRef, "ID", false).trim();
+      if (value && !out.includes(value)) out.push(value);
+    }
+  }
+  return out;
+}
+
 function billingReference(root) {
+  return billingReferenceWithDate(root).id;
+}
+
+/** The first BillingReference/InvoiceDocumentReference with an ID, and its IssueDate (BT-26). */
+function billingReferenceWithDate(root) {
   for (const ref of descendants(root, "BillingReference")) {
     for (const invoiceRef of descendants(ref, "InvoiceDocumentReference")) {
       const value = textOf(invoiceRef, "ID", false);
-      if (value) return value;
+      if (value) return { id: value, date: textOf(invoiceRef, "IssueDate", false) };
     }
   }
-  return "";
+  return { id: "", date: "" };
 }
 
 export function parseUblInvoice(source) {
@@ -581,6 +600,8 @@ export function parseUblInvoice(source) {
     || textOf(root, "CreditNoteTypeCode", false)
     || textOf(root, "DebitNoteTypeCode", false);
   const original = billingReference(root);
+  const originalDate = billingReferenceWithDate(root).date;
+  const precedingAll = billingReferences(root);
   const reasons = creditReasonCodes(root);
   const invoice = {
     invoice_number: textOf(root, "ID"),
@@ -593,6 +614,8 @@ export function parseUblInvoice(source) {
     document_type: kind.type === "invoice" && normalizeDocumentType(typeCode) === "debit_note" ? "debit_note" : kind.type,
     ...(typeCode ? { document_code: typeCode } : {}),
     ...(original ? { original_invoice: original } : {}),
+    ...(original && originalDate ? { original_invoice_date: originalDate } : {}),
+    ...(precedingAll.length > 1 ? { preceding_invoices: precedingAll } : {}),
     ...(reasons.length ? { credit_reason_codes: reasons } : {}),
     currency: textOf(root, "DocumentCurrencyCode"),
     supplier: party(supplier),

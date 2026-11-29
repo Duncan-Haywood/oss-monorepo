@@ -409,7 +409,18 @@ export const FRENCH_RULES = {
   "FR-007": "Early-payment discount (escompte) mention is missing (Code de commerce L441-9).",
   "FR-008": "Category of the operation (goods, services or mixed) is not stated; the reform adds it to the mandatory invoice data.",
   "FR-009": "A 14-digit SIRET is given as the legal registration id (scheme 0002), where FNFE-MPE's BR-FR-32 accepts only the 9-digit SIREN.",
+  "FR-010": "The document type code (BT-3) is not on the French list; FNFE-MPE's BR-FR-04 rejects it.",
+  "FR-011": "A credit note names the invoice it corrects (BT-25) without that invoice's date (BT-26), which FNFE-MPE's BR-FR-CO-05 requires.",
+  "FR-012": "A corrective invoice (384, 471, 472, 473) names no prior invoice (BT-25), which FNFE-MPE's BR-FR-CO-04 requires.",
 };
+
+// BR-FR-04: the 16 type codes France accepts. 326 and the construction codes 875-877, which XRechnung
+// allows, are rejected (facture-acompte-bench.mjs, 2026-11-29).
+const FR_TYPE_CODES = new Set(["380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503"]);
+
+// BR-FR-CO-05 and BR-FR-CO-04's type code lists (plain/cius-fr-cii.json, 2026-11-29).
+const FR_CREDIT_CODES = new Set(["261", "381", "396", "502", "503"]);
+const FR_CORRECTIVE_CODES = new Set(["384", "471", "472", "473"]);
 
 function digitsOnly(value) {
   return String(value ?? "").replace(/[\s.\-]/g, "");
@@ -514,6 +525,18 @@ export function inspectFrenchProfile(invoice) {
     }
   }
 
+  const typeCode = str(invoice.document_code);
+  if (typeCode && !FR_TYPE_CODES.has(typeCode)) {
+    findings.push(finding(
+      "FR-010",
+      `Document type code ${typeCode} (BT-3) is not one France accepts (BR-FR-04).`,
+      typeCode === "326" || /^87[567]$/.test(typeCode)
+        ? "A deposit invoice is 386 (facture d'acompte); the final invoice is 380 and deducts what was paid (BT-113), naming the deposit invoices (BT-25)."
+        : "Use 380 for an invoice, 381 for a credit note, 386 for a deposit invoice or 384 for a corrected invoice.",
+      "/document_code",
+    ));
+  }
+
   const vat = digitsOnly(str(supplier.vat_id).replace(/^FR/i, ""));
   if (/^FR/i.test(str(supplier.vat_id)) && sellerId && vat.length === 11 && (sirenValid(sellerId) || siretValid(sellerId))) {
     if (vat.slice(2) !== sellerId.slice(0, 9)) {
@@ -524,6 +547,29 @@ export function inspectFrenchProfile(invoice) {
         "/supplier/vat_id",
       ));
     }
+  }
+
+  // The reference to the corrected invoice. A credit note without any BT-25 is INV-033 already;
+  // one with the number but no date passes it and is still refused by BR-FR-CO-05, and a 384
+  // without a reference was seen only by BR-FR-CO-04 (avoir-bench.mjs, 2026-11-29). A credit note
+  // may instead carry the reference on each line, so FR-011 waits when any line has one.
+  const code = str(invoice.document_code).trim();
+  const original = str(invoice.original_invoice).trim();
+  if (FR_CREDIT_CODES.has(code) && original && !str(invoice.original_invoice_date).trim() && !invoice.line_invoice_references) {
+    findings.push(finding(
+      "FR-011",
+      `Credit note ${code} names the corrected invoice (BT-25) without its date (BT-26); the French rules (BR-FR-CO-05) refuse it.`,
+      "Add the corrected invoice's issue date next to its number (CII: InvoiceReferencedDocument/FormattedIssueDateTime; UBL: BillingReference/InvoiceDocumentReference/IssueDate).",
+      "/original_invoice_date",
+    ));
+  }
+  if (FR_CORRECTIVE_CODES.has(code) && !original) {
+    findings.push(finding(
+      "FR-012",
+      `Corrective invoice ${code} names no prior invoice (BT-25); the French rules (BR-FR-CO-04) want exactly one, with its date (BT-26).`,
+      "Add the number and date of the invoice this one corrects, or send an ordinary invoice (380) if it corrects nothing.",
+      "/original_invoice",
+    ));
   }
 
   const isCredit = str(invoice.document_type) === "credit_note";

@@ -8013,6 +8013,18 @@ ${NOT_TAX_ADVICE}`;
 // The Seller Ledger alternative page. Every fact about Seller Ledger is from a source named next to it,
 // read through search excerpts on SELLER_LEDGER_CHECKED_ON (its own site and app listing did not load
 // from the session). Where a source is silent, the page says "check", never "it can't".
+// Tags come off until nothing changes, so no `<...>` pair survives a nested
+// fragment such as `<scr<b>ipt>` (CodeQL js/incomplete-multi-character-sanitization).
+export function stripTags(html) {
+  let prev;
+  let out = html;
+  do {
+    prev = out;
+    out = out.replace(/<[^>]+>/g, "");
+  } while (out !== prev);
+  return out;
+}
+
 export const SELLER_LEDGER_CHECKED_ON = "2026-11-29";
 export const SELLER_LEDGER_SOURCES = {
   listing: {
@@ -8127,7 +8139,7 @@ ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
 </section>
 <div class="wrap">${callToAction(path, { idPrefix: "slalt" })}</div>`;
-  const strip = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+  const strip = (s) => stripTags(s).replace(/&amp;/g, "&");
   const text = `# ${title}
 
 Seller Ledger is a bookkeeping app for online sellers. ${SITE_NAME} is books built for resellers who source secondhand stock and sell it on several marketplaces.

@@ -56,6 +56,36 @@ total and nothing left to pay. The BR-FR-CO-07 page says so.
 Fifteen of those cases, both surprises among them, are now a test. If a later FNFE release changes what fires,
 the test fails before a page goes wrong.
 
+## Credit notes (avoirs): what got rejected, and what passed
+
+Two of those codes, BR-FR-CO-04 and BR-FR-CO-05, are about corrections, so
+we measured them on their own. We took the creator's French example credit
+note (one hour of training billed twice, 144.00 euros including VAT, citing
+invoice `F-2026-0101` of 2 November 2026) and broke one thing per file:
+the type code, the reference to the original invoice, or the sign of the
+amounts. That gave fourteen files, eleven in CII (the XML inside a
+Factur-X) and three in UBL
+([Avoir et facture électronique](https://marisstella.app/einvoice-preflight/avoir-facture-electronique.html),
+in French, with the full table).
+
+- **Rejected:** a credit note with no reference, *or with the number but
+  not the date* of the original invoice (BR-FR-CO-05); a corrective invoice
+  (384) with no reference (BR-FR-CO-04); a debit note (383), which is not
+  on France's list (BR-FR-04).
+- **Passed every rule:** a credit note with negative amounts, which tells
+  the customer the opposite of what was meant, and a negative invoice (380)
+  that cites no invoice at all. French tax doctrine still asks a credit
+  note or a corrective invoice to "faire référence de manière explicite à
+  la facture initiale (numéro et date de la facture)"
+  ([BOI-TVA-DECLA-30-20-20-20](https://bofip.impots.gouv.fr/bofip/142-PGP.html/identifiant%3DBOI-TVA-DECLA-30-20-20-20-20190925), § 220).
+
+The measurement also found gaps in our own checker. Its built-in checks
+did not flag the missing date or the 384 with no reference; only the
+official rules did. It now flags them as `FR-011` and `FR-012`. It also
+wrongly flagged a valid self-billed credit note (261) in CII as a
+type mismatch, because the CII reader treated only 381 as a credit note.
+That is fixed in the free checker and in the paid copy.
+
 ## What the rules do not see
 
 These rules check the form, not whether it is the right choice. Nothing

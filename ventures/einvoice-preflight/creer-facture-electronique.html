@@ -78,7 +78,7 @@
     <div class="grid">
       <label>Format <select id="format"><option value="facturx">Factur-X (PDF/A-3, CII intégré)</option><option value="cii">CII seul (XML UN/CEFACT)</option><option value="ubl">UBL seul (XML UBL 2.1)</option></select></label>
       <label>Règles <select id="profile"><option value="france">France, réforme 2026 (EN 16931 et BR-FR)</option><option value="en16931">EN 16931 seule (client hors de France)</option></select></label>
-      <label>Type <select id="document_type"><option value="invoice">Facture</option><option value="credit_note">Avoir</option></select></label>
+      <label>Type <select id="document_type"><option value="invoice">Facture</option><option value="credit_note">Avoir</option><option value="386">Facture d'acompte (386)</option></select></label>
       <label>Numéro de facture <input id="number" value="F-2026-001"></label>
       <label>Date de facture <input id="issue_date" type="date"></label>
       <label>Date d'échéance <input id="due_date" type="date"></label>
@@ -212,7 +212,7 @@
   <section>
     <h2>Ce que cet outil ne fait pas</h2>
     <p>Il crée le fichier et le contrôle ; il ne l'<strong>envoie</strong> pas, ne l'<strong>archive</strong> pas et ne signe rien. Il ne remplace pas votre plateforme agréée : c'est elle qui transmet la facture et qui l'accepte ou la rejette. Il ne cherche pas l'adresse électronique de votre client dans l'annuaire. Le contrôle avant le téléchargement porte sur la forme et les calculs ; pour le contrôle complet avec les règles officielles, ouvrez le fichier dans le <a href="verifier-facture-electronique.html">vérificateur de factures électroniques</a>.</p>
-    <p>Micro-entrepreneur ? <a href="facture-electronique-micro-entrepreneur.html">Facture électronique en franchise en base</a>. Les mentions ajoutées le 1er septembre 2026 : <a href="nouvelles-mentions-obligatoires-facture-2026.html">nouvelles mentions obligatoires</a>. Une facture reçue à lire : <a href="visualiser-facture-electronique.html">visualiser une facture électronique</a>. Vous facturez aussi en Allemagne ? <a href="xrechnung-erstellen.html" hreflang="de" lang="de">XRechnung erstellen</a>.</p>
+    <p>Micro-entrepreneur ? <a href="facture-electronique-micro-entrepreneur.html">Facture électronique en franchise en base</a>. Les mentions ajoutées le 1er septembre 2026 : <a href="nouvelles-mentions-obligatoires-facture-2026.html">nouvelles mentions obligatoires</a>. Facture d'acompte puis facture de solde : <a href="facture-acompte-electronique.html">facture d'acompte électronique, mesurée</a>. Un avoir, une facture rectificative : <a href="avoir-facture-electronique.html">avoir et facture électronique</a>. Une facture reçue à lire : <a href="visualiser-facture-electronique.html">visualiser une facture électronique</a>. Vous facturez aussi en Allemagne ? <a href="xrechnung-erstellen.html" hreflang="de" lang="de">XRechnung erstellen</a>.</p>
   </section>
 
   <section>
