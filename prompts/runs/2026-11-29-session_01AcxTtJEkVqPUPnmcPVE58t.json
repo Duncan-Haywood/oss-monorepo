@@ -1,0 +1,507 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtJEkVqPUPnmcPVE58t",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T13:07:16Z",
+  "ended": "2026-11-29T13:08:41Z",
+  "wall_minutes": 7.01,
+  "tokens_in": 3906391,
+  "tokens_out": 22245,
+  "cost_usd": 1.9611,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20400",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First commit message says 21 seeded mutants and 29% before; the true numbers are 24 and 25% (PR body and this record are right)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "targets --under ventures/residential-takeoff --probe 20 listed all 111 files as >20s, which took about 2 minutes to learn; a one-line summary of the suite time per venture would save the probe."
+    },
+    {
+      "file": "platform/ci/test_*.py",
+      "issue": "python3 -m unittest platform.ci.test_x fails because the name 'platform' clashes with the stdlib module; run the file directly."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post: a red-team run that adds tests and a CI guard has nothing a customer would search for.",
+      "did": "Wrote the findings in the PR and in the guard's docstring.",
+      "result": "nothing lost: the next run reads the docstring and this record"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: platform/ci/check_purge_clock_copies.py (copies of the sign-up purge clock in 4 landing sites must stay alike, tests included); first run green after this PR's test edits. Local checks: cmmc-site 157/0, seller-books-site 182/0, einvoice-site 47/0, payapps purge-clock vitest 5/5, guard unit test 6 OK.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+        "test": "node --test ventures/seller-books/**/*.test.mjs  (in .)",
+        "seed": 237400341,
+        "commit": "117bb4fa2",
+        "sites": 17,
+        "baseline_seconds": 1.2,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+            "line": 11,
+            "col": 38,
+            "operator": "times-to-div",
+            "before": "export const PURGE_EVERY_MS = 24 * 60 * 60 * 1000;",
+            "after": "export const PURGE_EVERY_MS = 24 * 60 / 60 * 1000;",
+            "line_text": "export const PURGE_EVERY_MS = 24 * 60 * 60 * 1000;",
+            "caught": false,
+            "seconds": 1.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "daily period only had a lower bound; new test pins it to 24 h and bounds the alarm above (all four landing-site copies)"
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+            "line": 11,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "export const PURGE_EVERY_MS = 24 * 60 * 60 * 1000;",
+            "after": "export const PURGE_EVERY_MS = 24 * 60 * 61 * 1000;",
+            "line_text": "export const PURGE_EVERY_MS = 24 * 60 * 60 * 1000;",
+            "caught": false,
+            "seconds": 1.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "daily period only had a lower bound; new test pins it to 24 h and bounds the alarm above (all four landing-site copies)"
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+            "line": 11,
+            "col": 43,
+            "operator": "times-to-div",
+            "before": "export const PURGE_EVERY_MS = 24 * 60 * 60 * 1000;",
+            "after": "export const PURGE_EVERY_MS = 24 * 60 * 60 / 1000;",
+            "line_text": "export const PURGE_EVERY_MS = 24 * 60 * 60 * 1000;",
+            "caught": false,
+            "seconds": 1.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "daily period only had a lower bound; new test pins it to 24 h and bounds the alarm above (all four landing-site copies)"
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+            "line": 13,
+            "col": 33,
+            "operator": "times-to-div",
+            "before": "export const FIRST_PURGE_MS = 60 * 1000;",
+            "after": "export const FIRST_PURGE_MS = 60 / 1000;",
+            "line_text": "export const FIRST_PURGE_MS = 60 * 1000;",
+            "caught": false,
+            "seconds": 1.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "first purge only had a lower bound; new test bounds FIRST_PURGE_MS to 1 s..1 h"
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+            "line": 31,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "if (at === null) await this.state.storage.setAlarm(Date.now() + FIRST_PURGE_MS);",
+            "after": "if (at !== null) await this.state.storage.setAlarm(Date.now() + FIRST_PURGE_MS);",
+            "line_text": "      if (at === null) await this.state.storage.setAlarm(Date.now() + FIRST_PURGE_MS);",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+            "line": 31,
+            "col": 68,
+            "operator": "plus-to-minus",
+            "before": "if (at === null) await this.state.storage.setAlarm(Date.now() + FIRST_PURGE_MS);",
+            "after": "if (at === null) await this.state.storage.setAlarm(Date.now() - FIRST_PURGE_MS);",
+            "line_text": "      if (at === null) await this.state.storage.setAlarm(Date.now() + FIRST_PURGE_MS);",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+            "line": 49,
+            "col": 10,
+            "operator": "or-to-and",
+            "before": "if (!ns || armedNamespaces.has(ns)) return;",
+            "after": "if (!ns && armedNamespaces.has(ns)) return;",
+            "line_text": "  if (!ns || armedNamespaces.has(ns)) return;",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books-site/src/purge-clock.mjs",
+            "line": 70,
+            "col": 38,
+            "operator": "eq-flip",
+            "before": "if (ctx && typeof ctx.waitUntil === \"function\") ctx.waitUntil(armed);",
+            "after": "if (ctx && typeof ctx.waitUntil !== \"function\") ctx.waitUntil(armed);",
+            "line_text": "      if (ctx && typeof ctx.waitUntil === \"function\") ctx.waitUntil(armed);",
+            "caught": false,
+            "seconds": 1.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test never checked waitUntil received the arming promise, nor a ctx without waitUntil; both added"
+          }
+        ]
+      },
+      {
+        "target": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+        "test": "node --test ventures/cmmc/**/*.test.mjs  (in .)",
+        "seed": 472540540,
+        "commit": "117bb4fa2",
+        "sites": 63,
+        "baseline_seconds": 2.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+            "line": 130,
+            "col": 14,
+            "operator": "true-to-false",
+            "before": "byRule: true,",
+            "after": "byRule: false,",
+            "line_text": "      byRule: true,",
+            "caught": true,
+            "seconds": 2.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+            "line": 152,
+            "col": 9,
+            "operator": "const-plus-one",
+            "before": "n: 4,",
+            "after": "n: 5,",
+            "line_text": "      n: 4,",
+            "caught": false,
+            "seconds": 2.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page text (phase numbers, Phase 2 date, level-to-page links, DFARS 7019/7020, C3PAO level) was unchecked; new test pins it"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+            "line": 246,
+            "col": 71,
+            "operator": "const-plus-one",
+            "before": "<h3>Phase 2: third-party Level 2 (planned ${day(addYears(PHASE1_START, 1))}, suspended)</h3>",
+            "after": "<h3>Phase 2: third-party Level 2 (planned ${day(addYears(PHASE1_START, 2))}, suspended)</h3>",
+            "line_text": "<h3>Phase 2: third-party Level 2 (planned ${day(addYears(PHASE1_START, 1))}, suspended)</h3>",
+            "caught": false,
+            "seconds": 2.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page text (phase numbers, Phase 2 date, level-to-page links, DFARS 7019/7020, C3PAO level) was unchecked; new test pins it"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+            "line": 249,
+            "col": 107,
+            "operator": "const-plus-one",
+            "before": "and set up a review; coverage we found reports no new date (${cite(\"igc-task-force\", \"Covington\")}). Phase 1 continues",
+            "after": "and set up a review; coverage we found reports no new date (${cite(\"igc-task-force\", \"Covington\")}). Phase 2 continues",
+            "line_text": "and set up a review; coverage we found reports no new date (${cite(\"igc-task-force\", \"Covington\")}). Phase 1 continues",
+            "caught": false,
+            "seconds": 2.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page text (phase numbers, Phase 2 date, level-to-page links, DFARS 7019/7020, C3PAO level) was unchecked; new test pins it"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+            "line": 254,
+            "col": 10,
+            "operator": "const-plus-one",
+            "before": "<h3>Phase 4: full implementation</h3>",
+            "after": "<h3>Phase 5: full implementation</h3>",
+            "line_text": "<h3>Phase 4: full implementation</h3>",
+            "caught": false,
+            "seconds": 2.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page text (phase numbers, Phase 2 date, level-to-page links, DFARS 7019/7020, C3PAO level) was unchecked; new test pins it"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+            "line": 279,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "<li><strong>Level 2:</strong> work through the <a href=\"/cmmc-level-2-requirements\">110 requirements</a>, write the SSP,",
+            "after": "<li><strong>Level 3:</strong> work through the <a href=\"/cmmc-level-2-requirements\">110 requirements</a>, write the SSP,",
+            "line_text": "  <li><strong>Level 2:</strong> work through the <a href=\"/cmmc-level-2-requirements\">110 requirements</a>, write the SSP,",
+            "caught": false,
+            "seconds": 2.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page text (phase numbers, Phase 2 date, level-to-page links, DFARS 7019/7020, C3PAO level) was unchecked; new test pins it"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+            "line": 281,
+            "col": 95,
+            "operator": "const-plus-one",
+            "before": "<a href=\"/how-to-submit-sprs-score\">post it</a>. That is required for award under DFARS 7019/7020 today, Phase 2 or not",
+            "after": "<a href=\"/how-to-submit-sprs-score\">post it</a>. That is required for award under DFARS 7019/7021 today, Phase 2 or not",
+            "line_text": "  <a href=\"/how-to-submit-sprs-score\">post it</a>. That is required for award under DFARS 7019/7020 today, Phase 2 or not",
+            "caught": false,
+            "seconds": 2.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page text (phase numbers, Phase 2 date, level-to-page links, DFARS 7019/7020, C3PAO level) was unchecked; new test pins it"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/cmmc-timeline.mjs",
+            "line": 283,
+            "col": 90,
+            "operator": "const-plus-one",
+            "before": "<li><strong>Plan for a C3PAO.</strong> When Phase 2 restarts, contracts that name Level 2 (C3PAO) will need an assessment",
+            "after": "<li><strong>Plan for a C3PAO.</strong> When Phase 2 restarts, contracts that name Level 3 (C3PAO) will need an assessment",
+            "line_text": "  <li><strong>Plan for a C3PAO.</strong> When Phase 2 restarts, contracts that name Level 2 (C3PAO) will need an assessment",
+            "caught": false,
+            "seconds": 2.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page text (phase numbers, Phase 2 date, level-to-page links, DFARS 7019/7020, C3PAO level) was unchecked; new test pins it"
+          }
+        ]
+      },
+      {
+        "target": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+        "test": "node --test ventures/cmmc/**/*.test.mjs  (in .)",
+        "seed": 608690173,
+        "commit": "117bb4fa2",
+        "sites": 145,
+        "baseline_seconds": 2.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+            "line": 95,
+            "col": 11,
+            "operator": "const-plus-one",
+            "before": "width: 12,",
+            "after": "width: 13,",
+            "line_text": "    width: 12,",
+            "caught": false,
+            "seconds": 2.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "column width of Partial credit: cosmetic, every value and style still right and readable at either width"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+            "line": 143,
+            "col": 45,
+            "operator": "plus-to-minus",
+            "before": "const letter = (i) => String.fromCharCode(65 + i);",
+            "after": "const letter = (i) => String.fromCharCode(65 - i);",
+            "line_text": "const letter = (i) => String.fromCharCode(65 + i);",
+            "caught": true,
+            "seconds": 2.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+            "line": 237,
+            "col": 20,
+            "operator": "eq-flip",
+            "before": "col.key === \"text\"",
+            "after": "col.key !== \"text\"",
+            "line_text": "            col.key === \"text\"",
+            "caught": false,
+            "seconds": 2.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "cell styles were unchecked; new test asserts wrap/int/input styles per row"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+            "line": 245,
+            "col": 54,
+            "operator": "eq-flip",
+            "before": ": col.key === \"points\" || col.key === \"lost\"",
+            "after": ": col.key === \"points\" || col.key !== \"lost\"",
+            "line_text": "                    : col.key === \"points\" || col.key === \"lost\"",
+            "caught": false,
+            "seconds": 2.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "cell styles were unchecked; new test asserts wrap/int/input styles per row"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+            "line": 336,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "cell(`B${i + 1}`, value, style === S.note || i === 0 ? S.text : style),",
+            "after": "cell(`B${i + 1}`, value, style === S.note || i === 1 ? S.text : style),",
+            "line_text": "      cell(`B${i + 1}`, value, style === S.note || i === 0 ? S.text : style),",
+            "caught": false,
+            "seconds": 2.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Score sheet title row layout unchecked; new test asserts the row holds only A1"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+            "line": 394,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "let offset = 0;",
+            "after": "let offset = 1;",
+            "line_text": "  let offset = 0;",
+            "caught": true,
+            "seconds": 2.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+            "line": 415,
+            "col": 28,
+            "operator": "const-plus-one",
+            "before": "c.writeUInt16LE(0x0800, 8);",
+            "after": "c.writeUInt16LE(0x0800, 9);",
+            "line_text": "    c.writeUInt16LE(0x0800, 8);",
+            "caught": false,
+            "seconds": 2.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "central directory flags never compared with local headers; new test parses both"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc-site/src/assessment-sheet.mjs",
+            "line": 496,
+            "col": 43,
+            "operator": "const-plus-one",
+            "before": "<p class=\"lead\">One workbook for a NIST SP 800-171 self-assessment: all ${rows.length} requirements word for word, each with its point",
+            "after": "<p class=\"lead\">One workbook for a NIST SP 801-171 self-assessment: all ${rows.length} requirements word for word, each with its point",
+            "line_text": "<p class=\"lead\">One workbook for a NIST SP 800-171 self-assessment: all ${rows.length} requirements word for word, each with its point",
+            "caught": false,
+            "seconds": 2.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "page lead text unchecked; new test asserts NIST SP 800-171"
+          }
+        ]
+      }
+    ],
+    "real_defects": []
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "41d12a6d-d380-55ec-a51d-6908723c2d36",
+    "transcripts": 1,
+    "first": "2026-11-29T13:07:16Z",
+    "last": "2026-11-29T13:14:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 87,
+        "output": 22245,
+        "thinking": 4417,
+        "cache_read": 3812124,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94180,
+        "api_equivalent_usd": 1.9611,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 87,
+      "output": 22245,
+      "thinking": 4417,
+      "cache_read": 3812124,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94180,
+      "api_equivalent_usd": 1.9611,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 42,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.01,
+      "active_minutes": 7.01,
+      "model_minutes": 3.97,
+      "tool_minutes": 3.04,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "writing 24 mutant triages, 9 tests and a CI check by hand",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 153.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
