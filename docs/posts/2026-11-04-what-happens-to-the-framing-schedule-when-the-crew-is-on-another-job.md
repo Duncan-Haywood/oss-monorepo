@@ -3,6 +3,7 @@ title: "What happens to the framing schedule when the crew is on another job?"
 date: 2026-11-04
 description: "The wall-framing schedule page now takes a crew's days off and shows how far the finish date moves."
 tags: [wall-framing-takeoff, scheduling, construction]
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 # What happens to the framing schedule when the crew is on another job?

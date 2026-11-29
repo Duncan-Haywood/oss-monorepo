@@ -4,6 +4,7 @@ seo_title: "Construction schedule tool: hostile input guards"
 date: 2026-11-03
 tags: [construction, scheduling, testing, wall-framing-takeoff]
 description: "Sweeping every number in a sample construction schedule with hostile values found a hang, a crash and a 21-second date walk. All three now refuse with a reason."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 The wall-framing-takeoff schedule engine plans crews, lags, holidays and slips for a house build. We turned every numeric field of its sample schedule into text, negative, huge, fractional and null values, then timed what happened.

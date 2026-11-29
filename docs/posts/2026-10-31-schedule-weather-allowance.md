@@ -4,6 +4,7 @@ seo_title: "Construction schedule weather allowance by exposed activity"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The wall-framing schedule can pad outdoor activities by a typed fraction of lost days instead of pretending weather is zero."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

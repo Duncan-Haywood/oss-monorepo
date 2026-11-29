@@ -4,6 +4,7 @@ seo_title: "Construction schedule with delivery and permit hold dates"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The free construction schedule page now has a hold-dates field: type plumb=2026-04-03 and that activity cannot start earlier."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*
