@@ -3,6 +3,7 @@ title: "A negative window sill, one fix after the last one"
 date: 2026-11-07
 description: "The door and window schedule refused a window taller than its header height only when typed per opening; the plan-wide default slipped through."
 tags: [construction, wall-framing-takeoff, testing]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 Earlier today the framing tool's door and window schedule learned to refuse an opening whose header sits lower than the opening is tall, since the sill would come out negative. Probing that fix by hand showed it covered half the input. A 72 in window under a plan-wide `defaultHeaderHeight` of 60 in still printed a sill of -12 in.

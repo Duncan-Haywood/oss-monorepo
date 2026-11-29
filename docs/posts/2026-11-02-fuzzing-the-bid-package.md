@@ -4,6 +4,7 @@ seo_title: "Testing a contractor bid package for leaked prices and injected mark
 date: 2026-11-02
 tags: [testing, construction, wall-framing-takeoff]
 description: "A seeded property test for the branded bid package in wall-framing-takeoff: no unit prices shown, no injected markup, and a mutation check."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The bid package in `wall-framing-takeoff` is the one page a contractor prints and gives a customer. It must show quantities but never unit prices, and it prints text the contractor types (company, address, client, project) plus an optional logo URL, so a stray `<script>` or an unsafe logo would land on a customer's screen.

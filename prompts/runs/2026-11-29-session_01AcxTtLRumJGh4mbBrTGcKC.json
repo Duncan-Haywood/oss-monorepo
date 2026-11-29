@@ -45,6 +45,10 @@
     {
       "file": "docs/posts (link style)",
       "issue": "Relative ../../ventures/<slug>/x.html links render as GitHub source links, not the live page; customer posts need absolute marisstella.app links, which nothing says."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py / slug_dupe.py",
+      "issue": "A parallel run (PR 20498, slug einvoice-testing-fold) built the same fold with a different slug while this run held einvoice-fold-testing-posts. Both claims were live and slug_dupe could not match them. The duplicate surfaced only as a merge conflict. A claim check keyed on the files a fold touches, or on the fold target, would have caught it."
     }
   ],
   "deviations": [
@@ -53,13 +57,19 @@
       "why": "It suggested a bet #5 front-door page, but seller-books already has around 30 platform tax pages. Following CLAUDE.md's consolidation direction, I folded bet #3's thin posts instead.",
       "did": "one consolidated customer post, 15 posts folded",
       "result": "merged as PR 20499"
+    },
+    {
+      "file": "CLAUDE.md (Duplicate PRs)",
+      "why": "PR 20498 merged the same 10-post fold first",
+      "did": "merged main, kept its post as the survivor, moved this run's extra content into it (EN 16931, XRechnung suite with third-party payments, ZUGFeRD corpus licence comment, Peppol BIS, KSeF templates, FatturaPA, accessibility), pointed the 5 extra thin posts at it, dropped this run's never-published duplicate post",
+      "result": "one post covering 15 folded posts instead of two competing pages"
     }
   ],
   "writeups": [
-    "docs/posts/2026-11-29-how-we-test-an-e-invoice-validator.md"
+    "docs/posts/2026-11-29-how-we-test-an-e-invoice-validator-official-examples-real-pdfs-and-slow-phones.md (extended)"
   ],
   "goal": null,
-  "notes": "writing.mjs build: 7122 pages; writing*.test.mjs 79 pass 0 fail; live links 200. No figures were re-measured: all come from the folded posts and the README.",
+  "notes": "writing.mjs build: 7122 pages; writing*.test.mjs 79 pass 0 fail; live links 200. No figures were re-measured: all come from the folded posts and the README. After the merge with main: writing build 7057 pages, writing*.test.mjs 79 pass 0 fail.",
   "corrections": [],
   "redteam": null,
   "usage": {

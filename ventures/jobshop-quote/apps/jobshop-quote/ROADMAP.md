@@ -870,7 +870,22 @@ checks the pair. No customers yet.
   backlog, shipped jobs leaving, the saved quantity, refusals, roles and another shop). Next, if
   shops ask: work done per operation (from the traveler's sign-offs or a barcode scan) so a job
   under way counts only what is left, a shop holiday calendar, outside-service days per finishing
-  op, and the lead time copied into the quote's lead-time field with one click.
+  op (the one-click lead time is done: next entry).
+- Whole-order lead time onto the quote (2026-11-29, claim `order-lead-time-to-quote`). Why: the
+  card above planned each part alone behind the backlog, so a quote whose parts share a machine
+  looked faster than it is, and the estimator still retyped the answer into the quote's lead time
+  field and added finishing and shipping in their head. The card now also plans the whole quote as
+  one order: every part at its largest break (the date then holds whichever break the customer
+  picks), placed together so parts on one machine queue behind each other, plus the working days
+  the estimator types for finishing, outside services and shipping (0 to 60, whole days; anything
+  else is a 400, never rounded). It prints the machine-done day, the ship day and "N weeks ARO",
+  and "Use as the quote's lead time" writes that text through the quote's own PATCH (estimators,
+  draft quotes; the header's field takes the new value without losing other unsaved edits). A part
+  that can't be planned leaves the order with no date and the reasons, as before. Model
+  `orderLeadTime` in `src/shared/shop-load.ts` (hand-worked cases in `shop-load.test.ts`), the
+  `order` field and `?extra=N` on `GET /quotes/:id/lead-time`; `test/worker/shop-load.test.ts`
+  (two parts on one mill, 2 and 1 days alone, 3 together, 6 with 3 extra; bad counts refused). The
+  site's `/machine-shop-lead-time` page says so.
 - Tolerance check, part 1 (2026-11-28, the wedge "drawing in, priced quote out"): the RFQ review
   reads each part's tolerance text and, when the tightest tolerance is tighter than ±.005 in, shows
   its band (close, tight, precision), the full zone in inches and millimetres and what to check

@@ -4,7 +4,7 @@ seo_title: "einvoice-preflight: country mandate pages cross-link test fixed"
 date: 2026-11-10
 tags: [einvoice-preflight, testing]
 description: "The Hungary mandate page did not link the Ethiopia page, so one test failed for days; the full 1,326-test suite now passes."
-folded_into: writing/how-we-test-an-e-invoice-validator/
+folded_into: writing/how-we-test-an-e-invoice-validator-official-examples-real-pdfs-and-slow-phones/
 ---
 
 einvoice-preflight has one mandate page per country, and a test requires the

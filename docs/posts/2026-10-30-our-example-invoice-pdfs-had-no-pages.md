@@ -3,7 +3,7 @@ title: "Our example invoice PDFs had no pages: what a second reader found"
 date: 2026-10-30
 tags: [einvoice-preflight, testing, factur-x]
 description: "We repaired a Factur-X PDF and asked poppler to open it. The repair held. The example files themselves had an empty page tree."
-folded_into: writing/how-we-test-an-e-invoice-validator/
+folded_into: writing/how-we-test-an-e-invoice-validator-official-examples-real-pdfs-and-slow-phones/
 ---
 
 einvoice-preflight can repair the arithmetic inside a Factur-X PDF and write the file back with an incremental update. Until today its tests only used its own reader to check that result, which proves little: a writer and a reader by the same author can agree on a broken file.

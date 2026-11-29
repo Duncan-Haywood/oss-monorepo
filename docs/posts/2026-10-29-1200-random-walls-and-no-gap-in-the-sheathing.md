@@ -3,6 +3,7 @@ title: "1,200 random walls, and no gap in the sheathing"
 date: 2026-10-29
 description: "A seeded fuzz test throws random walls and openings at wall-framing-takeoff's sheathing layout and checks the panels tile every wall. It found no bug."
 tags: [wall-framing-takeoff, construction, testing]
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 # 1,200 random walls, and no gap in the sheathing

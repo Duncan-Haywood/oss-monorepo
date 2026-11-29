@@ -4,6 +4,7 @@ seo_title: "Fuzzing a framing takeoff validator: one shared null bug"
 date: 2026-11-07
 tags: [wall-framing-takeoff, testing, construction]
 description: "A 13-line helper used by a dozen settings validators in our wall-framing takeoff tool crashed on a missing value. Found by fuzzing, fixed in one line."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall-framing takeoff tool checks every settings object for numbers typed as text ("12" passes a range check by coercion, then misbehaves). That check is one 13-line helper shared by a dozen validators. Calling it with `null` or nothing gave a raw `TypeError` instead of a refusal.

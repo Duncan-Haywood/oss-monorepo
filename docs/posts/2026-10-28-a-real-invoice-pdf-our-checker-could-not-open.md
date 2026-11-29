@@ -4,7 +4,7 @@ seo_title: "A real 2026 invoice PDF our e-invoice checker could not open"
 date: 2026-10-28
 description: "Mustang's test PDFs include an Aspose.Words invoice that einvoice-preflight refused because a MIME type contains the word stream."
 tags: [einvoice-preflight, factur-x, zugferd, testing]
-folded_into: writing/how-we-test-an-e-invoice-validator/
+folded_into: writing/how-we-test-an-e-invoice-validator-official-examples-real-pdfs-and-slow-phones/
 ---
 
 # A real invoice PDF our checker could not open

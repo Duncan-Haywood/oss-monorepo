@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HASH_PATH, HASH_SCRIPT } from "./artifact-hashes.mjs";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
+import { ASSET_FILE, buildAssetInventoryWorkbook } from "./asset-inventory.mjs";
 import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
 import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
@@ -22,6 +23,7 @@ import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
 import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
+import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
 import {
   DEFAULT_BASE_PATH,
   DEFAULT_SITE_URL,
@@ -397,8 +399,10 @@ export function build({
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
+  files[RISK_FILE] = buildRiskWorkbook();
   files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
   files[TRAINING_FILE] = buildTrainingRecordsWorkbook();
+  files[ASSET_FILE] = buildAssetInventoryWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);

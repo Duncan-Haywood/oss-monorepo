@@ -4,6 +4,7 @@ seo_title: "Wall framing takeoff: hostile lumber list found a crash"
 date: 2026-11-09
 tags: [wall-framing-takeoff, testing]
 description: "Probing the framing takeoff modules that no fuzz test covered found one crash in 2 of 5, now fixed and tested."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall-framing takeoff has fuzz tests for most of its modules. Five import

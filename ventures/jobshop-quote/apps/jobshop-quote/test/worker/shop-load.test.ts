@@ -34,6 +34,14 @@ interface LeadDto {
       text: string | null;
     }[];
   }[];
+  order: {
+    quantities: { partNumber: string; quantity: number }[];
+    machineDays: number | null;
+    extraDays: number;
+    totalDays: number | null;
+    text: string | null;
+    problems: string[];
+  };
 }
 
 async function quote(t: Tenant, partNumber: string, inputs: Partial<CostInputs>, send = true) {
@@ -139,6 +147,65 @@ describe("shop load", () => {
     load = await json<LoadDto>(api(t.path("/shop-load"), { as: t.userId }));
     expect(load.jobs).toHaveLength(0);
     expect(load.machines.find((m) => m.id === r.mill)?.hours).toBe(0);
+  });
+
+  it("plans the whole quote as one order, adds the typed days, and refuses a bad count", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    await setHours(t, r.mill, 8);
+    const material = { customerSuppliedMaterial: true, material: null };
+    // NEW-1 at its largest break: 40 x 24 min = 16 h (2 mill days); NEW-2: 20 x 24 min = 8 h.
+    const draft = await quote(
+      t,
+      "NEW-1",
+      { quantities: [10, 40], ...material, operations: [millOp(r.mill, 0, 24)] },
+      false,
+    );
+    await json(
+      api(t.path(`/quotes/${draft.id}/lines`), {
+        method: "POST",
+        as: t.userId,
+        json: {
+          partNumber: "NEW-2",
+          inputs: { quantities: [20], ...material, operations: [millOp(r.mill, 0, 24)] },
+        },
+      }),
+      201,
+    );
+    const lead = await json<LeadDto>(
+      api(t.path(`/quotes/${draft.id}/lead-time?extra=3`), { as: t.userId }),
+    );
+    // Alone, each part looks done in 2 and 1 days; on the one mill together, 3.
+    expect(lead.lines.map((l) => l.breaks.at(-1)?.workingDays)).toEqual([2, 1]);
+    expect(lead.order).toMatchObject({
+      quantities: [
+        { partNumber: "NEW-1", quantity: 40 },
+        { partNumber: "NEW-2", quantity: 20 },
+      ],
+      machineDays: 3,
+      extraDays: 3,
+      totalDays: 6,
+      text: "2 weeks ARO",
+      problems: [],
+    });
+    // No extra: machine days only.
+    const plain = await json<LeadDto>(
+      api(t.path(`/quotes/${draft.id}/lead-time`), { as: t.userId }),
+    );
+    expect(plain.order).toMatchObject({ totalDays: 3, text: "1 week ARO" });
+    for (const bad of ["-1", "61", "1.5", "abc", "1e1"])
+      expect(
+        (await api(t.path(`/quotes/${draft.id}/lead-time?extra=${bad}`), { as: t.userId })).status,
+      ).toBe(400);
+    // The card's button saves the text through the quote's own PATCH.
+    const saved = await json<QuoteDetailDto>(
+      api(t.path(`/quotes/${draft.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: { leadTimeText: lead.order.text },
+      }),
+    );
+    expect(saved.leadTimeText).toBe("2 weeks ARO");
   });
 
   it("asks for the quantity ordered on a multi-break win, and takes the saved one", async () => {

@@ -4,6 +4,7 @@
 
 import { hashPage } from "./artifact-hashes.mjs";
 import { assessmentSheetPage } from "./assessment-sheet.mjs";
+import { ASSET_PATH, assetInventoryPage } from "./asset-inventory.mjs";
 import { cloudProvidersPage } from "./cloud-providers.mjs";
 import { TIMELINE_PATH, timelinePage } from "./cmmc-timeline.mjs";
 import { COMPARE_PATH, comparePage } from "./compare.mjs";
@@ -24,6 +25,7 @@ import { poamRulesPage } from "./poam-rules.mjs";
 import { poamTemplatePage } from "./poam-template.mjs";
 import { requirementPages } from "./requirement-pages.mjs";
 import { REV3_PATH, rev2VsRev3Page } from "./rev2-vs-rev3.mjs";
+import { RISK_PATH, riskAssessmentPage } from "./risk-assessment.mjs";
 import { SELF_VS_C3PAO_PATH, selfVsC3paoPage } from "./self-vs-c3pao.mjs";
 import {
   CONSENT_TEXT,
@@ -262,7 +264,7 @@ ${open ? shotsSection() : ""}
   <p>Shops of roughly 5 to 100 people that machine or fabricate parts for defense or aerospace primes, have no full-time
   security staff, and need to post a Level 1 or Level 2 self-assessment. DoD estimates ${cite("venable-size", "229,818 small entities")}
   among the 337,968 contractors the CMMC rule affects.</p>
-  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the physical access one). Handling CUI? Keep the people side of Level 2 in the free <a href="${TRAINING_PATH}">training records template</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
+  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the physical access one). Handling CUI? Keep the people side of Level 2 in the free <a href="${TRAINING_PATH}">training records template</a> and the systems in the free <a href="${ASSET_PATH}">asset inventory template</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Assessing risk and scanning for vulnerabilities? Use the free <a href="${RISK_PATH}">risk assessment template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 </section>
 <section>
   <h2>What it is not</h2>
@@ -367,7 +369,7 @@ ${open ? 'Everything on the left is in the workspace today; what each plan inclu
     <li>Tracks each of the 15 Level 1 or 110 Level 2 requirements as met, not met or not applicable, with the evidence you attach.</li>
     <li>Hashes every evidence file with SHA-256 as it arrives and downloads the <a href="/cmmc-artifact-hashing">artifact hash list</a> a C3PAO asks for, with a keep-until date six years from your CMMC Status Date.</li>
     <li>Imports the self-assessment spreadsheet you already keep: choose the Excel workbook (or a CSV), preview which requirements change, then apply. The workbook is read in your browser and only the assessment sheet is sent. Statuses, owners, notes and implementation statements come across; rows it cannot read are listed by line, not guessed.</li>
-    <li>Keeps the Level 2 asset inventory by the five scoping categories of 32 CFR 170.19(c), and imports the asset list you already have (an Excel workbook, a CSV, or the CSV from the free scoping worksheet). The category is your decision: a row without one is listed, not guessed. Link your network diagram of the assessment scope to the inventory, and the SSP names it.</li>
+    <li>Keeps the Level 2 asset inventory by the five scoping categories of 32 CFR 170.19(c), and imports the asset list you already have (an Excel workbook, a CSV, the CSV from the free scoping worksheet, or the free <a href="${ASSET_PATH}">asset inventory template</a>). The category is your decision: a row without one is listed, not guessed. Link your network diagram of the assessment scope to the inventory, and the SSP names it.</li>
     <li>Records your external service providers (MSP, MSSP, cloud) by table 4 of 32 CFR 170.19(c)(2): what each holds, the FedRAMP basis for a cloud provider with CUI, and which requirements it carries or shares, read from the provider's own customer responsibility matrix (.xlsx or CSV) in your browser. The SSP's provider section is written from it. Try the reader free on <a href="/cmmc-customer-responsibility-matrix">the CRM page</a>.</li>
     <li>Calculates your SPRS score with the DoD Assessment Methodology weights and shows which open items cost the most points.</li>
     <li>Builds the POA&amp;M, flags requirements that may not sit on one, and reminds owners before the 180-day close-out. Already keep one in Excel? Import it: dates written month first (12/31/2026) or day first (31/12/2026) are read in the order the sheet uses, and anything unclear is listed by line, not guessed.</li>
@@ -501,7 +503,9 @@ ${cta}`,
     supplierListPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     visitorLogPage({ cite, statusBox, sourcesList, cta }),
     incidentPlanPage({ cite, statusBox, sourcesList, cta }),
+    riskAssessmentPage({ cite, statusBox, sourcesList, cta }),
     trainingRecordsPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    assetInventoryPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     comparePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     open
       ? pricingPage(launch)

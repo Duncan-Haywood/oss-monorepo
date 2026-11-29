@@ -3,7 +3,7 @@ title: "The buttons waited for Mexico's postal codes"
 date: 2026-11-20
 tags: [einvoice-preflight, performance, ventures]
 description: "E-invoice Preflight's page loaded 117 modules, 0.9 MB compressed, before any button worked. Now it loads three and fetches the checker when you start using it."
-folded_into: writing/how-we-test-an-e-invoice-validator/
+folded_into: writing/how-we-test-an-e-invoice-validator-official-examples-real-pdfs-and-slow-phones/
 ---
 
 [E-invoice Preflight](https://marisstella.app/einvoice-preflight/) checks

@@ -4,6 +4,7 @@ seo_title: "Fuzz testing a DXF floor plan importer: a door that overhung its wal
 date: 2026-11-02
 tags: [wall-framing-takeoff, testing, dxf, construction]
 description: "A seeded fuzz test on the wall-framing DXF importer found openings placed beyond the end of their wall, and the fix that trims them."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall-framing takeoff reads an architect's DXF drawing and turns lines on wall, door and window layers into a plan. It had hand-written tests but no randomised ones, unlike the rest of the engines.

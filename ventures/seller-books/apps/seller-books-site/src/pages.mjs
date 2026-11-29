@@ -1311,6 +1311,263 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /unsold-inventory: the search a reseller makes at year end about stock that never sold or never will ("can
+// I write off unsold inventory?", "deduct inventory I donated", "damaged inventory tax deduction"). The rules
+// are read from irs.gov on 2026-11-29: Publication 526 (for 2025 returns), "Inventory", on donated stock;
+// Publication 334 (for 2025 returns), "Line 36", on stock taken for personal use; Publication 538 (01/2022),
+// "Loss of Inventory" and subnormal goods. The year is invented and labelled so;
+// test/unsold-inventory.test.mjs runs its items through the app's own buildScheduleC, so the page's Part III
+// lines and the worksheet's cannot drift apart.
+export const UNSOLD_CHECKED_ON = "2026-11-29";
+const IRS_PUB_526 = "https://www.irs.gov/publications/p526";
+const IRS_PUB_538 = "https://www.irs.gov/publications/p538";
+export const PUB_526_IN_OPENING_QUOTE =
+  "the amount you can deduct is the smaller of its FMV on the day you contributed it or its basis.";
+export const PUB_526_REMOVE_QUOTE =
+  "You must remove the amount of your charitable contribution deduction from your opening inventory.";
+export const PUB_526_SAME_YEAR_QUOTE =
+  "If the cost of donated inventory isn’t included in your opening inventory, the inventory’s basis is zero and you can’t claim a charitable contribution deduction.";
+export const PUB_334_PERSONAL_QUOTE =
+  "If you withdraw merchandise for your personal or family use, you must exclude this cost from the total amount of merchandise you bought for sale.";
+export const PUB_538_LOSS_QUOTE =
+  "You claim a casualty or theft loss of inventory, including items you hold for sale to customers, through the increase in the cost of goods sold by properly reporting your opening and closing inventories. You cannot claim the loss again as a casualty or theft loss.";
+export const PUB_538_SUBNORMAL_QUOTE =
+  "You should value these goods at their bona fide selling price minus direct cost of disposition, no matter which method you use to value the rest of your inventory.";
+
+/**
+ * One invented shop's stock for 2026: three items on hand at the start of the year, four bought during it.
+ * `status` and `disposedDate` are the app's own (in_stock, sold, written_off, personal_use).
+ */
+export const UNSOLD_YEAR = 2026;
+export const UNSOLD_EXAMPLE = [
+  {
+    id: "coat",
+    title: "Wool coat, bought 2025",
+    acquiredDate: "2025-10-04",
+    costCents: 6000,
+    status: "written_off",
+    disposedDate: "2026-03-14",
+    what: "donated to a charity shop in March",
+  },
+  {
+    id: "lamp",
+    title: "Table lamp, bought 2025",
+    acquiredDate: "2025-11-20",
+    costCents: 2500,
+    status: "written_off",
+    disposedDate: "2026-05-02",
+    what: "broke on the shelf, thrown away",
+  },
+  {
+    id: "tees",
+    title: "Band tees, bought 2025",
+    acquiredDate: "2025-08-30",
+    costCents: 4000,
+    status: "in_stock",
+    disposedDate: null,
+    what: "listed all year, still unsold",
+  },
+  {
+    id: "jacket",
+    title: "Rain jacket, bought 2026",
+    acquiredDate: "2026-02-11",
+    costCents: 3000,
+    status: "personal_use",
+    disposedDate: "2026-06-10",
+    what: "kept to wear",
+  },
+  {
+    id: "mixer",
+    title: "Stand mixer, bought 2026",
+    acquiredDate: "2026-04-18",
+    costCents: 5000,
+    status: "written_off",
+    disposedDate: "2026-09-20",
+    what: "donated in September",
+  },
+  {
+    id: "sneakers",
+    title: "Sneakers, bought 2026",
+    acquiredDate: "2026-03-05",
+    costCents: 8000,
+    status: "sold",
+    disposedDate: "2026-04-01",
+    what: "sold in April",
+  },
+  {
+    id: "lens",
+    title: "Camera lens, bought 2026",
+    acquiredDate: "2026-07-22",
+    costCents: 12000,
+    status: "in_stock",
+    disposedDate: null,
+    what: "still listed at year end",
+  },
+];
+
+/**
+ * Schedule C Part III for the invented year, worked the way the app's worksheet works it (an item is on hand at
+ * a day's end when bought by then and not yet gone): 35 opening, 36 purchases less personal use, 40, 41, 42.
+ * `marked: false` is the same shelf with nothing marked: every item that did not sell left as in stock.
+ */
+export function unsoldPartIII(items = UNSOLD_EXAMPLE, year = UNSOLD_YEAR, { marked = true } = {}) {
+  const rows = marked
+    ? items
+    : items.map((i) =>
+        i.status === "sold" ? i : { ...i, status: "in_stock", disposedDate: null },
+      );
+  const onHand = (i, day) =>
+    i.acquiredDate <= day && !(i.status !== "in_stock" && i.disposedDate && i.disposedDate <= day);
+  const inYear = (d) => d?.startsWith(`${year}-`);
+  const sum = (f) => rows.filter(f).reduce((s, i) => s + i.costCents, 0);
+  const line35 = sum((i) => onHand(i, `${year - 1}-12-31`));
+  const purchases = sum((i) => inYear(i.acquiredDate));
+  const personalUse = sum((i) => i.status === "personal_use" && inYear(i.disposedDate));
+  const line36 = purchases - personalUse;
+  const line40 = line35 + line36;
+  const line41 = sum((i) => onHand(i, `${year}-12-31`));
+  return { line35, purchases, personalUse, line36, line40, line41, line42: line40 - line41 };
+}
+
+function unsoldInventory() {
+  const path = "/unsold-inventory";
+  const title = "Unsold, donated or damaged inventory: what to write off";
+  const description =
+    "Stock that sits unsold, breaks, is donated or kept for yourself: what each does to Schedule C Part III, in the IRS's words, with one invented year worked.";
+  const cents = (c) =>
+    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const y = UNSOLD_YEAR;
+  const marked = unsoldPartIII();
+  const unmarked = unsoldPartIII(UNSOLD_EXAMPLE, y, { marked: false });
+  const item = (id) => UNSOLD_EXAMPLE.find((i) => i.id === id);
+  const writtenOff = UNSOLD_EXAMPLE.filter((i) => i.status === "written_off").reduce(
+    (s, i) => s + i.costCents,
+    0,
+  );
+  const faqs = [
+    {
+      q: "Can I write off inventory that didn't sell?",
+      a: `Not just because it didn't sell. Stock still on your shelves on December 31 is closing inventory, line 41, at what you paid, and its cost comes off your profit in the year it sells. What leaves the business without a sale is different: an item thrown away, lost, broken or donated is no longer on hand at year end, so its cost stays in cost of goods sold (line 42) and lowers your profit that year.`,
+    },
+    {
+      q: "Can I deduct inventory I donated to charity?",
+      a: `It depends on when you bought it. IRS Publication 526: for an item bought and donated in the same year, “${PUB_526_SAME_YEAR_QUOTE}” Its cost stays in cost of goods sold. For an item that was in your opening inventory, “${PUB_526_IN_OPENING_QUOTE}”, and “${PUB_526_REMOVE_QUOTE}” A charitable deduction is on Schedule A, which helps only if you itemize; count each item's cost once, in cost of goods or as a donation, never both, and ask your preparer which.`,
+    },
+    {
+      q: "What about stock I kept for myself?",
+      a: `It is not a write-off. Publication 334: “${PUB_334_PERSONAL_QUOTE}” Its cost comes off line 36, so it is neither a purchase of the business nor part of cost of goods sold.`,
+    },
+    {
+      q: "Stock was stolen or ruined in a flood. Is that a casualty loss?",
+      a: `For stock you hold for sale, Publication 538 says: “${PUB_538_LOSS_QUOTE}” Any insurance paid for it is taxable. The same section says you can choose instead to claim the loss separately as a casualty or theft loss; that is a question for your preparer.`,
+    },
+    {
+      q: "Can I value slow, damaged or out-of-style stock below what I paid?",
+      a: `Publication 538 calls goods you cannot sell at normal prices because of damage, imperfections, shop wear, changes of style or odd lots “subnormal goods”: “${PUB_538_SUBNORMAL_QUOTE}” ${SITE_NAME} keeps every item at cost; whether any of yours qualify, and what they are worth, is for your preparer.`,
+    },
+  ];
+  const statusLabel = {
+    in_stock: "in stock",
+    sold: "sold",
+    written_off: "written off",
+    personal_use: "personal use",
+  };
+  const rows = UNSOLD_EXAMPLE.map(
+    (i) =>
+      `        <tr><th scope="row">${esc(i.title)}</th><td>${cents(i.costCents)}</td><td>${esc(i.what)}</td><td>${esc(statusLabel[i.status])}</td></tr>`,
+  ).join("\n");
+  const lineRow = (label, k) =>
+    `        <tr><th scope="row">${esc(label)}</th><td>${cents(marked[k])}</td><td>${cents(unmarked[k])}</td></tr>`;
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Every reseller ends the year with stock that didn't sell, and most have some that never will: the lamp that broke, the bag of clothes that went to a charity shop, the jacket you kept. These are four different things on Schedule C, and only some of them lower your profit this year.</p>
+  <h2>Four ways stock leaves, or doesn't</h2>
+  <ul>
+    <li><strong>Still on the shelf, just slow:</strong> not a write-off. It is closing inventory, <a href="${href("/cost-of-goods-sold")}">line 41</a>, at what you paid, and its cost comes off your profit the year it sells.</li>
+    <li><strong>Thrown away, lost, broken or stolen:</strong> it is no longer on hand at year end, so it is not in line 41 and its cost stays in cost of goods sold, line 42. For a theft or casualty, <a href="${IRS_PUB_538}">Publication 538</a>: &ldquo;${esc(PUB_538_LOSS_QUOTE)}&rdquo; Insurance paid for it is income.</li>
+    <li><strong>Donated:</strong> bought and donated the same year, its cost stays in cost of goods sold and there is no charitable deduction. From opening inventory, <a href="${IRS_PUB_526}">Publication 526</a> allows a charitable deduction of the smaller of what it was worth and what it cost, and &ldquo;${esc(PUB_526_REMOVE_QUOTE)}&rdquo; Either way, its cost counts once.</li>
+    <li><strong>Kept for yourself:</strong> not a write-off. <a href="${IRS_PUB_334}">Publication 334</a>: &ldquo;${esc(PUB_334_PERSONAL_QUOTE)}&rdquo; It comes off line 36.</li>
+  </ul>
+  <h2>One year, worked line by line</h2>
+  <div class="worked">
+    <p class="muted">An invented shop's ${y}: three items on hand at the start of the year, four bought during it.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Item</th><th scope="col">Cost</th><th scope="col">What happened in ${y}</th><th scope="col">Marked as</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Schedule C Part III, ${y}</th><th scope="col">Each item marked</th><th scope="col">Nothing marked</th></tr></thead>
+      <tbody>
+${lineRow("Line 35, inventory at beginning of year", "line35")}
+${lineRow("Line 36, purchases less items withdrawn for personal use", "line36")}
+${lineRow("Line 40, lines 35 to 39 added", "line40")}
+${lineRow("Line 41, inventory at end of year", "line41")}
+${lineRow("Line 42, cost of goods sold", "line42")}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Marked as they happened, cost of goods sold is ${cents(marked.line42)}: the ${cents(item("sneakers").costCents)} sneakers that sold, plus ${cents(writtenOff)} of stock that left without a sale (the coat, the lamp and the mixer). The ${cents(item("jacket").costCents)} jacket comes off line 36, and the tees and the lens, ${cents(marked.line41)}, are next year's line 35. Left unmarked, the same shelf shows only ${cents(unmarked.line42)} of cost of goods, and line 41 reads ${cents(unmarked.line41)}, ${cents(unmarked.line41 - marked.line41)} of it stock that is not there. That stock never sells, so its cost reaches cost of goods in no later year either: until it is marked gone, it is carried from one year's line 41 to the next. A count of the shelves on December 31 is how you find it.</p>
+  <h2>Donations, in this year</h2>
+  <p>The mixer was bought and donated in ${y}, so Publication 526's rule for stock not in opening inventory applies: its ${cents(item("mixer").costCents)} stays in cost of goods sold, and there is no charitable deduction for it. The coat was in opening inventory. If the shop's owner itemizes and claims it on Schedule A, the deduction is the smaller of what the coat was worth that day and its ${cents(item("coat").costCents)} cost, and that amount comes out of line 35, so the coat is no longer in cost of goods sold. The table above takes the other reading, the coat's cost in cost of goods, which is what ${esc(SITE_NAME)}'s write-off does. Tell your preparer which items you donated and when, so the cost is counted once.</p>
+  <h2>Marking it in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, each item in stock has &ldquo;Write off&rdquo; and &ldquo;Personal use&rdquo;; either takes it out of stock on the day you choose, and either can be undone. A stock count does it for a whole shelf at once: tick what you find, and what is missing leaves inventory on the count's date, as written off (&ldquo;lost, damaged, thrown away or donated&rdquo;) or taken for personal use. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> then puts personal use on line 36 and leaves written-off items out of line 41, as in the table above. An item marked gone with no date is treated as still on hand, with a warning.</p>
+  <p class="muted">The year above is invented. The IRS wording was read from irs.gov ${esc(UNSOLD_CHECKED_ON)}: Publications 526 and 334 for 2025 returns, Publication 538 (revised January 2022). Check the current editions before relying on it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "unsold" })}</div>`;
+  const text = `# ${title}
+
+Stock that didn't sell, broke, was donated or kept: four different things on Schedule C Part III.
+
+## Four ways stock leaves, or doesn't
+
+- Still on the shelf: not a write-off. Closing inventory (line 41) at cost; its cost comes off profit the year it sells.
+- Thrown away, lost, broken or stolen: not on hand at year end, so its cost stays in cost of goods sold (line 42). Publication 538 (${IRS_PUB_538}): "${PUB_538_LOSS_QUOTE}"
+- Donated: Publication 526 (${IRS_PUB_526}). Bought and donated the same year: "${PUB_526_SAME_YEAR_QUOTE}" From opening inventory, "${PUB_526_IN_OPENING_QUOTE}"; and "${PUB_526_REMOVE_QUOTE}"
+- Kept for yourself: Publication 334 (${IRS_PUB_334}): "${PUB_334_PERSONAL_QUOTE}" It comes off line 36.
+
+## One invented year (${y})
+
+${mdList(UNSOLD_EXAMPLE.map((i) => `${i.title}: ${cents(i.costCents)}, ${i.what} (${statusLabel[i.status]}).`))}
+
+Each item marked: line 35 ${cents(marked.line35)}, line 36 ${cents(marked.line36)}, line 40 ${cents(marked.line40)}, line 41 ${cents(marked.line41)}, line 42 ${cents(marked.line42)}.
+Nothing marked: line 35 ${cents(unmarked.line35)}, line 36 ${cents(unmarked.line36)}, line 40 ${cents(unmarked.line40)}, line 41 ${cents(unmarked.line41)}, line 42 ${cents(unmarked.line42)}. Stock that is not there is carried in line 41 until it is marked gone.
+
+## Subnormal goods
+
+Publication 538: "${PUB_538_SUBNORMAL_QUOTE}" ${SITE_NAME} keeps items at cost.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Unsold inventory", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /zelle-taxes: the search a reseller paid by Zelle makes ("does Zelle report to the IRS?", "do I pay taxes
 // on Zelle payments?"). Zelle's FAQ answer "Does Zelle® report how much money I receive to the IRS?" was read
 // through search-engine excerpts on 2026-11-29 (zellepay.com and zelle.com are not reachable from the build
@@ -5761,7 +6018,7 @@ ${lineRows}
   <h2>Keeping an inventory, or not</h2>
   <p>The <a href="${IRS_SC_INSTRUCTIONS}">Schedule C instructions</a> start Part III with the general rule, that a business selling merchandise must take inventories into account at the start and end of the year, then an exception: &ldquo;${esc(NO_INVENTORY_QUOTE)}&rdquo; You are a small business taxpayer if you &ldquo;${esc(SMALL_BUSINESS_QUOTE)}&rdquo; and are not a tax shelter.</p>
   <p>Without an inventory, the instructions name two methods the IRS accepts as clearly reflecting income: treating inventory as non-incidental materials and supplies, deducted &ldquo;${esc(SUPPLIES_QUOTE)},&rdquo; or following how your own books treat it. When goods bought to resell count as used or consumed is a point to settle with your preparer. Switching methods is a change of accounting method, made with <a href="${IRS_FORM_3115}">Form 3115</a>. Which method fits you is a question for your tax preparer.</p>
-  <p>${esc(SITE_NAME)} keeps an inventory: each item at what you paid, tracked from purchase to the sale, write-off or personal use that takes it out of stock, so line 41 is a list of real items you can hand over. On value, the instructions say: &ldquo;${esc(VALUATION_QUOTE)}&rdquo; ${esc(SITE_NAME)} uses cost.</p>
+  <p>${esc(SITE_NAME)} keeps an inventory: each item at what you paid, tracked from purchase to the sale, write-off or personal use that takes it out of stock, so line 41 is a list of real items you can hand over. On value, the instructions say: &ldquo;${esc(VALUATION_QUOTE)}&rdquo; ${esc(SITE_NAME)} uses cost. Stock that broke, was donated or was kept for yourself leaves line 41 in different ways: <a href="${href("/unsold-inventory")}">unsold, donated or damaged inventory</a> works one year of each.</p>
   <h2>Mistakes that move line 42</h2>
   <div class="table-scroll"><table>
     <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
@@ -8654,6 +8911,7 @@ export function allPages() {
     costOfGoodsSold(),
     storageUnitTaxes(),
     tradingCardTaxes(),
+    unsoldInventory(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),
