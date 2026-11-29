@@ -76,7 +76,7 @@ export function parseHub(html) {
   return events.sort((a, b) => a.date.localeCompare(b.date) || a.country.localeCompare(b.country));
 }
 
-const esc = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const esc = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 function fold(line) {
   const out = [];
   let rest = line;

@@ -4649,7 +4649,7 @@ export function rosterIcs(r, weekStart, person = null, { stable = false, bare = 
   if (!m) throw new Error("weekStart must be YYYY-MM-DD");
   const base = Date.UTC(+m[1], +m[2] - 1, +m[3]);
   if (new Date(base).getUTCDay() !== 1) throw new Error("weekStart must be a Monday");
-  const esc = (t) => String(t).replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+  const esc = (t) => String(t).replace(/([,;\\])/g, "\\$1").replace(/\r\n|\r|\n/g, "\\n");
   const stamp = (min, day) => {
     const d = new Date(base + day * 86400000 + min * 60000);
     const p = (n) => String(n).padStart(2, "0");
@@ -4672,7 +4672,7 @@ export function rosterIcs(r, weekStart, person = null, { stable = false, bare = 
 // A calendar-subscription feed for one person across several published weeks ([{weekStart, assignments}]), so a phone
 // that subscribes once keeps showing past weeks and picks up each re-publish. Refresh hints are advisory; apps choose.
 export function rosterFeedIcs(weeks, person, { name = "My shifts" } = {}) {
-  const esc = (t) => String(t).replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+  const esc = (t) => String(t).replace(/([,;\\])/g, "\\$1").replace(/\r\n|\r|\n/g, "\\n");
   const body = weeks.filter((w) => w && w.weekStart).sort((a, b) => a.weekStart.localeCompare(b.weekStart))
     .map((w) => rosterIcs({ assignments: w.assignments }, w.weekStart, person, { stable: true, bare: true })).join("");
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//shift-roster-builder//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${esc(name)}`,

@@ -752,6 +752,40 @@ table.compare tbody tr:last-child {
   font-size: 0.92rem;
   margin-top: 0.7rem;
 }
+/* "After it's sent" on the home band: three desktop stills as thumbnails, each opening at full size. */
+.shot-strip {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  margin: 1.75rem 0 1.25rem;
+}
+/* On a phone the three sit in a row that swipes sideways inside the band (the page itself does not
+   scroll sideways), with the next one peeking in, instead of three screens of stacked thumbnails. */
+@media (max-width: 699px) {
+  .shot-strip {
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    padding-bottom: 0.75rem;
+  }
+  .shot-strip .shot {
+    scroll-snap-align: start;
+  }
+}
+@media (min-width: 700px) {
+  .shot-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+.shot-strip .shot {
+  margin: 0;
+}
+.shot-strip figcaption strong {
+  color: var(--n-900);
+}
 @media (max-width: 899px) {
   /* On a phone the phone still is the readable one, so it comes first. */
   .shot-phone {

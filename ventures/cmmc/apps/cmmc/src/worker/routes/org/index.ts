@@ -307,6 +307,7 @@ import {
   raiseCorrectiveActionFromNcr,
   updateNcr,
 } from "../../services/nonconforming";
+import { applyNcrImport, previewNcrImport } from "../../services/nonconforming/import";
 import {
   addMember,
   getOrg,
@@ -2430,6 +2431,27 @@ routes.get("/ncrs/export.csv", async (c) => {
     },
   });
 });
+// Import an existing NCR log (CSV, or an .xlsx sheet sent as CSV by the browser): `apply: false`
+// previews (any editor, any plan), `apply: true` adds the NCRs whose number is not yet in the log,
+// under the quality plan. `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/ncrs/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewNcrImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applyNcrImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
 routes.post("/ncrs", requireRole("editor"), validate("json", ncrBody), async (c) => {
   const t = c.var.tenant;
   return c.json(await createNcr(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
