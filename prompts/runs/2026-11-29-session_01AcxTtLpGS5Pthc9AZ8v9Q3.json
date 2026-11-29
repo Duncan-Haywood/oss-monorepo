@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtLpGS5Pthc9AZ8v9Q3",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T03:06:07Z",
+  "ended": "2026-11-29T03:16:34Z",
+  "wall_minutes": 10.68,
+  "tokens_in": 11999520,
+  "tokens_out": 35513,
+  "cost_usd": 4.3796,
+  "tool_calls": 100,
+  "task": "bet #1 payapps: Pennsylvania lien filing deadline in PayApps and the free calculator, from statute text [lien-deadline-pennsylvania]",
+  "projects": [
+    "payapps",
+    "mechanics-lien-deadline-calculator"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20292",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    "Ran llms-answers.mjs with '.' as the venture path, which wrote marisstella.app/./ URLs; caught by platform/pages llms-answers test, rerun with the full path."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets reported payapps with no free items, while payapps keeps landing slug-only claims; the only free item it pointed at (jobshop-quote #17) is mostly demand-gated sub-parts, so finding real work took reading the code for coverage gaps."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "'Probe hosts before planning around them' names a few hosts; most state legislature code sites (WI, WV, CT, IL, MA, NH) reset or 503 through the proxy and WebFetch, which a list of known-good statute hosts would save the next run minutes on (palegis.us iframe URL, apps.legislature.ky.gov, code.dccouncil.gov work)."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-10-colorado-lien-deadline.md (extended: Pennsylvania section)",
+    "ventures/mechanics-lien-deadline-calculator/sources/2026-11-29-pennsylvania.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 2 alerts, both claimed (exit 3). Routed ventures/1. Local checks: calculator node tests 82/82; payapps unit 1736 pass/4 skip; payapps worker lien-deadline 5/5; payapps-site unit 55/55; platform/pages checks 37/37. risk_review: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d2fc2f8b-c36b-5834-9e5c-3c5b7ef8d005",
+    "transcripts": 1,
+    "first": "2026-11-29T03:06:07Z",
+    "last": "2026-11-29T03:16:48Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 92,
+        "input": 179,
+        "output": 35513,
+        "thinking": 5424,
+        "cache_read": 11836686,
+        "cache_write_5m": 0,
+        "cache_write_1h": 162655,
+        "api_equivalent_usd": 4.3796,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 92,
+      "input": 179,
+      "output": 35513,
+      "thinking": 5424,
+      "cache_read": 11836686,
+      "cache_write_5m": 0,
+      "cache_write_1h": 162655,
+      "api_equivalent_usd": 4.3796,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 100,
+    "tools": {
+      "Bash": 88,
+      "WebFetch": 6,
+      "ToolSearch": 2,
+      "Edit": 2,
+      "Read": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.68,
+      "active_minutes": 10.68,
+      "model_minutes": 6.51,
+      "tool_minutes": 4.17,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "reading the PA act, porting a rule into two engines with tests, page regen and copy",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 114.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
