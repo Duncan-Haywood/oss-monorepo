@@ -287,6 +287,7 @@ _DONE_CLAUSE = re.compile(r"\b(?:is|are|was|were) (?:now )?(?:done|filled in|in 
                           r"\b(?:is|are|was|were) (?:now )?(?:ported|wired in|deployed|shipped|merged)\b|"
                           r"^\W*done\b|\b(?:stays|remains)\b|\bsays so\b", re.I)
 _NEXT = re.compile(r"\bnext\b\s*[:,]", re.I)
+_BARE_NEXT = re.compile(r"(?:^|[;,:]\s*)next\b,?", re.I)
 
 
 def _split(text: str) -> list[str]:
@@ -340,8 +341,12 @@ def open_asks(text: str) -> list[str]:
                 last = b
                 # "(done ...)" up front, or a done note that ends the clause, closes the clause.
                 whole_done |= bool(re.match(r"\W*done\b", inner, re.I)) or not clause[b:].strip(" .,")
+                # A bare "next" counts only where it opens a sub-clause ("done; next the PDF"):
+                # "the next bond date ... done" is history, and reading on from it made a dated
+                # "added 2026-11-27" fragment payapps #25's only free ask, so --bets sent 14
+                # sessions (2026-11-28 to 29) to an item that waits on demand.
                 n = [m.end() for m in _NEXT.finditer(inner)] or [m.end() for m in
-                                                                re.finditer(r"\bnext\b,?", inner, re.I)]
+                                                                _BARE_NEXT.finditer(inner)]
                 if n:
                     asks.extend(open_asks(inner[n[-1]:]) or [inner[n[-1]:].strip()])
         clause = " ".join("".join(kept + [clause[last:]]).split())
