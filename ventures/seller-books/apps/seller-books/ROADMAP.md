@@ -7,6 +7,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Purchase receipts, part 3a (2026-11-29, sourcing-row-receipt): a "Receipt" column in the sourcing sheet
+  (receipt, receipt file, receipt photo and the like) names each purchase's photo or PDF; the seller picks
+  those files with the sheet, the preview says how many it found, and on import each file is uploaded to the
+  new lot (a lot's rows) or the row's first item through the purchase-receipt routes, with the same checks.
+  A file named by several purchases is kept once, on the first, with a warning to give those rows one lot;
+  links, "yes" and receipt numbers attach nothing and are counted in a warning; purchases already in the books
+  get nothing on re-import. Tests: `test/unit/inventory-sheet-receipts.test.ts`,
+  `test/worker/inventory-import-receipts.test.ts`, `test/e2e/07-sourcing-sheet.spec.ts`.
 - Lot split by value, part 2 (2026-11-29, lot-split-sheet-lots): the sourcing-sheet import reads an expected
   price column (expected price, list price, asking price and the like; a bare "price" or "sale price" is not
   taken) onto each item, and a lot column: rows with the same lot name (case and spacing ignored) and date
@@ -42,9 +50,9 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   different purchase dates (a haul bought over a weekend) read as one lot, if sellers ask
 - Lot split by value, part 3: a per-lot note when its split changed after one of its items sold in a year
   the seller has marked filed (`filed-inventory`), if sellers ask
-- Purchase receipts, part 3 (part 2, a receipt photo read in the browser into the "Add a lot" form and kept as the
-  lot's receipt, done 2026-11-29, receipt-photo-ocr): attach a receipt from the sourcing-sheet import's row; measure the
-  reading on real thrift, estate-sale and wholesale receipt photos (the only photo tested is made up) and on HEIC
-  files from desktop browsers, if sellers ask
+- Purchase receipts, part 3b (part 2, a receipt photo read in the browser into the "Add a lot" form, done
+  2026-11-29, receipt-photo-ocr; a receipt from the sourcing-sheet import's row, done 2026-11-29,
+  sourcing-row-receipt): measure the reading on real thrift, estate-sale and wholesale receipt photos (the only
+  photo tested is made up) and on HEIC files from desktop browsers, if sellers ask
 - Paid plans on: once the owner verifies Paddle, set the billing secrets and the site's launch switch
   (docs/BILLING.md) — owner step

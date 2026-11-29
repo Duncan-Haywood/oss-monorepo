@@ -823,6 +823,37 @@ Some limits, said plainly:
   values are yours to correct before saving, and we would like to hear
   which ones.
 
+## Receipts named in your sourcing sheet come in with it (added 2026-11-29)
+
+Many resellers already keep the receipt next to the purchase in their
+spreadsheet: a column with the photo's file name, `IMG_2041.jpg`, or the
+scanned PDF's. Attaching those one at a time after importing the sheet is the
+same chore twice. The sourcing-sheet import now reads that column ("Receipt",
+"Receipt file", "Receipt photo" and similar headings). Choose the sheet, then
+choose the receipt files in the second picker, and Preview says how many of
+the files the sheet names it found, and lists the ones it did not.
+
+On import, each file is kept with the purchase that names it:
+
+- **A lot's rows put their receipts on the lot**, so the estate-sale receipt
+  covers every item in it, as if you had attached it by hand (up to five
+  files a lot, the same limit as the Receipt button).
+- **A row outside a lot puts its receipt on the row's first item.** A row of
+  two bowls makes two items, and the receipt is on one of them; give such a
+  row a lot name if you want the receipt to cover both.
+- **A file named by several purchases is kept once**, on the first, and the
+  preview says which; storage is shared per shop, so the same photo is not
+  stored twice.
+
+File names are matched without their folder and without caring about case,
+so `Receipts/IMG_2041.JPG` in the sheet finds `img_2041.jpg` on your disk. A
+link to a photo-sharing site is not fetched, and a "yes" or a receipt number
+in the column attaches nothing; both are counted in a warning, so you know
+which rows to fix. Importing the same sheet again attaches nothing to
+purchases already in your books. Every file goes through the same checks as
+one attached by hand: a PDF or a JPEG, PNG, WebP or HEIC photo, up to 10 MB,
+whose first bytes match its name.
+
 ## Two of the same thing in one order (added 2026-11-26)
 
 A buyer takes two of the bowls you listed under one SKU. eBay reports that as

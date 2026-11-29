@@ -49,6 +49,16 @@ export function receiptExtension(fileName: string): ReceiptExtension | null {
   return ext && ext in RECEIPT_TYPES ? (ext as ReceiptExtension) : null;
 }
 
+/** The key two spellings of one file name share: the name after any folder, lower case. */
+export function receiptKey(name: string): string {
+  return receiptBaseName(name).toLowerCase();
+}
+
+/** The file's own name, without the folder a sheet may write before it ("Receipts/IMG_1.jpg"). */
+export function receiptBaseName(name: string): string {
+  return (name.trim().split(/[\\/]/).pop() ?? "").trim();
+}
+
 /** HEIF brands a phone writes (Apple's heic, mif1 from others, heix/hevc/heim/heis for variants). */
 const HEIF_BRANDS = new Set([
   "heic",
