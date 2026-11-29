@@ -21,7 +21,8 @@
 //                    the first three pieces measured, a part off a multi-cavity or multi-fixture
 //                    setup). Each part gets its own result per row and is judged by the rules above;
 //                    the row rejects when any part rejects (naming the part), stays open while any
-//                    part has no result, and one nonconformance number on the row covers it.
+//                    part has no result. Each rejecting part needs a nonconformance number: its own
+//                    (`partNcr`), or the row's, which stands for every part without one.
 
 import { z } from "zod";
 import {
@@ -29,7 +30,14 @@ import {
   type CharacteristicKind,
   MAX_CHARACTERISTICS,
 } from "./fai-characteristics";
-import { MAX_PARTS, type PartSummary, partCount, partLabel, partResult } from "./fai-parts";
+import {
+  MAX_PARTS,
+  type PartSummary,
+  partCount,
+  partLabel,
+  partNcr,
+  partResult,
+} from "./fai-parts";
 
 export const MAX_RESULT_LENGTH = 200;
 export const MAX_FIELD_LENGTH = 100;
@@ -42,6 +50,7 @@ export {
   type PartSummary,
   partCount,
   partLabel,
+  partNcr,
   partResult,
   summariseParts,
 } from "./fai-parts";
@@ -61,8 +70,16 @@ export interface FaiEntry {
   more?: string[];
   /** Designed or qualified tooling used, e.g. a gauge number. */
   tooling?: string;
-  /** Nonconformance report number, required on a reject. */
+  /**
+   * Nonconformance report number, required on a reject. With several parts it is the row's number,
+   * standing for every rejecting part that has none of its own in `partNcr`.
+   */
   ncr?: string;
+  /**
+   * With several parts: each part's own nonconformance number, in the sheet's `parts` order (index
+   * 0 is part 1). A part with none here falls back to the row's `ncr`.
+   */
+  partNcr?: string[];
   /** True when this drafted row is not a characteristic (a false read); kept, not counted. */
   notApplicable?: boolean;
   /**
@@ -187,13 +204,18 @@ export function judgeParts(
     (j) => j.reason ?? "rejected",
   );
   if (rejects.length) {
-    const needsNcr = !(entry?.ncr ?? "").trim();
+    // Each rejecting part needs a nonconformance number: its own, or the row's for all of them.
+    const without = each.flatMap((j, i) =>
+      j.verdict === "reject" && !partNcr(entry, i) ? [partLabel(parts, i)] : [],
+    );
     const reason = rejects.join("; ");
-    return {
-      verdict: "reject",
-      reason: needsNcr ? `${reason}; enter a nonconformance number` : reason,
-      perPart,
-    };
+    const ask =
+      without.length === 0
+        ? ""
+        : without.length === rejects.length
+          ? "; enter a nonconformance number"
+          : `; enter a nonconformance number for ${without.join(", ")}`;
+    return { verdict: "reject", reason: `${reason}${ask}`, perPart };
   }
   const empty = each.flatMap((j, i) =>
     j.verdict === "open" && !partResult(entry, i).trim() ? [partLabel(parts, i)] : [],
@@ -222,7 +244,9 @@ export interface FaiSummary {
   complete: boolean;
 }
 
-export function summarise(rows: { verdict: Verdict; entry?: FaiEntry }[]): FaiSummary {
+export function summarise(
+  rows: { verdict: Verdict; entry?: FaiEntry; perPart?: Verdict[] }[],
+): FaiSummary {
   const s: FaiSummary = {
     total: 0,
     accepted: 0,
@@ -241,7 +265,11 @@ export function summarise(rows: { verdict: Verdict; entry?: FaiEntry }[]): FaiSu
     if (r.verdict === "accept") s.accepted++;
     else if (r.verdict === "reject") {
       s.rejected++;
-      if (!(r.entry?.ncr ?? "").trim()) s.rejectsWithoutNcr++;
+      // With several parts, every rejecting part needs a number (its own or the row's).
+      const missing = r.perPart
+        ? r.perPart.some((v, i) => v === "reject" && !partNcr(r.entry, i))
+        : !(r.entry?.ncr ?? "").trim();
+      if (missing) s.rejectsWithoutNcr++;
     } else s.open++;
   }
   s.complete = s.total > 0 && s.open === 0 && s.rejectsWithoutNcr === 0;
@@ -272,6 +300,7 @@ export const faiEntrySchema = z
       .optional(),
     tooling: field,
     ncr: field,
+    partNcr: z.array(z.string().trim().max(MAX_FIELD_LENGTH)).max(MAX_PARTS).optional(),
     notApplicable: z.boolean().optional(),
     at: z
       .object({

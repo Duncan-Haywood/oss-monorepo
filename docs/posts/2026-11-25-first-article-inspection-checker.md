@@ -107,9 +107,9 @@ Under the counts there is a **Serial number** box. Fill in the first piece's ser
 - `3.250`, `3.251` and `3.256` against `3.250 ±.005` on parts 001, 002 and 003 rejects the row, and the reason names the part: `S/N 003: 3.256 is over the upper limit 3.255 in`;
 - a part out of its limits rejects the row even while another part has no result yet;
 - a row stays open while any part has no result, and says which: `no result yet for S/N 002`;
-- one nonconformance number on the row covers its rejects.
+- one nonconformance number on the row covers its rejects, or each rejecting part takes its own. A box opens beside a part's result once it rejects; a blank one uses the row's number. With 002 and 003 both out, `NCR-10` on 002 and nothing on the row, the reason ends `enter a nonconformance number for S/N 003`, and the sheet counts the row as a reject without a number until 003 has one.
 
-Below the counts, each part gets its own line, such as `S/N 003: 0 accepted, 1 rejected, 6 open`, so a sheet where one piece is the trouble shows it. In the Form 3 CSV, the Results column becomes one column per serial number, `Results (S/N 001)` to `Results (S/N 003)`, with each part's counts at the top. The serial numbers also fill the Serial Number field on Form 1. The sheet holds up to 10 parts. Taking one off takes its results with it, and the parts after it move up a place.
+Below the counts, each part gets its own line, such as `S/N 003: 0 accepted, 1 rejected, 6 open`, so a sheet where one piece is the trouble shows it. In the Form 3 CSV, the Results column becomes one column per serial number, `Results (S/N 001)` to `Results (S/N 003)`, and the Nonconformance Number column the same way (a rejecting part shows the number that covers it, its own or the row's), with each part's counts at the top. The serial numbers also fill the Serial Number field on Form 1. The sheet holds up to 10 parts. Taking one off takes its results and its own nonconformance number with it, and the parts after it move up a place.
 
 ## Where it fits
 
