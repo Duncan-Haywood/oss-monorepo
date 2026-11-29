@@ -26,6 +26,13 @@ function fakeStorage() {
 const quiet = () => {};
 
 describe("PurgeClock", () => {
+  it("purges daily, and first within the hour of arming", () => {
+    // The privacy page promises unconfirmed sign-ups go after 30 days.
+    expect(PURGE_EVERY_MS).toBe(24 * 60 * 60 * 1000);
+    expect(FIRST_PURGE_MS).toBeGreaterThanOrEqual(1000);
+    expect(FIRST_PURGE_MS).toBeLessThanOrEqual(60 * 60 * 1000);
+  });
+
   it("arms the first alarm a minute out, and only once", async () => {
     const Clock = purgeClockClass(async () => 0, quiet);
     const storage = fakeStorage();
@@ -34,6 +41,7 @@ describe("PurgeClock", () => {
     expect(await (await clock.fetch()).text()).toBe("armed");
     const first = storage.at ?? 0;
     expect(first).toBeGreaterThanOrEqual(before + FIRST_PURGE_MS);
+    expect(first).toBeLessThanOrEqual(Date.now() + FIRST_PURGE_MS);
     expect(await (await clock.fetch()).text()).toBe("already armed");
     expect(storage.at).toBe(first);
   });
@@ -54,6 +62,7 @@ describe("PurgeClock", () => {
     const before = Date.now();
     await clock.alarm();
     expect(storage.at).toBeGreaterThanOrEqual(before + PURGE_EVERY_MS);
+    expect(storage.at).toBeLessThanOrEqual(Date.now() + PURGE_EVERY_MS);
     expect(logs).toEqual([{ event: "early_access.purge", deleted: 3 }]);
     await expect(clock.alarm()).rejects.toThrow("D1 down");
     expect(storage.sets).toHaveLength(2);

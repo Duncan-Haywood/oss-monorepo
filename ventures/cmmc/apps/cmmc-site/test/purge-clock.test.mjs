@@ -60,6 +60,13 @@ function fakeNamespace(Clock, env) {
 
 const quiet = () => {};
 
+test("the clock's periods: a daily purge, and a first one within the hour of arming", () => {
+  // The privacy page promises unconfirmed sign-ups go after 30 days; a purge that drifts off
+  // daily (or a first purge that fires at once or never) breaks that quietly.
+  assert.equal(PURGE_EVERY_MS, 24 * 60 * 60 * 1000);
+  assert.ok(FIRST_PURGE_MS >= 1000 && FIRST_PURGE_MS <= 60 * 60 * 1000, String(FIRST_PURGE_MS));
+});
+
 test("arming sets the first alarm a minute out, and only once", async () => {
   const Clock = purgeClockClass(async () => 0, quiet);
   const clock = new Clock({ storage: fakeStorage() }, {});
@@ -86,6 +93,7 @@ test("the alarm re-arms a day out before it purges, so a failed purge keeps the 
   const before = Date.now();
   await clock.alarm();
   assert.ok(clock.state.storage.at >= before + PURGE_EVERY_MS);
+  assert.ok(clock.state.storage.at <= Date.now() + PURGE_EVERY_MS);
   assert.deepEqual(logs, [{ event: "early_access.purge", deleted: 3 }]);
   await assert.rejects(clock.alarm(), /D1 down/);
   assert.equal(clock.state.storage.sets.length, 2, "next alarm set even though the purge threw");
@@ -121,9 +129,12 @@ test("withPurgeClock arms alongside the request and still answers it", async () 
     waitUntil: (p) => waits.push(p),
   });
   assert.equal(await res.text(), "page");
+  assert.equal(waits.length, 1, "the arming promise is handed to waitUntil");
   await Promise.all(waits);
   assert.notEqual(env.PURGE_CLOCK.state.storage.at, null);
   assert.equal(handler.scheduled, undefined, "no cron handler is left to fire");
+  // A context without waitUntil (tests, some local runners) still gets its page.
+  assert.equal(await (await handler.fetch(new Request("https://x.test/"), env, {})).text(), "page");
 });
 
 test("the Worker exports the clock its wrangler config binds, and configures no cron", async () => {
