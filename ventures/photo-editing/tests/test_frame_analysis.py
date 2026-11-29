@@ -558,5 +558,37 @@ class AnalyzeMediaTests(unittest.TestCase):
             )
 
 
+@unittest.skipUnless(FFMPEG, "ffmpeg is required")
+class LumaWeightTests(unittest.TestCase):
+    """Cull luma is Rec. 709 / sRGB, not ffmpeg's BT.601 ``format=gray`` default.
+
+    Expected levels are 255 x the Rec. 709 weights (ITU-R BT.709-6, item 3.2:
+    Y' = 0.2126 R' + 0.7152 G' + 0.0722 B'): red 54, green 182, blue 18. BT.601
+    would give 76, 149 and 29. Audit 2026-11-19-photo-editing-r4.json, defect 1.
+    """
+
+    def _mean_luma(self, colour: str, suffix: str, *extra: str) -> float:
+        tools = find_ffmpeg_tools()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"swatch{suffix}"
+            subprocess.run(
+                [FFMPEG, "-hide_banner", "-loglevel", "error", "-nostdin", "-f", "lavfi",
+                 "-i", f"color=c={colour}:s=640x360", "-frames:v", "1", *extra, str(path)],
+                check=True,
+            )
+            return analyze_media(tools, path, media_type="photo").mean_luma
+
+    def test_primaries_read_with_rec709_weights(self) -> None:
+        for colour, expected in (("0xFF0000", 54), ("0x00FF00", 182), ("0x0000FF", 18)):
+            with self.subTest(colour=colour):
+                self.assertAlmostEqual(self._mean_luma(colour, ".png"), expected, delta=1.5)
+
+    def test_yuv_sources_agree_with_rgb_sources(self) -> None:
+        # A JPEG stores YCbCr with the BT.601 matrix; it is decoded to RGB first,
+        # so a red JPEG still reads as Rec. 709 luma, not its stored Y plane (~76).
+        self.assertAlmostEqual(self._mean_luma("0xFF0000", ".jpg", "-q:v", "1"), 54, delta=3)
+        self.assertAlmostEqual(self._mean_luma("0x787878", ".jpg", "-q:v", "1"), 120, delta=2)
+
+
 if __name__ == "__main__":
     unittest.main()

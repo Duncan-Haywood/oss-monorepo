@@ -4,7 +4,13 @@
 
 ### Project overview
 
-ShootFlow is a pure-Python (stdlib-only, zero third-party dependencies) media
+ShootFlow is a Python tool whose core (ingest, cull, story,
+render planning) runs on the standard library plus the `ffmpeg` binary. The raw
+developer and its demosaic, noise and colour paths also use **numpy** (some
+need it outright, e.g. `bayer_demosaic.py`, `noise_native.py`,
+`raw_develop_np.py`; others fall back without it), and the `*_native.py`
+modules compile small C kernels at run time with `$CC` or `cc` and load them
+through `ctypes` (`SHOOTFLOW_NATIVE=0` turns that off). It is a media
 automation tool for photographers/videographers. The repository now contains the
 tested core on `main`; continue feature work on the branch assigned by the
 automation prompt.
@@ -19,7 +25,9 @@ Requires Python 3.10+. The VM ships with Python 3.12.3, which works.
 PYTHONPATH=src python3 -m unittest discover -s tests
 ```
 
-All committed tests use `unittest` (stdlib). No pytest, no test dependencies.
+All committed tests use `unittest` (stdlib); no pytest is needed. Tests that
+exercise numpy or ffmpeg paths skip when those are missing, so a bare
+interpreter runs fewer tests, not a red suite.
 The `PYTHONPATH=src` prefix is required so `import shootflow` resolves.
 
 #### The one known false failure: running as root
@@ -201,7 +209,7 @@ show how to create these programmatically.
 ### Linting
 
 `pyproject.toml` holds ruff/mypy configuration (lint only — ShootFlow is
-stdlib-only and is deliberately not packaged, so there is no `[project]` or
+not packaged (stdlib plus optional numpy, see above), so there is no `[project]` or
 `[build-system]` table). Run both from the venture root with no arguments:
 
 ```bash
