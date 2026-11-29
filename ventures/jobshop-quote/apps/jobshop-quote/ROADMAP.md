@@ -1354,9 +1354,12 @@ checks the pair. No customers yet.
     title naming the parts). Zones: a border whose labels are drawn as lines on a drawing that has a
     text layer is read by OCR in the browser on request, done 2026-11-29 (fai-line-zones); next, if
     shops send them, labels drawn as lines read by glyph shape without the OCR engine (a clicked
-    row's zone is read at the click since 2026-11-28, fai-click-balloons). Balloons, next:
-    a leader line from a text-placed balloon to a feature far from its callout (clicked balloons
-    have leaders since 2026-11-28, fai-click-leaders), and balloons on a scanned drawing
+    row's zone is read at the click since 2026-11-28, fai-click-balloons). Balloons: a text-placed balloon that had to step past
+    the balloons already there (a notes block, a title block) or was pulled in at the page's edge
+    has a leader back to the gap before its callout since 2026-11-29 (fai-text-leaders: on the
+    test bracket, note 2 and the FINISH line); next, if shops ask, a leader from a text-placed
+    balloon to a feature far from its callout without a click (clicked balloons have leaders since
+    2026-11-28, fai-click-leaders, and are the way to point at a feature today), and balloons on a scanned drawing
     (rows found in the text are ballooned since 2026-11-28, fai-added-row-balloons; rows with a
     typed zone in that zone, fai-zone-balloons; a balloon where the inspector clicks on the drawing,
     rendered by pdf.js on the screen, found or not, done 2026-11-28, fai-click-balloons). The

@@ -43,6 +43,13 @@ const unsubscribeRoute = createRoute({
   path: "/unsubscribe",
   component: UnsubscribePage,
 });
+// A T&M ticket's emailed signature link (pages/tm-sign.tsx): works signed out, for the GC's
+// representative who has no PayApps account.
+const tmSignRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/sign/tm/$token",
+  component: lazyRouteComponent(() => import("./pages/tm-sign"), "TmSignPage"),
+});
 const legalRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/legal/$key",
@@ -162,6 +169,7 @@ export const router = createRouter({
     verifyEmailRoute,
     invitationsRoute,
     unsubscribeRoute,
+    tmSignRoute,
     legalRoute,
     orgRoute,
     billingRoute,
