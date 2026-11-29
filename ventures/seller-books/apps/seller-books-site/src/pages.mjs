@@ -907,6 +907,219 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /storage-unit-taxes: the search a storage-unit, pallet or bins flipper makes ("storage unit flipping
+// taxes", "how to calculate cost basis of a storage unit", "liquidation pallet taxes"). The one question
+// these sellers have that others do not is how one price paid for a whole unit becomes a cost per item.
+// Treas. Reg. § 1.61-6(a)'s phrase was read through search-engine excerpts on 2026-11-29 (ecfr.gov and
+// law.cornell.edu are not reachable from the build environment). The unit is invented and labelled so;
+// test/storage-unit-taxes.test.mjs runs both splits through the app's own allocateLotCost
+// (apps/seller-books/src/worker/services/books/lots.ts), so the page and the lot page cannot drift apart.
+export const STORAGE_UNIT_CHECKED_ON = "2026-11-29";
+export const REG_161_6_URL =
+  "https://www.ecfr.gov/current/title-26/chapter-I/subchapter-A/part-1/subject-group-ECFR064ad1fa7d3cb20/section-1.61-6";
+export const REG_161_6_QUOTE = "equitably apportioned among the several parts";
+/** One invented storage unit, won at auction, with what the seller expects each item to sell for. */
+export const STORAGE_UNIT_EXAMPLE = {
+  bidCents: 40000,
+  premiumCents: 4000,
+  items: [
+    { id: "dining", title: "Oak dining set", expectedCents: 30000, soldCents: 28000 },
+    { id: "tools", title: "Rolling tool chest", expectedCents: 15000, soldCents: null },
+    { id: "records", title: "Box of records", expectedCents: 10000, soldCents: 9000 },
+    { id: "lamp", title: "Floor lamp", expectedCents: 2500, soldCents: null },
+    { id: "kitchen", title: "Box of kitchenware", expectedCents: 2500, soldCents: null },
+  ],
+};
+
+/**
+ * A lot's cost split over its items, worked here without the app: "even" gives leftover cents to the first
+ * items, "value" splits in proportion to expected price with leftover cents to the largest remainders
+ * (ties to the earlier item). The test checks both against the app's allocateLotCost.
+ */
+export function splitLot(totalCents, items, split) {
+  if (split === "even") {
+    const base = Math.floor(totalCents / items.length);
+    let extra = totalCents - base * items.length;
+    return items.map((i) => ({ id: i.id, cents: base + (extra-- > 0 ? 1 : 0) }));
+  }
+  const sum = items.reduce((s, i) => s + i.expectedCents, 0);
+  const parts = items.map((i, k) => ({
+    id: i.id,
+    k,
+    cents: Math.floor((totalCents * i.expectedCents) / sum),
+    rem: (totalCents * i.expectedCents) % sum,
+  }));
+  let extra = totalCents - parts.reduce((s, p) => s + p.cents, 0);
+  for (const p of [...parts].sort((a, b) => b.rem - a.rem || a.k - b.k)) {
+    if (extra-- <= 0) break;
+    p.cents += 1;
+  }
+  return parts.map(({ id, cents }) => ({ id, cents }));
+}
+
+/** The year's figures under one split: cost of goods sold for the items that sold, the rest in stock. */
+export function storageUnitYear(split, ex = STORAGE_UNIT_EXAMPLE) {
+  const lotCents = ex.bidCents + ex.premiumCents;
+  const shares = splitLot(lotCents, ex.items, split);
+  const share = (id) => shares.find((s) => s.id === id).cents;
+  const sold = ex.items.filter((i) => i.soldCents != null);
+  const salesCents = sold.reduce((s, i) => s + i.soldCents, 0);
+  const cogsCents = sold.reduce((s, i) => s + share(i.id), 0);
+  return {
+    lotCents,
+    shares,
+    salesCents,
+    cogsCents,
+    grossProfitCents: salesCents - cogsCents,
+    closingCents: lotCents - cogsCents,
+  };
+}
+
+function storageUnitTaxes() {
+  const path = "/storage-unit-taxes";
+  const title = "Storage unit and pallet flipping taxes";
+  const description =
+    "One price for a whole storage unit, pallet or bin haul: how it becomes a cost per item, why the split moves profit between years, and a unit worked both ways.";
+  const cents = (c) =>
+    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const ex = STORAGE_UNIT_EXAMPLE;
+  const even = storageUnitYear("even", ex);
+  const value = storageUnitYear("value", ex);
+  const shareOf = (y, id) => y.shares.find((s) => s.id === id).cents;
+  const dining = ex.items[0];
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on flipping storage units?",
+      a: "On the profit, yes, if you buy units to resell what is in them: that is a business (or, rarely, a hobby), and its sales go on Schedule C whether or not a Form 1099-K arrives. Profit is the sales less what the items cost you, the fees, the labels and the other costs of the business. Items from a unit that you keep for yourself are not part of it.",
+    },
+    {
+      q: "What is my cost basis in a storage unit I won at auction?",
+      a: "What you paid for the unit: the winning bid plus the buyer's premium, and any sales tax the auction charged you. A cleaning deposit you get back when the unit is empty is not a cost. That one figure is then shared over the items you sell or keep in stock.",
+    },
+    {
+      q: "Do I have to split the cost evenly over every item?",
+      a: `No rule says evenly. The general rule for selling part of something bought for one price, in Treas. Reg. § 1.61-6(a), is that its cost is “${REG_161_6_QUOTE}”. Splitting by what each item is expected to sell for is the common reading of “equitably”; an even split is simpler and can be fine for a box of near-identical things. Pick one per lot, write down why, and keep to it. Which suits a particular lot is for you or your tax preparer.`,
+    },
+    {
+      q: "Does the split change how much tax I pay?",
+      a: `Over the life of the lot, not the total: once every item has sold, the shares add up to the same cost either way. It changes which year the profit lands in. In the unit above, an even split shows ${cents(even.grossProfitCents)} of profit this year and a split by value ${cents(value.grossProfitCents)}, because the dining set that sold carries more of the cost.`,
+    },
+    {
+      q: "What about pallets from a liquidation site, or the Goodwill bins?",
+      a: "The same rule. A pallet is one lot at its invoice price plus the freight you paid to get it; a bins trip paid by the pound is one lot at the receipt total. A pallet's manifest lists retail prices well above what the items sell for, but the split by value only uses their proportions, so a manifest's retail prices give the same shares as any fixed fraction of them.",
+    },
+    {
+      q: "What do I do with the things in the unit that are junk?",
+      a: `In ${SITE_NAME}, an item you never add to the lot takes no share, so the cost rides on the items you do add. Whether to list worthless items, and how to treat things you donate, is a question for your preparer. Dump fees and a truck rental are costs of the business too: put each one either in the lot's cost or on an expense line, not both.`,
+    },
+  ];
+  const rows = ex.items
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${cents(i.expectedCents)}</td><td>${cents(shareOf(even, i.id))}</td><td>${cents(shareOf(value, i.id))}</td><td>${i.soldCents == null ? "in stock" : `sold, ${cents(i.soldCents)}`}</td></tr>`,
+    )
+    .join("\n");
+  const yearRow = (label, k) =>
+    `        <tr><th scope="row">${esc(label)}</th><td>${cents(even[k])}</td><td>${cents(value[k])}</td></tr>`;
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A storage unit is bought for one price, sight mostly unseen, and comes out as a dining set, a tool chest, records and boxes of odds and ends that sell over months. The tax question every unit raises, and a marketplace's sales report never answers, is what each of those things cost you.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying units, pallets or bins to resell what is in them is a business, and its profit is taxable whether or not a <a href="${href("/1099-k")}">Form 1099-K</a> arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, the marketplace fees and labels on their own lines (<a href="${href("/reseller-tax-deductions")}">which line each goes on</a>), and what the items cost through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>, but only as each item sells. Things from a unit you keep for yourself are not stock.</p>
+  <h2>What the unit cost</h2>
+  <p>The winning bid, plus the buyer's premium, plus any sales tax the auction charged you (with a resale certificate you may not have paid it: see <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>). A cleaning deposit you get back is not a cost. For a liquidation pallet, the invoice plus the freight you paid; for a bins trip, the receipt. Keep the auction's receipt or invoice with the lot: it is the only record of what you paid.</p>
+  <h2>One price, many items</h2>
+  <p>Cost of goods needs a cost for each item that sells and each item left at year end, but the unit had one price. The general rule for selling part of something bought whole, <a href="${REG_161_6_URL}">Treas. Reg. &sect; 1.61-6(a)</a>, is that its cost is &ldquo;${esc(REG_161_6_QUOTE)}&rdquo;. It does not say evenly. Two ways sellers do it:</p>
+  <ul>
+    <li><strong>Evenly</strong>: the cost divided by the number of items. Simple, and fair for a box of near-identical things.</li>
+    <li><strong>By expected price</strong>: each item takes the share of the cost that its expected price is of the whole unit's. One valuable piece carries most of the cost, as it carried most of the bid.</li>
+  </ul>
+  <p>Which suits a lot is your call or your preparer's; write it down and keep to it.</p>
+  <h2>One unit, worked both ways</h2>
+  <div class="worked">
+    <p class="muted">An invented unit: a ${cents(ex.bidCents)} winning bid and a ${cents(ex.premiumCents)} buyer's premium, ${cents(even.lotCents)} in all, holding five things worth listing. Two sold this year.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Item</th><th scope="col">Expected price</th><th scope="col">Cost, even</th><th scope="col">Cost, by price</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">This year</th><th scope="col">Even</th><th scope="col">By price</th></tr></thead>
+      <tbody>
+${yearRow("Sales", "salesCents")}
+${yearRow("Cost of goods sold", "cogsCents")}
+${yearRow("Profit before fees", "grossProfitCents")}
+${yearRow("Still in stock at year end (line 41)", "closingCents")}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Split evenly, the ${esc(dining.title.toLowerCase())} cost ${cents(shareOf(even, dining.id))} and sold for ${cents(dining.soldCents)}, so this year shows ${cents(even.grossProfitCents)} of profit, and ${cents(even.closingCents)} of cost sits on the three items left, the lamp and the kitchenware at ${cents(shareOf(even, "lamp"))} each though they are expected to sell for ${cents(ex.items[3].expectedCents)}. Split by price, it carries ${cents(shareOf(value, dining.id))}, the year shows ${cents(value.grossProfitCents)}, and the stock left is costed at ${cents(value.closingCents)}. Once everything sells, both add up to the same ${cents(even.lotCents)} of cost: the split moves profit between years, it does not make it disappear.</p>
+  <h2>Pallets and bins</h2>
+  <p>A liquidation pallet is one lot at its invoice price plus freight. Its manifest lists retail prices far above what anything resells for, but a split by price uses only the proportions, so typing the manifest's retail (or any fixed fraction of it) gives the same shares. Change an item's expected price when you know better and the split follows. A bins trip paid by the pound is one lot at the receipt total; if it was a mixed haul, the split by price keeps the one good jacket from costing the same as a T-shirt.</p>
+  <h2>The lot in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, &ldquo;Add a lot&rdquo; takes the unit's name, date and total cost and one item per line, with an expected price on each; lines paste straight from a spreadsheet, and a receipt photo can fill the form. Choose &ldquo;by expected price&rdquo; and the cost is shared in proportion, to the cent, adding back up to exactly what you paid; until every item has a price the lot is split evenly and says so. An item with a cost you know can take it, and the rest is shared over the others. Link each item to its sale when it sells and its share moves to cost of goods sold; the stock report shows how much of each lot's cost has come back and <a href="${href("/reseller-sell-through-rate")}">how fast it sells</a>. The figures above are that split.</p>
+  <p class="muted">The regulation's wording was read through search excerpts ${esc(STORAGE_UNIT_CHECKED_ON)}; check the text before relying on it. The unit above is invented.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "storage-unit" })}</div>`;
+  const text = `# ${title}
+
+A storage unit, pallet or bins haul is bought for one price and sold item by item. The question it raises is what each item cost.
+
+## Is it taxable?
+
+Buying to resell is a business: sales on Schedule C line 1, fees on their own lines, the items' cost through cost of goods sold as each sells.
+
+## What the unit cost
+
+Winning bid plus buyer's premium plus any sales tax charged; a refundable cleaning deposit is not a cost. A pallet: invoice plus freight. Bins: the receipt.
+
+## One price, many items
+
+Treas. Reg. § 1.61-6(a) (${REG_161_6_URL}): the cost is "${REG_161_6_QUOTE}". Evenly, or by expected price; which suits a lot is for you or your preparer.
+
+## Worked both ways
+
+Invented unit: ${cents(ex.bidCents)} bid + ${cents(ex.premiumCents)} premium = ${cents(even.lotCents)}.
+
+${mdList(ex.items.map((i) => `${i.title}: expected ${cents(i.expectedCents)}; even ${cents(shareOf(even, i.id))}, by price ${cents(shareOf(value, i.id))}; ${i.soldCents == null ? "in stock" : `sold ${cents(i.soldCents)}`}.`))}
+
+This year, even: sales ${cents(even.salesCents)}, cost of goods ${cents(even.cogsCents)}, profit before fees ${cents(even.grossProfitCents)}, in stock ${cents(even.closingCents)}. By price: cost of goods ${cents(value.cogsCents)}, profit ${cents(value.grossProfitCents)}, in stock ${cents(value.closingCents)}. Once everything sells both total ${cents(even.lotCents)}.
+
+## In ${SITE_NAME}
+
+"Add a lot" takes the unit's total and one item per line with an expected price; "by expected price" shares the cost in proportion, to the cent, and falls back to even until every item has a price. Regulation wording read through search excerpts ${STORAGE_UNIT_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Storage unit taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /zelle-taxes: the search a reseller paid by Zelle makes ("does Zelle report to the IRS?", "do I pay taxes
 // on Zelle payments?"). Zelle's FAQ answer "Does Zelle® report how much money I receive to the IRS?" was read
 // through search-engine excerpts on 2026-11-29 (zellepay.com and zelle.com are not reachable from the build
@@ -5305,7 +5518,7 @@ function costOfGoodsSold() {
     },
     {
       q: "How do I split the cost of a bulk lot or a mystery box?",
-      a: `${SITE_NAME} spreads a lot's total cost evenly over the items in it, unless you type a cost for an item yourself; the shares always add back up to what you paid. If one item in the lot is clearly worth more, give it its own cost and the rest is split over the others.`,
+      a: `${SITE_NAME} spreads a lot's total cost evenly over the items in it, or in proportion to what you expect each to sell for when you choose that split, unless you type a cost for an item yourself; the shares always add back up to what you paid. A storage unit worked both ways is on the storage unit taxes page.`,
     },
     {
       q: "What value do I use for unsold stock at year end?",
@@ -5346,7 +5559,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it unless you type a cost for an item yourself; leftover cents go to the first items, so the shares always add back up to exactly what you paid. Whether an even split suits a particular lot is your call: give the one valuable piece in a box its own cost and the rest is shared by the others. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -5386,7 +5599,7 @@ An invented example: line 35 ${usd(l.line35)}; purchases ${usd(ex.purchases)} le
 
 ## Bulk lots
 
-${SITE_NAME} spreads a lot's cost evenly over its items unless an item has a typed-in cost; the shares add back up to the lot total.
+${SITE_NAME} spreads a lot's cost evenly over its items, or by each item's expected price when that split is chosen, unless an item has a typed-in cost; the shares add back up to the lot total. A storage unit worked both ways: /storage-unit-taxes.
 
 ## Receipts for what you paid
 
@@ -8028,6 +8241,7 @@ export function allPages() {
     etsyTaxes(),
     depopTaxes(),
     costOfGoodsSold(),
+    storageUnitTaxes(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),

@@ -208,6 +208,26 @@ method, write it down and keep using it; which suits your records is a
 question for you and your preparer, not something the app decides, and none
 of this is tax advice.
 
+### A storage unit, worked both ways (added 2026-11-29)
+
+Storage-unit, pallet and bins flippers buy everything this way: one price for
+a whole unit, then months of selling it piece by piece. The new
+[storage unit and pallet flipping taxes](https://marisstella.app/seller-books/storage-unit-taxes)
+page takes one invented unit, a $400 winning bid plus a $40 buyer's premium,
+holding a dining set expected at $300, a tool chest at $150, records at $100
+and a lamp and a box of kitchenware at $25 each. Split evenly, each carries
+$88.00; split by expected price, $220.00, $110.00, $73.34, $18.33 and $18.33
+(the extra cent goes to the records by the app's largest-remainder rule). If
+the dining set ($280) and the records ($90) sell this year, the even split
+shows $194.00 of profit before fees and the value split $76.66, with $264.00
+or $146.66 of cost left in stock. Once everything sells, both come to the
+same $440 of cost: the choice moves profit between years. A test runs both
+splits through the app's own lot function, so the page cannot drift from
+what the "Add a lot" form does. The page also covers what counts in the
+unit's cost (the premium and any sales tax charged, not a refundable
+cleaning deposit) and why a pallet manifest's inflated retail prices still
+split correctly: only their proportions matter. It is not tax advice.
+
 ## Which stores pay? Profit by where you buy (added 2026-11-27)
 
 Most resellers' sourcing sheets have a "where bought" column, and the
