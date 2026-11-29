@@ -199,7 +199,7 @@ export function cloudProvidersPage({ cite, statusBox, sourcesList, cta }) {
     },
     {
       q: "Does ITAR data have to be in GCC High?",
-      a: "That is an export-control question (ITAR or EAR), not a CMMC one, and this page does not answer it. Export rules can add conditions on who may access the data and where it is kept, which is one reason shops with ITAR drawings choose government cloud tiers. Ask your export-compliance adviser.",
+      a: "That is an export-control question (ITAR or EAR), not a CMMC one, and this page does not answer it. Export rules can add conditions on who may access the data and where it is kept, which is one reason shops with ITAR drawings choose government cloud tiers. Ask your export-compliance adviser. The ITAR's encryption rule (22 CFR 120.54(a)(5)) is quoted on our ITAR vs CMMC page.",
     },
   ];
   const row = (e) => {
@@ -246,7 +246,8 @@ the equivalency evidence and the customer responsibility matrix in writing. If y
 (drawings on a local server, email that never carries CUI), the cloud paragraph has nothing to apply to, though the
 systems that do hold CUI still need all 110 requirements.</p>
 <p>Export-controlled drawings (ITAR, EAR) can add their own conditions on who may access data and where it is kept. That
-is an export-control question, not a CMMC one, and this page does not answer it.</p>
+is an export-control question, not a CMMC one, and this page does not answer it; the ITAR's own encryption rule is quoted
+on <a href="/itar-vs-cmmc">ITAR vs CMMC</a>.</p>
 <h2>The scoping table: which providers are in a Level 2 assessment</h2>
 <p>${cite("cfr-170-19", "32 CFR 170.19(c)(2)")} sorts every outside provider by what it touches. ${q("espIntro")}</p>
 <div class="table-wrap"><table>

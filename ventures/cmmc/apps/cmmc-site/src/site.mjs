@@ -454,6 +454,39 @@ export const SOURCES = [
     publisher: "DoD SPRS (NSLC Portsmouth)",
     checked: "2026-11-28",
   },
+  {
+    id: "itar-120",
+    title:
+      "22 CFR Part 120, ITAR: Purpose and Definitions (120.33, 120.50, 120.54, 120.56, 120.62, 120.63)",
+    url: "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Technical data, export, activities that are not exports, release, U.S. person and foreign person; read on the eCFR versioner API (2026-11-01 point in time), 29 Nov 2026; text kept in fixtures/itar/.",
+  },
+  {
+    id: "itar-122-1",
+    title: "22 CFR 122.1, Registration: requirements, exemptions, and purpose (ITAR)",
+    url: "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-122/section-122.1",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Read on the eCFR versioner API, 29 Nov 2026; text kept in fixtures/itar/.",
+  },
+  {
+    id: "ear-734",
+    title: "15 CFR 734.13 and 734.18, Export; activities that are not exports (EAR)",
+    url: "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-734",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Deemed exports and the encryption carve-out; read on the eCFR versioner API, 29 Nov 2026; text kept in fixtures/itar/.",
+  },
+  {
+    id: "cui-registry-expt",
+    title: "CUI Registry, CUI Category: Export Controlled",
+    url: "https://www.archives.gov/cui/registry/category-detail/export-control",
+    publisher: "National Archives (NARA), CUI Executive Agent",
+    checked: "2026-11-29",
+    note: "Category description and banner markings (CUI//SP-EXPT); page text kept in fixtures/itar/.",
+  },
 ];
 
 /** @param {string} id */
