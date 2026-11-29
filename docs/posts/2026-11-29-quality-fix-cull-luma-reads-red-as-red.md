@@ -3,7 +3,7 @@ title: "Quality fix: the photo cull judged exposure with TV-era brightness weigh
 seo_title: "BT.601 vs Rec. 709 luma in an automatic photo culling tool"
 date: 2026-11-29
 tags: [quality-audit, photo-editing, photography, testing]
-description: "ShootFlow's cull scored exposure on ffmpeg's default greyscale, which weighs red and green by BT.601. Switched to Rec. 709 / sRGB luma for every source, with a test that reads red, green and blue swatches."
+description: "ShootFlow's cull scored exposure on ffmpeg's default greyscale, with BT.601 weights. It now uses Rec. 709 / sRGB luma, with a test on colour swatches."
 ---
 
 ShootFlow's [photo cull](../../ventures/photo-editing/) rates each frame's
