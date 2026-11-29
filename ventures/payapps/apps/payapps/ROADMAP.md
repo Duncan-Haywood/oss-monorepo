@@ -1946,6 +1946,18 @@ nothing to copy. No customers yet. Paid plans are dark
   ask: the WH-38 filled once BOLI's file downloads, the hold on the cash report for a prime's subs who
   have not filed, and the apprenticeship utilization share on enhanced reporting jobs.
 
+- State coverage in the owner's metrics (2026-11-29, state-coverage-metrics): `GET /api/admin/metrics`
+  now carries `coverage`, one row per rule set and state the jobs name: lien-deadline for a private
+  job, bond-claim and retainage-cap for a state or local public job (federal jobs are under the
+  Miller Act everywhere and are not counted), each with jobs, companies, paying companies and
+  whether PayApps has that state's rules. Uncovered rows with companies on them sort first, so the
+  dozen state items below that wait "if contractors ask" (bond claims in AR, CT, GA, HI, IN, MS, NH,
+  NM, TN, VT, WV, WI; more lien deadline and retainage cap states) can be picked by a count instead
+  of a guess. Cross-tenant, so it selects ids, the two-letter state, the public-owner kind and plan
+  status only (a test checks a job's name never appears). Contract: `Coverage` in
+  `packages/admin-metrics`; code `src/worker/services/admin/coverage.ts`. Next: show it in the
+  owner console beside the activation table, and name the top uncovered state in the weekly
+  owner summary, once a real company is counted.
 - Getting started, part 5 (2026-11-26): where companies stall, in the owner's metrics.
   `GET /api/admin/metrics` now carries `activation`: for every company, and for those that signed
   up inside the window, how many reached each checklist step (job, schedule of values, pay
@@ -2957,6 +2969,22 @@ nothing to copy. No customers yet. Paid plans are dark
   Virginia, New Hampshire (no answer through the proxy, 2026-11-28), Indiana (JS shell), Hawaii and
   New Mexico (403), Georgia, Tennessee, Arkansas and Mississippi (vendor sites, 403); Vermont has no
   bond claim statute found.
+- Kentucky lien statement filing day (2026-11-29, every plan, kentucky-lien-filed-on): a Kentucky
+  state or local job takes the day the lien statement on public funds was filed with the county
+  clerk ("Lien statement filed with the county clerk on", in the public job's panel; new column
+  `projects.ky_lien_filed_on`, migration 0104). With it entered, the filing step reads "filed on"
+  and leaves the reminders, the delivery to the public body (KRS 376.240) reads "now", and the
+  suit of KRS 376.260(1) is dated six months from the filing (`addMonths`, a day the month lacks
+  becomes its last day, a weekend or federal holiday moves to the business day before), so the cash
+  page and the weekly email name the suit 45 days ahead while money is owed. Statute text already in
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`; no new source read. Saved through the
+  job's PATCH only on a Kentucky public job (null otherwise), in the job's history and the company
+  data export. Tests: `src/shared/state-bond.test.ts` (a 31 August filing, six months to Sunday 28
+  February, act by Friday 26 February; the reminder 37 days out; other states ignore the field)
+  and `test/unit/lien-deadline-panel.test.tsx` (the field saves, the suit is dated, VA shows no
+  field). The Kentucky guide page says the app dates the suit from the filing day. Next, if
+  contractors mark Kentucky public jobs: the protest notice's mailing day, which dates the 30-day
+  suit of § 376.250(4), and a draft lien statement (§ 376.230(1)'s contents).
 
 - Public jobs, part 2 (2026-11-28, Crew and up, miller-notice-log): a log of the Miller Act 90-day
   notices sent, under the notice draft on a federal job. Each notice is recorded with the prime's name
@@ -3004,6 +3032,17 @@ nothing to copy. No customers yet. Paid plans are dark
   exceptions in the notes. Without a recording the dates still count from acceptance, never late. Both
   the job page and the cash page and weekly email pass the date (`stateBondClaim`'s
   `completionRecordedOn`; other states ignore it). Tests in `src/shared/state-bond.test.ts`.
+- Public jobs, part 2, California with no notice of completion recorded (2026-11-29, every plan,
+  ca-no-notice-recorded): a California public job takes a "None was recorded" mark beside the
+  recording date (`noNoticeOfCompletion`, migration 0105). Once the 15 days after completion in which
+  the public body may record one have passed (§ 9204(a), counted against today, so the earlier dates
+  stand through the fifteenth day), the stop payment notice counts 90 days from completion
+  (§ 9356(b)), the late notice to the surety 75 days (§ 9560(b)), and the § 9502(b) and § 9558 suits
+  from the end of that 90-day period; a note says why and points to § 9200's 60-day cessation. A
+  recording date entered wins over the mark. The job page and the cash page and weekly email pass it
+  (`stateBondClaim`'s `noNoticeRecorded` and `today`; other states ignore both). Read from the
+  excerpts already in `ventures/pay-app-guides/sources/state-bond-claims.txt`; tests in
+  `src/shared/state-bond.test.ts` and `test/unit/lien-deadline-panel.test.tsx`.
 - Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
   `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
   (every step's day count, start day, who gives it, recipient and citation; every note). One date was
@@ -3223,6 +3262,24 @@ nothing to copy. No customers yet. Paid plans are dark
   and plan gates, tenant isolation). The Texas lien notice guide names it. Why: the lien affidavit
   must state "the date each notice of the claim was sent to the owner and the method by which the
   notice was sent" (§ 53.054(a)(8)), so the receipt is what the claim rests on months later.
+- Installable app, part 1 (2026-11-29, every plan, payapps-installable-app): PayApps installs to a
+  phone's home screen or a desktop as its own window (`public/manifest.webmanifest`, icons in
+  `public/icons/` incl. a maskable one and the Apple touch icon), with an "Install app" button in the
+  header when Chrome, Edge or Android offer their prompt (`src/client/lib/pwa.ts`; Safari and Firefox
+  use their own Add to Home Screen menu). A service worker generated at build time
+  (`src/client/pwa/service-worker.ts`, emitted as `/sw.js` by `pwaServiceWorker` in `vite.config.ts`,
+  production builds only) caches the app shell and the build's hashed files (about 1.8 MB) on
+  install, serves page loads network first with the shell as the offline fallback, and drops the
+  previous deploy's cache on activate. It never touches `/api/*`, `/pay/*`, `/ocr/*`, other origins
+  or non-GET requests, so Cache Storage holds no company data and sign-out leaves nothing to clear.
+  Offline, a banner says nothing loads or saves until the connection is back. Tests:
+  `src/client/pwa/service-worker.test.ts` (the routing table, the precache list, and the generated
+  worker run against a fake service-worker global: install, activate, an API request left alone, the
+  offline fallback). Checked by hand in Chromium against `pnpm preview`: the worker controls the page,
+  58 entries cached, none under `/api/`, and an offline reload shows the shell and the banner. Why:
+  daily reports, T&M tickets and punch-list photos are filled in on the job site, often on a phone with
+  poor signal; an icon on the home screen is how a field app gets opened at all. Next (part 2): drafts
+  of a daily report or T&M ticket kept on the device while offline and sent when the signal returns.
 
 ## Must do before a public launch
 
@@ -3381,11 +3438,12 @@ nothing to copy. No customers yet. Paid plans are dark
   company's holidays left out of the missing days, if a holiday listed as missing turns out to annoy
 - T&M tickets, part 3 (part 2 is done 2026-11-26: the rate sheet, the weekly-email line, photos and
   files per ticket with the "PDF + photos" and "CO backup + photos" packets, and ticket rows in the
-  job history; part 3a, the signature by emailed link, done 2026-11-29, tm-remote-signature): a rate
-  sheet copied from another job or a company default and a daily report's crew started as a ticket,
-  if contractors ask (a reminder to the sender before a signing link expires and the signer's own
-  copy of what they signed, done 2026-11-29, tm-sign-copy-and-reminder; the signed ticket's PDF
-  attached to that copy and downloadable from the signed link, done 2026-11-29, tm-signer-copy)
+  job history; part 3a, the signature by emailed link, done 2026-11-29, tm-remote-signature; a rate
+  sheet copied from another job, done 2026-11-29, tm-rate-sheet-copy): a company default sheet and a
+  daily report's crew started as a ticket, if contractors ask (a reminder to the sender before a
+  signing link expires and the signer's own copy of what they signed, done 2026-11-29,
+  tm-sign-copy-and-reminder; the signed ticket's PDF attached to that copy and downloadable from the
+  signed link, done 2026-11-29, tm-signer-copy)
 - Public jobs, part 2 (part 1 done 2026-11-27: the owner on the job, Miller Act dates, the 16-state
   retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27; the log
   of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log; the scanned
@@ -3394,6 +3452,7 @@ nothing to copy. No customers yet. Paid plans are dark
   email 45 days ahead, done 2026-11-27; MA, MI, MN, NV and OR added 2026-11-27, part 2d);
   California's stop payment notice and bond claim done 2026-11-28 (the recorded notice of completion
   as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
-  dates when none is ever recorded, from a "no notice recorded" mark, if contractors ask);
+  dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
+  ca-no-notice-recorded);
   more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)

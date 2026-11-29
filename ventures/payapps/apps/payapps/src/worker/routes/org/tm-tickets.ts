@@ -47,6 +47,7 @@ import {
   getTmTicket,
   loadTmTicketDocument,
   loadTmTicketLog,
+  otherTmRateSheets,
   saveTmRateSheet,
   signTmTicket,
   tmSignatureImage,
@@ -177,6 +178,11 @@ routes.post("/change-order", editor, validate("json", tmChangeOrderSchema), asyn
 });
 
 /** The job's rate sheet: replaced whole (PUT) or removed (DELETE); read with the log. */
+/** The company's other jobs' sheets, for "Copy from another job" (editors fill the form from one). */
+routes.get("/rate-sheet/others", editor, async (c) =>
+  c.json(await otherTmRateSheets(c.var.ctx, c.var.tenant.orgId, projectId(c))),
+);
+
 routes.put("/rate-sheet", editor, validate("json", tmRateSheetSchema), async (c) =>
   c.json(await saveTmRateSheet(c.var.ctx, c.var.tenant, projectId(c), c.req.valid("json"))),
 );

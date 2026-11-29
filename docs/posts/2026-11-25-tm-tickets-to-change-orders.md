@@ -222,6 +222,12 @@ the sheet never quietly reprices a ticket that has already been written. Instead
 yet on a change order lists every rate or markup that differs from the sheet, so a person
 decides which one is right.
 
+A GC that uses the same T&M exhibit on every subcontract, or your own standard rates, should not
+mean typing the sheet again on each new job. The sheet can be copied from any of your other jobs,
+closed ones included, so last year's job can be the template. The copy fills the form and says which
+job it came from. Nothing is saved until you have checked the rates against this job's exhibit,
+because a new subcontract often moves a rate or a markup.
+
 Signed tickets that are on no change order are also listed in the opt-in weekly email, one line
 per job, oldest work first. Each line gives the ticket numbers, what is priced so far and how
 many tickets still have no rate. Most subcontracts set a deadline for submitting extra work, so

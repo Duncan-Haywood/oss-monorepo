@@ -846,6 +846,8 @@ compare it with other quoting software. Laser,
 plasma or press-brake work: see how to
 quote sheet metal and laser cut parts; thick plate on a waterjet:
 how to quote waterjet
+cutting; plate on a plasma table:
+how to quote plasma
 cutting; welded frames and fabrications:
 how to quote welding jobs. What to put on the quote you send, with a template to
 download: machine shop quote
@@ -1181,6 +1183,182 @@ engineering or financial advice, does not say what a welding code requires, and 
 prices, times and rates in it are made up. Check every quote before you send it.
 
 ### Quote your next weldment this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote hardware insertion and kitting
+
+Source: https://marisstella.app/jobshop/how-to-quote-hardware-insertion
+
+Guide
+
+## How to quote hardware insertion and kitting
+
+Self-clinching nuts, studs and standoffs look like a few cents a piece on the quote.
+The money is in what goes with them: one press pass per hardware type, pieces lost at the press, the
+item only sold by the box, and the bag of screws someone counts by hand. Here is the method, a worked
+example at 10, 50 and 200 panels, and the mistakes that lose
+money on jobs you win.
+
+### The method in six steps
+
+- Read the hardware table and the notes. Each item's type, thread, length,
+material and finish, how many go in each part and which side they press from, any "or equivalent"
+allowance, and any note about installing before or after the finish. A brand-name part with no
+equivalent allowed is a question about lead time and price, not a guess.
+
+- Price each item the way you buy it. Stocked items per piece, at what your
+hardware costs you today. Items you only buy for this job by the box or reel: the whole box, once per
+job, unless you will really use the rest.
+
+- Add a loss allowance. Pieces are dropped, mis-fed or pressed crooked and drilled
+out. Allow a share of the pieces used, measured on your own jobs, so the hardware on the quote covers
+what you consume, not just what ships.
+
+- Time the press one hardware type at a time. Each type needs its own punch and
+anvil, so it is its own pass: the tooling set once per job, every part picked up and oriented again,
+then each insert at its own seconds. Three types of hardware is three passes, even with only a few
+pieces of each.
+
+- Price the kit, the check and the order of operations. Loose screws counted and
+bagged per part, a first-piece check of threads and push-out, and whether the finish goes on before
+or after the hardware, which changes who does what and when.
+
+- Add markup and quote every quantity. Tooling, the first piece, the box and the
+finisher's minimum spread differently at each break, so repeat the sum at every one.
+
+### A worked example
+
+An aluminum chassis panel: laser cut from 5052-H32 aluminum sheet, 0.063 in, bent, sent out for a conversion coat,
+then 14 pieces of self-clinching hardware pressed in, and four M4 pan-head screws in a labelled bag shipped with
+each. Every number here is made up to show the arithmetic; they are not typical
+prices, times or rates for any hardware, maker, region or shop. Use your own.
+
+- Material: 48 × 120 in sheet at $180.00, 18
+panels a sheet, whole sheets charged: 1 at
+10, 12 at 200.
+
+- Cut and bend, timed as in the
+sheet-metal guide:
+laser cut on the Fiber laser at $150.00 an hour, 15 min setup and 2.4 min a panel; press brake, 4 bends on the Press brake at $95.00 an hour, 20 min setup and 1.2 min a panel.
+
+- Hardware, stocked: 8 × M4 self-clinching nut at $0.12 and 4 × M4 × 10 self-clinching stud at $0.18
+is $1.68 a panel; with a 3% loss allowance,
+$1.73.
+
+- Hardware, non-stock: 2 × M3 × 12 self-clinching standoff a panel,
+sold only in a box of 500 at $325.00. At 200 panels with the
+allowance that is 412 pieces, so one box covers every quantity quoted; it is
+charged once per job.
+
+- Hardware insertion press at $75.00 an hour, one pass per
+type, 0.25 min to pick up, orient and set down each panel on each pass:
+
+- M4 self-clinching nut: 0.25 + 8 × 6 s = 1.050 min
+- M4 × 10 self-clinching stud: 0.25 + 4 × 7 s = 0.717 min
+- M3 × 12 self-clinching standoff: 0.25 + 2 × 8 s = 0.517 min
+
+2.29 min a panel (rounded up to the hundredth), and
+3 × 10 = 30 min of tooling set once
+per job.
+
+- Kit and bag the screws: 4 screws at
+$0.05 and a $0.08 bag, $0.28 a panel,
+and 0.5 min at the bench
+($60.00 an hour) to count, bag and label.
+
+- First piece: thread and push-out check: 20 min once
+per job.
+
+- Clear chromate conversion coat (outside vendor): $1.80 a panel, minimum
+$150.00 a lot, before the hardware goes in.
+
+- Markup: 20% on material, hardware and the kit,
+15% on the outside service, none on labor (the shop rates are taken
+to hold the margin already); a $250.00 minimum per line.
+
+The made-up chassis panel at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 panels50 panels200 panels
+
+Material (whole sheets)$180.00$540.00$2,160.00Setup, tooling and first piece$126.67$126.67$126.67Run time$112.63$563.13$2,252.50Hardware, standoff box and screw kit$345.10$425.50$727.00Conversion coat (outside)$150.00$150.00$360.00Cost$914.40$1,805.30$5,626.17Markup$127.52$215.60$631.40Price each$104.20$40.42$31.29Line total$1,042.00$2,021.00$6,258.00
+
+What the table shows:
+
+- The press costs more than the stocked hardware. 14 pieces at the
+press are $2.86 a panel of time against $1.73 of
+stocked nuts and studs. A quote that adds up the pieces and stops there misses most of the cost.
+
+- Hardware types, not pieces, drive the press time. Of the
+2.29 min a panel, 0.75
+min is handling the panel 3 times, and each type adds 10
+min of tooling to the job. Two more nuts of a type already on the part cost seconds; one new type
+costs a whole pass.
+
+- The box decides the small order. The $325.00 box of standoffs is
+$32.50 a panel at 10, $6.50
+at 50 and $1.63 at 200; priced per piece
+it would have been $1.30 a panel at every quantity. Quoted per piece at
+10, the shop would buy the box and carry the rest on its shelf.
+
+- The price each falls from $104.20 to $40.42
+to $31.29. At 10 panels the setups, the box and the
+finisher's minimum are 66%
+of the cost; at 200 they are
+14%, and run
+time ($2,252.50) and sheet ($2,160.00) are what is left to win
+on.
+
+### Mistakes that lose money on jobs you win
+
+- Hardware at catalog price, no allowance. The quote covers what ships; the shop
+pays for what it consumes, including the pieces on the floor and the ones drilled out.
+
+- Per-piece price for a non-stock item. If it only comes by the box, the box is
+the cost of the job unless another job will use the rest.
+
+- One press time for all hardware. Each type is a tooling change and another
+pass of every part; studs and standoffs near a bend or on a flange can need a different anvil or a
+slower, two-hand load.
+
+- Ignoring the finish order. Hardware pressed before plating or painting can take
+the finish in its threads, and hardware pressed after needs the coater's lot back before the press can
+start. Agree the order with the customer and ask the hardware maker's guidance for the finish.
+
+- Not quoting the hole. Self-clinching hardware needs its own hole size and
+distance from the edge and bends, and a sheet hardness it can clinch into; a part that does not meet
+them is a question before the quote, not rework after it.
+
+- Leaving out counting and bagging. Loose hardware shipped with the part is
+labor per part, a bag and a label, and a short count is a customer complaint.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not read hardware tables or time a press: you work out the hardware and the
+times above and type them in. Each quote line then carries the sheet from your rate card bought whole,
+one operation per station at that machine's rate (laser, brake, the insertion press with its tooling as
+setup, the bench), the stocked hardware and the screw kit as extras per part, the standoff box as an
+extra charged once per lot, and the conversion coat as an outside service with its lot minimum. Extras
+are charged on the parts shipped and marked up at your material rate, so the loss allowance belongs in
+the per-part figure, as above. Every quantity break then follows, every figure showing the rate it
+came from, and a line missing a time or a material is blocked rather than priced as if it were free.
+The example above is priced to the cent the app gives for the same inputs, checked by a test in its
+code. You can see how a quote is built.
+
+For the cut and bend before the hardware, see
+how to quote sheet metal; for the
+finish, how to quote outside
+processing; for small orders, minimum
+charges; for your shop rate itself,
+how to work out a machine shop hourly
+rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say how any maker's hardware must be installed, and the
+prices, times, allowances and rates in it are made up. Check every quote before you send it.
+
+### Quote your next hardware job this way
 
 The Early access plan is free and needs no card.
 
@@ -1542,6 +1720,198 @@ engineering or financial advice, and the speeds, prices, times and rates in it a
 every quote before you send it.
 
 ### Quote your next waterjet job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote plasma cutting
+
+Source: https://marisstella.app/jobshop/how-to-quote-plasma-cutting
+
+Guide
+
+## How to quote plasma cutting
+
+A plasma quote is a few minutes of arc time, and on most parts the cut itself is
+the cheap part. Pierces wear the consumables, holes cut slower than outsides, and the dross, the
+plate and the finish's minimum decide the one-off. Here is the method, a worked example at
+1, 25 and 100 base plates, and the same plate
+with its bolt holes drilled instead.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Material and thickness, which
+holes must fit a bolt or a pin, the tightest tolerance and where it is, whether the cut edges
+will be welded, painted or galvanized, and the finish after cutting.
+
+- Measure the path and count the pierces. Add the length of every profile the
+torch follows, from the DXF or the drawing. Every closed contour, each hole included, is a
+pierce, and each pierce has a lead-in and lead-out the torch also travels.
+
+- Time each profile at the speed it is run at. Minutes = path ÷ cut speed, with
+the speed from your table's cut chart for that material, thickness and amperage. Holes are often
+run slower than the outside, with their own lead-ins, to come out rounder and straighter, so time
+them on their own.
+
+- Price the consumables by the start and by the minute. Electrode and nozzle
+life is counted in starts as much as in arc time, so a part with many holes wears them faster than
+its inches suggest. Price them as a cost per pierce plus a cost per arc-on minute for gas, power
+and wear, not hidden in the table's rate unless your rate already holds them.
+
+- Price the plate and the work after the table. The part's share of the plate
+is its outline plus the spacing to its neighbours in the nest, plus an allowance for the skeleton.
+Then grinding the dross and breaking the edges, drilling or reaming any hole that must fit, and
+the outside finish with its lot minimum, each at its own rate.
+
+- Quote every quantity. Loading the plate, setting the nest and checking the
+torch is setup, paid once per run; repeat the sum at each break, since setups, the finisher's
+minimum and the material minimum spread differently at each.
+
+### A worked example
+
+A 0.5 in thick base plate cut from A36 steel plate, 10 in square with
+1 in corner radii and four 7/8 in bolt holes: the outside cut at a speed for a plain edge, the
+holes slower for a rounder hole, the dross ground off and the edges broken, and the plates hot-dip
+galvanized by a vendor. Every number here is made up to show the arithmetic; they
+are not typical cut speeds, consumable lives, prices or rates for any table, torch, material or
+region. Use your own.
+
+- Material: the part's share of the plate, 10.5 ×
+10.5 × 0.5 in at 0.284 lb/cu in, is
+15.66 lb, at $0.65 a lb plus
+20% for the skeleton and the plate's edge, with a
+$40.00 supplier minimum per line.
+
+- Outside profile: (38.28 + 0.375) in = 38.655 in ÷ 70 in/min = 0.552 min, rounded up to 0.56 min.
+
+- Bolt holes: 4 × (2.75 + 0.375) in = 12.500 in ÷ 28 in/min = 0.446 min, rounded up to 0.45 min.
+
+- Pierces: 5 contours, so 5 pierces × 2 s
+= 0.167 min, rounded up to 0.17 min. With the
+cuts, the arc is on for 1.18 min a part over 51.16 in of
+path.
+
+- Plasma table: $95.00 an hour, run time
+and the 20 min setup (load the plate, set the nest, check the torch) alike.
+
+- Consumables: $0.40 a start (the electrode,
+nozzle and shield's price divided by the starts they last) × 5 =
+$2.00, plus $0.35 an arc-on
+minute × 1.18 = $0.41:
+$2.41 a part, 83% of it from the starts.
+
+- After the table: Bench at $60.00 an
+hour, 4 min a part to grind the dross and break the edges.
+
+- Hot-dip galvanize (outside vendor): $4.50 a part, minimum
+$150.00 a lot (many galvanizers price by the pound; turn their price
+into a figure per part from the finished weight).
+
+- Markup: 20% on material and consumables,
+15% on the galvanize, none on labor (the shop rates are taken to
+hold the margin already); a $125.00 minimum per line.
+
+The made-up base plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 base plate25 base plates100 base plates
+
+Material (plate share)$40.00$305.28$1,221.13Setups$31.67$31.67$31.67Run time$5.87$146.71$586.84Consumables$2.41$60.25$241.00Galvanize (outside)$150.00$150.00$450.00Cost$229.95$693.91$2,530.64Markup$30.98$95.61$359.93Price each$260.93$31.59$28.91Line total$260.93$789.75$2,891.00
+
+What the table shows:
+
+- The cut is the small part. The table's time and its consumables come to
+$4.28 a part, about 8.4¢ an inch
+of path. The plate is $12.21 a part at
+100, and grinding the dross is $4.00.
+A price per inch of cut leaves most of the quote out.
+
+- Holes cost more than their inches. The four holes are
+24% of the path but, cut slower and each with its
+own pierce, 50%
+of the arc time and 75% of the
+consumables.
+
+- Minimums decide the one-off. At 1 base plate
+the $31.67 setup, the $150.00 galvanize
+minimum and the $40.00 material minimum are
+96%
+of the cost, which is why the price each falls from $260.93 to
+$31.59 to $28.91.
+
+- At volume it is the plate. At 100 parts the material is
+48% of the cost and run time
+23%: a better nest or a better plate price
+moves this quote more than a faster cut.
+
+#### Cut the holes, or drill them?
+
+A plasma-cut hole is slightly tapered and can be out of round, so holes that must fit a bolt
+closely, take a thread or locate the part are often drilled or reamed after the table, and many
+shops will not cut a hole much smaller than the plate is thick. Priced here with the four holes
+drilled on the drill press at $70.00 an hour
+(15 min setup, 1.25 min a hole, 5.00
+min a part) and only the outside cut on the table (1 pierce,
+0.60 min of arc, $0.61 of consumables),
+the price each is $281.18, $35.04 and
+$31.84 instead of $260.93,
+$31.59 and $28.91. Drilling saves
+consumables and arc time but costs more in drill time and a second setup, so quote it when the
+drawing needs a hole the torch cannot give, and say on the quote which you priced.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing by the inch alone. Two parts with the same cut length can differ
+several times over in pierces, hole count, plate and grinding.
+
+- Leaving out the pierces. Every hole is a start on the electrode and nozzle,
+and thick plate needs a longer pierce delay, a higher pierce height, or a drilled start hole.
+
+- One speed for every feature. Holes and tight inside corners run slower than
+a straight outside; time them at the speed you will actually cut them.
+
+- Forgetting the dross. Grinding, breaking edges for paint or galvanize, and
+flattening a part that warped are bench time on every part.
+
+- Pricing the plate by the part's outline. The spacing in the nest, the
+skeleton and the plate's edge are paid for too, and a remnant you cannot sell is scrap.
+
+- Promising a hole the torch cannot hold. A bolt hole with a close fit, a
+tapped hole or a tight true position is a drilling, reaming or machining operation; quote it.
+
+### Doing it in Job Shop Quote
+
+From a DXF Job Shop Quote measures the cut length and counts the pierces, and suggests one "Cut
+from DXF" operation at your plasma table's speed and pierce time for the line's material and
+thickness, from your own cut chart. For this part that is 49.28 in and
+5 pierces, 0.88 min at the outside's 70
+in/min. It uses one speed for the whole path and adds no lead-ins, so when the holes run slower, as
+here, you change that time or split it into an operation per profile, as above
+(1.18 min). Each quote line then carries the plate from your rate card priced
+by the pound with its minimum, the table, bench and drill press each at its own rate, the
+consumables as an extra per part, and the galvanize as an outside service with its lot minimum.
+Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+or a material is blocked rather than priced as if it were free. The example above, and the same
+plate with drilled holes, are priced to the cent the app gives for the same inputs, checked by a
+test in its code. You can see how a quote is
+built.
+
+Thinner sheet that is laser cut and bent:
+how to quote sheet metal and laser
+cut parts; thick plate that needs a clean edge:
+how to quote waterjet
+cutting; the plates welded into a frame:
+how to quote welding jobs; the
+galvanize and its minimum:
+how to quote outside
+processing; the shop rates themselves:
+how to work out a machine shop
+hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next plasma job this way
 
 The Early access plan is free and needs no card.
 
@@ -3327,7 +3697,9 @@ Start free
 
 - How to quote sheet metal and laser cut parts
 - How to quote welding and fabrication jobs
+- How to quote hardware insertion and kitting
 - How to quote waterjet cutting
+- How to quote plasma cutting
 - How to work out a machine shop hourly rate
 
 ### Common questions
