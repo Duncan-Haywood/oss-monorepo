@@ -161,6 +161,25 @@ class Buckets(unittest.TestCase):
         self.assertNotIn("on_main", rows[0])
         self.assertEqual(rows[1]["on_main"], "1/5")
 
+    def test_edits_to_files_main_deleted_are_obsolete(self):
+        # 2026-11-29: #7008 modified 2,777 files, 2,772 of them under the deleted gitops/ tree.
+        files = {1: [{"filename": f"gitops/f{i}", "sha": "a", "status": "modified"} for i in range(3)]
+                    + [{"filename": "ventures/x/new.mjs", "sha": "n", "status": "added"},
+                       {"filename": "ventures/x/a.mjs", "sha": "b", "status": "modified"}],
+                 # #12779: 2 of 219 edited files gone is a live PR, not an obsolete one.
+                 2: [{"filename": "gitops/f0", "sha": "a", "status": "modified"}]
+                    + [{"filename": f"r/f{i}", "sha": "c", "status": "modified"} for i in range(3)],
+                 # Only added files: nothing on main to compare, so not obsolete.
+                 3: [{"filename": "r/new.py", "sha": "d", "status": "added"}]}
+        main = {"ventures/x/a.mjs": "old"} | {f"r/f{i}": "old" for i in range(3)}
+        rows = {r["number"]: r for r in run([pr(1, 72), pr(2, 72), pr(3, 30, draft=True)],
+                                            files=files, main=main)}
+        self.assertEqual((rows[1]["bucket"], rows[1]["gone"]), ("obsolete", "3/4"))
+        self.assertIn("(3/4 edited files gone from main)", sp.render([rows[1]]))
+        self.assertEqual(rows[2]["bucket"], "ready")
+        self.assertNotIn("gone", rows[2])
+        self.assertEqual(rows[3]["bucket"], "orphan draft")
+
     def test_blocked_stays_blocked_and_no_reader_means_no_check(self):
         files = {1: [{"filename": "r/a.py", "sha": "x"}]}
         rows = run([pr(1, 72, title="parked: x")], files=files, main={"r/a.py": "x"})

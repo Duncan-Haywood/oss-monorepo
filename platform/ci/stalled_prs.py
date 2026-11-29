@@ -50,6 +50,14 @@ bucket would have had a run merge main into a no-op branch. The file list
 this already reads carries each file's blob id, so the check costs one local
 `git ls-tree` of origin/main.
 
+The obsolete bucket came from the 2026-11-29 process run: 19 of 115 open PRs
+edited files main no longer has. Most were October branches carrying 1,400 to
+2,800 copies of `gitops/` files from before that tree was deleted (2026-10-30);
+others edited a workflow since renamed `priv-*.yml`. The tool listed them as
+"ready" or "orphan draft" (merge them), which no run can do: a merge would
+resurrect the deleted tree. A PR is obsolete when more than OBSOLETE_SHARE of
+the files it modifies are missing on main.
+
 PRs still moving (pushed under 2 h ago, or a draft under 24 h) and PRs that
 touch a CODEOWNERS path (owner_held_prs.py) are left out. Fork PRs are skipped:
 they are never merged here (CLAUDE.md, "Public repository").
@@ -87,11 +95,14 @@ BLOCKER = re.compile(
     r"|waiting (?:on|for) the owner|blocked (?:on|by)\b|needs the owner",
     re.I)
 
-ORDER = ["landed", "ready", "unknown merge", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
+ORDER = ["landed", "obsolete", "ready", "unknown merge", "orphan draft", "unfinished", "red", "conflicted", "no checks", "pending", "blocked"]
 WHAT = {
     "landed": ("its files are on main already (column: identical/total): read the few that "
                "differ, then close with that evidence; supersede_check.py is the full check "
                "but deepens a shallow clone for minutes on an old PR"),
+    "obsolete": ("most files it edits are gone from main (column: gone/edited), e.g. the deleted "
+                 "gitops/ tree or a workflow renamed priv-*.yml, so a merge would bring them back: "
+                 "re-land any live part on today's main as a new PR, or close it with that evidence"),
     "ready": ("read the diff (scope, disclaimer, usage tracking), then merge; "
               "a head quiet for days: merge main in first so CI runs on today's tree"),
     "orphan draft": "mark ready, merge main in, verify, merge; or close with a reason",
@@ -162,6 +173,22 @@ def on_main(files: list[dict], main_blob) -> tuple[int, int] | None:
 
 def landed(counts: tuple[int, int] | None) -> bool:
     return bool(counts) and counts[0] >= LANDED_SHARE * counts[1]
+
+
+OBSOLETE_SHARE = 0.5  # 2026-11-29: the obsolete PRs had 41/60 to 2750/2755 gone; live ones 2/219
+
+
+def gone_from_main(files: list[dict], main_blob) -> tuple[int, int] | None:
+    """(gone, edited) over the files this PR modifies (not adds, renames or removes):
+    how many main no longer has. None when it modifies nothing."""
+    edited = [f.get("filename", "") for f in files if f.get("status") in ("modified", "changed")]
+    if not edited:
+        return None
+    return sum(main_blob(name) is None for name in edited), len(edited)
+
+
+def obsolete(gone: tuple[int, int] | None) -> bool:
+    return bool(gone) and gone[0] > OBSOLETE_SHARE * gone[1]
 
 
 def main_blobs(ref: str = "origin/main") -> dict[str, str]:
@@ -249,16 +276,22 @@ def stalled(prs: list[dict], files_of, detail_of, checks_of, head_time_of, rules
             record = unfinished_record(files, sha, record_of)
             if record:
                 bucket = "unfinished"
-        counts = None
+        counts = gone = None
         if bucket not in ("blocked", "unfinished") and main_blob is not None:
             counts = on_main(files, main_blob)
+            gone = gone_from_main(files, main_blob)
             if landed(counts):
                 bucket = "landed"
+            elif obsolete(gone):
+                bucket = "obsolete"
+            else:
+                gone = None
         return {"number": pr["number"], "title": pr.get("title", ""), "bucket": bucket,
                 "draft": bool(pr.get("draft")), "created_at": pr.get("created_at", ""),
                 "quiet_hours": round(quiet_h, 1), "branch": pr["head"].get("ref", ""),
                 **({"record": record} if record else {}),
-                **({"on_main": f"{counts[0]}/{counts[1]}"} if counts else {})}
+                **({"on_main": f"{counts[0]}/{counts[1]}"} if counts else {}),
+                **({"gone": f"{gone[0]}/{gone[1]}"} if gone else {})}
 
     with ThreadPoolExecutor(max_workers=16) as pool:
         rows = [r for r in pool.map(one, unowned) if r]
@@ -283,6 +316,8 @@ def render(rows: list[dict]) -> str:
             title = r['title'].replace('|', '/')
             if bucket == "landed":
                 title += f" ({r['on_main']} identical on main)"
+            elif bucket == "obsolete":
+                title += f" ({r['gone']} edited files gone from main)"
             out.append(f"| #{r['number']} | {quiet} | {title} |")
         out.append("")
     return "\n".join(out)
