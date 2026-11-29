@@ -186,6 +186,30 @@ export function txRetainageAffidavitDue(originalContractEndedMonth: string): TxD
   return deadline(fifteenthAfter(originalContractEndedMonth, 3));
 }
 
+/** § 53.055: the copy of a filed lien affidavit is sent "not later than the fifth day after" filing. */
+export const TX_AFFIDAVIT_COPY_DAYS = 5;
+
+/**
+ * § 53.055(a), (b): the last day to send the copy of a lien affidavit filed on `filedOn` to the owner
+ * or reputed owner and, for a claimant other than the original contractor, the original contractor:
+ * the fifth day after filing, moved past a weekend or legal holiday (§ 53.003(e)).
+ */
+export function txAffidavitCopyDue(filedOn: string): TxDeadline {
+  return deadline(iso(parseDate(filedOn) + TX_AFFIDAVIT_COPY_DAYS * DAY_MS));
+}
+
+/**
+ * § 53.158(a): suit to foreclose the lien must be brought by the first anniversary of the last day
+ * the claimant may file the lien affidavit under § 53.052 (`lastDayToFile`). Pass the unextended
+ * day to plan conservatively; § 53.003(e) may move the last day to file past a weekend, and with it
+ * the anniversary. A 29 February anniversary falls on 1 March. Section (a-2)'s recorded written extension with the
+ * record owner is not modelled.
+ */
+export function txForeclosureSuitDue(lastDayToFile: string): TxDeadline {
+  const d = new Date(parseDate(lastDayToFile));
+  return deadline(iso(Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate())));
+}
+
 export interface TxMonthlyNotice extends TxDeadline {
   /** The month the labor or materials were provided (YYYY-MM). */
   workMonth: string;
@@ -227,8 +251,11 @@ export const TX_DELIVERY_METHOD_LABELS: Record<TxDeliveryMethod, string> = {
   "traceable-private": "Traceable private delivery with proof of receipt",
 };
 
-/** The two notices of claim: § 53.056 for a month's unpaid labor or materials, § 53.057 for retainage. */
-export const TX_NOTICE_KINDS = ["labor-materials", "retainage"] as const;
+/**
+ * The notices recorded: the two notices of claim (§ 53.056 for a month's unpaid labor or materials,
+ * § 53.057 for retainage) and the copy of a filed retainage lien affidavit (§ 53.055).
+ */
+export const TX_NOTICE_KINDS = ["labor-materials", "retainage", "affidavit-copy"] as const;
 export type TxNoticeKind = (typeof TX_NOTICE_KINDS)[number];
 
 export interface TxSendTiming {
@@ -252,8 +279,28 @@ export function txSendTiming(input: {
   residential: boolean;
   method: TxDeliveryMethod;
   sentOn: string;
+  /** YYYY-MM-DD the retainage lien affidavit was filed, for an "affidavit-copy" record. */
+  affidavitFiledOn?: string | null;
 }): TxSendTiming {
   parseDate(input.sentOn);
+  if (input.kind === "affidavit-copy") {
+    if (!input.affidavitFiledOn) {
+      return {
+        due: null,
+        onTime: null,
+        text: "Copy of the lien affidavit: due 5 days after it is filed (§ 53.055); record the day it was filed.",
+      };
+    }
+    const due = txAffidavitCopyDue(input.affidavitFiledOn);
+    const onTime = input.sentOn <= due.due;
+    return {
+      due,
+      onTime,
+      text: onTime
+        ? `On time: sent ${input.sentOn}, by ${due.due}, 5 days after the affidavit was filed on ${input.affidavitFiledOn} (§ 53.055).`
+        : `Late: sent ${input.sentOn}, after ${due.due}, 5 days after the affidavit was filed on ${input.affidavitFiledOn} (§ 53.055).`,
+    };
+  }
   if (input.kind === "retainage" || !input.workMonth) {
     return {
       due: null,

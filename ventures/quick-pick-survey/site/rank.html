@@ -497,7 +497,7 @@
   }
 
   // When the person's own prior is narrower than the fixed one, say why the ranges are wider than a sure answerer's.
-  const closeNote = () => (resultsNow && resultsNow.phi < 1.99 ? " Many of your picks were close calls, so the ranges and chances below allow for that." : "");
+  const closeNote = () => (resultsNow && resultsNow.phi < 1.99 ? " Many of your picks were close calls, so the ranges and chances below allow for that. Even so, on long lists of close calls the top pick's chance has run high in simulation (about 40% shown on 15 options where it was right 17-29% of the time), so treat it as an upper bound." : "");
   let resultsNow = null; // the last results() table and the fit it was drawn from
   function results(settled, quiet = false) {
     lastSettled = settled;

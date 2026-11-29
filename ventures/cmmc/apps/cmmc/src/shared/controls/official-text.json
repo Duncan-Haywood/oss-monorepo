@@ -4,7 +4,8 @@
     "reqs": "https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/sp800-171r2-security-reqs.xlsx",
     "sp171a": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171A.pdf",
     "far": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-48?part=52&section=52.204-21",
-    "cfr170_24": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-32?part=170&section=170.24"
+    "cfr170_24": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-32?part=170&section=170.24",
+    "cfr170_4": "https://www.ecfr.gov/api/renderer/v1/content/enhanced/current/title-32?part=170&section=170.4"
   },
   "level2": [
     {
@@ -1154,5 +1155,12 @@
     ],
     "partial": ["3.5.3", "3.13.11"],
     "noValue": ["3.12.4"]
+  },
+  "exceptionRules": {
+    "enduringExceptionMet": "(i) Enduring exceptions when described, along with any mitigations, in the system security plan shall be assessed as MET.",
+    "temporaryDeficiencyMet": "(ii) Temporary deficiencies that are appropriately addressed in operational plans of action (i.e., include deficiency reviews and show progress towards the implementation of corrections to reduce or eliminate identified vulnerabilities) shall be assessed as MET.",
+    "sspAtAssessment": "(5) OSAs must have a System Security Plan (SSP) (CMMC security requirement CA.L2-3.12.4) in place at the time of assessment to describe each information system within the CMMC Assessment Scope. The absence of an up to date SSP at the time of the assessment would result in a finding that 'an assessment could not be completed due to incomplete information and noncompliance with 48 CFR 252.204-7012.'",
+    "enduringExceptionDefinition": "Enduring Exception means a special circumstance or system where remediation and full compliance with CMMC security requirements is not feasible. Examples include systems required to replicate the configuration of 'fielded' systems, medical devices, test equipment, OT, and IoT. No operational plan of action is required but the circumstance must be documented within a system security plan. Specialized Assets and GFE may be enduring exceptions. (CMMC-custom term)",
+    "temporaryDeficiencyDefinition": "Temporary deficiency means a condition where remediation of a discovered deficiency is feasible, and a known fix is available or is in process. The deficiency must be documented in an operational plan of action. A temporary deficiency is not based on an 'in progress' initial implementation of a CMMC security requirement but arises after implementation. A temporary deficiency may apply during the initial implementation of a security requirement if, during roll-out, specific issues with a very limited subset of equipment is discovered that must be separately addressed. There is no standard duration for which a temporary deficiency may be active. For example, FIPS-validated cryptography that requires a patch and the patched version is no longer the validated version may be a temporary deficiency. (CMMC-custom term)"
   }
 }

@@ -78,6 +78,7 @@ export const GROUPS = [
     ["change-order-calculator.html", "Change order calculator"],
     ["price-sensitivity-calculator.html", "Bid price sensitivity"],
     ["branded-bid-package-for-framers.html", "Branded bid package for framers"],
+    ["how-to-bid-a-framing-job.html", "How to bid a framing job, worked"],
   ]],
   ["Measured against the alternatives", [
     ["vs-stud-per-foot-rule.html", "Takeoff vs. the stud-per-foot rule"],
@@ -86,6 +87,8 @@ export const GROUPS = [
     ["roof-sheathing-sheets.html", "Roof sheathing sheets, counted"],
     ["wall-sheathing-sheets.html", "Wall sheathing sheets, counted"],
     ["roof-sheathing-waste-factor.html", "Roof sheathing waste factor, hip vs. gable"],
+    ["how-many-bundles-of-shingles.html", "Shingle bundles and waste, hip vs. gable"],
+    ["how-many-rolls-of-underlayment.html", "Underlayment and ice shield rolls, counted"],
   ]],
 ];
 

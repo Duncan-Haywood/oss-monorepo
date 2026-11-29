@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { entryCovers, parseSenderEntry, parseSenderList, senderAllowed } from "./sender-allowlist";
+import { inboundSendersSchema } from "./api";
+import {
+  entryCovers,
+  MAX_ALLOWED_SENDERS,
+  MAX_REFUSED_SENDERS,
+  parseSenderEntry,
+  parseSenderList,
+  senderAllowed,
+} from "./sender-allowlist";
 
 describe("parseSenderEntry", () => {
   it("normalises addresses and domains", () => {
@@ -66,5 +74,28 @@ describe("senderAllowed", () => {
     expect(senderAllowed(list, ["estimator@acme.example", "customer@else.test"])).toBe(true);
     expect(senderAllowed(list, ["spam@else.test", "spam@else.test"])).toBe(false);
     expect(senderAllowed(list, [null, null])).toBe(false);
+  });
+});
+
+describe("domain limits (red team 2026-11-28)", () => {
+  it("keeps one-letter labels and refuses names DNS cannot hold", () => {
+    expect(parseSenderEntry("buyer@x.acme.example")).toBe("buyer@x.acme.example");
+    expect(parseSenderEntry("@a.example")).toBe("@a.example");
+    // 254 characters: past the 253 a DNS name may have.
+    const long = `${"a".repeat(63)}.${"b".repeat(63)}.${"c".repeat(63)}.${"d".repeat(59)}.ex`;
+    expect(long.length).toBe(254);
+    expect(parseSenderEntry(`@${long}`)).toBeNull();
+    expect(parseSenderEntry(`@${long.slice(1)}`)).toBe(`@${long.slice(1)}`);
+    // A top-level label is at most 63 letters.
+    expect(parseSenderEntry(`@acme.${"x".repeat(63)}`)).not.toBeNull();
+    expect(parseSenderEntry(`@acme.${"x".repeat(64)}`)).toBeNull();
+  });
+
+  it('caps the list at 100 entries and the refused card at 10 (docs/EMAIL.md, "The last 10 refused senders")', () => {
+    expect(MAX_REFUSED_SENDERS).toBe(10);
+    expect(MAX_ALLOWED_SENDERS).toBe(100);
+    const many = (n: number) => Array.from({ length: n }, (_, i) => `b${i}@acme.example`);
+    expect(inboundSendersSchema.safeParse({ senders: many(100) }).success).toBe(true);
+    expect(inboundSendersSchema.safeParse({ senders: many(101) }).success).toBe(false);
   });
 });

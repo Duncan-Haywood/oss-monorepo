@@ -4,10 +4,10 @@ Profit and Schedule C books for resellers on eBay, Poshmark, Mercari, Whatnot, D
 Amazon (FBA or shipped yourself), TikTok Shop, Square (a card reader or the Square app at a market or flea
 market, from its Transactions CSV), PayPal (sales paid by PayPal off the marketplaces, from its Activity
 download) Venmo (a local or Facebook Marketplace sale paid by Venmo, from its monthly statement CSV) and Cash App (the same, from its activity CSV); Grailed,
-StockX, Vinted, Reverb and any other marketplace import from their own CSV with the seller matching its columns once
+StockX, Vinted, Reverb, Discogs and any other marketplace import from their own CSV with the seller matching its columns once
 (the choices are saved for the next file); plus the sales made off them (cash at a market or flea market, Facebook
 Marketplace, a local pickup paid by Zelle), which are typed in one at a time. You import the
-marketplaces' own reports, track cost of goods per item and per lot (a lot's cost split evenly or by what each item should sell for), and log mileage (typed in, or read from
+marketplaces' own reports, track cost of goods per item and per lot (a lot's cost split evenly or by what each item should sell for; a sourcing sheet with a lot column and an expected price column imports its lots already split), and log mileage (typed in, or read from
 a mileage tracker app's CSV export). The app then shows
 profit by platform and month, a stock report (how long unsold items have sat, sell-through, days to sell by
 platform, whether each lot has paid for itself, and profit and return on cost by where items were bought, and a "price an item" table that turns what each platform actually took from the seller's own orders into what an item nets there and the price that clears a target profit) and builds a Schedule C **worksheet** (not a filing, not tax advice),
@@ -25,6 +25,10 @@ ai-bookkeeper's tested engine). It takes each payment typed in as sent by its da
 Each expense can carry its receipts (up to five photos or PDFs, 10 MB each, kept in the app's database; a file whose first
 bytes are not what its name says is refused), downloaded from the expense's row and, for a year, in the year-end ZIP's `receipts/`
 folder, each named by the expense's date, vendor and amount (`src/shared/receipts.ts`, `services/books/receipts.ts`).
+The stock bought for resale carries its receipts the same way (purchase receipts): on a lot, where one estate-sale or
+pallet receipt covers every item in it, or on an item bought on its own. The Inventory page counts the year's purchases
+that have a receipt behind their cost and lists the costliest that do not, and the year-end ZIP has them in
+`purchase-receipts/`, named by purchase date, vendor and amount (`services/books/purchase-receipts.ts`, migration 0019).
 Expenses can be typed in or read from a bank or card statement CSV, each line with a suggested category and
 the ones that are really inventory, marketplace fees or fuel left unticked with the reason; a merchant filed
 before starts with the seller's own latest category.

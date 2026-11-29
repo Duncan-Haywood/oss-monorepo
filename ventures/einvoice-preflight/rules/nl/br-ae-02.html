@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-AE-02: Verlegde regels zonder identificatie van verkoper en koper</title>
+<meta name="description" content="BR-AE-02: Heeft een factuurregel btw-categorie AE (verlegging), dan betaalt de koper de btw; daarom moeten beide partijen geïdentificeerd zijn. De factuur…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/br-ae-02">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-ae-02">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-ae-02">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-ae-02">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-ae-02">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-ae-02">
+<meta property="og:title" content="BR-AE-02: Verlegde regels zonder identificatie van verkoper en koper">
+<meta property="og:description" content="BR-AE-02: Heeft een factuurregel btw-categorie AE (verlegging), dan betaalt de koper de btw; daarom moeten beide partijen geïdentificeerd zijn. De factuur…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wat betekent BR-AE-02?","acceptedAnswer":{"@type":"Answer","text":"Heeft een factuurregel btw-categorie AE (verlegging), dan betaalt de koper de btw; daarom moeten beide partijen geïdentificeerd zijn. De factuur heeft het btw-nummer van de verkoper (BT-31), zijn fiscaal registratienummer (BT-32) of het btw-nummer van zijn fiscaal vertegenwoordiger (BT-63) nodig, en daarnaast het btw-nummer van de koper (BT-48) of zijn juridisch registratienummer (BT-47)."}},{"@type":"Question","name":"Hoe los ik BR-AE-02 op?","acceptedAnswer":{"@type":"Answer","text":"Vraag de koper om zijn btw-nummer, bewaar het in de klantenfiche en schrijf het met landcode als BT-48. In UBL in cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID met cac:TaxScheme/cbc:ID VAT; in CII in ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID met schemeID VA. Laat ook BT-31, BT-32 of BT-63 van de verkoper op de factuur staan. Of verlegging op de verkoop van toepassing is, is een belastingvraag; de regel controleert alleen dat beide partijen geïdentificeerd zijn als het bestand dat zegt."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-factuurregel uitgelegd · EN 16931</p>
+<h1>BR-AE-02: Verlegde regels zonder identificatie van verkoper en koper</h1>
+<nav class="langs" aria-label="Andere talen"><a href="../en/br-ae-02.html" hreflang="en" lang="en">English</a><a href="../de/br-ae-02.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-ae-02.html" hreflang="fr" lang="fr">Français</a><a href="index.html">Alle regels</a></nav>
+</header>
+<section>
+<h2>Officiële melding</h2>
+<blockquote lang="en">An Invoice that contains an Invoice line (BG-25) where the Invoiced item VAT category code (BT-151) is &quot;Reverse charge&quot; shall contain the Seller VAT Identifier (BT-31), the Seller Tax registration identifier (BT-32) and/or the Seller tax representative VAT identifier (BT-63) and the Buyer VAT identifier (BT-48) and/or the Buyer legal registration identifier (BT-47).</blockquote>
+<dl>
+<dt>Ernst</dt><dd>Fout (de factuur wordt geweigerd)</dd>
+<dt>Gecontroleerd in</dt><dd>UBL, CII</dd>
+<dt>Bedrijfstermen</dt><dd>BG-25, BT-151, BT-31, BT-32, BT-63, BT-48, BT-47</dd>
+</dl>
+</section>
+<section>
+<h2>Wat betekent BR-AE-02?</h2>
+<p>Heeft een factuurregel btw-categorie AE (verlegging), dan betaalt de koper de btw; daarom moeten beide partijen geïdentificeerd zijn. De factuur heeft het btw-nummer van de verkoper (BT-31), zijn fiscaal registratienummer (BT-32) of het btw-nummer van zijn fiscaal vertegenwoordiger (BT-63) nodig, en daarnaast het btw-nummer van de koper (BT-48) of zijn juridisch registratienummer (BT-47).</p>
+<h2>Gebruikelijke oorzaken</h2>
+<ul>
+<li>Het btw-nummer van de koper ontbreekt, vaak omdat de klantenfiche in de factuursoftware er geen heeft.</li>
+<li>Het nummer van de koper staat als koperidentificatie (BT-46) of in een opmerking; dat leest deze regel niet.</li>
+<li>De nummers van de verkoper staan op facturen met normaal tarief, maar vallen weg als de software naar verlegging overschakelt.</li>
+</ul>
+</section>
+<section>
+<h2>Hoe los ik BR-AE-02 op?</h2>
+<ol>
+<li>Vraag de koper om zijn btw-nummer, bewaar het in de klantenfiche en schrijf het met landcode als BT-48.</li>
+<li>In UBL in cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID met cac:TaxScheme/cbc:ID VAT; in CII in ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID met schemeID VA.</li>
+<li>Laat ook BT-31, BT-32 of BT-63 van de verkoper op de factuur staan.</li>
+<li>Of verlegging op de verkoop van toepassing is, is een belastingvraag; de regel controleert alleen dat beide partijen geïdentificeerd zijn als het bestand dat zegt.</li>
+</ol>
+<h2>Gecorrigeerde XML (minimaal voorbeeld van ons)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:AccountingCustomerParty&gt;</span><span class="ln" style="--i:2">  &lt;cac:Party&gt;</span><span class="ln" style="--i:4">    &lt;cac:PartyTaxScheme&gt;</span><span class="ln" style="--i:6">      &lt;cbc:CompanyID&gt;FR12345678901<wbr>&lt;/cbc:CompanyID&gt;</span><span class="ln" style="--i:6">      &lt;cac:TaxScheme&gt;</span><span class="ln" style="--i:8">        &lt;cbc:ID&gt;VAT<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:6">      &lt;/cac:TaxScheme&gt;</span><span class="ln" style="--i:4">    &lt;/cac:PartyTaxScheme&gt;</span><span class="ln" style="--i:2">  &lt;/cac:Party&gt;</span><span class="ln" style="--i:0">&lt;/cac:AccountingCustomerParty&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:BuyerTradeParty&gt;</span><span class="ln" style="--i:2">  &lt;ram:Name&gt;Exemple SARL<wbr>&lt;/ram:Name&gt;</span><span class="ln" style="--i:2">  &lt;ram:SpecifiedTaxRegistration&gt;</span><span class="ln" style="--i:4">    &lt;ram:ID schemeID=&quot;VA&quot;&gt;FR12345678901<wbr>&lt;/ram:ID&gt;</span><span class="ln" style="--i:2">  &lt;/ram:SpecifiedTaxRegistration&gt;</span><span class="ln" style="--i:0">&lt;/ram:BuyerTradeParty&gt;</span></code></pre>
+<p class="note">Alleen voorbeeldwaarden. Vervang of vul de elementen in uw bestand aan; de volgorde van de elementen ligt in beide syntaxen vast.</p>
+</section>
+<section>
+<h2>Controleer uw bestand gratis</h2>
+<p>De gratis controle voert de officiële regels voor EN 16931, XRechnung en Peppol uit in uw browser. Uw bestand wordt niet geüpload.</p>
+<p><a class="button" href="../../index.html">Open de gratis controle</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In ontwikkeling — vroege toegang</span></p>
+<h2>Controleren en uitleggen, voor boekhouders en factuurteams</h2>
+<p>Een betaalde dienst die elke geschonden regel in gewoon Nederlands, Duits, Frans of Engels uitlegt en een gecorrigeerd bestand voorstelt, is in ontwikkeling. <a href="https://example.invalid/industries/eu-e-invoicing/">Vroege toegang</a></p>
+</section>
+<section>
+<h2>Bron</h2>
+<p>Regel-ID en officiële melding uit: CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), gecompileerd uit upstream-commit 6e35e0a. De uitleg, oorzaken, oplossing en XML op deze pagina zijn van ons, niet van de uitgever van de regel. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Geen fiscaal of juridisch advies.</strong> Deze pagina legt uit wat een validatieregel controleert en hoe een bestand die regel doorstaat. Ze zegt niet welke btw-behandeling op uw verkoop van toepassing is; vraag dat aan uw boekhouder of belastingadviseur. <strong>Zonder garantie (no warranty):</strong> gratis en zoals het is; controleer het resultaat voordat u erop vertrouwt.</p>
+<p>Onze code en uitleg vallen onder de licentie FSL-1.1-MIT. Officiële regelmeldingen worden geciteerd onder de licentie van hun uitgever (EUPL-1.2, Apache-2.0, MPL-2.0), die op elke pagina wordt genoemd.</p>
+</footer>
+</main></body></html>

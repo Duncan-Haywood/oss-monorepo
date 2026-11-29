@@ -742,6 +742,11 @@ table.compare tbody tr:last-child {
   max-width: 17rem;
   margin-inline: auto;
 }
+/* A phone still on its own (a module page): phone-sized and centred, caption under it. */
+.shot-solo {
+  max-width: 17rem;
+  margin-inline: auto;
+}
 .shot figcaption {
   color: var(--n-600);
   font-size: 0.92rem;

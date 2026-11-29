@@ -1345,3 +1345,216 @@ four the workspace's Audits tab records. That tab keeps the whole programme:
 an owner per clause, audits planned and done, and a flag for any clause not
 audited in 12 months. It is part of the Level 2 + Quality plan, which is not
 on sale yet.
+
+## Update, 28 November 2026: each audit in the workspace downloads as its report
+
+The free checklist above gives one audit as a Markdown report. The
+workspace's Audits tab now does the same for every audit it holds, with the
+follow-up the free page cannot see: open an audit and press "Download audit
+report".
+
+The report is built from what the tab already records. It gives the status
+and dates, the auditor (a member or someone from outside), the ISO 9001
+clauses in scope by number and heading, and the audit's summary. Every finding
+follows, majors first, with what the auditor saw. Under each one is the
+corrective action it opened, with its reference, its stage (find the cause,
+take the action, check it worked, closed), its due or closed date and its
+owner. A nonconformity with no action yet says so in bold. An "Independence"
+line names any clause in scope that the auditor owns on the ISO 9001
+checklist, because that means they audited their own work. A "Still open"
+list repeats the tab's own checks for that one audit: an overdue action, a
+missed effectiveness check, a nonconformity with no corrective action. It
+ends with blank sign-off lines for the auditor and for management.
+
+Clause 9.2 asks a shop to keep a record of each audit's results, and this is
+that record, written from the data, not retyped. As with the checklist, no
+ISO text is quoted. Text you typed is quoted line by line, so a summary that
+starts with "#" or "---" stays as text and does not turn into a heading or
+end the section. The report is a record-keeping aid. It is not a
+certification body's audit result. Every member can download it, viewers
+included. Recording audits needs the Level 2 + Quality plan, which is not on
+sale yet.
+
+## Update, 28 November 2026: a register for cyber incidents, with the 72-hour clock
+
+If a defense PO carries DFARS 252.204-7012 and an incident touches a system
+holding covered defense information, two clocks start. The clause defines
+"rapidly report" as "within 72 hours of discovery of any cyber incident", and
+the report goes to dibnet.dod.mil. Then images of the affected systems and the
+monitoring and packet capture data are kept "for at least 90 days from the
+submission of the cyber incident report". The
+[free checklist](https://marisstella.app/machine-shop-guides/dfars-7012-incident-reporting.html)
+works out both dates for one incident in the browser. A shop being assessed
+needs more than that: NIST SP 800-171 3.6.2 asks for incidents to be tracked,
+documented and reported, and 3.6.1 and 3.6.2 are worth 5 points each in the
+SPRS score.
+
+So [CMMC Workspace](https://cmmc.marisstella.app/signup?from=blog%2Fincident-register)
+now has an Incidents tab. You record an incident the moment you find it. The
+page counts down to the report deadline in your own time zone and says whether
+paragraph (c) applies, going by whether the clause is in the contract and what
+the incident touched. If you don't know yet, it keeps the clock running, since
+a late report can't be filed on time afterwards. It also keeps the checklist
+with each step's paragraph: review (c)(1)(i), the medium assurance certificate
+(c)(3), malware to DC3 (d), images (e), and for a subcontractor, the report
+number passed up to the prime (m)(2)(ii). Each incident gets a timeline you
+fill in as things happen.
+
+Once you enter the report time, the 90-day hold starts. The day each hold ends
+goes into the workspace calendar as a count, with no incident titles. The
+register flags a report that is overdue or went in late, a missing DoD report
+number, a higher tier nobody has told yet, and an incident closed before its
+hold ends. You can download it as a CSV, and each incident as a Markdown
+record for the assessor. Only an admin can delete an incident, because the
+record is your evidence.
+
+It's on every plan, including the free Level 1 plan. A 72-hour clock shouldn't
+sit behind a paywall. The quotes were re-read from GSA's published text of the
+clause (MAY 2024) on 28 November 2026. The register files nothing with DoD and
+isn't legal advice: the version of the clause in your contract governs.
+
+## Update, 28 November 2026: a certificate of conformance that receiving won't send back
+
+The signed certificate of conformance (C of C) in the box is often the first
+thing a buyer's receiving inspector reads, before anyone measures a part. When
+it has no revision, no heat number, or a quantity that doesn't match the
+packing slip, the shipment can sit on a hold shelf. The new
+[free certificate of conformance template](https://marisstella.app/machine-shop-guides/certificate-of-conformance-template.html)
+takes the shop, the PO, the ship date and the packing slip. For each part it
+takes the number and revision, quantities ordered and shipped, the material and
+spec, the heat or lot, the outside processes with their supplier and cert
+number, and the certs in the box. It checks the certificate the way receiving
+does and prints it.
+
+The check sorts what it finds into two kinds. Some things get the certificate
+sent back: no PO, revision, material or signer, or a quantity that isn't a
+whole number of parts. Others are worth a look: a partial shipment or an
+overshipment (many POs refuse overshipment), no heat or lot, a plating or heat-treat
+line with no cert number, or a heat number with no mill test report listed. A
+blank heat prints as a line to write on, and a missing revision prints as "not
+given". Nothing is guessed.
+
+You choose the statement above the signature. It can be the shop's own, the
+wording the customer's PO asks for, or, on a federal contract that carries FAR
+52.246-15, the clause's own certificate wording word for word with its blanks
+filled in. That clause applies only once the contract administration office has
+authorized the certificate in writing. The page quotes the sentences that say
+so, checked against GSA's published text of the clause on 28 November 2026.
+
+[Job Shop Quote](https://jobshop-quote.marisstella.app/sign-up?from=blog%2Fcertificate-of-conformance)
+already prints the packing slip and this certificate from a won quote, with the
+part, revision, material and outside processes taken from the estimate, so
+nobody types them twice. The template is for shops that aren't using it yet.
+Both run in the browser. The template keeps nothing, and it inspects nothing:
+the certificate is the shop's own statement, signed by a person in the shop.
+
+## Update, 29 November 2026: quoting waterjet work
+
+Waterjet jobs get quoted by the inch more often than any other process, and a
+price per inch is only right for the plate, thickness, edge and hole count it
+came from. The [waterjet quoting guide](https://marisstella.app/jobshop/how-to-quote-waterjet-cutting)
+works one made-up job through: a 1 inch aluminium flange plate with a bore and
+six bolt holes. Each profile is timed at the speed its edge needs, the pierces
+are added, and the garnet and wear parts are charged per minute the jet is on.
+The part's share of the plate includes the skeleton, and the bore is reamed on
+a mill because the jet won't hold it to size. The example is quoted at 1, 10
+and 50 plates.
+
+The numbers are invented and labelled that way. A test in Job Shop Quote's code
+prices the same inputs with the app's costing engine and checks every figure to
+the cent. It runs the job a second time with the outside cut at the slow speed
+too, which shows what over-specifying an edge costs. The page also says where
+the app stops: from a DXF it suggests one cut operation at a single speed, with
+no lead-ins, so a part that needs two edge qualities has its time split by hand.
+
+## Update, 29 November 2026: quoting plasma work
+
+On a plasma table the cut is usually the cheap part of the quote. The
+[plasma quoting guide](https://marisstella.app/jobshop/how-to-quote-plasma-cutting)
+works a made-up 1/2 inch steel base plate with four bolt holes through, priced
+at 1, 25 and 100 plates. The consumables are priced two ways at once: per start,
+because electrode and nozzle life is counted in starts, and per minute the arc
+is on. Five starts end up as 83% of the consumables. The four holes are a
+quarter of the path, but because they're cut slower and each one is its own
+pierce, they take half the arc time and three quarters of the consumables. At
+100 plates the steel is 48% of the cost and the cutting much less, so a better
+nest moves the price more than a faster cut does.
+
+The guide also prices the same plate with the holes drilled instead of cut,
+which a hole that has to fit a bolt closely often needs. Drilling saves arc time
+and consumables but adds drill time and a second setup, so here it costs more
+at every quantity. Quote it when the drawing needs it, and say on the quote
+which way you priced. The numbers are invented and labelled that way, and a test
+in Job Shop Quote's code checks both versions against the app's costing engine
+to the cent.
+
+## Update, 29 November 2026: zones on a scanned drawing
+
+AS9102 Form 3 asks where each characteristic is on the drawing, usually as a
+zone such as C4, read off the letters and numbers round the border. Job Shop
+Quote already filled the zone in on drawings that have a text layer, and it
+could read a scanned drawing's dimensions by OCR in the browser. It couldn't
+read a scan's zone border, so on a scan the inspector typed every zone by hand.
+The OCR read of the whole sheet skips the border labels: each one is a single
+character sitting between two frame lines, and on our test scan it read none of
+the 24.
+
+Now each label is found as a character-sized mark near the sheet's edge. Each
+one is cut out on its own, without the frame lines next to it, and read
+separately. On a noisy 200 dpi test scan all 24 labels came back right. The
+zones then follow the same rules as on a drawing with text: the labels must
+run in order and be evenly spaced. If one is misread on the top edge, it is
+taken from the bottom edge. A point beyond the labels that were read is left
+blank, and the screen doesn't guess it from the nearest label. On that scan,
+the rows drafted by OCR got D7, C4 and B3, the same zones the original PDF's
+text gives. The whole read still runs in the browser, and the drawing isn't
+sent anywhere. The [first article page](https://marisstella.app/jobshop/first-article-inspection-software)
+says what the screen does and where it stops.
+
+## Update, 29 November 2026: quoting the hardware in a sheet-metal part
+
+Plenty of sheet-metal parts leave the shop with self-clinching nuts, studs and
+standoffs pressed in, and often a bag of loose screws as well. On a quote the
+hardware looks like a few cents a piece. Most of what it costs isn't the
+pieces. A new guide, [how to quote hardware insertion and
+kitting](https://marisstella.app/jobshop/how-to-quote-hardware-insertion),
+works through a made-up aluminum chassis panel at 10, 50 and 200:
+
+- **The press costs more than the stocked hardware.** Fourteen pieces take
+  2.29 minutes a panel at the press. At the example's rate that's $2.86, against
+  $1.73 for the stocked nuts and studs, which includes a 3% allowance for
+  pieces lost at the press.
+- **Each hardware type is a separate pass.** Every type needs its own tooling,
+  and every panel gets picked up and handled again. Two more nuts of a type
+  already on the part add seconds. One new type adds a whole pass.
+- **The box decides the small order.** The standoffs only come in a box of
+  500, so the $325 box comes to $32.50 a panel at 10. Priced per piece, it
+  would be $1.30 a panel.
+
+The price each goes from $104.20 at 10 panels to $31.29 at 200. All the figures
+are made up, and the guide says so. A test in Job Shop Quote's code prices the
+same inputs with the app's costing engine and checks every figure to the cent.
+The guide also says where the app stops: it doesn't read hardware tables or
+time a press. The estimator works out those times and types them in.
+
+## Update, 29 November 2026: 5-axis or 3-axis, priced both ways
+
+A 5-axis machine bills more an hour, and what it saves is setups. The
+[5-axis quoting guide](https://marisstella.app/jobshop/how-to-quote-5-axis-machining)
+takes a made-up aluminum housing with features on five faces and quotes it
+two ways at 1, 10 and 50 parts. On a 3-axis VMC that means five vise setups
+with soft jaws and 2.5 hours of programming. On a 5-axis machine run 3+2, it's
+one clamping on a dovetail, with a taller blank, an op to cut the dovetail and
+one to cut it off, and three hours of programming. In this example the 5-axis
+routing's setups come to $67 less, and its run cost a part is within a dime of
+the 3-axis one: fewer minutes at a higher rate. The dovetail stock adds
+material to every part, though, so the 5-axis quotes lower at 1 and 10 and
+higher at 50. The two lines cross at 17 parts.
+
+That crossover belongs to this part, not to 5-axis work in general, and the
+guide lists what moves it. If the tolerance between features on different faces
+needs one clamping, the answer is the 5-axis whatever the quantity. Job Shop
+Quote doesn't pick the routing. You copy a quote line, change its operations and
+blank, and it prices both. The numbers are invented and labelled that way, and
+a test in the app's code checks both routings and the crossover against its
+costing engine to the cent.

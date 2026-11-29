@@ -1,7 +1,7 @@
 // The last day to record (or file) a mechanics lien on a job, for a subcontractor or supplier, in the
-// sixteen states whose filing clock PayApps carries. The money a sub is owed is only as safe as its lien
-// rights, and those end on a date most subs never write down: the job page shows it and the cash page
-// and weekly email name it when money is still owed and the date is near.
+// thirty-two places (thirty states, Kentucky among them, and the District of Columbia) whose filing clock PayApps carries. The money a sub is owed is only as safe as
+// its lien rights, and those end on a date most subs never write down: the job page shows it and the
+// cash page and weekly email name it when money is still owed and the date is near.
 //
 // Rules ported from ventures/mechanics-lien-deadline-calculator/calc.mjs (the free front door), whose
 // timing was checked against each state's statute text on 2026-11-25 (see that file's header for how
@@ -9,19 +9,38 @@
 // the statute text on each legislature's own site (MCL 570.1111, Minn. Stat. 514.08, NRS 108.226,
 // ORS 87.035 and 87.010, Utah Code 38-1a-502, Va. Code 43-4), read whole that day. Missouri was read
 // and left out: § 429.080 counts six months from when "the indebtedness shall have accrued", a date
-// PayApps does not hold. Only the lien-filing clock is here; preliminary notices have their own panels
+// PayApps does not hold. Delaware, Idaho, Kansas, Maryland, Montana, Nebraska, North Dakota,
+// South Carolina and South Dakota were added 2026-11-28, each from the section's text on the state's
+// own code site that day (Del. C. tit. 25 § 2711(b), Idaho Code § 45-507, K.S.A. 60-1102 and
+// 60-1103, Md. Code, Real Prop. §§ 9-104 and 9-105, MCA 71-3-535, Neb. Rev. Stat. § 52-137,
+// N.D.C.C. 35-27-13, S.C. Code § 29-5-90, SDCL 44-9-15); excerpts and URLs are in
+// ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-nine-states.md. Iowa was read and
+// left out: § 572.9 gives two years and ninety days to post, and what a lien posted that late still
+// reaches is set by other sections not read here. Alabama, Alaska, Maine, Rhode Island and Wyoming
+// were added later the same day, the same way (Ala. Code § 35-11-215, AS 34.35.068, 10 M.R.S.
+// § 3255, R.I. Gen. Laws § 34-28-4, W.S. 29-2-106; excerpts in sources/2026-11-28-five-states.md
+// of the same calculator); Vermont was read and left out, since 9 V.S.A. § 1921(c) counts from when
+// payment for the last work became due, a date PayApps does not hold. Kentucky (KRS 376.080(1), with the
+// sub's notice in KRS 376.010(4) and (5) in the notes) and the District of Columbia (D.C. Code
+// §§ 40-301.02(a)(1), 40-303.01) were added after that, from the statute text on each one's own code
+// site (apps.legislature.ky.gov, code.dccouncil.gov); excerpts in sources/2026-11-28-ky-dc.md of the
+// same calculator. Only the lien-filing clock is here; preliminary notices have their own panels
 // (California, Florida, Texas, packages/lien-waivers).
 //
 // Safe side, always. Where a statute counts from completion of the whole project (California,
 // Arizona) and no completion date is entered, the claimant's own last furnishing is used: completion
 // can only be the same or later, so the date can only be the same or earlier. Where no last-furnished
 // date is entered, the start of the latest billing period with work billed is used: the last day of
-// work was on or after it, so again the date can only be early. A date on a weekend moves back to the
-// Friday before. Holidays are not modeled. Not modeled at all: public jobs (payment bond claims, not
+// work was on or after it, so again the date can only be early. A date on a weekend or an observed federal
+// holiday (federal-holidays.ts) moves back to the business day before; state-only holidays and a
+// statute's own roll-forward to the next business day are not modeled (the earlier date is always
+// safe). Not modeled at all: public jobs (payment bond claims, not
 // liens), third-tier claimants, Texas retainage claims and contracts before 2022, laborers' special
 // rules, contract terms, and the service or suit deadlines that follow a recorded lien.
 
 import { isCalendarDate } from "./calendar-date";
+import { actByOnOrBefore, actByReason } from "./federal-holidays";
+import { type MillerNoticeRecord, millerNoticeGivenOn } from "./miller-log";
 import {
   MILLER_CITATION,
   type MillerTier,
@@ -44,22 +63,38 @@ export function daysUntil(from: string, to: string): number {
 }
 
 export const LIEN_DEADLINE_STATES = [
+  "AK",
+  "AL",
   "AZ",
   "CA",
   "CO",
+  "DC",
+  "DE",
   "FL",
   "GA",
+  "ID",
+  "KS",
+  "KY",
+  "MD",
+  "ME",
   "MI",
   "MN",
+  "MT",
   "NC",
+  "ND",
+  "NE",
   "NV",
   "NY",
   "OH",
   "OR",
+  "RI",
+  "SC",
+  "SD",
   "TX",
   "UT",
   "VA",
   "WA",
+  "WY",
 ] as const;
 export type LienDeadlineState = (typeof LIEN_DEADLINE_STATES)[number];
 
@@ -73,7 +108,8 @@ type Rule =
   | {
       type: "completion";
       completionDays: number;
-      nocDays: number;
+      /** Days after a recorded notice of completion; absent where the statute has none (D.C.). */
+      nocDays?: number;
       /** What completes, in the statute's words (default: the work of improvement). */
       completionWhat?: string;
       /**
@@ -267,6 +303,111 @@ export const LIEN_DEADLINE_RULES: Record<LienDeadlineState, StateRule> = {
       "The same deadline applies to the general contractor and to subcontractors and suppliers (§§ 43-4, 43-7): 90 days from the last day of the month you last furnished, and in no event later than 90 days after the building is completed or the work otherwise terminated.",
     ],
   },
+  DE: {
+    name: "Delaware",
+    citation: "Del. Code tit. 25, § 2711(b)",
+    act: "file a statement of claim in the Superior Court",
+    commercial: { type: "days_after_last", days: 120 },
+    notes: [
+      "This is the clock for subcontractors and suppliers: 120 days from the completion of your labor or your last delivery of materials. A claim is also timely within 120 days of the date your final payment, retainage included, is due, or of final payment to the general contractor, which can only be later (§ 2711(b)). A general contractor with a direct contract with the owner has 180 days after completion of the structure (§ 2711(a)).",
+    ],
+  },
+  ID: {
+    name: "Idaho",
+    citation: "Idaho Code § 45-507(2)",
+    act: "file a claim of lien for record with the county recorder",
+    commercial: { type: "days_after_last", days: 90 },
+    notes: [
+      "The statute counts 90 days after the completion of your labor or services, or your last furnishing of materials (§ 45-507(2)), for every claimant. The claim is recorded in the county where the property, or part of it, is.",
+    ],
+  },
+  KS: {
+    name: "Kansas",
+    citation: "Kan. Stat. §§ 60-1102, 60-1103(a)",
+    act: "file a lien statement with the clerk of the district court",
+    commercial: { type: "months_after_last", months: 3 },
+    notes: [
+      "This is the subcontractor and supplier clock, 3 months after your last furnishing (§ 60-1103(a)(1)); a contractor with the owner has 4 months (§ 60-1102(a)). On property other than residential property, a notice of extension filed within the 3 months gives 5 months. A sub's lien statement needs the contractor's name and, where a warning statement was required (§ 60-1103a), the affidavit that it was given.",
+    ],
+  },
+  MD: {
+    name: "Maryland",
+    citation: "Md. Code, Real Prop. §§ 9-104, 9-105(a)",
+    act: "file a petition to establish the mechanic's lien in the circuit court",
+    commercial: { type: "days_after_last", days: 180 },
+    notes: [
+      "A subcontractor also has to give the owner written notice of an intention to claim a lien within 120 days after doing the work or furnishing the materials (§ 9-104(a)), so that date, 60 days before this one, is the first to keep. On a single family dwelling the owner is building as a residence, the lien also fails if the owner paid the contractor in full before the notice (§ 9-104(a)(2)).",
+    ],
+  },
+  MT: {
+    name: "Montana",
+    citation: "Mont. Code § 71-3-535(1)",
+    act: "file a lien with the county clerk and recorder",
+    commercial: { type: "days_after_last", days: 90 },
+    notes: [
+      "The statute also counts 90 days after the owner files a notice of completion (§ 71-3-533): if one was filed before your last day of work, count from it, which is earlier. The filing certifies that a copy was served on the owner of record, and the lien must declare that a notice of a right to claim a lien was given, or why none was needed (§ 71-3-535(2), (3)).",
+    ],
+  },
+  NE: {
+    name: "Nebraska",
+    citation: "Neb. Rev. Stat. § 52-137(1)",
+    act: "record a lien",
+    commercial: { type: "days_after_last", days: 120 },
+    notes: [
+      "The statute counts 120 days after your final furnishing of services or materials (§ 52-137(1)).",
+    ],
+  },
+  ND: {
+    name: "North Dakota",
+    citation: "N.D. Cent. Code § 35-27-13",
+    act: "record a lien with the county recorder",
+    commercial: { type: "days_after_last", days: 90 },
+    notes: [
+      "The statute counts 90 days after all your contribution is done; the recorded lien states the dates of your first and last contribution and who you contracted with (§ 35-27-13).",
+    ],
+  },
+  SC: {
+    name: "South Carolina",
+    citation: "S.C. Code § 29-5-90",
+    act: "serve the owner and file a statement of account with the register of deeds or clerk of court",
+    commercial: { type: "days_after_last", days: 90 },
+    notes: [
+      "Both steps are due within the 90 days: the sworn statement served on the owner (or the person in possession) and filed in the county (§ 29-5-90). Suit to enforce, with a notice of pendency, is due within six months after your last day of work (§ 29-5-120(A)).",
+    ],
+  },
+  SD: {
+    name: "South Dakota",
+    citation: "S.D. Codified Laws § 44-9-15",
+    act: "file a statement of the claim with the register of deeds",
+    commercial: { type: "days_after_last", days: 120 },
+    notes: [
+      "The lien ceases 120 days after your last work or last item furnished unless the statement is filed in the county where the property is (§ 44-9-15).",
+    ],
+  },
+  KY: {
+    name: "Kentucky",
+    citation: "Ky. Rev. Stat. § 376.080(1)",
+    act: "file a statement of the amount due with the county clerk",
+    commercial: { type: "months_after_last", months: 6 },
+    notes: [
+      "A sub or supplier without a contract with the owner first has to notify the owner in writing of the intention to hold the property liable, and the amount: within 120 days after the last item of labor or material on a claim over $1,000, or 75 days on a smaller one (KRS 376.010(4)). On an owner-occupied single or double family dwelling the notice is due within 75 days, and the lien does not reach what the owner paid before receiving it (KRS 376.010(5)).",
+      "A copy of the filed statement has to be sent to the owner by regular mail within 7 days of filing, or the lien is dissolved (KRS 376.080(1)).",
+    ],
+  },
+  DC: {
+    name: "District of Columbia",
+    citation: "D.C. Code §§ 40-301.02(a)(1), 40-303.01",
+    act: "record a notice of intent in the land records",
+    commercial: {
+      type: "completion",
+      completionDays: 90,
+      completionWhat: "the earlier of completion or termination of the project",
+    },
+    notes: [
+      "A subcontractor, supplier or laborer hired by the contractor with the owner has the contractor's rights and obligations (§ 40-303.01). The notice of intent may be recorded during construction or within 90 days after the earlier of completion or termination of the project; a copy goes to the owner by certified mail within 5 business days of recording (§ 40-301.02(a)).",
+      "A subcontractor also serves the notice on the owner (§ 40-303.03); until it does, the owner may keep paying the contractor and the lien shrinks by those payments, so serve it early.",
+    ],
+  },
   WA: {
     name: "Washington",
     citation: "Wash. Rev. Code § 60.04.091",
@@ -274,6 +415,57 @@ export const LIEN_DEADLINE_RULES: Record<LienDeadlineState, StateRule> = {
     commercial: { type: "days_after_last", days: 90 },
     notes: [
       "The recorded claim must be served on the owner within 14 days after recording, and suit brought within 8 calendar months after recording (§§ 60.04.091, 60.04.141).",
+    ],
+  },
+  AL: {
+    name: "Alabama",
+    citation: "Ala. Code § 35-11-215",
+    act: "file a verified statement with the judge of probate",
+    commercial: { type: "months_after_last", months: 4 },
+    notes: [
+      "This is the clock for subcontractors and suppliers: four months after your last work or material (§ 35-11-215); an original contractor has six months, a journeyman or day laborer 30 days. Before filing, give the owner written notice of the lien claimed, the amount, for what and from whom it is owed (§ 35-11-218). The action to enforce is due within six months after the whole debt matures (§ 35-11-221).",
+    ],
+  },
+  AK: {
+    name: "Alaska",
+    citation: "Alaska Stat. § 34.35.068",
+    act: "record a claim of lien",
+    commercial: { type: "days_after_last", days: 120 },
+    notes: [
+      "This is the clock when the owner has recorded no notice of completion: 120 days after you complete your contract or stop furnishing (§ 34.35.068(a)). If the owner records one, a claimant who gave no notice of right to lien, or who was told in advance the date it would be recorded, has only 15 days after the recording (§ 34.35.068(b)(1)). Ask the owner whether one was recorded.",
+    ],
+  },
+  ME: {
+    name: "Maine",
+    citation: "Me. Rev. Stat. tit. 10, § 3255(1)",
+    act: "file an action to enforce the lien in the Superior Court or District Court",
+    commercial: { type: "days_after_last", days: 120 },
+    notes: [
+      "Maine preserves the lien by suing: the action is filed in the county where the property is within 120 days after your last labor, materials or services (§ 3255(1)). Without a contract with the owner, the complaint may not be served on the owner until 30 days after it is filed. A buyer for value takes free of the lien unless a notice was recorded first (§ 3255(2)).",
+    ],
+  },
+  RI: {
+    name: "Rhode Island",
+    citation: "R.I. Gen. Laws § 34-28-4(a)",
+    act: "mail the notice of intention to the owner and file a copy in the land evidence records",
+    commercial: { type: "days_after_last", days: 200 },
+    notes: [
+      "Both are due within 200 days after the work: the notice mailed by registered or certified mail, return receipt requested, to the owner of record, and a copy filed in the land evidence records of the city or town (§ 34-28-4(a)). The lien reaches only the work and materials of the 200 days before the filing, so on a long job file earlier than this date to keep the early work covered.",
+    ],
+  },
+  WY: {
+    name: "Wyoming",
+    citation: "Wyo. Stat. § 29-2-106(a)",
+    act: "file a lien statement",
+    commercial: {
+      type: "earlier_of_completion",
+      days: 120,
+      monthEnd: false,
+      completionDays: 120,
+      completionWhat: "substantial completion of the project",
+    },
+    notes: [
+      "This is the clock for everyone but the contractor with the owner (150 days): 120 days after the earlier of your last day of work and substantial completion of the project (W.S. 29-2-106(a)). If the owner recorded a notice of substantial completion, its recording date is presumed to be substantial completion: enter it as the completion date. Send the record owner a notice of intention, with the amount and who owes it, at least 20 days before filing (W.S. 29-2-107).",
     ],
   },
 };
@@ -304,19 +496,24 @@ export function lienDateFields(state: string | null | undefined): {
 } {
   const s = state?.trim().toUpperCase();
   if (!isLienDeadlineState(s)) return { completion: false, noticeOfCompletion: false };
-  const t = LIEN_DEADLINE_RULES[s].commercial.type;
+  const rule = LIEN_DEADLINE_RULES[s].commercial;
+  const t = rule.type;
   return {
     completion: t === "completion" || t === "earlier_of_completion",
-    noticeOfCompletion: t === "completion",
+    noticeOfCompletion: t === "completion" && rule.nocDays !== undefined,
   };
 }
 
-const weekday = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
-
-/** The date itself, or the Friday before when it falls on a weekend. */
+/** The date itself, or the last business day before it when it falls on a weekend or a federal holiday. */
 export function businessDayOnOrBefore(iso: string): string {
-  const d = weekday(iso);
-  return d === 6 ? addDays(iso, -1) : d === 0 ? addDays(iso, -2) : iso;
+  return actByOnOrBefore(iso).on;
+}
+
+/** "; the statute's date, X, is a weekend, so PayApps shows the business day before" or "". */
+export function actByNote(statutoryOn: string | null, dueOn: string | null): string {
+  if (!statutoryOn || statutoryOn === dueOn) return "";
+  const why = actByReason(statutoryOn) ?? "not a business day";
+  return `; the statute's date, ${statutoryOn}, is ${why}, so PayApps shows the business day before`;
 }
 
 /** What PayApps knows about the job's billing, for the last-furnished floor. */
@@ -359,6 +556,11 @@ export interface LienDeadlineInput {
   publicOwner?: PublicOwner | null;
   /** Federal job: who the company contracted with (null: not said, the notice is shown). */
   millerTier?: MillerTier | null;
+  /**
+   * Federal job: the 90-day notices recorded as sent (src/shared/miller-log.ts). One delivered on
+   * time by a method § 3133(b)(2) names moves the date shown on to the suit's.
+   */
+  millerNotices?: readonly MillerNoticeRecord[];
 }
 
 export interface LienDeadline {
@@ -371,9 +573,9 @@ export interface LienDeadline {
   stateName: string;
   citation: string;
   act: string;
-  /** The statute's date, before the weekend move. */
+  /** The statute's date, before the weekend and holiday move. */
   statutoryOn: string;
-  /** The date to act by: statutoryOn, or the Friday before it on a weekend. */
+  /** The date to act by: statutoryOn, or the business day before it on a weekend or federal holiday. */
   dueOn: string;
   /** How the date is counted, in words. */
   rule: string;
@@ -414,7 +616,14 @@ function millerDeadline(input: LienDeadlineInput): LienDeadlineResult {
   const from = input.lastFurnishedOn
     ? "your last furnishing of labor or materials"
     : "your last day of work";
-  const notice = dates.noticeOn !== null && dates.noticeDueOn !== null;
+  const givenOn = millerNoticeGivenOn(input.millerNotices ?? [], dates.noticeDueOn);
+  const notice = dates.noticeOn !== null && dates.noticeDueOn !== null && givenOn === null;
+  const notes = millerNotes(tier, dates);
+  if (givenOn) {
+    notes.unshift(
+      `The 90-day notice is recorded as delivered to the prime on ${givenOn}, within the 90 days. Keep the return receipt or the delivery record with the job: it is the proof the statute asks for (§ 3133(b)(2)(A)).`,
+    );
+  }
   return {
     kind: "deadline",
     deadline: {
@@ -434,7 +643,7 @@ function millerDeadline(input: LienDeadlineInput): LienDeadlineResult {
       usedLastFurnishingAsCompletion: false,
       residentialRule: false,
       bondSuitDueOn: dates.suitDueOn,
-      notes: millerNotes(tier, dates),
+      notes,
     },
   };
 }
@@ -489,12 +698,12 @@ export function lienDeadline(raw: LienDeadlineInput): LienDeadlineResult {
       usedLast = !completed;
       const byCompletion = addDays(completed ?? fromOn, rule.completionDays);
       const noc = input.noticeOfCompletionOn ?? null;
-      const byNoc = noc ? addDays(noc, rule.nocDays) : null;
+      const byNoc = noc && rule.nocDays !== undefined ? addDays(noc, rule.nocDays) : null;
       const what = rule.completionWhat ?? "completion of the work of improvement";
       const completionWords = `${plural(rule.completionDays, "day")} after ${what}${completed ? "" : ` (counted from ${from}, which cannot be later than completion)`}`;
       if (byNoc && byNoc < byCompletion) {
         statutoryOn = byNoc;
-        words = `${plural(rule.nocDays, "day")} after the owner recorded a notice of completion (earlier than ${completionWords})`;
+        words = `${plural(rule.nocDays ?? 0, "day")} after the owner recorded a notice of completion (earlier than ${completionWords})`;
       } else {
         statutoryOn = byCompletion;
         words = completionWords;
@@ -530,9 +739,9 @@ export function lienDeadline(raw: LienDeadlineInput): LienDeadlineResult {
       `If ${rule.completionWhat} came before your last day of work, enter its date: the ${plural(rule.completionDays, "day")} then count from it and the date is earlier.`,
     );
   }
-  if (rule.type === "completion" && !input.noticeOfCompletionOn) {
+  if (rule.type === "completion" && rule.nocDays !== undefined && !input.noticeOfCompletionOn) {
     notes.unshift(
-      `If the owner records a notice of completion${state === "CA" ? " (or cessation)" : ""}, the time is shorter: ${plural((rule as { nocDays: number }).nocDays, "day")} after it is recorded. Check with the county recorder and enter its date here.`,
+      `If the owner records a notice of completion${state === "CA" ? " (or cessation)" : ""}, the time is shorter: ${plural(rule.nocDays, "day")} after it is recorded. Check with the county recorder and enter its date here.`,
     );
   }
   if (info.residential && !residentialRule) {
@@ -646,19 +855,21 @@ export function stateBondText(
       ? " (needed if you contracted with a subcontractor rather than the prime)"
       : "";
   const weekend = (x: { dueOn: string | null; statutoryOn: string | null }) =>
-    x.statutoryOn && x.statutoryOn !== x.dueOn
-      ? `; the statute's date, ${x.statutoryOn}, is a weekend, so PayApps shows the Friday before`
-      : "";
+    actByNote(x.statutoryOn, x.dueOn);
   const name = bond.rule.name;
+  const remedy = bond.rule.remedy ?? "payment bond claim";
+  const security =
+    bond.rule.security ??
+    "There is no lien on public work, so the bond is the security: send it by a method with proof of delivery (certified mail, return receipt) and ask a construction attorney if payment is not certain.";
   if (passed) {
     const after =
       next && left(next) <= 366
         ? ` The next step still open: ${next.act.charAt(0).toLowerCase()}${next.act.slice(1)} by ${next.dueOn} (${next.rule}, ${next.citation}).`
         : "";
-    return `${name} payment bond step passed on ${passed.dueOn}: ${passed.act}${who(passed)} (${passed.rule}, ${passed.citation}), and ${what}.${after} Ask a construction attorney what is left on the bond.`;
+    return `${name} ${bond.rule.remedy ?? "payment bond"} step passed on ${passed.dueOn}: ${passed.act}${who(passed)} (${passed.rule}, ${passed.citation}), and ${what}.${after} Ask a construction attorney what is left on the ${bond.rule.remedy ? "lien" : "bond"}.`;
   }
   if (!next || left(next) > LIEN_REMIND_DAYS) return null;
   const n = left(next);
   const when = n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
-  return `${name} payment bond claim ${when}: ${next.act}${who(next)} by ${next.dueOn} (${next.rule}, ${next.citation}${weekend(next)}), and ${what}. There is no lien on public work, so the bond is the security: send it by a method with proof of delivery (certified mail, return receipt) and ask a construction attorney if payment is not certain.`;
+  return `${name} ${remedy} ${when}: ${next.act}${who(next)} by ${next.dueOn} (${next.rule}, ${next.citation}${weekend(next)}), and ${what}. ${security}`;
 }

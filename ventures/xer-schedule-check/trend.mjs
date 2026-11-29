@@ -145,7 +145,8 @@ export function trend(updates, opts = {}) {
       finish: formatDate(p?.finish ?? null),
       storedFinish: formatDate(p?.storedFinish ?? null),
       passed: rep.passed,
-      points: rep.checks.map((c) => ({ id: c.id, name: c.name, value: c.value, unit: c.unit, pass: c.pass, count: c.count, total: c.total })),
+      measured: rep.measured,
+      points: rep.checks.map((c) => ({ id: c.id, name: c.name, value: c.value, unit: c.unit, pass: c.pass, na: c.na, count: c.count, total: c.total })),
       open: open.length,
       critical, negative, nearCritical: near,
       drivingPath: path.length,
@@ -205,7 +206,7 @@ export function trend(updates, opts = {}) {
     baseline: firstRow.label,
     updates: rows,
     summary: {
-      passedFirst: firstRow.passed, passedLast: lastRow.passed,
+      passedFirst: firstRow.passed, passedLast: lastRow.passed, measuredFirst: firstRow.measured, measuredLast: lastRow.measured,
       finishFirst: firstRow.finish, finishLast: lastRow.finish,
       finishMoved: rows.slice(1).every((x) => x.finishMoved !== null) ? round1(rows.slice(1).reduce((s, x) => s + x.finishMoved, 0)) : null,
       bei: lastRow.baselineExecution.bei,
@@ -233,13 +234,13 @@ export function trendText(rep, { limit = 10 } = {}) {
   const U = rep.updates, s = rep.summary;
   L.push(`${rep.project}: schedule health over ${U.length} updates (${U[0].dataDate.slice(0, 10)} to ${U[U.length - 1].dataDate.slice(0, 10)}); baseline for BEI: ${rep.baseline}`);
   for (const w of rep.warnings) L.push(`WARNING: ${w}`);
-  L.push(`DCMA points passed ${s.passedFirst}/14 -> ${s.passedLast}/14; finish ${s.finishFirst.slice(0, 10)} -> ${s.finishLast.slice(0, 10)} (${sgn(s.finishMoved)} working days); BEI against the first update ${s.bei ?? "n/a"}`);
+  L.push(`DCMA points passed ${s.passedFirst}/${s.measuredFirst ?? 14} -> ${s.passedLast}/${s.measuredLast ?? 14} measured; finish ${s.finishFirst.slice(0, 10)} -> ${s.finishLast.slice(0, 10)} (${sgn(s.finishMoved)} working days); BEI against the first update ${s.bei ?? "n/a"}`);
   L.push(`Critical (float <= 0) ${s.criticalFirst} -> ${s.criticalLast}; ${s.eroding} activities losing float toward zero, ${s.goneNegative} already negative`);
   L.push("");
   L.push("Update                    Data date   Passed  Finish      Moved  Open  Crit  Neg  Near  Path kept  BEI    Missed");
-  for (const u of U) L.push(`${u.label.slice(0, 25).padEnd(25)} ${u.dataDate.slice(0, 10)}  ${String(u.passed).padStart(4)}/14 ${u.finish.slice(0, 10)}  ${sgn(u.finishMoved).padStart(5)}  ${String(u.open).padStart(4)}  ${String(u.critical).padStart(4)}  ${String(u.negative).padStart(3)}  ${String(u.nearCritical).padStart(4)}  ${pctS(u.pathKept).padStart(9)}  ${String(u.baselineExecution.bei ?? "-").padEnd(5)}  ${u.baselineExecution.missed}`);
+  for (const u of U) L.push(`${u.label.slice(0, 25).padEnd(25)} ${u.dataDate.slice(0, 10)}  ${String(u.passed).padStart(4)}/${String(u.measured ?? 14).padEnd(2)} ${u.finish.slice(0, 10)}  ${sgn(u.finishMoved).padStart(5)}  ${String(u.open).padStart(4)}  ${String(u.critical).padStart(4)}  ${String(u.negative).padStart(3)}  ${String(u.nearCritical).padStart(4)}  ${pctS(u.pathKept).padStart(9)}  ${String(u.baselineExecution.bei ?? "-").padEnd(5)}  ${u.baselineExecution.missed}`);
   L.push("", "DCMA point by update (P pass, F fail):");
-  for (let i = 0; i < 14; i++) L.push(`  ${String(U[0].points[i].id).padStart(2)} ${U[0].points[i].name.padEnd(36).slice(0, 36)} ${U.map((u) => (u.points[i].pass ? "P" : "F")).join(" ")}`);
+  for (let i = 0; i < 14; i++) L.push(`  ${String(U[0].points[i].id).padStart(2)} ${U[0].points[i].name.padEnd(36).slice(0, 36)} ${U.map((u) => (u.points[i].na ? "-" : u.points[i].pass ? "P" : "F")).join(" ")}`);
   for (const u of U) {
     if (!u.newlyFailing.length) continue;
     L.push("", `${u.label}: newly failing`);
@@ -264,7 +265,7 @@ export function trendCsv(rep) {
   for (const u of rep.updates) {
     const b = u.baselineExecution;
     const r = [u.label, u.dataDate, u.finish, u.finishMoved, u.passed, u.open, u.critical, u.negative, u.nearCritical, u.drivingPath, u.pathKept, b.bei, b.due, b.missed, b.added];
-    for (const p of u.points) r.push(p.value, p.pass ? "pass" : "fail");
+    for (const p of u.points) r.push(p.value, p.na ? "n/a" : p.pass ? "pass" : "fail");
     rows.push(r);
   }
   return rows.map((r) => r.map(q).join(",")).join("\n") + "\n";

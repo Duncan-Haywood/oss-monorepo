@@ -57,7 +57,7 @@ At published prices the software runs about $2,200 to $5,400 a year, a small sli
 
 ## Which level, right now
 
-As checked on 24 November 2026, Phase 2 of the CMMC rollout, which would have required C3PAO certification from 10 November 2026, has been suspended since 13 July 2026, so new solicitations should ask only for Level 1 (Self) or Level 2 (Self) for now ([Level 1 vs Level 2](https://marisstella.app/machine-shop-guides/cmmc-level-1-vs-level-2.html) has the sources). Certification still belongs in a budget for a shop whose primes ask for it, or that wants to be ready when the suspension ends.
+As checked on 24 November 2026, Phase 2 of the CMMC rollout, which would have required C3PAO certification from 10 November 2026, has been suspended since 13 July 2026, so new solicitations should ask only for Level 1 (Self) or Level 2 (Self) for now ([Level 1 vs Level 2](https://marisstella.app/cmmc/cmmc-level-1-vs-level-2) has the sources). Certification still belongs in a budget for a shop whose primes ask for it, or that wants to be ready when the suspension ends.
 
 The cheapest assessment is a small one. Keeping CUI on fewer machines (the [scoping worksheet](https://marisstella.app/machine-shop-guides/cmmc-scoping-worksheet.html) sorts assets into the rule's categories) and arriving with a drafted [system security plan](https://marisstella.app/machine-shop-guides/nist-800-171-ssp-template.html) cuts the paid hours in DoD's own model. Our [CMMC workspace](https://marisstella.app/cmmc/) keeps the SSP, POA&M, evidence and affirmations in one place between assessments; Level 1 is free, and Level 2 plans are not on sale yet. It certifies no one: only an authorized C3PAO can.
 

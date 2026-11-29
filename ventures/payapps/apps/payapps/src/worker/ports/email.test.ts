@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { usesFakeEmail } from "../context";
 import {
+  ATTACHMENT_LIMITS,
   CloudflareEmailSender,
+  checkAttachments,
   createEmailSender,
   type EmailSendBinding,
   LogEmailSender,
@@ -94,5 +96,53 @@ describe("createEmailSender", () => {
     expect(usesFakeEmail({ APP_ENV: "development", FAKE_EXTERNALS: "true" })).toBe(true);
     expect(usesFakeEmail({ APP_ENV: "test" })).toBe(true);
     expect(usesFakeEmail({ APP_ENV: "development" })).toBe(false);
+  });
+});
+
+describe("email attachments", () => {
+  const pdf = (n: number) => new Uint8Array(n).fill(37);
+
+  it("passes a PDF with a plain file name and refuses other types or too much", async () => {
+    const { binding, calls } = fakeBinding();
+    const sender = new CloudflareEmailSender(binding, "no-reply@example.org");
+    await sender.send({
+      to: ["a@example.org"],
+      subject: "x",
+      text: "x",
+      attachments: [{ filename: '../t&m "1"\r\n.PDF', type: "application/pdf", content: pdf(10) }],
+    });
+    expect(calls[0]?.attachments).toEqual([
+      {
+        disposition: "attachment",
+        filename: "t-m-1.pdf",
+        type: "application/pdf",
+        content: pdf(10),
+      },
+    ]);
+    expect(
+      checkAttachments([{ filename: "", type: "application/pdf", content: pdf(1) }])[0]?.filename,
+    ).toBe("document.pdf");
+
+    const bad = [
+      [{ filename: "a.html", type: "text/html" as "application/pdf", content: pdf(1) }],
+      [
+        {
+          filename: "a.pdf",
+          type: "application/pdf" as const,
+          content: pdf(ATTACHMENT_LIMITS.totalBytes + 1),
+        },
+      ],
+      Array.from({ length: ATTACHMENT_LIMITS.count + 1 }, () => ({
+        filename: "a.pdf",
+        type: "application/pdf" as const,
+        content: pdf(1),
+      })),
+    ];
+    for (const attachments of bad) {
+      await expect(
+        sender.send({ to: ["a@example.org"], subject: "x", text: "x", attachments }),
+      ).rejects.toThrow(/Email send failed/);
+    }
+    expect(calls).toHaveLength(1);
   });
 });

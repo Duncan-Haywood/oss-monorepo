@@ -3,8 +3,10 @@
 // - Pay application: the application PDF, then the files named (in that order) or by default every
 //   file except the signed application the GC returned, backup first, then photos, then other files,
 //   oldest first within each.
-// - Change order: the request PDF, then every file except the signed change order, oldest first:
-//   the same files, in the same order, as the request's "Backup attached" list.
+// - Change order: the request PDF, then every file except the signed change order, oldest first,
+//   then each RFI the change order prices (by number): the RFI as a PDF with its answer, and every
+//   file kept with it, the GC's response included. The same files, in the same order, as the
+//   request's "Backup attached" list.
 // - RFI: the RFI PDF, then every file except the response that came back, oldest first: the same
 //   files, in the same order, as the RFI's "Attached" list.
 // - T&M ticket: the ticket PDF, then every file kept with it (photos of the work, material backup and
@@ -16,7 +18,7 @@
 // - Close-out binder: the close-out transmittal, then each required document's files (not the GC's
 //   receipt), documents in checklist order: the same files, in the same order, as its "Enclosed" list.
 import { type AttachmentCategory, CATEGORY_LABELS, PUNCH_FILE_KIND } from "@shared/attachments";
-import { changeOrderFileName } from "@shared/change-order-request";
+import { changeOrderFileName, rfiBackup } from "@shared/change-order-request";
 import { punchLabel } from "@shared/punch-list";
 import { rfiLabel } from "@shared/rfi";
 import { tmLabel } from "@shared/tm-tickets";
@@ -29,7 +31,7 @@ import {
   punchItemFiles,
 } from "../../db/schema";
 import { badRequest } from "../../lib/errors";
-import { applicationPdf } from "../export/application-pdf";
+import { applicationPdf, PENCIL_DRAFT_MARK } from "../export/application-pdf";
 import { changeOrderPdf } from "../export/change-order-pdf";
 import {
   closeoutTransmittalFileName,
@@ -52,7 +54,7 @@ import { loadDailyReportDocument } from "./daily-reports";
 import { loadApplicationDocument, loadChangeOrderRequest } from "./documents";
 import { loadPunchListDocument } from "./punch-list";
 import { rfiFileKind, rfiFileRows, sentWithRfi } from "./rfi-files";
-import { loadRfiDocument } from "./rfis";
+import { loadRfiDocument, rfisForChangeOrder } from "./rfis";
 import { tmTicketFileKind, tmTicketFileRows } from "./tm-ticket-files";
 import { loadTmTicketDocument } from "./tm-tickets";
 
@@ -82,8 +84,10 @@ export async function buildPayAppPacket(
   projectId: string,
   payAppId: string,
   ids: string[] | null,
+  opts: { pencil?: boolean } = {},
 ): Promise<PacketResult & { fileName: string }> {
   const data = await loadApplicationDocument(ctx, orgId, projectId, payAppId);
+  const pencil = opts.pencil === true && data.payApp.status === "draft";
   const rows = await ctx.db
     .select()
     .from(payAppAttachments)
@@ -135,7 +139,7 @@ export async function buildPayAppPacket(
   const { project, payApp } = data;
   const label = `Application #${payApp.number}`;
   const result = await assemblePacket({
-    lead: applicationPdf(data),
+    lead: applicationPdf(data, { pencil }),
     files: packetFiles,
     label,
     title: `${project.name} - ${label} with backup`,
@@ -146,10 +150,13 @@ export async function buildPayAppPacket(
       `From: ${data.contractor.name}   To: ${project.gcName}`,
       `Period: ${usDate(payApp.periodFrom)} to ${usDate(payApp.periodTo)}   Application date: ${usDate(payApp.applicationDate)}`,
       ...(project.sample ? ["SAMPLE DATA - NOT A REAL APPLICATION"] : []),
-      ...(payApp.status === "draft" ? ["DRAFT - NOT SUBMITTED"] : []),
+      ...(payApp.status === "draft" ? [pencil ? PENCIL_DRAFT_MARK : "DRAFT - NOT SUBMITTED"] : []),
     ],
   });
-  return { ...result, fileName: exportFileName(data, "pdf", "-with-backup") };
+  return {
+    ...result,
+    fileName: exportFileName(data, "pdf", pencil ? "-pencil-with-backup" : "-with-backup"),
+  };
 }
 
 const CHANGE_ORDER_KIND: Record<AttachmentCategory, string> = {
@@ -180,22 +187,55 @@ export async function buildChangeOrderPacket(
     .orderBy(asc(changeOrderAttachments.createdAt), asc(changeOrderAttachments.id))
     .all();
   const chosen = rows.filter((r) => r.category !== "signed");
-  const files = chosen.length ? bucket(ctx) : null;
+  const linked = await rfisForChangeOrder(ctx, orgId, projectId, changeOrderId);
+  const files = chosen.length || linked.some((r) => r.fileRows.length) ? bucket(ctx) : null;
+  const stored = (r: { r2Key: string }) => async () => {
+    const object = await files?.get(r.r2Key);
+    return object ? new Uint8Array(await object.arrayBuffer()) : null;
+  };
+  const rfiEntries: PacketFile[] = [];
+  for (const rfi of linked) {
+    // Names and kinds from the request's own backup list, so the index and the list agree.
+    const [self, ...listed] = rfiBackup({
+      number: rfi.number,
+      subject: rfi.subject,
+      files: rfi.fileRows,
+    });
+    const rfiBytes = rfiPdf(await loadRfiDocument(ctx, orgId, projectId, rfi.id));
+    rfiEntries.push({
+      id: `rfi-${rfi.id}`,
+      name: self?.fileName ?? rfi.subject,
+      kind: self?.kind ?? "RFI",
+      contentType: "application/pdf",
+      sizeBytes: rfiBytes.length,
+      load: async () => rfiBytes,
+    });
+    rfi.fileRows.forEach((r, i) => {
+      rfiEntries.push({
+        id: r.id,
+        name: r.fileName,
+        kind: listed[i]?.kind ?? "RFI file",
+        contentType: r.contentType,
+        sizeBytes: r.sizeBytes,
+        load: stored(r),
+      });
+    });
+  }
   const { project, changeOrder } = data;
   const label = `Change order ${changeOrder.number}`;
   const result = await assemblePacket({
     lead: changeOrderPdf(data),
-    files: chosen.map((r) => ({
-      id: r.id,
-      name: r.fileName,
-      kind: CHANGE_ORDER_KIND[r.category],
-      contentType: r.contentType,
-      sizeBytes: r.sizeBytes,
-      load: async () => {
-        const object = await files?.get(r.r2Key);
-        return object ? new Uint8Array(await object.arrayBuffer()) : null;
-      },
-    })),
+    files: [
+      ...chosen.map((r) => ({
+        id: r.id,
+        name: r.fileName,
+        kind: CHANGE_ORDER_KIND[r.category],
+        contentType: r.contentType,
+        sizeBytes: r.sizeBytes,
+        load: stored(r),
+      })),
+      ...rfiEntries,
+    ],
     label,
     title: `${project.name} - ${label} with backup`,
     leadName: "the change order",

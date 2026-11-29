@@ -30,6 +30,7 @@ export type IdPrefix =
   | "jcc"
   | "rfi"
   | "pch"
+  | "swc"
   | "sca"
   | "hol"
   | "clo"
@@ -41,6 +42,7 @@ export type IdPrefix =
   | "dly"
   | "tmt"
   | "tmr"
+  | "tsr"
   | "crw"
   | "tme";
 

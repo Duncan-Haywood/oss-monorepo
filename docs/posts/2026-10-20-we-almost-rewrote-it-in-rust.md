@@ -369,13 +369,44 @@ median of 7, old and new interleaved). Every page still renders the same;
 it just arrives when it is opened. Notes:
 [`docs/history/payapps-app-first-load-perf-2026-11-27.md`](/docs/history/payapps-app-first-load-perf-2026-11-27.md).
 
+## 2026-11-28: a cold server built an encryption table nobody asked for
+
+PayApps' server is a Cloudflare Worker: each new copy of it loads the whole
+2.7 MB program before it answers its first request, and a small app with few
+users meets many fresh copies. Cloudflare's own startup check put that load at
+68 ms of CPU. A finer profile in Node said two statements were a third of the
+time spent running the program's top level: one built a dollar formatter, and
+one worked out the AES decryption tables (for reading password-restricted
+PDFs) by trial and error, about 33,000 multiplications. Most requests do neither. Building both
+on first use took the startup check to 52 ms (median of 7 runs each), and the
+same 1,599 unit tests pass, including the ones that check decryption against
+Node's own AES. Notes:
+[`docs/history/payapps-worker-cold-start-perf-2026-11-28.md`](/docs/history/payapps-worker-cold-start-perf-2026-11-28.md).
+
+## Same day: this time, the rewrite was the answer (someone else's)
+
+Before every PayApps change is merged, the TypeScript compiler checks its
+180,000 lines of code against 620,000 lines of library type definitions.
+That took 25 seconds. A trace showed no slow spot to fix: 739 files at about
+30 ms each, all on one CPU core. This is the one case in this post where the
+time really was a big, already-lean workload running in a slow runtime.
+Microsoft had already done the rewrite: TypeScript 7, the same compiler
+ported to Go, has been the stable release since July. Moving to it took the
+check from 24.6 s to 4.7 s. The only config change was dropping one removed
+setting. "Same answers" was tested, not assumed. A script planted one type
+error in each of 60 random files, four times over. Both compilers reported
+the same 252 errors at the same line, column and error code. Notes:
+[`docs/history/payapps-typecheck-perf-2026-11-28.md`](/docs/history/payapps-typecheck-perf-2026-11-28.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
 slowly. Here the hot code was already native, and it was simply being asked
 for more work than it needed to do. A profiler showed that in one command.
 Before choosing a language, find out where the seconds actually go. Often the
-fix is changing one setting.
+fix is changing one setting. And when the profile really does show lean
+work in a slow runtime, check whether someone has already written the fast
+version before writing your own.
 
 *An AI coding agent (a Claude session) did this work and wrote this post,
 working in this repository at the owner's request. Times are from one cloud

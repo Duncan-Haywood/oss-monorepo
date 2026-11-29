@@ -16,6 +16,25 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Vendor and supplier code columns in the rate-card spreadsheet (2026-11-29, `rate-card-vendor-columns`):
+  the finishing import reads a "Vendor" (or "Supplier", "Supplier name", "Outside vendor name") column
+  as the outside service's vendor and a "Supplier code" ("Approval code", "Special process supplier
+  code", "Vendor #") column as the customer's approval code, so both reach the first article's Form 2
+  without retyping. Before, a "Vendor" header was read as the yes/no outside-service flag and a column of
+  vendor names failed every row; a yes/no cell in it is still read that way. A row with a vendor and no
+  outside-service mark is saved as an outside service (said in the preview); a row the sheet marks
+  in-house drops its vendor and code, as the editor does; the server re-plans the rows with the same
+  rules. A "CAGE code" column is left out with the reason (it names the vendor, not the customer's
+  approval). The CSV export, blank template and workbook carry both columns, the workbook as text so
+  a code like "0042" keeps its zero. `src/shared/rate-card-import.ts`, tests beside it and in
+  `test/worker/rate-card-import.test.ts`.
+
+- Minimum charge guide (2026-11-28, `minimum-order-charge-guide`): https://marisstella.app/jobshop/machine-shop-minimum-charge,
+  a made-up spacer anodized and bare at 1 to 100 parts, which of the three minimums (material minimum,
+  vendor lot charge, line minimum) sets each price and where each lets go, and a line minimum worked out
+  from per-order office time ($225.23 floor → the CNC guide's $250). Checked to the cent against the engine
+  by `test/unit/site-minimum-charge-example.test.ts`. The app's minimum is per line; an order-level
+  minimum would be new work if shops ask.
 - Rush job pricing guide (2026-11-28, `rush-job-expedite-pricing`): https://marisstella.app/jobshop/how-to-price-a-rush-job,
   the CNC guide's bracket quoted normal and rush (overtime rate as a second machine, the bumped job as a
   setup-only operation, an expedited finishing op, same-day delivery as an extra), checked to the cent by
@@ -32,6 +51,12 @@ checks the pair. No customers yet.
   2026-11-28.2). `GET /api/admin/metrics` gains `sources` rows: sign-ups, verified, with a shop, sent a quote,
   paying, per page. Port of payapps PR #19695 and seller-books PR #19949. Next, once rows exist: put effort
   behind the pages whose shops send quotes, not the ones that bring sign-ups only.
+- Module landing pages, part 2 (2026-11-28, `jobshop-module-pages-part-2`): two more built modules get a
+  page on https://marisstella.app/jobshop/: `/drawing-tolerance-check` (Tolerance check, parts 1 and 2:
+  the band, the zone, ISO 2768 and ISO 286 read, never a price change) and `/machine-shop-rate-spreadsheet`
+  (rate-card import, cut chart, removal rates and drill feeds from a sheet, the whole card as one
+  workbook), 15 in all, in the sitemap, llms.txt and how-it-works; `test/unit/modules.test.ts` holds each
+  to its Done entries here.
 - Module landing pages (2026-11-28, `jobshop-site-module-pages`): https://marisstella.app/jobshop/ has a page
   per built module (CNC quoting, sheet metal from the DXF, STEP files, repeat parts and routings, material
   prices, online acceptance, follow-up, win/loss, job travelers, shop load and lead time), each saying what
@@ -77,6 +102,18 @@ checks the pair. No customers yet.
   and dropped them). Only a rising, stand-alone run counts: m/d/yyyy dates, m/d/yy with a 2020-2040
   year ("1/15/26", and so "10/20/30" too: left blank for the estimator), a run right after "due", "by",
   "on" or "ship", inch fractions ("1/2", "3/16") and part numbers ("12345/500-A") add nothing.
+- Rule reader, list lines (2026-11-28, `rule-reader-list-lines`): six RFQ layouts a buyer commonly
+  sends were run through the rule reader, and four came out wrong. Fixed: a numbered or bulleted list
+  with one part per line ("1) 4410-0021 Rev C - Mounting bracket, Qty 50 / 100 / 250") read no part
+  at all and now reads number, revision, quantities and the description as written, with a
+  "Finish:" or "Need by" line back at the margin applied to every item (an indented line stays with
+  its item); "- PN 30311 rev B, qty 12" (no colon after the label) read nothing; a purchasing export's
+  bare "Item" column and its "Req Date" header were not recognised ("Item" counts as the part only
+  when no column names it); and "50 pcs of A-1001 and 100 pcs of A-1002" lost the second part and
+  priced the first at both counts, now one part each with its own count. A count ("- 1000 pcs per
+  year"), a date or a note ("1) M6x1.0 tapped holes, qty 4") in a list is not taken for a part;
+  unlabelled material in a list line is left for the estimator, as before. `RULES_NOTE` names the
+  list lines. Tests: `src/shared/rule-reader.test.ts` (+6).
 - Offline demo (`pnpm demo`), unit + worker tests incl. cross-tenant isolation.
 - AI cost guards (2026-11-25): per-shop monthly LLM spend cap and global daily kill switch
   (`BudgetedLlm` + `services/guards/llm-budget`, copied from grants), 30/min per-user limit on AI
@@ -678,6 +715,11 @@ checks the pair. No customers yet.
   setup-only operation, which now prices at the labor markup); parts per bar from bar length, part
   length, parting kerf and remnant instead of typed by hand; a shop-wide default fallout (done
   2026-11-27, below).
+  Re-audited 2026-11-28 (`portfolio/quality/audits/2026-11-28-jobshop-quote-reaudit.json` in the
+  public repository): the fixes above hold. Still open: clearing an operation's "Setup min" box sends 0
+  (`num("")` in `src/client/routes/quote-detail.tsx`) and prices no setup with no issue; make setup
+  nullable like the cycle time (blank blocks, a typed 0 is a second operation on a machine already set
+  up).
 - Customer links: accept or decline online (2026-11-26, claim `quote-acceptance-link`). The quote
   email has a box (on by default) that adds "Accept or decline this quote online: <link>" under the
   footer, a clickable link in the HTML; "Copy a customer link" on the quote page makes one to send
@@ -718,6 +760,28 @@ checks the pair. No customers yet.
   before), viewers may print. Logic in `src/shared/traveler.ts`, PDF in
   `services/quotes/traveler-pdf.ts`. Next, if shops ask: a saved job (work order) with its own
   number and status, and a barcode per operation for shop-floor time tracking.
+- Packing slip and certificate of conformance (2026-11-28, every plan, shipment-packing-slip-coc): a
+  won quote's "Packing slip and certificate of conformance" card prints what goes in the box
+  (`GET /quotes/:id/shipment.pdf?ship=YYYY-MM-DD&qty.<lineId>=N&lot.<lineId>=H123&signer=...&to=...&coc=0`).
+  The packing slip: the shop's name, address and contact, customer, PO, quote and ship date, the
+  ship-to (typed, up to 5 lines, else the customer and "Attn:" contact), per part the quantity ordered
+  and shipped with "Partial shipment" when fewer, the piece count, and packed-by, received-by and
+  boxes lines. The certificate (next page, `coc=0` leaves it out): per part the revision ("not given"
+  when the quote has none), quantity shipped, material (or "Customer-supplied", or the rate card's
+  "no longer on" name), outside processing by name (finishing marked as an outside service only), and
+  the heat/lot typed (else a line to write on); then the shop's conformance statement to the PO,
+  drawings and revisions over a blank signature line, with the signer's name and title if typed. No
+  price, rate or markup on either. Quantities: the one typed (partial shipments), else the saved
+  job's PO quantity, else the break accepted online (a part not accepted is left off), else the only
+  break; a multi-break line with none is a 400 naming the part. The ship date: typed, else the job's
+  shipped day, else today in the shop's zone. Bad values (a non-day, quantity 0, a lot over 60 or a
+  signer over 80 characters, more than 5 address lines, `coc` other than 0/1, a line not on the
+  quote) are 400s, never defaults; won quotes only (409), viewers may print, scoped by org. Logic in
+  `src/shared/shipment.ts`, PDF in `services/quotes/shipment-pdf.ts`; `src/shared/shipment.test.ts`,
+  `test/worker/shipment.test.ts`. A marketing page, `/certificate-of-conformance-software`, says
+  what it does and does not do. Next, if shops ask: saved shipments (a slip number, partial shipments
+  totalled against the order, and the job marked shipped when the last part goes), the material
+  cert PDF attached behind the certificate, and a customer's own CoC wording per customer.
 - QuickBooks Online, part 1 (2026-11-26, every plan; docs/QUICKBOOKS.md): an admin connects the
   shop's QuickBooks Online company on the rate card page (Intuit OAuth through `packages/qbo-sync`,
   single-use state bound to the admin, tokens sealed per shop, disconnect revokes), and an estimator
@@ -817,6 +881,313 @@ checks the pair. No customers yet.
   invented prices"). `src/shared/tolerance.ts`; unit tests, `test/e2e/18-tolerance-check.spec.ts`,
   and `test/unit/site-tolerance-example.test.ts` holding the site's /machining-tolerances guide to
   the reader.
+- Tolerance check, part 2 (2026-11-28): the same note on the quote line, under "Operations" where
+  the cycle times are set ("Part tolerance: ..."), from the RFQ part the line was made from (the RFQ
+  page's own query and cache; `src/client/components/tolerance-check.tsx`). An ISO 286 fit with its
+  nominal size written before it (Ø40 H7, 20H7, DIA 8 g6) is read at that size from ISO 286-1 table 1
+  (IT5 to IT11, up to 500 mm; `IT_GRADES_UM`), in millimetres unless marked in inches or written
+  inch-style (two or more decimals) in an inch text; over 500 mm is not read, and "ISO 286 H7" is not a
+  286 mm size. The note then names the range ("IT7 for 30-50 mm") instead of the 18-30 mm
+  assumption. Limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm, 1.250 TO 1.255;
+  same decimals, at least two, close together) are read as the zone between them. The
+  /machining-tolerances guide prints the IT table, held to the reader's by
+  `test/unit/site-tolerance-example.test.ts`; `test/e2e/18-tolerance-check.spec.ts` covers the quote line.
+- First article list, part 1 (2026-11-28, every plan, fai-form3-draft): each drawing PDF with text
+  on the RFQ page has a "First article list (CSV)" link (`GET /rfqs/:id/files/:fileId/form3.csv`):
+  a draft of the characteristic list AS9102 Form 3 holds, numbered in reading order so the numbers
+  can be the balloon numbers. It lists toleranced dimensions (±, +a/-b, limits like 1.0005/1.0000,
+  angles) with lower and upper limits, geometric tolerances (word or symbol, 0 to the tolerance),
+  threads (UN, NPT, metric; accept/reject), surface finish (Ra, RMS, as a maximum), each numbered
+  drawing note, and the MATERIAL and FINISH lines; "4X" or "2 PL" repeats a row as 4.1 ... 4.4. The
+  general tolerance block is shown in the header, never applied to a bare number, and bare numbers
+  (dates, scale, drawing numbers) are not listed. The columns are Form 3's characteristic columns
+  (Char. No., Reference Location, Characteristic Designator, Requirement, Results, Designed /
+  Qualified Tooling, Nonconformance Number, as on customers' published Form 3 templates) plus the
+  limits, unit, how to record it and the text line; location, designator and results stay blank for
+  the inspector, and the header says it is a draft to check against the drawing. Formula cells are
+  defused. Why: the shops bets #2 and #4 sell to owe AS9102 reports on aerospace and defense orders,
+  and listing and numbering characteristics is the slow step; rivals charge $25 to $500 a month for
+  it (portfolio/monetization/bets.md, bet #2 "First article"). `src/shared/fai-characteristics.ts`,
+  unit tests beside it, `test/worker/fai-form3.test.ts` (route, no-text refusal, tenancy).
+- First article balloons (2026-11-28, every plan, fai-balloons): beside the CSV, the RFQ page has a
+  "Ballooned drawing (PDF)" link (`GET /rfqs/:id/files/:fileId/ballooned.pdf`): the drawing with a
+  numbered balloon beside each characteristic of the Form 3 draft, drafted from the same stored text
+  as the CSV so a balloon's number is the CSV row's number (a "4X" feature, rows 4.1 ... 4.4, gets one
+  balloon "4" at its callout). Positions come from the PDF's own text layer: `readPdfLayout` in
+  `src/shared/pdf-text.ts` now tracks the CTM, text matrices, glyph widths (/Widths, a CID font's /W)
+  and form XObject matrices, and each characteristic's requirement is found there in reading order
+  (the k-th one with the same text takes the k-th place). A balloon sits just before the text along
+  the text's own direction (vertical dimensions too), steps back along the line when it would overlap
+  another, sits before a note's number, and reads upright on a page with /Rotate. The original file
+  is not rewritten: the balloons are an incremental update (new page revisions whose /Contents wrap
+  the original streams in q ... Q, then one stroked-digit stream, so no font or resource is added),
+  written as an xref table or, for a PDF 1.5 file, a cross-reference stream. A characteristic whose
+  text is not found gets no balloon (`X-Balloons-Unplaced` names them) rather than a guessed place; a
+  file with none found, a scan or an encrypted file is refused with a reason. Checked by rendering
+  with poppler (`pdftoppm`) on a Chromium-printed drawing (`test/fixtures/pdf/bracket-drawing-chrome.pdf`),
+  an object-stream/xref-stream file and a rotated page. `src/shared/fai-balloons.ts`, unit tests
+  beside it, `test/worker/fai-balloons.test.ts` (route, original bytes kept, balloon count equals the
+  CSV's rows, scan refusal, tenancy). Why: auto-ballooning is what the first-article tools charge
+  their higher tiers for (bets.md, bet #2 "First article": 1factory's $75 tier).
+
+- First article list, drawing zones (2026-11-28, fai-drawing-zone, every plan): Form 3's Reference
+  Location filled from the drawing's zoned border. `shared/drawing-zones.ts` takes the text runs
+  that are one letter or one number in the page's edge bands (10% of the width or height) and keeps,
+  per axis, the longest chain of consecutive labels on one line, in order and evenly spaced (within
+  25% of the median gap), with and without I and O; the direction comes from the labels, so ASME
+  (letters up from the bottom, numbers from the right) and ISO (down from the top, from the left)
+  both read. A zone's edges are the midpoints between labels; a characteristic's zone is where the
+  middle of its matched text lies (the balloons' own match, `placeBalloons`, now records `zone`), a
+  repeat's rows share the callout's, and a multi-page file prefixes the sheet (`SH2 C4`). No grid,
+  no zone: fewer than three labels, uneven or out-of-order labels, labels drawn as lines. The CSV
+  writes the zone where the inspector entered none (`form3Csv`'s `zones`) and its Draft line says
+  so; the inspection screen shows it as each Zone field's placeholder and offers "Fill N zones from
+  the drawing's border" (`FaiSheetDto.zones`, `services/rfq/balloons.ts drawingZones`: PDFs up to
+  20 MB, never throws). Tests: `src/shared/drawing-zones.test.ts` (a Chromium-printed two-sheet
+  drawing, ASME and ISO borders, `test/fixtures/pdf/zoned-drawing-chrome.pdf`; hand-made layouts for
+  I/O skipping, too few, out of order, uneven, labels away from the edges) and
+  `test/worker/fai-balloons.test.ts` (zones on the sheet and in the CSV, the inspector's zone kept,
+  none without a border).
+
+- First article balloons for the inspector's rows (2026-11-28, every plan, fai-added-row-balloons):
+  what the inspector says on the first article screen now reaches the ballooned drawing. A row they
+  add (a basic dimension, a finish the reader missed) gets a balloon with its own number where its
+  requirement, typed as the drawing writes it, is found in the PDF's text layer, after every drafted
+  row has taken its place (so it never lands on one), and its zone from the border; a text too short
+  to place safely (under three characters with a digit, six without) or not found is named in
+  `X-Balloons-Unplaced`, and the row says "not found in the drawing's text: balloon it by hand" (or
+  "found on the drawing") once saved (`FaiSheetDto.addedFound`). A drafted row marked "not a
+  characteristic" gets no balloon, and its text keeps its place so no other balloon moves; a repeat
+  ("4X") keeps its one balloon until every row is marked. The screen links the ballooned drawing.
+  `placeBalloons`'s `BalloonOptions` in `src/shared/fai-balloons.ts`, `balloonOptions` in
+  `services/rfq/balloons.ts`; tests: `src/shared/fai-balloons.test.ts` (Ra 63 on the bracket drawing,
+  which the reader merges into the position frame's line, placed beside its text; a drafted row's
+  text, a one-letter text and an absent text left unplaced; skips) and
+  `test/worker/fai-balloons.test.ts` (a [2.000] BASIC title-block line: balloon, zone A2 on the sheet
+  and in the CSV, the absent row in the header, the first row's balloon dropped). Why: a ballooned
+  drawing missing the inspector's own rows had to be finished by hand, which is the work it saves.
+
+- First article balloons from a click (2026-11-28, every plan, fai-click-balloons): "place on
+  drawing" on a first article row opens the drawing, rendered in the browser by pdf.js
+  (`pdfjs-dist` 6.4.299, Apache-2.0, loaded only when the picker opens:
+  `src/client/components/drawing-picker.tsx`), and a click saves the spot as `FaiEntry.at`
+  (0-based page and a point in that page's PDF user space, through pdf.js's `convertToPdfPoint`, so
+  zoom and page rotation do not matter). The ballooned drawing draws that row's balloon exactly
+  there, whether its text was found or not, ahead of a typed zone; a drafted row's text still takes
+  its place in the search, so no other balloon moves. A click off the page or on a sheet the file
+  lacks is ignored. The clicked spot's zone is offered for the Reference Location, the row says
+  "ballooned where you clicked", and the picker shows the other clicked balloons and can remove the
+  spot. Named in `X-Balloons-By-Click`, `BalloonResult.byClick` and `FaiSheetDto.byClick`. Tests:
+  `src/shared/fai-click-balloons.test.ts` (the real two-sheet zoned drawing: an added row on sheet 2
+  with its zone, a drafted balloon moved with the rest kept, click beats zone, off-page and missing
+  sheet ignored, a too-short added row, the PDF written; the schema), `test/worker/fai-balloons.test.ts`
+  (saved through the screen's API, the header, a bad spot refused) and
+  `test/e2e/19-fai-click-balloon.spec.ts` (Chromium renders the drawing, a click on the outline's
+  corner saves (420, 450) within 2 pt, the ballooned PDF names it, removed again). Why: a dimension a
+  CAD export drew as lines has no text to find, and most borders' zones are too coarse to mark one
+  feature; every paid ballooning tool lets the inspector place a balloon by hand.
+
+- First article on a scanned drawing (2026-11-28, every plan, fai-scanned-drawing): a PDF that the
+  upload read without error but that gave no text (a scan) now opens the first article screen
+  instead of being refused. Nothing is drafted, so the screen says so and the inspector adds each
+  characteristic, clicks its place on the drawing (pdf.js renders the scan as it does any PDF) and
+  saves; the ballooned drawing draws those balloons where clicked, the Form 3 CSV carries the rows
+  and results, and Forms 1 and 2 are drafted from the RFQ's part, the shop, the won quote and the
+  quote's outside services (only the drawing's own notes are missing). The ballooned PDF of a scan
+  with no clicked rows is refused with what to do. A CAD file, or a PDF whose reading failed, is
+  still refused. `scannedDrawing` in `src/worker/services/rfq/balloons.ts`, `FaiSheetDto.scanned`;
+  the RFQ page shows "Inspect first article (scan: rows by hand)" beside the "likely a scan" note.
+  Tests in `test/worker/fai-balloons.test.ts` (the scan fixture opened, two added rows clicked and
+  judged, the ballooned PDF's header and its original bytes first, the CSV's rows, the forms; the
+  predicate). Why: shops get many customer drawings as scans of old prints, and those were the ones
+  the screen turned away; OCR of the scan is the next step, so rows need not be typed.
+
+- Leader lines for clicked balloons (2026-11-28, every plan, fai-click-leaders): a clicked balloon was
+  drawn centred on the click, and balloons are filled white, so it covered the very dimension or
+  symbol the inspector clicked. Now the click is the leader's end: `besideClick` in
+  `src/shared/fai-balloons.ts` puts the balloon on the nearest of three rings (2.4, 3.6 and 5 radii)
+  around the spot, trying twelve directions with up-and-right as the sheet is displayed first (the
+  page's /Rotate is applied), keeping on the page and taking the place clearest of the page's text,
+  the balloons already placed and their leaders' ends. `balloonStream` draws a line from the
+  balloon's edge to the spot with a small dot on it, before the balloons, so a balloon covers its
+  leader's root. On a page too small for any ring the balloon goes on the spot as before.
+  `BalloonPlacement.leader` carries the spot; the zone stays the click's (the feature's), not the
+  balloon's. Tests: `src/shared/fai-click-balloons.test.ts` (on the real two-sheet drawing the
+  balloon sits between 2 and 5 radii from the click with its leader there; up-right on a clear page;
+  turned with /Rotate 90; off text and off an earlier balloon; inside the page at a corner; on the
+  spot on a 12 pt page; the stream's line from the edge, the dot, the disc drawn after). Checked by
+  eye: the fixture rendered with pdftoppm, two clicks 5 pt apart give two balloons on either side,
+  each with its own leader. The marketing page's limit ("no leader lines yet") was rewritten to say
+  text-placed balloons still have none.
+- First article balloons from a typed zone (2026-11-28, every plan, fai-zone-balloons): a row whose
+  text is not in the PDF's text layer (a dimension a CAD export drew as lines, an added row typed
+  differently, a text too short to search) gets its balloon in the zone the inspector typed as its
+  Zone / Reference Location, when that sheet's border has readable zone labels. The typed zone is
+  read loosely (`parseZone` in `src/shared/drawing-zones.ts`: "C4", "c-4", "4C", "SH2 C4", "Sheet 2,
+  C04"); on a multi-sheet file the sheet must be given, and anything else ("view A", "B3-B4") stays
+  the inspector's text with no balloon. The zone's rectangle runs halfway to each neighbouring label
+  (`zoneCell`); the balloon goes at the spot of a 9 x 9 search over the zone's inner part farthest
+  from the page's text and from balloons already placed, ties to the zone's middle (`placeInZone` in
+  `src/shared/fai-balloons.ts`), after every row found in the text has its place, so none moves. It
+  marks the zone, not the feature, so it is named in `X-Balloons-By-Zone` and `BalloonResult.byZone`,
+  and the row says "ballooned in zone C4, not at the feature: check it on the ballooned drawing"
+  (`FaiSheetDto.byZone`); a row not found and with no zone typed now says to type one. A row found in
+  the text keeps its place whatever zone is typed. Tests: `src/shared/fai-zone-balloons.test.ts`
+  (typed forms, cell bounds, the real two-sheet zoned drawing: SH1 C5 inside its zone and clear of
+  balloons, SH1 C4 clear of the 1/4-20 note, ISO sheet 2's F1, two rows typed into one zone
+  staggered, no sheet on a two-sheet file refused; a hand-made sheet where a drafted dimension has no
+  text) and `test/worker/fai-balloons.test.ts` (an added row typed "b-3" through the screen, the
+  header and the CSV; "view A" unplaced). Why: on CAD exports that draw dimensions as geometry, the
+  text reader finds few rows, and those were the drawings still ballooned entirely by hand.
+
+- First article results, part 2a (2026-11-28, every plan, fai-results-screen): "Inspect first
+  article" beside the CSV link opens the drafted list as a screen
+  (`/app/:orgId/rfqs/:rfqId/files/:fileId/first-article`, `GET`/`PUT
+  /rfqs/:id/files/:fileId/first-article`, estimator to save, viewer to read). Per row the inspector
+  enters the zone, the key characteristic designator, the result (one or several readings), tooling
+  and a nonconformance number, marks a false read "not a characteristic" (kept, not counted), and adds
+  rows the text missed (requirement, limits, unit, measured or accept/reject), numbered after the
+  draft. Each row is judged as they type, by the same code the server and CSV use
+  (`src/shared/fai-results.ts`): every reading within the limits (inclusive) accepts, any one outside
+  rejects and says which limit; a checked row needs accept or reject in words; an unreadable result
+  stays open, never accepted; a reject without an NCR keeps the sheet incomplete. Saved per drawing
+  file (`fai_inspections`, migration 0045), keyed by characteristic number (the draft is re-read from
+  the file's text, which does not change). Once saved, the Form 3 CSV carries the results, a summary
+  line, and a Verdict and Why column. Why: listing was the first slow step; judging 100+ rows by eye is
+  the second, and a reject without an NCR is what gets a report sent back. Unit tests in
+  `src/shared/fai-results.test.ts`, routes in `test/worker/fai-form3.test.ts`.
+
+- First article Forms 1 and 2, part 2b (2026-11-28, every plan, fai-forms-1-2): the first article
+  screen has a "Forms 1 and 2" card and a CSV (`GET /rfqs/:id/files/:fileId/first-article/forms`,
+  `.../forms-1-2.csv`). Form 1 is filled from the RFQ's part (number, name, revision), the drawing's
+  title block (drawing number and revision, "DWG NO: BRK-1001 REV B"), the shop's name and the PO
+  number of the RFQ's won quote, each field saying where it came from; the serial number, report
+  number, supplier code, process reference and signatures stay blank and say who fills them. Form 2
+  lists every material, special process and functional test the drawing's text calls up, in Form 2's
+  order: each specification found (AMS, AMS-QQ, MIL, QQ, ASTM, AWS, NAS 410) with the type, class,
+  method or grade written after it, named by its family when the line has no process word (AMS 2700
+  is a passivation, AMS 2759 a heat treat, ASTM E1417 a penetrant inspection), and the RFQ part's
+  material and finish added where the drawing's text lacked them. A material or process with no
+  specification on the drawing is flagged, never given a guessed one; drawing standards (ASME Y14.5,
+  ISO 2768) are listed apart, not as Form 2 rows; a "PLATE" that is stock on the material line or a
+  title is not read as plating. `src/shared/fai-forms.ts` (unit tests beside it),
+  `src/worker/services/rfq/fai-forms.ts`, `test/worker/fai-forms.test.ts` (won-quote PO, CSV,
+  scan refusal, tenancy). Why: Form 2 missing a process called up in a note is a common reason a
+  report comes back, and re-reading the drawing for every spec is the slow part of it.
+- First article Form 2 entries and outside services, part 2b (2026-11-28, every plan,
+  fai-form2-outside-services): the part's finishing steps marked "outside service" on the rate card
+  are matched to Form 2's process rows by process name (the rate card's general "Anodize" or
+  "Plating" covers the drawing's "Hard anodize" or "Zinc plate"), and the row says "Outside service
+  on the quote: Anodize - Acme"; a step the drawing's text did not call up is added as its own row
+  with no specification and a check (the part needs that certificate, or the drawing was misread);
+  a step whose name is no known process ("Laser mark") is listed under the table, not placed. The
+  card's Special Process Supplier Code, Customer Approval Verification and Certificate of
+  Conformance Number (a test's procedure and acceptance report numbers) are typed per row and
+  saved per drawing file (`PUT /rfqs/:id/files/:fileId/first-article/forms`, estimators only,
+  table `fai_form2`, migration 0046), keyed by the row's kind, name and specification so an entry
+  stays on its row when rows above it change; rows the draft no longer has are dropped. The CSV
+  fills those columns and gains "Outside Service on the Quote". `placeOutsideServices`,
+  `keepForm2Entries` in `src/shared/fai-forms.ts` (unit tests beside it); the worker test covers a
+  foreign shop's finishing-op id on the part (never read), the save, the CSV and tenancy.
+- First article Form 2 vendors and supplier codes from the rate card (2026-11-28, every plan,
+  fai-outside-vendor-codes): an outside-service finishing step on the rate card carries its vendor
+  ("Acme Plating") and the customer's approval code for that vendor (Form 2's Special Process
+  Supplier Code), on the add form or later through the row's "Vendor" button (`vendor`,
+  `supplier_code` on `finishing_ops`, migration 0047; owners and admins only, 120 characters each).
+  On Form 2 the step reads "Anodize - Acme Plating", and a special process row it matches (or adds)
+  gets the code: it fills the row's supplier code box ("from the rate card") and the CSV wherever
+  none was typed, and a typed code wins, so a customer that approves the vendor under its own code
+  is entered once on that report. Two vendors on one row join their codes ("A1; B2"). A spreadsheet
+  import that touches the step keeps both. `placeOutsideServices` and `withRateCardCodes` in
+  `src/shared/fai-forms.ts` (unit tests beside it); the worker test covers the add, the edit, the
+  fill, a typed code winning in the CSV and a too-long code refused. Not yet: vendor and code columns
+  in the rate-card spreadsheet import and export (a "Vendor" header still reads as the outside
+  flag), and clearing a card's code on one report other than by typing "N/A".
+
+- First article rows from a scanned drawing by OCR (2026-11-28, fai-scan-ocr). A drawing PDF with no
+  text layer shows "Read the scan" on the first article screen: each sheet (up to 10) is rendered by
+  pdf.js at about 300 dpi (less on a large sheet, inside a 16-million-pixel canvas) and read by
+  Tesseract 5 in WebAssembly with the English LSTM model, served by the app under /ocr/ (vite.config.ts
+  `ocrAssets`, the same setup as PayApps' scanned SOV import), so the drawing never leaves the
+  browser and no CDN is fetched (the e2e checks every request stays on the app's origin). The words
+  are laid out as lines and run through the same drafter as text-layer drawings
+  (`src/shared/fai-ocr.ts` `draftFromOcr`); each proposed row carries the point of its callout's
+  first word in the page's PDF space, so once the inspector ticks and adds rows, they are added rows
+  with a clicked spot and the ballooned PDF, Form 3 and Forms 1 and 2 follow with no server change.
+  Rows with a word Tesseract was under 60% sure of are marked; two misreads seen on a real scan are
+  put right and marked ("@.201" is "Ø.201"; a lone "+.005" or "£.005" after a bare number, with no
+  minus side, is "±.005"); a second read offers only rows not already on the screen. Tested on
+  `test/fixtures/pdf/bracket-drawing-scan.pdf` (the bracket drawing printed to a noisy, blurred,
+  0.4°-turned 200 dpi JPEG) with the real engine in Node (`fai-ocr.test.ts`) and in Chromium
+  (`test/e2e/20-fai-scan-ocr.spec.ts`): 11 of the 12 rows the text-layer copy drafts (the missing one
+  the vertical "2.200 ±.005") plus "Ra 63", which the text-layer draft of the same drawing does not
+  list; "POSITION Ø.010 A B C" reads without its datums.
+- First article zones on a scanned drawing (2026-11-29, fai-ocr-zones, every plan). A scan has no text
+  layer, so the border's zone letters and numbers were never read and every OCR-drafted row came in
+  with a blank Zone (Form 3's Reference Location). Tesseract's sparse read of the whole sheet skips
+  the labels: each is one glyph alone between two frame lines, and on the zoned test scan it read
+  none of the 24. Now the upright read of each sheet also reads its border
+  (`src/client/lib/ocr.ts` `readBorder`): `src/shared/zone-labels.ts` makes the rendered sheet black
+  and white, finds the glyph-sized marks (4 to 30 points tall, not much wider than tall; frame lines
+  followed to their end and dropped; two marks side by side joined as a "10") in the outer 10% of
+  each side, and copies each mark's own pixels, and nothing near it, onto a white tile (a PGM, which
+  the engine's image library reads in the browser and in Node alike) read as one line of capitals
+  and digits. Cut out clean, all 24 read right in Node at 200 dpi; cropped from the picture with the
+  frame lines in the crop, 4 of 24 were misread or empty, and each edge band read as one block lost
+  most of them. The reads go to
+  `zoneGridFromLabels` (`drawing-zones.ts`, the text-layer reader's own rules: a run of consecutive,
+  evenly spaced labels on one line per axis), which now also merges both edges' runs when together
+  they make one longer run, so a label misread on the top edge is filled from the bottom one; and a
+  point beyond the labels read gets no zone (`zoneWithin`) rather than the nearest label's. Each
+  proposed row's zone is where the middle of its words lies, as the text-layer reader names it; the
+  scan reader shows it ("on its callout, sheet 1, zone C4") and adding the rows fills each row's
+  Zone unless one is typed, "SH2 C4" on a drawing of several sheets. Measured on
+  `test/fixtures/pdf/zoned-drawing-scan.pdf` (the zoned drawing's sheet 1 as a noisy, 0.4°-turned
+  200 dpi scan): the grid A to D by 8 to 1, and "4.000 ±.005" D7, "1/4-20 UNC-2B" C4, both "2X Ø.250"
+  rows B3, the zones the Chromium original's text layer gives; with the real engine in Node
+  (`src/shared/zone-labels.test.ts`) and in Chromium (`test/e2e/20-fai-scan-ocr.spec.ts`, the
+  saved rows' Zone). A border drawn as lines on a PDF that has a text layer is read since
+  2026-11-29 (fai-stroked-zones, above).
+- First article zones from a border drawn as outlines (2026-11-29, fai-stroked-zones, every plan). A
+  CAD export often outlines its border's lettering, so the PDF's text layer carries the callouts but
+  not the zone letters and numbers: the text reader found no grid and every row's Zone stayed blank,
+  and the OCR border read only ran on scans. Now the sheet tells the screen which of the first ten
+  sheets have no grid from their text (`bordersUnread`), and "Read the border's zones" renders just
+  those sheets with pdf.js and reads each border mark alone with the same engine and code a scan's
+  border uses (`src/client/lib/ocr.ts` `readBorders`; the sheet's own text is not read again). The
+  grid is saved with the sheet (`fai_inspections.grids`, migration 0049; validated by
+  `zoneGridSchema`: 3 to 26 single letters and 3 to 50 numbers, each with its position, sheets 0 to
+  9; a later save merges over it sheet by sheet, a scan keeps none), and every zone reader on the
+  server takes it where the text gives none (`sheetGrid` in `src/shared/drawing-zones.ts`): the
+  rows' zones offered by "Fill zones", Form 3's Reference Location and the balloons placed by a
+  typed zone. The text's own grid always wins. Fixture: `test/fixtures/pdf/zoned-drawing-outlined-border.pdf`
+  (callouts as text, border labels as DejaVu Sans outlines; `scripts/fixtures/stroked-border-drawing.py`
+  and `.mjs`). Tests: `src/shared/fai-saved-grids.test.ts` (no grid from the text, the four callouts
+  in D7, C4, B3 and C6 from a saved grid, a typed zone ballooned on it, the text winning, the
+  schema), `test/worker/fai-balloons.test.ts` (save, keep, CSV, a bad grid refused) and
+  `test/e2e/22-fai-outlined-border.spec.ts` (Chromium, the real engine: the read says "zones A to D by
+  1 to 8", and the saved rows' zones are D7, C4, B3 and C6). Not done: labels drawn as single-stroke
+  lines (Hershey-style CAD fonts) are tested only through the scan path's mark finder, and a border
+  read is offered only for sheets whose text has no grid at all, not for one whose text grid is
+  partial.
+- First article OCR reads text running up the sheet (2026-11-29, fai-ocr-vertical). Tesseract's
+  sparse mode reads only text that runs across, so the scan's vertical "2.200 ±.005" (a part's
+  height, dimensioned up the sheet as drawings do) was never drafted. Each sheet is now read twice
+  (`src/client/lib/ocr.ts` `readSheet`): upright, and turned a quarter clockwise by pdf.js
+  (`getViewport({ rotation: rotate + 90 })`, whose `convertToPdfPoint` maps the turned pixels back to
+  the sheet, so balloons land on the text whichever way it was read). Turned, everything the upright
+  read had runs up and comes back as noise (about 25 lines on the bracket scan), so
+  `src/shared/fai-ocr.ts` `turnedLines` keeps a turned line only when it has a digit, its words
+  average 70% confidence or more, and none of its words is half covered by words the upright read
+  was sure of. Covered, not touched: upright, the vertical text comes back as a small sure fragment
+  of its own (its "±" read as "+" by Tesseract in Node and as "+H" in Chromium at 300 dpi), and the
+  first version of the rule, any overlap, dropped the dimension in the browser while the Node test
+  passed. Measured on `bracket-drawing-scan.pdf`: one turned line kept of about 25 in Chromium, the
+  dimension drafted as "2.200 ±.005" (2.195 to 2.205, marked unsure, its "+" put right as "±"),
+  spotted at the text's foot; the e2e now asks for it, and the Node test runs the real engine on the
+  scan turned and checks nothing is drafted twice. A read takes about twice as long (two passes a
+  sheet). Text running down the sheet (turned the other way) is not read; no drawing in the fixtures
+  prints it.
 
 ## Next
 
@@ -831,7 +1202,10 @@ checks the pair. No customers yet.
    pick `JOBSHOP_DOMAIN`, and add `push: branches: [main]` (docs/DEPLOY.md, "Before strangers sign
    up"). Inbound RFQs: set `JOBSHOP_INBOUND_EMAIL=on` and `CLOUDFLARE_EMAIL_ROUTING_TOKEN` (item 8).
 4. Billing, part 4 (the RFQ page's 80%/100% banner for every member done 2026-11-25; the deploy
-   workflow's Paddle catalog sync was already in `jobshop-quote-deploy.yml`; the "you are at 100%"
+   workflow's Paddle catalog sync was already in `jobshop-quote-deploy.yml`, and since 2026-11-28 it
+   reads the owner's shared Paddle key and sets up the notification destination and the `/pay`
+   checkout page with its client-side token, as PayApps' does (jobshop-checkout-page, docs/BILLING.md;
+   left for the owner: approve the host in Paddle, then `JOBSHOP_BILLING_PROVIDER=paddle`); the "you are at 100%"
    note on the New RFQ form itself done 2026-11-26; the per-RFQ "this package needs N reads and M
    are left" note before submit, pages counted in the browser by the worker's rule, done
    2026-11-26, docs/BILLING.md; the RFQ page already shows what the next read will count): splitting a
@@ -974,11 +1348,54 @@ checks the pair. No customers yet.
     with the cheapest whole-bar mix, if shops ask; a supplier's PDF price list read into the import
     preview, if shops send them.
 
-16. Tolerance check, part 2 (part 1 done 2026-11-28): the same note on the quote line beside the
-    cycle time, the tolerances read from a drawing PDF's dimension text (not only the labelled
-    tolerance line), limit dimensions written as two sizes (.4995/.5000), the feature's size taken
-    from the callout when it is there (Ø20 H7) instead of the 18-30 mm assumption, and band limits an
-    admin can set per shop, if shops ask.
+16. Tolerance check, part 3 (part 2 done 2026-11-28: the note on the quote line, fits at the
+    callout's size, limit dimensions): the tolerances read from a drawing PDF's dimension text (not
+    only the labelled tolerance line; `fai-characteristics.ts` already finds them), ISO 2768 at the
+    dimension's size when a tolerance line pairs a size with the class, and band limits an admin can
+    set per shop, if shops ask.
+
+17. First article list, part 2b (part 1, the results screen, part 2a, balloons on a copy of the
+    drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done
+    2026-11-28; Form 2's entries saved per row and the quote's outside services on it, done
+    2026-11-28; the vendor and its approval code saved on the rate card's outside-service step and
+    filled into the row, done 2026-11-28; vendor and code columns in the rate-card spreadsheet
+    import, export and workbook, done 2026-11-29, rate-card-vendor-columns); results for more than one
+    part per sheet done 2026-11-29 (fai-multi-part-results: up to 10 serial numbers per sheet, a
+    result per part per row, each part judged alone and the row rejecting by part name, per-part
+    counts, a Results column per serial number in the CSV, the serial numbers on Form 1); a
+    nonconformance number per part done 2026-11-29 (fai-nc-per-part: `partNcr` on the entry, the
+    row's number standing for every rejecting part without its own, the reason naming the parts
+    still without one, a Nonconformance Number column per serial number in the CSV, moved with its
+    part when one is taken off); next, if shops ask: the ballooned PDF's title naming the parts. Zones: a border
+    whose labels are drawn as outlines on a PDF with a text layer, read by OCR in the browser and
+    saved with the sheet, done 2026-11-29 (fai-stroked-zones); next, if shops send them: a sheet whose
+    text gives part of a grid (one axis as text, the other outlined) (a clicked row's zone is read
+    at the click since 2026-11-28, fai-click-balloons). Balloons: a text-placed balloon that had to step past
+    the balloons already there (a notes block, a title block) or was pulled in at the page's edge
+    has a leader back to the gap before its callout since 2026-11-29 (fai-text-leaders: on the
+    test bracket, note 2 and the FINISH line); next, if shops ask, a leader from a text-placed
+    balloon to a feature far from its callout without a click (clicked balloons have leaders since
+    2026-11-28, fai-click-leaders, and are the way to point at a feature today), and balloons on a scanned drawing
+    (rows found in the text are ballooned since 2026-11-28, fai-added-row-balloons; rows with a
+    typed zone in that zone, fai-zone-balloons; a balloon where the inspector clicks on the drawing,
+    rendered by pdf.js on the screen, found or not, done 2026-11-28, fai-click-balloons). The
+    clicked balloons make a scan workable without OCR, and a PDF with no text layer opens the
+    screen with no drafted rows since 2026-11-28 (fai-scanned-drawing); OCR of the scan in the
+    browser drafting its rows, each spotted on its callout, done 2026-11-28 (fai-scan-ocr); text
+    running up the sheet read by a second pass on the sheet turned a quarter, done 2026-11-29
+    (fai-ocr-vertical); text running down it by a third pass turned the other way, filtered against
+    the upright read and the second pass's kept lines so a vertical dimension is drafted once, done
+    2026-11-29 (fai-ocr-down: the scan with its height turned to run down drafts "2.200 ±.005"
+    spotted at the text's top; the original scan's third pass adds nothing). Next there, if shops
+    send scans: text at an angle other than a quarter turn; datum letters joined to
+    the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
+    on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
+    the real scan's "POSITION Ø.010 A B C" now drafted whole); the scan's zoned border read, each
+    mark alone, and the rows' Zone filled from it, done 2026-11-29 (fai-ocr-zones). The text-layer draft of
+    `test/fixtures/pdf/bracket-drawing-chrome.pdf` missed its "Ra 63" row and the frame's datum C,
+    because the reader glued two callouts printed on one baseline ("A B CRa 63"); a string drawn
+    more than an em back from the last one's end now starts a new line, and one more than an em
+    past it a new word, measured with the font's own widths, done 2026-11-29 (fai-surface-finish).
 
 ## Open questions for the owner
 

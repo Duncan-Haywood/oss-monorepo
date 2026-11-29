@@ -1,0 +1,145 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01EhTJVMGbV8JXNno1mXsArM",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T19:56:19Z",
+  "ended": "2026-11-28T20:07:46Z",
+  "wall_minutes": 11.66,
+  "tokens_in": 9090871,
+  "tokens_out": 36772,
+  "cost_usd": 3.6715,
+  "tool_calls": 77,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20209",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "first bundle of public-jobs.ts + federal-holidays.ts into one module redeclared DAY_MS; split into two modules (bondrules.mjs imports bondholidays.mjs)",
+    "venture preflight caught an unguarded WHO[key] lookup and an agent-session phrase ('refused this session') inherited from a California note in the app's public-jobs.ts; both fixed, the app's note reworded too"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "Next item 25 (the only free, ungated item) is 'more states, each read from the statute page', but every remaining state's statute host returns a proxy 403 from the cloud session; roadmap_claim.py printed only three of them as blocked, so the gate is not visible until probing."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/shared/public-jobs.ts",
+      "issue": "A user-facing note said 'refused this session's connection'; check_agent_text_on_pages.py only scans public pages, so the same phrase in the app UI was not caught until a guide page reused the text."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The default would have been the free roadmap item (more states' bond rules), but every remaining statute host was blocked and writing rules without the text would be fabrication. Took the bet's public side instead: SEO pages generated from the verified rules.",
+      "did": "38 per-state pages with a calculator sharing the app's code",
+      "result": "merged with tests; traffic unmeasured yet"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: the 38 pages are the customer-facing marketing content, and the owner prefers consolidated posts over a new post per PR.",
+      "did": "README, ROADMAP and llms.txt updated instead",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/README.md (bond-states row)",
+    "ventures/payapps/apps/payapps/ROADMAP.md (Public jobs, part 2 front door)"
+  ],
+  "goal": null,
+  "notes": "Local verification: node --test bond-states.test.mjs page.test.mjs state-forms.test.mjs 46/46 pass; platform/pages industry-construction, llms-answers and payapps-site tests pass after regenerating llms-answers; Playwright at 390px: TX/KY/DC calculators match the app's stateBondClaim dates, no console errors, no horizontal scroll. Venture preflight (node platform/pages/venture-preflight.mjs pay-app-guides) clean after the fixes, exit 0.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ca7cb114-0c61-5fb0-b59f-57a0f138d0d7",
+    "transcripts": 1,
+    "first": "2026-11-28T19:56:19Z",
+    "last": "2026-11-28T20:07:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 74,
+        "input": 141,
+        "output": 36772,
+        "thinking": 7311,
+        "cache_read": 8947479,
+        "cache_write_5m": 0,
+        "cache_write_1h": 143251,
+        "api_equivalent_usd": 3.6715,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 74,
+      "input": 141,
+      "output": 36772,
+      "thinking": 7311,
+      "cache_read": 8947479,
+      "cache_write_5m": 0,
+      "cache_write_1h": 143251,
+      "api_equivalent_usd": 3.6715,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 77,
+    "tools": {
+      "Bash": 73,
+      "ToolSearch": 1,
+      "Write": 1,
+      "Read": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.66,
+      "active_minutes": 11.66,
+      "model_minutes": 6.63,
+      "tool_minutes": 5.03,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "generator, 38 pages, calculator wiring and tests, about a day and a half for a developer who knows the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 272.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

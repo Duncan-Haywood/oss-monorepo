@@ -1,6 +1,10 @@
-/** True for a real calendar day written YYYY-MM-DD ("2026-02-31" and "2026-13-01" are not). */
+/**
+ * True for a real calendar day written YYYY-MM-DD ("2026-02-31" and "2026-13-01" are not), from 1900
+ * on: a year before that is a two-digit typo (a browser date box keeps "26" as 0026), which would
+ * otherwise date a POA&M item or an incident report nineteen centuries overdue.
+ */
 export function isCalendarDate(d: unknown): d is string {
-  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < "1900") return false;
   const t = Date.parse(`${d}T00:00:00Z`);
   return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
 }

@@ -182,6 +182,31 @@ describe("items", () => {
     );
   });
 
+  it("pages past QuickBooks' 1000-row query limit, so item 1001 onward still lists", async () => {
+    // Red team, 2026-11-28: one `maxresults 1000` query dropped every item past the first page
+    // from the billing-item pickers with no error.
+    const item = (n: number) => ({
+      Id: String(n),
+      Name: `Item ${String(n).padStart(4, "0")}`,
+      Type: "Service",
+      IncomeAccountRef: { value: "79", name: "Construction Income" },
+    });
+    const page = (from: number, count: number) => ({
+      json: { QueryResponse: { Item: Array.from({ length: count }, (_, i) => item(from + i)) } },
+    });
+    const { http, sync } = setup([page(1, 1000), page(1001, 2)]);
+    const items = await sync.listSaleItems();
+    assert.equal(items.length, 1002);
+    assert.equal(items.at(-1)?.name, "Item 1002");
+    assert.deepEqual(
+      http.requests.map((r) => r.url.searchParams.get("query")),
+      [
+        "select * from Item where Type IN ('Service', 'NonInventory') startposition 1 maxresults 1000",
+        "select * from Item where Type IN ('Service', 'NonInventory') startposition 1001 maxresults 1000",
+      ],
+    );
+  });
+
   it("reads one item by id with a query, so an inactive one reads as gone", async () => {
     const { http, sync } = setup([
       { fixture: "query-item-wrong-account.json" },
@@ -560,5 +585,22 @@ describe("invoices and payments", () => {
     );
     assert.equal(memo?.remainingCents, 0);
     assert.equal(memo?.totalCents, 500_000);
+  });
+});
+
+describe("list reads page", () => {
+  it("calls the single-page client.query only to read one row", async () => {
+    // A guard for the class of the 2026-11-28 red-team defect: a list built on one
+    // `maxresults 1000` query loses every row past the first page with no error.
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const dir = new URL("../src/", import.meta.url);
+    const offenders: string[] = [];
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
+      const src = readFileSync(new URL(f, dir), "utf8");
+      for (const [i, line] of src.split("\n").entries()) {
+        if (/\.query<[^>]+>\(/.test(line) && !/,\s*1\)/.test(line)) offenders.push(`${f}:${i + 1}`);
+      }
+    }
+    assert.deepEqual(offenders, [], "use client.queryPages for a list");
   });
 });

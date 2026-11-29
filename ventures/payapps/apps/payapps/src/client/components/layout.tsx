@@ -4,6 +4,7 @@ import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { ApiError, api } from "../lib/api";
 import { launchNotice } from "../lib/launch-notice";
+import { promptInstall, useInstallPrompt, useOnline } from "../lib/pwa";
 import { browserStore, clearSignupSource, pendingSignupSource } from "../lib/signup-source";
 import { AcceptLegal, LegalLinks } from "../pages/legal";
 
@@ -29,6 +30,8 @@ export function Layout() {
   const me = useQuery(meQuery);
   const plans = useQuery(plansQuery);
   const qc = useQueryClient();
+  const online = useOnline();
+  const installPrompt = useInstallPrompt();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // A signed-in user who has not accepted the current documents sees the notice instead of the app;
   // the documents themselves stay readable, and an email's unsubscribe link always works.
@@ -36,7 +39,8 @@ export function Layout() {
     me.data &&
     !me.data.legal.acceptedAt &&
     !pathname.startsWith("/legal/") &&
-    pathname !== "/unsubscribe";
+    pathname !== "/unsubscribe" &&
+    !pathname.startsWith("/sign/");
   // The "Start free" link's page (lib/signup-source.ts), posted once the visitor is signed in.
   const signedInId = me.data?.user.id;
   useEffect(() => {
@@ -60,11 +64,26 @@ export function Layout() {
       <div className="bg-amber-100 px-4 py-1 text-center text-xs text-amber-900">
         {launchNotice(plans.data)}
       </div>
+      {!online && (
+        <div role="status" className="bg-slate-800 px-4 py-1 text-center text-xs text-white">
+          You are offline. Nothing loads or saves until the connection is back; your last saved work
+          is safe on the server.
+        </div>
+      )}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/" className="shrink-0 text-lg font-bold">
             PayApps
           </Link>
+          {installPrompt && (
+            <button
+              type="button"
+              className="btn-secondary ml-auto shrink-0 whitespace-nowrap text-sm"
+              onClick={() => void promptInstall()}
+            >
+              Install app
+            </button>
+          )}
           {me.data && (
             <div className="flex min-w-0 items-center gap-3 text-sm">
               <span className="min-w-0 truncate text-slate-600">{me.data.user.email}</span>

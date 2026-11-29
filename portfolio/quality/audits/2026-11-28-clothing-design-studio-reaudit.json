@@ -258,7 +258,8 @@
    "what": "Uneven shoulder grade at XS and S in regular and slim fit: the block's 4 cm armhole-width floor caps the shoulder point, so tee across-shoulder steps 4.0 and 3.4 cm into M against 1.76 cm above it. Disclosed in the draft notes and matched by the spec sheet, so not contradictory, but a grader would correct it.",
    "where": "ventures/clothing-design-studio/pattern.mjs:123",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20277"
   },
   {
    "severity": "low",
@@ -282,6 +283,6 @@
    "origin": "maintenance"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20277"],
  "verdict": "Re-audit of the 2026-11-22 audit (prior high: a sample sewn from the studio's pattern failed the studio's own spec sheet). Closed: measured off the drafted front piece's stitch ring and notch rather than the field the spec sheet reads, all 24 garment-size pairs are within the spec's tolerances on neck, shoulder and sleeve; the neckband piece exists at 85% of the neck seam; the grade from M upward is at typical knit steps; the three mutants that survived last time now fail tests, as do two new ones in the grade rule (5 of 5 caught, 761 tests pass). Five of the eight earlier defects are closed, one is partial (the marker still uses its own 1.5 cm allowance) and one low craft defect is open. New: the XS and S shoulders are capped by the block's armhole floor, so the shoulder grade is uneven below M (disclosed, and the spec agrees). Correctness, verification and claims are now 3 and the median is 3, so the subject meets the bar; craft stays at 2."
 }

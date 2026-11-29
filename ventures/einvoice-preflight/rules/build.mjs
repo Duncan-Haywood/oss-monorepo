@@ -373,6 +373,13 @@ ${Object.keys(SOURCES).map((s) => `<p><strong>${esc(T.en.groups[s])}:</strong> $
 `;
 }
 
+/** rules/pages.mjs: which rule ids have a page, in which languages, so the checker can link a finding
+ * to its explanation (index.html). rules.test.mjs fails when the committed file is not this. */
+export function renderPagesModule(rules = loadRules()) {
+  const map = Object.fromEntries(rules.map((r) => [r.id, langsOf(r)]));
+  return `// Written by rules/build.mjs: the rule ids with an explanation page and their languages.\n// Served at rules/<lang>/<id in lower case>.html.\nexport const RULE_PAGES = ${JSON.stringify(map)};\nexport const rulePage = (id, lang = "en") => (RULE_PAGES[id]?.includes(lang) ? \`rules/\${lang}/\${id.toLowerCase()}.html\` : RULE_PAGES[id] ? \`rules/en/\${id.toLowerCase()}.html\` : null);\n`;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const lang of LANGS) {
     rmSync(new URL(`${lang}/`, here), { recursive: true, force: true });
@@ -380,5 +387,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const pages = renderAll();
   for (const [p, html] of pages) writeFileSync(new URL(p, here), html);
+  writeFileSync(new URL("pages.mjs", here), renderPagesModule());
   console.log(`wrote ${pages.length} pages`);
 }

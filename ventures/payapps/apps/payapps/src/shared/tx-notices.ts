@@ -13,11 +13,19 @@
 // original contract was completed, terminated or abandoned (§ 53.052(d)). Both come from dates the
 // contractor saves on the job (PayApps cannot know when a contract ends), and both remind only while
 // the job's pay apps show retainage held.
+//
+// Retainage, part 4 (2026-11-28): the day the retainage lien affidavit was filed, saved with the job,
+// stops the "must be filed" reminder. From that day the § 53.055 copies to the owner and the original
+// contractor are due within five days (recorded as "affidavit-copy" notices), and the § 53.158(a)
+// suit to foreclose by the first anniversary of the last day to file; both remind while retainage is
+// held.
 import {
   TX_NOTICE_RECIPIENTS,
   type TxDeadline,
   type TxNoticeKind,
   type TxNoticeRecipient,
+  txAffidavitCopyDue,
+  txForeclosureSuitDue,
   txMonthlyNoticeDue,
   txRetainageAffidavitDue,
   txRetainageNoticeDue,
@@ -176,6 +184,8 @@ export interface TxRetainageDates {
   /** YYYY-MM-DD the original contract (the GC's) was completed, terminated or abandoned. */
   originalEndedOn: string | null;
   originalEndedHow: TxOriginalEndedHow | null;
+  /** YYYY-MM-DD the retainage lien affidavit was filed with the county clerk; null or absent until then. */
+  affidavitFiledOn?: string | null;
 }
 
 export interface TxRetainageDeadlines {
@@ -183,6 +193,18 @@ export interface TxRetainageDeadlines {
   notice: (TxDeadline & { basis: "claimant" | "original"; missing: TxNoticeRecipient[] }) | null;
   /** § 53.052(d): null until the original contract's end is saved. */
   affidavit: TxDeadline | null;
+  /** Set once the affidavit's filing day is saved. */
+  filed: TxAffidavitFiled | null;
+}
+
+export interface TxAffidavitFiled {
+  filedOn: string;
+  /** Filed after the § 53.052(d) date (after § 53.003(e)); null when that date is not known. */
+  late: boolean | null;
+  /** § 53.055: the copies, five days after filing, with who has none recorded. */
+  copy: TxDeadline & { missing: TxNoticeRecipient[] };
+  /** § 53.158(a): the suit to foreclose; null when the last day to file is not known. */
+  suit: TxDeadline | null;
 }
 
 /**
@@ -216,16 +238,41 @@ export function txRetainageDeadlines(
   } catch {
     affidavit = null;
   }
-  return { notice, affidavit };
+  let filed: TxAffidavitFiled | null = null;
+  try {
+    if (dates.affidavitFiledOn) {
+      const copied = new Set(
+        sends.filter((s) => s.kind === "affidavit-copy").map((s) => s.recipient),
+      );
+      filed = {
+        filedOn: dates.affidavitFiledOn,
+        late: affidavit ? dates.affidavitFiledOn > affidavit.due : null,
+        copy: {
+          ...txAffidavitCopyDue(dates.affidavitFiledOn),
+          missing: TX_NOTICE_RECIPIENTS.filter((r) => !copied.has(r)),
+        },
+        // § 53.158(a) counts from "the last day a claimant may file"; § 53.003(e) may extend that day
+        // past a weekend, but counting from the unextended day can only remind early, never late.
+        suit: affidavit ? txForeclosureSuitDue(affidavit.statutory) : null,
+      };
+    }
+  } catch {
+    filed = null;
+  }
+  return { notice, affidavit, filed };
 }
 
 /** The retainage reminder starts this many days before the lien affidavit's date. */
 export const TX_AFFIDAVIT_REMINDER_DAYS = 30;
+/** The foreclosure suit reminder starts this many days before § 53.158(a)'s date. */
+export const TX_SUIT_REMINDER_DAYS = 60;
 
 /**
  * The cash page's (and the weekly email's) sentences for a Texas job's retainage, while retainage is
  * held: the § 53.057 notice from the day its start is saved until 30 days after a missed date, while
- * a recipient has none recorded; and the § 53.052(d) affidavit in the 30 days up to its date.
+ * a recipient has none recorded; the § 53.052(d) affidavit in the 30 days up to its date, until its
+ * filing is saved; then the § 53.055 copies while one is not recorded (until 30 days after their
+ * date), and the § 53.158(a) suit in the 60 days up to its date.
  */
 export function txRetainageTexts(
   d: TxRetainageDeadlines,
@@ -256,7 +303,29 @@ export function txRetainageTexts(
     }
   }
   const a = d.affidavit;
-  if (a) {
+  const f = d.filed;
+  if (f) {
+    const c = f.copy;
+    const left = days(asOf, c.due);
+    if (c.missing.length > 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {
+      const who = c.missing.map((r) => WHO[r]).join(" and ");
+      const rolled = c.holidays.length ? `, moved past ${c.holidays.join(" and ")}` : "";
+      out.push(
+        left >= 0
+          ? `Texas lien affidavit for retainage filed ${f.filedOn}: send a copy to ${who} ${left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`}, by ${c.due}${rolled} (Tex. Prop. Code § 53.055), and record it on the job.`
+          : `Texas lien affidavit for retainage filed ${f.filedOn}: its copy to ${who} was due ${c.due} and none is recorded (Tex. Prop. Code § 53.055). If you sent it, record it on the job; if not, ask a construction lawyer whether the lien still holds.`,
+      );
+    }
+    const s = f.suit;
+    if (s) {
+      const until = days(asOf, s.due);
+      if (until >= 0 && until <= TX_SUIT_REMINDER_DAYS) {
+        out.push(
+          `Texas retainage lien (${held} held): a suit to foreclose it must be brought by ${s.due}, ${until === 0 ? "today" : until === 1 ? "tomorrow" : `in ${until} days`}, the first anniversary of the last day to file the affidavit (Tex. Prop. Code § 53.158(a)), unless the record owner agreed in writing to extend it and the agreement was recorded. Talk to a construction lawyer.`,
+        );
+      }
+    }
+  } else if (a) {
     const left = days(asOf, a.due);
     if (left >= 0 && left <= TX_AFFIDAVIT_REMINDER_DAYS) {
       const when = left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`;

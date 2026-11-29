@@ -18,12 +18,13 @@ import type {
   RfqPartDto,
   RfqPartHistoryDto,
 } from "@shared/api";
+import { isSuggestedMaterial } from "@shared/extraction";
 import { quoteLabel } from "@shared/quote-label";
 import { revisionMatchesForPrefill } from "@shared/repeat-parts";
-import { toleranceNote } from "@shared/tolerance";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { ToleranceCheck } from "../components/tolerance-check";
 import {
   Badge,
   Button,
@@ -37,6 +38,10 @@ import {
 } from "../components/ui";
 import { api, money, orgApi, parseQuantities, queryClient } from "../lib/api";
 import { canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
+
+/** As the services' MAX_FILES (services/rfq): the upload control hides at the limit. */
+const MAX_RFQ_FILES = 10;
+const UPLOAD_ACCEPT = ".pdf,.txt,.png,.jpg,.jpeg,.step,.stp,.iges,.igs,.stl,.dxf";
 
 export function RfqDetailPage() {
   const orgId = useOrgId();
@@ -83,6 +88,23 @@ export function RfqDetailPage() {
         body: { units: v.units },
       }),
     onSuccess: setData,
+  });
+  // Drawings and CAD files that come after the RFQ was made; a STEP/DXF is linked to the parts it
+  // names (services/rfq addFiles), and each part's "CAD file" picker can choose one by hand.
+  const [moreFiles, setMoreFiles] = useState<File[]>([]);
+  const upload = useMutation({
+    mutationFn: () => {
+      const form = new FormData();
+      for (const f of moreFiles) form.append("files", f);
+      return api<RfqDetailDto>(orgApi(orgId, `/rfqs/${rfqId}/files`), {
+        method: "POST",
+        body: form,
+      });
+    },
+    onSuccess: (d) => {
+      setData(d);
+      setMoreFiles([]);
+    },
   });
   const createQuote = useMutation({
     mutationFn: () =>
@@ -195,6 +217,35 @@ export function RfqDetailPage() {
                   </span>
                 )}
                 {f.conversionError && <span className="text-red-700">({f.conversionError})</span>}
+                {/* First article: the drawing's characteristics, numbered, as a Form 3 draft. */}
+                {f.hasText && f.mimeType === "application/pdf" && (
+                  <a
+                    className="text-sky-800 underline"
+                    href={orgApi(orgId, `/rfqs/${rfqId}/files/${f.id}/form3.csv`)}
+                    title="A draft AS9102 Form 3 characteristic list read from this drawing's text: check it against the drawing"
+                  >
+                    First article list (CSV)
+                  </a>
+                )}{" "}
+                {f.hasText && f.mimeType === "application/pdf" && (
+                  <Link
+                    className="text-sky-800 underline"
+                    to="/app/$orgId/rfqs/$rfqId/files/$fileId/first-article"
+                    params={{ orgId, rfqId, fileId: f.id }}
+                    title="Enter the first article results against this drawing's characteristics and see each row's accept or reject"
+                  >
+                    Inspect first article
+                  </Link>
+                )}{" "}
+                {f.hasText && f.mimeType === "application/pdf" && (
+                  <a
+                    className="text-sky-800 underline"
+                    href={orgApi(orgId, `/rfqs/${rfqId}/files/${f.id}/ballooned.pdf`)}
+                    title="The drawing with a numbered balloon beside each characteristic found in its text, numbered as in the CSV: check every balloon against the drawing"
+                  >
+                    Ballooned drawing (PDF)
+                  </a>
+                )}{" "}
                 {/* A PDF that read without error but gave no text is usually a scan: the extractor
                     saw nothing in it, so say so rather than let an empty part look complete. */}
                 {f.mimeType === "application/pdf" && !f.hasText && !f.conversionError && (
@@ -202,6 +253,19 @@ export function RfqDetailPage() {
                     (no text read from it, likely a scan: check the drawing and enter what it says
                     by hand)
                   </span>
+                )}{" "}
+                {/* A scan still gets the first article screen: the inspector adds each row and
+                    clicks its place on the drawing, and the balloons go there. */}
+                {f.mimeType === "application/pdf" && !f.hasText && !f.conversionError && (
+                  <Link
+                    className="text-sky-800 underline"
+                    to="/app/$orgId/rfqs/$rfqId/files/$fileId/first-article"
+                    params={{ orgId, rfqId, fileId: f.id }}
+                    title="A scanned drawing: add each characteristic by hand, click its place on the drawing for its balloon, and enter the results"
+                    data-testid="fai-scan-link"
+                  >
+                    Inspect first article (scan: rows by hand)
+                  </Link>
                 )}
                 {f.geometry && (
                   <GeometrySummary
@@ -237,6 +301,36 @@ export function RfqDetailPage() {
                 </p>
               </>
             )}
+            {editable && r.files.length < MAX_RFQ_FILES && (
+              <form
+                className="mt-2 flex flex-wrap items-end gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  upload.mutate();
+                }}
+              >
+                <Field
+                  label="Add drawings or CAD files"
+                  hint="A STEP or DXF named with a part number is linked to that part."
+                >
+                  <Input
+                    key={r.files.length}
+                    type="file"
+                    multiple
+                    accept={UPLOAD_ACCEPT}
+                    onChange={(e) => setMoreFiles([...(e.target.files ?? [])])}
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  disabled={moreFiles.length === 0 || upload.isPending}
+                >
+                  {upload.isPending ? "Uploading…" : "Upload"}
+                </Button>
+              </form>
+            )}
+            {upload.error && <ErrorText error={upload.error} />}
             <AllowanceNote a={r.allowance} />
             <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded bg-stone-50 p-2 text-xs">
               {r.bodyText || "(no email text)"}
@@ -246,7 +340,7 @@ export function RfqDetailPage() {
         <div className="flex flex-col gap-4">
           {r.parts.map((p) => (
             <PartForm
-              key={`${p.id}-${p.confirmed}`}
+              key={`${p.id}-${p.confirmed}-${p.geometryFileId}`}
               orgId={orgId}
               rfqId={rfqId}
               part={p}
@@ -256,6 +350,7 @@ export function RfqDetailPage() {
               history={history.data?.parts.find((h) => h.rfqPartId === p.id)?.items ?? []}
               prefillOn={card.data.settings.prefillRepeatParts}
               geometry={r.files.find((f) => f.id === p.geometryFileId)?.geometry ?? null}
+              cadFiles={r.files.filter((f) => f.geometry)}
             />
           ))}
           {r.parts.length === 0 && (
@@ -356,6 +451,7 @@ function PartForm({
   history,
   prefillOn,
   geometry,
+  cadFiles,
 }: {
   orgId: string;
   rfqId: string;
@@ -366,6 +462,7 @@ function PartForm({
   history: PartHistoryItemDto[];
   prefillOn: boolean;
   geometry: GeometryFeatures | null;
+  cadFiles: { id: string; fileName: string }[];
 }) {
   const [f, setF] = useState({
     partNumber: part.partNumber ?? "",
@@ -380,6 +477,7 @@ function PartForm({
     tappedHoleDiametersIn: part.tappedHoleDiametersIn,
     dueDate: part.dueDate ?? "",
     notes: part.notes ?? "",
+    geometryFileId: part.geometryFileId ?? "",
   });
   const body = (confirmed: boolean) => ({
     partNumber: f.partNumber.trim() || null,
@@ -394,6 +492,10 @@ function PartForm({
     tappedHoleDiametersIn: f.tappedHoleDiametersIn,
     dueDate: f.dueDate || null,
     notes: f.notes.trim() || null,
+    // Sent only when changed: otherwise the server links a measured file named with the part number.
+    ...(f.geometryFileId !== (part.geometryFileId ?? "")
+      ? { geometryFileId: f.geometryFileId || null }
+      : {}),
     confirmed,
   });
   const save = useMutation({
@@ -461,7 +563,11 @@ function PartForm({
         <Field
           label="Rate-card material"
           hint={
-            part.materialId && f.materialId === part.materialId && !part.confirmed
+            isSuggestedMaterial(
+              part,
+              f.materialId || null,
+              card.materials.filter((m) => m.active),
+            )
               ? "Suggested from the grade; check it"
               : undefined
           }
@@ -507,6 +613,25 @@ function PartForm({
             </label>
           ))}
         </div>
+        {cadFiles.length > 0 && (
+          <Field
+            label="CAD file"
+            hint={
+              part.geometryFileId && f.geometryFileId === part.geometryFileId
+                ? "Its measurements give the quote's blank size and operations"
+                : "Linked by part number when the file name contains it; or choose one"
+            }
+          >
+            <Select value={f.geometryFileId} onChange={set("geometryFileId")}>
+              <option value="">— none —</option>
+              {cadFiles.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.fileName}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <ThreadedHoles
           geometry={geometry}
           card={card}
@@ -738,26 +863,5 @@ function AllowanceNote({ a }: { a: RfqDetailDto["allowance"] }) {
   }
   return (
     <p className="mt-2 text-xs text-stone-500">{text} An RFQ counts once per 10 drawing pages.</p>
-  );
-}
-
-const TOLERANCE_TONE = {
-  standard: "stone",
-  close: "sky",
-  tight: "amber",
-  precision: "red",
-} as const;
-
-/**
- * The tightest tolerance read from the part's tolerance text, and what to check before pricing it
- * (shared/tolerance.ts). It reads only: no price changes.
- */
-function ToleranceCheck({ text }: { text: string }) {
-  const note = toleranceNote(text);
-  if (!note || note.band === "standard") return null;
-  return (
-    <p className="text-xs text-stone-600" data-testid="tolerance-check">
-      <Badge tone={TOLERANCE_TONE[note.band]}>{note.label}</Badge> {note.detail} {note.advice}
-    </p>
   );
 }

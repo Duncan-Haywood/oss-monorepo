@@ -613,11 +613,11 @@ The 2026-11-22 quality audit (a technical designer's checks) found that a sample
 
 | tee, regular | XS | S | M | L | XL | XXL |
 |---|---|---|---|---|---|---|
-| Across shoulder, pattern = spec (cm) | 40.0* | 44.0* | 47.4 | 49.2 | 50.9 | 52.7 |
+| Across shoulder, pattern = spec (cm) | 41.5* | 44.45* | 47.4 | 50.35* | 53.3* | 56.25* |
 | Neck opening, pattern = spec (cm) | 16.7 | 17.4 | 18.0 | 18.6 | 19.3 | 19.9 |
 | Neckband, cut length (cm) | 35.8 | 37.5 | 39.3 | 41.1 | 42.9 | 44.7 |
 
-\* Set by the block's 4 cm minimum armhole width at this chest and ease, not by the grade; the pattern's notes say so and the spec prints the same figure. Oversized and relaxed fits grade evenly in more sizes.
+\* Since 2026-11-29 (the 2026-11-28 re-audit's defect 0): until then a 4 cm armhole-width floor capped XS and S alone (40.0 and 44.0 cm, steps of 4.0 and 3.4 cm into M against 1.76 above it, which a grader would send back). Now the whole run grades evenly: when the typical +1.76 cm a step would leave the smallest size's armhole under 3.25 cm wide (the narrowest at which every garment, fit and size drafts non-crossing pieces), the step is raised to the least that keeps it, here +2.95 cm, at most +3.2 cm (about 40% of the chest step); past that, as in the slim tee, every size is narrowed by the same amount (1.3 cm) and the steps stay +3.2. Oversized fits keep +1.76. The pattern's notes say which applied and the spec prints the same figure. A factory's own shoulder grade is kept as given, capped at the floor where a size runs out of room. These are judgment figures, not a standard's.
 
 The tee, long sleeve and crewneck now get the missing **neckband**: one rib strip, cut double width and folded (2 cm finished, 2.5 on the crewneck), at 85% of the whole neck seam (both halves of front and back neck, measured along the drafted curves); the hoodie's hood takes the neck. It is drawn, in the DXF, SVG and tiled PDF, in the nest (counted as rib with `only: "rib"`) and in the rectangle cutting plan (`marker.mjs`, which typed its own 0.45 x chest before).
 

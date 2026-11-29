@@ -76,6 +76,7 @@ export const MODULES: readonly ModuleData[] = [
     guides: [
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
       { label: "How to quote CNC turning and lathe parts", path: "/how-to-quote-cnc-turning" },
+      { label: "How to quote wire EDM work", path: "/how-to-quote-wire-edm" },
       {
         label: "How to quote outside processing (heat treat, plating)",
         path: "/how-to-quote-outside-processing",
@@ -121,6 +122,13 @@ export const MODULES: readonly ModuleData[] = [
     guides: [
       { label: "How to quote sheet metal and laser cut parts", path: "/how-to-quote-sheet-metal" },
       { label: "How to quote welding and fabrication jobs", path: "/how-to-quote-welding" },
+      {
+        label: "How to quote hardware insertion and kitting",
+        path: "/how-to-quote-hardware-insertion",
+      },
+      { label: "How to quote waterjet cutting", path: "/how-to-quote-waterjet-cutting" },
+      { label: "How to quote plasma cutting", path: "/how-to-quote-plasma-cutting" },
+      { label: "How to quote 5-axis machining", path: "/how-to-quote-5-axis-machining" },
       { label: "How to work out a machine shop hourly rate", path: "/machine-shop-hourly-rate" },
     ],
     faq: {
@@ -364,6 +372,81 @@ export const MODULES: readonly ModuleData[] = [
     },
   },
   {
+    id: "certificate-of-conformance",
+    path: "/certificate-of-conformance-software",
+    label: "Packing slips and certificates of conformance",
+    title: "Certificate of conformance software for machine shops",
+    description:
+      "Print a packing slip and a certificate of conformance for a machine shop order: part, revision, quantity shipped, material, outside processing and heat/lot.",
+    h1: "A packing slip and certificate of conformance from the quote you won",
+    intro:
+      "Many machined-part POs ask for a certificate of conformance in the box, and the quote already holds the part numbers, revisions, material and outside processing it lists. On a won quote, the app prints the packing slip and the certificate together, with no prices, for your quality person to sign.",
+    does: [
+      "A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked",
+      "A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter",
+      "A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them",
+      "Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed",
+      'A part with no revision on the quote prints "not given" instead of being left blank, and a blank heat/lot box prints a line to write on',
+    ],
+    limits: [
+      "The app does not record shipments: partial shipments to date are not totalled, and a packing slip has no number of its own",
+      "The certificate is your shop's statement for your signature; the app does not check the parts, keep inspection records or attach material certs",
+      "Won quotes only",
+    ],
+    guides: [
+      { label: "Job travelers from won quotes", path: "/job-traveler-software" },
+      { label: "How to quote outside processing", path: "/how-to-quote-outside-processing" },
+    ],
+    faq: {
+      q: "Who signs the certificate of conformance?",
+      a: "Your shop does. The app prints the parts, revisions, quantities, material and lot numbers from the quote and what you type, under a statement that the parts conform to the PO and drawings, and leaves the signature line blank for the person who can say so.",
+    },
+  },
+  {
+    id: "first-article",
+    path: "/first-article-inspection-software",
+    label: "First article inspection (AS9102 Form 3)",
+    title: "First article inspection software: AS9102 Form 3",
+    description:
+      "Draft the AS9102 Form 3 characteristic list from the drawing PDF, balloon a copy of the drawing to match, and judge each result against its limits.",
+    h1: "The AS9102 characteristic list and ballooned drawing, drafted from the PDF",
+    intro:
+      "For shops that owe a first article inspection report on aerospace and defense orders. Listing and numbering every characteristic on the drawing is the slow step, and judging a hundred rows of results by eye is the next one. The app drafts the list from the drawing's own text, balloons a copy to match, and checks each reading against its limits, for your inspector to correct and sign off.",
+    does: [
+      "A draft Form 3 characteristic list as a CSV from a drawing PDF with text: toleranced dimensions with their lower and upper limits, geometric tolerances, threads, surface finish, each numbered note and the material and finish lines, numbered in reading order",
+      '"4X" and "2 PL" repeats listed as 4.1 to 4.4; the general tolerance block shown in the header and never applied to a bare number',
+      "A ballooned copy of the drawing PDF, each balloon's number the CSV row's number, placed beside the callout from the PDF's own text; the original drawing's content is kept and the balloons are added over it",
+      "A balloon placed by clicking the drawing on the inspection screen, for a dimension drawn as lines or to move one the text search placed badly; the click is saved with the row, and the ballooned PDF draws the balloon just clear of the feature with a leader line to it, so the balloon never covers what it numbers",
+      "The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none; a border whose letters and numbers a CAD export drew as outlines is read by OCR in your browser on request",
+      "An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand",
+      "Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row",
+      "Several parts on one sheet when the PO asks for more than one piece measured (the first three off, one per cavity or fixture): list up to 10 serial numbers, enter a result per part on each row, and each part is judged on its own; a row rejects if any part does and names the part, the screen counts each part's accepted, rejected and open rows, each rejecting part takes its own nonconformance number (or one on the row covers every part without one), the CSV has a Results and a Nonconformance Number column per serial number, and the serial numbers fill Form 1",
+      "Forms 1 and 2 drafted beside it: Form 1 from the RFQ's part, the shop name, the won quote's PO and the title block; Form 2 from each material, special process and functional test the drawing calls up, plus the part's outside-service steps from the quote (a step the drawing does not call up is added with a flag to check), with the supplier code, approval and certificate number entered and saved per row and carried into the CSV; an outside service's vendor and the customer's approval code for it are saved once on the rate card and fill the special process row on every first article",
+    ],
+    limits: [
+      "It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts",
+      "A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout and its zone where the sheet has a zoned border, unsure reads marked. Each sheet is read upright and turned each way, so text running up or down the sheet is read too; OCR misses dimensions drawn without text, which you add and click yourself. Encrypted PDFs are refused",
+      "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature",
+      "Forms 1 and 2 are drafts too: your supplier code and the signatures are yours to fill, the serial number is filled only from the parts you list on the inspection screen, and an outside-service step whose name is no known special process is listed for you rather than placed",
+    ],
+    guides: [
+      {
+        label: "How to quote first article inspection (AS9102)",
+        path: "/how-to-quote-first-article-inspection",
+      },
+      { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
+      { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
+      {
+        label: "Packing slips and certificates of conformance",
+        path: "/certificate-of-conformance-software",
+      },
+    ],
+    faq: {
+      q: "Does it write the whole AS9102 report for me?",
+      a: "No. It drafts the Form 3 characteristic list and the ballooned drawing from the drawing's text and judges the results you type against their limits; your inspector checks every row against the drawing and signs the report.",
+    },
+  },
+  {
     id: "quickbooks-import",
     path: "/quickbooks-invoices-from-quotes",
     label: "QuickBooks invoices from quotes",
@@ -428,6 +511,83 @@ export const MODULES: readonly ModuleData[] = [
     faq: {
       q: "Is this a full scheduling system?",
       a: "No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. It does not track work done on the floor or move jobs around for you.",
+    },
+  },
+  {
+    id: "tolerance-check",
+    path: "/drawing-tolerance-check",
+    label: "Drawing tolerance check",
+    title: "Tolerance check on RFQ drawings before you quote",
+    description:
+      "Flag the tight tolerances in an RFQ before it is priced: the band, the zone in inches and mm, ISO 2768 and ISO 286 fits read, and what to check.",
+    h1: "Catch the tight tolerance before you price the part",
+    intro:
+      "A ±.0005 bore buried in a drawing note is the line that turns a profitable job into a scrapped one. On the RFQ review and on the quote line, the app reads each part's tolerance text and, when the tightest one is tighter than ±.005 in, says how tight it is and what to check before you put a price on it. It reads only: your estimator still sets the operations and the price.",
+    does: [
+      "On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in",
+      "What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM",
+      "Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)",
+      "ISO 2768 classes read at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used",
+      "Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text",
+      'The same note on the quote line, under "Operations" where the cycle times are set',
+    ],
+    limits: [
+      "It never changes a price: it is a note for the estimator, not a costing rule",
+      "It reads the tolerance text of the RFQ's part, not the drawing's geometry, so a tolerance the text does not carry is not seen",
+      "An ISO 286 fit over 500 mm is not read, and an ISO 286 fit with no size is read at the 18-30 mm zone, and the note says so",
+    ],
+    guides: [
+      { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
+      { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
+      { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
+      {
+        label: "How to estimate CNC machining time",
+        path: "/how-to-estimate-cnc-machining-time",
+      },
+    ],
+    faq: {
+      q: "Does the tolerance check add cost to the quote by itself?",
+      a: "No. It shows the band, the zone and what to check, and leaves the operations and the price to your estimator. The app never invents a price from a tolerance.",
+    },
+  },
+  {
+    id: "rate-card-import",
+    path: "/machine-shop-rate-spreadsheet",
+    label: "Rate card from your spreadsheet",
+    title: "Move your shop rate spreadsheet into quoting software",
+    description:
+      "Import your machine rates, materials, finishing, cut speeds and feeds from Excel or CSV, preview every change, and download the card as one workbook.",
+    h1: "Bring your shop rates over from the spreadsheet you already keep",
+    intro:
+      "Most shops price from a spreadsheet of machine rates, material prices and vendor minimums, and retyping it into new software is the chore that stops a trial. The app reads that sheet in your browser, shows what each row will add or change, and writes it all or nothing. The whole card downloads again as one Excel file, so the spreadsheet stays yours.",
+    does: [
+      "Machines, materials and finishing ops imported from an .xlsx, a CSV or rows pasted from Excel or Google Sheets, read in the browser and never uploaded",
+      'Columns found by name under a title block ("Shop rate ($/hr)", "Setup (hrs)", "Price per lb", "Lot minimum", "Lead time (weeks)"); rows matched to the card by name, updating only the columns the sheet has',
+      "A preview of each row as new, updated (which fields) or made active again, then one write of every row, or nothing, with each bad row named",
+      "Refuses what it cannot read for certain: a bare 0.05 for a percentage, $/kg columns, a material price that does not say per lb or per piece, a setup column with no unit",
+      'Each finishing step\'s vendor and the customer\'s approval code from "Vendor" and "Supplier code" columns, carried onto the first article\'s Form 2 so nobody retypes them',
+      "Cut speeds from your laser or waterjet cut chart, and removal rates and drill feeds per material, from the same kinds of sheet; metric charts converted by exact factors, each conversion shown on the row",
+      'Shop settings from the same workbook, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"',
+    ],
+    limits: [
+      "Only an admin can import, and nothing is imported until the preview is confirmed",
+      "A feed per revolution or per tooth is refused, since it needs a spindle speed the app never assumes",
+      "Cut speeds, removal rates and drill feeds match machines and materials already on the card; they never create them",
+    ],
+    guides: [
+      { label: "How to work out a machine shop hourly rate", path: "/machine-shop-hourly-rate" },
+      { label: "Machining material cost", path: "/machining-material-cost" },
+      { label: "Machine shop markup and margin", path: "/machine-shop-markup" },
+      { label: "Machine shop quote template (free CSV)", path: "/machine-shop-quote-template" },
+    ],
+    faq: {
+      q: "Does my spreadsheet have to be in a set layout?",
+      a: "No. The import finds the header row under a title block and reads columns by their names, so most shop sheets load as they are; blank CSV templates are there if you are starting from nothing. Anything it cannot read for certain is named, row by row, before anything is saved.",
+    },
+    shot: {
+      key: "rateCard",
+      caption:
+        "The rate card the import fills: each material with its price, density, scrap, minimum and the date the price was set. Made-up shop.",
     },
   },
 ];

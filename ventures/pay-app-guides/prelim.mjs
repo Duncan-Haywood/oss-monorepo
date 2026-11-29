@@ -20,7 +20,8 @@ const DAY = 86400000;
 
 export function parseDate(v) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? "").trim());
-  if (!m) return NaN;
+  // A year before 1900 is a two-digit typo (Chrome keeps "26" as 0026); Date.UTC would read 0026 as 1926.
+  if (!m || +m[1] < 1900) return NaN;
   const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
   const d = new Date(t);
   return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : NaN;

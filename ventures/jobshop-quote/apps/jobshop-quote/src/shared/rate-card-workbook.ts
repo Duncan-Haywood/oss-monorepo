@@ -49,7 +49,7 @@ export function sheetKindFor(tabName: string): RateCardSheetKind | null {
 
 /** Columns of names and words, never numbers, so "1.50" in a description stays "1.50". */
 const TEXT_HEADER =
-  /^(machine|material|kind|finish|setting|pricing basis|stock description|outside service|active)$/i;
+  /^(machine|material|kind|finish|setting|pricing basis|stock description|outside service|vendor|supplier code|active)$/i;
 
 /** One tab's grid: the CSV export of that kind, parsed back into cells. */
 export function workbookGrid(card: RateCardDto, kind: RateCardSheetKind): string[][] {

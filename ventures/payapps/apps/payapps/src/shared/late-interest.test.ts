@@ -4,7 +4,9 @@ import {
   type LateInterestTerms,
   lateInterest,
   lateInterestTermsOf,
+  MAX_LATE_INTEREST_SOURCE,
   parseRatePct,
+  presetSource,
   rateLabel,
 } from "./late-interest";
 
@@ -125,9 +127,51 @@ describe("presets", () => {
   it("each links the legislature's own site and stays under the typo cap", () => {
     for (const p of LATE_INTEREST_PRESETS) {
       expect(p.url).toMatch(
-        /^https:\/\/(statutes\.capitol\.texas\.gov|www\.ilga\.gov|www\.ncleg\.gov|law\.lis\.virginia\.gov)\//,
+        /^https:\/\/(statutes\.capitol\.texas\.gov|www\.ilga\.gov|www\.ncleg\.gov|law\.lis\.virginia\.gov|www\.revisor\.mn\.gov|codes\.ohio\.gov|www\.nysenate\.gov|ksrevisor\.gov)\//,
       );
       expect(parseRatePct(String(p.bps / 100), p.per)).toBe(p.bps);
     }
+  });
+});
+
+describe("the 2026-11-28 presets", () => {
+  const preset = (key: string) => {
+    const p = LATE_INTEREST_PRESETS.find((x) => x.key === key);
+    if (!p) throw new Error(`no preset ${key}`);
+    return { bps: p.bps, per: p.per, method: p.method, source: presetSource(p) };
+  };
+
+  it("Ohio: 18% a year on $10,000, 73 days late, is $360", () => {
+    // § 4113.61(A)(1): eighteen per cent per annum from the 11th day after the GC is paid.
+    // 1,000,000 x 0.18 x 73/365 = 36,000 cents.
+    expect(lateInterest(preset("oh"), "2026-03-11", 1_000_000, [], "2026-05-23")).toEqual({
+      interestCents: 36_000,
+      daysLate: 73,
+    });
+  });
+
+  it('New York: 31 days late counts as two months at 1% ("or fraction of a month")', () => {
+    expect(lateInterest(preset("ny"), "2026-03-08", 1_000_000, [], "2026-04-08")).toEqual({
+      interestCents: 20_000,
+      daysLate: 31,
+    });
+  });
+
+  it("Minnesota: 1.5% a month by the day; Kansas: 18% a year", () => {
+    expect(
+      lateInterest(preset("mn"), "2026-03-01", 1_000_000, [], "2026-03-16")?.interestCents,
+    ).toBe(7_500);
+    expect(
+      lateInterest(preset("ks"), "2026-01-01", 1_000_000, [], "2027-01-01")?.interestCents,
+    ).toBe(180_000);
+  });
+
+  it("every preset's source fits the job's source field, and keys are unique", () => {
+    for (const p of LATE_INTEREST_PRESETS) {
+      expect(presetSource(p).length).toBeLessThanOrEqual(MAX_LATE_INTEREST_SOURCE);
+    }
+    expect(new Set(LATE_INTEREST_PRESETS.map((p) => p.key)).size).toBe(
+      LATE_INTEREST_PRESETS.length,
+    );
   });
 });

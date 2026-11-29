@@ -6,11 +6,14 @@ import {
   noticeForms,
   placeholdersOf,
   renderNotice,
+  TX_AFFIDAVIT_COPY_DAYS,
   TX_DELIVERY_METHODS,
   TX_LABOR_NOTICE_ID,
   TX_NOTICE_RECIPIENTS,
   TX_RETAINAGE_NOTICE_ID,
   toPlainText,
+  txAffidavitCopyDue,
+  txForeclosureSuitDue,
   txLegalHoliday,
   txLienAffidavitDue,
   txMonthlyNoticeDue,
@@ -341,4 +344,57 @@ test("TX dates: one notice per month across a year end", () => {
   );
   assert.equal(txMonthOf("2026-12-31"), "2026-12");
   assert.throws(() => txNoticeSchedule("2027-01", "2026-12", false), RangeError);
+});
+
+test("TX dates: § 53.055 copy of the filed affidavit, 5 days after filing", () => {
+  const s = section("53.055");
+  assert.ok(s.includes("not later than the fifth day after the date the affidavit is filed"));
+  assert.ok(s.includes("must also send a copy of the affidavit to the original contractor"));
+  assert.equal(TX_AFFIDAVIT_COPY_DAYS, 5);
+  // Filed Monday 2027-03-08: the fifth day is Saturday 13 March, so Monday 15 March.
+  assert.deepEqual(txAffidavitCopyDue("2027-03-08"), {
+    statutory: "2027-03-13",
+    due: "2027-03-15",
+    moved: true,
+    holidays: [],
+  });
+  // Filed 2026-11-21: the fifth day is Thanksgiving, then the Friday after, then the weekend.
+  const t = txAffidavitCopyDue("2026-11-21");
+  assert.equal(t.statutory, "2026-11-26");
+  assert.equal(t.due, "2026-11-30");
+  assert.deepEqual(t.holidays, ["Thanksgiving Day", "the Friday after Thanksgiving Day"]);
+  const timing = (sentOn: string, affidavitFiledOn: string | null) =>
+    txSendTiming({
+      kind: "affidavit-copy",
+      workMonth: null,
+      residential: false,
+      method: "certified-mail",
+      sentOn,
+      affidavitFiledOn,
+    });
+  assert.equal(timing("2027-03-15", "2027-03-08").onTime, true);
+  const late = timing("2027-03-16", "2027-03-08");
+  assert.equal(late.onTime, false);
+  assert.match(late.text, /^Late: sent 2027-03-16, after 2027-03-15/);
+  assert.equal(timing("2027-03-16", null).onTime, null);
+});
+
+test("TX dates: § 53.158(a) suit to foreclose, the anniversary of the last day to file", () => {
+  const s = section("53.158");
+  assert.ok(
+    s.includes(
+      "suit must be brought to foreclose the lien not later than the first anniversary of the last day a claimant may file the lien affidavit under Section 53.052",
+    ),
+  );
+  // Retainage affidavit due Monday 2027-03-15: suit by Wednesday 2028-03-15.
+  assert.deepEqual(txForeclosureSuitDue("2027-03-15"), {
+    statutory: "2028-03-15",
+    due: "2028-03-15",
+    moved: false,
+    holidays: [],
+  });
+  // 2026-08-17 a year on is Tuesday 2027-08-17.
+  assert.equal(txForeclosureSuitDue("2026-08-17").due, "2027-08-17");
+  // A 29 February last day: the anniversary is 1 March (Thursday in 2029).
+  assert.equal(txForeclosureSuitDue("2028-02-29").statutory, "2029-03-01");
 });

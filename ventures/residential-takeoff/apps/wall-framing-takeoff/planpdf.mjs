@@ -17,6 +17,7 @@
 import { readSheets } from "./geometry.mjs";
 import { scaleNotes, sheetVerdict } from "./scale.mjs";
 import { traceCorners } from "./sketch.mjs";
+import { pairDoubleLines } from "./dxf.mjs";
 
 /** @typedef {{ x: number, y: number }} Pt */
 /** @typedef {{ u: number, v: number }} UV */
@@ -221,4 +222,190 @@ export function planUnderlay(page) {
   const scale = underlayScale(page);
   const { svg, clipped } = pageSvg(page);
   return { ok: true, svg, trace: underlayTrace(page, scale), uv: snapPoints(page), scale, scanned: false, clipped };
+}
+
+const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as too dense to pair
+
+/**
+ * Wall centre lines found in a box on the plan PDF, without clicking them.
+ * Architects draw a wall as its two faces, so the lines inside the
+ * box (grid inches, through the picture's placement, scale and turn) are
+ * paired by `pairDoubleLines`, the DXF reader's face pairing: parallel lines
+ * 2.5 to 14 in apart that overlap along most of the shorter one. Only paired
+ * lines are kept (a single line is a dimension, a leader or a door leaf, not a
+ * wall), centre lines under 2 ft are dropped (a text mask, a jamb), and a wall
+ * end within half the two walls' thicknesses of another wall's centre line is
+ * carried onto it, so a partition meets the wall it butts and the sketch's
+ * corners and tees close. Walls drawn only as a solid filled band (the poché
+ * Revit, ArchiCAD and AutoCAD hatches print, with no stroked outline) are read
+ * too: a fill's edges are its faces, so they go into the same pairing, except
+ * a fill with text inside it (the white mask Revit paints behind a dimension
+ * or a room name), which is a mask, not a wall. A wall drawn both ways (a fill
+ * and its outline) is one wall: coincident faces merge before pairing. The
+ * result is a sketch to correct, not a takeoff: curves and a face broken by a
+ * door are not read as whole walls. `lines` counts the face lines read and
+ * `filled` those that came from fills. A pair whose faces are drawn along
+ * less than 30% of its length on either side is dropped (`faceCover`), and
+ * `thin` counts those.
+ * @param {any} page a page from `readPlanPdf`
+ * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
+ * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
+ * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
+ */
+export function findWalls(page, trace, box) {
+  if (!page || !trace) return { ok: false, error: "Open a plan PDF first." };
+  const [W, H] = displaySize(page);
+  if (!(W > 0) || !(H > 0)) return { ok: false, error: "That page has no size." };
+  if (![box?.x0, box?.y0, box?.x1, box?.y1].every(Number.isFinite)) return { ok: false, error: "Click two corners of a box round the floor plan." };
+  const bx0 = Math.min(box.x0, box.x1), bx1 = Math.max(box.x0, box.x1), by0 = Math.min(box.y0, box.y1), by1 = Math.max(box.y0, box.y1);
+  if (bx1 - bx0 < 24 || by1 - by0 < 24) return { ok: false, error: "That box is too small; drag it round the whole floor plan." };
+  const inBox = (p) => p.x >= bx0 - 1 && p.x <= bx1 + 1 && p.y >= by0 - 1 && p.y <= by1 + 1;
+  const segs = page.segs || [], paint = page.paint || [], curve = page.curve || [];
+  /** @type {{ layer: string, a: Pt, b: Pt }[]} */
+  const lines = [];
+  const masked = maskedFills(page);
+  let filled = 0;
+  for (let k = 0, i = 0; k + 3 < segs.length; k += 4, i++) {
+    if (curve[i] || masked.has(i)) continue;
+    const [ax, ay] = toDisplay(page, segs[k], segs[k + 1]), [bx, by] = toDisplay(page, segs[k + 2], segs[k + 3]);
+    if (![ax, ay, bx, by].every(Number.isFinite)) continue;
+    const a = uvToGrid(trace, ax / W, ay / H), b = uvToGrid(trace, bx / W, by / H);
+    if (!inBox(a) || !inBox(b) || Math.hypot(b.x - a.x, b.y - a.y) < 6) continue;
+    lines.push({ layer: "walls", a, b });
+    if (paint[i] === 2) filled++;
+    if (lines.length > MAX_BOX_SEGS) return { ok: false, error: `More than ${MAX_BOX_SEGS} lines in that box; drag a tighter box round one floor plan.` };
+  }
+  if (!lines.length) return { ok: false, error: "No drawn lines in that box." };
+  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180 });
+  // pairDoubleLines puts its paired centre lines first, then the unpaired runs
+  const paired = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
+    .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
+  const walls = paired.filter((w) => faceCover(w, lines) >= MIN_FACE_COVER);
+  const thin = paired.length - walls.length;
+  joinEnds(walls);
+  const q = (v) => Math.round(v * 16) / 16;
+  const out = walls.map((w) => ({ a: { x: q(w.a.x), y: q(w.a.y) }, b: { x: q(w.b.x), y: q(w.b.y) }, thickness: w.thickness }))
+    .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
+  return { ok: true, walls: out, lines: lines.length, filled, thickness: r.thickness, thin };
+}
+
+const MIN_FACE_COVER = 0.3; // share of a wall's length each face must be drawn along
+
+/**
+ * How much of a found wall's length its faces are actually drawn along: the
+ * smaller of the two sides' shares, each the union of the box's lines that
+ * run parallel to the centre line (within a degree) and sit 1 to 7.75 in to
+ * that side of it, the pairing's 2.5 to 14 in thickness halved with some
+ * slack. A real wall's faces run nearly its whole length (a tee or a window
+ * jamb breaks them for a few inches); a pair made of a lone line and the run
+ * the face merge built across gaps up to 15 in does not. On the VA Small House
+ * prototype's plan (docs/plan-pdf-real-sheet.md) every found wall with a side
+ * under 30% was not a wall but one, which sat right at the line: door leaves
+ * paired with a swing arc that the PDF draws as straight pieces, lines
+ * across door openings, shelving, a leader, a room fill's edge.
+ * @param {{ a: Pt, b: Pt }} w
+ * @param {{ a: Pt, b: Pt }[]} lines
+ */
+export function faceCover(w, lines) {
+  const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+  if (!(L > 0)) return 0;
+  const ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L;
+  /** @type {[number, number][][]} */
+  const side = [[], []];
+  const tol = Math.sin(Math.PI / 180);
+  for (const l of lines) {
+    const lx = l.b.x - l.a.x, ly = l.b.y - l.a.y, ll = Math.hypot(lx, ly);
+    if (!(ll > 0) || Math.abs(lx * uy - ly * ux) / ll > tol) continue;
+    const oa = -(l.a.x - w.a.x) * uy + (l.a.y - w.a.y) * ux, ob = -(l.b.x - w.a.x) * uy + (l.b.y - w.a.y) * ux;
+    const o = (oa + ob) / 2;
+    if (Math.abs(o) < 1 || Math.abs(o) > 7.75) continue;
+    let p0 = (l.a.x - w.a.x) * ux + (l.a.y - w.a.y) * uy, p1 = (l.b.x - w.a.x) * ux + (l.b.y - w.a.y) * uy;
+    if (p0 > p1) [p0, p1] = [p1, p0];
+    p0 = Math.max(0, p0); p1 = Math.min(L, p1);
+    if (p1 > p0) side[o > 0 ? 1 : 0].push([p0, p1]);
+  }
+  const share = (iv) => {
+    iv.sort((p, q) => p[0] - q[0]);
+    let tot = 0, c0 = 0, c1 = -1;
+    for (const [p0, p1] of iv) { if (p0 > c1) { if (c1 > c0) tot += c1 - c0; c0 = p0; c1 = p1; } else c1 = Math.max(c1, p1); }
+    if (c1 > c0) tot += c1 - c0;
+    return tot / L;
+  };
+  return Math.min(share(side[0]), share(side[1]));
+}
+
+/**
+ * The fill edges to leave out of the wall search: every edge of a fill outline
+ * that hugs a line of text, a text run's start inside its bounding box and its
+ * shorter side no more than three times the text's size (a mask painted behind
+ * a dimension, a tag or a room name, whose long sides would otherwise pair like
+ * a wall's faces). The size test keeps a building's whole poché, one outline
+ * round the outside with room names inside it, from counting as a mask. A fill
+ * outline is a run of fill edges each starting where the last one ended; a new
+ * run starts at a gap. Sheet space throughout.
+ * @param {any} page
+ * @returns {Set<number>} segment indexes
+ */
+function maskedFills(page) {
+  const segs = page.segs || [], paint = page.paint || [], runs = page.runs || [];
+  const out = new Set();
+  if (!runs.length) return out;
+  const pts = runs.filter((t) => Number.isFinite(t.x) && Number.isFinite(t.y)).map((t) => [t.x, t.y, Math.abs(t.size) > 0 ? Math.abs(t.size) : 10]);
+  const close = (p, q) => Math.abs(p - q) < 0.01;
+  let group = [], x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const flush = () => {
+    const short = Math.min(x1 - x0, y1 - y0);
+    if (group.length && pts.some(([x, y, h]) => short <= 3 * h && x >= x0 - 0.5 && x <= x1 + 0.5 && y >= y0 - 0.5 && y <= y1 + 0.5)) for (const i of group) out.add(i);
+    group = []; x0 = y0 = Infinity; x1 = y1 = -Infinity;
+  };
+  for (let k = 0, i = 0; k + 3 < segs.length; k += 4, i++) {
+    if (paint[i] !== 2) { flush(); continue; }
+    const last = group.length ? (group[group.length - 1]) * 4 : -1;
+    if (last >= 0 && !(close(segs[last + 2], segs[k]) && close(segs[last + 3], segs[k + 1]))) flush();
+    group.push(i);
+    x0 = Math.min(x0, segs[k], segs[k + 2]); x1 = Math.max(x1, segs[k], segs[k + 2]);
+    y0 = Math.min(y0, segs[k + 1], segs[k + 3]); y1 = Math.max(y1, segs[k + 1], segs[k + 3]);
+  }
+  flush();
+  return out;
+}
+
+/**
+ * Carry each wall end onto the centre line of a crossing wall when it stops
+ * within reach of it (a partition drawn to the face of the wall it meets, or
+ * two walls whose centre lines miss each other at a corner), and cut back an
+ * end that runs up to 2 ft past one (a face drawn on into a dimension's
+ * witness line, which the face merge cannot tell apart). Reach is half the two
+ * walls' thicknesses plus an inch, and the meeting point must lie on the other
+ * wall (or that far past its end). A wall that really runs on past a corner by
+ * less than 2 ft is cut back too: the sketch is there to correct.
+ * @param {{ a: Pt, b: Pt, thickness: number }[]} walls changed in place
+ */
+const STUB = 24; // inches an end may run past a crossing wall and still be cut back to it
+function joinEnds(walls) {
+  const orig = walls.map((w) => ({ a: { ...w.a }, b: { ...w.b } }));
+  for (let i = 0; i < walls.length; i++) for (const end of /** @type {const} */ (["a", "b"])) {
+    const A = orig[i], E = A[end];
+    let best = null, bestD = Infinity;
+    for (let j = 0; j < orig.length; j++) {
+      if (j === i) continue;
+      const B = orig[j];
+      const d1 = { x: A.b.x - A.a.x, y: A.b.y - A.a.y }, d2 = { x: B.b.x - B.a.x, y: B.b.y - B.a.y };
+      const l1 = Math.hypot(d1.x, d1.y), l2 = Math.hypot(d2.x, d2.y);
+      const den = d1.x * d2.y - d1.y * d2.x;
+      if (Math.abs(den) < Math.sin(Math.PI / 36) * l1 * l2) continue; // within 5 degrees of parallel
+      const t = ((B.a.x - A.a.x) * d2.y - (B.a.y - A.a.y) * d2.x) / den;
+      const P = { x: A.a.x + t * d1.x, y: A.a.y + t * d1.y };
+      const reach = (walls[i].thickness + walls[j].thickness) / 2 + 1;
+      const dE = Math.hypot(P.x - E.x, P.y - E.y);
+      // short of the other wall by up to `reach`, or past it by up to STUB (a
+      // face merged with a dimension's witness line drawn in line with it)
+      const inside = t > 0 && t < 1;
+      if (dE > (inside ? Math.max(reach, STUB) : reach)) continue;
+      const s = ((P.x - B.a.x) * d2.x + (P.y - B.a.y) * d2.y) / l2;
+      if (s < -reach || s > l2 + reach) continue;
+      if (dE < bestD) { bestD = dE; best = P; }
+    }
+    if (best) walls[i][end] = best;
+  }
 }

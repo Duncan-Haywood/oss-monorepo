@@ -15,6 +15,7 @@ import {
   type TxNoticeKind,
   type TxNoticeRecipient,
 } from "@lien-waivers";
+import { MILLER_SERVICE_METHOD_SHORT, type MillerServiceMethod } from "./miller-log";
 import { formatCents } from "./money";
 import { punchLabel } from "./punch-list";
 import { type RfiFacts, rfiLabel } from "./rfi";
@@ -46,10 +47,18 @@ export const JOB_EVENT_ACTIONS = [
   "fl_notice_recorded",
   "fl_notice_delivered_set",
   "fl_notice_deleted",
+  "miller_notice_recorded",
+  "miller_notice_delivered_set",
+  "miller_notice_deleted",
+  "miller_notice_file_added",
+  "miller_notice_file_deleted",
   "tx_project_kind_set",
   "tx_retainage_dates_set",
+  "tx_affidavit_filing_set",
   "tx_notice_recorded",
   "tx_notice_deleted",
+  "tx_notice_file_added",
+  "tx_notice_file_deleted",
   "rfi_created",
   "rfi_sent_changed",
   "rfi_answered",
@@ -70,6 +79,8 @@ export const JOB_EVENT_ACTIONS = [
   "tm_ticket_created",
   "tm_ticket_changed",
   "tm_ticket_signed",
+  "tm_ticket_signature_requested",
+  "tm_ticket_signature_request_canceled",
   "tm_ticket_unsigned",
   "tm_ticket_billed",
   "tm_ticket_deleted",
@@ -114,6 +125,8 @@ export interface JobEventData {
   /** Florida Notice to Owner: who it went to and how (ids from packages/lien-waivers). */
   flRecipient?: FlNoticeRecipient;
   flMethod?: FlServiceMethod;
+  /** Miller Act 90-day notice: how it went (src/shared/miller-log.ts); amountCents is the claim. */
+  millerMethod?: MillerServiceMethod;
   /** Texas notice of claim: which, for which month, to whom and how (ids from packages/lien-waivers). */
   txKind?: TxNoticeKind;
   txWorkMonth?: string | null;
@@ -125,6 +138,8 @@ export interface JobEventData {
   txContractEndedOn?: string | null;
   txOriginalEndedOn?: string | null;
   txOriginalEndedHow?: string | null;
+  /** The county clerk's instrument number of a filed Texas lien affidavit (with `date`, the day filed). */
+  txAffidavitRecording?: string | null;
   /** Florida: the delivery date from the evidence of delivery; null: not entered or cleared. */
   deliveredOn?: string | null;
   /** Tracking or receipt number of a mailed notice. */
@@ -145,6 +160,10 @@ export interface JobEventData {
   signedBy?: string;
   signedTitle?: string | null;
   drawn?: boolean;
+  /** A T&M signature request: the representative's name (signedBy) and the address it went to. */
+  sentTo?: string;
+  /** Signed through the emailed link sent to `sentTo`. */
+  remote?: boolean;
   /** Punch list item number on the job (printed "P-004"). */
   punchNumber?: number;
 }
@@ -181,6 +200,8 @@ const JOB_FIELD_LABELS: Record<string, string> = {
   lastFurnishedOn: "last day furnished (lien deadline)",
   workCompletedOn: "project completion (lien deadline)",
   noticeOfCompletionOn: "notice of completion recorded (lien deadline)",
+  noNoticeOfCompletion: "no notice of completion recorded (bond claim)",
+  kyLienFiledOn: "lien statement filed with the county clerk (Kentucky public job)",
   publicOwner: "public job (owner)",
   millerTier: "who you contracted with (bond claim)",
   procoreSsov: "Procore SOV positions for the invoice sheet",
@@ -292,6 +313,15 @@ const flManner = (d: JobEventData) => {
   return `${how} on ${d.date ?? ""}${delivered}${tracking}`;
 };
 
+const MILLER_NOTICE = "Miller Act 90-day notice to the prime contractor";
+const millerManner = (d: JobEventData) => {
+  const how = d.millerMethod ? ` by ${MILLER_SERVICE_METHOD_SHORT[d.millerMethod]}` : "";
+  const delivered = d.deliveredOn ? `, delivered ${d.deliveredOn}` : "";
+  const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
+  const amount = d.amountCents !== undefined ? `, claiming ${formatCents(d.amountCents)}` : "";
+  return `${how} on ${d.date ?? ""}${delivered}${tracking}${amount}`;
+};
+
 const TX_RECIPIENT_NAMES: Record<TxNoticeRecipient, string> = {
   owner: "the owner",
   "original-contractor": "the original contractor",
@@ -305,7 +335,9 @@ const txNotice = (d: JobEventData) => {
   const which =
     d.txKind === "retainage"
       ? "Texas notice of claim for unpaid retainage"
-      : `Texas notice of claim for ${d.txWorkMonth ?? "a month's"} work`;
+      : d.txKind === "affidavit-copy"
+        ? "Copy of the Texas lien affidavit for retainage"
+        : `Texas notice of claim for ${d.txWorkMonth ?? "a month's"} work`;
   const to = d.txRecipient ? TX_RECIPIENT_NAMES[d.txRecipient] : "a recipient";
   const how = d.txMethod ? ` ${TX_HOW[d.txMethod]}` : "";
   const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
@@ -390,6 +422,18 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
         : `${flNotice(d)}: delivery date cleared`;
     case "fl_notice_deleted":
       return `${flNotice(d)} sent${flManner(d)}: record deleted`;
+    case "miller_notice_recorded":
+      return `${MILLER_NOTICE} recorded as sent${millerManner(d)}`;
+    case "miller_notice_delivered_set":
+      return d.deliveredOn
+        ? `${MILLER_NOTICE}: delivery date set to ${d.deliveredOn}`
+        : `${MILLER_NOTICE}: delivery date cleared`;
+    case "miller_notice_deleted":
+      return `${MILLER_NOTICE} sent${millerManner(d)}: record deleted`;
+    case "miller_notice_file_added":
+      return `${MILLER_NOTICE} sent ${d.date ?? ""}: file attached, ${d.fileName ?? ""}`;
+    case "miller_notice_file_deleted":
+      return `${MILLER_NOTICE} sent ${d.date ?? ""}: file removed, ${d.fileName ?? ""}`;
     case "tx_project_kind_set":
       return d.txProjectKind
         ? `Texas notices of claim tracked, as a ${d.txProjectKind === "residential" ? "residential construction project" : "project other than residential"}`
@@ -405,10 +449,18 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
         ? `Texas retainage dates: ${parts.join("; ")}`
         : "Texas retainage dates cleared";
     }
+    case "tx_affidavit_filing_set":
+      return d.date
+        ? `Texas lien affidavit for retainage filed with the county clerk ${d.date}${d.txAffidavitRecording ? `, instrument ${d.txAffidavitRecording}` : ""}`
+        : "Texas lien affidavit for retainage: filing cleared";
     case "tx_notice_recorded":
       return `${txNotice(d)} recorded as sent`;
     case "tx_notice_deleted":
       return `${txNotice(d)}: record deleted`;
+    case "tx_notice_file_added":
+      return `${txNotice(d)}: file attached, ${d.fileName ?? ""}`;
+    case "tx_notice_file_deleted":
+      return `${txNotice(d)}: file removed, ${d.fileName ?? ""}`;
     case "rfi_created": {
       const sent = d.date ? `, sent to the GC ${d.date}` : ", not sent yet";
       return `${rfi(d)} entered${d.description ? `: ${d.description}` : ""}${sent}`;
@@ -475,7 +527,11 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return `${tm(d)} changed: ${parts.join(", ")}`;
     }
     case "tm_ticket_signed":
-      return `${tm(d)} signed for the GC by ${signer(d)} on ${d.date ?? ""}${d.drawn ? ", signature drawn on the device" : ", on paper"}`;
+      return `${tm(d)} signed for the GC by ${signer(d)} on ${d.date ?? ""}${d.remote ? `, through the link emailed to ${d.sentTo ?? ""}` : d.drawn ? ", signature drawn on the device" : ", on paper"}`;
+    case "tm_ticket_signature_requested":
+      return `${tm(d)}: signature requested from ${d.signedBy ?? ""} by a link emailed to ${d.sentTo ?? ""}`;
+    case "tm_ticket_signature_request_canceled":
+      return `${tm(d)}: the signature link emailed to ${d.sentTo ?? ""} withdrawn`;
     case "tm_ticket_unsigned":
       return `${tm(d)}: signature by ${signer(d)} dated ${d.date ?? ""} taken off`;
     case "tm_ticket_billed":

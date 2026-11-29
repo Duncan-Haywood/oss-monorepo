@@ -1,0 +1,196 @@
+import { describe, expect, it } from "vitest";
+import { reviewFacts } from "./management-review";
+import {
+  FACTS_LISTED,
+  figure,
+  isMonth,
+  meetsTarget,
+  monthsBetween,
+  objectiveFacts,
+  objectiveStanding,
+  objectivesCsv,
+  type QualityObjectiveLike,
+  targetText,
+  upsertResult,
+  validateObjective,
+  validateResult,
+} from "./quality-objectives";
+
+const otd = (over: Partial<QualityObjectiveLike> = {}): QualityObjectiveLike => ({
+  id: "qob_1",
+  title: "On-time delivery",
+  measure: "Orders shipped by the promised date / orders shipped",
+  unit: "%",
+  direction: "at_least",
+  target: 95,
+  owner: "Dana",
+  startMonth: "2026-01",
+  retiredOn: null,
+  results: [],
+  ...over,
+});
+
+const r = (month: string, value: number, note = "") => ({ month, value, note });
+
+describe("months", () => {
+  it("reads YYYY-MM and walks months across a year end", () => {
+    expect(isMonth("2026-12")).toBe(true);
+    expect(isMonth("2026-13")).toBe(false);
+    expect(isMonth("2026-1")).toBe(false);
+    expect(monthsBetween("2025-11", "2026-02")).toEqual([
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+    ]);
+    expect(monthsBetween("2026-03", "2026-02")).toEqual([]);
+  });
+});
+
+describe("targets", () => {
+  it("checks a floor and a ceiling, with the unit beside the number", () => {
+    expect(meetsTarget(otd(), 95)).toBe(true);
+    expect(meetsTarget(otd(), 94.9)).toBe(false);
+    const ppm = otd({ direction: "at_most", target: 500, unit: "ppm" });
+    expect(meetsTarget(ppm, 500)).toBe(true);
+    expect(meetsTarget(ppm, 501)).toBe(false);
+    expect(targetText(otd())).toBe("at least 95%");
+    expect(targetText(ppm)).toBe("at most 500 ppm");
+    expect(figure(0.1 + 0.2, "")).toBe("0.3");
+  });
+});
+
+describe("validation", () => {
+  it("needs a name, a measure and a first month; retiring cannot precede it", () => {
+    expect(validateObjective(otd())).toEqual([]);
+    expect(validateObjective(otd({ title: " ", measure: "" }))).toHaveLength(2);
+    expect(validateObjective(otd({ startMonth: "2026" }))).toEqual([
+      "Give the first month as YYYY-MM.",
+    ]);
+    expect(validateObjective(otd({ retiredOn: "2025-12-31" }))).toEqual([
+      "An objective cannot be retired before its first month.",
+    ]);
+  });
+  it("refuses a result for a month not yet started or before the first month", () => {
+    expect(validateResult(otd(), r("2026-11", 96), "2026-11-28")).toEqual([]);
+    expect(validateResult(otd(), r("2026-12", 96), "2026-11-28")[0]).toMatch(/has started/);
+    expect(validateResult(otd(), r("2025-12", 96), "2026-11-28")[0]).toMatch(/starts in 2026-01/);
+  });
+  it("keeps one result per month, the later write winning, in month order", () => {
+    const out = upsertResult([r("2026-03", 90), r("2026-01", 97)], r("2026-03", 93, " late PO "));
+    expect(out).toEqual([r("2026-01", 97), r("2026-03", 93, "late PO")]);
+  });
+});
+
+describe("objectiveStanding", () => {
+  const o = otd({ results: [r("2026-01", 97), r("2026-02", 92), r("2026-04", 96)] });
+  it("counts months met, finds the gaps, and leaves the running month alone until recorded", () => {
+    const s = objectiveStanding(o, "2026-01-01", "2026-05-20", "2026-05-20");
+    expect(s.expected).toEqual(["2026-01", "2026-02", "2026-03", "2026-04"]);
+    expect(s.met).toBe(2);
+    expect(s.missing).toEqual(["2026-03"]);
+    expect(s.latest).toMatchObject({ month: "2026-04", met: true });
+  });
+  it("starts at the first month and stops at the retired month", () => {
+    const s = objectiveStanding(
+      otd({ startMonth: "2026-03", retiredOn: "2026-04-15", results: [r("2026-03", 99)] }),
+      "2025-11-01",
+      "2026-10-31",
+      "2026-11-28",
+    );
+    expect(s.expected).toEqual(["2026-03", "2026-04"]);
+    expect(s.missing).toEqual(["2026-04"]);
+  });
+});
+
+describe("objectiveFacts", () => {
+  it("is empty with no objective in the period, so the meeting must write a note", () => {
+    expect(objectiveFacts([], "2026-01-01", "2026-11-28", "2026-11-28")).toEqual([]);
+    expect(
+      objectiveFacts([otd({ startMonth: "2027-01" })], "2026-01-01", "2026-11-28", "2026-11-28"),
+    ).toEqual([]);
+  });
+  it("reports each objective's months met, latest result and missing months", () => {
+    const lines = objectiveFacts(
+      [
+        otd({ results: [r("2026-09", 96), r("2026-10", 93)] }),
+        otd({
+          id: "qob_2",
+          title: "Customer returns",
+          direction: "at_most",
+          target: 500,
+          unit: "ppm",
+          startMonth: "2026-09",
+          results: [r("2026-09", 300), r("2026-10", 200)],
+        }),
+      ],
+      "2026-09-01",
+      "2026-11-20",
+      "2026-11-20",
+    );
+    expect(lines).toEqual([
+      "2 quality objectives tracked in the period; 1 of 2 met the target in the latest month recorded.",
+      "Customer returns (at most 500 ppm): met in 2 of 2 months recorded; latest 2026-10 at 200 ppm.",
+      "On-time delivery (at least 95%): met in 1 of 2 months recorded; latest 2026-10 at 93%, short of the target.",
+    ]);
+  });
+  it("says when nothing was recorded, and when an objective was retired in the period", () => {
+    const lines = objectiveFacts(
+      [otd({ startMonth: "2026-09", retiredOn: "2026-10-05" })],
+      "2026-09-01",
+      "2026-11-20",
+      "2026-11-20",
+    );
+    expect(lines[0]).toMatch(/no results recorded for the period/);
+    expect(lines[1]).toBe(
+      "On-time delivery (at least 95%): no results recorded in the period; 2 months with no result (2026-09, 2026-10); retired 2026-10-05.",
+    );
+  });
+  it("lists the first few and counts the rest", () => {
+    const many = Array.from({ length: FACTS_LISTED + 3 }, (_, i) =>
+      otd({ id: `q${i}`, title: `Objective ${String(i).padStart(2, "0")}` }),
+    );
+    const lines = objectiveFacts(many, "2026-01-01", "2026-01-31", "2026-02-01");
+    expect(lines).toHaveLength(FACTS_LISTED + 2);
+    expect(lines.at(-1)).toBe("3 more on the Reviews tab.");
+  });
+  it("fills the review's objectives input", () => {
+    const f = reviewFacts({
+      periodFrom: "2026-09-01",
+      periodTo: "2026-11-20",
+      today: "2026-11-20",
+      previous: null,
+      correctiveActions: [],
+      audits: [],
+      findings: [],
+      gauges: [],
+      calibrations: [],
+      suppliers: [],
+      incidents: [],
+      objectives: [otd({ results: [r("2026-10", 99)] })],
+    });
+    expect(f.objectives[0]).toMatch(/^1 quality objective tracked/);
+    expect(f.objectives[1]).toMatch(
+      /met in 1 of 1 month recorded; latest 2026-10 at 99%; 1 month with no result \(2026-09\)/,
+    );
+  });
+});
+
+describe("objectivesCsv", () => {
+  it("writes a row per month and defuses formulas in text but not negative numbers", () => {
+    const csv = objectivesCsv([
+      otd({
+        title: "=HYPERLINK(1)",
+        direction: "at_most",
+        target: 0,
+        unit: "days",
+        results: [r("2026-01", -2, 'said "ok"')],
+      }),
+    ]);
+    const [head, row] = csv.trim().split("\r\n");
+    expect(head).toBe("Objective,Measure,Target,Owner,Month,Result,Met target,Note");
+    expect(row).toBe(
+      `'=HYPERLINK(1),Orders shipped by the promised date / orders shipped,at most 0 days,Dana,2026-01,-2,yes,"said ""ok"""`,
+    );
+  });
+});

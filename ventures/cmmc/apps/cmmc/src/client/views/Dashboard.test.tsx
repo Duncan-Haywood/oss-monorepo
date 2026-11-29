@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PoliciesCard, QualityDatesCard, SuppliersCard, TrainingCard } from "./Dashboard";
+import {
+  CalibrationCard,
+  ManagementReviewCard,
+  PoliciesCard,
+  QualityDatesCard,
+  SuppliersCard,
+  TrainingCard,
+} from "./Dashboard";
 
 afterEach(cleanup);
 
@@ -245,5 +252,199 @@ describe("QualityDatesCard", () => {
     expect(screen.getByText("2 overdue, 2 due soon.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Audits" }));
     expect(onOpenAudits).toHaveBeenCalled();
+  });
+});
+
+describe("CalibrationCard", () => {
+  const check = (over: Record<string, number> = {}) => ({
+    total: 0,
+    inUse: 0,
+    current: 0,
+    dueSoon: 0,
+    overdue: 0,
+    never: 0,
+    openOutOfTolerance: 0,
+    ...over,
+  });
+
+  it("says what shows here when no gauge is recorded, and opens the Gauges tab", () => {
+    const onOpen = vi.fn();
+    render(
+      <CalibrationCard
+        orgId="o1"
+        data={{ today: "2026-11-28", items: [], check: check(), due: [], dueSoonDays: 30 }}
+        error={null}
+        onOpen={onOpen}
+      />,
+    );
+    expect(screen.getByText(/No gauge recorded yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Gauges" }));
+    expect(onOpen).toHaveBeenCalled();
+  });
+
+  it("says all is current when nothing is due", () => {
+    render(
+      <CalibrationCard
+        orgId="o1"
+        data={{
+          today: "2026-11-28",
+          items: [{}, {}],
+          check: check({ total: 2, inUse: 2, current: 2 }),
+          due: [],
+          dueSoonDays: 30,
+        }}
+        error={null}
+        onOpen={() => {}}
+      />,
+    );
+    expect(screen.getByText(/2 gauges in use, none overdue or due within 30 days/)).toBeTruthy();
+  });
+
+  it("lists the recall list in its order, the open out-of-tolerance count and the calendar link", () => {
+    render(
+      <CalibrationCard
+        orgId="o1"
+        data={{
+          today: "2026-11-28",
+          items: [{}, {}, {}, {}],
+          check: check({
+            total: 4,
+            inUse: 4,
+            current: 1,
+            overdue: 1,
+            dueSoon: 1,
+            never: 1,
+            openOutOfTolerance: 1,
+          }),
+          due: [
+            {
+              gaugeId: "g1",
+              tag: "CAL-1",
+              description: "Caliper",
+              state: "overdue",
+              dueOn: "2026-11-01",
+            },
+            {
+              gaugeId: "g2",
+              tag: "MIC-2",
+              description: "Mic",
+              state: "due_soon",
+              dueOn: "2026-12-10",
+            },
+            { gaugeId: "g3", tag: "PIN-3", description: "Pin set", state: "never", dueOn: null },
+          ],
+          dueSoonDays: 30,
+        }}
+        error={null}
+        onOpen={() => {}}
+      />,
+    );
+    expect(screen.getByText(/1 overdue, 1 due within 30 days, 1 never calibrated/)).toBeTruthy();
+    expect(screen.getByText(/1 out-of-tolerance result has no record/)).toBeTruthy();
+    const items = screen.getAllByRole("listitem").map((li) => li.textContent);
+    expect(items).toEqual([
+      "CAL-1 Caliper: calibration was due 2026-11-01",
+      "MIC-2 Mic: calibration due 2026-12-10",
+      "PIN-3 Pin set: in use, never calibrated",
+    ]);
+    expect(screen.getByRole("link", { name: "The calendar file" }).getAttribute("href")).toBe(
+      "/api/orgs/o1/affirmations/calendar.ics",
+    );
+  });
+});
+
+describe("ManagementReviewCard", () => {
+  const attention = (over: Record<string, unknown> = {}) => ({
+    timing: "current" as const,
+    lastHeldOn: "2026-11-20",
+    nextDueOn: "2027-11-20",
+    actionsOverdue: 0,
+    actionsOpen: 0,
+    drafts: 0,
+    ...over,
+  });
+
+  it("asks for a first review when none is final, and opens the tab", () => {
+    const onOpen = vi.fn();
+    render(
+      <ManagementReviewCard
+        orgId="o1"
+        data={{
+          today: "2026-11-28",
+          attention: attention({ timing: "never", lastHeldOn: null, nextDueOn: null, drafts: 1 }),
+          actionsDue: [],
+          dueSoonDays: 30,
+        }}
+        error={null}
+        onOpen={onOpen}
+      />,
+    );
+    expect(screen.getByText(/No management review finalised yet/)).toBeTruthy();
+    expect(screen.getByText(/1 draft review is not finalised yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mgmt review" }));
+    expect(onOpen).toHaveBeenCalled();
+  });
+
+  it("says when the next review is due and that every action is done", () => {
+    render(
+      <ManagementReviewCard
+        orgId="o1"
+        data={{ today: "2026-11-28", attention: attention(), actionsDue: [], dueSoonDays: 30 }}
+        error={null}
+        onOpen={() => {}}
+      />,
+    );
+    expect(screen.getByText(/Next review due 2027-11-20 \(last held 2026-11-20\)/)).toBeTruthy();
+    expect(screen.getByText("Every action from past reviews is done.")).toBeTruthy();
+  });
+
+  it("flags an overdue review and lists late and due-soon actions with the calendar link", () => {
+    render(
+      <ManagementReviewCard
+        orgId="o1"
+        data={{
+          today: "2026-11-28",
+          attention: attention({
+            timing: "overdue",
+            lastHeldOn: "2025-10-01",
+            nextDueOn: "2026-10-01",
+            actionsOpen: 3,
+            actionsOverdue: 1,
+          }),
+          actionsDue: [
+            {
+              reviewId: "r1",
+              actionId: "a1",
+              heldOn: "2025-10-01",
+              text: "Requalify the plater",
+              owner: "Sam",
+              dueOn: "2026-11-01",
+              state: "overdue",
+            },
+            {
+              reviewId: "r1",
+              actionId: "a2",
+              heldOn: "2025-10-01",
+              text: "Buy a bore gauge",
+              owner: "",
+              dueOn: "2026-12-10",
+              state: "due_soon",
+            },
+          ],
+          dueSoonDays: 30,
+        }}
+        error={null}
+        onOpen={() => {}}
+      />,
+    );
+    expect(screen.getByText(/The next review was due 2026-10-01/)).toBeTruthy();
+    expect(screen.getByText(/3 open actions from past reviews, 1 past due/)).toBeTruthy();
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+      "Requalify the plater (Sam): was due 2026-11-01",
+      "Buy a bore gauge: due 2026-12-10",
+    ]);
+    expect(screen.getByRole("link", { name: "The calendar file" }).getAttribute("href")).toBe(
+      "/api/orgs/o1/affirmations/calendar.ics",
+    );
   });
 });

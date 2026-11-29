@@ -323,3 +323,20 @@ footer.site {
     margin: 0 auto;
   }
 }
+
+/* Customer responsibility matrix reader (/cmmc-customer-responsibility-matrix) */
+.crm-reader form label {
+  display: block;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+.crm-reader form input[type="text"],
+.crm-reader form input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-top: 0.25rem;
+}
+.crm-reader button {
+  margin-top: 0.75rem;
+}

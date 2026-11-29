@@ -1,12 +1,70 @@
 ---
-title: "Mechanics lien deadlines in sixteen states, now with Michigan, Minnesota, Nevada, Oregon, Utah and Virginia"
-seo_title: "Mechanics lien deadlines by state: MI, MN, NV, OR, UT, VA and 10 more"
+title: "Mechanics lien deadlines in thirty-one states and DC, now with Kentucky and the District of Columbia"
+seo_title: "Mechanics lien deadlines by state: 31 states and DC, statute for each"
 date: 2026-11-10
 tags: [construction, subcontractors, mechanics-lien, lien-waivers, pay-app-guides, payapps, for-customers]
-description: "Lien filing deadlines for subcontractors in sixteen states, with the statute for each, in a free calculator and on every job in PayApps."
+description: "Lien filing deadlines for subcontractors in 31 states and DC, with the statute for each, in a free calculator and on every job in PayApps."
 ---
 
-The free [mechanics lien deadline calculator](https://marisstella.app/mechanics-lien-deadline-calculator/) takes your first and last day on a job and shows the two dates that keep a lien alive: the early notice and the lien filing. It covers sixteen states.
+The free [mechanics lien deadline calculator](https://marisstella.app/mechanics-lien-deadline-calculator/) takes your first and last day on a job and shows the two dates that keep a lien alive: the early notice and the lien filing. It covers thirty-one states and the District of Columbia.
+
+## Kentucky and the District of Columbia (added 2026-11-28)
+
+Kentucky's code site serves each section as a PDF from a chapter index, which is how this later run read it; the District's code is on the D.C. Council's site. Both are now in PayApps and the free calculator, held equal by the same test. The quoted sentences are in the third [sources file](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-ky-dc.md).
+
+| Place | Lien deadline, for a sub or supplier | Statute |
+|---|---|---|
+| Kentucky | File a sworn statement of the amount due with the county clerk within 6 months after you stop work or deliveries, and mail the owner a copy within 7 days of filing. Without a contract with the owner, first notify the owner in writing within 120 days after your last item (75 days on a claim under $1,000, or on an owner-occupied single or double family home) | KRS 376.080(1), 376.010(4)-(5) |
+| District of Columbia | Record a notice of intent in the land records during construction or within 90 days after the earlier of completion or termination of the project, then send the owner a copy by certified mail within 5 business days | D.C. Code §§ 40-301.02(a), 40-303.01 |
+
+Two traps:
+
+- **Kentucky's notice comes due long before the lien does.** The 6-month filing date looks generous, but a sub who never notified the owner by day 120 (or day 75 on a home or a small claim) has no lien to file. On an owner-occupied home the lien also stops at whatever the owner paid the contractor before your notice arrived. The calculator dates the notice; PayApps names it next to the deadline.
+- **The District counts from the project, not from you.** The 90 days run from the earlier of the project's completion and its termination. When you enter no completion date, both tools count from your own last day, which can only be the same or earlier. A subcontractor also has to serve the notice on the owner (§ 40-303.03): until it does, the owner can keep paying the contractor and the lien shrinks by each payment.
+
+## Five more: Alabama, Alaska, Maine, Rhode Island and Wyoming (added 2026-11-28)
+
+Read the same way as the nine below, each on the state's own code site (alison.legislature.state.al.us, akleg.gov, legislature.maine.gov, rilegislature.gov, and the Wyoming Legislature's Title 29 PDF), and added to PayApps and the free calculator together. The quoted sentences are in the second [sources file](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-five-states.md).
+
+| State | Lien deadline, for a sub or supplier | Statute |
+|---|---|---|
+| Alabama | File a verified statement with the judge of probate within 4 months after your last work or material, after written notice to the owner. An original contractor has 6 months, a journeyman or day laborer 30 days | Ala. Code §§ 35-11-215, 35-11-218 |
+| Alaska | Record a claim of lien within 120 days after you finish your contract or stop furnishing. If the owner records a notice of completion, a claimant who gave no notice of right to lien has 15 days after it | AS 34.35.068 |
+| Maine | File the court action that preserves the lien within 120 days after your last labor, materials or services | 10 M.R.S. § 3255(1) |
+| Rhode Island | Mail the notice of intention to the owner (registered or certified, return receipt) and file a copy in the land evidence records within 200 days after the work. It covers only the work of the 200 days before filing | R.I. Gen. Laws § 34-28-4(a) |
+| Wyoming | File the lien statement within 120 days after the earlier of your last day and substantial completion of the project, after a notice of intention to the owner at least 20 days before. A contractor with the owner has 150 days | W.S. 29-2-106(a), 29-2-107 |
+
+Three of these have a trap worth a sentence:
+
+- **Rhode Island** is the long clock that can still lose money. The lien reaches back only 200 days from the filing, so on a job that runs longer than that, waiting until the last day leaves the early work unsecured. File while the early months are still inside the window.
+- **Wyoming** counts from whichever comes first, your last day or the project's substantial completion. Punch work after completion does not restart it. If the owner recorded a notice of substantial completion, its date is presumed to be completion, so enter it on the job: PayApps and the calculator then take the earlier date.
+- **Alaska's** 15-day clock after a recorded notice of completion is not dated, because which claimants it binds turns on notices neither tool tracks. The result says to ask the owner whether one was recorded.
+
+Vermont was read and left out: its 180 days run from when payment for the last work became due (9 V.S.A. § 1921(c)), a date PayApps does not hold. Indiana, Oklahoma, Louisiana and New Mexico were tried, but their code sites would not serve the section to the session (Kentucky was read later the same day, above) (a script-only page, a bot check, no index from section number to page), so they stay out until they can be read at the source.
+
+## Nine more states: Delaware, Idaho, Kansas, Maryland, Montana, Nebraska, North Dakota, South Carolina and South Dakota (added 2026-11-28)
+
+These nine went into PayApps and the free calculator on the same day, with the same rules, and the test that runs both copies on a grid of dates now fails if PayApps carries a state the calculator does not. Each section was read on the state's own code site that day (delcode.delaware.gov, legislature.idaho.gov, ksrevisor.gov, mgaleg.maryland.gov, legmt.gov, nebraskalegislature.gov, ndlegis.gov, scstatehouse.gov, sdlegislature.gov). The sentences each rule rests on are quoted in the calculator's [sources file](https://github.com/Duncan-Haywood/oss-monorepo/blob/main/ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-nine-states.md).
+
+| State | Lien filing deadline, for a sub or supplier | Statute |
+|---|---|---|
+| Delaware | File a statement of claim within 120 days after your last labor or delivery of materials. A general contractor with the owner has 180 days after completion of the structure | 25 Del. C. § 2711 |
+| Idaho | File a claim of lien with the county recorder within 90 days after your labor, services or materials end | Idaho Code § 45-507(2) |
+| Kansas | File a lien statement with the clerk of the district court within 3 months after your last furnishing. A contractor with the owner has 4 months. On non-residential property, a notice of extension filed in the 3 months gives 5 | K.S.A. 60-1103(a), 60-1102(a) |
+| Maryland | Give the owner written notice of intention to claim a lien within 120 days after the work or materials, then file a petition in circuit court within 180 days | Real Prop. §§ 9-104, 9-105(a) |
+| Montana | File the lien with the county clerk and recorder within 90 days after your final furnishing, or after the owner files a notice of completion | MCA 71-3-535(1) |
+| Nebraska | Record the lien within 120 days after your final furnishing | Neb. Rev. Stat. § 52-137(1) |
+| North Dakota | Record the lien with the county recorder within 90 days after all your work is done | N.D.C.C. 35-27-13 |
+| South Carolina | Within 90 days after you stop work, serve the owner **and** file a sworn statement of account. Suit is due within six months | S.C. Code §§ 29-5-90, 29-5-120 |
+| South Dakota | File a statement of the claim with the register of deeds within 120 days after your last work or materials | SDCL 44-9-15 |
+
+All nine count from your own last day, so PayApps asks only for that date (or estimates it from your billing, always on the early side). Two of them have a second date that comes first:
+
+- **Maryland:** a subcontractor loses the lien without the 120-day notice of intention to the owner, which is due 60 days before the petition. The calculator dates the notice and PayApps names it next to the deadline.
+- **Montana:** if the owner filed a notice of completion before your last day (punch work after completion, say), the 90 days run from the notice and the deadline is earlier. The result says so.
+
+Iowa was read and left out. Its § 572.9 allows two years and ninety days to post a lien, but how much a late sub's lien still reaches depends on other sections of the chapter that were not read, so a single date would mislead. Illinois, Pennsylvania, Wisconsin and Massachusetts were tried as well, but their statute sites did not answer from the session. They stay out until they can be read at the source.
+
 
 ## Michigan, Minnesota, Nevada, Oregon, Utah and Virginia in the free calculator (added 2026-11-28)
 
@@ -94,6 +152,6 @@ California, Texas, Florida, Arizona, Washington and Georgia are in the calculato
 
 ## Where this fits
 
-Lien deadlines are one piece of the monthly billing paperwork a subcontractor does: the pay application, retainage, and a lien waiver with every payment. The [pay application guides](https://marisstella.app/pay-app-guides/) cover the rest, and the [lien waiver checker](https://marisstella.app/lien-waiver-checker/) reads a waiver before you sign it. [PayApps](https://payapps.marisstella.app/?signup&from=posts/mechanics-lien-deadlines) keeps the same sixteen states' lien dates on every job and warns you 45 days ahead on any job that still owes you money; it is open now, free on one job.
+Lien deadlines are one piece of the monthly billing paperwork a subcontractor does: the pay application, retainage, and a lien waiver with every payment. The [pay application guides](https://marisstella.app/pay-app-guides/) cover the rest, and the [lien waiver checker](https://marisstella.app/lien-waiver-checker/) reads a waiver before you sign it. [PayApps](https://payapps.marisstella.app/?signup&from=posts/mechanics-lien-deadlines) keeps the same thirty states' lien dates on every job and warns you 45 days ahead on any job that still owes you money; it is open now, free on one job.
 
 Not legal advice. Check the linked statute or ask a construction attorney before relying on any date.

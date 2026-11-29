@@ -23,12 +23,14 @@ import {
   dailyReportFiles,
   insuranceCertificateFiles,
   lienNoticeFiles,
+  millerNoticeFiles,
   payAppAttachments,
   payApps,
   punchItemFiles,
   rfiFiles,
   submittalFiles,
   tmTicketFiles,
+  txNoticeFiles,
 } from "../../db/schema";
 import { AppError, badRequest, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
@@ -105,7 +107,7 @@ async function assertPayApp(ctx: AppContext, orgId: string, projectId: string, p
  * limit).
  */
 export async function usedBytes(ctx: AppContext, orgId: string) {
-  const [apps, cos, notices, insurance, rfi, subs, daily, closeout, tm, docs, punch] =
+  const [apps, cos, notices, insurance, rfi, subs, daily, closeout, tm, docs, punch, miller, tx] =
     await Promise.all([
       ctx.db
         .select({ n: sql<number>`coalesce(sum(${payAppAttachments.sizeBytes}), 0)` })
@@ -162,6 +164,16 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
         .from(punchItemFiles)
         .where(eq(punchItemFiles.orgId, orgId))
         .get(),
+      ctx.db
+        .select({ n: sql<number>`coalesce(sum(${millerNoticeFiles.sizeBytes}), 0)` })
+        .from(millerNoticeFiles)
+        .where(eq(millerNoticeFiles.orgId, orgId))
+        .get(),
+      ctx.db
+        .select({ n: sql<number>`coalesce(sum(${txNoticeFiles.sizeBytes}), 0)` })
+        .from(txNoticeFiles)
+        .where(eq(txNoticeFiles.orgId, orgId))
+        .get(),
     ]);
   return (
     Number(apps?.n ?? 0) +
@@ -174,7 +186,9 @@ export async function usedBytes(ctx: AppContext, orgId: string) {
     Number(closeout?.n ?? 0) +
     Number(tm?.n ?? 0) +
     Number(docs?.n ?? 0) +
-    Number(punch?.n ?? 0)
+    Number(punch?.n ?? 0) +
+    Number(miller?.n ?? 0) +
+    Number(tx?.n ?? 0)
   );
 }
 

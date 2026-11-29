@@ -195,6 +195,23 @@ def evidence_detail(a: dict) -> dict:
             "checks": len(a.get("checks") or []), "mutations": len(a.get("mutations") or [])}
 
 
+def chronological(audits: list[dict]) -> list[dict]:
+    """Audits oldest first: by date, then, on the same date, after the audit each one re-checks (`prior_audit`), then
+    by file stem. Sorting by file name put `x-reaudit-2.json` before `x-reaudit.json` ('-' sorts before '.'), so a
+    subject's re-audit of a re-audit looked older than the file it checked, and `reaudit` offered the checked file
+    again (ids-model-check, einvoice-preflight and cmmc on 2026-11-28). Comparing stems puts `x` before `x-2`."""
+    by_name = {Path(a.get("_file", "")).name: a for a in audits}
+
+    def depth(a: dict, seen: frozenset = frozenset()) -> int:
+        prior = by_name.get(Path(a.get("prior_audit") or "").name)
+        name = Path(a.get("_file", "")).name
+        if prior is None or prior is a or name in seen or prior.get("date", "") != a.get("date", ""):
+            return 0
+        return 1 + depth(prior, seen | {name})
+
+    return sorted(audits, key=lambda x: (x.get("date", ""), depth(x), Path(x.get("_file", "")).stem))
+
+
 def _tokens(s: str) -> set[str]:
     return {w for w in re.findall(r"[a-z0-9_.]{4,}", s.lower())}
 
@@ -207,7 +224,7 @@ def jaccard(a: str, b: str) -> float:
 def persistence(audits: list[dict], threshold: float = 0.3) -> dict:
     """For subjects audited more than once: of the earlier audit's defects, how many reappear in the next one."""
     by_subject: dict[str, list[dict]] = defaultdict(list)
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x["_file"])):
+    for a in chronological(audits):
         if a.get("status") == "audited":
             by_subject[a["subject"]].append(a)
     pairs = earlier_n = repeated = said_unchanged = 0
@@ -234,7 +251,7 @@ def agreement(audits: list[dict], meets_bar, max_gap_days: int = 2) -> dict:
     `max_gap_days` apart: a floor on how reproducible a score is. Later auditors can read the earlier file, so
     agreement here is an upper bound on independent agreement; same-day pairs (gap 0) are the closest to blind."""
     by_subject: dict[str, list[dict]] = defaultdict(list)
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x["_file"])):
+    for a in chronological(audits):
         if a.get("status") == "audited":
             by_subject[a["subject"]].append(a)
     out = {}
@@ -375,7 +392,7 @@ def queue(audits: list[dict], severity: str = "medium", seed: str | None = None)
     top medium row, research/sequential-slashing, before either had a PR to see (run-record doc_friction on
     quality_audit.py, 2026-11-16T16:41). sample and census already add a random seed tail for this race."""
     latest: dict[str, dict] = {}
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x["_file"])):
+    for a in chronological(audits):
         latest[a["subject"]] = a
     out = []
     for a in latest.values():
@@ -433,7 +450,7 @@ def unmarked_fixes(audits: list[dict], severity: str = "medium") -> list[dict]:
     the whole-audit reading hides them all, though a fix PR may have closed only some (PR #15848 closed one of
     three). Counted so the queue can say how much it cannot see; set `fixed_by` per defect to bring the rest back."""
     latest: dict[str, dict] = {}
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x["_file"])):
+    for a in chronological(audits):
         latest[a["subject"]] = a
     out = []
     for a in latest.values():
@@ -470,7 +487,7 @@ def reaudit_due(audits: list[dict], seed: str | None = None, root: Path = ROOT) 
     within those two groups so parallel sessions spread out (as `queue` does). Subjects whose README still lists the
     audit's defects as open (`documented_open`) and that hold a high go first of all."""
     latest: dict[str, dict] = {}
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x["_file"])):
+    for a in chronological(audits):
         latest[a["subject"]] = a
     out = []
     for a in latest.values():
@@ -482,6 +499,7 @@ def reaudit_due(audits: list[dict], seed: str | None = None, root: Path = ROOT) 
                     "fix_prs": list(a.get("fix_prs") or []), "defects": len(ds), "fixed": len(fixed),
                     "explicit": sum(bool(d.get("fixed_by")) for d in ds),
                     "high_fixed": sum(d.get("severity") == "high" for d in fixed),
+                    "drawn_by": a.get("drawn_by"),
                     "documented_open": documented_open(a, root)})
     rank = {}
     if seed is not None:
@@ -495,6 +513,20 @@ def reaudit_due(audits: list[dict], seed: str | None = None, root: Path = ROOT) 
     out.sort(key=lambda r: (not (r["documented_open"] and r["high_fixed"]), r["high_fixed"] == 0, r["explicit"] > 0,
                             rank.get(r["subject"], 0), r["date"], r["subject"]))
     return out
+
+
+FRESH_REAUDIT_DAYS = 3
+
+
+def fresh_reaudit(row: dict, today: dt.date | None = None) -> bool:
+    """Whether a `reaudit_due` row's latest audit is a re-audit dated in the last FRESH_REAUDIT_DAYS days."""
+    if row.get("drawn_by") != "reaudit":
+        return False
+    try:
+        when = dt.date.fromisoformat(row.get("date") or "")
+    except ValueError:
+        return False
+    return ((today or dt.date.today()) - when).days < FRESH_REAUDIT_DAYS
 
 
 REAUDIT_STATUSES = ("closed", "partial", "open")
@@ -539,7 +571,7 @@ def fix_confirmation(audits: list[dict]) -> dict:
     the audit lists a fix PR and no defect is marked (`defect_fixed`'s older reading), and how many of the
     subjects with a recorded fix a later audit has re-checked."""
     latest: dict[str, dict] = {}
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x["_file"])):
+    for a in chronological(audits):
         latest[a["subject"]] = a
     explicit = assumed = open_ = 0
     for a in latest.values():
@@ -553,7 +585,7 @@ def fix_confirmation(audits: list[dict]) -> dict:
             else:
                 open_ += 1
     by_subject: dict[str, list[dict]] = defaultdict(list)
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x["_file"])):
+    for a in chronological(audits):
         if a.get("status") == "audited":
             by_subject[a["subject"]].append(a)
     rechecked = sum(any(x.get("fix_prs") for x in seq[:-1]) for seq in by_subject.values() if len(seq) > 1)
@@ -834,7 +866,7 @@ def mode_for(date: str, seed: str | None = None, last_reflect: str | None = None
 
 def metrics(audits: list[dict], pop: dict[str, list[str]], today: dt.date, meets_bar, wilson) -> dict:
     latest: dict[str, dict] = {}
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x["_file"])):
+    for a in chronological(audits):
         latest[a["subject"]] = a
     rows = [a for a in latest.values() if a.get("status") == "audited"]
     failing = [a for a in rows if not meets_bar(a["scores"])]
@@ -1104,8 +1136,10 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
         rows, n_paused = drop_paused(reaudit_due(audits, args.seed), getattr(args, "research", False))
         if getattr(args, "paid", False):
             rows = keep_paid(rows, paid_ventures())
-        if prs:  # subjects an open PR already names go last
-            rows.sort(key=lambda r: bool(prs_naming(r["subject"], prs)))
+        # Last: subjects an open PR already names, and those whose latest audit is itself a re-audit
+        # from the last FRESH_REAUDIT_DAYS days, whose fix (often made in that re-audit's own PR) is
+        # hours old; three sessions on 2026-11-28 skipped such rows by hand (run-record doc friction).
+        rows.sort(key=lambda r: (fresh_reaudit(r), bool(prs_naming(r["subject"], prs or []))))
         print(f"seed {args.seed}  (--seed {args.seed} repeats this order)")
         for r in rows[: args.limit]:
             print(f"  {r['subject']}  audit {r['audit']}  {r['fixed']} of {r['defects']} defects counted fixed"
@@ -1113,6 +1147,9 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
             if r["documented_open"]:
                 print("      its README lists this audit under known gaps / not yet fixed: the fix PR may only have"
                       " written the defects down")
+            if fresh_reaudit(r):
+                print(f"      its latest audit is itself a re-audit of {r['date']}: that fix is recent; another subject"
+                      " is usually worth more")
             for n, t in prs_naming(r["subject"], prs or [])[:2]:
                 print(f"      open PR naming it: #{n} {t[:80]}")
         print(f"{len(rows)} {'for-profit ' if getattr(args, 'paid', False) else ''}subjects have a recorded fix no later audit has checked. Re-audit one in a new file with"

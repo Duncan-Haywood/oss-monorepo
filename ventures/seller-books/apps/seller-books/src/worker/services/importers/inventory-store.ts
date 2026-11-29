@@ -6,13 +6,17 @@
 // - Orders imported before the sheet, still without an item, are linked to the new in-stock items with the
 //   same SKU, oldest order first, and only to an item bought on or before the sale date. Those items
 //   become sold on the sale date, the same as when the sheet comes first (store.ts).
+// - A lot named in the sheet (inventory-sheet.ts) is the same as one already in the books when its name
+//   (ignoring case and spacing) and purchase date match; such a lot is left as it is, items and all, and
+//   its items count as already in the books.
 // - `dryRun` parses and counts without writing, so the page can show what would happen first.
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { rowsPerInsert } from "../../db/client";
-import { inventoryItem, sale } from "../../db/schema";
+import { inventoryItem, inventoryLot, sale } from "../../db/schema";
 import { badRequest } from "../../lib/errors";
 import { newId } from "../../lib/ids";
+import { reallocateLot } from "../books/service";
 import { takeUnits } from "../books/units";
 import { parseInventorySheet, type SheetItem } from "./inventory-sheet";
 import { ImportFormatError } from "./parse";
@@ -21,6 +25,10 @@ export interface InventoryImportSummary {
   dryRun: boolean;
   rowCount: number;
   itemsCreated: number;
+  /** Lots the sheet's lot column made, with how each one's cost was read. */
+  lotsCreated: { name: string; acquiredDate: string; itemCount: number; note: string }[];
+  /** Lots already in the books under the same name and date, left as they are. */
+  lotsAlreadyInBooks: number;
   duplicatesSkipped: number;
   rowsSkipped: number;
   salesLinked: number;
@@ -74,9 +82,38 @@ export async function importInventorySheet(
       );
     for (const r of rows) existing.set(itemKey(r), (existing.get(itemKey(r)) ?? 0) + 1);
   }
+  // Lots already in the books, by name and date.
+  const lotKey = (name: string, date: string) =>
+    JSON.stringify([name.toLowerCase().replace(/\s+/g, " ").trim(), date]);
+  const knownLots = new Set<string>();
+  if (parsed.lots.length > 0) {
+    const lotDates = [...new Set(parsed.lots.map((l) => l.acquiredDate))];
+    for (let i = 0; i < lotDates.length; i += CHUNK) {
+      const rows = await db
+        .select({ name: inventoryLot.name, acquiredDate: inventoryLot.acquiredDate })
+        .from(inventoryLot)
+        .where(
+          and(
+            eq(inventoryLot.orgId, orgId),
+            inArray(inventoryLot.acquiredDate, lotDates.slice(i, i + CHUNK)),
+          ),
+        );
+      for (const r of rows) knownLots.add(lotKey(r.name, r.acquiredDate));
+    }
+  }
+  const newLots = parsed.lots.map((l) => ({
+    ...l,
+    id: knownLots.has(lotKey(l.name, l.acquiredDate)) ? null : newId("lot"),
+  }));
+
   const fresh: SheetItem[] = [];
   let duplicates = 0;
   for (const item of parsed.items) {
+    if (item.lot != null) {
+      if (newLots[item.lot]?.id) fresh.push(item);
+      else duplicates++;
+      continue;
+    }
     const k = itemKey(item);
     const left = existing.get(k) ?? 0;
     if (left > 0) {
@@ -88,12 +125,13 @@ export async function importInventorySheet(
   const rows = fresh.map((i) => ({
     id: newId("itm"),
     orgId,
-    lotId: null,
+    lotId: i.lot == null ? null : (newLots[i.lot]?.id ?? null),
     title: i.title,
     sku: i.sku,
     acquiredDate: i.acquiredDate,
     costCents: i.costCents,
-    costIsManual: true,
+    costIsManual: i.costIsManual,
+    estimatedValueCents: i.estimatedValueCents,
     source: i.source,
     status: i.status as string,
     disposedDate: i.disposedDate,
@@ -135,6 +173,15 @@ export async function importInventorySheet(
     dryRun,
     rowCount: parsed.rowCount,
     itemsCreated: rows.length,
+    lotsCreated: newLots
+      .filter((l) => l.id)
+      .map((l) => ({
+        name: l.name,
+        acquiredDate: l.acquiredDate,
+        itemCount: l.itemCount,
+        note: l.note,
+      })),
+    lotsAlreadyInBooks: newLots.filter((l) => !l.id).length,
     duplicatesSkipped: duplicates,
     rowsSkipped: parsed.skipped.length,
     salesLinked: links.length,
@@ -145,9 +192,31 @@ export async function importInventorySheet(
   };
   if (dryRun) return summary;
 
+  const lotRows = newLots.flatMap((l) =>
+    l.id
+      ? [
+          {
+            id: l.id,
+            orgId,
+            name: l.name,
+            acquiredDate: l.acquiredDate,
+            vendor: l.vendor,
+            totalCostCents: l.totalCostCents,
+            splitBy: l.splitBy,
+            notes: "From a sourcing sheet import.",
+          },
+        ]
+      : [],
+  );
+  const lotChunk = rowsPerInsert(inventoryLot);
+  for (let i = 0; i < lotRows.length; i += lotChunk)
+    await db.insert(inventoryLot).values(lotRows.slice(i, i + lotChunk));
   const chunk = rowsPerInsert(inventoryItem);
   for (let i = 0; i < rows.length; i += chunk)
     await db.insert(inventoryItem).values(rows.slice(i, i + chunk));
+  // The parser already split each lot with the same function; this keeps the stored shares exactly what
+  // the lot page will compute later.
+  for (const l of lotRows) await reallocateLot(ctx, orgId, l.id);
   // Link each order only if it is still unlinked (another import may have linked it meanwhile), and mark
   // the item sold only when the link took.
   let linked = 0;

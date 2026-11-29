@@ -62,6 +62,38 @@ nothing to copy. No customers yet. Paid plans are dark
   CSV instead; nothing is guessed. The opening-balance fill takes the same PDFs. Tested on PDFs
   printed by Chromium and LibreOffice (`test/fixtures/README.md`). The reader moved from
   `services/export/pdf-merge/` to `src/shared/pdf/` so the browser can use it.
+- Pay application as an Excel workbook (2026-11-28, pay-app-xlsx, every plan). "Excel" on the pay
+  application page downloads `<job>-payapp-<n>.xlsx` (`GET .../pay-apps/:id/application.xlsx`): an
+  "Application summary" sheet (the job's header, lines 1 to 9, the retainage rates, the change order
+  summary, the not-an-AIA-document notice) and a "Continuation sheet" (columns A to I lettered as on the
+  standard form, the release column, quantities on a unit-price job, totals), for GCs who ask for the
+  pay app "in Excel" and subs who keep their own copy in a spreadsheet. Amounts are numbers; G = D + E +
+  F, % = G / C, H = C - G, every total, and summary lines 3, 4 (pointing at the continuation sheet's G
+  total), 5, 6, 8 and 9 are live formulas saved with PayApps' own figure, and a formula is written only
+  where PayApps' figure equals it to the cent (else the figure alone), so the workbook never disagrees
+  with the PDF. Checked: LibreOffice opens it and recalculates to the same figures; the app's own
+  "Fill from your last continuation sheet" import reads it back (application number, period, work to
+  date per line), so a job billed here can move to another account. Writer: `writeXlsxBook` in
+  `src/shared/gc-export/xlsx-write.ts` (several sheets, formula cells, bold and percent styles, no
+  library); export `src/worker/services/export/xlsx.ts`, tests beside it. Not done: the GC's own
+  Excel template filled cell by cell (Trimble Pay's is, under GC portal exports); a signature or
+  notary block (the PDF has them).
+- All of a company's data in one download (2026-11-29, company-data-export, every plan, admins). "Your data" on
+  the Billing page downloads `<company>-payapps-export-<date>.zip` (`GET /api/orgs/:orgId/export`): README.txt
+  (what each file is, the units, what was left out and why), data.json (every table's rows, with the API's
+  keys), `csv/<table>.csv` (one spreadsheet per table; a cell starting = + - @ is prefixed with ' so a
+  spreadsheet never runs it) and files.csv (every attached file, the record it belongs to and whether it is
+  in the ZIP). "With attached files" (`?files=1`) adds them under `files/<table>/<id>-<name>`, up to 25 MB
+  in all (`EXPORT_FILE_BYTES_CAP`; the Worker builds the ZIP in memory), the rest marked "not included" in
+  files.csv. The tables are read from the Drizzle schema, so a new table with `org_id` is exported with no
+  change here; one without it must be named in `EXCLUDED_TABLES` (with its reason, printed in the README) or
+  `SPECIAL_TABLES` (organization, members with name and email, invitations), or
+  `test/worker/company-export.test.ts` fails. Credential columns (`tokens_enc`, `token_hash`, `state_hash`,
+  anything named token, secret or password) and storage keys are never written. Why: buyers ask whether they
+  can leave with their data before they put a year of billing into a tool, and the Privacy Policy now says
+  they can. Code: `src/worker/services/export/company-export.ts`, `src/worker/routes/org/export.ts`. Not
+  done: more than 25 MB of files in one download (a streamed ZIP, once a company has that much), an import
+  of this ZIP into another company (moving a company between accounts), if people ask.
 - Mid-job start (2026-11-25): a job already billed elsewhere (a spreadsheet, other software)
   records its last application as the opening balance: its number (the first one here is the next
   number), its period end, its line 6 (carried into line 7), optional line 5a, and work completed
@@ -95,6 +127,21 @@ nothing to copy. No customers yet. Paid plans are dark
   A payment larger than the balance, dated in the future or on a draft is refused; deleting a payment
   from a paid application reopens it; a certification below the money already received is refused.
   "Mark paid in full" still records the whole application as paid. Rules in `src/shared/payments.ts`.
+- Joint checks (2026-11-28, joint-check-payments, every plan): a payment can be a joint check, made out
+  to the company and a supplier. "Joint check" on the payment form takes the supplier and its share; the
+  whole check is recorded against the application (the GC paid all of it), and the share is kept on the
+  payment (`pay_app_payments.joint_payee`, `joint_payee_cents`, migration 0100). The payments table says
+  "Joint check with ABC Supply: $X to them, $Y kept"; the cash page's Paid tile and the cash CSV's last
+  column ("Paid by joint check to suppliers") count the shares apart from the cash kept; the history
+  names the supplier and share. A supplier paid this way with no unconditional waiver on the
+  application's lower-tier list is offered "Add to lower-tier waivers": one click lists it as an
+  unconditional progress waiver for the amount it was paid, through the period end, with the check
+  numbers in its note (Crew and up, as the list is). A share above the check, a share with no supplier
+  or a supplier with no share is refused (`jointShareProblem`). Whether an endorsement without a
+  written split waives the supplier's claim is state law: the free guide
+  (`pay-app-guides/joint-checks.html`) explains it, the app decides nothing about it. Not done: the
+  share sent to QuickBooks as a bill payment to the supplier (the whole check goes to the invoice, as
+  before); a joint check agreement per job, if contractors ask.
 
 - Legal pages (2026-11-25): Terms of Service, Privacy Policy, Refund Policy and Acceptable Use
   Policy as drafts in `docs/legal/*.md`, bundled by `docs/legal/sync-documents.mjs` (a unit test
@@ -1055,6 +1102,51 @@ nothing to copy. No customers yet. Paid plans are dark
   Free front door caught up 2026-11-28 (lien-calculator-sixteen-states): the six are in
   `ventures/mechanics-lien-deadline-calculator/calc.mjs` with the same rules, so the parity test now
   holds all sixteen states equal on its grid (it asserts at least sixteen shared).
+
+  Nine more states 2026-11-28 (lien-deadline-nine-states), in this app and the free calculator
+  together: Delaware (25 Del. C. § 2711(b), subs 120 days after last labor or delivery), Idaho
+  (§ 45-507(2), 90 days), Kansas (K.S.A. 60-1103(a)(1), subs 3 months; 4 for a contractor with the
+  owner, 60-1102(a)), Maryland (Real Prop. § 9-105(a), petition in circuit court 180 days, with the
+  sub's 120-day notice of intention, § 9-104(a), in the notes), Montana (MCA 71-3-535(1), 90 days,
+  or after a notice of completion, noted), Nebraska (§ 52-137(1), 120 days), North Dakota
+  (35-27-13, 90 days), South Carolina (§ 29-5-90, serve and file in 90 days) and South Dakota
+  (44-9-15, 120 days). Each section read on the state's own code site that day; excerpts and URLs
+  in `ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-nine-states.md`. All are
+  "days/months after last furnishing", so the panel asks no completion date for them. Iowa read and
+  left out (§ 572.9's two years and ninety days; what a late lien reaches is in sections not read).
+  Not reachable from the session: Illinois, Pennsylvania, Wisconsin, Connecticut, New Hampshire,
+  West Virginia, Massachusetts; Tennessee's code has no official free host. The parity test now
+  asserts every carried state is shared with the free calculator. Next, if contractors in them ask:
+  Illinois, Pennsylvania, New Jersey, Massachusetts, Tennessee, Indiana and Wisconsin, each from
+  statute text (`python3 portfolio/smb/cbp_counts.py 238 --by-state` ranks the states by specialty
+  contractors).
+
+  Five more 2026-11-28 (lien-deadline-five-states), thirty in all, in this app and the free
+  calculator together: Alabama (Ala. Code § 35-11-215, subs 4 months; notice to the owner before
+  filing, § 35-11-218), Alaska (AS 34.35.068(a), 120 days; the 15-day clock after a recorded notice
+  of completion in the notes), Maine (10 M.R.S. § 3255(1), the court action within 120 days),
+  Rhode Island (§ 34-28-4(a), the notice of intention mailed and filed within 200 days; the notes
+  say it reaches only the last 200 days' work) and Wyoming (W.S. 29-2-106(a), 120 days after the
+  earlier of the last day and substantial completion, `earlier_of_completion` like Oregon, so the
+  panel asks for completion; the 20-day notice of intention, 29-2-107, in the notes and dated in
+  the calculator). Excerpts in `ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-five-states.md`.
+  Vermont read and left out (9 V.S.A. § 1921(c) counts from when payment became due). Not served to
+  the session: Kentucky, Indiana (script-only, nothing rendered headless), Oklahoma (bot check),
+  Louisiana and New Mexico (no section index reached); Alabama's site is script-rendered and was
+  read with headless Chromium.
+
+  Kentucky and the District of Columbia 2026-11-28 (lien-deadline-ky-dc), thirty-one states and DC
+  in all, in this app and the free calculator together: Kentucky (KRS 376.080(1), the statement 6
+  months after the last day, a copy mailed to the owner within 7 days; the notice to the owner by a
+  sub with no contract with the owner, 120 days after the last item, 75 under $1,000 or on an
+  owner-occupied home, KRS 376.010(4)-(5), in the notes and dated in the calculator), read from the
+  LRC's section PDFs (chapter index `chapter.aspx?id=39141`, which the earlier run had not found),
+  and the District of Columbia (D.C. Code § 40-301.02(a)(1) with § 40-303.01, the notice of intent
+  90 days after the earlier of completion or termination of the project, a `completion` rule with
+  no notice of completion: `nocDays` is now optional, and the panel asks for completion only).
+  Excerpts in `ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-ky-dc.md`. Next, if
+  contractors there ask: Indiana, Oklahoma, Louisiana, New Mexico, Illinois, Pennsylvania, New
+  Jersey, Massachusetts, Tennessee and Wisconsin, each from statute text.
 - Notices of claim: Texas, part 3, retainage (2026-11-27, Crew and up;
   texas-notices-of-claim-part-3-retainage). Under the Texas log, "Retainage (§ 53.057)" saves the day
   this company's contract was completed, terminated or abandoned and the day the original contract
@@ -1074,7 +1166,26 @@ nothing to copy. No customers yet. Paid plans are dark
   Tests: `src/shared/tx-notices.test.ts` (dates by hand from 1 January 2027, a Friday; the Memorial
   Day and Sunday rolls; the windows) and `test/worker/tx-notice-log.test.ts` (the HTTP API, the
   reminder stopping per recipient, refusals, history, role and tenant gates).
-
+- Notices of claim: Texas, part 4, the retainage lien affidavit filed (2026-11-28, Crew and up;
+  tx-affidavit-filed). The reminder to file the § 53.052(d) affidavit used to run for its last 30 days
+  with no way to say it was done. Under "Retainage (§ 53.057)", "Lien affidavit for retainage filed"
+  saves the day it was filed with the county clerk and the clerk's instrument number
+  (`projects.tx_affidavit_filed_on`, `tx_affidavit_recording`, migration 0097,
+  `PUT .../notices/tx/affidavit-filing`; a future day is refused; a null day clears both, and the job
+  history keeps each change). The filing stops that reminder. From it, `txRetainageDeadlines` gives
+  the § 53.055 copies to the owner and the original contractor, due the fifth day after filing
+  (`txAffidavitCopyDue` in `packages/lien-waivers/src/tx-dates.ts`, rolled past weekends and Texas
+  legal holidays, § 53.003(e)), each recorded in the log as a "Copy of the filed lien affidavit"
+  notice (a new kind, `affidavit-copy`, timed on or late against that date), and the § 53.158(a)
+  suit to foreclose, the first anniversary of the last day to file (`txForeclosureSuitDue`, counted
+  from the unextended 15th so it can only remind early; the
+  (a-2) recorded extension is named, not modelled). While retainage is held, the cash page and the
+  weekly email name who still needs a copy from the filing day until 30 days after its date, and the
+  suit in its last 60 days; a filing after the § 53.052(d) date shows as late on the job. Sections
+  53.055 and 53.158 were added to `packages/lien-waivers/sources/tx-53-notices.txt` from the
+  Legislature's chapter file (fetched 2026-11-28) and the tests check the quoted phrases against it.
+  Tests: `packages/lien-waivers/test/tx-notice.test.ts`, `src/shared/tx-notices.test.ts`,
+  `test/worker/tx-notice-log.test.ts`. Not legal advice.
 - Notices of claim: Texas, part 2 (2026-11-27, Crew and up; texas-notices-of-claim-part-2). Under
   the Texas notices, "Notices of claim sent (Texas)": the job is tracked as a residential construction
   project or not (`projects.tx_project_kind`, migration 0084), which turns on the rest. The months
@@ -1835,6 +1946,18 @@ nothing to copy. No customers yet. Paid plans are dark
   ask: the WH-38 filled once BOLI's file downloads, the hold on the cash report for a prime's subs who
   have not filed, and the apprenticeship utilization share on enhanced reporting jobs.
 
+- State coverage in the owner's metrics (2026-11-29, state-coverage-metrics): `GET /api/admin/metrics`
+  now carries `coverage`, one row per rule set and state the jobs name: lien-deadline for a private
+  job, bond-claim and retainage-cap for a state or local public job (federal jobs are under the
+  Miller Act everywhere and are not counted), each with jobs, companies, paying companies and
+  whether PayApps has that state's rules. Uncovered rows with companies on them sort first, so the
+  dozen state items below that wait "if contractors ask" (bond claims in AR, CT, GA, HI, IN, MS, NH,
+  NM, TN, VT, WV, WI; more lien deadline and retainage cap states) can be picked by a count instead
+  of a guess. Cross-tenant, so it selects ids, the two-letter state, the public-owner kind and plan
+  status only (a test checks a job's name never appears). Contract: `Coverage` in
+  `packages/admin-metrics`; code `src/worker/services/admin/coverage.ts`. Next: show it in the
+  owner console beside the activation table, and name the top uncovered state in the weekly
+  owner summary, once a real company is counted.
 - Getting started, part 5 (2026-11-26): where companies stall, in the owner's metrics.
   `GET /api/admin/metrics` now carries `activation`: for every company, and for those that signed
   up inside the window, how many reached each checklist step (job, schedule of values, pay
@@ -1918,6 +2041,19 @@ nothing to copy. No customers yet. Paid plans are dark
   `canStartChangeOrder` and `changeOrderDraftFromRfi` in `src/shared/rfi.ts`. No migration. Why:
   the money a sub most often loses on RFIs is the extra work an answer asked for that nobody priced,
   and the step between "answered" and "change order sent" is where it gets dropped.
+- RFIs, part 3: the RFI's answer and files carried onto the change order request (2026-11-28, every
+  plan, rfi-answer-on-change-order): a change order that RFIs are linked to prints "Based on RFI"
+  under its scope, each RFI by number with its subject, who answered and when (or "Not answered
+  yet"), and the first eight lines of the answer (the rest is in the RFI itself). The request's
+  "Backup attached" list adds, after the change order's own files, each RFI as "RFI 003: question
+  and answer" and every file kept with it, the GC's response included, since the response is what
+  the change order rests on; "PDF + backup" merges the same entries in the same order (the RFI PDF
+  made fresh, then its files). An RFI unlinked from the change order drops out of both.
+  `rfiBackup` in `src/shared/change-order-request.ts`, `rfisForChangeOrder` in
+  `services/payapps/rfis.ts`, `buildChangeOrderPacket` in `services/payapps/packet.ts`. No
+  migration. Why: a GC's PM reviewing a change order asks "where did this scope come from?"; the
+  answer that asked for the work, on the request and in the packet, saves a round of email and the
+  week it costs before the change order is signed and billable.
 
 - Submittal transmittal (2026-11-26): a cover sheet PDF per submittal, every member, every plan:
   to the GC and PM, from the company, dated the sent day (or the print day), what is enclosed, the
@@ -2219,8 +2355,24 @@ nothing to copy. No customers yet. Paid plans are dark
   win split, plan gate, viewer, cross-tenant). Why: subs track labor against the hours they bid more
   than anything else, and a line total hides labor running over while material comes in under;
   carrying the bid's own breakdown means nobody retypes it. Not done: estimate cost lines carried as
-  purchase orders or subcontracts (an estimate line has no vendor or PO number to commit to), and a
-  cost code below the cost type.
+  purchase orders (an estimate line has no PO number to commit to), and a cost code below the cost
+  type. Subcontracts from the subs' quotes are done (2026-11-28, next entry).
+- Estimates, part 2, subs' quotes to subcontracts (2026-11-28, every plan writes the name, Crew and up
+  makes the subcontracts, estimate-sub-quote-commitments): a subcontract line on an estimate keeps the
+  sub whose quote it carries (`estimate_lines.vendor`, migration 0095; ignored on other categories,
+  trimmed and single-spaced). When the bid is won on a plan with job costing, each sub named on a bid
+  item that is in the job (the accepted alternates decide, as for the SOV) becomes one lower-tier
+  subcontract on that item's schedule-of-values line: the sum of that sub's lines as bid (cost, no
+  markup), the sub's name matched case-blind with the first spelling kept, the lines' descriptions
+  joined, reference "Quote on EST-0007", committed on the day the bid was won. The win panel lists them
+  with a box to leave them off (`subcontracts: false`); a $0 quote makes none. They are ordinary
+  commitments afterwards: the job-cost page counts the uninvoiced part as cost to come and a person
+  edits the amount once the subcontract is signed. Pure `subcontractsFromEstimate` and `lineVendor` in
+  `src/shared/estimate.ts`; inserted in batches in `winEstimate`. Tests: `src/shared/estimate.test.ts`
+  (grouping, alternates, $0, trimming), `test/unit/estimates-page.test.ts` (the form keeps the name on
+  subcontract lines only), `test/worker/estimates.test.ts` (Crew win makes the subcontract on the right
+  line; opt-out and Free make none). Why: the sub's quote is the number the bid was built on, and
+  without it the job's cost to come starts empty until someone retypes every subcontract.
 
 - T&M tickets, part 1 (2026-11-26, every plan, tm-tickets): extra work written up per job
   (`/orgs/:orgId/projects/:projectId/tm-tickets`, linked from the job page): a numbered ticket (the
@@ -2270,6 +2422,21 @@ nothing to copy. No customers yet. Paid plans are dark
   2026-11-26.24). Tests: `src/shared/job-history-tm.test.ts`, `test/worker/tm-ticket-files.test.ts`.
   Why: a GC disputing T&M hours asks for photos of the work and the material receipts, and a ticket's
   history (when it was signed, what changed after) is what a claim over extra work turns on.
+
+- T&M tickets, part 3a: the signature by emailed link (2026-11-29, every plan, tm-remote-signature):
+  "Send to sign" on an unsigned ticket emails the GC's representative a link (`/sign/tm/<token>`, no
+  account) to read the work and quantities, never the prices, and sign with a finger. 32-byte token,
+  only its SHA-256 stored; 14 days, used once; a newer link, a withdrawal, a device signature, a change
+  order or a change to the work or quantities after sending (`signedFactsKey`) closes it, and the page
+  says which. A drawn signature and a ticked statement are required. The ticket keeps the address and
+  time (`signed_remote_email`, `signed_remote_at`, migration 0102 with `tm_sign_requests`), the PDF
+  prints them, the sender gets an email when it is signed, and the job history has the request, the
+  withdrawal and the signature "through the link emailed to ...". 30 requests an hour per company, 5
+  a day per ticket, none from the sample job. `services/payapps/tm-sign-requests.ts`,
+  `routes/tm-sign.ts`, `pages/tm-sign.tsx`, `components/signature-pad.tsx` (shared with the on-device
+  form); docs/TM-TICKETS.md, "Signing by email link"; privacy policy 2026-11-29.1; marketing T&M page
+  and llms.txt. Tests: `test/worker/tm-sign-requests.test.ts`. Why: the superintendent who directed the
+  work has often left by the time it is done, and an unsigned ticket is the one a GC disputes.
 
 - Lower-tier waivers, part 1 (2026-11-26, Crew and up to change, every plan to read,
   lower-tier-waivers): on each pay application, the lien waivers the contractor collects from its own
@@ -2627,6 +2794,17 @@ nothing to copy. No customers yet. Paid plans are dark
   California (claimed separately), Georgia, Pennsylvania, Illinois and Connecticut (their sites
   refused or timed out through the proxy on 2026-11-27), New Jersey, Colorado and the rest.
 
+- Retainage caps, Louisiana, Maryland, Colorado, Wyoming and New Jersey (2026-11-28,
+  retainage-caps-co-la-md-ok, every plan): five more rows in `RETAINAGE_CAPS`, 31 states, each read on
+  the state's own site (New Jersey from the Legislature's full-text statutes file). Louisiana (R.S.
+  38:2248(A)): 10% under $500,000 and 5% at $500,000 or more, modeled as Texas's size step. Maryland
+  (State Fin. & Proc. § 13-225): 5% on a State contract with full bonds, flowing down. Colorado (C.R.S.
+  § 24-91-103(1)(a)): at least 95% paid on contracts over $150,000, the threshold in the cap text.
+  Wyoming (W.S. 16-6-702(b)): 5%. New Jersey (N.J.S.A. 40A:11-16.3, 18A:18A-40.3): 2% on local
+  contracts over $100,000, with 5% as the school-board exception. The public guide's table, its
+  sources file and the customer post gain the rows. Left out with reasons: Rhode Island (§ 37-12-10
+  caps 5% only under $500,000), Vermont (no rate), Oklahoma (oscn.net served a Turnstile challenge),
+  Kentucky (claimed by another run for its bond rules). Tests in `public-jobs.test.ts`.
 - Retainage caps, South Carolina and North Dakota (2026-11-28, retainage-caps-sc-nd, every plan):
   S.C. Code § 11-35-3030(4) (3.5% of each progress payment, in a contract or subcontract, so it
   flows down; each division's retainage released when certified complete, the prime passes it on
@@ -2721,7 +2899,187 @@ nothing to copy. No customers yet. Paid plans are dark
   gain the rows. Not read here: Oklahoma (oscn.net answers with a Turnstile challenge), Indiana
   (iga.in.gov renders empty headless), Tennessee, Arkansas and Mississippi (codes on a vendor's site),
   New Mexico and Hawaii (403), Wisconsin, West Virginia, Connecticut and Georgia (no answer).
+- State bond claims, California (2026-11-28, state-bond-claims-california-civ-9100, every plan): the
+  biggest state for subs, with two remedies on public work. Cal. Civ. Code §§ 9300, 9304: the
+  preliminary notice for anyone not in contract with the direct contractor (undated; it reaches back
+  20 days); § 9356: everyone's stop payment notice to the public body; § 9502: the suit to enforce
+  it within 90 days after the stop payment notice period ends; § 9558: the bond suit within six
+  months after that period. All three are dated from the job's acceptance date as if the notice of
+  completion were recorded that day (§ 9356(a), 30 days; § 9204 lets it be recorded on the day of
+  completion), the earliest they can fall; a note gives the 90-day rule when none is recorded,
+  completion by 60 days' cessation (§ 9200), the $10 for the public body's notice of the time to sue
+  (§ 9362) and the late route to the bond (§ 9560). leginfo.legislature.ca.gov refused the proxy
+  (403) again, so the text was read from california.public.law's republication, which names leginfo
+  as its source, and the rule's notes and the guide say so (excerpts appended to
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`). Thirty-three states in `STATE_BOND_RULES` with Alaska, Wyoming and Alabama.
+  Worked dates in `src/shared/state-bond.test.ts` (a Monday acceptance; a Friday one whose day 30
+  is a Sunday); the public guide and the customer post gain the row. Next, if contractors mark
+  California public jobs: date from the recorded notice of completion when the job has one (the
+  `notice_of_completion_on` column the private-job panel already keeps, today cleared on public
+  jobs), and re-read the sections on leginfo once it answers.
+- State bond claims, Oklahoma and the District of Columbia (2026-11-28, state-bond-claims-ok-in-vt,
+  every plan). 61 O.S. §§ 1, 2 read on oscn.net (it answered a plain fetch this time, no Turnstile
+  challenge) and D.C. Code §§ 2-201.01 to 2-201.03 on code.dccouncil.gov that day; excerpts appended
+  to `ventures/pay-app-guides/sources/state-bond-claims.txt`. Oklahoma: anyone in contract with a
+  subcontractor "regardless of tier" gives the contractor and the surety written notice within 90
+  days of the last day (§ 2(B)(1)); everyone files a claim or sues within one year, or two years
+  once a claim was filed within the first (§ 2(A)): three dated steps. Because the statute names
+  every tier, a new optional `anyTier` on `StateBondRule` replaces the remote-tier caution ("turns on
+  how the state reads subcontractor") with the statute's own words. D.C. copies the Miller Act: a
+  sub's sub's 90-day registered-mail notice and a one-year suit, both from the last day, in the
+  District's name in the Superior Court; notes give the $25,000 threshold, the half-the-contract
+  bond amount and the Mayor's waiver. Thirty-four states and D.C. in `STATE_BOND_RULES`. Tests in
+  `src/shared/state-bond.test.ts` (worked dates, a Saturday anniversary moved to Friday, the remote
+  note); the public guide, its FAQ, llms-answers, the customer post and the construction page gain
+  the rows. Not done: Indiana (iga.in.gov serves only an empty JavaScript shell, its bundle URL
+  included, through the proxy) and Vermont (no payment bond claim statute found in Title 29's
+  chapters; not added rather than guessed). Still unreached: New Mexico (nmonesource 403 headless),
+  Hawaii (403), Connecticut and West Virginia (no answer).
+- Public jobs, part 2 (2026-11-28, every plan, state-bond-claims-pennsylvania): Pennsylvania and New
+  Jersey bond claim steps, thirty-six states and D.C. in `STATE_BOND_RULES`. Pennsylvania: one entry for both
+  bond laws (Act 385 of 1967 § 4 for local bodies, 62 Pa.C.S. § 903(d) for Commonwealth agencies; the
+  same steps), the sub's sub's notice 90 days after the last day, and the one-year suit of 42 Pa.C.S.
+  § 5523(3) listed undated, since the statute names no day to count from (the note says to count
+  from the last day to be safe). New Jersey (N.J.S.A. 2A:44-143 to -146): the sub's sub's notice
+  before starting work (undated), everyone's statement to the sureties and the suit, both one year
+  from the last day. Texts read on palegis.us and from the Legislature's full statutes file
+  (pub.njleg.gov), excerpts appended to `ventures/pay-app-guides/sources/state-bond-claims.txt`; the
+  guide and the customer post gain both rows. Tests that used PA as the unsupported state now use GA.
+  Next, if asked: Illinois (30 ILCS 550; ilga.gov did not answer), Georgia and Tennessee (codes only
+  on hosts that refused), Indiana, Wisconsin.
 
+- State bond claims, Kentucky (2026-11-28, state-bond-claims-kentucky, every plan): Kentucky's
+  remedy on state, county and city work is not a bond claim but a lien on the funds the public body
+  owes the contractor (KRS 376.210), read on apps.legislature.ky.gov that day with KRS 45A.190,
+  .195, .435 and .440, whose payment bonds set no claim dates (excerpts appended to
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`). Three steps for everyone: the verified
+  lien statement with the county clerk of the owner's seat of government, dated 60 days after the
+  end of the month of the last day (§ 376.230(1) says "whichever is later" of that and substantial
+  completion, so the 60 days are the safe, earlier date); the attested copy delivered to the
+  public body with the certified-mail letter to the contractor (§ 376.240); the suit within six
+  months of filing, or 30 days after a protest notice (§§ 376.260(1), 376.250(4)), both undated
+  because they count from the filing day. Two optional `StateBondRule` fields, `remedy` and
+  `security`, let the panel heading and the cash page and weekly-email reminder say "lien on public
+  funds" instead of "payment bond claim" and drop "there is no lien on public work". Thirty-seven
+  states and D.C. in `STATE_BOND_RULES`. Tests in `src/shared/state-bond.test.ts` (a July last day,
+  a March one whose day falls on a Saturday, the reminder wording). The guide, its FAQ,
+  llms-answers, the customer post and the construction page gain the row. Next, if contractors mark
+  Kentucky public jobs: a "filed on" date for the lien statement so the suit is dated, and a draft
+  statement (§ 376.230(1)'s contents). Still unread: Illinois, Wisconsin, Connecticut, West
+  Virginia, New Hampshire (no answer through the proxy, 2026-11-28), Indiana (JS shell), Hawaii and
+  New Mexico (403), Georgia, Tennessee, Arkansas and Mississippi (vendor sites, 403); Vermont has no
+  bond claim statute found.
+- Kentucky lien statement filing day (2026-11-29, every plan, kentucky-lien-filed-on): a Kentucky
+  state or local job takes the day the lien statement on public funds was filed with the county
+  clerk ("Lien statement filed with the county clerk on", in the public job's panel; new column
+  `projects.ky_lien_filed_on`, migration 0104). With it entered, the filing step reads "filed on"
+  and leaves the reminders, the delivery to the public body (KRS 376.240) reads "now", and the
+  suit of KRS 376.260(1) is dated six months from the filing (`addMonths`, a day the month lacks
+  becomes its last day, a weekend or federal holiday moves to the business day before), so the cash
+  page and the weekly email name the suit 45 days ahead while money is owed. Statute text already in
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`; no new source read. Saved through the
+  job's PATCH only on a Kentucky public job (null otherwise), in the job's history and the company
+  data export. Tests: `src/shared/state-bond.test.ts` (a 31 August filing, six months to Sunday 28
+  February, act by Friday 26 February; the reminder 37 days out; other states ignore the field)
+  and `test/unit/lien-deadline-panel.test.tsx` (the field saves, the suit is dated, VA shows no
+  field). The Kentucky guide page says the app dates the suit from the filing day. Next, if
+  contractors mark Kentucky public jobs: the protest notice's mailing day, which dates the 30-day
+  suit of § 376.250(4), and a draft lien statement (§ 376.230(1)'s contents).
+
+- Public jobs, part 2 (2026-11-28, Crew and up, miller-notice-log): a log of the Miller Act 90-day
+  notices sent, under the notice draft on a federal job. Each notice is recorded with the prime's name
+  and address, how it went (certified or registered mail, a courier that records delivery, served the
+  way a summons is served under § 3133(b)(2)(B), or "another way", which is flagged), the mail or
+  tracking number, the amount claimed, and its delivery date once the receipt is back (PATCH later).
+  PayApps counts a notice as given the day it was delivered (or served), not mailed: § 3133(b)(2) asks
+  for notice "within 90 days" verified by a third party and says nothing that makes mailing enough
+  (`src/shared/miller-log.ts`, `millerNoticeTiming`, worked in `src/shared/miller-log.test.ts`). Once a
+  notice by a named method is delivered on or before the notice's due date, `lienDeadline`
+  (`millerNotices`, loaded in `loadBundle` for federal jobs only) moves the job's date on to the
+  one-year suit limit, so the job page, the cash page and the weekly email stop asking for the notice;
+  a late or undelivered one keeps the notice date, and the log calls a late one late. Recording,
+  the delivery date and deleting land in the job history. Table `miller_notice_sends` (migration
+  0098); endpoints `POST/PATCH/DELETE .../notices/miller/sends[/:id]`, editors only, the job must be
+  federal to record (`test/worker/miller-notice-log.test.ts`: plan gate, federal check, dates on
+  delivery, the suit date and the cash page, a late notice, history text, delete, viewer 403, tenant
+  isolation). The Miller Act guide (`ventures/pay-app-guides/miller-act-payment-bond-claims.html`)
+  gained a "keep the proof of delivery" item. Why: the 90-day notice is the step a second-tier sub
+  most often misses, and the proof that it arrived in time is what a surety asks for first. Not done:
+  files (the scanned receipt) attached to a notice, as California's notices have (done below).
+- Public jobs, part 2, Miller notice receipts (2026-11-28, Crew and up, miller-notice-receipt): each
+  Miller Act notice in the log keeps its own files: the mailing receipt, the return receipt or the
+  carrier's delivery record, the process server's proof of service, and a copy of the notice as sent
+  ("Attach receipt or proof" on the record, "Receipts and proof (2)" once it has some). Same rules as
+  California's notice files: the extension allow-list, 10 files a notice, the company's one storage
+  limit (`usedBytes` now counts them), downloads as attachments with nosniff. Table
+  `miller_notice_files` (migration 0099), keys under `.../projects/{id}/miller-notices/{sendId}/`;
+  deleting the record deletes its objects, deleting the job its whole prefix. Endpoints
+  `GET/POST .../notices/miller/sends/:id/attachments` and `GET/DELETE .../attachments/:fileId`
+  (editors and Crew to add or remove; any member reads, a downgraded company too); each file added
+  or removed lands in the job history. The send DTO gains `fileCount`. The CA upload and download
+  code moved into two helpers both routes use (`noticeUpload`, `noticeFileResponse`).
+  `test/worker/miller-notice-files.test.ts`: list, count, download headers, history text, storage
+  total shared with California's files, record and job delete, viewer and plan gates, tenant
+  isolation. Why: § 3133(b)(2)(A) asks for written, third-party verification of delivery, and that
+  record is the first thing a surety asks for; it now sits with the notice it proves.
+- Public jobs, part 2, California's recorded notice of completion (2026-11-28, every plan,
+  ca-notice-of-completion-recorded): a California public job takes the day a notice of completion,
+  acceptance or cessation was recorded (the job's existing `noticeOfCompletionOn` column, no
+  migration), and the stop payment notice (§ 9356(a), 30 days), its suit (§ 9502(b)) and the bond suit
+  (§ 9558) count from it instead of from acceptance, the earliest-case stand-in. New dated step for a
+  claimant not in contract with the prime: written notice to the surety and the bond principal within
+  15 days after the recording if the preliminary notice was missed (§ 9560(b), (c)), with the § 9560(d)
+  exceptions in the notes. Without a recording the dates still count from acceptance, never late. Both
+  the job page and the cash page and weekly email pass the date (`stateBondClaim`'s
+  `completionRecordedOn`; other states ignore it). Tests in `src/shared/state-bond.test.ts`.
+- Public jobs, part 2, California with no notice of completion recorded (2026-11-29, every plan,
+  ca-no-notice-recorded): a California public job takes a "None was recorded" mark beside the
+  recording date (`noNoticeOfCompletion`, migration 0105). Once the 15 days after completion in which
+  the public body may record one have passed (§ 9204(a), counted against today, so the earlier dates
+  stand through the fifteenth day), the stop payment notice counts 90 days from completion
+  (§ 9356(b)), the late notice to the surety 75 days (§ 9560(b)), and the § 9502(b) and § 9558 suits
+  from the end of that 90-day period; a note says why and points to § 9200's 60-day cessation. A
+  recording date entered wins over the mark. The job page and the cash page and weekly email pass it
+  (`stateBondClaim`'s `noNoticeRecorded` and `today`; other states ignore both). Read from the
+  excerpts already in `ventures/pay-app-guides/sources/state-bond-claims.txt`; tests in
+  `src/shared/state-bond.test.ts` and `test/unit/lien-deadline-panel.test.tsx`.
+- Public jobs, part 2, Hawaii (2026-11-29, every plan, state-bond-claims-hawaii): HRS §§ 103D-324,
+  103D-325, read on data.capitol.hawaii.gov (capitol.hawaii.gov returns 403 through the proxy). Two
+  dated steps, both for everyone: the notice to the contractor and the surety within 90 days of the
+  last day (a condition of the suit), and the suit within one year, which the statute counts from the
+  last labor or material on the whole contract, dated here from the company's own last day (never
+  later). Notes: service by registered or certified mail or as a summons, the 90-day wait before suit,
+  the $25,000 bond threshold, the State's priority on the bond and the certified copy (§ 103D-325(b)).
+  The front door gains `hawaii-payment-bond-claims.html` and the hub's row, FAQ and counts (38 states
+  and D.C.); the customer post gains a Hawaii section. Indiana and Vermont were left to the run that
+  claimed them (state-bond-claims-in-vt); Connecticut, West Virginia, New Hampshire, Illinois and
+  Wisconsin timed out, and Lexis (where Arkansas, Georgia, Tennessee and Mississippi publish their
+  codes), Justia and FindLaw returned 403, on 2026-11-29.
+- Public jobs, part 2 audit (2026-11-28, every plan, state-bond-claims-audit): all 37 jurisdictions in
+  `STATE_BOND_RULES` re-read against the excerpts in `ventures/pay-app-guides/sources/state-bond-claims.txt`
+  (every step's day count, start day, who gives it, recipient and citation; every note). One date was
+  wrong: Texas's retainage notice (§ 2253.046) counts from final completion of the contract, but was
+  dated from the acceptance, which can come later, so the date shown could pass the real deadline. It
+  now counts from the earlier of the last day and the acceptance (completion falls between them), never
+  late. Notes fixed: Louisiana's § 38:2242(F) supplier notice gains "or by the end of the statutory lien
+  period if that comes first" and its recipients; a remote-tier claimant in Alabama and Wyoming now reads
+  the statute's own "any person" words instead of a caution that misdescribed them, and in Massachusetts
+  the § 29 words that stop at the GC's own sub's subs (`remoteTier`); Minnesota's notice form is no longer
+  called sworn, nor Oregon's signed, which the excerpts do not say. Claims the excerpts do not hold
+  (statute sections cited in notes but never excerpted, e.g. Iowa § 573.15A, Alaska 36.25.025) are listed
+  in `docs/reports/2026-11-28-state-bond-claims-audit.md` for the next run with network access to excerpt.
+- Public jobs, part 2 front door (2026-11-28, state-bond-pages): one public page per state in
+  `STATE_BOND_RULES` (37 states and the District of Columbia) at
+  `https://marisstella.app/pay-app-guides/<state>-payment-bond-claims.html` (Kentucky:
+  `kentucky-public-job-lien-on-funds.html`), generated by `ventures/pay-app-guides/bond-states.mjs`
+  from this file: the steps in order, the notes, an FAQ, and a calculator running a type-stripped copy
+  of `public-jobs.ts` (`bondrules.mjs`), so the guide dates a job exactly as the job page does, each
+  page ending in a sign-up link tagged `from=pay-app-guides/<page>`. A rule change here makes
+  `bond-states.test.mjs` fail until `node bond-states.mjs` is rerun. No new states: every state statute
+  host still refused the connection from the cloud session on 2026-11-28 (cga.ct.gov, gencourt.state.nh.us,
+  code.wvlegislature.gov, capitol.hawaii.gov, legislature.vermont.gov, iga.in.gov, arkleg.state.ar.us,
+  nmonesource.com, law.justia.com); the twelve missing (AR, CT, GA, HI, IN, MS, NH, NM, TN, VT, WV, WI)
+  wait for a run that can read them.
 - Late-payment interest, part 2 (2026-11-27, paid-late-interest, every plan): an application paid
   in full after its due date, on a job with a late-payment rate, keeps the interest it earned from the
   due date to the last payment (`paidLateApps` in `src/shared/cash-report.ts`, on what was paid, net
@@ -2740,6 +3098,23 @@ nothing to copy. No customers yet. Paid plans are dark
   paid-late list, a future day or one before the last payment; deleting a payment (the application
   reopens) clears the mark. The history logs each mark and undo; the cash CSV's last column names
   billed or waived ones.
+- Late-payment interest, part 3b (2026-11-28, late-interest-part-3b-qbo-invoice, Crew and up): on
+  the cash page's paid-late list, "Invoice in QuickBooks" sends the interest as its own invoice to
+  the GC, numbered `LI` + the application's invoice tail, one line on a "Late Payment Interest" item
+  that states the balance, due and paid dates, days late and the rate with its source, and marks the
+  interest billed if it was not ("Already in QuickBooks" records one typed by hand). Refused for
+  waived interest; a retry finds the invoice by number (`sendInterestInvoice`,
+  `src/shared/qbo-interest.ts`, migration 0094; docs/QUICKBOOKS.md, "Late-payment interest").
+- Late-payment interest, four more statutes (2026-11-28, prompt-pay-four-states, every plan): "Fill
+  from a statute" on the job page now offers Minnesota (Minn. Stat. § 337.10, subd. 3: 1.5% a month,
+  10 days), Ohio (Ohio Rev. Code § 4113.61: 18% a year from the 11th day), New York (Gen. Bus. Law
+  §§ 756-a, 756-b: 1% a month or part, 7 days, private projects of $150,000 or more) and Kansas
+  (K.S.A. 16-1803(f), (g): 18% a year, 7 business days, the preset's note saying to set the pay terms
+  to match), each read whole on the state's own code site that day (excerpts in
+  `ventures/pay-app-guides/sources/2026-11-28-prompt-pay-four-states.md`); eight in all. The free
+  guide's table and calculator gained the same rows (Kansas in the table only, since the calculator
+  counts calendar days). Read and left out: Maine, Vermont and Delaware (a changing rate set
+  elsewhere), Missouri (a ceiling a court may award). Not modelled: Minnesota's $10 monthly minimum.
 - Fix, retainage rate cut after a line's release (2026-11-27, retainage-rate-cut): a line whose
   retainage was released in full (10% of $10,000, $1,000 released) went to -$500 when a later
   application cut the rate to 5% (the common "5% after half complete") or to 0% for the final
@@ -2793,17 +3168,130 @@ nothing to copy. No customers yet. Paid plans are dark
   Not yet: counting the 20 days on the job (with §§ 570.1108(10), (11)'s delays), a log of notices
   served with the certified mail receipts, the proof of service the claim of lien attaches, and the
   laborer's notices (§ 570.1109(2), (3)).
+- Notice of furnishing: Ohio (2026-11-28, oh-notice-of-furnishing, Crew and up, with lien waivers). The
+  job page's preliminary notice panel now prints Ohio's notice of furnishing (Ohio Rev. Code § 1311.05),
+  which a sub or material supplier serves on the owner's designee and the original contractor named in
+  a recorded notice of commencement within 21 days after first furnishing; a late one keeps only the 21
+  days before service and after (§ 1311.05(D)). Division (B) prescribes the form, so it prints whole:
+  the "(For use in connection with improvements to property other than public improvements)" line,
+  each blank's caption, and the WARNING TO OWNER in bold; a line is added for the original contractor's
+  address and the date, which the statute prints without one. Prefilled: the original contractor, its
+  address, the GC as the other contracting party, the job's location and the company's name; the
+  designee and the date first furnished are left for the user. `packages/lien-waivers/src/oh-notice.ts`,
+  snapshot `sources/oh-1311.txt` (codes.ohio.gov, read 2026-11-28), checked word for word by
+  `test/oh-notice.test.ts`; API test in `test/worker/notices.test.ts`. Front door:
+  `ventures/pay-app-guides/ohio-notice-of-furnishing.html` (with a 21-day calculator and the § 1311.04(I),
+  (J) extensions). Not yet: counting the 21 days on the job, a log of notices served, and the public
+  improvement notice to the principal contractor (§ 1311.261).
+- Deadlines skip federal holidays (2026-11-28, lien-deadline-holidays): the lien deadline, the Miller
+  Act notice and suit dates and every state bond claim step now step their act-by date back past an
+  observed federal holiday (5 U.S.C. § 6103(a), OPM's weekend rule) as well as a weekend, since the
+  recorder or clerk is closed then; the earlier date is always safe whether or not a state rolls a
+  deadline forward. The job panel and the cash page say which holiday moved it ("the statute's date,
+  2026-11-26, is Thanksgiving Day, a federal holiday"). The list moved to `src/shared/federal-holidays.ts`
+  (no imports; the job schedule re-exports it), and the free mechanics lien deadline calculator got the
+  same rule, so the parity grid still holds. State-only holidays (Cesar Chavez Day, the day after
+  Thanksgiving in many counties) are not modeled. Found while checking: Texas's second bond notice
+  for a November 2026 last day falls on Washington's Birthday 2027 and was shown as that Monday.
 - Sworn statement saved with the job (2026-11-28, every plan, sworn-statement-saved): the statement's
   parties, paid and owing columns were kept in one browser's storage, so the next month's statement
   started blank on any other computer and for anyone else in the company. Now an editor's changes are
   saved with the job as they type (`PUT .../sworn-statement/draft`, one row per job in
-  `sworn_statement_drafts`, migration 0093, replaced whole on each save; `swornDraftSchema` in
+  `sworn_statement_drafts`, migration 0094, replaced whole on each save; `swornDraftSchema` in
   `src/shared/sworn-statement.ts` takes a half-typed list that printing would refuse, with the same money
   and 300-row limits), everyone in the company reads it, and the page says who saved it last and when.
   A viewer's changes stay in their browser; a draft kept in a browser before this is picked up once and
   saved. "Clear" deletes it for everyone. Tests: `test/worker/sworn-statement.test.ts` (save, read as a
   viewer, replace, clear, half-typed, refusals, viewer 403, another company 404) and
   `test/e2e/05-sworn-draft.spec.ts` (typed, browser storage wiped, still there; cleared).
+- Sworn statement checked against the last one kept (2026-11-28, every plan, sworn-statement-compare):
+  whoever releases a draw reads the statements side by side, so the statement being typed is now
+  checked against the copy kept for the previous pay application (`compareWithPrevious` in
+  `src/shared/sworn-statement.ts`; the previous copy is the newest one whose `swornCopyKey` differs, so a
+  reprint of this pay application is not compared with itself). Warnings: a party listed last time and
+  missing now, a party's paid to date going down, its paid + owing + retainage going down (own forces
+  left out, several rows for one party added together), and a statement date before the last one's.
+  Shown as "Against the statement given ..." beside the live checks. Tests:
+  `src/shared/sworn-statement.test.ts` and `test/e2e/06-sworn-compare.spec.ts` (downloaded and kept,
+  next month's lower paid flagged, fixed and cleared).
+- Sworn statement kept per pay application (2026-11-28, every plan, sworn-statement-copies): the draft
+  moves on each month ("Start next month" carries owing into paid), so the statement a lender or title
+  company was sent for pay app 4 could not be printed again once pay app 5's figures were typed. Now an
+  editor's "Download PDF" also keeps the statement as that pay application's copy
+  (`POST .../sworn-statement/copies`, `sworn_statement_copies`, migration 0096): the full print schema
+  and the same error checks, so a copy is only ever a statement that printed. One copy per job and pay
+  application (`swornCopyKey`: the pay application as named, ignoring case and spacing, else the
+  statement date), so downloading a corrected statement again replaces it; up to 240 per job. A
+  "Statements kept" table under the form lists them newest first (pay app, date, given to, parties,
+  owing, balance, who kept it), prints each again from what was kept (`GET .../copies/:id/statement.pdf`,
+  everyone in the company), opens one back into the form to correct it, and lets editors remove one.
+  Tests: `test/worker/sworn-statement.test.ts` (keep, replace for the same pay app, a second month,
+  reprint after the draft moved on, refusals, viewer lists and prints but gets 403 on keep and remove,
+  another company 404 on all four routes) and `swornCopyKey` in `src/shared/sworn-statement.test.ts`.
+  Next, if people ask: the kept statement attached to the pay application's backup packet.
+
+- Lien waivers: Mississippi part 3, the time computation (2026-11-28, ms-time-computation). § 85-7-425
+  counts time under the lien article by Miss. Code Ann. § 1-3-67, now read (FindLaw's copy; the official
+  LexisNexis Code still out of reach), with § 3-3-7(1)'s ten legal holidays (a Sunday holiday makes the
+  Monday one; Confederate Memorial Day included, the Friday after Thanksgiving not), in
+  `packages/lien-waivers/src/ms-dates.ts` (no imports, aliased `@lien-waivers/ms-dates` for the browser)
+  and `sources/ms-1-3-67-and-3-3-7.txt`. A waiver whose 60th day is a Saturday, Sunday or legal holiday
+  shows the day the period runs to (`lastDay` on the clock; the countdown still runs to the 60th day), on
+  the pay app, in the cash report and the weekly email; on the closed days in between it says the
+  period is still open rather than ended; an affidavit filed on the moved day is not late. The two days
+  to the owner's copy leave out the weekends and holidays in between (filed Friday, due Tuesday).
+  A county's own holiday and a clerk's office closed for other reasons are not known, and can only make
+  the true day later. Georgia (O.C.G.A. § 1-3-1 not read) still counts calendar days. Tests:
+  `test/ms-dates.test.ts` in the package, `src/shared/ms-waiver-clock.test.ts` here.
+
+- Pencil draft review (2026-11-28, pencil-draft): many GCs want each sub's month as an unsigned
+  "pencil" a few days before the official application, mark it up and expect the official copy on
+  their figures. A draft's PDF and PDF with backup print as the pencil copy with `?pencil=1` (every
+  page marked "PENCIL DRAFT - FOR GC REVIEW, NOT FOR PAYMENT", file named `-pencil`; ignored once
+  submitted). The draft's "Pencil draft for the GC" panel takes the GC's figures per line (work this
+  period and stored materials), typed or pasted as a column from the GC's sheet, shows each line's
+  change before retainage against the draft as it was when the markup was opened, puts the GC's
+  figures in the continuation sheet in one step (a unit-price line the GC changed is kept in
+  dollars; retainage released untouched; Save then recomputes line 8 with per-line rates), and drafts
+  the cover note listing the revised lines (`src/shared/pencil-review.ts`,
+  `src/client/components/pencil-review.tsx`). Next, if contractors ask: the GC's markup saved with
+  the draft (it lives in the page until saved into the lines), and reading it from the GC's returned
+  spreadsheet with the SOV import's reader instead of a pasted column. Front door: the pencil draft
+  section of pay-app-guides' how-to-fill-out-a-pay-application page.
+- Texas notices of claim, part 5, receipts per record (2026-11-29, Crew and up, tx-notice-receipt):
+  each Texas notice in the log (a month's § 53.056 notice, the § 53.057 retainage notice, a § 53.055
+  copy of the filed affidavit) keeps its own files: the certified mail receipt, the return receipt,
+  tracking record or signed hand-delivery receipt (§ 53.003(b)), the file-stamped affidavit, and a
+  copy of the notice as sent ("Attach receipt or proof" on the record, "Receipts and proof (2)" once
+  it has some). Same rules as the Miller and California notice files: the extension allow-list, 10
+  files a notice, the company's one storage limit (`usedBytes` counts them), downloads as
+  attachments with nosniff. Table `tx_notice_files` (migration 0101), keys under
+  `.../projects/{id}/tx-notices/{sendId}/`; deleting the record deletes its objects first, deleting
+  the job its whole prefix. Endpoints `GET/POST .../notices/tx/sends/:id/attachments` and
+  `GET/DELETE .../attachments/:fileId`; each file added or removed lands in the job history with the
+  notice's own description. The send DTO gains `fileCount`. `test/worker/tx-notice-files.test.ts`
+  (list, count, download headers, history text, shared storage total, record and job delete, viewer
+  and plan gates, tenant isolation). The Texas lien notice guide names it. Why: the lien affidavit
+  must state "the date each notice of the claim was sent to the owner and the method by which the
+  notice was sent" (§ 53.054(a)(8)), so the receipt is what the claim rests on months later.
+- Installable app, part 1 (2026-11-29, every plan, payapps-installable-app): PayApps installs to a
+  phone's home screen or a desktop as its own window (`public/manifest.webmanifest`, icons in
+  `public/icons/` incl. a maskable one and the Apple touch icon), with an "Install app" button in the
+  header when Chrome, Edge or Android offer their prompt (`src/client/lib/pwa.ts`; Safari and Firefox
+  use their own Add to Home Screen menu). A service worker generated at build time
+  (`src/client/pwa/service-worker.ts`, emitted as `/sw.js` by `pwaServiceWorker` in `vite.config.ts`,
+  production builds only) caches the app shell and the build's hashed files (about 1.8 MB) on
+  install, serves page loads network first with the shell as the offline fallback, and drops the
+  previous deploy's cache on activate. It never touches `/api/*`, `/pay/*`, `/ocr/*`, other origins
+  or non-GET requests, so Cache Storage holds no company data and sign-out leaves nothing to clear.
+  Offline, a banner says nothing loads or saves until the connection is back. Tests:
+  `src/client/pwa/service-worker.test.ts` (the routing table, the precache list, and the generated
+  worker run against a fake service-worker global: install, activate, an API request left alone, the
+  offline fallback). Checked by hand in Chromium against `pnpm preview`: the worker controls the page,
+  58 entries cached, none under `/api/`, and an offline reload shows the shell and the banner. Why:
+  daily reports, T&M tickets and punch-list photos are filled in on the job site, often on a phone with
+  poor signal; an icon on the home screen is how a field app gets opened at all. Next (part 2): drafts
+  of a daily report or T&M ticket kept on the device while offline and sent when the signal returns.
 
 ## Must do before a public launch
 
@@ -2856,10 +3344,10 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Next (suite, by promise)
 
-- Late-payment interest, part 3b (part 3a, the billed or waived mark per application, done
-  2026-11-28): "Mark billed" sending a separate invoice for the interest to QuickBooks, or adding it
-  as a line on the next pay application, and the paid-late total in the weekly email, if contractors
-  ask.
+- Late-payment interest, part 3c (part 3b, the interest as its own QuickBooks invoice, done
+  2026-11-28; the weekly email's totals of interest accrued and earned, done 2026-11-28,
+  late-interest-weekly-email): adding it as a line on the next pay application instead, if
+  contractors ask.
 - Crew timesheets, part 2 (the week's hours filling the certified payroll page directly, done
   2026-11-27, timesheets-part-2-certified-payroll-fill): a foreman entering hours from a phone for the crew on one job, an
   approval step before posting, and state daily overtime (California first) as an opt-in rule, if
@@ -2879,11 +3367,11 @@ nothing to copy. No customers yet. Paid plans are dark
 - Estimates, part 2 (the spreadsheet and takeoff import, alternates, the company price list with
   labor rates, the bid-day email drafts, markups to 500% in the form and each line's budget split by
   cost type as bid are done, 2026-11-26): a sub quote on the estimate carried to the job as a
-  subcontract commitment once the estimate keeps the sub's name, if people ask; "last emailed" on an
-  estimate (as change orders keep it), if people ask
-- Lien waivers: Mississippi part 3, if asked: move the sixty days off a weekend or holiday once
-  Miss. Code Ann. § 1-3-67 (which § 85-7-425 sends the computation of time to) is read; PayApps counts
-  calendar days and says so. California
+  subcontract commitment is done 2026-11-28 (estimate-sub-quote-commitments); a material supplier's
+  quote carried as a purchase order, if people ask; "last emailed" on an estimate (as change orders
+  keep it), if people ask
+- Lien waivers: Mississippi part 4, if asked: a county's own holiday (§ 3-3-7(2), Mardi Gras on the
+  coast) chosen per job, so the moved 60th day can count it (part 3, § 1-3-67, done 2026-11-28). California
   preliminary notice part 4: Code Civ. Proc. § 2015.5's perjury sentence on the § 8118 declaration
   once the official text is reachable; the attached receipts listed on the proof PDF (part 3, the
   job history and the receipts kept with each record, done 2026-11-26)
@@ -2906,9 +3394,9 @@ nothing to copy. No customers yet. Paid plans are dark
   2026-11-26: `src/shared/sworn-statement.ts`, the job's "Sworn statement" page, parties prefilled from
   its purchase orders and subcontracts with invoiced to date as a cross-check, checked against the
   contract sum and the pay app's amount due, PDF with our own affirmation and a generic jurat; the
-  draft saved with the job instead of in the browser, done 2026-11-28, sworn-statement-saved. Next, if
-  people ask: a saved copy per pay application (each month's statement kept, not only the latest), and
-  the Michigan statutory form's own wording once the section can be read in full); GC portal export formats, part 4:
+  draft saved with the job instead of in the browser, done 2026-11-28, sworn-statement-saved; a copy
+  kept per pay application, done 2026-11-28, sworn-statement-copies. Next, if people ask: the
+  Michigan statutory form's own wording once the section can be read in full); GC portal export formats, part 4:
   other portals (Trimble Pay/Flashtract, Siteline) if customers bill through
   them. Parts 1 to 3 (Procore SSOV and invoice sheet, Textura's two billing uploads, GCPay's SOV
   upload) are done
@@ -2936,16 +3424,18 @@ nothing to copy. No customers yet. Paid plans are dark
   the reminder, done 2026-11-27): files per record (the mail log or USPS tracking printout
   § 713.18(2)(c) says to keep), the company's tier so the contractor's copy joins the reminder, and
   § 713.18(3)'s returned-mail rule, if contractors use the log
-- Texas notices of claim, part 4 (part 3, the retainage notice and the retainage lien affidavit from
-  saved contract end dates with their reminder, done 2026-11-27): files per record (the certified mail
-  receipt or proof of receipt), a record that the retainage affidavit was filed (it stops that
-  reminder) and the § 53.055 notice of it, if contractors use the log
-- RFIs, part 3: (part 2 is done 2026-11-26: history, overdue across jobs, files, and a change
-  order started from an answered RFI) the RFI's answer and files carried onto the change order
-  request PDF as its backup, if people ask
+- Texas notices of claim, part 6 (part 5, files per record, done 2026-11-29, tx-notice-receipt:
+  the certified mail receipt, the return receipt or tracking record and, for a § 53.055 copy, the
+  file-stamped affidavit, kept with each notice in the log): the § 53.052(b) affidavit for unpaid
+  monthly work filed the same way as the retainage one, if contractors use the log
+- RFIs, part 4: (part 3, the RFI's answer and files on the change order request and in its packet,
+  done 2026-11-28, rfi-answer-on-change-order) an RFI's daily report or photos from the same day
+  offered as change order backup, if people ask
 - Close-out, part 4: (part 3, retainage waiting on close-out on the cash report and in the weekly
-  email, done 2026-11-27) close-out events beyond files in the job history (sent, accepted, not
-  required) and documents overdue across jobs in the weekly email, if contractors use the checklist.
+  email, done 2026-11-27; documents past due and not sent across jobs in the weekly email, per job
+  with the retainage held and a link to the checklist, done 2026-11-28, closeout-overdue-digest)
+  close-out events beyond files in the job history (sent, accepted, not required), if contractors
+  use the checklist.
 - Punch list, part 2 (2a, photos per item and their history rows, 2b, items overdue across jobs
   in the weekly email, and 2c, the photos in one PDF with the list, done 2026-11-28): punch events
   beyond photos in the job history, and a line on the
@@ -2960,13 +3450,21 @@ nothing to copy. No customers yet. Paid plans are dark
   company's holidays left out of the missing days, if a holiday listed as missing turns out to annoy
 - T&M tickets, part 3 (part 2 is done 2026-11-26: the rate sheet, the weekly-email line, photos and
   files per ticket with the "PDF + photos" and "CO backup + photos" packets, and ticket rows in the
-  job history): a rate sheet copied from another job or a company default, a daily report's crew
-  started as a ticket and a remote signature by email link, if contractors ask
+  job history; part 3a, the signature by emailed link, done 2026-11-29, tm-remote-signature; a rate
+  sheet copied from another job, done 2026-11-29, tm-rate-sheet-copy): a company default sheet and a
+  daily report's crew started as a ticket, if contractors ask (a reminder to the sender before a
+  signing link expires and the signer's own copy of what they signed, done 2026-11-29,
+  tm-sign-copy-and-reminder; the signed ticket's PDF attached to that copy and downloadable from the
+  signed link, done 2026-11-29, tm-signer-copy)
 - Public jobs, part 2 (part 1 done 2026-11-27: the owner on the job, Miller Act dates, the 16-state
-  retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27): a log of
-  Miller notices sent with the proof of delivery, if contractors use the draft; state bond claims
+  retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27; the log
+  of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log; the scanned
+  receipt attached to a logged Miller notice, done 2026-11-28, miller-notice-receipt); state bond claims
   part 2 (part 1, eight states on the job page, and the next bond date on the cash page and weekly
   email 45 days ahead, done 2026-11-27; MA, MI, MN, NV and OR added 2026-11-27, part 2d);
-  California's stop payment notice and bond claim (leginfo.legislature.ca.gov answered 2026-11-27);
-  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28), if contractors mark public jobs (ilga.gov and
+  California's stop payment notice and bond claim done 2026-11-28 (the recorded notice of completion
+  as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
+  dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
+  ca-no-notice-recorded);
+  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)

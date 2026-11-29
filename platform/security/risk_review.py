@@ -337,6 +337,22 @@ def gate_weakenings(path: str, base: str | None, head: str | None) -> list[str]:
     return []
 
 
+def matched_terms(pattern: str, lines: list[str], limit: int = 3) -> list[str]:
+    """The distinct words a keyword check matched in a file's added lines, so a
+    reader can tell `"session": "s"` or "git checkout" from payment code at a
+    glance instead of opening the diff (run records 2026-11-28 report the same
+    keyword hits several times)."""
+    out: list[str] = []
+    for line in lines:
+        for m in re.finditer(pattern, line, re.I):
+            word = m.group(0).strip().lower()[:40]
+            if word and word not in out:
+                out.append(word)
+                if len(out) >= limit:
+                    return out
+    return out
+
+
 def review(files: dict[str, FileDiff], base_text=lambda path: None, rules=None,
            head_text=lambda path: None) -> dict:
     if rules is None:
@@ -344,6 +360,7 @@ def review(files: dict[str, FileDiff], base_text=lambda path: None, rules=None,
     triggered = []
     for c in CHECKS:
         hit_paths = []
+        terms: dict[str, list[str]] = {}
         for f in files.values():
             if c.paths and re.search(c.paths, f.path, re.I):
                 hit_paths.append(f.path)
@@ -351,11 +368,14 @@ def review(files: dict[str, FileDiff], base_text=lambda path: None, rules=None,
                 not c.added_paths or re.search(c.added_paths, f.path, re.I)
             ):
                 # platform/security/ holds the patterns themselves.
-                if any(re.search(c.added, line, re.I) for line in f.added):
+                found = matched_terms(c.added, f.added)
+                if found:
                     hit_paths.append(f.path)
+                    terms[f.path] = found
         if hit_paths:
             triggered.append({"id": c.id, "lens": c.lens, "title": c.title,
-                              "question": c.question, "paths": sorted(set(hit_paths))})
+                              "question": c.question, "paths": sorted(set(hit_paths)),
+                              "terms": terms})
 
     escalate = []
     secrets = find_secrets(files)
@@ -416,7 +436,12 @@ def render(result: dict) -> str:
             continue
         out.append(f"### {lens.capitalize()}")
         for c in rows:
-            shown = ", ".join(f"`{p}`" for p in c["paths"][:6])
+            terms = c.get("terms") or {}
+
+            def label(p):
+                words = ", ".join('"' + t + '"' for t in terms.get(p, []))
+                return f"`{p}` on {words}" if words else f"`{p}`"
+            shown = ", ".join(label(p) for p in c["paths"][:6])
             more = f" and {len(c['paths']) - 6} more" if len(c["paths"]) > 6 else ""
             out.append(f"- [ ] **{c['title']}** ({shown}{more}). {c['question']}")
         out.append("")

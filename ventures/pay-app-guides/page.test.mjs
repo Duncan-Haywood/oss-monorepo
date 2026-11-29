@@ -30,7 +30,7 @@ test("every page carries the no-warranty clause, sponsor link, opt-out and hones
 });
 
 test("no page sends anything anywhere or loads remote scripts", () => {
-  for (const name of [...PAGES, "calc.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
+  for (const name of [...PAGES, "calc.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
     const src = page(name);
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, name);
     assert.doesNotMatch(src, /<script[^>]+src=["']https?:/, name);
@@ -49,13 +49,13 @@ test("calculator inputs are labelled", () => {
   for (const id of ["ret-work", "ret-stored", "released", "prev-cert"]) assert.match(html, new RegExp(`<label for="${id}">`));
 });
 
-test("the retainage table covers 26 states, each linked to an official legislature site, with a read date", () => {
+test("the retainage table covers 31 states, each linked to an official legislature site, with a read date", () => {
   const html = page("retainage-explained.html");
   const table = html.slice(html.indexOf('id="state-table"'), html.indexOf("</table>", html.indexOf('id="state-table"')));
   const rows = [...table.matchAll(/<tr[^>]*><td[^>]*>([A-Z][a-z]+(?: [A-Z][a-z]+)?)<\/td><td[^>]*><a href="([^"]+)"/g)];
-  assert.equal(rows.length, 26, `${rows.length} states`);
+  assert.equal(rows.length, 31, `${rows.length} states`);
   assert.equal(new Set(rows.map((r) => r[1])).size, rows.length, "a state is listed twice");
-  const official = /^https:\/\/(leginfo\.legislature\.ca\.gov|statutes\.capitol\.texas\.gov|www\.leg\.state\.fl\.us|www\.nysenate\.gov|www\.palegis\.us|www\.ilga\.gov|www\.ncleg\.gov|www\.legislature\.mi\.gov|law\.lis\.virginia\.gov|app\.leg\.wa\.gov|malegislature\.gov|www\.azleg\.gov|www\.revisor\.mn\.gov|www\.leg\.state\.nv\.us|www\.oregonlegislature\.gov|le\.utah\.gov|delcode\.delaware\.gov|legislature\.idaho\.gov|www\.legis\.iowa\.gov|ksrevisor\.org|legislature\.maine\.gov|revisor\.mo\.gov|codes\.ohio\.gov|ndlegis\.gov|www\.scstatehouse\.gov|alison\.legislature\.state\.al\.us)\//;
+  const official = /^https:\/\/(leginfo\.legislature\.ca\.gov|statutes\.capitol\.texas\.gov|www\.leg\.state\.fl\.us|www\.nysenate\.gov|www\.palegis\.us|www\.ilga\.gov|www\.ncleg\.gov|www\.legislature\.mi\.gov|law\.lis\.virginia\.gov|app\.leg\.wa\.gov|malegislature\.gov|www\.azleg\.gov|www\.revisor\.mn\.gov|www\.leg\.state\.nv\.us|www\.oregonlegislature\.gov|le\.utah\.gov|delcode\.delaware\.gov|legislature\.idaho\.gov|www\.legis\.iowa\.gov|ksrevisor\.org|legislature\.maine\.gov|revisor\.mo\.gov|codes\.ohio\.gov|ndlegis\.gov|www\.scstatehouse\.gov|alison\.legislature\.state\.al\.us|legis\.la\.gov|mgaleg\.maryland\.gov|leg\.colorado\.gov|wyoleg\.gov|pub\.njleg\.gov)\//;
   for (const [, state, href] of rows) assert.match(href, official, state);
   assert.match(html, /2026-11-24/);
   assert.match(html, /2026-11-25/);
@@ -63,7 +63,7 @@ test("the retainage table covers 26 states, each linked to an official legislatu
   // The 2026-11-28 rows' statute text is kept beside the page, and each row's figure is in it.
   assert.match(html, /href="sources\/retainage-caps\.txt"/);
   const src = page("sources/retainage-caps.txt");
-  for (const words of ["The percentage retained shall be 5% of the value of the work completed", "any amount exceeding five percent (5%) of the total amount payable", "not more than three percent", "Retainage shall not exceed 5% of the value of the contract or subcontract", "the State shall withhold 5% of the money due", "shall not exceed five percent of the value of the contract or subcontract", "not less than ninety-six per cent", "ninety-two per cent of the invoice costs", "After the contract is fifty per cent complete, no further funds shall be retained", "after 50 percent completion has been accomplished, no further retainage shall be withheld", "must be no more than three and one-half percent", "ten percent of each estimate until the project is fifty percent completed with no further retainage"]) assert.ok(src.includes(words), words);
+  for (const words of ["The percentage retained shall be 5% of the value of the work completed", "any amount exceeding five percent (5%) of the total amount payable", "not more than three percent", "Retainage shall not exceed 5% of the value of the contract or subcontract", "the State shall withhold 5% of the money due", "shall not exceed five percent of the value of the contract or subcontract", "not less than ninety-six per cent", "ninety-two per cent of the invoice costs", "After the contract is fifty per cent complete, no further funds shall be retained", "after 50 percent completion has been accomplished, no further retainage shall be withheld", "must be no more than three and one-half percent", "ten percent of each estimate until the project is fifty percent completed with no further retainage", "more than ten percent of the contract price on projects of less than five hundred thousand dollars, and five percent of the contract price on projects of five hundred thousand dollars or more", "may not exceed 5% of the total amount", "shall pay at least ninety-five percent of the calculated value of completed work", "may retain no more than five percent (5%) of the calculated value of any work completed", "2% of the amount due on each partial payment shall be withheld by the contracting unit"]) assert.ok(src.includes(words), words);
   // Ohio's §153.13 dropped its "no further retainage after 50% complete" rule on 2025-09-30: the row says so.
   const ohio = table.slice(table.indexOf(">Ohio<"), table.indexOf("</tr>", table.indexOf(">Ohio<")));
   assert.match(ohio, /no longer says retainage stops at 50% complete/);
@@ -104,7 +104,8 @@ test("guide tables stack on a phone, every cell labelled with its column header"
     const heads = [...thead.matchAll(/<th role="columnheader" scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1].trim());
     assert.equal(heads.length, (thead.match(/<th /g) || []).length, `${name}: a column header holds markup`);
     const rows = table.split("</thead>")[1].match(/<tr[^>]*>[\s\S]*?<\/tr>/g);
-    assert.ok(rows.length >= 2, name);
+    // A generated bond-state page lists its statute's steps, and Alabama's has one.
+    assert.ok(rows.length >= (/^[a-z-]+-(payment-bond-claims|public-job-lien-on-funds)\.html$/.test(name) && !/^(state|miller-act)-/.test(name) ? 1 : 2), name);
     for (const row of rows) {
       const cells = [...row.matchAll(/<(td|th)([^>]*)>/g)];
       assert.equal(cells.length, heads.length, `${name}: ${row.slice(0, 80)}`);
@@ -153,9 +154,11 @@ test("the prompt payment table links each state to its official legislature site
   const table = html.slice(start, html.indexOf("</table>", start));
   const rows = [...table.matchAll(/<tr[^>]*><td[^>]*>([A-Z][a-z]+(?: [A-Z][a-z]+)?)<\/td><td[^>]*><a href="([^"]+)"/g)];
   assert.ok(rows.length >= 7, `only ${rows.length} states`);
-  const official = /^https:\/\/(statutes\.capitol\.texas\.gov|leginfo\.legislature\.ca\.gov|www\.ilga\.gov|www\.ncleg\.gov|www\.legis\.state\.pa\.us|law\.lis\.virginia\.gov|www\.leg\.state\.fl\.us)\//;
+  const official = /^https:\/\/(statutes\.capitol\.texas\.gov|leginfo\.legislature\.ca\.gov|www\.ilga\.gov|www\.ncleg\.gov|www\.legis\.state\.pa\.us|law\.lis\.virginia\.gov|www\.leg\.state\.fl\.us|www\.revisor\.mn\.gov|codes\.ohio\.gov|www\.nysenate\.gov|ksrevisor\.gov)\//;
   for (const [, state, href] of rows) assert.match(href, official, state);
+  assert.ok(rows.length >= 11, `only ${rows.length} states`);
   assert.match(html, /2026-11-25/);
+  assert.match(html, /2026-11-28/);
   for (const id of ["pp-state", "pp-amount", "pp-received", "pp-paid", "pp-days", "pp-rate", "pp-per", "pp-method"]) assert.match(html, new RegExp(`<label for="${id}">`));
 });
 
@@ -333,7 +336,7 @@ test("Miller Act page: inputs labelled, statute and FAR linked with a read date,
 // so in a form an answer engine can lift. Each question must also be an h3 in
 // the page's visible "Common questions" section.
 const FAQ_PAGES = [
-  "california-preliminary-notice.html", "arizona-preliminary-notice.html", "florida-notice-to-owner.html", "michigan-notice-of-furnishing.html", "texas-lien-notice.html", "certificate-of-insurance-for-subcontractors.html", "change-order-log.html", "change-orders-schedule-of-values.html",
+  "california-preliminary-notice.html", "arizona-preliminary-notice.html", "florida-notice-to-owner.html", "michigan-notice-of-furnishing.html", "ohio-notice-of-furnishing.html", "notice-of-intent-to-lien.html", "utah-preliminary-notice.html", "washington-notice-to-owner.html", "oregon-notice-of-right-to-lien.html", "texas-lien-notice.html", "certificate-of-insurance-for-subcontractors.html", "change-order-log.html", "change-orders-schedule-of-values.html",
   "conditional-vs-unconditional-lien-waivers.html", "gc-portal-billing.html",
   "electrical-contractor-billing.html", "mechanical-contractor-billing.html", "drywall-contractor-billing.html", "concrete-contractor-billing.html",
   "site-work-contractor-billing.html", "roofing-contractor-billing.html", "masonry-contractor-billing.html", "painting-contractor-billing.html",
@@ -346,11 +349,14 @@ const FAQ_PAGES = [
   "pay-application-checker.html", "pay-application-software-compared.html", "coconstruct-alternatives.html",
   "pay-if-paid-clauses.html", "prompt-payment-laws.html", "retainage-explained.html",
   "retainage-in-quickbooks.html", "retainage-release.html", "retainage-tracker.html",
-  "schedule-of-values-template.html", "construction-invoice-template.html", "change-order-template.html", "stored-materials-billing.html",
-  "sworn-statement.html", "tm-tickets.html", "punch-list.html", "daily-report-template.html", "submittal-log-template.html",
+  "schedule-of-values-template.html", "construction-invoice-template.html", "change-order-template.html", "wip-schedule-template.html", "stored-materials-billing.html",
+  "sworn-statement.html", "final-payment-affidavit.html", "tm-tickets.html", "punch-list.html", "daily-report-template.html", "submittal-log-template.html",
   "es-como-llenar-una-solicitud-de-pago.html",
+  "es-renuncia-de-gravamen-condicional-e-incondicional.html",
   // state-forms.mjs: one page per state with statutory waiver forms
   ...["arizona", "california", "florida", "georgia", "massachusetts", "michigan", "mississippi", "missouri", "nevada", "texas", "utah", "wyoming"].map((s) => `${s}-lien-waiver-forms.html`),
+  // bond-states.mjs: one page per state with public job bond claim steps (named in its nav group)
+  ...readdirSync(new URL("./", import.meta.url)).filter((f) => /-payment-bond-claims\.html$|-public-job-lien-on-funds\.html$/.test(f) && f !== "state-payment-bond-claims.html" && f !== "miller-act-payment-bond-claims.html"),
 ];
 
 test("guides with an FAQ keep FAQPage markup that matches visible questions", () => {
@@ -428,24 +434,33 @@ test("submittal log page: inputs labelled, wired to submittals.mjs, not a notice
   assert.match(readFileSync(new URL("../../platform/pages/industry-construction.mjs", import.meta.url), "utf8"), /pay-app-guides\/submittal-log-template\.html/);
 });
 
-test("the state bond claim table links each of its thirty-two states to the legislature's own site, with the read date", () => {
+test("the state bond claim table links each of its thirty-eight states and the District of Columbia to the legislature's own site, with the read date", () => {
   const html = page("state-payment-bond-claims.html");
   const start = html.indexOf('id="state-table"');
   const table = html.slice(start, html.indexOf("</table>", start));
-  const rows = [...table.matchAll(/<tr><td data-label="State">([A-Z][a-z]+(?: [A-Z][a-z]+)?)<\/td><td data-label="Statute"><a href="([^"]+)"/g)];
-  assert.deepEqual(rows.map((r) => r[1]), ["Texas", "Florida", "New York", "Virginia", "Washington", "Arizona", "North Carolina", "Ohio", "Massachusetts", "Michigan", "Minnesota", "Nevada", "Oregon", "Idaho", "Maryland", "Missouri", "Utah", "Colorado", "Iowa", "Maine", "Louisiana", "Kansas", "Delaware", "Nebraska", "Rhode Island", "Montana", "North Dakota", "South Carolina", "South Dakota", "Alaska", "Wyoming", "Alabama"]);
-  const official = /^https:\/\/(statutes\.capitol\.texas\.gov|www\.leg\.state\.fl\.us|www\.nysenate\.gov|law\.lis\.virginia\.gov|app\.leg\.wa\.gov|www\.azleg\.gov|www\.ncleg\.gov|codes\.ohio\.gov|malegislature\.gov|www\.legislature\.mi\.gov|www\.revisor\.mn\.gov|www\.leg\.state\.nv\.us|www\.oregonlegislature\.gov|legislature\.idaho\.gov|mgaleg\.maryland\.gov|revisor\.mo\.gov|le\.utah\.gov|leg\.colorado\.gov|www\.legis\.iowa\.gov|legislature\.maine\.gov|legis\.la\.gov|www\.ksrevisor\.gov|delcode\.delaware\.gov|nebraskalegislature\.gov|webserver\.rilegislature\.gov|mca\.legmt\.gov|www\.ndlegis\.gov|www\.scstatehouse\.gov|sdlegislature\.gov|www\.akleg\.gov|wyoleg\.gov|alison\.legislature\.state\.al\.us)\//;
+  const rows = [...table.matchAll(/<tr><td data-label="State">([A-Z][a-z]+(?: [A-Z][a-z]+| of [A-Z][a-z]+)?)<\/td><td data-label="Statute"><a href="([^"]+)"/g)];
+  assert.deepEqual(rows.map((r) => r[1]), ["Texas", "Florida", "New York", "Virginia", "Washington", "Arizona", "North Carolina", "Ohio", "Massachusetts", "Michigan", "Minnesota", "Nevada", "Oregon", "Idaho", "Maryland", "Missouri", "Utah", "Colorado", "Iowa", "Maine", "Louisiana", "Kansas", "Delaware", "Nebraska", "Rhode Island", "Montana", "North Dakota", "South Carolina", "South Dakota", "Alaska", "Wyoming", "Alabama", "California", "Oklahoma", "District of Columbia", "Pennsylvania", "New Jersey", "Kentucky", "Hawaii"]);
+  const official = /^https:\/\/(data\.capitol\.hawaii\.gov|statutes\.capitol\.texas\.gov|www\.leg\.state\.fl\.us|www\.nysenate\.gov|law\.lis\.virginia\.gov|app\.leg\.wa\.gov|www\.azleg\.gov|www\.ncleg\.gov|codes\.ohio\.gov|malegislature\.gov|www\.legislature\.mi\.gov|www\.revisor\.mn\.gov|www\.leg\.state\.nv\.us|www\.oregonlegislature\.gov|legislature\.idaho\.gov|mgaleg\.maryland\.gov|revisor\.mo\.gov|le\.utah\.gov|leg\.colorado\.gov|www\.legis\.iowa\.gov|legislature\.maine\.gov|legis\.la\.gov|www\.ksrevisor\.gov|delcode\.delaware\.gov|nebraskalegislature\.gov|webserver\.rilegislature\.gov|mca\.legmt\.gov|www\.ndlegis\.gov|www\.scstatehouse\.gov|sdlegislature\.gov|www\.akleg\.gov|wyoleg\.gov|alison\.legislature\.state\.al\.us|leginfo\.legislature\.ca\.gov|www\.oscn\.net|code\.dccouncil\.gov|www\.palegis\.us|pub\.njleg\.gov|apps\.legislature\.ky\.gov)\//;
   for (const [, state, href] of rows) assert.match(href, official, state);
   assert.match(html, /2026-11-27/);
   // The statute text it was read from is kept beside it.
   const src = page("sources/state-bond-claims.txt");
-  for (const cite of ["2253.047", "255.05", "137", "2.2-4341", "39.08.030", "34-223", "44A-27", "153.56", "129.207", "129.209", "Chapter149/Section29", "574.31", "339.035", "339.055", "279C.605", "279C.610", "54-1927", "17-108", "17-109", "107.170", "63G-6a-1103", "38-1b-202", "38-26-107", "38-26-105", "573.10", "573.15", "573.16", "title14sec871", "38:2242", "38:2247", "38:2246", "60-1111", "6962", "52-118.01", "52-118.02", "37-12-2", "37-12-5", "18-2-204", "18-2-206", "48-01.2-11", "48-01.2-12", "11-35-3030", "5-21-6", "36.25.010", "36.25.020", "16-6-113", "16-6-115", "16-6-116", "16-6-117", "39-1-1"]) assert.ok(src.includes(cite), cite);
+  for (const cite of ["103D-324", "103D-325", "2253.047", "255.05", "137", "2.2-4341", "39.08.030", "34-223", "44A-27", "153.56", "129.207", "129.209", "Chapter149/Section29", "574.31", "339.035", "339.055", "279C.605", "279C.610", "54-1927", "17-108", "17-109", "107.170", "63G-6a-1103", "38-1b-202", "38-26-107", "38-26-105", "573.10", "573.15", "573.16", "title14sec871", "38:2242", "38:2247", "38:2246", "60-1111", "6962", "52-118.01", "52-118.02", "37-12-2", "37-12-5", "18-2-204", "18-2-206", "48-01.2-11", "48-01.2-12", "11-35-3030", "5-21-6", "36.25.010", "36.25.020", "16-6-113", "16-6-115", "16-6-116", "16-6-117", "39-1-1", "Section 9356", "Section 9502", "Section 9558", "Section 9300", "61 O.S. § 2", "regardless of tier", "2–201.02", "2–201.03", "Act 385", "§ 903(a), (d)", "5523", "2A:44-145", "2A:44-146", "376.230 Lien dissolved", "376.250", "376.260", "45A.190"]) assert.ok(src.includes(cite), cite);
   assert.match(html, /href="miller-act-payment-bond-claims\.html"/);
   assert.match(page("miller-act-payment-bond-claims.html"), /href="state-payment-bond-claims\.html"/);
 });
 
 test("each Spanish page is paired with its English page and says the app is in English", () => {
-  const pairs = { "es-como-llenar-una-solicitud-de-pago.html": "how-to-fill-out-a-pay-application.html" };
+  const pairs = {
+    "es-como-llenar-una-solicitud-de-pago.html": "how-to-fill-out-a-pay-application.html",
+    "es-renuncia-de-gravamen-condicional-e-incondicional.html": "conditional-vs-unconditional-lien-waivers.html",
+  };
+  // What each translation must carry over unchanged from its English page: the worked example's
+  // figures, or the statute sections and the date they were read.
+  const sameAsEnglish = {
+    "es-como-llenar-una-solicitud-de-pago.html": ["$158,500", "$79,850", "$7,985", "$71,865", "$31,500", "$40,365", "$86,635"],
+    "es-renuncia-de-gravamen-condicional-e-incondicional.html": ["sectionNum=8132", "sectionNum=8134", "sectionNum=8136", "sectionNum=8138", "0713.20.html", "2026-11-24"],
+  };
   for (const name of PAGES.filter((f) => f.startsWith("es-"))) {
     const html = page(name);
     const en = pairs[name];
@@ -457,9 +472,12 @@ test("each Spanish page is paired with its English page and says the app is in E
     assert.ok(page(en).includes(`<link rel="alternate" hreflang="en" href="./${en}">`), `${en} lacks its en self alternate`);
     assert.match(html, /La aplicación está en inglés por ahora\./, name);
     assert.match(html, /sin revisión de un hablante nativo/, name);
-    // Same worked example as the English guide: the summary page figures must not drift.
-    for (const n of ["$158,500", "$79,850", "$7,985", "$71,865", "$31,500", "$40,365", "$86,635"]) {
+    assert.ok(sameAsEnglish[name], `${name}: add what it must share with ${en} to sameAsEnglish`);
+    for (const n of sameAsEnglish[name]) {
       assert.ok(html.includes(n) && page(en).includes(n), `${name}: ${n}`);
     }
+    // Its FAQ markup in Spanish too, and the English page links back to it from the header.
+    assert.match(html, /"@type": "FAQPage", "inLanguage": "es"/, name);
+    assert.ok(page(en).includes(`<a href="${name}" hreflang="es" lang="es">`), `${en}: no header link to ${name}`);
   }
 });

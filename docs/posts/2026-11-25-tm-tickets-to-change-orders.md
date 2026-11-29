@@ -2,7 +2,7 @@
 title: "T&M tickets and RFI answers: the extra work subcontractors do for free, and how to find it"
 seo_title: "T&M ticket and RFI log: chase extra work into change orders"
 date: 2026-11-25
-updated: 2026-11-27
+updated: 2026-11-29
 tags: [for-customers, payapps, construction, change-orders, tm-tickets, rfi, submittals, pay-app-guides]
 description: "A signed T&M ticket or an RFI answer that adds scope is not money until it is on an executed change order. How to log both and find the ones at risk."
 ---
@@ -88,6 +88,13 @@ The RFI then shows the change order number and stops counting as "answered with 
 order", and the job history records both. A change order request that names the RFI it came
 from also tells the GC where the scope came from.
 
+The request now shows it rather than just naming it. A change order with RFIs linked prints a
+"Based on RFI" section under the scope: each RFI's number and subject, who answered and when,
+and the first lines of the answer. Its backup list names the RFI and every file kept with it,
+including the sketch or ASI that came back, and "PDF + backup" puts all of them in one PDF after
+your quotes and photos. The PM who asks "where did this come from?" has the answer on the page
+they are about to sign, which tends to save a round of email. (Added 2026-11-28.)
+
 A log shows the dates as they stand today. In a dispute over extra work, the question is often
 when a date was written down: was the RFI marked sent on the day it went out, or filled in
 weeks later? So every change to an RFI also goes into the job's history, with who made it and
@@ -99,8 +106,8 @@ Across jobs, every RFI past the response date you entered with no answer is list
 projects page and in the opt-in weekly email, most days overdue first, each linked to its job's
 log where the follow-up email is drafted. A sub with ten jobs open does not have to open ten
 logs to find the one holding up a crew. An RFI with no response date is never called overdue:
-the date you entered is the only test. Like the rest of that product, it is in development and
-not yet open to the public.
+the date you entered is the only test. The RFI log is in PayApps on
+every plan.
 
 An RFI is usually about a drawing, and the answer often comes back as a drawing too: a
 marked-up sheet goes out, and a sketch or an architect's supplemental instruction (ASI) comes
@@ -158,8 +165,43 @@ goes on an existing schedule-of-values line or a new one and is described by the
 Like any change order, it counts in pay applications once the GC approves it. Every ticket on it
 downloads as one PDF to send as backup. The job's T&M page leads with the figure that matters:
 how many signed tickets are on no change order, what they add up to, and the date of the oldest
-one, because most subcontracts set a deadline for submitting extra work. Like the RFI and
-submittal logs, it is in development and not yet open to the public.
+one, because most subcontracts set a deadline for submitting extra work. T&M tickets are
+in PayApps on every plan, the free one included.
+
+## When the superintendent has already left
+
+The ticket that never gets signed is usually the one where the work ran late: the crew
+finishes at six, and the superintendent who asked for it left at three. By the time someone
+catches them on site, it is next week and the hours are a memory. Whatever tool you use, two
+habits help:
+
+- **Ask for the signature the same day**, even if it is not in person. A signature dated the
+  day of the work is worth more than one gathered a week later at the progress meeting.
+- **Send only what they sign for.** The superintendent signs for the work and the quantities.
+  Sending your rates with it invites a pricing argument before the work is even agreed.
+
+PayApps now does this from the ticket. "Send to sign" emails the GC's representative a link.
+They open it on their phone with no account, see the work, the location, who directed it and
+the labor, material and equipment quantities (no rates, no markups, no total), and sign with a
+finger after ticking a line that says they saw that work done. You get an email when it is
+signed, and the ticket's PDF prints the address the link went to and the time it was signed.
+
+The link works once and for 14 days. It stops working if you withdraw it, send a newer one, get
+the ticket signed on the phone in person, or change the date, the work or any quantity after
+sending it, so nobody signs for hours that changed after they read them. Changing a rate does
+not close it, because they never signed for rates. The job's history records who was asked, at
+which address, and when they signed. PayApps keeps no IP address or device record. Whether a
+signature through a link meets your subcontract's requirements for T&M tickets is a question for
+the subcontract and, if it matters, your attorney.
+
+Two follow-ups close the gaps a link leaves. The superintendent gets their own copy of what they
+signed, at the same address: the work, the quantities, their name and date, and a link back to
+the signed ticket, still without prices, with the ticket itself attached as a PDF carrying their
+signature, so it can go straight into the GC's own change file. A super who keeps the copy is less likely to say months
+later that they never signed for those hours, and if the signature was not theirs they can say so
+by replying. And a link nobody has signed two days before it expires sends you one reminder, so
+the ticket does not sit unsigned until the change order is due: send a new link or catch them on
+site.
 
 ## Price tickets from the subcontract's rate sheet
 
@@ -180,11 +222,17 @@ the sheet never quietly reprices a ticket that has already been written. Instead
 yet on a change order lists every rate or markup that differs from the sheet, so a person
 decides which one is right.
 
+A GC that uses the same T&M exhibit on every subcontract, or your own standard rates, should not
+mean typing the sheet again on each new job. The sheet can be copied from any of your other jobs,
+closed ones included, so last year's job can be the template. The copy fills the form and says which
+job it came from. Nothing is saved until you have checked the rates against this job's exhibit,
+because a new subcontract often moves a rate or a markup.
+
 Signed tickets that are on no change order are also listed in the opt-in weekly email, one line
 per job, oldest work first. Each line gives the ticket numbers, what is priced so far and how
 many tickets still have no rate. Most subcontracts set a deadline for submitting extra work, so
-a signed ticket three weeks old belongs on the week's list. Like the rest of that product, it is
-in development and not yet open to the public.
+a signed ticket three weeks old belongs on the week's list. It is in PayApps on
+every plan.
 
 ## Photos of the work, and a record of what changed
 
@@ -213,8 +261,8 @@ billed on which change order and for how much, deleted, and each file added or r
 after signing names what it touched. Rate changes are listed apart from quantity changes,
 because rates may still change after the GC signs and quantities may not. If a dispute turns
 on whether the hours changed after the superintendent signed, that row is the record. It records
-what people entered in the log, so keep the signed originals too. Like the rest of that product,
-it is in development and not yet open to the public.
+what people entered in the log, so keep the signed originals too. It is in PayApps on
+every plan.
 
 ## What the T&M log will not do
 

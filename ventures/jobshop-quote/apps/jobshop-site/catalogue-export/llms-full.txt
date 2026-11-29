@@ -130,7 +130,7 @@ How it works
 
 ## From an RFQ in your inbox to a quote your estimator trusts
 
-This is how Job Shop Quote works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them. Steps marked as not switched on yet are built but off in the hosted app.
+This is how Job Shop Quote works. It is new, and the first shops on it shape what it does next, so details may change; this page will change with them.
 
 -
 
@@ -144,28 +144,31 @@ Work out a machine's hourly rate.
 
 -
 
-### 2Send in the RFQ
+### 2Add the RFQ and its files
 
-Forward the customer's email to your shop's intake address, or upload the PDF drawings
-directly. It reads email text and PDF drawings, including scans, and CAD files: a STEP solid's size,
+Paste the customer's email and upload the PDF drawings and any CAD files, or enter
+the parts by hand. The CAD files are measured today: a STEP solid's size,
 volume and holes, an IGES solid's size and holes, an STL mesh's size and volume, and a DXF flat pattern's cut length, pierces and bend lines. From those it suggests
 the blank, the parts per sheet and, where you have entered the rate, a roughing, drilling, tapping, cutting or bending time, each labelled with
-how it was worked out. Native SolidWorks files are stored but not measured yet.
+how it was worked out. A model that arrives after the parts were typed in can be uploaded on
+the RFQ page: a file named with a part number is linked to that part, and any part can pick its
+file by hand. Native SolidWorks files are stored but not measured yet.
 
 RFQs by email to a shop address are not switched on in the hosted app yet: upload the files instead.
 
-Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
-
 -
 
-### 3It reads the drawing, then checks itself
+### 3It fills in what the RFQ states, and shows where
 
-For each part it pulls out material, stock size, features, tolerances, finish, quantity
-and due date. A second, separate pass checks every extracted value against the drawing. A value it
-can't confirm, like a smudged tolerance or a missing material callout, is flagged for your estimator
-with the page it came from. It is never filled in with a guess.
+It reads labelled lines (Part number, Rev, Qty, Material, Finish, Tolerances, Due, a
+title block's DWG NO), parts tables with a header row, and lines like "Please quote 25 pcs of
+BRK-1001 Rev B". Each value it takes is shown next to the line it came from, and is kept only if that
+line is really in the RFQ. It stays unconfirmed until your estimator confirms the part. A value it
+can't find is left blank for your estimator, and a price that needs it shows a blocking issue
+instead of a guess.
 
-Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
+Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. When it is, a second, separate pass checks every value
+against the drawing as well.
 
 -
 
@@ -198,8 +201,12 @@ declines; the answer shows on the quote, which is marked won or lost.
 - Quote follow-up: Every sent quote gets a follow-up day. A morning email lists each estimator's quotes due, and the quote log keeps every call, so no quote goes quiet.
 - Win/loss tracking: See your win rate by customer, material, machine, markup, estimator, routing and month, the reasons you lose, and the unit prices you won and lost at.
 - Job travelers: Print a job traveler from a won quote: material and stock to pull, every operation with setup, cycle and run time, finishing, inspection and sign-off lines.
+- Packing slips and certificates of conformance: Print a packing slip and a certificate of conformance for a machine shop order: part, revision, quantity shipped, material, outside processing and heat/lot.
+- First article inspection (AS9102 Form 3): Draft the AS9102 Form 3 characteristic list from the drawing PDF, balloon a copy of the drawing to match, and judge each result against its limits.
 - QuickBooks invoices from quotes: Turn a won quote into a QuickBooks Online invoice import file: each part at the break it was quoted at, the PO on the invoice, no retyping.
 - Shop load and lead time: Put your open jobs on your machines, see the day each one finishes and each machine is booked until, and quote a lead time behind the backlog.
+- Drawing tolerance check: Flag the tight tolerances in an RFQ before it is priced: the band, the zone in inches and mm, ISO 2768 and ISO 286 fits read, and what to check.
+- Rate card from your spreadsheet: Import your machine rates, materials, finishing, cut speeds and feeds from Excel or CSV, preview every change, and download the card as one workbook.
 
 ### What it will not do
 
@@ -420,7 +427,7 @@ quote as won or lost so you can see your win rate by estimator, routing, part fa
 - It is not an ERP: no scheduling, work orders, inventory, shop-floor tracking or quality records.
 If you need those, JobBOSS² or ProShop are built for it.
 
-- Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
+- Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number or DWG NO, Rev, Description, Qty, Material, Finish, Tolerances, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
 
 - No connection to an ERP yet. A QuickBooks Online connection is built and switches on once Intuit
 approves it.
@@ -837,11 +844,17 @@ for the same inputs, checked by a test in its code. You can
 see how a quote is built or
 compare it with other quoting software. Laser,
 plasma or press-brake work: see how to
-quote sheet metal and laser cut parts; welded frames and fabrications:
+quote sheet metal and laser cut parts; thick plate on a waterjet:
+how to quote waterjet
+cutting; plate on a plasma table:
+how to quote plasma
+cutting; welded frames and fabrications:
 how to quote welding jobs. What to put on the quote you send, with a template to
 download: machine shop quote
 template. A customer who needs the parts sooner:
-how to price a rush job.
+how to price a rush job. Orders of
+one or two parts: how to set a
+minimum charge.
 
 This page explains a common costing method. It is not accounting, tax or
 financial advice, and the prices, times and rates in it are made up. Check every quote before you send
@@ -1170,6 +1183,907 @@ engineering or financial advice, does not say what a welding code requires, and 
 prices, times and rates in it are made up. Check every quote before you send it.
 
 ### Quote your next weldment this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote hardware insertion and kitting
+
+Source: https://marisstella.app/jobshop/how-to-quote-hardware-insertion
+
+Guide
+
+## How to quote hardware insertion and kitting
+
+Self-clinching nuts, studs and standoffs look like a few cents a piece on the quote.
+The money is in what goes with them: one press pass per hardware type, pieces lost at the press, the
+item only sold by the box, and the bag of screws someone counts by hand. Here is the method, a worked
+example at 10, 50 and 200 panels, and the mistakes that lose
+money on jobs you win.
+
+### The method in six steps
+
+- Read the hardware table and the notes. Each item's type, thread, length,
+material and finish, how many go in each part and which side they press from, any "or equivalent"
+allowance, and any note about installing before or after the finish. A brand-name part with no
+equivalent allowed is a question about lead time and price, not a guess.
+
+- Price each item the way you buy it. Stocked items per piece, at what your
+hardware costs you today. Items you only buy for this job by the box or reel: the whole box, once per
+job, unless you will really use the rest.
+
+- Add a loss allowance. Pieces are dropped, mis-fed or pressed crooked and drilled
+out. Allow a share of the pieces used, measured on your own jobs, so the hardware on the quote covers
+what you consume, not just what ships.
+
+- Time the press one hardware type at a time. Each type needs its own punch and
+anvil, so it is its own pass: the tooling set once per job, every part picked up and oriented again,
+then each insert at its own seconds. Three types of hardware is three passes, even with only a few
+pieces of each.
+
+- Price the kit, the check and the order of operations. Loose screws counted and
+bagged per part, a first-piece check of threads and push-out, and whether the finish goes on before
+or after the hardware, which changes who does what and when.
+
+- Add markup and quote every quantity. Tooling, the first piece, the box and the
+finisher's minimum spread differently at each break, so repeat the sum at every one.
+
+### A worked example
+
+An aluminum chassis panel: laser cut from 5052-H32 aluminum sheet, 0.063 in, bent, sent out for a conversion coat,
+then 14 pieces of self-clinching hardware pressed in, and four M4 pan-head screws in a labelled bag shipped with
+each. Every number here is made up to show the arithmetic; they are not typical
+prices, times or rates for any hardware, maker, region or shop. Use your own.
+
+- Material: 48 × 120 in sheet at $180.00, 18
+panels a sheet, whole sheets charged: 1 at
+10, 12 at 200.
+
+- Cut and bend, timed as in the
+sheet-metal guide:
+laser cut on the Fiber laser at $150.00 an hour, 15 min setup and 2.4 min a panel; press brake, 4 bends on the Press brake at $95.00 an hour, 20 min setup and 1.2 min a panel.
+
+- Hardware, stocked: 8 × M4 self-clinching nut at $0.12 and 4 × M4 × 10 self-clinching stud at $0.18
+is $1.68 a panel; with a 3% loss allowance,
+$1.73.
+
+- Hardware, non-stock: 2 × M3 × 12 self-clinching standoff a panel,
+sold only in a box of 500 at $325.00. At 200 panels with the
+allowance that is 412 pieces, so one box covers every quantity quoted; it is
+charged once per job.
+
+- Hardware insertion press at $75.00 an hour, one pass per
+type, 0.25 min to pick up, orient and set down each panel on each pass:
+
+- M4 self-clinching nut: 0.25 + 8 × 6 s = 1.050 min
+- M4 × 10 self-clinching stud: 0.25 + 4 × 7 s = 0.717 min
+- M3 × 12 self-clinching standoff: 0.25 + 2 × 8 s = 0.517 min
+
+2.29 min a panel (rounded up to the hundredth), and
+3 × 10 = 30 min of tooling set once
+per job.
+
+- Kit and bag the screws: 4 screws at
+$0.05 and a $0.08 bag, $0.28 a panel,
+and 0.5 min at the bench
+($60.00 an hour) to count, bag and label.
+
+- First piece: thread and push-out check: 20 min once
+per job.
+
+- Clear chromate conversion coat (outside vendor): $1.80 a panel, minimum
+$150.00 a lot, before the hardware goes in.
+
+- Markup: 20% on material, hardware and the kit,
+15% on the outside service, none on labor (the shop rates are taken
+to hold the margin already); a $250.00 minimum per line.
+
+The made-up chassis panel at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 panels50 panels200 panels
+
+Material (whole sheets)$180.00$540.00$2,160.00Setup, tooling and first piece$126.67$126.67$126.67Run time$112.63$563.13$2,252.50Hardware, standoff box and screw kit$345.10$425.50$727.00Conversion coat (outside)$150.00$150.00$360.00Cost$914.40$1,805.30$5,626.17Markup$127.52$215.60$631.40Price each$104.20$40.42$31.29Line total$1,042.00$2,021.00$6,258.00
+
+What the table shows:
+
+- The press costs more than the stocked hardware. 14 pieces at the
+press are $2.86 a panel of time against $1.73 of
+stocked nuts and studs. A quote that adds up the pieces and stops there misses most of the cost.
+
+- Hardware types, not pieces, drive the press time. Of the
+2.29 min a panel, 0.75
+min is handling the panel 3 times, and each type adds 10
+min of tooling to the job. Two more nuts of a type already on the part cost seconds; one new type
+costs a whole pass.
+
+- The box decides the small order. The $325.00 box of standoffs is
+$32.50 a panel at 10, $6.50
+at 50 and $1.63 at 200; priced per piece
+it would have been $1.30 a panel at every quantity. Quoted per piece at
+10, the shop would buy the box and carry the rest on its shelf.
+
+- The price each falls from $104.20 to $40.42
+to $31.29. At 10 panels the setups, the box and the
+finisher's minimum are 66%
+of the cost; at 200 they are
+14%, and run
+time ($2,252.50) and sheet ($2,160.00) are what is left to win
+on.
+
+### Mistakes that lose money on jobs you win
+
+- Hardware at catalog price, no allowance. The quote covers what ships; the shop
+pays for what it consumes, including the pieces on the floor and the ones drilled out.
+
+- Per-piece price for a non-stock item. If it only comes by the box, the box is
+the cost of the job unless another job will use the rest.
+
+- One press time for all hardware. Each type is a tooling change and another
+pass of every part; studs and standoffs near a bend or on a flange can need a different anvil or a
+slower, two-hand load.
+
+- Ignoring the finish order. Hardware pressed before plating or painting can take
+the finish in its threads, and hardware pressed after needs the coater's lot back before the press can
+start. Agree the order with the customer and ask the hardware maker's guidance for the finish.
+
+- Not quoting the hole. Self-clinching hardware needs its own hole size and
+distance from the edge and bends, and a sheet hardness it can clinch into; a part that does not meet
+them is a question before the quote, not rework after it.
+
+- Leaving out counting and bagging. Loose hardware shipped with the part is
+labor per part, a bag and a label, and a short count is a customer complaint.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not read hardware tables or time a press: you work out the hardware and the
+times above and type them in. Each quote line then carries the sheet from your rate card bought whole,
+one operation per station at that machine's rate (laser, brake, the insertion press with its tooling as
+setup, the bench), the stocked hardware and the screw kit as extras per part, the standoff box as an
+extra charged once per lot, and the conversion coat as an outside service with its lot minimum. Extras
+are charged on the parts shipped and marked up at your material rate, so the loss allowance belongs in
+the per-part figure, as above. Every quantity break then follows, every figure showing the rate it
+came from, and a line missing a time or a material is blocked rather than priced as if it were free.
+The example above is priced to the cent the app gives for the same inputs, checked by a test in its
+code. You can see how a quote is built.
+
+For the cut and bend before the hardware, see
+how to quote sheet metal; for the
+finish, how to quote outside
+processing; for small orders, minimum
+charges; for your shop rate itself,
+how to work out a machine shop hourly
+rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say how any maker's hardware must be installed, and the
+prices, times, allowances and rates in it are made up. Check every quote before you send it.
+
+### Quote your next hardware job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote wire EDM work
+
+Source: https://marisstella.app/jobshop/how-to-quote-wire-edm
+
+Guide
+
+## How to quote wire EDM work
+
+A wire EDM quote is mostly burn time, and burn time comes from two numbers on the
+drawing: how far the wire travels and how thick the part is. Here is the method, a worked example at
+1, 4 and 20 die inserts, and the mistakes
+that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Material and its hardness (cut
+after heat treat or before), thickness, the profiles the wire cuts, the tightest tolerance and the
+surface finish on the cut faces, any taper, and corner radii smaller than the wire can leave. These
+decide the number of skim passes.
+
+- Measure the cut length. Add every profile the wire follows, plus a lead-in at
+each start. Every closed inside profile needs its own start hole, drilled or EDM-drilled before the
+part reaches the wire.
+
+- Time the main cut from the cut area. Cut area = cut length × thickness, in
+square inches. Main cut minutes = cut area ÷ your machine's area speed for that material, thickness
+and wire, × 60. Use the speed from your own machine's cut records or its technology tables.
+
+- Time the skims and the starts. Each skim pass travels the same length at a
+faster linear speed: minutes = passes × cut length ÷ skim speed. Add threading the wire and pulling
+the slug at each start.
+
+- Price the work around the wire. Squaring the blank and drilling start holes,
+the outside heat treat, grinding parallel afterwards, setup on the wire (indicating, picking up
+edges, checking the program) and inspection, each at its own station's rate. Add the wire, filters
+and resin as a cost per burn hour.
+
+- Decide the rate for burn time, then quote every quantity. A wire EDM can run
+while nobody stands at it. If yours does, you may price setup at an attended rate and burn time at a
+lower one; then repeat the sum at each break, since the setups, the heat treater's minimum and the
+material minimum spread differently at each.
+
+### A worked example
+
+A die insert in D2 tool steel, 1 in thick, with a die opening and an outside
+profile: squared and drilled for the start hole, heat treated by a vendor, ground parallel, wire cut
+with 2 skim passes and inspected. Every number here is made up to show the
+arithmetic; they are not typical cut speeds, prices or rates for any machine, wire, material
+or region. Use your own.
+
+- Material: a 4.25 × 3.25 × 1.06 in
+blank of D2 tool steel plate (annealed) at 0.278 lb/cu in is
+4.07 lb, at $9.00 a lb plus 5%
+for the saw cut, with a $40.00 supplier minimum per line.
+
+- Cut length: die opening 5.8 in + outside profile 11.4 in +
+2 lead-ins of 0.3 in = 17.8 in. At
+1 in thick, the cut area is 17.8 sq in.
+
+- Main cut: 17.8 sq in ÷ 7 sq in an
+hour × 60 = 152.571 min, rounded up to 152.58 min a
+part.
+
+- Skims: 2 passes × 17.8 in ÷
+1.2 in/min = 29.667 min, rounded up to
+29.67 min.
+
+- Starts: 2 starts × 2 min to thread
+the wire and pull the slug = 4 min. With the cuts, that is
+186.25 min on the wire a part.
+
+- Wire EDM: burn time at $45.00 an hour
+(the machine runs unattended), the 45 min setup at
+$95.00 an hour (someone is at it). In Job Shop Quote's rate card that is the
+machine's hourly rate and its setup rate.
+
+- Around the wire: CNC mill at
+$90.00 an hour, 30 min setup and
+18 min a part to square the blank and drill the start hole;
+Surface grinder at $85.00 an hour,
+20 min setup and 15 min a part after heat
+treat; Inspection bench at $65.00 an hour,
+15 min a part.
+
+- Wire, filters and resin: $5.50 per burn
+hour × 3.1042 h = $17.07 a part.
+
+- Vacuum heat treat (outside vendor): $28.00 a part, minimum
+$150.00 a lot.
+
+- Markup: 20% on material and consumables,
+15% on the heat treat, none on labor (the shop rates are taken to
+hold the margin already); a $250.00 minimum per line.
+
+The made-up die insert at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 die insert4 die inserts20 die inserts
+
+Material (D2 blank)$40.00$153.86$769.28Setups$144.58$144.58$144.58Run time$204.19$816.75$4,083.75Wire, filters and resin$17.07$68.28$341.40Heat treat (outside)$150.00$150.00$560.00Cost$555.84$1,333.47$5,899.01Markup$33.91$66.93$306.14Price each$589.75$350.10$310.26Line total$589.75$1,400.40$6,205.20
+
+What the table shows:
+
+- The rate for burn time is the biggest single decision. At
+$45.00 an hour the 186.25 min on the wire cost
+$139.69 a part; at the attended $95.00 they would cost
+$294.90, and the price each would be $744.96 for
+1 and $465.47 at 20 instead of
+$589.75 and $310.26. Charge the lower rate only
+for hours the machine really runs alone: a part that needs someone to restart a broken wire or
+take out slugs is attended time.
+
+- Each skim pass is a price. One skim here is 14.84 min,
+$11.13 a part. A finish or tolerance the drawing does not need costs that on
+every part; one it does need and you left off loses it.
+
+- Minimums decide the one-off. At 1 die insert the
+$144.58 of setups, the $150.00 heat treat
+minimum and the $40.00 material minimum are
+60%
+of the cost. At 20 the same setups are
+$7.23 a part, which is why the price each falls
+from $589.75 to $350.10 to
+$310.26.
+
+- At volume it is run time. At 20 parts, run time on the wire
+and the stations around it is
+69% of the cost. Stacking thin parts so one cut
+makes several, or cutting several blanks in one setup, is where a lower price would come from.
+
+### Mistakes that lose money on jobs you win
+
+- One area speed for every job. The speed changes with material, thickness,
+wire and the machine's condition, and not in proportion: a very thin or very thick part can cut slower
+per square inch than one in the middle. Keep a record of real cuts by material and thickness.
+
+- Leaving out the skims. A main cut alone rarely holds a tight tolerance or a fine
+finish; quote the passes the drawing needs.
+
+- Forgetting the start holes. Every inside profile needs one, made on another
+machine before the wire, and every start needs a thread.
+
+- Forgetting the work before and after the wire. Squaring and grinding the blank,
+the heat treat (and its minimum), and the inspection are often as much as the cut on a one-off.
+
+- Billing unattended hours that were not. Wire breaks, slugs that need taking out
+and parts that must be re-clamped turn burn time back into someone's time.
+
+- Missing a taper, small radius or recast note. Taper cuts can run slower, an inside
+corner tighter than the wire and spark gap allow cannot be cut at all, and a note limiting the recast
+layer adds passes.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not read wire paths or compute EDM times: you work out the times above and type
+them in. Each quote line then carries the blank from your rate card priced by the pound with its
+minimum, one operation per station at that machine's rate (mill, grinder, wire, bench), the wire's
+setup at its setup rate and its burn time at its hourly rate, the wire, filters and resin as an extra
+per part, and the heat treat as an outside service with its lot minimum. Every quantity break then
+follows, every figure showing the rate it came from, and a line missing a time or a material is
+blocked rather than priced as if it were free. The example above, and the same job at the attended
+rate, are priced to the cent the app gives for the same inputs, checked by a test in its code. You
+can see how a quote is built.
+
+For the shop rates themselves, see how
+to work out a machine shop hourly rate; the heat treat and its minimum:
+how to quote outside
+processing; machined parts: how
+to quote a CNC machining job; minimums on a line:
+machine shop minimum charges.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next wire EDM job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote waterjet cutting
+
+Source: https://marisstella.app/jobshop/how-to-quote-waterjet-cutting
+
+Guide
+
+## How to quote waterjet cutting
+
+A waterjet quote is the minutes the jet is on, and those come from how far the
+nozzle travels, how fast it can go for the edge the drawing asks for, and how many times it has to
+pierce. Here is the method, a worked example at 1, 10 and
+50 flange plates, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Material and thickness, the
+edge quality each feature needs, the tightest tolerance and where it is, taper allowed on the cut
+faces, holes that are tapped, reamed or too small to cut, and any finish after cutting.
+
+- Measure the path and count the pierces. Add the length of every profile
+the nozzle follows, from the DXF or the drawing. Every closed contour, each hole included, is a
+pierce, and each pierce has a lead-in and lead-out that the jet also travels.
+
+- Time each profile at the speed its edge needs. Minutes = path ÷ cut speed.
+The speed comes from your machine's cut chart or its software for that material, thickness and
+edge quality: a rough separation cut is fast, a clean edge with little taper is much slower. A
+part can mix them, so time each profile on its own.
+
+- Add the pierces and the consumables. Pierce minutes = pierces × seconds per
+pierce ÷ 60, which in thick plate can be a real share of the cycle. Garnet flows the whole time
+the jet is on, and the orifice, mixing tube, seals and pump wear by the hour: price them as a
+cost per jet-on minute, not hidden in the shop rate unless your rate already holds them.
+
+- Price the plate and the work after the jet. The part's share of the plate is
+its outline plus the spacing to its neighbours in the nest, plus an allowance for the skeleton.
+Then the secondary work: reaming or tapping holes the jet cannot hold to size, deburring, the
+outside finish and its lot minimum, each at its own rate.
+
+- Quote every quantity. Loading the plate, setting the nest and zeroing the
+head is setup, paid once per run; repeat the sum at each break, since setups, the finisher's
+minimum and the material minimum spread differently at each.
+
+### A worked example
+
+A 1 in thick flange plate cut from 6061-T6 aluminium plate, 8 in square with rounded corners, a 3 in centre bore and
+six 1/2 in bolt holes: the outside cut at a speed for a plain edge, the bore and bolt holes at a
+slower one for a straighter edge, the bore then reamed to size on a mill, the edges deburred, and
+the plates clear anodized by a vendor. Every number here is made up to show the
+arithmetic; they are not typical cut speeds, prices or rates for any machine, abrasive,
+material or region. Use your own.
+
+- Material: the part's share of the plate, 8.5 ×
+8.5 × 1 in at 0.0975 lb/cu in, is
+7.04 lb, at $4.50 a lb plus
+15% for the skeleton and the plate's edge, with a
+$60.00 supplier minimum per line.
+
+- Outside profile: (30.3 + 0.25) in = 30.55 in ÷ 5 in/min = 6.110 min, rounded up to 6.11 min.
+
+- Bore: (9.42 + 0.25) in = 9.67 in ÷ 2.5 in/min = 3.868 min, rounded up to 3.87 min.
+
+- Bolt holes: 6 × (1.57 + 0.25) in = 10.92 in ÷ 2.5 in/min = 4.368 min, rounded up to 4.37 min.
+
+- Pierces: 8 contours, so 8 pierces × 20 s
+= 2.667 min, rounded up to 2.67 min. With the
+cuts, the jet is on for 17.02 min a part over 51.14 in of
+path.
+
+- Waterjet: $110.00 an hour, run time and
+the 30 min setup (load the plate, set the nest, zero the head) alike.
+
+- Abrasive and wear parts: 0.9 lb of garnet a minute at
+$0.30 a lb is $0.27 a minute; wear parts at
+$12.00 a jet-on hour add 20¢. Over
+17.02 min that is $8.00 a part.
+
+- After the jet: CNC mill at $90.00 an
+hour, 40 min setup and 8 min a part to ream the bore and
+chamfer the bolt holes; Bench at $60.00 an hour,
+6 min a part to deburr and inspect.
+
+- Clear anodize (outside vendor): $9.00 a part, minimum
+$125.00 a lot.
+
+- Markup: 20% on material and consumables,
+15% on the anodize, none on labor (the shop rates are taken to hold
+the margin already); a $150.00 minimum per line.
+
+The made-up flange plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 flange plate10 flange plates50 flange plates
+
+Material (plate share)$60.00$364.55$1,822.73Setups$115.00$115.00$115.00Run time$49.21$492.04$2,460.16Abrasive and wear parts$8.00$80.00$400.00Anodize (outside)$125.00$125.00$450.00Cost$357.21$1,176.59$5,247.89Markup$32.35$107.66$512.05Price each$389.56$128.43$115.20Line total$389.56$1,284.30$5,760.00
+
+What the table shows:
+
+- Edge quality is a price. Cutting the outside at the bore's slower speed too
+would put the jet on for 23.13 min instead of 17.02,
+and the price each would be $404.20 for 1 and
+$129.85 at 50 instead of
+$389.56 and $115.20. Cut each feature at the
+edge it needs and no finer.
+
+- A price per inch hides the pierces and the speed. Here the jet and its
+consumables come to $39.20 a part, about
+$0.77 an inch of path. The same inches on the outside alone, or
+in thinner plate, cost less; a rate per inch only holds for the material, thickness, edge and
+pierce count it came from.
+
+- Minimums decide the one-off. At 1 flange plate
+the $115.00 of setups, the $125.00 anodize
+minimum and the $60.00 material minimum are
+84%
+of the cost. At 50 the same setups are
+$2.30 a part, which is why the price each falls
+from $389.56 to $128.43 to
+$115.20.
+
+- At volume it is run time. At 50 parts, run time on the jet,
+the mill and the bench is 47% of the cost.
+Common-line cutting, stacking thin sheets, or a second head is where a lower price would come
+from.
+
+### Mistakes that lose money on jobs you win
+
+- One speed for every thickness. Cut speed does not fall in step with
+thickness: as a rough guide, plate twice as thick cuts at about half the speed or less. Keep speeds by material and thickness from your
+own cuts or your machine's software.
+
+- Leaving out the pierces. A part with many small holes in thick plate can spend
+more time piercing than cutting, and some materials need a slower low-pressure pierce or a drilled
+start hole.
+
+- Promising the jet will hold a bore or a thread. Waterjet edges taper and small
+holes wander; a reamed bore, a tapped hole or a tight true position is a secondary operation on
+another machine.
+
+- Pricing the plate by the part's outline. The spacing in the nest, the skeleton
+and the plate's edge are paid for too, and a remnant you cannot sell is scrap.
+
+- Hiding abrasive in an old shop rate. Garnet and pump rebuilds are a cost per
+jet-on minute; if your rate was set before their prices moved, every hour loses it.
+
+- Forgetting the work after the jet. Deburring, flattening, the finish and its
+minimum are often as much as the cut on a one-off.
+
+### Doing it in Job Shop Quote
+
+From a DXF flat pattern Job Shop Quote measures the cut length and counts the pierces, and suggests
+one "Cut from DXF" operation at your waterjet's speed and pierce time for the line's material and
+thickness, from your own cut chart. For this part that is 49.14 in and
+8 pierces, 12.50 min at the outside's 5
+in/min. It uses one speed for the whole path and adds no lead-ins, so when the bore and holes need a
+slower edge, as here, you change that time or split it into an operation per profile, as above
+(17.02 min). Each quote line then carries the plate from your rate card priced
+by the pound with its minimum, the jet, mill and bench each at its own rate, the abrasive and wear
+parts as an extra per part, and the anodize as an outside service with its lot minimum. Every
+quantity break follows, every figure showing the rate it came from, and a line missing a time or a
+material is blocked rather than priced as if it were free. The example above, and the same job at
+the slower speed throughout, are priced to the cent the app gives for the same inputs, checked by a
+test in its code. You can see how a quote is
+built.
+
+Thin sheet that is laser cut and bent:
+how to quote sheet metal and laser
+cut parts; the anodize and its minimum:
+how to quote outside
+processing; the shop rates themselves:
+how to work out a machine shop
+hourly rate; minimums on a line:
+machine shop minimum
+charges.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next waterjet job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote plasma cutting
+
+Source: https://marisstella.app/jobshop/how-to-quote-plasma-cutting
+
+Guide
+
+## How to quote plasma cutting
+
+A plasma quote is a few minutes of arc time, and on most parts the cut itself is
+the cheap part. Pierces wear the consumables, holes cut slower than outsides, and the dross, the
+plate and the finish's minimum decide the one-off. Here is the method, a worked example at
+1, 25 and 100 base plates, and the same plate
+with its bolt holes drilled instead.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Material and thickness, which
+holes must fit a bolt or a pin, the tightest tolerance and where it is, whether the cut edges
+will be welded, painted or galvanized, and the finish after cutting.
+
+- Measure the path and count the pierces. Add the length of every profile the
+torch follows, from the DXF or the drawing. Every closed contour, each hole included, is a
+pierce, and each pierce has a lead-in and lead-out the torch also travels.
+
+- Time each profile at the speed it is run at. Minutes = path ÷ cut speed, with
+the speed from your table's cut chart for that material, thickness and amperage. Holes are often
+run slower than the outside, with their own lead-ins, to come out rounder and straighter, so time
+them on their own.
+
+- Price the consumables by the start and by the minute. Electrode and nozzle
+life is counted in starts as much as in arc time, so a part with many holes wears them faster than
+its inches suggest. Price them as a cost per pierce plus a cost per arc-on minute for gas, power
+and wear, not hidden in the table's rate unless your rate already holds them.
+
+- Price the plate and the work after the table. The part's share of the plate
+is its outline plus the spacing to its neighbours in the nest, plus an allowance for the skeleton.
+Then grinding the dross and breaking the edges, drilling or reaming any hole that must fit, and
+the outside finish with its lot minimum, each at its own rate.
+
+- Quote every quantity. Loading the plate, setting the nest and checking the
+torch is setup, paid once per run; repeat the sum at each break, since setups, the finisher's
+minimum and the material minimum spread differently at each.
+
+### A worked example
+
+A 0.5 in thick base plate cut from A36 steel plate, 10 in square with
+1 in corner radii and four 7/8 in bolt holes: the outside cut at a speed for a plain edge, the
+holes slower for a rounder hole, the dross ground off and the edges broken, and the plates hot-dip
+galvanized by a vendor. Every number here is made up to show the arithmetic; they
+are not typical cut speeds, consumable lives, prices or rates for any table, torch, material or
+region. Use your own.
+
+- Material: the part's share of the plate, 10.5 ×
+10.5 × 0.5 in at 0.284 lb/cu in, is
+15.66 lb, at $0.65 a lb plus
+20% for the skeleton and the plate's edge, with a
+$40.00 supplier minimum per line.
+
+- Outside profile: (38.28 + 0.375) in = 38.655 in ÷ 70 in/min = 0.552 min, rounded up to 0.56 min.
+
+- Bolt holes: 4 × (2.75 + 0.375) in = 12.500 in ÷ 28 in/min = 0.446 min, rounded up to 0.45 min.
+
+- Pierces: 5 contours, so 5 pierces × 2 s
+= 0.167 min, rounded up to 0.17 min. With the
+cuts, the arc is on for 1.18 min a part over 51.16 in of
+path.
+
+- Plasma table: $95.00 an hour, run time
+and the 20 min setup (load the plate, set the nest, check the torch) alike.
+
+- Consumables: $0.40 a start (the electrode,
+nozzle and shield's price divided by the starts they last) × 5 =
+$2.00, plus $0.35 an arc-on
+minute × 1.18 = $0.41:
+$2.41 a part, 83% of it from the starts.
+
+- After the table: Bench at $60.00 an
+hour, 4 min a part to grind the dross and break the edges.
+
+- Hot-dip galvanize (outside vendor): $4.50 a part, minimum
+$150.00 a lot (many galvanizers price by the pound; turn their price
+into a figure per part from the finished weight).
+
+- Markup: 20% on material and consumables,
+15% on the galvanize, none on labor (the shop rates are taken to
+hold the margin already); a $125.00 minimum per line.
+
+The made-up base plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 base plate25 base plates100 base plates
+
+Material (plate share)$40.00$305.28$1,221.13Setups$31.67$31.67$31.67Run time$5.87$146.71$586.84Consumables$2.41$60.25$241.00Galvanize (outside)$150.00$150.00$450.00Cost$229.95$693.91$2,530.64Markup$30.98$95.61$359.93Price each$260.93$31.59$28.91Line total$260.93$789.75$2,891.00
+
+What the table shows:
+
+- The cut is the small part. The table's time and its consumables come to
+$4.28 a part, about 8.4¢ an inch
+of path. The plate is $12.21 a part at
+100, and grinding the dross is $4.00.
+A price per inch of cut leaves most of the quote out.
+
+- Holes cost more than their inches. The four holes are
+24% of the path but, cut slower and each with its
+own pierce, 50%
+of the arc time and 75% of the
+consumables.
+
+- Minimums decide the one-off. At 1 base plate
+the $31.67 setup, the $150.00 galvanize
+minimum and the $40.00 material minimum are
+96%
+of the cost, which is why the price each falls from $260.93 to
+$31.59 to $28.91.
+
+- At volume it is the plate. At 100 parts the material is
+48% of the cost and run time
+23%: a better nest or a better plate price
+moves this quote more than a faster cut.
+
+#### Cut the holes, or drill them?
+
+A plasma-cut hole is slightly tapered and can be out of round, so holes that must fit a bolt
+closely, take a thread or locate the part are often drilled or reamed after the table, and many
+shops will not cut a hole much smaller than the plate is thick. Priced here with the four holes
+drilled on the drill press at $70.00 an hour
+(15 min setup, 1.25 min a hole, 5.00
+min a part) and only the outside cut on the table (1 pierce,
+0.60 min of arc, $0.61 of consumables),
+the price each is $281.18, $35.04 and
+$31.84 instead of $260.93,
+$31.59 and $28.91. Drilling saves
+consumables and arc time but costs more in drill time and a second setup, so quote it when the
+drawing needs a hole the torch cannot give, and say on the quote which you priced.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing by the inch alone. Two parts with the same cut length can differ
+several times over in pierces, hole count, plate and grinding.
+
+- Leaving out the pierces. Every hole is a start on the electrode and nozzle,
+and thick plate needs a longer pierce delay, a higher pierce height, or a drilled start hole.
+
+- One speed for every feature. Holes and tight inside corners run slower than
+a straight outside; time them at the speed you will actually cut them.
+
+- Forgetting the dross. Grinding, breaking edges for paint or galvanize, and
+flattening a part that warped are bench time on every part.
+
+- Pricing the plate by the part's outline. The spacing in the nest, the
+skeleton and the plate's edge are paid for too, and a remnant you cannot sell is scrap.
+
+- Promising a hole the torch cannot hold. A bolt hole with a close fit, a
+tapped hole or a tight true position is a drilling, reaming or machining operation; quote it.
+
+### Doing it in Job Shop Quote
+
+From a DXF Job Shop Quote measures the cut length and counts the pierces, and suggests one "Cut
+from DXF" operation at your plasma table's speed and pierce time for the line's material and
+thickness, from your own cut chart. For this part that is 49.28 in and
+5 pierces, 0.88 min at the outside's 70
+in/min. It uses one speed for the whole path and adds no lead-ins, so when the holes run slower, as
+here, you change that time or split it into an operation per profile, as above
+(1.18 min). Each quote line then carries the plate from your rate card priced
+by the pound with its minimum, the table, bench and drill press each at its own rate, the
+consumables as an extra per part, and the galvanize as an outside service with its lot minimum.
+Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+or a material is blocked rather than priced as if it were free. The example above, and the same
+plate with drilled holes, are priced to the cent the app gives for the same inputs, checked by a
+test in its code. You can see how a quote is
+built.
+
+Thinner sheet that is laser cut and bent:
+how to quote sheet metal and laser
+cut parts; thick plate that needs a clean edge:
+how to quote waterjet
+cutting; the plates welded into a frame:
+how to quote welding jobs; the
+galvanize and its minimum:
+how to quote outside
+processing; the shop rates themselves:
+how to work out a machine shop
+hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next plasma job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote 5-axis machining
+
+Source: https://marisstella.app/jobshop/how-to-quote-5-axis-machining
+
+Guide
+
+## How to quote 5-axis machining
+
+A 5-axis machine costs more an hour, so it is easy to quote a 5-axis job as a
+3-axis job at a higher rate and lose it, or to put everything on the 5-axis and lose money on the
+long runs. What it really changes is the setups. Here is the method, and one made-up part quoted
+both ways at 1, 10 and 50 housings, with the
+quantity where the cheaper machine changes.
+
+### The method in six steps
+
+- Count the faces the features are on. On a 3-axis mill every face with a
+pocket, hole or thread is its own setup, plus one to face the side it was held by. Note which
+features must hold a position to features on another face: on a 3-axis machine each re-clamp
+adds its own error to that tolerance.
+
+- Decide 3+2 or simultaneous. Most prismatic parts are 3+2 (or
+"positional") work: the table tilts to a face, locks, and the spindle cuts as on a 3-axis
+machine. Simultaneous 5-axis, with every axis moving, is for blends, impellers and undercuts, and
+takes longer to program and to prove out. Quote the one the part needs.
+
+- Price the workholding. A 5-axis part is usually held by a dovetail or a
+tall grip on extra stock so the tool can reach every side, which means a taller blank, an
+operation to prepare it and one to cut it off. A 3-axis routing needs jaws or fixtures for each
+side instead.
+
+- Price the programming as its own line. CAM time, collision checks in
+simulation and the first-part prove-out are paid once per job. Put them at their own rate, not
+hidden in the machine's setup.
+
+- Time each operation at its machine's rate. Setup minutes, then cycle
+minutes a part, including loading, indicating and inspecting in every op, at that machine's own
+hourly rate.
+
+- Quote every quantity both ways. The 5-axis routing usually saves setups and
+costs more per part; the quantity where the two lines cross decides which machine you quote on,
+and it moves with every part.
+
+### A worked example
+
+A housing machined from 6061-T6 aluminum plate, 4 × 3 × 2 in finished, with pockets, holes and threads on its
+top, both sides and both ends: 5 faces with features, anodized by a vendor.
+Every number here is made up to show the arithmetic; they are not typical rates,
+times or prices for any machine, material or region. Use your own.
+
+- Material: $4.20 a pound at 0.0975
+lb/cu in, plus 10% for the saw and facing, with a
+$35.00 supplier minimum per line.
+
+- Clear anodize (outside vendor): $6.00 a part, minimum
+$175.00 a lot.
+
+- Fallout: 2% of parts started, rounded up to a whole
+part, so one good part means starting 2 and fifty means 52.
+
+- Markup: 20% on material,
+15% on the anodize, none on labor (the shop rates are taken to
+hold the margin already); a $150.00 minimum per line.
+
+#### Routing 1: 3-axis, one setup per face
+
+A 4.25 × 3.25 ×
+2.25 in blank (3.03 lb), 5
+vise setups on the VMC, the sides and ends in soft jaws:
+
+- Program five ops and their jaws: CAM programming at $90.00 an hour, 150 min once per job.
+- Op 1: top, pockets and holes: 3-axis VMC at $85.00 an hour, 45 min setup, 9 min a part.
+- Op 2: flip, face the base: 3-axis VMC at $85.00 an hour, 35 min setup, 4 min a part.
+- Op 3: side A in soft jaws: 3-axis VMC at $85.00 an hour, 40 min setup, 5 min a part.
+- Op 4: side B in soft jaws: 3-axis VMC at $85.00 an hour, 40 min setup, 4.5 min a part.
+- Op 5: both ends on end: 3-axis VMC at $85.00 an hour, 75 min setup, 7 min a part.
+- Deburr: Bench at $55.00 an hour, 4 min a part.
+
+The housing on a 3-axis VMC: 385 min of setups and programming, 33.5 min of machine and bench time a part. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 housing10 housings50 housings
+
+Material (blank)$35.00$153.99$727.96Setups and programming$557.92$557.92$557.92Run time$90.91$500.04$2,363.84Anodize (outside)$175.00$175.00$312.00Cost$858.83$1,386.95$3,961.72Markup$33.25$57.05$192.39Price each$892.08$144.40$83.09Line total$892.08$1,444.00$4,154.50
+
+#### Routing 2: 5-axis 3+2, one clamping
+
+A 4.25 × 3.25 × 2.75 in
+blank (3.70 lb, the extra 0.50
+in for the dovetail), all 5 faces cut 3+2 in one clamping:
+
+- Program the 3+2 op and check it in simulation: CAM programming at $90.00 an hour, 180 min once per job.
+- Cut the dovetail on the blank: 3-axis VMC at $85.00 an hour, 20 min setup, 2 min a part.
+- 5-axis: five faces in one clamping: 5-axis machining center at $150.00 an hour, 60 min setup, 14 min a part.
+- Cut off the dovetail, face the base: 3-axis VMC at $85.00 an hour, 30 min setup, 3.5 min a part.
+- Deburr: Bench at $55.00 an hour, 3 min a part.
+
+The housing on a 5-axis machine, 3+2: 290 min of setups and programming, 22.5 min of machine and bench time a part. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 housing10 housings50 housings
+
+Material (blank)$35.00$188.21$889.72Setups and programming$490.83$490.83$490.83Run time$91.09$500.96$2,368.16Anodize (outside)$175.00$175.00$312.00Cost$791.92$1,355.00$4,060.71Markup$33.25$63.89$224.74Price each$825.17$141.89$85.71Line total$825.17$1,418.90$4,285.50
+
+What the two tables show:
+
+- The 5-axis wins on setups, not on the rate. Its setups and programming are
+$490.83 against $557.92, even with
+180 min of programming against
+150. Its run cost a part is $45.54 against
+$45.46: fewer minutes at a higher rate came to almost the same.
+
+- The one-off and the short run go to the 5-axis. At 1
+housing it quotes $825.17 against $892.08;
+at 10, $1,418.90 against $1,444.00.
+
+- The long run goes to the 3-axis. The dovetail stock adds material to every
+part, and at 50 the 3-axis quotes $4,154.50 against
+$4,285.50. The lines cross at 17 housings
+($1,879.86 against $1,881.56): below that, quote the 5-axis;
+from there up, the 3-axis, unless the tolerances between faces need one clamping.
+
+- The crossover is this part's, not a rule. More faces, tighter positions
+between faces or a costlier 3-axis fixture move it up; a cheaper 5-axis rate or a shorter cycle on it
+moves it up too; a part with two faces may never cross.
+
+### Mistakes that lose money on jobs you win
+
+- Quoting a 5-axis job at the 3-axis cycle with a higher rate. The saving is in
+the setups you no longer do; the time a part changes too, so build both from the operations.
+
+- Leaving out the dovetail. The taller blank, preparing it and cutting it off
+are on every part.
+
+- Hiding programming in the setup. A 5-axis program and its simulation take
+longer than a 3-axis one; on a one-off they can be the biggest line.
+
+- Quoting every job on the 5-axis because it is there. On a long run of a part
+with two or three faces, a 3-axis or a fixture plate with several parts may well be cheaper.
+
+- Forgetting the tolerance between faces. If a hole on one end must be true to
+a bore on the top, the 3-axis routing needs inspection and perhaps a fixture to hold it; price
+that, or quote the one-clamping routing.
+
+### Doing it in Job Shop Quote
+
+Each machine goes on your rate card with its own hourly and setup rate, CAM programming
+included. On a quote line you list the operations (here a programming line with setup minutes only,
+then each op on its machine), choose the blank from your material list, and add the anodize as an
+outside service with its lot minimum. Job Shop Quote prices every quantity break, every figure
+showing the rate it came from, and a line missing a time or a material is blocked rather than priced
+as if it were free. To compare routings, copy the line and change its operations and blank. It does
+not choose the routing or time the 5-axis program for you; from a STEP file it gives the blank size
+and a roughing, drilling and tapping time you can start from. Both routings above are priced to the
+cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+Building the cycle times:
+how to estimate CNC
+machining time; the whole quote for a milled part:
+how to quote a CNC machining
+job; the rate for each machine:
+how to work out a machine shop
+hourly rate; the break points:
+quantity price breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the rates, times and prices in it are made up. Check every
+quote before you send it.
+
+### Quote your next 5-axis job both ways
 
 The Early access plan is free and needs no card.
 
@@ -2322,6 +3236,155 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to set a minimum charge
+
+Source: https://marisstella.app/jobshop/machine-shop-minimum-charge
+
+Guide
+
+## How to set a minimum charge in a machine shop
+
+An order for one part takes nearly as much quoting, buying, paperwork and shipping as
+an order for a hundred. A minimum charge is how a shop gets paid for that work. Here are the three
+minimums a quote line carries, which one sets the price at each quantity of a worked example, and how
+to work out your own line minimum instead of copying someone else's.
+
+### Three minimums, not one
+
+- The material minimum. A distributor's smallest sale, a cut charge, or the
+smallest piece of bar or plate you would buy for the job. A part that weighs a few ounces still
+costs the drop you bought.
+
+- The outside vendor's lot charge. Anodizers, platers, heat treaters and coaters
+charge a minimum per lot. Below a certain quantity, the lot charge is the price, whatever the
+per-part rate says. See how
+to quote outside processing.
+
+- The line minimum. The least the shop will take for one line of a quote at any
+quantity. It covers the work that happens whatever the size of the order and that the machine-hour
+rate does not carry well: the quote itself, order entry, buying, receiving, paperwork, packing,
+invoicing.
+
+Setup is not a minimum, but it acts like one: 45 minutes of programming and setup cost
+the same for one part or a hundred. It is already in the price; a minimum is for what is not.
+
+### A worked example
+
+A small 6061 aluminum spacer, 1.75 × 1.75 ×
+0.625 in from plate, one setup and a deburr on the same mill at the same
+$123.85 an hour as the
+CNC quoting guide, quoted twice:
+anodized by the same outside vendor ($3.50 a part, lot charge
+$150.00), and shipped as machined. Material minimum
+$25.00, line minimum $250.00, the CNC guide's
+markups and fallout. Every number is made up to show the arithmetic; none is a
+typical minimum, lot charge or rate for any region or trade. Use your own.
+
+The anodized spacer. "Minimum" and "lot charge" mark where a minimum, not the quantity, set the figure. The last column prices the same line with all three minimums at zero.
+QuantityMaterialSetup + runAnodizeLine minimum top-upLine totalEachWith no minimums
+
+1 part$25.00 (minimum)$109.40$150.00 (lot charge)–$310.65$310.65$119.812 parts$25.00 (minimum)$117.65$150.00 (lot charge)–$318.90$159.45$133.285 parts$25.00 (minimum)$142.43$150.00 (lot charge)–$343.70$68.74$173.7010 parts$25.00 (minimum)$183.71$150.00 (lot charge)–$385.00$38.50$241.0025 parts$26.69$307.56$150.00 (lot charge)–$510.75$20.43$443.0050 parts$53.37$522.23$182.00–$793.00$15.86$793.00100 parts$106.75$951.57$364.00–$1,493.00$14.93$1,493.00
+
+The same spacer shipped as machined: no vendor lot charge, so the line minimum does the work.
+QuantityMaterialSetup + runLine minimum top-upLine totalEachWith no minimums
+
+1 part$25.00 (minimum)$109.40$111.85$250.00$250.00$111.762 parts$25.00 (minimum)$117.65$103.60$250.00$125.00$121.205 parts$25.00 (minimum)$142.43$78.82$250.00$50.00$149.5510 parts$25.00 (minimum)$183.71$37.54$250.00$25.00$196.7025 parts$26.69$307.56–$338.25$13.53$338.2550 parts$53.37$522.23–$584.00$11.68$584.00100 parts$106.75$951.57–$1,075.00$10.75$1,075.00
+
+What the tables show:
+
+- Minimums set the price of small orders. At 1 part the anodized
+spacer is $310.65; with no minimums it would be
+$119.81. The material minimum holds until 23 parts
+and the anodizer's lot charge until 40 parts; from
+41 parts on, the quantity sets the price and the minimums add nothing.
+
+- A vendor's lot charge can make your own minimum idle. The anodized line never
+falls below $250.00, so the line minimum never tops it up: the lot charge already does
+that job. Leave it on anyway, for the version without a finish.
+
+- Without a finish, the line minimum holds the price. The bare spacer at
+1 part costs $111.76 without minimums; the
+line minimum lifts it to $250.00, and keeps topping it up through
+14 parts. From 15 parts on, the
+quantity sets the price.
+
+- Unit prices fall fast, then flatten. One anodized spacer is
+$310.65; a hundred are $14.93
+each. Quote several quantities and the customer sees why ordering one is expensive. See
+quantity price breaks.
+
+### Work out your line minimum
+
+Do not copy a competitor's number. A line minimum should at least cover what the cheapest line you
+would make costs you, plus the office work every order takes whatever its size. Time that work on a
+few real orders. In the example (made-up minutes):
+
+Office time per order, made up. Time your own.
+Work on every orderMinutes
+
+Read the RFQ and drawing, quote it20Enter the order, check the PO against the quote10Buy the material, receive it, file the cert15Final paperwork (packing slip, certificate of conformance)10Pack and ship15Invoice, and chase the payment10
+Total80
+
+- Office time: 80 min at a made-up
+$55.00 an hour (wage, payroll costs and the desk) =
+$73.33 an order.
+
+- The cheapest version of the job: one bare spacer with no line minimum,
+$138.15.
+
+- Floor: $211.48, rounded up to a minimum of
+$250.00.
+
+Why add office time when the hourly rate already carries overhead? Because the rate spreads the
+office over machine hours. A one-off that keeps the mill busy for under an hour pays for under an hour's share
+of the office, yet takes the full 80 minutes of office work. The minimum makes up the difference. If your
+hourly rate already counts office
+time per order some other way, do not count it twice.
+
+### Choices that change the number
+
+- Per line or per order. A minimum per line protects you when a customer sends
+ten one-off parts on one PO. A minimum per order is friendlier to that customer. Pick one and say
+which on the quote.
+
+- Show it or fold it in. Folding the top-up into the unit price keeps the quote
+simple. Showing it ("minimum charge applies below N parts") tells the customer what to do: order a
+few more and the price per part drops.
+
+- Minimums for good customers. Waiving the minimum for a customer whose
+production work you want is a sales decision. Make it on purpose, on that quote, and the rate card
+stays honest for everyone else.
+
+- Keep vendor minimums current. When an anodizer or heat treater raises its lot
+charge, every small quote with that service changes. Update it on the rate card once instead of
+remembering it on each quote.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote's rate card holds all three: each material's minimum charge, each finishing or
+outside service's lot charge, and the shop's minimum line charge. The line minimum applies to each
+quote line, not to an order. Each line's cost basis names the material and service minimums it used,
+and on every quantity break the top-up to the line minimum is its own figure ("to reach the line
+minimum"), so an estimator sees why one part costs what it does. The example above is priced to the cent the app gives for the same inputs,
+checked by a test in its code. Minimums can also come in with the rest of your settings from a
+spreadsheet.
+
+The rest of the price: how to
+quote a CNC machining job, material
+cost, markup and margin, and what
+goes on the quote you send, the machine
+shop quote template.
+
+This page explains a common costing method. It is not accounting, tax, legal or
+financial advice, and the rates, minimums, prices and times in it are made up. Check every quote
+before you send it.
+
+### Put your minimums on the rate card once
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote first article inspection
 
 Source: https://marisstella.app/jobshop/how-to-quote-first-article-inspection
@@ -2444,8 +3507,48 @@ add the first article as operations on that machine with setup minutes and a cyc
 app accepts zero for setup-only work such as programming or a first article), and a certificate
 charge as an extra with a lot amount. The app then charges it once for the line, spreads it across
 each quantity break, and prints the per-part prices. The prices in the table are the ones the app gives
-for the same inputs, checked by a test in its code. Job Shop Quote does not fill in AS9102 forms or
-balloon drawings; it prices the work. The
+for the same inputs, checked by a test in its code. Once the RFQ's drawing PDF is in, the RFQ page
+also has a "First article list" download (all of the
+first article tools
+on one page): a draft of Form 3's characteristic list read from the
+drawing's text (toleranced dimensions with their limits, geometric tolerances, threads, finishes,
+numbered notes, material and finish), numbered so the numbers can be the balloon numbers. It is a
+draft to check against the drawing: a dimension with no text on the PDF, or a scanned drawing,
+is not in it. Beside it, "Inspect first article" opens the same list as a screen: enter each
+row's zone, result, tooling and nonconformance number, mark false reads, add what the text missed,
+and each row shows accept, reject or open as you type, judged against its limits. The CSV then
+carries the results and verdicts. "Ballooned drawing" downloads the same PDF with a numbered
+balloon beside each listed characteristic it found in the drawing's text, with the CSV's row
+numbers; the drawing itself is left as it was, and a characteristic whose text was not found gets
+no balloon rather than a guessed one. Rows you add on the screen are ballooned too where their
+text is on the drawing (type it as the drawing writes it), and rows you mark as not a
+characteristic lose their balloon; the other numbers stay put. On a drawing whose border prints its zone letters and
+numbers as text, each row's zone (C4) is read from the border into Form 3's Reference Location,
+ASME and ISO layouts alike; a border it cannot read leaves the zone blank for you. On such a
+drawing, a row whose text is not on the PDF (a dimension drawn as lines) gets its balloon in the
+zone you type for it (C4, or SH2 C4 on a second sheet), placed clear of the zone's text and
+marked on the screen as placed by zone, so you check it sits by the feature. Or click it into
+place: "place on drawing" on a row opens the drawing in the browser, and the balloon goes where you
+click, on any sheet, zoned border or not. The same click moves a balloon the text search put in
+the wrong place; the other balloons keep theirs. A scanned drawing, a PDF with no text in it,
+opens the same screen with a "Read the scan" button: the scan's text is read by OCR in your
+browser (nothing is uploaded for it), the dimensions, tolerances, notes and material lines it
+finds are listed for you to tick, rows with an unsure character are marked, and the ones you add
+get their balloon on their callout and, on a sheet with a zoned border, their zone, read from the
+border's letters and numbers one at a time. Add what OCR missed and click its place on the drawing; the
+ballooned drawing and the CSV carry every row and result the same way.
+"Forms 1 and 2" drafts the other two forms: Form 1 from the
+RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
+list of every material, special process and functional test the drawing's text calls up (an
+anodize per MIL-A-8625 in the finish block, a penetrant inspection in note 2), each with the
+specification and type or class written beside it, and a flag where the drawing names no
+specification. The part's outside-service steps on the quote (anodize at your plater, heat treat at
+your vendor) are matched to those rows so you know whose certificate goes where, and a step the
+drawing's text did not call up is added with a flag, since either the part needs that certificate
+or the drawing was misread. As the certificates come back you type each row's special process
+supplier code, approval and certificate number on the screen; they are saved with the drawing and
+printed in the CSV. The serial number, your supplier code and signatures are left for you: the
+records cannot know them. The
 RFQ review checklist has the question
 to ask before you price: is a first article required, and to which standard?
 
@@ -2504,7 +3607,7 @@ this table matches what it shows.
 Each callout's full zone in inches and millimetres, and its band. * The zone depends on the feature's size; shown for the size named.
 CalloutMeansZoneBand
 
-+/- .005Five thousandths either way0.0100 in0.254 mmStandard±.002Two thousandths either way0.0040 in0.102 mmClose+.002/-.000Up to two thousandths over, nothing under (one-sided)0.0020 in0.051 mmClose±.0005Half a thousandth either way0.0010 in0.025 mmTight+.0005/-.0000Half a thousandth over, nothing under0.00050 in0.013 mmPrecision±0,02 mmTwo hundredths of a millimetre either way (a comma decimal)0.0016 in0.040 mmTightISO 2768-mThe general tolerance class 'medium': ±0.2 mm on a 6 to 30 mm dimension0.0157 in0.400 mm *StandardISO 2768-fThe general tolerance class 'fine': ±0.1 mm on a 6 to 30 mm dimension0.0079 in0.200 mm *CloseH7An ISO 286 hole fit, grade IT7: a 21 µm zone on an 18 to 30 mm bore0.00083 in0.021 mm *Precision
++/- .005Five thousandths either way0.0100 in0.254 mmStandard±.002Two thousandths either way0.0040 in0.102 mmClose+.002/-.000Up to two thousandths over, nothing under (one-sided)0.0020 in0.051 mmClose±.0005Half a thousandth either way0.0010 in0.025 mmTight+.0005/-.0000Half a thousandth over, nothing under0.00050 in0.013 mmPrecision±0,02 mmTwo hundredths of a millimetre either way (a comma decimal)0.0016 in0.040 mmTightISO 2768-mThe general tolerance class 'medium': ±0.2 mm on a 6 to 30 mm dimension0.0157 in0.400 mm *StandardISO 2768-fThe general tolerance class 'fine': ±0.1 mm on a 6 to 30 mm dimension0.0079 in0.200 mm *CloseH7An ISO 286 hole fit, grade IT7: a 21 µm zone, read at 18 to 30 mm since no size is given0.00083 in0.021 mm *PrecisionØ40 H7The same fit on a 40 mm bore: IT7 over 30 up to 50 mm is 25 µm0.00098 in0.025 mmPrecision.4995/.5000Limit dimensions: the two sizes the feature may be, half a thousandth apart0.00050 in0.013 mmPrecision
 
 ### ISO 2768: the general tolerance in the title block
 
@@ -2528,8 +3631,18 @@ A letter and number on a bore or a pin (H7, h6, H7/g6) is an ISO 286 fit. The le
 zone relative to the nominal size; the number is the IT grade, which sets its width, and that width
 grows with the size. On an 18 to 30 mm feature, IT6 is 13 µm (about .0005 in) and IT7 is 21 µm
 (about .0008 in): an H7 bore of that size is a precision feature by the bands above, which is why it
-usually means a reamer or a boring bar and a bore gauge, not a drill. Look up the size you have in
-the standard's tables before you quote it.
+usually means a reamer or a boring bar and a bore gauge, not a drill. The grade's width at each size:
+
+ISO 286-1 standard tolerance grades, µm, by nominal size in mm (over the
+previous size, up to and including the one named). 25.4 µm is .001 in.
+Gradeup to 3over 3–6over 6–10over 10–18over 18–30over 30–50over 50–80over 80–120over 120–180over 180–250over 250–315over 315–400over 400–500
+
+IT5456891113151820232527IT668911131619222529323640IT710121518212530354046525763IT814182227333946546372818997IT92530364352627487100115130140155IT104048587084100120140160185210230250IT11607590110130160190220250290320360400
+
+So an H7 bore is 15 µm wide at 8 mm and 25 µm at 40 mm: the same callout is tighter on a small
+hole than on a large one. Zone widths here are the grade's; where the zone sits (the H, g or js)
+is in ISO 286-2's deviation tables, which matter for the gauge, not for how hard the zone is to
+hold.
 
 ### Where the cost goes on the quote
 
@@ -2563,10 +3676,13 @@ pricing it.
 The RFQ review reads the tolerance text from the customer's email or drawing (the AI reader keeps it
 exactly as written) and, when the tightest tolerance is tighter than ±.005 in, names it with its zone
 and band and says what to check: "Precision: +.0005/-.0000, a 0.00050 in (0.013 mm) zone." It reads
-±, +/-, one-sided limits, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
+±, +/-, one-sided limits, limit dimensions, inches and millimetres (comma decimals too), ISO 2768 classes and ISO 286 fits,
 and skips angles. It never changes a price: the minutes, operations and fallout above are yours to
-add, and the quote is priced from your rate card. Fits and ISO 2768 classes are read at a typical size
-(the note says which), because the RFQ does not say how big the feature is. The
+add, and the quote is priced from your rate card. A fit with its size written before it (Ø40 H7, 20H7)
+is read at that size from the table above; a fit with no size and an ISO 2768 class are read at a
+typical size, and the note says which. Limit dimensions written as two sizes (.4995/.5000,
+12.000-12.010) are read as the zone between them. The same note shows on the quote line, beside the
+operations where you set the cycle times. The
 RFQ review checklist has the
 tolerance questions to ask before you price.
 
@@ -2590,7 +3706,7 @@ FAQ
 
 ### Can I use Job Shop Quote today?
 
-Yes. Sign up free at https://jobshop-quote.marisstella.app/sign-up. The Early access plan covers up to 40 RFQs a month for 3 people, with no card. It prices the parts you enter, and what it measures from STEP, IGES, STL and DXF files, from your rate card, builds the quote PDF, emails it when your estimator sends it, and keeps the won/lost log. Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
+Yes. Sign up free at https://jobshop-quote.marisstella.app/sign-up. The Early access plan covers up to 40 RFQs a month for 3 people, with no card. It prices the parts you enter, and what it measures from STEP, IGES, STL and DXF files, from your rate card, builds the quote PDF, emails it when your estimator sends it, and keeps the won/lost log. Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number or DWG NO, Rev, Description, Qty, Material, Finish, Tolerances, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
 
 ### Does the AI decide my prices?
 
@@ -2668,12 +3784,13 @@ Start free
 - Setup and cycle times are yours to enter, or suggested from STEP and DXF measurements at the rates you set; nothing is assumed
 - No ERP connection is on yet; the quote is a PDF you download or email
 
-Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
+Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number or DWG NO, Rev, Description, Qty, Material, Finish, Tolerances, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
 
 ### Free guides on this
 
 - How to quote a CNC machining job
 - How to quote CNC turning and lathe parts
+- How to quote wire EDM work
 - How to quote outside processing (heat treat, plating)
 - How to set quantity price breaks
 - How to work out a machine shop hourly rate
@@ -2707,8 +3824,12 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -2748,6 +3869,10 @@ Start free
 
 - How to quote sheet metal and laser cut parts
 - How to quote welding and fabrication jobs
+- How to quote hardware insertion and kitting
+- How to quote waterjet cutting
+- How to quote plasma cutting
+- How to quote 5-axis machining
 - How to work out a machine shop hourly rate
 
 ### Common questions
@@ -2776,8 +3901,12 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -2844,8 +3973,12 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -2911,8 +4044,12 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -2980,8 +4117,12 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3048,8 +4189,12 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3116,8 +4261,12 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Online quote acceptance
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3183,8 +4332,12 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Online quote acceptance
 - Quote follow-up
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3250,8 +4403,163 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Online quote acceptance
 - Quote follow-up
 - Win/loss tracking
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
+
+How it works, step by step · Pricing
+
+### Try it on your own RFQs
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## Packing slips and certificates of conformance
+
+Source: https://marisstella.app/jobshop/certificate-of-conformance-software
+
+In the app today
+
+## A packing slip and certificate of conformance from the quote you won
+
+Many machined-part POs ask for a certificate of conformance in the box, and the quote already holds the part numbers, revisions, material and outside processing it lists. On a won quote, the app prints the packing slip and the certificate together, with no prices, for your quality person to sign.
+
+Start free
+
+### What it does
+
+- A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked
+- A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter
+- A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them
+- Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed
+- A part with no revision on the quote prints "not given" instead of being left blank, and a blank heat/lot box prints a line to write on
+
+### What it does not do yet
+
+- The app does not record shipments: partial shipments to date are not totalled, and a packing slip has no number of its own
+- The certificate is your shop's statement for your signature; the app does not check the parts, keep inspection records or attach material certs
+- Won quotes only
+
+### Free guides on this
+
+- Job travelers from won quotes
+- How to quote outside processing
+
+### Common questions
+
+### Which plans include it?
+
+Every plan, including the free Early access plan (up to 40 RFQs a month, 3 people, no card). Plans differ by RFQs a month and seats, not by features. Paid plans start at $199 a month and are not on sale yet.
+
+### Who signs the certificate of conformance?
+
+Your shop does. The app prints the parts, revisions, quantities, material and lot numbers from the quote and what you type, under a statement that the parts conform to the PO and drawings, and leaves the signature line blank for the person who can say so.
+
+### Is Job Shop Quote new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. What this page describes works in the hosted app today; check every price, time and quantity before you send a quote.
+
+### The rest of Job Shop Quote
+
+Every part works on the same rate card and the same quotes, so nothing is typed twice.
+
+- CNC quoting software
+- Sheet metal quoting software
+- Quoting from STEP files
+- Repeat parts and routings
+- Material price tracking
+- Online quote acceptance
+- Quote follow-up
+- Win/loss tracking
+- Job travelers
+- First article inspection (AS9102 Form 3)
+- QuickBooks invoices from quotes
+- Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
+
+How it works, step by step · Pricing
+
+### Try it on your own RFQs
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## First article inspection (AS9102 Form 3)
+
+Source: https://marisstella.app/jobshop/first-article-inspection-software
+
+In the app today
+
+## The AS9102 characteristic list and ballooned drawing, drafted from the PDF
+
+For shops that owe a first article inspection report on aerospace and defense orders. Listing and numbering every characteristic on the drawing is the slow step, and judging a hundred rows of results by eye is the next one. The app drafts the list from the drawing's own text, balloons a copy to match, and checks each reading against its limits, for your inspector to correct and sign off.
+
+Start free
+
+### What it does
+
+- A draft Form 3 characteristic list as a CSV from a drawing PDF with text: toleranced dimensions with their lower and upper limits, geometric tolerances, threads, surface finish, each numbered note and the material and finish lines, numbered in reading order
+- "4X" and "2 PL" repeats listed as 4.1 to 4.4; the general tolerance block shown in the header and never applied to a bare number
+- A ballooned copy of the drawing PDF, each balloon's number the CSV row's number, placed beside the callout from the PDF's own text; the original drawing's content is kept and the balloons are added over it
+- A balloon placed by clicking the drawing on the inspection screen, for a dimension drawn as lines or to move one the text search placed badly; the click is saved with the row, and the ballooned PDF draws the balloon just clear of the feature with a leader line to it, so the balloon never covers what it numbers
+- The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none; a border whose letters and numbers a CAD export drew as outlines is read by OCR in your browser on request
+- An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand
+- Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row
+- Several parts on one sheet when the PO asks for more than one piece measured (the first three off, one per cavity or fixture): list up to 10 serial numbers, enter a result per part on each row, and each part is judged on its own; a row rejects if any part does and names the part, the screen counts each part's accepted, rejected and open rows, each rejecting part takes its own nonconformance number (or one on the row covers every part without one), the CSV has a Results and a Nonconformance Number column per serial number, and the serial numbers fill Form 1
+- Forms 1 and 2 drafted beside it: Form 1 from the RFQ's part, the shop name, the won quote's PO and the title block; Form 2 from each material, special process and functional test the drawing calls up, plus the part's outside-service steps from the quote (a step the drawing does not call up is added with a flag to check), with the supplier code, approval and certificate number entered and saved per row and carried into the CSV; an outside service's vendor and the customer's approval code for it are saved once on the rate card and fill the special process row on every first article
+
+### What it does not do yet
+
+- It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts
+- A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout and its zone where the sheet has a zoned border, unsure reads marked. Each sheet is read upright and turned each way, so text running up or down the sheet is read too; OCR misses dimensions drawn without text, which you add and click yourself. Encrypted PDFs are refused
+- A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature
+- Forms 1 and 2 are drafts too: your supplier code and the signatures are yours to fill, the serial number is filled only from the parts you list on the inspection screen, and an outside-service step whose name is no known special process is listed for you rather than placed
+
+### Free guides on this
+
+- How to quote first article inspection (AS9102)
+- Machining tolerances read as zones
+- RFQ review checklist (free CSV)
+- Packing slips and certificates of conformance
+
+### Common questions
+
+### Which plans include it?
+
+Every plan, including the free Early access plan (up to 40 RFQs a month, 3 people, no card). Plans differ by RFQs a month and seats, not by features. Paid plans start at $199 a month and are not on sale yet.
+
+### Does it write the whole AS9102 report for me?
+
+No. It drafts the Form 3 characteristic list and the ballooned drawing from the drawing's text and judges the results you type against their limits; your inspector checks every row against the drawing and signs the report.
+
+### Is Job Shop Quote new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. What this page describes works in the hosted app today; check every price, time and quantity before you send a quote.
+
+### The rest of Job Shop Quote
+
+Every part works on the same rate card and the same quotes, so nothing is typed twice.
+
+- CNC quoting software
+- Sheet metal quoting software
+- Quoting from STEP files
+- Repeat parts and routings
+- Material price tracking
+- Online quote acceptance
+- Quote follow-up
+- Win/loss tracking
+- Job travelers
+- Packing slips and certificates of conformance
+- QuickBooks invoices from quotes
+- Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3320,7 +4628,11 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - Shop load and lead time
+- Drawing tolerance check
+- Rate card from your spreadsheet
 
 How it works, step by step · Pricing
 
@@ -3389,7 +4701,162 @@ Every part works on the same rate card and the same quotes, so nothing is typed 
 - Quote follow-up
 - Win/loss tracking
 - Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
 - QuickBooks invoices from quotes
+- Drawing tolerance check
+- Rate card from your spreadsheet
+
+How it works, step by step · Pricing
+
+### Try it on your own RFQs
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## Drawing tolerance check
+
+Source: https://marisstella.app/jobshop/drawing-tolerance-check
+
+In the app today
+
+## Catch the tight tolerance before you price the part
+
+A ±.0005 bore buried in a drawing note is the line that turns a profitable job into a scrapped one. On the RFQ review and on the quote line, the app reads each part's tolerance text and, when the tightest one is tighter than ±.005 in, says how tight it is and what to check before you put a price on it. It reads only: your estimator still sets the operations and the price.
+
+Start free
+
+### What it does
+
+- On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in
+- What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM
+- Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)
+- ISO 2768 classes read at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used
+- Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text
+- The same note on the quote line, under "Operations" where the cycle times are set
+
+### What it does not do yet
+
+- It never changes a price: it is a note for the estimator, not a costing rule
+- It reads the tolerance text of the RFQ's part, not the drawing's geometry, so a tolerance the text does not carry is not seen
+- An ISO 286 fit over 500 mm is not read, and an ISO 286 fit with no size is read at the 18-30 mm zone, and the note says so
+
+### Free guides on this
+
+- Machining tolerances read as zones
+- RFQ review checklist (free CSV)
+- How to quote a CNC machining job
+- How to estimate CNC machining time
+
+### Common questions
+
+### Which plans include it?
+
+Every plan, including the free Early access plan (up to 40 RFQs a month, 3 people, no card). Plans differ by RFQs a month and seats, not by features. Paid plans start at $199 a month and are not on sale yet.
+
+### Does the tolerance check add cost to the quote by itself?
+
+No. It shows the band, the zone and what to check, and leaves the operations and the price to your estimator. The app never invents a price from a tolerance.
+
+### Is Job Shop Quote new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. What this page describes works in the hosted app today; check every price, time and quantity before you send a quote.
+
+### The rest of Job Shop Quote
+
+Every part works on the same rate card and the same quotes, so nothing is typed twice.
+
+- CNC quoting software
+- Sheet metal quoting software
+- Quoting from STEP files
+- Repeat parts and routings
+- Material price tracking
+- Online quote acceptance
+- Quote follow-up
+- Win/loss tracking
+- Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
+- QuickBooks invoices from quotes
+- Shop load and lead time
+- Rate card from your spreadsheet
+
+How it works, step by step · Pricing
+
+### Try it on your own RFQs
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## Rate card from your spreadsheet
+
+Source: https://marisstella.app/jobshop/machine-shop-rate-spreadsheet
+
+In the app today
+
+## Bring your shop rates over from the spreadsheet you already keep
+
+Most shops price from a spreadsheet of machine rates, material prices and vendor minimums, and retyping it into new software is the chore that stops a trial. The app reads that sheet in your browser, shows what each row will add or change, and writes it all or nothing. The whole card downloads again as one Excel file, so the spreadsheet stays yours.
+
+Start free
+
+### What it does
+
+- Machines, materials and finishing ops imported from an .xlsx, a CSV or rows pasted from Excel or Google Sheets, read in the browser and never uploaded
+- Columns found by name under a title block ("Shop rate ($/hr)", "Setup (hrs)", "Price per lb", "Lot minimum", "Lead time (weeks)"); rows matched to the card by name, updating only the columns the sheet has
+- A preview of each row as new, updated (which fields) or made active again, then one write of every row, or nothing, with each bad row named
+- Refuses what it cannot read for certain: a bare 0.05 for a percentage, $/kg columns, a material price that does not say per lb or per piece, a setup column with no unit
+- Each finishing step's vendor and the customer's approval code from "Vendor" and "Supplier code" columns, carried onto the first article's Form 2 so nobody retypes them
+- Cut speeds from your laser or waterjet cut chart, and removal rates and drill feeds per material, from the same kinds of sheet; metric charts converted by exact factors, each conversion shown on the row
+- Shop settings from the same workbook, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"
+
+### What it does not do yet
+
+- Only an admin can import, and nothing is imported until the preview is confirmed
+- A feed per revolution or per tooth is refused, since it needs a spindle speed the app never assumes
+- Cut speeds, removal rates and drill feeds match machines and materials already on the card; they never create them
+
+### Free guides on this
+
+- How to work out a machine shop hourly rate
+- Machining material cost
+- Machine shop markup and margin
+- Machine shop quote template (free CSV)
+
+### Common questions
+
+### Which plans include it?
+
+Every plan, including the free Early access plan (up to 40 RFQs a month, 3 people, no card). Plans differ by RFQs a month and seats, not by features. Paid plans start at $199 a month and are not on sale yet.
+
+### Does my spreadsheet have to be in a set layout?
+
+No. The import finds the header row under a title block and reads columns by their names, so most shop sheets load as they are; blank CSV templates are there if you are starting from nothing. Anything it cannot read for certain is named, row by row, before anything is saved.
+
+### Is Job Shop Quote new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. What this page describes works in the hosted app today; check every price, time and quantity before you send a quote.
+
+### The rest of Job Shop Quote
+
+Every part works on the same rate card and the same quotes, so nothing is typed twice.
+
+- CNC quoting software
+- Sheet metal quoting software
+- Quoting from STEP files
+- Repeat parts and routings
+- Material price tracking
+- Online quote acceptance
+- Quote follow-up
+- Win/loss tracking
+- Job travelers
+- Packing slips and certificates of conformance
+- First article inspection (AS9102 Form 3)
+- QuickBooks invoices from quotes
+- Shop load and lead time
+- Drawing tolerance check
 
 How it works, step by step · Pricing
 

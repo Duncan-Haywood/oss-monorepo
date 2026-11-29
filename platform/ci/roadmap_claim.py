@@ -33,16 +33,21 @@ claimed (pick another). --bets also lists each bet's open "Must do before a publ
 bullets, gated like Next items, and starts a run on the first free one when its bet ranks at
 or above the first free Next item. When no bet has a free, ungated item, --bets lists each bet's
 `**Growth path:**` topics from bets.md with the live and merged claims on each, and names
-the least-crowded bet's first topic with no live claim. Both picks (the free item and the
+the least-crowded bet's first topic with no live claim. Its front-door tally counts
+merged PRs and open ones (GitHub search, as slug_dupe.py uses), so a bet whose pages are piling up
+in open PRs is not named the least worked. Both picks (the free item and the
 untouched topic) rotate per session among the first three, so parallel runs spread out.
 Hosts an item names (wyoleg.gov,
 ksef.podatki.gov.pl) are probed through this session's proxy (egress_probe.py, a few seconds,
 --no-probe skips): the listing shows each one's state, and an ask whose named hosts all refuse
 is gated "waits on a source" for this session only, since egress differs per environment.
+A bet whose production deploy on main is red (deploy_health.py, the Actions API) is printed
+first as DEPLOY RED, since nothing merged behind a red deploy is live (--no-probe skips it).
 """
 from __future__ import annotations
 
 import argparse
+import calendar
 import hashlib
 import os
 import re
@@ -821,6 +826,32 @@ def launch_items(roadmap: str) -> list[str]:
     return out
 
 
+_BRACKET_SLUG = re.compile(r"\[([a-z0-9]+(?:-[a-z0-9]+)+)\]")
+
+
+def landed_slugs(repo: str, days: int = 14) -> set[str]:
+    """Slugs that merge subjects on origin/main name in brackets ("... [cui-markings] (#20041)").
+
+    A backstop for launch bullets that record shipped work in a shape `_SHIPPED` does not
+    read: the bullet names its slug, and the PR that merged it carries the same slug. On
+    2026-11-28 --bets offered cmmc's "Document control, part 3b: master list import
+    (2026-11-28, document-master-list-import)" and part 3c as free "Start here" work after
+    PRs #20049 and #20066 had merged them; PR #20080 widens `_SHIPPED` for that shape, and
+    this catches the next shape nobody has written a pattern for (explore run, 2026-11-28).
+    Best effort: with no readable main, nothing counts as landed.
+    """
+    for ref in ("origin/main", "main"):
+        log = git(repo, "log", ref, f"--since={days} days ago", "--format=%s")
+        if log.returncode == 0:
+            return set(_BRACKET_SLUG.findall(log.stdout))
+    return set()
+
+
+def drop_landed(items: list[str], landed: set[str]) -> list[str]:
+    """Launch items minus those whose own text names a slug a merged PR carries."""
+    return [t for t in items if not landed.intersection(_SLUG_IN_TEXT.findall(t.lower()))]
+
+
 def launch_marks(items: list[str], info: dict[str, tuple[int, str]], merged: dict[str, str],
                  now: float, stale_s: float, reach: dict[str, str] | None = None
                  ) -> list[tuple[str, str, str]]:
@@ -854,14 +885,39 @@ def topic_done(topic: str, done: list[str]) -> int:
     word is the specific one ("win", not "rate"; "cost", not "job"). A false hit only turns
     "untouched" into "least-worked, read them first"; a miss costs a duplicate.
     """
+    return len(topic_hits(topic, done))
+
+
+def topic_hits(topic: str, done: list[str]) -> list[str]:
+    """The entries of `done` that name the topic, by topic_done's rule."""
     want = topic_words(topic)
     if not want:
-        return 0
+        return []
     have = [want & topic_words(d) for d in done]
     df = {w: sum(w in h for h in have) for w in want - GENERIC_TOPIC_WORDS}
     seen = [w for w, n in df.items() if n]
     key = min(seen, key=lambda w: (df[w], w)) if seen else None
-    return sum(1 for h in have if len(h) >= min(len(want), 2) or key in h)
+    return [d for d, h in zip(done, have) if len(h) >= min(len(want), 2) or key in h]
+
+
+def source_stems(app_dir: Path) -> list[str]:
+    """The basenames (no extension) of an app's tracked source files, tests left out.
+
+    A ROADMAP's Done list is often only "Done (recent)", so topic_done misses features that
+    shipped weeks ago: --bets named seller-books' 'mileage log' and 'quarterly estimated tax'
+    untouched on 2026-11-29 beside src/worker/services/importers/mileage.ts and
+    src/client/routes/estimated-tax.tsx (two run records). The code is the record that does
+    not age out. Basenames only, since directory words ("client", "worker") are everywhere.
+    """
+    ls = git(str(app_dir), "ls-files", ".")
+    files = ls.stdout.splitlines() if ls.returncode == 0 else []
+    out = []
+    for f in files:
+        name = Path(f).name
+        if re.search(r"(?:^|[._/-])(?:test|spec|__test)s?(?:[._/-]|$)", f):
+            continue
+        out.append(name.split(".", 1)[0])
+    return sorted(set(out))
 
 
 def topic_claims(topic: str, info: dict[str, tuple[int, str]], merged: dict[str, str], now: float,
@@ -881,7 +937,7 @@ def topic_claims(topic: str, info: dict[str, tuple[int, str]], merged: dict[str,
 
 def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, dict] | None,
                   now: float, stale_s: float, tag: str | None = None,
-                  done: list[str] | None = None) -> None:
+                  done: list[str] | None = None, stems: list[str] | None = None) -> None:
     """Print a bet's growth topics with the claims already on each, and the first untouched one.
 
     Picking the bet was not enough: inside it runs still invented the same item (three payapps
@@ -906,10 +962,12 @@ def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, di
         note = (f"{len(live)} live: {', '.join(live[:2])}" if live else "no live claim")
         note += f"; {len(merged_t)} merged" if merged_t else ""
         note += f"; {listed} in ROADMAP Done" if listed else ""
+        named = topic_hits(t, stems or [])
+        note += f"; source files: {', '.join(named[:3])}" if named else ""
         cells.append(f"{t} ({note})")
         if not live:
             free.append((max(len(merged_t), listed), t))
-            if not merged_t and not listed:
+            if not merged_t and not listed and not named:
                 untouched.append(t)
     print("  Growth path (bets.md), claims whose slug names each topic: " + "; ".join(cells))
     if untouched:
@@ -1036,24 +1094,178 @@ def front_door_log(repo: Path, days: int = 7) -> tuple[dict[int, list[str]], str
     return front_door_subjects(subjects, added), (dates[-1] if dates else None)
 
 
-def print_front_doors(ranks: list[int], repo: Path, days: int = 7) -> None:
+_OPEN_BET_PRS: dict[str, list[dict] | None] = {}
+
+
+def open_bet_prs(repo: Path) -> list[dict] | None:
+    """Open PRs on `repo`'s GitHub origin whose title says "bet", else None (one search, cached).
+
+    Each row: {"number", "updated" (epoch s), "draft", "title"}. Uses the same
+    unauthenticated-friendly search slug_dupe.py does.
+    """
+    key = str(repo)
+    if key in _OPEN_BET_PRS:
+        return _OPEN_BET_PRS[key]
+    url = git(str(repo), "remote", "get-url", "origin").stdout.strip()
+    m = re.search(r"(?:github\.com[:/]|/git/)([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    rows = None
+    if m:
+        q = f"repo:{m.group(1)}/{m.group(2)} is:pr is:open in:title bet"
+        try:
+            r = subprocess.run(["gh", "api", "-X", "GET", "search/issues", "-f", f"q={q}",
+                                "-f", "per_page=100", "--jq",
+                                '.items[] | [.number, .updated_at, (.draft // false), .title] | @tsv'],
+                               capture_output=True, text=True, timeout=20)
+            rows = parse_pr_rows(r.stdout) if r.returncode == 0 else None
+        except (OSError, subprocess.TimeoutExpired):
+            rows = None
+    _OPEN_BET_PRS[key] = rows
+    return rows
+
+
+def parse_pr_rows(tsv: str) -> list[dict]:
+    rows = []
+    for line in tsv.splitlines():
+        parts = line.split("\t", 3)
+        if len(parts) != 4 or not parts[0].isdigit():
+            continue
+        try:
+            updated = calendar.timegm(time.strptime(parts[1], "%Y-%m-%dT%H:%M:%SZ"))
+        except ValueError:
+            continue
+        rows.append({"number": int(parts[0]), "updated": updated,
+                     "draft": parts[2] == "true", "title": parts[3]})
+    return rows
+
+
+def open_pr_titles(repo: Path) -> list[str] | None:
+    """Titles of the open PRs on `repo`'s GitHub origin that name a bet, else None.
+
+    The merged-only tally sent parallel runs to the bet whose front door looked least worked,
+    and they all took it: at 2026-11-28 ~13:00 UTC eight bet #5 front-door PRs (#20122 to
+    #20154) were open while --bets still said "Fewest front-door PRs: bet #5", and three
+    records that day named the pile-up (seller-books Etsy/Whatnot/Mercari/Depop/StockX pages).
+    """
+    rows = open_bet_prs(repo)
+    return None if rows is None else [r["title"] for r in rows]
+
+
+STALL_S = 2 * 3600  # land-your-work.md: a ready PR whose branch is quiet 2+ h is anyone's to land
+BET_TITLE = re.compile(r"\bbet #\d")
+HELD = re.compile(r"parked|do not merge|not for merge|in progress|wip\b|needs owner|owner approval", re.I)
+
+
+def stalled_bet_prs(rows: list[dict] | None, now: float) -> list[dict]:
+    """Non-draft open PRs naming a bet that have not moved in STALL_S, oldest first."""
+    return sorted((r for r in rows or [] if not r["draft"] and BET_TITLE.search(r["title"])
+                   and not HELD.search(r["title"]) and now - r["updated"] >= STALL_S),
+                  key=lambda r: r["updated"])
+
+
+def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8) -> int:
+    """Lead with finished bet work that sits unmerged; returns how many were listed.
+
+    On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
+    open 4 to 19 hours, most green but conflicted, while this listing sent every venture run
+    to new front-door pages; the open ones even counted as work done on their bet. One run
+    record named it ("9+ finished bet front-door PRs sit green but conflicted for 13+ hours.
+    Nothing in the routing surfaces those stalled PRs before new work"). A PR that is written
+    and verified is the cheapest revenue work there is: it needs a main merge, not a session.
+    """
+    if rows is None:
+        rows = open_bet_prs(repo)
+    stalled = stalled_bet_prs(rows, now)
+    if not stalled:
+        return 0
+    print(f"Finish first: {len(stalled)} open bet PR(s) quiet {STALL_S // 3600}+ h. Landing one "
+          f"(merge main in, re-verify, merge) ships finished work before new work starts. "
+          f"`stalled_prs.py` says which are green, conflicted or red; one on another session's "
+          f"branch is re-landed from yours (land-your-work.md, \"Other agents' unlanded work\"):")
+    for r in stalled[:show]:
+        print(f"  - #{r['number']} (last moved {age(r['updated'], now)}) {r['title'][:110]}")
+    if len(stalled) > show:
+        print(f"  - ... and {len(stalled) - show} more")
+    return len(stalled)
+
+
+def near_least(options: list, count, tag: str | None) -> list:
+    """`options` least `count` first, the near-tied head rotated by this session's tag.
+
+    The no-free-item path named one bet to every run ("Fewest live claims: bet #3",
+    "Fewest front-door PRs: bet #2"), and parallel runs all took it: 2026-11-28 records
+    report four seller-books tax pages open with depop claimed within the minute, three
+    bet #6 guides open at once, and einvoice's German pages taken by four open PRs. Bets
+    within a quarter of the least count (at least 1) are near enough to tie, so each session
+    takes one of up to SPREAD of them, the same one on a re-run; a clear leader still wins.
+    """
+    ranked = sorted(options, key=count)
+    if not ranked:
+        return ranked
+    least = count(ranked[0])
+    tied = [o for o in ranked if count(o) <= least + max(1, least // 4)][:SPREAD]
+    return spread(tied, tag, len(tied)) + ranked[len(tied):]
+
+
+def front_door_pick(ranks: list[int], repo: Path, tag: str | None,
+                    days: int = 7) -> tuple[str, list[int], bool] | None:
+    """(tally line, bets least front-door work first for this session, open PRs counted), or None."""
     doors, oldest = front_door_log(repo, days)
     if oldest is None:
-        return
+        return None
+    titles = open_pr_titles(repo)
+    opened = front_door_subjects(titles) if titles is not None else {}
     parts = []
     for rank in ranks:
         slugs = doors.get(rank, [])
         shown = ", ".join(slugs[:4]) + (", ..." if len(slugs) > 4 else "")
-        parts.append(f"#{rank} {len(slugs)}" + (f" ({shown})" if slugs else ""))
-    fewest = min(ranks, key=lambda r: (len(doors.get(r, [])), r))
+        now_open = opened.get(rank, [])
+        parts.append(f"#{rank} {len(slugs)}" + (f" ({shown})" if slugs else "")
+                     + (f" + {len(now_open)} open ({', '.join(now_open[:4])}"
+                        f"{', ...' if len(now_open) > 4 else ''})" if now_open else ""))
+    order = near_least(sorted(ranks), lambda r: len(doors.get(r, [])) + len(opened.get(r, [])), tag)
     since = time.strftime("%Y-%m-%d", time.gmtime(time.time() - days * 86400))
     short = (f" (the clone's history starts {oldest}: `git fetch --shallow-since={since} origin main` "
              f"for the full {days} days)") if oldest > since and git(
         str(repo), "rev-parse", "--is-shallow-repository").stdout.strip() == "true" else ""
-    print(f"  Front-door PRs merged on main since {max(oldest, since)}{short}, by bet: "
-          + "; ".join(parts) + ".")
-    print(f"  Fewest front-door PRs: bet #{fewest}. Its front door is the least-worked demand side; a page for a "
-          f"search its buyers make (bets.md **Distribution:**) is a good pick there.")
+    tally = (f"  Front-door PRs merged on main since {max(oldest, since)}{short}, by bet: "
+             + "; ".join(parts) + "."
+             + ("" if titles is not None else " Open PRs unchecked (GitHub search unavailable)."))
+    return tally, order, titles is not None
+
+
+def bet_venture(app: str, repo: str) -> str | None:
+    """The `ventures/<name>` a bet's app lives under in this repository, else None."""
+    _, app_dir = app_home(app, repo)
+    try:
+        parts = app_dir.resolve().relative_to(PUBLIC_ROOT).parts
+    except ValueError:
+        return None
+    return parts[1] if len(parts) > 1 and parts[0] == "ventures" else None
+
+
+def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None) -> list[int]:
+    """Lead with any bet whose production deploy on main is red; returns their ranks.
+
+    payapps-deploy failed on every push for 58 merges (~21 h, 2026-11-27/28) while about 50
+    runs built features into it, each sent there by this listing (run record
+    2026-11-28-session_01EhTJVPSrg4DgtmftYeTHLg). Best effort (deploy_health.py, ~1 s).
+    """
+    if red is None:
+        try:
+            import deploy_health
+            red = deploy_health.red_ventures()
+        except Exception:
+            return []
+    ranks = []
+    for rank, _, app in bets:
+        hit = red.get(bet_venture(app, repo) or "")
+        if hit:
+            wf, n, since = hit
+            ranks.append(rank)
+            print(f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
+                  f"Nothing merged since then is live, so fixing it comes before any item below "
+                  f"(`deploy_health.py`; `ci_starvation.py --run <id>` first, since a starved run is no failure).")
+    return ranks
 
 
 def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, probe: bool = True,
@@ -1082,8 +1294,12 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
 
     print_unblockers(tasks_yaml or TASKS_YAML, tag)
     now = time.time()
+    if probe:
+        print_red_deploys(bets, repo)
+        print_stalled_bet_prs(PUBLIC_ROOT, now)
     start = None
     launch_start = None
+    landed: set[str] | None = None
     present: list[tuple[int, int, str]] = []  # (live claims, rank, app) for apps in this clone
     gates: Counter = Counter()  # why the Next items of bets with nothing free wait
     print(f"Bets in bets.md order (claims older than {stale_s / 3600:g} h are stale):")
@@ -1118,7 +1334,10 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         free = ", ".join(f"#{n}" for n in open_now) or "none" + why
         print(f"{rank:>3}. {app}: {len(items)} Next, free and not gated: {free}; "
               f"{live} live claim(s) ({name}{where})")
-        launch = launch_marks(launch_items(roadmap_text), info, merged, now, stale_s, reach)
+        if landed is None:
+            landed = landed_slugs(home)
+        launch = launch_marks(drop_landed(launch_items(roadmap_text), landed),
+                              info, merged, now, stale_s, reach)
         for slug, ltext, mark in launch:
             print(f"       launch list [{mark}] {ltext[:110]}{'...' if len(ltext) > 110 else ''}")
         free_launch = [(slug, t) for slug, t, mark in launch if mark == "free"]
@@ -1146,26 +1365,41 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
               f"The pick rotates per session among the first {SPREAD} free items, so parallel runs spread out.")
     elif present:
         # Three runs opened new payapps items within 15 minutes (2026-11-26) while other bets
-        # sat with no live claims: send the next run to the least-crowded bet, with its wedge.
-        live, rank, app = min(present)
+        # sat with no live claims: send the next run to a least-crowded bet, with its wedge.
+        live, rank, app = near_least(present, lambda p: p[0], tag)[0]
         wedge = bet_wedges(text).get(rank)
-        print(f"Start here: no bet has a free, ungated item. Fewest live claims: bet #{rank} {app} "
-              f"({live}). Open a new item from its wedge with `roadmap_claim.py {app} --slug "
-              f"<short-name> --note ...` (check its ROADMAP's Done list first).")
+        total = sum(gates.values())
+        demand = bool(total) and gates["waits on demand"] * 2 > total
+        demand_note = (f"{gates['waits on demand']} of {total} Next items wait on demand, so a bet's "
+                       f"work now is demand itself: its front-door and search pages, marketing site, "
+                       f"sign-up and onboarding, not features nobody has asked for")
+        # The runs that read "nothing free" as "invent a feature" built for customers who do not
+        # exist yet; the ones that took the bet's demand side shipped and merged (2026-11-27
+        # records). Two "start here" signals (fewest claims, fewest front doors) then pointed at
+        # different bets (2026-11-28 friction), so the front door leads and the product item is
+        # the "or".
+        pick = front_door_pick(sorted(r for _, r, _ in present), PUBLIC_ROOT, tag) if demand else None
+        new_item = (f"`roadmap_claim.py {app} --slug <short-name> --note ...` "
+                    f"(check its ROADMAP's Done list first)")
+        if pick:
+            tally, order, with_open = pick
+            rest = ", ".join(f"#{r}" for r in order[1:SPREAD])
+            print(f"Start here: no bet has a free, ungated item, and {demand_note}. Fewest front-door "
+                  f"PRs{' (merged and open)' if with_open else ''}: bet #{order[0]}. A page for a "
+                  f"search its buyers make (bets.md **Distribution:**) is a good pick there"
+                  + (f" (next least worked: {rest})" if rest else "")
+                  + ". Check `slug_dupe.py <slug>` first; parallel runs take the same pages.")
+            print(tally)
+            print(f"  Or a new product item: fewest live claims: bet #{rank} {app} ({live}). "
+                  f"Open one from its wedge with {new_item}.")
+        else:
+            print(f"Start here: no bet has a free, ungated item. Fewest live claims: bet #{rank} {app} "
+                  f"({live}). Open a new item from its wedge with {new_item}."
+                  + (f" {demand_note}; check `slug_dupe.py <slug>` first." if demand else ""))
         print(f"  Wedge (bets.md): {wedge}" if wedge else
               f"  (bets.md has no **Wedge:** line for bet #{rank}: read its evidence section)")
         growth_topics(rank, app, paths.get(rank, []), growth.get(app), now, stale_s, tag,
-                      done_lists.get(app))
-        total = sum(gates.values())
-        if total and gates["waits on demand"] * 2 > total:
-            # The runs that read this as "invent a feature" built for customers who do not exist
-            # yet; the ones that took the bet's demand side (front-door pages, the marketing site,
-            # sign-up and onboarding) shipped and merged (2026-11-27 records).
-            print(f"  {gates['waits on demand']} of {total} Next items wait on demand, so a bet's "
-                  f"work now is demand itself: its front-door and search pages, marketing site, "
-                  f"sign-up and onboarding, not features nobody has asked for. Check "
-                  f"`slug_dupe.py <slug>` first; parallel runs take the same pages.")
-            print_front_doors([r for _, r, _ in sorted(present, key=lambda p: p[1])], PUBLIC_ROOT)
+                      done_lists.get(app), source_stems(app_home(app, repo)[1]))
     else:
         print("Start here: no ranked bet's app is in this clone.")
     return 0

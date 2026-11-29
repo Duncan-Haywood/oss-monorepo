@@ -68,6 +68,22 @@ test("diagnosis names the way the string was built", () => {
   assert.equal(diagnoseHuella("alta", { issuer: "", number: "", date: "", type: "", cuota: "", importe: "", prev: "", generated: "" }, "00"), null);
 });
 
+test("diagnosis: a fingerprint taken over the time without its offset is named tz-none", () => {
+  // Billing software that hashes 2024-01-01T19:20:30 while the XML carries +01:00 (redteam 2026-11-29).
+  const bare = huellaOf(huellaPayload("alta", { issuer: "89890001K", number: "12345678/G33", date: "01-01-2024", type: "F1", cuota: "12.35", importe: "123.45", prev: "", generated: "2024-01-01T19:20:30" }));
+  const f = recordFindings(one(alta({ huella: bare }))).find((x) => x.rule === "VF-001");
+  assert.deepEqual(f.diagnosis, ["tz-none"]);
+});
+
+test("a well-formed previous fingerprint (64 upper-case hex) raises no VF-002", () => {
+  // Guards the length in VF-002's pattern: 63 and 65 characters are refused, 64 is not (redteam 2026-11-29).
+  const a = one(alta());
+  const chained = (prev) => rules(alta({ number: "12345679/G34", prev, prevNumber: "12345678/G33", generated: "2024-01-01T19:20:35+01:00" }));
+  assert.ok(!chained(a.huella).includes("VF-002"));
+  assert.ok(chained(a.huella.slice(1)).includes("VF-002"));
+  assert.ok(chained(`${a.huella}0`).includes("VF-002"));
+});
+
 test("entities are decoded before hashing", () => {
   const f = { issuer: "89890001K", number: "A&B/1", date: "01-01-2024", type: "F1", cuota: "12.35", importe: "123.45", prev: "", generated: "2024-01-01T19:20:30+01:00" };
   const h = huellaOf(huellaPayload("alta", f));
