@@ -244,11 +244,13 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * and its outline) is one wall: coincident faces merge before pairing. The
  * result is a sketch to correct, not a takeoff: curves and a face broken by a
  * door are not read as whole walls. `lines` counts the face lines read and
- * `filled` those that came from fills.
+ * `filled` those that came from fills. A pair whose faces are drawn along
+ * less than 30% of its length on either side is dropped (`faceCover`), and
+ * `thin` counts those.
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
- * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], lines: number, filled: number, thickness: number } | { ok: false, error: string }}
+ * @returns {{ ok: true, walls: { a: Pt, b: Pt, thickness: number }[], lines: number, filled: number, thickness: number, thin: number } | { ok: false, error: string }}
  */
 export function findWalls(page, trace, box) {
   if (!page || !trace) return { ok: false, error: "Open a plan PDF first." };
@@ -276,13 +278,60 @@ export function findWalls(page, trace, box) {
   if (!lines.length) return { ok: false, error: "No drawn lines in that box." };
   const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180 });
   // pairDoubleLines puts its paired centre lines first, then the unpaired runs
-  const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
+  const paired = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
+  const walls = paired.filter((w) => faceCover(w, lines) >= MIN_FACE_COVER);
+  const thin = paired.length - walls.length;
   joinEnds(walls);
   const q = (v) => Math.round(v * 16) / 16;
   const out = walls.map((w) => ({ a: { x: q(w.a.x), y: q(w.a.y) }, b: { x: q(w.b.x), y: q(w.b.y) }, thickness: w.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
-  return { ok: true, walls: out, lines: lines.length, filled, thickness: r.thickness };
+  return { ok: true, walls: out, lines: lines.length, filled, thickness: r.thickness, thin };
+}
+
+const MIN_FACE_COVER = 0.3; // share of a wall's length each face must be drawn along
+
+/**
+ * How much of a found wall's length its faces are actually drawn along: the
+ * smaller of the two sides' shares, each the union of the box's lines that
+ * run parallel to the centre line (within a degree) and sit 1 to 7.75 in to
+ * that side of it, the pairing's 2.5 to 14 in thickness halved with some
+ * slack. A real wall's faces run nearly its whole length (a tee or a window
+ * jamb breaks them for a few inches); a pair made of a lone line and the run
+ * the face merge built across gaps up to 15 in does not. On the VA Small House
+ * prototype's plan (docs/plan-pdf-real-sheet.md) every found wall with a side
+ * under 30% was not a wall but one, which sat right at the line: door leaves
+ * paired with a swing arc that the PDF draws as straight pieces, lines
+ * across door openings, shelving, a leader, a room fill's edge.
+ * @param {{ a: Pt, b: Pt }} w
+ * @param {{ a: Pt, b: Pt }[]} lines
+ */
+export function faceCover(w, lines) {
+  const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+  if (!(L > 0)) return 0;
+  const ux = (w.b.x - w.a.x) / L, uy = (w.b.y - w.a.y) / L;
+  /** @type {[number, number][][]} */
+  const side = [[], []];
+  const tol = Math.sin(Math.PI / 180);
+  for (const l of lines) {
+    const lx = l.b.x - l.a.x, ly = l.b.y - l.a.y, ll = Math.hypot(lx, ly);
+    if (!(ll > 0) || Math.abs(lx * uy - ly * ux) / ll > tol) continue;
+    const oa = -(l.a.x - w.a.x) * uy + (l.a.y - w.a.y) * ux, ob = -(l.b.x - w.a.x) * uy + (l.b.y - w.a.y) * ux;
+    const o = (oa + ob) / 2;
+    if (Math.abs(o) < 1 || Math.abs(o) > 7.75) continue;
+    let p0 = (l.a.x - w.a.x) * ux + (l.a.y - w.a.y) * uy, p1 = (l.b.x - w.a.x) * ux + (l.b.y - w.a.y) * uy;
+    if (p0 > p1) [p0, p1] = [p1, p0];
+    p0 = Math.max(0, p0); p1 = Math.min(L, p1);
+    if (p1 > p0) side[o > 0 ? 1 : 0].push([p0, p1]);
+  }
+  const share = (iv) => {
+    iv.sort((p, q) => p[0] - q[0]);
+    let tot = 0, c0 = 0, c1 = -1;
+    for (const [p0, p1] of iv) { if (p0 > c1) { if (c1 > c0) tot += c1 - c0; c0 = p0; c1 = p1; } else c1 = Math.max(c1, p1); }
+    if (c1 > c0) tot += c1 - c0;
+    return tot / L;
+  };
+  return Math.min(share(side[0]), share(side[1]));
 }
 
 /**
