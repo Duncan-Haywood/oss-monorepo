@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKnKiqedQmKRHRg3GX9",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T09:18:28Z",
+  "ended": "2026-11-29T09:27:14Z",
+  "wall_minutes": 9.16,
+  "tokens_in": 8935222,
+  "tokens_out": 27979,
+  "cost_usd": 3.5818,
+  "tool_calls": 76,
+  "task": "Bet #6 front door SEO: consolidate 32 thin build-schedule posts into one customer guide and fold them in",
+  "projects": [
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20361",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": true,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "curl and WebFetch to every statute host (cga.ct.gov, gencourt NH, code.wvlegislature.gov, ilga.gov, docs.legis.wisconsin.gov) and even example.com were refused by this session's network policy, so payapps item #25 (more state bond claims) could not be sourced",
+      "fix": "switched to offline work on a bet's public side"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets named payapps #25 and jobshop-quote #17 as 'free and not gated', but #25's remaining states need hosts this session cannot reach, and every open part of #17 says 'if shops ask'. The free/gated reading misses the gates written inside the text of a long item."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Finish first' listed #20159 and #20161 as quiet bet PRs, but other sessions had already re-landed both (#20358, #20356). Only slug_dupe.py showed that. The list could drop PRs whose slug has a newer open PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The top bets' free roadmap items needed unreachable statute hosts or waited on demand, so I took bet #6's public side instead: consolidating its posts for SEO (CLAUDE.md, 2026-11-24 consolidation direction).",
+      "did": "Wrote one consolidated customer guide and folded 32 thin posts into it",
+      "result": "Merged. The writing build makes 32 redirect stubs and one guide."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-new-home-construction-schedule-critical-path-crews-weather-and-cash.md"
+  ],
+  "goal": null,
+  "notes": "Every guide figure was re-run on 2026-11-29 against schedule.mjs, risk.mjs and procurement.mjs on sampleSchedule(), plus the --example house for per/rate (211.5 wallFeet). Local checks: check_post_frontmatter.py on 33 posts ok; node --test platform/pages/writing*.test.mjs 79/79 pass; writing.mjs --out built 7190 pages with redirect stubs; risk_review.py nothing blocked. No agent doc: docs/reports/2026-11-27-folding-thin-posts.md already describes the method. Still unfolded wall-framing-takeoff posts (about 270) include clusters for heat loss and insulation, flooring, trim, door/window schedule, IFC/DXF import and fuzz notes.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3b2b7750-0e9c-53e0-b319-8ea0464879f2",
+    "transcripts": 1,
+    "first": "2026-11-29T09:18:28Z",
+    "last": "2026-11-29T09:27:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 73,
+        "input": 144,
+        "output": 27979,
+        "thinking": 5698,
+        "cache_read": 8776795,
+        "cache_write_5m": 0,
+        "cache_write_1h": 158283,
+        "api_equivalent_usd": 3.5818,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 73,
+      "input": 144,
+      "output": 27979,
+      "thinking": 5698,
+      "cache_read": 8776795,
+      "cache_write_5m": 0,
+      "cache_write_1h": 158283,
+      "api_equivalent_usd": 3.5818,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 76,
+    "tools": {
+      "Bash": 68,
+      "ToolSearch": 2,
+      "mcp__github__pull_request_read": 2,
+      "WebFetch": 1,
+      "Read": 1,
+      "Write": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.16,
+      "active_minutes": 9.16,
+      "model_minutes": 5.89,
+      "tool_minutes": 3.27,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "an estimator-writer reading 32 posts, re-running the engine examples and writing a 2,400-word guide",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 139.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
