@@ -24,10 +24,11 @@ export function centsToDecimal(cents: number): string {
 
 /**
  * Parses a dollar amount typed by a person ("$1,234.5", "-20", "(1,000.00)") to cents.
- * Returns null when the text is not a valid amount or has more than two decimals.
+ * Returns null when the text is not a valid amount, has more than two decimals, or has a comma
+ * that is not a thousands separator.
  */
 export function parseDollarsToCents(input: string): number | null {
-  let s = input.trim().replace(/[$,\s]/g, "");
+  let s = input.trim().replace(/[$\s]/g, "");
   let negative = false;
   if (/^\(.*\)$/.test(s)) {
     negative = true;
@@ -36,6 +37,12 @@ export function parseDollarsToCents(input: string): number | null {
   if (s.startsWith("-")) {
     negative = !negative;
     s = s.slice(1);
+  }
+  // Commas only as thousands separators: "1234,56" (a comma-decimal cell) or "1,00" (a typo for
+  // "1.00") used to lose the comma and read as 100 times the amount.
+  if (s.includes(",")) {
+    if (!/^\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(s)) return null;
+    s = s.replace(/,/g, "");
   }
   const m = /^(\d*)(?:\.(\d{0,2}))?$/.exec(s);
   if (!m || (m[1] === "" && (m[2] ?? "") === "")) return null;

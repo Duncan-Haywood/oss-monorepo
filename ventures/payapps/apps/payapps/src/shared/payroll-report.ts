@@ -21,6 +21,7 @@
 // `skipExistingReferences`), so importing the same report again adds nothing.
 
 import { parseCostDate } from "./job-cost";
+import { parseDollarsToCents } from "./money";
 
 export const PAYROLL_FIELDS = [
   "date",
@@ -232,22 +233,9 @@ export function parsePayrollDate(s: string): string | null {
 
 /** "$1,234.50", "1234.5", "(12.00)", "-12" to cents; "" and "-" to 0; null when it does not read. */
 export function parsePayrollMoney(s: string): number | null {
-  let t = s.trim().replace(/[$,\s]/g, "");
+  const t = s.trim();
   if (t === "" || t === "-" || t === "—") return 0;
-  let neg = false;
-  if (/^\(.*\)$/.test(t)) {
-    neg = true;
-    t = t.slice(1, -1);
-  }
-  if (t.startsWith("-")) {
-    neg = !neg;
-    t = t.slice(1);
-  }
-  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(t);
-  if (!m) return null;
-  const cents = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
-  if (!Number.isSafeInteger(cents)) return null;
-  return neg && cents !== 0 ? -cents : cents;
+  return parseDollarsToCents(t);
 }
 
 /** Hours to hundredths ("40", "7.5", "38.25"); "" to 0; null when it does not read. */
