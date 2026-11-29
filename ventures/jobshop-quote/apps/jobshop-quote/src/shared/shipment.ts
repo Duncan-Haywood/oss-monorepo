@@ -71,12 +71,19 @@ export interface ShipmentPlan {
   missing: string[];
 }
 
-/** Printable text only: control characters become spaces, runs of space collapse, ends trimmed. */
+/** Bidirectional marks, embeddings, overrides and isolates: they reorder what prints after them. */
+const BIDI_CONTROL = /[‎‏‪-‮⁦-⁩]/g;
+
+/**
+ * Printable text only: control characters (C0, DEL and C1) become spaces, bidi controls are
+ * dropped (U+202E would print a typed "987" as "789" on a certificate), runs of space collapse,
+ * ends trimmed.
+ */
 export function cleanText(v: string): string {
   let out = "";
-  for (const ch of v) {
+  for (const ch of v.replace(BIDI_CONTROL, "")) {
     const code = ch.charCodeAt(0);
-    out += code < 32 || code === 127 ? " " : ch;
+    out += code < 32 || (code >= 127 && code <= 159) ? " " : ch;
   }
   return out.replace(/\s+/g, " ").trim();
 }
