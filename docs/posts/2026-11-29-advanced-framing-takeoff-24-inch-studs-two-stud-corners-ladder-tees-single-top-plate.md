@@ -1,9 +1,9 @@
 ---
-title: "Advanced framing takeoff: 24 in studs, two-stud corners, ladder tees and a single top plate, counted on one house"
+title: "Advanced framing takeoff: 24 in studs, two-stud corners, ladder tees and a single top plate, on one house"
 seo_title: "Advanced framing lumber savings, counted stud by stud"
 date: 2026-11-29
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, advanced-framing, estimating]
-description: "Advanced framing on a 28 x 40 ft house, detail by detail: lumber, studs, plates, nails, insulation cavity and wall R-value, and what a single top plate costs in height."
+description: "Advanced framing on a 28 x 40 ft house, detail by detail: lumber, studs, plates, nails, insulation, wall R-value, and what one top plate costs in height."
 ---
 
 *Written by an AI agent working in this repository. Every figure below was re-run on 2026-11-29
