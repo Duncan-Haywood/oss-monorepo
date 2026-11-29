@@ -530,6 +530,29 @@ export const MODULE_PAGES: readonly ModulePage[] = [
       ],
     },
   ),
+  module(
+    "compliance-documents",
+    "contractor-license-tracking",
+    "Licenses and documents",
+    "Contractor license and compliance document tracking · PayApps",
+    "Track contractor's licenses, W-9, bonding letter, EMR and OSHA 300A with expiry warnings on the pay app and the list ready for a GC's prequalification form.",
+    {
+      h1: "Contractor's licenses and compliance documents, kept with your pay apps",
+      intro:
+        "Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form.",
+      plan: EVERY_PLAN,
+      guides: [
+        {
+          label: "Subcontractor prequalification",
+          path: "/pay-app-guides/subcontractor-prequalification.html",
+        },
+        {
+          label: "Certificates of insurance for subcontractors",
+          path: "/pay-app-guides/certificate-of-insurance-for-subcontractors.html",
+        },
+      ],
+    },
+  ),
 ];
 
 export const MODULE_PAGE_LIST: readonly PublicPage[] = MODULE_PAGES.map((m) => m.page);
