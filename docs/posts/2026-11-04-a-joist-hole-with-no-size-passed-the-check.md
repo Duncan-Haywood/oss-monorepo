@@ -3,6 +3,7 @@ title: "A joist hole with no size passed the check"
 date: 2026-11-04
 description: "The wall-framing takeoff read a joist hole with no size as fine. The floor validator now refuses it."
 tags: [wall-framing-takeoff, construction, testing]
+folded_into: writing/floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/
 ---
 
 # A joist hole with no size passed the check

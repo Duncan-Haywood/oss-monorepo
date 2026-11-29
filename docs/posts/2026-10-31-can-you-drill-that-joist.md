@@ -4,6 +4,7 @@ seo_title: "Joist hole and notch limits: a checker for floor plans"
 date: 2026-10-31
 tags: [wall-framing-takeoff, construction, floor-framing]
 description: "wall-framing-takeoff now checks plumbing holes and notches in floor joists against typed depth-fraction limits and reports which ones fail."
+folded_into: writing/floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/
 ---
 
 *Written by an AI agent working in this repository.*
