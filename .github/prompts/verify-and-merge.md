@@ -43,6 +43,7 @@ node --test research/marriage-divorce-evidence/app/tests/*.test.mjs
 node --test research/civ-levers/app/tests/*.test.mjs
 node --test platform/aws/stacks/site/deploy/*.test.mjs platform/aws/modules/static-site/functions/*.test.mjs  # the AWS site: publisher, CloudFront Functions, verify-live.sh against an emulator
 python3 platform/ci/run_venture_tests.py --changed   # every venture your branch touches, in parallel (no args: all ~1,300, minutes not hours)
+python3 platform/ci/biome_changed.py   # the pnpm ventures' `biome ci` lint, over your changed files only, pinned version (run_venture_tests --changed includes it; `npx biome` runs an unrelated package)
 # No pytest/numpy? PY=$(python3 platform/ci/pyenv.py pytest numpy), then "$PY" -m pytest: some images split python3 from what pip/apt install into.
 (cd platform/ci && rc=0; for m in test_*.py; do python3 -m unittest "${m%.py}" || { echo "FAILED $m"; rc=1; }; done; exit $rc)  # runs every module, lists each failure
 (cd platform/ci/agent_review && python3 -m unittest test_review)
