@@ -5,7 +5,19 @@ import { STATE_RULES, lienDeadlines, formatDate } from "./calc.mjs";
 import { build, codes, slugOf, HUB, EXAMPLE, lienRuleText, fieldsOf } from "./states.mjs";
 
 const read = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
-const text = (html) => html.replace(/<style>[\s\S]*?<\/style>/, "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/\s+/g, " ");
+// Visible text of a generated page: drop <style>/<script> blocks (closing tags may carry
+// whitespace or attributes, `</script >`), strip tags until none remain, then decode
+// entities with `&amp;` last so `&amp;#39;` stays literal text rather than becoming `'`.
+const strip = (html, re) => {
+  let prev;
+  do { prev = html; html = html.replace(re, " "); } while (html !== prev);
+  return html;
+};
+const text = (html) =>
+  strip(strip(html, /<(style|script)\b[\s\S]*?<\/\1\b[^>]*>/gi), /<[^>]*>/g)
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
 
 test("every generated page, the hub and the sitemap are current (node states.mjs)", () => {
   for (const [name, body] of Object.entries(build())) {
@@ -91,4 +103,10 @@ test("the FAQPage JSON-LD matches each page's visible answers", () => {
       assert.ok(visible.includes(qa.acceptedAnswer.text), `${c}: answer to ${qa.name}`);
     }
   }
+});
+
+test("text() drops script blocks with loose closing tags and decodes &amp; once", () => {
+  assert.equal(text('a<script>x</script >b<style>y</style\n>c').replace(/\s/g, ""), "abc");
+  assert.equal(text("<<b>i>x").includes("<"), false);
+  assert.equal(text("Tom&amp;#39;s &amp; Jo&#39;s"), "Tom&#39;s & Jo's");
 });
