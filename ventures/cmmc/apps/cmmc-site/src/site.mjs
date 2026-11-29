@@ -87,6 +87,23 @@ export const SOURCES = [
     checked: STATUS_CHECKED,
   },
   {
+    id: "cfr-170-3",
+    title: "32 CFR 170.3, Applicability (the four implementation phases in (e))",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-A/section-170.3",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Read from the eCFR versioner API at the 2026-11-01 point in time, 29 Nov 2026; one version listed, dated 16 Dec 2024.",
+  },
+  {
+    id: "fr-2025-17359",
+    title:
+      "DFARS: Assessing Contractor Implementation of Cybersecurity Requirements (DFARS Case 2019-D041), final rule, 90 FR 43560",
+    url: "https://www.federalregister.gov/documents/2025/09/10/2025-17359/defense-federal-acquisition-regulation-supplement-assessing-contractor-implementation-of",
+    publisher: "Federal Register",
+    checked: "2026-11-29",
+    note: "Published 10 Sep 2025, effective 10 Nov 2025 (Federal Register API, read 29 Nov 2026); no later CMMC rule was listed there.",
+  },
+  {
     id: "cfr-170-21",
     title: "32 CFR 170.21, Plan of Action and Milestones requirements",
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.21",
