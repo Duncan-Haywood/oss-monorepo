@@ -106,6 +106,7 @@ export const GROUPS = [
     ["delaware-payment-bond-claims.html", "Delaware"],
     ["district-of-columbia-payment-bond-claims.html", "District of Columbia"],
     ["florida-payment-bond-claims.html", "Florida"],
+    ["hawaii-payment-bond-claims.html", "Hawaii"],
     ["idaho-payment-bond-claims.html", "Idaho"],
     ["iowa-payment-bond-claims.html", "Iowa"],
     ["kansas-payment-bond-claims.html", "Kansas"],

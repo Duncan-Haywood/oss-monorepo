@@ -22,7 +22,7 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the thirty-seven states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the thirty-eight states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
@@ -32,6 +32,7 @@ describe("state bond claims", () => {
       "DC",
       "DE",
       "FL",
+      "HI",
       "IA",
       "ID",
       "KS",
@@ -66,7 +67,7 @@ describe("state bond claims", () => {
     for (const s of STATE_BOND_STATES) {
       const rule = STATE_BOND_RULES[s];
       expect(rule?.url).toMatch(/^https:\/\//);
-      expect(["2026-11-27", "2026-11-28"]).toContain(rule?.checkedOn);
+      expect(["2026-11-27", "2026-11-28", "2026-11-29"]).toContain(rule?.checkedOn);
     }
   });
 
@@ -487,6 +488,22 @@ describe("state bond claims", () => {
     expect(notes).toMatch(/no notice to the contractor/);
     expect(notes).toMatch(/30 days after that notice ends/);
     expect(notes).toMatch(/\$100,000/);
+  });
+
+  it("Hawaii: everyone notifies the contractor and surety within 90 days; one year to sue, from your own last day", () => {
+    const hi = checked("HI", "first");
+    // 10 July + 90 days = Thursday 8 October 2026. One year on, 10 July 2027, is a Saturday, so
+    // Friday 9 July 2027 (the statute counts from the contract's last day, never earlier than yours).
+    expect(hi.steps.map((s) => s.citation)).toEqual(["HRS § 103D-324(d)", "HRS § 103D-324(e)"]);
+    expect(dueOf(hi, "HRS § 103D-324(d)")).toBe("2026-10-08");
+    expect(dueOf(hi, "HRS § 103D-324(e)")).toBe("2027-07-09");
+    expect(hi.steps.every((s) => s.who === "all")).toBe(true);
+    expect(hi.steps[0]?.act).toMatch(/contractor and the surety/);
+    const notes = STATE_BOND_RULES.HI?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/first-tier subs included/);
+    expect(notes).toMatch(/\$25,000/);
+    expect(notes).toMatch(/State is paid first/);
+    expect(STATE_BOND_RULES.HI?.url).toMatch(/^https:\/\/data\.capitol\.hawaii\.gov\//);
   });
 
   it("Rhode Island: 90-day notice for a sub's sub, two years to sue", () => {
