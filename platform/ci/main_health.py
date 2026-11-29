@@ -10,6 +10,9 @@ check_js_syntax.py stopped starting one node per file (2026-11-12; ~76 s before)
 `run_in_background`; prints one line per check as it finishes and a final DONE line
 (so `wait_for.py out.log` works on it); exit 1 if any check fails.
 
+`main_health.py test_x.py [...]` runs only the named test files, as CI does, with their
+output (`run_tests`): the one command that works for every platform/ci test file.
+
 A check that times out in the parallel pass is re-run once alone before it
 counts as red, and its line says TIME, not FAIL: run beside a full venture-suite
 run (load ~34 on 4 cores), check_js_syntax.py hit the 300 s cap and read like a
@@ -147,12 +150,44 @@ def rerun_timeouts(jobs, results, runner=run):
     return out
 
 
+def run_tests(names) -> int:
+    """Run the named test files one at a time, as CI's sweep does, and print each output.
+
+    `python3 -m unittest platform/ci/test_x.py` from the root fails ("module 'platform'
+    has no attribute 'ci'": the stdlib's `platform` wins), `unittest discover -p test_x.py`
+    finds 0 tests in the 17 files of plain pytest functions, and running such a file
+    directly prints nothing; runs kept reaching for one of the three (17+ run records,
+    2026-11-26..29 friction). This picks unittest or pytest per file and runs it from
+    its own directory (unwired_checks.run_suite), so one command works for any file.
+    """
+    import unwired_checks
+    bad = 0
+    for name in names:
+        path = Path(name)
+        if not path.is_file() and (HERE / path.name).is_file() and len(path.parts) == 1:
+            path = HERE / path.name
+        if not path.is_file():
+            print(f"FAIL {name}: no such test file")
+            bad += 1
+            continue
+        _, rc, out = unwired_checks.run_suite(path.resolve())
+        print(out)
+        print(f"{'SKIP' if is_skip(rc, out) else status(rc)} {name} (exit {rc})", flush=True)
+        bad += rc != 0
+    return 1 if bad else 0
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--checks-only", action="store_true",
                     help="skip the platform/ci/test_*.py unit-test files")
+    ap.add_argument("tests", nargs="*", metavar="TEST_FILE",
+                    help="run only these test files, the way CI does, and print their output "
+                         "(e.g. test_roadmap_claim.py or platform/ci/test_x.py; any directory)")
     opts = ap.parse_args(argv)
+    if opts.tests:
+        return run_tests(opts.tests)
     site = (ROOT / "_site").is_dir()
     checks = [p for p in sorted(HERE.glob("check_*.py"))
               if p.name not in NEEDS_SITE or (site and p.name == "check_built_site.py")]
