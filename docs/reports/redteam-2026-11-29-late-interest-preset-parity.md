@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-11-29
+---
 # Red team 2026-11-29: PayApps late-interest presets had no tie to their source
 
 Target: `ventures/payapps/apps/payapps/src/shared/late-interest.ts` (bet #1, the interest a
