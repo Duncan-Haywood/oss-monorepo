@@ -28,7 +28,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 16,
   "outcome": "success",
@@ -42,6 +42,10 @@
     {
       "file": "ventures/payapps/apps/payapps/src/shared/legal.ts",
       "issue": "A privacy bullet needs three steps that live in three places (POLICY_VERSION bump, node docs/legal/sync-documents.mjs, payapps-site pnpm sync:legal); only found by grepping. A one-line pointer in docs/legal/privacy.md would save the hunt."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps-site/scripts/sync-legal.ts",
+      "issue": "pnpm sync:legal writes src/site/legal-docs.ts in a shape biome ci rejects (CI's payapps-site job went red once); run biome format --write on it after syncing, or have the script format its output."
     }
   ],
   "deviations": [
