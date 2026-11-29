@@ -27,11 +27,16 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 7,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "changed-ventures typecheck failed: planpdf-real-bench.mjs used !u.ok, which did not narrow the JSDoc union (TS2339)",
+      "fix": "\"error\" in u / f; node platform/pages/typecheck.mjs residential-takeoff -> 0 diagnostics"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -62,7 +67,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (agent doc: audit, method, next)"
   ],
   "goal": "Move bet #6 (residential takeoff) toward a credible paid Job report by evidencing and improving plan-PDF wall finding.",
-  "notes": "Security queue: nothing workable (exit 3). Ideas inbox empty. Verification: python3 platform/ci/run_venture_tests.py residential-takeoff -> ok (1408 tests, 2 skipped, 0 failed); planpdf-facecover/planpdf/planpdf-filled/pdf-takeoff-walls 25/25. Bench: page 43 175->161 walls, page 47 166->158. risk_review: one check (new outbound host in a dev bench script), answered in PR body.",
+  "notes": "Security queue: nothing workable (exit 3). Ideas inbox empty. Verification: python3 platform/ci/run_venture_tests.py residential-takeoff -> ok (1408 tests, 2 skipped, 0 failed); planpdf-facecover/planpdf/planpdf-filled/pdf-takeoff-walls 25/25. Bench: page 43 175->161 walls, page 47 166->158. risk_review: one check (new outbound host in a dev bench script), answered in PR body. Local checks missed the @ts-check typecheck: run node platform/pages/typecheck.mjs <slug> before pushing.",
   "corrections": [],
   "redteam": null,
   "usage": {

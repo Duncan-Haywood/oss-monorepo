@@ -37,9 +37,9 @@ export async function measure(bytes) {
     const r = await readPlanPdf(bytes, inflate, { pages: [s.page] });
     const page = r.pages.find(Boolean);
     const u = planUnderlay(page);
-    if (!u.ok) { out.push({ ...s, error: u.error }); continue; }
+    if ("error" in u) { out.push({ ...s, error: u.error }); continue; }
     const f = findWalls(page, u.trace, s.box);
-    if (!f.ok) { out.push({ ...s, error: f.error }); continue; }
+    if ("error" in f) { out.push({ ...s, error: f.error }); continue; }
     const feet = f.walls.reduce((t, w) => t + Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), 0) / 12;
     out.push({ ...s, scale: u.scale, walls: f.walls.length, thin: f.thin, lines: f.lines, filled: f.filled, feet: Math.round(feet) });
   }
