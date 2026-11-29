@@ -43,6 +43,7 @@ export const GROUPS = [
     ["levelset-alternatives.html", "Levelset alternative: service or software"],
     ["knowify-alternatives.html", "Knowify alternative: billing-only for subs"],
     ["siteline-alternatives.html", "Siteline alternative: count your pay app volume"],
+    ["procore-alternatives.html", "Procore alternative for subs: Procore Pay fees"],
   ]],
   ["Getting paid and lien waivers", [
     ["prompt-payment-laws.html", "Prompt payment laws by state"],
