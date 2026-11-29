@@ -39,3 +39,10 @@ once main has added sibling pages. Resolving hunk by hunk is slow and error-pron
 
 `git merge-tree` on the shallow clone hung for over 2 minutes. The GitHub merge API's 405
 "merge conflicts" answers the same question instantly.
+
+## Update, later on 2026-11-29
+
+All four rows in "Still open and conflicted" have since landed: #20107 as #20348, #20101 as #20349,
+#20192 as #20311 and #20161 as #20356. Nothing in this note is open work now. For the current list, run
+`python3 platform/ci/stalled_prs.py`; it now also has an `obsolete` bucket for PRs whose edits target
+files main has deleted (P113).
