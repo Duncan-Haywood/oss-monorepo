@@ -285,7 +285,7 @@ export async function companyPunchInputs(
   ctx: AppContext,
   orgId: string,
   opts: { excludeSample?: boolean } = {},
-): Promise<CompanyPunchInput[]> {
+): Promise<(CompanyPunchInput & { id: string })[]> {
   const conds = [
     eq(punchItems.orgId, orgId),
     eq(projects.orgId, orgId),
@@ -297,6 +297,7 @@ export async function companyPunchInputs(
   if (opts.excludeSample) conds.push(eq(projects.isSample, false));
   return ctx.db
     .select({
+      id: punchItems.id,
       projectId: punchItems.projectId,
       projectName: projects.name,
       projectNumber: projects.number,

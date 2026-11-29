@@ -12,10 +12,12 @@ import { fileStoreKind } from "./ports/file-store";
 import adminRoutes from "./routes/admin";
 import authRoutes from "./routes/auth";
 import billingRoutes from "./routes/billing";
+import calendarRoutes from "./routes/calendar";
 import integrationRoutes from "./routes/integrations";
 import legalRoutes from "./routes/legal";
 import meRoutes from "./routes/me";
 import orgBillingRoutes from "./routes/org/billing";
+import orgCalendarRoutes from "./routes/org/calendar";
 import closeoutRoutes from "./routes/org/closeout";
 import companyDocumentRoutes from "./routes/org/company-documents";
 import companyLowerTierRoutes from "./routes/org/company-lower-tier-waivers";
@@ -83,6 +85,8 @@ export function createApp() {
   app.route("/api/unsubscribe", unsubscribeRoutes);
   // Public: a T&M ticket's emailed signature link (routes/tm-sign.ts); the token is the credential.
   app.route("/api/tm-sign", tmSignRoutes);
+  // Public: a member's deadline calendar feed (routes/calendar.ts); the link's token is the credential.
+  app.route("/api/calendar", calendarRoutes);
   app.use("/api/*", sessionMiddleware);
   app.route("/api/me", meRoutes);
   // Platform admin (owner) API: PLATFORM_ADMIN_EMAILS session or the console's service token.
@@ -100,6 +104,7 @@ export function createApp() {
   org.route("/export", exportRoutes);
   org.route("/getting-started", gettingStartedRoutes);
   org.route("/digest", digestRoutes);
+  org.route("/calendar", orgCalendarRoutes);
   org.route("/insurance", insuranceRoutes);
   org.route("/documents", companyDocumentRoutes);
   org.route("/estimates", estimateRoutes);

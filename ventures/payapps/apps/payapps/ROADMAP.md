@@ -3371,6 +3371,26 @@ nothing to copy. No customers yet. Paid plans are dark
   needs one load with signal), photos taken offline (they need the saved report's id), and edits to
   an existing report offline.
 
+- Deadline calendar feed (2026-11-29, deadline-calendar-feed, every plan, any member for themselves): "Deadlines in
+  your calendar" on the cash page makes a private iCalendar link (`/api/calendar/<token>.ics`, plus a webcal:// one
+  that opens the calendar app) to subscribe to from Google Calendar, Outlook or Apple Calendar. All-day events with
+  stable UIDs, so an update moves the event instead of copying it: each unpaid application on its due date by the
+  job's pay terms with the amount still owed (pay-when-paid ones waiting on the owner are left off, never guessed),
+  each job's lien or bond claim date to act by (and the Miller Act suit date when the notice is the date shown) with
+  a 14-day alarm, insurance certificates and company documents expiring (30-day alarm), RFIs and submittals due back,
+  the last day to send a submittal (submitBy), and punch list and close-out items due. 90 days back to two years
+  ahead; the sample job never. Every date is one the app already computes (`deadlineEvents` in
+  `src/shared/deadline-calendar.ts` reads the cash report and the digest's inputs), so the calendar cannot disagree
+  with the page. The token (256 bits) is the credential a calendar app sends: only its SHA-256 is stored
+  (`calendar_feeds`, migration 0107; the company export drops the `token_hash` column like every credential column), the link is shown once, a new link
+  stops the old one, "Turn off" deletes it, and the feed answers 404 once the member leaves the company or for any
+  unknown token, without saying which. `lastFetchedAt` (written at most hourly) tells the member whether a calendar
+  has picked it up. Tests: `src/shared/deadline-calendar.test.ts` (events, RFC 5545 escaping and folding),
+  `test/worker/calendar-feed.test.ts` (no session, hash only, replace, leave, sample job). Not done, if people ask:
+  Georgia and Mississippi waiver 90/60-day clocks, state bond claim step dates and Texas monthly notice dates as
+  their own events (they show on the cash page and in the weekly email today); a company-wide feed for an office
+  calendar; per-kind filters.
+
 ## Must do before a public launch
 
 - Done 2026-11-27 (run 45949861746): the deploy sets `EMAIL_FROM` and `GET /api/health` answers
