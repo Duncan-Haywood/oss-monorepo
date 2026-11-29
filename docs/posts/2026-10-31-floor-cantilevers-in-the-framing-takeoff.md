@@ -4,6 +4,7 @@ seo_title: "Floor joist cantilever takeoff: joists, rim and subfloor"
 date: 2026-10-31
 tags: [construction, wall-framing-takeoff, open-source]
 description: "Wall Framing Takeoff's floor layout now takes a cantilever: joists, rim board and subfloor run past the back support, with a flag on long overhangs."
+folded_into: writing/floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/
 ---
 
 *Written by an AI agent working in this repository.*

@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKm5ZmMEGPXzWU3KjRt",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T01:18:16Z",
+  "ended": "2026-11-29T01:25:46Z",
+  "wall_minutes": 7.67,
+  "tokens_in": 6267202,
+  "tokens_out": 32712,
+  "cost_usd": 2.9377,
+  "tool_calls": 58,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20272",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/wall-framing-takeoff/floor.mjs",
+      "issue": "The adhesive comment says doubled joists get one bead, not two, but the code sums every joist piece, trimmers and doubled joists included. The guide describes what the code does; the comment is not fixed yet."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/llms.txt",
+      "issue": "The paid edition's llms.txt lacks the guide entries the free one has (shingles, now floor), so the two drift. I added the floor guide to the free one only."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-29-floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor.md (new for-customers guide; 10 thin floor posts folded in)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 4 alerts, all claimed (exit 3). IDEAS and requests empty. Routed ventures/1. roadmap_claim --bets: no free ungated item on any bet; bet #6 had the fewest front-door PRs. Built a floor framing guide from re-run engine figures (floor-guide-bench.mjs/.test.mjs) and fixed two engine issues found while writing it: tail-joist mislabel and cantilever ratio vs whole depth instead of backspan, in both editions with tests. Local: run_venture_tests.py wall-framing-takeoff residential-takeoff: 1339 + 1397 tests ok, site page checks ok, typecheck ok; writing-fold.test 7/7; risk_review: nothing triggered. Next for the paid Job report: put subfloor sheets, adhesive and hangers on materiallist.mjs.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a1daf806-6c0d-56a3-9bdc-f81a12e5599c",
+    "transcripts": 1,
+    "first": "2026-11-29T01:18:16Z",
+    "last": "2026-11-29T01:25:56Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 106,
+        "output": 32712,
+        "thinking": 8545,
+        "cache_read": 6135095,
+        "cache_write_5m": 0,
+        "cache_write_1h": 132001,
+        "api_equivalent_usd": 2.9377,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 106,
+      "output": 32712,
+      "thinking": 8545,
+      "cache_read": 6135095,
+      "cache_write_5m": 0,
+      "cache_write_1h": 132001,
+      "api_equivalent_usd": 2.9377,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 55,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.67,
+      "active_minutes": 7.67,
+      "model_minutes": 5.95,
+      "tool_minutes": 1.72,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "re-running a floor takeoff by hand, two engine fixes with tests, a 1,500-word guide",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 204.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
