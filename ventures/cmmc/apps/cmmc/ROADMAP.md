@@ -13,6 +13,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Incident response plan template (2026-11-29, incident-response-plan-template, marketing site):
+  `/cmmc-incident-response-plan-template` and a free `cmmc-incident-response-plan-template.xlsx` for 3.6.1-3.6.3:
+  the Incident response tab's own fields (lead, DIBNet reporter, certificate holder and expiry, officials and
+  authorities told, a procedure per activity, test interval, approval), a Contacts and a Tests sheet, a Summary of
+  the gaps that stop approval (the same list as `approvalProblems()`) and the next test date. Phases and test kinds
+  checked against `src/shared/incident-response.ts`; nine DFARS 7012 quotes against the saved clause. Linked from
+  the IR requirement pages, home and the SSP template post. No import: typed in, or kept as evidence on 3.6.1.
 - Visitor log template (2026-11-29, visitor-log-template, marketing site): `/cmmc-visitor-log-template` and
   a free `cmmc-visitor-log-template.xlsx` for PE.L1-b.1.ix (NIST SP 800-171 3.10.3-3.10.5): a Visitor log
   sheet (escort, sign-out, visitor badge) and an Access devices sheet (keys, badges, codes by label, holder,
