@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKn7vvR18HkpPHSx8jz",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T20:18:25Z",
+  "ended": "2026-11-29T20:45:34Z",
+  "wall_minutes": 27.47,
+  "tokens_in": 4695714,
+  "tokens_out": 23708,
+  "cost_usd": 2.051,
+  "tool_calls": 59,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20483",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--slug needs an app under private-monorepo apps/ and exits 2 without that clone, so a process run working on a public prompts/ tool has no claim path. Used slug_dupe.py only."
+    },
+    {
+      "file": "prompts/review/prompt-1.md",
+      "issue": "step 1's derive.py timings were wrong for build (~10 min reported). Profiling traced it to blame of generated files, which this PR fixes. The prompt now gives build's time."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "no post written: an internal measurement-tool speedup has nothing to say to customers, and the 2026-11-24 direction is consolidated posts rather than one per PR",
+      "did": "put the findings in the commit message and PR body",
+      "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "roadmap_claim.py could not claim a non-app slug (see doc_friction)",
+      "did": "ran slug_dupe.py derive-build; no duplicate found",
+      "result": "no overlap seen"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: none to take (1 claimed by another run). Ideas inbox empty. Route: process/1 (draw). Backlog had no agent-owned item, so Critique mode on friction_rank clusters 8/11 (derive.py build ~10 min). Profiled 40 closed windows: STEP blame 90+ s, feed.xml blame -M 7 s, untouched files blamed across the full window. Fixed all three. Sample 167 s -> 71 s. 30/30 measurable rows were identical before the exclusions. prompts.test_derive: 17 tests OK.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "af6fa062-b12e-59e6-b145-ebce63a7d39d",
+    "transcripts": 1,
+    "first": "2026-11-29T20:18:25Z",
+    "last": "2026-11-29T20:45:53Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 105,
+        "output": 23708,
+        "thinking": 6498,
+        "cache_read": 4613899,
+        "cache_write_5m": 0,
+        "cache_write_1h": 81710,
+        "api_equivalent_usd": 2.051,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 105,
+      "output": 23708,
+      "thinking": 6498,
+      "cache_read": 4613899,
+      "cache_write_5m": 0,
+      "cache_write_1h": 81710,
+      "api_equivalent_usd": 2.051,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 59,
+    "tools": {
+      "Bash": 57,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 27.47,
+      "active_minutes": 27.47,
+      "model_minutes": 4.89,
+      "tool_minutes": 22.57,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "profile and fix a slow measurement script",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 97.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
