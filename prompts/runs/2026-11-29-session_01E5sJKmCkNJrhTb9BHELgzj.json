@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "payapps-site CI failed biome format (escaped double quotes in a string); fixed with biome check --write, then biome ci, unit 57/57, worker 11/11, build passed locally"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {

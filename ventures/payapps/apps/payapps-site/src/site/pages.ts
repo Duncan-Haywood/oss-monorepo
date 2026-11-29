@@ -412,7 +412,7 @@ export const FEATURES: readonly Feature[] = [
       "An expiry date is optional (a W-9 has none and is never warned about); with one, a note on the projects page 30 days before it lapses and a warning on any draft pay app dated on or after it, or within 30 days before it",
       "Each document keeps up to 10 files (the license card or board printout, the bonding letter PDF, the EMR letter), and a draft pay app offers them as backup, an expired or expiring one marked",
       "A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to",
-      "\"For a prequalification form\" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED",
+      '"For a prequalification form" lists every active document as text to paste into a GC\'s subcontractor prequalification form, licenses first, an expired one marked EXPIRED',
       "It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney",
     ],
   },
