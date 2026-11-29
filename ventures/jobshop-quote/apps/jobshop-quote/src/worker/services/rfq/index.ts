@@ -15,7 +15,9 @@ import {
   type FaiEntry,
   type FaiSaveInput,
   type FaiSheetDto,
+  MAX_PARTS,
   summarise,
+  summariseParts,
 } from "@shared/fai-results";
 import type { CadUnit } from "@shared/geometry";
 import { countPdfPages, filePages, rfqUnitsForPages } from "@shared/pdf-pages";
@@ -947,8 +949,9 @@ export async function characteristicsCsv(
     const csv = form3Csv(draft, header, undefined, undefined, zones);
     return { csv, fileName: `${base}-form3-draft.csv`, count: draft.characteristics.length };
   }
-  const rows = buildRows(draft.characteristics, saved.added, saved.entries);
-  const csv = form3Csv(draft, header, rows, summarise(rows), zones);
+  const parts = saved.parts ?? [];
+  const rows = buildRows(draft.characteristics, saved.added, saved.entries, parts);
+  const csv = form3Csv(draft, header, rows, summarise(rows), zones, parts);
   return { csv, fileName: `${base}-form3.csv`, count: rows.length };
 }
 
@@ -961,7 +964,8 @@ export async function getFaiSheet(
 ): Promise<FaiSheetDto> {
   const { file, part, draft, saved, scanned } = await loadDrawing(ctx, orgId, rfqId, fileId);
   const added = saved?.added ?? [];
-  const rows = buildRows(draft.characteristics, added, saved?.entries ?? {});
+  const parts = saved?.parts ?? [];
+  const rows = buildRows(draft.characteristics, added, saved?.entries ?? {}, parts);
   const places = await drawingZones(ctx, orgId, file, draft, balloonOptions(draft, saved));
   return {
     fileName: file.fileName,
@@ -977,7 +981,9 @@ export async function getFaiSheet(
     truncated: draft.truncated,
     rows,
     added,
+    parts,
     summary: summarise(rows),
+    partSummaries: summariseParts(rows, parts),
     updatedAt: saved ? saved.updatedAt.toISOString() : null,
   };
 }
@@ -999,6 +1005,9 @@ export async function saveFaiSheet(
     ...draft.characteristics.map((c) => c.no),
     ...addedNumbers(draft.characteristics, input.added.length),
   ]);
+  // One serial number means a single part; it is kept as the part's label for Form 1.
+  const parts = (input.parts ?? []).map((p) => p.trim()).slice(0, MAX_PARTS);
+  if (parts.length === 1 && !parts[0]) parts.length = 0;
   const entries: Record<string, FaiEntry> = {};
   for (const [no, e] of Object.entries(input.entries)) {
     if (!known.has(no)) continue;
@@ -1007,6 +1016,10 @@ export async function saveFaiSheet(
       const v = e[k]?.trim();
       if (v) kept[k] = v;
     }
+    // Results of parts 2 on: only as many as the sheet has parts, trailing blanks dropped.
+    const more = (e.more ?? []).slice(0, Math.max(0, parts.length - 1)).map((m) => m.trim());
+    while (more.length && !more[more.length - 1]) more.pop();
+    if (more.length && parts.length > 1) kept.more = more;
     if (e.notApplicable) kept.notApplicable = true;
     if (e.at) {
       const r = (v: number) => Math.round(v * 100) / 100;
@@ -1023,12 +1036,13 @@ export async function saveFaiSheet(
       rfqId,
       entries,
       added: input.added,
+      parts,
       updatedBy: userId,
       updatedAt: now,
     })
     .onConflictDoUpdate({
       target: faiInspections.fileId,
-      set: { entries, added: input.added, updatedBy: userId, updatedAt: now },
+      set: { entries, added: input.added, parts, updatedBy: userId, updatedAt: now },
     });
   ctx.logger.info("rfq.fai_saved", {
     orgId,
@@ -1036,6 +1050,7 @@ export async function saveFaiSheet(
     fileId,
     entries: Object.keys(entries).length,
     added: input.added.length,
+    parts: parts.length,
   });
   return getFaiSheet(ctx, orgId, rfqId, fileId);
 }

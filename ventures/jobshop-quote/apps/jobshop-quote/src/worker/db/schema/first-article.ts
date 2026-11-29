@@ -24,6 +24,11 @@ export const faiInspections = sqliteTable("fai_inspections", {
   entries: json<Record<string, FaiEntry>>("entries").notNull().default({}),
   /** Characteristics the draft missed, numbered after its rows (shared/fai-results addedNumbers). */
   added: json<FaiAddedRow[]>("added").notNull().default([]),
+  /**
+   * Serial numbers of the parts inspected on this sheet (shared/fai-results MAX_PARTS); empty or
+   * one means a single part. Parts 2 on keep their results in each entry's `more`.
+   */
+  parts: json<string[]>("parts").notNull().default([]),
   updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
   updatedAt: updatedAt(),
 });

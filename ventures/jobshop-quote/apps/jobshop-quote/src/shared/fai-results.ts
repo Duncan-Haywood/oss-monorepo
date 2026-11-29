@@ -17,6 +17,11 @@
 //   reject           needs a nonconformance number before the sheet counts as complete.
 //   not applicable   a drafted row the inspector marks as not a characteristic (a false read from
 //                    the text) is left out of the counts and printed as such, never deleted.
+//   several parts    a sheet can list up to MAX_PARTS parts by serial number (a PO that asks for
+//                    the first three pieces measured, a part off a multi-cavity or multi-fixture
+//                    setup). Each part gets its own result per row and is judged by the rules above;
+//                    the row rejects when any part rejects (naming the part), stays open while any
+//                    part has no result, and one nonconformance number on the row covers it.
 
 import { z } from "zod";
 import {
@@ -24,6 +29,7 @@ import {
   type CharacteristicKind,
   MAX_CHARACTERISTICS,
 } from "./fai-characteristics";
+import { MAX_PARTS, type PartSummary, partCount, partLabel, partResult } from "./fai-parts";
 
 export const MAX_RESULT_LENGTH = 200;
 export const MAX_FIELD_LENGTH = 100;
@@ -31,14 +37,28 @@ export const MAX_REQUIREMENT_LENGTH = 300;
 export const MAX_ADDED_ROWS = 200;
 const EPS = 1e-9;
 
+export {
+  MAX_PARTS,
+  type PartSummary,
+  partCount,
+  partLabel,
+  partResult,
+  summariseParts,
+} from "./fai-parts";
+
 /** What the inspector writes on one row (Form 3's blank columns). */
 export interface FaiEntry {
   /** Drawing zone or sheet/view, e.g. "B3". */
   location?: string;
   /** Key characteristic designator, e.g. "KC". */
   designator?: string;
-  /** The measured value(s), or accept / reject. */
+  /** The measured value(s), or accept / reject: the first (or only) part's. */
   result?: string;
+  /**
+   * With several parts on the sheet: the results of parts 2, 3, … in the sheet's `parts` order
+   * (index 0 is part 2). Absent or shorter than the parts list means those parts are still open.
+   */
+  more?: string[];
   /** Designed or qualified tooling used, e.g. a gauge number. */
   tooling?: string;
   /** Nonconformance report number, required on a reject. */
@@ -141,6 +161,55 @@ export function judge(
   return { verdict: "accept", reason: null };
 }
 
+/**
+ * The verdict for one row over every part on the sheet, and each part's own verdict. With one part
+ * this is `judge`. With several, the row rejects when any part rejects (each rejecting part named),
+ * is open while any part has no accepted or rejected result, and accepts when every part does.
+ */
+export function judgeParts(
+  c: Pick<Characteristic, "lower" | "upper" | "record" | "unit">,
+  entry: FaiEntry | undefined,
+  parts: readonly string[] = [],
+): Judgement & { perPart?: Verdict[] } {
+  const n = partCount(parts);
+  if (n === 1) return judge(c, entry);
+  if (entry?.notApplicable) return { verdict: "n/a", reason: "marked not a characteristic" };
+  // Each part judged alone, with the row's NCR so a reject's "enter a nonconformance number" is
+  // said once for the row rather than per part.
+  const each = Array.from({ length: n }, (_, i) =>
+    judge(c, { ...entry, result: partResult(entry, i), ncr: "x" }),
+  );
+  const perPart = each.map((j) => j.verdict);
+  const named = (pick: (j: Judgement) => boolean, say: (j: Judgement) => string) =>
+    each.flatMap((j, i) => (pick(j) ? [`${partLabel(parts, i)}: ${say(j)}`] : []));
+  const rejects = named(
+    (j) => j.verdict === "reject",
+    (j) => j.reason ?? "rejected",
+  );
+  if (rejects.length) {
+    const needsNcr = !(entry?.ncr ?? "").trim();
+    const reason = rejects.join("; ");
+    return {
+      verdict: "reject",
+      reason: needsNcr ? `${reason}; enter a nonconformance number` : reason,
+      perPart,
+    };
+  }
+  const empty = each.flatMap((j, i) =>
+    j.verdict === "open" && !partResult(entry, i).trim() ? [partLabel(parts, i)] : [],
+  );
+  const unread = named(
+    (j) => j.verdict === "open" && j.reason !== "no result yet",
+    (j) => j.reason ?? "open",
+  );
+  if (empty.length || unread.length) {
+    const why = [...unread, ...(empty.length ? [`no result yet for ${empty.join(", ")}`] : [])];
+    return { verdict: "open", reason: why.join("; "), perPart };
+  }
+  const notes = [...new Set(each.map((j) => j.reason).filter((r): r is string => !!r))];
+  return { verdict: "accept", reason: notes.length ? notes.join("; ") : null, perPart };
+}
+
 export interface FaiSummary {
   total: number;
   accepted: number;
@@ -197,6 +266,10 @@ export const faiEntrySchema = z
     location: field,
     designator: field,
     result: z.string().trim().max(MAX_RESULT_LENGTH).optional(),
+    more: z
+      .array(z.string().trim().max(MAX_RESULT_LENGTH))
+      .max(MAX_PARTS - 1)
+      .optional(),
     tooling: field,
     ncr: field,
     notApplicable: z.boolean().optional(),
@@ -230,6 +303,8 @@ export const faiSaveSchema = z
       .record(z.string().regex(CHAR_NO), faiEntrySchema)
       .refine((e) => Object.keys(e).length <= MAX_ENTRIES, { message: "Too many rows." }),
     added: z.array(faiAddedRowSchema).max(MAX_ADDED_ROWS),
+    /** Serial numbers of the parts inspected on this sheet; none or one means a single part. */
+    parts: z.array(z.string().trim().max(MAX_FIELD_LENGTH)).max(MAX_PARTS).optional(),
   })
   .strict();
 export type FaiSaveInput = z.infer<typeof faiSaveSchema>;
@@ -248,6 +323,8 @@ export interface FaiRowDto {
   entry: FaiEntry;
   verdict: Verdict;
   reason: string | null;
+  /** With several parts on the sheet: each part's verdict, in the parts order. */
+  perPart?: Verdict[];
 }
 
 export interface FaiSheetDto {
@@ -282,7 +359,11 @@ export interface FaiSheetDto {
   truncated: boolean;
   rows: FaiRowDto[];
   added: FaiAddedRow[];
+  /** Serial numbers of the parts inspected on this sheet (empty or one: a single part). */
+  parts: string[];
   summary: FaiSummary;
+  /** Per part, when the sheet lists several. */
+  partSummaries: PartSummary[];
   updatedAt: string | null;
 }
 
@@ -294,17 +375,29 @@ export function buildRows(
   >[],
   added: FaiAddedRow[],
   entries: Record<string, FaiEntry>,
+  parts: readonly string[] = [],
 ): FaiRowDto[] {
   const rows: FaiRowDto[] = draft.map((c) => {
     const entry = entries[c.no] ?? {};
     const { no, kind, requirement, lower, upper, unit, record, line } = c;
-    return { no, kind, requirement, lower, upper, unit, record, line, entry, ...judge(c, entry) };
+    return {
+      no,
+      kind,
+      requirement,
+      lower,
+      upper,
+      unit,
+      record,
+      line,
+      entry,
+      ...judgeParts(c, entry, parts),
+    };
   });
   const nos = addedNumbers(draft, added.length);
   added.forEach((a, i) => {
     const no = nos[i] as string;
     const entry = entries[no] ?? {};
-    rows.push({ no, kind: "added", ...a, line: null, entry, ...judge(a, entry) });
+    rows.push({ no, kind: "added", ...a, line: null, entry, ...judgeParts(a, entry, parts) });
   });
   return rows;
 }
