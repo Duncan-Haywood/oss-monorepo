@@ -209,7 +209,10 @@ export const MODULE_PAGES: readonly ModulePage[] = [
         },
         { label: "Florida Notice to Owner", path: "/pay-app-guides/florida-notice-to-owner.html" },
         { label: "Texas notices of claim", path: "/pay-app-guides/texas-lien-notice.html" },
-        { label: "Notice of intent to lien", path: "/pay-app-guides/notice-of-intent-to-lien.html" },
+        {
+          label: "Notice of intent to lien",
+          path: "/pay-app-guides/notice-of-intent-to-lien.html",
+        },
       ],
     },
   ),
