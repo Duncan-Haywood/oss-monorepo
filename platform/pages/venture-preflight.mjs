@@ -64,14 +64,17 @@
 // one fails it whoever caused it; the message says whether it names the slug).
 // Problems check.mjs finds on other slugs are printed as notes and do not fail you.
 // A venture with no catalogue entry (a deployed app such as ventures/payapps)
-// skips the launch date, placement and build, and runs the rest.
+// skips the launch date and placement. It skips the build too, unless the
+// catalogue serves the app's own marketing site (PRODUCT_SITES: /cmmc/,
+// /jobshop/, ...): then the build and check.mjs run, counting problems on that
+// directory as the app's.
 // `--skip-build` runs steps 1, 3 and 4 only (98 s on an idle 4-core container, 2026-11-18).
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { LAUNCHED_FILE, loadLaunchDates, refreshLaunchDates } from './launched.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -315,10 +318,11 @@ export function buildProblem(built) {
 
 // Split check.mjs output into problems that name this slug (whole path
 // segment, so `tax` does not claim `tax-calc/`) and problems on other slugs.
-export function checkProblems(checked, slug) {
+export function checkProblems(checked, slug, also = []) {
   const output = checked.stdout + checked.stderr;
   const lines = output.split('\n').filter((l) => /^\s+\S/.test(l));
-  const named = new RegExp(`(^|[^A-Za-z0-9_-])${slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9_-])`);
+  const names = [slug, ...also].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+  const named = new RegExp(`(^|[^A-Za-z0-9_-])(${names})(?![A-Za-z0-9_-])`);
   const mine = lines.filter((l) => named.test(l));
   const other = lines.filter((l) => !mine.includes(l));
   const failures = mine.map((l) => l.trim());
@@ -389,6 +393,36 @@ export function siteTestProblem(r, slug) {
 }
 
 /**
+ * Deployed apps whose own marketing site the catalogue build copies or builds in
+ * (build.mjs calls each module's builder). Each row names the module and its two
+ * exports: the served directory and the app source under ventures/<slug>/. Read
+ * from the modules, so a moved site cannot drift from this list. Without it the
+ * preflight skipped the build for cmmc and said clean, and check.mjs then failed
+ * the PR on a 174-character description on /cmmc/ (run record, 2026-11-28).
+ */
+export const PRODUCT_SITE_MODULES = [
+  ['payapps-site.mjs', 'PAYAPPS_SITE_DIR', 'PAYAPPS_EXPORT'],
+  ['jobshop-site.mjs', 'JOBSHOP_SITE_DIR', 'JOBSHOP_EXPORT'],
+  ['seller-books-site.mjs', 'SELLER_BOOKS_SITE_DIR', 'SELLER_BOOKS_SITE_APP'],
+  ['residential-takeoff-app.mjs', 'RESIDENTIAL_TAKEOFF_DIR', 'RESIDENTIAL_TAKEOFF_APP'],
+  ['cmmc-site.mjs', 'CMMC_SITE_DIR', 'CMMC_SITE_APP'],
+];
+
+/** { ventureSlug: servedDir } for the product sites the catalogue serves. */
+export async function productSites(dir = path.dirname(fileURLToPath(import.meta.url))) {
+  const sites = {};
+  for (const [file, dirName, srcName] of PRODUCT_SITE_MODULES) {
+    const mod = await import(pathToFileURL(path.join(dir, file)).href);
+    const served = mod[dirName];
+    const rel = path.relative(path.join(ROOT, 'ventures'), mod[srcName] ?? '');
+    const venture = rel.split(path.sep)[0];
+    if (!served || !venture || venture.startsWith('..')) throw new Error(`${file}: ${dirName}/${srcName} do not name a served dir and a ventures/ source`);
+    sites[venture] = served;
+  }
+  return sites;
+}
+
+/**
  * What to print for a venture the catalogue does not list: a separately
  * deployed app (ventures/payapps, ventures/jobshop-quote, moved in from
  * private-monorepo on 2026-11-26/27) has no entry index.html, so build.mjs
@@ -397,11 +431,17 @@ export function siteTestProblem(r, slug) {
  * records, 2026-11-25 to 27). The repository checks and site tests still run:
  * front-door pages such as pay-app-guides read packages from the app.
  */
-export function notListedNote(slug, root = ROOT) {
+export function notListedNote(slug, root = ROOT, served = null) {
   const workflow = `${slug}-ci`;
   const own = fs.existsSync(path.join(root, '.github', 'workflows', `${workflow}.yml`))
     ? `\`python3 platform/ci/run_workflow_locally.py ${workflow}\` (CI's ${workflow}.yml)`
     : `\`python3 platform/ci/run_venture_tests.py ${slug}\`, or the commands in ventures/${slug}/README.md`;
+  if (served) {
+    return `ventures/${slug} has no catalogue entry (no index.html build.mjs picks up), so it is a separately deployed app: `
+      + 'the launch date and section placement do not apply and are skipped. '
+      + `The catalogue does serve its marketing site at /${served}/, so the build and check.mjs still run, `
+      + `and problems on ${served}/ count as yours. Its own tests also apply: ${own}.`;
+  }
   return `ventures/${slug} has no catalogue entry (no index.html build.mjs picks up), so it is a separately deployed app: `
     + 'the launch date, section placement and site build do not apply and are skipped. '
     + `Its own tests do: ${own}.`;
@@ -422,7 +462,8 @@ async function main(argv) {
   const site = await import('./build.mjs');
   const surfaces = await site.discoverSurfaces(path.join(ROOT, 'ventures'));
   const listed = surfaces.some((s) => s.slug === slug);
-  if (!listed) console.log(notListedNote(slug));
+  const served = listed ? null : ((await productSites())[slug] ?? null);
+  if (!listed) console.log(notListedNote(slug, ROOT, served));
 
   if (listed) {
     console.log('1/3 launched.json');
@@ -497,7 +538,7 @@ async function main(argv) {
     return 1;
   }
 
-  if (!listed) {
+  if (!listed && !served) {
     console.log('2/3 build + check.mjs skipped (not a catalogue entry: the site build publishes no page for it)');
   } else if (!argv.includes('--skip-build')) {
     console.log('2/3 build + check.mjs (about 5 minutes)');
@@ -510,7 +551,7 @@ async function main(argv) {
       } else {
         const checked = run(['platform/pages/check.mjs', out]);
         if (checked.status !== 0) {
-          const { failures: mine, other } = checkProblems(checked, slug);
+          const { failures: mine, other } = checkProblems(checked, slug, served && served !== slug ? [served] : []);
           const { real, local } = splitLocalOnly(mine, slug, localFiles);
           failures.push(...real);
           if (local.length) console.log(`   note: ${local.length} problem(s) on git-ignored local files CI never sees (not counted):\n${local.map((l) => `      ${l}`).join('\n')}`);
