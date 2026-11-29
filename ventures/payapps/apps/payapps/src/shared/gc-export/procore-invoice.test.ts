@@ -121,4 +121,15 @@ describe("procoreInvoiceSheet", () => {
       "",
     ]);
   });
+
+  it("a line description a spreadsheet would run is written as text; negative amounts stay numbers", () => {
+    const s = procoreInvoiceSheet({
+      lines: [line("a", "", "@SUM(1+1)*cmd", 1_000_000, -50_000, 0, 200_000)],
+      previousLines: null,
+      changeOrderLineIds: none,
+      openedMidJob: false,
+    });
+    const row = s.csv.split("\r\n")[1] ?? "";
+    expect(row.startsWith("'@SUM(1+1)*cmd,,10000.00,-500.00,")).toBe(true);
+  });
 });

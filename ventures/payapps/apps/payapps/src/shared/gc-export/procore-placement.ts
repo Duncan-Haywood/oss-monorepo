@@ -10,6 +10,7 @@
 //
 // Change order lines are never placed (Procore keeps commitment change orders apart from the SOV
 // positions, and lists approved ones as their own invoice lines), so they are listed one by one.
+import { formulaSafe } from "../csv-safe";
 import { centsToDecimal } from "../money";
 import type { ProcoreInvoiceRow, ProcoreInvoiceSheet } from "./procore-invoice";
 
@@ -120,7 +121,9 @@ export interface ProcoreInvoiceByPosition {
 const pctOf = (done: number, of: number) =>
   of === 0 ? null : (Math.round((done * 10_000) / of) / 100).toFixed(2);
 
-function csvCell(v: string): string {
+// A person opens this sheet in a spreadsheet, so text that would run as a formula is made safe.
+function csvCell(raw: string): string {
+  const v = formulaSafe(raw);
   return /[",\r\n]/.test(v) || v !== v.trim() ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
