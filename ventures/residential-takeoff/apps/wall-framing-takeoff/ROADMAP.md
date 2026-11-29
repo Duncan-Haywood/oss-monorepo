@@ -570,6 +570,9 @@ From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/a
    `planpdf-real-bench.mjs` on the VA sheet when it can be fetched, slab edges merged onto exterior walls, and
    a residential permit set counted wall by wall against a hand-traced ground truth;
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
-   (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); next, a door gap bridged into
-   one wall with a door, if people use it.
+   (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
+   one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:
+   a swing arc in the gap makes a door, a glazing line a window, an empty gap or a hall stays two
+   walls); next, if people use it: a cased opening (an empty gap) offered as an opening to confirm
+   rather than left as two walls, and the door-gap reading counted on a real permit set.
 

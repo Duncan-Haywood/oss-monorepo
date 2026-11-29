@@ -36,8 +36,14 @@ const PX = X0 + T + 10 * FT; // partition's west face, 10' clear from the west w
 const LOWER = [Y0 + T, 380], UPPER = [380 + 3 * FT, Y0 + H - T]; // 3' door gap between
 
 /** The sheet, walls as fills; `outline` strokes them as well; `mask` and `maskText` toggle the dimension mask and its text. */
-function sheet({ outline = false, mask = true, maskText = true, walls = true } = {}) {
+function sheet({ outline = false, mask = true, maskText = true, walls = true, swing = false } = {}) {
   let c = "0.2 0.2 0.2 rg 0 0 0 RG 1 w\n";
+  if (swing) {
+    // the door in the partition's gap: its leaf open into the east room, hinged on the lower piece's
+    // east face, and the quarter swing arc (one Bezier) back to the upper piece
+    const hx = PX + P, hy = LOWER[1], r = 3 * FT, k = 0.5523 * r;
+    c += `${hx} ${hy} m ${hx + r} ${hy} l S ${hx + r} ${hy} m ${hx + r} ${hy + k} ${hx + k} ${hy + r} ${hx} ${hy + r} c S\n`;
+  }
   if (walls) {
     c += `${X0} ${Y0} ${W} ${H} re ${X0 + T} ${Y0 + T} ${W - 2 * T} ${H - 2 * T} re f*\n`;
     for (const [y0, y1] of [LOWER, UPPER]) c += `${PX} ${y0} ${P} ${y1 - y0} re f\n`;
@@ -99,4 +105,21 @@ test("the white mask behind a dimension's text is not a wall; with no text on it
   assert.match(/** @type {any} */ (masked).error, /No drawn lines/, "a mask hugging text is skipped, leaving nothing to read");
   const bare = await walls({ walls: false, maskText: false });
   assert.equal(bare.walls.length, 1, "the same fill with nothing on it pairs as a 40 in by 6 in band");
+});
+
+test("the partition's door gap with its swing drawn joins the two filled pieces into one wall with a 36 in door", async () => {
+  const plain = await walls();
+  const r = await walls({ swing: true });
+  assert.equal(plain.openings.length, 0, "no swing, no door: the pieces stay apart");
+  assert.equal(r.walls.length, plain.walls.length - 1);
+  assert.equal(r.openings.length, 1, JSON.stringify(r.openings));
+  const o = r.openings[0], w = r.walls[o.wall];
+  assert.equal(o.kind, "door");
+  assert.equal(o.width, 36);
+  assert.equal(Math.round(w.a.x), Math.round(w.b.x), "the joined wall is the partition");
+  // the door sits 3 ft up from the lower piece's end, measured from the wall's a end either way round
+  const lo = Math.min(w.a.y, w.b.y), hi = Math.max(w.a.y, w.b.y);
+  const doorLo = w.a.y < w.b.y ? w.a.y + o.offset : w.a.y - o.offset - o.width;
+  assert.ok(doorLo > lo && doorLo + o.width < hi, JSON.stringify({ w, o }));
+  assert.ok(Math.abs(doorLo + o.width - (792 - LOWER[1]) * K) < 0.1, "the door runs to the hinge jamb, the lower piece's end (grid y runs down the sheet)");
 });
