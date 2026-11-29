@@ -13,6 +13,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Visitor log template (2026-11-29, visitor-log-template, marketing site): `/cmmc-visitor-log-template` and
+  a free `cmmc-visitor-log-template.xlsx` for PE.L1-b.1.ix (NIST SP 800-171 3.10.3-3.10.5): a Visitor log
+  sheet (escort, sign-out, visitor badge) and an Access devices sheet (keys, badges, codes by label, holder,
+  returned or revoked, holder left, yearly inventory as our default), each with a worked-out Check, a
+  Summary and a Read me mapping the six SP 800-171A objectives (from official-text.json) to where the file
+  shows them. Linked from the PE.L1-b.1.ix page and home; kept as evidence on the requirement, no import.
+  Next, if shops ask: a visitor log inside the app (sign-in on a tablet at the front door).
 - AS9100D aerospace additions, part 1 (2026-11-29, as9100-additions-part-1, Level 2 + Quality to record,
   readable on every plan): the eight numbered sub-clauses AS9100D adds with no ISO 9001 counterpart (8.1.1
   operational risk management, 8.1.2 configuration management, 8.1.3 product safety, 8.1.4 prevention of
