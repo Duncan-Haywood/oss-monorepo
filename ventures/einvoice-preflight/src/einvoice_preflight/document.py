@@ -71,6 +71,20 @@ _TYPES = {
     "935": "invoice",
     # PINT's InvoiceTypeCode list (PINT-UBL 1.1) adds 480 (Japan, UAE); mirrors document.mjs.
     "480": "invoice",
+    # Codes of the official BR-CL-01 lists this map lacked until 2026-11-29 (document.mjs, same date):
+    # 875 and 876, the construction progress and partial final invoices, among them.
+    "471": "invoice",
+    "472": "invoice",
+    "473": "invoice",
+    "500": "invoice",
+    "501": "invoice",
+    "817": "invoice",
+    "870": "invoice",
+    "875": "invoice",
+    "876": "invoice",
+    "502": "credit_note",
+    "503": "credit_note",
+    "532": "credit_note",
     "81": "credit_note",
     "83": "credit_note",
     "396": "credit_note",
