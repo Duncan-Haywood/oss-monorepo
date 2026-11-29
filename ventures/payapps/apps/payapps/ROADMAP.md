@@ -3176,6 +3176,22 @@ nothing to copy. No customers yet. Paid plans are dark
   the draft (it lives in the page until saved into the lines), and reading it from the GC's returned
   spreadsheet with the SOV import's reader instead of a pasted column. Front door: the pencil draft
   section of pay-app-guides' how-to-fill-out-a-pay-application page.
+- Texas notices of claim, part 5, receipts per record (2026-11-29, Crew and up, tx-notice-receipt):
+  each Texas notice in the log (a month's § 53.056 notice, the § 53.057 retainage notice, a § 53.055
+  copy of the filed affidavit) keeps its own files: the certified mail receipt, the return receipt,
+  tracking record or signed hand-delivery receipt (§ 53.003(b)), the file-stamped affidavit, and a
+  copy of the notice as sent ("Attach receipt or proof" on the record, "Receipts and proof (2)" once
+  it has some). Same rules as the Miller and California notice files: the extension allow-list, 10
+  files a notice, the company's one storage limit (`usedBytes` counts them), downloads as
+  attachments with nosniff. Table `tx_notice_files` (migration 0101), keys under
+  `.../projects/{id}/tx-notices/{sendId}/`; deleting the record deletes its objects first, deleting
+  the job its whole prefix. Endpoints `GET/POST .../notices/tx/sends/:id/attachments` and
+  `GET/DELETE .../attachments/:fileId`; each file added or removed lands in the job history with the
+  notice's own description. The send DTO gains `fileCount`. `test/worker/tx-notice-files.test.ts`
+  (list, count, download headers, history text, shared storage total, record and job delete, viewer
+  and plan gates, tenant isolation). The Texas lien notice guide names it. Why: the lien affidavit
+  must state "the date each notice of the claim was sent to the owner and the method by which the
+  notice was sent" (§ 53.054(a)(8)), so the receipt is what the claim rests on months later.
 
 ## Must do before a public launch
 
@@ -3308,11 +3324,10 @@ nothing to copy. No customers yet. Paid plans are dark
   the reminder, done 2026-11-27): files per record (the mail log or USPS tracking printout
   § 713.18(2)(c) says to keep), the company's tier so the contractor's copy joins the reminder, and
   § 713.18(3)'s returned-mail rule, if contractors use the log
-- Texas notices of claim, part 5 (part 4, the retainage affidavit recorded as filed, which stops its
-  reminder, with the § 53.055 copies and the § 53.158(a) suit date, done 2026-11-28,
-  tx-affidavit-filed): files per record (the certified mail receipt or proof of receipt, the
-  file-stamped affidavit), and the § 53.052(b) affidavit for unpaid monthly work filed the same way,
-  if contractors use the log
+- Texas notices of claim, part 6 (part 5, files per record, done 2026-11-29, tx-notice-receipt:
+  the certified mail receipt, the return receipt or tracking record and, for a § 53.055 copy, the
+  file-stamped affidavit, kept with each notice in the log): the § 53.052(b) affidavit for unpaid
+  monthly work filed the same way as the retainage one, if contractors use the log
 - RFIs, part 4: (part 3, the RFI's answer and files on the change order request and in its packet,
   done 2026-11-28, rfi-answer-on-change-order) an RFI's daily report or photos from the same day
   offered as change order backup, if people ask
