@@ -133,6 +133,16 @@ const FEE_TAX = /^feetax|^feevat|^feegst|(tax|vat|gst)on(the)?(selling)?fees?/;
 // Tax the marketplace collected and sent itself ("Marketplace Facilitator Tax"): never suggested as the
 // seller's sales tax, which the report would then list as the seller's to file.
 const MARKETPLACE_TAX = /facilitator|marketplacetax|^mpf/;
+// A fee the buyer paid on top of the price ("Buyer Protection Fee", "Buyer Fee", "Fee paid by buyer"): it
+// never reached the seller and is not the seller's cost, so it is not suggested as a fee. Taking it as one
+// would cut the seller's profit by money that was never theirs (added 2026-11-29 for Vinted, whose sellers
+// pay no selling fee while every buyer pays one: vinted.com/help/1653 and /help/342).
+const BUYER_FEE = /buyer|protection/;
+// Platforms whose own-named fee is charged to the buyer, not the seller. Vinted renamed its Buyer
+// Protection fee "the Vinted fee" and says there are no selling fees (vinted.com/help/1653), so a column
+// called "Vinted Fee" in a Vinted seller's sheet is the buyer's. Its paid extras (a "Bump", a "Closet
+// Spotlight") are the seller's and are still suggested, as advertising.
+const BUYER_NAMED_FEE: Readonly<Record<string, RegExp>> = { vinted: /^vintedfees?$/ };
 
 // Words that, in a header, suggest a field. Only a prefill: the seller sees each choice and confirms it.
 const HINTS: [MappedField, RegExp][] = [
@@ -150,23 +160,42 @@ const HINTS: [MappedField, RegExp][] = [
   ["quantity", /^(qty|quantity)$/],
 ];
 
-/** A suggested mapping from header names alone; fee-looking columns are suggested as fees. */
-export function suggestMapping(headers: readonly string[]): {
+/**
+ * A suggested mapping from header names alone; fee-looking columns are suggested as fees, except a fee the
+ * buyer paid (`buyerFees`, listed so the form can say why it was left out). `platform` is the platform the
+ * file is imported as, for fees only a platform's name tells apart ("Vinted Fee" is the buyer's).
+ */
+export function suggestMapping(
+  headers: readonly string[],
+  platform?: string,
+): {
   fields: Partial<Record<MappedField, string>>;
   fees: { column: string; kind: MappedFeeKind }[];
   priceIncludes: PriceInclude[];
+  buyerFees: string[];
 } {
   const fields: Partial<Record<MappedField, string>> = {};
   const fees: { column: string; kind: MappedFeeKind }[] = [];
+  const buyerFees: string[] = [];
   const taken = new Set<string>();
+  const buyerNamed = platform ? BUYER_NAMED_FEE[platform] : undefined;
+  const isBuyerFee = (k: string) =>
+    /fee/.test(k) && (BUYER_FEE.test(k) || (buyerNamed?.test(k) ?? false));
   const isFee = (k: string) =>
     FEE_TAX.test(k) || (/fee|commission/.test(k) && !/shipping|tax/.test(k));
-  const feeKeys = headers.map(normHeaderKey).filter((k) => k && isFee(k) && !TEXT_COLUMN.test(k));
+  const feeKeys = headers
+    .map(normHeaderKey)
+    .filter((k) => k && isFee(k) && !isBuyerFee(k) && !TEXT_COLUMN.test(k));
   // A total is suggested only when it is the file's one fee column; otherwise its parts are.
   const hasParts = feeKeys.some((k) => !TOTAL_FEE.test(k));
   for (const h of headers) {
     const k = normHeaderKey(h);
     if (!k || taken.has(k)) continue;
+    if (isFee(k) && isBuyerFee(k) && !TEXT_COLUMN.test(k)) {
+      buyerFees.push(h);
+      taken.add(k);
+      continue;
+    }
     if (isFee(k)) {
       if (TEXT_COLUMN.test(k) || (hasParts && TOTAL_FEE.test(k))) continue;
       if (fees.length < MAX_MAPPED_FEES) {
@@ -205,5 +234,5 @@ export function suggestMapping(headers: readonly string[]): {
       for (const inc of PRICE_INCLUDES) if (fields[inc]) priceIncludes.push(inc);
     }
   }
-  return { fields, fees, priceIncludes };
+  return { fields, fees, priceIncludes, buyerFees };
 }

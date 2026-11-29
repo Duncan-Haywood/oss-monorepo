@@ -633,6 +633,26 @@ through search-engine excerpts on 2026-11-29 and nothing is quoted from them.
   site's `/offerup-taxes` page works that month to Schedule C, with one local cash sale typed in, and
   `seller-books-site/test/offerup-taxes.test.mjs` checks the page against the fixture.
 
+### Vinted: the fee is the buyer's (added 2026-11-29)
+
+Vinted says there are no selling fees: its fee (renamed from the Buyer Protection fee) is added to the buyer's
+total at checkout ([vinted.com/help/1653](https://www.vinted.com/help/1653),
+[/help/342](https://www.vinted.com/help/342), read through search-engine excerpts on 2026-11-29). So a Vinted
+seller's payout is the item price, and a "Vinted Fee" column copied from the order into a seller's sheet is the
+buyer's money. Before this, `suggestMapping` suggested any column with "fee" in its name as the seller's fee, so
+that column would have cut the seller's profit by fees they never paid.
+
+- **Rule:** `suggestMapping(headers, platform)` leaves out a fee column whose name says the buyer paid it
+  (`buyer`, `protection`: "Buyer Protection Fee", "Buyer Fee") on every platform, and "Vinted Fee" when the file
+  is imported as `vinted` (`BUYER_NAMED_FEE`); imported as another platform, "Vinted Fee" is still a fee. A
+  Vinted seller's paid extras ("Bump Fee") are still suggested, as advertising. The left-out columns come back
+  as `buyerFees`, and the import form says why each was not suggested; the seller can still add it as a fee.
+- **1099-K:** no Vinted help article on the 1099-K turned up, so nothing about Vinted's form is stated.
+- **Test:** `test/unit/mapped-import.test.ts`, "the /vinted-taxes worked month" and "a fee the buyer paid is
+  not suggested as the seller's": `test/fixtures/vinted-sales-sheet.csv` (invented) through the real import;
+  the site's `/vinted-taxes` page works that month to Schedule C, and
+  `seller-books-site/test/vinted-taxes.test.mjs` checks the page against the fixture.
+
 ## Your own sourcing sheet (inventory, not a marketplace report)
 
 `POST /api/orgs/:orgId/inventory/items/import`, on the Inventory page. Not a platform export: the columns are

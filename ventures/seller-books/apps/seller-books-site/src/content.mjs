@@ -324,6 +324,7 @@ export const PLATFORMS = [
     ],
     quirks: [
       "Vinted publishes no layout for a sales export, so Seller Books does not guess one. You choose the file and say once which column is which; the choice is saved for your next file.",
+      "Vinted says there are no selling fees: the Vinted fee (formerly Buyer Protection) is paid by the buyer at checkout. A column of it in your sheet is not suggested as a fee, so your profit is not cut by money that was never yours; a Bump you paid for is still your advertising cost.",
       "Vinted says it calculates, collects and sends the sales tax itself in the states where marketplace facilitator laws require it, so that tax is kept out of your income.",
     ],
     report: "any CSV of your Vinted sales, with its columns matched once",
