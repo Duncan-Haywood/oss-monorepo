@@ -7536,6 +7536,7 @@ ${rows}
 ${differences.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${b}</td></tr>`).join("\n")}
     </tbody>
   </table></div>
+  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>.</p>
   <p>If you only sell a few things a month, start with the free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a>: its columns are the ones ${esc(SITE_NAME)} imports, so nothing is retyped if you move over.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -7568,6 +7569,174 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Compare", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// The Seller Ledger alternative page. Every fact about Seller Ledger is from a source named next to it,
+// read through search excerpts on SELLER_LEDGER_CHECKED_ON (its own site and app listing did not load
+// from the session). Where a source is silent, the page says "check", never "it can't".
+export const SELLER_LEDGER_CHECKED_ON = "2026-11-29";
+export const SELLER_LEDGER_SOURCES = {
+  listing: {
+    label: "its Shopify App Store listing",
+    url: "https://apps.shopify.com/seller-ledger",
+  },
+  poshmark: {
+    label: "EcommerceBytes, 2023-10-23",
+    url: "https://www.ecommercebytes.com/2023/10/23/bookkeeping-solution-now-supports-amazon-poshmark-in-addition-to-ebay-and-etsy/",
+  },
+  sku: {
+    label: "CPA Practice Advisor, 2024-03-21",
+    url: "https://www.cpapracticeadvisor.com/2024/03/21/seller-ledger-offers-new-ecommerce-accounting-option/103022/",
+  },
+};
+/** Seller Ledger's plans as its Shopify App Store listing showed them (search excerpt). */
+export const SELLER_LEDGER_PLANS = [
+  { name: "Starter", monthly: 10, transactions: 250 },
+  { name: "Growth", monthly: 20, transactions: 1000 },
+  { name: "Professional", monthly: 50, transactions: 5000 },
+];
+
+function sellerLedgerAlternative() {
+  const path = "/seller-ledger-alternative";
+  const title = "A Seller Ledger alternative for resellers";
+  const description = `Seller Ledger and ${SITE_NAME} side by side: what each reads, what each costs as listed, and which fits a reseller who crosslists secondhand stock.`;
+  const src = SELLER_LEDGER_SOURCES;
+  const a = (s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`;
+  const slPlans = SELLER_LEDGER_PLANS.map(
+    (p) => `${p.name} $${p.monthly} a month (up to ${num(p.transactions)} transactions a month)`,
+  ).join(", ");
+  const ourPlans = TIERS.map(
+    (t) =>
+      `${t.name} $${t.monthly} a month (about ${num(t.orders)} orders, ${t.platforms.toLowerCase()})`,
+  ).join(", ");
+  const notOnSale = launch().paidOn ? "" : " Paid plans are not on sale yet.";
+  const platformNames = PLATFORMS.map((p) => p.name);
+  const rows = [
+    [
+      "Price as listed",
+      `${slPlans}, with a 30-day free trial, per ${a(src.listing)}.`,
+      `Free for ${FREE_INCLUDES[0]} and ${FREE_INCLUDES[1].replace(/^Up to /, "up to ")}, with every report. ${ourPlans}.${notOnSale} See <a href="${href("/pricing")}">pricing</a>.`,
+    ],
+    [
+      "Where sales come from",
+      `Amazon, eBay, Etsy, PayPal, Walmart, and banks and credit cards, per ${a(src.listing)}; Poshmark was added in 2023, with Mercari then in beta, per ${a(src.poshmark)}.`,
+      `Each platform's own export: ${esc(platformNames.join(", "))}, and any other marketplace by matching its columns. No bank or card feed. See <a href="${href("/platforms")}">the platforms</a>.`,
+    ],
+    [
+      "Cost of goods",
+      `An item's cost moves from inventory to cost of goods when its SKU sells, per ${a(src.sku)} and ${a(src.poshmark)}.`,
+      `Cost per item, and a bulk lot's cost split across its items evenly or by what each should sell for, then stock at cost on December 31. See <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>.`,
+    ],
+    [
+      "Sourcing miles",
+      "Not covered by the sources we could read: check its own pages.",
+      `A mileage log priced at the standard rate on line 9, with the vehicle questions of Schedule C Part IV. See <a href="${href("/mileage-deduction")}">the mileage deduction</a>.`,
+    ],
+    [
+      "Did I import everything?",
+      "A bank feed sees each deposit as it arrives.",
+      `No bank feed, so you upload a statement and each platform's deposits are set against what the books say it should have paid. See <a href="${href("/reconcile-payouts")}">the deposit check</a>.`,
+    ],
+    [
+      "What you hand your preparer",
+      "Not covered by the sources we could read: check its own pages.",
+      `A <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> with the lists behind each line, as CSV and PDF, or monthly journal entries for QuickBooks Online.`,
+    ],
+  ];
+  const fitsThem = [
+    "You want your bank and card accounts in the same app as your sales, so business spending comes in without typing or uploading.",
+    "You sell on Walmart, which its listing names and the platforms list here does not.",
+    "Price matters most at your volume: its listed plans start lower than ours.",
+  ];
+  const fitsUs = [
+    `You crosslist secondhand stock on marketplaces such as ${platformNames.slice(1, 6).join(", ")}, and want each one's fees, shipping and refunds read from its own report.`,
+    "You buy in lots (a bin, a storage unit, an estate sale) and want the lot's cost spread over what each item should fetch.",
+    "You drive to source and want the miles on Schedule C with the Part IV answers ready.",
+    "You want to try it free on one platform without a trial clock.",
+  ];
+  const faqs = [
+    {
+      q: "Is there a free alternative to Seller Ledger?",
+      a: `A spreadsheet is free, and our free reseller inventory spreadsheet uses the same columns ${SITE_NAME} imports. ${SITE_NAME} itself is free for one platform and up to 25 orders a month, with every report; Seller Ledger's listing shows a 30-day free trial on each plan.`,
+    },
+    {
+      q: `Does ${SITE_NAME} connect to my bank like Seller Ledger?`,
+      a: `No. ${SITE_NAME} reads each marketplace's own report, which carries the fees, shipping and refunds a bank deposit hides, and checks a bank statement you upload against it. If a live bank feed is what you want, Seller Ledger's listing names bank and credit card connections.`,
+    },
+    {
+      q: `Can I move from Seller Ledger to ${SITE_NAME}?`,
+      a: `Start the year (or the month) in ${SITE_NAME} from each platform's own export, which you download from the platform, not from Seller Ledger. Items still in stock go in with their cost through the sourcing-sheet import. Keep your Seller Ledger reports for the months before you moved.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Seller Ledger is a bookkeeping app for online sellers. ${esc(SITE_NAME)} is books built for resellers who source secondhand stock and sell it on several marketplaces. They overlap; here is where each one fits, from what the sources below say about Seller Ledger and what ${esc(SITE_NAME)} does.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><td></td><th scope="col">Seller Ledger</th><th scope="col">${esc(SITE_NAME)}</th></tr></thead>
+    <tbody>
+${rows.map(([h, them, us]) => `      <tr><th scope="row">${esc(h)}</th><td>${them}</td><td>${us}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">Seller Ledger's facts were read through search excerpts of the linked pages on ${esc(SELLER_LEDGER_CHECKED_ON)} (its own site did not load for us), and two of them are news articles from 2023 and 2024. Plans and platforms change: check Seller Ledger's own pages before you choose. Seller Ledger is its owner's trademark and does not endorse ${esc(SITE_NAME)}.</p>
+  <h2>Seller Ledger may fit you if</h2>
+  ${list(fitsThem)}
+  <h2>${esc(SITE_NAME)} may fit you if</h2>
+  ${list(fitsUs)}
+  <p>Weighing more tools (A2X, Link My Books, QuickBooks Solopreneur, a spreadsheet)? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "slalt" })}</div>`;
+  const strip = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+  const text = `# ${title}
+
+Seller Ledger is a bookkeeping app for online sellers. ${SITE_NAME} is books built for resellers who source secondhand stock and sell it on several marketplaces.
+
+${rows.map(([h, them, us]) => `## ${h}\n\n- Seller Ledger: ${strip(them)}\n- ${SITE_NAME}: ${strip(us)}`).join("\n\n")}
+
+Sources (search excerpts read ${SELLER_LEDGER_CHECKED_ON}): ${Object.values(src)
+    .map((s) => `${s.label}, ${s.url}`)
+    .join(
+      "; ",
+    )}. Check Seller Ledger's own pages before you choose; it does not endorse ${SITE_NAME}.
+
+## Seller Ledger may fit you if
+
+${mdList(fitsThem)}
+
+## ${SITE_NAME} may fit you if
+
+${mdList(fitsUs)}
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([
+        { name: "Compare", path: "/compare" },
+        { name: "Seller Ledger alternative", path },
+      ]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -7653,6 +7822,7 @@ export function allPages() {
     salesTax(),
     estimatedTax(),
     compare(),
+    sellerLedgerAlternative(),
     pricing(),
     faq(),
     earlyAccess(),
