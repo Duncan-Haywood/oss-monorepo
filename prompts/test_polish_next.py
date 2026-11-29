@@ -139,7 +139,6 @@ class ShallowBoundaryTest(unittest.TestCase):
             self.assertEqual(pn.commit_order(src), ["polish-2026-11-03-c.md", "polish-2026-11-02-b.md", "polish-2026-11-01-a.md"])
 
 
-
 def _git(cwd, *args):
     return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True)
 

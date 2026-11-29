@@ -52,6 +52,7 @@ export function LienDeadlinePanel(props: {
   const [last, setLast] = useState(p.lastFurnishedOn ?? "");
   const [completed, setCompleted] = useState(p.workCompletedOn ?? "");
   const [noc, setNoc] = useState(p.noticeOfCompletionOn ?? "");
+  const [noneRecorded, setNoneRecorded] = useState(p.noNoticeOfCompletion === true);
   const [kyFiled, setKyFiled] = useState(p.kyLienFiledOn ?? "");
   const [owner, setOwner] = useState<PublicOwner | "">(p.publicOwner ?? "");
   const [tier, setTier] = useState<MillerTier | "">(p.millerTier ?? "");
@@ -65,6 +66,7 @@ export function LienDeadlinePanel(props: {
     setLast(p.lastFurnishedOn ?? "");
     setCompleted(p.workCompletedOn ?? "");
     setNoc(p.noticeOfCompletionOn ?? "");
+    setNoneRecorded(p.noNoticeOfCompletion === true);
     setKyFiled(p.kyLienFiledOn ?? "");
   }, [
     p.lienState,
@@ -72,6 +74,7 @@ export function LienDeadlinePanel(props: {
     p.lastFurnishedOn,
     p.workCompletedOn,
     p.noticeOfCompletionOn,
+    p.noNoticeOfCompletion,
     p.kyLienFiledOn,
   ]);
 
@@ -94,6 +97,8 @@ export function LienDeadlinePanel(props: {
             fields?.noticeOfCompletion || (owner === "state_local" && s === "CA")
               ? noc || null
               : null,
+          // §§ 9204(a), 9356(b): the mark means nothing once a recording date is entered.
+          noNoticeOfCompletion: owner === "state_local" && s === "CA" && !noc && noneRecorded,
           // A Kentucky public job dates the six-month suit from the lien statement's filing (KRS 376.260(1)).
           kyLienFiledOn: owner === "state_local" && s === "KY" ? kyFiled || null : null,
           publicOwner: owner || null,
@@ -127,6 +132,8 @@ export function LienDeadlinePanel(props: {
           lastFurnishedOn: p.lastFurnishedOn ?? null,
           acceptedOn: p.workCompletedOn ?? null,
           completionRecordedOn: p.noticeOfCompletionOn ?? null,
+          noNoticeRecorded: p.noNoticeOfCompletion === true,
+          today: today(),
           lienFiledOn: p.kyLienFiledOn ?? null,
         })
       : null;
@@ -430,6 +437,19 @@ export function LienDeadlinePanel(props: {
                     onChange={(e) => setNoc(e.target.value)}
                     aria-label="Day the public body recorded a notice of completion"
                   />
+                </label>
+              )}
+              {upper === "CA" && !noc && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={noneRecorded}
+                    onChange={(e) => setNoneRecorded(e.target.checked)}
+                  />
+                  <span>
+                    None was recorded (checked with the public body or the county recorder): count
+                    90 and 75 days from completion once the 15 days to record one have passed
+                  </span>
                 </label>
               )}
               {upper === "KY" && (

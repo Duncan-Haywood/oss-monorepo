@@ -150,6 +150,8 @@ export interface ProjectDto {
   lastFurnishedOn: string | null;
   workCompletedOn: string | null;
   noticeOfCompletionOn: string | null;
+  /** A California public job: the contractor checked that no notice of completion was recorded. */
+  noNoticeOfCompletion: boolean;
   /** A Kentucky public job: the day the lien statement was filed (KRS 376.230); dates the suit. */
   kyLienFiledOn: string | null;
   /** A public job (src/shared/public-jobs.ts): "federal", "state_local", or null (private). */
@@ -1671,6 +1673,17 @@ export interface TmRemoteSignDto {
 
 export interface TmRateSheetDto extends TmRateSheet {
   updatedByName: string | null;
+  updatedAt: string;
+}
+
+/** Another job's rate sheet, offered as a starting point for this job's (GET rate-sheet/others). */
+export interface TmOtherRateSheetDto {
+  projectId: string;
+  projectName: string;
+  gcName: string;
+  /** Closed jobs are offered too: last year's job is often the best template. */
+  closed: boolean;
+  sheet: TmRateSheet;
   updatedAt: string;
 }
 

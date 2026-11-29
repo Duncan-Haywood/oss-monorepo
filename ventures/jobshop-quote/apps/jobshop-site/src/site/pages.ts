@@ -48,6 +48,15 @@ import {
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
+import {
+  dxfMeasures as dxfPlasmaMeasures,
+  dxfSuggestionMinutes as dxfPlasmaSuggestionMinutes,
+  EXAMPLE as PLASMA_EXAMPLE,
+  type PlasmaProfile,
+  type PlasmaProfileTime,
+  priceDrilledVariant,
+  pricePlasmaExample,
+} from "./plasma-example";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
@@ -1467,6 +1476,8 @@ export function quoteGuidePage(ctx: RenderContext): Html {
     plasma or press-brake work: see <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to
     quote sheet metal and laser cut parts</a>; thick plate on a waterjet:
     <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
+    cutting</a>; plate on a plasma table:
+    <a class="link" href="${href(ctx, "/how-to-quote-plasma-cutting")}">how to quote plasma
     cutting</a>; welded frames and fabrications:
     <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote welding jobs</a>. What to put on the quote you send, with a template to
     download: <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote
@@ -2447,6 +2458,231 @@ export function waterjetGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next waterjet job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches plasma shops make ("how to quote plasma cutting", "plasma cutting
+ * cost per inch", "CNC plasma pricing", "plasma consumables cost per part"). Method plus one made-up
+ * A36 base plate: path length per profile with a lead-in at each pierce, the holes slower than the
+ * outside, pierce time, consumables per start and per arc-on minute, the part's share of the plate,
+ * grinding the dross and an outside galvanize, priced in ./plasma-example to the cent the app's
+ * costing engine gives, and again with the bolt holes drilled instead
+ * (apps/jobshop-quote/test/unit/site-plasma-example.test.ts). No industry figures are quoted.
+ */
+export function plasmaGuidePage(ctx: RenderContext): Html {
+  const e = PLASMA_EXAMPLE;
+  const r = pricePlasmaExample(e);
+  const drilled = priceDrilledVariant(e);
+  const [small, mid, large] = r.breaks;
+  const [dSmall, dMid, dLarge] = drilled.breaks;
+  if (!small || !mid || !large || !dSmall || !dMid || !dLarge)
+    throw new Error("the plasma guide example quotes three quantities");
+  const [outside, holes] = e.profiles;
+  const [outsideT, holesT] = r.profileTimes;
+  if (!outside || !holes || !outsideT || !holesT)
+    throw new Error("the plasma guide example has two profiles");
+  const [grind] = e.afterOperations;
+  if (!grind) throw new Error("the plasma guide example has an operation after the table");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const table = e.machines[e.table.machine];
+  if (!table) throw new Error("the plasma guide example has a plasma table");
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const tableCents = Math.round((r.arcMinutes / 60) * table.hourlyRateCents);
+  const perInchCents = (tableCents + r.consumablesCents) / r.pathIn;
+  const dxf = dxfPlasmaMeasures(e);
+  const dxfMinutes = dxfPlasmaSuggestionMinutes(e, outside.speedInPerMin);
+  const startsShare = Math.round((r.startsConsumablesCents / r.consumablesCents) * 100);
+  // The holes' own starts, plus their cutting and their share of the pierce minutes at the arc rate.
+  const holesArcMinutes = holesT.minutes + (r.pierceMinutes * holes.count) / r.pierces;
+  const holesConsumablesCents =
+    holes.count * e.consumablesPerStartCents + holesArcMinutes * e.consumablesPerArcMinuteCents;
+  const drill = drilled.variant.drillOperation;
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Material (plate share)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Consumables", (b) => usdCents(b.extrasCents)],
+    ["Galvanize (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const profileLine = (p: PlasmaProfile, t: PlasmaProfileTime) =>
+    `${p.count === 1 ? "" : `${p.count} × `}(${p.lengthIn} + ${e.leadInIn}) in = ${t.pathIn.toFixed(3)} in ÷ ${p.speedInPerMin} in/min = ${t.minutesExact.toFixed(3)} min, rounded up to ${t.minutes.toFixed(2)} min`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote plasma cutting</h1>
+    <p class="lead">A plasma quote is a few minutes of arc time, and on most parts the cut itself is
+    the cheap part. Pierces wear the consumables, holes cut slower than outsides, and the dross, the
+    plate and the finish's minimum decide the one-off. Here is the method, a worked example at
+    ${small.quantity}, ${mid.quantity} and ${large.quantity} ${plural(large.quantity)}, and the same plate
+    with its bolt holes drilled instead.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what changes the price.</strong> Material and thickness, which
+      holes must fit a bolt or a pin, the tightest tolerance and where it is, whether the cut edges
+      will be welded, painted or galvanized, and the finish after cutting.</li>
+      <li><strong>Measure the path and count the pierces.</strong> Add the length of every profile the
+      torch follows, from the DXF or the drawing. Every closed contour, each hole included, is a
+      pierce, and each pierce has a lead-in and lead-out the torch also travels.</li>
+      <li><strong>Time each profile at the speed it is run at.</strong> Minutes = path ÷ cut speed, with
+      the speed from your table's cut chart for that material, thickness and amperage. Holes are often
+      run slower than the outside, with their own lead-ins, to come out rounder and straighter, so time
+      them on their own.</li>
+      <li><strong>Price the consumables by the start and by the minute.</strong> Electrode and nozzle
+      life is counted in starts as much as in arc time, so a part with many holes wears them faster than
+      its inches suggest. Price them as a cost per pierce plus a cost per arc-on minute for gas, power
+      and wear, not hidden in the table's rate unless your rate already holds them.</li>
+      <li><strong>Price the plate and the work after the table.</strong> The part's share of the plate
+      is its outline plus the spacing to its neighbours in the nest, plus an allowance for the skeleton.
+      Then grinding the dross and breaking the edges, drilling or reaming any hole that must fit, and
+      the outside finish with its lot minimum, each at its own rate.</li>
+      <li><strong>Quote every quantity.</strong> Loading the plate, setting the nest and checking the
+      torch is setup, paid once per run; repeat the sum at each break, since setups, the finisher's
+      minimum and the material minimum spread differently at each.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.blank.thicknessIn} in thick ${e.partName} cut from ${e.materialName}, 10 in square with
+    1 in corner radii and four 7/8 in bolt holes: the outside cut at a speed for a plain edge, the
+    holes slower for a rounder hole, the dross ground off and the edges broken, and the plates hot-dip
+    galvanized by a vendor. <strong>Every number here is made up to show the arithmetic</strong>; they
+    are not typical cut speeds, consumable lives, prices or rates for any table, torch, material or
+    region. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> the part's share of the plate, ${e.blank.lengthIn} ×
+      ${e.blank.widthIn} × ${e.blank.thicknessIn} in at ${STEEL_LB_PER_IN3} lb/cu in, is
+      ${r.blankWeightLb.toFixed(2)} lb, at ${usdCents(e.pricePerLbCents)} a lb plus
+      ${pctBps(e.scrapBps)} for the skeleton and the plate's edge, with a
+      ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>Outside profile:</strong> ${profileLine(outside, outsideT)}.</li>
+      <li><strong>Bolt holes:</strong> ${profileLine(holes, holesT)}.</li>
+      <li><strong>Pierces:</strong> ${r.pierces} contours, so ${r.pierces} pierces × ${e.pierceSeconds} s
+      = ${r.pierceMinutesExact.toFixed(3)} min, rounded up to ${r.pierceMinutes.toFixed(2)} min. With the
+      cuts, the arc is on for ${r.arcMinutes.toFixed(2)} min a part over ${r.pathIn.toFixed(2)} in of
+      path.</li>
+      <li><strong>${machineName(e.table.machine)}:</strong> ${rateOf(e.table.machine)} an hour, run time
+      and the ${e.table.setupMinutes} min setup (load the plate, set the nest, check the torch) alike.</li>
+      <li><strong>Consumables:</strong> ${usdCents(e.consumablesPerStartCents)} a start (the electrode,
+      nozzle and shield's price divided by the starts they last) × ${r.pierces} =
+      ${usdCents(r.startsConsumablesCents)}, plus ${usdCents(e.consumablesPerArcMinuteCents)} an arc-on
+      minute × ${r.arcMinutes.toFixed(2)} = ${usdCents(Math.round(r.arcConsumablesCentsExact))}:
+      ${usdCents(r.consumablesCents)} a part, ${startsShare}% of it from the starts.</li>
+      <li><strong>After the table:</strong> ${machineName(grind.machine)} at ${rateOf(grind.machine)} an
+      hour, ${grind.cycleMinutesPerPart} min a part to grind the dross and break the edges.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot (many galvanizers price by the pound; turn their price
+      into a figure per part from the finished weight).</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and consumables,
+      ${pctBps(e.outsideServiceMarkupBps)} on the galvanize, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up base plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The cut is the small part.</strong> The table's time and its consumables come to
+      ${usdCents(tableCents + r.consumablesCents)} a part, about ${perInchCents.toFixed(1)}¢ an inch
+      of path. The plate is ${usdCents(Math.round(large.materialCents / large.quantity))} a part at
+      ${large.quantity}, and grinding the dross is ${usdCents(Math.round((grind.cycleMinutesPerPart / 60) * (e.machines[grind.machine]?.hourlyRateCents ?? 0)))}.
+      A price per inch of cut leaves most of the quote out.</li>
+      <li><strong>Holes cost more than their inches.</strong> The four holes are
+      ${Math.round((holesT.pathIn / r.pathIn) * 100)}% of the path but, cut slower and each with its
+      own pierce, ${Math.round((holesArcMinutes / r.arcMinutes) * 100)}%
+      of the arc time and ${Math.round((holesConsumablesCents / r.consumablesCents) * 100)}% of the
+      consumables.</li>
+      <li><strong>Minimums decide the one-off.</strong> At ${small.quantity} ${plural(small.quantity)}
+      the ${usdCents(small.setupCents)} setup, the ${usdCents(e.finishingLotChargeCents)} galvanize
+      minimum and the ${usdCents(e.materialMinimumCents)} material minimum are
+      ${Math.round(((small.setupCents + small.finishingCents + small.materialCents) / small.costCents) * 100)}%
+      of the cost, which is why the price each falls from ${usdCents(small.unitPriceCents)} to
+      ${usdCents(mid.unitPriceCents)} to ${usdCents(large.unitPriceCents)}.</li>
+      <li><strong>At volume it is the plate.</strong> At ${large.quantity} parts the material is
+      ${Math.round((large.materialCents / large.costCents) * 100)}% of the cost and run time
+      ${Math.round((large.runCents / large.costCents) * 100)}%: a better nest or a better plate price
+      moves this quote more than a faster cut.</li>
+    </ul>
+
+    <h3>Cut the holes, or drill them?</h3>
+    <p>A plasma-cut hole is slightly tapered and can be out of round, so holes that must fit a bolt
+    closely, take a thread or locate the part are often drilled or reamed after the table, and many
+    shops will not cut a hole much smaller than the plate is thick. Priced here with the four holes
+    drilled on the ${machineName(drill.machine).toLowerCase()} at ${rateOf(drill.machine)} an hour
+    (${drill.setupMinutes} min setup, ${holes.drillMinutesEach} min a hole, ${drill.cycleMinutesPerPart.toFixed(2)}
+    min a part) and only the outside cut on the table (${drilled.pierces} pierce,
+    ${drilled.arcMinutes.toFixed(2)} min of arc, ${usdCents(drilled.consumablesCents)} of consumables),
+    the price each is ${usdCents(dSmall.unitPriceCents)}, ${usdCents(dMid.unitPriceCents)} and
+    ${usdCents(dLarge.unitPriceCents)} instead of ${usdCents(small.unitPriceCents)},
+    ${usdCents(mid.unitPriceCents)} and ${usdCents(large.unitPriceCents)}. Drilling saves
+    consumables and arc time but costs more in drill time and a second setup, so quote it when the
+    drawing needs a hole the torch cannot give, and say on the quote which you priced.</p>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing by the inch alone.</strong> Two parts with the same cut length can differ
+      several times over in pierces, hole count, plate and grinding.</li>
+      <li><strong>Leaving out the pierces.</strong> Every hole is a start on the electrode and nozzle,
+      and thick plate needs a longer pierce delay, a higher pierce height, or a drilled start hole.</li>
+      <li><strong>One speed for every feature.</strong> Holes and tight inside corners run slower than
+      a straight outside; time them at the speed you will actually cut them.</li>
+      <li><strong>Forgetting the dross.</strong> Grinding, breaking edges for paint or galvanize, and
+      flattening a part that warped are bench time on every part.</li>
+      <li><strong>Pricing the plate by the part's outline.</strong> The spacing in the nest, the
+      skeleton and the plate's edge are paid for too, and a remnant you cannot sell is scrap.</li>
+      <li><strong>Promising a hole the torch cannot hold.</strong> A bolt hole with a close fit, a
+      tapped hole or a tight true position is a drilling, reaming or machining operation; quote it.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>From a DXF ${SITE_NAME} measures the cut length and counts the pierces, and suggests one "Cut
+    from DXF" operation at your plasma table's speed and pierce time for the line's material and
+    thickness, from your own cut chart. For this part that is ${dxf.cutLengthIn.toFixed(2)} in and
+    ${dxf.pierceCount} pierces, ${dxfMinutes.toFixed(2)} min at the outside's ${outside.speedInPerMin}
+    in/min. It uses one speed for the whole path and adds no lead-ins, so when the holes run slower, as
+    here, you change that time or split it into an operation per profile, as above
+    (${r.arcMinutes.toFixed(2)} min). Each quote line then carries the plate from your rate card priced
+    by the pound with its minimum, the table, bench and drill press each at its own rate, the
+    consumables as an extra per part, and the galvanize as an outside service with its lot minimum.
+    Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+    or a material is blocked rather than priced as if it were free. The example above, and the same
+    plate with drilled holes, are priced to the cent the app gives for the same inputs, checked by a
+    test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>Thinner sheet that is laser cut and bent:
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal and laser
+    cut parts</a>; thick plate that needs a clean edge:
+    <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
+    cutting</a>; the plates welded into a frame:
+    <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote welding jobs</a>; the
+    galvanize and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; the shop rates themselves:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+    every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next plasma job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -4483,6 +4719,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-wire-edm": wireEdmGuidePage,
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
+  "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,
   "/how-to-quote-cnc-turning": turningGuidePage,
   "/how-to-quote-outside-processing": outsideProcessingGuidePage,
