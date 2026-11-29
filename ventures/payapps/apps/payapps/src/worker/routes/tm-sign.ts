@@ -2,6 +2,7 @@
 // (services/payapps/tm-sign-requests.ts), no session needed. Mounted before the session middleware.
 // - GET shows the ticket's work and quantities (no prices) and where the request stands. It never
 //   changes anything: mail scanners and link previews fetch GET links.
+// - GET /:token/ticket.pdf downloads the signer's copy once it is signed there (no prices, no notes).
 // - POST signs, once. An unknown or malformed link answers 404; a used, expired or withdrawn one
 //   says so (409/410) without the ticket.
 import { tmRemoteSignSchema } from "@shared/api/schemas";
@@ -10,7 +11,7 @@ import { Hono } from "hono";
 import { validate } from "../lib/validate";
 import { getProjectRow } from "../services/payapps/bundle";
 import { recordJobEvents } from "../services/payapps/job-history";
-import { remoteSign, remoteSignView } from "../services/payapps/tm-sign-requests";
+import { remoteSign, remoteSignedCopy, remoteSignView } from "../services/payapps/tm-sign-requests";
 import type { AppEnv } from "../types";
 
 const routes = new Hono<AppEnv>();
@@ -20,6 +21,20 @@ const noStore = { "Cache-Control": "no-store" };
 routes.get("/:token", async (c) => {
   const view = await remoteSignView(c.var.ctx, c.req.param("token"));
   return c.json(view, 200, noStore);
+});
+
+routes.get("/:token/ticket.pdf", async (c) => {
+  const { bytes, filename } = await remoteSignedCopy(c.var.ctx, c.req.param("token"));
+  return new Response(bytes.slice().buffer, {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'",
+      "Referrer-Policy": "no-referrer",
+    },
+  });
 });
 
 routes.post("/:token", validate("json", tmRemoteSignSchema), async (c) => {

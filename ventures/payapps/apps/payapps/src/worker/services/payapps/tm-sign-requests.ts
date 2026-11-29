@@ -15,7 +15,8 @@
 //    cannot be used to mail strangers in bulk; the sample job sends none;
 //  - on signing, the signer gets a copy of what they signed (work, quantities, their name and date,
 //    never prices) at the address the link went to, with the same link, which keeps showing the
-//    signed ticket; the sender gets a notice;
+//    signed ticket, and the ticket's PDF attached (the field copy: no prices, no notes), which the
+//    link also downloads; the sender gets a notice;
 //  - two days before an unsigned link expires, the sender is reminded once (the hourly cron,
 //    sendSignRequestExpiryReminders): the token is not stored, so only a new link can be sent;
 //  - logs carry ids only, never an address.
@@ -30,11 +31,13 @@ import { newId } from "../../lib/ids";
 import { isSafeEmailAddress } from "../../ports/email";
 import type { Tenant } from "../../types";
 import { allowSend, type RenderedEmail, render } from "../auth/emails";
+import { tmTicketFileName, tmTicketPdf } from "../export/tm-ticket-export";
 import { getProjectRow } from "./bundle";
 import {
   contractor,
   getTmTicket,
   getTmTicketRow,
+  loadTmTicketDocument,
   tmLatestDate,
   writeSignature,
 } from "./tm-tickets";
@@ -141,6 +144,25 @@ export function quantityLines(t: {
   ];
 }
 
+/**
+ * The signer's copy of the ticket as a PDF: what the link showed them (the field copy, no prices)
+ * and the signature, without the contractor's notes, which the link never shows.
+ */
+export async function signerCopyPdf(
+  ctx: AppContext,
+  r: Pick<RequestRow, "orgId" | "projectId" | "ticketId">,
+): Promise<{ bytes: Uint8Array; filename: string }> {
+  const doc = await loadTmTicketDocument(
+    ctx,
+    r.orgId,
+    r.projectId,
+    { ticketId: r.ticketId },
+    false,
+  );
+  const copy = { ...doc, tickets: doc.tickets.map((t) => ({ ...t, notes: null })) };
+  return { bytes: tmTicketPdf(copy), filename: tmTicketFileName(copy) };
+}
+
 /** The signer's own copy of what they signed, sent to the address the link went to. */
 export function signedCopyEmail(opts: {
   signerName: string;
@@ -166,7 +188,7 @@ export function signedCopyEmail(opts: {
     subject: `Your copy: ${label} for ${opts.projectName} (${opts.contractorName}), signed`,
     greetingName: opts.signerName,
     paragraphs: [
-      `You signed ${label} for ${opts.contractorName}, extra work on ${opts.projectName} on ${opts.workDate}, for ${opts.gcName}. This is your copy of what you signed.`,
+      `You signed ${label} for ${opts.contractorName}, extra work on ${opts.projectName} on ${opts.workDate}, for ${opts.gcName}. This is your copy of what you signed; the ticket itself is attached as a PDF, with your signature.`,
       `The work: ${shortText(opts.description, 600)}${opts.location?.trim() ? ` Location: ${shortText(opts.location, 120)}.` : ""}`,
       ...opts.lines,
       `Signed by ${who}, dated ${opts.signedOn}, through the emailed link at ${at}. Signing confirms the work and quantities, not prices: the contractor prices the ticket and bills it on a change order.`,
@@ -381,6 +403,23 @@ async function view(ctx: AppContext, r: RequestRow, t: TicketRow): Promise<TmRem
   };
 }
 
+/** The signed copy through the link; only once it has signed there (409 before). */
+export async function remoteSignedCopy(
+  ctx: AppContext,
+  token: string,
+): Promise<{ bytes: Uint8Array; filename: string }> {
+  const r = await findRequest(ctx, token);
+  if (r.status !== "signed") {
+    throw new AppError(409, "not_signed", "The ticket has not been signed through this link");
+  }
+  const t = await getTmTicketRow(ctx, r.orgId, r.projectId, r.ticketId);
+  // Unsigned on the contractor's side since: there is no signed copy to give.
+  if (!t.signedName || !t.signedOn) {
+    throw new AppError(409, "not_signed", "The contractor took this signature off the ticket");
+  }
+  return signerCopyPdf(ctx, r);
+}
+
 /** What the link shows; reading it changes nothing (mail scanners open links). */
 export async function remoteSignView(ctx: AppContext, token: string): Promise<TmRemoteSignDto> {
   const r = await findRequest(ctx, token);
@@ -464,7 +503,7 @@ export async function remoteSign(
 
   // The signer's copy, to the address the link went to (best effort; the signature stands).
   try {
-    const company = await contractor(ctx, r.orgId);
+    const [company, pdf] = await Promise.all([contractor(ctx, r.orgId), signerCopyPdf(ctx, r)]);
     await ctx.email.send({
       to: [r.signerEmail],
       ...signedCopyEmail({
@@ -482,6 +521,7 @@ export async function remoteSign(
         lines: quantityLines(signedRow),
         link: signLink(ctx, token),
       }),
+      attachments: [{ filename: pdf.filename, type: "application/pdf", content: pdf.bytes }],
       ...(senderEmail ? { replyTo: senderEmail } : {}),
     });
   } catch (e) {
