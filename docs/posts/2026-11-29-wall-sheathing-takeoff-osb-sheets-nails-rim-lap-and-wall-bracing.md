@@ -1,6 +1,6 @@
 ---
 title: "Wall sheathing takeoff: OSB sheets, panel joints on studs, nails, rim lap and wall braces"
-seo_title: "Wall sheathing takeoff: sheet length, joints on studs, nails and braces"
+seo_title: "Wall sheathing takeoff: sheet length, joints on studs, nails, braces"
 date: 2026-11-29
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, sheathing, estimating]
 description: "Wall sheathing takeoff on a 28 x 40 ft house: why 8 ft walls need 4x9 sheets, joints on studs, 16, 19.2 or 24 in, horizontal sheets, nails, rim lap, braces."
