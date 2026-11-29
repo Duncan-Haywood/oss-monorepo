@@ -1,0 +1,134 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKmAYR6NsfHtpxcZXZP",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T10:09:22Z",
+  "ended": "2026-11-29T10:16:47Z",
+  "wall_minutes": 7.58,
+  "tokens_in": 4901809,
+  "tokens_out": 36620,
+  "cost_usd": 2.7728,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20370",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets named jobshop-quote #17 as free, but every remaining part of it is gated 'if shops ask/send scans' in the ROADMAP text, so the pointer led to no workable item; took a Growth-path guide slug instead."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/test/unit/site.test.ts",
+      "issue": "meta descriptions must be 70-160 chars; that isn't written anywhere a page author reads first (cost one test cycle)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Wrote a front-door SEO guide rather than the ROADMAP's #17 (first-article OCR depth): every remaining #17 part waits on shop demand, and with zero customers, traffic to the bet is worth more.",
+      "did": "how-to-quote-swiss-machining guide, engine-checked to the cent",
+      "result": "landed with tests green"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (update section: Swiss or lathe, priced both ways)"
+  ],
+  "goal": null,
+  "notes": "jobshop-site tsc 0, test:unit 198/198, test:worker exit 0; jobshop-quote tsc 0, site- unit tests 99/99. risk_review: nothing blocked, no check triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "88ec7640-ba2e-56f9-bffb-18c1168af8c0",
+    "transcripts": 1,
+    "first": "2026-11-29T10:09:22Z",
+    "last": "2026-11-29T10:16:56Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 43,
+        "input": 84,
+        "output": 36620,
+        "thinking": 6958,
+        "cache_read": 4765867,
+        "cache_write_5m": 0,
+        "cache_write_1h": 135858,
+        "api_equivalent_usd": 2.7728,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 43,
+      "input": 84,
+      "output": 36620,
+      "thinking": 6958,
+      "cache_read": 4765867,
+      "cache_write_5m": 0,
+      "cache_write_1h": 135858,
+      "api_equivalent_usd": 2.7728,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 42,
+      "Write": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.58,
+      "active_minutes": 7.58,
+      "model_minutes": 5.86,
+      "tool_minutes": 1.72,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an estimator-writer drafting one priced guide with a two-routing example and its engine test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 216.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
