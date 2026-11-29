@@ -223,7 +223,8 @@
       "what": "Seeded bugs in point 12's pass margin (600 -> 300 days), the SF backward lag and the start-float type branch still pass every test",
       "where": "ventures/xer-schedule-check/cpm.mjs:792",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20353"
     },
     {
       "severity": "low",
@@ -325,7 +326,8 @@
   ],
   "fix_prs": [
     "https://github.com/Duncan-Haywood/oss-monorepo/pull/19969",
-    "https://github.com/Duncan-Haywood/oss-monorepo/pull/20262"
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/20262",
+    "https://github.com/Duncan-Haywood/oss-monorepo/pull/20353"
   ],
   "verdict": "The prior audit's high defect is closed: a baseline XER can now be opened on the page or passed with --baseline, and on a synthetic CCA baseline missed tasks (11,694 of 13,228) and BEI (0.116) match an independent count exactly. DCMA points 1-8 match my own counter on 40 of 40 counts across four public files, CPLI matches a hand case, and 14,268 of 14,270 CCA activities agree with P6's stored dates. Five of nine prior defects are closed (FAQ, README test claims, CLI errors and rounding, baseline). It still misses the bar on verification: on arrival the same 7 of 9 seeded threshold and CPM-branch bugs survived the 628 tests (this PR's new tests now catch 4 of them; point 12's margin, the SF backward lag and start-float type still survive). Points with nothing to measure still count as passes in the headline tally, and two low DCMA population departures remain; those are listed in NEXT.md."
 }

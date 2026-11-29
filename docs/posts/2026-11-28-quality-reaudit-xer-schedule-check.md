@@ -110,9 +110,39 @@ both (`platform/ci/quality_mutate.py`). The full suite passes: 637 tests. A
 later audit will re-score the product. The fix doesn't change this audit's
 scores.
 
-Still open: the three seeded bugs listed above that the tests miss, and the
-two small departures from DCMA's counting rules (milestone exemptions, links
+Still open after this fix: the three seeded bugs listed above (fixed the
+next day, below), and the two small departures from DCMA's counting rules (milestone exemptions, links
 out of LOE and WBS-summary activities).
+
+## Fixed 2026-11-29: the three surviving seeded bugs now fail a test
+
+The three seeded bugs that still passed every test now each fail one. The
+new tests are in `cpm-mutants.test.mjs`, and each is small enough to work by
+hand on a Monday-to-Friday, 8-hour calendar:
+
+- **Critical path test (point 12).** A1 (10 days) is linked start-to-start to
+  A2 (20 days), and A2 finishes the project. A1 drives the finish, but only
+  through its start. Add 600 days to A1 and the finish moves 590 days, not
+  600, because A2 doesn't move. The tool now reads 590 and fails the point.
+  With the pass margin cut to 300 days, it passed.
+- **Start-to-finish lag in the backward pass.** A1 is linked start-to-finish
+  with a 10-day lag to A2, and A2's late finish is day 20. So A1 has to start
+  by day 10, which gives it 10 days of float. Drop the lag and A1's only limit
+  is its own duration: 15 days of float.
+- **Start float.** P6 lets a project report start float, finish float or
+  the smaller of the two. In this engine those differ only in one case: an
+  activity whose remaining duration is zero but whose labour row still has
+  work left, so its late start is that work's length before its late finish.
+  With three days left and the project finishing on 19 December, finish float
+  is 10 days and start float 7. The test checks all three float settings.
+
+`platform/ci/quality_mutate.py` re-ran each seeded bug against the new file,
+and each was caught. The full suite passes with 641 tests.
+
+One arm can't be tested on the default engine: the start-to-finish lag out of
+a *finished* predecessor. That code runs only under a non-default engine
+setting, so the product's `NEXT.md` lists it to test or remove. A later
+audit will re-score verification. This fix doesn't change this audit's score.
 
 *Screening metrics, not a verdict on a schedule. Not affiliated with Oracle
 or the DCMA.*

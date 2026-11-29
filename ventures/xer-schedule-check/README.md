@@ -1882,12 +1882,14 @@ run as a formula in Excel or Sheets.
 - **Not checked**: no file used progress override, start or smallest float, the
   successor or 24-hour lag calendar, or mandatory constraints. Progress
   override has one unit test (an SF link out of started work,
-  `engine.test.mjs`); the others have none, and seeded bugs in the SF
-  backward lag and the start-float branch pass every test (re-audit,
-  `portfolio/quality/audits/2026-11-28-xer-schedule-check.json`).
+  `engine.test.mjs`). Start float and the SF backward lag have hand-worked
+  unit tests (`cpm-mutants.test.mjs`, added after the 2026-11-28 re-audit
+  found seeded bugs in both passing every test), smallest float too; the
+  successor and 24-hour lag calendars and mandatory constraints have none.
 - **DCMA thresholds**: points 6, 7, 13 and 14 are pinned on both sides of
   their line in `dcma-thresholds.test.mjs`; point 12's 600-day pass margin is
-  not.
+  pinned by a path that carries only 590 of the 600 days and fails
+  (`cpm-mutants.test.mjs`).
   An independent DCMA implementation was not run side by side.
 
 ## Limits
