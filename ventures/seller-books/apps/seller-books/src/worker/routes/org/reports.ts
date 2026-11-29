@@ -44,13 +44,16 @@ import type { ScWorksheet } from "../../services/books/schedule-c";
 import {
   deleteFiledInventory,
   deleteHomeOffice,
+  deleteVehicle,
   getFiledInventory,
   getHomeOffice,
+  getVehicle,
   pnlReport,
   pricingReport,
   profitToDateByPeriod,
   putFiledInventory,
   putHomeOffice,
+  putVehicle,
   salesLedger,
   scheduleCWorksheet,
   stockReport,
@@ -58,6 +61,7 @@ import {
   yearEndInventory,
   yearEndTrips,
 } from "../../services/books/service";
+import type { PartIV } from "../../services/books/vehicle";
 import { mileageNote, scheduleCPdf } from "../../services/books/worksheet-pdf";
 import {
   type CsvRow,
@@ -227,6 +231,65 @@ routes.delete(
     return c.json({ ok: true });
   },
 );
+
+// The vehicle behind line 9 for one tax year (Schedule C Part IV, services/books/vehicle.ts): line 43, the
+// year's total and commuting miles (44b, 44c) and the yes/no answers 45 to 47b. Business miles (44a) stay
+// the mileage log's. Every field may be left out (null) and filled in later.
+const milesIn = z.number().finite().min(0).max(10_000_000).nullable().default(null);
+const answer = z.boolean().nullable().default(null);
+const vehicleBody = z
+  .object({
+    placedInService: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .refine((d) => {
+        const [y, m, day] = d.split("-").map(Number) as [number, number, number];
+        const t = new Date(Date.UTC(y, m - 1, day));
+        return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === day;
+      }, "Not a calendar date")
+      .nullable()
+      .default(null),
+    odometerStart: milesIn,
+    odometerEnd: milesIn,
+    totalMiles: milesIn,
+    commuteMiles: milesIn,
+    offDutyPersonalUse: answer,
+    anotherVehicle: answer,
+    evidence: answer,
+    evidenceWritten: answer,
+  })
+  .refine(
+    (b) => b.odometerStart == null || b.odometerEnd == null || b.odometerEnd >= b.odometerStart,
+    {
+      message: "The odometer at the end of the year cannot be lower than at the start",
+      path: ["odometerEnd"],
+    },
+  );
+
+routes.get("/vehicle/:year", validate("param", yearParam), async (c) => {
+  const { year } = c.req.valid("param");
+  return c.json({ year, vehicle: await getVehicle(c.var.ctx, c.var.tenant.orgId, year) });
+});
+
+routes.put(
+  "/vehicle/:year",
+  requireRole("editor"),
+  validate("param", yearParam),
+  validate("json", vehicleBody),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    await putVehicle(c.var.ctx, c.var.tenant.orgId, year, c.req.valid("json"));
+    return c.json({ year, vehicle: await getVehicle(c.var.ctx, c.var.tenant.orgId, year) });
+  },
+);
+
+routes.delete("/vehicle/:year", requireRole("editor"), validate("param", yearParam), async (c) => {
+  const { year } = c.req.valid("param");
+  if (!(await deleteVehicle(c.var.ctx, c.var.tenant.orgId, year))) {
+    throw notFound("Vehicle entry");
+  }
+  return c.json({ ok: true });
+});
 
 // Line 41 (inventory at end of year) as filed on the seller's return for one tax year. The next year's
 // worksheet uses it as line 35 and checks it against the books. Dollars in, cents stored.
@@ -474,9 +537,20 @@ routes.post("/payout-reconcile", validate("json", payoutBody), async (c) => {
 const dollars = (cents: number | null) => (cents == null ? "" : (cents / 100).toFixed(2));
 
 function scheduleCCsvRows(
-  ws: ScWorksheet & { businessMiles: number },
+  ws: ScWorksheet & { businessMiles: number; partIV?: PartIV },
   mileageRate: number | null,
 ): CsvRow[] {
+  const partIVRows: CsvRow[] = ws.partIV
+    ? ws.partIV.lines.map((l) => [
+        "IV",
+        l.line,
+        l.label,
+        l.value ?? "",
+        l.line === "44a"
+          ? [l.note, mileageNote(mileageRate)].filter(Boolean).join(" ")
+          : (l.note ?? ""),
+      ])
+    : [["IV", "44a", "Business miles", ws.businessMiles.toFixed(1), mileageNote(mileageRate)]];
   return [
     [`Schedule C worksheet ${ws.year}`],
     [ws.disclaimer],
@@ -485,7 +559,7 @@ function scheduleCCsvRows(
     ...ws.lines.map((l) => ["I/II", l.line, l.label, dollars(l.amountCents), l.note ?? ""]),
     ...ws.partIII.map((l) => ["III", l.line, l.label, dollars(l.amountCents), l.note ?? ""]),
     ...ws.otherExpenses.map((l) => ["V", l.line, l.label, dollars(l.amountCents), ""]),
-    ["IV", "44a", "Business miles", ws.businessMiles.toFixed(1), mileageNote(mileageRate)],
+    ...partIVRows,
     ...ws.warnings.map((w) => ["", "", "Warning", "", w]),
   ];
 }

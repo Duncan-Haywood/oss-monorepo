@@ -141,6 +141,13 @@
       "when": 1795862622939,
       "tag": "0019_purchase_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1795947778775,
+      "tag": "0020_vehicle_year",
+      "breakpoints": true
     }
   ]
 }
