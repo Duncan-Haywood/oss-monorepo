@@ -47,7 +47,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard: the new checkQuota boundary test sits in every billing copy's entitlement.test.ts, and check_billing_copies.py already enforces that the copies stay identical, so a regression in any one product fails ventures-tests. Equivalent mutants: checkout-token length cap (the longest valid token is 89 chars), period.ts placeholder day (overwritten on the next line), paddle.ts split limit (JS truncates). Billing suites: cmmc 147, seller-books 147, payapps 170, einvoice-pro 147, jobshop-quote 168, all pass.",
+  "notes": "Guard: the new checkQuota boundary test sits in every billing copy's entitlement.test.ts, and check_billing_copies.py already enforces that the copies stay identical, so a regression in any one product fails ventures-tests. Equivalent mutants: checkout-token length cap (the longest valid token is 89 chars), period.ts placeholder day (overwritten on the next line), paddle.ts split limit (JS truncates). Billing suites: cmmc 147, seller-books 147, payapps 170, einvoice-pro 147, jobshop-quote 168, all pass. CI on this PR caught a red pay-app-guides suite already on main (nav race between two parallel page PRs); fixed here with node nav.mjs.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -682,6 +682,12 @@
         "file": "ventures/*/packages/billing/src/entitlement.ts",
         "issue": "checkQuota(limit, used, requested) allowed a negative requested (checkQuota(5, 5, -10).allowed === true) and let a negative used raise remaining above limit; a caller that adds requested to the usage counter could wind quota back. No app calls it yet (latent in the shared package of all five paid products). Fixed in all five copies: fails closed on negative or non-finite requested, clamps used at 0; test added to each copy's entitlement.test.ts.",
         "patched": true
+      },
+      {
+        "file": "ventures/pay-app-guides/low-voltage-contractor-billing.html",
+        "issue": "main was red on page.test.mjs ('every page is in the all-guides list'): PR #20414 (low-voltage page) and the siteline-alternatives page merged in parallel, each regenerating nav without the other's link. Fixed by rerunning node nav.mjs (2 links added); pay-app-guides 499/499 pass. The existing test is the guard; the gap is that two PRs racing past each other's green CI is only caught on main.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20426"
       }
     ]
   },
