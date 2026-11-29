@@ -48,6 +48,7 @@ export const FR_MESSAGES = [
   [/^An invoice whose lines are not subject to VAT \(O\) must not carry the (seller|buyer)'s VAT ID/, (m) => `Une facture hors champ de la TVA (O) ne doit pas porter le numéro de TVA ${OF[m[1]]} (BR-O-02).${m[1] === "seller" ? " Indiquez plutôt le SIREN." : ""}`],
   [/^With no VAT ID \(category O\), identify the seller/, "Sans numéro de TVA (catégorie O), le vendeur doit être identifié par son SIREN ou un autre identifiant (BR-CO-26)."],
   [/^With no VAT ID, EN 16931 still needs a seller identifier/, "Sans numéro de TVA, la norme EN 16931 demande quand même un identifiant du vendeur (BR-CO-26 : BT-29, BT-30 ou BT-31) : indiquez le SIREN."],
+  [/^Reverse charge \(AE\) needs the buyer's VAT ID/, "En autoliquidation (AE), la norme EN 16931 demande le numéro de TVA de l'acheteur (BT-48) ou son identifiant légal (BT-47) (BR-AE-02) : demandez à votre client son numéro de TVA intracommunautaire, ou indiquez son SIREN."],
   [/^A deliver-to address needs its country/, "L'adresse de livraison doit indiquer son pays, un code ISO à deux lettres (BT-80, BR-57)."],
   [/^A deliver-to address needs at least the street \(BT-75\) or the city \(BT-77\)\.$/, "L'adresse de livraison doit indiquer au moins la rue (BT-75) ou la ville (BT-77)."],
   [/^Deliver-to country must be a 2-letter ISO code/, "Le pays de livraison est un code ISO à deux lettres (BT-80)."],

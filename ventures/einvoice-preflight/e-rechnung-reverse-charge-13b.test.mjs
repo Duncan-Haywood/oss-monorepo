@@ -107,7 +107,7 @@ test("each table row on the page is the measured result", () => {
 test("INV-068: reverse charge needs the buyer's VAT ID or legal id, and a seller tax id", () => {
   const base = {
     supplier: { vat_id: "DE136695976" },
-    customer: { vat_id: "DE811128135" },
+    customer: { vat_id: "DE123456788" },
     lines: [{ tax_category: "AE", tax_percent: 0 }],
   };
   assert.deepEqual(inspectReverseChargeParties(base), []);

@@ -40,7 +40,7 @@ export function draft() {
     },
     buyer: {
       name: "Generalbau Sachsen GmbH", street: "Bautzner Straße 9", postal_code: "01099", city: "Dresden", country: "DE",
-      vat_id: "DE811128135",
+      vat_id: "DE123456788",
       endpoint: { scheme: "EM", id: "eingangsrechnung@generalbau.example" },
     },
     payment: { iban: "DE02120300000000202051", bic: "BYLADEM1001" },
