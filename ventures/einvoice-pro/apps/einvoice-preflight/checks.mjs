@@ -76,6 +76,9 @@ export function checkInvoice(invoice) {
   const issueDate = isoDate(invoice.issue_date);
   if (issueDate === null) {
     fail("INV-003", "Issue date is not an ISO date.", "Use YYYY-MM-DD, for example 2026-08-24.", "/issue_date");
+  } else if (issueDate.getUTCFullYear() < 1900) {
+    // A date box keeps a two-digit year "26" as 0026: valid ISO, but no real invoice carries it.
+    fail("INV-003", `Issue date ${invoice.issue_date} has a year before 1900, which looks like a two-digit year typo.`, "Write the full four-digit year, for example 2026-08-24.", "/issue_date", "warning");
   }
 
   if ("due_date" in invoice && invoice.due_date !== null && invoice.due_date !== "") {
