@@ -7,6 +7,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- A fee the buyer paid is not the seller's (2026-11-29, vinted-buyer-fee): the column-mapped import no
+  longer suggests a "Buyer Protection Fee" or "Buyer Fee" column as the seller's fee, nor "Vinted Fee" on a
+  file imported as Vinted (Vinted charges sellers no selling fee; its fee is the buyer's,
+  vinted.com/help/1653). The import form names each column it left out and why; the seller can still add it.
+  `suggestMapping(headers, platform)` returns `buyerFees`. With the site's `/vinted-taxes` page, worked from
+  `test/fixtures/vinted-sales-sheet.csv` through the real import (docs/IMPORTERS.md, "Vinted").
 - Zelle against typed-in sales (2026-11-29, zelle-deposit-check): the deposit check ("Did I import everything?")
   sets each month's Zelle deposits that name no platform against the direct sales typed in that month and names
   every month with Zelle money above them ("up to $X may be sales not in the books"); typed-in sales above the Zelle
