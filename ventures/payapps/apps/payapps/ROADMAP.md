@@ -3043,6 +3043,16 @@ nothing to copy. No customers yet. Paid plans are dark
   (`stateBondClaim`'s `noNoticeRecorded` and `today`; other states ignore both). Read from the
   excerpts already in `ventures/pay-app-guides/sources/state-bond-claims.txt`; tests in
   `src/shared/state-bond.test.ts` and `test/unit/lien-deadline-panel.test.tsx`.
+- Public jobs, part 2, New Mexico (2026-11-29, every plan, state-bond-claims-new-mexico): NMSA 1978,
+  §§ 13-4-18, 13-4-19, read on NMOneSource, the New Mexico Compilation Commission's official
+  compilation (Chapter 13 as its PDF). Two steps: the 90-day notice to the contractor by registered
+  mail from a claimant not in contract with it (dated from the last day), and the suit within one
+  year after the final settlement the public body sets (undated: it waits on that day, as Alaska's
+  does). Notes: the 90-day wait before suit, the notice to the obligee once suit begins and the
+  30-day bar on judgment, the $25,000 bond threshold and the payment bond's cut to no less than 50%,
+  the certified settlement statement (§ 13-4-19(E)), and the annotation on third-tier suppliers.
+  The front door gains `new-mexico-payment-bond-claims.html` and the hub's row, FAQ and counts (39
+  states and D.C.); the customer post gains a New Mexico section.
 - Public jobs, part 2, Hawaii (2026-11-29, every plan, state-bond-claims-hawaii): HRS §§ 103D-324,
   103D-325, read on data.capitol.hawaii.gov (capitol.hawaii.gov returns 403 through the proxy). Two
   dated steps, both for everyone: the notice to the contractor and the surety within 90 days of the
@@ -3490,5 +3500,5 @@ nothing to copy. No customers yet. Paid plans are dark
   as its own date, and the § 9560 late notice to the surety, done 2026-11-28; the 90- and 75-day
   dates when none is ever recorded, from a "no notice recorded" mark, done 2026-11-29,
   ca-no-notice-recorded);
-  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii), if contractors mark public jobs (ilga.gov and
+  more states, each read from the statute page (Louisiana added 2026-11-28; MT, ND, SC and SD 2026-11-28; Alabama 2026-11-28; Hawaii 2026-11-29, state-bond-claims-hawaii; New Mexico 2026-11-29, state-bond-claims-new-mexico), if contractors mark public jobs (ilga.gov and
   docs.legis.wisconsin.gov timed out and legis.state.pa.us returned 403 on 2026-11-27)

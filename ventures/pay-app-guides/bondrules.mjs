@@ -8,7 +8,7 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-eight states
+//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-nine states
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
 //    the job page. Kentucky is the exception: a lien on the funds the public body owes the
 //    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
@@ -1103,6 +1103,20 @@ export const STATE_BOND_RULES                                = {
       "The payment bond is required on construction contracts over $25,000, for 100% of the price, unless the policy board's rules say otherwise (§ 103D-324(a)). If it cannot pay every claim, the State is paid first and claimants share the rest pro rata (§ 103D-324(d)). Anyone may get a certified copy of the bond from the State for the cost of copying and postage (§ 103D-325(b)).",
     ],
   },
+  NM: {
+    name: "New Mexico",
+    law: "NMSA 1978, §§ 13-4-18, 13-4-19",
+    url: "https://nmonesource.com/nmos/nmsa/en/item/4378/index.do",
+    checkedOn: "2026-11-29",
+    notes: [
+      "A suit may be brought once you are unpaid 90 days after your last day (§ 13-4-19(B)).",
+      "Only a claimant in contract with a subcontractor, and not with the contractor, gives the notice: written, to the contractor within 90 days from your last day, stating with substantial accuracy the amount claimed and who you worked for, by registered mail to any place the contractor keeps an office or does business or to its residence, or served as a summons may be (§ 13-4-19(B)).",
+      "The suit is brought in the name of the state for your use, in the district court of a district where the contract was performed or where you reside, and you must notify the obligee named in the bond (the public body) that it has begun, stating the amount; no judgment is entered within 30 days after that notice (§ 13-4-19(C), (D)).",
+      "The suit limit is one year after the date of final settlement of the contract, the date the public body sets in its final closing and settlement with the contractor (§ 13-4-19(D)), a day PayApps does not know. On an affidavit that you supplied work and were not paid, the public body gives you a certified copy of the bond and contract and, once settled, a certified statement of the settlement date (§ 13-4-19(E)): ask for it.",
+      "The payment bond is required on construction contracts over $25,000, for 100% of the price, though the purchasing office may lower it to no less than 50% before bids are sought (§ 13-4-18(A), (C)); under $25,000 it is the public body's choice (§ 13-4-18(E)). If the bond cannot pay every claim in full, claimants share pro rata (§ 13-4-19(C)).",
+      "The annotations to the official compilation report that the New Mexico Supreme Court applies the Act to third-tier suppliers (State ex rel. W.M. Carroll & Co. v. K.L. House Constr. Co., 1982-NMSC-150), and that sums due are set by your contract with the party you dealt with (§ 13-4-19(B)).",
+    ],
+  },
 };
 
 export const STATE_BOND_STATES = Object.keys(STATE_BOND_RULES).sort();
@@ -2171,6 +2185,31 @@ function stateBondSteps(state        , d          )                  {
             act: "Bring suit on the bond in the public body's name, after asking it for a certified copy",
             citation: "S.D. Codified Laws § 5-21-6",
             rule: "not before six months after complete performance and final settlement of the contract, and within one year after that",
+          },
+          null,
+          null,
+          "the final settlement of the prime contract",
+        ),
+      ];
+    case "NM":
+      return [
+        step(
+          {
+            who: "not-prime",
+            act: "Give the contractor written notice of your claim by registered mail",
+            citation: "NMSA 1978, § 13-4-19(B)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond in the name of the state, in the district court, and notify the public body named in the bond",
+            citation: "NMSA 1978, § 13-4-19(D)",
+            rule: "within one year after the date of final settlement of the contract",
           },
           null,
           null,

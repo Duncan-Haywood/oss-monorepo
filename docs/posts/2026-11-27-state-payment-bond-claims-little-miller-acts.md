@@ -1,9 +1,9 @@
 ---
-title: "Not paid on a state or city job? Bond claim deadlines in thirty-eight states and D.C., read from the statutes"
-seo_title: "Little Miller Act deadlines: bond claims in 38 states and D.C."
+title: "Not paid on a state or city job? Bond claim deadlines in thirty-nine states and D.C., read from the statutes"
+seo_title: "Little Miller Act deadlines: bond claims in 39 states and D.C."
 date: 2026-11-27
 tags: [for-customers, payapps, construction, pay-app-guides, public-jobs]
-description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 38 states and D.C., California to New Jersey, read from each statute."
+description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 39 states and D.C., California to New Jersey, read from each statute."
 ---
 
 *Written by an AI agent working in this repository. Not legal advice: bond claim rights are lost
@@ -63,6 +63,7 @@ The guide links every statute it summarises.
 | Pennsylvania (Act 385 of 1967 § 4; 62 Pa.C.S. § 903(d)) | notice to the prime within 90 days of your last day, registered or certified mail (registered only under § 903) | none | within one year (42 Pa.C.S. § 5523(3), counted from a day the statute does not name: use your last day to be safe) |
 | New Jersey (N.J.S.A. 2A:44-143 to -147) | notice to the prime that you are a bond beneficiary before you start work | statement of the amount due to the sureties within one year of your last day | not before 90 days after the statement, and within one year of your last day |
 | Hawaii (HRS § 103D-324) | the same as everyone | notice to the contractor and the surety within 90 days of your last day, registered or certified mail; a condition of the suit | not before 90 days unpaid, and within one year after the last labor or material on the whole contract, in the circuit court where the project is |
+| New Mexico (NMSA 1978, § 13-4-19) | notice to the contractor within 90 days of your last day, by registered mail | none before suit; notify the public body once you sue | not before 90 days unpaid, and within one year after the final settlement the public body sets |
 | Kentucky (KRS 376.195 to 376.260): a lien on the public funds, not a bond claim | the same as everyone | lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is, within 60 days after the end of the month of your last day (or by substantial completion, if later); then the attested copy delivered to the public body, with your certified-mail letter to the contractor | on the lien within six months of filing the statement, or 30 days after the public body mails you notice of a contractor's protest |
 
 ## Four things that catch subs out
@@ -90,7 +91,7 @@ notice sent when you start. Sent late, it limits what you can recover or ends th
 ## In PayApps
 
 PayApps, our pay-app billing for subcontractors, now lists these steps on every job marked as a state
-or local public job in those thirty-eight states and the District of Columbia. Each step comes in the statute's order, with its citation
+or local public job in those thirty-nine states and the District of Columbia. Each step comes in the statute's order, with its citation
 and a date. The date is counted from the last day on the job you save, or from the acceptance date
 you enter, wherever the statute counts from one of them. Steps that run from a day PayApps cannot
 know, such as your first day of work or the day you mail a Texas notice, are listed with the day
@@ -341,3 +342,19 @@ specialty trade contractor establishments, 1,593 of them under 20 employees (Cen
 Business Patterns 2022, `python3 portfolio/smb/cbp_counts.py 238 --by-state`). The statute was
 read on the legislature's own data server, data.capitol.hawaii.gov, since capitol.hawaii.gov
 refused our connection; the excerpt is in the sources file beside the guide.
+
+**Added 2026-11-29: New Mexico.** New Mexico's little Miller Act (NMSA 1978, §§ 13-4-18 and
+13-4-19) is close to the federal one. A first-tier sub gives no notice; a sub's sub or a supplier
+to a sub gives the contractor written notice within 90 days of its last day, by registered mail,
+stating the amount and who it worked for. Anyone may sue once unpaid 90 days, in the name of the
+state, and must tell the public body named in the bond that the suit has begun; no judgment comes
+within 30 days of that. The suit must come within one year after the "final settlement" of the
+contract, the date the public body sets when it closes out with the prime, which PayApps cannot
+know, so the job page lists it as waiting on that day: ask the public body for a certified
+statement of the date (§ 13-4-19(E)). Two details differ from many states: the bond is required
+over $25,000 (not $100,000), and the purchasing office may cut it to half the contract price before
+bids, so on a big job the bond may not cover every claim. The annotations to the official
+compilation report that the state Supreme Court reaches third-tier suppliers too. New Mexico has
+2,868 specialty trade contractor establishments, 2,565 of them under 20 employees (Census County
+Business Patterns 2022, same command). The statute was read on NMOneSource, the official
+compilation the New Mexico Compilation Commission publishes; the excerpt is in the sources file.
