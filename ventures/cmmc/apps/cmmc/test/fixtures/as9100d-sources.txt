@@ -1,0 +1,50 @@
+Excerpts read on 2026-11-29 for src/shared/quality/as9100d.ts (docs/SOURCES.md, "AS9100D").
+Text from `pdftotext -layout`; where the PDF sets two columns side by side, the column holding the
+clause number is kept and the other column's words are dropped. Nothing here is requirement text.
+
+== IAQG IA9100 Key Change Summary, November 2023
+https://iaqg.org/wp-content/uploads/2019/10/IA9100-Key-Changes-Clause-View.pdf
+sha256 aafae67e3de8fc80ed024a3dbdd3b229614d16614e94cef0178ca8e5187d4d8e
+Clause-by-Clause Comparison, slide 18 ("8. Operation"):
+8.1 Operational planning and control
+8.1.1 Operation risk management
+8.1.2 Configuration management
+8.1.3 Product safety
+8.1.4 Prevention of counterfeit parts
+Slide 22 ("8. Operation"):
+8.5.1.3 Production Process Verification structure changed to make it clear that it is more than FAI.
+
+== IAQG 9100:2016-Series Clarifications, February 2024
+https://iaqg.org/wp-content/uploads/2023/04/9100-2016-Series-Clarification-Table-2024-02-12.pdf
+sha256 5edf42abd8c66e738a360b7ee349e7f1541171a6926a32b65d7a8c7173a22df0
+Row 4.3, "Can the 9100-series clause 8.1.X requirements be non-applicable?" (answer column):
+The IAQG 9100-series Teams expectation is that some level of operational risk management,
+configuration management, product safety, and preventing counterfeit parts would occur in every
+aviation, space, and defense organization in the 9100-series standards.
+Row 4.3 (answer column): It appears that Special Processes clause 8.5.1.2 is still applicable to
+your QMS.
+Row 8.4.1.1: What is meant by “its external providers” in clause 8.4.1.1.b?
+Row 8.4.1.1 (answer column): Clause 8.4.1.1c requires a periodic review of external provider
+performance, including conformity and on-time delivery.
+Row 8.5.1.1: What kind of equipment is included in the term 'equipment', as it relates to the
+referenced clause? (answer column) Clause 8.5.1.1 terminology of production equipment pertains to
+equipment that adds value to the product or service in achieving customer requirements thus
+needing validation.
+Row 8.5.1.2: If an organization outsources special processes, is it expected they verify
+conformity to clause 8.5.1.2 for that external provider?
+Row 8.5.1.3: Does 9100 require production process verification of all assemblies?
+
+== SIST EN 9100:2018 licensed preview, clause 3
+https://cdn.standards.iteh.ai/samples/63694/6a6173bd079540d8ac105d36230cb5d1/SIST-EN-9100-2018-EN-.pdf
+sha256 d88f5d6d558a95fd751fff5f84c2f458c5dcc4e6ab0d66e806d3085893faf110
+Term numbers and names only (the definitions are not copied):
+3.1
+Counterfeit part
+3.2
+Critical items
+3.3
+Key characteristic
+3.4
+Product safety
+3.5
+Special requirements
