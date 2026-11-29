@@ -18,7 +18,7 @@
   "baseline": "2026-11-29 before the sweep: 81 stalled rows, 10 obsolete (listed as ready/orphan draft)",
   "opened": "2026-11-29",
   "source": "process run (critique, stalled PR lens)",
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20447",
   "result": null,
   "history": [
     {
