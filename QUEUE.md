@@ -10,7 +10,6 @@ Triaged already: alerts in `platform/security/codeql-triage.json` are listed apa
 Scanned commit: `93779f2d45f3` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 93779f2d45f3 origin/main -- <path>` before fixing (each alert file says how).
 
 - [high] #1542 `js/incomplete-multi-character-sanitization` in `ventures/einvoice-preflight/xrechnung-erstellen.test.mjs:131`: alerts/1542.md
-- [high] #1543 `js/incomplete-multi-character-sanitization` in `ventures/machine-shop-guides/coc.test.mjs:11`: alerts/1543.md
 
 ## Triaged, awaiting dismissal
 
@@ -59,3 +58,4 @@ for a session. The owner dismisses each on its alert page.
 - [high] #1203 `js/redos` in `ventures/regex-redos-check/engine.test.mjs:181`: alerts/1203.md
 - [high] #1208 `js/redos` in `ventures/devsec-toolkit/tests/fixtures/vulnerable-repo/src/validate.js:1`: alerts/1208.md
 - [high] #1434 `py/clear-text-logging-sensitive-data` in `portfolio/smb/cbp_counts.py:150`: alerts/1434.md
+- [high] #1543 `js/incomplete-multi-character-sanitization` in `ventures/machine-shop-guides/coc.test.mjs:11`: alerts/1543.md
