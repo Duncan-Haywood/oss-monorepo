@@ -94,3 +94,14 @@ Round 105 found 0 of 4 at the bar, and so does this round. The sampled share sta
 
 - **The two tax tools were right on the cases their authors pictured and wrong just outside them.** The UK calculator handles the taper for a sole trader, whose income is all one kind, but not for a director, whose dividends sit on top of the salary. The 1099-K worksheet's sums are exact, but it assumes a business seller when the page names personal sellers as its audience. In both, tests written from the author's picture of the user could not fail.
 - **The research projects reproduced and still missed.** As in rounds 101 to 105, the numbers held. What failed was the evidence around them: tests that pin nothing, and parameters or attributions with no source.
+
+## Follow-up fix, 2026-11-29: the 1099-K worksheet's CSV a preparer can key from
+
+A fix session took four more of the worksheet's open defects. Its scores above stay as audited; a later re-audit scores the fixed code in a new file.
+
+- **The CSV now maps to Schedule C (defect 4).** After the per-platform table it writes a block a preparer reads straight across: line 1 gross receipts at the full box 1a total (14,600 on the example, never reduced below the forms), line 2 returns and allowances (refunds, 180), line 4 cost of goods sold (5,300, with a note that Part III also needs inventory figures), line 10 commissions and fees (1,620), and shipping under Part V other expenses, carried to line 27a (620). Those lines come from the Instructions for Schedule C. Marketplace-remitted sales tax (410) is listed as sitting inside line 1 with no line of its own. Where it comes back out is the preparer's call, so the worksheet doesn't pick a line for it.
+- **The TOTAL line foots (defect 6).** Adjusted receipts used to be floored at zero per row, so 1,100 less 130 came out as 1,000. Now an impossible row shows its negative figure next to the high-severity finding that already called it impossible, and every total is the arithmetic of the totals beside it.
+- **The three surviving mutants are now caught (defect 3).** New tests pin the combined costs (7,540 on the example), every CSV cell under its header (row and TOTAL), the footing identity and the Schedule C block. Re-running the audit's mutants with `platform/ci/quality_mutate.py`, all three now fail a test.
+- **The page's sales-tax attribution is fixed (defect 5).** It now credits the platforms' own 1099-K guidance for including marketplace-remitted sales tax in box 1a and says the IRS instructions don't mention sales tax.
+
+Also fixed: amounts pasted as "1,200" or "$1,200.50" used to be read as 0 and now count. Still open: no row type for personal items, reimbursements, gifts or a 1099-K received in error (defect 2), and negative values from a share link still silently become 0 (the rest of defect 8). Both are in the worksheet's README under "Known gaps".

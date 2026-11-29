@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { reconcileRow, reconcileAll, toCsv, sampleRows, LARGE_NON_INCOME_SHARE } from "./calc.mjs";
+import { reconcileRow, reconcileAll, toCsv, sampleRows, scheduleCLines, LARGE_NON_INCOME_SHARE } from "./calc.mjs";
 
 test("reconcileRow backs out refunds and marketplace-remitted sales tax before costs", () => {
   const r = reconcileRow({ platform: "Etsy", box1a: "1000", refunds: "100", salesTax: "50", fees: "80", cogs: "300", shipping: "40" });
@@ -30,10 +30,10 @@ test("negative or non-numeric input is floored at zero, never negative", () => {
   assert.equal(r.adjustedGrossReceipts, 0);
 });
 
-test("adjustments exceeding Box 1a floors the reconciled total at zero and raises a high-severity finding", () => {
+test("adjustments exceeding Box 1a show the negative figure (so totals foot) and raise a high-severity finding", () => {
   const r = reconcileRow({ platform: "Whatnot", box1a: "100", refunds: "80", salesTax: "50" });
   assert.equal(r.rawAdjustedGrossReceipts, -30);
-  assert.equal(r.adjustedGrossReceipts, 0, "floored at zero even though the raw figure is negative");
+  assert.equal(r.adjustedGrossReceipts, -30, "not floored: a floor broke the TOTAL line's arithmetic (audit 2026-11-23, defect 6)");
   const finding = r.findings.find((f) => f.id === "adjustments-exceed-box1a");
   assert.ok(finding, "expected an adjustments-exceed-box1a finding");
   assert.equal(finding.severity, "high");
@@ -118,11 +118,11 @@ test("reconcileAll flattens every row's own findings into the worksheet-level li
 
 test("toCsv emits one line per row plus headers, and a TOTAL line only when there is more than one row", () => {
   const single = toCsv(reconcileAll([{ platform: "Etsy", box1a: "100" }]));
-  assert.equal(single.trim().split("\n").length, 2, "header + one row, no TOTAL line for a single platform");
+  assert.equal(single.split("\n\n")[0].split("\n").length, 2, "header + one row, no TOTAL line for a single platform");
   assert.ok(!single.includes("TOTAL"));
 
   const multi = toCsv(reconcileAll(sampleRows()));
-  const lines = multi.trim().split("\n");
+  const lines = multi.split("\n\n")[0].split("\n");
   assert.equal(lines.length, 4, "header + 2 rows + TOTAL");
   assert.ok(lines[3].startsWith("TOTAL,"));
 });
@@ -135,4 +135,76 @@ test("toCsv quotes a platform name containing a comma", () => {
 test("sampleRows produces a worksheet with no adjustments-exceed-box1a finding, so the example always reads clean", () => {
   const result = reconcileAll(sampleRows());
   assert.ok(!result.findings.some((f) => f.id === "adjustments-exceed-box1a"));
+});
+
+// Quality audit 2026-11-23 (portfolio/quality/audits/2026-11-23-1099k-reconciliation-worksheet.json),
+// defect 3: three seeded mutants survived because the combined Costs column,
+// the combined adjusted receipts and the CSV column order had no test.
+test("reconcileAll sums each row's costs into the combined Costs total", () => {
+  const result = reconcileAll(sampleRows());
+  // Etsy 540+3100+620 = 4260; Poshmark 1080+2200+0 = 3280; combined 7540.
+  assert.equal(result.totals.totalExpenses, 7540);
+  assert.equal(result.totals.fees, 1620);
+  assert.equal(result.totals.cogs, 5300);
+  assert.equal(result.totals.shipping, 620);
+});
+
+test("every TOTAL foots: Box 1a less adjustments is adjusted receipts, less costs is net, even with an impossible row", () => {
+  const result = reconcileAll([
+    { platform: "A", box1a: "1000", refunds: "130" },
+    { platform: "B", box1a: "100", refunds: "80", salesTax: "50" }, // -30, flagged high
+  ]);
+  const t = result.totals;
+  assert.equal(t.box1a, 1100);
+  assert.equal(t.nonIncomeAdjustments, 260);
+  assert.equal(t.adjustedGrossReceipts, 840);
+  assert.equal(t.adjustedGrossReceipts, t.box1a - t.nonIncomeAdjustments);
+  assert.equal(t.estimatedNetProfit, t.adjustedGrossReceipts - t.totalExpenses);
+});
+
+test("toCsv puts every figure under its own header, row and TOTAL alike", () => {
+  const csv = toCsv(reconcileAll([
+    { platform: "Etsy", box1a: "1000", refunds: "11", salesTax: "22", fees: "33", cogs: "44", shipping: "55" },
+    { platform: "eBay", box1a: "2000", refunds: "1", salesTax: "2", fees: "3", cogs: "4", shipping: "5" },
+  ]));
+  const [header, etsy, , total] = csv.split("\n").map((l) => l.split(","));
+  const at = (line, name) => line[header.indexOf(name)];
+  assert.equal(at(etsy, "Refunds/returns"), "11");
+  assert.equal(at(etsy, "Marketplace-remitted sales tax"), "22");
+  assert.equal(at(etsy, "Platform fees"), "33");
+  assert.equal(at(etsy, "Cost of goods sold"), "44");
+  assert.equal(at(etsy, "Shipping you paid"), "55");
+  assert.equal(at(etsy, "Total costs"), "132");
+  assert.equal(at(etsy, "Adjusted gross receipts"), "967");
+  assert.equal(at(etsy, "Estimated net profit"), "835");
+  assert.equal(at(total, "Platform fees"), "36");
+  assert.equal(at(total, "Cost of goods sold"), "48");
+  assert.equal(at(total, "Shipping you paid"), "60");
+  assert.equal(at(total, "Total costs"), "144");
+});
+
+// Defect 4: the CSV had no Schedule C line mapping, so a preparer re-keyed every figure.
+test("toCsv ends with a Schedule C block: line 1 is the full box 1a, refunds line 2, COGS line 4, fees line 10", () => {
+  const csv = toCsv(reconcileAll(sampleRows()));
+  const block = csv.split("\n\n")[1];
+  assert.ok(block, "a blank line separates the Schedule C block");
+  const amount = (prefix) => {
+    const line = block.split("\n").find((l) => l.replace(/^"/, "").startsWith(prefix));
+    assert.ok(line, `missing ${prefix}`);
+    return Number(line.split(",").at(-1));
+  };
+  assert.equal(amount("Line 1 Gross receipts"), 14600, "line 1 is not reduced below the 1099-K total");
+  assert.equal(amount("Line 2 Returns"), 180);
+  assert.equal(amount("Marketplace-remitted sales tax"), 410);
+  assert.equal(amount("Line 4 Cost of goods sold"), 5300);
+  assert.equal(amount("Line 10 Commissions and fees"), 1620);
+  assert.equal(amount("Part V Other expenses"), 620);
+  assert.equal(scheduleCLines(reconcileAll(sampleRows()).totals).length, 6);
+  assert.ok(!toCsv(reconcileAll([])).includes("Schedule C"), "no block for an empty worksheet");
+});
+
+test("amounts typed with thousands separators or a dollar sign are read, not zeroed", () => {
+  const r = reconcileRow({ platform: "Etsy", box1a: "$1,200.50", refunds: "1,000" });
+  assert.equal(r.box1a, 1200.5);
+  assert.equal(r.refunds, 1000);
 });
