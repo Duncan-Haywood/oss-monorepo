@@ -6,6 +6,7 @@ import { headerAdjustmentNetDelta, inspectHeaderAdjustments } from "./adjustment
 import { inspectPaymentBic } from "./bic.mjs";
 import { breakdownTaxWithinTolerance, inspectTaxBreakdown } from "./breakdown.mjs";
 import { inspectDocumentType } from "./document.mjs";
+import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
 import { inspectPartyEndpoint, inspectPartyIdentifiers, inspectLineSchemedIds } from "./endpoint.mjs";
 import { inspectPaymentIban } from "./iban.mjs";
 import { inspectPaymentMeans } from "./means.mjs";
@@ -186,6 +187,9 @@ export function checkInvoice(invoice) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectPaymentRemittance(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
+  for (const finding of inspectGermanEInvoiceProfile(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectDocumentType(invoice)) {

@@ -322,6 +322,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   amounts (nothing flags it; Peppol BIS allows a negative credit-note total), warn on a 384 without
   BT-25 (BR-DE-26), and reject a root/code mismatch (BR-CL-01). Next item 9 below if accountants ask.
 
+- MINIMUM and BASIC WL between German businesses (2026-11-29, de-minimum-basicwl): `INV-067`, a
+  warning on a ZUGFeRD / Factur-X file whose BT-24 ends in `minimum` or `basicwl` (ZUGFeRD 2.0's
+  `urn:zugferd.de:2p0:*` too) when the seller is in Germany (country, else the VAT prefix) and the
+  buyer is not shown abroad (MINIMUM carries no buyer address). The BMF does not count these
+  profiles as an E-Rechnung (UStAE 14.1 Abs. 14 Satz 4, BMF letter 15 Oct 2025; FAQ question 7), so
+  the file is a sonstige Rechnung, allowed only in the transition. Measured before: a German MINIMUM
+  file got no word of this on either profile option. Explained in EN/DE/FR/NL; on the error-code
+  page; 4 tests in `de-profile.test.mjs`. Not done: the same in the free edition and its Python CLI.
+
 - Negated credit note (2026-11-29, negated-credit-note): `INV-066`, a warning on a credit note (381)
   whose gross total is negative, read from the gross first so a credit note with prepayments above its
   total is not warned, and left alone when the note names a negative invoice from the same seller in
