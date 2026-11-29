@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First commit message says 21 seeded mutants and 29% before; the true numbers are 24 and 25% (PR body and this record are right)."
+    "First commit message says 21 seeded mutants and 29% before; the true numbers are 24 and 25% (PR body and this record are right).",
+    "CI's biome check failed on the first push (a [^] regex and line length in two new cmmc-site tests); I had run node --test but not biome. Fixed with pnpm exec biome check --write."
   ],
   "integrity_issues": [],
   "doc_friction": [

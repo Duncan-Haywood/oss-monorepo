@@ -13,8 +13,8 @@ import {
   buildWorkbook,
   COLUMNS,
   LAST,
-  SHEET_FILE,
   S,
+  SHEET_FILE,
   SHEET_PATH,
   STATUSES,
   sheetRows,
@@ -233,10 +233,14 @@ test("cell styles: requirement text wraps, points are integers, the Score title 
     assert.equal(styleOf(sheet, `${letter("text")}${r.row}`), String(S.wrap), `text ${r.code}`);
     assert.equal(styleOf(sheet, `${letter("points")}${r.row}`), String(S.int), `points ${r.code}`);
     assert.equal(styleOf(sheet, `${letter("lost")}${r.row}`), String(S.int), `lost ${r.code}`);
-    assert.equal(styleOf(sheet, `${letter("status")}${r.row}`), String(S.input), `status ${r.code}`);
+    assert.equal(
+      styleOf(sheet, `${letter("status")}${r.row}`),
+      String(S.input),
+      `status ${r.code}`,
+    );
   }
   const score = files["xl/worksheets/sheet2.xml"];
-  assert.match(score, /<row r="1"><c r="A1" s="1" t="inlineStr">[^]*?<\/c><\/row>/);
+  assert.match(score, /<row r="1"><c r="A1" s="1" t="inlineStr">.*?<\/c><\/row>/);
   assert.equal(styleOf(score, "B1"), undefined, "the title row has no B cell");
 });
 

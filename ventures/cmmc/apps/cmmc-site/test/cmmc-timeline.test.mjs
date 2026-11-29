@@ -96,7 +96,9 @@ test("the page's phase numbers, dates and level names agree with the rule and th
   for (const level of [1, 2])
     assert.match(
       body,
-      new RegExp(`<strong>Level ${level}:</strong>[^<]*<a href="/cmmc-level-${level}-requirements">`),
+      new RegExp(
+        `<strong>Level ${level}:</strong>[^<]*<a href="/cmmc-level-${level}-requirements">`,
+      ),
     );
   assert.match(body, /required for award under DFARS 7019\/7020 today/);
   assert.match(body, /contracts that name Level 2 \(C3PAO\) will need an assessment/);
