@@ -267,6 +267,7 @@ const TAX_PAGE_LINKS = {
   paypal: `Taxes on sales paid by PayPal, goods and services or friends and family, the 1099-K, and one month of activity worked through: <a href="${href("/paypal-taxes")}">PayPal taxes</a>.`,
   venmo: `Taxes on sales paid by Venmo, goods and services or a friend paying you back, the 1099-K, and one month's statement worked through: <a href="${href("/venmo-taxes")}">Venmo taxes</a>.`,
   "cash-app": `Taxes on sales paid by Cash App, friends and family money, the 1099-K, and one month of activity worked through: <a href="${href("/cash-app-taxes")}">Cash App taxes</a>.`,
+  reverb: `Taxes on Reverb sales, your own gear or gear you flip, the 1099-K and the sales tax Reverb collects, with one month of orders worked through: <a href="${href("/reverb-taxes")}">Reverb taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
@@ -1851,6 +1852,237 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "StockX taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /reverb-taxes: the search Reverb sellers make ("do I pay taxes on Reverb sales", "Reverb 1099-K",
+// "selling my own guitar on Reverb taxes"). The worked month is the app's own fixture
+// (apps/seller-books/test/fixtures/reverb-orders-like.csv, invented in the field layout Reverb's help centre
+// lists for its orders export; docs/IMPORTERS.md, "Reverb"), which apps/seller-books/test/unit/mapped-import.test.ts
+// runs through the real column-mapped import, and test/reverb-taxes.test.mjs re-reads here, so the page, the
+// fixture and the importer cannot drift apart. reverb.com and help.reverb.com return 403 to this environment:
+// what this page says about Reverb was read through search-engine excerpts of the linked pages on
+// 2026-11-28 and 2026-11-29, so nothing is quoted from Reverb and no fee rate is stated as Reverb's.
+export const REVERB_CHECKED_ON = "2026-11-29";
+export const REVERB_TAX_INFO_URL = "https://reverb.com/page/reverb-sales-tax-information";
+export const REVERB_TAX_NEWS_URL =
+  "https://reverb.com/news/what-reverb-sellers-need-to-know-about-new-sales-tax-rules";
+export const REVERB_1099K_URL =
+  "https://help.reverb.com/hc/en-us/articles/41988499111579-What-are-the-US-tax-reporting-requirements-for-2025";
+export const REVERB_EXPORT_URL = "https://help.reverb.com/hc/en-us/articles/41988480773019";
+export const REVERB_EARNINGS_URL =
+  "https://help.reverb.com/hc/en-us/articles/360006133434-Why-are-my-total-earnings-lower-than-what-I-sold-my-gear-for";
+/**
+ * The fixture's rows, in file order (cents). `kind`: "business" (bought to resell; `costCents` is what it
+ * cost), "personal" (the seller's own gear; `paidCents` is what they paid for it) or "cancelled".
+ */
+export const REVERB_EXAMPLE = [
+  {
+    id: "R-101",
+    title: "Used Stratocaster (bought to resell)",
+    kind: "business",
+    status: "Shipped",
+    totalCents: 103200,
+    shippingCents: 6000,
+    taxCents: 7200,
+    sellingCents: 4800,
+    paymentsCents: 3341,
+    bumpCents: 900,
+    labelCents: 4500,
+    payoutCents: 82459,
+    costCents: 58000,
+  },
+  {
+    id: "R-102",
+    title: "Overdrive pedal",
+    kind: "business",
+    status: "Delivered",
+    totalCents: 10300,
+    shippingCents: 800,
+    taxCents: 0,
+    sellingCents: 515,
+    paymentsCents: 378,
+    bumpCents: 0,
+    labelCents: 950,
+    payoutCents: 8457,
+    costCents: 4000,
+  },
+  {
+    id: "R-103",
+    title: "Delay pedal",
+    kind: "cancelled",
+    status: "Cancelled",
+    totalCents: 9440,
+    shippingCents: 800,
+    taxCents: 640,
+    sellingCents: 0,
+    paymentsCents: 0,
+    bumpCents: 0,
+    labelCents: 0,
+    payoutCents: 0,
+  },
+  {
+    id: "R-104",
+    title: "Tube amp (my own)",
+    kind: "personal",
+    status: "Shipped",
+    totalCents: 80600,
+    shippingCents: 5000,
+    taxCents: 5600,
+    sellingCents: 3750,
+    paymentsCents: 2620,
+    bumpCents: 0,
+    labelCents: 5200,
+    payoutCents: 63430,
+    paidCents: 120000,
+  },
+];
+/** The month's figures: Schedule C lines from the business rows, and the gross every sold row adds to. */
+export function reverbLines(rows = REVERB_EXAMPLE) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const biz = rows.filter((r) => r.kind === "business");
+  const sold = rows.filter((r) => r.kind !== "cancelled");
+  const line1 = sum(biz, (r) => r.totalCents - r.taxCents);
+  const line10 = sum(biz, (r) => r.sellingCents + r.paymentsCents);
+  const line8 = sum(biz, (r) => r.bumpCents);
+  const postage = sum(biz, (r) => r.labelCents);
+  const cogs = sum(biz, (r) => r.costCents);
+  return {
+    line1,
+    line8,
+    line10,
+    postage,
+    cogs,
+    payouts: sum(biz, (r) => r.payoutCents),
+    profit: line1 - line8 - line10 - postage - cogs,
+    taxCollected: sum(sold, (r) => r.taxCents),
+    soldGross: sum(sold, (r) => r.totalCents - r.taxCents),
+  };
+}
+
+function reverbTaxes() {
+  const path = "/reverb-taxes";
+  const title = "Reverb taxes for gear sellers";
+  const description =
+    "Do you pay taxes on Reverb sales? Your own gear or gear you flip, the 1099-K, the sales tax Reverb collects, and one month worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = reverbLines();
+  const amp = REVERB_EXAMPLE.find((r) => r.kind === "personal");
+  const ampSale = amp.totalCents - amp.taxCents - amp.shippingCents;
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Reverb sales?",
+      a: "On gear you bought to resell, yes, on the profit, whether or not a form arrives. Your own guitar, amp or pedal sold for less than you paid is not income and the loss is not deductible. Buying used gear, fixing it up and selling it is usually a business, reported on Schedule C, where Reverb's fees, shipping labels and what the gear cost come off before any tax.",
+    },
+    {
+      q: "Does Reverb send a 1099-K?",
+      a: `Reverb is an online marketplace, which the IRS counts as a third party settlement organization: “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower. Reverb's own help centre has an article on its US tax reporting for 2025. A form can also reach a seller below the line, and the income is reportable either way.`,
+    },
+    {
+      q: "I sold my own gear on Reverb and got a 1099-K. Do I owe tax?",
+      a: `Not on gear sold for less than you paid. The 2025 Form 1040 instructions say to enter that part of the form in the entry space at the top of Schedule 1, so it is accounted for without adding to your income. Gear sold for more than you paid is a capital gain (Form 8949 and Schedule D). In the month on this page, the amp is ${cents(ampSale)} of the ${cents(L.soldGross)} sold, bought for ${cents(amp.paidCents)}: none of it is income.`,
+    },
+    {
+      q: "Are Reverb fees tax deductible?",
+      a: "For a business, yes: the selling fee and the payment processing fee are costs of selling (Schedule C line 10, commissions and fees), a Bump is advertising (line 8), and a shipping label you bought through Reverb is postage. On your own gear sold at a loss they deduct nothing, because that sale is not income to begin with.",
+    },
+    {
+      q: "Do I collect sales tax on Reverb sales?",
+      a: "Not in the states where Reverb is the marketplace facilitator: Reverb collects and sends that tax itself, and sellers cannot opt out. It is the buyer's tax, not your sale and not your income. In a state where Reverb does not collect, and on sales you make off Reverb, your state's own rules apply.",
+    },
+  ];
+  const row = (r) => {
+    const note =
+      r.kind === "business"
+        ? `cost ${cents(r.costCents)}`
+        : r.kind === "personal"
+          ? `your own; paid ${cents(r.paidCents)}`
+          : "not a sale";
+    return `        <tr><th scope="row">${esc(r.id)} ${esc(r.title)}</th><td>${esc(r.status)}</td><td>${cents(r.totalCents)}</td><td>${cents(r.shippingCents)}</td><td>${cents(r.taxCents)}</td><td>${cents(r.sellingCents + r.paymentsCents + r.bumpCents)}</td><td>${cents(r.labelCents)}</td><td>${cents(r.payoutCents)}</td><td>${esc(note)}</td></tr>`;
+  };
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Most people selling on Reverb are selling one of two things: their own gear, which is rarely taxable, or gear they bought to sell, which is a business. A 1099-K counts both the same way. Here is how to tell them apart, what Reverb takes out of a sale, what the 1099-K counts and the sales tax Reverb handles, with one invented month of Reverb orders worked into Schedule C lines.</p>
+  <h2>Your own gear or gear you flip</h2>
+  <p>A guitar you played for years and sell for less than you paid is a personal item sold at a loss: not income, and the loss is not deductible. Sold for more than you paid (a vintage piece that went up), it is a capital gain. Both stay off Schedule C (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Gear you buy to resell, from pawn shops, local listings or trade-ins, is business or hobby income, whatever the forms say. A business reports gross sales on Schedule C and deducts what made them: Reverb's fees, shipping, <a href="${href("/cost-of-goods-sold")}">what each piece cost</a>, parts and repairs that went into it, and <a href="${href("/mileage-deduction")}">the miles</a> to pick it up.</p>
+  <h2>What comes out of a Reverb sale</h2>
+  <p>Reverb's orders export lists, for each order, a selling fee, a Reverb payments fee (payment processing), a Bump fee when you promoted the listing, and a shipping label fee when you bought the label through Reverb, beside the shipping and tax the buyer paid and the order's payout (<a href="${REVERB_EXPORT_URL}">Reverb's article on exporting orders</a>). Reverb's help centre also explains <a href="${REVERB_EARNINGS_URL}">why your earnings are lower than what you sold the gear for</a>. Rates differ by seller and change, so this page states none: the books take each fee from your own export.</p>
+  <h2>The 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds. Reverb has a help article on <a href="${REVERB_1099K_URL}">its US tax reporting for 2025</a>; as its pages were summarised to us (we could not open them directly), the amount it reports is gross, before its fees, and leaves out the sales tax Reverb collected. That means a form counts your own gear and your flips alike, and is higher than your profit by the fees, the shipping you paid and what the gear cost. More on matching a form to your books: <a href="${href("/1099-k")}">Form 1099-K for resellers</a>.</p>
+  <h2>One month worked through</h2>
+  <div class="worked">
+    <p class="muted">Four invented orders in the columns Reverb's orders export lists: two pieces bought to resell, one cancelled order and the seller's own amp. Every figure, the fees and costs included, is made up; none is a Reverb rate.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Order total</th><th scope="col">Shipping</th><th scope="col">Tax (Reverb's)</th><th scope="col">Reverb fees</th><th scope="col">Label</th><th scope="col">Payout</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+${REVERB_EXAMPLE.map(row).join("\n")}
+      </tbody>
+    </table></div>
+    <p>Leave out the cancelled order (no sale) and the amp (your own, sold for ${cents(ampSale)} plus shipping after costing ${cents(amp.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the order totals less the tax Reverb collected, <strong>${cents(L.line1)}</strong>; line 8, advertising (the Bump), <strong>${cents(L.line8)}</strong>; line 10, commissions and fees (selling and payment fees), <strong>${cents(L.line10)}</strong>; line 27a, postage and shipping labels, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less lines 8 and 10 and the labels. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>A gross figure of the kind the form reports would count every sold order before fees and without Reverb's tax: ${cents(L.soldGross)} for this month. The ${cents(L.soldGross - L.line1)} between that and line 1 is the amp, which belongs at the top of Schedule 1 if the form includes it, not on Schedule C.</p>
+  </div>
+  <h2>Sales tax</h2>
+  <p>Reverb's <a href="${REVERB_TAX_INFO_URL}">sales tax page</a> says it collects and remits sales tax as the marketplace facilitator in the states with those laws, and that sellers cannot opt out (its <a href="${REVERB_TAX_NEWS_URL}">news post on the change</a> said the same when it began). The tax in the example's Tax column, ${cents(L.taxCollected)} on the sold orders, is the buyer's, already handled, so ${esc(SITE_NAME)} keeps it out of your sales, your income and the tax you collected yourself. In other states, and on sales off Reverb, your own state's rules apply: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Export your orders from the Orders page in your Reverb shop (a start and end date, then Export) and import the CSV. Reverb lists the export's fields but not their exact headers, so ${esc(SITE_NAME)} suggests a match for each column and you confirm it once: the order total as the price, with shipping and tax taken back out; each fee on its own line, with the total-fees column left out so nothing counts twice; cancelled orders skipped. The choice is saved for the next file. ${esc(SITE_NAME)} books every row you import and cannot tell your own gear from stock, so take your personal sales out of the file first. Record what each flip cost, link it to its sale, and cost of goods follows. Sell on eBay or Facebook Marketplace too? They go in the same books (see the <a href="${href("/platforms/reverb")}">Reverb page</a>).</p>
+  <p class="muted">Reverb's pages were read through search-engine excerpts on ${esc(REVERB_CHECKED_ON)} (reverb.com did not answer our reader directly). Fees, thresholds and the states Reverb collects in change, so check Reverb's help centre and the IRS before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "rv" })}</div>`;
+  const text = `# ${title}
+
+Your own gear sold at a loss is not income; gear bought to resell is a business. A 1099-K counts both.
+
+## Your own gear or gear you flip
+
+Personal gear sold for less than you paid: not income, loss not deductible. Sold for more: a capital gain (Form 8949, Schedule D). Gear bought to resell: Schedule C, less Reverb's fees, shipping, cost of goods and mileage.
+
+## What comes out of a Reverb sale
+
+Selling fee, Reverb payments fee, Bump fee, shipping label fee, each a column of the orders export (${REVERB_EXPORT_URL}). No rate is stated here.
+
+## The 1099-K
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. Reverb's 2025 reporting article: ${REVERB_1099K_URL}. As summarised (not read directly), the amount is gross, before fees, without Reverb-collected tax.
+
+## One month worked through
+
+Invented orders: ${REVERB_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): total ${cents(r.totalCents)}, shipping ${cents(r.shippingCents)}, tax ${cents(r.taxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27a postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own amp (Schedule 1 entry space if reported).
+
+## Sales tax
+
+Reverb collects and remits as marketplace facilitator; sellers cannot opt out (${REVERB_TAX_INFO_URL}). Kept out of income.
+
+## Keeping the books
+
+Orders CSV from the Reverb shop's Orders page, imported by matching its columns once; personal sales taken out of the file first. Read ${REVERB_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reverb taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -6295,6 +6527,7 @@ export function allPages() {
     whatnotTaxes(),
     mercariTaxes(),
     stockxTaxes(),
+    reverbTaxes(),
     amazonTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),

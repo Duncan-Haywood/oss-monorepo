@@ -1,0 +1,5 @@
+Order ID,Order Date,Title,SKU,Quantity,Order Status,Shipping Provider,Shipping Cost,Tax Amount,Tax Responsible Party,Order Total,Selling Fee,Reverb Payments Fee,Bump Fee,Shipping Label Fee,Total Fees,Order Payout,Refund Status
+R-101,2026-06-03,Used Stratocaster (bought to resell),STRAT-1,1,Shipped,UPS,60.00,72.00,Reverb,1032.00,48.00,33.41,9.00,45.00,90.41,824.59,
+R-102,2026-06-09,Overdrive pedal,OD-7,1,Delivered,USPS,8.00,0.00,,103.00,5.15,3.78,0.00,9.50,8.93,84.57,
+R-103,2026-06-12,Delay pedal,DLY-2,1,Cancelled,,8.00,6.40,Reverb,94.40,0.00,0.00,0.00,0.00,0.00,0.00,
+R-104,2026-06-20,Tube amp (my own),AMP-OWN,1,Shipped,FedEx,50.00,56.00,Reverb,806.00,37.50,26.20,0.00,52.00,63.70,634.30,
