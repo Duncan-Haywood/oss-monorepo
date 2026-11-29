@@ -56,7 +56,7 @@ plus the page's slug) first.
   refreshes origin/main, prints the newest note, its "Still weakest" list and
   the items later notes, open PRs and claim branches took, and ends with the first untaken one;
   `--claim` also takes it with a create-only claim branch, since three runs drew one
-  note's items within an hour on 2026-11-29): usually the quickest good start. Measure just that
+  note's items within an hour on 2026-11-29; an item carried word for word into a later note is the same item, so a mark or claim on either number covers both): usually the quickest good start. Measure just that
   surface: the check script that covers it, or a Playwright shot of one page
   served straight from its folder (`python3 -m http.server` in `ventures/<slug>`).
   26 of 49 polish runs from 2026-11-20 to 26 skipped the full survey this way,

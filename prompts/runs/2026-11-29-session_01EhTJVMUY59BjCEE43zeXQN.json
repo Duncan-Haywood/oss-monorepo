@@ -17,7 +17,7 @@
   "tokens_out": 18160,
   "cost_usd": 1.9033,
   "tool_calls": 48,
-  "task": "Item 1 of docs/reports/polish-2026-11-29-jobshop-stills-markup.md: put a turned 303 stainless job on the lathe in Job Shop Quote's Shop load still",
+  "task": "Item 1 of docs/reports/polish-2026-11-29-jobshop-stills-markup.md (lathe job in Job Shop Quote's Shop load still); superseded mid-CI by PR #20422, so the run shipped a polish_next.py fix for the duplicate instead",
   "projects": [
     "jobshop-quote"
   ],
@@ -29,35 +29,43 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 1,
-  "outcome": "success",
-  "errors": [],
+  "tests_added": 2,
+  "outcome": "partial",
+  "errors": [
+    "Built and verified the lathe-stills change (stills, alt text, hand-checked price), but PR #20422 merged the same item while this PR was in CI; the stills change was dropped from this PR."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
+      "file": "prompts/polish_next.py",
+      "issue": "A claim on item 1 of the newest note did not cover the same text carried from item 2 of an older note; another run took the older number and both built the same still (PRs #20422, #20429). Fixed here with twin_marks."
+    },
+    {
       "file": "platform/security/risk_review.py",
       "issue": "Exits 2 even when it prints 'Blocked: nothing'; easy to read as a failure."
+    },
+    {
+      "file": "prompts/polish_next.py",
+      "issue": "With --no-fetch on a fresh shallow clone it ordered an older note (jobshop-reply-notice, items numbered from 0) as newest; with the fetch it was right."
     }
   ],
   "deviations": [
     {
       "file": "prompts/polish/prompt-0.md",
-      "why": "No docs/posts post: the change is three marketing stills and alt text, not worth a reader's time on its own, and the 2026-11-24 direction favours consolidated posts over a post per PR.",
-      "did": "Wrote only the docs/reports polish note for the next run.",
-      "result": "The note carries the before and after numbers."
+      "why": "Track is polish but the shipped change is a process tool fix: the polish work was superseded and the cause was in the polish track's own picker.",
+      "did": "Fixed polish_next.py so carried twin items share marks and claims, with tests; dropped the redundant stills change rather than stacking a second lathe job on #20422's.",
+      "result": "On the real notes the fix marks the carried home-band items as taken via their twins."
     },
     {
-      "file": "docs/reports/polish-2026-11-29-jobshop-stills-markup.md",
-      "why": "Swapped the won milled plate quote (SP-220) for the turned fitting instead of adding a fifth quote, since an extra quote would crowd the quote log still (the note's own item 3 argues the same).",
-      "did": "Q-1002 became FTG-220 on the lathe; the quote log still kept four rows.",
-      "result": "Each machine has one job; Win/loss gained a second material row."
+      "file": "prompts/polish/prompt-0.md",
+      "why": "No post or polish note: the stills work did not land, and the tool fix is documented in its docstring and the prompt line.",
+      "did": "Wrote neither.",
+      "result": "n/a"
     }
   ],
-  "writeups": [
-    "docs/reports/polish-2026-11-29-jobshop-lathe-stills.md"
-  ],
-  "goal": "bet #2 Job Shop Quote marketing site: the stills show what the app does",
-  "notes": "Security queue empty (exit 3); ideas inbox empty; route drew polish. pnpm stills 1 passed twice; costing.test.ts 68 pass; jobshop-site unit 200 + worker 13 pass; tsc and biome on changed files pass. quote-line-desktop.webp re-encoded with no pixel difference over 40 levels and was restored, not committed.",
+  "writeups": [],
+  "goal": "stop parallel polish runs duplicating carried items",
+  "notes": "Security queue empty (exit 3); ideas inbox empty; route drew polish. Built FTG-220 turned fitting in the stills (pnpm stills passed twice, costing hand check passed, jobshop-site 200+13 and jobshop-quote unit 1024 tests passed, CI green), but PR #20422 merged the same item first (its note cited item 2 of polish-2026-11-29-jobshop-win-loss-shop-load-stills.md, the text this run claimed as item 1 of the newer stills-markup note). Took main's jobshop files and shipped the polish_next twin fix: python3 -m unittest test_polish_next, 19 OK.",
   "corrections": [],
   "redteam": null,
   "usage": {

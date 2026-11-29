@@ -34,6 +34,10 @@ next open item. The claim commit has origin/main's tree, so no path changes
 and no workflow runs on it.
 
     python3 prompts/polish_next.py --claim  # also claim the open item it names
+
+An item carried word for word into a later note's list is the same work under
+two numbers, so a mark on either (cited, open PR or claim) covers both
+(`twin_marks`; PRs #20422 and #20429 built the same still on 2026-11-29).
 """
 
 from __future__ import annotations
@@ -157,6 +161,48 @@ ITEM = re.compile(r"^(\d+)\.\s+(.*)$", re.M)
 def items(section: str) -> list[tuple[int, str]]:
     """(number, first line) of each numbered item in a "Still weakest" section."""
     return [(int(n), t.strip()) for n, t in ITEM.findall(section)]
+
+
+ITEM_START = re.compile(r"^\d+\.\s+", re.M)
+CARRIED = re.compile(r"^(?:carried[^:]*:\s*)", re.I)
+TWIN_CHARS = 80
+
+
+def item_keys(section: str) -> dict[int, str]:
+    """{item number: the start of its whole text, normalised} for matching an item across notes.
+
+    A note's list carries items from the one before it word for word, renumbered
+    ("1. Shop load in the stills ..." was item 2 of the note it came from). On
+    2026-11-29 one run claimed the newer note's item 1 while another took the
+    older note's item 2, and both built the same lathe still (PRs #20422, #20429)."""
+    out: dict[int, str] = {}
+    starts = list(ITEM_START.finditer(section))
+    for i, m in enumerate(starts):
+        end = starts[i + 1].start() if i + 1 < len(starts) else len(section)
+        text = re.sub(r"\s+", " ", section[m.end():end]).strip().lower()
+        text = CARRIED.sub("", text)
+        if len(text) >= 40:
+            out[int(re.match(r"\d+", m.group()).group())] = text[:TWIN_CHARS]
+    return out
+
+
+def twin_marks(notes: list[Path], marks: dict[str, dict[int, str]]) -> dict[str, dict[int, str]]:
+    """`marks` plus every item whose text matches a marked item in another note (a carried twin)."""
+    by_key: dict[str, list[tuple[str, int]]] = {}
+    for p in notes:
+        body = still_weakest(p.read_text(encoding="utf-8", errors="replace")) or ""
+        for n, key in item_keys(body).items():
+            by_key.setdefault(key, []).append((p.name, n))
+    out = {note: dict(got) for note, got in marks.items()}
+    for group in by_key.values():
+        hit = next(((note, n) for note, n in group if n in marks.get(note, {})), None)
+        if not hit:
+            continue
+        for note, n in group:
+            if (note, n) != hit:
+                out.setdefault(note, {}).setdefault(
+                    n, f"same item as {hit[1]} of {hit[0]} ({marks[hit[0]][hit[1]]})")
+    return out
 
 
 def open_items(notes: list[Path], marks: dict[str, dict[int, str]]) -> list[tuple[str, int, str]]:
@@ -322,6 +368,7 @@ def main(argv: list[str] | None = None) -> int:
     for note, got in claim_marks(notes, claims or {}, time.time()).items():
         for n, by in got.items():
             marks.setdefault(note, {}).setdefault(n, by)
+    marks = twin_marks(notes, marks)
     for p in notes[:args.n]:
         print(f"== docs/reports/{p.name}")
         body = still_weakest(p.read_text(encoding="utf-8", errors="replace"))
