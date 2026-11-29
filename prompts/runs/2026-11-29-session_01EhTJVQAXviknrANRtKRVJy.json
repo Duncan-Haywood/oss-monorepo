@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First push failed the pages job: the paid site's build copier skips lib()-loaded modules; fixed in a second commit."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -49,7 +51,7 @@
     "docs/history/residential-takeoff-page-perf-2026-11-29.md"
   ],
   "goal": null,
-  "notes": "Metric: residential-takeoff index.html first-visit load. Module graph 120 -> 80 kB gzip (module-exclusive.mjs). page-bench.mjs --runs=9 --delay=0 --latency=150 --down=1600 cpu 4x, before/after interleaved from scratch copies: DCL median 1910 -> 1787 ms, 23 -> 19 requests, 191 -> 149 KB. Equivalence: Playwright side-by-side over DXF x2, IFC, price list, schedule, sketch + material list CSVs: identical. Tests: run_venture_tests.py residential-takeoff 1420 tests, 0 fail, typecheck ok. Security queue empty (exit 3); ideas inbox empty.",
+  "notes": "Metric: residential-takeoff index.html first-visit load. Module graph 120 -> 80 kB gzip (module-exclusive.mjs). page-bench.mjs --runs=9 --delay=0 --latency=150 --down=1600 cpu 4x, before/after interleaved from scratch copies: DCL median 1910 -> 1787 ms, 23 -> 19 requests, 191 -> 149 KB. Equivalence: Playwright side-by-side over DXF x2, IFC, price list, schedule, sketch + material list CSVs: identical. Tests: run_venture_tests.py residential-takeoff 1420 tests, 0 fail, typecheck ok. Security queue empty (exit 3); ideas inbox empty. CI's pages test caught that platform/pages/residential-takeoff-app.mjs did not follow lib() imports; on main this meant pdf.mjs, drawings.mjs and openingschedule.mjs were never deployed to /residential-takeoff/ (pre-existing live bug, now fixed in the same PR). Local platform/pages suite: 2216 pass, 1 fail before fix; residential-takeoff-app.test.mjs 4/4 after.",
   "corrections": [],
   "redteam": null,
   "usage": {
