@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   analyze, backlogAt, bestSet, cleanBids, cleanJobs, cleanShared, earliestFitMonth, expectedProfit, limits,
-  overcommitProbability, premiumFor, solvePrice, toCsv, workingCapitalNeeded,
+  netWorthNeeded, overcommitProbability, premiumFor, solvePrice, toCsv, workingCapitalNeeded,
   EXAMPLE_BIDS, EXAMPLE_JOBS, EXAMPLE_SHARED, SHARED_DEFAULTS,
 } from "./calc.mjs";
 
@@ -209,4 +209,47 @@ test("negative working capital says so instead of asking for a blank field", () 
   assert.equal(r.ok, false);
   assert.ok(r.warnings.some((w) => /negative/.test(w)));
   assert.ok(!r.warnings.some((w) => /^Enter your working capital/.test(w)));
+});
+
+// Quality audit 2026-11-17, defects 0 and 1: the aggregate was working capital x 20 with no net worth bound and no
+// underwriter adjustments, so a thinly capitalised firm (WC 250k, net worth 150k) was shown a 5.0M program.
+test("net worth caps the aggregate, and the single-job limit, at the lesser multiple", () => {
+  const s = cleanShared({ workingCapital: 250000, netWorth: 150000 });
+  const lim = limits(s, []);
+  assert.equal(lim.wcAggregate, 5000000); // 250k x 20
+  assert.equal(lim.nwAggregate, 1500000); // 150k x 10
+  assert.equal(lim.aggregate, 1500000);
+  assert.equal(lim.single, 1500000); // 250k x 10 = 2.5M, but no single job exceeds the whole program
+  assert.equal(lim.binding, "net worth");
+  const a = analyze({ workingCapital: 250000, netWorth: 150000 }, [], [{ name: "x", directCost: 1400000, marginPct: 8, winPct: 50 }]);
+  assert.ok(a.warnings.some((w) => /Net worth sets your aggregate limit/.test(w)));
+  const b = a.priced[0];
+  assert.equal(b.fitsNow, false); // price ~1.54M is over the 1.5M net worth aggregate though under 2.5M x WC
+  near(b.nwNeeded, b.price / 10, 1e-6);
+  near(netWorthNeeded(1000000, 500000, s), 150000);
+});
+
+test("a net worth that does not bind leaves the working capital limits alone; none entered is flagged", () => {
+  const lim = limits(cleanShared(EXAMPLE_SHARED), cleanJobs(EXAMPLE_JOBS).jobs);
+  assert.equal(lim.aggregate, 4000000); // 450k x 10 = 4.5M is above 200k x 20
+  assert.equal(lim.binding, "working capital");
+  const none = analyze({ ...EXAMPLE_SHARED, netWorth: 0 }, EXAMPLE_JOBS, EXAMPLE_BIDS);
+  assert.equal(none.lim.aggregate, 4000000);
+  assert.ok(none.warnings.some((w) => /No net worth entered/.test(w)));
+  assert.equal(none.priced[0].nwNeeded, null);
+  const neg = analyze({ ...EXAMPLE_SHARED, netWorth: -10000 }, EXAMPLE_JOBS, EXAMPLE_BIDS);
+  assert.equal(neg.lim.aggregate, 0);
+  assert.ok(neg.warnings.some((w) => /Net worth is negative/.test(w)));
+});
+
+test("underwriter adjustments come off working capital before any multiple", () => {
+  const s = cleanShared({ workingCapital: 200000, wcAdjustments: 60000 });
+  assert.equal(s.workingCapital, 140000);
+  const lim = limits(s, []);
+  assert.equal(lim.single, 1400000);
+  assert.equal(lim.aggregate, 2800000);
+  const all = analyze({ ...EXAMPLE_SHARED, wcAdjustments: 250000 }, EXAMPLE_JOBS, EXAMPLE_BIDS);
+  assert.equal(all.ok, false);
+  assert.ok(all.warnings.some((w) => /use up all of your working capital/.test(w)));
+  assert.ok(!all.warnings.some((w) => /^Enter your working capital/.test(w)));
 });
