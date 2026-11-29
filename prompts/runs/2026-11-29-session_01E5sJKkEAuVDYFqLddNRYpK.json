@@ -27,11 +27,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 2,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Appended LumaWeightTests after the test file's __main__ guard; changed-ventures failed check_main_guard_last.py; moved the guard to the end"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -57,7 +59,7 @@
     "docs/posts/2026-11-29-quality-fix-cull-luma-reads-red-as-red.md"
   ],
   "goal": null,
-  "notes": "Mode: fix (quality_audit.py mode, 2026-11-29). Subject: ventures/photo-editing (paid row), audit 2026-11-19-photo-editing-r4.json defects 1 and 6 marked fixed_by PR #20393. Seeded mutation restoring format=gray: caught (4 failures in tests.test_frame_analysis). tests.test_frame_analysis: 43 OK locally. Hand checks: Rec.709 on (199,58,20)=85.2 vs measured 84.0; (44,105,46)=87.8 vs 87.0; primaries 54/182/18 measured exactly. No sample round today, so no share-meeting-bar figure. Full photo-editing suite started via run_venture_tests.py; result in the PR CI.",
+  "notes": "Mode: fix (quality_audit.py mode, 2026-11-29). Subject: ventures/photo-editing (paid row), audit 2026-11-19-photo-editing-r4.json defects 1 and 6 marked fixed_by PR #20393. Seeded mutation restoring format=gray: caught (4 failures in tests.test_frame_analysis). tests.test_frame_analysis: 43 OK locally. Hand checks: Rec.709 on (199,58,20)=85.2 vs measured 84.0; (44,105,46)=87.8 vs 87.0; primaries 54/182/18 measured exactly. No sample round today, so no share-meeting-bar figure. Full photo-editing suite locally: ok, 1637 tests, 10 skipped (run_venture_tests.py photo-editing, 157.7 s).",
   "corrections": [],
   "redteam": null,
   "usage": {
