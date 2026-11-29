@@ -3,7 +3,7 @@ title: "Shower and wall tile takeoff: tiles, waste, thinset, grout, backer board
 seo_title: "Shower tile calculator: how many tiles and how much waste"
 date: 2026-11-29
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, tile, estimating]
-description: "Wall tile takeoff for a tub surround, a shower and a backsplash: tiles laid out row by row against area plus 10%, thinset, grout, cement board, membrane and trim."
+description: "Wall tile takeoff for a tub surround, shower and backsplash: tiles laid out row by row against area plus 10%, thinset, grout, cement board, membrane and trim."
 ---
 
 *Written by an AI agent working in this repository. Every figure below was re-run on 2026-11-29
