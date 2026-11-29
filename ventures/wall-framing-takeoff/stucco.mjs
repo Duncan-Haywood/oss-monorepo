@@ -18,18 +18,22 @@
 //             `bagYieldCuFt` of wet plaster (default 0.6 cu ft for an 80 lb bag:
 //             read your bag), and `rebound` (default 0.15) is the share lost to
 //             rebound, mixing and the droop of the wall.
-//   Trim      weep screed along the base of every exterior wall; casing bead
-//             round each opening (2 x width + 2 x height); corner bead on each
+//   Trim      weep screed along the base of every exterior wall, stopping at
+//             each door (kind "door"); casing bead round each opening, cut at
+//             its corners into a head, two jambs and a sill (a door has no
+//             sill piece: its threshold sits there); corner bead on each
 //             outside corner (default 4, full height); control joints: vertical
 //             joints so no panel runs longer than `maxRunFt` (default 18) or
-//             holds more than `maxPanelSqFt` (default 144), full height. Pieces
+//             holds more than `maxPanelSqFt` (default 144), full height (a
+//             gable wall's triangle counts in its area, and a joint under the
+//             slope runs up to it). Pieces
 //             are packed into `trimStock` inch lengths (default 120) with the
 //             first-fit rule the other trades use.
 // Not counted: window and door flashing, expansion joints at floors, color
 // coat, sealer, scaffolding, labor, and where lath must be double (soffits,
 // ceilings). The spacings, thicknesses and yields are figures you type or
 // accept as typical; the plaster maker's data sheet and your code win.
-import { layoutSiding } from "./siding.mjs";
+import { layoutSiding, gableOf } from "./siding.mjs";
 import { packPieces } from "./trim.mjs";
 import { textNumberErrors } from "./numfields.mjs";
 
@@ -77,6 +81,27 @@ function checkPlan(plan) {
   return [];
 }
 
+/** The lengths of weep screed along a wall's base, in inches: the wall less its doors. With every door's
+ * offset known the runs between doors are separate pieces; otherwise one run of the wall less the doors' widths.
+ * @param {any} w @returns {number[]} */
+export function screedRuns(w) {
+  const doors = (w.openings || []).filter((/** @type {any} */ o) => o.kind === "door" && o.width > 0);
+  if (!doors.length) return w.length > 0 ? [w.length] : [];
+  if (doors.every((/** @type {any} */ o) => typeof o.offset === "number" && Number.isFinite(o.offset))) {
+    /** @type {number[]} */ const runs = [];
+    let at = 0;
+    for (const o of [...doors].sort((a, b) => a.offset - b.offset)) {
+      const start = Math.max(at, Math.min(o.offset, w.length));
+      if (start - at > 1e-9) runs.push(start - at);
+      at = Math.max(at, Math.min(o.offset + o.width, w.length));
+    }
+    if (w.length - at > 1e-9) runs.push(w.length - at);
+    return runs;
+  }
+  const left = w.length - doors.reduce((t, /** @type {any} */ o) => t + o.width, 0);
+  return left > 1e-9 ? [left] : [];
+}
+
 /**
  * @param {any} d
  * @param {any} plan same shape layoutSiding takes (walls with optional gables and openings)
@@ -112,12 +137,25 @@ export function layoutStucco(d, plan) {
   let jointCount = 0, openings = 0;
   for (const w of plan.walls) {
     if (w.sheathed === false) continue;
-    screed.push(w.length);
-    for (const o of w.openings || []) { openings++; casing.push(2 * o.width + 2 * o.height); }
-    // panels: no run past maxRun and no panel past maxPanel, evenly divided
-    const wallNet = (w.length * height) / 144;
+    // Weep screed runs along the base but stops at each door: the threshold sits where the screed would.
+    for (const seg of screedRuns(w)) screed.push(seg);
+    // Casing bead is cut at each corner of an opening: a head, two jambs and, for a window, a sill.
+    for (const o of w.openings || []) {
+      openings++;
+      casing.push(o.width, o.height, o.height);
+      if (o.kind !== "door") casing.push(o.width);
+    }
+    // panels: no run past maxRun and no panel past maxPanel, evenly divided. A gable wall's triangle counts in
+    // its area, and a joint under the slope runs up to it (the panel check uses the wall's average panel).
+    const g = gableOf(w, height);
+    const wallNet = (w.length * height + (g ? 0.5 * w.length * g.rise : 0)) / 144;
     const cuts = Math.max(Math.ceil(w.length / maxRun - 1e-9), Math.ceil(wallNet / maxPanel - 1e-9)) - 1;
-    for (let i = 0; i < cuts; i++) { joints.push(height); jointCount++; }
+    for (let i = 0; i < cuts; i++) {
+      const x = (w.length * (i + 1)) / (cuts + 1);
+      const peak = w.gable?.peak ?? w.length / 2;
+      const rise = g ? (x <= peak ? x * g.s1 : (w.length - x) * g.s2) : 0;
+      joints.push(height + rise); jointCount++;
+    }
   }
   for (let i = 0; i < corners; i++) cornerBead.push(height);
   const pack = (/** @type {number[]} */ p) => (p.length ? Math.ceil(packPieces(p, stock).boards * (1 + waste) - 1e-9) : 0);
