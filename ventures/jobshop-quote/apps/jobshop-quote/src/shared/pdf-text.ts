@@ -22,6 +22,10 @@ const MAX_TREE_DEPTH = 32;
 const MAX_OUTPUT_CHARS = 200_000;
 const MAX_OBJECT_STREAMS = 400;
 const MAX_RUNS = 50_000;
+/** A string starting more than this many ems back from the last one's end, on its baseline, is a new line. */
+const SAME_LINE_BACK_EM = 1;
+/** A string starting more than this many ems past the last one's end is a new word. */
+const WORD_GAP_EM = 1;
 
 export interface PdfObject {
   /** The object's text with any stream data cut out. */
@@ -163,8 +167,10 @@ interface Font {
   map: Map<number, string> | null;
   /** Bytes per character code. */
   width: 1 | 2;
-  /** Glyph advance in 1/1000 em by code (from /Widths or /W), read only for layout. */
+  /** Glyph advance in 1/1000 em by code (from /Widths or /W). */
   advance?: (code: number) => number;
+  /** True when the advances come from the font's own widths, not the fallback guess. */
+  measured?: boolean;
 }
 
 /** Numbers in a PDF array's text, nested arrays flattened with their brackets kept as tokens. */
@@ -307,7 +313,7 @@ class Reader {
 
   constructor(
     private objects: Map<number, PdfObject>,
-    private layout = false,
+    layout = false,
   ) {
     if (layout) this.runs = [];
   }
@@ -326,7 +332,9 @@ class Reader {
         font = { map: cmap.map, width: type0 ? 2 : cmap.width };
       }
     }
-    if (this.layout) font.advance = advances(this.objects, body);
+    font.advance = advances(this.objects, body);
+    font.measured =
+      !!dictValue(body, "DescendantFonts") || !!resolve(this.objects, dictValue(body, "Widths"));
     this.fonts.set(num, font);
     return font;
   }
@@ -427,14 +435,19 @@ class Reader {
     const xobjects = xDict ? namedRefs(xDict) : new Map<string, number>();
     let font: Font = { map: null, width: 1 };
     // The baseline in text space (a line's y; a Tm sets it, Td/TD/T* move it, BT resets it). A string
-    // shown on a different baseline from the last one starts a new line. Moves along the same baseline
-    // add nothing: writers split runs mid-word for kerning (Chromium writes "11" as two runs), and
-    // word spaces are glyphs in the strings.
+    // shown on a different baseline from the last one starts a new line. Small moves along the same
+    // baseline add nothing: writers split runs mid-word for kerning (Chromium writes "11" as two
+    // runs), and word spaces are glyphs in the strings. A string that starts well back from where the
+    // last one ended is another callout that happens to share the baseline (a drawing's "Ra 63" left
+    // of a feature control frame), so it starts a new line; one that starts well past it gets a space.
     let y = 0;
     let leading = 0;
     let shownY: number | null = null;
-    // Layout state, used only when `this.runs` is set: the CTM and its q/Q stack, the text and
-    // text-line matrices, and the text state the advances need.
+    // Where the last shown string ended, in user space, and its glyph size and direction.
+    let shownEnd: { x: number; y: number; size: number; dx: number; dy: number } | null = null;
+    // A font without widths gets guessed advances, too rough to measure gaps by.
+    // Position state (also read by extractPdfText, for the same-baseline split above): the CTM and its
+    // q/Q stack, the text and text-line matrices, and the text state the advances need.
     let ctm: Matrix = base;
     const saved: Matrix[] = [];
     let tm: Matrix = IDENTITY;
@@ -444,7 +457,6 @@ class Reader {
     let wordSpace = 0;
     let hScale = 1;
     let rise = 0;
-    const layout = this.runs !== null;
     const td = (tx: number, ty: number) => {
       tlm = mul([1, 0, 0, 1, tx, ty], tlm);
       tm = tlm;
@@ -453,13 +465,24 @@ class Reader {
 
     const show = (s: unknown) => {
       if (!s || typeof s !== "object" || !("str" in s)) return;
+      const trm = mul([fontSize * hScale, 0, 0, fontSize, 0, rise], mul(tm, ctm));
       if (shownY !== null && Math.abs(y - shownY) > 0.01) this.newline();
+      else if (shownY !== null && shownEnd && shownEnd.size > 0 && font.measured) {
+        // Distance along the text direction from the last string's end to this one's start, in ems.
+        const along =
+          ((trm[4] - shownEnd.x) * shownEnd.dx + (trm[5] - shownEnd.y) * shownEnd.dy) /
+          shownEnd.size;
+        if (along < -SAME_LINE_BACK_EM) this.newline();
+        else if (along > WORD_GAP_EM && !this.out.at(-1)?.endsWith(" ")) {
+          this.emit(" ");
+          const last = this.runs?.at(-1);
+          if (last && last.line === this.lineNo) last.text += " ";
+        }
+      }
       shownY = y;
       const bytes = (s as { str: Uint8Array }).str;
       const text = this.decodeString(bytes, font);
       this.emit(text);
-      if (!layout || !this.runs) return;
-      const trm = mul([fontSize * hScale, 0, 0, fontSize, 0, rise], mul(tm, ctm));
       let tx = 0;
       const step = font.width;
       for (let i = 0; i + step <= bytes.length; i += step) {
@@ -475,6 +498,15 @@ class Reader {
       tm = mul([1, 0, 0, 1, tx, 0], tm);
       const end = mul([fontSize * hScale, 0, 0, fontSize, 0, rise], mul(tm, ctm));
       const size = Math.hypot(trm[2], trm[3]);
+      const run = Math.hypot(trm[0], trm[1]);
+      shownEnd = {
+        x: end[4],
+        y: end[5],
+        size,
+        dx: run > 0 ? trm[0] / run : 1,
+        dy: run > 0 ? trm[1] / run : 0,
+      };
+      if (!this.runs) return;
       if (this.runs.length < MAX_RUNS && text.trim() && size > 0) {
         this.runs.push({
           page: this.pageIndex,
@@ -491,13 +523,14 @@ class Reader {
       }
     };
     const kern = (n: number) => {
-      if (layout) tm = mul([1, 0, 0, 1, (-n / 1000) * fontSize * hScale, 0], tm);
+      tm = mul([1, 0, 0, 1, (-n / 1000) * fontSize * hScale, 0], tm);
     };
     // T* (and ' and ") start the next line even when no leading is set.
     const nextLine = () => {
       y -= leading;
       this.newline();
       shownY = y;
+      shownEnd = null;
     };
     for (const tok of tokens(content)) {
       if (typeof tok !== "object" || tok === null || !("op" in tok)) {
