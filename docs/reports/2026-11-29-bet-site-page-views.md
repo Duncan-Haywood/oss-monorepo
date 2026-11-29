@@ -1,7 +1,7 @@
 ---
 kind: note
 date: 2026-11-29
-subjects: [payapps, cmmc, jobshop-quote, seller-books, measurement]
+subjects: [payapps, cmmc, jobshop-quote, seller-books, counter]
 ---
 # The paid bets' sites had no page-view count anyone read (2026-11-29)
 
