@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
 import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
+import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { launchFromEnv, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
 import { publicPlans } from "./plans.mjs";
@@ -382,6 +383,7 @@ export function build({
   if (launch.open)
     for (const s of Object.values(SHOTS)) files[s.file] = readFileSync(join(APP, "assets", s.file));
   files[TEMPLATE_FILE] = buildPoamWorkbook();
+  files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);

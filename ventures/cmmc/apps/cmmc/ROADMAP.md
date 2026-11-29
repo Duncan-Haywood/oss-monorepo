@@ -704,7 +704,8 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives): a
   "Raise a corrective action" from a review action or from an objective missed two months running, a
   reminder in the calendar file when last month's result is not in, if shops ask
-- Gauges and calibration, part 4 (part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
+- Gauges and calibration, part 4 (the free gauge calibration log template on the marketing site, its headers the
+  import's, done 2026-11-29, gauge-calibration-log-template; part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
   2026-11-28; part 2, due dates in the calendar file and link and the dashboard card, done 2026-11-28;
   part 3, an existing gauge list from CSV/.xlsx with last calibrations recorded only where their result is
   known, done 2026-11-28; the "Raise a corrective action" button that opens CA-nnnn from an
