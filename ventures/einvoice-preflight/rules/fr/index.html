@@ -2,23 +2,23 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Erreurs de facture électronique expliquées : EN 16931, Peppol</title>
-<meta name="description" content="Ce que signifient 89 erreurs XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol (PEPPOL-EN16931) et comment les corriger, avec XML corrigé.">
+<title>Erreurs de facture électronique expliquées : BR-FR, EN 16931, Peppol</title>
+<meta name="description" content="Ce que signifient 102 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/fr/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
 <link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/">
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
-<meta property="og:title" content="Erreurs de facture électronique expliquées : EN 16931, Peppol">
-<meta property="og:description" content="Ce que signifient 89 erreurs XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol (PEPPOL-EN16931) et comment les corriger, avec XML corrigé.">
+<meta property="og:title" content="Erreurs de facture électronique expliquées : BR-FR, EN 16931, Peppol">
+<meta property="og:description" content="Ce que signifient 102 erreurs BR-FR, XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) et Peppol et comment les corriger, avec XML corrigé.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"D'où viennent ces identifiants de règles ?","acceptedAnswer":{"@type":"Answer","text":"Des artefacts de validation officiels : le Schematron XRechnung de la KoSIT pour les règles BR-DE, les artefacts de validation EN 16931 du CEN/TC 434 pour les règles BR-, et les règles BIS Billing 3 d'OpenPeppol pour les règles PEPPOL-. Chaque page cite la version et donne le lien."}},{"@type":"Question","name":"Un avertissement est-il un rejet ?","acceptedAnswer":{"@type":"Answer","text":"Non. Dans les référentiels officiels, une règle de gravité avertissement ou information ne rejette pas la facture à elle seule, mais une plateforme destinataire peut être plus stricte. Une erreur (fatal) la rejette."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Erreurs de validation des factures électroniques, expliquées</h1>
-<p>89 règles de validation qui rejettent ou signalent des factures électroniques, chacune avec sa signification, ses causes fréquentes, sa correction et un extrait XML corrigé. Les identifiants et messages viennent des référentiels officiels cités sur chaque page.</p>
+<p>102 règles de validation qui rejettent ou signalent des factures électroniques, chacune avec sa signification, ses causes fréquentes, sa correction et un extrait XML corrigé. Les identifiants et messages viennent des référentiels officiels cités sur chaque page.</p>
 <nav class="langs" aria-label="Autres langues"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -126,6 +126,25 @@
 <li><a href="peppol-en16931-r053.html"><strong>PEPPOL-EN16931-R053</strong></a>: Il faut exactement un total de TVA avec ventilation</li>
 <li><a href="peppol-en16931-r120.html"><strong>PEPPOL-EN16931-R120</strong></a>: Le montant net de la ligne ne correspond pas à quantité, prix et remises ou frais</li>
 <li><a href="peppol-en16931-r121.html"><strong>PEPPOL-EN16931-R121</strong></a>: La quantité de base du prix est nulle ou négative</li>
+</ul>
+</section>
+<section>
+<h2>France, réforme 2026 (BR-FR)</h2>
+<p class="note"><a href="https://github.com/fnfempe/France_RFE/tree/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d" rel="noopener">FNFE-MPE BR-FR rules (XP Z12-012) 1.4.0.04</a></p>
+<ul class="rules">
+<li><a href="br-fr-01.html"><strong>BR-FR-01</strong></a>: Numéro de facture trop long ou avec des caractères interdits</li>
+<li><a href="br-fr-02.html"><strong>BR-FR-02</strong></a>: Numéro de facture dans un format refusé en France</li>
+<li><a href="br-fr-04.html"><strong>BR-FR-04</strong></a>: Code de type de document absent de la liste française</li>
+<li><a href="br-fr-05.html"><strong>BR-FR-05</strong></a>: Mention PMT, PMD ou AAB absente (indemnité, pénalités, escompte)</li>
+<li><a href="br-fr-08.html"><strong>BR-FR-08</strong></a>: Cadre de facturation absent ou non autorisé</li>
+<li><a href="br-fr-10.html"><strong>BR-FR-10</strong></a>: SIREN du vendeur absent ou différent de 9 chiffres</li>
+<li><a href="br-fr-11.html"><strong>BR-FR-11</strong></a>: Facture B2B sans le SIREN de l'acheteur</li>
+<li><a href="br-fr-12.html"><strong>BR-FR-12</strong></a>: Adresse électronique de l'acheteur absente</li>
+<li><a href="br-fr-13.html"><strong>BR-FR-13</strong></a>: Adresse électronique du vendeur absente</li>
+<li><a href="br-fr-21.html"><strong>BR-FR-21</strong></a>: L'adresse de l'acheteur B2B doit commencer par son SIREN, schéma 0225</li>
+<li><a href="br-fr-co-04.html"><strong>BR-FR-CO-04</strong></a>: Une facture rectificative exige une et une seule référence à une facture antérieure</li>
+<li><a href="br-fr-co-05.html"><strong>BR-FR-CO-05</strong></a>: Avoir sans la facture qu'il annule, ni sa date</li>
+<li><a href="br-fr-co-07.html"><strong>BR-FR-CO-07</strong></a>: Date d'échéance antérieure à la date de facture</li>
 </ul>
 </section>
 <section>

@@ -1,0 +1,492 @@
+[
+ {
+  "id": "BR-FR-01",
+  "source": "brfr",
+  "terms": [
+   "BT-1",
+   "BT-25"
+  ],
+  "en": {
+   "title": "Invoice number too long or with disallowed characters",
+   "meaning": "In France the invoice number (BT-1) may have at most 35 characters, using only letters, digits and the symbols + - _ /, with no spaces. The same limit applies to the number of a preceding invoice the document refers to (BT-25), at header or line level.",
+   "causes": [
+    "The number carries a space, a dot, a hash or an accented letter, for example \"FA 2026.001\" or \"N°123\".",
+    "A long prefix (company name, site and year) pushes the number past 35 characters.",
+    "A credit note quotes the original invoice number as typed by hand, with a space in it."
+   ],
+   "fix": [
+    "Use a numbering scheme made only of letters, digits and + - _ /, for example FA-2026-0001.",
+    "Keep the whole number at 35 characters or fewer.",
+    "When the document refers to an earlier invoice, copy that invoice's number exactly as it was issued; fix the series going forward rather than renumbering issued invoices."
+   ]
+  },
+  "fr": {
+   "title": "Numéro de facture trop long ou avec des caractères interdits",
+   "meaning": "En France, le numéro de facture (BT-1) compte au plus 35 caractères, uniquement des lettres, des chiffres et les symboles + - _ /, sans espace. La même limite vaut pour le numéro d'une facture antérieure à laquelle le document renvoie (BT-25), en en-tête ou à la ligne.",
+   "causes": [
+    "Le numéro contient une espace, un point, un dièse ou une lettre accentuée, par exemple « FA 2026.001 » ou « N°123 ».",
+    "Un long préfixe (nom de la société, site et année) fait dépasser 35 caractères.",
+    "Un avoir reprend le numéro de la facture d'origine saisi à la main, avec une espace."
+   ],
+   "fix": [
+    "Utilisez une numérotation faite uniquement de lettres, de chiffres et de + - _ /, par exemple FA-2026-0001.",
+    "Gardez le numéro entier à 35 caractères au plus.",
+    "Quand le document renvoie à une facture antérieure, recopiez son numéro tel qu'il a été émis ; corrigez la série pour la suite plutôt que de renuméroter des factures déjà émises."
+   ]
+  },
+  "ubl": "<cbc:ID>FA-2026-0001</cbc:ID>",
+  "cii": "<rsm:ExchangedDocument>\n  <ram:ID>FA-2026-0001</ram:ID>\n</rsm:ExchangedDocument>"
+ },
+ {
+  "id": "BR-FR-02",
+  "source": "brfr",
+  "terms": [
+   "BT-1",
+   "BT-25"
+  ],
+  "en": {
+   "title": "Invoice number in a format France does not allow",
+   "meaning": "The invoice number (BT-1), and any preceding invoice number the document quotes (BT-25), must be made of the letters A to Z and a to z, the digits 0 to 9 and the four symbols hyphen, plus, underscore and slash. It must not be blank, nor start or end with a space, nor hold a space anywhere.",
+   "causes": [
+    "The software pads the number with spaces to a fixed width.",
+    "The number uses a character outside the list, such as a dot, a colon, a hash or an accented letter.",
+    "The field is empty or holds only spaces."
+   ],
+   "fix": [
+    "Remove every space, including leading and trailing ones that the screen does not show.",
+    "Replace other characters with a hyphen or a slash, for example FA/2026/0001 instead of FA.2026.0001.",
+    "Make sure every invoice and credit note gets a number before it is sent."
+   ]
+  },
+  "fr": {
+   "title": "Numéro de facture dans un format refusé en France",
+   "meaning": "Le numéro de facture (BT-1), et tout numéro de facture antérieure cité par le document (BT-25), ne peut contenir que les lettres A à Z et a à z, les chiffres 0 à 9 et quatre symboles : tiret, plus, tiret bas et barre oblique. Il ne doit pas être vide, ni commencer ou finir par une espace, ni en contenir une.",
+   "causes": [
+    "Le logiciel complète le numéro avec des espaces pour atteindre une longueur fixe.",
+    "Le numéro utilise un caractère hors de la liste, comme un point, deux-points, un dièse ou une lettre accentuée.",
+    "Le champ est vide ou ne contient que des espaces."
+   ],
+   "fix": [
+    "Supprimez toutes les espaces, y compris celles du début et de la fin que l'écran ne montre pas.",
+    "Remplacez les autres caractères par un tiret ou une barre oblique, par exemple FA/2026/0001 au lieu de FA.2026.0001.",
+    "Vérifiez que chaque facture et chaque avoir reçoit un numéro avant l'envoi."
+   ]
+  },
+  "ubl": "<cbc:ID>FA/2026/0001</cbc:ID>",
+  "cii": "<rsm:ExchangedDocument>\n  <ram:ID>FA/2026/0001</ram:ID>\n</rsm:ExchangedDocument>"
+ },
+ {
+  "id": "BR-FR-04",
+  "source": "brfr",
+  "terms": [
+   "BT-3"
+  ],
+  "en": {
+   "title": "Document type code not on the French list",
+   "meaning": "France accepts only 16 document type codes (BT-3): 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502 and 503. Any other UNTDID 1001 code is rejected, and the same list applies to the type code of a preceding invoice the document refers to.",
+   "causes": [
+    "The software writes a code meant for another country or for orders, such as 325 (proforma) or 326 (partial invoice).",
+    "The type code is left empty or set to a default from a template.",
+    "A referenced earlier invoice carries a type code outside the list."
+   ],
+   "fix": [
+    "Use 380 for an ordinary invoice and 381 for a credit note; 384 is a corrected invoice, 386 a prepayment invoice and 389 a self-billed invoice.",
+    "Pick the other French codes only if your platform or the French specifications say they fit your case.",
+    "Check the type code of any document reference as well as the main one."
+   ]
+  },
+  "fr": {
+   "title": "Code de type de document absent de la liste française",
+   "meaning": "La France n'accepte que 16 codes de type de document (BT-3) : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502 et 503. Tout autre code UNTDID 1001 est rejeté, et la même liste vaut pour le type d'une facture antérieure à laquelle le document renvoie.",
+   "causes": [
+    "Le logiciel écrit un code prévu pour un autre pays ou pour les commandes, comme 325 (pro forma) ou 326 (facture partielle).",
+    "Le code de type est vide ou repris d'un modèle par défaut.",
+    "Une facture antérieure référencée porte un code hors de la liste."
+   ],
+   "fix": [
+    "Utilisez 380 pour une facture ordinaire et 381 pour un avoir ; 384 est une facture rectificative, 386 une facture d'acompte et 389 une autofacture.",
+    "Ne choisissez les autres codes français que si votre plateforme ou les spécifications françaises les indiquent pour votre cas.",
+    "Vérifiez le code de type des références à d'autres documents autant que celui du document."
+   ]
+  },
+  "ubl": "<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>",
+  "cii": "<rsm:ExchangedDocument>\n  <ram:TypeCode>380</ram:TypeCode>\n</rsm:ExchangedDocument>"
+ },
+ {
+  "id": "BR-FR-05",
+  "source": "brfr",
+  "terms": [
+   "BT-21",
+   "BT-22"
+  ],
+  "en": {
+   "title": "Missing PMT, PMD or AAB note (recovery fee, late penalties, discount)",
+   "meaning": "A French invoice must carry three invoice notes, each marked by its subject code: PMT for the fixed recovery fee, PMD for the late payment penalties, and AAB for the early payment discount or the fact that there is none. Each missing code is its own error.",
+   "causes": [
+    "The terms are printed on the PDF in the footer but not written as notes in the XML.",
+    "The notes are written without a subject code, so the rule cannot tell which is which.",
+    "In UBL the code is not written at the start of the note between hash signs, as in #PMT#."
+   ],
+   "fix": [
+    "Add one note per code with your own wording; in CII put the code in ram:SubjectCode next to ram:Content.",
+    "In UBL start each cbc:Note with the code between hash signs: #PMT#, #PMD#, #AAB#.",
+    "If you give no discount, still add the AAB note and say so."
+   ]
+  },
+  "fr": {
+   "title": "Mention PMT, PMD ou AAB absente (indemnité, pénalités, escompte)",
+   "meaning": "Une facture française doit porter trois notes, chacune repérée par son code sujet : PMT pour l'indemnité forfaitaire pour frais de recouvrement, PMD pour les pénalités de retard et AAB pour l'escompte ou son absence. Chaque code manquant est une erreur à part.",
+   "causes": [
+    "Les conditions figurent en pied de page du PDF mais pas en notes dans le XML.",
+    "Les notes sont écrites sans code sujet, la règle ne peut donc pas les distinguer.",
+    "En UBL, le code n'est pas placé au début de la note entre dièses, comme dans #PMT#."
+   ],
+   "fix": [
+    "Ajoutez une note par code, avec votre propre texte ; en CII, mettez le code dans ram:SubjectCode à côté de ram:Content.",
+    "En UBL, commencez chaque cbc:Note par le code entre dièses : #PMT#, #PMD#, #AAB#.",
+    "Si vous n'accordez pas d'escompte, ajoutez quand même la note AAB pour le dire."
+   ]
+  },
+  "ubl": "<cbc:Note>#PMT#Indemnité forfaitaire pour frais de recouvrement : 40 euros</cbc:Note>\n<cbc:Note>#PMD#Pénalités de retard : taux BCE majoré de 10 points</cbc:Note>\n<cbc:Note>#AAB#Pas d'escompte pour paiement anticipé</cbc:Note>",
+  "cii": "<rsm:ExchangedDocument>\n  <ram:IncludedNote>\n    <ram:Content>Indemnité forfaitaire pour frais de recouvrement : 40 euros</ram:Content>\n    <ram:SubjectCode>PMT</ram:SubjectCode>\n  </ram:IncludedNote>\n  <ram:IncludedNote>\n    <ram:Content>Pénalités de retard : taux BCE majoré de 10 points</ram:Content>\n    <ram:SubjectCode>PMD</ram:SubjectCode>\n  </ram:IncludedNote>\n  <ram:IncludedNote>\n    <ram:Content>Pas d'escompte pour paiement anticipé</ram:Content>\n    <ram:SubjectCode>AAB</ram:SubjectCode>\n  </ram:IncludedNote>\n</rsm:ExchangedDocument>"
+ },
+ {
+  "id": "BR-FR-08",
+  "source": "brfr",
+  "terms": [
+   "BT-23"
+  ],
+  "en": {
+   "title": "Billing framework (cadre de facturation) missing or not allowed",
+   "meaning": "Every French invoice must state its billing framework (BT-23), one of B1, S1, M1, B2, S2, M2, S3, B4, S4, M4, S5, S6, B7, S7, B8, S8, M8, B9, S9 or M9. The letter says goods (B), services (S) or both (M); B1, S1 and M1 are the ordinary invoice not yet paid.",
+   "causes": [
+    "The field is empty because EN 16931 does not require it.",
+    "In UBL, cbc:ProfileID still holds a Peppol or other profile URN instead of the French code.",
+    "The value has a typo or lower-case letters, such as s1."
+   ],
+   "fix": [
+    "Choose the code for the sale: S1 for services, B1 for goods, M1 for both, on an ordinary invoice.",
+    "In CII put it in ram:BusinessProcessSpecifiedDocumentContextParameter/ram:ID; in UBL in cbc:ProfileID.",
+    "The rule checks only that the code is on the list: choosing the right letter is up to you."
+   ]
+  },
+  "fr": {
+   "title": "Cadre de facturation absent ou non autorisé",
+   "meaning": "Toute facture française doit indiquer son cadre de facturation (BT-23), parmi B1, S1, M1, B2, S2, M2, S3, B4, S4, M4, S5, S6, B7, S7, B8, S8, M8, B9, S9 ou M9. La lettre indique biens (B), services (S) ou les deux (M) ; B1, S1 et M1 sont la facture ordinaire pas encore payée.",
+   "causes": [
+    "Le champ est vide parce que la norme EN 16931 ne l'exige pas.",
+    "En UBL, cbc:ProfileID contient encore l'URN d'un profil Peppol ou autre au lieu du code français.",
+    "La valeur comporte une faute de frappe ou des minuscules, comme s1."
+   ],
+   "fix": [
+    "Choisissez le code de la vente : S1 pour des services, B1 pour des biens, M1 pour les deux, sur une facture ordinaire.",
+    "En CII, placez-le dans ram:BusinessProcessSpecifiedDocumentContextParameter/ram:ID ; en UBL, dans cbc:ProfileID.",
+    "La règle vérifie seulement que le code est dans la liste : choisir la bonne lettre reste votre responsabilité."
+   ]
+  },
+  "ubl": "<cbc:ProfileID>S1</cbc:ProfileID>",
+  "cii": "<rsm:ExchangedDocumentContext>\n  <ram:BusinessProcessSpecifiedDocumentContextParameter>\n    <ram:ID>S1</ram:ID>\n  </ram:BusinessProcessSpecifiedDocumentContextParameter>\n</rsm:ExchangedDocumentContext>"
+ },
+ {
+  "id": "BR-FR-10",
+  "source": "brfr",
+  "terms": [
+   "BT-30"
+  ],
+  "en": {
+   "title": "Seller SIREN missing or not 9 digits",
+   "meaning": "The seller's legal registration identifier (BT-30) must be its SIREN, written with the scheme 0002 and made of exactly 9 digits. A SIRET, a VAT number or a SIREN with spaces does not pass. Any other party identifier written with scheme 0002 must also be 9 digits (BR-FR-32).",
+   "causes": [
+    "The 14-digit SIRET was entered instead of the 9-digit SIREN.",
+    "The SIREN is written with spaces, as in 123 456 782, or without the scheme 0002.",
+    "Only the VAT number (BT-31) is filled in, not the legal registration."
+   ],
+   "fix": [
+    "Write the 9-digit SIREN without spaces in the seller's legal entity block, with schemeID 0002.",
+    "Keep the SIRET, if you use it, in the seller identifier (BT-29), not here.",
+    "In UBL use cac:PartyLegalEntity/cbc:CompanyID; in CII ram:SpecifiedLegalOrganization/ram:ID."
+   ]
+  },
+  "fr": {
+   "title": "SIREN du vendeur absent ou différent de 9 chiffres",
+   "meaning": "L'identifiant d'immatriculation légale du vendeur (BT-30) doit être son SIREN, avec le schéma 0002 et exactement 9 chiffres. Un SIRET, un numéro de TVA ou un SIREN avec des espaces ne passe pas. Tout autre identifiant de partie écrit avec le schéma 0002 doit aussi compter 9 chiffres (BR-FR-32).",
+   "causes": [
+    "Le SIRET à 14 chiffres a été saisi au lieu du SIREN à 9 chiffres.",
+    "Le SIREN est écrit avec des espaces, comme 123 456 782, ou sans le schéma 0002.",
+    "Seul le numéro de TVA (BT-31) est renseigné, pas l'immatriculation légale."
+   ],
+   "fix": [
+    "Écrivez le SIREN à 9 chiffres, sans espace, dans le bloc d'entité juridique du vendeur, avec schemeID 0002.",
+    "Gardez le SIRET, si vous l'utilisez, dans l'identifiant du vendeur (BT-29), pas ici.",
+    "En UBL, utilisez cac:PartyLegalEntity/cbc:CompanyID ; en CII, ram:SpecifiedLegalOrganization/ram:ID."
+   ]
+  },
+  "ubl": "<cac:AccountingSupplierParty>\n  <cac:Party>\n    <cac:PartyLegalEntity>\n      <cbc:RegistrationName>Exemple Vendeur SAS</cbc:RegistrationName>\n      <cbc:CompanyID schemeID=\"0002\">123456782</cbc:CompanyID>\n    </cac:PartyLegalEntity>\n  </cac:Party>\n</cac:AccountingSupplierParty>",
+  "cii": "<ram:SellerTradeParty>\n  <ram:Name>Exemple Vendeur SAS</ram:Name>\n  <ram:SpecifiedLegalOrganization>\n    <ram:ID schemeID=\"0002\">123456782</ram:ID>\n  </ram:SpecifiedLegalOrganization>\n</ram:SellerTradeParty>"
+ },
+ {
+  "id": "BR-FR-11",
+  "source": "brfr",
+  "terms": [
+   "BT-47"
+  ],
+  "en": {
+   "title": "B2B invoice without the buyer's SIREN",
+   "meaning": "When the invoice carries the processing-type note BAR with the value B2B, the buyer's legal registration identifier (BT-47) must be its SIREN: scheme 0002, exactly 9 digits. Without that note, the rule does not apply.",
+   "causes": [
+    "The buyer's SIREN was never recorded in the customer file.",
+    "The buyer's SIRET or VAT number was put in place of the SIREN.",
+    "The SIREN is written with spaces or without the scheme 0002."
+   ],
+   "fix": [
+    "Ask the customer for its SIREN, or look it up in the public company register, and store it on the customer record.",
+    "Write it with schemeID 0002 in the buyer's legal entity block.",
+    "The SIREN of the client is one of the mentions added on 1 September 2026, so it belongs on the invoice anyway."
+   ]
+  },
+  "fr": {
+   "title": "Facture B2B sans le SIREN de l'acheteur",
+   "meaning": "Quand la facture porte la note de type de traitement BAR avec la valeur B2B, l'identifiant d'immatriculation légale de l'acheteur (BT-47) doit être son SIREN : schéma 0002, exactement 9 chiffres. Sans cette note, la règle ne s'applique pas.",
+   "causes": [
+    "Le SIREN de l'acheteur n'a jamais été saisi dans la fiche client.",
+    "Le SIRET ou le numéro de TVA de l'acheteur a été mis à la place du SIREN.",
+    "Le SIREN est écrit avec des espaces ou sans le schéma 0002."
+   ],
+   "fix": [
+    "Demandez son SIREN au client, ou cherchez-le dans le registre public des entreprises, et enregistrez-le dans sa fiche.",
+    "Écrivez-le avec schemeID 0002 dans le bloc d'entité juridique de l'acheteur.",
+    "Le SIREN du client fait partie des mentions ajoutées au 1er septembre 2026 : il a sa place sur la facture de toute façon."
+   ]
+  },
+  "ubl": "<cbc:Note>#BAR#B2B</cbc:Note>\n<cac:AccountingCustomerParty>\n  <cac:Party>\n    <cac:PartyLegalEntity>\n      <cbc:RegistrationName>Exemple Client SARL</cbc:RegistrationName>\n      <cbc:CompanyID schemeID=\"0002\">987654324</cbc:CompanyID>\n    </cac:PartyLegalEntity>\n  </cac:Party>\n</cac:AccountingCustomerParty>",
+  "cii": "<ram:BuyerTradeParty>\n  <ram:Name>Exemple Client SARL</ram:Name>\n  <ram:SpecifiedLegalOrganization>\n    <ram:ID schemeID=\"0002\">987654324</ram:ID>\n  </ram:SpecifiedLegalOrganization>\n</ram:BuyerTradeParty>"
+ },
+ {
+  "id": "BR-FR-12",
+  "source": "brfr",
+  "terms": [
+   "BT-49"
+  ],
+  "en": {
+   "title": "Buyer electronic address missing",
+   "meaning": "Every French invoice must give the buyer's electronic address (BT-49), the address the platforms use to route the invoice. EN 16931 lets it be left out; the French rules do not.",
+   "causes": [
+    "The invoice was built from a template for paper or e-mail invoices, with no routing address.",
+    "The address was put in a contact e-mail field instead of the electronic address.",
+    "The element is present but empty."
+   ],
+   "fix": [
+    "For a French business buyer, use its address in the directory with scheme 0225, which starts with its SIREN (see BR-FR-21).",
+    "In UBL write cbc:EndpointID as the first element of the buyer's cac:Party; in CII ram:URIUniversalCommunication/ram:URIID in the buyer block.",
+    "Ask your platform which address it expects if the buyer is abroad or a consumer."
+   ]
+  },
+  "fr": {
+   "title": "Adresse électronique de l'acheteur absente",
+   "meaning": "Toute facture française doit indiquer l'adresse électronique de l'acheteur (BT-49), celle que les plateformes utilisent pour acheminer la facture. La norme EN 16931 permet de l'omettre ; les règles françaises non.",
+   "causes": [
+    "La facture vient d'un modèle prévu pour le papier ou l'e-mail, sans adresse d'acheminement.",
+    "L'adresse a été mise dans un champ d'e-mail de contact au lieu de l'adresse électronique.",
+    "L'élément est présent mais vide."
+   ],
+   "fix": [
+    "Pour un acheteur professionnel français, utilisez son adresse dans l'annuaire avec le schéma 0225, qui commence par son SIREN (voir BR-FR-21).",
+    "En UBL, écrivez cbc:EndpointID comme premier élément du cac:Party de l'acheteur ; en CII, ram:URIUniversalCommunication/ram:URIID dans le bloc acheteur.",
+    "Demandez à votre plateforme quelle adresse elle attend si l'acheteur est à l'étranger ou un particulier."
+   ]
+  },
+  "ubl": "<cac:AccountingCustomerParty>\n  <cac:Party>\n    <cbc:EndpointID schemeID=\"0225\">987654324</cbc:EndpointID>\n    <!-- party name, postal address and legal entity follow -->\n  </cac:Party>\n</cac:AccountingCustomerParty>",
+  "cii": "<ram:BuyerTradeParty>\n  <ram:Name>Exemple Client SARL</ram:Name>\n  <!-- legal organization and postal address come before this -->\n  <ram:URIUniversalCommunication>\n    <ram:URIID schemeID=\"0225\">987654324</ram:URIID>\n  </ram:URIUniversalCommunication>\n</ram:BuyerTradeParty>"
+ },
+ {
+  "id": "BR-FR-13",
+  "source": "brfr",
+  "terms": [
+   "BT-34"
+  ],
+  "en": {
+   "title": "Seller electronic address missing",
+   "meaning": "Every French invoice must give the seller's electronic address (BT-34). The platforms need it to send status messages back, and for a self-billed invoice it is the address that receives the invoice.",
+   "causes": [
+    "The seller block was filled from a paper template with no electronic address.",
+    "The address was set only for the buyer.",
+    "The element is present but empty."
+   ],
+   "fix": [
+    "Write your own address in the directory, scheme 0225, which starts with your SIREN.",
+    "In UBL put cbc:EndpointID first in the seller's cac:Party; in CII use ram:URIUniversalCommunication/ram:URIID in the seller block.",
+    "Your platform tells you the address it registered for you."
+   ]
+  },
+  "fr": {
+   "title": "Adresse électronique du vendeur absente",
+   "meaning": "Toute facture française doit indiquer l'adresse électronique du vendeur (BT-34). Les plateformes en ont besoin pour renvoyer les messages de statut, et pour une autofacture c'est l'adresse qui reçoit la facture.",
+   "causes": [
+    "Le bloc vendeur a été rempli à partir d'un modèle papier, sans adresse électronique.",
+    "L'adresse n'a été renseignée que pour l'acheteur.",
+    "L'élément est présent mais vide."
+   ],
+   "fix": [
+    "Écrivez votre propre adresse dans l'annuaire, schéma 0225, qui commence par votre SIREN.",
+    "En UBL, placez cbc:EndpointID en premier dans le cac:Party du vendeur ; en CII, utilisez ram:URIUniversalCommunication/ram:URIID dans le bloc vendeur.",
+    "Votre plateforme vous indique l'adresse qu'elle a enregistrée pour vous."
+   ]
+  },
+  "ubl": "<cac:AccountingSupplierParty>\n  <cac:Party>\n    <cbc:EndpointID schemeID=\"0225\">123456782</cbc:EndpointID>\n    <!-- party name, postal address and legal entity follow -->\n  </cac:Party>\n</cac:AccountingSupplierParty>",
+  "cii": "<ram:SellerTradeParty>\n  <ram:Name>Exemple Vendeur SAS</ram:Name>\n  <!-- legal organization and postal address come before this -->\n  <ram:URIUniversalCommunication>\n    <ram:URIID schemeID=\"0225\">123456782</ram:URIID>\n  </ram:URIUniversalCommunication>\n</ram:SellerTradeParty>"
+ },
+ {
+  "id": "BR-FR-21",
+  "source": "brfr",
+  "terms": [
+   "BT-47",
+   "BT-49"
+  ],
+  "en": {
+   "title": "B2B buyer address must start with its SIREN, scheme 0225",
+   "meaning": "On an invoice marked BAR B2B that is not self-billed (types 389, 501, 500, 471, 473, 261 and 502 are exempt), the buyer's electronic address (BT-49) must start with the buyer's SIREN (BT-47) and use the scheme 0225.",
+   "causes": [
+    "The buyer's address uses another scheme, such as EM (e-mail) or 0009 (SIRET), or a Peppol identifier.",
+    "The address starts with another company's SIREN, for example the head office's or the accounting firm's, while BT-47 holds the buyer's own.",
+    "The address is right but its schemeID attribute is missing or mistyped."
+   ],
+   "fix": [
+    "Set schemeID to 0225 and start the address with the buyer's 9-digit SIREN.",
+    "Make sure BT-47 holds the buyer's SIREN, with scheme 0002; if it is missing, BR-FR-11 rejects the invoice instead.",
+    "If the buyer gave you an address with a suffix after the SIREN (such as 987654324_FACTURES), keep it as given."
+   ]
+  },
+  "fr": {
+   "title": "L'adresse de l'acheteur B2B doit commencer par son SIREN, schéma 0225",
+   "meaning": "Sur une facture marquée BAR B2B qui n'est pas une autofacture (les types 389, 501, 500, 471, 473, 261 et 502 sont exclus), l'adresse électronique de l'acheteur (BT-49) doit commencer par le SIREN de l'acheteur (BT-47) et utiliser le schéma 0225.",
+   "causes": [
+    "L'adresse de l'acheteur utilise un autre schéma, comme EM (e-mail) ou 0009 (SIRET), ou un identifiant Peppol.",
+    "L'adresse commence par le SIREN d'une autre société, par exemple celui du siège ou du cabinet comptable, alors que BT-47 contient celui de l'acheteur.",
+    "L'adresse est juste mais son attribut schemeID est absent ou mal saisi."
+   ],
+   "fix": [
+    "Mettez schemeID à 0225 et commencez l'adresse par le SIREN à 9 chiffres de l'acheteur.",
+    "Vérifiez que BT-47 contient le SIREN de l'acheteur, avec le schéma 0002 ; s'il manque, c'est BR-FR-11 qui rejette la facture.",
+    "Si l'acheteur vous a donné une adresse avec un suffixe après le SIREN (comme 987654324_FACTURES), gardez-la telle quelle."
+   ]
+  },
+  "ubl": "<cac:AccountingCustomerParty>\n  <cac:Party>\n    <cbc:EndpointID schemeID=\"0225\">987654324</cbc:EndpointID>\n    <cac:PartyLegalEntity>\n      <cbc:RegistrationName>Exemple Client SARL</cbc:RegistrationName>\n      <cbc:CompanyID schemeID=\"0002\">987654324</cbc:CompanyID>\n    </cac:PartyLegalEntity>\n  </cac:Party>\n</cac:AccountingCustomerParty>",
+  "cii": "<ram:BuyerTradeParty>\n  <ram:Name>Exemple Client SARL</ram:Name>\n  <ram:SpecifiedLegalOrganization>\n    <ram:ID schemeID=\"0002\">987654324</ram:ID>\n  </ram:SpecifiedLegalOrganization>\n  <ram:URIUniversalCommunication>\n    <ram:URIID schemeID=\"0225\">987654324</ram:URIID>\n  </ram:URIUniversalCommunication>\n</ram:BuyerTradeParty>"
+ },
+ {
+  "id": "BR-FR-CO-04",
+  "source": "brfr",
+  "terms": [
+   "BT-3",
+   "BT-25",
+   "BT-26"
+  ],
+  "en": {
+   "title": "Corrected invoice needs exactly one preceding invoice reference",
+   "meaning": "A corrective invoice (type 384, 471, 472 or 473) must refer to exactly one preceding invoice (BT-25). None, or two or more, is rejected. The message also asks for that invoice's date (BT-26).",
+   "causes": [
+    "Type 384 was used for an ordinary invoice that corrects nothing.",
+    "The correction lists several earlier invoices at header level.",
+    "The reference to the corrected invoice was put in a note instead of the reference field."
+   ],
+   "fix": [
+    "Use 384 only for an invoice that corrects one earlier invoice; otherwise use 380.",
+    "Give that invoice's number in BT-25 and its date in BT-26, once.",
+    "To correct several invoices, issue one corrective invoice per invoice, or a credit note (see BR-FR-CO-05)."
+   ]
+  },
+  "fr": {
+   "title": "Une facture rectificative exige une et une seule référence à une facture antérieure",
+   "meaning": "Une facture rectificative (type 384, 471, 472 ou 473) doit renvoyer à une seule facture antérieure (BT-25). Aucune référence, ou deux et plus, entraîne un rejet. Le message demande aussi la date de cette facture (BT-26).",
+   "causes": [
+    "Le type 384 a été utilisé pour une facture ordinaire qui ne rectifie rien.",
+    "La rectification cite plusieurs factures antérieures en en-tête.",
+    "La référence à la facture rectifiée figure dans une note au lieu du champ de référence."
+   ],
+   "fix": [
+    "N'utilisez 384 que pour une facture qui rectifie une facture antérieure ; sinon, utilisez 380.",
+    "Indiquez une seule fois le numéro de cette facture en BT-25 et sa date en BT-26.",
+    "Pour rectifier plusieurs factures, émettez une facture rectificative par facture, ou un avoir (voir BR-FR-CO-05)."
+   ]
+  },
+  "ubl": "<cbc:InvoiceTypeCode>384</cbc:InvoiceTypeCode>\n<cac:BillingReference>\n  <cac:InvoiceDocumentReference>\n    <cbc:ID>FA-2026-0001</cbc:ID>\n    <cbc:IssueDate>2026-10-15</cbc:IssueDate>\n  </cac:InvoiceDocumentReference>\n</cac:BillingReference>",
+  "cii": "<ram:ApplicableHeaderTradeSettlement>\n  <ram:InvoiceReferencedDocument>\n    <ram:IssuerAssignedID>FA-2026-0001</ram:IssuerAssignedID>\n    <ram:FormattedIssueDateTime>\n      <qdt:DateTimeString format=\"102\">20261015</qdt:DateTimeString>\n    </ram:FormattedIssueDateTime>\n  </ram:InvoiceReferencedDocument>\n</ram:ApplicableHeaderTradeSettlement>"
+ },
+ {
+  "id": "BR-FR-CO-05",
+  "source": "brfr",
+  "terms": [
+   "BT-3",
+   "BT-25",
+   "BT-26"
+  ],
+  "en": {
+   "title": "Credit note without the invoice it credits, and its date",
+   "meaning": "A credit note (type 261, 381, 396, 502 or 503) must say which invoice it credits: at least one preceding invoice reference with both its number (BT-25) and its date (BT-26) at header level, or, failing that, such a reference on every line.",
+   "causes": [
+    "The credit note gives the original invoice number but not its date.",
+    "The reference is on some lines only, and there is none at header level.",
+    "A general discount or goodwill credit was issued with no invoice reference at all."
+   ],
+   "fix": [
+    "Add the credited invoice's number and date at header level; that alone satisfies the rule.",
+    "If a credit note covers several invoices line by line, give every line its own reference with number and date.",
+    "For a credit with no single invoice behind it, refer to the invoice it relates to most closely, or ask your accountant how to document it."
+   ]
+  },
+  "fr": {
+   "title": "Avoir sans la facture qu'il annule, ni sa date",
+   "meaning": "Un avoir (type 261, 381, 396, 502 ou 503) doit indiquer la facture qu'il crédite : au moins une référence à une facture antérieure avec son numéro (BT-25) et sa date (BT-26) en en-tête, ou, à défaut, une telle référence sur chaque ligne.",
+   "causes": [
+    "L'avoir donne le numéro de la facture d'origine mais pas sa date.",
+    "La référence n'est que sur certaines lignes, et il n'y en a pas en en-tête.",
+    "Une remise globale ou un geste commercial a été émis sans aucune référence de facture."
+   ],
+   "fix": [
+    "Ajoutez en en-tête le numéro et la date de la facture créditée : cela suffit à satisfaire la règle.",
+    "Si un avoir couvre plusieurs factures ligne par ligne, donnez à chaque ligne sa référence avec numéro et date.",
+    "Pour un avoir sans facture unique derrière, renvoyez à la facture la plus proche, ou demandez à votre expert-comptable comment le documenter."
+   ]
+  },
+  "ubl": "<cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode>\n<cac:BillingReference>\n  <cac:InvoiceDocumentReference>\n    <cbc:ID>FA-2026-0001</cbc:ID>\n    <cbc:IssueDate>2026-10-15</cbc:IssueDate>\n  </cac:InvoiceDocumentReference>\n</cac:BillingReference>",
+  "cii": "<ram:ApplicableHeaderTradeSettlement>\n  <ram:InvoiceReferencedDocument>\n    <ram:IssuerAssignedID>FA-2026-0001</ram:IssuerAssignedID>\n    <ram:FormattedIssueDateTime>\n      <qdt:DateTimeString format=\"102\">20261015</qdt:DateTimeString>\n    </ram:FormattedIssueDateTime>\n  </ram:InvoiceReferencedDocument>\n</ram:ApplicableHeaderTradeSettlement>"
+ },
+ {
+  "id": "BR-FR-CO-07",
+  "source": "brfr",
+  "terms": [
+   "BT-2",
+   "BT-9",
+   "BT-23"
+  ],
+  "en": {
+   "title": "Due date before the invoice date",
+   "meaning": "If the invoice gives a due date (BT-9), it may not be earlier than the invoice date (BT-2). Prepayment documents (types 386, 500 and 503) and invoices already paid (billing framework B2, S2 or M2) are exempt.",
+   "causes": [
+    "The due date was copied from the order or the delivery note and is already past.",
+    "The invoice was issued late, after its payment term had run out.",
+    "Day and month were swapped, for example 2026-11-03 (3 November) written for 11 March, 2026-03-11."
+   ],
+   "fix": [
+    "Set the due date on or after the invoice date, from your payment terms.",
+    "If the invoice was paid before it was issued, use the framework B2, S2 or M2 instead of B1, S1 or M1; BR-FR-CO-09 then wants the prepaid amount equal to the total with VAT, an amount due of 0 and the due date set to the payment date.",
+    "Check that dates are written as YYYY-MM-DD in UBL and as YYYYMMDD with format 102 in CII."
+   ]
+  },
+  "fr": {
+   "title": "Date d'échéance antérieure à la date de facture",
+   "meaning": "Si la facture indique une date d'échéance (BT-9), elle ne peut pas être antérieure à la date de facture (BT-2). Les documents d'acompte (types 386, 500 et 503) et les factures déjà payées (cadre de facturation B2, S2 ou M2) sont exemptés.",
+   "causes": [
+    "La date d'échéance a été reprise de la commande ou du bon de livraison et elle est déjà passée.",
+    "La facture a été émise en retard, après la fin du délai de paiement.",
+    "Le jour et le mois ont été inversés, par exemple 2026-11-03 (3 novembre) écrit pour le 11 mars, 2026-03-11."
+   ],
+   "fix": [
+    "Fixez la date d'échéance le jour de la facture ou après, selon vos conditions de paiement.",
+    "Si la facture a été payée avant son émission, utilisez le cadre B2, S2 ou M2 au lieu de B1, S1 ou M1 ; BR-FR-CO-09 exige alors un montant payé égal au total TTC, un montant à payer de 0 et une date d'échéance égale à la date de paiement.",
+    "Vérifiez que les dates sont écrites AAAA-MM-JJ en UBL et AAAAMMJJ avec le format 102 en CII."
+   ]
+  },
+  "ubl": "<cbc:IssueDate>2026-11-30</cbc:IssueDate>\n<cbc:DueDate>2026-12-30</cbc:DueDate>"
+ }
+]
