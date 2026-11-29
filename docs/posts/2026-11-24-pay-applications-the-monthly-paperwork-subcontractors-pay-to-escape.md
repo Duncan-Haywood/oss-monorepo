@@ -126,6 +126,23 @@ has the plan table, a calculator for your own head count, and which subs are
 better off with the full suite (crew scheduling, a GPS time clock, service
 dispatch, QuickBooks Desktop) and which only need pay-app billing.
 
+Siteline, the billing tool built only for trade contractors, publishes no
+price at all. Its comparison pages (read on 2026-11-29 through search
+results; siteline.com would not load from our build) say a proposal is
+based on your monthly pay app volume and billed annually, with unlimited
+users, one ERP integration and GC portal integrations included, and lien
+rights tracking as a paid add-on. So the number to bring to that sales call
+is your own volume, and it is easy to get wrong: a job you finish in May
+still sends a retainage billing later, and it stays open until then. In the
+example on the new
+[Siteline alternative page](https://marisstella.app/pay-app-guides/siteline-alternatives.html),
+four overlapping jobs come to 31 pay apps over twelve months: about 2.6 a
+month on average, 4 in the busiest month, and 4 jobs open at once. The page
+counts this for your own jobs, puts what Siteline says it includes next to
+PayApps, and says where Siteline is the better buy (dozens of pay apps a
+month, Sage 100 Contractor, Vista or Foundation, submission straight into
+GC portals).
+
 ### The fee you pay even without software (added 2026-11-25)
 
 The table above is what a sub chooses to buy. On many commercial jobs the

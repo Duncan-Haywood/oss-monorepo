@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVLS7hPv1gucjnenHDV",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T13:56:18Z",
+  "ended": "2026-11-29T14:05:27Z",
+  "wall_minutes": 9.33,
+  "tokens_in": 9084702,
+  "tokens_out": 35872,
+  "cost_usd": 3.7789,
+  "tool_calls": 75,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20407",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Inserted the comparison-page link into nav.mjs's generated block by mistake (duplicate line); removed and regenerated before commit.",
+    "Meta description first draft 171 chars; page.test.mjs caught it (limit 160).",
+    "parseMonth first used Number() beside String.match, which number-parse.test.mjs's class guard rejects; rewritten with .test() guards and a parseLag helper so the page no longer reads '1e1' as 10.",
+    "CI changed-ventures: check_csv_formula_guard.py flagged siteline.mjs's toCsv (no formula guard, though its cells are only month labels and counts); added csvCell like ucr-fee-calculator's and tests. That check is not in run_venture_tests.py --changed locally without the unwired checks."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "siteline.com is refused by both the curl proxy (403 CONNECT) and WebFetch (ENOTFOUND); vendor facts had to come from search-result summaries. A note on which vendor hosts answer would save the probe."
+    },
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "The 'add a page' comment is good; it could also say llms.txt and README rows are hand-written and the comparison page's own link list is inside the generated block."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "Local run prints 'unwired tree checks not run (about 90 s)'; one of them (check_csv_formula_guard) is what failed in CI. Running python3 platform/ci/unwired_checks.py before the first push would have caught it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "No new free tools: the volume counter is a small tool, but it sits on a front-door page for bet #1 and feeds the sign-up (plan by active jobs), which the prompt allows.",
+      "did": "Built it inside the competitor page, not as a standalone tool.",
+      "result": "Shipped with hand-worked tests."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (extended with a Siteline paragraph)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty; route drew ventures/1. roadmap_claim --bets: no free ungated items, so front-door work for bet #1. Tests: siteline/number-parse/page 44/44; run_venture_tests pay-app-guides 496 pass, 2 soffice recalcs failed under parallel load and pass alone (template.test.mjs 5/5). Playwright 390px: counter output hand-checked (31 pay apps, peak 4), no console errors, no horizontal scroll.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "76a15332-f9c8-54b9-91ff-5dca74c00803",
+    "transcripts": 1,
+    "first": "2026-11-29T13:56:18Z",
+    "last": "2026-11-29T14:05:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 70,
+        "input": 137,
+        "output": 35872,
+        "thinking": 6958,
+        "cache_read": 8925080,
+        "cache_write_5m": 0,
+        "cache_write_1h": 159485,
+        "api_equivalent_usd": 3.7789,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 70,
+      "input": 137,
+      "output": 35872,
+      "thinking": 6958,
+      "cache_read": 8925080,
+      "cache_write_5m": 0,
+      "cache_write_1h": 159485,
+      "api_equivalent_usd": 3.7789,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 75,
+    "tools": {
+      "Bash": 64,
+      "WebSearch": 4,
+      "ToolSearch": 2,
+      "Write": 2,
+      "WebFetch": 1,
+      "Edit": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.33,
+      "active_minutes": 9.33,
+      "model_minutes": 6.21,
+      "tool_minutes": 3.12,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "competitor research, page, counter module and tests, wiring",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 132.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
