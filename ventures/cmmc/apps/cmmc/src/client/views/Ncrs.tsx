@@ -21,6 +21,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { NcrImport } from "./NcrImport";
 
 export interface NcrItem {
   id: string;
@@ -92,6 +93,8 @@ export function NcrsView({
     qc.invalidateQueries({ queryKey: ["reviews", orgId] });
   };
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const canImport = info.role !== "viewer";
   const [showClosed, setShowClosed] = useState(false);
   const data = list.data;
   const open = data?.items.filter((n) => n.status !== "closed") ?? [];
@@ -113,14 +116,31 @@ export function NcrsView({
           </p>
         </Card>
       )}
+      {importing && data && (
+        <NcrImport
+          orgId={orgId}
+          today={data.today}
+          canAdd={info.plan.quality}
+          onUpgrade={isAdmin ? onUpgrade : undefined}
+          onImported={refresh}
+          onClose={() => setImporting(false)}
+        />
+      )}
       <Card
         title="Nonconforming parts (ISO 9001 8.7)"
         actions={
-          data?.items.length ? (
-            <a className={btnGhostCls} href={`/api/orgs/${orgId}/ncrs/export.csv`}>
-              NCR log CSV
-            </a>
-          ) : undefined
+          <div className="flex flex-wrap gap-2">
+            {canImport && !importing && (
+              <button type="button" className={btnGhostCls} onClick={() => setImporting(true)}>
+                Import an NCR log
+              </button>
+            )}
+            {data?.items.length ? (
+              <a className={btnGhostCls} href={`/api/orgs/${orgId}/ncrs/export.csv`}>
+                NCR log CSV
+              </a>
+            ) : null}
+          </div>
         }
       >
         <ErrorText error={list.error} />
