@@ -80,6 +80,7 @@ export const NL_TEXTS = {
   "INV-063": ["Een identificatie heeft niet het formaat dat Peppol controleert (een waarschuwing).", "Controleer de identificatie met het formaat van haar schema."],
   "INV-064": ["Een Nederlands btw-nummer staat niet in de vorm NL + negen cijfers + B + twee cijfers.", "Schrijf het Nederlandse btw-nummer in de standaardvorm, bijvoorbeeld NL123456789B01."],
   "INV-065": ["Een getal, datum of tijd bevat een spatie of onzichtbaar teken en is daardoor geen geldige XML-waarde.", "Verwijder de spatie of het onzichtbare teken uit die waarde."],
+  "INV-066": ["Het totaal van deze creditnota is negatief. De typecode maakt haar al tot creditnota; negatieve bedragen heffen dat op en het systeem van de koper boekt haar als vordering (een waarschuwing: de officiële regels laten haar door).", "Vermeld de bedragen van de creditnota positief, of stuur een gecorrigeerde factuur (384) als er meer verschuldigd is."],
 
   // --- UBL 2.1 schema (ubl-xsd.mjs) ---
   "UBL-XSD-01": ["Het bestand bevat een element dat het UBL 2.1-schema op deze plaats niet toelaat, of één element te veel. Validators controleren eerst het schema en weigeren het bestand meteen.", "Verwijder het element uit de melding, of verplaats het naar het blok waar UBL het definieert."],

@@ -79,3 +79,61 @@ test("a gross the CLI does not read as a number (hex, binary, 1e15 or more) adds
     assert.deepEqual(rules([doc({ totals: { gross: 50 } }), cn("C1", gross)]), [[], []], gross);
   }
 });
+
+// INV-066: a credit note whose amounts are negated as well (gutschrift-bench.mjs, case 4).
+import { readFileSync } from "node:fs";
+import { generateInvoice } from "./generate.mjs";
+
+const negativeCredit = (number, over = {}) => credit(number, -100, over);
+const warnings = async (docs) => {
+  const result = await preflightDocuments(docs.map((d, i) => ({ name: `f${i}.json`, source: JSON.stringify(d) })));
+  return result.reports.map((r) => r.errors.filter((e) => e.rule === "INV-066").map((e) => e.severity));
+};
+
+test("a credit note with a negative total is warned INV-066, on its own or in a batch", async () => {
+  assert.deepEqual(await warnings([negativeCredit("CN-1")]), [["warning"]]);
+  assert.deepEqual(await warnings([invoice(), negativeCredit("CN-1")]), [[], ["warning"]]);
+  assert.deepEqual(await warnings([negativeCredit("CN-1", { original_invoice: undefined })]), [["warning"]]);
+});
+
+test("a positive credit note and a negative invoice are not INV-066", async () => {
+  const negInvoice = invoice({
+    lines: [{ description: "Work", quantity: -2, unit_price: 100, tax_percent: 19, net: -200 }],
+    totals: { net: -200, tax: -38, gross: -238 },
+  });
+  assert.deepEqual(await warnings([credit("CN-1", 100), negInvoice]), [[], []]);
+});
+
+test("a negative credit note reversing a negative invoice in the batch is left alone", async () => {
+  const negInvoice = invoice({
+    lines: [{ description: "Work", quantity: -2, unit_price: 100, tax_percent: 19, net: -200 }],
+    totals: { net: -200, tax: -38, gross: -238 },
+  });
+  assert.deepEqual(await warnings([negInvoice, negativeCredit("CN-1")]), [[], []]);
+  // ...but not when that negative invoice came from another seller.
+  const other = { ...negInvoice, supplier: { id: "S2", name: "Other Ltd" } };
+  assert.deepEqual(await warnings([other, negativeCredit("CN-1")]), [[], ["warning"]]);
+});
+
+test("a credit note whose amount due is negative only because of prepayment is not INV-066", async () => {
+  // due = gross - prepaid: the gross is positive, so the note credits; the rule reads BT-112 first.
+  const prepaid = credit("CN-1", 100, { totals: { net: 100, tax: 19, gross: 119, prepaid: 200, due: -81 } });
+  assert.deepEqual(await warnings([prepaid]), [[]]);
+});
+
+test("the XRechnung credit note with negated amounts (bench case 4) is warned, the plain one is not", async () => {
+  const cd = JSON.parse(readFileSync(new URL("./examples/draft-invoice.json", import.meta.url), "utf8"));
+  cd.document_type = "credit_note";
+  cd.number = "GS-2026-001";
+  cd.original_invoice = "RE-2026-001";
+  delete cd.due_date;
+  const { ok, xml } = generateInvoice(cd, { format: "ubl", profile: "xrechnung" });
+  assert.ok(ok);
+  const tags = "CreditedQuantity|LineExtensionAmount|TaxableAmount|TaxAmount|TaxExclusiveAmount|TaxInclusiveAmount|PayableAmount";
+  const negated = xml.replace(new RegExp(`(<cbc:(?:${tags})(?: [^>]*)?>)(?!-)`, "g"), "$1-");
+  const result = await preflightDocuments([{ name: "plain.xml", source: xml }, { name: "negated.xml", source: negated }], { profile: "xrechnung" });
+  const ids = result.reports.map((r) => r.errors.map((e) => e.rule));
+  assert.ok(!ids[0].includes("INV-066"), ids[0].join());
+  assert.ok(ids[1].includes("INV-066"), ids[1].join());
+  assert.equal(result.reports[1].errors.find((e) => e.rule === "INV-066").severity, "warning");
+});

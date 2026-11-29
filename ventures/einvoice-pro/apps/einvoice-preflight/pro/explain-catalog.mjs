@@ -347,6 +347,11 @@ export const TEMPLATES = {
     de: ["Eine Zahl, ein Datum oder eine Uhrzeit enthält ein Leer- oder unsichtbares Zeichen und ist damit kein gültiger XML-Wert.", "Entfernen Sie das Leer- oder unsichtbare Zeichen aus dem Wert."],
     fr: ["Un nombre, une date ou une heure contient une espace ou un caractère invisible : ce n'est pas une valeur XML valable.", "Supprimez l'espace ou le caractère invisible de cette valeur."],
   },
+  "INV-066": {
+    en: ["This credit note's total is negative. Its type code already makes it a credit, so negative amounts cancel out and the buyer's system books it as a charge (a warning: the official rules let it pass).", "Write the credit note's amounts as positive numbers, or send a corrected invoice (384) if more is owed."],
+    de: ["Der Gesamtbetrag dieser Gutschriftsanzeige ist negativ. Der Typcode macht sie bereits zur Gutschrift; negative Beträge heben das auf, und das System des Käufers bucht sie als Forderung (eine Warnung: die offiziellen Regeln lassen sie durch).", "Geben Sie die Beträge der Gutschriftsanzeige positiv an, oder senden Sie eine korrigierte Rechnung (384), wenn mehr geschuldet ist."],
+    fr: ["Le total de cet avoir est négatif. Son code type en fait déjà un avoir : des montants négatifs l'annulent et le système de l'acheteur l'enregistre comme une créance (un avertissement : les règles officielles le laissent passer).", "Indiquez les montants de l'avoir en positif, ou envoyez une facture rectificative (384) si un complément est dû."],
+  },
 
   // --- UBL 2.1 schema (ubl-xsd.mjs), checked before any business rule ---
   "UBL-XSD-01": {
