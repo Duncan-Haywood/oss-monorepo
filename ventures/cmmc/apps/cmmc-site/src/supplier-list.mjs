@@ -377,7 +377,13 @@ function listSheet(suppliers, cached) {
         r,
         COLUMNS.map((col, i) => {
           const ref = `${letter(i)}${r}`;
-          if (col.key in WORKED) return fcell(ref, f[col.key], WORKED[col.key], cached);
+          if (Object.hasOwn(WORKED, col.key))
+            return fcell(
+              ref,
+              f[col.key],
+              Object.hasOwn(WORKED, col.key) ? WORKED[col.key] : S.wrap,
+              cached,
+            );
           const style = DATE_KEYS.has(col.key)
             ? S.inputDate
             : WRAP_KEYS.has(col.key)
