@@ -7,12 +7,12 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `9dd1ba8af6ff` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 9dd1ba8af6ff origin/main -- <path>` before fixing (each alert file says how).
+Scanned commit: `f2e633822fe0` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat f2e633822fe0 origin/main -- <path>` before fixing (each alert file says how).
 
 - [high] #1538 `js/double-escaping` in `ventures/mechanics-lien-deadline-calculator/states.test.mjs:8`: alerts/1538.md
 - [high] #1539 `js/incomplete-multi-character-sanitization` in `ventures/mechanics-lien-deadline-calculator/states.test.mjs:8`: alerts/1539.md
 - [high] #1540 `js/bad-tag-filter` in `ventures/mechanics-lien-deadline-calculator/states.test.mjs:8`: alerts/1540.md
-- [medium] #1537 `js/identity-replacement` in `ventures/pay-app-guides/bond-states.test.mjs:28`: alerts/1537.md
+- [high] #1541 `js/incomplete-multi-character-sanitization` in `ventures/machine-shop-guides/coc.test.mjs:9`: alerts/1541.md
 
 ## Triaged, awaiting dismissal
 
