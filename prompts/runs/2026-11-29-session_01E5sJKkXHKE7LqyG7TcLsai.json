@@ -53,7 +53,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: platform/ci/check_ics_newline_escape.py (+ test_check_ics_newline_escape.py, 5 tests), run by unwired_checks.py; first run flagged 14 escapers in 13 ventures, now clean. Dogfood: ics-calendar-check/dogfood.test.mjs CRLF case fails on old ai-bookkeeper/einvoice-preflight escapers, passes now. Verification: payapps deadline-calendar.test.ts 13/13; run_venture_tests.py on 14 changed ventures: 14 run, 0 failed (einvoice-pro billing/admin-metrics steps not run, untouched). Hand-mutated second `alarmDays: 30,` copy (line 162): caught.",
+  "notes": "Guard added: platform/ci/check_ics_newline_escape.py (+ test_check_ics_newline_escape.py, 5 tests), run by unwired_checks.py; first run flagged 14 escapers in 13 ventures, now clean. Dogfood: ics-calendar-check/dogfood.test.mjs CRLF case fails on old ai-bookkeeper/einvoice-preflight escapers, passes now. Verification: payapps deadline-calendar.test.ts 13/13; run_venture_tests.py on 14 changed ventures: 14 run, 0 failed (einvoice-pro billing/admin-metrics steps not run, untouched). Hand-mutated second `alarmDays: 30,` copy (line 162): caught. CI changed-ventures first went red on pay-app-guides (stale nav from two parallel front-door PRs, red on main); fixed with node nav.mjs in this PR, 499/499.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -197,6 +197,12 @@
       {
         "file": "ventures/secret-santa-draw/calc.mjs",
         "issue": "its ICS escaper's class /[\\;,]/ is just [;,] in JS, so a backslash in a name or note was never doubled (RFC 5545 3.3.11) and 'a\\nb' typed literally became a line break. Fixed to /[\\\\;,]/.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20428"
+      },
+      {
+        "file": "ventures/pay-app-guides/{siteline-alternatives,low-voltage-contractor-billing}.html",
+        "issue": "red on main: PRs #20407 and #20414 merged in parallel, each regenerated the all-guides list without the other's page, so page.test.mjs 'every page is in the all-guides list' failed and blocked changed-ventures on every payapps PR. Fixed by `node nav.mjs`.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20428"
       }
