@@ -135,7 +135,7 @@ const TOL = String.raw`(?:[Ø⌀@])?(?:\d+(?:\.\d+)?|\.\d+)`;
 const LETTER = "[A-HJ-NP-Z]";
 /** A tolerance with its datums run on: "Ø.010ABC", "⌖Ø.010Ⓜ AB", "|⌖|Ø.010|AB|". */
 const RUN_ON = new RegExp(
-  String.raw`^\|*(${SYM})?\|*(${TOL})\|*(${MOD})?\|*(${LETTER}(?:\|?${LETTER}){0,2})\|*$`,
+  String.raw`^\|*(?:(${SYM})\|*)?(${TOL})(?:\|*(${MOD}))?\|*(${LETTER}(?:\|?${LETTER}){0,2})\|*$`,
   "u",
 );
 /** Datum letters run together in a word of their own: "ABC", "A|B". */
@@ -148,6 +148,7 @@ const SYM_LAST = new RegExp(`${SYM}$`, "u");
 const RUN_TOGETHER = /[\d)ⓂⓁⓈ][A-Z]|[A-Z]{2}/u;
 /** The last word of each geometric tolerance's name ("TRUE POSITION" ends "POSITION"). */
 const GDT_LAST = new Set(GDT_WORDS.map((g) => g.split(" ").at(-1) as string));
+const MAX_FRAME_WORD = 40;
 /** Letters a callout writes after a number that are not datums. */
 const NOT_DATUMS = new Set(["TYP", "MAX", "MIN", "REF", "BSC", "PL", "PLS", "DP", "CL", "EQ"]);
 
@@ -159,6 +160,8 @@ function gdtHead(word: string | undefined): boolean {
 
 /** The word at `i` with a frame's run-together datum letters spaced out, or unchanged. */
 function splitDatums(text: string, words: readonly OcrWord[], i: number): string {
+  // A frame's cell is a few characters; a longer word is not one (and costs no regex time).
+  if (text.length > MAX_FRAME_WORD) return text;
   const at = (k: number) => words[k]?.text.trim();
   const spaced = (letters: string) => letters.replace(/\|/g, "").split("").join(" ");
   const run = RUN_ON.exec(text);
