@@ -1186,6 +1186,182 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote hardware insertion and kitting
+
+Source: https://marisstella.app/jobshop/how-to-quote-hardware-insertion
+
+Guide
+
+## How to quote hardware insertion and kitting
+
+Self-clinching nuts, studs and standoffs look like a few cents a piece on the quote.
+The money is in what goes with them: one press pass per hardware type, pieces lost at the press, the
+item only sold by the box, and the bag of screws someone counts by hand. Here is the method, a worked
+example at 10, 50 and 200 panels, and the mistakes that lose
+money on jobs you win.
+
+### The method in six steps
+
+- Read the hardware table and the notes. Each item's type, thread, length,
+material and finish, how many go in each part and which side they press from, any "or equivalent"
+allowance, and any note about installing before or after the finish. A brand-name part with no
+equivalent allowed is a question about lead time and price, not a guess.
+
+- Price each item the way you buy it. Stocked items per piece, at what your
+hardware costs you today. Items you only buy for this job by the box or reel: the whole box, once per
+job, unless you will really use the rest.
+
+- Add a loss allowance. Pieces are dropped, mis-fed or pressed crooked and drilled
+out. Allow a share of the pieces used, measured on your own jobs, so the hardware on the quote covers
+what you consume, not just what ships.
+
+- Time the press one hardware type at a time. Each type needs its own punch and
+anvil, so it is its own pass: the tooling set once per job, every part picked up and oriented again,
+then each insert at its own seconds. Three types of hardware is three passes, even with only a few
+pieces of each.
+
+- Price the kit, the check and the order of operations. Loose screws counted and
+bagged per part, a first-piece check of threads and push-out, and whether the finish goes on before
+or after the hardware, which changes who does what and when.
+
+- Add markup and quote every quantity. Tooling, the first piece, the box and the
+finisher's minimum spread differently at each break, so repeat the sum at every one.
+
+### A worked example
+
+An aluminum chassis panel: laser cut from 5052-H32 aluminum sheet, 0.063 in, bent, sent out for a conversion coat,
+then 14 pieces of self-clinching hardware pressed in, and four M4 pan-head screws in a labelled bag shipped with
+each. Every number here is made up to show the arithmetic; they are not typical
+prices, times or rates for any hardware, maker, region or shop. Use your own.
+
+- Material: 48 × 120 in sheet at $180.00, 18
+panels a sheet, whole sheets charged: 1 at
+10, 12 at 200.
+
+- Cut and bend, timed as in the
+sheet-metal guide:
+laser cut on the Fiber laser at $150.00 an hour, 15 min setup and 2.4 min a panel; press brake, 4 bends on the Press brake at $95.00 an hour, 20 min setup and 1.2 min a panel.
+
+- Hardware, stocked: 8 × M4 self-clinching nut at $0.12 and 4 × M4 × 10 self-clinching stud at $0.18
+is $1.68 a panel; with a 3% loss allowance,
+$1.73.
+
+- Hardware, non-stock: 2 × M3 × 12 self-clinching standoff a panel,
+sold only in a box of 500 at $325.00. At 200 panels with the
+allowance that is 412 pieces, so one box covers every quantity quoted; it is
+charged once per job.
+
+- Hardware insertion press at $75.00 an hour, one pass per
+type, 0.25 min to pick up, orient and set down each panel on each pass:
+
+- M4 self-clinching nut: 0.25 + 8 × 6 s = 1.050 min
+- M4 × 10 self-clinching stud: 0.25 + 4 × 7 s = 0.717 min
+- M3 × 12 self-clinching standoff: 0.25 + 2 × 8 s = 0.517 min
+
+2.29 min a panel (rounded up to the hundredth), and
+3 × 10 = 30 min of tooling set once
+per job.
+
+- Kit and bag the screws: 4 screws at
+$0.05 and a $0.08 bag, $0.28 a panel,
+and 0.5 min at the bench
+($60.00 an hour) to count, bag and label.
+
+- First piece: thread and push-out check: 20 min once
+per job.
+
+- Clear chromate conversion coat (outside vendor): $1.80 a panel, minimum
+$150.00 a lot, before the hardware goes in.
+
+- Markup: 20% on material, hardware and the kit,
+15% on the outside service, none on labor (the shop rates are taken
+to hold the margin already); a $250.00 minimum per line.
+
+The made-up chassis panel at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 panels50 panels200 panels
+
+Material (whole sheets)$180.00$540.00$2,160.00Setup, tooling and first piece$126.67$126.67$126.67Run time$112.63$563.13$2,252.50Hardware, standoff box and screw kit$345.10$425.50$727.00Conversion coat (outside)$150.00$150.00$360.00Cost$914.40$1,805.30$5,626.17Markup$127.52$215.60$631.40Price each$104.20$40.42$31.29Line total$1,042.00$2,021.00$6,258.00
+
+What the table shows:
+
+- The press costs more than the stocked hardware. 14 pieces at the
+press are $2.86 a panel of time against $1.73 of
+stocked nuts and studs. A quote that adds up the pieces and stops there misses most of the cost.
+
+- Hardware types, not pieces, drive the press time. Of the
+2.29 min a panel, 0.75
+min is handling the panel 3 times, and each type adds 10
+min of tooling to the job. Two more nuts of a type already on the part cost seconds; one new type
+costs a whole pass.
+
+- The box decides the small order. The $325.00 box of standoffs is
+$32.50 a panel at 10, $6.50
+at 50 and $1.63 at 200; priced per piece
+it would have been $1.30 a panel at every quantity. Quoted per piece at
+10, the shop would buy the box and carry the rest on its shelf.
+
+- The price each falls from $104.20 to $40.42
+to $31.29. At 10 panels the setups, the box and the
+finisher's minimum are 66%
+of the cost; at 200 they are
+14%, and run
+time ($2,252.50) and sheet ($2,160.00) are what is left to win
+on.
+
+### Mistakes that lose money on jobs you win
+
+- Hardware at catalog price, no allowance. The quote covers what ships; the shop
+pays for what it consumes, including the pieces on the floor and the ones drilled out.
+
+- Per-piece price for a non-stock item. If it only comes by the box, the box is
+the cost of the job unless another job will use the rest.
+
+- One press time for all hardware. Each type is a tooling change and another
+pass of every part; studs and standoffs near a bend or on a flange can need a different anvil or a
+slower, two-hand load.
+
+- Ignoring the finish order. Hardware pressed before plating or painting can take
+the finish in its threads, and hardware pressed after needs the coater's lot back before the press can
+start. Agree the order with the customer and ask the hardware maker's guidance for the finish.
+
+- Not quoting the hole. Self-clinching hardware needs its own hole size and
+distance from the edge and bends, and a sheet hardness it can clinch into; a part that does not meet
+them is a question before the quote, not rework after it.
+
+- Leaving out counting and bagging. Loose hardware shipped with the part is
+labor per part, a bag and a label, and a short count is a customer complaint.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not read hardware tables or time a press: you work out the hardware and the
+times above and type them in. Each quote line then carries the sheet from your rate card bought whole,
+one operation per station at that machine's rate (laser, brake, the insertion press with its tooling as
+setup, the bench), the stocked hardware and the screw kit as extras per part, the standoff box as an
+extra charged once per lot, and the conversion coat as an outside service with its lot minimum. Extras
+are charged on the parts shipped and marked up at your material rate, so the loss allowance belongs in
+the per-part figure, as above. Every quantity break then follows, every figure showing the rate it
+came from, and a line missing a time or a material is blocked rather than priced as if it were free.
+The example above is priced to the cent the app gives for the same inputs, checked by a test in its
+code. You can see how a quote is built.
+
+For the cut and bend before the hardware, see
+how to quote sheet metal; for the
+finish, how to quote outside
+processing; for small orders, minimum
+charges; for your shop rate itself,
+how to work out a machine shop hourly
+rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say how any maker's hardware must be installed, and the
+prices, times, allowances and rates in it are made up. Check every quote before you send it.
+
+### Quote your next hardware job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote wire EDM work
 
 Source: https://marisstella.app/jobshop/how-to-quote-wire-edm
@@ -3327,6 +3503,7 @@ Start free
 
 - How to quote sheet metal and laser cut parts
 - How to quote welding and fabrication jobs
+- How to quote hardware insertion and kitting
 - How to quote waterjet cutting
 - How to work out a machine shop hourly rate
 
