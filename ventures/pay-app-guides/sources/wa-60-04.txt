@@ -1,0 +1,127 @@
+# Revised Code of Washington, chapter 60.04 (Mechanics' and Materialmen's Liens): RCW 60.04.031, 60.04.091, 60.04.141.
+# Text from app.leg.wa.gov/RCW/default.aspx?cite=<section>, read 2026-11-28, HTML stripped to text (page navigation dropped). waprelim.test.mjs checks every quoted phrase on washington-notice-to-owner.html against this file.
+
+===== https://app.leg.wa.gov/RCW/default.aspx?cite=60.04.031
+
+RCW 60.04.031
+Notices—Exceptions.
+(1) Except as otherwise provided in this section, every person furnishing professional services, materials, or equipment for the improvement of real property shall give the owner or reputed owner notice in writing of the right to claim a lien. If the prime contractor is in compliance with the requirements of RCW 19.27.095, 60.04.230, and 60.04.261, this notice shall also be given to the prime contractor as described in this subsection unless the potential lien claimant has contracted directly with the prime contractor. The notice may be given at any time but only protects the right to claim a lien for professional services, materials, or equipment supplied after the date which is sixty days before:
+(a) Mailing the notice by certified or registered mail to the owner or reputed owner; or
+(b) Delivering or serving the notice personally upon the owner or reputed owner and obtaining evidence of delivery in the form of a receipt or other acknowledgment signed by the owner or reputed owner or an affidavit of service.
+In the case of new construction of a single-family residence, the notice of a right to claim a lien may be given at any time but only protects the right to claim a lien for professional services, materials, or equipment supplied after a date which is ten days before the notice is given as described in this subsection.
+(2) Notices of a right to claim a lien shall not be required of:
+(a) Persons who contract directly with the owner or the owner's common law agent;
+(b) Laborers whose claim of lien is based solely on performing labor; or
+(c) Subcontractors who contract for the improvement of real property directly with the prime contractor, except as provided in subsection (3)(b) of this section.
+(3) Persons who furnish professional services, materials, or equipment in connection with the repair, alteration, or remodel of an existing owner-occupied single-family residence or appurtenant garage:
+(a) Who contract directly with the owner-occupier or their common law agent shall not be required to send a written notice of the right to claim a lien and shall have a lien for the full amount due under their contract, as provided in RCW 60.04.021; or
+(b) Who do not contract directly with the owner-occupier or their common law agent shall give notice of the right to claim a lien to the owner-occupier. Liens of persons furnishing professional services, materials, or equipment who do not contract directly with the owner-occupier or their common law agent may only be satisfied from amounts not yet paid to the prime contractor by the owner at the time the notice described in this section is received, regardless of whether amounts not yet paid to the prime contractor are due. For the purposes of this subsection "received" means actual receipt of notice by personal service, or registered or certified mail, or three days after mailing by registered or certified mail, excluding Saturdays, Sundays, or legal holidays.
+(4) The notice of right to claim a lien described in subsection (1) of this section, shall include but not be limited to the following information and shall substantially be in the following form, using lower-case and upper-case ten-point type where appropriate.
+NOTICE TO OWNER
+IMPORTANT: READ BOTH SIDES OF THIS NOTICE CAREFULLY.
+PROTECT YOURSELF FROM PAYING TWICE
+To: . . . .
+Date: . . . .
+Re: (description of property: Street address or general location.)
+From: . . . .
+AT THE REQUEST OF: (Name of person ordering the professional services, materials, or equipment)
+THIS IS NOT A LIEN: This notice is sent to you to tell you who is providing professional services, materials, or equipment for the improvement of your property and to advise you of the rights of these persons and your responsibilities. Also take note that laborers on your project may claim a lien without sending you a notice.
+OWNER/OCCUPIER OF EXISTING
+RESIDENTIAL PROPERTY
+Under Washington law, those who furnish labor, professional services, materials, or equipment for the repair, remodel, or alteration of your owner-occupied principal residence and who are not paid, have a right to enforce their claim for payment against your property. This claim is known as a construction lien.
+The law limits the amount that a lien claimant can claim against your property. Claims may only be made against that portion of the contract price you have not yet paid to your prime contractor as of the time this notice was given to you or three days after this notice was mailed to you. Review the back of this notice for more information and ways to avoid lien claims.
+COMMERCIAL AND/OR NEW
+RESIDENTIAL PROPERTY
+We have or will be providing professional services, materials, or equipment for the improvement of your commercial or new residential project. In the event you or your contractor fail to pay us, we may file a lien against your property. A lien may be claimed for all professional services, materials, or equipment furnished after a date that is sixty days before this notice was given to you or mailed to you, unless the improvement to your property is the construction of a new single-family residence, then ten days before this notice was given to you or mailed to you.
+Sender: . . . .
+Address: . . . .
+Telephone: . . . .
+Brief description of professional services, materials, or equipment provided or to be provided: . . . .
+IMPORTANT INFORMATION
+ON REVERSE SIDE
+IMPORTANT INFORMATION
+FOR YOUR PROTECTION
+This notice is sent to inform you that we have or will provide professional services, materials, or equipment for the improvement of your property. We expect to be paid by the person who ordered our services, but if we are not paid, we have the right to enforce our claim by filing a construction lien against your property.
+LEARN more about the lien laws and the meaning of this notice by discussing them with your contractor, suppliers, Department of Labor and Industries, the firm sending you this notice, your lender, or your attorney.
+COMMON METHODS TO AVOID CONSTRUCTION LIENS: There are several methods available to protect your property from construction liens. The following are two of the more commonly used methods.
+DUAL PAYCHECKS (Joint Checks): When paying your contractor for services or materials, you may make checks payable jointly to the contractor and the firms furnishing you this notice.
+LIEN RELEASES: You may require your contractor to provide lien releases signed by all the suppliers and subcontractors from whom you have received this notice. If they cannot obtain lien releases because you have not paid them, you may use the dual payee check method to protect yourself.
+YOU SHOULD TAKE APPROPRIATE STEPS TO PROTECT YOUR PROPERTY FROM LIENS.
+YOUR PRIME CONTRACTOR AND YOUR CONSTRUCTION LENDER ARE REQUIRED BY LAW TO GIVE YOU WRITTEN INFORMATION ABOUT LIEN CLAIMS. IF YOU HAVE NOT RECEIVED IT, ASK THEM FOR IT.
+* * * * * * * * * * * * *
+(5) Every potential lien claimant providing professional services where no improvement as defined in RCW 60.04.011(5) (a) or (b) has been commenced, and the professional services provided are not visible from an inspection of the real property may record in the real property records of the county where the property is located a notice which shall contain the professional service provider's name, address, telephone number, legal description of the property, the owner or reputed owner's name, and the general nature of the professional services provided. If such notice is not recorded, the lien claimed shall be subordinate to the interest of any subsequent mortgagee and invalid as to the interest of any subsequent purchaser if the mortgagee or purchaser acts in good faith and for a valuable consideration acquires an interest in the property prior to the commencement of an improvement as defined in RCW 60.04.011(5) (a) or (b) without notice of the professional services being provided. The notice described in this subsection shall be substantially in the following form:
+NOTICE OF FURNISHING
+PROFESSIONAL SERVICES
+That on the (day) day of (month and year) , (name of provider) began providing professional services upon or for the improvement of real property legally described as follows:
+[Legal Description
+is mandatory]
+The general nature of the professional services provided is . . . .
+The owner or reputed owner of the real property is . . . .
+. . . .
+. . . .
+(Signature)
+. . . .
+(Name of Claimant)
+. . . .
+(Street Address)
+. . . .
+(City, State, Zip Code)
+. . . .
+(Phone Number)
+(6) A lien authorized by this chapter shall not be enforced unless the lien claimant has complied with the applicable provisions of this section.
+[ 1992 c 126 s 2; 1991 c 281 s 3.]
+
+===== https://app.leg.wa.gov/RCW/default.aspx?cite=60.04.091
+
+RCW 60.04.091
+Recording—Time—Contents of lien.
+Every person claiming a lien under RCW 60.04.021 shall file for recording, in the county where the subject property is located, a notice of claim of lien not later than ninety days after the person has ceased to furnish labor, professional services, materials, or equipment or the last date on which employee benefit contributions were due. The notice of claim of lien:
+(1) Shall state in substance and effect:
+(a) The name, phone number, and address of the claimant;
+(b) The first and last date on which the labor, professional services, materials, or equipment was furnished or employee benefit contributions were due;
+(c) The name of the person indebted to the claimant;
+(d) The street address, legal description, or other description reasonably calculated to identify, for a person familiar with the area, the location of the real property to be charged with the lien;
+(e) The name of the owner or reputed owner of the property, if known, and, if not known, that fact shall be stated; and
+(f) The principal amount for which the lien is claimed.
+(2) Shall be signed by the claimant or some person authorized to act on his or her behalf who shall affirmatively state they have read the notice of claim of lien and believe the notice of claim of lien to be true and correct under penalty of perjury, and shall be acknowledged pursuant to chapter 64.08 RCW. If the lien has been assigned, the name of the assignee shall be stated. Where an action to foreclose the lien has been commenced such notice of claim of lien may be amended as pleadings may be by order of the court insofar as the interests of third parties are not adversely affected by such amendment. A claim of lien substantially in the following form shall be sufficient:
+CLAIM OF LIEN
+. . . . . ., claimant, vs . . . . . ., name of person indebted to claimant:
+Notice is hereby given that the person named below claims a lien pursuant to *chapter 64.04 RCW. In support of this lien the following information is submitted:
+1. NAME OF LIEN CLAIMANT: . . . .
+TELEPHONE NUMBER: . . . .
+ADDRESS: . . . .
+2. DATE ON WHICH THE CLAIMANT BEGAN TO PERFORM LABOR, PROVIDE PROFESSIONAL SERVICES, SUPPLY MATERIAL OR EQUIPMENT OR THE DATE ON WHICH EMPLOYEE BENEFIT CONTRIBUTIONS BECAME DUE: . . . .
+3. NAME OF PERSON INDEBTED TO THE CLAIMANT:
+. . . .
+4. DESCRIPTION OF THE PROPERTY AGAINST WHICH A LIEN IS CLAIMED (Street address, legal description or other information that will reasonably describe the property): . . . .
+. . . .
+. . . .
+. . . .
+5. NAME OF THE OWNER OR REPUTED OWNER (If not known state "unknown"): . . . .
+6. THE LAST DATE ON WHICH LABOR WAS PERFORMED; PROFESSIONAL SERVICES WERE FURNISHED; CONTRIBUTIONS TO AN EMPLOYEE BENEFIT PLAN WERE DUE; OR MATERIAL, OR EQUIPMENT WAS FURNISHED: . . . .
+. . . .
+7. PRINCIPAL AMOUNT FOR WHICH THE LIEN IS CLAIMED IS: . . . .
+8. IF THE CLAIMANT IS THE ASSIGNEE OF THIS CLAIM SO STATE HERE: . . . .
+. . . .
+. . . ., Claimant
+. . . .
+. . . .
+(Phone number, address, city, and
+state of claimant)
+STATE OF WASHINGTON, COUNTY OF
+. . . . . . . ., ss.
+. . . . . . . ., being sworn, says: I am the claimant (or attorney of the claimant, or administrator, representative, or agent of the trustees of an employee benefit plan) above named; I have read or heard the foregoing claim, read and know the contents thereof, and believe the same to be true and correct and that the claim of lien is not frivolous and is made with reasonable cause, and is not clearly excessive under penalty of perjury.
+. . . . . . . . . . . . . . . . . . . .
+Subscribed and sworn to before me this . . . . day of . . . . . .
+. . . . . . . . . . . . . . . . . . . .
+The period provided for recording the claim of lien is a period of limitation and no action to foreclose a lien shall be maintained unless the claim of lien is filed for recording within the ninety-day period stated. The lien claimant shall give a copy of the claim of lien to the owner or reputed owner by mailing it by certified or registered mail or by personal service within fourteen days of the time the claim of lien is filed for recording. Failure to do so results in a forfeiture of any right the claimant may have to attorneys' fees and costs against the owner under RCW 60.04.181.
+[ 1992 c 126 s 7; 1991 c 281 s 9.]
+Notes:
+*Reviser's note: The reference to chapter 64.04 RCW appears to be erroneous. Reference to chapter 60.04 RCW was apparently intended.
+
+===== https://app.leg.wa.gov/RCW/default.aspx?cite=60.04.141
+
+RCW 60.04.141
+Lien—Duration—Procedural limitations.
+No lien created by this chapter binds the property subject to the lien for a longer period than eight calendar months after the claim of lien has been recorded unless an action is filed by the lien claimant within that time in the superior court in the county where the subject property is located to enforce the lien, and service is made upon the owner of the subject property within ninety days of the date of filing the action; or, if credit is given and the terms thereof are stated in the claim of lien, then eight calendar months after the expiration of such credit; and in case the action is not prosecuted to judgment within two years after the commencement thereof, the court, in its discretion, may dismiss the action for want of prosecution, and the dismissal of the action or a judgment rendered thereon that no lien exists shall constitute a cancellation of the lien. This is a period of limitation, which shall be tolled by the filing of any petition seeking protection under Title Eleven, United States Code by an owner of any property subject to the lien established by this chapter.
+[ 1992 c 126 s 8; 1991 c 281 s 14.]
