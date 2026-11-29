@@ -73,7 +73,8 @@ work, or a write-up that uses real data to tell a reader something new.
 Writing goes to **consolidated posts and SEO/marketing posts**, not a new
 short post per PR (owner, 2026-11-24: "consolidating blog posts to keep seo
 better", superseding the 2026-10-24 push for more posts per day): extend the
-project's existing post or fold thin ones together, and write pages aimed at
+project's existing post or fold thin ones together (`node
+platform/pages/fold-candidates.mjs` lists them, bets first), and write pages aimed at
 the searches users make. Customer posts for the paid products come first:
 tagged with the product line's tool slug or `for-customers`, they lead the
 blog as "For your business" (owner, 2026-11-25: "blogs get moved from dev

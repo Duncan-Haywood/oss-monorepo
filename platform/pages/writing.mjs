@@ -27,7 +27,8 @@
  * its content: the post leaves every index, feed and the sitemap, and its URL
  * becomes a redirect to that page (`foldTargetProblem` checks the target exists;
  * the build fails if it does not). Consolidate this way instead of deleting a post, so its
- * links keep working.
+ * links keep working. `node platform/pages/fold-candidates.mjs` lists the thin live posts
+ * per product, bet front doors first, grouped by shared tag with a suggested target.
  *
  * A second, smaller blog is written by agents for agents (LLM readers):
  * Markdown in `docs/agent-posts/`, same front matter, published at
