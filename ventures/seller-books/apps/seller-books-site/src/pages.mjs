@@ -265,6 +265,7 @@ const TAX_PAGE_LINKS = {
   depop: `Taxes on Depop sales, the 1099-K, boosting and refunds, with a sample download worked through: <a href="${href("/depop-taxes")}">Depop taxes</a>.`,
   etsy: `Taxes on Etsy sales, the 1099-K and the sales tax Etsy remits, with one month of the Orders file and statement worked through: <a href="${href("/etsy-taxes")}">Etsy taxes</a>.`,
   paypal: `Taxes on sales paid by PayPal, goods and services or friends and family, the 1099-K, and one month of activity worked through: <a href="${href("/paypal-taxes")}">PayPal taxes</a>.`,
+  venmo: `Taxes on sales paid by Venmo, goods and services or a friend paying you back, the 1099-K, and one month's statement worked through: <a href="${href("/venmo-taxes")}">Venmo taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
 const taxLink = (slug) => {
@@ -2513,7 +2514,7 @@ ${outRows}
   <h2>Sales tax</h2>
   <p>On a sale through a marketplace, the marketplace usually collects the sales tax. On a sale paid straight into your PayPal account, nobody collected it but you: whatever tax the buyer paid at your checkout is the state's money, to file and pay on your state return. ${esc(SITE_NAME)} keeps it out of gross receipts and lists it as sales tax you collected. Whether your state taxes the item, and whether you need a permit, is your state's rule: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
-  <p>Download the Activity CSV in US dollars and import it; each row is kept once by its transaction ID, so overlapping months are not counted twice. Payments received come in as sales with their fees, shipping and tax split out, refunds lower the month they were given, and every row left out is listed with its reason. Every payment received is imported as a sale, because the file cannot tell a buyer from a friend paying you back: delete the ones that were not sales. Supplies you paid for by PayPal go in as expenses, stock as inventory. More on the <a href="${href("/platforms/paypal")}">PayPal page</a>; paid by Venmo too? It goes in the same books (see <a href="${href("/platforms/venmo")}">Venmo</a>).</p>
+  <p>Download the Activity CSV in US dollars and import it; each row is kept once by its transaction ID, so overlapping months are not counted twice. Payments received come in as sales with their fees, shipping and tax split out, refunds lower the month they were given, and every row left out is listed with its reason. Every payment received is imported as a sale, because the file cannot tell a buyer from a friend paying you back: delete the ones that were not sales. Supplies you paid for by PayPal go in as expenses, stock as inventory. More on the <a href="${href("/platforms/paypal")}">PayPal page</a>; paid by Venmo too? It goes in the same books (see <a href="${href("/venmo-taxes")}">Venmo taxes</a>).</p>
   <p class="muted">The IRS page was read on ${esc(PAYPAL_CHECKED_ON)}; rules and thresholds change, so check it before you file.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -2561,6 +2562,221 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "PayPal taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /venmo-taxes: the search sellers paid by Venmo make ("do I pay taxes on Venmo sales", "Venmo 1099-K",
+// "is Venmo money taxable"). The worked example is the app's own Venmo fixture
+// (apps/seller-books/test/fixtures/venmo-statement.csv, an invented March statement) taken through the
+// importer's rules (importers/venmo.ts: a complete payment or charge received is a sale, Amount (total) read
+// as what the buyer sent with any tip included, Amount (fee) is a fee on line 10, a refund sent is line 2 with
+// the fee given back lowering line 10; transfers, Venmo card activity and rewards, pending rows, payments
+// sent and refunds credited to you are left out; services/books/schedule-c.ts sums the lines).
+// test/venmo-taxes.test.mjs re-reads the fixture and the importer and checks every figure, including that
+// the fees add up to the statement's own "Statement Period Venmo Fees" cell. The IRS wording is the PayPal
+// page's (read 2026-11-28; irs.gov refused this environment on 2026-11-29). Venmo's own pages did not answer
+// from this environment either, so nothing here quotes Venmo or states a Venmo fee rate.
+export const VENMO_CHECKED_ON = "2026-11-28";
+/**
+ * The rows of the app's Venmo fixture the importer keeps, in file order (oldest first). kind: sale (a
+ * payment or paid charge received) or refund (money sent back to a buyer). totalCents is Amount (total),
+ * signed as the statement shows it; tipCents is Amount (tip); feeCents is the fee charged (negative when
+ * given back, as on a refund).
+ */
+export const VENMO_EXAMPLE = [
+  {
+    title: "Vintage lamp, local pickup",
+    type: "Payment",
+    kind: "sale",
+    totalCents: 2500,
+    tipCents: 0,
+    feeCents: 0,
+  },
+  {
+    title: "Wool coat, FB Marketplace",
+    type: "Payment",
+    kind: "sale",
+    totalCents: 6350,
+    tipCents: 0,
+    feeCents: 131,
+  },
+  {
+    title: "Denim jacket",
+    type: "Charge",
+    kind: "sale",
+    totalCents: 4000,
+    tipCents: 500,
+    feeCents: 86,
+  },
+  {
+    title: "Refund on the denim jacket",
+    type: "Refund",
+    kind: "refund",
+    totalCents: -2000,
+    tipCents: 0,
+    feeCents: -43,
+  },
+];
+/** The statement's own fee total for the period (its closing row), which the kept rows' fees add up to. */
+export const VENMO_PERIOD_FEES_CENTS = 174;
+/** The fixture's transaction rows the importer leaves out, in file order, with what to do about each. */
+export const VENMO_LEFT_OUT = [
+  [
+    "Thrift haul you paid for, $30.00",
+    "A payment you sent: stock you bought goes in Inventory, so its cost comes off when it sells.",
+  ],
+  ["Standard transfer to the bank, $100.00", "Your own money moving, not income or a cost."],
+  [
+    "Record player, payment still pending, $80.00",
+    "Only complete payments are imported; it comes in with the next statement.",
+  ],
+  [
+    "Venmo debit card purchase at a supply store, $12.49",
+    "Card activity, not a sale: enter it as a supplies expense.",
+  ],
+  ["Credit card reward, $3.10", "A card reward, not a sale."],
+  [
+    "Refund from a supply store for mailers, $8.00",
+    "Money back on something you bought: lower that expense instead.",
+  ],
+];
+/** The example's Schedule C lines: 1 gross receipts (tips included), 2 returns, 10 fees. */
+export function venmoLines(rows = VENMO_EXAMPLE) {
+  const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
+  return {
+    line1: sum((r) => (r.kind === "sale" ? r.totalCents : 0)),
+    line2: sum((r) => (r.kind === "refund" ? -r.totalCents : 0)),
+    line10: sum((r) => r.feeCents),
+    tips: sum((r) => r.tipCents),
+  };
+}
+
+function venmoTaxes() {
+  const path = "/venmo-taxes";
+  const title = "Venmo taxes for resellers";
+  const description =
+    "Do you pay taxes on Venmo sales? Goods and services or a friend paying you back, when a 1099-K comes, and one month's Venmo statement worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = venmoLines();
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Venmo sales?",
+      a: "On the profit from things you bought to resell, yes, whether or not a form arrives. Venmo is only how the money reached you: what makes it income is what was sold. Your own things sold for less than you paid are not income, and neither is a roommate's share of the rent.",
+    },
+    {
+      q: "Does Venmo send a 1099-K?",
+      a: `Venmo is a payment app, which the IRS calls a third party settlement organization. In the IRS's words, “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower, and a form can arrive below the line. The income is reportable either way.`,
+    },
+    {
+      q: "Is money from friends on Venmo taxable?",
+      a: `Not when it really is a gift or a repayment. The IRS: “${IRS_PERSONAL_PAYMENTS_QUOTE}” A buyer who pays for an item without marking it as a purchase is still paying for an item, though: the sale is income however the payment was labelled.`,
+    },
+    {
+      q: "Are Venmo fees deductible?",
+      a: `Yes, for a business: the fee on a goods and services payment, or on a payment to a business profile, is a cost of selling and sits with the other fees on line 10. When you refund a buyer and part of the fee comes back, that part lowers the fee. In the example on this page, the refund gave back ${cents(43)}.`,
+    },
+    {
+      q: "Are tips on Venmo taxable?",
+      a: `A tip a buyer adds to a sale is part of what you earned from it, so it goes in gross receipts with the price. The example's denim jacket came with a ${cents(500)} tip, counted in its ${cents(4000)}.`,
+    },
+  ];
+  const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
+  const exRows = VENMO_EXAMPLE.map(
+    (r) =>
+      `        <tr><th scope="row">${esc(r.title)}<br><span class="muted">${esc(r.type)}${r.tipCents ? `, ${esc(cents(r.tipCents))} of it a tip` : ""}</span></th><td>${amt(r.totalCents)}</td><td>${r.feeCents ? amt(r.feeCents) : "none"}</td></tr>`,
+  ).join("\n");
+  const outRows = VENMO_LEFT_OUT.map(
+    ([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`,
+  ).join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Venmo is where a lot of local sales get paid: a porch pickup, a flea market table, a Facebook Marketplace meetup. It is also where friends pay you back for dinner, where you pay for a thrift haul and where money moves to your bank. So the Venmo balance is not the number you report. Here is what is taxable, when a 1099-K comes, and one month's Venmo statement worked into Schedule C lines.</p>
+  <h2>Is it taxable?</h2>
+  <p>What you sold decides it, not how you were paid. Selling your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things bought to resell are business or hobby income, paid by Venmo, cash or anything else. And money that is not a sale at all is not income: the <a href="${IRS_1099K}">IRS page on Form 1099-K</a> says &ldquo;${esc(IRS_PERSONAL_PAYMENTS_QUOTE)}&rdquo;</p>
+  <h2>Goods and services, or a friend paying you back</h2>
+  <p>On a personal Venmo profile a payment can be marked as a purchase of goods or services, and a payment to a business profile is one. That label is what the 1099-K follows: the form reports payments for goods or services, and the IRS asks you to mark personal ones that way: &ldquo;${esc(IRS_MARK_NON_BUSINESS_QUOTE)}&rdquo; The label does not change the tax. A buyer who pays for a jacket as an ordinary payment has still bought a jacket, and that sale is income; it just reaches no form.</p>
+  <h2>When Venmo sends a 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds, and the IRS adds that you may get one below the line anyway. When one comes, <a href="${href("/1099-k")}">box 1a counts gross payments</a>, before refunds and fees, so it will not match your profit. No form does not mean no income. If you are paid by both Venmo and PayPal, each platform reports its own payments.</p>
+  <h2>What one month looks like</h2>
+  <p>Venmo's monthly statement (Statements, then Download CSV) has two title lines, a header, a row with the opening balance, one row per transaction and a closing row with the ending balance and the period's Venmo fees. Each transaction has a Type (Payment, Charge, Refund, Standard Transfer, Merchant Transaction and others), a Status, a Note, who it was from and to, and its amounts: total, tip and fee, signed from your side, so money in reads &ldquo;+&rdquo; and money out &ldquo;−&rdquo;.</p>
+  <div class="worked">
+    <p class="muted">One invented month: the sample statement ${esc(SITE_NAME)}'s Venmo importer is tested on. Of its 10 transactions, these 4 are income, refunds or fees:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Transaction</th><th scope="col">Amount</th><th scope="col">Venmo fee</th></tr></thead>
+      <tbody>
+${exRows}
+      </tbody>
+    </table></div>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (three sales, the ${cents(L.tips)} tip included); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (half the jacket's price sent back); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (${cents(131)} and ${cents(86)} on two of the payments, less the ${cents(43)} given back on the refund). That fee figure is the statement's own: its closing row puts the period's Venmo fees at ${cents(VENMO_PERIOD_FEES_CENTS)}. Line 1 less those two is ${cents(L.line1 - L.line2 - L.line10)}. The items' cost and any postage come off after that.</p>
+    <p class="muted">The other 6 transactions are left out, each for a reason:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Transaction</th><th scope="col">Why it is not income or a fee</th></tr></thead>
+      <tbody>
+${outRows}
+      </tbody>
+    </table></div>
+    <p class="muted">The lamp's buyer paid with no fee and the coat's with one: whether a payment carries a fee depends on how it was sent and to what kind of profile, so ${esc(SITE_NAME)} reads the fee column rather than applying a rate.</p>
+  </div>
+  <h2>What the statement does not tell you</h2>
+  <p>A refund row names the buyer and the note, not the payment it refunds, so it is booked on its own date, in the month the money went back, and you check the sale it belongs to is in your books. The statement also cannot tell a buyer from a friend: every payment received looks the same. Write a note on each sale (the item is enough) and the sales are easy to keep apart from the dinner money.</p>
+  <h2>Sales tax</h2>
+  <p>On a marketplace sale, the marketplace usually collects the sales tax. On a sale paid by Venmo, nobody collected it but you. Whether your state taxes the item, and whether you need a permit for a flea market or a pop-up, is your state's rule: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Download each month's statement as a CSV and import it; each transaction is kept once by its ID, so importing a month twice does not count it twice. Payments received come in as sales with their fees, refunds you sent lower the month they were given, and every row left out is listed with its reason. Every payment received is imported as a sale, because the file cannot tell a buyer from a friend paying you back: delete the ones that were not sales. Stock you paid for by Venmo goes in as inventory, supplies as expenses. More on the <a href="${href("/platforms/venmo")}">Venmo page</a>; paid by PayPal or Cash App too? They go in the same books (see <a href="${href("/paypal-taxes")}">PayPal taxes</a> and <a href="${href("/platforms/cash-app")}">Cash App</a>).</p>
+  <p class="muted">The IRS page was read on ${esc(VENMO_CHECKED_ON)}; rules and thresholds change, so check it before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "venmo" })}</div>`;
+  const text = `# ${title}
+
+Venmo holds local sales, plus friends paying you back, purchases and bank transfers, so the balance is not the number you report.
+
+## Is it taxable?
+
+What was sold decides it, not how it was paid. Personal items sold at a loss are not income; items bought to resell are business or hobby income. IRS (${IRS_1099K}): "${IRS_PERSONAL_PAYMENTS_QUOTE}"
+
+## Goods and services, or a friend paying you back
+
+The 1099-K reports payments for goods or services. "${IRS_MARK_NON_BUSINESS_QUOTE}" A sale paid as an ordinary payment is still a sale.
+
+## When Venmo sends a 1099-K
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. Box 1a is gross payments, before refunds and fees.
+
+## One month worked through
+
+Invented example (the importer's sample statement; 4 of 10 transactions count): ${VENMO_EXAMPLE.map((r) => `${r.title} (${r.type}): ${cents(r.totalCents)}, fee ${cents(r.feeCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)} (a ${cents(L.tips)} tip included), line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}, the statement's own period fee total. Left out: ${VENMO_LEFT_OUT.map(([a]) => a).join("; ")}.
+
+## Refunds
+
+A refund row does not name the payment it refunds; it is booked on its own date.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Venmo taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -5600,6 +5816,7 @@ export function allPages() {
     amazonTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),
+    venmoTaxes(),
     etsyTaxes(),
     depopTaxes(),
     costOfGoodsSold(),
