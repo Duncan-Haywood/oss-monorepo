@@ -1120,6 +1120,197 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /trading-card-taxes: the search a sports-card or Pokémon-card seller makes ("do I pay taxes on selling
+// sports cards?", "pokemon card taxes", "how to figure cost basis of a hobby box"). Two questions set card
+// sellers apart: a collection sold off is not a business, and a sealed box, a break or a bought collection
+// has one price for cards worth wildly different amounts. No new outside source: the personal-collection
+// lines are the IRS pages the personal-items page already quotes, and the split is the storage-unit page's
+// rule (Treas. Reg. § 1.61-6(a)). The box is invented and labelled so; test/trading-card-taxes.test.mjs
+// runs it through the app's own allocateLotCost.
+/** One invented hobby box, with what the seller expects each card or group of cards to sell for. */
+export const CARD_BOX_EXAMPLE = {
+  boxCents: 30000,
+  shippingCents: 1500,
+  items: [
+    { id: "auto", title: "Numbered rookie autograph", expectedCents: 18000, soldCents: 17000 },
+    { id: "gold", title: "Gold parallel", expectedCents: 4500, soldCents: 5000 },
+    { id: "refractor", title: "Rookie refractor", expectedCents: 4500, soldCents: null },
+    { id: "inserts", title: "Six inserts, as one lot", expectedCents: 2000, soldCents: null },
+    { id: "base", title: "The base cards, as one lot", expectedCents: 2500, soldCents: 2200 },
+  ],
+};
+/** One invented break: a box sold as spots, every card shipped to a spot holder the same night. */
+export const CARD_BREAK_EXAMPLE = { boxCents: 30000, spots: 10, spotCents: 3600 };
+
+/** The box's year under one split, worked with the storage-unit page's splitLot. */
+export function cardBoxYear(split, ex = CARD_BOX_EXAMPLE) {
+  const lotCents = ex.boxCents + ex.shippingCents;
+  const shares = splitLot(lotCents, ex.items, split);
+  const share = (id) => shares.find((s) => s.id === id).cents;
+  const sold = ex.items.filter((i) => i.soldCents != null);
+  const salesCents = sold.reduce((s, i) => s + i.soldCents, 0);
+  const cogsCents = sold.reduce((s, i) => s + share(i.id), 0);
+  return {
+    lotCents,
+    shares,
+    salesCents,
+    cogsCents,
+    grossProfitCents: salesCents - cogsCents,
+    closingCents: lotCents - cogsCents,
+  };
+}
+
+/** A break: the spots are the sales and the whole box is cost of goods the night it is broken. */
+export function cardBreakLines(ex = CARD_BREAK_EXAMPLE) {
+  const salesCents = ex.spots * ex.spotCents;
+  return { salesCents, cogsCents: ex.boxCents, grossProfitCents: salesCents - ex.boxCents };
+}
+
+function tradingCardTaxes() {
+  const path = "/trading-card-taxes";
+  const title = "Sports card and Pokémon card taxes";
+  const description =
+    "Selling your collection or flipping cards: what is taxable, where it goes, and a hobby box's cost split over its hits and its base cards, worked both ways.";
+  const cents = (c) =>
+    `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const ex = CARD_BOX_EXAMPLE;
+  const even = cardBoxYear("even", ex);
+  const value = cardBoxYear("value", ex);
+  const brk = cardBreakLines();
+  const shareOf = (y, id) => y.shares.find((s) => s.id === id).cents;
+  const auto = ex.items[0];
+  const base = ex.items[4];
+  const faqs = [
+    {
+      q: "Do I pay taxes on selling my sports cards or Pokémon cards?",
+      a: "It depends on why you had them. Cards from your own collection sold for less than you paid are not income, and the loss is not deductible. Cards from your collection sold for more than you paid are a capital gain, on Form 8949 and Schedule D. Cards bought in order to resell them are a business (or, rarely, a hobby): the profit goes on Schedule C, whether or not a Form 1099-K arrives.",
+    },
+    {
+      q: "I got a 1099-K for selling part of my collection. Is all of it income?",
+      a: "No. A 1099-K reports what buyers paid, not your profit, and it does not know what you paid for a card. For 2025 returns, the Form 1040 instructions say to enter the part that was personal items sold at a loss in the entry space at the top of Schedule 1, so it is accounted for without adding to your income. Cards that sold for more than you paid go on Form 8949 and Schedule D, with the selling and payment fees counted in your basis.",
+    },
+    {
+      q: "How do I figure the cost of each card from a box I opened?",
+      a: `The box is one lot: what you paid for it plus the shipping and any sales tax. That cost is shared over the cards you sell or keep as stock. The general rule for selling part of something bought for one price, Treas. Reg. § 1.61-6(a), is that its cost is “${REG_161_6_QUOTE}”, and for cards a split by expected price is the reading that fits: the autograph that carries the box's value carries most of its cost.`,
+    },
+    {
+      q: "I run breaks. What is my cost of goods?",
+      a: `The whole box, the night you break it, because every card in it ships to a spot holder. The spots you sold are the sales. In the invented break on this page, ${CARD_BREAK_EXAMPLE.spots} spots at ${cents(CARD_BREAK_EXAMPLE.spotCents)} are ${cents(brk.salesCents)} of sales, the ${cents(brk.cogsCents)} box is cost of goods, and the platform's fees come off on their own line. A box you buy and keep for your own collection is not part of it.`,
+    },
+    {
+      q: "Are grading fees deductible?",
+      a: "For a card you buy to resell, the grading fee and the postage to and from the grader are costs of the business. Whether one belongs in the card's cost, coming off profit the year the card sells, or on an expense line the year you pay it depends on how you keep your inventory, which is a question for your preparer. Count each fee in one place, not both. For a card in your own collection, the fee goes into its basis if you later sell it.",
+    },
+  ];
+  const rows = ex.items
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${cents(i.expectedCents)}</td><td>${cents(shareOf(even, i.id))}</td><td>${cents(shareOf(value, i.id))}</td><td>${i.soldCents == null ? "in stock" : `sold, ${cents(i.soldCents)}`}</td></tr>`,
+    )
+    .join("\n");
+  const yearRow = (label, k) =>
+    `        <tr><th scope="row">${esc(label)}</th><td>${cents(even[k])}</td><td>${cents(value[k])}</td></tr>`;
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Card sellers are two different people for tax purposes, and many are both: a collector selling off cards they kept, and a flipper buying boxes, lots and singles to resell. The forms are different for each, and a sealed box raises a question a marketplace's sales report never answers: what did each card in it cost?</p>
+  <h2>Your collection, or stock</h2>
+  <ul>
+    <li><strong>Cards you collected, sold for less than you paid:</strong> not income, and the loss is not deductible. Nothing goes on Schedule C. If a <a href="${href("/1099-k")}">Form 1099-K</a> reported the sales, the 2025 <a href="${IRS_1040_INSTRUCTIONS}">Form 1040 instructions</a> say to enter that part in the entry space at the top of Schedule 1.</li>
+    <li><strong>Cards you collected, sold for more than you paid:</strong> a capital gain, on Form 8949 and Schedule D; long-term if you held the card more than a year. The IRS's <a href="${IRS_1099K_IN_ERROR}">guidance on 1099-Ks</a> says to count the selling and payment fees in your basis, and that a loss on another personal item does not reduce a gain.</li>
+    <li><strong>Cards bought to resell:</strong> a business, or a <a href="${IRS_HOBBY}">hobby</a> if it is not run for profit. A business puts its sales on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, the platform's fees on their own lines, and what each card cost through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> as it sells.</li>
+  </ul>
+  <p>If you do both, keep them apart from the start: the cards in your binder are not stock, and the boxes you open to sell are. <a href="${href("/personal-items-or-business")}">Personal items or a business</a> has the IRS's factors for telling which one you are.</p>
+  <h2>A box is one lot</h2>
+  <p>A hobby box, a blaster, a case or a collection bought from someone else has one price: what you paid, plus the shipping and any sales tax. Cost of goods needs a cost for each card that sells and each one left at year end. The general rule, <a href="${REG_161_6_URL}">Treas. Reg. &sect; 1.61-6(a)</a>, is that the cost is &ldquo;${esc(REG_161_6_QUOTE)}&rdquo;. An even split is simple, but in a box of cards the hits and the base cards are not near-identical things, so most sellers split by expected price: each card or group takes the share of the cost that its expected price is of the whole box's. Write down which you chose and keep to it.</p>
+  <h2>One box, worked both ways</h2>
+  <div class="worked">
+    <p class="muted">An invented hobby box: ${cents(ex.boxCents)} plus ${cents(ex.shippingCents)} shipping, ${cents(even.lotCents)} in all. The seller lists the two parallels and the rookie on their own, and the inserts and the base cards as lots. Three listings sold this year.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Card</th><th scope="col">Expected price</th><th scope="col">Cost, even</th><th scope="col">Cost, by price</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">This year</th><th scope="col">Even</th><th scope="col">By price</th></tr></thead>
+      <tbody>
+${yearRow("Sales", "salesCents")}
+${yearRow("Cost of goods sold", "cogsCents")}
+${yearRow("Profit before fees", "grossProfitCents")}
+${yearRow("Still in stock at year end (line 41)", "closingCents")}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Split evenly, the ${esc(auto.title.toLowerCase())} cost ${cents(shareOf(even, auto.id))} and the base cards the same ${cents(shareOf(even, base.id))}, so the year shows ${cents(even.grossProfitCents)} of profit before fees, and the cards left in stock carry ${cents(even.closingCents)} of cost though they are expected to sell for ${cents(ex.items[2].expectedCents + ex.items[3].expectedCents)}. Split by price, the autograph carries ${cents(shareOf(value, auto.id))} and the year shows ${value.grossProfitCents < 0 ? `a loss of ${cents(-value.grossProfitCents)}` : cents(value.grossProfitCents)}: the box has not yet paid for itself, which is closer to the truth of it. Once every card sells, both add up to the same ${cents(even.lotCents)} of cost; the split moves profit between years, it does not make it disappear.</p>
+  <h2>Breaks</h2>
+  <p>Running a break is simpler: every card in the box ships to a spot holder, so the whole box is cost of goods the night it is broken, and the spots are the sales. An invented break: ${CARD_BREAK_EXAMPLE.spots} spots at ${cents(CARD_BREAK_EXAMPLE.spotCents)} are ${cents(brk.salesCents)} of sales against the ${cents(brk.cogsCents)} box, ${cents(brk.grossProfitCents)} before the platform's fees and the shipping. Breaks on Whatnot or TikTok Shop come through their reports: <a href="${href("/whatnot-taxes")}">Whatnot taxes</a> and <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a> work one of each to Schedule C, and singles sold on eBay are on <a href="${href("/ebay-taxes")}">eBay taxes</a>.</p>
+  <h2>Grading</h2>
+  <p>For a card bought to resell, the grading fee and the postage to and from the grader are costs of the business. They can sit in the card's cost, coming off profit the year it sells, or on an expense line the year you pay; which your books should use depends on how you keep inventory, so ask your preparer, and count each fee in one place only. For a card in your own collection, the fee is part of its basis when you sell it.</p>
+  <h2>The box in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, &ldquo;Add a lot&rdquo; takes the box's name, date and total cost and one card or group per line, each with an expected price; lines paste straight from a spreadsheet, and a receipt photo can fill the form. Choose &ldquo;by expected price&rdquo; and the cost is shared in proportion, to the cent, adding back up to exactly what you paid. A card with a cost you know (one you bought as a single) can take it, and the rest is shared over the others. Link each card to its sale when it sells and its share moves to cost of goods sold; the stock report shows <a href="${href("/reseller-sell-through-rate")}">whether each box has paid for itself</a>. The figures above are that split.</p>
+  <p class="muted">The box and the break above are invented. The rule's wording was read through search excerpts ${esc(STORAGE_UNIT_CHECKED_ON)}; check the text before relying on it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "cards" })}</div>`;
+  const text = `# ${title}
+
+Card sellers are collectors selling off cards they kept, flippers buying to resell, or both.
+
+## Your collection, or stock
+
+- Collection cards sold for less than you paid: not income, loss not deductible; a 1099-K's share of them goes in the entry space at the top of Schedule 1 (2025 Form 1040 instructions, ${IRS_1040_INSTRUCTIONS}).
+- Collection cards sold for more: a capital gain (Form 8949, Schedule D), long-term after a year; fees count in basis (${IRS_1099K_IN_ERROR}).
+- Cards bought to resell: Schedule C, fees on their own lines, each card's cost through cost of goods sold as it sells.
+
+## A box is one lot
+
+Box price plus shipping and sales tax, shared over the cards. Treas. Reg. § 1.61-6(a) (${REG_161_6_URL}): "${REG_161_6_QUOTE}". By expected price suits cards, whose values differ widely.
+
+## Worked both ways
+
+Invented box: ${cents(ex.boxCents)} + ${cents(ex.shippingCents)} shipping = ${cents(even.lotCents)}.
+
+${mdList(ex.items.map((i) => `${i.title}: expected ${cents(i.expectedCents)}; even ${cents(shareOf(even, i.id))}, by price ${cents(shareOf(value, i.id))}; ${i.soldCents == null ? "in stock" : `sold ${cents(i.soldCents)}`}.`))}
+
+This year, even: sales ${cents(even.salesCents)}, cost of goods ${cents(even.cogsCents)}, profit before fees ${cents(even.grossProfitCents)}, in stock ${cents(even.closingCents)}. By price: cost of goods ${cents(value.cogsCents)}, profit ${cents(value.grossProfitCents)}, in stock ${cents(value.closingCents)}.
+
+## Breaks
+
+The whole box is cost of goods the night it is broken; the spots are the sales. Invented: ${CARD_BREAK_EXAMPLE.spots} spots at ${cents(CARD_BREAK_EXAMPLE.spotCents)} = ${cents(brk.salesCents)} against a ${cents(brk.cogsCents)} box, ${cents(brk.grossProfitCents)} before fees.
+
+## Grading
+
+A cost of the business for a card bought to resell: in the card's cost or on an expense line, depending on how you keep inventory; count it once. For a collection card, part of its basis.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Trading card taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /zelle-taxes: the search a reseller paid by Zelle makes ("does Zelle report to the IRS?", "do I pay taxes
 // on Zelle payments?"). Zelle's FAQ answer "Does Zelle® report how much money I receive to the IRS?" was read
 // through search-engine excerpts on 2026-11-29 (zellepay.com and zelle.com are not reachable from the build
@@ -5559,7 +5750,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -8462,6 +8653,7 @@ export function allPages() {
     depopTaxes(),
     costOfGoodsSold(),
     storageUnitTaxes(),
+    tradingCardTaxes(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),
