@@ -779,6 +779,29 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(rc.topic_done("more sales platforms", done), 0)  # generic words alone
         self.assertEqual(rc.topic_words("policies"), rc.topic_words("policy"))
 
+    def test_growth_topic_shipped_in_code_is_not_untouched(self):
+        # 2026-11-29 friction (two runs): seller-books' 'mileage log' and 'quarterly estimated
+        # tax' read untouched because its ROADMAP keeps only "Done (recent)"; the source holds
+        # mileage.ts and estimated-tax.tsx. Tracked file basenames now count, tests left out.
+        app = Path(self.tmp.name) / "app"
+        for f in ("src/worker/importers/mileage.ts", "src/client/routes/estimated-tax.tsx",
+                  "src/worker/mileage.test.ts", "test/inventory.ts", "src/client/app.tsx"):
+            (app / f).parent.mkdir(parents=True, exist_ok=True)
+            (app / f).write_text("x\n")
+        subprocess.run(["git", "init", "-q", str(app)], check=True)
+        subprocess.run(["git", "-C", str(app), "add", "."], check=True)
+        stems = rc.source_stems(app)
+        self.assertEqual(stems, ["app", "estimated-tax", "mileage"])
+        self.assertEqual(rc.topic_hits("mileage log", stems), ["mileage"])
+        self.assertEqual(rc.topic_hits("quarterly estimated tax", stems), ["estimated-tax"])
+        self.assertEqual(rc.topic_hits("inventory and cost of goods", stems), [])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc.growth_topics(5, "seller-books", ["mileage log", "inventory and cost of goods"],
+                             None, 0.0, 3600.0, None, [], stems)
+        self.assertIn("mileage log (no live claim; source files: mileage)", out.getvalue())
+        self.assertIn("Untouched topic: 'inventory and cost of goods'", out.getvalue())
+
     def test_growth_topic_with_merged_claims_is_not_untouched(self):
         # 2026-11-27 friction (eight runs): "Untouched topic: 'PDF to ZUGFeRD conversion'" in the
         # same output that listed 8 merged claims on it. Untouched now means no claim at all.

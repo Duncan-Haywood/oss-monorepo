@@ -884,14 +884,39 @@ def topic_done(topic: str, done: list[str]) -> int:
     word is the specific one ("win", not "rate"; "cost", not "job"). A false hit only turns
     "untouched" into "least-worked, read them first"; a miss costs a duplicate.
     """
+    return len(topic_hits(topic, done))
+
+
+def topic_hits(topic: str, done: list[str]) -> list[str]:
+    """The entries of `done` that name the topic, by topic_done's rule."""
     want = topic_words(topic)
     if not want:
-        return 0
+        return []
     have = [want & topic_words(d) for d in done]
     df = {w: sum(w in h for h in have) for w in want - GENERIC_TOPIC_WORDS}
     seen = [w for w, n in df.items() if n]
     key = min(seen, key=lambda w: (df[w], w)) if seen else None
-    return sum(1 for h in have if len(h) >= min(len(want), 2) or key in h)
+    return [d for d, h in zip(done, have) if len(h) >= min(len(want), 2) or key in h]
+
+
+def source_stems(app_dir: Path) -> list[str]:
+    """The basenames (no extension) of an app's tracked source files, tests left out.
+
+    A ROADMAP's Done list is often only "Done (recent)", so topic_done misses features that
+    shipped weeks ago: --bets named seller-books' 'mileage log' and 'quarterly estimated tax'
+    untouched on 2026-11-29 beside src/worker/services/importers/mileage.ts and
+    src/client/routes/estimated-tax.tsx (two run records). The code is the record that does
+    not age out. Basenames only, since directory words ("client", "worker") are everywhere.
+    """
+    ls = git(str(app_dir), "ls-files", ".")
+    files = ls.stdout.splitlines() if ls.returncode == 0 else []
+    out = []
+    for f in files:
+        name = Path(f).name
+        if re.search(r"(?:^|[._/-])(?:test|spec|__test)s?(?:[._/-]|$)", f):
+            continue
+        out.append(name.split(".", 1)[0])
+    return sorted(set(out))
 
 
 def topic_claims(topic: str, info: dict[str, tuple[int, str]], merged: dict[str, str], now: float,
@@ -911,7 +936,7 @@ def topic_claims(topic: str, info: dict[str, tuple[int, str]], merged: dict[str,
 
 def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, dict] | None,
                   now: float, stale_s: float, tag: str | None = None,
-                  done: list[str] | None = None) -> None:
+                  done: list[str] | None = None, stems: list[str] | None = None) -> None:
     """Print a bet's growth topics with the claims already on each, and the first untouched one.
 
     Picking the bet was not enough: inside it runs still invented the same item (three payapps
@@ -936,10 +961,12 @@ def growth_topics(rank: int, app: str, topics: list[str], claims: tuple[dict, di
         note = (f"{len(live)} live: {', '.join(live[:2])}" if live else "no live claim")
         note += f"; {len(merged_t)} merged" if merged_t else ""
         note += f"; {listed} in ROADMAP Done" if listed else ""
+        named = topic_hits(t, stems or [])
+        note += f"; source files: {', '.join(named[:3])}" if named else ""
         cells.append(f"{t} ({note})")
         if not live:
             free.append((max(len(merged_t), listed), t))
-            if not merged_t and not listed:
+            if not merged_t and not listed and not named:
                 untouched.append(t)
     print("  Growth path (bets.md), claims whose slug names each topic: " + "; ".join(cells))
     if untouched:
@@ -1299,7 +1326,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         print(f"  Wedge (bets.md): {wedge}" if wedge else
               f"  (bets.md has no **Wedge:** line for bet #{rank}: read its evidence section)")
         growth_topics(rank, app, paths.get(rank, []), growth.get(app), now, stale_s, tag,
-                      done_lists.get(app))
+                      done_lists.get(app), source_stems(app_home(app, repo)[1]))
     else:
         print("Start here: no ranked bet's app is in this clone.")
     return 0
