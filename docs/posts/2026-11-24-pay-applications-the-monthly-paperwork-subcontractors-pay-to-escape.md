@@ -111,6 +111,21 @@ statutory waivers in the 12 states that have them. We quote no Levelset prices
 there because we could not read its pricing page on 2026-11-29; check it before
 comparing.
 
+The other suite subs ask about is Knowify. Its own
+[pricing page](https://knowify.com/pricing/), read on 2026-11-29, puts AIA
+pay applications (G702 and G703) on every plan, so the billing itself is not
+what separates the tiers. Seats and the cost side are: Core is $99 a month
+billed yearly ($149 monthly) with one user, Advanced $329 ($399) with ten,
+and every extra user is $29 a month on either. Job costing, the WIP report,
+daily logs and subcontractor insurance tracking are listed under Advanced
+only. Worked through, an office of three people pays $157 a month on Core, and
+from nine users billed yearly Advanced is the cheaper plan ($329 against
+$331). The new
+[Knowify alternative page](https://marisstella.app/pay-app-guides/knowify-alternatives.html)
+has the plan table, a calculator for your own head count, and which subs are
+better off with the full suite (crew scheduling, a GPS time clock, service
+dispatch, QuickBooks Desktop) and which only need pay-app billing.
+
 ### The fee you pay even without software (added 2026-11-25)
 
 The table above is what a sub chooses to buy. On many commercial jobs the
