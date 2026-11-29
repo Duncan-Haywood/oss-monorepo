@@ -38,6 +38,14 @@ import {
 import { EXAMPLE as HW_EXAMPLE, priceHardwareExample } from "./hardware-example";
 import { type Html, html } from "./html";
 import {
+  dxfMeasures as dxfLaserMeasures,
+  dxfSuggestionMinutes as dxfLaserSuggestionMinutes,
+  EXAMPLE as LASER_EXAMPLE,
+  type LaserResult,
+  cutCostPerPartCents as laserCutCostPerPartCents,
+  priceLaserExample,
+} from "./laser-example";
+import {
   type MarkupBreak,
   marginFromMarkup,
   markupFromMargin,
@@ -1764,7 +1772,9 @@ export function sheetMetalGuidePage(ctx: RenderContext): Html {
     app gives for the same inputs, checked by a test in its code.</p>
     <p>No account needed to try the arithmetic: the free
     <a class="link" href="https://marisstella.app/dxf-nesting/">DXF nesting tool</a> nests your parts in the
-    browser and prices the nest from your rates. For machined parts, see
+    browser and prices the nest from your rates. Flat laser parts with no bends, and oxygen against
+    nitrogen: <a class="link" href="${href(ctx, "/how-to-quote-laser-cutting")}">how to quote laser
+    cutting</a>. For machined parts, see
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining job</a>;
     for welded assemblies, <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote
     welding and fabrication jobs</a>; for what goes on the quote you send, the
@@ -3223,6 +3233,259 @@ ${ctaBand(ctx, "Quote your next grinding job this way", ctx.launch.open ? "The E
 }
 
 /**
+ * A guide aimed at the searches laser shops make ("how to quote laser cutting", "laser cutting cost
+ * per part", "fiber laser pricing", "nitrogen vs oxygen cutting cost"). Method plus one made-up
+ * 10 ga mild steel mounting plate: path length per profile with a lead-in at each pierce, the holes
+ * slower than the outside, pierce time, an etched part number, nozzle wear per pierce and assist gas
+ * per beam-on minute, the part's share of the sheet, breaking the parts out of their tabs, and an
+ * outside powder coat, priced in ./laser-example with oxygen and with nitrogen to the cent the app's
+ * costing engine gives (apps/jobshop-quote/test/unit/site-laser-example.test.ts). No industry figures
+ * are quoted.
+ */
+export function laserGuidePage(ctx: RenderContext): Html {
+  const e = LASER_EXAMPLE;
+  const o2 = priceLaserExample(e, 0);
+  const n2 = priceLaserExample(e, 1);
+  const [oSmall, oMid, oLarge] = o2.breaks;
+  const [nSmall, nMid, nLarge] = n2.breaks;
+  if (!oSmall || !oMid || !oLarge || !nSmall || !nMid || !nLarge)
+    throw new Error("the laser guide example quotes three quantities");
+  const [outside, holes, slot] = e.profiles;
+  if (!outside || !holes || !slot) throw new Error("the laser guide example has three profiles");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const laser = e.machines[e.laser.machine];
+  const bench = e.machines[e.bench.machine];
+  if (!laser || !bench) throw new Error("the laser guide example has a laser and a bench");
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const minutes = (m: number) => `${m.toFixed(2)} min`;
+  const laserCents = (r: LaserResult) => Math.round((r.laserMinutes / 60) * laser.hourlyRateCents);
+  const benchCents = (r: LaserResult) =>
+    Math.round((r.gas.benchMinutesPerPart / 60) * bench.hourlyRateCents);
+  const o2Cut = laserCutCostPerPartCents(e, o2);
+  const n2Cut = laserCutCostPerPartCents(e, n2);
+  const bareBench = n2.gas.benchMinutesPerPart;
+  const o2Bare = laserCutCostPerPartCents(e, o2, bareBench);
+  const n2Bare = laserCutCostPerPartCents(e, n2, bareBench);
+  const dxf = dxfLaserMeasures(e);
+  const dxfMinutes = dxfLaserSuggestionMinutes(
+    e,
+    n2.gas.speedsInPerMin[0] ?? 0,
+    n2.gas.pierceSeconds,
+  );
+  const holesShare = (r: LaserResult) => {
+    const t = r.profileTimes[1];
+    if (!t) return { path: 0, time: 0 };
+    const holePierce = (r.pierceMinutes * holes.count) / r.pierces;
+    return {
+      path: Math.round((t.pathIn / r.pathIn) * 100),
+      time: Math.round(((t.minutes + holePierce) / r.beamMinutes) * 100),
+    };
+  };
+  const nHoles = holesShare(n2);
+  const lines: [string, (b: (typeof n2.breaks)[number]) => string][] = [
+    ["Material (sheet share)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Nozzle and gas", (b) => usdCents(b.extrasCents)],
+    ["Powder coat (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const gasTable = (r: LaserResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const timesLine = (r: LaserResult) =>
+    r.profileTimes
+      .map(
+        (t, i) =>
+          `${t.label}: ${(e.profiles[i]?.count ?? 1) === 1 ? "" : `${e.profiles[i]?.count} × `}(${e.profiles[i]?.lengthIn} + ${e.leadInIn}) in ÷ ${t.speedInPerMin} in/min = ${t.minutes.toFixed(2)} min`,
+      )
+      .join("; ");
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote laser cutting</h1>
+    <p class="lead">A fiber laser cuts a small sheet part in well under a minute, so the cut is rarely
+    what a laser quote gets wrong. The pierces, the slower holes, the assist gas, the edge the gas
+    leaves, the sheet and the minimums are. Here is the method, a worked example at ${oSmall.quantity},
+    ${oMid.quantity} and ${oLarge.quantity} ${plural(oLarge.quantity)}, and the same part cut with
+    oxygen and with nitrogen.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in seven steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what changes the price.</strong> Material, grade and thickness,
+      the smallest hole against the thickness, the tightest tolerance, whether the edges will be
+      painted, powder coated or welded, any marking, and the finish.</li>
+      <li><strong>Measure the path and count the pierces.</strong> Add the length of every profile the
+      head follows, from the DXF. Every closed contour, each hole included, is a pierce, with a short
+      lead-in the head also travels.</li>
+      <li><strong>Pick the assist gas, then the speeds.</strong> Oxygen and nitrogen give different cut
+      speeds, pierce times and edges on the same steel, so take the speed for each profile from your
+      cut chart for that material, thickness and gas. Small holes run slower than the outside.</li>
+      <li><strong>Price the consumables by the pierce and by the minute.</strong> Nozzles and protective
+      windows wear with pierces; the gas is bought by the minute the beam is on. Nitrogen at high
+      pressure can cost several times what oxygen does per minute, so price it on the line, not hidden
+      in the laser's rate, unless your rate already holds it.</li>
+      <li><strong>Price the edge work after the laser.</strong> Breaking the parts out of their tabs
+      (micro-joints), deburring, and on an oxygen-cut edge that will be painted or powder coated,
+      removing the oxide layer, each at the bench's rate.</li>
+      <li><strong>Price the sheet.</strong> The part's share of the sheet is its outline plus the spacing
+      to its neighbours in the nest, plus an allowance for the skeleton, with the supplier's minimum on
+      a small order.</li>
+      <li><strong>Quote every quantity.</strong> Loading the sheet, the program and the first-part check
+      are setup, paid once per run; repeat the sum at each break, since setup, the finisher's lot
+      minimum and the material minimum spread differently at each.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName} cut from ${e.materialName}, 8 × 5 in with 1/2 in corner radii, six 13/32 in holes and a
+    1/2 in wide slot 2 in long, with its part number etched, cut on a fiber laser, broken out of its
+    tabs and powder coated by a vendor. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical cut speeds, gas prices, consumable lives, prices or rates
+    for any laser, gas supplier, material or region. Use your own.</p>
+    <ul>
+      <li><strong>Path:</strong> the outside is ${outside.lengthIn} in, each hole ${holes.lengthIn} in, the
+      slot ${slot.lengthIn} in, plus a ${e.leadInIn} in lead-in at each of the ${n2.pierces} pierces:
+      ${n2.pathIn.toFixed(2)} in a part.</li>
+      <li><strong>Cut with oxygen:</strong> ${timesLine(o2)}. Pierces: ${o2.pierces} ×
+      ${o2.gas.pierceSeconds} s, ${minutes(o2.pierceMinutes)}. The beam is on for
+      ${minutes(o2.beamMinutes)} a part.</li>
+      <li><strong>Cut with nitrogen:</strong> ${timesLine(n2)}. Pierces: ${n2.pierces} ×
+      ${n2.gas.pierceSeconds} s, ${minutes(n2.pierceMinutes)}. The beam is on for
+      ${minutes(n2.beamMinutes)} a part.</li>
+      <li><strong>Etch:</strong> ${e.etch.lengthIn} in of ${e.etch.label} at ${e.etch.speedInPerMin}
+      in/min, ${minutes(o2.etchMinutes)}, with no pierce and, priced here, no gas.</li>
+      <li><strong>${laser.name}:</strong> ${usdCents(laser.hourlyRateCents)} an hour, run time and the
+      ${e.laser.setupMinutes} min setup (load the sheet, call up the program, check the first part)
+      alike.</li>
+      <li><strong>Nozzle and gas:</strong> ${usdCents(e.nozzlePerPierceCents)} a pierce for the nozzle and
+      window, plus the gas at ${usdCents(o2.gas.gasPerBeamMinuteCents)} a beam minute for oxygen and
+      ${usdCents(n2.gas.gasPerBeamMinuteCents)} for nitrogen: ${usdCents(o2.consumablesCents)} a part with
+      oxygen, ${usdCents(n2.consumablesCents)} with nitrogen.</li>
+      <li><strong>${bench.name}:</strong> ${usdCents(bench.hourlyRateCents)} an hour.
+      ${o2.gas.benchMinutesPerPart} min a part after oxygen (${o2.gas.benchWork}),
+      ${n2.gas.benchMinutesPerPart} min after nitrogen (${n2.gas.benchWork}: the nitrogen-cut edge is
+      oxide-free and taken here as ready to coat).</li>
+      <li><strong>Material:</strong> the part's share of the sheet, ${e.blank.lengthIn} × ${e.blank.widthIn}
+      × ${e.blank.thicknessIn} in at ${STEEL_LB_PER_IN3} lb/cu in, is ${n2.blankWeightLb.toFixed(2)} lb,
+      at ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the skeleton, with a
+      ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material, nozzle and gas,
+      ${pctBps(e.outsideServiceMarkupBps)} on the powder coat, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    ${gasTable(n2, "The made-up mounting plate cut with nitrogen. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.")}
+    ${gasTable(o2, "The same plate cut with oxygen, the oxide stripped before the powder coat.")}
+
+    <h3>Oxygen or nitrogen?</h3>
+    <p>Per part, the cut with nitrogen is ${usdCents(laserCents(n2))} of laser time,
+    ${usdCents(n2.consumablesCents)} of nozzle and gas and ${usdCents(benchCents(n2))} at the bench:
+    ${usdCents(n2Cut)}. With oxygen it is ${usdCents(laserCents(o2))}, ${usdCents(o2.consumablesCents)}
+    and ${usdCents(benchCents(o2))}: ${usdCents(o2Cut)}. Nitrogen's gas costs
+    ${usdCents(n2.consumablesCents - o2.consumablesCents)} more a part, and it still wins, because it
+    cuts this gauge faster and leaves an edge the powder coat can go straight onto. At
+    ${oLarge.quantity} parts the price each is ${usdCents(nLarge.unitPriceCents)} with nitrogen against
+    ${usdCents(oLarge.unitPriceCents)} with oxygen.</p>
+    <p>On these figures nitrogen is cheaper even for a bare part whose oxide could stay
+    (${usdCents(n2Bare)} against ${usdCents(o2Bare)} a part with the same ${bareBench} min at the
+    bench), because the laser's hourly rate is far larger than the gas. That depends on your numbers:
+    on thicker plate nitrogen slows down and uses more gas, and a laser with a lower rate weighs the
+    gas more, so the answer can flip. Price both from your own cut chart and gas bill, and say on the
+    quote which gas, and so which edge, you priced.</p>
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The cut is the small part.</strong> With nitrogen the laser's time and the gas are
+      ${usdCents(laserCents(n2) + n2.consumablesCents)} a part. The sheet is
+      ${usdCents(Math.round(nLarge.materialCents / nLarge.quantity))} a part and the powder coat
+      ${usdCents(e.finishingPerPartCents)} before markup. A price per inch of cut leaves most of the
+      quote out.</li>
+      <li><strong>Holes cost more than their inches.</strong> The six holes are ${nHoles.path}% of the
+      path but, cut slower and each with its own pierce, ${nHoles.time}% of the beam time.</li>
+      <li><strong>Minimums decide the one-off.</strong> At ${nSmall.quantity} ${plural(nSmall.quantity)}
+      the ${usdCents(nSmall.setupCents)} setup, the ${usdCents(e.finishingLotChargeCents)} powder coat
+      minimum and the ${usdCents(e.materialMinimumCents)} material minimum are
+      ${Math.round(((nSmall.setupCents + nSmall.finishingCents + nSmall.materialCents) / nSmall.costCents) * 100)}%
+      of the cost, so the price each falls from ${usdCents(nSmall.unitPriceCents)} to
+      ${usdCents(nMid.unitPriceCents)} to ${usdCents(nLarge.unitPriceCents)}, and the gas makes almost
+      no difference to the one-off (${usdCents(nSmall.unitPriceCents)} against
+      ${usdCents(oSmall.unitPriceCents)}).</li>
+      <li><strong>At volume it is the finish and the edge.</strong> At ${nLarge.quantity} parts the powder
+      coat is ${Math.round((nLarge.finishingCents / nLarge.costCents) * 100)}% of the nitrogen cost; with
+      oxygen the run time, mostly the oxide stripping, is
+      ${Math.round((oLarge.runCents / oLarge.costCents) * 100)}%.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing by the inch alone.</strong> Two parts with the same cut length can differ
+      several times over in pierces, small holes, sheet, edge work and finish.</li>
+      <li><strong>One gas cost for every job.</strong> A nitrogen job and an oxygen job on the same laser
+      have different gas bills and different edges; price the gas the job will be cut with.</li>
+      <li><strong>Forgetting the oxide.</strong> An oxygen-cut edge that will be painted or powder coated
+      usually needs the oxide removed first, on every edge of every part, holes included.</li>
+      <li><strong>Leaving out break-out.</strong> Parts held in the skeleton by tabs are knocked out and
+      the tab marks ground off, by hand, part by part.</li>
+      <li><strong>Holes smaller than the thickness.</strong> Many shops will not laser a hole much smaller
+      than the sheet is thick without a slower, lower-quality cut; a hole that must fit closely is
+      drilled or reamed after, and that is an operation to quote.</li>
+      <li><strong>Pricing the sheet by the part's outline.</strong> The spacing in the nest, the skeleton
+      and a remnant you cannot sell are paid for too.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>From a DXF ${SITE_NAME} measures the cut length and counts the pierces, and suggests one "Cut
+    from DXF" operation at your laser's speed and pierce time for the line's material and thickness,
+    from your own cut chart. For this part that is ${dxf.cutLengthIn.toFixed(2)} in and
+    ${dxf.pierceCount} pierces, ${minutes(dxfMinutes)} with nitrogen at the outside's
+    ${n2.gas.speedsInPerMin[0]} in/min. It uses one speed for the whole path and adds no lead-ins, so
+    when the holes run slower, as here, you change that time or split it into an operation per profile,
+    as above (${minutes(n2.beamMinutes)}). On a material sold by the sheet it also counts how many
+    blanks fit on one sheet from a rectangular nest. Each quote line then carries the sheet from your
+    rate card with its minimum, the laser and the bench each at its own rate, the nozzle and gas as an
+    extra per part, and the powder coat as an outside service with its lot minimum. Every quantity break
+    follows, every figure showing the rate it came from, and a line missing a time or a material is
+    blocked rather than priced as if it were free. Both versions of the example above are priced to the
+    cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Laser-cut parts that are then bent:
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal and laser
+    cut parts</a>; thicker plate on a plasma table:
+    <a class="link" href="${href(ctx, "/how-to-quote-plasma-cutting")}">how to quote plasma cutting</a>;
+    a material the laser should not cut:
+    <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
+    cutting</a>; hardware pressed into the parts:
+    <a class="link" href="${href(ctx, "/how-to-quote-hardware-insertion")}">how to quote hardware
+    insertion</a>; the powder coat and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; the shop rates themselves:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+    every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next laser job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches plasma shops make ("how to quote plasma cutting", "plasma cutting
  * cost per inch", "CNC plasma pricing", "plasma consumables cost per part"). Method plus one made-up
  * A36 base plate: path length per profile with a lead-in at each pierce, the holes slower than the
@@ -3428,7 +3691,9 @@ export function plasmaGuidePage(ctx: RenderContext): Html {
     plate with drilled holes, are priced to the cent the app gives for the same inputs, checked by a
     test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
     built</a>.</p>
-    <p>Thinner sheet that is laser cut and bent:
+    <p>Thinner sheet on a fiber laser:
+    <a class="link" href="${href(ctx, "/how-to-quote-laser-cutting")}">how to quote laser cutting</a>;
+    laser cut and bent:
     <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal and laser
     cut parts</a>; thick plate that needs a clean edge:
     <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
@@ -6505,6 +6770,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
   "/how-to-quote-surface-grinding": grindingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
+  "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,
   "/how-to-quote-5-axis-machining": fiveAxisGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,

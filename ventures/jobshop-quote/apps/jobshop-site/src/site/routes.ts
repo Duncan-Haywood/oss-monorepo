@@ -226,6 +226,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-laser-cutting",
+      label: "How to quote laser cutting",
+      title: `How to quote laser cutting · ${SITE_NAME}`,
+      description:
+        "Quote fiber laser cutting: path and pierces, slower holes, oxygen or nitrogen, gas per minute, tabs and oxide, sheet share and quantity breaks, worked through.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-cnc-routing",
       label: "How to quote CNC routing",
       title: `How to quote CNC routing · ${SITE_NAME}`,
