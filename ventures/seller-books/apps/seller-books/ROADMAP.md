@@ -7,6 +7,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Unsold, donated or damaged inventory page (2026-11-29, unsold-inventory-write-off): the site's `/unsold-inventory`
+  says what a write-off, a donation (Pub 526: no deduction for stock bought and donated the same year; from opening
+  inventory, the smaller of value and cost, taken out of line 35) and personal use (Pub 334, line 36) do to Part III,
+  and runs an invented year marked and unmarked through `buildScheduleC` (site `test/unsold-inventory.test.mjs`).
+  Next, if sellers ask: a "donated" status that records the date and value, so a preparer gets the list of
+  opening-inventory donations that Pub 526 takes out of line 35.
 - Sample shop (2026-11-29, seller-books-sample-shop): "Try a sample shop" on the shops page makes a separate,
   bannered shop of made-up data through the real importers (sourcing sheet, eBay Transaction report) plus
   expenses and trips, dated this year so the P&L opens on it; one per user, Free plan limits unchanged, left
