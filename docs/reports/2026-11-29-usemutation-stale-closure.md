@@ -1,3 +1,7 @@
+---
+kind: note
+subjects: [payapps]
+---
 # useMutation reads a stale closure right after a programmatic fill (payapps, 2026-11-29)
 
 **What broke.** `priv-payapps-deploy.yml` went red on main (run 46282437650,
