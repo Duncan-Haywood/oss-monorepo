@@ -72,6 +72,8 @@ for m in NPX.finditer(scan):
     print(f"Blocked: `npx {name}` here has no node_modules/.bin/{name}, so npm would fetch "
           f"and run the unrelated package named `{name}`, not {pkg}. Install the project's "
           f"deps first (`pnpm install --frozen-lockfile`) and use `pnpm exec {name}`, or run "
-          f"the pinned version from package.json: `npx -y -p {pkg}@<version> {name} ...`.",
+          f"the pinned version from package.json: `npx -y -p {pkg}@<version> {name} ...`."
+          + (" For Biome on a venture's changed files: `python3 platform/ci/venture_lint.py`."
+             if name == "biome" else ""),
           file=sys.stderr)
     sys.exit(2)
