@@ -17,6 +17,7 @@ import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
+import { VISITOR_LOG_FILE } from "../src/visitor-log.mjs";
 
 const SITE = "https://marisstella.app/cmmc";
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -149,6 +150,7 @@ for (const [mode, launch] of MODES) {
       `/${GAUGE_LOG_FILE}`,
       `/${NCR_LOG_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
+      `/${VISITOR_LOG_FILE}`,
       `/${CROSSWALK_FILE}`,
     ]);
     if (launch.open)

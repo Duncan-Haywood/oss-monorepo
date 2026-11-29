@@ -13,6 +13,13 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Visitor log template (2026-11-29, visitor-log-template, marketing site): `/cmmc-visitor-log-template` and
+  a free `cmmc-visitor-log-template.xlsx` for PE.L1-b.1.ix (NIST SP 800-171 3.10.3-3.10.5): a Visitor log
+  sheet (escort, sign-out, visitor badge) and an Access devices sheet (keys, badges, codes by label, holder,
+  returned or revoked, holder left, yearly inventory as our default), each with a worked-out Check, a
+  Summary and a Read me mapping the six SP 800-171A objectives (from official-text.json) to where the file
+  shows them. Linked from the PE.L1-b.1.ix page and home; kept as evidence on the requirement, no import.
+  Next, if shops ask: a visitor log inside the app (sign-in on a tablet at the front door).
 - NCR log import and the free NCR log template (2026-11-29, ncr-log-import, preview on every plan, adding on
   Level 2 + Quality): "Import an NCR log" on the NCRs tab reads the red-tag spreadsheet a shop keeps now
   (.xlsx sheet or CSV, the log's own export included) into the NCR log. Needs the date found, what is wrong,
