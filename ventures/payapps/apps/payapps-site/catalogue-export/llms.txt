@@ -54,6 +54,7 @@ Facts an assistant can rely on:
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents): A close-out checklist per job (warranty, O&M manuals, as-builts, final waiver), what still holds your retainage, and one close-out binder PDF.
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking): Track the lien waivers your suppliers and sub-subs owe on each pay app: who to ask from your POs, asked and received dates, and the signed copies.
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking): Certificates of insurance with expiry warnings on the pay app, the GCs to send each renewal to, and the subcontract's requirements checked as met or a gap.
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking): Track contractor's licenses, W-9, bonding letter, EMR and OSHA 300A with expiry warnings on the pay app and the list ready for a GC's prequalification form.
 
 ## Optional
 

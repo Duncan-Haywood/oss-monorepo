@@ -159,7 +159,7 @@ Enter work completed this period and materials presently stored per line; the co
 - Lender, title company or owner asking for a contractor's sworn statement (the Illinois and Michigan kind)? The job's sworn statement page lists everyone who supplied labor or material, prefilled from its purchase orders and subcontracts, checked against the contract sum and the pay app's amount due, and prints as a PDF with a jurat for the notary. The list of parties and what each was paid is saved with the job, so next month's statement starts from this month's on any computer. Each statement you print is kept with its pay application, so last month's prints again exactly as it was sent, and next month's is checked against it for a party dropped or paid to date going down. Which statement a draw needs, and whether it is complete, is yours to check
 - GC wants it notarized? Turn on the notary block for that job and the summary page carries a jurat with blanks and a seal box under your signature
 - Attach the backup to each pay app: stored-material invoices, certified payroll, insurance certificates, photos, the signed copy the GC returns
-- Certificates of insurance and your other compliance papers, with their expiry warnings on the pay app, are under Insurance certificates and compliance papers, below
+- Certificates of insurance, licenses and your other compliance papers, with their expiry warnings on the pay app, are under Insurance certificates and Licenses and compliance documents, below
 - One PDF to send the GC: the application, an index of every attached file and the page it starts on, then the PDF and photo backup, every page numbered (files a PDF can't hold, like spreadsheets, are listed to send separately); change orders get the same packet with their pricing backup
 
 [](https://marisstella.app/payapps/shots/pay-app-2-desktop.webp)
@@ -255,19 +255,33 @@ Every job shows the last day to protect your right to be paid: the mechanics lie
 
 Built · in testing
 
-## Insurance certificates and compliance papers
+## Insurance certificates
 
-Keep the certificates of insurance your GCs ask for, typed from each certificate with its policy dates and limits, and the rest of your prequalification papers beside them. PayApps warns you before one lapses, tells you which GCs to send the renewal to, and checks each job's subcontract insurance requirements against what is on file. Every plan.
+Keep the certificates of insurance your GCs ask for, typed from each certificate with its policy dates and limits. PayApps warns you before one lapses, tells you which GCs to send the renewal to, and checks each job's subcontract insurance requirements against what is on file. Every plan.
 
 - Keep your certificates of insurance (general liability, auto, workers' comp, umbrella and others) with their policy dates: a note on the projects page 30 days before one expires, and a warning on any draft pay app dated on or after an expiry, or within 30 days before it, so a lapsed certificate doesn't hold up the payment. Tick which jobs' GCs hold each certificate: the renewal then lists every GC to send it to, drafts the email to each one from the certificate's details (you attach the PDF and send it from your own mail), and each pay app says whether its GC has the certificate on file. Type what each job's subcontract requires (coverages, minimum limits, additional insured, waiver of subrogation, primary and non-contributory, whether an umbrella may count), or read it from the subcontract's insurance exhibit PDF in your browser, each value shown with the sentence it came from for you to check, and each requirement shows as met or as a gap in words, on the job and on its draft pay app. It checks what you typed from the certificate, not the policy itself
 - Each certificate keeps its files: the certificate PDF your agent sends (usually an ACORD 25), the additional insured and waiver of subrogation endorsements and the policy pages, up to 10 a certificate, taken with a phone camera if need be; a draft pay app lists them, each one click from its backup packet
 - A job's insurance requirement shows as met (by which certificate, and whether the umbrella made up the limit) or as a gap with each reason in words: no certificate, expired, not yet started, a limit below the requirement with both figures, a limit not typed (never assumed met), or an endorsement not shown
 - Reading the subcontract's insurance exhibit happens in your browser and nothing is uploaded: a PDF (a scan through in-browser OCR), a text file or pasted text; limits set by contract size are picked by the job's original contract sum, and nothing is saved until you check it and press Save
 - The weekly email lists every certificate expired or expiring within 30 days, soonest first, with the GCs that hold it
-- Keep your other compliance papers beside them: contractor's licenses by state with class and number, business license, W-9 (the date you signed it; the tax ID number is never a typed field), bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications. Keep each one's file with it (the license card, the bonding letter PDF, and the signed W-9 only if you choose) and add it to a pay application's backup in one click. The same 30-day note and pay app warning when one with an expiry date is about to lapse, and the whole list as text to paste into a GC's prequalification form. It reads what you type and does not check a license with the state board
 - It reads what you typed from the certificate, not the policy, and it does not tell you whether your coverage meets a contract or the law: that is a question for your insurance agent or attorney
 
 [More on insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+
+Built · in testing
+
+## Licenses and compliance documents
+
+Keep the papers a GC asks for besides insurance in one place: contractor's licenses, business license, W-9, bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications, with their files and expiry dates. PayApps warns you before one lapses and puts them in a pay app's backup in one click. Every plan.
+
+- Contractor's licenses by state with class, number and issuing board, plus business license, W-9, the surety's bonding letter (capacity as you typed it), safety program, EMR letter, OSHA 300A summary, DBE/MBE/WBE certification and anything else a GC asks for
+- An expiry date is optional (a W-9 has none and is never warned about); with one, a note on the projects page 30 days before it lapses and a warning on any draft pay app dated on or after it, or within 30 days before it
+- Each document keeps up to 10 files (the license card or board printout, the bonding letter PDF, the EMR letter), and a draft pay app offers them as backup, an expired or expiring one marked
+- A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to
+- "For a prequalification form" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED
+- It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney
+
+[More on licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 Built · in testing
 
@@ -841,7 +855,7 @@ Enter work completed this period and materials presently stored per line; the co
 - Lender, title company or owner asking for a contractor's sworn statement (the Illinois and Michigan kind)? The job's sworn statement page lists everyone who supplied labor or material, prefilled from its purchase orders and subcontracts, checked against the contract sum and the pay app's amount due, and prints as a PDF with a jurat for the notary. The list of parties and what each was paid is saved with the job, so next month's statement starts from this month's on any computer. Each statement you print is kept with its pay application, so last month's prints again exactly as it was sent, and next month's is checked against it for a party dropped or paid to date going down. Which statement a draw needs, and whether it is complete, is yours to check
 - GC wants it notarized? Turn on the notary block for that job and the summary page carries a jurat with blanks and a seal box under your signature
 - Attach the backup to each pay app: stored-material invoices, certified payroll, insurance certificates, photos, the signed copy the GC returns
-- Certificates of insurance and your other compliance papers, with their expiry warnings on the pay app, are under Insurance certificates and compliance papers, below
+- Certificates of insurance, licenses and your other compliance papers, with their expiry warnings on the pay app, are under Insurance certificates and Licenses and compliance documents, below
 - One PDF to send the GC: the application, an index of every attached file and the page it starts on, then the PDF and photo backup, every page numbered (files a PDF can't hold, like spreadsheets, are listed to send separately); change orders get the same packet with their pricing backup
 
 [](https://marisstella.app/payapps/shots/pay-app-2-desktop.webp)
@@ -890,6 +904,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -965,6 +980,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1035,6 +1051,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1102,6 +1119,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1174,6 +1192,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1256,6 +1275,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1332,6 +1352,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1402,6 +1423,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1474,6 +1496,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1550,6 +1573,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1621,6 +1645,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1694,6 +1719,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1766,6 +1792,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1840,6 +1867,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1912,6 +1940,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1980,6 +2009,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2052,6 +2082,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2124,6 +2155,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2196,6 +2228,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2269,6 +2302,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2342,6 +2376,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2362,14 +2397,13 @@ Keep the certificates your GCs ask for with their dates, limits and files. PayAp
 
 ## What it does
 
-Keep the certificates of insurance your GCs ask for, typed from each certificate with its policy dates and limits, and the rest of your prequalification papers beside them. PayApps warns you before one lapses, tells you which GCs to send the renewal to, and checks each job's subcontract insurance requirements against what is on file. Every plan.
+Keep the certificates of insurance your GCs ask for, typed from each certificate with its policy dates and limits. PayApps warns you before one lapses, tells you which GCs to send the renewal to, and checks each job's subcontract insurance requirements against what is on file. Every plan.
 
 - Keep your certificates of insurance (general liability, auto, workers' comp, umbrella and others) with their policy dates: a note on the projects page 30 days before one expires, and a warning on any draft pay app dated on or after an expiry, or within 30 days before it, so a lapsed certificate doesn't hold up the payment. Tick which jobs' GCs hold each certificate: the renewal then lists every GC to send it to, drafts the email to each one from the certificate's details (you attach the PDF and send it from your own mail), and each pay app says whether its GC has the certificate on file. Type what each job's subcontract requires (coverages, minimum limits, additional insured, waiver of subrogation, primary and non-contributory, whether an umbrella may count), or read it from the subcontract's insurance exhibit PDF in your browser, each value shown with the sentence it came from for you to check, and each requirement shows as met or as a gap in words, on the job and on its draft pay app. It checks what you typed from the certificate, not the policy itself
 - Each certificate keeps its files: the certificate PDF your agent sends (usually an ACORD 25), the additional insured and waiver of subrogation endorsements and the policy pages, up to 10 a certificate, taken with a phone camera if need be; a draft pay app lists them, each one click from its backup packet
 - A job's insurance requirement shows as met (by which certificate, and whether the umbrella made up the limit) or as a gap with each reason in words: no certificate, expired, not yet started, a limit below the requirement with both figures, a limit not typed (never assumed met), or an endorsement not shown
 - Reading the subcontract's insurance exhibit happens in your browser and nothing is uploaded: a PDF (a scan through in-browser OCR), a text file or pasted text; limits set by contract size are picked by the job's original contract sum, and nothing is saved until you check it and press Save
 - The weekly email lists every certificate expired or expiring within 30 days, soonest first, with the GCs that hold it
-- Keep your other compliance papers beside them: contractor's licenses by state with class and number, business license, W-9 (the date you signed it; the tax ID number is never a typed field), bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications. Keep each one's file with it (the license card, the bonding letter PDF, and the signed W-9 only if you choose) and add it to a pay application's backup in one click. The same 30-day note and pay app warning when one with an expiry date is about to lapse, and the whole list as text to paste into a GC's prequalification form. It reads what you type and does not check a license with the state board
 - It reads what you typed from the certificate, not the policy, and it does not tell you whether your coverage meets a contract or the law: that is a question for your insurance agent or attorney
 
 ## Plans
@@ -2414,9 +2448,82 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
 PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Finsurance)
+
+---
+
+<!-- https://marisstella.app/payapps/contractor-license-tracking -->
+Built · in testing
+
+# Contractor's licenses and compliance documents, kept with your pay apps
+
+Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcompliance-documents)
+
+## What it does
+
+Keep the papers a GC asks for besides insurance in one place: contractor's licenses, business license, W-9, bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications, with their files and expiry dates. PayApps warns you before one lapses and puts them in a pay app's backup in one click. Every plan.
+
+- Contractor's licenses by state with class, number and issuing board, plus business license, W-9, the surety's bonding letter (capacity as you typed it), safety program, EMR letter, OSHA 300A summary, DBE/MBE/WBE certification and anything else a GC asks for
+- An expiry date is optional (a W-9 has none and is never warned about); with one, a note on the projects page 30 days before it lapses and a warning on any draft pay app dated on or after it, or within 30 days before it
+- Each document keeps up to 10 files (the license card or board printout, the bonding letter PDF, the EMR letter), and a draft pay app offers them as backup, an expired or expiring one marked
+- A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to
+- "For a prequalification form" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED
+- It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney
+
+## Plans
+
+Every plan, including Free on one job. See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
+
+## Free guides on this
+
+- [Subcontractor prequalification](https://marisstella.app/pay-app-guides/subcontractor-prequalification.html)
+- [Certificates of insurance for subcontractors](https://marisstella.app/pay-app-guides/certificate-of-insurance-for-subcontractors.html)
+
+## Common questions
+
+### Which PayApps plans include it?
+
+Every plan, including Free on one job. Free on one job with no card. Paid plans for more jobs are not on sale yet.
+
+### Is PayApps new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. Everything on this page works in the app today; check every figure before you send it.
+
+## The rest of PayApps
+
+- [Pay application software](https://marisstella.app/payapps/pay-application-software)
+- [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
+- [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
+- [Change orders](https://marisstella.app/payapps/change-order-tracking)
+- [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
+- [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
+- [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
+- [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
+- [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
+- [GC portal billing](https://marisstella.app/payapps/gc-portal-billing)
+- [Submittal log](https://marisstella.app/payapps/submittal-log-software)
+- [Daily reports](https://marisstella.app/payapps/daily-report-app)
+- [T&M tickets](https://marisstella.app/payapps/tm-ticket-app)
+- [Punch list](https://marisstella.app/payapps/punch-list-app)
+- [RFI log](https://marisstella.app/payapps/rfi-log-software)
+- [Estimates](https://marisstella.app/payapps/subcontractor-estimating-software)
+- [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
+- [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
+- [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
+- [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+
+[Every feature, built and next](https://marisstella.app/payapps/features)
+
+PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcompliance-documents)
