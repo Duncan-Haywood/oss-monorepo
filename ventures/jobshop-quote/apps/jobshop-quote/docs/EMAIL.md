@@ -109,9 +109,14 @@ or give it to customers; each message becomes an RFQ in the shop's inbox.
   else SPF for the envelope). A claimed but unverified colleague opens a new RFQ. The text and note
   name the colleague, not the original sender. The same verified-address check also finds the
   sender's own reply when it comes through a mailing service's bounce envelope. Someone else (a
-  forward), a quoted or archived RFQ or a failed DMARC check opens a new RFQ as before. Tests:
+  forward), a quoted or archived RFQ or a failed DMARC check opens a new RFQ as before. **New since
+  the last read** (2026-11-29): each read records the email text's length (`rfqs.read_body_chars`);
+  text appended past it and files stored after `extracted_at` show in an amber card at the top of
+  the RFQ page (`sinceLastRead` in `src/shared/since-read.ts`), with the confirmed or hand-entered
+  parts named, since "Re-extract" replaces only unconfirmed AI parts and keeps those as they are.
+  The next read clears it; clearing the email text resets the mark to 0. Tests:
   `test/worker/inbound-thread.test.ts`, `src/shared/reply-text.test.ts`,
-  `src/shared/colleague.test.ts`.
+  `src/shared/colleague.test.ts`, `src/shared/since-read.test.ts`.
 - **What is kept:** subject, the envelope sender (`rfqs.from_address`, shown as "Received by
   email from"), the Message-ID (a unique index per shop, so a redelivery returns the same RFQ), the
   text body (the first text/plain part, else the HTML part turned into text by a scanner, never

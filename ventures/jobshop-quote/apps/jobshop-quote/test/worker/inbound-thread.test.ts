@@ -336,4 +336,37 @@ describe("a later email in an emailed RFQ's thread", () => {
     );
     expect(r).toMatchObject({ ok: true, rfqId, followUp: true });
   });
+  it("shows what a later email added since the last read, and the parts a re-read keeps", async () => {
+    const { t, address, rfqId } = await setup();
+    const fresh = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
+    expect(fresh.sinceRead).toBeNull(); // never read
+    const ex = await json<RfqDetailDto>(
+      api(t.path(`/rfqs/${rfqId}/extract`), { method: "POST", as: t.userId }),
+    );
+    expect(ex.sinceRead).toBeNull();
+    const brk = ex.parts.find((p) => p.partNumber === "BRK-1001");
+    if (!brk) throw new Error("no BRK-1001");
+    await json<RfqDetailDto>(
+      api(t.path(`/rfqs/${rfqId}/parts/${brk.id}`), {
+        method: "PATCH",
+        as: t.userId,
+        json: { confirmed: true },
+      }),
+    );
+
+    const text = "Make that 200 pcs of BRK-1001.\r\n\r\n> earlier text";
+    await send(address, reply("<since1@x.test>", { text }));
+    const rfq = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
+    expect(rfq.sinceRead).toEqual({
+      text: `--- Later email in this thread from ${DANA} ---\nMake that 200 pcs of BRK-1001.`,
+      fileNames: ["BRK-1001-notes.txt"],
+      keptParts: ["BRK-1001"],
+    });
+
+    // A re-read takes it in: nothing is new any more.
+    const again = await json<RfqDetailDto>(
+      api(t.path(`/rfqs/${rfqId}/extract`), { method: "POST", as: t.userId }),
+    );
+    expect(again.sinceRead).toBeNull();
+  });
 });
