@@ -117,8 +117,15 @@ describe("createBillingProvider", () => {
   });
 
   it("the fake keeps a configured webhook secret, and the public default only when none is set (redteam 2026-11-29)", async () => {
-    const body = { providerEventId: "evt_s", type: "subscription.updated", providerSubscriptionId: "sub_1" };
-    const custom = createBillingProvider({ FAKE_EXTERNALS: "true", BILLING_WEBHOOK_SECRET: "demo-s3cret" });
+    const body = {
+      providerEventId: "evt_s",
+      type: "subscription.updated",
+      providerSubscriptionId: "sub_1",
+    };
+    const custom = createBillingProvider({
+      FAKE_EXTERNALS: "true",
+      BILLING_WEBHOOK_SECRET: "demo-s3cret",
+    });
     assert.ok(custom);
     // Signed with the configured secret: accepted.
     const ev = await custom.parseWebhook(await fakeWebhookRequest(URL_, body, "demo-s3cret"));
