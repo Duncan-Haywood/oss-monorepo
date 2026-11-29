@@ -1,6 +1,8 @@
 // First article balloons: the drawing PDF with a numbered balloon beside each characteristic of the
 // Form 3 draft (shared/fai-balloons.ts). Drafted from the same stored text as the CSV
 // (characteristicsCsv), so a balloon's number is that characteristic's row number in the CSV.
+
+import { type SavedGrids, zoneGrid } from "@shared/drawing-zones";
 import {
   type AddedBalloon,
   type BalloonOptions,
@@ -10,7 +12,12 @@ import {
   zonesByNo,
 } from "@shared/fai-balloons";
 import { type CharacteristicDraft, draftCharacteristics } from "@shared/fai-characteristics";
-import { addedNumbers, type FaiAddedRow, type FaiEntry } from "@shared/fai-results";
+import {
+  addedNumbers,
+  type FaiAddedRow,
+  type FaiEntry,
+  MAX_SAVED_GRIDS,
+} from "@shared/fai-results";
 import { readPdfLayout } from "@shared/pdf-text";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -37,7 +44,10 @@ export function scannedDrawing(f: {
  */
 export function balloonOptions(
   draft: CharacteristicDraft,
-  saved: { added: FaiAddedRow[]; entries: Record<string, FaiEntry> } | null | undefined,
+  saved:
+    | { added: FaiAddedRow[]; entries: Record<string, FaiEntry>; grids?: SavedGrids | null }
+    | null
+    | undefined,
 ): BalloonOptions {
   if (!saved) return {};
   const nos = addedNumbers(draft.characteristics, saved.added.length);
@@ -57,7 +67,7 @@ export function balloonOptions(
   // The spots clicked on the drawing: the balloon goes just clear of each, with a leader to it.
   const points: Record<string, BalloonPoint> = {};
   for (const [no, e] of Object.entries(saved.entries)) if (e.at) points[no] = e.at;
-  return { added, skip, locations, points };
+  return { added, skip, locations, points, grids: saved.grids ?? {} };
 }
 
 export interface BalloonedDrawing {
@@ -145,6 +155,10 @@ export interface DrawingPlaces {
   byZone: string[];
   /** Row numbers (drafted or added) whose balloon goes where the inspector clicked. */
   byClick: string[];
+  /** 0-based sheets (the first MAX_SAVED_GRIDS) with no zone grid from the text and none saved. */
+  bordersUnread: number[];
+  /** 0-based sheets whose zones come from a grid saved from the browser's read of the border. */
+  bordersRead: number[];
 }
 
 /** Larger drawings are not read for zones on every sheet load (the balloons still read them). */
@@ -164,7 +178,14 @@ export async function drawingZones(
   draft: CharacteristicDraft,
   opts: BalloonOptions = {},
 ): Promise<DrawingPlaces> {
-  const none: DrawingPlaces = { zones: {}, found: [], byZone: [], byClick: [] };
+  const none: DrawingPlaces = {
+    zones: {},
+    found: [],
+    byZone: [],
+    byClick: [],
+    bordersUnread: [],
+    bordersRead: [],
+  };
   if (file.mimeType !== "application/pdf" || file.sizeBytes > ZONE_MAX_BYTES) return none;
   const rows = draft.characteristics.length + (opts.added?.length ?? 0);
   if (!rows || !file.r2Key.startsWith(`orgs/${orgId}/`)) return none;
@@ -180,10 +201,20 @@ export async function drawingZones(
       added,
       locations: opts.locations,
       points: opts.points,
+      grids: opts.grids,
     });
     const byZone = new Set(result.byZone);
     const byClick = new Set(result.byClick);
     const found = result.placements.filter((p) => !p.byZone && !p.byClick).map((p) => p.label);
+    // Which sheets have no grid in their text: saved from the browser's read, or still unread.
+    const saved = opts.grids ?? {};
+    const bordersUnread: number[] = [];
+    const bordersRead: number[] = [];
+    for (let p = 0; p < Math.min(layout.pages.length, MAX_SAVED_GRIDS); p++) {
+      if (zoneGrid(layout, p)) continue;
+      if (saved[p]) bordersRead.push(p);
+      else bordersUnread.push(p);
+    }
     const rowsIn = (set: Set<string>) => [
       ...draft.characteristics.filter((c) => set.has(c.no.split(".")[0] ?? c.no)).map((c) => c.no),
       ...added.filter((a) => set.has(a.no)).map((a) => a.no),
@@ -199,6 +230,8 @@ export async function drawingZones(
       found: added.filter((a) => found.includes(a.no)).map((a) => a.no),
       byZone: rowsIn(byZone),
       byClick: rowsIn(byClick),
+      bordersUnread,
+      bordersRead,
     };
   } catch (e) {
     ctx.logger.warn("rfq.zones_failed", { error: String(e).slice(0, 200) });

@@ -297,6 +297,26 @@ export const faiAddedRowSchema = z
     message: "The lower limit is above the upper limit.",
   });
 
+/** Sheets a saved border grid can be for: the first ten, as many as the browser's OCR reads. */
+export const MAX_SAVED_GRIDS = 10;
+
+const coord = z.number().finite().min(-1e5).max(1e5);
+const axisSchema = (label: z.ZodString, max: number) =>
+  z
+    .object({ labels: z.array(label).min(3).max(max), centres: z.array(coord).min(3).max(max) })
+    .strict()
+    .refine((a) => a.labels.length === a.centres.length, {
+      message: "Each zone label needs its position.",
+    });
+
+/** One sheet's zone grid as the browser read it from the border (shared/drawing-zones ZoneGrid). */
+export const zoneGridSchema = z
+  .object({
+    rows: axisSchema(z.string().regex(/^[A-Z]$/), 26),
+    cols: axisSchema(z.string().regex(/^[1-9]\d?$/), 50),
+  })
+  .strict();
+
 export const faiSaveSchema = z
   .object({
     entries: z
@@ -305,6 +325,14 @@ export const faiSaveSchema = z
     added: z.array(faiAddedRowSchema).max(MAX_ADDED_ROWS),
     /** Serial numbers of the parts inspected on this sheet; none or one means a single part. */
     parts: z.array(z.string().trim().max(MAX_FIELD_LENGTH)).max(MAX_PARTS).optional(),
+    /**
+     * Zone grids read in the browser from borders whose labels are drawn as lines, by 0-based
+     * page ("0" to "9"). Merged over the grids saved before; absent keeps them as they are.
+     */
+    grids: z
+      .record(z.string().regex(/^\d$/), zoneGridSchema)
+      .refine((g) => Object.keys(g).length <= MAX_SAVED_GRIDS, { message: "Too many sheets." })
+      .optional(),
   })
   .strict();
 export type FaiSaveInput = z.infer<typeof faiSaveSchema>;
@@ -353,6 +381,14 @@ export interface FaiSheetDto {
   byZone?: string[];
   /** Rows (drafted or added) whose balloon is drawn where the inspector clicked on the drawing. */
   byClick?: string[];
+  /**
+   * 0-based sheets of a PDF with a text layer whose border gave no zone grid from its text and has
+   * none saved (labels drawn as lines, or no zoned border at all): the screen offers to read their
+   * borders by OCR in the browser. Only the first MAX_SAVED_GRIDS sheets are listed.
+   */
+  bordersUnread?: number[];
+  /** 0-based sheets whose zones come from a border grid read in the browser and saved. */
+  bordersRead?: number[];
   partNumber: string | null;
   revision: string | null;
   general: string[];

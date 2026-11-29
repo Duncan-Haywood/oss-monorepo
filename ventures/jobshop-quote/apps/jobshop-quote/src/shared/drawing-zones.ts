@@ -10,11 +10,13 @@
 // midpoints between neighbouring labels, so a point is in the zone of the label nearest it along
 // each axis.
 //
-// What it does not do: a border drawn as lines with no text labels (or labels drawn as geometry),
-// fewer than three labels on an axis, or labels that are not evenly spaced give no grid, and every
-// characteristic on that sheet keeps a blank zone for the inspector. Nothing is guessed. A scan has
-// no text runs: its border labels are found as glyph-sized marks and read by OCR one at a time
-// (shared/zone-labels.ts) and handed to `zoneGridFromLabels`.
+// What it does not do: a border drawn as lines with no text labels, fewer than three labels on an
+// axis, or labels that are not evenly spaced give no grid, and every characteristic on that sheet
+// keeps a blank zone for the inspector. Nothing is guessed. A scan has no text runs: its border
+// labels are found as glyph-sized marks and read by OCR one at a time (shared/zone-labels.ts) and
+// handed to `zoneGridFromLabels`. Labels drawn as lines on a PDF that does have a text layer (a CAD
+// export that outlines its border's font) are read the same way in the browser when the inspector
+// asks, and the grid is saved with the sheet (`SavedGrids`), used wherever the text gives none.
 import type { PdfLayout, TextRun } from "./pdf-text";
 
 export interface ZoneAxis {
@@ -275,14 +277,36 @@ export function zoneWithin(grid: ZoneGrid, x: number, y: number): string | null 
   return inside(grid.rows, y) && inside(grid.cols, x) ? zoneAt(grid, x, y) : null;
 }
 
-/** Grids per page, read once per page on first use. */
+/**
+ * Grids read some other way, by 0-based page: a border whose labels are drawn as lines on a PDF
+ * that has a text layer, read by OCR in the inspector's browser and saved with the first article
+ * sheet (src/client/lib/ocr.ts `readBorders`).
+ */
+export type SavedGrids = Readonly<Record<string, ZoneGrid>>;
+
+/**
+ * A page's zone grid: the text layer's labels when they make one, else a grid saved for the page.
+ * The text wins, so a saved read never overrides labels the PDF itself carries.
+ */
+export function sheetGrid(
+  layout: PdfLayout,
+  pageIndex: number,
+  saved: SavedGrids = {},
+): ZoneGrid | null {
+  return (
+    zoneGrid(layout, pageIndex) ?? (layout.pages[pageIndex] ? (saved[pageIndex] ?? null) : null)
+  );
+}
+
+/** Grids per page, read once per page on first use; `saved` fills pages the text gives none. */
 export function zoneReader(
   layout: PdfLayout,
+  saved: SavedGrids = {},
 ): (page: number, x: number, y: number) => string | null {
   const grids = new Map<number, ZoneGrid | null>();
   const multi = layout.pages.length > 1;
   return (page, x, y) => {
-    if (!grids.has(page)) grids.set(page, zoneGrid(layout, page));
+    if (!grids.has(page)) grids.set(page, sheetGrid(layout, page, saved));
     const grid = grids.get(page);
     if (!grid) return null;
     const zone = zoneAt(grid, x, y);
