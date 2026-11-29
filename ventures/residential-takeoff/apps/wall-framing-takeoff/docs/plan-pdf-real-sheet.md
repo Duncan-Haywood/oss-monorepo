@@ -92,9 +92,9 @@ marker, and garage shelving on page 43. The sketch is still a draft to check aga
 
 ## Next
 
-- Run `faceCover` on the candidate pairs inside the pairing, before the greedy pick, so that a bad
-  pair (the switch symbol on page 47) cannot use up a real wall's face. That touches `dxf.mjs`'s
-  `pairDoubleLines`, which the DXF import shares, so it needs the DXF tests too.
+- ~~Run `faceCover` on the candidate pairs inside the pairing, before the greedy pick, so that a bad
+  pair (the switch symbol on page 47) cannot use up a real wall's face.~~ Done 2026-11-29
+  (pairing-face-check, below).
 - Slab edges carried on from an exterior wall: stop a merged face run where the other face ends.
 - A residential permit set, ideally a CC-licensed or public-domain house, when one is reachable, to
   count recall wall by wall against a hand-traced ground truth.
@@ -102,3 +102,23 @@ marker, and garage shelving on page 43. The sketch is still a draft to check aga
 Tests: `planpdf-facecover.test.mjs` (made-up faces: full, a tee break, a quarter-drawn dashed side,
 a 1.8 in door leaf, one-sided lines, lines past the ends, a 45° wall). The existing
 `planpdf.test.mjs`, `planpdf-filled.test.mjs` and `pdf-takeoff-walls.test.mjs` pass unchanged.
+
+## Follow-up, 2026-11-29: the face check inside the pairing
+
+`pairDoubleLines` (`dxf.mjs`) takes pairs greedily, most overlap first, each face line used once.
+It now takes an optional `accept` test on each centre line before the pair is taken; a pair turned
+down leaves both lines free for the next candidate. `findWalls` passes `faceCover >= 30%` as that
+test, so the switch-symbol pair on page 47 can no longer use up the Den wall's face. The DXF import
+passes no test and pairs exactly as before (asserted in `planpdf-pairing.test.mjs`).
+
+`planpdf-pairing.test.mjs` reproduces the page 47 case on a made-up page: a 20 ft wall whose inner
+face stops 40 in short and a dashed run (6.1 in dashes every 21 in, merged into one 216 in run) 6 in
+outside the outer face. The dashed run overlaps the outer face further, so it was paired first; on
+the old code the wall was missed, now it is found on its true centre line and `thin` is 1.
+
+**Not measured on the real sheet.** wbdg.org answered 403 through the session's proxy on
+2026-11-29, so `planpdf-real-bench.mjs` was not re-run and the page 43 and 47 counts above are the
+pre-change figures. Expect page 47 to gain the Den's top wall; any other change in the counts is
+unknown until the bench is run. `thin` now counts pairs turned down (2 ft or longer), and one face
+line can be turned down with more than one partner, so it may read higher than before for the same
+sheet.
