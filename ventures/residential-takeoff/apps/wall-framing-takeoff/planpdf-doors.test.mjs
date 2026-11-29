@@ -167,8 +167,8 @@ test("the takeoff reads the found door: a header and its jacks, not two walls' e
   assert.ok(t.ok, (t.errors || []).join(" "));
   const header = t.cuts.filter((c) => c.kind === "header");
   assert.deepEqual(header.map((c) => [c.size, c.length, c.qty]), [["2x10", 39, 2]], "a two-ply header, the door plus 1-1/2 in bearing each side");
-  // without the swing the same sheet is two walls: no header, and no plate across the door
-  const bare = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500), ...d.leaf]), TRACE, BOX, { cased: false }));
+  // without the swing (leaf and arc) the same sheet is two walls: no header, and no plate across the door
+  const bare = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500)]), TRACE, BOX, { cased: false }));
   const sk2 = emptySketch();
   for (const w of bare.walls) addWall(sk2, w.a, w.b);
   const t2 = /** @type {any} */ (takeoff({ ...samplePlan(), walls: planFromSketch(sk2).plan.walls }));
@@ -193,4 +193,39 @@ test("the takeoff frames a cased opening like the door it replaces: the same hea
   const cased = frame(findWalls(page([...piece(100, 220), ...piece(256, 500)]), TRACE, BOX));
   assert.ok(door.some((c) => c[0] === "header"));
   assert.deepEqual(cased, door);
+});
+
+// The VA Small Home prototype's CAD export (docs/plan-pdf-real-sheet.md) draws
+// each swing arc as straight 7.5 in chords, not as a curve, and the two rooms'
+// fills meet on the wall's centre line, so a fill edge runs across every
+// doorway. Before the leaf check, that edge passed the window test: on its
+// pages 43 and 47 all 21 joined openings with no curve were read as windows,
+// and every one is a door.
+test("a doorway drawn as a CAD export draws it (chord arc, fill edge on the centre line) is a door, not a window", () => {
+  const d = swing(220, 36);
+  const fillEdge = [[220, 100, 256, 100]];
+  const r = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500), ...fillEdge, ...d.leaf, ...d.arc]), TRACE, BOX));
+  assert.ok(r.ok, r.error);
+  assert.equal(r.walls.length, 1);
+  assert.deepEqual(r.openings.map((o) => [o.kind, o.width, !!o.cased]), [["door", 36, false]]);
+});
+
+test("the leaf alone makes a door, whichever way it swings and from either jamb", () => {
+  for (const leaf of [[220, 103, 220, 139], [256, 97, 256, 61], [256, 103, 230, 128], [220.5, 102, 220.5, 140]]) {
+    const r = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500), [220, 100, 256, 100], leaf]), TRACE, BOX));
+    assert.deepEqual(r.openings.map((o) => o.kind), ["door"], JSON.stringify(leaf));
+  }
+});
+
+test("a leaf in a gap that runs past the door to a jamb stub (48 in leaf, 56 in gap) is a door", () => {
+  const r = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(276, 500), [220, 100, 276, 100], [228, 97, 228, 49]]), TRACE, BOX));
+  assert.deepEqual(r.openings.map((o) => [o.kind, o.width]), [["door", 56]]);
+});
+
+test("glass with no leaf is still a window; a short or level line standing in the gap is not a leaf", () => {
+  const glass = [[300, 100, 348, 100], [300, 99, 348, 99]];
+  for (const extra of [[], [[300, 103, 300, 110]], [[310, 140, 340, 140]], [[300, 103, 300, 170]]]) {
+    const r = /** @type {any} */ (findWalls(page([...piece(100, 300), ...piece(348, 500), ...glass, ...extra]), TRACE, BOX));
+    assert.deepEqual(r.openings.map((o) => o.kind), ["window"], JSON.stringify(extra));
+  }
 });

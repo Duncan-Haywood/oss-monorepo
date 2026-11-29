@@ -122,3 +122,58 @@ pre-change figures. Expect page 47 to gain the Den's top wall; any other change 
 unknown until the bench is run. `thin` now counts pairs turned down (2 ft or longer), and one face
 line can be turned down with more than one partner, so it may read higher than before for the same
 sheet.
+
+## Re-bench, 2026-11-29 (real-sheet-rebench): the pairing check measured, and doors read as windows
+
+wbdg.org answered again (through a redirect to its S3 bucket; the file's sha256 matches the copy
+above), so the bench was run at each change since the first measurement: the face check
+(`d9316287a^`), the face check inside the pairing (`d9316287a`), the door-gap bridge (`37a5d2587`) and
+cased openings (`eae8e1549`). Each run's walls and openings were drawn over a 200 dpi render of the
+page and checked by eye, as before.
+
+| Change | Page 43 walls | Page 47 walls |
+|---|---|---|
+| Face check (the first measurement's end state) | 161 | 158 |
+| Face check inside the pairing | 161 (the same walls) | 159 |
+| Door-gap bridge | 148 | 149 |
+| Cased openings | 148 | 149 |
+
+**The pairing check** added one wall on page 47, (1161, 1278) to (1289, 1278) in grid inches, 10.7 ft:
+the Den's top wall, as predicted. Page 43's walls are identical before and after.
+
+**The door-gap bridge** joined 13 openings on page 43 and 10 on page 47, but read them as **2 doors
+and 11 windows, and 0 doors and 10 windows**. Cased openings joined none (no gap on either page was
+empty). The sheet draws no windows at all, and every "window" is a door: a resident room's door, a
+linen closet's pair, the vestibule's two doors, the laundry, the soiled utility room, the den. The cause, read off
+the drawn pieces in each gap:
+
+- the swing arc is drawn as ten straight 7.5 in chords, not a curve, so the arc test does not see it;
+- the two rooms' fills meet on the wall's centre line, so a fill edge runs right across the doorway,
+  inside the band and over 80% of the gap, which is exactly what the window test takes for glass;
+- the door leaf is drawn: one or two straight lines, a door's width long (48.2 in in a 48 in gap; 48.2
+  in in a 56 in gap that runs on 8 in past the door to a jamb stub), standing off the wall at 90° from
+  a point in the opening.
+
+On the takeoff, a 36 in door read as a window gains a 36 in sill, four 31.5 in cripples and 36 in of
+bottom plate run across the doorway (measured with `takeoff` on a 33 ft wall), and the opening
+schedule lists a window that is not there.
+
+**The change:** `bridgeDoorGaps` now looks for a leaf before the window test: a straight line with
+one end in the opening's band (2 in of slack past each end of the gap) and the other out of it, at
+30° or more to the wall, 0.4 to 1.2 times the gap long (`LEAF_MIN`, `LEAF_MAX`; 0.4 so each leaf of a
+pair of doors counts). A jamb line stays inside the band and so is never a leaf.
+
+**After the change:** page 43, 13 doors, 0 windows: 12 are real doors, and the 13th is between the
+laundry's wall and the roof-line marker's bar, which is itself a false wall (listed above as still
+found; it was joined as a door before this change too). Page 47, 10 doors, all real. `planpdf-real-bench.mjs`
+now prints the openings by kind.
+
+**Not counted:** how many of the sheet's doors were joined. Most of its doors are not, because they
+sit at the end of a wall beside a corner, with no wall in line beyond them to join to; those come in
+as walls with a gap, as before. No real window has been through the bridge, so the window test's
+precision on a real sheet is still unknown; the made-up glazing tests still pass.
+
+Tests: `planpdf-doors.test.mjs` (a doorway drawn as this sheet draws it, chord arc and fill edge on
+the centre line, is a door; the leaf alone from either jamb, either way, and at an angle; a leaf in a
+gap that runs past the door to a stub; glass with a short, level or too-long line beside it is still
+a window).

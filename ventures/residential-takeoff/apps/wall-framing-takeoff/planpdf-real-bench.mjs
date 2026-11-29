@@ -10,7 +10,8 @@
 //   node planpdf-real-bench.mjs [path/to/prototype_res_small_house_model.pdf]
 //
 // It prints the scale the sheet was sized by, the walls found, the face lines
-// read and how many pairs the face-coverage check dropped. What each find
+// read, how many pairs the face-coverage check dropped and the openings the
+// door-gap bridge joined, by kind. What each find
 // is (wall, door leaf, casework, slab edge) was judged by eye on overlays of
 // the found centre lines on a 300 dpi render; that audit, and how to repeat
 // it, is in docs/plan-pdf-real-sheet.md.
@@ -41,7 +42,9 @@ export async function measure(bytes) {
     const f = findWalls(page, u.trace, s.box);
     if ("error" in f) { out.push({ ...s, error: f.error }); continue; }
     const feet = f.walls.reduce((t, w) => t + Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), 0) / 12;
-    out.push({ ...s, scale: u.scale, walls: f.walls.length, thin: f.thin, lines: f.lines, filled: f.filled, feet: Math.round(feet) });
+    const kinds = { door: 0, window: 0, cased: 0 };
+    for (const o of f.openings) kinds[o.cased ? "cased" : o.kind]++;
+    out.push({ ...s, scale: u.scale, walls: f.walls.length, thin: f.thin, lines: f.lines, filled: f.filled, feet: Math.round(feet), ...kinds });
   }
   return out;
 }
@@ -60,7 +63,7 @@ async function main() {
   if (sha !== SHA256) console.log(`note: sha256 ${sha} is not the copy measured on 2026-11-29 (${SHA256}); the counts may differ`);
   for (const m of await measure(bytes)) {
     if ("error" in m) { console.log(`page ${m.page} ${m.name}: ${m.error}`); continue; }
-    console.log(`page ${m.page} ${m.name}: scale ${m.scale?.label} (${m.scale?.how}); ${m.walls} walls, ${m.feet} ft of centre line; ${m.thin} pairs dropped by the face check; ${m.lines} face lines read, ${m.filled} from fills`);
+    console.log(`page ${m.page} ${m.name}: scale ${m.scale?.label} (${m.scale?.how}); ${m.walls} walls, ${m.feet} ft of centre line; ${m.thin} pairs dropped by the face check; ${m.lines} face lines read, ${m.filled} from fills; openings joined: ${m.door} doors, ${m.window} windows, ${m.cased} cased`);
   }
 }
 
