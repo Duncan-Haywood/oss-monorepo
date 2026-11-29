@@ -43,7 +43,9 @@ test("bad input refused", () => {
 
 test("dollars", () => {
   assert.equal(dollars(188_400), "$1,884");
-  assert.equal(dollars(9_950), "$99.5");
+  assert.equal(dollars(9_950), "$99.50");
+  assert.equal(dollars(-924), "-$9.24");
+  assert.equal(dollars(-0.1), "$0");
 });
 
 test("the page states the same prices and break-even", () => {

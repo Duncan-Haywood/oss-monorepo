@@ -30,7 +30,9 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First pay-app-guides run failed on the AIA-disclaimer test (footer lacked 'Not affiliated with the American Institute of Architects'); fixed and re-run green."
+    "First pay-app-guides run failed on the AIA-disclaimer test (footer lacked 'Not affiliated with the American Institute of Architects'); fixed and re-run green.",
+    "CI 'validate' and 'changed-ventures' failed on knowify.mjs's dollars(): sign inside the $ (check_money_sign) and a one-digit pence ($99.5, check_money_pence). Fixed; both checks pass locally. Neither lint is in run_venture_tests.py, so the local venture run did not catch them.",
+    "change-order-template.test.mjs failed once with an soffice conversion error (an intermittent LibreOffice failure, not this change); passed on re-run."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +43,10 @@
     {
       "file": "ventures/pay-app-guides/page.test.mjs",
       "issue": "The levelset page's footer wording ('nor with the American Institute of Architects') passes only because that page never says G702; copying it to a page that does fails the AIA test. A shared footer generator would avoid this."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "Described as 'the command ventures-tests.yml runs, so a local pass is the CI pass', but the money lints (check_money_sign.py, check_money_pence.py) run in other jobs and failed this PR after a local pass."
     }
   ],
   "deviations": [

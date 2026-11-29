@@ -57,5 +57,12 @@ export function breakEvenUsers(term = "yearly") {
   return null;
 }
 
-export const dollars = (cents) =>
-  `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+export const dollars = (cents) => {
+  // Whole dollars print without cents ($1,884); anything else with two digits ($99.50).
+  const format = (value) => {
+    const digits = Number.isInteger(Math.round(value * 100) / 100) ? 0 : 2;
+    return `$${value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  };
+  const text = format(Math.abs(cents / 100));
+  return cents < 0 && /[1-9]/.test(text) ? `-${text}` : text;
+};
