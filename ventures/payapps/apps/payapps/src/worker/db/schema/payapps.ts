@@ -197,7 +197,7 @@ export const projects = sqliteTable(
     noticeOfCompletionOn: text("notice_of_completion_on"),
     /**
      * A Kentucky state or local job: the day the lien statement on public funds was filed with the
-     * county clerk (KRS 376.230), which dates the six-month suit of KRS 376.260(1) (migration 0103).
+     * county clerk (KRS 376.230), which dates the six-month suit of KRS 376.260(1) (migration 0104).
      */
     kyLienFiledOn: text("ky_lien_filed_on"),
     /**

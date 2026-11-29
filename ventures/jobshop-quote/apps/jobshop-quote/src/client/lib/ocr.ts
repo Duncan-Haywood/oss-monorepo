@@ -6,7 +6,8 @@
 // third-party CDN is fetched. Loaded only when the inspector asks for a read: about 3.9 MB of
 // engine and 2.9 MB of model (gzipped), the model kept in the browser's IndexedDB afterwards.
 // What the words become is pure and tested: shared/fai-ocr.ts. The upright read also reads the
-// border's zone letters and numbers, one mark at a time (shared/zone-labels.ts), for the Zone column.
+// border's zone letters and numbers, one mark at a time (shared/zone-labels.ts), for the Zone column;
+// `readBorders` reads only the border, for a PDF with a text layer whose zone labels are drawn as lines.
 
 import type { ZoneGrid } from "@shared/drawing-zones";
 import { MAX_OCR_SHEETS, type OcrLine, type OcrPage, ocrScale, turnedLines } from "@shared/fai-ocr";
@@ -92,6 +93,47 @@ export async function readScan(
   return { pages, sheets: doc.numPages };
 }
 
+/** One sheet's border as read for `readBorders`: its grid, or null when no zone labels read. */
+export interface BorderRead {
+  /** 0-based page. */
+  page: number;
+  grid: ZoneGrid | null;
+}
+
+/**
+ * Reads only the zoned border of the given sheets (0-based) of the drawing at `url`: for a PDF
+ * whose text layer carries the callouts but whose border letters and numbers are drawn as lines
+ * (a CAD export that outlines its border font), so the text gives no zones. Each sheet is
+ * rendered upright and its border marks read one at a time, as a scan's are; the sheet's own text
+ * is not read again.
+ */
+export async function readBorders(
+  url: string,
+  pages: readonly number[],
+  progress?: OcrProgress,
+): Promise<BorderRead[]> {
+  const doc = await openDoc(url);
+  const w = await engine();
+  const want = pages.filter((p) => p >= 0 && p < Math.min(doc.numPages, MAX_OCR_SHEETS));
+  const out: BorderRead[] = [];
+  for (const [i, p] of want.entries()) {
+    progress?.(i + 1, want.length);
+    const page = await doc.getPage(p + 1);
+    const { canvas, viewport } = await render(page, page.rotate);
+    const toPdf = (x: number, y: number) => viewport.convertToPdfPoint(x, y) as [number, number];
+    await w.setParameters({ user_defined_dpi: String(Math.round(viewport.scale * 72)) });
+    let grid: ZoneGrid | null = null;
+    try {
+      grid = await readBorder(w, canvas, viewport.scale, toPdf, page.view);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+    out.push({ page: p, grid });
+  }
+  return out;
+}
+
 type PdfPage = Awaited<ReturnType<Awaited<ReturnType<typeof openDoc>>["getPage"]>>;
 
 /** One sheet rendered at `rotation` degrees (clockwise, absolute) and read. */
@@ -102,12 +144,7 @@ async function readSheet(
   rotation: number,
   zones = false,
 ): Promise<OcrPage> {
-  const base = page.getViewport({ scale: 1, rotation });
-  const viewport = page.getViewport({ scale: ocrScale(base.width, base.height), rotation });
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.floor(viewport.width);
-  canvas.height = Math.floor(viewport.height);
-  await page.render({ canvas, viewport }).promise;
+  const { canvas, viewport } = await render(page, rotation);
   await w.setParameters({ user_defined_dpi: String(Math.round(viewport.scale * 72)) });
   const r = await w.recognize(canvas, {}, { blocks: true, text: false });
   const lines: OcrLine[] = [];
@@ -135,6 +172,17 @@ async function readSheet(
   canvas.width = 0;
   canvas.height = 0;
   return { page: index, lines, toPdf, grid };
+}
+
+/** A sheet drawn onto a canvas at the OCR scale and `rotation` degrees (clockwise, absolute). */
+async function render(page: PdfPage, rotation: number) {
+  const base = page.getViewport({ scale: 1, rotation });
+  const viewport = page.getViewport({ scale: ocrScale(base.width, base.height), rotation });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(viewport.width);
+  canvas.height = Math.floor(viewport.height);
+  await page.render({ canvas, viewport }).promise;
+  return { canvas, viewport };
 }
 
 /**

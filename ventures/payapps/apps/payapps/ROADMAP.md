@@ -2960,7 +2960,7 @@ nothing to copy. No customers yet. Paid plans are dark
 - Kentucky lien statement filing day (2026-11-29, every plan, kentucky-lien-filed-on): a Kentucky
   state or local job takes the day the lien statement on public funds was filed with the county
   clerk ("Lien statement filed with the county clerk on", in the public job's panel; new column
-  `projects.ky_lien_filed_on`, migration 0103). With it entered, the filing step reads "filed on"
+  `projects.ky_lien_filed_on`, migration 0104). With it entered, the filing step reads "filed on"
   and leaves the reminders, the delivery to the public body (KRS 376.240) reads "now", and the
   suit of KRS 376.260(1) is dated six months from the filing (`addMonths`, a day the month lacks
   becomes its last day, a weekend or federal holiday moves to the business day before), so the cash
@@ -3398,8 +3398,9 @@ nothing to copy. No customers yet. Paid plans are dark
 - T&M tickets, part 3 (part 2 is done 2026-11-26: the rate sheet, the weekly-email line, photos and
   files per ticket with the "PDF + photos" and "CO backup + photos" packets, and ticket rows in the
   job history; part 3a, the signature by emailed link, done 2026-11-29, tm-remote-signature): a rate
-  sheet copied from another job or a company default, a daily report's crew started as a ticket, a
-  reminder before a signing link expires and a signed copy emailed to the signer, if contractors ask
+  sheet copied from another job or a company default and a daily report's crew started as a ticket,
+  if contractors ask (a reminder to the sender before a signing link expires and the signer's own
+  copy of what they signed, done 2026-11-29, tm-sign-copy-and-reminder)
 - Public jobs, part 2 (part 1 done 2026-11-27: the owner on the job, Miller Act dates, the 16-state
   retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27; the log
   of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log; the scanned

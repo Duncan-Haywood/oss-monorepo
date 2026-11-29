@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "7f55ea90-bb96-4f84-8911-0a339dc10b29",
+  "id": "189f0cc8-7cd0-43e8-8952-99aaffc280b1",
   "prevId": "844ec241-0015-49a1-a9bd-e0b182d9f5fd",
   "tables": {
     "account": {
@@ -7226,13 +7226,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "ky_lien_filed_on": {
-          "name": "ky_lien_filed_on",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "public_owner": {
           "name": "public_owner",
           "type": "text",
@@ -10627,6 +10620,13 @@
         "sent_by": {
           "name": "sent_by",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reminder_sent_at": {
+          "name": "reminder_sent_at",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
