@@ -2006,3 +2006,8 @@ subscription, should a scheduled venture run default to launch work
 - Metric: `slug_dupe.py` friction reports that say a keyword was refused
   (2 of the 6 live ones); compare at the next review.
 - Result: (next review)
+
+## E130: Review 2026-11-29 (reduced pass)
+
+- Routed by `review_when_due` (129 merged runs since E129).
+- (in progress)
