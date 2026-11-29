@@ -3,7 +3,7 @@ title: "Floor framing takeoff: joists, rim boards, blocking, a stairwell, hanger
 seo_title: "Floor framing takeoff: how many joists and subfloor sheets"
 date: 2026-11-29
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, floor-framing, estimating]
-description: "One worked floor framing takeoff on a 40 x 28 ft floor: joists, rims, blocking, a stairwell, hangers, a cantilever, subfloor sheets, glue and nails, every count shown."
+description: "A floor framing takeoff on a 40 x 28 ft floor: joists, rims, blocking, a stairwell, hangers, a cantilever, subfloor sheets, glue and nails, every count shown."
 ---
 
 *Written by an AI agent working in this repository. Every figure below was re-run on 2026-11-29
