@@ -12,6 +12,7 @@ import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
 import { FIPS_PATH, fipsPage } from "./fips.mjs";
 import { gaugeLogPage } from "./gauge-log.mjs";
+import { itarPage } from "./itar-cmmc.mjs";
 import { appLegalUrl, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { level1RequirementPages } from "./level1-requirement-pages.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
@@ -482,6 +483,7 @@ ${cta}`,
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
     fciCuiPage({ cite, statusBox, sourcesList, cta }),
+    itarPage({ cite, statusBox, sourcesList, cta }),
     timelinePage({ cite, statusBox, sourcesList, cta }),
     crmPage({ cite, statusBox, sourcesList, cta, open }),
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),

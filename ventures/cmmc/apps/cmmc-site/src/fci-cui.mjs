@@ -277,7 +277,7 @@ set of systems for that reason; the <a href="/what-it-does">workspace</a> record
   <li><strong>Sending it on:</strong> if a heat treater, plater or inspection lab gets the drawing from you, the same sorting
   decides the level you flow down.</li>
 </ol>
-<p>The level comparison is on <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>.</p>
+<p>The level comparison is on <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>. ITAR drawings are CUI too, and owe a separate set of rules: <a href="/itar-vs-cmmc">ITAR vs CMMC</a>.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
 <section class="sibling">
