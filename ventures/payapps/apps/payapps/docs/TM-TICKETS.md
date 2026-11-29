@@ -164,7 +164,14 @@ representative a link to sign on their own phone (`services/payapps/tm-sign-requ
 - **What the ticket keeps.** The usual signature fields plus `signed_remote_email` and
   `signed_remote_at`; the PDF prints "Signed through a link emailed to <address>, <time> UTC" under
   the name, and the ticket page says the same. Unsigning clears them.
-- **Who hears.** The member who sent the link gets an email when it is signed. The job history gets
+- **Who hears.** The member who sent the link gets an email when it is signed. The signer gets
+  their own copy at the address the link went to (`signedCopyEmail`): the work, location and
+  quantities (no rates, costs or totals), the name, title and date they entered, the time, and the
+  same link, which keeps showing the signed ticket; reply-to the sender. Two days before an unsigned
+  link expires, the hourly cron (`sendSignRequestExpiryReminders`, `reminder_sent_at`, migration
+  0103) emails the sender once, with a link to the job's T&M tickets: the token is never stored, so
+  the reminder cannot carry the signer's link, and the fix is a new link or a signature on site. A
+  link whose ticket was signed another way, billed or changed is claimed and skipped. The job history gets
   "signature requested from <name> by a link emailed to <address>", "the signature link ...
   withdrawn" and the signature row "through the link emailed to <address>", with no member as the
   actor.
@@ -173,11 +180,14 @@ representative a link to sign on their own phone (`services/payapps/tm-sign-requ
   subcontract or a dispute is for the contractor and their lawyer, not this page.
 
 Tests: `test/worker/tm-sign-requests.test.ts` (email, view without prices, sign once, PDF line,
-history, closed by quantity change, replacement, withdrawal, device signature and expiry, 404s,
-editors only, another company's ticket, a header-injection address, the per-ticket throttle).
+history, the signer's copy without prices, closed by quantity change, replacement, withdrawal,
+device signature and expiry, the one expiry reminder (none for signed or changed tickets, none before
+the last two days), 404s, editors only, another company's ticket, a header-injection address, the
+per-ticket throttle).
 
 ## Not yet
 
 Copying a rate sheet from another job or a company-wide default, and a daily report's crew turned
-into a ticket (ROADMAP "Next"). For signing by link: a reminder email before the link expires, and a
-copy of the signed ticket emailed to the signer, if contractors ask.
+into a ticket (ROADMAP "Next"). For signing by link (the signer's copy and the sender's expiry
+reminder done 2026-11-29, tm-sign-copy-and-reminder): the signed ticket's PDF attached to the
+signer's copy, if signers ask for a file (the mail port sends no attachments today).
