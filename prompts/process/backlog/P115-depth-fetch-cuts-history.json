@@ -26,7 +26,7 @@
   "baseline": "2026-11-29: 976 -> 1 (security_next), 976 -> 200 (roadmap_claim)",
   "opened": "2026-11-29",
   "source": "process run (critique: roadmap_claim front-door tally friction)",
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20464",
   "result": "2026-11-29, same run: a 2,081-commit clone stays at 2,081 through security_next.py and roadmap_claim.py --bets, and the front-door tally reads 'since 2026-11-22' (7 days) instead of today.",
   "history": [
     {
