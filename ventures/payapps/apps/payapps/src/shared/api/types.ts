@@ -150,6 +150,8 @@ export interface ProjectDto {
   lastFurnishedOn: string | null;
   workCompletedOn: string | null;
   noticeOfCompletionOn: string | null;
+  /** A California public job: the contractor checked that no notice of completion was recorded. */
+  noNoticeOfCompletion: boolean;
   /** A public job (src/shared/public-jobs.ts): "federal", "state_local", or null (private). */
   publicOwner: PublicOwner | null;
   /** Federal job: who the company contracted with, or null when not said. */

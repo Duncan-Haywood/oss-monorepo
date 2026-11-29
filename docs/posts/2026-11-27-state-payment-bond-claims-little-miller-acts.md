@@ -239,6 +239,20 @@ recorded later, or never, you have longer, and the panel says so. The statute si
 our connection, so this one was read from california.public.law's copy of the official text, which
 the guide says.
 
+**Added 2026-11-29: when no notice of completion is ever recorded.** Many public bodies never
+record one. The statute gives them a short window: on the day of completion or within 15 days after
+it (§ 9204(a)). Once that window has closed with nothing recorded, the stop payment notice has 90
+days from completion, not 30 (§ 9356(b)), and a sub who missed the preliminary notice has 75 days
+to write to the surety, not 15 (§ 9560(b)). The job panel in PayApps now has a "None was recorded"
+box beside the recording date. Tick it once you have checked with the public body or the county
+recorder. PayApps keeps the earlier dates through the fifteenth day, because a notice can still be
+recorded until then. After that it counts the longer periods. For the same work accepted on Monday
+14 December 2026, and nothing recorded by 29 December, the stop payment notice is due Friday 12
+March 2027 (day 90 is a Sunday), the late notice to the surety Friday 26 February, the suit on the
+stop payment notice Friday 11 June and the bond suit Tuesday 14 September. Completion can also come
+before acceptance, after 60 days in a row with no labor on the project (§ 9200). If that happened,
+the panel's note asks you to enter that day instead, so the dates do not run long.
+
 **Added 2026-11-28: Oklahoma and the District of Columbia.** Oklahoma's statute (61 O.S. § 2) is
 the one in this list that says outright how far down the chain it reaches: anyone in contract
 with a subcontractor, "regardless of tier", gets a right of action on the payment bond by giving

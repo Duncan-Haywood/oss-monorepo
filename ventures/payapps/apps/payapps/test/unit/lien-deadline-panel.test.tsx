@@ -22,6 +22,7 @@ function project(fields: Partial<ProjectDetailDto>): ProjectDetailDto {
     lastFurnishedOn: null,
     workCompletedOn: null,
     noticeOfCompletionOn: null,
+    noNoticeOfCompletion: false,
     publicOwner: null,
     millerTier: null,
     retainagePctBps: 1000,
@@ -96,6 +97,7 @@ it("saves the state and last day through the job's PATCH", async () => {
     lastFurnishedOn: "2026-10-31",
     workCompletedOn: null,
     noticeOfCompletionOn: null,
+    noNoticeOfCompletion: false,
     publicOwner: null,
     millerTier: null,
   });
@@ -179,4 +181,39 @@ it("leaves an acceptance-based step undated until the acceptance day is entered,
 it("names the states it covers for a state it does not", () => {
   show(project({ publicOwner: "state_local", lienState: "GA" }));
   expect(screen.getByText(/does not list GA's bond claim steps yet/)).toBeTruthy();
+});
+
+it("saves California's 'none recorded' mark, and counts 90 days once the recording window has closed", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(
+      new Response("{}", { status: 200, headers: { "content-type": "application/json" } }),
+    );
+  const accepted = addDays(today, -20);
+  const { unmount } = show(
+    project({
+      publicOwner: "state_local",
+      lienState: "CA",
+      millerTier: "second",
+      workCompletedOn: accepted,
+      noNoticeOfCompletion: true,
+    }),
+  );
+  // Twenty days after acceptance, the § 9204(a) window (15 days) has closed.
+  expect(screen.getAllByText(/You marked that no notice of completion was recorded/).length).toBe(
+    1,
+  );
+  expect(
+    screen.getAllByText(new RegExp(`${addDays(accepted, 90)}|90 days after completion`)).length,
+  ).toBeGreaterThan(0);
+  unmount();
+  show(project({ publicOwner: "state_local", lienState: "CA", workCompletedOn: accepted }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /None was recorded/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    noticeOfCompletionOn: null,
+    noNoticeOfCompletion: true,
+  });
 });
