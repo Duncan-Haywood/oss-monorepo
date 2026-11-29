@@ -7662,7 +7662,7 @@ function sellerLedgerAlternative() {
   ];
   const fitsUs = [
     `You crosslist secondhand stock on marketplaces such as ${platformNames.slice(1, 6).join(", ")}, and want each one's fees, shipping and refunds read from its own report.`,
-    "You buy in lots (a bin, a storage unit, an estate sale) and want the lot's cost spread over what each item should fetch.",
+    "You buy in lots (a bin, a storage unit, an estate sale) and want the lot's cost spread over what each item should sell for.",
     "You drive to source and want the miles on Schedule C with the Part IV answers ready.",
     "You want to try it free on one platform without a trial clock.",
   ];
