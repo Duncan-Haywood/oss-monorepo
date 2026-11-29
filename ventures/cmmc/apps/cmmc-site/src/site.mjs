@@ -116,7 +116,7 @@ export const SOURCES = [
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.19",
     publisher: "eCFR",
     checked: "2026-11-26",
-    note: "Table 4 to (c)(2)(i), external service provider scoping, and (c)(2)(ii), the SSP, service description and CRM; read in full from the eCFR versioner API, 26 Nov 2026 (apps/cmmc/docs/SOURCES.md).",
+    note: "Table 3 to (c)(1), the five Level 2 asset categories (read 25 Nov 2026), table 4 to (c)(2)(i), external service provider scoping, and (c)(2)(ii), the SSP, service description and CRM; read in full from the eCFR versioner API, 26 Nov 2026 (apps/cmmc/docs/SOURCES.md).",
   },
   {
     id: "far-52-204-21",

@@ -10,6 +10,7 @@
 // Flat paths, not /requirements/ac-l2-3-1-1: the catalogue copy (platform/pages/cmmc-site.mjs)
 // rewrites "/cmmc/x" links to "./x", which only works for pages at the top level.
 
+import { ASSET_PATH } from "./asset-inventory.mjs";
 import { NIST_IDS as IR_IDS, IR_PLAN_PATH } from "./incident-plan.mjs";
 import { level1Requirements } from "./level1-requirements.mjs";
 import { FAMILY_SHOWS, LEVEL2_PATH, level2Requirements } from "./level2-requirements.mjs";
@@ -152,7 +153,7 @@ lettered as there.</p>
 <h2>What a small shop usually shows for ${r.familyName}</h2>
 <p>${esc(Object.hasOwn(FAMILY_SHOWS, r.family) ? FAMILY_SHOWS[r.family] : "")}</p>
 ${TRAINING_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${TRAINING_PATH}">training records template</a> (.xlsx): training dates with the next due worked out, screening before CUI access and access removed on departure, with a check on each person.</p>\n` : ""}<p class="muted">Our own example for the whole family, not part of the rule: the objectives above are what an assessment checks.</p>
-${IR_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a> (.xlsx): the lead, the DIBNet reporter, who is told, a procedure for each of the six activities 3.6.1 names, and a dated record of each test.</p>\n` : ""}<h2>How it counts in the score</h2>
+${r.nistId === "3.4.1" ? `<p>Start from the free <a href="${ASSET_PATH}">asset inventory template</a> (.xlsx): every asset by its 32 CFR 170.19 scoping category, with make, model, software or firmware version and the date each row was last reviewed.</p>\n` : ""}${IR_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a> (.xlsx): the lead, the DIBNet reporter, who is told, a procedure for each of the six activities 3.6.1 names, and a dated record of each test.</p>\n` : ""}<h2>How it counts in the score</h2>
 <p>A Level 2 self-assessment starts at ${MAX_SCORE} and subtracts each requirement not met. A Conditional Level 2 (Self)
 status needs at least ${CONDITIONAL_MIN_SCORE} with only POA&amp;M-eligible requirements open, closed out within 180 days.
 Work out your own with the free <a href="/sprs-score-calculator">SPRS score calculator</a> or the

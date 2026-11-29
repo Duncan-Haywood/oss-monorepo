@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HASH_PATH, HASH_SCRIPT } from "./artifact-hashes.mjs";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
+import { ASSET_FILE, buildAssetInventoryWorkbook } from "./asset-inventory.mjs";
 import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
 import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
@@ -399,6 +400,7 @@ export function build({
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
   files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
   files[TRAINING_FILE] = buildTrainingRecordsWorkbook();
+  files[ASSET_FILE] = buildAssetInventoryWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);

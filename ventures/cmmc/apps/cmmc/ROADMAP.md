@@ -20,6 +20,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   the gaps that stop approval (the same list as `approvalProblems()`) and the next test date. Phases and test kinds
   checked against `src/shared/incident-response.ts`; nine DFARS 7012 quotes against the saved clause. Linked from
   the IR requirement pages, home and the SSP template post. No import: typed in, or kept as evidence on 3.6.1.
+- Asset inventory template (2026-11-29, asset-inventory-template, marketing site): `/cmmc-asset-inventory-template`
+  and a free `cmmc-asset-inventory-template.xlsx`: an Asset list sheet whose imported headers are `assetsCsv`'s export
+  header in order (Asset, Category, Specialized asset type, Type, Location, Provided by, Owner, Notes), its category and
+  kind lists the app's labels, plus four columns the import skips (Make and model, Software or firmware version and
+  Last reviewed on for 3.4.1's inventory; On the network diagram for table 3's diagram line), a Check today in
+  `checkInventory`/`categoryProblem` order then the diagram and the review interval, a Summary per category with
+  `checkInventory`'s whole-list messages and a Read me with table 3 word for word and the six 3.4.1 objectives.
+  Linked from home, what it does and CM.L2-3.4.1. Tests: `apps/cmmc-site/test/asset-inventory.test.mjs`
+  (LibreOffice recalculation), `test/unit/asset-inventory-import.test.ts` (the app's importer on the published
+  file). Next, if shops ask: make, model and version as asset fields in the app, so 3.4.1's inventory lives there too.
 - Training records template (2026-11-29, training-records-template, marketing site): `/cmmc-training-records-template`
   and a free `cmmc-training-records-template.xlsx` for AT.L2-3.2.1-3.2.3 and PS.L2-3.9.1-3.9.2: a People sheet
   whose first nineteen headers are `personnelCsv`'s export header word for word (so the roster import reads every
