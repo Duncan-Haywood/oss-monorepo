@@ -1,0 +1,271 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtLpruKhUh5BWGFNZkE",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T03:07:26Z",
+  "ended": "2026-11-29T03:09:27Z",
+  "wall_minutes": 6.44,
+  "tokens_in": 3383183,
+  "tokens_out": 14557,
+  "cost_usd": 1.5897,
+  "tool_calls": 43,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20289",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A backgrounded `cd X && (...) &` list also backgrounded the cd, so the next git add ran from the venture dir and failed; reran from the repo root.",
+    "New test first indexed samples[5] in a 5-entry array; fixed to [4]."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "The open entry asked for a sweep 'starting with the ranked bets'; three runs split it across bets #1-#6 and only the record notes said which were done, so each run re-read the others' records to find the remaining bet. A per-bet checklist in the entry would have saved ~5 min."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: the change is a validation fix inside the invoice creator with nothing new for a customer to read; a post per red-team fix is the thin-post pattern the 2026-11-24 consolidation direction argues against.",
+      "did": "Recorded the outcome here and in the PR only.",
+      "result": "No post; nothing customer-facing lost."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Closed the 2026-11-28 ventures/ entry as patched after bets #1-#6 were swept, instead of leaving it open for ~300 files in demoted free tools, which CLAUDE.md says get fixes only as a bet's front door.",
+      "did": "Set patched with a patched_in naming the PRs per bet and the scope left out.",
+      "result": "redteam.py open now lists 0 open entries."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Step 0: the one open entry (two-digit years outside bets #1/#2/#4/#5/#6) swept into bet #3 einvoice-pro: generate.mjs dateOk and india.mjs financialYear accepted 0026-05-01; fixed with two-digit-year.test.mjs failing first (2 of 3 tests red before). pro/fixes.mjs normaliseDate already refused it. xsd-check.mjs left as is: xs:date legitimately allows year 0026, so a schema check must not refuse it. Campaign: generate.mjs 7/8 caught; the escape (and-to-or on the HR charge reason default) was a gap only covered by a test that skips without slimdom/fontoxpath; new unskipped test in generate-charges.test.mjs, rerun caught_after_fix true, 8/8. Guard (4b): two-digit-year.test.mjs runs in ventures-tests on every PR touching einvoice-pro. Verification: run_venture_tests.py einvoice-pro: 2819 tests, 0 failed (billing/admin-metrics package steps not run here, untouched). risk_review: nothing blocked; the flagged innerHTML sink in india-gst-e-invoice-mandate.html is pre-existing and the edited string is a constant passed through esc().",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+        "test": "node --test ventures/einvoice-pro/**/*.test.mjs  (in .)",
+        "seed": 437939818,
+        "commit": "254ab5f06",
+        "sites": 432,
+        "baseline_seconds": 18.9,
+        "baseline_skipped": 153,
+        "mutants": [
+          {
+            "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+            "line": 152,
+            "col": 10,
+            "operator": "and-to-or",
+            "before": "if (due && !dateOk(due)) err(\"due_date\", \"Due date must be a real date as YYYY-MM-DD.\");",
+            "after": "if (due || !dateOk(due)) err(\"due_date\", \"Due date must be a real date as YYYY-MM-DD.\");",
+            "line_text": "  if (due && !dateOk(due)) err(\"due_date\", \"Due date must be a real date as YYYY-MM-DD.\");",
+            "caught": true,
+            "seconds": 16.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+            "line": 219,
+            "col": 36,
+            "operator": "eq-flip",
+            "before": "if (category === \"S\" && percent === 0) err(`${path}.tax_percent`, \"Standard-rated (S) needs a rate above 0. For 0% pick Z, E, AE, K, G or O.\");",
+            "after": "if (category === \"S\" && percent !== 0) err(`${path}.tax_percent`, \"Standard-rated (S) needs a rate above 0. For 0% pick Z, E, AE, K, G or O.\");",
+            "line_text": "    if (category === \"S\" && percent === 0) err(`${path}.tax_percent`, \"Standard-rated (S) needs a rate above 0. For 0% pick Z, E, AE, K, G or O.\");",
+            "caught": true,
+            "seconds": 16.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+            "line": 220,
+            "col": 25,
+            "operator": "and-to-or",
+            "before": "if (category !== \"S\" && percent > 0 && !label) err(`${path}.tax_percent`, `Category ${category} is a 0% category; set tax_percent to 0.`);",
+            "after": "if (category !== \"S\" || percent > 0 && !label) err(`${path}.tax_percent`, `Category ${category} is a 0% category; set tax_percent to 0.`);",
+            "line_text": "    if (category !== \"S\" && percent > 0 && !label) err(`${path}.tax_percent`, `Category ${category} is a 0% category; set tax_percent to 0.`);",
+            "caught": true,
+            "seconds": 17.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+            "line": 245,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "if (hr && text(l.kpd) && !/^\\d{2}\\.\\d{2}\\.\\d{2}$/.test(text(l.kpd))) {",
+            "after": "if (hr && text(l.kpd) && !/^\\d{2}\\.\\d{3}\\.\\d{2}$/.test(text(l.kpd))) {",
+            "line_text": "    if (hr && text(l.kpd) && !/^\\d{2}\\.\\d{2}\\.\\d{2}$/.test(text(l.kpd))) {",
+            "caught": true,
+            "seconds": 17.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+            "line": 308,
+            "col": 25,
+            "operator": "and-to-or",
+            "before": "if (!reason && tax && tax.hr_label) reason = hrOutOfScope(tax.hr_label).text;",
+            "after": "if (!reason && tax || tax.hr_label) reason = hrOutOfScope(tax.hr_label).text;",
+            "line_text": "      if (!reason && tax && tax.hr_label) reason = hrOutOfScope(tax.hr_label).text;",
+            "caught": false,
+            "seconds": 18.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "and-to-or on the HR charge reason default: a charge with a typed reason and an hr_label had its reason replaced by the label's default text. Only the plain-rules HR sample test covered a typed reason, and it skips without slimdom/fontoxpath; new unskipped test in generate-charges.test.mjs."
+          },
+          {
+            "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+            "line": 410,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "if (!/^(P([1-9]|1[0-2])|P99:.+)$/.test(hrProcess)) err(\"process\", \"Business process P1 to P12, or P99:<your own id> (HR-BR-34). P1 is an invoice for goods or services under a contract.\");",
+            "after": "if (!/^(P([1-9]|1[0-3])|P99:.+)$/.test(hrProcess)) err(\"process\", \"Business process P1 to P12, or P99:<your own id> (HR-BR-34). P1 is an invoice for goods or services under a contract.\");",
+            "line_text": "    if (!/^(P([1-9]|1[0-2])|P99:.+)$/.test(hrProcess)) err(\"process\", \"Business process P1 to P12, or P99:<your own id> (HR-BR-34). P1 is an invoice for goods or services under a contract.\");",
+            "caught": true,
+            "seconds": 18.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+            "line": 419,
+            "col": 20,
+            "operator": "eq-flip",
+            "before": "if (p.country === \"HR\" && p.vat_id && (!/^HR\\d{11}$/.test(p.vat_id) || !oibOk(p.vat_id))) {",
+            "after": "if (p.country !== \"HR\" && p.vat_id && (!/^HR\\d{11}$/.test(p.vat_id) || !oibOk(p.vat_id))) {",
+            "line_text": "      if (p.country === \"HR\" && p.vat_id && (!/^HR\\d{11}$/.test(p.vat_id) || !oibOk(p.vat_id))) {",
+            "caught": true,
+            "seconds": 17.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+            "line": 868,
+            "col": 73,
+            "operator": "const-plus-one",
+            "before": "result.totals = { net: t.net / 100, tax: t.tax / 100, gross: t.gross / 100, prepaid: t.prepaid / 100, due: t.due / 100 };",
+            "after": "result.totals = { net: t.net / 100, tax: t.tax / 100, gross: t.gross / 101, prepaid: t.prepaid / 100, due: t.due / 100 };",
+            "line_text": "  result.totals = { net: t.net / 100, tax: t.tax / 100, gross: t.gross / 100, prepaid: t.prepaid / 100, due: t.due / 100 };",
+            "caught": true,
+            "seconds": 16.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/einvoice-pro/apps/einvoice-preflight/generate.mjs",
+        "issue": "Sweep of the open 2026-11-28 two-digit-year entry into bet #3: the invoice creator (create.html -> generateInvoice) dateOk accepted 0026-05-01, 0202-05-01 and 1026-05-01 as issue, due, delivery and period dates and wrote <cbc:IssueDate>0026-05-01</cbc:IssueDate>; india.mjs financialYear gave '26-27' for 0026-05-01 and hashed it into the IRN on the India GST page. Both now refuse a year before 1900; pro/fixes.mjs normaliseDate already did (realDate 1900-2999). Reproduced with two-digit-year.test.mjs before the fix.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20289"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "764a58f8-7a3d-5c5f-b92f-1985c8093a8f",
+    "transcripts": 1,
+    "first": "2026-11-29T03:07:26Z",
+    "last": "2026-11-29T03:13:52Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 79,
+        "output": 14557,
+        "thinking": 2519,
+        "cache_read": 3303406,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79698,
+        "api_equivalent_usd": 1.5897,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 79,
+      "output": 14557,
+      "thinking": 2519,
+      "cache_read": 3303406,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79698,
+      "api_equivalent_usd": 1.5897,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 40,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.44,
+      "active_minutes": 6.44,
+      "model_minutes": 2.68,
+      "tool_minutes": 3.76,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "reproduce, fix and test two date validators plus one mutation gap in an unfamiliar codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 188.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
