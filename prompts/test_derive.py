@@ -97,6 +97,16 @@ class ReworkTest(unittest.TestCase):
         self.assertEqual((r["lines_added"], r["lines_alive"], r["survival"]), (4, 2, 0.5))
         self.assertEqual((r["reverted"], r["followups"]), (0, 1))
 
+    def test_a_generated_file_is_left_out_not_blamed(self) -> None:
+        big = "".join(f"{i}\n" for i in range(derive.MAX_BLAME_LINES + 1))
+        (self.repo / "cad.step").write_text(big)
+        pr = self.commit("base\none\n", "feature (#6)", "2026-09-02T00:00:00Z")
+        self.commit("later\n", "unrelated", "2026-09-20T00:00:00Z", path="b.py")
+        r = derive.rework(pr, 6, "2026-09-02T00:00:00Z", "main", self.repo,
+                          now=datetime(2026, 10, 16, tzinfo=timezone.utc))
+        self.assertEqual((r["lines_added"], r["lines_alive"]), (1, 1))
+        self.assertEqual(r["lines_generated"], derive.MAX_BLAME_LINES + 1)
+
     def test_revert_and_open_window(self) -> None:
         pr = self.commit("base\nnew\n", "feature (#6)", "2026-09-02T00:00:00Z")
         _git(self.repo, "revert", "--no-edit", pr, when="2026-09-03T00:00:00Z")
@@ -135,6 +145,9 @@ class ReworkTest(unittest.TestCase):
     def test_excluded_paths(self) -> None:
         self.assertTrue(derive.excluded("gitops/prod/x.yaml"))
         self.assertTrue(derive.excluded("web/package-lock.json"))
+        self.assertTrue(derive.excluded("ventures/hearth-and-horizon/feed.xml"))
+        self.assertTrue(derive.excluded("ventures/hearth-and-horizon/feeds/little-lamps.xml"))
+        self.assertFalse(derive.excluded("ventures/x/sitemap.xml"))
         self.assertFalse(derive.excluded("research/p/model.py"))
         self.assertTrue(derive.excluded("research/p/model.py", mirrored=True))
 
