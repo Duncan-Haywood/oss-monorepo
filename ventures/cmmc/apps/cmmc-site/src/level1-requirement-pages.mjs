@@ -106,7 +106,7 @@ objective below is met.</p>
 <ul>${r.objectives.map((o) => `<li><span class="muted">${o.id}</span> Determine if ${esc(o.text)}</li>`).join("")}</ul>
 <h2>What a small shop usually shows</h2>
 <p>${esc(r.shows)}</p>
-${TEMPLATES[r.id] ? `<p>${TEMPLATES[r.id]}</p>` : ""}
+${Object.hasOwn(TEMPLATES, r.id) ? `<p>${TEMPLATES[r.id]}</p>` : ""}
 <p class="muted">Our own example, not part of the rule: the objectives above are what an assessment checks, and your senior official decides what is met.</p>
 <h2>The same work at Level 2</h2>
 <p>${many ? `${r.id} carries the objectives of ${r.level2.length} NIST SP 800-171 requirements` : `${r.id} is NIST SP 800-171 requirement ${r.nistIds[0]}`}, so a shop that later
