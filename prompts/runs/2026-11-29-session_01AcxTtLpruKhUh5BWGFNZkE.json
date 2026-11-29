@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "A backgrounded `cd X && (...) &` list also backgrounded the cd, so the next git add ran from the venture dir and failed; reran from the repo root.",
-    "New test first indexed samples[5] in a 5-entry array; fixed to [4]."
+    "New test first indexed samples[5] in a 5-entry array; fixed to [4].",
+    "Merge refused (405: required checks expected) during the repo-wide Actions outage; auto-merge enabled instead."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -56,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Step 0: the one open entry (two-digit years outside bets #1/#2/#4/#5/#6) swept into bet #3 einvoice-pro: generate.mjs dateOk and india.mjs financialYear accepted 0026-05-01; fixed with two-digit-year.test.mjs failing first (2 of 3 tests red before). pro/fixes.mjs normaliseDate already refused it. xsd-check.mjs left as is: xs:date legitimately allows year 0026, so a schema check must not refuse it. Campaign: generate.mjs 7/8 caught; the escape (and-to-or on the HR charge reason default) was a gap only covered by a test that skips without slimdom/fontoxpath; new unskipped test in generate-charges.test.mjs, rerun caught_after_fix true, 8/8. Guard (4b): two-digit-year.test.mjs runs in ventures-tests on every PR touching einvoice-pro. Verification: run_venture_tests.py einvoice-pro: 2819 tests, 0 failed (billing/admin-metrics package steps not run here, untouched). risk_review: nothing blocked; the flagged innerHTML sink in india-gst-e-invoice-mandate.html is pre-existing and the edited string is a constant passed through esc().",
+  "notes": "Step 0: the one open entry (two-digit years outside bets #1/#2/#4/#5/#6) swept into bet #3 einvoice-pro: generate.mjs dateOk and india.mjs financialYear accepted 0026-05-01; fixed with two-digit-year.test.mjs failing first (2 of 3 tests red before). pro/fixes.mjs normaliseDate already refused it. xsd-check.mjs left as is: xs:date legitimately allows year 0026, so a schema check must not refuse it. Campaign: generate.mjs 7/8 caught; the escape (and-to-or on the HR charge reason default) was a gap only covered by a test that skips without slimdom/fontoxpath; new unskipped test in generate-charges.test.mjs, rerun caught_after_fix true, 8/8. Guard (4b): two-digit-year.test.mjs runs in ventures-tests on every PR touching einvoice-pro. Verification: run_venture_tests.py einvoice-pro: 2819 tests, 0 failed (billing/admin-metrics package steps not run here, untouched). risk_review: nothing blocked; the flagged innerHTML sink in india-gst-e-invoice-mandate.html is pre-existing and the edited string is a constant passed through esc(). CI: from about 03:14 UTC every pull_request workflow run in the repo (this PR, #20291, #20292, #20293) ends failed in about 50 s with zero jobs (no runner assigned; ci_starvation.py says 'no jobs found'), so the required checks never report and a merge returns 405. Local: run_workflow_locally.py --for-changes passed 12/12 selected workflows, with no verdict for priv-codeql/priv-security-gate (they need the PR's CI) and page checks 1869 pass. Auto-merge (squash) is enabled, so the PR lands when runners come back.",
   "corrections": [],
   "redteam": {
     "campaigns": [
