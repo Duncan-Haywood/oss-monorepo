@@ -239,9 +239,6 @@ class BatchTest(unittest.TestCase):
         self.assertNotIn("Batch", out)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class FixedSinceScanTest(unittest.TestCase):
     """An alert whose flagged line left main after the scan is not offered (#1544, #1547)."""
@@ -304,3 +301,7 @@ class FixedSinceScanTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(claimed, [1490])
         self.assertIn("fixed since the scan, not offered: #1489", buf.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
