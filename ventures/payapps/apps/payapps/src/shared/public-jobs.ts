@@ -5,7 +5,7 @@
 //    dates PayApps counts here: the 90-day notice a second-tier claimant gives the prime, and the
 //    one-year limit on the suit. They take the lien deadline's place on the job page, the cash page
 //    and the weekly email. State and local jobs have each state's own bond law ("little Miller
-//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-seven states
+//    Act"): there it shows no lien date, and lists the bond claim steps in the thirty-eight states
 //    and the District of Columbia of STATE_BOND_RULES (stateBondClaim, at the end of this file) on
 //    the job page. Kentucky is the exception: a lien on the funds the public body owes the
 //    contractor (KRS 376.210), whose steps take the bond's place (`remedy`, `security`).
@@ -1087,6 +1087,19 @@ export const STATE_BOND_RULES: Record<string, StateBondRule> = {
       "Bonds are required on contracts over $150,000; smaller contracts may carry another guarantee the public entity approves (W.S. 16-6-112(a)).",
     ],
   },
+  HI: {
+    name: "Hawaii",
+    law: "HRS §§ 103D-324, 103D-325",
+    url: "https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0103D/HRS_0103D-0324.htm",
+    checkedOn: "2026-11-29",
+    notes: [
+      "Everyone the bond covers, first-tier subs included, gives the notice: written notice to the contractor and the surety within 90 days from your last day, stating with substantial accuracy the amount claimed and who you worked for. It is a condition of the suit (§ 103D-324(d)).",
+      "Serve it by registered or certified mail to the contractor and the surety at any place they keep an office or do business, or in any way a summons may be served (§ 103D-324(d)).",
+      "A suit may be brought once you are unpaid 90 days after your last day, in the circuit court of the circuit where the project is (§ 103D-324(d), (e)).",
+      "The suit limit is one year after the last labor or material on the whole contract (§ 103D-324(e)), a day PayApps does not know. PayApps dates one year from your own last day, which is never later.",
+      "The payment bond is required on construction contracts over $25,000, for 100% of the price, unless the policy board's rules say otherwise (§ 103D-324(a)). If it cannot pay every claim, the State is paid first and claimants share the rest pro rata (§ 103D-324(d)). Anyone may get a certified copy of the bond from the State for the cost of copying and postage (§ 103D-325(b)).",
+    ],
+  },
 };
 
 export const STATE_BOND_STATES = Object.keys(STATE_BOND_RULES).sort();
@@ -2159,6 +2172,31 @@ function stateBondSteps(state: string, d: BondDays): BondClaimStep[] {
           null,
           null,
           "the final settlement of the prime contract",
+        ),
+      ];
+    case "HI":
+      return [
+        step(
+          {
+            who: "all",
+            act: "Give the contractor and the surety written notice of your claim by registered or certified mail",
+            citation: "HRS § 103D-324(d)",
+            rule: `within 90 days from ${LAST}`,
+          },
+          L,
+          days(90),
+          LAST,
+        ),
+        step(
+          {
+            who: "all",
+            act: "Bring suit on the payment bond in the circuit court where the project is",
+            citation: "HRS § 103D-324(e)",
+            rule: `within one year after the last labor or material on the contract (dated from ${LAST}, never later)`,
+          },
+          L,
+          addOneYear,
+          LAST,
         ),
       ];
     case "VA":
