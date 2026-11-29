@@ -212,6 +212,7 @@ export const PROBLEMS = [
       ['pay-app-guides/delaware-payment-bond-claims.html', 'Delaware bond claim deadlines', 'Not paid on a Delaware public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/district-of-columbia-payment-bond-claims.html', 'District of Columbia bond claim deadlines', 'Not paid on a District of Columbia public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/florida-payment-bond-claims.html', 'Florida bond claim deadlines', 'Not paid on a Florida public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
+      ['pay-app-guides/hawaii-payment-bond-claims.html', 'Hawaii bond claim deadlines', 'Not paid on a Hawaii public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/idaho-payment-bond-claims.html', 'Idaho bond claim deadlines', 'Not paid on a Idaho public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/iowa-payment-bond-claims.html', 'Iowa bond claim deadlines', 'Not paid on a Iowa public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
       ['pay-app-guides/kansas-payment-bond-claims.html', 'Kansas bond claim deadlines', 'Not paid on a Kansas public job? Each bond claim step in order, who must take it, and a calculator for your dates.'],
