@@ -326,6 +326,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-11-28",
     },
     {
+      path: "/how-to-quote-tooling-and-nre",
+      label: "How to quote tooling and NRE",
+      title: `How to quote tooling, fixtures and NRE charges · ${SITE_NAME}`,
+      description:
+        "Price a fixture or form tool as a one-time NRE line, in the lot, or spread over the forecast, and what each recovers by the repeat order. Worked example.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: "2026-11-29",
+    },
+    {
       path: "/faq",
       label: "FAQ",
       title: `Frequently asked questions · ${SITE_NAME}`,

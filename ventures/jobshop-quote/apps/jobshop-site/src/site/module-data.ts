@@ -82,6 +82,7 @@ export const MODULES: readonly ModuleData[] = [
         path: "/how-to-quote-outside-processing",
       },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
+      { label: "How to quote tooling, fixtures and NRE", path: "/how-to-quote-tooling-and-nre" },
       { label: "How to work out a machine shop hourly rate", path: "/machine-shop-hourly-rate" },
       { label: "Machine shop markup and margin", path: "/machine-shop-markup" },
       { label: "Machine shop quote template (free CSV)", path: "/machine-shop-quote-template" },

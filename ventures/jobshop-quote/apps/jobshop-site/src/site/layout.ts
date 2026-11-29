@@ -128,6 +128,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-surface-grinding")}">How to quote surface grinding</a></li>
             <li><a href="${href(ctx, "/how-to-quote-plasma-cutting")}">How to quote plasma cutting</a></li>
             <li><a href="${href(ctx, "/how-to-quote-5-axis-machining")}">How to quote 5-axis machining</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-tooling-and-nre")}">How to quote tooling and NRE</a></li>
             <li><a href="${href(ctx, "/quantity-price-breaks")}">Quantity price breaks</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-turning")}">How to quote turned parts</a></li>
             <li><a href="${href(ctx, "/how-to-quote-outside-processing")}">How to quote outside processing</a></li>
