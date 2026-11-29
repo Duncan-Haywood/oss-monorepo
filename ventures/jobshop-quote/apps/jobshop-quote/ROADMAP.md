@@ -1294,7 +1294,9 @@ checks the pair. No customers yet.
     browser drafting its rows, each spotted on its callout, done 2026-11-28 (fai-scan-ocr). Next
     there, if shops send scans: text running up the sheet (vertical dimensions, which Tesseract's
     sparse mode skips) read by a second pass on the sheet turned a quarter; datum letters joined to
-    the tolerance ("@.010ABC") split back into the frame's datums. Found while testing it: the
+    the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
+    on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
+    the real scan's "POSITION Ø.010 A B C" now drafted whole). Found while testing it: the
     text-layer draft of `test/fixtures/pdf/bracket-drawing-chrome.pdf` lists no "Ra 63" row though
     the sheet prints it (the OCR read of the scan does), worth a look.
 
