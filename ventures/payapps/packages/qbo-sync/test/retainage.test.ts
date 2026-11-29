@@ -48,6 +48,9 @@ describe("money", () => {
     assert.equal(applyRateBps(104, 1000), 10);
     assert.equal(applyRateBps(0, 1000), 0);
     assert.equal(applyRateBps(1, 0), 0);
+    // A single cent survives the zero check (red team, 2026-11-29: `r === 1 ? 0` escaped).
+    assert.equal(applyRateBps(1, 10_000), 1);
+    assert.equal(applyRateBps(-1, 10_000), -1);
   });
 
   it("stays exact when amount x rate passes 2**53 (red team, 2026-11-28)", () => {
@@ -56,6 +59,10 @@ describe("money", () => {
     assert.equal(applyRateBps(-1_256_937_572_779, 8181), -1_028_300_628_290);
     assert.equal(applyRateBps(Number.MAX_SAFE_INTEGER, 10_000), Number.MAX_SAFE_INTEGER);
     assert.equal(applyRateBps(7_445_912_308_986_909, 8478), 6_312_644_455_559_101);
+    // Past 2**53 a remainder of half or more still rounds up (red team, 2026-11-29: a mutant that
+    // never rounded up in the BigInt branch escaped, since every case above rounds down).
+    assert.equal(applyRateBps(Number.MAX_SAFE_INTEGER, 5001), 4_504_500_347_295_970);
+    assert.equal(applyRateBps(-Number.MAX_SAFE_INTEGER, 5001), -4_504_500_347_295_970);
   });
 });
 
