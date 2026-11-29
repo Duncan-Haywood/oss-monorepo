@@ -39,8 +39,13 @@ export function OpeningBalance(props: {
   );
   /** Released before the move on a line; 0 while the column is hidden, so a hidden figure is never saved. */
   const released = (id: string) => (showReleased ? (form.released[id] ?? 0) : 0);
+  // The form goes in as the mutation's variables, read when Save is pressed. A closure over `form` would
+  // be the last render's: useMutation takes a new mutationFn only in an effect, so a Save pressed right
+  // after a sheet filled the form could send (or reject) the figures from before the fill.
+  type SaveInput = { form: typeof form; showReleased: boolean; lines: typeof p.sovLines };
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: ({ form, showReleased, lines }: SaveInput) => {
+      const released = (id: string) => (showReleased ? (form.released[id] ?? 0) : 0);
       const appNumber = Number(form.appNumber);
       if (!Number.isInteger(appNumber) || appNumber < 1)
         throw new Error("Enter the number of the last application made elsewhere");
@@ -53,7 +58,7 @@ export function OpeningBalance(props: {
           periodTo: form.periodTo,
           previousCertificatesCents: form.previousCertificatesCents,
           retainageHeldCents: form.retainageHeldCents,
-          lines: p.sovLines
+          lines: lines
             .filter((l) => (form.completed[l.id] ?? 0) > 0 || released(l.id) > 0)
             .map((l) => ({
               sovLineId: l.id,
@@ -208,7 +213,7 @@ export function OpeningBalance(props: {
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate();
+          save.mutate({ form, showReleased, lines: p.sovLines });
         }}
       >
         <div className="grid gap-3 sm:grid-cols-4">
