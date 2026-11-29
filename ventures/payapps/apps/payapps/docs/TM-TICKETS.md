@@ -133,7 +133,51 @@ job's T&M page. They are enough on their own to send the email.
   `test/worker/tm-ticket-files.test.ts` (upload, list, download headers, the count on the log, both
   packets, files on signed and billed tickets, storage, history, roles, tenancy, cleanup).
 
+## Signing by email link (part 3, 2026-11-29)
+
+The superintendent who asked for the work has often left by the time the crew finishes, and a ticket
+that waits a week for a signature is the one that gets disputed. So an editor can email the GC's
+representative a link to sign on their own phone (`services/payapps/tm-sign-requests.ts`,
+`routes/tm-sign.ts`, page `pages/tm-sign.tsx` at `/sign/tm/<token>`).
+
+- **Sending.** "Send to sign" on an unsigned ticket not on a change order takes the representative's
+  name (prefilled from "directed by") and email. `POST .../:ticketId/sign-request` stores a request
+  (`tm_sign_requests`, migration 0102) and emails a link from PayApps, reply-to the sender's own
+  address. A new request cancels the ticket's pending one. The sample job sends none. Throttles: 30
+  requests an hour per company and 5 a day per ticket (`SIGN_REQUEST_THROTTLE`), since the email goes
+  to someone who has no account. `DELETE .../:ticketId/sign-request` withdraws the pending link.
+- **The link.** 32 random bytes, base64url; only the SHA-256 is stored, so a copy of the database
+  cannot sign. 14 days to sign, used once. `GET /api/tm-sign/:token` (no session) answers the field
+  copy only: work, location, who directed it, the reference and the quantities, never a rate,
+  markup or total. Reading it changes nothing, since mail scanners open links. An unknown or
+  malformed token is 404.
+- **What closes it.** Signed (once), withdrawn or replaced (410), expired (410), the ticket signed on
+  the device or put on a change order (409), or the work or quantities changed after it was sent
+  (409: the request keeps `signedFactsKey` of the ticket as sent, the same key that locks a signed
+  ticket, so a rate change does not close it and a quantity change does). The page says which, and
+  to ask the contractor for a new link.
+- **Signing.** `POST /api/tm-sign/:token` needs a drawn signature (no "on paper" through a link), the
+  name, an optional title, the signer's own date (checked like a signature on the device: not before
+  the work, not after tomorrow UTC) and a ticked statement ("For <GC>, I saw the labor, material and
+  equipment above used for this extra work on <date>. I sign electronically."). The request is claimed
+  before the ticket is written, so a double submit signs once; a refused date or image reopens it.
+- **What the ticket keeps.** The usual signature fields plus `signed_remote_email` and
+  `signed_remote_at`; the PDF prints "Signed through a link emailed to <address>, <time> UTC" under
+  the name, and the ticket page says the same. Unsigning clears them.
+- **Who hears.** The member who sent the link gets an email when it is signed. The job history gets
+  "signature requested from <name> by a link emailed to <address>", "the signature link ...
+  withdrawn" and the signature row "through the link emailed to <address>", with no member as the
+  actor.
+- **Not recorded.** The signer's IP address or device. The record of who signed is the address the
+  link went to, the name and signature they entered and the time; whether that is enough for a given
+  subcontract or a dispute is for the contractor and their lawyer, not this page.
+
+Tests: `test/worker/tm-sign-requests.test.ts` (email, view without prices, sign once, PDF line,
+history, closed by quantity change, replacement, withdrawal, device signature and expiry, 404s,
+editors only, another company's ticket, a header-injection address, the per-ticket throttle).
+
 ## Not yet
 
-Copying a rate sheet from another job or a company-wide default, emailing the ticket to the GC for a
-remote signature, and a daily report's crew turned into a ticket (ROADMAP "Next").
+Copying a rate sheet from another job or a company-wide default, and a daily report's crew turned
+into a ticket (ROADMAP "Next"). For signing by link: a reminder email before the link expires, and a
+copy of the signed ticket emailed to the signer, if contractors ask.

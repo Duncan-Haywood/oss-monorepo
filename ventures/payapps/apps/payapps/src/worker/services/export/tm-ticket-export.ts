@@ -334,6 +334,19 @@ export function tmTicketPdf(doc: TmTicketDocument): Uint8Array {
     page.line(M, y, M + 240, y, 0.5);
     page.text(M, y + 10, "Date", { size: 7 });
     if (t.signedOn) page.text(M, y - 4, t.signedOn, { size: 9.5 });
+    if (t.signedRemotely) {
+      const at = t.signedRemotely.at.slice(0, 16).replace("T", " ");
+      page.text(
+        M + 270,
+        y - 4,
+        fitText(
+          `Signed through a link emailed to ${t.signedRemotely.email}, ${at} UTC`,
+          width - 270,
+          7.5,
+        ),
+        { size: 7.5 },
+      );
+    }
 
     y += 30;
     ensure(16);

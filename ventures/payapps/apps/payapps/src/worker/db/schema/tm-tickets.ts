@@ -41,6 +41,12 @@ export const tmTickets = sqliteTable(
     signedOn: text("signed_on"),
     /** The signature as drawn on the device, base64 JPEG; null when signed on paper. */
     signatureJpeg: text("signature_jpeg"),
+    /**
+     * Set when the representative signed through a link PayApps emailed (tm_sign_requests): the
+     * address the link went to and when they signed. Null when signed on the device or on paper.
+     */
+    signedRemoteEmail: text("signed_remote_email"),
+    signedRemoteAt: integer("signed_remote_at", { mode: "timestamp_ms" }),
     /** The change order that bills it; set null if that change order is deleted. */
     changeOrderId: text("change_order_id").references(() => changeOrders.id, {
       onDelete: "set null",
@@ -117,5 +123,46 @@ export const tmTicketFiles = sqliteTable(
   (t) => [
     index("tm_ticket_files_ticket_idx").on(t.orgId, t.ticketId),
     uniqueIndex("tm_ticket_files_key_uq").on(t.r2Key),
+  ],
+);
+
+/**
+ * A request for the GC's representative to sign one T&M ticket through an emailed link
+ * (services/payapps/tm-sign-requests.ts, docs/TM-TICKETS.md, "Signing by email link"). The link
+ * carries a random token; only its SHA-256 is kept. One pending request per ticket (a new one
+ * cancels the old), 14 days to sign, used once, and refused if the work or quantities changed after
+ * it was sent (`factsKey`, signedFactsKey of the ticket as sent).
+ */
+export const tmSignRequests = sqliteTable(
+  "tm_sign_requests",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    ticketId: text("ticket_id")
+      .notNull()
+      .references(() => tmTickets.id, { onDelete: "cascade" }),
+    /** Hex SHA-256 of the link's token; the token itself is only in the email. */
+    tokenHash: text("token_hash").notNull(),
+    signerName: text("signer_name").notNull(),
+    signerEmail: text("signer_email").notNull(),
+    status: text("status", { enum: ["pending", "signed", "canceled"] })
+      .notNull()
+      .default("pending"),
+    factsKey: text("facts_key").notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    signedAt: integer("signed_at", { mode: "timestamp_ms" }),
+    /** False when the email could not be sent (no mail service, or the send failed). */
+    emailSent: integer("email_sent", { mode: "boolean" }).notNull().default(false),
+    sentBy: text("sent_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("tm_sign_requests_token_uq").on(t.tokenHash),
+    index("tm_sign_requests_ticket_idx").on(t.orgId, t.ticketId),
   ],
 );
