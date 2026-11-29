@@ -350,22 +350,17 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   // raised for it and put back after), so Win/loss's markup bands and tiles have two figures to show.
   const more = [
     {
-      // A turned part, so the lathe has work on the Shop load still as well as the mill.
-      subject: "Sensor port fittings",
+      subject: "Sensor plates",
       company: "Sample Fluidics Inc.",
       contact: "Lee Sample",
-      part: "FTG-220",
-      desc: "Sensor port fitting",
+      part: "SP-220",
+      desc: "Sensor plate",
       qty: "25, 100",
-      material: "303 stainless bar",
-      machine: "Okuma LB3000 lathe",
-      op: "Op 10 turn",
-      d: "1",
-      l: "1.75",
+      l: "6",
+      w: "4",
+      t: "0.375",
       setup: "45",
-      cycle: "6",
-      // costing.test.ts, "the marketing stills' turned fitting": qty 25 at $20.32, $508.00.
-      total: "$508.00",
+      cycle: "9",
       outcome: "won",
     },
     {
@@ -398,7 +393,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
       outcome: "draft",
     },
   ] as const;
-  let fittingsUrl = "";
+  let sensorPlatesUrl = "";
   for (const m of more) {
     const rush = "laborMarkup" in m ? m.laborMarkup : null;
     if (rush) await saveMarkups(page, orgPath, rush);
@@ -424,9 +419,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     const pc = card(page, new RegExp(`^${m.part}`));
     await field(pc, "Description").fill(m.desc);
     await field(pc, "Quantities").fill(m.qty);
-    await field(pc, "Rate-card material").selectOption({
-      label: "material" in m ? m.material : "Aluminum 6061-T6 plate",
-    });
+    await field(pc, "Rate-card material").selectOption({ label: "Aluminum 6061-T6 plate" });
     await pc.getByRole("button", { name: "Save" }).click();
     await settle(page);
     await pc.getByRole("button", { name: "Confirm" }).click();
@@ -434,26 +427,17 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await page.getByRole("button", { name: "Quote 1 confirmed part" }).click();
     await page.waitForURL(/\/quotes\/[^/]+$/);
     const ln = card(page, new RegExp(`^${m.part}`));
-    if ("d" in m) {
-      await field(ln, "Blank").selectOption({ label: "Round bar (Ø×L in)" });
-      await field(ln, "Diameter in").fill(m.d);
-      await field(ln, "Length in").fill(m.l);
-    } else {
-      await field(ln, "Blank").selectOption({ label: "Plate / block (L×W×T in)" });
-      await field(ln, "Length in").fill(m.l);
-      await field(ln, "Width in").fill(m.w);
-      await field(ln, "Thickness in").fill(m.t);
-    }
+    await field(ln, "Blank").selectOption({ label: "Plate / block (L×W×T in)" });
+    await field(ln, "Length in").fill(m.l);
+    await field(ln, "Width in").fill(m.w);
+    await field(ln, "Thickness in").fill(m.t);
     await ln.getByRole("button", { name: "+ Operation" }).click();
-    if ("machine" in m) await field(ln, "Machine").selectOption({ label: m.machine });
-    await field(ln, "Op").fill("op" in m ? m.op : "Op 10 mill");
+    await field(ln, "Op").fill("Op 10 mill");
     await field(ln, "Setup min").fill(m.setup);
     await field(ln, "Cycle min/pc").fill(m.cycle);
     await ln.getByRole("button", { name: "Save line" }).click();
     await expect(ln.getByText("priced", { exact: true })).toBeVisible();
-    if ("total" in m)
-      await expect(ln.locator("table tbody tr").first().locator("td").nth(8)).toHaveText(m.total);
-    if (m.outcome === "won") fittingsUrl = page.url();
+    if (m.outcome === "won") sensorPlatesUrl = page.url();
     if (m.outcome === "draft") continue;
     await page.getByRole("button", { name: "Mark sent" }).click();
     const outcome = card(page, "Outcome");
@@ -474,8 +458,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
 
   // Shop load and win/loss, after the quote log still so it keeps its four quotes as they were. The
   // first quote (sent, above) is won too, and both won jobs get a quantity ordered and a due date a
-  // few weeks out, so shop load has two open jobs: the bracket on the mill and the fittings on the
-  // lathe. The dates follow the day the stills are taken; the site's captions say so.
+  // few weeks out, so shop load has two open jobs on the mill; a lathe job follows the Win/loss still.
+  // The dates follow the day the stills are taken; the site's captions say so.
   const isoIn = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
   await page.goto(quoteUrl);
   const firstOutcome = card(page, "Outcome");
@@ -484,7 +468,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await expect(page.getByText("won", { exact: true }).first()).toBeVisible();
   for (const [url, ordered, dueIn] of [
     [quoteUrl, "50", 21],
-    [fittingsUrl, "100", 14],
+    [sensorPlatesUrl, "100", 14],
   ] as const) {
     await page.goto(url);
     const job = card(page, /^Job$/);
@@ -494,6 +478,67 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await job.getByRole("button", { name: "Save job" }).click();
     await settle(page);
   }
+  // Win/loss before the turned part below is won, so the still keeps its three decided quotes.
+  await page.goto(`${orgPath}/win-loss`);
+  await expect(page.getByRole("heading", { level: 1, name: "Win/loss" })).toBeVisible();
+  await expect(page.getByText("2 won / 3 decided")).toBeVisible();
+  await shot(page, "win-loss-desktop");
+
+  // A turned part for the lathe, so shop load has two machines loaded rather than a busy mill and
+  // an idle lathe: 303 stainless round bar, 0.75 in across and 2.25 in a part (with the cut-off),
+  // one turning op on the Okuma, won and due in 18 days.
+  await page.getByRole("link", { name: "RFQs" }).click();
+  const turnedRfq = card(page, "New RFQ");
+  await field(turnedRfq, "Subject").fill("Valve stems");
+  await field(turnedRfq, "Paste the RFQ email").fill("Please quote VS-75, drawing attached.");
+  await turnedRfq.getByRole("button", { name: "Create and extract" }).click();
+  await page.waitForURL(/\/rfqs\/[^/]+$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Valve stems" })).toBeVisible();
+  const turnedWho = card(page, "Customer");
+  await field(turnedWho, "Company").fill("Sample Fluidics Inc.");
+  await field(turnedWho, "Contact").fill("Lee Sample");
+  await turnedWho.getByRole("button", { name: "Save" }).click();
+  await settle(page);
+  while ((await parts.count()) > 0) {
+    const n = await parts.count();
+    await parts.first().getByRole("button", { name: "Remove" }).click();
+    await expect(parts).toHaveCount(n - 1);
+  }
+  await page.getByRole("button", { name: "Add part by hand" }).click();
+  await field(parts.first(), "Part number").fill("VS-75");
+  const turned = card(page, /^VS-75/);
+  await field(turned, "Description").fill("Valve stem");
+  await field(turned, "Quantities").fill("200");
+  await field(turned, "Rate-card material").selectOption({ label: "303 stainless bar" });
+  await turned.getByRole("button", { name: "Save" }).click();
+  await settle(page);
+  await turned.getByRole("button", { name: "Confirm" }).click();
+  await expect(turned.getByText("confirmed", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Quote 1 confirmed part" }).click();
+  await page.waitForURL(/\/quotes\/[^/]+$/);
+  const turnedLine = card(page, /^VS-75/);
+  await field(turnedLine, "Blank").selectOption({ label: "Round bar (Ø×L in)" });
+  await field(turnedLine, "Diameter in").fill("0.75");
+  await field(turnedLine, "Length in").fill("2.25");
+  await turnedLine.getByRole("button", { name: "+ Operation" }).click();
+  await field(turnedLine, "Machine").selectOption({ label: "Okuma LB3000 lathe" });
+  await field(turnedLine, "Op").fill("Op 10 turn");
+  await field(turnedLine, "Setup min").fill("45");
+  await field(turnedLine, "Cycle min/pc").fill("4");
+  await turnedLine.getByRole("button", { name: "Save line" }).click();
+  await expect(turnedLine.getByText("priced", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Mark sent" }).click();
+  const turnedOutcome = card(page, "Outcome");
+  await field(turnedOutcome, "PO number").fill("PO-4460");
+  await turnedOutcome.getByRole("button", { name: "Won", exact: true }).click();
+  await expect(page.getByText("won", { exact: true }).first()).toBeVisible();
+  const turnedJob = card(page, /^Job$/);
+  await expect(turnedJob).toBeVisible();
+  await field(turnedJob, "Due").fill(isoIn(18));
+  // One quantity quoted, so the job needs no quantity ordered.
+  await turnedJob.getByRole("button", { name: "Save job" }).click();
+  await settle(page);
+
   await page.goto(`${orgPath}/shop-load`);
   const loadMachines = card(page, "Machines");
   for (const [name, hours] of [
@@ -505,15 +550,14 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await row.getByRole("button", { name: "Save" }).click();
     await settle(page);
   }
-  await expect(card(page, "Open jobs (2)")).toBeVisible();
-  for (const name of ["Haas VF-2", "Okuma LB3000 lathe"])
-    await expect(loadMachines.getByRole("row").filter({ hasText: name })).toContainText("1 job");
+  await expect(card(page, "Open jobs (3)")).toBeVisible();
+  await expect(loadMachines.getByRole("row").filter({ hasText: "Haas VF-2" })).toContainText(
+    "2 jobs",
+  );
+  await expect(
+    loadMachines.getByRole("row").filter({ hasText: "Okuma LB3000 lathe" }),
+  ).toContainText("1 job");
   await shot(page, "shop-load-desktop");
-
-  await page.goto(`${orgPath}/win-loss`);
-  await expect(page.getByRole("heading", { level: 1, name: "Win/loss" })).toBeVisible();
-  await expect(page.getByText("2 won / 3 decided")).toBeVisible();
-  await shot(page, "win-loss-desktop");
 
   for (const name of [
     "quote-log-desktop",

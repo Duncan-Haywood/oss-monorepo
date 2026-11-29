@@ -228,19 +228,19 @@ export const SHOTS = {
     file: "quote-log-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "The quote log in Job Shop Quote for a made-up shop: totals for open quotes (1), win rate (50%, 1 won of 2 decided), won ($508.00) and quoted ($1,968.10); a follow-up card with one follow-up coming up in the next 7 days and the days-after-sending setting; and four quotes, Q-1004 draft for Example Robotics LLC ($524.72), Q-1003 lost on lead time to Demo Aero Components ($896.60), Q-1002 won from Sample Fluidics Inc. ($508.00) and Q-1001 sent to Example Robotics LLC ($563.50).",
+    alt: "The quote log in Job Shop Quote for a made-up shop: totals for open quotes (1), win rate (50%, 1 won of 2 decided), won ($664.75) and quoted ($2,124.85); a follow-up card with one follow-up coming up in the next 7 days and the days-after-sending setting; and four quotes, Q-1004 draft for Example Robotics LLC ($524.72), Q-1003 lost on lead time to Demo Aero Components ($896.60), Q-1002 won from Sample Fluidics Inc. ($664.75) and Q-1001 sent to Example Robotics LLC ($563.50).",
   },
   winLoss: {
     file: "win-loss-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "The Win/loss page in Job Shop Quote for a made-up shop over the last 12 months: win rate 67% (2 won of 3 decided), $1,071.50 won, 22.7% markup on cost on the won quotes and 41.2% on the lost one; then win rate and won value by estimator, by customer (Example Robotics LLC and Sample Fluidics Inc. one won each, Demo Aero Components one lost), by markup band (both wins at 15% to 25%, the loss at 35% to 50%) and by material (6061-T6 aluminum plate one won and one lost, 303 stainless bar one won), each row marked few because it rests on under five decided quotes.",
+    alt: "The Win/loss page in Job Shop Quote for a made-up shop over the last 12 months: win rate 67% (2 won of 3 decided), $1,228.25 won, 22.8% markup on cost on the won quotes and 41.2% on the lost one; then win rate and won value by estimator, by customer (Example Robotics LLC and Sample Fluidics Inc. one won each, Demo Aero Components one lost), by markup band (both wins at 15% to 25%, the loss at 35% to 50%) and by material, each row marked few because it rests on under five decided quotes.",
   },
   shopLoad: {
     file: "shop-load-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "The Shop load page in Job Shop Quote for a made-up shop: a note that open jobs are won quotes not yet shipped, placed on the machines by due date at each machine's hours a day, an estimate rather than a schedule; a Machines table with a Haas VF-2 mill at 16 hours a day holding 11 hours of open work (1 job, booked 0.7 working days ahead) and an Okuma LB3000 lathe at 8 hours a day holding 10.8 hours (1 job, booked 1.3 working days ahead); and the two open jobs, Q-1002 for Sample Fluidics Inc. (turned 303 stainless fittings on the lathe) and Q-1001 for Example Robotics LLC (the bracket on the mill), each with its due date, the day its machine work is done and its hours.",
+    alt: "The Shop load page in Job Shop Quote for a made-up shop: a note that open jobs are won quotes not yet shipped, placed on the machines by due date at each machine's hours a day, an estimate rather than a schedule; a Machines table with a Haas VF-2 at 16 hours a day holding 26.8 hours of open work across 2 jobs and booked 1.7 working days ahead, and an Okuma LB3000 lathe at 8 hours a day holding 14.1 hours across 1 job and booked 1.8 working days ahead; and the three open jobs, Q-1002 and Q-1005 for Sample Fluidics Inc. and Q-1001 for Example Robotics LLC, each with its due date, the day its machine work is done and its hours.",
   },
 } as const;
 
