@@ -18,6 +18,7 @@ import type {
   RfqPartDto,
   RfqPartHistoryDto,
 } from "@shared/api";
+import { isGradeSuggestion } from "@shared/extraction";
 import { quoteLabel } from "@shared/quote-label";
 import { revisionMatchesForPrefill } from "@shared/repeat-parts";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -562,7 +563,11 @@ function PartForm({
         <Field
           label="Rate-card material"
           hint={
-            part.materialId && f.materialId === part.materialId && !part.confirmed
+            f.materialId === part.materialId &&
+            isGradeSuggestion(
+              part,
+              card.materials.filter((m) => m.active),
+            )
               ? "Suggested from the grade; check it"
               : undefined
           }

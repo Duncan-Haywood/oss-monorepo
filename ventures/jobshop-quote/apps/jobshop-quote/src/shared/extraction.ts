@@ -360,6 +360,25 @@ export function matchMaterial(
   return best?.id ?? null;
 }
 
+/**
+ * Whether a part's rate-card material is still the grade suggestion `matchMaterial` made at
+ * extraction, so the form can say "Suggested from the grade; check it". False once the part is
+ * confirmed, for parts added by hand (they never get a suggestion), and when the estimator saved a
+ * different material than the grade picks (their choice, not ours to flag).
+ */
+export function isGradeSuggestion(
+  part: {
+    origin: string;
+    confirmed: boolean;
+    materialText: string | null;
+    materialId: string | null;
+  },
+  materials: { id: string; name: string }[],
+): boolean {
+  if (part.confirmed || part.origin !== "llm" || !part.materialId) return false;
+  return matchMaterial(part.materialText, materials) === part.materialId;
+}
+
 /** "6061-t6" -> ["6061-t6", "6061", "t6"] so "6061" on the rate card matches "6061-T6" in an RFQ. */
 function splitGrade(t: string): string[] {
   const parts = t.split(/[-/]/).filter((p) => p.length >= 2 && /\d/.test(p));
