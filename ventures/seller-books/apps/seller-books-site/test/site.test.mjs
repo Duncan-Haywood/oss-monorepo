@@ -175,6 +175,7 @@ describe("pages", () => {
         "StockX",
         "Vinted",
         "Reverb",
+        "Discogs",
       ],
     );
     for (const f of ["llms.txt", "llms-full.txt", "sitemap.xml", "robots.txt", "404.html"]) {

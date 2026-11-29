@@ -4439,6 +4439,11 @@ export const SELLER_COLLECTED_SALES = [
     what: "orders on your own store (Shop channel orders aside, which Shopify collects on as a marketplace)",
   },
   {
+    channel: "discogs",
+    name: "Discogs",
+    what: "orders shipped to US states where Discogs is not the marketplace facilitator, with the tax you set",
+  },
+  {
     channel: "other",
     name: "Another marketplace matched by hand",
     what: "counted as yours until you take it out, since the file does not say who collected",

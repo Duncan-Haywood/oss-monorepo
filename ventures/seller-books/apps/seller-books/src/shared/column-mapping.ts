@@ -17,6 +17,7 @@ export const MAPPED_PLATFORMS = [
   "stockx",
   "vinted",
   "reverb",
+  "discogs",
   "other",
 ] as const satisfies readonly Platform[];
 export type MappedPlatform = (typeof MAPPED_PLATFORMS)[number];
@@ -110,8 +111,10 @@ export function mappingProblems(mapping: ColumnMapping, headers: readonly string
 // Columns that hold words, not money ("Order Status", "Refund Status", "Payment Method", "Shipping Provider",
 // "Tax Responsible Party"): never suggested for an amount, though their names carry "refund", "tax" or
 // "shipping". Reverb's orders export has several (its help article's field list, docs/IMPORTERS.md).
+// A rate or percentage ("Fee Tax Rate", Discogs' fee statement) is a number but not money, so it is
+// treated the same way.
 const TEXT_COLUMN =
-  /(status|method|type|provider|service|carrier|tracking|party|responsible|currency|country|state|city|zip|postal|address|location|source|code|name|email|phone|date)$/;
+  /(status|method|type|provider|service|carrier|tracking|party|responsible|currency|country|state|city|zip|postal|address|location|source|code|name|email|phone|date|rate|percent|percentage)$/;
 const MONEY_FIELDS: ReadonlySet<MappedField> = new Set([
   "itemPrice",
   "shipping",
@@ -122,6 +125,13 @@ const MONEY_FIELDS: ReadonlySet<MappedField> = new Set([
 ]);
 // A fee column that is the sum of the others ("Total Fees"): taking it beside them counts each fee twice.
 const TOTAL_FEE = /^total|total$|^allfees|^fees$/;
+
+// A tax charged on the marketplace's own fee (Discogs' "fee tax", VAT or GST on its selling fee): a cost of
+// selling, never sales tax the buyer paid, so it is suggested as a fee of kind "other".
+const FEE_TAX = /^feetax|^feevat|^feegst|(tax|vat|gst)on(the)?(selling)?fees?/;
+// Tax the marketplace collected and sent itself ("Marketplace Facilitator Tax"): never suggested as the
+// seller's sales tax, which the report would then list as the seller's to file.
+const MARKETPLACE_TAX = /facilitator|marketplacetax|^mpf/;
 
 // Words that, in a header, suggest a field. Only a prefill: the seller sees each choice and confirms it.
 const HINTS: [MappedField, RegExp][] = [
@@ -148,7 +158,8 @@ export function suggestMapping(headers: readonly string[]): {
   const fields: Partial<Record<MappedField, string>> = {};
   const fees: { column: string; kind: MappedFeeKind }[] = [];
   const taken = new Set<string>();
-  const isFee = (k: string) => /fee|commission/.test(k) && !/shipping|tax/.test(k);
+  const isFee = (k: string) =>
+    FEE_TAX.test(k) || (/fee|commission/.test(k) && !/shipping|tax/.test(k));
   const feeKeys = headers.map(normHeaderKey).filter((k) => k && isFee(k) && !TEXT_COLUMN.test(k));
   // A total is suggested only when it is the file's one fee column; otherwise its parts are.
   const hasParts = feeKeys.some((k) => !TOTAL_FEE.test(k));
@@ -158,13 +169,15 @@ export function suggestMapping(headers: readonly string[]): {
     if (isFee(k)) {
       if (TEXT_COLUMN.test(k) || (hasParts && TOTAL_FEE.test(k))) continue;
       if (fees.length < MAX_MAPPED_FEES) {
-        const kind: MappedFeeKind = /process|payment|paypal|stripe|card/.test(k)
-          ? "payment_processing"
-          : /commission|selling|seller|marketplace|transaction/.test(k)
-            ? "commission"
-            : /boost|bump|promot|ad/.test(k)
-              ? "advertising"
-              : "marketplace_fee";
+        const kind: MappedFeeKind = FEE_TAX.test(k)
+          ? "other"
+          : /process|payment|paypal|stripe|card/.test(k)
+            ? "payment_processing"
+            : /commission|selling|seller|marketplace|transaction/.test(k)
+              ? "commission"
+              : /boost|bump|promot|ad/.test(k)
+                ? "advertising"
+                : "marketplace_fee";
         fees.push({ column: h, kind });
         taken.add(k);
       }
@@ -173,6 +186,7 @@ export function suggestMapping(headers: readonly string[]): {
     for (const [field, re] of HINTS) {
       if (fields[field] || !re.test(k)) continue;
       if (MONEY_FIELDS.has(field) && TEXT_COLUMN.test(k)) continue;
+      if (field === "salesTax" && MARKETPLACE_TAX.test(k)) continue;
       fields[field] = h;
       taken.add(k);
       break;

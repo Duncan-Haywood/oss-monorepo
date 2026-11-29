@@ -570,6 +570,37 @@ fixed importer: `reverb` is a column-mapped platform, and the seller confirms ea
 - **Test:** `test/unit/mapped-import.test.ts`, "an order-total export like Reverb's": headers written from the
   field list above for the test, not a Reverb export.
 
+### Discogs (added 2026-11-29, column-mapped)
+
+Discogs sells recorded music (vinyl, CDs, cassettes). Its help article "How can I get a detailed overview of my
+transaction history?" (support.discogs.com, article 4422862070029) describes the monthly fee statement: an .xlsx
+with the same headers in a CSV version, columns for the order number, the fee tax's country, rate and amount, the
+Discogs fee with its tax, the seller payout and PayPal fees, the Discogs payout and the total payout, each with a
+currency column, and a payout that is the order total less any tax Discogs collected, the fee tax, the Discogs
+fees and the PayPal fees. Read through a search-engine excerpt on 2026-11-29 (support.discogs.com returns 403 to
+this environment); the orders export's exact header text was not seen. So `discogs` is a column-mapped platform.
+
+- **What the mapping is for:** price = the item price; shipping = shipping; tax = the tax you set for the
+  buyer's state (not a column of tax Discogs collected); net = total payout; fees = the Discogs fee, the fee tax
+  (filed as "other") and the PayPal fee (payment processing). The selling fee is charged on the item price plus
+  shipping ([Discogs & Taxes FAQ, PayPal Payments Solution FAQ](https://support.discogs.com/hc/articles/4409783155981),
+  via search excerpts 2026-11-29), but, as everywhere, nothing is worked out from a rate: the fee is the column.
+- **Suggestions (added the same day, all platforms):** a tax charged on a fee ("Fee Tax Amount", "VAT on
+  fees") is suggested as a fee of kind "other", never as sales tax; a rate or percentage column ("Fee Tax
+  Rate") is never suggested as an amount; a column of marketplace facilitator tax is never suggested as the
+  seller's sales tax.
+- **Sales tax, the mixed case:** Discogs says order taxes under US marketplace facilitator laws (and EU and UK
+  VAT, AU and NZ GST) go to Discogs, which remits them, while "Remote and Resident US sales tax" goes to the
+  seller (PayPal Payments Solution FAQ, and "Understanding the Discogs selling fee", article 7485742491789, via
+  search excerpts 2026-11-29); its 2019 announcement, quoted on its forum, says sellers cannot opt out in the
+  facilitator states. A matched file may hold either, so `taxCollector("discogs") === "seller"`, and the sales
+  tax report carries `SELLER_TAX_CAVEATS.discogs`, like Shopify's: showing tax that is not the seller's is the
+  safer mistake. Which states Discogs collects in was not read (its US sales tax article did not answer).
+- **Payout check:** a bank line naming DISCOGS matches by its key (`matchPlatform`); most Discogs payouts arrive
+  through PayPal, whose own import covers that money.
+- **Test:** `test/unit/mapped-import.test.ts`, "a fee statement like Discogs'": headers written from the
+  description above for the test, not a Discogs export.
+
 ## Your own sourcing sheet (inventory, not a marketplace report)
 
 `POST /api/orgs/:orgId/inventory/items/import`, on the Inventory page. Not a platform export: the columns are
