@@ -150,6 +150,10 @@ export interface ProjectDto {
   lastFurnishedOn: string | null;
   workCompletedOn: string | null;
   noticeOfCompletionOn: string | null;
+  /** A California public job: the contractor checked that no notice of completion was recorded. */
+  noNoticeOfCompletion: boolean;
+  /** A Kentucky public job: the day the lien statement was filed (KRS 376.230); dates the suit. */
+  kyLienFiledOn: string | null;
   /** A public job (src/shared/public-jobs.ts): "federal", "state_local", or null (private). */
   publicOwner: PublicOwner | null;
   /** Federal job: who the company contracted with, or null when not said. */
@@ -1608,6 +1612,10 @@ export interface TmTicketDto {
   signedOn: string | null;
   /** A drawn signature is kept (GET .../signature.jpg); false when signed on paper or unsigned. */
   hasSignatureImage: boolean;
+  /** Signed through an emailed link: the address it went to and when (ISO); null otherwise. */
+  signedRemotely: { email: string; at: string } | null;
+  /** The latest emailed signature request for this ticket, or null when none was sent. */
+  signRequest: TmSignRequestDto | null;
   changeOrderId: string | null;
   changeOrderNumber: string | null;
   stage: TmTicketStage;
@@ -1619,8 +1627,63 @@ export interface TmTicketDto {
   updatedAt: string;
 }
 
+/** An emailed request to sign a T&M ticket (services/payapps/tm-sign-requests.ts). */
+export interface TmSignRequestDto {
+  id: string;
+  signerName: string;
+  signerEmail: string;
+  /** "expired" is read from the clock; "canceled" includes a request replaced by a newer one. */
+  status: "pending" | "signed" | "canceled" | "expired";
+  /** False when no email left PayApps (no mail service, or the send failed). */
+  emailSent: boolean;
+  sentByName: string | null;
+  sentAt: string;
+  expiresAt: string;
+  signedAt: string | null;
+}
+
+/**
+ * What the signer sees at /sign/tm/<token>: the field copy (work and quantities, no prices), whose
+ * ticket it is, and where the request stands. `state` other than "open" means nothing can be signed.
+ */
+export interface TmRemoteSignDto {
+  state: "open" | "signed" | "expired" | "canceled" | "changed" | "closed";
+  contractorName: string;
+  projectName: string;
+  gcName: string;
+  signerName: string;
+  ticket: {
+    number: number;
+    workDate: string;
+    description: string;
+    location: string | null;
+    directedBy: string | null;
+    reference: string | null;
+    labor: { trade: string; workers: number; hoursEach: number }[];
+    material: { description: string; quantity: number; unit: string | null }[];
+    equipment: { description: string; hours: number }[];
+    manHours: number;
+  };
+  /** Once signed: who and when. */
+  signed: { name: string; title: string | null; on: string } | null;
+  expiresAt: string;
+  /** The last date the signature may carry (tomorrow in UTC), and the work date it cannot precede. */
+  latestDate: string;
+}
+
 export interface TmRateSheetDto extends TmRateSheet {
   updatedByName: string | null;
+  updatedAt: string;
+}
+
+/** Another job's rate sheet, offered as a starting point for this job's (GET rate-sheet/others). */
+export interface TmOtherRateSheetDto {
+  projectId: string;
+  projectName: string;
+  gcName: string;
+  /** Closed jobs are offered too: last year's job is often the best template. */
+  closed: boolean;
+  sheet: TmRateSheet;
   updatedAt: string;
 }
 

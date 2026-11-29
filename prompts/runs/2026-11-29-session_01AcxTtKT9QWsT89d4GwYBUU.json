@@ -1,0 +1,150 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtKT9QWsT89d4GwYBUU",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T07:07:15Z",
+  "ended": "2026-11-29T07:23:07Z",
+  "wall_minutes": 16.24,
+  "tokens_in": 15255910,
+  "tokens_out": 63657,
+  "cost_usd": 5.9438,
+  "tool_calls": 113,
+  "task": "residential-takeoff bet #6: measure findWalls on a real vector plan PDF and fix the false-find class it shows [find-walls-real-sheet]",
+  "projects": [
+    "residential-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20337",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 1,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "changed-ventures typecheck failed: planpdf-real-bench.mjs used !u.ok, which did not narrow the JSDoc union (TS2339)",
+      "fix": "\"error\" in u / f; node platform/pages/typecheck.mjs residential-takeoff -> 0 diagnostics"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets shows bets 1-6 almost entirely 'waits on demand'; the only free payapps item (#25, more state bond claims) depends on statute sites that mostly refuse the proxy (cga.ct.gov, code.wvlegislature.gov, gc.nh.gov, docs.legis.wisconsin.gov gave no answer; law.justia.com, nmonesource.com second hit returned 403). Cost ~10 min to find out; a host-probe column for open state items would save that."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "'measure it on a real permit set (read in a session that can reach it)' gave no candidate source; fema.gov 403s, wbdg.org (an SPA whose old node URLs 404) serves real federal CAD PDFs at direct /FFC/... paths. Now recorded in docs/plan-pdf-real-sheet.md."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Default is the top bet's free item (payapps #25, more state bond claims); its remaining states' official statute hosts did not answer through the proxy, and two parallel claims were already on it.",
+      "did": "Took bet #6's one concrete open item (measure find-walls on a real plan) instead.",
+      "result": "Real-sheet measurement landed with a fix that drops 21 false walls across two sheets at the cost of 1 real one."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "why": "ROADMAP asked for a real permit set; none reachable, so a federal CAD plan of a care home (not a house) was used.",
+      "did": "Measured it and wrote the limits (non-residential, recall by eye, threshold tuned on page 43) into the doc, README and post.",
+      "result": "Honest partial evidence; a residential set remains the next step."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-wall-takeoff-from-a-plan-pdf-lines-or-filled-walls.md (extended: 'On a real plan')",
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (agent doc: audit, method, next)"
+  ],
+  "goal": "Move bet #6 (residential takeoff) toward a credible paid Job report by evidencing and improving plan-PDF wall finding.",
+  "notes": "Security queue: nothing workable (exit 3). Ideas inbox empty. Verification: python3 platform/ci/run_venture_tests.py residential-takeoff -> ok (1408 tests, 2 skipped, 0 failed); planpdf-facecover/planpdf/planpdf-filled/pdf-takeoff-walls 25/25. Bench: page 43 175->161 walls, page 47 166->158. risk_review: one check (new outbound host in a dev bench script), answered in PR body. Local checks missed the @ts-check typecheck: run node platform/pages/typecheck.mjs <slug> before pushing.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "af0c7239-2659-588c-aa4e-e956df3616b2",
+    "transcripts": 1,
+    "first": "2026-11-29T07:07:15Z",
+    "last": "2026-11-29T07:23:30Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 103,
+        "input": 197,
+        "output": 63657,
+        "thinking": 21156,
+        "cache_read": 15048183,
+        "cache_write_5m": 0,
+        "cache_write_1h": 207530,
+        "api_equivalent_usd": 5.9438,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 103,
+      "input": 197,
+      "output": 63657,
+      "thinking": 21156,
+      "cache_read": 15048183,
+      "cache_write_5m": 0,
+      "cache_write_1h": 207530,
+      "api_equivalent_usd": 5.9438,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 113,
+    "tools": {
+      "Bash": 89,
+      "Read": 17,
+      "ToolSearch": 2,
+      "WebSearch": 2,
+      "Write": 2,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.24,
+      "active_minutes": 16.24,
+      "model_minutes": 13.16,
+      "tool_minutes": 3.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 2,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an engineer finding a usable real plan, writing the overlay audit, judging ~40 finds at high zoom, and adding the coverage filter with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 100.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

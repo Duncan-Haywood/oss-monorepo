@@ -1,0 +1,1 @@
+ALTER TABLE `tm_sign_requests` ADD `reminder_sent_at` integer;

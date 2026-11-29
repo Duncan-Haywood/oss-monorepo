@@ -1466,3 +1466,138 @@ the cent. It runs the job a second time with the outside cut at the slow speed
 too, which shows what over-specifying an edge costs. The page also says where
 the app stops: from a DXF it suggests one cut operation at a single speed, with
 no lead-ins, so a part that needs two edge qualities has its time split by hand.
+
+## Update, 29 November 2026: quoting plasma work
+
+On a plasma table the cut is usually the cheap part of the quote. The
+[plasma quoting guide](https://marisstella.app/jobshop/how-to-quote-plasma-cutting)
+works a made-up 1/2 inch steel base plate with four bolt holes through, priced
+at 1, 25 and 100 plates. The consumables are priced two ways at once: per start,
+because electrode and nozzle life is counted in starts, and per minute the arc
+is on. Five starts end up as 83% of the consumables. The four holes are a
+quarter of the path, but because they're cut slower and each one is its own
+pierce, they take half the arc time and three quarters of the consumables. At
+100 plates the steel is 48% of the cost and the cutting much less, so a better
+nest moves the price more than a faster cut does.
+
+The guide also prices the same plate with the holes drilled instead of cut,
+which a hole that has to fit a bolt closely often needs. Drilling saves arc time
+and consumables but adds drill time and a second setup, so here it costs more
+at every quantity. Quote it when the drawing needs it, and say on the quote
+which way you priced. The numbers are invented and labelled that way, and a test
+in Job Shop Quote's code checks both versions against the app's costing engine
+to the cent.
+
+## Update, 29 November 2026: zones on a scanned drawing
+
+AS9102 Form 3 asks where each characteristic is on the drawing, usually as a
+zone such as C4, read off the letters and numbers round the border. Job Shop
+Quote already filled the zone in on drawings that have a text layer, and it
+could read a scanned drawing's dimensions by OCR in the browser. It couldn't
+read a scan's zone border, so on a scan the inspector typed every zone by hand.
+The OCR read of the whole sheet skips the border labels: each one is a single
+character sitting between two frame lines, and on our test scan it read none of
+the 24.
+
+Now each label is found as a character-sized mark near the sheet's edge. Each
+one is cut out on its own, without the frame lines next to it, and read
+separately. On a noisy 200 dpi test scan all 24 labels came back right. The
+zones then follow the same rules as on a drawing with text: the labels must
+run in order and be evenly spaced. If one is misread on the top edge, it is
+taken from the bottom edge. A point beyond the labels that were read is left
+blank, and the screen doesn't guess it from the nearest label. On that scan,
+the rows drafted by OCR got D7, C4 and B3, the same zones the original PDF's
+text gives. The whole read still runs in the browser, and the drawing isn't
+sent anywhere. The [first article page](https://marisstella.app/jobshop/first-article-inspection-software)
+says what the screen does and where it stops.
+
+## Update, 29 November 2026: quoting the hardware in a sheet-metal part
+
+Plenty of sheet-metal parts leave the shop with self-clinching nuts, studs and
+standoffs pressed in, and often a bag of loose screws as well. On a quote the
+hardware looks like a few cents a piece. Most of what it costs isn't the
+pieces. A new guide, [how to quote hardware insertion and
+kitting](https://marisstella.app/jobshop/how-to-quote-hardware-insertion),
+works through a made-up aluminum chassis panel at 10, 50 and 200:
+
+- **The press costs more than the stocked hardware.** Fourteen pieces take
+  2.29 minutes a panel at the press. At the example's rate that's $2.86, against
+  $1.73 for the stocked nuts and studs, which includes a 3% allowance for
+  pieces lost at the press.
+- **Each hardware type is a separate pass.** Every type needs its own tooling,
+  and every panel gets picked up and handled again. Two more nuts of a type
+  already on the part add seconds. One new type adds a whole pass.
+- **The box decides the small order.** The standoffs only come in a box of
+  500, so the $325 box comes to $32.50 a panel at 10. Priced per piece, it
+  would be $1.30 a panel.
+
+The price each goes from $104.20 at 10 panels to $31.29 at 200. All the figures
+are made up, and the guide says so. A test in Job Shop Quote's code prices the
+same inputs with the app's costing engine and checks every figure to the cent.
+The guide also says where the app stops: it doesn't read hardware tables or
+time a press. The estimator works out those times and types them in.
+
+## Update, 29 November 2026: 5-axis or 3-axis, priced both ways
+
+A 5-axis machine bills more an hour, and what it saves is setups. The
+[5-axis quoting guide](https://marisstella.app/jobshop/how-to-quote-5-axis-machining)
+takes a made-up aluminum housing with features on five faces and quotes it
+two ways at 1, 10 and 50 parts. On a 3-axis VMC that means five vise setups
+with soft jaws and 2.5 hours of programming. On a 5-axis machine run 3+2, it's
+one clamping on a dovetail, with a taller blank, an op to cut the dovetail and
+one to cut it off, and three hours of programming. In this example the 5-axis
+routing's setups come to $67 less, and its run cost a part is within a dime of
+the 3-axis one: fewer minutes at a higher rate. The dovetail stock adds
+material to every part, though, so the 5-axis quotes lower at 1 and 10 and
+higher at 50. The two lines cross at 17 parts.
+
+That crossover belongs to this part, not to 5-axis work in general, and the
+guide lists what moves it. If the tolerance between features on different faces
+needs one clamping, the answer is the 5-axis whatever the quantity. Job Shop
+Quote doesn't pick the routing. You copy a quote line, change its operations and
+blank, and it prices both. The numbers are invented and labelled that way, and
+a test in the app's code checks both routings and the crossover against its
+costing engine to the cent.
+## Update, 29 November 2026: quoting surface grinding
+
+Grinding is where a quote that divides the stock by one down feed goes
+wrong. The [surface grinding guide](https://marisstella.app/jobshop/how-to-quote-surface-grinding)
+works one made-up job through: an A2 die plate, sawn, milled oversize,
+hardened by a vendor, then ground on both faces to 0.750 ±0.0002 in with two
+edges ground square. The stock on each face is split into roughing, finishing
+and spark-out passes, each pass into strokes from the crossfeed, and each
+stroke is timed from the face's length and overtravel at the table speed. In
+the example the last two thousandths, at a fine crossfeed, take 84% of each
+face's time.
+
+The numbers are invented and labelled that way. A test in Job Shop Quote's code
+prices the same inputs with the app's costing engine and checks every figure to
+the cent, and runs the job again with twice the grind stock left by the mill.
+The page says where the app stops: it does not work out grinding times, which
+are typed per face. Its tolerance check does read the 0.750 ±0.0002 callout as a
+precision tolerance that often means grinding, and the same test checks that.
+
+## Update, 29 November 2026: charging for a fixture once, not every order
+
+A job that needs a dedicated fixture or a custom form tool raises the same
+question every time: charge the tooling once, fold it into the parts, or spread
+it over the customer's forecast. The [tooling and NRE guide](https://marisstella.app/jobshop/how-to-quote-tooling-and-nre)
+prices one made-up job all three ways: a thin-wall housing whose second
+operation needs a fixture plate and a ground groove tool, costing the shop
+$1,024.63 and priced at $1,103.38. On the first order, a separate one-time line
+and the tooling folded into the lot come to nearly the same total. What differs
+is the piece price the buyer compares: $110.73 against $66.60 at 25 parts.
+
+The bigger difference shows up on the repeats. Leave the tooling on a line that
+is copied for every reorder, and after four lots of 250 the customer has paid
+$4,410.00 for tooling priced at $1,103.38. Spread it at $1.03 a part over a
+1,000-part forecast, and the first lot recovers $295.00. The shop gets the rest
+only if the forecast ships. The guide also lists what a quote should say
+about the tooling: who owns it, how long it is kept, and what a drawing
+revision does to it.
+
+The figures are invented and labelled that way. A test in Job Shop Quote's code
+prices every line with the app's costing engine and checks each break to the
+cent. The app has no tooling field. The fixture's design and machining go on
+as operations with setup time only, and the bought items as extras per lot,
+which is how the page says to enter them.

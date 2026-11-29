@@ -156,12 +156,12 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "lien-waiver-software",
     "Lien waiver software",
     "Lien waiver software for subcontractors · PayApps",
-    "Lien waivers tracked per pay app, statutory forms in the states whose text we checked, the unconditional waiver you owe once paid, and lien deadlines per job.",
+    "Lien waivers tracked per pay app, statutory forms in the states whose text we checked, and the unconditional waiver you owe once paid, prefilled from the job.",
     {
       h1: "Lien waivers tracked on every pay app",
       intro:
         "Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent. When the money arrives, you are reminded of the unconditional waiver you now owe.",
-      plan: `${CREW_UP} The lien deadline and the public-job bond dates on each job are on every plan.`,
+      plan: `${CREW_UP} The lien deadline and the public-job bond dates on each job are on every plan (see lien deadlines and notices).`,
       guides: [
         {
           label: "Lien waiver forms by state",
@@ -171,10 +171,51 @@ export const MODULE_PAGES: readonly ModulePage[] = [
           label: "Conditional vs unconditional lien waivers",
           path: "/pay-app-guides/conditional-vs-unconditional-lien-waivers.html",
         },
+        {
+          label: "Renuncia de gravamen condicional e incondicional (en español)",
+          path: "/pay-app-guides/es-renuncia-de-gravamen-condicional-e-incondicional.html",
+        },
         { label: "Free lien waiver log", path: "/pay-app-guides/lien-waiver-log.html" },
         {
           label: "Miller Act payment bond claims",
           path: "/pay-app-guides/miller-act-payment-bond-claims.html",
+        },
+      ],
+    },
+  ),
+  module(
+    "lien-deadlines",
+    "lien-deadline-software",
+    "Lien deadlines and notices",
+    "Lien deadline and preliminary notice software for subs · PayApps",
+    "Mechanics lien deadlines per job in 32 states and DC, Miller Act and state bond claim dates on public jobs, and statutory preliminary notices from the job.",
+    {
+      h1: "Lien deadlines and notices on every job",
+      intro:
+        "Each job shows the last day to protect your right to be paid, from its state and your last day on site: the mechanics lien deadline on a private job, the Miller Act or the state's bond claim steps on a public one. The cash page and the weekly email warn you 45 days ahead while the job still owes you money.",
+      plan: `${EVERY_PLAN} The preliminary notices, the Miller Act notice and their logs are Crew plan and up.`,
+      guides: [
+        {
+          label: "Mechanics lien deadline calculator",
+          path: "/mechanics-lien-deadline-calculator/",
+        },
+        {
+          label: "Miller Act payment bond claims",
+          path: "/pay-app-guides/miller-act-payment-bond-claims.html",
+        },
+        {
+          label: "State payment bond claims",
+          path: "/pay-app-guides/state-payment-bond-claims.html",
+        },
+        {
+          label: "California preliminary notice",
+          path: "/pay-app-guides/california-preliminary-notice.html",
+        },
+        { label: "Florida Notice to Owner", path: "/pay-app-guides/florida-notice-to-owner.html" },
+        { label: "Texas notices of claim", path: "/pay-app-guides/texas-lien-notice.html" },
+        {
+          label: "Notice of intent to lien",
+          path: "/pay-app-guides/notice-of-intent-to-lien.html",
         },
       ],
     },
@@ -309,7 +350,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "Daily reports from the job site",
       intro:
-        "One report per job and day, with the crew and man-hours, the work done, delays and the hours they cost, deliveries, inspections and photos, kept with the job and printed as a PDF for a day or a date range.",
+        "One report per job and day, with the crew and man-hours, the work done, delays and the hours they cost, deliveries, inspections and photos, kept with the job and printed as a PDF for a day or a date range. Written on a phone with no signal, a report is kept on the device and sent when the signal is back.",
       plan: EVERY_PLAN,
       guides: [
         {
@@ -324,11 +365,11 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "tm-ticket-app",
     "T&M tickets",
     "T&M ticket app: signed on site, billed as a change order · PayApps",
-    "Time and material tickets per job, signed by the GC's representative on the device, priced from the job's rate sheet and billed together as one change order.",
+    "T&M tickets per job, signed by the GC's rep on the device or through an emailed link, priced from the job's rate sheet and billed as one change order.",
     {
       h1: "T&M tickets signed on site, billed as a change order",
       intro:
-        "Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device or on paper, and turn the signed, priced tickets into one change order for their total.",
+        "Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device, on paper or on their own phone through an emailed link, and turn the signed, priced tickets into one change order for their total. A ticket saved with no signal is kept on the device and sent when the signal is back.",
       plan: EVERY_PLAN,
       guides: [{ label: "T&M tickets", path: "/pay-app-guides/tm-tickets.html" }],
     },
@@ -466,6 +507,26 @@ export const MODULE_PAGES: readonly ModulePage[] = [
           path: "/pay-app-guides/conditional-vs-unconditional-lien-waivers.html",
         },
         { label: "Joint checks", path: "/pay-app-guides/joint-checks.html" },
+      ],
+    },
+  ),
+  module(
+    "insurance",
+    "insurance-certificate-tracking",
+    "Insurance certificates",
+    "Certificate of insurance tracking for subcontractors · PayApps",
+    "Certificates of insurance with expiry warnings on the pay app, the GCs to send each renewal to, and the subcontract's requirements checked as met or a gap.",
+    {
+      h1: "Certificates of insurance, tracked with your pay apps",
+      intro:
+        "Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app.",
+      plan: EVERY_PLAN,
+      guides: [
+        {
+          label: "Certificates of insurance for subcontractors",
+          path: "/pay-app-guides/certificate-of-insurance-for-subcontractors.html",
+        },
+        { label: "Certificate of insurance gap checker", path: "/coi-expiry-gap-checker/" },
       ],
     },
   ),

@@ -22,6 +22,7 @@ export const GROUPS = [
     ["index.html", "Wall framing takeoff"],
     ["how-many-studs-for-a-wall.html", "How many studs for a wall"],
     ["how-to-do-a-framing-takeoff.html", "How to do a framing takeoff"],
+    ["framing-takeoff-template.html", "Framing takeoff template (Excel)"],
     ["header-calculator.html", "Header size checker"],
     ["opening-schedule-calculator.html", "Door and window schedule"],
     ["sheathing-calculator.html", "Wall sheathing calculator"],
@@ -78,6 +79,7 @@ export const GROUPS = [
     ["change-order-calculator.html", "Change order calculator"],
     ["price-sensitivity-calculator.html", "Bid price sensitivity"],
     ["branded-bid-package-for-framers.html", "Branded bid package for framers"],
+    ["how-to-bid-a-framing-job.html", "How to bid a framing job, worked"],
   ]],
   ["Measured against the alternatives", [
     ["vs-stud-per-foot-rule.html", "Takeoff vs. the stud-per-foot rule"],

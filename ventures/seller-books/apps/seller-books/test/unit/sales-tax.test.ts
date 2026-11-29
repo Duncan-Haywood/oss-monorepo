@@ -141,6 +141,23 @@ describe("the P&L's sales tax split", () => {
     const csv = salesTaxCsvRows(rows, (p) => p);
     expect(csv[1]?.[7]).toBe(SELLER_TAX_CAVEATS.shopify);
   });
+
+  it("counts Discogs' matched tax as the seller's, with the facilitator caveat", () => {
+    expect(taxCollector("discogs")).toBe("seller");
+    const rows = sellerSalesTaxRows(
+      buildPnl("2026-01-01", "2026-12-31", {
+        sales: [
+          sale({ platform: "discogs", date: "2026-04-01", itemCents: 2500, salesTaxCents: 150 }),
+        ],
+        charges: [],
+        expenses: [],
+      }).cells,
+    );
+    expect(rows.map((r) => [r.platform, r.taxCollectedCents])).toEqual([["discogs", 150]]);
+    const csv = salesTaxCsvRows(rows, (p) => p);
+    expect(csv[1]?.[7]).toBe(SELLER_TAX_CAVEATS.discogs);
+    expect(SELLER_TAX_CAVEATS.discogs).toMatch(/marketplace facilitator/);
+  });
 });
 
 describe("Square refunds carry the tax handed back", () => {

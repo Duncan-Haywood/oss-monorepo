@@ -4,6 +4,7 @@
 // the draft missed, and sees each row's accept / reject as they type (shared/fai-results.ts judges
 // it, the same code the server and the CSV use). Saved per drawing file.
 
+import type { ZoneGrid } from "@shared/drawing-zones";
 import {
   type Form2Entry,
   type Form2Row,
@@ -21,9 +22,14 @@ import {
   type FaiSheetDto,
   MAX_ADDED_ROWS,
   MAX_FIELD_LENGTH,
+  MAX_PARTS,
   MAX_REQUIREMENT_LENGTH,
   MAX_RESULT_LENGTH,
+  partCount,
+  partLabel,
+  partResult,
   summarise,
+  summariseParts,
 } from "@shared/fai-results";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
@@ -53,15 +59,21 @@ export function FirstArticlePage() {
   const sheet = useQuery({ queryKey: key, queryFn: () => api<FaiSheetDto>(path) });
   const [entries, setEntries] = useState<Record<string, FaiEntry>>({});
   const [added, setAdded] = useState<FaiAddedRow[]>([]);
+  // Serial numbers of the parts inspected on this sheet; two or more give each its own results.
+  const [parts, setParts] = useState<string[]>([]);
   const [dirty, setDirty] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
   // The row whose balloon is being placed on the drawing.
   const [picking, setPicking] = useState<string | null>(null);
+  // Border grids read in this browser and not yet saved, by 0-based sheet.
+  const [grids, setGrids] = useState<Record<string, ZoneGrid> | null>(null);
 
   useEffect(() => {
     if (!sheet.data) return;
+    setGrids(null);
     setEntries(Object.fromEntries(sheet.data.rows.map((r) => [r.no, r.entry])));
     setAdded(sheet.data.added);
+    setParts(sheet.data.parts ?? []);
     setDirty(false);
   }, [sheet.data]);
 
@@ -69,20 +81,61 @@ export function FirstArticlePage() {
     () => (sheet.data?.rows ?? []).filter((r) => r.kind !== "added"),
     [sheet.data],
   );
-  const rows = useMemo(() => buildRows(draft, added, entries), [draft, added, entries]);
+  const rows = useMemo(
+    () => buildRows(draft, added, entries, parts),
+    [draft, added, entries, parts],
+  );
   const summary = summarise(rows);
+  const perPart = summariseParts(rows, parts);
+  const nParts = partCount(parts);
 
   const save = useMutation({
     mutationFn: () =>
       api<FaiSheetDto>(path, {
         method: "PUT",
-        body: { entries, added } as Record<string, unknown>,
+        body: { entries, added, parts, ...(grids ? { grids } : {}) } as Record<string, unknown>,
       }),
     onSuccess: (d) => queryClient.setQueryData(key, d),
   });
 
   const setEntry = (no: string, patch: Partial<FaiEntry>) => {
     setEntries((e) => ({ ...e, [no]: { ...e[no], ...patch } }));
+    setDirty(true);
+  };
+  const setSerial = (i: number, v: string) => {
+    setParts((p) => {
+      const next = p.length ? [...p] : [""];
+      next[i] = v;
+      return next;
+    });
+    setDirty(true);
+  };
+  const addPart = () => {
+    setParts((p) => [...(p.length ? p : [""]), ""].slice(0, MAX_PARTS));
+    setDirty(true);
+  };
+  // A part taken off the sheet takes its results and its own NCR with it; the parts after it move up one place.
+  const removePart = (i: number) => {
+    const n = partCount(parts);
+    setEntries((e) => {
+      const next: Record<string, FaiEntry> = {};
+      for (const [no, en] of Object.entries(e)) {
+        const all = Array.from({ length: n }, (_, k) => partResult(en, k));
+        all.splice(i, 1);
+        const [first, ...more] = all;
+        // Its own nonconformance number goes with it too.
+        const ncrs = Array.from({ length: n }, (_, k) => en.partNcr?.[k] ?? "");
+        ncrs.splice(i, 1);
+        next[no] = {
+          ...en,
+          result: first ?? "",
+          more: more.length > 0 ? more : undefined,
+          partNcr: ncrs.some((x) => x.trim()) ? ncrs : undefined,
+        };
+      }
+      return next;
+    });
+    setParts((p) => p.filter((_, k) => k !== i));
     setDirty(true);
   };
   const removeAdded = (index: number) => {
@@ -200,6 +253,57 @@ export function FirstArticlePage() {
           )}
           {summary.complete && <span className="text-green-800">Every row judged.</span>}
         </p>
+        {perPart.length > 0 && (
+          <ul
+            className="mt-1 flex flex-wrap gap-x-4 text-xs text-stone-700"
+            data-testid="fai-parts-summary"
+          >
+            {perPart.map((p) => (
+              <li key={p.label}>
+                {p.label}: {p.accepted} accepted, {p.rejected} rejected, {p.open} open
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-3 flex flex-wrap items-end gap-2 text-sm" data-testid="fai-parts">
+          <span className="text-stone-600">
+            {nParts > 1 ? `${nParts} parts on this sheet:` : "Serial number:"}
+          </span>
+          {(parts.length ? parts : [""]).map((p, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a part is its place on the sheet
+            <span key={`part-${i + 1}`} className="flex items-center gap-1">
+              <Input
+                aria-label={`Serial number of part ${i + 1}`}
+                className="w-28"
+                value={p}
+                placeholder={nParts > 1 ? `part ${i + 1}` : "optional"}
+                maxLength={MAX_FIELD_LENGTH}
+                disabled={!editable}
+                onChange={(ev) => setSerial(i, ev.target.value)}
+              />
+              {editable && nParts > 1 && (
+                <button
+                  type="button"
+                  className="text-xs text-red-700 underline"
+                  onClick={() => removePart(i)}
+                  data-testid={`fai-remove-part-${i + 1}`}
+                >
+                  remove
+                </button>
+              )}
+            </span>
+          ))}
+          {editable && nParts < MAX_PARTS && (
+            <Button variant="secondary" onClick={addPart} data-testid="fai-add-part">
+              Add a part
+            </Button>
+          )}
+          <span className="basis-full text-xs text-stone-500">
+            When the PO asks for more than one piece measured (the first three off, one per cavity
+            or fixture), add a part for each: every row gets a result per part, a row rejects if any
+            part does, and the CSV has a Results column per serial number.
+          </span>
+        </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {editable && (
             <Button onClick={() => save.mutate()} disabled={save.isPending || !dirty}>
@@ -222,6 +326,17 @@ export function FirstArticlePage() {
           </label>
           <ErrorText error={save.error} />
         </div>
+        {editable && s.pdf && !s.scanned && rows.length > 0 && (
+          <BorderReader
+            url={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/download`)}
+            unread={s.bordersUnread ?? []}
+            read={s.bordersRead ?? []}
+            onRead={(g) => {
+              setGrids((old) => ({ ...(old ?? {}), ...g }));
+              setDirty(true);
+            }}
+          />
+        )}
       </Card>
 
       <Card title="Characteristics">
@@ -233,7 +348,7 @@ export function FirstArticlePage() {
                 <th className="p-1">Requirement</th>
                 <th className="p-1">Limits</th>
                 <th className="p-1">Zone</th>
-                <th className="p-1">Result</th>
+                <th className="p-1">{nParts > 1 ? "Results" : "Result"}</th>
                 <th className="p-1">Tooling</th>
                 <th className="p-1">NCR</th>
                 <th className="p-1">Verdict</th>
@@ -245,6 +360,7 @@ export function FirstArticlePage() {
                   key={r.no}
                   r={r}
                   zone={s.zones?.[r.no]}
+                  parts={parts}
                   onDrawing={
                     dirty
                       ? undefined
@@ -284,6 +400,9 @@ export function FirstArticlePage() {
               picked.forEach((p, i) => {
                 const no = nos[i];
                 if (no && p.at) next[no] = { ...next[no], at: p.at };
+                // The zone read from the scan's border, unless the inspector typed one.
+                if (no && p.zone && !next[no]?.location?.trim())
+                  next[no] = { ...next[no], location: p.zone };
               });
               return next;
             });
@@ -538,6 +657,7 @@ function Form2Cells({
 function Row({
   r,
   zone,
+  parts,
   onDrawing,
   editable,
   onPlace,
@@ -546,6 +666,8 @@ function Row({
 }: {
   r: FaiRowDto;
   zone?: string;
+  /** The sheet's serial numbers: two or more give the row a result box per part. */
+  parts: string[];
   /**
    * As last saved: the row's balloon is beside its text ("text"), in the zone typed for it
    * ("zone"), or not drawn ("missing", an added row whose text was not found and no zone typed).
@@ -633,9 +755,73 @@ function Row({
       </td>
       <td className="p-1 whitespace-nowrap">{limits}</td>
       <td className="p-1">{text("location", MAX_FIELD_LENGTH, "w-16")}</td>
-      <td className="p-1">{text("result", MAX_RESULT_LENGTH, "w-32")}</td>
+      <td className="p-1">
+        {partCount(parts) > 1 ? (
+          <div className="flex flex-col gap-1">
+            {Array.from({ length: partCount(parts) }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a part is its place on the sheet
+              <div key={`r-${i + 1}`} className="flex items-center gap-1 text-xs">
+                <span className="w-16 truncate text-stone-500" title={partLabel(parts, i)}>
+                  {partLabel(parts, i)}
+                </span>
+                <Input
+                  aria-label={`result for ${r.no}, ${partLabel(parts, i)}`}
+                  className="w-28"
+                  value={partResult(e, i)}
+                  maxLength={MAX_RESULT_LENGTH}
+                  disabled={!editable || na}
+                  onChange={(ev) => {
+                    if (i === 0) return onChange({ result: ev.target.value });
+                    const more = Array.from(
+                      { length: partCount(parts) - 1 },
+                      (_, k) => e.more?.[k] ?? "",
+                    );
+                    more[i - 1] = ev.target.value;
+                    onChange({ more });
+                  }}
+                />
+                {r.perPart?.[i] && r.perPart[i] !== "accept" && r.perPart[i] !== "n/a" && (
+                  <span className={r.perPart[i] === "reject" ? "text-red-700" : "text-amber-700"}>
+                    {r.perPart[i]}
+                  </span>
+                )}
+                {(r.perPart?.[i] === "reject" || e.partNcr?.[i]) && (
+                  <Input
+                    aria-label={`nonconformance number for ${r.no}, ${partLabel(parts, i)}`}
+                    className="w-20"
+                    value={e.partNcr?.[i] ?? ""}
+                    placeholder={e.ncr?.trim() || "NCR no."}
+                    title={
+                      e.ncr?.trim()
+                        ? `Blank uses the row's number, ${e.ncr.trim()}`
+                        : "This part's nonconformance number"
+                    }
+                    maxLength={MAX_FIELD_LENGTH}
+                    disabled={!editable || na}
+                    onChange={(ev) => {
+                      const ncrs = Array.from(
+                        { length: partCount(parts) },
+                        (_, k) => e.partNcr?.[k] ?? "",
+                      );
+                      ncrs[i] = ev.target.value;
+                      onChange({ partNcr: ncrs });
+                    }}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          text("result", MAX_RESULT_LENGTH, "w-32")
+        )}
+      </td>
       <td className="p-1">{text("tooling", MAX_FIELD_LENGTH, "w-24")}</td>
-      <td className="p-1">{text("ncr", MAX_FIELD_LENGTH, "w-20")}</td>
+      <td className="p-1">
+        {text("ncr", MAX_FIELD_LENGTH, "w-20")}
+        {partCount(parts) > 1 && (
+          <div className="text-xs text-stone-500">every part without its own</div>
+        )}
+      </td>
       <td className="p-1">
         <Badge tone={TONE[r.verdict]}>{r.verdict}</Badge>
         {r.reason && r.verdict !== "n/a" && (
@@ -643,6 +829,107 @@ function Row({
         )}
       </td>
     </tr>
+  );
+}
+
+/** "A to D by 1 to 8": a grid's letters and numbers as the border prints them, lowest first. */
+function gridSpan(g: ZoneGrid): string {
+  const ends = (labels: string[], num: boolean) => {
+    const sorted = [...labels].sort((a, b) => (num ? Number(a) - Number(b) : a.localeCompare(b)));
+    return `${sorted[0]} to ${sorted.at(-1)}`;
+  };
+  return `${ends(g.rows.labels, false)} by ${ends(g.cols.labels, true)}`;
+}
+
+/**
+ * For a PDF whose text gives no zones because its border's letters and numbers are drawn as lines
+ * (CAD exports often outline the border font): reads just the border by OCR in the browser, one
+ * mark at a time, as a scan's border is read. The grid is saved with the sheet, and the rows' zones
+ * then come from it, in the Zone column's fill, Form 3 and the zone-placed balloons.
+ */
+function BorderReader({
+  url,
+  unread,
+  read,
+  onRead,
+}: {
+  url: string;
+  unread: number[];
+  read: number[];
+  onRead: (grids: Record<string, ZoneGrid>) => void;
+}) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const [result, setResult] = useState<string[] | null>(null);
+  if (unread.length === 0 && read.length === 0) return null;
+  const run = async () => {
+    setError(null);
+    setResult(null);
+    setStatus("Loading the OCR engine (about 7 MB, once)…");
+    try {
+      const { readBorders } = await import("../lib/ocr");
+      const reads = await readBorders(url, unread.length ? unread : read, (i, n) =>
+        setStatus(`Reading the border of sheet ${i} of ${n}… (in your browser)`),
+      );
+      const found: Record<string, ZoneGrid> = {};
+      const lines: string[] = [];
+      for (const r of reads) {
+        if (r.grid) {
+          found[String(r.page)] = r.grid;
+          lines.push(`Sheet ${r.page + 1}: zones ${gridSpan(r.grid)}.`);
+        } else lines.push(`Sheet ${r.page + 1}: no zone letters and numbers read on its border.`);
+      }
+      setResult(lines);
+      if (Object.keys(found).length > 0) onRead(found);
+    } catch (e) {
+      setError(e instanceof Error ? e : new Error(String(e)));
+    } finally {
+      setStatus(null);
+    }
+  };
+  const found = result?.some((l) => l.includes(": zones "));
+  return (
+    <div className="mt-3 border-t border-stone-200 pt-3 text-sm" data-testid="fai-border-reader">
+      {unread.length > 0 ? (
+        <p className="mb-2 text-stone-600">
+          No zone letters and numbers were found in this drawing&apos;s text
+          {unread.length > 1 ? ` on ${unread.length} sheets` : ""}. If its border has them drawn as
+          lines (CAD programs often export the border&apos;s lettering that way), read the border in
+          your browser (the drawing is not sent anywhere) and each row&apos;s Zone is filled from
+          where its callout is once you save.
+        </p>
+      ) : (
+        <p className="mb-2 text-stone-600" data-testid="fai-border-saved">
+          The zones on {read.length > 1 ? `${read.length} sheets` : "this drawing"} come from its
+          border as read in the browser. Check them against the drawing.
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="secondary"
+          onClick={run}
+          disabled={status !== null}
+          data-testid="fai-border-read"
+        >
+          {unread.length > 0 ? "Read the border's zones" : "Read the border again"}
+        </Button>
+        {status && <span className="text-stone-700">{status}</span>}
+        <ErrorText error={error} />
+      </div>
+      {result && (
+        <ul className="mt-2 text-stone-700" data-testid="fai-border-result">
+          {result.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+          {found && (
+            <li className="text-sky-800">
+              Save results to apply it: the rows&apos; zones are then offered under &quot;Fill zones
+              from the drawing&apos;s border&quot;.
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -676,7 +963,7 @@ function ScanReader({
       const { pages, sheets } = await readScan(url, (i, n) =>
         setStatus(`Reading sheet ${i} of ${n}… (a few seconds a sheet, in your browser)`),
       );
-      setRead({ ...draftFromOcr(pages, taken, room), sheets });
+      setRead({ ...draftFromOcr(pages, taken, room, sheets), sheets });
       setSkip(new Set());
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));
@@ -694,7 +981,8 @@ function ScanReader({
         on its callout. OCR misreads small print, so check every row against the drawing; rows with
         a character the reader was unsure of are marked. Each sheet is read three times, upright and
         turned each way, so text running up or down the sheet is read too; dimensions drawn without
-        text still need adding by hand.
+        text still need adding by hand. Where the sheet has a zoned border, its letters and numbers
+        are read too and each row's Zone is filled from where its callout is.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={run} disabled={busy} data-testid="fai-ocr-read">
@@ -763,6 +1051,7 @@ function ScanReader({
                       </td>
                       <td className="p-1 text-xs text-stone-600">
                         {r.at ? `on its callout, sheet ${r.at.page + 1}` : "click it after adding"}
+                        {r.zone && <span data-testid="fai-ocr-zone">, zone {r.zone}</span>}
                       </td>
                     </tr>
                   ))}

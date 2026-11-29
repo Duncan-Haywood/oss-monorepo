@@ -173,7 +173,11 @@ Each member chooses "Email me when an RFQ arrives" for themselves on the RFQs pa
 `member_notifications`, migration 0010). Off by default; nobody can set it for someone else.
 
 - **When:** once per new emailed RFQ, after it is stored, and once per later email in an RFQ's
-  thread whose files were added to it ("Files added to an RFQ by email: <subject>", 2026-11-29).
+  thread whose files were added to it ("Files added to an RFQ by email: <subject>", 2026-11-29), or
+  whose new text alone was added ("A reply was added to an RFQ by email: <subject>", 2026-11-29:
+  "make that 200 pcs" matters as much as a new drawing). The reply's text is never in the notice;
+  a reply that is only the quoted message adds nothing and sends nothing. On an RFQ already
+  extracted, the notice says to press "Re-extract" instead of "Extract with AI".
   A redelivery of the same Message-ID, a
   refused message and a manually pasted RFQ send nothing.
 - **To whom:** current members of that shop with it on (a removed member's row is ignored), one

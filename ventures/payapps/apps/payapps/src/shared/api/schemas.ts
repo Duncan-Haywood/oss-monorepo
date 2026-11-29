@@ -176,6 +176,10 @@ const projectFields = z.object({
   workCompletedOn: isoDate.nullish(),
   /** Lien deadline (California, Arizona): the day the owner recorded a notice of completion. */
   noticeOfCompletionOn: isoDate.nullish(),
+  /** A California public job: no notice of completion was recorded (Civ. Code §§ 9204, 9356(b)). */
+  noNoticeOfCompletion: z.boolean().optional(),
+  /** A Kentucky public job: the day the lien statement was filed with the county clerk. */
+  kyLienFiledOn: isoDate.nullish(),
   /** A public job: "federal" (Miller Act) or "state_local"; null makes it private again. */
   publicOwner: z.enum(PUBLIC_OWNERS).nullish(),
   /** Federal job: who the company contracted with; null when not said. */
@@ -680,6 +684,27 @@ export const tmSignatureSchema = z
     signatureJpeg: z.string().max(MAX_SIGNATURE_BASE64).nullish(),
   })
   .strict();
+/** POST .../tm-tickets/:ticketId/sign-request: email the GC's representative a link to sign. */
+export const tmSignRequestSchema = z
+  .object({
+    signerName: text(120),
+    signerEmail: z.string().trim().toLowerCase().max(254).email("Enter the signer's email address"),
+  })
+  .strict();
+/**
+ * POST /api/tm-sign/:token: the representative signs through the emailed link. A drawn signature is
+ * required (nobody can sign "on paper" through a link) and so is the statement they confirm.
+ */
+export const tmRemoteSignSchema = z
+  .object({
+    signedName: text(120),
+    signedTitle: optText(120),
+    /** The signer's own calendar date (the browser's), checked like an on-device signature. */
+    signedOn: isoDate,
+    signatureJpeg: z.string().min(1).max(MAX_SIGNATURE_BASE64),
+    confirm: z.literal(true),
+  })
+  .strict();
 /** POST .../tm-tickets/change-order: signed, priced tickets billed by one new change order. */
 export const tmChangeOrderSchema = z
   .object({
@@ -718,6 +743,8 @@ export type TmTicketInputBody = z.infer<typeof tmTicketSchema>;
 export type TmTicketUpdateBody = z.infer<typeof updateTmTicketSchema>;
 export type TmSignatureBody = z.infer<typeof tmSignatureSchema>;
 export type TmChangeOrderBody = z.infer<typeof tmChangeOrderSchema>;
+export type TmSignRequestBody = z.infer<typeof tmSignRequestSchema>;
+export type TmRemoteSignBody = z.infer<typeof tmRemoteSignSchema>;
 
 export const createPayAppSchema = z.object({
   periodFrom: isoDate,

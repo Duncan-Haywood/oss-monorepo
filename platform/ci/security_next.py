@@ -257,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Claimed: pushed {BRANCH_PREFIX}{a['number']}. "
                       f"Read `git show origin/{QUEUE_BRANCH}:alerts/{a['number']}.md`; "
                       + work_hint(a["number"], sha, current_branch()))
+                print("Track: follow prompts/security/prompt-0.md; trailer `Prompt-Version: "
+                      "security/0`; record with `promptctl.py record --track security --version 0`.")
                 if not args.no_batch:
                     claim_batch(a, todo)
                 return 0

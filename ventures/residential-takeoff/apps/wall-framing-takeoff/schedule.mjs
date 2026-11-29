@@ -173,7 +173,7 @@ export function schedule(input) {
   const start = new Date((input.start || "2026-01-05") + "T00:00:00Z");
   if (isNaN(start.getTime()) || !inRange(start) || !realDay(input.start || "2026-01-05", start)) return { ok: false, errors: [`start "${input.start}" is not a date (YYYY-MM-DD, ${YEAR_LO} to ${YEAR_HI}).`] };
   const offList = [...(input.holidays || []), ...(input.weatherDays || [])];
-  const badOff = offList.filter((/** @type {string} */ h) => { const t = new Date(h + "T00:00:00Z"); return isNaN(t.getTime()) || !inRange(t); });
+  const badOff = offList.filter((/** @type {string} */ h) => { const t = new Date(h + "T00:00:00Z"); return typeof h !== "string" || isNaN(t.getTime()) || !inRange(t) || !realDay(h, t); });
   if (badOff.length) return { ok: false, errors: [`holidays and weatherDays must be YYYY-MM-DD dates; not: ${badOff.join(", ")}.`] };
   const off = new Set(offList.map((/** @type {string} */ h) => new Date(h + "T00:00:00Z").getTime()));
   // Working-day calendar, extended on demand: date(n) used to walk from the start for every row, month and cash-flow day
@@ -242,7 +242,7 @@ export function schedule(input) {
   // crewOff: { crew: [YYYY-MM-DD] } days that crew is unavailable (another job, vacation); converted to project working-day indices.
   const crewOff = new Map();
   for (const [c, list] of Object.entries(input.crewOff || {})) {
-    if (!Array.isArray(list) || list.some((h) => typeof h !== "string" || isNaN(new Date(h + "T00:00:00Z").getTime()) || new Date(h + "T00:00:00Z").toISOString().slice(0, 10) !== h)) return { ok: false, errors: [`crewOff.${c} must be a list of YYYY-MM-DD dates.`] };
+    if (!Array.isArray(list) || list.some((h) => { const t = new Date(h + "T00:00:00Z"); return typeof h !== "string" || isNaN(t.getTime()) || !inRange(t) || !realDay(h, t); })) return { ok: false, errors: [`crewOff.${c} must be a list of YYYY-MM-DD dates (${YEAR_LO} to ${YEAR_HI}).`] };
     if (crews[c] == null) warn.push(`crewOff names crew "${c}", which has no count in \`crews\`; it is ignored.`);
     const set = new Set();
     for (const h of list) { const t = new Date(h + "T00:00:00Z"); if (!isWork(t, off) || t < start) continue; let n = 0; const d = new Date(start); while (!isWork(d, off)) d.setUTCDate(d.getUTCDate() + 1); while (d < t) { d.setUTCDate(d.getUTCDate() + 1); if (isWork(d, off)) n++; } set.add(n); }
@@ -258,7 +258,7 @@ export function schedule(input) {
   let deadline = null;
   if (input.deadline != null) {
     const t = new Date(input.deadline + "T00:00:00Z");
-    if (typeof input.deadline !== "string" || isNaN(t.getTime()) || !realDay(input.deadline, t)) return { ok: false, errors: [`deadline "${input.deadline}" is not a date (YYYY-MM-DD).`] };
+    if (typeof input.deadline !== "string" || isNaN(t.getTime()) || !inRange(t) || !realDay(input.deadline, t)) return { ok: false, errors: [`deadline "${input.deadline}" is not a date (YYYY-MM-DD, ${YEAR_LO} to ${YEAR_HI}).`] };
     const d = new Date(t); while (!isWork(d, off)) d.setUTCDate(d.getUTCDate() - 1);
     const idx = d < start ? -1 : toIndex(d);
     const daysLate = (lv.end - 1) - idx;

@@ -82,6 +82,7 @@ export const MODULES: readonly ModuleData[] = [
         path: "/how-to-quote-outside-processing",
       },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
+      { label: "How to quote tooling, fixtures and NRE", path: "/how-to-quote-tooling-and-nre" },
       { label: "How to work out a machine shop hourly rate", path: "/machine-shop-hourly-rate" },
       { label: "Machine shop markup and margin", path: "/machine-shop-markup" },
       { label: "Machine shop quote template (free CSV)", path: "/machine-shop-quote-template" },
@@ -122,7 +123,13 @@ export const MODULES: readonly ModuleData[] = [
     guides: [
       { label: "How to quote sheet metal and laser cut parts", path: "/how-to-quote-sheet-metal" },
       { label: "How to quote welding and fabrication jobs", path: "/how-to-quote-welding" },
+      {
+        label: "How to quote hardware insertion and kitting",
+        path: "/how-to-quote-hardware-insertion",
+      },
       { label: "How to quote waterjet cutting", path: "/how-to-quote-waterjet-cutting" },
+      { label: "How to quote plasma cutting", path: "/how-to-quote-plasma-cutting" },
+      { label: "How to quote 5-axis machining", path: "/how-to-quote-5-axis-machining" },
       { label: "How to work out a machine shop hourly rate", path: "/machine-shop-hourly-rate" },
     ],
     faq: {
@@ -411,16 +418,17 @@ export const MODULES: readonly ModuleData[] = [
       '"4X" and "2 PL" repeats listed as 4.1 to 4.4; the general tolerance block shown in the header and never applied to a bare number',
       "A ballooned copy of the drawing PDF, each balloon's number the CSV row's number, placed beside the callout from the PDF's own text; the original drawing's content is kept and the balloons are added over it",
       "A balloon placed by clicking the drawing on the inspection screen, for a dimension drawn as lines or to move one the text search placed badly; the click is saved with the row, and the ballooned PDF draws the balloon just clear of the feature with a leader line to it, so the balloon never covers what it numbers",
-      "The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none",
+      "The Reference Location filled from a zoned drawing border (ASME or ISO, sheet prefixes on multi-page drawings) where the inspector entered none; a border whose letters and numbers a CAD export drew as outlines is read by OCR in your browser on request",
       "An inspection screen: per row the zone, key characteristic designator, readings, tooling and NCR number; each reading judged against the limits as it is typed, a reject without an NCR keeping the sheet incomplete, and rows the text missed added by hand",
       "Saved per drawing file, and the CSV then carries the results, a verdict and the reason for each row",
+      "Several parts on one sheet when the PO asks for more than one piece measured (the first three off, one per cavity or fixture): list up to 10 serial numbers, enter a result per part on each row, and each part is judged on its own; a row rejects if any part does and names the part, the screen counts each part's accepted, rejected and open rows, each rejecting part takes its own nonconformance number (or one on the row covers every part without one), the CSV has a Results and a Nonconformance Number column per serial number, and the serial numbers fill Form 1",
       "Forms 1 and 2 drafted beside it: Form 1 from the RFQ's part, the shop name, the won quote's PO and the title block; Form 2 from each material, special process and functional test the drawing calls up, plus the part's outside-service steps from the quote (a step the drawing does not call up is added with a flag to check), with the supplier code, approval and certificate number entered and saved per row and carried into the CSV; an outside service's vendor and the customer's approval code for it are saved once on the rate card and fill the special process row on every first article",
     ],
     limits: [
       "It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts",
-      "A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout, unsure reads marked. Each sheet is read upright and turned each way, so text running up or down the sheet is read too; OCR misses dimensions drawn without text, which you add and click yourself. Encrypted PDFs are refused",
+      "A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout and its zone where the sheet has a zoned border, unsure reads marked. Each sheet is read upright and turned each way, so text running up or down the sheet is read too; OCR misses dimensions drawn without text, which you add and click yourself. Encrypted PDFs are refused",
       "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature",
-      "Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet",
+      "Forms 1 and 2 are drafts too: your supplier code and the signatures are yours to fill, the serial number is filled only from the parts you list on the inspection screen, and an outside-service step whose name is no known special process is listed for you rather than placed",
     ],
     guides: [
       {
@@ -531,6 +539,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     guides: [
       { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
+      { label: "How to quote surface grinding", path: "/how-to-quote-surface-grinding" },
       { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
       {
@@ -558,6 +567,7 @@ export const MODULES: readonly ModuleData[] = [
       'Columns found by name under a title block ("Shop rate ($/hr)", "Setup (hrs)", "Price per lb", "Lot minimum", "Lead time (weeks)"); rows matched to the card by name, updating only the columns the sheet has',
       "A preview of each row as new, updated (which fields) or made active again, then one write of every row, or nothing, with each bad row named",
       "Refuses what it cannot read for certain: a bare 0.05 for a percentage, $/kg columns, a material price that does not say per lb or per piece, a setup column with no unit",
+      'Each finishing step\'s vendor and the customer\'s approval code from "Vendor" and "Supplier code" columns, carried onto the first article\'s Form 2 so nobody retypes them',
       "Cut speeds from your laser or waterjet cut chart, and removal rates and drill feeds per material, from the same kinds of sheet; metric charts converted by exact factors, each conversion shown on the row",
       'Shop settings from the same workbook, and "Download the whole rate card as one Excel file": a tab per sheet, amounts as numbers, that imports back as "no change"',
     ],

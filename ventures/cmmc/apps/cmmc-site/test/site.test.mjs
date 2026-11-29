@@ -9,6 +9,7 @@ import { test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
 import { SHEET_FILE } from "../src/assessment-sheet.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
+import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
@@ -143,6 +144,7 @@ for (const [mode, launch] of MODES) {
       `/${SHEET_FILE}`,
       ...(launch.open ? Object.values(SHOTS).map((s) => `/${s.file}`) : []),
       `/${TEMPLATE_FILE}`,
+      `/${GAUGE_LOG_FILE}`,
       `/${CROSSWALK_FILE}`,
     ]);
     if (launch.open)
