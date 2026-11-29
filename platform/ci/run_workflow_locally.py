@@ -2266,9 +2266,16 @@ def run_for_changes(args) -> int:
         rc = 0  # nothing cheap was selected; the deferral below is the verdict
     else:
         rc = _run_selected(args, selected, held, changed=changed)
+    # page_checks() runs every platform/pages test but the two whole-site
+    # builds, a superset of deferred_page_checks()'s PAGE_CHECKS. PR #20119
+    # and PR #20125 landed both on 2026-11-28, so a page diff ran those seven
+    # files twice; the narrow slice now runs only when the wide one gave no
+    # verdict (--no-page-checks, or it timed out).
+    covered = False
     if ("priv-portfolio-pages.yml" in deferred and not args.list
             and not getattr(args, "no_page_checks", False)):
         pc = page_checks()
+        covered = pc in (0, 1)
         if pc == 1 or (pc and rc == 0):
             rc = pc
     if deferred and not args.list:
@@ -2277,7 +2284,7 @@ def run_for_changes(args) -> int:
               "verdict; if CI is starved, re-run with --full.", flush=True)
         if rc == 0:
             rc = NO_VERDICT
-    if "priv-portfolio-pages.yml" in deferred and not args.list:
+    if "priv-portfolio-pages.yml" in deferred and not args.list and not covered:
         rc = deferred_page_checks(changed) or rc
     if not args.list and not getattr(args, "no_research_tests", False):
         rc = research_tests(changed) or rc
