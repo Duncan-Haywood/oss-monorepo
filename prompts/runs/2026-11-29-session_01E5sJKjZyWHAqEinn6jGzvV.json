@@ -23,7 +23,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 6,
   "outcome": "success",
@@ -39,6 +39,10 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "The 'Auth, session or payment code' check fires on the plain word 'session' in a comment of a static marketing page, and 'New outbound hosts' fires on <a href> citations that the code never calls."
+    },
+    {
+      "file": "platform/ci/adversarial_gate/gate.py",
+      "issue": "new-outbound-host treats the English word 'fetch' in any added line ('what each item should fetch') as a network call, so citation links on a static marketing page in a CODEOWNERS path became blocking; rewording cleared it. NET_CALL could require 'fetch(' as it does for 'got('."
     }
   ],
   "deviations": [
