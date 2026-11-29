@@ -282,7 +282,7 @@ VITEST_UNIT_CONFIG = "vitest.unit.config.ts"
 
 
 def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
-    """The sibling `<name>.test.ts` under the app's unit vitest config, once its
+    """The unit suites that import `path` under the app's unit vitest config, once its
     dependencies are installed (`node_modules/.bin/vitest` exists).
 
     The paid bets' apps (jobshop-quote, payapps, seller-books) test with vitest,
@@ -290,22 +290,65 @@ def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
     reach (2026-11-28: a PDF sent as application/x-pdf counted as zero drawing
     pages in jobshop-quote's src/shared/upload-pages.ts, and nothing could
     measure the suite that guards it). The argv is fixed: the installed vitest
-    binary, the app's unit config and one test file, with no shell."""
+    binary, the app's unit config and the test files, with no shell."""
     vitest = app / "node_modules" / ".bin" / "vitest"
     if not (vitest.is_file() and (app / VITEST_UNIT_CONFIG).is_file()):
         return None
-    sibling = path.with_name(path.stem + ".test.ts")
-    if not sibling.is_file():
+    guards = vitest_guards(path, app)
+    if not guards:
         return None
-    # Other suites in the directory that import the file guard it too: payapps'
-    # state-bond.test.ts catches a lien-deadline.ts mutant that the sibling alone
-    # let through, so running only the sibling read caught mutants as escaped
-    # (red team 2026-11-29). Same rule as the node branch's importers above.
-    spec = re.compile(r"""["']\./""" + re.escape(path.stem) + r"""(?:\.[cm]?[jt]s)?["']""")
-    importers = sorted(t for t in path.parent.glob("*.test.ts") if t != sibling
-                       and spec.search(t.read_text(encoding="utf-8", errors="replace")))
     return ([str(vitest), "run", "--config", VITEST_UNIT_CONFIG,
-             *(t.relative_to(app).as_posix() for t in [sibling, *importers])], app)
+             *(t.relative_to(app).as_posix() for t in guards)], app)
+
+
+# `"@shared": fileURLToPath(new URL("./src/shared", import.meta.url))` in an app's aliases.ts.
+ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s*["']\./([\w./-]+)["']""")
+# A module specifier: any string literal that starts with ./, ../ or @ (an import, a
+# re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
+SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
+TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
+
+
+def vitest_guards(path: Path, app: Path) -> list[Path]:
+    """Unit test files (the sibling first) that import `path`, by relative path or alias.
+
+    Running only the sibling `<name>.test.ts` read caught mutants as escaped twice:
+    payapps' state-bond.test.ts guards lien-deadline.ts from the same directory
+    (red team 2026-11-29), and test/unit/plan-features.test.ts guards
+    src/shared/plans.ts through `@shared/plans`: a campaign on plans.ts ran 4 of its
+    tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
+    config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
+    runs, whatever directory it sits in."""
+    aliases: dict[str, Path] = {}
+    try:
+        text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
+        aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
+    except OSError:
+        pass
+    want = TS_EXT.sub("", path.resolve().as_posix())
+
+    def resolves(test: Path, spec: str) -> bool:
+        if spec.startswith("."):
+            base = (test.parent / spec).resolve()
+        else:
+            name, _, rest = spec.partition("/")
+            if name not in aliases or not rest:
+                return False
+            base = (aliases[name] / rest).resolve()
+        got = base.as_posix()
+        return TS_EXT.sub("", got) == want or got == want
+
+    sibling = path.with_name(path.stem + ".test.ts")
+    found: list[Path] = []
+    for root in ("src", "test/unit"):
+        for t in sorted((app / root).rglob("*.test.ts*")):
+            if t == sibling or t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
+                    or "node_modules" in t.parts:
+                continue
+            body = t.read_text(encoding="utf-8", errors="replace")
+            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
+                found.append(t)
+    return ([sibling] if sibling.is_file() else []) + found
 
 
 def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
@@ -315,14 +358,12 @@ def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
     printed 0 with no hint that `pnpm install` was the missing step)."""
     if path.suffix != ".ts" or path.name.endswith(".d.ts") or ".test." in path.name:
         return None
-    sibling = path.with_name(path.stem + ".test.ts")
-    if not sibling.is_file():
-        return None
     d = path.parent
     while d != repo and repo in d.parents:
         if (d / "package.json").is_file():
             if (d / VITEST_UNIT_CONFIG).is_file() and \
-                    not (d / "node_modules" / ".bin" / "vitest").is_file():
+                    not (d / "node_modules" / ".bin" / "vitest").is_file() and \
+                    vitest_guards(path, d):
                 return d
             return None
         d = d.parent
