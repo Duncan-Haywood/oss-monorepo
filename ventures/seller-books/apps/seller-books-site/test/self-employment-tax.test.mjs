@@ -78,8 +78,13 @@ describe("the self-employment tax page", () => {
       SE_OPTIONAL_2026.ratio,
     ])
       assert.ok(h.includes(s), s);
-    assert.ok(h.includes(SE_FORM_URL));
-    assert.ok(h.includes("https://www.irs.gov/forms-pubs/about-schedule-se-form-1040"));
+    // Exact href matches, not substrings: the page must link the IRS pages themselves.
+    const hrefs = [...h.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+    for (const url of [SE_FORM_URL, "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040"])
+      assert.ok(
+        hrefs.some((u) => u === url),
+        `links ${url}`,
+      );
     assert.ok(h.includes('"@type":"FAQPage"'));
     assert.ok(h.includes(NOT_TAX_ADVICE.slice(0, 40)));
     assert.doesNotMatch(h, /\baudit/i, "no fear marketing");
