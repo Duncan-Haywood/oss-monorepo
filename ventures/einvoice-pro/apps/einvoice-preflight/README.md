@@ -1047,6 +1047,13 @@ official EN 16931 and XRechnung rules pass that file (`gutschrift-bench.mjs` in 
 tool, case 4). It is left alone when the note names a negative invoice in the batch from the
 same seller, which a negative credit reverses; it runs on a single file too. Tested on hand-written invoices (JS and
 Python CLI); not tried on real ERP exports.
+
+`INV-067` (a warning, 2026-11-29): a ZUGFeRD / Factur-X file in the MINIMUM or BASIC WL profile
+from a seller in Germany to a buyer not shown outside it. Both profiles pass their own Factur-X
+XSD, but the German tax administration does not count them as an E-Rechnung (UStAE Abschnitt
+14.1 Abs. 14 Satz 4, as amended by the BMF letter of 15 October 2025; BMF FAQ question 7, read
+2026-11-29), so before this a German MINIMUM file passed with no hint that the buyer may refuse
+it once the transition ends. Code: `de-profile.mjs`; tests `de-profile.test.mjs`.
 JSON output uses the same versioned summary fields for single files and
 directories: `schema_version` (currently `1`), `status`, `exit_code`,
 `files_checked`, `files_failed`, `observations`, `rules`, `fixes`, and `read_errors`.
