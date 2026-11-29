@@ -276,15 +276,17 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await expect(c.getByText(unit).first()).toBeVisible();
   await expect(c.getByText("$95.00")).toHaveCount(0);
   await settle(c);
-  // Down to the "Sent with" line under the cards (the legal links below it are left out).
-  const sentWith = await c.getByText(/^Sent with /).boundingBox();
-  if (!sentWith) throw new Error("the customer page's footer line is missing");
+  // Down to the bottom of the accept card, so the still stops at the accept button: the terms card
+  // and footer below it would make the site's home band a phone-length column at desktop width, and
+  // the terms are already on the PDF still beside it.
+  const accept = await card(c, "Accept this quote").boundingBox();
+  if (!accept) throw new Error("the customer page's accept card is missing");
   await c.screenshot({
     path: join(OUT, "customer-quote-phone.png"),
     fullPage: true,
     animations: "disabled",
     caret: "hide",
-    clip: { x: 0, y: 0, width: 390, height: Math.ceil(sentWith.y + sentWith.height + 20) },
+    clip: { x: 0, y: 0, width: 390, height: Math.ceil(accept.y + accept.height + 12) },
   });
 
   // The PDF as sent, first page, rasterised by poppler's pdftoppm (Chromium's headless mode has no

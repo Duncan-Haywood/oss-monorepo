@@ -2,13 +2,24 @@
 // transfer is one row; the application turns paid when the payments reach the amount expected (the
 // GC-certified amount, else line 8). Deleting a payment from a paid application reopens it. A balance
 // the GC will not pay (a backcharge, a dispute, a write-off) can be closed, and reopened.
-import type { PayAppDetailDto, QuickBooksAutoSendDto } from "@shared/api/types";
+import type {
+  LowerTierWaiverDto,
+  LowerTierWaiversDto,
+  PayAppDetailDto,
+  QuickBooksAutoSendDto,
+} from "@shared/api/types";
 import { SHORT_CLOSE_REASONS, type ShortCloseReason } from "@shared/enums";
 import { centsToDecimal, formatCents, parseDollarsToCents } from "@shared/money";
-import { SHORT_REASON_LABELS } from "@shared/payments";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  jointCheckPayees,
+  jointCheckWaiverNote,
+  jointPayeesWithoutWaiver,
+  jointShareProblem,
+  SHORT_REASON_LABELS,
+} from "@shared/payments";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ApiError, api } from "../lib/api";
+import { ApiError, api, projectPath } from "../lib/api";
 import { ErrorText } from "./error";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -17,6 +28,8 @@ export function PaymentsPanel(props: {
   base: string;
   app: PayAppDetailDto;
   onChanged: (d: PayAppDetailDto) => void;
+  /** The job, for offering to track a joint-check supplier's waiver on the lower-tier list. */
+  job?: { orgId: string; projectId: string };
 }) {
   const { base, app } = props;
   const qc = useQueryClient();
@@ -29,17 +42,35 @@ export function PaymentsPanel(props: {
   const [amount, setAmount] = useState("");
   const [receivedOn, setReceivedOn] = useState(today);
   const [reference, setReference] = useState("");
+  // A joint check: made out to the company and a supplier, part of it endorsed over to the supplier.
+  const [joint, setJoint] = useState(false);
+  const [jointPayee, setJointPayee] = useState("");
+  const [jointShare, setJointShare] = useState("");
   // What the automatic QuickBooks send did with the payment just recorded, if it was tried.
   const [autoSent, setAutoSent] = useState<QuickBooksAutoSendDto | null>(null);
   const add = useMutation({
     mutationFn: () => {
       const cents = amount.trim() ? parseDollarsToCents(amount) : app.remainingCents;
       if (cents === null || cents <= 0) throw new Error("Enter the amount received");
+      let jointBody = {};
+      if (joint) {
+        const share = jointShare.trim() ? parseDollarsToCents(jointShare) : null;
+        if (jointShare.trim() && share === null)
+          throw new Error("Enter the supplier's share in dollars");
+        const problem = jointShareProblem(cents, jointPayee || "", share);
+        if (problem) throw new Error(problem);
+        jointBody = { jointPayee: jointPayee.trim(), jointPayeeCents: share };
+      }
       return api<PayAppDetailDto & { quickbooksAuto?: QuickBooksAutoSendDto | null }>(
         `${base}/payments`,
         {
           method: "POST",
-          body: { amountCents: cents, receivedOn, reference: reference.trim() || null },
+          body: {
+            amountCents: cents,
+            receivedOn,
+            reference: reference.trim() || null,
+            ...jointBody,
+          },
         },
       );
     },
@@ -47,6 +78,9 @@ export function PaymentsPanel(props: {
     onSuccess: (d) => {
       setAmount("");
       setReference("");
+      setJoint(false);
+      setJointPayee("");
+      setJointShare("");
       setAutoSent(d.quickbooksAuto ?? null);
       onChanged(d);
     },
@@ -102,7 +136,15 @@ export function PaymentsPanel(props: {
             {app.payments.map((p) => (
               <tr key={p.id}>
                 <td className="td">{p.receivedOn}</td>
-                <td className="td">{p.reference ?? ""}</td>
+                <td className="td">
+                  {p.reference ?? ""}
+                  {p.jointPayee && p.jointPayeeCents !== null && (
+                    <span className="block text-xs text-slate-500">
+                      Joint check with {p.jointPayee}: {formatCents(p.jointPayeeCents)} to them,{" "}
+                      {formatCents(p.amountCents - p.jointPayeeCents)} kept
+                    </span>
+                  )}
+                </td>
                 <td className="td text-right tabular-nums">{formatCents(p.amountCents)}</td>
                 <td className="td text-right">
                   <button
@@ -124,6 +166,9 @@ export function PaymentsPanel(props: {
             ))}
           </tbody>
         </table>
+      )}
+      {props.job && app.payments.some((p) => p.jointPayee) && (
+        <JointCheckWaivers job={props.job} app={app} />
       )}
       {app.unrecordedCents > 0 && <UnrecordedPayment base={base} app={app} onChanged={onChanged} />}
       {sc && <ClosedShort base={base} app={app} onChanged={onChanged} />}
@@ -169,6 +214,36 @@ export function PaymentsPanel(props: {
               Record payment
             </button>
           </div>
+          <label className="flex items-center gap-2 text-sm sm:col-span-4">
+            <input type="checkbox" checked={joint} onChange={(e) => setJoint(e.target.checked)} />
+            Joint check: also made out to a supplier, who was paid part of it
+          </label>
+          {joint && (
+            <>
+              <label className="text-sm sm:col-span-2">
+                <span className="text-slate-600">Supplier on the check</span>
+                <input
+                  className="input"
+                  maxLength={200}
+                  value={jointPayee}
+                  onChange={(e) => setJointPayee(e.target.value)}
+                />
+              </label>
+              <label className="text-sm">
+                <span className="text-slate-600">Supplier's share ($)</span>
+                <input
+                  className="input text-right"
+                  inputMode="decimal"
+                  value={jointShare}
+                  onChange={(e) => setJointShare(e.target.value)}
+                />
+              </label>
+              <p className="text-xs text-slate-500 sm:col-span-4">
+                Record the whole check: the GC paid all of it on this application. The supplier's
+                share shows on the cash report as paid to suppliers, not money you kept.
+              </p>
+            </>
+          )}
           <p className="text-xs text-slate-500 sm:col-span-4">
             Leave the amount blank to record the full balance. Paid short? Record what came in; the
             cash report keeps the balance owed and ages it.
@@ -407,5 +482,78 @@ function CloseShortForm(props: {
       </div>
       <ErrorText error={close.error} />
     </form>
+  );
+}
+
+/**
+ * The suppliers paid by joint check on this application that have no unconditional waiver on its
+ * lower-tier list yet: one click puts each on the list for the amount it was paid, through the
+ * period end, so the waiver can be requested and filed like the others. Shown only when the plan
+ * lets the company change the list (lien waivers, Crew and up); otherwise a line saying so.
+ */
+function JointCheckWaivers(props: {
+  job: { orgId: string; projectId: string };
+  app: PayAppDetailDto;
+}) {
+  const { job, app } = props;
+  const qc = useQueryClient();
+  const url = projectPath(job.orgId, job.projectId, "/lower-tier-waivers");
+  const key = ["lower-tier-waivers", job.orgId, job.projectId, app.id];
+  const q = useQuery({
+    queryKey: key,
+    queryFn: () => api<LowerTierWaiversDto>(`${url}?payAppId=${encodeURIComponent(app.id)}`),
+  });
+  const track = useMutation({
+    mutationFn: (j: ReturnType<typeof jointCheckPayees>[number]) =>
+      api<LowerTierWaiverDto>(url, {
+        method: "POST",
+        body: {
+          payAppId: app.id,
+          party: j.party,
+          partyKind: "supplier",
+          kind: "unconditional-progress",
+          throughDate: app.periodTo,
+          amountCents: j.cents,
+          note: jointCheckWaiverNote(j),
+        },
+      }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
+  });
+  if (!q.data) return null;
+  const open = jointPayeesWithoutWaiver(jointCheckPayees(app.payments), q.data.items);
+  if (open.length === 0) return null;
+  return (
+    <div className="mb-2 rounded border border-slate-200 bg-slate-50 p-2 text-sm">
+      <p>
+        Paid by joint check, so your GC will likely want{" "}
+        {open.length === 1 ? "this supplier's" : "these suppliers'"} unconditional waiver for what{" "}
+        {open.length === 1 ? "it was" : "they were"} paid:
+      </p>
+      <ul className="mt-1 grid gap-1">
+        {open.map((j) => (
+          <li key={j.party} className="flex flex-wrap items-center gap-2">
+            <span>
+              {j.party}, {formatCents(j.cents)}
+            </span>
+            {q.data.canEdit && (
+              <button
+                type="button"
+                className="text-sm underline"
+                disabled={track.isPending}
+                onClick={() => track.mutate(j)}
+              >
+                Add to lower-tier waivers
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {!q.data.canEdit && (
+        <p className="mt-1 text-xs text-slate-500">
+          Tracking lower-tier waivers comes with lien waivers on the Crew plan and up.
+        </p>
+      )}
+      <ErrorText error={track.error} />
+    </div>
   );
 }

@@ -1,0 +1,102 @@
+// OCR for a scanned drawing with no text layer, in the browser: each sheet is rendered by pdf.js
+// (the same document the balloon picker opens) and read by Tesseract 5 compiled to WebAssembly
+// (tesseract.js, Apache-2.0) with the English LSTM model (tessdata_best, integer, from
+// @tesseract.js-data/eng). The engine, its worker and the model are served by this app under /ocr/
+// (vite.config.ts copies them in at build time), so the drawing is never uploaded anywhere and no
+// third-party CDN is fetched. Loaded only when the inspector asks for a read: about 3.9 MB of
+// engine and 2.9 MB of model (gzipped), the model kept in the browser's IndexedDB afterwards.
+// What the words become is pure and tested: shared/fai-ocr.ts.
+
+import { MAX_OCR_SHEETS, type OcrLine, type OcrPage, ocrScale } from "@shared/fai-ocr";
+import { openDoc } from "../components/drawing-picker";
+
+/** Where vite.config.ts puts the engine's files in the built app. */
+export const OCR_BASE = "/ocr";
+
+/** The shape of Tesseract's block output this reads (tesseract.js `Block`, trimmed). */
+interface TesseractBlock {
+  paragraphs: {
+    lines: {
+      words: {
+        text: string;
+        confidence?: number;
+        bbox: { x0: number; y0: number; x1: number; y1: number };
+      }[];
+    }[];
+  }[];
+}
+
+type TesseractWorker = Awaited<ReturnType<typeof import("tesseract.js")["createWorker"]>>;
+let worker: Promise<TesseractWorker> | null = null;
+
+function engine(): Promise<TesseractWorker> {
+  worker ??= (async () => {
+    const { createWorker, OEM, PSM } = await import("tesseract.js");
+    const base = new URL(OCR_BASE, window.location.origin).href;
+    const w = await createWorker("eng", OEM.LSTM_ONLY, {
+      workerPath: `${base}/worker.min.js`,
+      corePath: `${base}/core`,
+      langPath: `${base}/lang`,
+      workerBlobURL: false,
+      gzip: true,
+    });
+    // Sparse text (11): a drawing is callouts scattered over the sheet, not paragraphs, and the
+    // automatic layout runs callouts far apart on one row into one line.
+    await w.setParameters({
+      tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+      preserve_interword_spaces: "1",
+    });
+    return w;
+  })().catch((e) => {
+    worker = null; // a failed load (offline) is tried again on the next read
+    throw e;
+  });
+  return worker;
+}
+
+/** Called before each sheet is read, so the screen can say which one it is on. */
+export type OcrProgress = (sheet: number, sheets: number) => void;
+
+/** Reads the drawing at `url` (the app's own download route), up to MAX_OCR_SHEETS sheets. */
+export async function readScan(
+  url: string,
+  progress?: OcrProgress,
+): Promise<{ pages: OcrPage[]; sheets: number }> {
+  const doc = await openDoc(url);
+  const w = await engine();
+  const n = Math.min(doc.numPages, MAX_OCR_SHEETS);
+  const pages: OcrPage[] = [];
+  for (let i = 0; i < n; i++) {
+    progress?.(i + 1, n);
+    const page = await doc.getPage(i + 1);
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: ocrScale(base.width, base.height) });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    await page.render({ canvas, viewport }).promise;
+    await w.setParameters({ user_defined_dpi: String(Math.round(viewport.scale * 72)) });
+    const r = await w.recognize(canvas, {}, { blocks: true, text: false });
+    const lines: OcrLine[] = [];
+    for (const b of (r.data.blocks ?? []) as unknown as TesseractBlock[])
+      for (const p of b.paragraphs)
+        for (const l of p.lines)
+          lines.push({
+            words: l.words.map((wd) => ({
+              text: wd.text,
+              ...wd.bbox,
+              ...(wd.confidence === undefined ? {} : { confidence: wd.confidence }),
+            })),
+          });
+    // Canvas pixels are the viewport's, so pdf.js maps them back to the page's user space, the
+    // space the balloons are drawn in, whatever the page's rotation.
+    pages.push({
+      page: i,
+      lines,
+      toPdf: (x, y) => viewport.convertToPdfPoint(x, y) as [number, number],
+    });
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+  return { pages, sheets: doc.numPages };
+}

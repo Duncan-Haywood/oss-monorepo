@@ -71,6 +71,9 @@ export interface PayAppEventData {
   state?: string;
   /** Owner's payment recorded on several applications at once: the other applications' numbers. */
   together?: number[];
+  /** A joint check: the supplier also named on it, and its share (src/shared/payments.ts). */
+  jointPayee?: string;
+  jointPayeeCents?: number | null;
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -129,7 +132,10 @@ export function describePayAppEvent(
     case "payment_recorded": {
       const ref = d.reference ? ` (${d.reference})` : "";
       const paid = d.status === "paid" ? "; now paid in full" : "";
-      return `Payment of ${money(d.amountCents)} received ${d.date ?? ""}${ref} recorded${paid}`;
+      const joint = d.jointPayee
+        ? `, a joint check with ${d.jointPayee} (${money(d.jointPayeeCents ?? undefined)} to them),`
+        : "";
+      return `Payment of ${money(d.amountCents)} received ${d.date ?? ""}${ref}${joint} recorded${paid}`;
     }
     case "payment_deleted": {
       const ref = d.reference ? ` (${d.reference})` : "";

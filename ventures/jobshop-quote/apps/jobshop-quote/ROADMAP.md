@@ -1091,6 +1091,25 @@ checks the pair. No customers yet.
   in the rate-card spreadsheet import and export (a "Vendor" header still reads as the outside
   flag), and clearing a card's code on one report other than by typing "N/A".
 
+- First article rows from a scanned drawing by OCR (2026-11-28, fai-scan-ocr). A drawing PDF with no
+  text layer shows "Read the scan" on the first article screen: each sheet (up to 10) is rendered by
+  pdf.js at about 300 dpi (less on a large sheet, inside a 16-million-pixel canvas) and read by
+  Tesseract 5 in WebAssembly with the English LSTM model, served by the app under /ocr/ (vite.config.ts
+  `ocrAssets`, the same setup as PayApps' scanned SOV import), so the drawing never leaves the
+  browser and no CDN is fetched (the e2e checks every request stays on the app's origin). The words
+  are laid out as lines and run through the same drafter as text-layer drawings
+  (`src/shared/fai-ocr.ts` `draftFromOcr`); each proposed row carries the point of its callout's
+  first word in the page's PDF space, so once the inspector ticks and adds rows, they are added rows
+  with a clicked spot and the ballooned PDF, Form 3 and Forms 1 and 2 follow with no server change.
+  Rows with a word Tesseract was under 60% sure of are marked; two misreads seen on a real scan are
+  put right and marked ("@.201" is "Ø.201"; a lone "+.005" or "£.005" after a bare number, with no
+  minus side, is "±.005"); a second read offers only rows not already on the screen. Tested on
+  `test/fixtures/pdf/bracket-drawing-scan.pdf` (the bracket drawing printed to a noisy, blurred,
+  0.4°-turned 200 dpi JPEG) with the real engine in Node (`fai-ocr.test.ts`) and in Chromium
+  (`test/e2e/20-fai-scan-ocr.spec.ts`): 11 of the 12 rows the text-layer copy drafts (the missing one
+  the vertical "2.200 ±.005") plus "Ra 63", which the text-layer draft of the same drawing does not
+  list; "POSITION Ø.010 A B C" reads without its datums.
+
 ## Next
 
 3. **launch** (first deploy done 2026-11-27, run 46013246899; the run on
@@ -1271,8 +1290,13 @@ checks the pair. No customers yet.
     typed zone in that zone, fai-zone-balloons; a balloon where the inspector clicks on the drawing,
     rendered by pdf.js on the screen, found or not, done 2026-11-28, fai-click-balloons). The
     clicked balloons make a scan workable without OCR, and a PDF with no text layer opens the
-    screen with no drafted rows since 2026-11-28 (fai-scanned-drawing); next there, OCR of the scan
-    in the browser (as PayApps reads scanned SOVs) to draft its rows, if shops send scans.
+    screen with no drafted rows since 2026-11-28 (fai-scanned-drawing); OCR of the scan in the
+    browser drafting its rows, each spotted on its callout, done 2026-11-28 (fai-scan-ocr). Next
+    there, if shops send scans: text running up the sheet (vertical dimensions, which Tesseract's
+    sparse mode skips) read by a second pass on the sheet turned a quarter; datum letters joined to
+    the tolerance ("@.010ABC") split back into the frame's datums. Found while testing it: the
+    text-layer draft of `test/fixtures/pdf/bracket-drawing-chrome.pdf` lists no "Ra 63" row though
+    the sheet prints it (the OCR read of the scan does), worth a look.
 
 ## Open questions for the owner
 

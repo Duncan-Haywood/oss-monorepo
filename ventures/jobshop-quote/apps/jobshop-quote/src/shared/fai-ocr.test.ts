@@ -1,0 +1,232 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { draftCharacteristics } from "./fai-characteristics";
+import { draftFromOcr, fixMisreads, type OcrLine, type OcrPage, ocrScale } from "./fai-ocr";
+import { faiAddedRowSchema } from "./fai-results";
+
+// A fake engine read of an invented bracket scan, rendered at 4 px a point: each line is words with
+// boxes, 10 px tall, placed where a drawing would have them (out of reading order, as Tesseract's
+// blocks come back).
+const PX = 4;
+function line(x: number, y: number, text: string, unsureWord?: string): OcrLine {
+  let cx = x;
+  return {
+    words: text.split(" ").map((t) => {
+      const w = { text: t, x0: cx, y0: y, x1: cx + t.length * 8, y1: y + 10, confidence: 92 };
+      cx = w.x1 + 6;
+      return t === unsureWord ? { ...w, confidence: 41 } : w;
+    }),
+  };
+}
+// PDF user space for a 792-point-tall page rendered unrotated at 4 px a point: y up from the bottom.
+const toPdf = (x: number, y: number): [number, number] => [x / PX, 792 - y / PX];
+
+const SHEET: OcrPage = {
+  page: 0,
+  toPdf,
+  lines: [
+    line(400, 900, "4X Ø.201 +.003/-.000 THRU"),
+    line(100, 100, "MATERIAL: 6061-T6 ALUMINUM"),
+    line(1200, 900, "3.250 ±.005", "3.250"),
+    line(100, 2800, "UNLESS OTHERWISE SPECIFIED: .XXX ±.005"),
+    line(100, 2900, "NOTES:"),
+    line(100, 2950, "1. BREAK SHARP EDGES .010 MAX."),
+  ],
+};
+
+describe("draftFromOcr", () => {
+  const d = draftFromOcr([SHEET]);
+
+  it("drafts the same rows the text-layer drafter finds in the same text", () => {
+    const text = [
+      "MATERIAL: 6061-T6 ALUMINUM",
+      "4X Ø.201 +.003/-.000 THRU 3.250 ±.005",
+      "UNLESS OTHERWISE SPECIFIED: .XXX ±.005",
+      "NOTES:",
+      "1. BREAK SHARP EDGES .010 MAX.",
+    ].join("\n");
+    const expected = draftCharacteristics(text).characteristics.map((c) => c.requirement);
+    expect(d.rows.map((r) => r.row.requirement)).toEqual(expected);
+    expect(d.general).toEqual(["UNLESS OTHERWISE SPECIFIED: .XXX ±.005"]);
+    expect(d.words).toBe(21);
+  });
+
+  it("proposes rows the first article save accepts as added rows", () => {
+    for (const r of d.rows) expect(faiAddedRowSchema.safeParse(r.row).success).toBe(true);
+  });
+
+  it("orders lines top to bottom, then left to right, across Tesseract's block order", () => {
+    expect(d.rows[0]?.kind).toBe("material");
+    expect(d.rows.at(-1)?.kind).toBe("note");
+  });
+
+  it("spots each row at the start of its words on the sheet, in PDF points", () => {
+    const dia = d.rows.find((r) => r.row.requirement.includes(".201"));
+    expect(dia?.at).toEqual({ page: 0, x: 100, y: 792 - 905 / PX });
+    const len = d.rows.find((r) => r.row.requirement.includes("3.250"));
+    expect(len?.at).toEqual({ page: 0, x: 300, y: 792 - 905 / PX });
+  });
+
+  it("gives every instance of a repeat its own row at the callout", () => {
+    const four = d.rows.filter((r) => r.row.requirement.includes(".201"));
+    expect(four).toHaveLength(4);
+    expect(new Set(four.map((r) => JSON.stringify(r.at))).size).toBe(1);
+    expect(four[0]?.row).toMatchObject({ lower: 0.201, upper: 0.204, unit: "in", record: "value" });
+  });
+
+  it("marks a row unsure when the engine was unsure of one of its words, and only that row", () => {
+    expect(d.rows.filter((r) => r.unsure).map((r) => r.row.requirement)).toEqual([
+      expect.stringContaining("3.250"),
+    ]);
+  });
+
+  it("keeps sheets apart and spots rows on their own sheet", () => {
+    const two = draftFromOcr([
+      { page: 0, toPdf, lines: [line(100, 100, "NOTES:"), line(100, 150, "1. DEBURR.")] },
+      { page: 1, toPdf, lines: [line(100, 100, "2. MARK PER MIL-STD-130.")] },
+    ]);
+    // A note list continued on the next sheet reads on, each note spotted on its own sheet.
+    expect(two.rows.map((r) => [r.row.requirement, r.at?.page])).toEqual([
+      ["Note 1: DEBURR.", 0],
+      ["Note 2: MARK PER MIL-STD-130.", 1],
+    ]);
+    const dim = draftFromOcr([
+      { page: 0, toPdf, lines: [] },
+      { page: 1, toPdf, lines: [line(40, 80, "1.000 ±.010")] },
+    ]);
+    expect(dim.rows[0]?.at).toEqual({ page: 1, x: 10, y: 792 - 85 / PX });
+  });
+
+  it("skips requirements already on the screen, so reading twice adds nothing twice", () => {
+    const again = draftFromOcr(
+      [SHEET],
+      d.rows.map((r) => r.row.requirement),
+    );
+    expect(again.rows).toEqual([]);
+  });
+
+  it("stops at the room left for added rows and says so", () => {
+    const some = draftFromOcr([SHEET], [], 3);
+    expect(some.rows).toHaveLength(3);
+    expect(some.truncated).toBe(true);
+  });
+
+  it("reads an empty scan as no words and no rows", () => {
+    expect(draftFromOcr([{ page: 0, toPdf, lines: [] }])).toEqual({
+      rows: [],
+      general: [],
+      words: 0,
+      truncated: false,
+      fixed: [],
+    });
+  });
+});
+
+describe("fixMisreads", () => {
+  const words = (...t: string[]) =>
+    t.map((text) => ({ text, x0: 0, y0: 0, x1: 1, y1: 1, confidence: 95 }));
+  it("reads @ before a number as Ø, and a lone + tolerance after a number as ±", () => {
+    const fixed: string[] = [];
+    const out = fixMisreads(words("4X", "@.201", "THRU", "4.000", "+.005"), fixed);
+    expect(out.map((w) => w.text)).toEqual(["4X", "Ø.201", "THRU", "4.000", "±.005"]);
+    expect(fixed).toEqual(["@.201 → Ø.201", "+.005 → ±.005"]);
+    expect(fixMisreads(words("4.000", "£.005")).map((w) => w.text)).toEqual(["4.000", "±.005"]);
+    expect(out[1]?.confidence).toBeLessThan(60);
+    expect(out[0]?.confidence).toBe(95);
+  });
+  it("leaves a unilateral tolerance, a + with no number before it and an email address alone", () => {
+    const t = (...w: string[]) => fixMisreads(words(...w)).map((x) => x.text);
+    expect(t("1.000", "+.003", "-.000")).toEqual(["1.000", "+.003", "-.000"]);
+    expect(t("1.000", "+.003/-.000")).toEqual(["1.000", "+.003/-.000"]);
+    expect(t(".XXX", "+.005")).toEqual([".XXX", "+.005"]);
+    expect(t("qa@shop.test")).toEqual(["qa@shop.test"]);
+  });
+});
+
+describe("ocrScale", () => {
+  it("renders a letter sheet at 300 pixels an inch", () => {
+    expect(ocrScale(612, 792)).toBeCloseTo(300 / 72);
+  });
+  it("renders a D-size sheet smaller, inside a 16 million pixel canvas", () => {
+    const s = ocrScale(34 * 72, 22 * 72);
+    expect(34 * 72 * s * 22 * 72 * s).toBeLessThanOrEqual(16_000_000 + 1);
+    expect(s).toBeLessThan(300 / 72);
+  });
+});
+
+// The real engine on a real scan: test/fixtures/pdf/bracket-drawing-scan.pdf is the bracket drawing
+// (bracket-drawing-chrome.pdf) printed to a 200 dpi greyscale picture, turned 0.4°, with noise, blur
+// and JPEG compression, as an office copier scans it; no text layer. Tesseract (the same engine
+// and model the browser runs, here in Node) reads its picture, and the rows follow.
+describe("draftFromOcr on a real scan", () => {
+  function scanJpeg(): Uint8Array {
+    const pdf = readFileSync(
+      fileURLToPath(new URL("../../test/fixtures/pdf/bracket-drawing-scan.pdf", import.meta.url)),
+    );
+    const text = pdf.toString("latin1");
+    const dict = text.indexOf("/DCTDecode");
+    const start = text.indexOf("stream\n", dict) + "stream\n".length;
+    return pdf.subarray(start, text.indexOf("endstream", start));
+  }
+
+  it("drafts the drawing's rows, with the ± and Ø misreads put right and marked unsure", async () => {
+    const { createWorker, OEM, PSM } = await import("tesseract.js");
+    const lang = fileURLToPath(
+      new URL("../../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
+    );
+    const w = await createWorker("eng", OEM.LSTM_ONLY, {
+      langPath: lang,
+      gzip: true,
+      // No copy of the model written into the working directory.
+      cacheMethod: "none",
+    });
+    try {
+      await w.setParameters({
+        tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+        preserve_interword_spaces: "1",
+        user_defined_dpi: "200",
+      });
+      const r = await w.recognize(Buffer.from(scanJpeg()), {}, { blocks: true, text: false });
+      const lines: OcrLine[] = [];
+      for (const b of r.data.blocks ?? [])
+        for (const p of b.paragraphs)
+          for (const l of p.lines)
+            lines.push({
+              words: l.words.map((x) => ({ text: x.text, ...x.bbox, confidence: x.confidence })),
+            });
+      // The picture fills a 797.04 x 618.48 point page at 200 dpi.
+      const px = 72 / 200;
+      const d = draftFromOcr([{ page: 0, lines, toPdf: (x, y) => [x * px, 618.48 - y * px] }]);
+      const reqs = d.rows.map((r) => r.row.requirement);
+      expect(reqs).toEqual(
+        expect.arrayContaining([
+          "Note 1: BREAK SHARP EDGES .010 MAX",
+          "Note 2: DEBURR ALL HOLES",
+          "4.000 ±.005",
+          "1/4-20 UNC-2B",
+          "MATERIAL: 6061-T6 ALUMINUM",
+          "FINISH: CLEAR ANODIZE",
+        ]),
+      );
+      const dia = d.rows.filter((r) => r.row.requirement.includes("Ø.201"));
+      expect(dia).toHaveLength(4);
+      expect(dia[0]?.row).toMatchObject({ lower: 0.201, upper: 0.204, unit: "in" });
+      expect(dia.every((r) => r.unsure)).toBe(true);
+      const len = d.rows.find((r) => r.row.requirement === "4.000 ±.005");
+      expect(len?.row).toMatchObject({ lower: 3.995, upper: 4.005 });
+      expect(len?.unsure).toBe(true);
+      // Every row is spotted on the sheet.
+      for (const row of d.rows) {
+        expect(row.at?.page).toBe(0);
+        expect(row.at?.x).toBeGreaterThan(0);
+        expect(row.at?.x).toBeLessThan(797);
+        expect(row.at?.y).toBeGreaterThan(0);
+        expect(row.at?.y).toBeLessThan(619);
+      }
+      expect(d.fixed.length).toBeGreaterThanOrEqual(2);
+    } finally {
+      await w.terminate();
+    }
+  }, 60_000);
+});

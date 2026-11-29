@@ -427,7 +427,7 @@ quote as won or lost so you can see your win rate by estimator, routing, part fa
 - It is not an ERP: no scheduling, work orders, inventory, shop-floor tracking or quality records.
 If you need those, JobBOSS² or ProShop are built for it.
 
-- Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
+- Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number or DWG NO, Rev, Description, Qty, Material, Finish, Tolerances, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
 
 - No connection to an ERP yet. A QuickBooks Online connection is built and switches on once Intuit
 approves it.
@@ -2805,8 +2805,11 @@ marked on the screen as placed by zone, so you check it sits by the feature. Or 
 place: "place on drawing" on a row opens the drawing in the browser, and the balloon goes where you
 click, on any sheet, zoned border or not. The same click moves a balloon the text search put in
 the wrong place; the other balloons keep theirs. A scanned drawing, a PDF with no text in it,
-opens the same screen with no rows listed: add each characteristic yourself, click its place on
-the drawing, and the ballooned drawing and the CSV carry your rows and results the same way.
+opens the same screen with a "Read the scan" button: the scan's text is read by OCR in your
+browser (nothing is uploaded for it), the dimensions, tolerances, notes and material lines it
+finds are listed for you to tick, rows with an unsure character are marked, and the ones you add
+get their balloon on their callout. Add what OCR missed and click its place on the drawing; the
+ballooned drawing and the CSV carry every row and result the same way.
 "Forms 1 and 2" drafts the other two forms: Form 1 from the
 RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
 list of every material, special process and functional test the drawing's text calls up (an
@@ -2976,7 +2979,7 @@ FAQ
 
 ### Can I use Job Shop Quote today?
 
-Yes. Sign up free at https://jobshop-quote.marisstella.app/sign-up. The Early access plan covers up to 40 RFQs a month for 3 people, with no card. It prices the parts you enter, and what it measures from STEP, IGES, STL and DXF files, from your rate card, builds the quote PDF, emails it when your estimator sends it, and keeps the won/lost log. Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
+Yes. Sign up free at https://jobshop-quote.marisstella.app/sign-up. The Early access plan covers up to 40 RFQs a month for 3 people, with no card. It prices the parts you enter, and what it measures from STEP, IGES, STL and DXF files, from your rate card, builds the quote PDF, emails it when your estimator sends it, and keeps the won/lost log. Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number or DWG NO, Rev, Description, Qty, Material, Finish, Tolerances, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
 
 ### Does the AI decide my prices?
 
@@ -3054,7 +3057,7 @@ Start free
 - Setup and cycle times are yours to enter, or suggested from STEP and DXF measurements at the rates you set; nothing is assumed
 - No ERP connection is on yet; the quote is a PDF you download or email
 
-Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
+Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet. Until it is, the app reads them by fixed rules: labelled lines (Part number or DWG NO, Rev, Description, Qty, Material, Finish, Tolerances, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.
 
 ### Free guides on this
 
@@ -3782,7 +3785,7 @@ Start free
 ### What it does not do yet
 
 - It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts
-- A scanned drawing with no text layer gets no drafted rows (there is no OCR yet): you add each characteristic and click its place on the drawing for its balloon. Encrypted PDFs are refused
+- A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout, unsure reads marked. OCR misses dimensions drawn without text and text running up the sheet, which you add and click yourself. Encrypted PDFs are refused
 - A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature
 - Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet
 

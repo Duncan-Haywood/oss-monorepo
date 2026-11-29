@@ -117,7 +117,7 @@ export function primaryCta(ctx: RenderContext, cls = "btn btn-primary"): Html {
 export const AI_OFF_SHORT =
   "Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet.";
 /** Said wherever the site describes AI reading, while the hosted app has it switched off. */
-export const AI_OFF = `${AI_OFF_SHORT} Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.`;
+export const AI_OFF = `${AI_OFF_SHORT} Until it is, the app reads them by fixed rules: labelled lines (Part number or DWG NO, Rev, Description, Qty, Material, Finish, Tolerances, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.`;
 const INBOUND_OFF =
   "RFQs by email to a shop address are not switched on in the hosted app yet: upload the files instead.";
 
@@ -173,8 +173,8 @@ export const SHOTS = {
   customerPage: {
     file: "customer-quote-phone.webp",
     width: 390,
-    height: 1082,
-    alt: "The customer's page for the same quote on a phone, opened from a link with no account: the shop's name and contact lines, the quote number, dates and lead time, a link to the PDF as sent, and an Accept this quote form where the buyer picks 10, 50 or 100 of BRK-1001 at the quoted prices or not ordering the part, sees the total, types their name, email, PO number and a note, and accepts the quote or declines it, with the shop's terms below.",
+    height: 916,
+    alt: "The customer's page for the same quote on a phone, opened from a link with no account: the shop's name and contact lines, the quote number, dates and lead time, a link to the PDF as sent, and an Accept this quote form where the buyer picks 10, 50 or 100 of BRK-1001 at the quoted prices or not ordering the part, sees the total, types their name, email, PO number and a note, and accepts the quote or declines it.",
   },
   quoteLog: {
     file: "quote-log-desktop.webp",
@@ -186,13 +186,20 @@ export const SHOTS = {
 
 type Shot = (typeof SHOTS)[keyof typeof SHOTS];
 
+/** Stills this wide or narrower are phone screenshots. */
+export const PHONE_SHOT_MAX_WIDTH = 430;
+
 function shotImg(ctx: RenderContext, s: Shot): Html {
   return html`<img src="${href(ctx, `/shots/${s.file}`)}" width="${s.width}" height="${s.height}" loading="lazy" decoding="async" alt="${s.alt}">`;
 }
 
-/** A full-width still that opens at full size, with a caption. */
+/**
+ * A still that opens at full size, with a caption. A desktop still runs full width; a phone still
+ * (390 px wide) is held to phone size and centred, not blown up to the column's width.
+ */
 export function shotFigure(ctx: RenderContext, s: Shot, caption: string): Html {
-  return html`<figure class="shot">
+  const cls = s.width <= PHONE_SHOT_MAX_WIDTH ? "shot shot-phone shot-solo" : "shot";
+  return html`<figure class="${cls}">
   <a class="shot-link" href="${href(ctx, `/shots/${s.file}`)}">${shotImg(ctx, s)}</a>
   <figcaption>${caption}</figcaption>
 </figure>`;
@@ -3694,8 +3701,11 @@ export function faiGuidePage(ctx: RenderContext): Html {
     place: "place on drawing" on a row opens the drawing in the browser, and the balloon goes where you
     click, on any sheet, zoned border or not. The same click moves a balloon the text search put in
     the wrong place; the other balloons keep theirs. A scanned drawing, a PDF with no text in it,
-    opens the same screen with no rows listed: add each characteristic yourself, click its place on
-    the drawing, and the ballooned drawing and the CSV carry your rows and results the same way.
+    opens the same screen with a "Read the scan" button: the scan's text is read by OCR in your
+    browser (nothing is uploaded for it), the dimensions, tolerances, notes and material lines it
+    finds are listed for you to tick, rows with an unsure character are marked, and the ones you add
+    get their balloon on their callout. Add what OCR missed and click its place on the drawing; the
+    ballooned drawing and the CSV carry every row and result the same way.
     "Forms 1 and 2" drafts the other two forms: Form 1 from the
     RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
     list of every material, special process and functional test the drawing's text calls up (an

@@ -770,6 +770,12 @@ export const recordPaymentSchema = z.object({
   receivedOn: isoDate,
   /** Check number, ACH trace or other reference. */
   reference: z.string().trim().max(120).nullish(),
+  /**
+   * A joint check: the supplier named on it as a second payee, and the share endorsed over to it.
+   * Both or neither; the share is checked against the amount by jointShareProblem.
+   */
+  jointPayee: z.string().trim().max(200).nullish(),
+  jointPayeeCents: cents.min(1).nullish(),
 });
 
 /**
