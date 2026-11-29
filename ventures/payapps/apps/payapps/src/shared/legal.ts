@@ -3,7 +3,14 @@
 // The documents live in docs/legal/*.md and are bundled by docs/legal/sync-documents.mjs.
 // "2026-11-28.2": the Privacy Policy now names Cloudflare Web Analytics (cookieless visit counts the host injects).
 // "2026-11-28.3": the weekly email it describes now lists punch list items past their due date.
-export const POLICY_VERSION = "2026-11-28.3";
+// "2026-11-29.1": the Privacy Policy covers T&M tickets signed through an emailed link (the signer's
+// name and address, and the one email sent on the company's behalf).
+// "2026-11-29.2": the signer of a T&M ticket gets a copy of what they signed, and the sender a
+// reminder before an unsigned link expires.
+// "2026-11-29.3": the signer's copy carries the signed ticket as a PDF (with their drawn signature).
+// "2026-11-29.4": the Privacy Policy covers daily reports and T&M tickets kept on the device while
+// typed or saved with no signal.
+export const POLICY_VERSION = "2026-11-29.4";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

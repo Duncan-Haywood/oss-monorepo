@@ -156,6 +156,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-hardware-insertion",
+      label: "How to quote hardware insertion and kitting",
+      title: `How to quote hardware insertion and kitting · ${SITE_NAME}`,
+      description:
+        "Quote self-clinching nuts, studs and standoffs: hardware by the piece or the box, a loss allowance, one press pass per type, screw kits and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-wire-edm",
       label: "How to quote wire EDM work",
       title: `How to quote wire EDM work · ${SITE_NAME}`,
@@ -181,6 +191,26 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote surface grinding · ${SITE_NAME}`,
       description:
         "Quote surface grinding: stock per face, roughing, finishing and spark-out passes, strokes from the crossfeed, table speed, dressing and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-plasma-cutting",
+      label: "How to quote plasma cutting",
+      title: `How to quote plasma cutting · ${SITE_NAME}`,
+      description:
+        "Quote CNC plasma cutting: path and pierces, holes slower than outsides, consumables per start and per minute, plate share, dross and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-5-axis-machining",
+      label: "How to quote 5-axis machining",
+      title: `How to quote 5-axis machining · ${SITE_NAME}`,
+      description:
+        "Quote 5-axis machining against 3-axis: setups per face, 3+2 in one clamping, dovetail stock, CAM programming and the quantity where the cheaper machine changes.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,

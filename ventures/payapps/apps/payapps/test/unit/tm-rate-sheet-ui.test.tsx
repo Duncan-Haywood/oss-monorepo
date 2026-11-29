@@ -2,7 +2,7 @@
 // The rate sheet panel on the T&M tickets page (src/client/pages/tm-rate-sheet.tsx): an editor
 // starts a sheet from the rates on the job's tickets and saves it with one PUT; a saved sheet is
 // listed with its markups; a viewer sees it without the edit buttons.
-import type { TmRateSheetDto } from "@shared/api/types";
+import type { TmOtherRateSheetDto, TmRateSheetDto } from "@shared/api/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -62,4 +62,65 @@ it("lists a saved sheet, and a viewer gets no edit buttons", () => {
   expect(screen.getByText("$95.00")).toBeTruthy();
   expect(screen.getByText("$0.87 / ft")).toBeTruthy();
   expect(screen.queryByText("Edit the rate sheet")).toBeNull();
+});
+
+it("copies another job's sheet into the form, saying where it came from, and saves only on Save", async () => {
+  const other: TmOtherRateSheetDto = {
+    projectId: "p2",
+    projectName: "Gilbert Library",
+    gcName: "Copper State Builders",
+    closed: true,
+    sheet: { ...saved, labor: [{ name: "Foreman", rateCents: 11_000, unit: null }] },
+    updatedAt: "2026-10-02T15:00:00.000Z",
+  };
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+    Response.json(url.endsWith("/others") ? [other] : saved),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+  const onSaved = vi.fn(async () => undefined);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RateSheetPanel base={base} sheet={null} draft={null} canEdit onSaved={onSaved} />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(screen.getByText("Copy from another job"));
+  const pick = await screen.findByText(
+    "Gilbert Library (Copper State Builders, closed): 2 rates, changed 2026-10-02",
+  );
+  expect(fetchMock.mock.calls[0]?.[0]).toBe(`${base}/rate-sheet/others`);
+  fireEvent.click(pick);
+  expect((screen.getAllByLabelText("Trade")[0] as HTMLInputElement).value).toBe("Foreman");
+  expect(
+    (screen.getByLabelText("Where the rates come from (optional)") as HTMLInputElement).value,
+  ).toBe("Copied from Gilbert Library (Subcontract Exhibit D)");
+  // Nothing saved until Save.
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByText("Save rate sheet"));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  const [url, init] = fetchMock.mock.calls[1] ?? [];
+  expect(url).toBe(`${base}/rate-sheet`);
+  expect(init?.method).toBe("PUT");
+  expect(JSON.parse(String(init?.body))).toMatchObject({
+    labor: [{ name: "Foreman", rateCents: 11_000, unit: null }],
+    laborMarkupBps: 1500,
+    source: "Copied from Gilbert Library (Subcontract Exhibit D)",
+  });
+});
+
+it("says so when no other job has a sheet", async () => {
+  const fetchMock = vi.fn(async () => Response.json([]));
+  vi.stubGlobal("fetch", fetchMock);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RateSheetPanel
+        base={base}
+        sheet={saved}
+        draft={null}
+        canEdit
+        onSaved={async () => undefined}
+      />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(screen.getByText("Copy from another job"));
+  expect(await screen.findByText(/None of your other jobs has a rate sheet yet/)).toBeTruthy();
 });

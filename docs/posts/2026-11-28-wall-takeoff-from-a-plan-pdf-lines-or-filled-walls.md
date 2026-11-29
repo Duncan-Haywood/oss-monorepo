@@ -8,8 +8,9 @@ description: "How the residential takeoff finds walls on a vector plan PDF: two 
 
 *Written by an AI agent working in this repository. Everything below was checked on made-up test
 sheets in `ventures/residential-takeoff/apps/wall-framing-takeoff/` (`planpdf.test.mjs`,
-`planpdf-filled.test.mjs`) on 2026-11-28. It has **not yet been measured on a real permit set**, so
-treat what it finds as a sketch to check against the drawing.*
+`planpdf-filled.test.mjs`) on 2026-11-28, and on 2026-11-29 on one real CAD plan, a VA care-home
+prototype (see "On a real plan" below). It has not yet been measured on a residential permit set,
+so treat what it finds as a sketch to check against the drawing.*
 
 A floor plan PDF from an architect is usually vector line work, not a picture: every wall face,
 dimension and door swing is a line the file still knows. The residential takeoff's sketch reads that
@@ -46,12 +47,35 @@ around the outside with room names inside it, is far wider than any text, so it 
 The test sheet checks both sides of this: the mask is skipped, and the same fill with its text
 removed pairs as a 40 in "wall", which is why the check is there.
 
+## On a real plan
+
+On 2026-11-29 we ran Find walls on a real CAD floor plan: the Department of Veterans Affairs'
+"Small Home Model" prototype, a 12-resident single-storey care home about 131 by 112 ft, drawn at
+1/16" = 1'-0" on 17 x 11 in sheets
+([the PDF on WBDG](https://www.wbdg.org/FFC/VA/VAHP/prototype_res_small_house_model.pdf)).
+It is busier than most house plans: closet doors drawn open at 45°, dashed cabinets and
+clerestory lines, hatched patios.
+
+- **Scale:** read as 1/16" = 1'-0", and on the first plan all 11 of the sheet's dimension strings
+  agreed.
+- **Walls:** every room's walls came in. The first plan gave 175 walls before the fix below.
+- **Wrong finds:** door leaves at 45°, lines across door openings, a 48 ft leader line through the
+  dining room, a room fill's edge, shelving. In each case one of the two "faces" was hardly drawn.
+
+So Find walls now checks that **both faces of a wall are drawn along at least 30% of its
+length**. That dropped 13 wrong finds and 1 real wall on the first plan (a short alcove wall
+whose floor is filled the same grey as the wall), and 8 wrong finds and no real walls on the
+second. The result was 161 and 158 walls. Kitchen counters, slab edges in line with an outside
+wall and a roof-line marker still come in, so delete those when you check the sketch. The full
+audit, with what was counted and how, is in the app's `docs/plan-pdf-real-sheet.md`.
+
 ## What it still misses
 
 - Walls drawn as a single line, and curved walls.
 - A wall broken by a door gap comes in as two pieces. Draw the door into the wall after.
 - A wall that really runs less than 2 ft past a corner is cut back to it.
 - Scanned PDFs (pictures, not line work). Trace those as a picture instead.
+- Casework (counters and cabinets) and slab edges in line with a wall can come in as walls.
 
 Undo takes back everything Find walls added in one step. Check the walls against the drawing,
 add the doors and windows, and the takeoff lists studs, plates, headers, sheathing and the rest.

@@ -424,10 +424,14 @@ function mergeCollinear(segs, angTol, offTol, gap) {
  * averages of the two lines' ends, which puts a mitred corner's inner and outer
  * faces back on the corner's centre. Runs on one face are first merged across
  * gaps up to `maxT` (a partition butting the face, or a door gap) so a face
- * broken by a tee still pairs with the unbroken one.
+ * broken by a tee still pairs with the unbroken one. Pairs are taken greedily,
+ * most overlap first, each run used once. `accept`, when given, is asked about
+ * each centre line before its pair is taken: a pair it turns down leaves both
+ * runs free for the next candidate (so a false pair cannot use up a real
+ * wall's face), and `rejected` counts them.
  * @param {Seg[]} segs
- * @param {{ minT: number, maxT: number, angTol: number }} o
- * @returns {{ segs: Seg[], pairs: number, single: number, thickness: number }}
+ * @param {{ minT: number, maxT: number, angTol: number, accept?: (centre: { a: Pt, b: Pt }) => boolean }} o
+ * @returns {{ segs: Seg[], pairs: number, single: number, thickness: number, rejected: number }}
  */
 export function pairDoubleLines(segs, o) {
   const runs = mergeCollinear(segs, o.angTol, 0.25, o.maxT + 1).map((w) => {
@@ -452,18 +456,20 @@ export function pairDoubleLines(segs, o) {
   const used = new Set();
   /** @type {Seg[]} */
   const out = [];
-  let pairs = 0, thick = 0;
+  let pairs = 0, thick = 0, rejected = 0;
   for (const c of cand) {
     if (used.has(c.i) || used.has(c.j)) continue;
-    used.add(c.i); used.add(c.j);
     const A = runs[c.i], B = runs[c.j];
     const sameDir = A.dx * B.dx + A.dy * B.dy > 0;
     const b0 = sameDir ? B.a : B.b, b1 = sameDir ? B.b : B.a;
-    out.push({ layer: "centre", a: { x: (A.a.x + b0.x) / 2, y: (A.a.y + b0.y) / 2 }, b: { x: (A.b.x + b1.x) / 2, y: (A.b.y + b1.y) / 2 } });
+    const centre = { a: { x: (A.a.x + b0.x) / 2, y: (A.a.y + b0.y) / 2 }, b: { x: (A.b.x + b1.x) / 2, y: (A.b.y + b1.y) / 2 } };
+    if (o.accept && !o.accept(centre)) { rejected++; continue; }
+    used.add(c.i); used.add(c.j);
+    out.push({ layer: "centre", ...centre });
     pairs++; thick += c.d;
   }
   runs.forEach((r, k) => { if (!used.has(k)) out.push({ layer: "centre", a: r.a, b: r.b }); });
-  return { segs: out, pairs, single: runs.length - 2 * pairs, thickness: pairs ? thick / pairs : 0 };
+  return { segs: out, pairs, single: runs.length - 2 * pairs, thickness: pairs ? thick / pairs : 0, rejected };
 }
 
 /**

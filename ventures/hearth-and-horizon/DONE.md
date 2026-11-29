@@ -409,6 +409,16 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   (about 65% of the light) found by the red glow of a visual fault locator.
   The chapel's prayer leader leads the prayers for the dying; the anointing
   waits for the priest behind the landslide.
+- *(Done: The Ninth Morning, Dalayap, Pampanga, 2053; text only.)* **The ninth morning.** Prisoner's dilemma and tit for tat
+  (subjects.txt, unused): two bibingka stalls side by side outside an invented
+  parish in Pampanga for the nine dawn Masses of Simbang Gabi, 16 to 24 December
+  2053. A returned ship's cook undercuts the old seller on the second morning, she
+  matches, both lose; his phone assistant lays out the payoffs (cutting pays more
+  whatever she does, and both cutting pays each less than neither), declines to
+  help draft a price agreement (Philippine Competition Act, RA 10667, 2015), and
+  explains Axelrod's tournaments (about 1980; Rapoport's TIT FOR TAT won). The
+  last-morning temptation (backward induction) is answered by what the matrix
+  leaves out: they will be neighbours on the same street next December.
 
 ## For Other Minds
 
@@ -641,3 +651,12 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   it", as his twelfth-century lives tell it; the fine clothes given up, the barefoot peacemaker,
   and the white canons at Prémontré (Christmas 1121). An invented girl in Xanten sees him before
   and after and learns the verse.
+- *(Done: Faustina and the Soup at the Gate, Kraków, 2026-11-29.)* **Faustina and the Soup at the Gate**  Kraków
+  (Łagiewniki), about 1937: Sister Faustina Kowalska on duty at the convent
+  gate, and an invented girl, Zosia, who is afraid of the big gate, the dark
+  road home and the ragged old man in the soup queue. Faustina gives her five
+  words to say when she is afraid ("Jesus, I trust in you") and treats every
+  caller as if he were Christ. The young man at the gate is told after the
+  story as what Faustina wrote in her diary, a private revelation, never as
+  something a character saw. Feast 5 October (optional memorial in the General
+  Roman Calendar since 2020).

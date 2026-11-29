@@ -98,6 +98,11 @@ another company gets 404 on every route, including billing its own change order 
   lists each priced line or markup that differs from the sheet ("Labor: Journeyman electrician
   $98.50 a man-hour; the rate sheet says $95.00.", `rateSheetDifferences`), since GCs check T&M
   pricing against the subcontract's rates. A person decides which one is right.
+- Copy from another job (2026-11-29, tm-rate-sheet-copy): `GET .../tm-tickets/rate-sheet/others`
+  (editors and up) lists the sheets on the company's other jobs, closed ones included and the sample
+  job left out, most recently changed first, at most 25 (`otherTmRateSheets`). Picking one fills the
+  form with its rates and markups and a "where from" of "Copied from <job> (<its source>)"; nothing is
+  saved until the editor checks the rates against this job's subcontract and saves.
 
 ## In the weekly email (part 2, 2026-11-26)
 
@@ -133,7 +138,70 @@ job's T&M page. They are enough on their own to send the email.
   `test/worker/tm-ticket-files.test.ts` (upload, list, download headers, the count on the log, both
   packets, files on signed and billed tickets, storage, history, roles, tenancy, cleanup).
 
+## Signing by email link (part 3, 2026-11-29)
+
+The superintendent who asked for the work has often left by the time the crew finishes, and a ticket
+that waits a week for a signature is the one that gets disputed. So an editor can email the GC's
+representative a link to sign on their own phone (`services/payapps/tm-sign-requests.ts`,
+`routes/tm-sign.ts`, page `pages/tm-sign.tsx` at `/sign/tm/<token>`).
+
+- **Sending.** "Send to sign" on an unsigned ticket not on a change order takes the representative's
+  name (prefilled from "directed by") and email. `POST .../:ticketId/sign-request` stores a request
+  (`tm_sign_requests`, migration 0102) and emails a link from PayApps, reply-to the sender's own
+  address. A new request cancels the ticket's pending one. The sample job sends none. Throttles: 30
+  requests an hour per company and 5 a day per ticket (`SIGN_REQUEST_THROTTLE`), since the email goes
+  to someone who has no account. `DELETE .../:ticketId/sign-request` withdraws the pending link.
+- **The link.** 32 random bytes, base64url; only the SHA-256 is stored, so a copy of the database
+  cannot sign. 14 days to sign, used once. `GET /api/tm-sign/:token` (no session) answers the field
+  copy only: work, location, who directed it, the reference and the quantities, never a rate,
+  markup or total. Reading it changes nothing, since mail scanners open links. An unknown or
+  malformed token is 404.
+- **What closes it.** Signed (once), withdrawn or replaced (410), expired (410), the ticket signed on
+  the device or put on a change order (409), or the work or quantities changed after it was sent
+  (409: the request keeps `signedFactsKey` of the ticket as sent, the same key that locks a signed
+  ticket, so a rate change does not close it and a quantity change does). The page says which, and
+  to ask the contractor for a new link.
+- **Signing.** `POST /api/tm-sign/:token` needs a drawn signature (no "on paper" through a link), the
+  name, an optional title, the signer's own date (checked like a signature on the device: not before
+  the work, not after tomorrow UTC) and a ticked statement ("For <GC>, I saw the labor, material and
+  equipment above used for this extra work on <date>. I sign electronically."). The request is claimed
+  before the ticket is written, so a double submit signs once; a refused date or image reopens it.
+- **What the ticket keeps.** The usual signature fields plus `signed_remote_email` and
+  `signed_remote_at`; the PDF prints "Signed through a link emailed to <address>, <time> UTC" under
+  the name, and the ticket page says the same. Unsigning clears them.
+- **Who hears.** The member who sent the link gets an email when it is signed. The signer gets
+  their own copy at the address the link went to (`signedCopyEmail`): the work, location and
+  quantities (no rates, costs or totals), the name, title and date they entered, the time, and the
+  same link, which keeps showing the signed ticket; reply-to the sender. Since 2026-11-29
+  (tm-signer-copy) it carries the ticket's PDF (`signerCopyPdf`): the field copy, with their drawn
+  signature and the "signed through a link" line, without rates, markups, totals or the ticket's
+  notes, which the link never shows them. The signed page links the same file at
+  `GET /api/tm-sign/:token/ticket.pdf` (no session; 409 before it is signed there or after the
+  contractor takes the signature off; `no-store`, `nosniff`). The mail port takes attachments as PDFs
+  only, at most three and 5 MB a message, each with a plain file name (`ports/email.ts`,
+  `checkAttachments`); the fake sender makes the same check, so a test catches a file the real one
+  would refuse. Two days before an unsigned
+  link expires, the hourly cron (`sendSignRequestExpiryReminders`, `reminder_sent_at`, migration
+  0103) emails the sender once, with a link to the job's T&M tickets: the token is never stored, so
+  the reminder cannot carry the signer's link, and the fix is a new link or a signature on site. A
+  link whose ticket was signed another way, billed or changed is claimed and skipped. The job history gets
+  "signature requested from <name> by a link emailed to <address>", "the signature link ...
+  withdrawn" and the signature row "through the link emailed to <address>", with no member as the
+  actor.
+- **Not recorded.** The signer's IP address or device. The record of who signed is the address the
+  link went to, the name and signature they entered and the time; whether that is enough for a given
+  subcontract or a dispute is for the contractor and their lawyer, not this page.
+
+Tests: `test/worker/tm-sign-requests.test.ts` (email, view without prices, sign once, PDF line,
+history, the signer's copy without prices and its PDF without prices or notes, the download and its
+409s, closed by quantity change, replacement, withdrawal,
+device signature and expiry, the one expiry reminder (none for signed or changed tickets, none before
+the last two days), 404s, editors only, another company's ticket, a header-injection address, the
+per-ticket throttle); `src/worker/ports/email.test.ts` (attachments: type, size, count, file name).
+
 ## Not yet
 
-Copying a rate sheet from another job or a company-wide default, emailing the ticket to the GC for a
-remote signature, and a daily report's crew turned into a ticket (ROADMAP "Next").
+A company-wide default sheet (copying from another job covers it for now, done 2026-11-29), and a
+daily report's crew turned into a ticket (ROADMAP "Next"). For signing by link, the signer's copy,
+its PDF and the sender's expiry reminder are done (2026-11-29, tm-sign-copy-and-reminder and
+tm-signer-copy).

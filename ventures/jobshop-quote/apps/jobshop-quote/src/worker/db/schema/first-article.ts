@@ -3,6 +3,7 @@
 // from the file's text each time (deterministic, so the characteristic numbers stay the same), and
 // the entries are keyed by those numbers.
 
+import type { SavedGrids } from "@shared/drawing-zones";
 import type { Form2Entry } from "@shared/fai-forms";
 import type { FaiAddedRow, FaiEntry } from "@shared/fai-results";
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
@@ -24,6 +25,16 @@ export const faiInspections = sqliteTable("fai_inspections", {
   entries: json<Record<string, FaiEntry>>("entries").notNull().default({}),
   /** Characteristics the draft missed, numbered after its rows (shared/fai-results addedNumbers). */
   added: json<FaiAddedRow[]>("added").notNull().default([]),
+  /**
+   * Serial numbers of the parts inspected on this sheet (shared/fai-results MAX_PARTS); empty or
+   * one means a single part. Parts 2 on keep their results in each entry's `more`.
+   */
+  parts: json<string[]>("parts").notNull().default([]),
+  /**
+   * Zone grids read in the inspector's browser by OCR, by 0-based page, for sheets whose border
+   * labels are drawn as lines (shared/drawing-zones SavedGrids); the text layer's own grid wins.
+   */
+  grids: json<SavedGrids>("grids").notNull().default({}),
   updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
   updatedAt: updatedAt(),
 });

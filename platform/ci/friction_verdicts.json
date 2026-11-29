@@ -487,6 +487,22 @@
    "by": "run_venture_tests.py PAGE_CHECKS includes llms-answers.test.mjs",
    "at": "2026-11-28T21:01:52Z",
    "note": "a named local run already runs it (checked 2026-11-28)"
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "prompts\\.test_|test_redteam|bare name",
+   "verdict": "fixed",
+   "by": "prompts/__init__.py + prompts/test_dotted_import.py",
+   "at": "2026-11-29T05:11:09Z",
+   "note": "prompts/__init__.py puts its folder on sys.path, so every prompts.test_<name> imports from the root"
+  },
+  {
+   "file": "ventures/einvoice-preflight/sitemap.xml",
+   "match": "two <loc>",
+   "verdict": "by-design",
+   "by": ".gitattributes",
+   "at": "2026-11-29T05:11:09Z",
+   "note": "the committed venture sitemap is never served: build.mjs renderVentureSitemap regenerates it from published pages; all committed sitemaps parse with one <loc> per <url> on 2026-11-29"
   }
  ]
 }

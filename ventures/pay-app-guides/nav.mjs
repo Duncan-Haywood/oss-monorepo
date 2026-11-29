@@ -52,6 +52,8 @@ export const GROUPS = [
     ["michigan-notice-of-furnishing.html", "Michigan notice of furnishing (20 days)"],
     ["ohio-notice-of-furnishing.html", "Ohio notice of furnishing (21 days)"],
     ["utah-preliminary-notice.html", "Utah preliminary notice (20 days, registry)"],
+    ["washington-notice-to-owner.html", "Washington notice to owner (60-day reach-back)"],
+    ["oregon-notice-of-right-to-lien.html", "Oregon notice of right to a lien (8 business days)"],
     ["texas-lien-notice.html", "Texas monthly lien notice deadlines"],
     ["notice-of-intent-to-lien.html", "Notice of intent to lien (CO, MO, ND, WY)"],
     ["lien-waiver-log.html", "Lien waiver log (given and collected)"],
@@ -104,6 +106,7 @@ export const GROUPS = [
     ["delaware-payment-bond-claims.html", "Delaware"],
     ["district-of-columbia-payment-bond-claims.html", "District of Columbia"],
     ["florida-payment-bond-claims.html", "Florida"],
+    ["hawaii-payment-bond-claims.html", "Hawaii"],
     ["idaho-payment-bond-claims.html", "Idaho"],
     ["iowa-payment-bond-claims.html", "Iowa"],
     ["kansas-payment-bond-claims.html", "Kansas"],
@@ -138,6 +141,7 @@ export const GROUPS = [
   // Spanish versions (<html lang="es">, each paired with its English page by hreflang).
   ["En español", [
     ["es-como-llenar-una-solicitud-de-pago.html", "Cómo llenar una solicitud de pago"],
+    ["es-renuncia-de-gravamen-condicional-e-incondicional.html", "Renuncia de gravamen condicional e incondicional"],
   ]],
 ];
 

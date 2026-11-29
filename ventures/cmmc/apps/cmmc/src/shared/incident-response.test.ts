@@ -13,6 +13,7 @@ import {
   irDueDates,
   irObjectives,
   irPlanMarkdown,
+  irSspLines,
   irSummaryLine,
   irTestMarkdown,
   nextTestDue,
@@ -145,3 +146,58 @@ describe("incident response", () => {
 
 // Checked by script on 2026-11-28 as verbatim substrings of the DITA source pinned in ./incidents.
 const HASH = "8a1955091a9694dac4bb705e5aa794073b4f5bf6a0fdebd026d78fd57a6c45e4";
+
+describe("irSspLines (the SSP's 3.6.x lines)", () => {
+  const where = "- Incident response records (Incidents tab, as of 2026-11-29): ";
+  it("says nothing is recorded when there is no plan and no test", () => {
+    const lines = irSspLines(null, [], "2026-11-29");
+    expect(Object.keys(lines)).toEqual(["IR.L2-3.6.1", "IR.L2-3.6.2", "IR.L2-3.6.3"]);
+    for (const l of Object.values(lines))
+      expect(l).toBe(`${where}_No incident response plan or test recorded yet._`);
+  });
+
+  it("reads approval, phases, authorities, certificate and tests, with no names", () => {
+    const lines = irSspLines(
+      { ...full, approvedOn: "2026-04-01", approvedBy: "Pat Kim" },
+      [test({ heldOn: "2026-03-31" })],
+      "2026-11-29",
+    );
+    expect(lines["IR.L2-3.6.1"]).toBe(
+      `${where}Plan approved on 2026-04-01. Written procedures for 6 of 6 activities (preparation, detection, analysis, containment, recovery, user response).`,
+    );
+    expect(lines["IR.L2-3.6.2"]).toContain(
+      "Authorities to whom incidents are reported: listed in the plan. Organizational officials to whom incidents are reported: listed in the plan. DoD-approved medium assurance certificate (7012(c)(3)): holder named, expires 2027-06-30.",
+    );
+    expect(lines["IR.L2-3.6.3"]).toBe(
+      `${where}Last tested 2026-03-31; next test due 2027-03-31. Test interval: every 12 months (the organization's choice; NIST SP 800-171 Rev. 2 sets none).`,
+    );
+    const all = Object.values(lines).join("\n");
+    for (const name of ["Dana", "Pat Kim", "Owner", "Ransomware"]) expect(all).not.toContain(name);
+  });
+
+  it("names what is missing, a draft, an expired certificate and an overdue test", () => {
+    const draft: IrPlanFields = {
+      ...full,
+      certificateExpires: "2026-11-01",
+      externalAuthorities: " ",
+      phases: { preparation: "x", detection: "y", analysis: "", containment: "z" },
+    };
+    const lines = irSspLines(draft, [test({ heldOn: "2025-10-01" })], "2026-11-29");
+    expect(lines["IR.L2-3.6.1"]).toBe(
+      `${where}Plan drafted, not approved yet. Written procedures for 3 of 6 activities (preparation, detection, analysis, containment, recovery, user response); not yet written: analysis, recovery, user response.`,
+    );
+    expect(lines["IR.L2-3.6.2"]).toContain(
+      "Authorities to whom incidents are reported: not yet listed.",
+    );
+    expect(lines["IR.L2-3.6.2"]).toContain("holder named, expired 2026-11-01.");
+    expect(lines["IR.L2-3.6.3"]).toContain(
+      "Last tested 2025-10-01; next test due 2026-10-01 (overdue).",
+    );
+    expect(irSspLines({ ...EMPTY_PLAN }, [], "2026-11-29")["IR.L2-3.6.3"]).toContain(
+      "No test recorded yet.",
+    );
+    expect(irSspLines(null, [test()], "2026-11-29")["IR.L2-3.6.1"]).toContain(
+      "No plan recorded yet. Written procedures for 0 of 6",
+    );
+  });
+});

@@ -15,7 +15,9 @@ import {
   type FaiEntry,
   type FaiSaveInput,
   type FaiSheetDto,
+  MAX_PARTS,
   summarise,
+  summariseParts,
 } from "@shared/fai-results";
 import type { CadUnit } from "@shared/geometry";
 import { countPdfPages, filePages, rfqUnitsForPages } from "@shared/pdf-pages";
@@ -154,7 +156,7 @@ export async function createEmailedRfq(
  * the customer sends after the RFQ, and what they wrote above the quoted message ("qty is now 200").
  * Files are stored on that RFQ, linked to its parts by the same rule as an upload. The new text is
  * added to the end of the RFQ's email text under a "Later email" line, so the estimator sees it and
- * the next "Read with AI" reads it. Both are noted under the RFQ's intake notes. A file the RFQ
+ * the next extraction ("Extract with AI" or "Re-extract") reads it. Both are noted under the RFQ's intake notes. A file the RFQ
  * already holds (same bytes) and text it already ends with are skipped, so a second delivery of the
  * same reply adds nothing. Returns what was added and the names left out for lack of room.
  */
@@ -171,7 +173,7 @@ export async function addFollowUp(
     maxBodyChars?: number;
     intakeNotes: string[];
   },
-): Promise<{ added: string[]; full: string[]; textAdded: boolean }> {
+): Promise<{ added: string[]; full: string[]; textAdded: boolean; wasExtracted: boolean }> {
   const row = await getRfqRow(ctx, orgId, rfqId);
   const existing = await ctx.db
     .select({ sha256: rfqFiles.sha256 })
@@ -222,7 +224,7 @@ export async function addFollowUp(
     ];
     if (what.length > 0) {
       const reread =
-        textAdded && row.status === "extracted" ? " Press Read with AI again to include it." : "";
+        textAdded && row.status === "extracted" ? " Press Re-extract to include it." : "";
       notes.push(`A later email in this thread${who} added ${what.join(" and ")}.${reread}`);
     }
     if (textCut) {
@@ -247,7 +249,7 @@ export async function addFollowUp(
     full: full.length,
     textAdded,
   });
-  return { added, full, textAdded };
+  return { added, full, textAdded, wasExtracted: row.status === "extracted" };
 }
 
 const mimeOf = (f: Pick<UploadedFile, "name" | "type">) => uploadMimeType(f.name, f.type);
@@ -947,8 +949,9 @@ export async function characteristicsCsv(
     const csv = form3Csv(draft, header, undefined, undefined, zones);
     return { csv, fileName: `${base}-form3-draft.csv`, count: draft.characteristics.length };
   }
-  const rows = buildRows(draft.characteristics, saved.added, saved.entries);
-  const csv = form3Csv(draft, header, rows, summarise(rows), zones);
+  const parts = saved.parts ?? [];
+  const rows = buildRows(draft.characteristics, saved.added, saved.entries, parts);
+  const csv = form3Csv(draft, header, rows, summarise(rows), zones, parts);
   return { csv, fileName: `${base}-form3.csv`, count: rows.length };
 }
 
@@ -961,7 +964,8 @@ export async function getFaiSheet(
 ): Promise<FaiSheetDto> {
   const { file, part, draft, saved, scanned } = await loadDrawing(ctx, orgId, rfqId, fileId);
   const added = saved?.added ?? [];
-  const rows = buildRows(draft.characteristics, added, saved?.entries ?? {});
+  const parts = saved?.parts ?? [];
+  const rows = buildRows(draft.characteristics, added, saved?.entries ?? {}, parts);
   const places = await drawingZones(ctx, orgId, file, draft, balloonOptions(draft, saved));
   return {
     fileName: file.fileName,
@@ -971,13 +975,17 @@ export async function getFaiSheet(
     addedFound: places.found,
     byZone: places.byZone,
     byClick: places.byClick,
+    bordersUnread: places.bordersUnread,
+    bordersRead: places.bordersRead,
     partNumber: part?.partNumber ?? null,
     revision: part?.revision ?? null,
     general: draft.general.map((g) => g.text),
     truncated: draft.truncated,
     rows,
     added,
+    parts,
     summary: summarise(rows),
+    partSummaries: summariseParts(rows, parts),
     updatedAt: saved ? saved.updatedAt.toISOString() : null,
   };
 }
@@ -994,11 +1002,14 @@ export async function saveFaiSheet(
   fileId: string,
   input: FaiSaveInput,
 ): Promise<FaiSheetDto> {
-  const { draft } = await loadDrawing(ctx, orgId, rfqId, fileId);
+  const { draft, saved, scanned } = await loadDrawing(ctx, orgId, rfqId, fileId);
   const known = new Set([
     ...draft.characteristics.map((c) => c.no),
     ...addedNumbers(draft.characteristics, input.added.length),
   ]);
+  // One serial number means a single part; it is kept as the part's label for Form 1.
+  const parts = (input.parts ?? []).map((p) => p.trim()).slice(0, MAX_PARTS);
+  if (parts.length === 1 && !parts[0]) parts.length = 0;
   const entries: Record<string, FaiEntry> = {};
   for (const [no, e] of Object.entries(input.entries)) {
     if (!known.has(no)) continue;
@@ -1007,6 +1018,14 @@ export async function saveFaiSheet(
       const v = e[k]?.trim();
       if (v) kept[k] = v;
     }
+    // Results of parts 2 on: only as many as the sheet has parts, trailing blanks dropped.
+    const more = (e.more ?? []).slice(0, Math.max(0, parts.length - 1)).map((m) => m.trim());
+    while (more.length && !more[more.length - 1]) more.pop();
+    if (more.length && parts.length > 1) kept.more = more;
+    // Each part's own nonconformance number: only as many as the sheet has parts.
+    const ncrs = (e.partNcr ?? []).slice(0, parts.length).map((m) => m.trim());
+    while (ncrs.length && !ncrs[ncrs.length - 1]) ncrs.pop();
+    if (ncrs.length && parts.length > 1) kept.partNcr = ncrs;
     if (e.notApplicable) kept.notApplicable = true;
     if (e.at) {
       const r = (v: number) => Math.round(v * 100) / 100;
@@ -1014,6 +1033,9 @@ export async function saveFaiSheet(
     }
     if (Object.keys(kept).length) entries[no] = kept;
   }
+  // Border grids read in the browser merge over those saved before, sheet by sheet. A scan keeps
+  // none: its grid is read with its rows each time, and its zones go into the rows themselves.
+  const grids = scanned ? {} : { ...(saved?.grids ?? {}), ...(input.grids ?? {}) };
   const now = ctx.now();
   await ctx.db
     .insert(faiInspections)
@@ -1023,12 +1045,14 @@ export async function saveFaiSheet(
       rfqId,
       entries,
       added: input.added,
+      parts,
+      grids,
       updatedBy: userId,
       updatedAt: now,
     })
     .onConflictDoUpdate({
       target: faiInspections.fileId,
-      set: { entries, added: input.added, updatedBy: userId, updatedAt: now },
+      set: { entries, added: input.added, parts, grids, updatedBy: userId, updatedAt: now },
     });
   ctx.logger.info("rfq.fai_saved", {
     orgId,
@@ -1036,6 +1060,8 @@ export async function saveFaiSheet(
     fileId,
     entries: Object.keys(entries).length,
     added: input.added.length,
+    parts: parts.length,
+    grids: Object.keys(grids).length,
   });
   return getFaiSheet(ctx, orgId, rfqId, fileId);
 }

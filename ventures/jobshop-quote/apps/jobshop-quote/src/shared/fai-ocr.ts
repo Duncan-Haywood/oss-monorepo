@@ -22,6 +22,7 @@
 //     way; only their lines over no word an earlier read had are kept (`turnedLines`).
 // Pure: the engine and the page's pixel-to-PDF transform are inputs, so tests use fakes.
 
+import { type ZoneGrid, zoneWithin } from "./drawing-zones";
 import {
   type CharacteristicKind,
   draftCharacteristics,
@@ -51,6 +52,11 @@ export interface OcrPage {
   page: number;
   lines: OcrLine[];
   toPdf: (x: number, y: number) => [number, number];
+  /**
+   * The sheet's zone grid, read from its border's labels (shared/zone-labels.ts), when the sheet
+   * has one the reader could see. Only the upright read carries it.
+   */
+  grid?: ZoneGrid | null;
 }
 
 /** A row proposed from the scan, ready to add to the first article screen. */
@@ -61,6 +67,11 @@ export interface OcrRow {
   at: { page: number; x: number; y: number } | null;
   /** True when the engine was unsure of a character in it. */
   unsure: boolean;
+  /**
+   * The drawing zone its spot lies in ("C4", "SH2 C4" on a drawing of several sheets), from the
+   * sheet's border as read; null with no spot, no grid, or a spot beyond the labels read.
+   */
+  zone: string | null;
 }
 
 export interface OcrDraft {
@@ -230,12 +241,24 @@ function layOut(pages: readonly OcrPage[], fixed: string[]): LaidLine[] {
 /**
  * Proposed first article rows from a scan's OCR. `taken` lists requirements already on the screen
  * (drafted or added), compared without spaces or case, so a second read adds nothing twice.
+ * `sheets` is the drawing's sheet count (a zone is prefixed with its sheet when there are several);
+ * left out, the sheets read are counted.
  */
 export function draftFromOcr(
   pages: readonly OcrPage[],
   taken: readonly string[] = [],
   room = MAX_ADDED_ROWS,
+  sheets?: number,
 ): OcrDraft {
+  const multi = (sheets ?? new Set(pages.map((p) => p.page)).size) > 1;
+  // The zone is where the middle of the callout's words lies, as the text-layer reader names it
+  // (fai-balloons.ts), not the balloon's spot at their start.
+  const zoneOf = (at: OcrRow["at"]): string | null => {
+    if (!at) return null;
+    const grid = pages.find((p) => p.page === at.page && p.grid)?.grid;
+    const zone = grid ? zoneWithin(grid, at.x, at.y) : null;
+    return zone && multi ? `SH${at.page + 1} ${zone}` : zone;
+  };
   const fixed: string[] = [];
   const lines = layOut(pages, fixed);
   const words = lines.reduce((n, l) => n + l.words.length, 0);
@@ -246,7 +269,12 @@ export function draftFromOcr(
   const rows: OcrRow[] = [];
   let truncated = draft.truncated;
   // A repeat's later instances ("4.2" to "4.4") take the spot and sureness found for its first.
-  let repeatOf = null as { base: string; at: OcrRow["at"]; unsure: boolean } | null;
+  let repeatOf = null as {
+    base: string;
+    at: OcrRow["at"];
+    mid: OcrRow["at"];
+    unsure: boolean;
+  } | null;
   for (const c of draft.characteristics) {
     const key = compact(c.requirement);
     if (seen.has(key)) continue;
@@ -256,9 +284,10 @@ export function draftFromOcr(
     }
     const [base, part] = c.no.split(".");
     let at: OcrRow["at"] = null;
+    let mid: OcrRow["at"] = null;
     let unsure = false;
     if (part && part !== "1" && repeatOf && repeatOf.base === base) {
-      ({ at, unsure } = repeatOf);
+      ({ at, mid, unsure } = repeatOf);
     } else {
       const line = lines[c.line - 1];
       if (line && key) {
@@ -279,6 +308,13 @@ export function draftFromOcr(
             const { word, page } = first;
             const [x, y] = page.toPdf(word.x0, (word.y0 + word.y1) / 2);
             at = { page: page.page, x: round(x), y: round(y) };
+            const on = span.filter((w) => w.page === page);
+            const cx =
+              (Math.min(...on.map((w) => w.word.x0)) + Math.max(...on.map((w) => w.word.x1))) / 2;
+            const cy =
+              (Math.min(...on.map((w) => w.word.y0)) + Math.max(...on.map((w) => w.word.y1))) / 2;
+            const [mx, my] = page.toPdf(cx, cy);
+            mid = { page: page.page, x: mx, y: my };
           }
           unsure = doubt(span);
         } else {
@@ -286,7 +322,7 @@ export function draftFromOcr(
           unsure = doubt(line.words);
         }
       }
-      repeatOf = part ? { base: base as string, at, unsure } : null;
+      repeatOf = part ? { base: base as string, at, mid, unsure } : null;
     }
     rows.push({
       row: {
@@ -299,6 +335,7 @@ export function draftFromOcr(
       kind: c.kind,
       at,
       unsure,
+      zone: zoneOf(mid),
     });
   }
   return { rows, general: draft.general.map((g) => g.text), words, truncated, fixed };

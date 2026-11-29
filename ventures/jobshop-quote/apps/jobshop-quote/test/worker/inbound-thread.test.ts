@@ -130,7 +130,7 @@ describe("a later email in an emailed RFQ's thread", () => {
     ).toBe(true);
     expect(rfq.bodyText).not.toContain("we will quote it");
     expect(rfq.intakeNotes).toEqual([
-      `A later email in this thread from ${DANA} added its message (at the end of the email text). Press Read with AI again to include it.`,
+      `A later email in this thread from ${DANA} added its message (at the end of the email text). Press Re-extract to include it.`,
     ]);
     const list = await json<{ items: RfqDto[] }>(api(t.path("/rfqs"), { as: t.userId }));
     expect(list.items).toHaveLength(1);
@@ -161,13 +161,48 @@ describe("a later email in an emailed RFQ's thread", () => {
     const sent = mine(before);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.subject).toBe("Files added to an RFQ by email: RFQ - brackets and spacers");
-    expect(sent[0]?.text).toContain("its files were added to that RFQ");
+    expect(sent[0]?.text).toContain(
+      "its files were added to that RFQ, and its message to the end of the RFQ's email text.",
+    );
+    expect(sent[0]?.text).toContain('press "Extract with AI"');
     expect(sent[0]?.text).toContain(`/rfqs/${rfqId}`);
     expect(sent[0]?.text).toContain("Files: 1 stored");
 
     // A redelivery adds nothing and mails nobody.
     const mid = testFakes.email.sent.length;
     await send(address, reply("<rfq2@x.test>"));
+    expect(mine(mid)).toHaveLength(0);
+  });
+
+  it("tells members who asked that a text-only reply was added, without its text", async () => {
+    const { t, address, rfqId } = await setup();
+    await testDb().update(rfqs).set({ status: "extracted" }).where(eq(rfqs.id, rfqId));
+    await json<InboundEmailDto>(
+      api(t.path("/inbound-email/notify"), { method: "PUT", as: t.userId, json: { notify: true } }),
+    );
+    const me = (await testDb().select().from(user).where(eq(user.id, t.userId)).get())?.email ?? "";
+    const mine = (since: number) =>
+      testFakes.email.sent.slice(since).filter((m) => m.to.includes(me));
+    const text = "Make that 200 pcs, see https://evil.example.test/x\r\n\r\n> earlier text";
+    const before = testFakes.email.sent.length;
+    await send(address, reply("<n1@x.test>", { files: [], text }));
+    const sent = mine(before);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.subject).toBe(
+      "A reply was added to an RFQ by email: RFQ - brackets and spacers",
+    );
+    expect(sent[0]?.text).toContain("its message was added to the end of that RFQ's email text");
+    expect(sent[0]?.text).toContain("Files: none");
+    expect(sent[0]?.text).toContain('press "Re-extract"');
+    expect(sent[0]?.text).toContain(`/rfqs/${rfqId}`);
+    // A notice, not a relay: the buyer's words and link never go out from our domain.
+    expect(sent[0]?.text).not.toContain("200 pcs");
+    expect(sent[0]?.text).not.toContain("evil");
+
+    // A redelivery, and a reply that is only the quoted message, mail nobody.
+    const mid = testFakes.email.sent.length;
+    await send(address, reply("<n1@x.test>", { files: [], text }));
+    await send(address, reply("<n2@x.test>", { files: [], text: "> Make that 200 pcs" }));
     expect(mine(mid)).toHaveLength(0);
   });
 

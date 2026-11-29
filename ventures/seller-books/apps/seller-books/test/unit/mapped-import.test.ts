@@ -212,3 +212,56 @@ describe("an order-total export like Reverb's", () => {
     expect(r.skipped[0]?.reason).toMatch(/more than the total/);
   });
 });
+
+// Discogs: its help article on transaction history lists the fee statement's columns (order number, the
+// fee tax's country, rate and amount, the Discogs fee, the PayPal fee, the payout, each with a currency
+// column) but the orders export's exact header text was not seen, so these headers are written for the
+// test from that description. It is not a Discogs export: the seller confirms every column.
+const DISCOGS_LIKE = [
+  "Order Number,Order Date,Item,Status,Item Price,Shipping,Tax Amount,Marketplace Facilitator Tax,Discogs Fee,Fee Tax Country,Fee Tax Rate,Fee Tax Amount,PayPal Fee,PayPal Fee Currency,Total Payout",
+  "D-1,2026-06-01,Blue Note LP,Shipped,40.00,6.00,0,3.68,4.14,GB,20,0.83,1.90,USD,39.13",
+  "",
+].join("\n");
+
+describe("a fee statement like Discogs'", () => {
+  it("suggests the tax on the fee as a fee, never as sales tax, and no rate or facilitator tax as money", () => {
+    const s = suggestMapping(headerRow(DISCOGS_LIKE));
+    expect(s.fields).toMatchObject({
+      orderId: "Order Number",
+      date: "Order Date",
+      status: "Status",
+      itemPrice: "Item Price",
+      shipping: "Shipping",
+      salesTax: "Tax Amount",
+      net: "Total Payout",
+    });
+    expect(s.fees).toEqual([
+      { column: "Discogs Fee", kind: "marketplace_fee" },
+      { column: "Fee Tax Amount", kind: "other" },
+      { column: "PayPal Fee", kind: "payment_processing" },
+    ]);
+    const suggested = [...Object.values(s.fields), ...s.fees.map((f) => f.column)];
+    for (const c of ["Marketplace Facilitator Tax", "Fee Tax Rate", "Fee Tax Country"])
+      expect(suggested).not.toContain(c);
+  });
+
+  it("files the three fees and keeps the fee tax out of the sale's tax", () => {
+    const s = suggestMapping(headerRow(DISCOGS_LIKE));
+    const mapping: ColumnMapping = {
+      ...s.fields,
+      date: s.fields.date ?? "",
+      itemPrice: s.fields.itemPrice ?? "",
+      fees: s.fees,
+    };
+    const r = parseMappedCsv(DISCOGS_LIKE, "discogs", mapping);
+    expect(r.platform).toBe("discogs");
+    expect(
+      r.sales.map((x) => [x.externalId, x.itemCents, x.shippingChargedCents, x.salesTaxCents]),
+    ).toEqual([["D-1", 4000, 600, 0]]);
+    expect(r.sales[0]?.fees.map((f) => [f.kind, f.amountCents])).toEqual([
+      ["marketplace_fee", 414],
+      ["other", 83],
+      ["payment_processing", 190],
+    ]);
+  });
+});

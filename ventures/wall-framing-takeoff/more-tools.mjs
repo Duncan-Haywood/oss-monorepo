@@ -78,6 +78,7 @@ export const GROUPS = [
     ["change-order-calculator.html", "Change order calculator"],
     ["price-sensitivity-calculator.html", "Bid price sensitivity"],
     ["branded-bid-package-for-framers.html", "Branded bid package for framers"],
+    ["how-to-bid-a-framing-job.html", "How to bid a framing job, worked"],
   ]],
   ["Measured against the alternatives", [
     ["vs-stud-per-foot-rule.html", "Takeoff vs. the stud-per-foot rule"],
