@@ -2,11 +2,11 @@
 // <title> over 70 characters, and the baseline shrinks as titles are fixed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { titleLength, scan, compare, readBaseline, MAX } from './title-length.mjs';
+import { titleLength, scan, compare, readBaseline, htmlPages, MAX } from './title-length.mjs';
 
 test('length counts decoded characters, collapses whitespace', () => {
   assert.equal(titleLength('<title>A &amp; B</title>'), 5);
@@ -43,6 +43,24 @@ test('scan finds long titles and skips node_modules and fragments', () => {
   const found = Object.keys(scan(root));
   assert.equal(found.length, 1);
   assert.match(found[0], /v\/long\.html$/);
+});
+
+// typecheck.test.mjs creates and removes fixtures under ventures/ while this
+// file runs beside it; a directory gone mid-walk threw ENOENT (2026-11-28/29).
+test('a page or directory removed during the walk is skipped, not thrown', () => {
+  const root = mkdtempSync(join(tmpdir(), 'tl-gone-'));
+  mkdirSync(join(root, 'a'));
+  mkdirSync(join(root, 'b', 'c'), { recursive: true });
+  writeFileSync(join(root, 'a', 'x.html'), '<html><title>x</title></html>');
+  writeFileSync(join(root, 'b', 'c', 'y.html'), '<html><title>y</title></html>');
+  writeFileSync(join(root, 'b', 'z.html'), '<html><title>z</title></html>');
+  const seen = [];
+  for (const [f] of htmlPages(root)) {
+    seen.push(f);
+    // after the first page, delete everything else: listed entries vanish
+    rmSync(join(root, 'b'), { recursive: true, force: true });
+  }
+  assert.equal(seen.length, 1);
 });
 
 test('compare names new offenders and fixed entries', () => {
