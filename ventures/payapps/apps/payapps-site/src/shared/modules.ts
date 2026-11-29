@@ -156,12 +156,12 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "lien-waiver-software",
     "Lien waiver software",
     "Lien waiver software for subcontractors · PayApps",
-    "Lien waivers tracked per pay app, statutory forms in the states whose text we checked, the unconditional waiver you owe once paid, and lien deadlines per job.",
+    "Lien waivers tracked per pay app, statutory forms in the states whose text we checked, and the unconditional waiver you owe once paid, prefilled from the job.",
     {
       h1: "Lien waivers tracked on every pay app",
       intro:
         "Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent. When the money arrives, you are reminded of the unconditional waiver you now owe.",
-      plan: `${CREW_UP} The lien deadline and the public-job bond dates on each job are on every plan.`,
+      plan: `${CREW_UP} The lien deadline and the public-job bond dates on each job are on every plan (see lien deadlines and notices).`,
       guides: [
         {
           label: "Lien waiver forms by state",
@@ -176,6 +176,40 @@ export const MODULE_PAGES: readonly ModulePage[] = [
           label: "Miller Act payment bond claims",
           path: "/pay-app-guides/miller-act-payment-bond-claims.html",
         },
+      ],
+    },
+  ),
+  module(
+    "lien-deadlines",
+    "lien-deadline-software",
+    "Lien deadlines and notices",
+    "Lien deadline and preliminary notice software for subs · PayApps",
+    "Mechanics lien deadlines per job in 31 states and DC, Miller Act and state bond claim dates on public jobs, and statutory preliminary notices from the job.",
+    {
+      h1: "Lien deadlines and notices on every job",
+      intro:
+        "Each job shows the last day to protect your right to be paid, from its state and your last day on site: the mechanics lien deadline on a private job, the Miller Act or the state's bond claim steps on a public one. The cash page and the weekly email warn you 45 days ahead while the job still owes you money.",
+      plan: `${EVERY_PLAN} The preliminary notices, the Miller Act notice and their logs are Crew plan and up.`,
+      guides: [
+        {
+          label: "Mechanics lien deadline calculator",
+          path: "/mechanics-lien-deadline-calculator/",
+        },
+        {
+          label: "Miller Act payment bond claims",
+          path: "/pay-app-guides/miller-act-payment-bond-claims.html",
+        },
+        {
+          label: "State payment bond claims",
+          path: "/pay-app-guides/state-payment-bond-claims.html",
+        },
+        {
+          label: "California preliminary notice",
+          path: "/pay-app-guides/california-preliminary-notice.html",
+        },
+        { label: "Florida Notice to Owner", path: "/pay-app-guides/florida-notice-to-owner.html" },
+        { label: "Texas notices of claim", path: "/pay-app-guides/texas-lien-notice.html" },
+        { label: "Notice of intent to lien", path: "/pay-app-guides/notice-of-intent-to-lien.html" },
       ],
     },
   ),
