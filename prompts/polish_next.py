@@ -23,6 +23,17 @@ hand for the live one.
 It also reads open PRs' titles and bodies for the same citing sentence
 (`gh api search/issues`, no token needed; --no-prs skips). Marking is best
 effort: an item a run took without citing it is not seen.
+
+Neither notes nor PR bodies see a twin run that has not opened its PR yet: on
+2026-11-29 three polish runs drew the same note's items within an hour (PRs
+#20256, #20258 and a third, run-record doc_friction). So it also reads claim
+branches `claim/polish/<note>-item-<n>` (younger than STALE_HOURS), and
+`--claim` takes the first open item with a create-only push of one, the
+mechanism `platform/ci/quality_claim.py` uses; a lost race moves on to the
+next open item. The claim commit has origin/main's tree, so no path changes
+and no workflow runs on it.
+
+    python3 prompts/polish_next.py --claim  # also claim the open item it names
 """
 
 from __future__ import annotations
@@ -32,9 +43,12 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+CLAIM_APP = "polish"
+STALE_HOURS = 6.0
 REPORTS = ROOT / "docs" / "reports"
 HEADING = re.compile(r"^#+\s*Still weakest.*$", re.M)
 # "item 2 of "Still weakest" in `polish-x.md`" and the short form "Item 1 of
@@ -145,13 +159,72 @@ def items(section: str) -> list[tuple[int, str]]:
     return [(int(n), t.strip()) for n, t in ITEM.findall(section)]
 
 
-def next_open(notes: list[Path], marks: dict[str, dict[int, str]]) -> tuple[str, int, str] | None:
-    """(note, item number, first line) of the first untaken item, newest note first."""
+def open_items(notes: list[Path], marks: dict[str, dict[int, str]]) -> list[tuple[str, int, str]]:
+    """(note, item number, first line) of every untaken item, newest note first."""
+    out = []
     for p in notes:
         body = still_weakest(p.read_text(encoding="utf-8", errors="replace")) or ""
-        for n, text in items(body):
-            if n not in marks.get(p.name, {}):
-                return p.name, n, text
+        out += [(p.name, n, text) for n, text in items(body) if n not in marks.get(p.name, {})]
+    return out
+
+
+def next_open(notes: list[Path], marks: dict[str, dict[int, str]]) -> tuple[str, int, str] | None:
+    """(note, item number, first line) of the first untaken item, newest note first."""
+    return next(iter(open_items(notes, marks)), None)
+
+
+def claim_slug(note: str, n: int) -> str:
+    """Branch-safe slug of one item: `polish-2026-11-29-x.md`, 2 -> `2026-11-29-x-item-2`."""
+    stem = re.sub(r"^polish-|\.md$", "", note)
+    return re.sub(r"[^a-z0-9._-]+", "-", stem.lower()).strip("-.")[:80] + f"-item-{n}"
+
+
+def _rc():
+    """platform/ci/roadmap_claim.py (create-only claim branches), from this checkout."""
+    sys.path.insert(0, str(ROOT / "platform" / "ci"))
+    import roadmap_claim
+    return roadmap_claim
+
+
+def read_claims(root: Path = ROOT) -> dict[str, tuple[int, int, str]] | None:
+    """{slug: (generation, claim time, message)} of every claim branch; None if origin is unreadable."""
+    rc = _rc()
+    ls = rc.git(str(root), "ls-remote", "origin", f"refs/heads/{rc.PREFIX}{CLAIM_APP}/*")
+    if ls.returncode != 0:
+        return None
+    claims = rc.parse_claims(ls.stdout, CLAIM_APP)
+    info = rc.claim_info(str(root), CLAIM_APP, claims)
+    return {s: (gen, *info.get(s, (0, ""))) for s, (gen, _) in claims.items()}
+
+
+def claim_marks(notes: list[Path], claims: dict[str, tuple[int, int, str]],
+                now: float) -> dict[str, dict[int, str]]:
+    """{note: {item: "claimed ..."}} for live (younger than STALE_HOURS) claims of listed items."""
+    out: dict[str, dict[int, str]] = {}
+    for p in notes:
+        body = still_weakest(p.read_text(encoding="utf-8", errors="replace")) or ""
+        for n, _ in items(body):
+            gen, ts, _ = claims.get(claim_slug(p.name, n), (0, 0, ""))
+            if gen and ts and now - ts < STALE_HOURS * 3600:
+                mins = int((now - ts) / 60)
+                out.setdefault(p.name, {})[n] = f"claim branch, {mins} min old"
+    return out
+
+
+def take(candidates: list[tuple[str, int, str]], claims: dict[str, tuple[int, int, str]],
+         root: Path = ROOT, tries: int = 5) -> tuple[str, int, str] | None:
+    """Claim the first candidate whose create-only push wins; None if every try lost or failed."""
+    rc = _rc()
+    base = "origin/main" if rc.git(str(root), "rev-parse", "-q", "--verify",
+                                   "origin/main").returncode == 0 else None
+    for note, n, text in candidates[:tries]:
+        slug = claim_slug(note, n)
+        gen = claims.get(slug, (0, 0, ""))[0] + 1  # a stale claim's next generation
+        ref = rc.ref_name(CLAIM_APP, slug, gen)
+        if rc.push_claim(str(root), ref, f"claim polish item {n} of {note}", base=base):
+            return note, n, ref.removeprefix("refs/heads/")
+        print(f"   item {n} of {note}: claim push refused ({(rc.LAST_PUSH_ERR or 'taken').splitlines()[-1][:120]}); "
+              "trying the next open item", file=sys.stderr)
     return None
 
 
@@ -230,6 +303,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("-n", type=int, default=1, help="how many of the newest notes to print")
     ap.add_argument("--no-fetch", action="store_true", help="do not refresh origin/main first")
     ap.add_argument("--no-prs", action="store_true", help="do not search open PRs for taken items")
+    ap.add_argument("--claim", action="store_true",
+                    help="claim the next open item with a create-only claim branch")
+    ap.add_argument("--no-claims", action="store_true", help="do not read claim branches")
     args = ap.parse_args(argv)
     if not args.no_fetch:
         refresh()
@@ -242,6 +318,10 @@ def main(argv: list[str] | None = None) -> int:
     for note, got in (prs or {}).items():
         for n, by in got.items():
             marks.setdefault(note, {}).setdefault(n, by)
+    claims = None if args.no_claims and not args.claim else read_claims()
+    for note, got in claim_marks(notes, claims or {}, time.time()).items():
+        for n, by in got.items():
+            marks.setdefault(note, {}).setdefault(n, by)
     for p in notes[:args.n]:
         print(f"== docs/reports/{p.name}")
         body = still_weakest(p.read_text(encoding="utf-8", errors="replace"))
@@ -249,14 +329,30 @@ def main(argv: list[str] | None = None) -> int:
         for n, by in sorted(marks.get(p.name, {}).items()):
             print(f"   item {n}: taken by {by}")
         print()
-    nxt = next_open(notes, marks)
+    candidates = open_items(notes, marks)
+    nxt = candidates[0] if candidates else None
     if nxt:
         print(f"Next open item: {nxt[1]} of docs/reports/{nxt[0]}: {nxt[2]}")
         print("(cited items, in later notes and open PR bodies" + (
             "" if prs is not None else "; open PRs NOT searched, run slug_dupe.py") +
+            ("" if claims is not None else "; claim branches NOT read") +
             "; an uncited take is not seen)")
     else:
         print("Next open item: none in any note's list: survey instead (prompt-0.md)")
+    if not args.claim:
+        if nxt:
+            print("Taking it? `--claim` pushes a claim branch so a parallel polish run skips it.")
+        return 0
+    if claims is None:
+        print("Claim: origin's claim branches could not be read, so nothing was claimed; retry.")
+        return 2
+    won = take(candidates, claims) if candidates else None
+    if not won:
+        print("Claim: nothing claimed (no open item, or every push was refused): survey instead.")
+        return 4 if candidates else 3
+    note, n, branch = won
+    print(f"CLAIMED item {n} of docs/reports/{note} ({branch}, {STALE_HOURS:g} h). Cite it in the "
+          f"PR body as: Item {n} of `docs/reports/{note}`. Leave the claim branch alone.")
     return 0
 
 

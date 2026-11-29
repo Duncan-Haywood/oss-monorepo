@@ -150,6 +150,8 @@ export interface ProjectDto {
   lastFurnishedOn: string | null;
   workCompletedOn: string | null;
   noticeOfCompletionOn: string | null;
+  /** A Kentucky public job: the day the lien statement was filed (KRS 376.230); dates the suit. */
+  kyLienFiledOn: string | null;
   /** A public job (src/shared/public-jobs.ts): "federal", "state_local", or null (private). */
   publicOwner: PublicOwner | null;
   /** Federal job: who the company contracted with, or null when not said. */

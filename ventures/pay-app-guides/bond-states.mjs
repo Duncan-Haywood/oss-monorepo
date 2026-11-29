@@ -199,7 +199,7 @@ ${faq.map(([q, a]) => `  <h3>${esc(q)}</h3>\n  <p>${esc(a)}</p>`).join("\n")}
 
 <section class="card cta" id="early-access">
   <h2>${esc(Cap(where))} ${remedy} dates on every public job</h2>
-  <p>We are building hosted pay-app billing for specialty subcontractors. Mark a job as a ${esc(where)} public job and it lists these steps dated from your last day and the acceptance, and the cash page and weekly email name the next one 45 days before it is due while money is still owed. The unpaid balance is already on file from your pay applications. It is <strong>in development, with early access</strong>; nothing is for sale yet. <a href="https://marisstella.app/industries/construction/">See the construction tools and join early access</a>.</p>
+  <p>We are building hosted pay-app billing for specialty subcontractors. Mark a job as a ${esc(where)} public job and it lists these steps dated from your last day and the acceptance${code === "KY" ? ", and the suit from the day you enter for the filing" : ""}, and the cash page and weekly email name the next one 45 days before it is due while money is still owed. The unpaid balance is already on file from your pay applications. It is <strong>in development, with early access</strong>; nothing is for sale yet. <a href="https://marisstella.app/industries/construction/">See the construction tools and join early access</a>.</p>
 </section>
 </main>
 <footer>
