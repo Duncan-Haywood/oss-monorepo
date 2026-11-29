@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "Appended the new test class after test_security_next.py's __main__ guard; run_workflow_locally --for-changes caught it with check_main_guard_last, fixed in a follow-up commit."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,7 +55,7 @@
     "prompts/process/backlog/P114-security-fixed-since-scan.json"
   ],
   "goal": null,
-  "notes": "Critique mode (no agent-owned backlog item open). Backlog P114 done. Checked first that the roadmap_claim free-item cluster is already fixed on main, and that the reported 100 s security_next cost was a cold fetch (now 1.4 s). Tests: test_security_next 26 pass, prompts discover 189 pass, validate ok, main_health 359/359 before the change.",
+  "notes": "Critique mode (no agent-owned backlog item open). Backlog P114 done. Checked first that the roadmap_claim free-item cluster is already fixed on main, and that the reported 100 s security_next cost was a cold fetch (now 1.4 s). Tests: test_security_next 26 pass, prompts discover 189 pass, validate ok, main_health 359/359 before the change. Local run_workflow_locally --for-changes: 7/8 passed, one failure (the main guard), since fixed; codeql and security-scan steps were not run locally.",
   "corrections": [],
   "redteam": null,
   "usage": {
