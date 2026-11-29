@@ -1109,6 +1109,24 @@ checks the pair. No customers yet.
   (`test/e2e/20-fai-scan-ocr.spec.ts`): 11 of the 12 rows the text-layer copy drafts (the missing one
   the vertical "2.200 ±.005") plus "Ra 63", which the text-layer draft of the same drawing does not
   list; "POSITION Ø.010 A B C" reads without its datums.
+- First article OCR reads text running up the sheet (2026-11-29, fai-ocr-vertical). Tesseract's
+  sparse mode reads only text that runs across, so the scan's vertical "2.200 ±.005" (a part's
+  height, dimensioned up the sheet as drawings do) was never drafted. Each sheet is now read twice
+  (`src/client/lib/ocr.ts` `readSheet`): upright, and turned a quarter clockwise by pdf.js
+  (`getViewport({ rotation: rotate + 90 })`, whose `convertToPdfPoint` maps the turned pixels back to
+  the sheet, so balloons land on the text whichever way it was read). Turned, everything the upright
+  read had runs up and comes back as noise (about 25 lines on the bracket scan), so
+  `src/shared/fai-ocr.ts` `turnedLines` keeps a turned line only when it has a digit, its words
+  average 70% confidence or more, and none of its words is half covered by words the upright read
+  was sure of. Covered, not touched: upright, the vertical text comes back as a small sure fragment
+  of its own (its "±" read as "+" by Tesseract in Node and as "+H" in Chromium at 300 dpi), and the
+  first version of the rule, any overlap, dropped the dimension in the browser while the Node test
+  passed. Measured on `bracket-drawing-scan.pdf`: one turned line kept of about 25 in Chromium, the
+  dimension drafted as "2.200 ±.005" (2.195 to 2.205, marked unsure, its "+" put right as "±"),
+  spotted at the text's foot; the e2e now asks for it, and the Node test runs the real engine on the
+  scan turned and checks nothing is drafted twice. A read takes about twice as long (two passes a
+  sheet). Text running down the sheet (turned the other way) is not read; no drawing in the fixtures
+  prints it.
 
 ## Next
 
@@ -1292,8 +1310,9 @@ checks the pair. No customers yet.
     clicked balloons make a scan workable without OCR, and a PDF with no text layer opens the
     screen with no drafted rows since 2026-11-28 (fai-scanned-drawing); OCR of the scan in the
     browser drafting its rows, each spotted on its callout, done 2026-11-28 (fai-scan-ocr). Next
-    there, if shops send scans: text running up the sheet (vertical dimensions, which Tesseract's
-    sparse mode skips) read by a second pass on the sheet turned a quarter; datum letters joined to
+    there, if shops send scans: text running down the sheet (a third pass turned the other way);
+    text running up the sheet read by a second pass on the sheet turned a quarter, done 2026-11-29
+    (fai-ocr-vertical); datum letters joined to
     the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
     on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
     the real scan's "POSITION Ø.010 A B C" now drafted whole). The text-layer draft of
