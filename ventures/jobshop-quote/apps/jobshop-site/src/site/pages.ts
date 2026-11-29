@@ -240,7 +240,7 @@ export const SHOTS = {
     file: "shop-load-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "The Shop load page in Job Shop Quote for a made-up shop: a note that open jobs are won quotes not yet shipped, placed on the machines by due date at each machine's hours a day, an estimate rather than a schedule; a Machines table with a Haas VF-2 at 16 hours a day holding 26.8 hours of open work across 2 jobs and booked 1.7 working days ahead, and an Okuma lathe at 8 hours a day and free; and the two open jobs, Q-1002 for Sample Fluidics Inc. and Q-1001 for Example Robotics LLC, each with its due date, the day its machine work is done and its hours.",
+    alt: "The Shop load page in Job Shop Quote for a made-up shop: a note that open jobs are won quotes not yet shipped, placed on the machines by due date at each machine's hours a day, an estimate rather than a schedule; a Machines table with a Haas VF-2 at 16 hours a day holding 26.8 hours of open work across 2 jobs and booked 1.7 working days ahead, and an Okuma LB3000 lathe at 8 hours a day holding 14.1 hours across 1 job and booked 1.8 working days ahead; and the three open jobs, Q-1002 and Q-1005 for Sample Fluidics Inc. and Q-1001 for Example Robotics LLC, each with its due date, the day its machine work is done and its hours.",
   },
 } as const;
 
