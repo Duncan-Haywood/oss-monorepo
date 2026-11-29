@@ -1,0 +1,72 @@
+---
+title: "Your French e-invoice was rejected with a BR-FR code: what 13 of them check, and two they let through"
+seo_title: "BR-FR-05, BR-FR-08, BR-FR-12, BR-FR-21: French e-invoice rejections"
+date: 2026-11-29
+tags: [for-customers, einvoice-preflight, e-invoicing, factur-x, france, accountants]
+description: "Thirteen of France's BR-FR rules explained in French and English from FNFE-MPE's own tests, with what each lets through, checked on FNFE's example invoice."
+---
+
+Since 1 September 2026 every French business must be able to receive
+e-invoices through an approved platform (plateforme agréée), and large
+companies and ETIs must issue them. Each platform checks every invoice
+against FNFE-MPE's BR-FR rules. A rejection quotes a code such as
+`BR-FR-12_BT-49` and one line of French. Until today the free checker had
+[one long table](https://marisstella.app/einvoice-preflight/br-fr-error-codes.html)
+of all 195 codes, with an English translation, but no page per code.
+
+There are now 13 pages, in French and English, for the rules that ask for
+things EN 16931 alone does not require:
+
+| Code | What it rejects |
+|---|---|
+| [BR-FR-01](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-01.html), [-02](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-02.html) | an invoice number over 35 characters, or with anything but letters, digits and `+ - _ /` |
+| [BR-FR-04](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-04.html) | a document type code outside France's 16 |
+| [BR-FR-05](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-05.html) | a missing PMT, PMD or AAB note (recovery fee, late penalties, discount) |
+| [BR-FR-08](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-08.html) | no billing framework (cadre de facturation, BT-23), or one not on the list |
+| [BR-FR-10](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-10.html), [-11](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-11.html) | no 9-digit seller SIREN; no buyer SIREN on an invoice marked B2B |
+| [BR-FR-12](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-12.html), [-13](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-13.html), [-21](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-21.html) | no buyer or seller electronic address; a B2B buyer address that is not scheme 0225 and does not start with the buyer's SIREN |
+| [BR-FR-CO-04](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-co-04.html), [-CO-05](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-co-05.html), [-CO-07](https://marisstella.app/einvoice-preflight/rules/fr/br-fr-co-07.html) | a corrected invoice without exactly one earlier invoice; a credit note without the invoice it credits and its date; a due date before the invoice date |
+
+Each page quotes FNFE's French messages for UBL and CII, says what the rule
+checks, the usual causes and how to fix it, and gives a corrected XML
+snippet. The checker now links a BR-FR finding straight to its page.
+
+## How the pages were checked
+
+Each explanation was written from the rule's test expression in FNFE's
+Schematron (version 1.4.0.04), not from its message. Then FNFE's own
+example invoice was put through the official rules with one thing changed
+at a time, 24 changes in all. The page's claims had to match what fired. Two
+of the first drafts did not:
+
+- **BR-FR-21 passes a SIRET.** The rule asks that the buyer's address
+  "start with" the SIREN. A 14-digit SIRET starts with the SIREN, so a buyer
+  address set to the SIRET under scheme 0225 passes. The first draft listed
+  it as a cause of the error, and it is not one.
+- **BR-FR-21 passes when the buyer's SIREN is missing.** Every string starts
+  with an empty one. On a B2B invoice the missing SIREN is caught by
+  BR-FR-11 instead, so the invoice is still rejected, but under the other
+  code.
+
+One more: a due date earlier than the invoice date is allowed on an
+invoice that was already paid (framework B2, S2 or M2). Switching to S2
+then brings in BR-FR-CO-09, which asks for a prepaid amount equal to the
+total and nothing left to pay. The BR-FR-CO-07 page says so.
+
+Fifteen of those cases, both surprises among them, are now a test. If a later FNFE release changes what fires,
+the test fails before a page goes wrong.
+
+## What the rules do not see
+
+These rules check the form, not whether it is the right choice. Nothing
+tells you that a supply-and-fit job coded B1 should have been M1, or that
+the SIREN on the invoice is the right company's. The pages say what makes
+the file pass. They do not say which VAT treatment applies; that is a
+question for your accountant.
+
+Check a file against the French rules for free, in the browser, with
+nothing uploaded:
+[Vérifier une facture électronique](https://marisstella.app/einvoice-preflight/verifier-facture-electronique.html).
+A paid service for accountants and invoicing teams, with every failed rule
+explained and a corrected file proposed, is in development. Nothing is on
+sale yet: [early access](https://marisstella.app/industries/eu-e-invoicing/).

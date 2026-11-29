@@ -23,6 +23,21 @@ invoicing period; each explanation written from the rule's `test` expression in
 both syntaxes). That selection is our judgement from the rules the checker's examples
 and fixes hit, not a measured ranking of search volume.
 
+France (added 2026-11-29, `data/br-fr.json`): 13 of FNFE-MPE's BR-FR rules, the ones the
+approved platforms apply since the 2026 reform, in English and French only (`SOURCES.brfr.required`):
+BR-FR-01, -02, -04, -05, -08, -10, -11, -12, -13, -21, -CO-04, -CO-05, -CO-07. FNFE files several
+checks under one rule code (`BR-FR-12_BT-49`); a page is per code, taken from the head of the
+message, not the check id, because one check's id and message disagree (`BR-FR-08_BT-151-2` is a
+BR-FR-15 message). The page quotes FNFE's French messages (UBL and CII) and, on the English page,
+our translation from `../plain/br-fr-en.json`. `pages.mjs` maps each check id to its page
+(`ALIASES`), so a BR-FR finding in the checker links to it. The last test in `rules.test.mjs`
+runs FNFE's own example invoice (`../fixtures/fr-fnfe/uc1-en16931-ubl.xml`) with one thing
+changed and asserts which BR-FR rules fire, so each page's claims hold. Writing them turned up two
+things the message does not say: BR-FR-21 passes a buyer address that is the SIRET (it begins with
+the SIREN) and passes when the buyer's SIREN is absent (`starts-with` an empty string; BR-FR-11
+fires instead), and an already-paid framework (S2) that exempts a past due date from BR-FR-CO-07
+brings in BR-FR-CO-09 (prepaid amount equal to the total, nothing left to pay).
+
 ## How it is built
 
 ```sh
@@ -46,6 +61,7 @@ node --test rules/rules.test.mjs
 | BR-DE-* | [KoSIT xrechnung-schematron](https://github.com/itplr-kosit/xrechnung-schematron/tree/v2.6.0) | v2.6.0 (for XRechnung 3.0). The compiled set is from master `7e3ddbe`, one commit after the tag, which changed only CHANGELOG.md and build.xml | Apache-2.0 |
 | BR-*, BR-CO-*, BR-S-* ... | [ConnectingEurope eInvoicing-EN16931](https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17) (CEN/TC 434) | validation-1.3.17 (`6e35e0a`) | EUPL-1.2 |
 | PEPPOL-EN16931-* | [OpenPEPPOL peppol-bis-invoice-3](https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22) | 3.0.22 (`38d693d`) | MPL-2.0 |
+| BR-FR-* | [FNFE-MPE France_RFE](https://github.com/fnfempe/France_RFE/tree/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d), BR-FR Schematron (XP Z12-012) | 1.4.0.04 (`97ba0f3`) | Apache-2.0 |
 
 The tag-to-commit mapping was read with `git ls-remote` on 2026-11-24. Each page
 quotes only the one official message of its rule, with the source named and

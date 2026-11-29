@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
-import { LANGS, REQUIRED_LANGS, SOURCES, langsOf, loadRules, official, officialChecks, renderAll, renderPagesModule, slugOf } from "./build.mjs";
+import { LANGS, REQUIRED_LANGS, SOURCES, brfrCode, langsOf, loadRules, official, officialChecks, renderAll, renderPagesModule, slugOf } from "./build.mjs";
 
 /** XML with its comments removed, repeated until nothing changes. */
 function withoutComments(x) {
@@ -42,7 +42,7 @@ test("every rule has a complete explanation in English, German and French, and i
   for (const r of rules) {
     assert.ok(Array.isArray(r.terms), `${r.id}: terms`);
     // Belgian and Dutch readers hit the EN 16931 and Peppol rules; BR-DE rules are German-only.
-    if (r.source !== "xrechnung") assert.ok(r.nl, `${r.id}: no nl (every EN 16931 and Peppol rule is explained in Dutch)`);
+    if (r.source === "en16931" || r.source === "peppol") assert.ok(r.nl, `${r.id}: no nl (every EN 16931 and Peppol rule is explained in Dutch)`);
     for (const k of Object.keys(r)) if (r[k]?.title !== undefined) assert.ok(LANGS.includes(k), `${r.id}: language ${k} is not in LANGS`);
     for (const lang of langsOf(r)) {
       const c = r[lang];
@@ -52,7 +52,7 @@ test("every rule has a complete explanation in English, German and French, and i
       for (const k of ["causes", "fix"]) assert.ok(Array.isArray(c[k]) && c[k].length >= 2 && c[k].length <= 5 && c[k].every((x) => x.trim()), `${r.id}/${lang}: ${k}`);
     }
     // The three languages are not copies of each other.
-    assert.notEqual(r.en.meaning, r.de.meaning, `${r.id}: German meaning is the English one`);
+    if (r.de) assert.notEqual(r.en.meaning, r.de.meaning, `${r.id}: German meaning is the English one`);
     assert.notEqual(r.en.meaning, r.fr.meaning, `${r.id}: French meaning is the English one`);
     if (r.nl) {
       assert.notEqual(r.en.meaning, r.nl.meaning, `${r.id}: Dutch meaning is the English one`);
@@ -122,7 +122,7 @@ test("each page quotes the official message, cites and links its source, links t
       const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       for (const m of off.messages) assert.ok(html.includes(esc(m)), `${r.id}/${lang}: official message`);
       assert.ok(html.includes(SOURCES[r.source].url) && html.includes(SOURCES[r.source].version), `${r.id}/${lang}: source`);
-      assert.ok(html.includes('href="../../index.html"'), `${r.id}/${lang}: checker link`);
+      assert.ok(html.includes(`href="../../index.html${SOURCES[r.source].checker || ""}"`), `${r.id}/${lang}: checker link`);
       assert.ok(html.includes("industries/eu-e-invoicing/"), `${r.id}/${lang}: early access link`);
       assert.match(html, /(Not tax or legal advice|Keine Steuer- oder Rechtsberatung|Ni conseil fiscal|Geen fiscaal of juridisch advies)/);
       assert.match(html, /(early access|früher Zugang|accès anticipé|vroege toegang)/i);
@@ -196,4 +196,67 @@ test("rules/pages.mjs lists every rule page, and the checker links findings thro
   const page = fs.readFileSync(new URL("../index.html", here), "utf8");
   assert.match(page, /import\("\.\/rules\/pages\.mjs"\)/);
   assert.match(page, /rulePage\(error\.rule\)/);
+});
+
+// France's BR-FR rules (FNFE-MPE 1.4.0.04): a page per rule code, in English and French.
+test("BR-FR pages: one per rule code, English and French, the checker opened with the French rules", async () => {
+  const brfr = rules.filter((r) => r.source === "brfr");
+  assert.ok(brfr.length >= 12, `${brfr.length} BR-FR rules`);
+  for (const r of brfr) {
+    assert.deepEqual(langsOf(r), ["en", "fr"], r.id);
+    const off = official(r);
+    assert.deepEqual(off.syntaxes, ["UBL", "CII"], `${r.id}: the French rules exist in both syntaxes`);
+    assert.equal(off.flag, "fatal", r.id);
+    const en = fs.readFileSync(new URL(`en/${slugOf(r.id)}.html`, here), "utf8");
+    // FNFE's French message is quoted as the official text; the English page adds our translation.
+    assert.match(en, /<blockquote lang="fr">/, r.id);
+    assert.match(en, /English translation \(ours, not FNFE-MPE's\)/, r.id);
+    assert.match(en, /href="\.\.\/\.\.\/index\.html\?profil=france#drop"/, r.id);
+  }
+  // One check's id and message disagree; the page goes by the message's code.
+  const odd = officialChecks("cius-fr-ubl").get("BR-FR-15") || [];
+  assert.ok(odd.some((c) => c.id === "BR-FR-08_BT-151-2"), "BR-FR-08_BT-151-2 is filed under BR-FR-15, as its message says");
+  assert.ok(!(officialChecks("cius-fr-ubl").get("BR-FR-08") || []).some((c) => c.id === "BR-FR-08_BT-151-2"));
+  assert.equal(brfrCode({ id: "x", text: "[BR-FR-02/BT-1 : unclosed" }), "BR-FR-02");
+  assert.equal(brfrCode({ id: "x", text: "BR-FR-CO-04/BT-3 : CII head" }), "BR-FR-CO-04");
+  // The checker reports the check id; pages.mjs sends it to the code's page.
+  const { rulePage, ALIASES } = await import("./pages.mjs");
+  assert.equal(rulePage("BR-FR-12_BT-49", "fr"), "rules/fr/br-fr-12.html");
+  assert.equal(rulePage("BR-FR-05_BT-22_PMT", "fr"), "rules/fr/br-fr-05.html");
+  assert.equal(rulePage("BR-FR-CO-04_BT-4"), "rules/en/br-fr-co-04.html");
+  assert.equal(rulePage("BR-FR-12_BT-49", "de"), "rules/en/br-fr-12.html", "no German BR-FR page: English");
+  assert.equal(rulePage("BR-FR-08_BT-151-2"), null, "BR-FR-15 has no page yet");
+  assert.equal(rulePage("constructor"), null);
+  assert.equal(rulePage("__proto__"), null);
+  assert.ok(Object.keys(ALIASES).every((k) => k.startsWith("BR-FR-")));
+});
+
+// What the BR-FR pages say fires, and what they say passes, on FNFE's own example invoice
+// (fixtures/fr-fnfe/uc1-en16931-ubl.xml) with one thing changed; the engine as above.
+test("BR-FR pages' claims hold on FNFE's example invoice under the official French rules", { skip: engine }, async () => {
+  const base = fs.readFileSync(new URL("../fixtures/fr-fnfe/uc1-en16931-ubl.xml", import.meta.url), "utf8").replace(/^\uFEFF/, "");
+  const code = (id) => id.match(/^(BR-FR-(?:[A-Z]+-)?\d+)/)?.[1] || id;
+  const fr = async (xml) => [...new Set((await runPlain(xml, { profile: "france" })).findings.filter((f) => f.source === "cius-fr-schematron").map((f) => code(f.rule)))].sort();
+  const b2b = (x) => x.replace("<cbc:Note>#REG#", "<cbc:Note>#BAR#B2B</cbc:Note>\n<cbc:Note>#REG#");
+  const buyerEndpoint = (x, v) => x.replace('<cbc:EndpointID schemeID="0225">200000008<', `<cbc:EndpointID ${v}<`);
+  const notes = base.replace(/<cbc:Note>#(?:PMD|PMT|AAB)#[^<]*<\/cbc:Note>/g, "");
+  assert.deepEqual(await fr(base), []);
+  assert.deepEqual(await fr(notes), ["BR-FR-05"]);
+  assert.deepEqual(await fr(notes.replace("<cbc:DocumentCurrencyCode>", `${byId.get("BR-FR-05").ubl}\n<cbc:DocumentCurrencyCode>`)), [], "the BR-FR-05 snippet passes");
+  assert.deepEqual(await fr(base.replace("<cbc:ID>F202500003</cbc:ID>", "<cbc:ID>FA 2026.001</cbc:ID>")), ["BR-FR-01", "BR-FR-02"]);
+  assert.deepEqual(await fr(base.replace("<cbc:ProfileID>S1<", "<cbc:ProfileID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0<")), ["BR-FR-08"]);
+  // BR-FR-11 only with the BAR B2B note; BR-FR-21 then needs scheme 0225 and the buyer's SIREN first.
+  const noSiren = (x) => x.replace('<cbc:CompanyID schemeID="0002">200000008</cbc:CompanyID>', "");
+  assert.deepEqual(await fr(noSiren(base)), []);
+  assert.deepEqual(await fr(noSiren(b2b(base))), ["BR-FR-11"]);
+  assert.deepEqual(await fr(buyerEndpoint(b2b(base), 'schemeID="EM">ap@client.example')), ["BR-FR-21"]);
+  assert.deepEqual(await fr(buyerEndpoint(b2b(base), 'schemeID="0225">100000009')), ["BR-FR-21"], "another company's SIREN");
+  assert.deepEqual(await fr(buyerEndpoint(b2b(base), 'schemeID="0225">200000008_FACTURES')), [], "a suffix after the SIREN passes");
+  assert.deepEqual(await fr(buyerEndpoint(b2b(base), 'schemeID="0225">20000000800013')), [], "the SIRET starts with the SIREN, so it passes");
+  assert.deepEqual(await fr(base.replace(/<cbc:EndpointID schemeID="0225">200000008<\/cbc:EndpointID>/, "")), ["BR-FR-12"]);
+  // BR-FR-CO-07: a due date before the invoice date, except on an already-paid framework (then CO-09's terms).
+  const early = base.replace("<cbc:DueDate>2025-07-31<", "<cbc:DueDate>2025-06-30<");
+  assert.deepEqual(await fr(early), ["BR-FR-CO-07"]);
+  assert.deepEqual(await fr(early.replace("<cbc:ProfileID>S1<", "<cbc:ProfileID>S2<")), ["BR-FR-CO-09"]);
+  assert.deepEqual(await fr(base.replace("<cbc:InvoiceTypeCode>380<", "<cbc:InvoiceTypeCode>384<")), ["BR-FR-CO-04"]);
 });
