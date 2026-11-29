@@ -29,12 +29,18 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First push failed CI typecheck: the new stills helper cast to HTMLSelectElement, and I had run tsc before adding it. Fixed by reading option:checked with no cast; pnpm typecheck and pnpm stills pass."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/jobshop-quote/apps/jobshop-quote/test/stills/capture.stills.ts",
       "issue": "stills only compared prices and text, so a clipped select went into two screenshots unseen; added expectSelectUnclipped"
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-quote",
+      "issue": "`pnpm -s typecheck | tail` hides the exit code; run typecheck after the last edit, not before"
     }
   ],
   "deviations": [

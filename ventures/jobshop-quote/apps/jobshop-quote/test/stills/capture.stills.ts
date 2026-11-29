@@ -73,13 +73,12 @@ async function settle(page: Page) {
  */
 async function expectSelectUnclipped(select: Locator) {
   const room = await select.evaluate((el) => {
-    const s = el as HTMLSelectElement;
-    const cs = getComputedStyle(s);
+    const cs = getComputedStyle(el);
     const ctx = document.createElement("canvas").getContext("2d");
     if (!ctx) return 0;
     ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const text = s.options[s.selectedIndex]?.text ?? "";
-    const box = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24;
+    const text = el.querySelector("option:checked")?.textContent ?? "";
+    const box = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24;
     return box - ctx.measureText(text).width;
   });
   expect(room, "selected option is cut off").toBeGreaterThanOrEqual(0);
