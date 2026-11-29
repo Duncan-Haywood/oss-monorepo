@@ -22,6 +22,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
+import { KeptDraftNote, QueuedNote, useDeviceDraft } from "../components/device-draft";
 import { ErrorText } from "../components/error";
 import { api, projectPath } from "../lib/api";
 
@@ -148,6 +149,18 @@ export function dailyReportBody(f: DailyForm, latest: string) {
   const problem = dailyReportProblem(body, latest);
   if (problem) throw new Error(problem);
   return body;
+}
+
+/** A daily report form read back from this device's storage (lib/outbox.ts). */
+export function isDailyForm(v: unknown): v is DailyForm {
+  const f = v as Partial<DailyForm> | null;
+  return (
+    !!f &&
+    typeof f.reportDate === "string" &&
+    Array.isArray(f.crew) &&
+    f.crew.every((l) => !!l && typeof l === "object" && typeof l.trade === "string") &&
+    TEXT_FIELDS.every(([k]) => typeof f[k] === "string")
+  );
 }
 
 type ActivityOption = { id: string; label: string };
@@ -372,19 +385,34 @@ export function DailyReportsPage() {
   const [filesOf, setFilesOf] = useState<string | null>(null);
   const [range, setRange] = useState<{ from: string; to: string } | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: key });
+  const draft = useDeviceDraft("daily-report", orgId, projectId, form, isDailyForm);
+  const [queued, setQueued] = useState(false);
 
   const add = useMutation({
-    mutationFn: (f: DailyForm) =>
-      api<DailyReportDto>(base, {
-        method: "POST",
-        body: dailyReportBody(f, q.data?.latestDate ?? f.reportDate),
-      }),
+    mutationFn: (f: DailyForm) => {
+      const body = dailyReportBody(f, q.data?.latestDate ?? f.reportDate);
+      return draft.saveOrQueue(() => api<DailyReportDto>(base, { method: "POST", body }), {
+        path: base,
+        body,
+        label: `Daily report, ${dayLabel(f.reportDate)}`,
+        form: f,
+      });
+    },
     onSuccess: async (r) => {
       setForm(null);
+      if (r === "queued") {
+        setQueued(true);
+        return;
+      }
+      setQueued(false);
       setOpen(r.id);
       await refresh();
     },
   });
+  const startForm = (f: DailyForm) => {
+    setQueued(false);
+    setForm(f);
+  };
   const save = useMutation({
     mutationFn: (e: { id: string; form: DailyForm }) =>
       api(`${base}/${e.id}`, {
@@ -456,12 +484,12 @@ export function DailyReportsPage() {
           {s.missing.days.slice(0, 8).map((day, i) => (
             <Fragment key={day}>
               {i > 0 && ", "}
-              {d.canEdit ? (
+              {d.canEdit && !form && !draft.kept ? (
                 <button
                   type="button"
                   className="underline"
                   onClick={() =>
-                    setForm(latest ? formFromPrevious(latest, day) : emptyDailyForm(day))
+                    startForm(latest ? formFromPrevious(latest, day) : emptyDailyForm(day))
                   }
                 >
                   {dayLabel(day)}
@@ -492,12 +520,26 @@ export function DailyReportsPage() {
         </p>
       )}
 
-      {d.canEdit && !form && (
+      {queued && <QueuedNote what="the daily report" />}
+
+      {d.canEdit && !form && draft.kept && (
+        <KeptDraftNote
+          what={`A daily report for ${dayLabel(draft.kept.form.reportDate)}`}
+          kept={draft.kept}
+          onContinue={(f) => startForm({ ...emptyDailyForm(f.reportDate), ...f })}
+          onDiscard={() => {
+            draft.clear();
+            setQueued(false);
+          }}
+        />
+      )}
+
+      {d.canEdit && !form && !draft.kept && (
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className="btn"
-            onClick={() => setForm(emptyDailyForm(d.suggestedDate))}
+            onClick={() => startForm(emptyDailyForm(d.suggestedDate))}
           >
             New daily report
           </button>
@@ -505,7 +547,7 @@ export function DailyReportsPage() {
             <button
               type="button"
               className="btn-secondary"
-              onClick={() => setForm(formFromPrevious(latest, d.suggestedDate))}
+              onClick={() => startForm(formFromPrevious(latest, d.suggestedDate))}
             >
               New, with the crew from {latest.reportDate}
             </button>
@@ -528,7 +570,14 @@ export function DailyReportsPage() {
               <button type="submit" className="btn" disabled={add.isPending}>
                 Save report
               </button>
-              <button type="button" className="btn-secondary" onClick={() => setForm(null)}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  draft.clear();
+                  setForm(null);
+                }}
+              >
                 Cancel
               </button>
             </div>

@@ -245,8 +245,10 @@ const MAX_BOX_SEGS = 20000; // stroked lines in one box before it is refused as 
  * result is a sketch to correct, not a takeoff: curves and a face broken by a
  * door are not read as whole walls. `lines` counts the face lines read and
  * `filled` those that came from fills. A pair whose faces are drawn along
- * less than 30% of its length on either side is dropped (`faceCover`), and
- * `thin` counts those.
+ * less than 30% of its length on either side is turned down (`faceCover`)
+ * while pairing, so its lines stay free to pair with the right partner, and
+ * `thin` counts those turned down that were 2 ft or longer (one line may be
+ * turned down with several partners).
  * @param {any} page a page from `readPlanPdf`
  * @param {{ x: number, y: number, w: number, h: number, a?: number }} trace the picture's placement on the grid
  * @param {{ x0: number, y0: number, x1: number, y1: number }} box grid inches, any two opposite corners
@@ -276,12 +278,19 @@ export function findWalls(page, trace, box) {
     if (lines.length > MAX_BOX_SEGS) return { ok: false, error: `More than ${MAX_BOX_SEGS} lines in that box; drag a tighter box round one floor plan.` };
   }
   if (!lines.length) return { ok: false, error: "No drawn lines in that box." };
-  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180 });
+  // the face check runs inside the pairing, before a pair is taken, so a pair
+  // whose faces are mostly undrawn (a switch symbol beside a wall face) leaves
+  // that face free to pair with the wall's real other face
+  let thin = 0;
+  const accept = (/** @type {{ a: Pt, b: Pt }} */ c) => {
+    if (faceCover(c, lines) >= MIN_FACE_COVER) return true;
+    if (Math.hypot(c.b.x - c.a.x, c.b.y - c.a.y) >= 24) thin++;
+    return false;
+  };
+  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, accept });
   // pairDoubleLines puts its paired centre lines first, then the unpaired runs
-  const paired = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
+  const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);
-  const walls = paired.filter((w) => faceCover(w, lines) >= MIN_FACE_COVER);
-  const thin = paired.length - walls.length;
   joinEnds(walls);
   const q = (v) => Math.round(v * 16) / 16;
   const out = walls.map((w) => ({ a: { x: q(w.a.x), y: q(w.a.y) }, b: { x: q(w.b.x), y: q(w.b.y) }, thickness: w.thickness }))

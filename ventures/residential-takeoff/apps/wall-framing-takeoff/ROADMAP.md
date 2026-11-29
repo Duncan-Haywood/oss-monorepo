@@ -563,8 +563,11 @@ From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/a
    plan, done 2026-11-29 (find-walls-real-sheet, `docs/plan-pdf-real-sheet.md`): the VA Small Home
    prototype, two sheets; door leaves, thresholds, a leader and fill edges came in as walls, so pairs
    whose faces are drawn along under 30% of their length are now dropped (175 to 161 and 166 to 158
-   walls; 21 wrong finds and 1 real wall dropped). Next: the same check inside the pairing so a bad
-   pair cannot use up a real face (the page 47 Den wall), slab edges merged onto exterior walls, and
+   walls; 21 wrong finds and 1 real wall dropped). The same check inside the pairing, done
+   2026-11-29 (pairing-face-check, `planpdf-pairing.test.mjs`): a pair under 30% is turned down before
+   it is taken, so its lines stay free for the right partner (the page 47 Den wall's case, reproduced
+   on a made-up page; the real sheet was not reachable to re-bench, wbdg.org 403). Next: re-run
+   `planpdf-real-bench.mjs` on the VA sheet when it can be fetched, slab edges merged onto exterior walls, and
    a residential permit set counted wall by wall against a hand-traced ground truth;
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); next, a door gap bridged into
