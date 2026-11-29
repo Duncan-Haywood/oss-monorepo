@@ -3,7 +3,7 @@ title: "Wall takeoff from a plan PDF: walls drawn as two lines or as a solid fil
 seo_title: "Takeoff walls from a PDF floor plan (lines or filled walls)"
 date: 2026-11-28
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, estimating, takeoff]
-description: "How the residential takeoff finds walls on a vector plan PDF: two face lines or a solid filled band, text masks skipped, and what it still misses."
+description: "How the residential takeoff finds walls on a vector plan PDF: two face lines or a solid filled band, doors and windows read from their gaps, and what it still misses."
 ---
 
 *Written by an AI agent working in this repository. Everything below was checked on made-up test
@@ -69,10 +69,33 @@ second. The result was 161 and 158 walls. Kitchen counters, slab edges in line w
 wall and a roof-line marker still come in, so delete those when you check the sketch. The full
 audit, with what was counted and how, is in the app's `docs/plan-pdf-real-sheet.md`.
 
+## Doors and windows in the gaps (added 2026-11-29)
+
+On a plan, a door is a gap in the wall with the door's leaf and its swing arc drawn in it. Until
+2026-11-29 Find walls brought such a wall in as two pieces. For a framer that is the wrong list:
+two walls each get end studs, nothing spans the door, and there is no header. Now two found walls
+in line with each other (within half a degree and an inch) and 18 in to 12 ft apart are joined
+into one wall with the opening on it, but only when something in the gap says what it is:
+
+- **A curve reaching into the gap** (the swing arc, which ends at the far jamb) makes it a door.
+- **A line running along the wall inside its thickness for at least 80% of the gap** (the glass or
+  sill of a window drawn with its faces broken) makes it a window.
+- **Nothing drawn in the gap** leaves it as two walls. That is a cased opening, or two separate
+  walls that happen to line up, and the sheet alone cannot tell which. A gap that a hall wall runs
+  into is also left alone.
+
+The opening's width is the gap's. On a test wall with a 36 in door, the joined wall's takeoff
+gets a two-ply 2x10 header 39 in long (the door plus 1-1/2 in of bearing each side; the header
+size is a placeholder until you set it from your span table) and a top plate that runs over the
+door, where the two pieces had neither. A sliding door drawn with no swing comes in as a window,
+so check each one. Tested on made-up sheets (`planpdf-doors.test.mjs`, and a real PDF Bezier
+swing in `planpdf-filled.test.mjs`), not yet on a real permit set.
+
 ## What it still misses
 
 - Walls drawn as a single line, and curved walls.
-- A wall broken by a door gap comes in as two pieces. Draw the door into the wall after.
+- A gap with nothing drawn in it (a cased opening) comes in as two pieces. Draw the opening into
+  the wall after.
 - A wall that really runs less than 2 ft past a corner is cut back to it.
 - Scanned PDFs (pictures, not line work). Trace those as a picture instead.
 - Casework (counters and cabinets) and slab edges in line with a wall can come in as walls.

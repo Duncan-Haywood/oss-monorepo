@@ -77,6 +77,8 @@ await page.waitForFunction(() => /^Found \d+ wall/.test(document.querySelector("
 const found = await page.evaluate(() => [...document.querySelectorAll("#skSvg > text")].map((t) => t.textContent.replace(/\s/g, "")));
 check(found.length === 6 && found.filter((t) => t === "35'4\"").length === 2 && found.filter((t) => t === "23'4\"").length === 2, "the box finds 6 walls, the outside ones 35'-4\" and 23'-4\" on centres (" + found.join(", ") + ")");
 await page.click("#skUse");
+// "Use this sketch" loads the DXF reader before it writes its message: wait for it, or this reads the old one
+await page.waitForFunction(() => /^Loaded into|^No |could not/i.test(document.querySelector("#skInfo").textContent), null, { timeout: 10000 }).catch(() => {});
 check(/Loaded into the walls and openings tables below \(6 walls/.test(await page.textContent("#skInfo")), "the found walls load into the takeoff: " + (await page.textContent("#skInfo")).slice(0, 90));
 await page.click("#skUndo");
 check(/Nothing drawn yet/.test(await page.textContent("#skInfo")), "one Undo takes the found walls back");

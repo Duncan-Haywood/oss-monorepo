@@ -2094,12 +2094,17 @@
           const r = findWalls(pdfPage, trace, { x0: p1.x, y0: p1.y, x1: p2.x, y1: p2.y });
           if (!r.ok) { draw(); $("#skInfo").textContent = r.error; return; }
           snap();
-          let added = 0;
-          for (const w of r.walls) if (addWall(sk, w.a, w.b)) added++;
+          let added = 0, doors = 0, windows = 0;
+          const ids = r.walls.map((w) => { const nw = addWall(sk, w.a, w.b); if (nw) added++; return nw ? nw.id : null; });
+          for (const o of r.openings || []) {
+            if (ids[o.wall] == null || !addOpening(sk, ids[o.wall], o.kind, o.offset + o.width / 2, o.width).ok) continue;
+            if (o.kind === "door") doors++; else windows++;
+          }
           if (!added) history.pop(); else record("sketch_walls_found");
           draw();
+          const ops = doors + windows ? ` ${[doors ? `${doors} door${doors === 1 ? "" : "s"}` : "", windows ? `${windows} window${windows === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ")} placed where a wall's gap has a swing arc or a line of glass drawn in it, widths from the gap; check each (a sliding door with no swing comes in as a window).` : "";
           $("#skInfo").textContent = added
-            ? `Found ${added} wall${added === 1 ? "" : "s"} drawn as two face lines or a filled band (about ${formatLength(r.thickness)} apart on average), placed on their centre lines. Check them against the drawing: walls drawn as a single line are not found, a wall broken by a door gap comes in as pieces, and a wall that runs less than 2 ft past a corner is cut back to it. Move, delete or add walls, then add the doors and windows. Undo takes them all back.`
+            ? `Found ${added} wall${added === 1 ? "" : "s"} drawn as two face lines or a filled band (about ${formatLength(r.thickness)} apart on average), placed on their centre lines.${ops} Check them against the drawing: walls drawn as a single line are not found, a gap with nothing drawn in it (a cased opening) comes in as two walls, and a wall that runs less than 2 ft past a corner is cut back to it. Move, delete or add walls, then add the doors and windows still missing. Undo takes them all back.`
             : r.walls.length ? "Those walls are already in the sketch." : `No walls drawn as two parallel face lines 2.5 to 14 in apart were found among the ${r.lines} lines in that box. Check the sheet's scale, or trace the walls by clicking.`;
           return;
         }
