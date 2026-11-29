@@ -9,7 +9,7 @@
 // (shared/sender-auth.ts), so a forged From cannot get past the list.
 import type { InboundEmailDto } from "@shared/api";
 import { addressOf, parseEmail } from "@shared/mime";
-import { threadChain } from "@shared/quote-email";
+import { messageIdsIn, threadChain } from "@shared/quote-email";
 import {
   MAX_REFUSED_SENDERS,
   parseSenderEntry,
@@ -17,11 +17,12 @@ import {
   senderAllowed,
 } from "@shared/sender-allowlist";
 import { firstOfJoined, verifySenders } from "@shared/sender-auth";
-import { and, count, eq, gte } from "drizzle-orm";
+import { and, count, eq, gte, inArray } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { rfqs, shopSettings } from "../../db/schema";
 import { AppError } from "../../lib/errors";
 import {
+  addFollowUpFiles,
   createEmailedRfq,
   isAcceptedFile,
   MAX_FILE_BYTES,
@@ -228,8 +229,49 @@ export const REFUSED_UNVERIFIED =
   "This shop takes RFQs by email only from listed senders whose mail passes SPF, DKIM or DMARC; your message did not, so contact the shop";
 
 export type ReceiveResult =
-  | { ok: true; rfqId: string; duplicate: boolean }
+  | { ok: true; rfqId: string; duplicate: boolean; followUp?: boolean }
   | { ok: false; reason: string };
+
+/** Thread ids looked up for a parent RFQ (a long References chain is cut to its newest). */
+const MAX_THREAD_IDS = 20;
+
+/**
+ * The open emailed RFQ a reply belongs to: one whose own Message-ID is the reply's In-Reply-To or in
+ * its References, that is not yet quoted or archived, and that came from the same sender. Null
+ * otherwise, and the reply becomes an RFQ of its own as before. Matching the sender keeps a forward
+ * from someone else (or a stranger who learned a Message-ID) from adding files to an RFQ.
+ */
+export async function threadParent(
+  ctx: AppContext,
+  orgId: string,
+  inReplyTo: string | null,
+  references: string | null,
+  sender: string,
+): Promise<string | null> {
+  const direct = messageIdsIn(inReplyTo);
+  const chain = messageIdsIn(references).reverse(); // newest first
+  const ids = [...new Set([...direct, ...chain])].slice(0, MAX_THREAD_IDS);
+  if (ids.length === 0) return null;
+  const rows = await ctx.db
+    .select({
+      id: rfqs.id,
+      messageId: rfqs.messageId,
+      status: rfqs.status,
+      fromAddress: rfqs.fromAddress,
+    })
+    .from(rfqs)
+    .where(and(eq(rfqs.orgId, orgId), eq(rfqs.source, "email"), inArray(rfqs.messageId, ids)))
+    .all();
+  const who = sender.toLowerCase();
+  const open = rows.filter(
+    (r) => (r.status === "new" || r.status === "extracted") && r.fromAddress?.toLowerCase() === who,
+  );
+  for (const id of ids) {
+    const hit = open.find((r) => r.messageId === id);
+    if (hit) return hit.id;
+  }
+  return null;
+}
 
 /** Turn one inbound message into an RFQ, or say why it is refused (the SMTP reject text). */
 export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promise<ReceiveResult> {
@@ -351,6 +393,28 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
   if (!bodyText.trim() && files.length === 0) {
     log.info("inbound.refused_empty", { notes: notes.length });
     return { ok: false, reason: "The email had no text or readable attachments" };
+  }
+
+  // A later email in an open emailed RFQ's thread, from the same sender, with files: the model or
+  // drawing that came after the RFQ goes onto that RFQ instead of opening a second one.
+  const sender = envelopeFrom ?? headerFrom;
+  const forged = auth.checked && auth.dmarc === "fail";
+  if (files.length > 0 && sender && !forged) {
+    const parent = await threadParent(ctx, orgId, email.inReplyTo, email.references, sender);
+    if (parent) {
+      const r = await addFollowUpFiles(ctx, orgId, parent, {
+        fromAddress: sender,
+        files,
+        intakeNotes: notes,
+      });
+      log.info("inbound.rfq_follow_up", { rfqId: parent, added: r.added.length });
+      return {
+        ok: true,
+        rfqId: parent,
+        duplicate: r.added.length === 0 && r.full.length === 0,
+        followUp: true,
+      };
+    }
   }
 
   let rfqId: string;

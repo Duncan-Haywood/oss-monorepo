@@ -90,6 +90,14 @@ or give it to customers; each message becomes an RFQ in the shop's inbox.
   ("New address": mail to the old one is refused from then on) or turn it off
   (`GET|DELETE /inbound-email`, `POST /inbound-email/rotate`). The token sits on `shop_settings`
   (unique index), so one address maps to one shop.
+- **A later email in the thread:** a message whose In-Reply-To or References names an emailed
+  RFQ's Message-ID, from that RFQ's sender, with readable attachments, while the RFQ is still "new"
+  or "extracted", adds its files to that RFQ instead of opening another (`threadParent`,
+  `addFollowUpFiles`). A file the RFQ already holds (same SHA-256) is skipped, so a redelivery or a
+  re-attached drawing adds nothing; new STEP/DXF files link to parts by the upload rule, and an
+  intake note says what was added and from whom. A different sender (a forward), a quoted or
+  archived RFQ, a failed DMARC check or a reply with no files opens a new RFQ as before. Tests:
+  `test/worker/inbound-thread.test.ts`.
 - **What is kept:** subject, the envelope sender (`rfqs.from_address`, shown as "Received by
   email from"), the Message-ID (a unique index per shop, so a redelivery returns the same RFQ), the
   text body (the first text/plain part, else the HTML part turned into text by a scanner, never
