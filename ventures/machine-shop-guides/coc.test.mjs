@@ -5,8 +5,19 @@ import { readFileSync } from "node:fs";
 import { EXAMPLE, FAR_FRAGMENTS, FAR_QUOTES, SHOP_STATEMENT, cocToHtml, normalise, reviewCoc, statementText } from "./coc.mjs";
 
 const raw = readFileSync(new URL("./fixtures/coc/far-52.246-15.dita.txt", import.meta.url));
-// GSA's .dita of the clause as text: tags dropped, whitespace collapsed.
-const clause = raw.toString("utf8").replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+// GSA's .dita of the clause as text: tags dropped (repeated until none is left,
+// so a tag split by another cannot rejoin), whitespace collapsed.
+function dropTags(s) {
+  for (let prev = null; prev !== s; ) [prev, s] = [s, s.replace(/<[^>]*>/g, "")];
+  return s;
+}
+const clause = dropTags(raw.toString("utf8")).replace(/\s+/g, " ");
+
+test("dropping tags leaves none, even one rebuilt from the pieces of two", () => {
+  assert.equal(dropTags("a<i>b</i>c"), "abc");
+  assert.ok(!dropTags("<<x>script>alert(1)").includes("<"));
+  assert.ok(!dropTags(raw.toString("utf8")).includes("<"));
+});
 
 test("the fixture is the GSA file SOURCES.md records (sha256 4992431fd3c44e62)", () => {
   assert.equal(createHash("sha256").update(raw).digest("hex").slice(0, 16), "4992431fd3c44e62");
