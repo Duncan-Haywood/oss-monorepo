@@ -247,7 +247,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   initCreator({
     locale: "fr",
-    units: [["C62", "pièce"], ["HUR", "heure"], ["DAY", "jour"], ["MON", "mois"], ["KGM", "kg"], ["SET", "lot"]],
+    units: [["C62", "pièce"], ["HUR", "heure"], ["MTK", "m²"], ["MTR", "m (mètre linéaire)"], ["MTQ", "m³"], ["LS", "forfait"], ["DAY", "jour"], ["MON", "mois"], ["KGM", "kg"], ["TNE", "t"], ["LTR", "litre"], ["SET", "lot"]],
     line: { description: "Libellé", quantity: "Quantité", unit: "Unité", unitPrice: "Prix unitaire HT", vatPercent: "Taux de TVA", vatCategory: "Catégorie de TVA", reason: "Motif d'exonération", reasonPlaceholder: "à 0 %", kpd: "KPD (Croatie seulement)", hrLabel: "Code HR (Croatie seulement)", remove: "Supprimer la ligne" },
     adjustment: { type: "Remise ou majoration", charge: "majoration", allowance: "remise", reason: "Motif", reasonPlaceholder: "Frais de port", amount: "Montant HT", remove: "Supprimer la remise ou la majoration" },
     none: "aucun", auto: "auto",

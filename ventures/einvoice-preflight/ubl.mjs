@@ -555,6 +555,10 @@ export function parseUblInvoice(source) {
     const priceNode = line.children.find((child) => child.name === "Price");
     const baseQuantity = priceNode ? textOf(priceNode, "BaseQuantity", false) : "";
     const adjustments = lineAdjustments(line);
+    // The unit codes as written (BT-130, BT-150), for INV-069 (units.mjs).
+    const unitAttr = (node) => (node && node.attrs && typeof node.attrs.unitCode === "string" ? node.attrs.unitCode : null);
+    const quantityUnit = unitAttr(line.children.find((child) => child.name === kind.quantity));
+    const baseUnit = unitAttr(priceNode && priceNode.children.find((child) => child.name === "BaseQuantity"));
     return {
       description: textOf(line, "Name"),
       quantity: asNumber(textOf(line, kind.quantity)),
@@ -565,6 +569,8 @@ export function parseUblInvoice(source) {
       ...(parseDecimal(lineTaxAmount(line)) !== null ? { tax_amount: parseDecimal(lineTaxAmount(line)) } : {}),
       ...(parseDecimal(lineAmountWithVat(line)) !== null ? { amount_with_vat: parseDecimal(lineAmountWithVat(line)) } : {}),
       ...(baseQuantity ? { price_base_quantity: asNumber(baseQuantity) } : {}),
+      ...(quantityUnit !== null ? { unit_code: quantityUnit } : {}),
+      ...(baseUnit !== null ? { base_quantity_unit: baseUnit } : {}),
       ...(adjustments.length ? { adjustments } : {}),
       ...taxCategoryFields(category),
       ...lineSchemeIds(line),

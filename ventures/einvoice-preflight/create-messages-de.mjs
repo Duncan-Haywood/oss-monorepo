@@ -21,6 +21,7 @@ export const DE_MESSAGES = [
   [/^XRechnung requires a buyer reference \(BT-10\)/, "Die XRechnung verlangt eine Käuferreferenz (BT-10): bei Behörden die Leitweg-ID, sonst die Referenz, die Ihr Kunde vorgibt (z. B. seine Kunden- oder Kostenstellennummer)."],
   [/^XRechnung requires a seller contact with name, phone and email/, "Die XRechnung verlangt einen Ansprechpartner des Verkäufers mit Name, Telefon und E-Mail (BR-DE-2, -5, -6, -7)."],
   [/^XRechnung requires the seller's street and postal code/, "Die XRechnung verlangt Straße und Postleitzahl des Verkäufers (BR-DE-3, BR-DE-4)."],
+  [/^XRechnung requires the buyer's city and post code/, "Die XRechnung verlangt Ort und Postleitzahl des Kunden (BR-DE-8, BR-DE-9)."],
   [/^XRechnung requires payment instructions \(BR-DE-1\)/, "Die XRechnung verlangt Zahlungsangaben (BR-DE-1): tragen Sie eine IBAN ein."],
   [/^Peppol BIS requires a buyer reference or an order reference/, "Peppol BIS verlangt eine Käuferreferenz oder eine Bestellnummer (PEPPOL-EN16931-R003)."],
   [/^Peppol and XRechnung require the seller's electronic address \(BT-34\)/, "Die XRechnung verlangt die elektronische Adresse des Verkäufers (BT-34), z. B. Schema EM mit Ihrer Rechnungs-E-Mail."],

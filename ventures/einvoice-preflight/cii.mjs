@@ -261,6 +261,12 @@ function parseLine(line) {
   };
   const baseQuantity = textOf(price, "BasisQuantity");
   if (baseQuantity) mapped.price_base_quantity = baseQuantity;
+  // The unit codes as written (BT-130, BT-150), for INV-069 (units.mjs).
+  const unitAttr = (node) => (node && node.attrs && typeof node.attrs.unitCode === "string" ? node.attrs.unitCode : null);
+  const quantityUnit = unitAttr(firstChild(delivery, "BilledQuantity"));
+  if (quantityUnit !== null) mapped.unit_code = quantityUnit;
+  const baseUnit = unitAttr(firstChild(price, "BasisQuantity"));
+  if (baseUnit !== null) mapped.base_quantity_unit = baseUnit;
   const adjustments = allowanceCharges(settlement, "SpecifiedTradeAllowanceCharge");
   if (adjustments.length) mapped.adjustments = adjustments.map(({ kind, amount }) => ({ kind, amount }));
   const category = nestedText(tax, "CategoryCode");

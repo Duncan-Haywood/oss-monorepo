@@ -140,7 +140,7 @@
     <h3 style="font-size:1rem;margin:1rem 0 .3rem">Ab- und Zuschläge auf die ganze Rechnung</h3>
     <div class="lines-scroll"><table class="lines"><thead><tr><th>Art</th><th>Grund</th><th>Betrag (netto)</th><th>USt %</th><th>Kategorie</th><th>Befreiungsgrund</th><th class="hr">HR</th><th></th></tr></thead><tbody id="adjustments"></tbody></table></div>
     <div class="actions"><button type="button" class="secondary" id="addAdjustment">+ Ab- oder Zuschlag</button></div>
-    <p class="muted">Ein Rabatt auf die ganze Rechnung ist ein <b>Abschlag</b>, Versand oder Verpackung ein <b>Zuschlag</b>; beide zählen in der Zeile ihres Steuersatzes. 0 % braucht eine Kategorie: <b>E</b> steuerbefreit (auch Kleinunternehmer, § 19 UStG), <b>AE</b> Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG, siehe <a href="e-rechnung-reverse-charge-13b.html">§ 13b als E-Rechnung</a>), <b>K</b> innergemeinschaftliche Lieferung, <b>G</b> Ausfuhr, <b>Z</b> Nullsatz, <b>O</b> nicht steuerbar. Alle außer Z brauchen einen Befreiungsgrund. Die Spalten KPD und HR gelten nur für Kroatien; lassen Sie sie leer.</p>
+    <p class="muted">Ein Rabatt auf die ganze Rechnung ist ein <b>Abschlag</b>, Versand oder Verpackung ein <b>Zuschlag</b>; beide zählen in der Zeile ihres Steuersatzes. 0 % braucht eine Kategorie: <b>E</b> steuerbefreit (auch Kleinunternehmer, § 19 UStG), <b>AE</b> Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG, siehe <a href="e-rechnung-reverse-charge-13b.html">§ 13b als E-Rechnung</a>; Einheiten für Stunden, m², lfm und Pauschalen unter <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a>), <b>K</b> innergemeinschaftliche Lieferung, <b>G</b> Ausfuhr, <b>Z</b> Nullsatz, <b>O</b> nicht steuerbar. Alle außer Z brauchen einen Befreiungsgrund. Die Spalten KPD und HR gelten nur für Kroatien; lassen Sie sie leer.</p>
     <div class="totals" id="totals"></div>
   </section>
 
@@ -227,7 +227,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   initCreator({
     locale: "de",
-    units: [["C62", "Stück"], ["HUR", "Stunde"], ["DAY", "Tag"], ["MON", "Monat"], ["KGM", "kg"], ["SET", "Satz"]],
+    units: [["C62", "Stück"], ["HUR", "Stunde"], ["MTK", "m²"], ["MTR", "m (lfm)"], ["MTQ", "m³"], ["LS", "Pauschale"], ["DAY", "Tag"], ["MON", "Monat"], ["KGM", "kg"], ["TNE", "t"], ["LTR", "Liter"], ["SET", "Satz"]],
     line: { description: "Bezeichnung", quantity: "Menge", unit: "Einheit", unitPrice: "Einzelpreis (netto)", vatPercent: "USt-Satz", vatCategory: "Steuerkategorie", reason: "Befreiungsgrund", reasonPlaceholder: "bei 0 % (außer Z)", kpd: "KPD (nur Kroatien)", hrLabel: "HR-Kennzeichen (nur Kroatien)", remove: "Position entfernen" },
     adjustment: { type: "Abschlag oder Zuschlag", charge: "Zuschlag", allowance: "Abschlag", reason: "Grund", reasonPlaceholder: "Versand", amount: "Betrag (netto)", remove: "Ab- oder Zuschlag entfernen" },
     none: "keins", auto: "auto",

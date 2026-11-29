@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung für Handwerker: Einheiten, Pauschalen, Prüfung</title>
+<meta name="description" content="E-Rechnung im Handwerk: Std, m², lfm und Pauschale als Code (HUR, MTK, MTR, LS), Auftragsnummer, Anschrift. Gemessen, was die XRechnung-Regeln abweisen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-handwerker.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung für Handwerker: Einheiten, Pauschalen, Prüfung">
+<meta property="og:description" content="E-Rechnung im Handwerk: Std, m², lfm und Pauschale als Code (HUR, MTK, MTR, LS), Auftragsnummer, Anschrift. Gemessen, was die XRechnung-Regeln abweisen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-handwerker.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Darf ich auf einer E-Rechnung „Std“, „m²“ oder „pauschal“ als Einheit schreiben?", "acceptedAnswer": {"@type": "Answer", "text": "Nicht in das Einheitenfeld der Datei. Die offiziellen Regeln nehmen dort nur Codes der UN/ECE-Empfehlungen 20 und 21 an (BR-CL-23): HUR für die Stunde, MTK für den Quadratmeter, MTR für den Meter, MTQ für den Kubikmeter, LS für eine Pauschale, C62 für ein Stück. In unserer Messung wurden „Std“, „m2“, „qm“, „lfm“ und „psch“ alle abgewiesen. Im Positionstext dürfen Sie weiter schreiben, was Ihr Kunde lesen soll."}}, {"@type": "Question", "name": "Welcher Code gehört zu einer Pauschale?", "acceptedAnswer": {"@type": "Answer", "text": "LS (lump sum, Pauschalbetrag). Eine Pauschale als ein Stück (C62) bestand in unserer Messung ebenfalls alle Regeln; LS sagt dem Empfänger aber, was gemeint ist. Der Ersteller dieses Werkzeugs schreibt LS, wenn Sie „pauschal“, „Pauschale“ oder „psch“ eintippen."}}, {"@type": "Question", "name": "Was gehört bei einem privaten Auftraggeber oder einer Hausverwaltung in die Käuferreferenz (BT-10)?", "acceptedAnswer": {"@type": "Answer", "text": "Die XRechnung verlangt das Feld immer (BR-DE-15), auch wenn Ihr Kunde keine Behörde mit Leitweg-ID ist. Eine Hausverwaltung oder ein Bauträger nennt oft eine eigene Bestell- oder Auftragsnummer; sonst eignet sich Ihre Auftragsnummer mit der Baustelle. Ohne das Feld wurde die Datei in unserer Messung abgewiesen."}}, {"@type": "Question", "name": "Merkt die Prüfung, wenn das Leistungsdatum fehlt?", "acceptedAnswer": {"@type": "Answer", "text": "Sie weist die Datei nicht ab. Die XRechnung-Regeln geben nur einen Hinweis (BR-DE-TMP-32), und die EN-16931-Regeln sagen nichts. Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung auf der Rechnung aber (§ 14 Abs. 4 Satz 1 Nr. 6 UStG); bei Arbeiten über mehrere Tage gehört ein Leistungszeitraum hinein."}}, {"@type": "Question", "name": "Brauche ich eine E-Rechnung für Privatkunden?", "acceptedAnswer": {"@type": "Answer", "text": "Die E-Rechnungspflicht gilt zwischen Unternehmen im Inland. An eine Privatperson geht eine E-Rechnung nur mit ihrer Zustimmung; Papier oder PDF bleiben dort möglich. Welche Formate Sie an Unternehmen je nach Jahr und Vorjahresumsatz noch senden dürfen, zeigt die Seite E-Rechnung Pflicht 2027."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>E-Rechnung für Handwerker: Stunden, Quadratmeter und Pauschalen richtig in die XRechnung</h1>
+<p class="lede">Eine Handwerkerrechnung rechnet nach Stunden, Quadratmetern, laufenden Metern und Pauschalen ab. Auf Papier stand dafür „Std“, „m²“, „lfm“ oder „psch“. In der E-Rechnung gehört in das Einheitenfeld ein Code, und an genau dieser Gewohnheit scheitert eine sonst richtige Datei bei den offiziellen Prüfregeln. Wir haben eine typische Malerrechnung gemessen: was abgewiesen wird, was durchrutscht und was Sie vor dem ersten Versand umstellen.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Handwerkerrechnung prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Wen das betrifft</h2>
+<p>Die Pflicht gilt für Rechnungen zwischen Unternehmen im Inland: an den Generalunternehmer, den Bauträger, die Hausverwaltung, den Gewerbekunden. Eine E-Rechnung empfangen können muss jedes Unternehmen schon heute; ausstellen müssen sie Unternehmen mit mehr als 800.000 Euro Vorjahresumsatz ab 2027, alle ab 2028. An Privatkunden geht eine E-Rechnung nur mit deren Zustimmung, Papier oder PDF bleiben dort möglich. Welche Formate Sie in welchem Jahr noch senden dürfen, auch mit den Ausnahmen für Kleinbeträge bis 250 Euro und für Kleinunternehmer, zeigt <a href="e-rechnung-pflicht-2027.html">E-Rechnung Pflicht 2027</a> mit den Quellen.</p>
+</section>
+<section>
+<h2>Einheiten: was auf Papier stand, und welcher Code in die Datei gehört</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">auf Papier</th><th scope="col">Code (BT-130)</th><th scope="col">bedeutet</th></tr></thead>
+<tbody>
+<tr><td>Std, Std., Stunde</td><td><code>HUR</code></td><td>Stunde</td></tr>
+<tr><td>m², m2, qm</td><td><code>MTK</code></td><td>Quadratmeter</td></tr>
+<tr><td>lfm, lfd. m, m</td><td><code>MTR</code></td><td>Meter</td></tr>
+<tr><td>m³, cbm</td><td><code>MTQ</code></td><td>Kubikmeter</td></tr>
+<tr><td>pauschal, psch, Pauschale</td><td><code>LS</code></td><td>Pauschalbetrag (lump sum)</td></tr>
+<tr><td>Stk, Stück</td><td><code>C62</code></td><td>Stück (Einheit eins)</td></tr>
+<tr><td>t, kg, l</td><td><code>TNE</code>, <code>KGM</code>, <code>LTR</code></td><td>Tonne, Kilogramm, Liter</td></tr>
+<tr><td>Tag, Monat</td><td><code>DAY</code>, <code>MON</code></td><td>Tag, Monat (etwa Gerüst- oder Containermiete)</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Die Codes stammen aus den UN/ECE-Empfehlungen 20 und 21; welche die Prüfung annimmt, steht in der offiziellen Regel <a href="rules/de/br-cl-23.html">BR-CL-23</a>, aus der dieses Werkzeug seine Liste mit 2.162 Codes liest. Der Ersteller dieses Werkzeugs nimmt die Schreibweisen der linken Spalte an und schreibt den Code; im Formular stehen Quadratmeter, Meter, Kubikmeter und Pauschale seit dem 29. November 2026 zur Auswahl (vorher fehlten sie dort).</p>
+</section>
+<section>
+<h2>Gemessen: welche Fehler die Prüfung findet</h2>
+<p>Ausgangspunkt ist eine Rechnung, die der Ersteller dieses Werkzeugs als XRechnung in UBL erzeugt: ein Malerbetrieb aus Kassel an eine Hausverwaltung, Treppenhaus streichen, 85 m² Wände und Decken, 42 m Sockelleisten, 3,5 Stunden Putzausbesserung und eine Pauschale für Abdeckarbeiten, 1.786 Euro netto und 339,34 Euro Umsatzsteuer. In jede Variante kam genau eine Gewohnheit von der Papierrechnung. Die Einheiten wurden so in die Datei geschrieben, wie ein Rechnungsprogramm sie aus einem freien Textfeld übernimmt; der Ersteller selbst schreibt den Code. Geprüft wurde zweimal: mit den offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und mit den zusätzlichen Prüfungen dieses Werkzeugs.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">Ersteller</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr><td>richtig: Einheiten als Code (MTK, MTR, HUR, LS), Auftragsnummer in BT-10</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Stunden als „Std“ statt HUR</td><td>schreibt den Code</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069, Vorschlag HUR</td></tr>
+<tr><td>Quadratmeter als „m2“ statt MTK</td><td>schreibt den Code</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069, Vorschlag MTK</td></tr>
+<tr><td>Quadratmeter als „qm“ statt MTK</td><td>schreibt den Code</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069, Vorschlag MTK</td></tr>
+<tr><td>laufende Meter als „lfm“ statt MTR</td><td>schreibt den Code</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069, Vorschlag MTR</td></tr>
+<tr><td>Pauschale als „psch“ statt LS</td><td>schreibt den Code</td><td>abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a></td><td>Fehler INV-069, Vorschlag LS</td></tr>
+<tr><td>Pauschale als Stück (C62)</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>ohne Auftragsnummer oder Leitweg-ID (BT-10 leer)</td><td>erstellt, mit Hinweis</td><td>abgewiesen: <a href="rules/de/br-de-15.html">BR-DE-15</a></td><td>Fehler XR-001</td></tr>
+<tr><td>Ansprechpartner ohne Telefon</td><td>erstellt, mit Hinweis</td><td>abgewiesen: <a href="rules/de/br-de-6.html">BR-DE-6</a>, dazu Warnung BR-DE-27</td><td>Fehler XR-004</td></tr>
+<tr><td>Ansprechpartner ohne E-Mail</td><td>erstellt, mit Hinweis</td><td>abgewiesen: <a href="rules/de/br-de-7.html">BR-DE-7</a>, dazu Warnung BR-DE-28</td><td>Fehler XR-004</td></tr>
+<tr><td>Kunde nur mit Namen, ohne Anschrift</td><td>erstellt, mit Hinweis</td><td>abgewiesen: <a href="rules/de/br-de-8.html">BR-DE-8</a>, <a href="rules/de/br-de-9.html">BR-DE-9</a></td><td>Fehler XR-006</td></tr>
+<tr><td>ohne Leistungsdatum</td><td>erstellt, mit Hinweis</td><td>nur ein Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td><td>keine Meldung</td></tr>
+<tr><td>Anfahrt als Zuschlag auf die ganze Rechnung statt als Position</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 29. November 2026 mit <code>handwerker-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie umsatzsteuerlich richtig ist.</p>
+<p><strong>Was abgewiesen wird:</strong> jede Einheit, die kein Code ist. „Std“, „m2“, „qm“, „lfm“ und „psch“ scheitern alle an BR-CL-23, obwohl der Rest der Rechnung stimmt. Bis zu dieser Messung meldeten die eigenen Prüfungen dieses Werkzeugs das nicht; seit 29. November 2026 tun sie es (INV-069) und nennen den passenden Code. Ebenso abgewiesen: eine leere Käuferreferenz (BT-10), ein Ansprechpartner ohne Telefon oder E-Mail und ein Kunde ohne Ort und Postleitzahl. Der Ersteller warnt bei allen vieren vor dem Herunterladen; vor dieser Messung fehlte die Warnung für die Anschrift des Kunden.</p>
+<p><strong>Was durchrutscht:</strong> eine Pauschale als Stück (C62) besteht jede Prüfung, ebenso die Anfahrt als Zuschlag auf die ganze Rechnung statt als eigene Position; beides ist zulässig. Eine Rechnung ohne Leistungsdatum wird nicht abgewiesen, die XRechnung-Regeln geben nur einen Hinweis. Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung trotzdem (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Einheiten im Rechnungsprogramm umstellen:</strong> Wo Ihr Programm die Einheit als freien Text führt, ordnen Sie jeder Einheit einmal ihren Code zu (Tabelle oben). Im Positionstext darf weiter „Std“ oder „m²“ stehen.</li>
+<li><strong>Eine Referenz in BT-10:</strong> Fragen Sie Hausverwaltung, Bauträger oder Generalunternehmer nach ihrer Bestellnummer; sonst Ihre Auftragsnummer mit der Baustelle. Bei Behörden ist es die Leitweg-ID: <a href="leitweg-id-pruefen.html">Leitweg-ID prüfen</a>.</li>
+<li><strong>Ansprechpartner mit Telefon und E-Mail</strong> und beim Kunden die volle Anschrift, auch beim Stammkunden.</li>
+<li><strong>Leistungsdatum oder Leistungszeitraum</strong> auf jede Rechnung, bei Arbeiten über mehrere Wochen den Zeitraum.</li>
+<li><strong>Abschläge am Bau:</strong> Abschlags-, Teilschluss- und Schlussrechnung haben eigene Codes (875, 876, 877): <a href="abschlagsrechnung-e-rechnung.html">Abschlagsrechnung als E-Rechnung</a>.</li>
+<li><strong>Arbeiten für andere Bauunternehmen:</strong> Schuldet der Kunde die Steuer, gehört Kategorie AE mit Hinweis und seiner USt-IdNr. in die Datei: <a href="e-rechnung-reverse-charge-13b.html">§ 13b UStG als E-Rechnung</a>.</li>
+<li><strong>Kleinunternehmer:</strong> Was eine Rechnung nach § 19 UStG als E-Rechnung braucht, steht unter <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>.</li>
+<li><strong>Eingangsrechnungen vom Großhandel:</strong> empfangen, lesen und aufbewahren: <a href="e-rechnung-empfangen.html">E-Rechnung empfangen</a>, <a href="xrechnung-anzeigen.html">XRechnung anzeigen</a>, <a href="e-rechnung-archivieren.html">E-Rechnung archivieren</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Für Handwerksbetriebe, Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Darf ich auf einer E-Rechnung „Std“, „m²“ oder „pauschal“ als Einheit schreiben?</h3>
+<p>Nicht in das Einheitenfeld der Datei. Die offiziellen Regeln nehmen dort nur Codes der UN/ECE-Empfehlungen 20 und 21 an (BR-CL-23): HUR für die Stunde, MTK für den Quadratmeter, MTR für den Meter, MTQ für den Kubikmeter, LS für eine Pauschale, C62 für ein Stück. In unserer Messung wurden „Std“, „m2“, „qm“, „lfm“ und „psch“ alle abgewiesen. Im Positionstext dürfen Sie weiter schreiben, was Ihr Kunde lesen soll.</p>
+<h3>Welcher Code gehört zu einer Pauschale?</h3>
+<p>LS (lump sum, Pauschalbetrag). Eine Pauschale als ein Stück (C62) bestand in unserer Messung ebenfalls alle Regeln; LS sagt dem Empfänger aber, was gemeint ist. Der Ersteller dieses Werkzeugs schreibt LS, wenn Sie „pauschal“, „Pauschale“ oder „psch“ eintippen.</p>
+<h3>Was gehört bei einem privaten Auftraggeber oder einer Hausverwaltung in die Käuferreferenz (BT-10)?</h3>
+<p>Die XRechnung verlangt das Feld immer (BR-DE-15), auch wenn Ihr Kunde keine Behörde mit Leitweg-ID ist. Eine Hausverwaltung oder ein Bauträger nennt oft eine eigene Bestell- oder Auftragsnummer; sonst eignet sich Ihre Auftragsnummer mit der Baustelle. Ohne das Feld wurde die Datei in unserer Messung abgewiesen.</p>
+<h3>Merkt die Prüfung, wenn das Leistungsdatum fehlt?</h3>
+<p>Sie weist die Datei nicht ab. Die XRechnung-Regeln geben nur einen Hinweis (BR-DE-TMP-32), und die EN-16931-Regeln sagen nichts. Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung auf der Rechnung aber (§ 14 Abs. 4 Satz 1 Nr. 6 UStG); bei Arbeiten über mehrere Tage gehört ein Leistungszeitraum hinein.</p>
+<h3>Brauche ich eine E-Rechnung für Privatkunden?</h3>
+<p>Die E-Rechnungspflicht gilt zwischen Unternehmen im Inland. An eine Privatperson geht eine E-Rechnung nur mit ihrer Zustimmung; Papier oder PDF bleiben dort möglich. Welche Formate Sie an Unternehmen je nach Jahr und Vorjahresumsatz noch senden dürfen, zeigt die Seite E-Rechnung Pflicht 2027.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

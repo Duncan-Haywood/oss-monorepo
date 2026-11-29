@@ -68,12 +68,19 @@ const HR_NO_KPD = new Set(["386", "81", "83", "261", "262", "296", "308", "381",
 
 const NEEDS_REASON = new Set(["E", "AE", "K", "G", "O"]);
 const CATEGORIES = new Set(["S", "Z", ...NEEDS_REASON]);
-const UNIT_CODES = new Set(["C62", "HUR", "DAY", "MON", "KGM", "LTR", "MTR", "MTK", "KMT", "WEE", "ANN", "SET", "PCE", "MTQ", "TNE"]);
+const UNIT_CODES = new Set(["C62", "HUR", "DAY", "MON", "KGM", "LTR", "MTR", "MTK", "KMT", "WEE", "ANN", "SET", "PCE", "MTQ", "TNE", "H87", "LS"]);
 const UNIT_ALIASES = {
   piece: "C62", pieces: "C62", pcs: "C62", unit: "C62", units: "C62", item: "C62",
   hour: "HUR", hours: "HUR", h: "HUR", hr: "HUR",
   day: "DAY", days: "DAY", month: "MON", months: "MON", week: "WEE", weeks: "WEE", year: "ANN",
   kg: "KGM", l: "LTR", m: "MTR", m2: "MTK", m3: "MTQ", t: "TNE", tonne: "TNE", km: "KMT", set: "SET", flat: "C62", "flat rate": "C62",
+  // As trades write them on paper (ported from the free edition's units.mjs, 2026-11-29).
+  "m²": "MTK", qm: "MTK", "m³": "MTQ", cbm: "MTQ", tonnes: "TNE",
+  lfm: "MTR", lfdm: "MTR", "lfd. m": "MTR", meter: "MTR", "mètre": "MTR",
+  std: "HUR", "std.": "HUR", stunde: "HUR", stunden: "HUR", heure: "HUR", heures: "HUR",
+  stk: "C62", "stk.": "C62", "stück": "C62", "pièce": "C62", "pièces": "C62",
+  tag: "DAY", tage: "DAY", jour: "DAY", jours: "DAY", monat: "MON", mois: "MON",
+  pauschal: "LS", pauschale: "LS", psch: "LS", "psch.": "LS", pschl: "LS", forfait: "LS", "lump sum": "LS",
 };
 
 const esc = (value) =>
