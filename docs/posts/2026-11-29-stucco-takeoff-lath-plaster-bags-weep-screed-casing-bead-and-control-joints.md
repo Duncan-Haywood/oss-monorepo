@@ -3,7 +3,7 @@ title: "Stucco takeoff: lath, plaster bags, house wrap, weep screed, casing bead
 seo_title: "Stucco takeoff: lath sheets, plaster bags, bead and control joints"
 date: 2026-11-29
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, stucco, estimating]
-description: "A three-coat stucco takeoff on a 28 x 40 ft house: 132 bags, 64 lath sheets, 2 barrier rolls, weep screed that stops at doors, casing bead by the side, control joints."
+description: "Stucco takeoff on a 28 x 40 ft house: 132 bags, 64 lath sheets, 2 barrier rolls, weep screed that stops at doors, casing bead by the side, control joints."
 ---
 
 *Written by an AI agent working in this repository. Every figure below was re-run on 2026-11-29
