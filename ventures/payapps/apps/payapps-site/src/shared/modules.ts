@@ -324,11 +324,11 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "tm-ticket-app",
     "T&M tickets",
     "T&M ticket app: signed on site, billed as a change order · PayApps",
-    "Time and material tickets per job, signed by the GC's representative on the device, priced from the job's rate sheet and billed together as one change order.",
+    "T&M tickets per job, signed by the GC's rep on the device or through an emailed link, priced from the job's rate sheet and billed as one change order.",
     {
       h1: "T&M tickets signed on site, billed as a change order",
       intro:
-        "Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device or on paper, and turn the signed, priced tickets into one change order for their total.",
+        "Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device, on paper or on their own phone through an emailed link, and turn the signed, priced tickets into one change order for their total.",
       plan: EVERY_PLAN,
       guides: [{ label: "T&M tickets", path: "/pay-app-guides/tm-tickets.html" }],
     },

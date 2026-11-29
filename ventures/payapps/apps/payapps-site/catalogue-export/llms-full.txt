@@ -421,6 +421,7 @@ Extra work the GC's superintendent asks for gets paid when there is a ticket wri
 
 - Labor by trade with workers and hours, material with quantities and units, equipment hours; rates can wait until the office prices it
 - The GC's representative signs on the screen (or on paper); once signed, the work and the quantities are locked, and rates and markups can still be set
+- Super already left the site? Email them a link: they read the work and quantities (no prices) on their phone and sign with a finger. The link works once, for 14 days, and stops working if the quantities change; you get an email when it is signed
 - Labor, material and equipment markups, each on its own subtotal, carried to the next ticket; rates already used on the job fill in on request
 - A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC
 - Signed tickets not on a change order yet are listed in the weekly money-to-chase email, job by job, with the oldest work date
@@ -1643,7 +1644,7 @@ Built · in testing
 
 # T&M tickets signed on site, billed as a change order
 
-Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device or on paper, and turn the signed, priced tickets into one change order for their total.
+Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device, on paper or on their own phone through an emailed link, and turn the signed, priced tickets into one change order for their total.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Ftm-tickets)
 
@@ -1653,6 +1654,7 @@ Extra work the GC's superintendent asks for gets paid when there is a ticket wri
 
 - Labor by trade with workers and hours, material with quantities and units, equipment hours; rates can wait until the office prices it
 - The GC's representative signs on the screen (or on paper); once signed, the work and the quantities are locked, and rates and markups can still be set
+- Super already left the site? Email them a link: they read the work and quantities (no prices) on their phone and sign with a finger. The link works once, for 14 days, and stops working if the quantities change; you get an email when it is signed
 - Labor, material and equipment markups, each on its own subtotal, carried to the next ticket; rates already used on the job fill in on request
 - A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC
 - Signed tickets not on a change order yet are listed in the weekly money-to-chase email, job by job, with the oldest work date

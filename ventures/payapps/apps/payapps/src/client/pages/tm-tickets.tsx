@@ -21,9 +21,10 @@ import {
 } from "@shared/tm-tickets";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
 import { ErrorText } from "../components/error";
+import { SignaturePad } from "../components/signature-pad";
 import { api, projectPath } from "../lib/api";
 import { RateSheetPanel } from "./tm-rate-sheet";
 
@@ -580,82 +581,105 @@ function Fields({
 }
 
 /**
- * A signature pad: pointer strokes on a white canvas, exported as a baseline JPEG (what the PDF
- * writer embeds). `onChange` gets the base64 JPEG, or null once cleared.
+ * Signing by email link (services/payapps/tm-sign-requests.ts): the GC's representative gets a link
+ * to read the work and quantities and sign on their phone. Shows the latest request, withdraws it,
+ * or sends a new one (which replaces it).
  */
-function SignaturePad({ onChange }: { onChange: (jpeg: string | null) => void }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const drawing = useRef(false);
-  const inked = useRef(false);
-  useEffect(() => {
-    const c = ref.current;
-    const g = c?.getContext("2d");
-    if (!c || !g) return;
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, c.width, c.height);
-  }, []);
-  const at = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const c = e.currentTarget;
-    const r = c.getBoundingClientRect();
-    return {
-      x: ((e.clientX - r.left) * c.width) / r.width,
-      y: ((e.clientY - r.top) * c.height) / r.height,
-    };
-  };
-  const done = () => {
-    if (!drawing.current) return;
-    drawing.current = false;
-    const c = ref.current;
-    if (c && inked.current) {
-      onChange(c.toDataURL("image/jpeg", 0.85).replace(/^data:image\/jpeg;base64,/, ""));
-    }
-  };
-  const clear = () => {
-    const c = ref.current;
-    const g = c?.getContext("2d");
-    if (!c || !g) return;
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, c.width, c.height);
-    inked.current = false;
-    onChange(null);
-  };
+function SignRequestPanel({
+  t,
+  base,
+  onDone,
+  onClose,
+}: {
+  t: TmTicketDto;
+  base: string;
+  onDone: () => Promise<unknown>;
+  onClose: () => void;
+}) {
+  const r = t.signRequest;
+  const [name, setName] = useState(r?.signerName ?? t.directedBy ?? "");
+  const [email, setEmail] = useState(r?.signerEmail ?? "");
+  const send = useMutation({
+    mutationFn: () =>
+      api<TmTicketDto>(`${base}/${encodeURIComponent(t.id)}/sign-request`, {
+        method: "POST",
+        body: { signerName: name.trim(), signerEmail: email.trim() },
+      }),
+    onSuccess: onDone,
+  });
+  const withdraw = useMutation({
+    mutationFn: () =>
+      api<TmTicketDto>(`${base}/${encodeURIComponent(t.id)}/sign-request`, { method: "DELETE" }),
+    onSuccess: onDone,
+  });
+  const status =
+    r &&
+    {
+      pending: r.emailSent
+        ? `Link emailed to ${r.signerName} (${r.signerEmail}) on ${r.sentAt.slice(0, 10)}${r.sentByName ? ` by ${r.sentByName}` : ""}; it works until ${r.expiresAt.slice(0, 10)}.`
+        : `A link for ${r.signerName} (${r.signerEmail}) was made on ${r.sentAt.slice(0, 10)}, but no email went out: send it again, or have them sign on this device.`,
+      signed: `Signed through the link sent to ${r.signerEmail}.`,
+      canceled: `The link sent to ${r.signerEmail} on ${r.sentAt.slice(0, 10)} was withdrawn.`,
+      expired: `The link sent to ${r.signerEmail} on ${r.sentAt.slice(0, 10)} expired unsigned.`,
+    }[r.status];
   return (
-    <div className="space-y-1">
-      <canvas
-        ref={ref}
-        width={600}
-        height={200}
-        aria-label="Signature pad: sign with a finger, stylus or mouse"
-        className="block w-full max-w-md touch-none rounded border border-slate-400 bg-white"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drawing.current = true;
-          const g = e.currentTarget.getContext("2d");
-          const p = at(e);
-          g?.beginPath();
-          g?.moveTo(p.x, p.y);
-        }}
-        onPointerMove={(e) => {
-          if (!drawing.current) return;
-          const g = e.currentTarget.getContext("2d");
-          if (!g) return;
-          const p = at(e);
-          g.lineWidth = 3;
-          g.lineCap = "round";
-          g.lineJoin = "round";
-          g.strokeStyle = "#111";
-          g.lineTo(p.x, p.y);
-          g.stroke();
-          inked.current = true;
-        }}
-        onPointerUp={done}
-        onPointerCancel={done}
-        onPointerLeave={done}
-      />
-      <button type="button" className="text-sm underline" onClick={clear}>
-        Clear the signature
-      </button>
-    </div>
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send.mutate();
+      }}
+    >
+      <p className="text-sm">
+        Email the GC's representative a link to sign {tmLabel(t.number)} on their phone. They see
+        the work and quantities, not the prices, and sign with a finger. The link works once, for 14
+        days, and stops working if the work or quantities change.
+      </p>
+      {status && <p className="text-sm text-slate-700">{status}</p>}
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="text-sm">
+          Name
+          <input
+            className="input block w-48"
+            required
+            maxLength={120}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="text-sm">
+          Email
+          <input
+            type="email"
+            className="input block w-64"
+            required
+            maxLength={254}
+            placeholder="super@builder.example"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+      </div>
+      {(send.error || withdraw.error) && <ErrorText error={send.error ?? withdraw.error} />}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="btn" disabled={send.isPending}>
+          {r?.status === "pending" ? "Send a new link" : "Send the link"}
+        </button>
+        {r?.status === "pending" && (
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={withdraw.isPending}
+            onClick={() => withdraw.mutate()}
+          >
+            Withdraw the link
+          </button>
+        )}
+        <button type="button" className="btn-secondary" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -843,7 +867,12 @@ function TicketBody({
           <p>
             Signed by {t.signedName}
             {t.signedTitle ? `, ${t.signedTitle}` : ""} on {t.signedOn}
-            {t.hasSignatureImage ? "" : " (on paper)"}.
+            {t.signedRemotely
+              ? ` through the link emailed to ${t.signedRemotely.email}`
+              : t.hasSignatureImage
+                ? ""
+                : " (on paper)"}
+            .
           </p>
           {t.hasSignatureImage && (
             <img
@@ -878,6 +907,7 @@ export function TmTicketsPage() {
     null,
   );
   const [signing, setSigning] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [filesOf, setFilesOf] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -1296,13 +1326,24 @@ export function TmTicketsPage() {
                               Unsign
                             </button>
                           ) : (
-                            <button
-                              type="button"
-                              className="underline"
-                              onClick={() => setSigning(t.id)}
-                            >
-                              Sign
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                className="underline"
+                                onClick={() => setSigning(t.id)}
+                              >
+                                Sign
+                              </button>
+                              {" · "}
+                              <button
+                                type="button"
+                                className="underline"
+                                title="Email the GC's representative a link to sign on their phone"
+                                onClick={() => setRequesting(requesting === t.id ? null : t.id)}
+                              >
+                                {t.signRequest?.status === "pending" ? "Link sent" : "Send to sign"}
+                              </button>
+                            </>
                           )}
                           {" · "}
                           <button
@@ -1368,6 +1409,18 @@ export function TmTicketsPage() {
                             </button>
                           </div>
                         </form>
+                      </td>
+                    </tr>
+                  )}
+                  {requesting === t.id && !t.signedName && !t.changeOrderId && (
+                    <tr>
+                      <td className="td bg-slate-50" colSpan={cols}>
+                        <SignRequestPanel
+                          t={t}
+                          base={base}
+                          onDone={refresh}
+                          onClose={() => setRequesting(null)}
+                        />
                       </td>
                     </tr>
                   )}
