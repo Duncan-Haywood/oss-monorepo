@@ -165,7 +165,9 @@ Each member chooses "Email me when an RFQ arrives" for themselves on the RFQs pa
 (`PUT /inbound-email/notify` `{ notify }`, any role; `notifyMe` on `GET /inbound-email`; table
 `member_notifications`, migration 0010). Off by default; nobody can set it for someone else.
 
-- **When:** once per new emailed RFQ, after it is stored. A redelivery of the same Message-ID, a
+- **When:** once per new emailed RFQ, after it is stored, and once per later email in an RFQ's
+  thread whose files were added to it ("Files added to an RFQ by email: <subject>", 2026-11-29).
+  A redelivery of the same Message-ID, a
   refused message and a manually pasted RFQ send nothing.
 - **To whom:** current members of that shop with it on (a removed member's row is ignored), one
   message each with only their own address in To, at most 25 per RFQ. Where sign-in needs a confirmed
