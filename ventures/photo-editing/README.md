@@ -88,7 +88,10 @@ counts only 8-bit lossy JPEGs as previews: CR2 sensor data is a lossless JPEG (S
 sensor tiles usually are too, and before that fix a lossless stream with more pixels than the
 preview won and ffmpeg scored the Bayer mosaic as the photo (reproduced with a real ffmpeg
 `ljpeg` stream beside a baseline preview, `tests/test_raw_preview.py`). The analysis stage now measures each photo and clip
-from decoded frames (sharpness, exposure, contrast, motion, framing) and groups
+from decoded frames (sharpness, exposure, contrast, motion, framing; luma is Rec. 709 /
+sRGB, `0.2126 R' + 0.7152 G' + 0.0722 B'`, for every source since 2026-11-29, where ffmpeg's
+`format=gray` had applied BT.601 weights to RGB files; exposure is mean luma against a fixed
+mid-grey of 120/255, so a deliberately low-key or high-key frame reads as under or over exposed) and groups
 near-identical shots by perceptual hash, so a burst or repeated take
 contributes one frame to the reel, the best-scoring one. `framing` finds
 where the detail sits (detail-energy centroid against the rule-of-thirds points,
