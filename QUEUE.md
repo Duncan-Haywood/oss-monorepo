@@ -7,7 +7,9 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Empty: no open alerts awaiting a fix.
+Scanned commit: `8d54377f7b04` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 8d54377f7b04 origin/main -- <path>` before fixing (each alert file says how).
+
+- [high] #1549 `js/incomplete-url-substring-sanitization` in `ventures/seller-books/apps/seller-books-site/test/self-employment-tax.test.mjs:82`: alerts/1549.md
 
 ## Triaged, awaiting dismissal
 
@@ -16,7 +18,7 @@ for a session. The owner dismisses each on its alert page.
 
 - [high] #7 `py/clear-text-storage-sensitive-data` in `platform/security/risk_review.py:571`: alerts/7.md
 - [high] #12 `py/clear-text-logging-sensitive-data` in `platform/ci/secrets_inventory.py:261`: alerts/12.md
-- [high] #34 `py/clear-text-logging-sensitive-data` in `ventures/einvoice-preflight/src/einvoice_preflight/cli.py:853`: alerts/34.md
+- [high] #34 `py/clear-text-logging-sensitive-data` in `ventures/einvoice-preflight/src/einvoice_preflight/cli.py:875`: alerts/34.md
 - [high] #38 `py/clear-text-logging-sensitive-data` in `portfolio/monetization/monetization.py:325`: alerts/38.md
 - [high] #39 `py/clear-text-logging-sensitive-data` in `portfolio/monetization/monetization.py:333`: alerts/39.md
 - [high] #42 `py/clear-text-logging-sensitive-data` in `platform/security/risk_review.py:565`: alerts/42.md
