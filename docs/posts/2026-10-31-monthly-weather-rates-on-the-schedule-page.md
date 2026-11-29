@@ -4,6 +4,7 @@ seo_title: "Construction schedule calculator with monthly weather loss rates"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The free schedule page now takes a loss rate per month, so a roof started in March stretches more than one started in July."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

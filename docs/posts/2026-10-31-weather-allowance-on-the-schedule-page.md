@@ -4,6 +4,7 @@ seo_title: "Construction schedule weather delay allowance calculator"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The schedule page now takes a percent of working days lost to weather and pads only the activities marked exposed."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

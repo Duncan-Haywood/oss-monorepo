@@ -4,6 +4,7 @@ seo_title: "Long-lead order-by dates in a free construction schedule calculator"
 date: 2026-11-05
 tags: [ventures, wall-framing-takeoff, scheduling, construction]
 description: "Type a supplier lead time per item and the schedule page says which weekday to order so it arrives when the activity starts, and what is already late."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 The wall-framing programme's schedule engine could already turn lead times into order-by dates from the command line (`--orders`). Today the same calculation is on `schedule-calculator.html`: a "Long-lead orders" box (`windows=walls/42, trusses=roof/28/5`, meaning item, activity id, lead days, optional buffer) and a "Today" date.

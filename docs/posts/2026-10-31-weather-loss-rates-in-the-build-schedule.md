@@ -4,6 +4,7 @@ seo_title: "Construction schedule weather delay: monthly loss rates"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The wall-framing takeoff schedule can stretch weather-exposed activities by a monthly share of lost working days that you type."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

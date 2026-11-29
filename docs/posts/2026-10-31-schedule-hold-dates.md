@@ -4,6 +4,7 @@ seo_title: "Construction schedule with delivery hold dates (notBefore)"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The free construction schedule page now documents notBefore dates: an activity cannot start until a delivery or permit date you type."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

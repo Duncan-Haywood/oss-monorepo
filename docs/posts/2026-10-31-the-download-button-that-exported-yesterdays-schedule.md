@@ -4,6 +4,7 @@ seo_title: "Schedule CSV export: testing the download in a real browser"
 date: 2026-10-31
 tags: [construction, testing, wall-framing-takeoff]
 description: "Clicking the schedule page's CSV button in headless Chromium found it exporting the previous schedule after the JSON became invalid."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

@@ -4,6 +4,7 @@ seo_title: "Construction lumber order-by dates CLI, schedule error messages"
 date: 2026-11-10
 tags: [wall-framing-takeoff, construction, cli]
 description: "The order-by-date command used to say only that the schedule had problems. It now names the problem."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 The [wall framing takeoff](https://marisstella.app/wall-framing-takeoff/)

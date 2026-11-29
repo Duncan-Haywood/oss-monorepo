@@ -4,6 +4,7 @@ seo_title: "Export a home-build schedule to CSV: critical path and crew levellin
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The wall-framing takeoff schedule can now be exported as a CSV: activities in start order, slack, critical flags and the effect of slips."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

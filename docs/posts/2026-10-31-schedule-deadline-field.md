@@ -4,6 +4,7 @@ seo_title: "Build schedule deadline field: are you late, and by how many days?"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The free construction schedule page now takes a contract completion date and reports working days late or to spare."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

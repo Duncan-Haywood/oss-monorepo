@@ -4,6 +4,7 @@ seo_title: "Construction schedule deadline check: working days late or to spare"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The free schedule engine now takes a contract completion date and reports working days late or to spare, and what the late days cost."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 The schedule engine in `wall-framing-takeoff` already finds the critical path,
