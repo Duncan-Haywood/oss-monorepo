@@ -5,7 +5,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSite } from "@site/build";
 import { LAUNCH } from "@site/config";
-import { PHONE_SHOT_MAX_WIDTH, SHOTS } from "@site/pages";
+import { MODULES } from "@site/module-data";
+import { AFTER_SENT, PHONE_SHOT_MAX_WIDTH, SHOTS } from "@site/pages";
 import { describe, expect, it } from "vitest";
 
 const SHOTS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "public", "shots");
@@ -64,6 +65,22 @@ describe("app screenshots", () => {
   it("keeps the customer-page still short enough for the home band", () => {
     // Cropped at the accept card: the terms are on the PDF still beside it.
     expect(SHOTS.customerPage.height).toBeLessThanOrEqual(960);
+  });
+
+  it("shows what happens after a quote is sent on the home page, each still linked to its module page", () => {
+    // Before 2026-11-29 the home band stopped at the quote log; Win/loss and Shop load were only on
+    // their own module pages.
+    const home = files.get("index.html") as string;
+    const strip = home.match(/<div class="shot-strip">[\s\S]*?<\/div>/)?.[0] ?? "";
+    expect(AFTER_SENT.map((a) => a.shot)).toEqual(["quoteLog", "winLoss", "shopLoad"]);
+    for (const a of AFTER_SENT) {
+      const m = MODULES.find((x) => x.id === a.module);
+      expect(m, a.module).toBeDefined();
+      expect(strip).toContain(`<img src="/shots/${SHOTS[a.shot].file}"`);
+      expect(strip).toContain(`href="${m?.path}"`);
+      // A desktop still: thumbnails of phone stills would be blown up, not shrunk.
+      expect(SHOTS[a.shot].width).toBeGreaterThan(PHONE_SHOT_MAX_WIDTH);
+    }
   });
 
   it("says the shop and part are made up, on the home page", () => {
