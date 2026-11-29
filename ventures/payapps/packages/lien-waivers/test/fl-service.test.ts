@@ -89,6 +89,11 @@ test("hand delivery and posting are served the day given; before work starts is 
   const posted = flNoticeService(FIRST, { method: "posting", on: "2026-02-20" });
   assert.equal(posted.basis, "posting");
   assert.equal(posted.onTime, true);
+  // The job history says which: a posted notice reads "Posted", a handed one "Served" (red team,
+  // 2026-11-29: swapping the two escaped).
+  assert.match(flServiceText(posted), /^Posted 2026-02-20, within the 45 days/);
+  const handed = flNoticeService(FIRST, { method: "hand-delivery", on: "2026-04-16" });
+  assert.match(flServiceText(handed), /^Served 2026-04-16, after the 45 days ended 2026-04-15/);
 });
 
 test("bad dates are refused", () => {
