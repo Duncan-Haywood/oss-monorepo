@@ -1214,9 +1214,9 @@ function MaterialsCard({
             <tr>
               <th>Name</th>
               <th>Priced</th>
-              <th>Price set</th>
-              <th className="text-right">Scrap</th>
-              <th className="text-right">Minimum</th>
+              <th className="whitespace-nowrap pl-3">Price set</th>
+              <th className="pl-3 text-right">Scrap</th>
+              <th className="pl-3 text-right">Minimum</th>
               <th />
             </tr>
           </thead>
@@ -1246,11 +1246,11 @@ function MaterialsCard({
                           ? perFootNote(m, money)
                           : `${money(m.stockPriceCents)} per ${m.stockDescription ?? "stock piece"}${sheetNote(m)}`}
                     </td>
-                    <td title={m.priceSetAt}>
+                    <td className="whitespace-nowrap pl-3" title={m.priceSetAt}>
                       {old ? <Badge tone="amber">{ageText(days)}</Badge> : ageText(days)}
                     </td>
-                    <td className="text-right">{pct(m.scrapBps)}</td>
-                    <td className="text-right">{money(m.minChargeCents)}</td>
+                    <td className="pl-3 text-right">{pct(m.scrapBps)}</td>
+                    <td className="pl-3 text-right">{money(m.minChargeCents)}</td>
                     <td className="text-right">
                       <Button variant="ghost" onClick={() => toggle("history")}>
                         History

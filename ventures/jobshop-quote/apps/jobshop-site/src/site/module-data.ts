@@ -117,7 +117,7 @@ export const MODULES: readonly ModuleData[] = [
       {
         key: "quoteLineTurned",
         caption:
-          "A turned part on the same rate card: a round bar blank, one operation on the lathe at the lathe's own rate, and three quantity breaks. Made-up shop and part.",
+          "A turned part on the same rate card: a round bar blank bought by the foot, with parts per bar and whole bars charged, one operation on the lathe at the lathe's own rate, and three quantity breaks. Made-up shop and part.",
       },
     ],
   },

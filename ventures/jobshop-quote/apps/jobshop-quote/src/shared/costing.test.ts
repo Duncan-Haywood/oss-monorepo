@@ -171,8 +171,10 @@ describe("computeCost", () => {
 
   it("prices the marketing stills' turned valve stem at the stills shop's markups (hand-checked)", () => {
     // test/stills/capture.stills.ts asserts these on screen before the turned-part still: VS-75, a
-    // 0.75 in x 2.25 in round blank of 303 stainless at $6.20/lb (0.289 lb/in3, 10% scrap, $40
-    // minimum), 45 min setup and 4 min a part on a $105/h lathe, no finish, labor 25%, material 20%.
+    // 0.75 in x 2.25 in round blank of 303 stainless bought by the foot at $9.50/ft (the $6.20/lb
+    // the shop pays, x 1.532 lb a foot of 0.75 in round at 0.289 lb/in3) in 144 in bars with a
+    // 0.125 in cut allowance and a 3 in remnant, 45 min setup and 4 min a part on a $105/h lathe,
+    // no finish, labor 25%, material 20%.
     const stillsCard: RateCard = {
       ...card,
       laborMarkupBps: 2_500,
@@ -186,12 +188,16 @@ describe("computeCost", () => {
         {
           id: "ss",
           name: "303 stainless bar",
-          pricingBasis: "per_lb",
-          pricePerLbCents: 620,
-          densityLbPerIn3: 0.289,
+          pricingBasis: "per_ft",
+          pricePerLbCents: null,
+          densityLbPerIn3: null,
           stockPriceCents: null,
-          stockDescription: null,
-          scrapBps: 1_000,
+          stockDescription: "0.75 in round",
+          pricePerFootCents: 950,
+          cutAllowanceIn: 0.125,
+          barLengthIn: 144,
+          barRemnantIn: 3,
+          scrapBps: 0,
           minChargeCents: 4_000,
         },
       ],
@@ -213,20 +219,23 @@ describe("computeCost", () => {
       },
       stillsCard,
     );
-    // pi x 0.375^2 x 2.25 = 0.99402 in3 x 0.289 = 0.287272 lb; x $6.20 x 1.10 = 195.921 cents a part.
-    expect(r.blankWeightLb).toBeCloseTo(0.287272, 6);
+    // 2.25 + 0.125 = 2.375 in a part; (144 - 3) / 2.375 = 59.4 -> 59 parts a bar; a bar is
+    // 12 ft x $9.50 = 11,400 cents. Bars: 50 -> 1, 200 -> ceil(200 / 59) = 4, 500 -> 9.
+    expect(r.basis[0]).toMatch(/2\.375 in per part at \$9\.50\/ft.*59 parts per bar/);
     // Setup 45 min at $105/h = 7,875; run 4 min = 700 a part.
-    // qty 50: 9,796 + 7,875 + 35,000 = 52,671; markup 1,959 + 10,719 = 12,678; 65,349 / 50 -> $13.07.
-    // qty 200: 39,184 + 7,875 + 140,000 = 187,059; markup 7,837 + 36,969 = 44,806; 231,865 / 200
-    //   -> $11.60.
-    // qty 500: 97,960 + 7,875 + 350,000 = 455,835; markup 19,592 + 89,469 = 109,061; 564,896 / 500
-    //   -> $11.30.
+    // qty 50: 11,400 + 7,875 + 35,000 = 54,275; markup 2,280 + 10,719 = 12,999; 67,274 / 50
+    //   -> $13.46.
+    // qty 200: 45,600 + 7,875 + 140,000 = 193,475; markup 9,120 + 36,969 = 46,089; 239,564 / 200
+    //   -> $11.98.
+    // qty 500: 102,600 + 7,875 + 350,000 = 460,475; markup 20,520 + 89,469 = 109,989;
+    //   570,464 / 500 -> $11.41.
+    expect(r.breaks.map((b) => b.materialCents)).toEqual([11_400, 45_600, 102_600]);
     expect(
       r.breaks.map((b) => [b.costCents, b.markupCents, b.unitPriceCents, b.totalCents]),
     ).toEqual([
-      [52_671, 12_678, 1_307, 65_350],
-      [187_059, 44_806, 1_160, 232_000],
-      [455_835, 109_061, 1_130, 565_000],
+      [54_275, 12_999, 1_346, 67_300],
+      [193_475, 46_089, 1_198, 239_600],
+      [460_475, 109_989, 1_141, 570_500],
     ]);
   });
 

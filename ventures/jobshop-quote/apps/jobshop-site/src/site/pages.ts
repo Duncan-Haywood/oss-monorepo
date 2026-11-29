@@ -222,7 +222,7 @@ export const SHOTS = {
     file: "quote-line-turned-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "Job Shop Quote on a laptop: a quote line for a turned part, VS-75, a valve stem in 303 stainless bar, from a round blank 0.75 inch across and 2.25 inches long with one operation, Op 10 turn on an Okuma LB3000 lathe, 45 minutes setup and 4 minutes a part. The price table beside it shows quantities 50, 200 and 500 at $13.07, $11.60 and $11.30 a part ($653.50, $2,320.00 and $5,650.00), with the material, setup and run cost of each, and a breakdown saying which rate each figure came from.",
+    alt: "Job Shop Quote on a laptop: a quote line for a turned part, VS-75, a valve stem in 303 stainless bar bought by the foot, from a round blank 0.75 inch across and 2.25 inches long with one operation, Op 10 turn on an Okuma LB3000 lathe, 45 minutes setup and 4 minutes a part. The price table beside it shows quantities 50, 200 and 500 at $13.46, $11.98 and $11.41 a part ($673.00, $2,396.00 and $5,705.00), with the material, setup and run cost of each, and a breakdown saying which rate each figure came from, including 2.375 inches of bar a part at $9.50 a foot in 144 inch bars: 59 parts per bar, whole bars charged.",
   },
   quotePhone: {
     file: "quote-phone.webp",
@@ -234,7 +234,7 @@ export const SHOTS = {
     file: "rate-card-desktop.webp",
     width: 1280,
     height: 860,
-    alt: "The rate card in Job Shop Quote: two machines (a Haas VF-2 mill at $95.00 an hour and an Okuma LB3000 lathe at $105.00 an hour) and two materials (303 stainless bar at $6.20/lb and 6061-T6 aluminum plate at $4.50/lb, each with its density, 10% scrap, a minimum charge and the date the price was set), with the forms for adding more.",
+    alt: "The rate card in Job Shop Quote: two machines (a Haas VF-2 mill at $95.00 an hour and an Okuma LB3000 lathe at $105.00 an hour) and two materials (303 stainless bar at $9.50 a foot in 144 inch bars, and 6061-T6 aluminum plate at $4.50/lb with its density and 10% scrap, each with a minimum charge and the date the price was set), with the forms for adding more.",
   },
   customerPdf: {
     file: "customer-pdf.webp",
@@ -4023,7 +4023,7 @@ export function turningGuidePage(ctx: RenderContext): Html {
     the cent the app gives for the same inputs, both ways, checked by a test in its code. You can
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a> or read about
     <a class="link" href="${href(ctx, "/material-price-tracking")}">material price tracking</a>.</p>
-    ${shotFigure(ctx, SHOTS.quoteLineTurned, "A turned part priced in the app: a made-up stainless valve stem from a round bar blank, priced by the pound here rather than by the foot, one operation on the lathe at its own rate, and the price at 50, 200 and 500 pieces with the rate behind each figure listed under the table. Made-up shop and part.")}
+    ${shotFigure(ctx, SHOTS.quoteLineTurned, "A turned part priced in the app: a made-up stainless valve stem from a round bar blank, the bar priced by the foot with the parts per bar and whole bars charged, one operation on the lathe at its own rate, and the price at 50, 200 and 500 pieces with the rate behind each figure listed under the table. Made-up shop and part.")}
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
