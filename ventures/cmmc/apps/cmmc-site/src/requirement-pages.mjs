@@ -15,6 +15,7 @@ import { level1Requirements } from "./level1-requirements.mjs";
 import { FAMILY_SHOWS, LEVEL2_PATH, level2Requirements } from "./level2-requirements.mjs";
 import { POAM_PATH } from "./poam-rules.mjs";
 import { crosswalk, REV3_PATH } from "./rev2-vs-rev3.mjs";
+import { NIST_IDS as RA_IDS, RISK_PATH } from "./risk-assessment.mjs";
 import { CONDITIONAL_MIN_SCORE, FAMILIES, MAX_SCORE, PARTIAL } from "./sprs.mjs";
 import { NIST_IDS as TRAINING_IDS, TRAINING_PATH } from "./training-records.mjs";
 
@@ -152,7 +153,7 @@ lettered as there.</p>
 <h2>What a small shop usually shows for ${r.familyName}</h2>
 <p>${esc(Object.hasOwn(FAMILY_SHOWS, r.family) ? FAMILY_SHOWS[r.family] : "")}</p>
 ${TRAINING_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${TRAINING_PATH}">training records template</a> (.xlsx): training dates with the next due worked out, screening before CUI access and access removed on departure, with a check on each person.</p>\n` : ""}<p class="muted">Our own example for the whole family, not part of the rule: the objectives above are what an assessment checks.</p>
-${IR_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a> (.xlsx): the lead, the DIBNet reporter, who is told, a procedure for each of the six activities 3.6.1 names, and a dated record of each test.</p>\n` : ""}<h2>How it counts in the score</h2>
+${RA_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${RISK_PATH}">risk assessment template</a> (.xlsx): a risk register, a log of scheduled and new-vulnerability scans of systems and applications, and each finding with its fix-by date, with a check on each row.</p>\n` : ""}${IR_IDS.includes(r.nistId) ? `<p>Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a> (.xlsx): the lead, the DIBNet reporter, who is told, a procedure for each of the six activities 3.6.1 names, and a dated record of each test.</p>\n` : ""}<h2>How it counts in the score</h2>
 <p>A Level 2 self-assessment starts at ${MAX_SCORE} and subtracts each requirement not met. A Conditional Level 2 (Self)
 status needs at least ${CONDITIONAL_MIN_SCORE} with only POA&amp;M-eligible requirements open, closed out within 180 days.
 Work out your own with the free <a href="/sprs-score-calculator">SPRS score calculator</a> or the

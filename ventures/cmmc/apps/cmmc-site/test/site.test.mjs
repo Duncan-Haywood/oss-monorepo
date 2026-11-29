@@ -16,6 +16,7 @@ import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
+import { RISK_FILE } from "../src/risk-assessment.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
 import { TRAINING_FILE } from "../src/training-records.mjs";
@@ -155,6 +156,7 @@ for (const [mode, launch] of MODES) {
       `/${TRAINING_FILE}`,
       `/${VISITOR_LOG_FILE}`,
       `/${IR_PLAN_FILE}`,
+      `/${RISK_FILE}`,
       `/${CROSSWALK_FILE}`,
     ]);
     if (launch.open)
