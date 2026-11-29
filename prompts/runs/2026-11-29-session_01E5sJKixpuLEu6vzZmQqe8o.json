@@ -60,7 +60,7 @@
     "prompts/experiments.md (E130, E129 result)"
   ],
   "goal": null,
-  "notes": "Security queue empty (exit 3). Ideas inbox empty. Routed to review/1 (129 merged runs since E129). derive fetch --limit 300 + build completed; measure: process 2 vs 1 and review 2 vs 1 keep collecting. Top friction file roadmap_claim.py (24 reports on 2026-11-29). Fix: growth topics read the app's tracked source basenames. Checks: test_roadmap_claim 57/57 OK; prompts unittest 182 OK; promptctl validate ok; risk_review: nothing blocked.",
+  "notes": "Security queue empty (exit 3). Ideas inbox empty. Routed to review/1 (129 merged runs since E129). derive fetch --limit 300 + build completed; measure: process 2 vs 1 and review 2 vs 1 keep collecting. Top friction file roadmap_claim.py (24 reports on 2026-11-29). Fix: growth topics read the app's tracked source basenames. Checks: test_roadmap_claim 57/57 OK; prompts unittest 182 OK; promptctl validate ok; risk_review: nothing blocked. CI: changed-ventures failed on check_main_guard_last (prompts/test_polish_next.py had tests after its __main__ guard on main itself); fixed forward in this PR by moving the guard. The red adversarial-gate was the cancelled draft run; its rerun passed.",
   "corrections": [],
   "redteam": null,
   "usage": {
