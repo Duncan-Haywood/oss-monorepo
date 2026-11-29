@@ -511,6 +511,14 @@
    "by": "process (critique) friction-rank-verdict-widen PR",
    "at": "2026-11-29T11:21:44Z",
    "note": "--record-verdict now widens the regex to every report in the clusters it touches and lists them"
+  },
+  {
+   "file": "platform/ci/test_*.py",
+   "match": "(?:shadows the stdlib)|python3\\ \\-m\\ unittest\\ platform\\.ci\\.test_x\\ fails\\ because\\ the\\ name\\ 'platform'\\ clashes",
+   "verdict": "fixed",
+   "by": "PR #20448",
+   "at": "2026-11-29T17:25:02Z",
+   "note": "main_health.py TEST_FILE runs any platform/ci test file as CI does; cloud-session.md points to it"
   }
  ]
 }

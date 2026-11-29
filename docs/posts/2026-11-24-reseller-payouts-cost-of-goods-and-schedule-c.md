@@ -1459,6 +1459,28 @@ checked on 2026-11-28, so neither the page nor this post states a
 processing or boosting rate as Depop's; your download's figures are what
 was charged.
 
+## Vinted: the fee on the order is the buyer's, not yours (added 2026-11-29)
+
+Vinted says there are no selling fees. Its fee, which used to be called the
+Buyer Protection fee, is added to the buyer's total at checkout. So on a
+Vinted sale your payout is the item price, and Schedule C line 10 has nothing
+from Vinted on it. The trap is the order page: it shows "Vinted fee" next to
+the price, and a seller who copies that column into a sheet and deducts it
+cuts their profit by money they never paid.
+
+Seller Books now guards against that. When you import a sheet as Vinted, a
+"Vinted Fee" column isn't suggested as a fee, and the form says why. The same
+goes for any "Buyer Protection Fee" or "Buyer Fee" column on any platform. A
+Bump you paid for is still suggested, as advertising. In the invented month
+the importer is tested on, two flips sold for $38.00 and $45.00 and paid out
+exactly that. Line 1 is $83.00, line 10 is $0.00, and with $14.00 of cost of
+goods the profit is $69.00. Deducting the buyers' fees on those two sales
+would have taken $5.55 off it. The new page,
+[Vinted taxes](https://marisstella.app/seller-books/vinted-taxes), has the
+whole month, the sales tax Vinted collects, and what we could and couldn't
+find about its 1099-K. We found no Vinted article on the form, so the page
+doesn't say what it counts.
+
 ## A free inventory spreadsheet, if you are not ready for books yet (added 2026-11-27)
 
 Most resellers start with a spreadsheet, and many sheets miss the two facts

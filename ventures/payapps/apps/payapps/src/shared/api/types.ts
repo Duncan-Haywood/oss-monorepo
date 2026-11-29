@@ -819,6 +819,21 @@ export interface TxWorkAffidavitDto {
   filing: TxRetainageDto["filing"];
 }
 
+/** The Texas lien affidavit (§ 53.054) drafted from the job (services/payapps/tx-lien-affidavit.ts). */
+export interface TxLienAffidavitDto {
+  /** Whether the org's plan includes lien waivers and notices (Crew and up). */
+  enabled: boolean;
+  notice: NoticeFormDto;
+  prefill: Record<string, string>;
+  /** The job's street address on file, shown beside the legal description (which it may not be). */
+  location: string | null;
+  /** What the job's sent pay apps leave unpaid, retainage on them included, cents. */
+  outstandingCents: number;
+  /** The months those pay apps cover (item 3) and the notices of claim to the owner recorded (item 8). */
+  unpaidMonthCount: number;
+  ownerNoticeCount: number;
+}
+
 export interface TxRetainageDto {
   contractEndedOn: string | null;
   originalEndedOn: string | null;

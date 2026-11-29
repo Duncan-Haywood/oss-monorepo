@@ -1195,6 +1195,191 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote tube bending
+
+Source: https://marisstella.app/jobshop/how-to-quote-tube-bending
+
+Guide
+
+## How to quote tube bending
+
+A bent tube part is quoted from three things the drawing does not hand you: the length
+to cut before it is bent, how many of those lengths come out of a stick, and the setup of a die set
+that bends one tube size at one radius. Here is the method, a worked example at 1,
+25 and 200 frames, and the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. Tube material, outside diameter
+and wall, every leg length and bend angle, the centerline radius (CLR) of each bend, the plane of
+each bend, the tolerances on angles and legs, ovality or wall-thinning limits, the ends (cut square,
+notched, flared, drilled) and the finish. Bends at more than one radius mean more than one die set;
+a CLR you have no tooling for is a tooling purchase or a question to the customer.
+
+- Develop the centerline length. Drawings usually dimension each leg to the
+point where the centerlines would meet if the bend were a sharp corner. The tube does not go to
+that corner: it follows an arc. At each bend, subtract the bend gain, the two tangent
+lengths 2 × CLR × tan(angle ÷ 2) less the arc CLR × angle (in radians). The sum of the legs less the
+gains is the length of tube in the part.
+
+- Add what is cut off after bending. A rotary-draw bender's clamp die grips a
+straight length past the last bend. When the end leg is too short for it, or the end is trimmed to
+a tight length after bending, add that grip to the cut length, plus the saw kerf.
+
+- Count cut lengths per stick. Usable stick length ÷ cut length, rounded down.
+Whatever is left is drop: charge it, or price only the length used and keep the drop for another
+job, but decide which.
+
+- Price the bender. Setup is changing the die set (bend, clamp and pressure
+dies, the wiper and the mandrel) and bending trial pieces until each angle comes back right after
+springback. Run time per part is loading and unloading plus each bend's feed, rotate and bend.
+Saw, trim, drilling or notching, and the check on the fixture go at their own stations' rates.
+
+- Add outside finish, fallout and markup, and quote every quantity. Plating,
+powder coat or electropolish carry lot minimums; a first bend that comes back wrong is a part
+started and scrapped. Repeat the sum at each break, since the die set, the trials and the vendor's
+minimum spread differently at each.
+
+### A worked example
+
+A seat-back frame in 304 stainless round tube, 1 in OD × 0.065 in wall: legs of 10, 18, 20, 18, 10 in to the
+intersection points, 4 bends of 90° on one 2 in
+CLR die set, sawn to length, mandrel bent on a CNC rotary-draw bender, the grip trimmed and four holes
+drilled, checked on a fixture and electropolished by a vendor. Every number here is made up
+to show the arithmetic; they are not typical times, prices, rates or allowances for any
+bender, tube or region, and whether a bend needs a mandrel is for your own tooling chart. Use your
+own.
+
+- Bend gain: at a 90° bend on a 2 in CLR each tangent is
+2 × tan(45°) = 2 in, so the legs run
+4 in into the corner while the arc is 2 × π × 90/180 =
+3.142 in. The gain is 4 − 3.142 = 0.8584 in a bend.
+
+- Centerline length: the legs add to 76 in; less
+4 × 0.8584 = 3.4336 in of gain, the tube in the part is
+72.5664 in, typed as 72.57 in (rounded up to the
+hundredth).
+
+- Cut length: 72.57 in + 3 in grip +
+0.125 in kerf = 75.695 in.
+
+- Sticks: 1 in OD × 0.065 in wall, 20 ft sticks, 240 in each at
+$6.50 a foot ($130.00 a stick). 240 ÷
+75.695 = 3 cut lengths a stick, with 12.92 in
+of drop.
+
+- Band saw at $75.00 an hour:
+1.25 min a part to cut and deburr both ends, 10 min to set the
+stop.
+
+- CNC tube bender at $125.00 an hour:
+45 min to change the die set and 30 min of
+springback trials, 75 min of setup
+($156.25) once per job. Each part: 0.75 min to load
+and unload plus 4 bends × 20 s =
+2.083 min, rounded up to 2.09 min.
+
+- Drill press at $70.00 an hour:
+trim the grip and drill four holes, 2.5 min a part,
+20 min setup. Bench at
+$65.00 an hour: check on the fixture and clean,
+1.5 min a part, 15 min to set up the
+fixture.
+
+- Electropolish (outside vendor): $9.00 a part, minimum
+$250.00 a lot.
+
+- Fallout of 2%: parts started are the quantity ÷
+0.98, rounded up, so 1 frame starts 2 (a spare
+bent in case the first is off), 25 start 26 and 200 start
+205: 1, 9, 69 sticks.
+
+- Markup: 20% on tube,
+15% on the outside service, none on labor (the shop rates are taken
+to hold the margin already); a $250.00 minimum per line.
+
+The made-up seat-back frame at three quantities, whole sticks charged. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 frame25 frames200 frames
+
+Tube (whole sticks)$130.00$1,170.00$8,970.00Setup, die set and springback trials$208.33$208.33$208.33Run time$20.92$271.92$2,143.96Electropolish (outside)$250.00$250.00$1,845.00Cost$609.25$1,900.25$13,167.29Markup$63.50$271.50$2,070.75Price each$672.75$86.87$76.20Line total$672.75$2,171.75$15,240.00
+Price each, length used only$615.15$81.88$72.81
+
+What the table shows:
+
+- The die set and the trials decide the one-off. At 1 frame the
+$208.33 of setup and the $250.00 electropolish
+minimum are 75% of the
+cost. At 200 the same setup is $1.04
+a frame, which is why the price each falls from $672.75 to
+$86.87 to $76.20.
+
+- At volume it is tube. At 200 frames the sticks
+($8,970.00) are 68% of
+the cost, more than the run time ($2,143.96). A shorter grip or a cut list that
+gets one more part from each stick is where a lower price comes from.
+
+- The drop is a pricing decision. Charging whole sticks against only the length
+used adds $57.60, $4.99 and $3.39 a
+frame at the three quantities: the 12.92 in left on each stick, and at
+1 frame a whole stick bought for 2 of its 3 cut lengths.
+Price the length used only if that tube really goes into other work.
+
+- The bend gain is small in money and large in fit. The 3.43 in of
+gain is worth about $1.86 of tube a frame,
+but a frame cut from the summed legs comes off the bender 3.43 in too long and does
+not fit its mating parts.
+
+### Mistakes that lose money on jobs you win
+
+- Cutting to the sum of the legs. Every bend makes the part longer than the
+drawing if you do; take the bend gain off at each one, or bend a test piece and measure.
+
+- Forgetting the grip. The clamp needs straight tube to hold. A short end leg means
+a longer cut and a trim operation after bending, both on the quote.
+
+- Quoting the setup as one die change. Springback trials take real bender time and
+tube, and a second CLR on the drawing is a second die set and a second setup.
+
+- Pricing by the foot used when the drop goes in the bin. Count parts per stick
+and charge the whole stick unless the drop has a home.
+
+- Missing a tolerance or a wall limit. Tight angle or leg tolerances, ovality or
+wall-thinning limits and a small CLR on thin wall can mean a mandrel, more trials, a check fixture and
+more scrap. Your tooling chart, not a rule of thumb, says what the bend needs.
+
+- Leaving out the ends. Notching, flaring, drilling and deburring after the bend
+are often as long as the bending itself.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not read bend tables, develop centerlines or time a bender: you work out the
+length and the times above and type them in. Each quote line then carries the tube from your rate card
+priced by the foot, the centerline as the blank length, the grip and kerf as the row's cut allowance,
+the 240 in stick as its bar length, so the app counts 3 parts a stick and
+charges whole sticks (or, with no stick length on the row, the length used). The die set and the
+trials go in as the bender's setup, charged once per quantity break, each operation at its machine's
+rate, and the electropolish as an outside service with its lot minimum. A line missing a time or a
+material is blocked rather than priced as if it were free. The example above is priced to the cent the
+app gives for the same inputs, both ways, checked by a test in its code. You can
+see how a quote is built.
+
+Bar stock bought the same way: how
+to quote turned parts; welded frames:
+how to quote welding jobs; plating
+and coating minimums: how to
+quote outside processing; your rate itself:
+machine shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what tooling, mandrel or tolerance a bend needs, and the
+times, allowances, prices and rates in it are made up. Check every quote before you send it.
+
+### Quote your next bent part this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote hardware insertion and kitting
 
 Source: https://marisstella.app/jobshop/how-to-quote-hardware-insertion
@@ -4607,6 +4792,7 @@ Start free
 
 - How to quote sheet metal and laser cut parts
 - How to quote welding and fabrication jobs
+- How to quote tube bending
 - How to quote hardware insertion and kitting
 - How to quote waterjet cutting
 - How to quote plasma cutting

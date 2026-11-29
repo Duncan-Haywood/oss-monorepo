@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import {
+  placeholdersOf,
+  renderNotice,
+  TX_AFFIDAVIT_PHRASES,
+  TX_HOMESTEAD_NOTICE,
+  TX_LIEN_AFFIDAVIT_ID,
+  toPlainText,
+  txLienAffidavit,
+} from "../src/index.ts";
+
+// Tex. Prop. Code §§ 53.054 and 53.254 as published by the Texas Legislature (see the header).
+const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
+const STATUTE = normalize(
+  readFileSync(new URL("../sources/tx-53-054.txt", import.meta.url), "utf8")
+    .split("\n")
+    .filter((l) => !l.startsWith("#"))
+    .join(" "),
+);
+
+const DATA = {
+  county: "Travis",
+  affiant: "Maria Lopez, President",
+  amountClaimed: "$48,250.00",
+  owner: "Riverside Holdings LLC\n100 Congress Ave, Austin, TX 78701",
+  workDescription: "Electrical labor and materials",
+  workMonths: "March 2026, April 2026",
+  employedBy: "Lone Star Builders Inc.\n55 Lamar Blvd, Austin, TX 78704",
+  originalContractor: "Lone Star Builders Inc.\n55 Lamar Blvd, Austin, TX 78704",
+  propertyDescription: "Lot 4, Block B, Riverside Addition, Travis County, Texas",
+  claimant: "Hill Country Electric LLC\n9 Oak St, Round Rock, TX 78664",
+  noticesSent: "2026-05-12: notice of claim for March 2026 work, certified mail",
+};
+
+test("TX affidavit: each heading is one of § 53.054(a)'s items, word for word", () => {
+  for (const phrase of Object.values(TX_AFFIDAVIT_PHRASES)) {
+    assert.ok(STATUTE.includes(phrase), `not in § 53.054 as published: ${phrase}`);
+  }
+  const form = txLienAffidavit();
+  const headings = form.body.flatMap((b) =>
+    b.type === "heading"
+      ? [
+          b.text
+            .replace(/^\d\. /, "")
+            .replace(/:$/, "")
+            .toLowerCase(),
+        ]
+      : [],
+  );
+  for (const phrase of Object.values(TX_AFFIDAVIT_PHRASES)) {
+    assert.ok(headings.includes(phrase.toLowerCase()), `no heading for: ${phrase}`);
+  }
+  const declared = new Set(form.fields.map((f) => f.key));
+  assert.deepEqual(
+    [...placeholdersOf(form.body)].filter((k) => !declared.has(k)),
+    [],
+  );
+  assert.equal(form.id, TX_LIEN_AFFIDAVIT_ID);
+  assert.equal(form.citation.verification.status, "verified");
+  assert.ok(form.notes.some((n) => n.includes("PayApps' wording")));
+});
+
+test("TX affidavit: every phrase the notes quote is the statute's", () => {
+  let quotes = 0;
+  for (const note of txLienAffidavit({ homestead: true }).notes) {
+    for (const m of note.matchAll(/"([^"]+)"/g)) {
+      const q = normalize((m[1] ?? "").replace(/\\'/g, "'"));
+      assert.ok(STATUTE.includes(q), `quoted but not in §§ 53.054/53.254: ${q}`);
+      quotes++;
+    }
+  }
+  assert.ok(quotes >= 7, `expected the notes to quote the statute, got ${quotes}`);
+});
+
+test("TX affidavit: the homestead notice is § 53.254(f)'s, first on the page", () => {
+  assert.ok(STATUTE.includes(`"${TX_HOMESTEAD_NOTICE}"`));
+  const home = txLienAffidavit({ homestead: true });
+  assert.deepEqual(home.body[0], { type: "notice", text: TX_HOMESTEAD_NOTICE });
+  const plain = txLienAffidavit();
+  assert.ok(!plain.body.some((b) => b.type === "notice"));
+  const r = renderNotice(home, DATA);
+  assert.ok(r.ok);
+  assert.ok(toPlainText(r.document).includes(TX_HOMESTEAD_NOTICE));
+});
+
+test("TX affidavit renders the values, sworn amount and jurat", () => {
+  const r = renderNotice(txLienAffidavit(), DATA);
+  assert.ok(r.ok);
+  const text = toPlainText(r.document);
+  assert.match(text, /AFFIDAVIT CLAIMING A MECHANIC'S AND MATERIALMAN'S LIEN/);
+  assert.match(text, /personally appeared Maria Lopez, President, who, being duly sworn/);
+  assert.match(
+    text,
+    /The amount of the claim, after all just credits and offsets, is \$48,250\.00/,
+  );
+  assert.match(text, /Lot 4, Block B, Riverside Addition/);
+  assert.match(text, /March 2026, April 2026/);
+  assert.match(text, /2026-05-12: notice of claim for March 2026 work, certified mail/);
+  assert.match(text, /Sworn to and subscribed before me on/);
+  assert.doesNotMatch(text, /\{\{/);
+  assert.equal(r.document.citation, "Tex. Prop. Code § 53.054");
+});
+
+test("TX affidavit: an original contractor's leaves off the months and the notices", () => {
+  const { workMonths: _m, noticesSent: _n, ...gc } = DATA;
+  const r = renderNotice(txLienAffidavit(), gc);
+  assert.ok(r.ok);
+  const text = toPlainText(r.document).toLowerCase();
+  assert.ok(!text.includes(TX_AFFIDAVIT_PHRASES.months));
+  assert.ok(!text.includes(TX_AFFIDAVIT_PHRASES.notices));
+  assert.ok(text.includes(TX_AFFIDAVIT_PHRASES.original));
+});
+
+test("TX affidavit refuses a missing legal description and an amount that is not owed", () => {
+  const blank = renderNotice(txLienAffidavit(), { ...DATA, propertyDescription: " " });
+  assert.equal(blank.ok, false);
+  if (!blank.ok)
+    assert.deepEqual(
+      blank.errors.map((e) => e.field),
+      ["propertyDescription"],
+    );
+  for (const amountClaimed of ["$0.00", "none", "-5"]) {
+    const r = renderNotice(txLienAffidavit(), { ...DATA, amountClaimed });
+    assert.equal(r.ok, false, amountClaimed);
+    if (!r.ok)
+      assert.deepEqual(
+        r.errors.map((e) => [e.field, e.code]),
+        [["amountClaimed", "INVALID_MONEY"]],
+      );
+  }
+});

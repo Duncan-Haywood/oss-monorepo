@@ -23,6 +23,7 @@ import {
   sovLineSchema,
   txAffidavitFilingSchema,
   txLienAffidavitFilingSchema,
+  txLienAffidavitPdfSchema,
   txNoticeSendSchema,
   txProjectKindSchema,
   txRetainageDatesSchema,
@@ -159,6 +160,10 @@ import {
   saveSwornDraft,
 } from "../../services/payapps/sworn-drafts";
 import { certifiedPayrollHours } from "../../services/payapps/timesheets";
+import {
+  renderTxLienAffidavit,
+  txLienAffidavitDraft,
+} from "../../services/payapps/tx-lien-affidavit";
 import {
   addTxNoticeFile,
   deleteTxNoticeFile,
@@ -992,6 +997,31 @@ routes.put(
       ]);
     }
     return c.json({ filedOn: r.txLienAffidavitFiledOn, recording: r.txLienAffidavitRecording });
+  },
+);
+
+// The Texas lien affidavit (§ 53.054) drafted from the job (Crew and up to print; nothing is saved).
+routes.get("/:projectId/notices/tx/lien-affidavit", async (c) =>
+  c.json(await txLienAffidavitDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"))),
+);
+
+routes.post(
+  "/:projectId/notices/tx/lien-affidavit.pdf",
+  validate("json", txLienAffidavitPdfSchema),
+  async (c) => {
+    const { document, sample } = await renderTxLienAffidavit(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("projectId"),
+      c.req.valid("json"),
+    );
+    return new Response(noticePdf(document, { sample }).slice().buffer, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="texas-lien-affidavit.pdf"',
+        "Cache-Control": "no-store",
+      },
+    });
   },
 );
 

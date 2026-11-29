@@ -239,3 +239,18 @@ describe("planGaugeImport", () => {
     expect(planGaugeImport("a,b\n1,2", TODAY).issues[0]?.message).toContain("Gauge ID");
   });
 });
+
+describe("planGaugeImport duplicates (red team 2026-11-29)", () => {
+  it("imports a later row with a gauge id whose first row was left out", () => {
+    const p = planGaugeImport(
+      [
+        "Gage #,Description,Cal Frequency (days),Status",
+        "C-001,Caliper,,Active",
+        "C-001,Caliper,365,Active",
+      ].join("\n"),
+      TODAY,
+    );
+    expect(p.rows.map((r) => r.line)).toEqual([3]);
+    expect(p.issues.some((i) => /same gauge id/.test(i.message))).toBe(false);
+  });
+});

@@ -270,6 +270,7 @@ const TAX_PAGE_LINKS = {
   reverb: `Taxes on Reverb sales, your own gear or gear you flip, the 1099-K and the sales tax Reverb collects, with one month of orders worked through: <a href="${href("/reverb-taxes")}">Reverb taxes</a>.`,
   grailed: `Taxes on Grailed sales, your own wardrobe or pieces you flip, the 1099-K and the sales tax Grailed collects, with one month of sales worked through: <a href="${href("/grailed-taxes")}">Grailed taxes</a>.`,
   discogs: `Taxes on Discogs sales, your own collection or records you flip, the 1099-K and the sales tax Discogs collects, with one month of orders worked through: <a href="${href("/discogs-taxes")}">Discogs taxes</a>.`,
+  vinted: `Taxes on Vinted sales, why the Vinted fee is the buyer's and not a deduction, the 1099-K and the sales tax Vinted collects, with one month worked through: <a href="${href("/vinted-taxes")}">Vinted taxes</a>.`,
   offerup: `Taxes on OfferUp sales, local cash pickups and shipped orders, the 1099-K that counts only shipped sales and the sales tax OfferUp collects, with one month worked through: <a href="${href("/offerup-taxes")}">OfferUp taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   square: `Taxes on sales you take on Square at a market or pop-up, the sales tax you collect, gift cards and refunds, with one month worked through: <a href="${href("/square-taxes")}">Square taxes</a>.`,
@@ -3168,6 +3169,219 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "OfferUp taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /vinted-taxes: the searches Vinted sellers in the US make ("do I pay taxes on Vinted", "Vinted 1099-K",
+// "Vinted taxes US"). What sets Vinted apart: Vinted says there are no selling fees, and the buyer pays the
+// Vinted fee (formerly the Buyer Protection fee) at checkout, so the seller's payout is the price and Schedule
+// C line 10 has nothing from Vinted on it. A seller who keeps the order's "Vinted fee" in a sheet and deducts
+// it is deducting the buyer's money. The worked month is the app's own fixture
+// (apps/seller-books/test/fixtures/vinted-sales-sheet.csv, invented): Vinted documents no sales export
+// (docs/IMPORTERS.md), and apps/seller-books/test/unit/mapped-import.test.ts runs the sheet through the real
+// column-mapped import with the suggested mapping, which leaves the "Vinted Fee" column out as the buyer's.
+// test/vinted-taxes.test.mjs re-reads the fixture here. vinted.com's help articles on fees (1653, 342) and
+// sales tax (1014) were read through search-engine excerpts on 2026-11-29; no Vinted article on the 1099-K
+// turned up, so the page says so and states nothing about what Vinted's form counts. No Vinted rate is stated.
+export const VINTED_CHECKED_ON = "2026-11-29";
+export const VINTED_FEE_URL = "https://www.vinted.com/help/1653";
+export const VINTED_BUYER_FEE_URL = "https://www.vinted.com/help/342";
+export const VINTED_TAX_URL = "https://www.vinted.com/help/1014";
+/**
+ * The fixture's rows, in file order (cents). `kind`: "business" (bought to resell; `costCents`), "personal"
+ * (the seller's own; `paidCents`) or "cancelled". `buyerFeeCents` is the Vinted fee the buyer paid and
+ * `mfTaxCents` the tax Vinted collected as the marketplace: neither is the seller's.
+ */
+export const VINTED_EXAMPLE = [
+  {
+    id: "V-701",
+    title: "Wool sweater (bought to resell)",
+    kind: "business",
+    status: "Sold",
+    itemCents: 3800,
+    buyerFeeCents: 260,
+    mfTaxCents: 323,
+    payoutCents: 3800,
+    costCents: 600,
+  },
+  {
+    id: "V-702",
+    title: "Vintage denim jeans (bought to resell)",
+    kind: "business",
+    status: "Sold",
+    itemCents: 4500,
+    buyerFeeCents: 295,
+    mfTaxCents: 383,
+    payoutCents: 4500,
+    costCents: 800,
+  },
+  {
+    id: "V-703",
+    title: "Silk scarf",
+    kind: "cancelled",
+    status: "Cancelled",
+    itemCents: 2200,
+    buyerFeeCents: 0,
+    mfTaxCents: 0,
+    payoutCents: 0,
+  },
+  {
+    id: "V-704",
+    title: "Winter coat (my own wardrobe)",
+    kind: "personal",
+    status: "Sold",
+    itemCents: 6000,
+    buyerFeeCents: 370,
+    mfTaxCents: 510,
+    payoutCents: 6000,
+    paidCents: 18000,
+  },
+];
+/** The month's figures: Schedule C lines from the business sales, and what was the buyer's. */
+export function vintedLines(rows = VINTED_EXAMPLE) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const biz = rows.filter((r) => r.kind === "business");
+  const sold = rows.filter((r) => r.kind !== "cancelled");
+  const line1 = sum(biz, (r) => r.itemCents);
+  const cogs = sum(biz, (r) => r.costCents);
+  // Vinted charges its sellers no selling fee: nothing from Vinted goes on line 10.
+  const line10 = 0;
+  return {
+    line1,
+    line10,
+    cogs,
+    payouts: sum(biz, (r) => r.payoutCents),
+    profit: line1 - line10 - cogs,
+    // What deducting the sheet's Vinted fee column would wrongly take off the flips' profit.
+    buyerFeesOnFlips: sum(biz, (r) => r.buyerFeeCents),
+    buyerFees: sum(sold, (r) => r.buyerFeeCents),
+    taxCollected: sum(sold, (r) => r.mfTaxCents),
+    soldGross: sum(sold, (r) => r.itemCents),
+  };
+}
+
+function vintedTaxes() {
+  const path = "/vinted-taxes";
+  const title = "Vinted taxes for US resellers";
+  const description =
+    "Do you pay taxes on Vinted sales? No selling fee to deduct, the Vinted fee is the buyer's, the 1099-K and sales tax, with one month worked out.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = vintedLines();
+  const own = VINTED_EXAMPLE.find((r) => r.kind === "personal");
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Vinted sales?",
+      a: "On clothes and shoes you bought to resell, yes, on the profit, whether or not a form arrives. Your own wardrobe sold for less than you paid is not income, and the loss is not deductible. Buying at thrift stores, outlets or sales and reselling on Vinted is usually a business, reported on Schedule C, where what each item cost and your other selling costs come off before any tax.",
+    },
+    {
+      q: "Are Vinted fees tax deductible?",
+      a: "Vinted says there are no selling fees: the Vinted fee (formerly the Buyer Protection fee) is added to the buyer's total at checkout. It never came out of your payout, so it is not your cost and there is nothing to deduct. What you paid yourself is deductible for a business: a Bump or other paid promotion is advertising (Schedule C line 8), and mailers, tape and labels you bought are supplies.",
+    },
+    {
+      q: "Will I get a 1099-K from Vinted?",
+      a: `We found no Vinted help article on the 1099-K, so check Vinted's help centre or your account's tax section. Marketplaces that pay sellers send a 1099-K when a seller passes the federal line, and the IRS line is: “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower. Below the line there may be no form, and the profit is reportable either way.`,
+    },
+    {
+      q: "Do I collect sales tax on Vinted sales?",
+      a: "Vinted says marketplace facilitator laws require it to collect the sales tax from buyers and send it to the states. That tax is the buyer's, already handled, and it is not your income. Whether you need a permit for sales outside Vinted depends on your state: see sales tax for resellers.",
+    },
+    {
+      q: "Why is my Vinted payout the same as my price?",
+      a: "Because Vinted takes its fee from the buyer, not from you, and in the usual flow the buyer pays the shipping on a prepaid label. So the price is your gross receipt and also what reaches your balance. Your profit is still lower than the payout: what the item cost you, your supplies and your miles come off it.",
+    },
+  ];
+  const row = (r) => {
+    const note =
+      r.kind === "business"
+        ? `cost ${cents(r.costCents)}`
+        : r.kind === "personal"
+          ? `your own; paid ${cents(r.paidCents)}`
+          : "not a sale";
+    return `        <tr><th scope="row">${esc(r.id)} ${esc(r.title)}</th><td>${esc(r.status)}</td><td>${cents(r.itemCents)}</td><td>${cents(r.buyerFeeCents)}</td><td>${cents(r.mfTaxCents)}</td><td>${cents(r.payoutCents)}</td><td>${esc(note)}</td></tr>`;
+  };
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Vinted works differently from Poshmark, Depop or eBay: Vinted says sellers pay no selling fee, and the buyer pays the Vinted fee at checkout. That makes the books simpler, and it sets one trap: the Vinted fee printed on an order is the buyer's money, not a cost you can deduct. Here is what is taxable, what the fee means for your Schedule C, the 1099-K and the sales tax Vinted collects, and one invented month of Vinted sales worked into Schedule C lines.</p>
+  <h2>Your own wardrobe or clothes you flip</h2>
+  <p>A coat or a pair of boots you bought to wear and sell for less than you paid is a personal item sold at a loss: not income, and the loss is not deductible. Sold for more than you paid, it is a capital gain. Both stay off Schedule C (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Clothes you buy to resell, from thrift stores, outlets, bins or clearance racks, are business or hobby income. A business reports gross sales on Schedule C and deducts what made them: <a href="${href("/cost-of-goods-sold")}">what each item cost</a>, supplies, paid promotion and <a href="${href("/mileage-deduction")}">the miles</a> to source it.</p>
+  <h2>The Vinted fee is the buyer's</h2>
+  <p>Vinted says there are no selling fees, and that the Vinted fee, its new name for the Buyer Protection fee, is added to the buyer's total at checkout (<a href="${VINTED_FEE_URL}">Vinted on its fee</a>, <a href="${VINTED_BUYER_FEE_URL}">the buyer's fee</a>). It never came out of your payout, so it is not a commission, not a selling expense and not on Schedule C line 10. A seller who copies each order's Vinted fee into a sheet and subtracts it understates their profit by money that was never theirs. What you did pay is deductible: a Bump or another paid promotion (advertising, line 8), and the mailers and tape you bought (supplies, line 22).</p>
+  <h2>The 1099-K</h2>
+  <p>We found no Vinted help article on the 1099-K, so we say nothing about what Vinted's form counts; check Vinted's help centre or your account's tax section. The federal line for the form: &ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds. If a form arrives, it reports gross payments, before what your items cost, and it counts your own wardrobe as well as your flips, so it will read higher than your profit. More on matching a form to your books: <a href="${href("/1099-k")}">Form 1099-K for resellers</a>.</p>
+  <h2>One month worked through</h2>
+  <div class="worked">
+    <p class="muted">Four invented sales, as a seller might keep them in a sheet: two things bought to resell, one cancelled order and a coat from the seller's own wardrobe. Every figure, the buyers' Vinted fees and the costs included, is made up; none is a Vinted rate.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Sale</th><th scope="col">Status</th><th scope="col">Item price</th><th scope="col">Vinted fee (buyer's)</th><th scope="col">Tax (Vinted's)</th><th scope="col">Payout</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+${VINTED_EXAMPLE.map(row).join("\n")}
+      </tbody>
+    </table></div>
+    <p>Leave out the cancelled order (no sale) and the coat (your own, sold for ${cents(own.itemCents)} after costing ${cents(own.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, without the buyers' Vinted fees or the tax Vinted collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees, nothing from Vinted, <strong>${cents(L.line10)}</strong>; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. The two flips' payouts add up to ${cents(L.payouts)}, the same as their prices. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>Deducting the sheet's Vinted fee column would have taken ${cents(L.buyerFeesOnFlips)} off that profit for fees the buyers paid. The ${cents(L.buyerFees)} in buyers' fees and the ${cents(L.taxCollected)} in tax on the three sales are neither your income nor your cost. The three sales' prices add up to ${cents(L.soldGross)}; that includes the ${cents(own.itemCents)} coat, which belongs at the top of Schedule 1 if a form includes it, not on Schedule C.</p>
+  </div>
+  <h2>Sales tax</h2>
+  <p>Vinted says marketplace facilitator laws require it to collect the sales tax from buyers and send it to the states (<a href="${VINTED_TAX_URL}">Vinted on sales tax</a>). In the example, the ${cents(L.taxCollected)} collected is the buyers', already handled, so it stays out of your sales and your income. ${esc(SITE_NAME)} keeps the tax on Vinted sales out of your books and off the tax you collected yourself. For sales outside Vinted, the rules are your state's: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Vinted publishes no layout for a sales export that we could find, so keep a sheet of your sold items (one row per sale: date, item, price, payout) and import it as CSV, as Vinted. ${esc(SITE_NAME)} suggests a match for each column and you confirm it once. A column of the Vinted fee, or any buyer protection or buyer fee, is not suggested as a fee, and the form says why; no column of the tax Vinted collected is counted as money; cancelled orders are skipped. The choice is saved for the next file, and a re-imported file adds nothing twice. ${esc(SITE_NAME)} books every row you import and cannot tell your own clothes from stock, so leave personal sales out of the sheet. Record what each item cost, link it to its sale, and cost of goods follows. Sell on Poshmark, Depop or Mercari too? They go in the same books (see the <a href="${href("/platforms/vinted")}">Vinted page</a>, <a href="${href("/poshmark-taxes")}">Poshmark taxes</a> and <a href="${href("/depop-taxes")}">Depop taxes</a>).</p>
+  <p class="muted">Vinted's help articles on its fee and on sales tax were read through search-engine excerpts on ${esc(VINTED_CHECKED_ON)}, so nothing here is quoted from Vinted. Fees, thresholds and the states Vinted collects in change, so check Vinted's help centre and the IRS before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "vt" })}</div>`;
+  const text = `# ${title}
+
+Vinted says sellers pay no selling fee; the Vinted fee is the buyer's, so it is not a deduction.
+
+## Your own wardrobe or clothes you flip
+
+Personal items sold for less than you paid: not income, loss not deductible. Sold for more: a capital gain. Clothes bought to resell: Schedule C, less cost of goods, supplies, paid promotion and mileage.
+
+## The Vinted fee is the buyer's
+
+Vinted says there are no selling fees and the Vinted fee (formerly Buyer Protection) is added to the buyer's total (${VINTED_FEE_URL}, ${VINTED_BUYER_FEE_URL}). Not on Schedule C line 10. Bumps (advertising) and supplies you paid for are deductible.
+
+## The 1099-K
+
+No Vinted help article on the 1099-K was found. "${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower.
+
+## One month worked through
+
+Invented sales: ${VINTED_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): price ${cents(r.itemCents)}, buyer's Vinted fee ${cents(r.buyerFeeCents)}, Vinted-collected tax ${cents(r.mfTaxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, cost of goods ${cents(L.cogs)}; flips' payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Deducting the buyers' fees on the flips would have wrongly taken ${cents(L.buyerFeesOnFlips)} off.
+
+## Sales tax
+
+Vinted says it collects and remits sales tax as the marketplace facilitator (${VINTED_TAX_URL}); that tax is kept out of income.
+
+## Keeping the books
+
+No Vinted sales export we could find: a sheet of sold items, imported as CSV as Vinted; a Vinted fee or buyer fee column is not suggested as a fee; personal sales left out. Read ${VINTED_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Vinted taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -7846,6 +8060,7 @@ export function allPages() {
     discogsTaxes(),
     grailedTaxes(),
     offerupTaxes(),
+    vintedTaxes(),
     amazonTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),

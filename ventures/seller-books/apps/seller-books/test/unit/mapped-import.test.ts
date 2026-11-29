@@ -484,3 +484,70 @@ describe("the /offerup-taxes worked month", () => {
     expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
   });
 });
+
+// The worked month on the site's /vinted-taxes page (seller-books-site/src/pages.mjs, VINTED_EXAMPLE) is this
+// invented sheet of sold listings: Vinted documents no sales export (docs/IMPORTERS.md). Vinted says sellers pay
+// no selling fee and the buyer pays "the Vinted fee" at checkout (vinted.com/help/1653), so the sheet's
+// "Vinted Fee" column is the buyer's: imported as Vinted it is not suggested as a fee, the payout is the price,
+// and Schedule C line 10 stays empty. seller-books-site/test/vinted-taxes.test.mjs re-reads the file.
+describe("the /vinted-taxes worked month", () => {
+  const text = readFileSync(new URL("../fixtures/vinted-sales-sheet.csv", import.meta.url), "utf8");
+  const s = suggestMapping(headerRow(text), "vinted");
+  const r = parseMappedCsv(text, "vinted", {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  });
+
+  it("suggests no fee: the Vinted fee is the buyer's, and the tax Vinted collected stays out", () => {
+    expect(s.fields).toEqual({
+      orderId: "Order ID",
+      date: "Sold Date",
+      title: "Item",
+      status: "Status",
+      itemPrice: "Item Price",
+      net: "Payout",
+    });
+    expect(s.fees).toEqual([]);
+    expect(s.buyerFees).toEqual(["Vinted Fee"]);
+  });
+
+  it("books three sales at their price, nothing taken off, and skips the cancelled order", () => {
+    expect(
+      r.sales.map((x) => [x.externalId, x.itemCents, x.salesTaxCents, x.fees.length, x.netCents]),
+    ).toEqual([
+      ["V-701", 3800, 0, 0, 3800],
+      ["V-702", 4500, 0, 0, 4500],
+      ["V-704", 6000, 0, 0, 6000],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
+  });
+});
+
+describe("a fee the buyer paid is not suggested as the seller's", () => {
+  it("leaves out buyer-protection and buyer fees on any platform, and keeps the seller's own", () => {
+    const s = suggestMapping([
+      "Date",
+      "Price",
+      "Buyer Protection Fee",
+      "Buyer Fee",
+      "Selling Fee",
+      "Payout",
+    ]);
+    expect(s.fees).toEqual([{ column: "Selling Fee", kind: "commission" }]);
+    expect(s.buyerFees).toEqual(["Buyer Protection Fee", "Buyer Fee"]);
+  });
+
+  it('reads "Vinted Fee" as the buyer\'s only when the file is imported as Vinted', () => {
+    expect(suggestMapping(["Date", "Price", "Vinted Fee"], "vinted").fees).toEqual([]);
+    expect(suggestMapping(["Date", "Price", "Vinted Fee"], "other").fees).toEqual([
+      { column: "Vinted Fee", kind: "marketplace_fee" },
+    ]);
+    // A Vinted seller's own paid extras are still the seller's cost.
+    expect(suggestMapping(["Date", "Price", "Bump Fee"], "vinted").fees).toEqual([
+      { column: "Bump Fee", kind: "advertising" },
+    ]);
+  });
+});

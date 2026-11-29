@@ -177,7 +177,9 @@ longer served, so there is no need to run `publish-branch.sh` by hand.
   save the MCP `actions_list`/`actions_get` jobs JSON for `--from-json`
   when the session cannot read it through `gh`). It
   votes only on `runner_id`, because a starved job has `runner_id: 0` and
-  no steps. Exit 0: every job got a runner, so a failure is real and yours.
+  no steps. A run with no jobs at all (the 2026-11-29 outages) is judged
+  from the run object, which `--run` reads itself and `--run-json <file>`
+  supplies beside `--from-json`. Exit 0: every job got a runner, so a failure is real and yours.
   Exit 1: starved, so verify locally and say what you ran. Exit 2: the run
   cannot answer. GitHub's managed `pages build and deployment` runs through
   starvation and says nothing about Actions, so classify a `.github/`

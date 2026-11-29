@@ -28,6 +28,7 @@
 import {
   TX_NOTICE_RECIPIENTS,
   type TxDeadline,
+  type TxDeliveryMethod,
   type TxNoticeKind,
   type TxNoticeRecipient,
   txAffidavitCopyDue,
@@ -436,4 +437,51 @@ export function txWorkAffidavitTexts(
     }
   }
   return out;
+}
+
+// Part 7 (2026-11-29): the lien affidavit itself (§ 53.054), drafted from the job. Two of its items
+// come from this module: the months of unpaid work (§ 53.054(a)(3)) and each notice of claim sent to
+// the owner with its date and method (§ 53.054(a)(8)), both asked of a claimant other than an
+// original contractor. The form is packages/lien-waivers/src/tx-affidavit.ts.
+
+/** The facts of a recorded notice the affidavit's item 8 lists. */
+export interface TxAffidavitSend extends TxSendFacts {
+  sentOn: string;
+  method: TxDeliveryMethod;
+  tracking: string | null;
+}
+
+/** How each § 53.003(b) method reads in the affidavit's sentence ("sent ..."). */
+const SENT_HOW: Record<TxDeliveryMethod, string> = {
+  "certified-mail": "by certified mail",
+  "in-person": "in person",
+  "traceable-private": "by traceable private delivery with proof of receipt",
+};
+
+/** § 53.054(a)(3): the unpaid months, oldest first, as "March 2026, April 2026"; "" when none. */
+export function txAffidavitMonths(months: readonly Pick<TxUnpaidMonth, "workMonth">[]): string {
+  return months.map((m) => txMonthName(m.workMonth)).join(", ");
+}
+
+/**
+ * § 53.054(a)(8): one line per notice of claim recorded as sent to the owner (the § 53.056 monthly
+ * notices and the § 53.057 retainage notice; copies of a filed affidavit are not notices of claim),
+ * oldest first, with its date, what it claimed, the method and the tracking number; "" when none.
+ */
+export function txAffidavitNoticeLines(sends: readonly TxAffidavitSend[]): string {
+  return sends
+    .filter(
+      (s) => s.recipient === "owner" && (s.kind === "labor-materials" || s.kind === "retainage"),
+    )
+    .slice()
+    .sort((a, b) => (a.sentOn < b.sentOn ? -1 : a.sentOn > b.sentOn ? 1 : 0))
+    .map((s) => {
+      const what =
+        s.kind === "retainage"
+          ? "notice of claim for unpaid retainage"
+          : `notice of claim for unpaid labor or materials${s.workMonth ? `, ${txMonthName(s.workMonth)} work` : ""}`;
+      const how = SENT_HOW[s.method] ?? s.method;
+      return `${s.sentOn}: ${what}, sent ${how}${s.tracking ? ` (${s.tracking})` : ""}`;
+    })
+    .join("\n");
 }

@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { build, fileFor } from "../build.mjs";
 import { BASE_PATH, NOT_TAX_ADVICE } from "../src/content.mjs";
+import { esc } from "../src/html.mjs";
 import {
   IRS_PERSONAL_PAYMENTS_QUOTE,
   ZELLE_EXAMPLE,
@@ -23,7 +24,6 @@ const base = () => join(out, BASE_PATH.slice(1));
 const read = (rel) => readFileSync(join(base(), rel), "utf8");
 const page = () => pages.find((p) => p.path === "/zelle-taxes");
 const html = () => read(fileFor("/zelle-taxes"));
-const quoted = (q) => q.replaceAll("'", "&#39;").replaceAll('"', "&quot;");
 
 before(() => {
   out = mkdtempSync(join(tmpdir(), "seller-books-site-zelle-"));
@@ -95,11 +95,11 @@ describe("the Zelle taxes page", () => {
       ZELLE_YOUR_JOB_QUOTE,
       IRS_PERSONAL_PAYMENTS_QUOTE,
     ])
-      assert.ok(h.includes(quoted(q).replaceAll("®", "®")) || h.includes(q), q);
+      assert.ok(h.includes(esc(q)) || h.includes(q), q);
     assert.ok(h.includes(`href="${ZELLE_FAQ_URL}"`));
     assert.ok(h.includes("$85.00") && h.includes("$25.00") && h.includes("$0.00"));
     assert.ok(h.includes("invented"));
-    assert.ok(h.includes(quoted(NOT_TAX_ADVICE)) || h.includes(NOT_TAX_ADVICE));
+    assert.ok(h.includes(esc(NOT_TAX_ADVICE)) || h.includes(NOT_TAX_ADVICE));
   });
 
   test("does not market on fear and claims no form for Zelle", () => {

@@ -82,6 +82,10 @@ describe("Form 2210, the IRS examples", () => {
       0, 0, 50, 50,
     ]);
     expect(sectionA([100, 100, 100, 100], [0, 30, 0, 0])[1]?.l16).toBe(70);
+    // A short credits list means nothing paid in the missing columns.
+    expect(sectionA([100, 100, 100, 100], [100]).map((c) => c.l11)).toEqual([100, 0, 0, 0]);
+    // No withholding argument means none, not a cent spread over the dates.
+    expect(creditsByColumn(2026, [])).toEqual([0, 0, 0, 0]);
   });
 
   it("a payment on the Monday after a Sunday due date is on time", () => {

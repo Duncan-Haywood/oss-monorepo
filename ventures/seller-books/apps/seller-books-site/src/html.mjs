@@ -161,6 +161,7 @@ ${stackTables(page.body)}
       <a href="${href("/discogs-taxes")}">Discogs taxes</a>
       <a href="${href("/grailed-taxes")}">Grailed taxes</a>
       <a href="${href("/offerup-taxes")}">OfferUp taxes</a>
+      <a href="${href("/vinted-taxes")}">Vinted taxes</a>
       <a href="${href("/amazon-taxes")}">Amazon taxes</a>
       <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>
       <a href="${href("/paypal-taxes")}">PayPal taxes</a>

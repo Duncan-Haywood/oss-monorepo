@@ -12,7 +12,8 @@
 // the return receipt or tracking record, the file-stamped affidavit), and each file lands in the job
 // history. Part 6: the lien affidavit for unpaid work (§ 53.052(b)-(c)), dated from the job's last day
 // of work, and its filing, which ends the job's Texas lien deadline line and gives its own § 53.055
-// copies (recorded as "lien-affidavit-copy") and § 53.158(a) suit date.
+// copies (recorded as "lien-affidavit-copy") and § 53.158(a) suit date. Part 7: the affidavit itself,
+// drafted from the job and the notices recorded here (./tx-lien-affidavit.tsx).
 import type { TxNoticeLogDto } from "@shared/api/types";
 import { formatCents, parseDollarsToCents } from "@shared/money";
 import { txMonthName } from "@shared/tx-notices";
@@ -21,6 +22,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
+import { TxLienAffidavitDraft } from "./tx-lien-affidavit";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -219,6 +221,7 @@ export function TxNoticeLog(props: { base: string; log: TxNoticeLogDto }) {
             53.052(b)(2)); if that is later, count from it.
           </p>
         )}
+        <TxLienAffidavitDraft base={base} savedKey={String(log.sends.length)} />
         <div className="grid gap-2 sm:grid-cols-3">
           <label>
             <span className="block text-slate-600">Day filed with the county clerk</span>
