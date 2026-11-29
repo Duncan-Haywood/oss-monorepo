@@ -253,6 +253,7 @@ export const PROBLEMS = [
       ['pay-app-guides/coconstruct-alternatives.html', 'CoConstruct closing: your options', 'No new CoConstruct projects after 31 March 2027: where each kind of builder or sub can go, and how to move a half-billed job.'],
       ['pay-app-guides/knowify-alternatives.html', 'Knowify alternative for subs', 'Knowify\'s plans and per-user prices as published, a seat cost calculator, and when a billing-only pay app tool fits a trade sub better.'],
       ['pay-app-guides/levelset-alternatives.html', 'Levelset alternative: service or software', 'A lien service mails and files for you; billing software tracks the dates, notices and waivers. Which one a sub needs, and what to keep when switching.'],
+      ['pay-app-guides/procore-alternatives.html', 'Procore alternative for subcontractors', 'Subs bill a GC\'s Procore project without a licence, but Procore Pay can pass them a fee on every payout: a fee estimator per subcontract, and where a sub\'s own billing tool fits.'],
       ['pay-app-guides/siteline-alternatives.html', 'Siteline alternative for small subs', 'Siteline prices by monthly pay app volume after a demo: what it says it includes, a pay app volume counter, and when a self-serve billing tool fits a smaller sub.'],
     ],
   },

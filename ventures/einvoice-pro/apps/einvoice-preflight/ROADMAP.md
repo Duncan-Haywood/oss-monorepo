@@ -345,6 +345,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   page `e-rechnung-pflicht-2027.html` evaluates it in the browser and prints its decision table, bound by
   `e-rechnung-pflicht-2027.test.mjs`. The answer engine is free; the paid workspace is the step after "yes".
 
+- German "XRechnung-Fehler" front door (2026-11-29, xrechnung-fehler): `xrechnung-fehler-bench.mjs` puts
+  19 common mistakes one at a time into the creator's XRechnung 3.0 UBL and checks each with the official
+  EN 16931 + KoSIT Schematron: 11 rejected, 7 only warned (invalid IBAN, phone "k. A.", email without @,
+  the 2.3 identifier, 383, 384 without BT-25, a German date), 1 information (no delivery date); 5 are seen
+  only by the official rules. `build-xrechnung-fehler-page.mjs` writes `xrechnung-fehler.html` from it and
+  from the compiled KoSIT rules (all 61 codes with a plain-German line, each BR-DE code linked to its
+  `rules/de/` page); `xrechnung-fehler-page.test.mjs` fails on a moved result or an unexplained new code.
+  Open: BR-DEX and BR-TMP codes have no `rules/de/` page yet; the measured "only warned" cases are a
+  candidate paid-tier warning ("passes KoSIT, a recipient may still reject").
+
 - Free-edition checker fixes ported (2026-11-28, einvoice-pro-free-fixes): strict ISO dates in one
   `parseIsoDate`, one cent-rounding helper with the 10^13-unit fix, credit-note gross read as the CLI
   reads it, a negative invoice's sign on the header base, Verifactu chain findings matched by the whole

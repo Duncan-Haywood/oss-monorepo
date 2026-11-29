@@ -14,6 +14,12 @@
 import { LEVEL1_PATH, level1Requirements } from "./level1-requirements.mjs";
 import { requirementEntries } from "./requirement-pages.mjs";
 import { SHORT_NAME } from "./site.mjs";
+import { VISITOR_LOG_PATH, REQUIREMENT as VISITOR_REQ } from "./visitor-log.mjs";
+
+/** Free templates that hold a requirement's evidence, by Level 1 id. */
+const TEMPLATES = {
+  [VISITOR_REQ]: `Start from the free <a href="${VISITOR_LOG_PATH}">visitor log and access device register</a> (.xlsx): escorts, sign-out and every key, badge and code, with a check on each row.`,
+};
 
 /** "AC.L1-b.1.i" -> "/ac-l1-b-1-i" (the same slug as the Level 1 page's anchor). */
 export const level1Path = (id) => `/${id.toLowerCase().replaceAll(".", "-")}`;
@@ -100,6 +106,7 @@ objective below is met.</p>
 <ul>${r.objectives.map((o) => `<li><span class="muted">${o.id}</span> Determine if ${esc(o.text)}</li>`).join("")}</ul>
 <h2>What a small shop usually shows</h2>
 <p>${esc(r.shows)}</p>
+${Object.hasOwn(TEMPLATES, r.id) ? `<p>${TEMPLATES[r.id]}</p>` : ""}
 <p class="muted">Our own example, not part of the rule: the objectives above are what an assessment checks, and your senior official decides what is met.</p>
 <h2>The same work at Level 2</h2>
 <p>${many ? `${r.id} carries the objectives of ${r.level2.length} NIST SP 800-171 requirements` : `${r.id} is NIST SP 800-171 requirement ${r.nistIds[0]}`}, so a shop that later

@@ -52,6 +52,32 @@ class PolishNextTest(unittest.TestCase):
         marks = pn.taken([p])
         self.assertEqual(sorted(marks["polish-2026-11-26-alpha.md"]), [1, 3])
 
+    def test_carried_twin_shares_a_mark(self):
+        # 2026-11-29: item 2 of the older note was carried as item 1 of the newer one; one run
+        # took each number and both built the same still (PRs #20422, #20429).
+        lathe = ("Shop load in the stills has one busy machine and an idle lathe. A turned part on\n"
+                 "   the lathe (a 303 stainless bar job) would show two machines loaded")
+        old = self.dir / "polish-2026-11-29-old.md"
+        old.write_text(f"# O\n\n## Still weakest, next\n\n1. markup item that is long enough to key on\n2. {lathe}.\n")
+        new = self.dir / "polish-2026-11-29-new.md"
+        new.write_text(f"# N\n\n## Still weakest, next\n\n1. {lathe} (carried, item 2 of the last note).\n"
+                       "2. Carried: a colleague replying still opens a new RFQ, and so on and on.\n")
+        notes = [new, old]
+        marks = pn.twin_marks(notes, {old.name: {2: "open PR #1"}})
+        self.assertIn("same item as 2 of polish-2026-11-29-old.md", marks[new.name][1])
+        self.assertEqual([(n, i) for n, i, _ in pn.open_items(notes, marks)],
+                         [(new.name, 2), (old.name, 1)])
+        # and the other way: a claim on the newer note's number covers the older one's
+        marks = pn.twin_marks(notes, {new.name: {1: "claim branch, 3 min old"}})
+        self.assertIn(2, marks[old.name])
+
+    def test_short_items_do_not_twin(self):
+        a = self.dir / "polish-2026-11-29-a.md"
+        a.write_text("## Still weakest, next\n\n1. fix it\n")
+        b = self.dir / "polish-2026-11-29-b.md"
+        b.write_text("## Still weakest, next\n\n1. fix it\n")
+        self.assertEqual(pn.twin_marks([a, b], {a.name: {1: "x"}}), {a.name: {1: "x"}})
+
     def test_short_form_and_lower_case_citations_mark_items(self):
         # ~40 of 120 citing sentences in the notes use one of these forms (2026-11-28)
         p = self.dir / "polish-2026-11-27-b.md"

@@ -2,6 +2,12 @@
 // estimator-editable parts. Every query is scoped by orgId; R2 keys start with orgs/{orgId}/.
 import type { RfqDetailDto } from "@shared/api";
 import {
+  CONTROLLED_RULES_NOTE,
+  type ControlledSource,
+  hasStopMark,
+  scanControlledData,
+} from "@shared/controlled-data";
+import {
   llmExtractionSchema,
   matchFinishingOps,
   matchMaterial,
@@ -430,9 +436,27 @@ export async function getRfq(ctx: AppContext, orgId: string, rfqId: string): Pro
     })),
     allowance: { pages, units: rfqUnitsForPages(pages), counted: Number(counted?.n ?? 0) },
     reader: ctx.rfqReader,
+    controlled: scanControlledData(controlledSources(row, files)),
     parts: parts.map(partDto),
     quoteIds: qs.map((q) => q.id),
   };
+}
+
+/** The subject, email text and each file's text, as the controlled-data scan reads them. */
+export function controlledSources(
+  rfq: { subject: string | null; bodyText: string },
+  files: { id: string; fileName: string; extractedText: string | null }[],
+): ControlledSource[] {
+  return [
+    { kind: "subject", name: "Subject", text: rfq.subject },
+    { kind: "body", name: "Email text", text: rfq.bodyText },
+    ...files.map((f) => ({
+      kind: "file" as const,
+      fileId: f.id,
+      name: f.fileName,
+      text: f.extractedText,
+    })),
+  ];
 }
 
 /** The text the model reads and the verifier checks quotes against. */
@@ -469,7 +493,12 @@ export async function extractRfq(ctx: AppContext, orgId: string, rfqId: string) 
   // Without an AI key the rule reader reads the RFQ (src/shared/rule-reader.ts): no model, no cost,
   // so it uses none of the plan's allowance. The first AI read counts against the plan's monthly RFQ
   // allowance; a failed read gives it back.
-  const byRules = ctx.rfqReader === "rules";
+  // A CUI or export-control marking keeps the RFQ away from the model: the rule reader reads it
+  // here, with no third party, and the page asks the shop to remove the marked text
+  // (src/shared/controlled-data.ts; Terms, "Controlled data").
+  const controlled =
+    ctx.rfqReader !== "rules" && hasStopMark(scanControlledData(controlledSources(rfq, files)));
+  const byRules = ctx.rfqReader === "rules" || controlled;
   const count = byRules
     ? { release: async () => {}, units: 0, pages: 0 }
     : await claimRfqRead(ctx, orgId, rfqId);
@@ -491,7 +520,7 @@ export async function extractRfq(ctx: AppContext, orgId: string, rfqId: string) 
           throw e;
         });
   const verified = verifyExtraction(data, source);
-  if (byRules) verified.warnings.unshift(RULES_NOTE);
+  if (byRules) verified.warnings.unshift(controlled ? CONTROLLED_RULES_NOTE : RULES_NOTE);
   // Suggestions only from active rate-card rows; the estimator confirms each choice.
   const card = await getRateCardDto(ctx, orgId);
   const activeMaterials = card.materials.filter((m) => m.active);
@@ -702,6 +731,50 @@ export async function deletePart(ctx: AppContext, orgId: string, rfqId: string, 
     .where(and(eq(rfqParts.id, partId), eq(rfqParts.rfqId, rfqId), eq(rfqParts.orgId, orgId)))
     .returning({ id: rfqParts.id });
   if (res.length === 0) throw notFound("Part");
+  return getRfq(ctx, orgId, rfqId);
+}
+
+/**
+ * Remove one file from an RFQ: its stored bytes, its row (first-article sheets made from it go with
+ * it) and any part's link to it as the geometry source. For a file the shop should not have
+ * uploaded (a CUI or export-control marking, src/shared/controlled-data.ts) or simply the wrong
+ * one. Quotes already made keep their own figures.
+ */
+export async function deleteRfqFile(ctx: AppContext, orgId: string, rfqId: string, fileId: string) {
+  await getRfqRow(ctx, orgId, rfqId);
+  const f = await ctx.db
+    .select({ id: rfqFiles.id, r2Key: rfqFiles.r2Key })
+    .from(rfqFiles)
+    .where(and(eq(rfqFiles.id, fileId), eq(rfqFiles.rfqId, rfqId), eq(rfqFiles.orgId, orgId)))
+    .get();
+  if (!f) throw notFound("File");
+  if (!f.r2Key.startsWith(`orgs/${orgId}/`)) throw conflict("File key outside the tenant prefix");
+  await ctx.env.FILES.delete(f.r2Key);
+  await ctx.db.batch([
+    ctx.db
+      .update(rfqParts)
+      .set({ geometryFileId: null })
+      .where(
+        and(
+          eq(rfqParts.orgId, orgId),
+          eq(rfqParts.rfqId, rfqId),
+          eq(rfqParts.geometryFileId, fileId),
+        ),
+      ),
+    ctx.db.delete(rfqFiles).where(and(eq(rfqFiles.id, fileId), eq(rfqFiles.orgId, orgId))),
+  ]);
+  ctx.logger.info("rfq.file_deleted", { orgId, rfqId, fileId });
+  return getRfq(ctx, orgId, rfqId);
+}
+
+/** Clear an RFQ's email text (the subject and parts stay), for text that should not be here. */
+export async function clearRfqBodyText(ctx: AppContext, orgId: string, rfqId: string) {
+  await getRfqRow(ctx, orgId, rfqId);
+  await ctx.db
+    .update(rfqs)
+    .set({ bodyText: "" })
+    .where(and(eq(rfqs.id, rfqId), eq(rfqs.orgId, orgId)));
+  ctx.logger.info("rfq.body_cleared", { orgId, rfqId });
   return getRfq(ctx, orgId, rfqId);
 }
 

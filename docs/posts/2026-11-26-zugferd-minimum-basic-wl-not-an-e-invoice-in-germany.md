@@ -257,5 +257,32 @@ Its test pins each row to the engine and the boundary to the euro (800,000
 inside, 800,000.01 not). It does not know about down payments, tax-exempt
 supplies or a VAT group; those go to your adviser.
 
+**Update, 2026-11-29: which mistake gives which BR-DE code, and which only
+warn.** A rejected XRechnung comes back with a code such as BR-DE-15 and one
+terse German sentence from KoSIT. We took the creator's example XRechnung 3.0
+(UBL), which passes every rule, and put in 19 common mistakes one at a time,
+each checked with the official EN 16931 and KoSIT Schematron. Eleven were
+rejected: a missing buyer reference (BR-DE-15), seller contact, phone, email,
+either post code, payment means (BR-DE-1), a SEPA transfer with no account
+(BR-DE-23-a), no VAT ID or tax number (BR-DE-16), a Skonto line written
+`PROZENT=2` instead of `2.00` (BR-DE-18) and two attachments with one file
+name (BR-DE-22). Seven only warned, so the file passes the validator: an IBAN
+with a wrong check digit (BR-DE-19), a phone number "k. A." (BR-DE-27), an
+email written `billing(at)…` (BR-DE-28), the outdated XRechnung 2.3
+identifier (BR-DE-21), type code 383 (BR-DE-17), a corrected invoice (384)
+that names no earlier invoice (BR-DE-26) and a German date 15.10.2026 in UBL
+(BR-TMP-6, which a schema check rejects as well). A missing delivery date
+gave only an information note (BR-DE-TMP-32), though § 14 UStG asks for it.
+Five of the 19 (the Skonto format, duplicate attachment names, "k. A.", the
+384 without a reference and the missing delivery date) are caught only by the
+official rules, not by our own extra checks, which is why the checker runs
+both.
+
+The table, and every one of the 61 KoSIT codes with a line on what to do, is
+on the German page
+[XRechnung-Fehler](https://marisstella.app/einvoice-preflight/xrechnung-fehler.html);
+`xrechnung-fehler-bench.mjs` reproduces it, and the page's test fails if a
+result or a KoSIT code changes.
+
 This is not tax advice. Whether a particular invoice must be an e-invoice
 depends on the transaction and the dates above; your tax adviser decides.

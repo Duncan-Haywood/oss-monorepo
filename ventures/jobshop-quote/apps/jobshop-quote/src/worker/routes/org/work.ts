@@ -73,8 +73,10 @@ import {
   addFiles,
   addPart,
   characteristicsCsv,
+  clearRfqBodyText,
   createRfq,
   deletePart,
+  deleteRfqFile,
   extractRfq,
   getFaiSheet,
   getFile,
@@ -316,6 +318,20 @@ export const rfqRoutes = new Hono<AppEnv>()
         c.req.valid("json"),
       ),
     ),
+  )
+  // Controlled data (src/shared/controlled-data.ts): remove a file or the email text from an RFQ.
+  .delete("/:rfqId/files/:fileId", est, async (c) =>
+    c.json(
+      await deleteRfqFile(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.req.param("rfqId"),
+        c.req.param("fileId"),
+      ),
+    ),
+  )
+  .delete("/:rfqId/body-text", est, async (c) =>
+    c.json(await clearRfqBodyText(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"))),
   )
   .delete("/:rfqId/parts/:partId", est, async (c) =>
     c.json(

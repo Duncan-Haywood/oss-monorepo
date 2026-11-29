@@ -35,6 +35,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "The campaign's mutated-line numbers shift once a fix adds lines above them; rerun follows them by text, which worked, but the record keeps the pre-fix line numbers, so a reader matching the record to the file sees offsets."
+    },
+    {
+      "file": ".github/prompts/duplicate-work.md",
+      "issue": "Another red-team run drew the same target (ncr-import.ts) in the same hour and merged as PR #20432, titled 'cmmc NCR log import'. slug_dupe.py ncr-import found nothing because titles say 'NCR log', not the file stem. Both runs fixed the same double-clipped customer approval, and the merge conflicted. Red-team runs could claim their target file the way security_next.py claims an alert."
     }
   ],
   "deviations": [
@@ -47,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Target ncr-import.ts (cmmc, bet #4, landed today). Catch rate 5/11 -> 11/11 after the guards. The guard added was platform/ci/check_import_dedupe_claim.py: on first run it flagged all three pre-fix cmmc importers. Its first draft also flagged jobshop-quote's all-or-nothing importers and a shift-roster API dedupe, both correct by design, so it was narrowed to first-wins importers. Verification: cmmc pnpm test (772 unit + 230 worker) passes, tsc is clean, the lint's tests pass.",
+  "notes": "Target ncr-import.ts (cmmc, bet #4, landed today). Catch rate 5/11 -> 11/11 after the guards. The guard added was platform/ci/check_import_dedupe_claim.py: on first run it flagged all three pre-fix cmmc importers. Its first draft also flagged jobshop-quote's all-or-nothing importers and a shift-roster API dedupe, both correct by design, so it was narrowed to first-wins importers. Verification: cmmc pnpm test (772 unit + 230 worker) passes, tsc is clean, the lint's tests pass. A parallel red-team run (PR #20432) took the same target and merged first. Its tests and fixes were kept in the merge, and this run's escaped mutants were re-run against the merged file: all still caught.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -260,7 +264,7 @@
         "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
         "issue": "An over-long customer approval was clipped twice, so the preview listed the 'over 200 characters' note twice.",
         "patched": true,
-        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20439"
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20432 (found by both runs; #20432 merged first, and this PR keeps its clip cache)"
       },
       {
         "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",

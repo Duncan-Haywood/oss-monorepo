@@ -225,6 +225,63 @@ describe("planNcrImport edges (red team 2026-11-29)", () => {
 
   it("looks for the header in the top 20 rows only", () => {
     const junk = Array.from({ length: 20 }, (_, i) => `note ${i}`);
+    const at20 = planNcrImport(
+      [...junk.slice(1), HEAD, "A1,2026-05-01,P1,1,Bad"].join("\n"),
+      TODAY,
+    );
+    expect(at20.rows.map((r) => r.ref)).toEqual(["A1"]);
+    const at21 = planNcrImport([...junk, HEAD, "A1,2026-05-01,P1,1,Bad"].join("\n"), TODAY);
+    expect(at21.rows).toHaveLength(0);
+    expect(at21.issues[0]?.message).toMatch(/No header row/);
+  });
+
+  it("reads where-found from the first column without warning it is missing", () => {
+    const plan = planNcrImport(
+      [
+        "Where found,NCR,Found on,Part number,Quantity,Description",
+        "Final,A1,2026-05-01,P1,1,Bad",
+      ].join("\n"),
+      TODAY,
+    );
+    expect(plan.columns.source).toBe("Where found");
+    expect(plan.rows[0]?.fields.source).toBe("final_inspection");
+    expect(plan.issues.some((i) => /No column says where/.test(i.message))).toBe(false);
+  });
+
+  it("takes a cell of exactly the limit without a note, and clips one over it once", () => {
+    const exact = "x".repeat(200);
+    const over = "y".repeat(201);
+    const csv = [
+      `${HEAD},Customer,Disposition,Disposition by,Disposition on,Customer approval`,
+      `A1,2026-05-01,P1,1,Bad,${exact},Scrap,Pat,2026-05-02,${over}`,
+    ].join("\n");
+    const plan = planNcrImport(csv, TODAY);
+    expect(plan.rows[0]?.fields.customer).toBe(exact);
+    expect(plan.rows[0]?.fields.customerApproval).toBe("y".repeat(200));
+    const lineIssues = plan.issues.filter((i) => i.line === 2).map((i) => i.message);
+    expect(lineIssues).toEqual([
+      "A1: the customer approval is over 200 characters; the first 200 are imported.",
+    ]);
+  });
+
+  it("keeps who decided an unreadable disposition, and when, in the notes", () => {
+    const csv = [
+      `${HEAD},Disposition,Disposition by,Disposition on`,
+      "A1,2026-05-01,P1,1,Bad,MRB hold,Pat,2026-05-02",
+    ].join("\n");
+    const plan = planNcrImport(csv, TODAY);
+    expect(plan.rows[0]?.fields.disposition).toBeNull();
+    expect(plan.rows[0]?.fields.dispositionNotes).toBe(
+      "Disposition in the imported log: MRB hold, by Pat, on 2026-05-02.",
+    );
+  });
+});
+
+describe("planNcrImport edges (second red team run, 2026-11-29)", () => {
+  const HEAD = "NCR,Found on,Part number,Quantity,Description";
+
+  it("looks for the header in the top 20 rows only", () => {
+    const junk = Array.from({ length: 20 }, (_, i) => `note ${i}`);
     const plan = planNcrImport([...junk, HEAD, "A1,2026-05-02,P1,1,Bad"].join("\n"), TODAY);
     expect(plan.rows).toHaveLength(0);
     expect(plan.issues[0]?.message).toMatch(/No header row/);

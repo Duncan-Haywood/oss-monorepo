@@ -17,6 +17,7 @@ import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
+import { VISITOR_LOG_FILE } from "../src/visitor-log.mjs";
 
 const SITE = "https://marisstella.app/cmmc";
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -149,6 +150,7 @@ for (const [mode, launch] of MODES) {
       `/${GAUGE_LOG_FILE}`,
       `/${NCR_LOG_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
+      `/${VISITOR_LOG_FILE}`,
       `/${CROSSWALK_FILE}`,
     ]);
     if (launch.open)
@@ -215,7 +217,8 @@ for (const [mode, launch] of MODES) {
     /\b(?:we|it) guarantees?\b/i,
     /\bendorsed by\b(?! the DoD or the Cyber AB)/i,
     // NIST SP 800-171A 3.12.4[c], quoted word for word on the Level 2 requirements page.
-    /\b(?:approved|authorized|accredited) (?:by|C3PAO)\b(?! the designated authority as non-applicable)/i,
+    // 32 CFR 170.17 and 170.21's "an authorized or accredited C3PAO", quoted on the self vs C3PAO page.
+    /\b(?<!\bauthorized or )(?:approved|authorized|accredited) (?:by|C3PAO)\b(?! the designated authority as non-applicable)/i,
     /\bC3PAO (?:partner|approved)\b/i,
     /\bofficial (?:CMMC|DoD) (?:tool|partner|software)\b/i,
     /\btestimonial(?!s,)\b/i,
