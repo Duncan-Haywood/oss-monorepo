@@ -1623,3 +1623,21 @@ ground and cold-drawn bar up as two materials with their own remnants, copy
 the quote line, and it prices both. The figures are invented and labelled that
 way, and a test in the app's code checks both routings and the crossover
 against its costing engine to the cent.
+
+## Update, 29 November 2026: what the buyer changed after you read the RFQ
+
+A buyer's first email is rarely the last. "Make that 200 pcs" or "rev C is
+the one" comes in as a reply after the estimator has already read the RFQ
+and confirmed the parts. Job Shop Quote adds that reply to the RFQ it
+answers, but pressing "Re-extract" only redoes the parts the AI read and
+nobody has checked yet. A part the estimator confirmed, or typed in by hand,
+stays exactly as they left it, so the quote could go out at the old quantity.
+
+The RFQ page now opens with a card, "New since the last AI read". It shows
+the text the later replies added and any files they brought, and it names
+the confirmed and hand-entered parts that Re-extract will not change, so the
+estimator checks those parts against the reply. The card goes away after the
+next read. It also works for shops without AI reading turned on, where the
+rule reader does the reading. A test in the app's code sends the RFQ, reads
+it, confirms a part, sends a reply, and checks that the card names the reply's
+text, its new file and the confirmed part, and that a second read clears it.

@@ -1,4 +1,5 @@
 // Request schemas (validated by the Worker, used as types by the SPA) and response DTO types.
+
 import { z } from "zod";
 import type { ControlledMark } from "./controlled-data";
 import {
@@ -25,6 +26,7 @@ import type { MaterialImpact } from "./material-price-impact";
 import type { QuoteChanges } from "./quote-diff";
 import type { PrefillSource } from "./repeat-parts";
 import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
+import type { SinceRead } from "./since-read";
 import { canonicalTimeZone } from "./time-zone";
 import type { WinLossReport } from "./win-loss";
 
@@ -803,6 +805,11 @@ export type RfqDetailDto = RfqDto & {
   controlled: ControlledMark[];
   parts: RfqPartDto[];
   quoteIds: string[];
+  /**
+   * What a later email added after the last read (shared/since-read.ts): its text and files, and
+   * the confirmed or hand-entered parts a re-read keeps. Null when nothing new or never read.
+   */
+  sinceRead: SinceRead | null;
 };
 
 export interface QuoteLineDto {

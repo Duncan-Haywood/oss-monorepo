@@ -173,6 +173,7 @@ export function RfqDetailPage() {
       <ErrorText error={extract.error ?? createQuote.error} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-4">
+          {r.sinceRead && <SinceReadCard s={r.sinceRead} rules={r.reader === "rules"} />}
           <Customer orgId={orgId} rfq={r} editable={editable} onSaved={setData} />
           <ControlledData orgId={orgId} rfq={r} editable={editable} onSaved={setData} />
           {(r.extractionWarnings.length > 0 || r.missingInfo.length > 0) && (
@@ -852,6 +853,47 @@ function GeometrySummary({
 const UNIT_NAME: Record<CadUnit, string> = { mm: "millimetres", in: "inches" };
 
 /** How this RFQ counts against the plan: once per 10 drawing pages, at least once. */
+/**
+ * "New since the last read" (shared/since-read.ts): a later email's text and files that arrived
+ * after Extract, and the confirmed or hand-entered parts Re-extract keeps as they are, so the
+ * estimator checks those by eye instead of trusting a re-read to change them.
+ */
+function SinceReadCard({
+  s,
+  rules,
+}: {
+  s: NonNullable<RfqDetailDto["sinceRead"]>;
+  rules: boolean;
+}) {
+  const reader = rules ? "rule reader" : "AI";
+  return (
+    <Card title={`New since the last ${reader} read`} className="border-amber-300 bg-amber-50">
+      <div data-testid="since-read">
+        {s.text && (
+          <pre className="mb-2 max-h-60 overflow-auto whitespace-pre-wrap rounded bg-white p-2 text-xs text-stone-900">
+            {s.text}
+          </pre>
+        )}
+        {s.fileNames.length > 0 && (
+          <p className="mb-2 text-sm text-stone-800">
+            New file{s.fileNames.length === 1 ? "" : "s"}: {s.fileNames.join(", ")}
+          </p>
+        )}
+        <p className="text-sm text-stone-800">
+          Re-extract reads this into the unconfirmed {reader} parts.
+          {s.keptParts.length > 0 && (
+            <>
+              {" "}
+              It keeps <strong>{s.keptParts.join(", ")}</strong> as they are (confirmed or entered
+              by hand): check quantities, revision, material and finish there against this.
+            </>
+          )}
+        </p>
+      </div>
+    </Card>
+  );
+}
+
 function AllowanceNote({ a }: { a: RfqDetailDto["allowance"] }) {
   const rfqs = (n: number) => `${n} RFQ${n === 1 ? "" : "s"}`;
   const pages = `${a.pages} drawing page${a.pages === 1 ? "" : "s"}`;

@@ -1,5 +1,6 @@
 // RFQ intake: pasted email text + uploaded files -> stored RFQ; LLM extraction -> verified,
 // estimator-editable parts. Every query is scoped by orgId; R2 keys start with orgs/{orgId}/.
+
 import type { RfqDetailDto } from "@shared/api";
 import {
   CONTROLLED_RULES_NOTE,
@@ -28,6 +29,7 @@ import {
 import type { CadUnit } from "@shared/geometry";
 import { countPdfPages, filePages, rfqUnitsForPages } from "@shared/pdf-pages";
 import { readRfqByRules } from "@shared/rule-reader";
+import { sinceLastRead } from "@shared/since-read";
 import { uploadMimeType } from "@shared/upload-pages";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -439,6 +441,13 @@ export async function getRfq(ctx: AppContext, orgId: string, rfqId: string): Pro
     controlled: scanControlledData(controlledSources(row, files)),
     parts: parts.map(partDto),
     quoteIds: qs.map((q) => q.id),
+    sinceRead: sinceLastRead({
+      extractedAt: row.extractedAt,
+      readBodyChars: row.readBodyChars,
+      bodyText: row.bodyText,
+      files,
+      parts,
+    }),
   };
 }
 
@@ -593,6 +602,8 @@ export async function extractRfq(ctx: AppContext, orgId: string, rfqId: string) 
         missingInfo: verified.missingInfo,
         extractionWarnings: verified.warnings,
         extractedAt: ctx.now(),
+        // The text this read saw: a later email appended past it shows as new (shared/since-read).
+        readBodyChars: rfq.bodyText.length,
       })
       .where(and(eq(rfqs.id, rfqId), eq(rfqs.orgId, orgId))),
   );
@@ -769,10 +780,10 @@ export async function deleteRfqFile(ctx: AppContext, orgId: string, rfqId: strin
 
 /** Clear an RFQ's email text (the subject and parts stay), for text that should not be here. */
 export async function clearRfqBodyText(ctx: AppContext, orgId: string, rfqId: string) {
-  await getRfqRow(ctx, orgId, rfqId);
+  const row = await getRfqRow(ctx, orgId, rfqId);
   await ctx.db
     .update(rfqs)
-    .set({ bodyText: "" })
+    .set({ bodyText: "", ...(row.readBodyChars != null ? { readBodyChars: 0 } : {}) })
     .where(and(eq(rfqs.id, rfqId), eq(rfqs.orgId, orgId)));
   ctx.logger.info("rfq.body_cleared", { orgId, rfqId });
   return getRfq(ctx, orgId, rfqId);
