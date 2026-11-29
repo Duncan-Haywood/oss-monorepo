@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKkhCs5TdDA3qJJrRta",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T17:18:51Z",
+  "ended": "2026-11-29T17:25:02Z",
+  "wall_minutes": 7.1,
+  "tokens_in": 2758173,
+  "tokens_out": 12274,
+  "cost_usd": 1.3189,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20448",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "Recommended `unittest discover -s platform/ci -p test_x.py` for one file, but that finds 0 tests (and says OK) in the 17 pytest-style files; replaced with main_health.py TEST_FILE in this PR."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "`--slug` alone errors 'name an app, or pass --bets'; a process run has no app, and `process --slug` then fails on the missing private-monorepo clone, yet exits 0. It is unclear whether the claim was recorded."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-1.md",
+      "why": "No agent-owned backlog item was workable, so Critique mode: I fixed friction cluster 12 instead of filing a backlog row.",
+      "did": "Shipped the tool fix and recorded a friction verdict.",
+      "result": "Merged in a single PR."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Routed process/1 by draw. main_health.py on main: 357/357 before the change. Verification: main_health.py test_main_health.py 21 OK (3 new); test_friction_rank.py from /tmp: 32 passed. Backlog ids: none (friction cluster fix). No post: process tooling change, nothing new for a reader; the docstring and cloud-session.md carry it.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8f8adce7-8a2c-5888-8118-6d5b012dcf15",
+    "transcripts": 1,
+    "first": "2026-11-29T17:18:51Z",
+    "last": "2026-11-29T17:25:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 68,
+        "output": 12274,
+        "thinking": 3049,
+        "cache_read": 2691246,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66859,
+        "api_equivalent_usd": 1.3189,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 68,
+      "output": 12274,
+      "thinking": 3049,
+      "cache_read": 2691246,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66859,
+      "api_equivalent_usd": 1.3189,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 34,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.1,
+      "active_minutes": 7.1,
+      "model_minutes": 2.86,
+      "tool_minutes": 4.23,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

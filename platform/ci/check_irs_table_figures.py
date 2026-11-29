@@ -30,7 +30,22 @@ broken head-of-household one, because the two share at most three of six figures
 Figures are read as written ($201,750, 201_750, 201750) or as cents
 (20175000).
 
-This is a report: exit 0 unless --strict is passed and something is found.
+Whole tables (added 2026-11-29, red-team run on seller-books)
+--------------------------------------------------------------
+The presence test above misses a slip in a file that holds several tables:
+seller-books' estimated-tax.ts carries the 2025 single and head-of-household
+tables, both ending at $626,350, so `D(626351)` in one of them still left
+626,350 "present", and a three-figure standard-deduction table never counts as
+present at all. Mutants of both escaped the suite that day. So every literal
+ordinary-rate table (six `[bound, rate]` pairs at 10, 12, 22, 24, 32 and 35%,
+then `[Infinity, 0.37]`; bounds as written, `D(...)`, `x * 100` or cents) is
+also read as a unit, and its six bounds must equal one pinned bracket table
+exactly. A table that matches none is a finding even without --strict: a
+real table for a year not pinned here gets its figures added above, from the
+IRS text, with where they were read.
+
+The near-miss report exits 0 unless --strict is passed; a whole-table
+mismatch exits 1.
 
     python3 platform/ci/check_irs_table_figures.py [--json] [--strict] [--min-hits 3]
 """
@@ -77,7 +92,7 @@ NUM_FAST = re.compile(
     r"(?:(?<=\$)(?:\d{1,3}(?:[,_]\d{3})+|\d{4,9})|(?<=\d)(?:\d{0,2}(?:[,_]\d{3})+|\d{3,8}))(?!\w)"
 )
 NEAR = 0.005  # a typo or a figure copied from a neighbouring table, not a different rule
-EXT = {".html", ".mjs", ".js", ".py"}
+EXT = {".html", ".mjs", ".js", ".py", ".ts", ".tsx"}
 
 
 def numbers(text: str) -> set[int]:
@@ -109,6 +124,30 @@ def check_text(text: str, min_hits: int = 3, tables=TABLES):
     return found
 
 
+_PAIR = r"\[\s*(?:D\(\s*)?([\d_]+)(?:\s*\))?(?:\s*\*\s*100)?\s*,\s*(0?\.\d+)\s*\]"
+WHOLE = re.compile(r"\s*,\s*".join([_PAIR] * 6) + r"\s*,\s*\[\s*Infinity\s*,\s*0?\.37\s*\]")
+RATES = [0.10, 0.12, 0.22, 0.24, 0.32, 0.35]
+
+
+def check_whole_tables(text: str, tables=TABLES):
+    """Each literal ordinary-rate table whose six bounds match no pinned bracket table exactly."""
+    pinned = {tuple(sig) for name, sig in tables.items() if "brackets" in name and len(sig) == 6}
+    found = []
+    for m in WHOLE.finditer(text):
+        g = m.groups()
+        if [round(float(r), 2) for r in g[1::2]] != RATES:
+            continue
+        bounds = tuple(int(b.replace("_", "")) for b in g[0::2])
+        if bounds not in pinned and all(b % 100 == 0 for b in bounds):
+            if tuple(b // 100 for b in bounds) in pinned:
+                continue  # cents
+        elif bounds in pinned:
+            continue
+        line = text.count("\n", 0, m.start()) + 1
+        found.append({"table": "ordinary brackets", "line": line, "bounds": list(bounds)})
+    return found
+
+
 def shipped(root: Path):
     for p in sorted(root.rglob("*")):
         if p.suffix not in EXT or not p.is_file() or "node_modules" in p.parts or "fixture" in p.parts:
@@ -127,22 +166,30 @@ def main() -> int:
     ap.add_argument("--strict", action="store_true")
     a = ap.parse_args()
     root = Path(a.root)
-    rows = []
+    rows, whole = [], []
     for p in shipped(root):
         try:
             text = p.read_text(errors="ignore")
         except OSError:
             continue
+        rel = str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p)
         for f in check_text(text, a.min_hits):
-            f["file"] = str(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p)
+            f["file"] = rel
             rows.append(f)
+        if "Infinity" in text:
+            for f in check_whole_tables(text):
+                f["file"] = rel
+                whole.append(f)
     if a.json:
-        print(json.dumps({"source": SOURCE, "findings": rows}, indent=1))
+        print(json.dumps({"source": SOURCE, "findings": rows, "whole_table_mismatches": whole}, indent=1))
     else:
         print(f"{len(rows)} near-miss figures against {SOURCE}")
         for r in rows:
             print(f"{r['file']}: {r['table']}: IRS {r['irs']:,}, file has {', '.join(f'{n:,}' for n in r['file_has'])} ({r['matched']}/{r['of']} figures match{'; copied from another table' if r['from_other_table'] else ''})")
-    return 1 if (a.strict and rows) else 0
+        print(f"{len(whole)} bracket tables that match no pinned table")
+        for r in whole:
+            print(f"{r['file']}:{r['line']}: bounds {r['bounds']} are no Rev. Proc. table pinned in TABLES")
+    return 1 if whole or (a.strict and rows) else 0
 
 
 if __name__ == "__main__":

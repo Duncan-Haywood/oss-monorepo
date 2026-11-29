@@ -63,6 +63,39 @@ class UnitTestJobs(unittest.TestCase):
         self.assertFalse(mh.is_skip(0, "Ran 3 tests OK"))
 
 
+class RunNamedTests(unittest.TestCase):
+    """`main_health.py test_x.py` runs one file as CI does, from any directory."""
+
+    def _run(self, *names):
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = mh.main(list(names))
+        return rc, out.getvalue()
+
+    def test_bare_name_resolves_to_platform_ci_and_passes(self):
+        rc, out = self._run("test_ci_starvation.py")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("ok   test_ci_starvation.py", out)
+
+    def test_failing_file_exits_1_with_its_output(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "test_red.py"
+            f.write_text("import unittest\nclass T(unittest.TestCase):\n"
+                         "    def test_x(self):\n        self.assertEqual(1, 2, 'seeded')\n")
+            rc, out = self._run(str(f))
+        self.assertEqual(rc, 1)
+        self.assertIn("seeded", out)
+        self.assertIn("FAIL", out)
+
+    def test_missing_file_is_red(self):
+        rc, out = self._run("test_no_such_file_here.py")
+        self.assertEqual(rc, 1)
+        self.assertIn("no such test file", out)
+
+
 class PendingRecords(unittest.TestCase):
     """The session's own unfilled run record is PEND, not a red check (2026-11-15)."""
     NAME = "prompts/promptctl.py"

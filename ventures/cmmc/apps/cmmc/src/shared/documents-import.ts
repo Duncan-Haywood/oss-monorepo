@@ -398,7 +398,7 @@ export function planDocumentImport(
       });
       continue;
     }
-    seen.set(key, line);
+    // The number is claimed only when the row is imported (below): a row left out does not take it.
     const note = (message: string) => issues.push({ line, message: `${docNumber}: ${message}` });
     if (docNumber.length > DOC_NUMBER_MAX || !CLEAN.test(docNumber)) {
       note(
@@ -553,6 +553,7 @@ export function planDocumentImport(
       note(`${errors.join(" ")} The row is left out.`);
       continue;
     }
+    seen.set(key, line);
     plan.rows.push({
       line,
       ...fields,
