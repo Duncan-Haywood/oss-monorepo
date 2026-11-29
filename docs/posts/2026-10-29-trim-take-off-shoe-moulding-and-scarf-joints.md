@@ -4,6 +4,7 @@ seo_title: "Trim take-off with shoe moulding and scarf joints"
 date: 2026-10-29
 tags: [wall-framing-takeoff, construction]
 description: "The free wall framing take-off page now counts shoe moulding along the baseboard and lets you type a scarf overlap, so long trim runs are bought honestly."
+folded_into: writing/trim-and-paint-takeoff-baseboard-casing-shoe-and-gallons-from-the-plan/
 ---
 
 The free wall framing take-off could already pack baseboard and door and window casing into stock boards. Two options lived only in the command line: shoe moulding, and a scarf overlap for runs longer than a board. Both are now fields on the page under Interior trim.
