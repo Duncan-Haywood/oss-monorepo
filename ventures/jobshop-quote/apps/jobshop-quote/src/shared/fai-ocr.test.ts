@@ -290,9 +290,9 @@ describe("ocrScale", () => {
 // and JPEG compression, as an office copier scans it; no text layer. Tesseract (the same engine
 // and model the browser runs, here in Node) reads its picture, and the rows follow.
 describe("draftFromOcr on a real scan", () => {
-  function scanJpeg(): Uint8Array {
+  function scanJpeg(name = "bracket-drawing-scan.pdf"): Uint8Array {
     const pdf = readFileSync(
-      fileURLToPath(new URL("../../test/fixtures/pdf/bracket-drawing-scan.pdf", import.meta.url)),
+      fileURLToPath(new URL(`../../test/fixtures/pdf/${name}`, import.meta.url)),
     );
     const text = pdf.toString("latin1");
     const dict = text.indexOf("/DCTDecode");
@@ -425,4 +425,81 @@ describe("draftFromOcr on a real scan", () => {
       await w.terminate();
     }
   }, 60_000);
+
+  // The three reads readScan makes of a sheet (client/lib/ocr.ts): upright, a quarter clockwise
+  // for text running up, a quarter anticlockwise for text running down, each turned read filtered
+  // by `turnedLines` against the reads before it.
+  async function threeReads(name: string) {
+    const { createWorker, OEM, PSM } = await import("tesseract.js");
+    const lang = fileURLToPath(
+      new URL("../../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
+    );
+    const w = await createWorker("eng", OEM.LSTM_ONLY, {
+      langPath: lang,
+      gzip: true,
+      cacheMethod: "none",
+    });
+    try {
+      await w.setParameters({
+        tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+        preserve_interword_spaces: "1",
+        user_defined_dpi: "200",
+      });
+      const jpeg = Buffer.from(scanJpeg(name));
+      const read = async (rotateRadians?: number) => {
+        const opts = rotateRadians === undefined ? {} : { rotateRadians };
+        const r = await w.recognize(jpeg, opts, { blocks: true, text: false });
+        const lines: OcrLine[] = [];
+        for (const b of r.data.blocks ?? [])
+          for (const p of b.paragraphs)
+            for (const l of p.lines)
+              lines.push({
+                words: l.words.map((x) => ({ text: x.text, ...x.bbox, confidence: x.confidence })),
+              });
+        return lines;
+      };
+      const px = 72 / 200;
+      const pdf = (x: number, y: number): [number, number] => [x * px, 618.48 - y * px];
+      const upright: OcrPage = { page: 0, lines: await read(), toPdf: pdf };
+      // Clockwise, a turned pixel (x, y) was at (1107 + (y - 859), 859 - (x - 1107)), as above;
+      // anticlockwise, at (1107 - (y - 859), 859 + (x - 1107)).
+      const cw = (x: number, y: number) => pdf(1107 + (y - 859), 859 - (x - 1107));
+      const acw = (x: number, y: number) => pdf(1107 - (y - 859), 859 + (x - 1107));
+      const up = turnedLines(upright, { page: 0, lines: await read(Math.PI / 2), toPdf: cw });
+      const downRead: OcrPage = { page: 0, lines: await read(-Math.PI / 2), toPdf: acw };
+      const down = turnedLines([upright, up], downRead);
+      return { upright, up, down, downRead };
+    } finally {
+      await w.terminate();
+    }
+  }
+
+  it("reads text running down the sheet from a third read turned the other way", async () => {
+    // bracket-drawing-scan-down.pdf is the same scan with the vertical "2.200 ±.005" turned half a
+    // turn where it stands, so it runs down the sheet (test/fixtures/pdf/README.md).
+    const { upright, up, down, downRead } = await threeReads("bracket-drawing-scan-down.pdf");
+    // The anticlockwise read's ~25 lines are mostly the upright text read as noise; one is kept,
+    // and the clockwise read (which sees it upside down) keeps nothing.
+    expect(downRead.lines.length).toBeGreaterThan(10);
+    expect(up.lines).toEqual([]);
+    expect(down.lines).toHaveLength(1);
+    const all = draftFromOcr([upright, up, down]);
+    expect(all.rows).toHaveLength(draftFromOcr([upright]).rows.length + 1);
+    const row = all.rows.find((r) => r.row.requirement.startsWith("2.200"));
+    expect(row?.row).toMatchObject({ requirement: "2.200 ±.005", lower: 2.195, upper: 2.205 });
+    // Spotted at where the text starts, now its top: the original's text spans y 368 to 411
+    // (PDF, y up) at x 526 to 535, shifted a few points on the scan.
+    expect(row?.at?.x).toBeGreaterThan(515);
+    expect(row?.at?.x).toBeLessThan(545);
+    expect(row?.at?.y).toBeGreaterThan(395);
+    expect(row?.at?.y).toBeLessThan(425);
+  }, 90_000);
+
+  it("adds nothing from the third read on a sheet whose text runs up, so nothing is drafted twice", async () => {
+    const { upright, up, down } = await threeReads("bracket-drawing-scan.pdf");
+    expect(up.lines).toHaveLength(1);
+    expect(down.lines).toEqual([]);
+    const all = draftFromOcr([upright, up, down]);
+    expect(all.rows.filter((r) => r.row.requirement.startsWith("2.200"))).toHaveLength(1);
+  }, 90_000);
 });

@@ -70,13 +70,14 @@ export async function readScan(
     progress?.(i + 1, n);
     const page = await doc.getPage(i + 1);
     // Upright, then turned a quarter clockwise so text running up the sheet (a vertical
-    // dimension) runs across and is read too; shared/fai-ocr.ts `turnedLines` keeps only what the
-    // upright read did not have.
+    // dimension) runs across and is read too, then a quarter anticlockwise for text running down
+    // it; shared/fai-ocr.ts `turnedLines` keeps only what no earlier read had.
     const upright = await readSheet(w, page, i, page.rotate);
-    const turned = await readSheet(w, page, i, (page.rotate + 90) % 360);
+    const up = turnedLines(upright, await readSheet(w, page, i, (page.rotate + 90) % 360));
+    const down = turnedLines([upright, up], await readSheet(w, page, i, (page.rotate + 270) % 360));
     pages.push(upright);
-    const extra = turnedLines(upright, turned);
-    if (extra.lines.length > 0) pages.push(extra);
+    if (up.lines.length > 0) pages.push(up);
+    if (down.lines.length > 0) pages.push(down);
   }
   return { pages, sheets: doc.numPages };
 }

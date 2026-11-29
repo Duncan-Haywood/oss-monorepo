@@ -18,7 +18,8 @@
 //   - A repeated feature ("4X ⌀.250", rows 4.1 to 4.4) becomes one row per instance, each spotted at
 //     the callout; the balloons spread round it with leaders (fai-balloons.ts, `besideClick`).
 //   - Text running up the sheet (a vertical dimension) is read by a second pass on the sheet
-//     turned a quarter; only its lines over no word the upright read had are kept (`turnedLines`).
+//     turned a quarter clockwise, and text running down it by a third turned a quarter the other
+//     way; only their lines over no word an earlier read had are kept (`turnedLines`).
 // Pure: the engine and the page's pixel-to-PDF transform are inputs, so tests use fakes.
 
 import {
@@ -341,12 +342,20 @@ export const TURNED_COVERED = 0.5;
  *     scan), which must not hide it.
  * The kept lines keep the turned page's own transform, so their balloons land on the sheet where
  * the text is, whatever way the sheet was turned to read it.
+ *
+ * Text running down the sheet (a drafter's vertical text the other way, or a sheet scanned the
+ * other way up) is read by a third pass turned a quarter anticlockwise and filtered the same way;
+ * `earlier` then holds the upright read and what the clockwise pass kept, so a vertical dimension
+ * both passes read (the anticlockwise one upside down, which is mostly noise) is kept once.
  */
-export function turnedLines(upright: OcrPage, turned: OcrPage): OcrPage {
-  const taken = upright.lines
-    .flatMap((l) => l.words)
-    .filter((w) => w.text.trim() && (w.confidence ?? 100) >= UNSURE_BELOW)
-    .map((w) => pdfBox(upright, w));
+export function turnedLines(earlier: OcrPage | readonly OcrPage[], turned: OcrPage): OcrPage {
+  const known: readonly OcrPage[] = Array.isArray(earlier) ? earlier : [earlier as OcrPage];
+  const taken = known.flatMap((p) =>
+    p.lines
+      .flatMap((l) => l.words)
+      .filter((w) => w.text.trim() && (w.confidence ?? 100) >= UNSURE_BELOW)
+      .map((w) => pdfBox(p, w)),
+  );
   const lines = turned.lines.filter((l) => {
     const ws = l.words.filter((w) => w.text.trim());
     if (ws.length === 0 || !ws.some((w) => /\d/.test(w.text))) return false;

@@ -1309,10 +1309,13 @@ checks the pair. No customers yet.
     rendered by pdf.js on the screen, found or not, done 2026-11-28, fai-click-balloons). The
     clicked balloons make a scan workable without OCR, and a PDF with no text layer opens the
     screen with no drafted rows since 2026-11-28 (fai-scanned-drawing); OCR of the scan in the
-    browser drafting its rows, each spotted on its callout, done 2026-11-28 (fai-scan-ocr). Next
-    there, if shops send scans: text running down the sheet (a third pass turned the other way);
-    text running up the sheet read by a second pass on the sheet turned a quarter, done 2026-11-29
-    (fai-ocr-vertical); datum letters joined to
+    browser drafting its rows, each spotted on its callout, done 2026-11-28 (fai-scan-ocr); text
+    running up the sheet read by a second pass on the sheet turned a quarter, done 2026-11-29
+    (fai-ocr-vertical); text running down it by a third pass turned the other way, filtered against
+    the upright read and the second pass's kept lines so a vertical dimension is drafted once, done
+    2026-11-29 (fai-ocr-down: the scan with its height turned to run down drafts "2.200 ±.005"
+    spotted at the text's top; the original scan's third pass adds nothing). Next there, if shops
+    send scans: text at an angle other than a quarter turn; datum letters joined to
     the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
     on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
     the real scan's "POSITION Ø.010 A B C" now drafted whole). The text-layer draft of

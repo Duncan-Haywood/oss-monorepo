@@ -15,6 +15,9 @@ Part number: BRK-2001 Rev A
 Qty: 25`;
 
 const SCAN = readFileSync(new URL("../fixtures/pdf/bracket-drawing-scan.pdf", import.meta.url));
+const SCAN_DOWN = readFileSync(
+  new URL("../fixtures/pdf/bracket-drawing-scan-down.pdf", import.meta.url),
+);
 
 test("a scanned drawing's rows are read by OCR in the browser and ballooned on their callouts", async ({
   page,
@@ -100,4 +103,28 @@ test("a scanned drawing's rows are read by OCR in the browser and ballooned on t
   await expect(result).toContainText("FINISH: CLEAR ANODIZE");
 
   expect([...hosts]).toEqual([new URL(baseURL ?? "").host]);
+});
+
+test("text running down a scanned sheet is read by a third pass turned the other way, once", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await signUpWithShop(page, { tag: "faiocrdown", shop: "E2E Scan Down Shop" });
+  await page.getByRole("link", { name: "RFQs" }).click();
+  const newRfq = card(page, "New RFQ");
+  await field(newRfq, "Subject").fill("RFQ - scanned bracket print, height turned");
+  await field(newRfq, "Paste the RFQ email").fill(EMAIL);
+  await field(newRfq, "Drawings and attachments").setInputFiles([
+    { name: "BRK-2001-scan-down.pdf", mimeType: "application/pdf", buffer: SCAN_DOWN },
+  ]);
+  await newRfq.getByRole("button", { name: "Create and extract" }).click();
+  await page.waitForURL(/\/rfqs\/[^/]+$/);
+  await page.getByTestId("fai-scan-link").click();
+  await page.waitForURL(/\/first-article$/);
+  await page.getByTestId("fai-ocr-read").click();
+  const result = page.getByTestId("fai-ocr-result");
+  await expect(result).toBeVisible({ timeout: 120_000 });
+  await expect(result).toContainText("4.000 ±.005");
+  // Printed down the sheet on this copy: read by the third pass, and offered once.
+  await expect(result.getByRole("checkbox", { name: /^Add 2\.200 ±\.005/ })).toHaveCount(1);
 });
