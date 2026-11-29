@@ -409,6 +409,17 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- **The ninth morning.** *(Drafting, 2026-11-29.)* Prisoner's dilemma and tit for tat
+  (subjects.txt, unused): two bibingka stalls side by side outside an invented
+  parish in Pampanga for the nine dawn Masses of Simbang Gabi, 16 to 24 December
+  2053. A returned ship's cook undercuts the old seller on the second morning, she
+  matches, both lose; his phone assistant lays out the payoffs (cutting pays more
+  whatever she does, and both cutting pays each less than neither), declines to
+  help draft a price agreement (Philippine Competition Act, RA 10667, 2015), and
+  explains Axelrod's tournaments (about 1980; Rapoport's TIT FOR TAT won). The
+  last-morning temptation (backward induction) is answered by what the matrix
+  leaves out: they will be neighbours on the same street next December.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
