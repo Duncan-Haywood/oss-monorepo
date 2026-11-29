@@ -161,6 +161,7 @@ ${stackTables(page.body)}
       <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>
       <a href="${href("/paypal-taxes")}">PayPal taxes</a>
       <a href="${href("/etsy-taxes")}">Etsy taxes</a>
+      <a href="${href("/depop-taxes")}">Depop taxes</a>
       <a href="${href("/cost-of-goods-sold")}">Cost of goods sold</a>
       <a href="${href("/reseller-inventory-spreadsheet")}">Inventory spreadsheet</a>
       <a href="${href("/mileage-deduction")}">Mileage deduction</a>
