@@ -3,7 +3,7 @@ title: "E-invoice rejected for a missing VAT number, delivery country or wrong d
 seo_title: "BR-IC-12, BR-AE-02, BR-S-02, BR-CL-01: e-invoice errors explained"
 date: 2026-11-29
 tags: [for-customers, einvoice-preflight, e-invoicing, xrechnung, peppol, factur-x, accountants]
-description: "Fifteen more EN 16931 rules explained in English, German, French and Dutch, read from the official tests: the ones that catch cross-border, reverse-charge and credit-note invoices."
+description: "Fifteen more EN 16931 rules explained in four languages from the official tests: the ones that catch cross-border, reverse-charge and credit-note invoices."
 ---
 
 When a portal, a Peppol access point or a customer's system refuses an
