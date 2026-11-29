@@ -342,6 +342,15 @@ export interface FaiSheetDto {
    */
   zones: Record<string, string>;
   /**
+   * Rows found in the text layer (or clicked) on a sheet whose text layer shows no zoned border, by
+   * row number: the 0-based page and the point in its user space where the row's zone would be read.
+   * A border whose labels are drawn as lines has no text, so the screen offers to read it by OCR in
+   * the browser and zones these points. Absent or empty: nothing to read.
+   */
+  zoneSpots?: Record<string, { page: number; x: number; y: number }>;
+  /** The drawing's page count, when it was read (a zone on a drawing of several sheets names it). */
+  sheets?: number;
+  /**
    * The inspector's added rows whose requirement was found in the drawing's text layer: they get a
    * balloon on the ballooned drawing and a zone. The others are ballooned by hand.
    */

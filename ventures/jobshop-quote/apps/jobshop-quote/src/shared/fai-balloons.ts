@@ -58,6 +58,12 @@ export interface BalloonPlacement {
    * from the border's zone labels (drawing-zones.ts); null when the sheet has no readable zoned border.
    */
   zone: string | null;
+  /**
+   * The point the zone is read at (the middle of the matched text, or the clicked spot), in the
+   * page's user space. With `zone` null it is where a zone read some other way (the border's labels
+   * drawn as lines, read by OCR in the browser: `zoneSpots`) would be taken.
+   */
+  at?: { x: number; y: number };
   /** True when placed in the zone the inspector typed because the text was not found. */
   byZone?: true;
   /** True when placed where the inspector clicked on the drawing. */
@@ -106,6 +112,33 @@ export function zonesByNo(
   for (const a of added) {
     const zone = byLabel.get(a.no);
     if (zone) out[a.no] = zone;
+  }
+  return out;
+}
+
+/**
+ * Where each row's zone would be read, by its number, for the rows whose sheet has no zoned border
+ * the text layer shows (`zone` null): the page and the point of the balloon's text or click. A
+ * border whose labels are drawn as lines has no text, so the first article screen reads it by OCR
+ * in the browser and zones these points (`zonesAtSpots`). Rows placed in a typed zone are left out:
+ * their zone is the one typed.
+ */
+export function zoneSpots(
+  draft: CharacteristicDraft,
+  result: BalloonResult,
+  added: Pick<AddedBalloon, "no">[] = [],
+): Record<string, BalloonPoint> {
+  const byLabel = new Map<string, BalloonPoint>();
+  for (const p of result.placements)
+    if (p.zone === null && p.at && !p.byZone) byLabel.set(p.label, { page: p.page, ...p.at });
+  const out: Record<string, BalloonPoint> = {};
+  for (const c of draft.characteristics) {
+    const spot = byLabel.get(c.no.split(".")[0] ?? c.no);
+    if (spot) out[c.no] = spot;
+  }
+  for (const a of added) {
+    const spot = byLabel.get(a.no);
+    if (spot) out[a.no] = spot;
   }
   return out;
 }
@@ -281,6 +314,7 @@ export function placeBalloons(
       placements.push({
         ...besideClick(layout, label, clicked, placements),
         zone: zoneOf(clicked.page, clicked.x, clicked.y),
+        at: { x: clicked.x, y: clicked.y },
         byClick: true,
       });
       byClick.push(label);
@@ -306,10 +340,12 @@ export function placeBalloons(
     const last = glyphPoint(
       (hit.line.glyphs[hit.at + key.length - 1] ?? hit.line.glyphs[hit.at]) as Glyph,
     );
-    const zone = zoneOf(hit.line.page, (first.x + last.x) / 2, (first.y + last.y) / 2);
+    const mid = { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2 };
+    const zone = zoneOf(hit.line.page, mid.x, mid.y);
     placements.push({
       ...place(label, hit.line.glyphs[anchor] as Glyph, page, hit.line.page, placements),
       zone,
+      at: mid,
     });
   };
 

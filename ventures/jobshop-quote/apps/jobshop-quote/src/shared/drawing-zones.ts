@@ -275,6 +275,27 @@ export function zoneWithin(grid: ZoneGrid, x: number, y: number): string | null 
   return inside(grid.rows, y) && inside(grid.cols, x) ? zoneAt(grid, x, y) : null;
 }
 
+/**
+ * Zones for points on sheets whose border was read some other way than the text layer (a border
+ * whose labels are drawn as lines, read by OCR in the browser): `spots` by row number (0-based
+ * page, a point in its user space), `grids` by page. A point beyond the labels read gets no zone
+ * (`zoneWithin`), and a drawing of several sheets names the sheet ("SH2 C4"), as the text layer's
+ * zones do.
+ */
+export function zonesAtSpots(
+  spots: Readonly<Record<string, { page: number; x: number; y: number }>>,
+  grids: ReadonlyMap<number, ZoneGrid | null>,
+  sheets: number,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [no, at] of Object.entries(spots)) {
+    const grid = grids.get(at.page);
+    const zone = grid ? zoneWithin(grid, at.x, at.y) : null;
+    if (zone) out[no] = sheets > 1 ? `SH${at.page + 1} ${zone}` : zone;
+  }
+  return out;
+}
+
 /** Grids per page, read once per page on first use. */
 export function zoneReader(
   layout: PdfLayout,

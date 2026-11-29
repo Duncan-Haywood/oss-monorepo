@@ -7,6 +7,7 @@ import {
   type BalloonPoint,
   balloonPdf,
   placeBalloons,
+  zoneSpots,
   zonesByNo,
 } from "@shared/fai-balloons";
 import { type CharacteristicDraft, draftCharacteristics } from "@shared/fai-characteristics";
@@ -145,6 +146,13 @@ export interface DrawingPlaces {
   byZone: string[];
   /** Row numbers (drafted or added) whose balloon goes where the inspector clicked. */
   byClick: string[];
+  /**
+   * Where each row's zone would be read, for rows on a sheet whose text layer shows no zoned border
+   * (its labels may be drawn as lines): the first article screen can read that border by OCR.
+   */
+  spots: Record<string, BalloonPoint>;
+  /** The file's page count (a drawing of several sheets names the sheet in a zone). */
+  sheets: number;
 }
 
 /** Larger drawings are not read for zones on every sheet load (the balloons still read them). */
@@ -164,7 +172,14 @@ export async function drawingZones(
   draft: CharacteristicDraft,
   opts: BalloonOptions = {},
 ): Promise<DrawingPlaces> {
-  const none: DrawingPlaces = { zones: {}, found: [], byZone: [], byClick: [] };
+  const none: DrawingPlaces = {
+    zones: {},
+    found: [],
+    byZone: [],
+    byClick: [],
+    spots: {},
+    sheets: 0,
+  };
   if (file.mimeType !== "application/pdf" || file.sizeBytes > ZONE_MAX_BYTES) return none;
   const rows = draft.characteristics.length + (opts.added?.length ?? 0);
   if (!rows || !file.r2Key.startsWith(`orgs/${orgId}/`)) return none;
@@ -199,6 +214,8 @@ export async function drawingZones(
       found: added.filter((a) => found.includes(a.no)).map((a) => a.no),
       byZone: rowsIn(byZone),
       byClick: rowsIn(byClick),
+      spots: zoneSpots(draft, result, added),
+      sheets: layout.pages.length,
     };
   } catch (e) {
     ctx.logger.warn("rfq.zones_failed", { error: String(e).slice(0, 200) });

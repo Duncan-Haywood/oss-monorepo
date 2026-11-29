@@ -972,6 +972,8 @@ export async function getFaiSheet(
     pdf: file.mimeType === "application/pdf",
     scanned,
     zones: places.zones,
+    zoneSpots: places.spots,
+    sheets: places.sheets,
     addedFound: places.found,
     byZone: places.byZone,
     byClick: places.byClick,

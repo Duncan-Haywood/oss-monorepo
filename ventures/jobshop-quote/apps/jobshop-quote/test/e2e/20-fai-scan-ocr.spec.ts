@@ -168,3 +168,48 @@ test("a scanned drawing's zoned border is read too, and each row's Zone filled f
   expect(loc("1/4-20")).toEqual(["C4"]);
   expect(loc("2X")).toEqual(["B3", "B3"]);
 });
+
+const LINES = readFileSync(new URL("../fixtures/pdf/zoned-drawing-lines.pdf", import.meta.url));
+
+test("a border drawn as lines on a drawing with a text layer is read by OCR, and the zones fill", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const hosts = new Set<string>();
+  page.on("request", (r) => hosts.add(new URL(r.url()).host));
+  await signUpWithShop(page, { tag: "failines", shop: "E2E Line Border Shop" });
+  await page.getByRole("link", { name: "RFQs" }).click();
+  const newRfq = card(page, "New RFQ");
+  await field(newRfq, "Subject").fill("RFQ - print with an outlined border");
+  await field(newRfq, "Paste the RFQ email").fill(EMAIL);
+  await field(newRfq, "Drawings and attachments").setInputFiles([
+    { name: "BRK-2201.pdf", mimeType: "application/pdf", buffer: LINES },
+  ]);
+  await newRfq.getByRole("button", { name: "Create and extract" }).click();
+  await page.waitForURL(/\/rfqs\/[^/]+$/);
+  await page.getByRole("link", { name: "Inspect first article" }).click();
+  await page.waitForURL(/\/first-article$/);
+
+  // The rows come from the text layer, but its border has no text: no zones to fill yet.
+  await expect(page.getByTestId("fai-fill-zones")).toHaveCount(0);
+  await page.getByTestId("fai-border-read").click();
+  await expect(page.getByTestId("fai-border-result")).toContainText(/(\d+) of \1 rows? zoned/, {
+    timeout: 120_000,
+  });
+  await page.getByTestId("fai-fill-zones").click();
+  await page.getByRole("button", { name: "Save results" }).click();
+  await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+
+  const sheetUrl = page.url().replace(/^https?:\/\/[^/]+\/app\//, "/api/orgs/");
+  const sheet = (await (await page.request.get(sheetUrl)).json()) as {
+    rows: { requirement: string; entry: { location?: string } }[];
+  };
+  const loc = (start: string) =>
+    sheet.rows.filter((r) => r.requirement.startsWith(start)).map((r) => r.entry.location);
+  // The zones the Chromium original's text layer gives (drawing-zones.test.ts), on one sheet.
+  expect(loc("4.000")).toEqual(["D7"]);
+  expect(loc("1/4-20")).toEqual(["C4"]);
+  expect(loc("2X")).toEqual(["B3", "B3"]);
+  // The drawing never left the browser for the read: only the app's own origin was fetched.
+  expect([...hosts]).toEqual([new URL(page.url()).host]);
+});

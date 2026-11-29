@@ -1134,7 +1134,29 @@ checks the pair. No customers yet.
   rows B3, the zones the Chromium original's text layer gives; with the real engine in Node
   (`src/shared/zone-labels.test.ts`) and in Chromium (`test/e2e/20-fai-scan-ocr.spec.ts`, the
   saved rows' Zone). A border drawn as lines on a PDF that has a text layer (labels as stroked
-  glyphs) is still not read: that file takes the text-layer route, not OCR.
+  glyphs) is still not read: that file takes the text-layer route, not OCR (read since 2026-11-29,
+  fai-line-zones, below).
+- First article zones from a border drawn as lines (2026-11-29, fai-line-zones, every plan). A
+  drawing exported with its text live but its border's letters and numbers as outlines (CAD
+  exports that turn single glyphs or the sheet format into geometry) drafted and ballooned its rows
+  from the text layer but read no grid, so every Zone was blank. The server now says where each such
+  row's zone would be read (`shared/fai-balloons.ts` `zoneSpots`: the middle of the matched text, or
+  the clicked spot, for rows whose sheet has no grid in the text layer; rows placed in a typed zone
+  are left out) and the page count (`FaiSheetDto.zoneSpots`, `sheets`). The first article screen
+  then offers "Read the border's zones (OCR)": `src/client/lib/ocr.ts` `readBorders` renders only
+  those sheets upright with pdf.js and reads their border one mark at a time, as for a scan
+  (`readBorder`, `shared/zone-labels.ts`), and `shared/drawing-zones.ts` `zonesAtSpots` zones each
+  spot (`zoneWithin`: none past the labels read; "SH2 C4" on a drawing of several sheets). The
+  zones then fill the Zone column like the text layer's ("Fill N zones"), and save as the
+  inspector's entries, so the CSV and Form 3 carry them. The drawing is not uploaded anywhere for
+  the read. Measured on `test/fixtures/pdf/zoned-drawing-lines.pdf` (sheet 1 of the zoned drawing
+  with its 24 border labels as glyph outlines and its callouts as text): the text layer shows no
+  grid; rendered by pdf.js at 300 dpi and read by the real engine in Node, all 24 labels read and
+  the grid A to D by 8 to 1, and "4.000 ±.005" D7, "1/4-20 UNC-2B" C4, both "2X Ø.250" rows B3, the
+  zones the original's text layer gives (`src/shared/fai-line-zones.test.ts`; in Chromium,
+  `test/e2e/20-fai-scan-ocr.spec.ts`, the saved rows' Zone). The button shows on any PDF with a
+  text layer whose rows have no zone, bordered or not; on a drawing with no zoned border it says so
+  and nothing is filled.
 - First article OCR reads text running up the sheet (2026-11-29, fai-ocr-vertical). Tesseract's
   sparse mode reads only text that runs across, so the scan's vertical "2.200 ±.005" (a part's
   height, dimensioned up the sheet as drawings do) was never drafted. Each sheet is now read twice
@@ -1329,9 +1351,10 @@ checks the pair. No customers yet.
     result per part per row, each part judged alone and the row rejecting by part name, per-part
     counts, a Results column per serial number in the CSV, the serial numbers on Form 1; next, if
     shops ask: a nonconformance number per part rather than per row, and the ballooned PDF's
-    title naming the parts). Zones, next: a border
-    whose labels are drawn as lines (OCR or glyph shapes) (a clicked row's zone is read at the click
-    since 2026-11-28, fai-click-balloons). Balloons, next:
+    title naming the parts). Zones: a border whose labels are drawn as lines on a drawing that has a
+    text layer is read by OCR in the browser on request, done 2026-11-29 (fai-line-zones); next, if
+    shops send them, labels drawn as lines read by glyph shape without the OCR engine (a clicked
+    row's zone is read at the click since 2026-11-28, fai-click-balloons). Balloons, next:
     a leader line from a text-placed balloon to a feature far from its callout (clicked balloons
     have leaders since 2026-11-28, fai-click-leaders), and balloons on a scanned drawing
     (rows found in the text are ballooned since 2026-11-28, fai-added-row-balloons; rows with a

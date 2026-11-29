@@ -6,7 +6,8 @@
 // third-party CDN is fetched. Loaded only when the inspector asks for a read: about 3.9 MB of
 // engine and 2.9 MB of model (gzipped), the model kept in the browser's IndexedDB afterwards.
 // What the words become is pure and tested: shared/fai-ocr.ts. The upright read also reads the
-// border's zone letters and numbers, one mark at a time (shared/zone-labels.ts), for the Zone column.
+// border's zone letters and numbers, one mark at a time (shared/zone-labels.ts), for the Zone column;
+// `readBorders` reads only that border, for a drawing with a text layer whose labels are lines.
 
 import type { ZoneGrid } from "@shared/drawing-zones";
 import { MAX_OCR_SHEETS, type OcrLine, type OcrPage, ocrScale, turnedLines } from "@shared/fai-ocr";
@@ -90,6 +91,49 @@ export async function readScan(
     if (down.lines.length > 0) pages.push(down);
   }
   return { pages, sheets: doc.numPages };
+}
+
+/**
+ * Reads only the zoned border of the given sheets (0-based), for a drawing that has a text layer
+ * but whose border's letters and numbers are drawn as lines, so the server's text-layer reader saw
+ * no grid: each sheet is rendered upright, as for a scan's border, and its marks read one at a time.
+ * A sheet the file does not have, or whose border cannot be read, maps to null.
+ */
+export async function readBorders(
+  url: string,
+  pages: readonly number[],
+  progress?: OcrProgress,
+): Promise<Map<number, ZoneGrid | null>> {
+  const doc = await openDoc(url);
+  const w = await engine();
+  const want = [...new Set(pages)]
+    .filter((p) => Number.isInteger(p) && p >= 0 && p < doc.numPages)
+    .sort((a, b) => a - b)
+    .slice(0, MAX_OCR_SHEETS);
+  const grids = new Map<number, ZoneGrid | null>();
+  for (const [i, index] of want.entries()) {
+    progress?.(i + 1, want.length);
+    const page = await doc.getPage(index + 1);
+    const base = page.getViewport({ scale: 1, rotation: page.rotate });
+    const viewport = page.getViewport({
+      scale: ocrScale(base.width, base.height),
+      rotation: page.rotate,
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    try {
+      await page.render({ canvas, viewport }).promise;
+      const toPdf = (x: number, y: number) => viewport.convertToPdfPoint(x, y) as [number, number];
+      grids.set(index, await readBorder(w, canvas, viewport.scale, toPdf, page.view));
+    } catch {
+      grids.set(index, null);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  }
+  return grids;
 }
 
 type PdfPage = Awaited<ReturnType<Awaited<ReturnType<typeof openDoc>>["getPage"]>>;

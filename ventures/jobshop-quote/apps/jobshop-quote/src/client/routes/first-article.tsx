@@ -4,6 +4,7 @@
 // the draft missed, and sees each row's accept / reject as they type (shared/fai-results.ts judges
 // it, the same code the server and the CSV use). Saved per drawing file.
 
+import { zonesAtSpots } from "@shared/drawing-zones";
 import {
   type Form2Entry,
   type Form2Row,
@@ -64,6 +65,8 @@ export function FirstArticlePage() {
   const [openOnly, setOpenOnly] = useState(false);
   // The row whose balloon is being placed on the drawing.
   const [picking, setPicking] = useState<string | null>(null);
+  // Zones read in the browser from a border whose labels are drawn as lines (BorderZones).
+  const [borderZones, setBorderZones] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!sheet.data) return;
@@ -146,8 +149,10 @@ export function FirstArticlePage() {
   if (sheet.isLoading) return <p className="text-sm text-stone-600">Loading…</p>;
   if (sheet.error) return <ErrorText error={sheet.error} />;
   const s = sheet.data as FaiSheetDto;
-  // Zones read from the drawing's border, for rows whose Zone is still empty.
-  const zoneFills = Object.entries(s.zones ?? {}).filter(
+  // Zones read from the drawing's border (its text layer, or by OCR when its labels are lines), for
+  // rows whose Zone is still empty.
+  const zones = { ...borderZones, ...(s.zones ?? {}) };
+  const zoneFills = Object.entries(zones).filter(
     ([no]) => !entries[no]?.location?.trim() && !entries[no]?.notApplicable,
   );
   const fillZones = () => {
@@ -298,6 +303,14 @@ export function FirstArticlePage() {
               {save.isPending ? "Saving…" : dirty ? "Save results" : "Saved"}
             </Button>
           )}
+          {editable && s.pdf && !s.scanned && (
+            <BorderZones
+              url={orgApi(orgId, `/rfqs/${rfqId}/files/${fileId}/download`)}
+              spots={s.zoneSpots ?? {}}
+              sheets={s.sheets ?? 1}
+              onRead={setBorderZones}
+            />
+          )}
           {editable && zoneFills.length > 0 && (
             <Button variant="secondary" onClick={fillZones} data-testid="fai-fill-zones">
               Fill {zoneFills.length} zone{zoneFills.length === 1 ? "" : "s"} from the
@@ -336,7 +349,7 @@ export function FirstArticlePage() {
                 <Row
                   key={r.no}
                   r={r}
-                  zone={s.zones?.[r.no]}
+                  zone={zones[r.no]}
                   parts={parts}
                   onDrawing={
                     dirty
@@ -778,6 +791,74 @@ function Row({
         )}
       </td>
     </tr>
+  );
+}
+
+/**
+ * A drawing with a text layer whose zoned border's letters and numbers are drawn as lines: the
+ * server found its rows but read no zones. This reads only the border, by OCR in the browser (the
+ * drawing is not sent anywhere), and zones each row at its text; the zones then fill like the text
+ * layer's. Shown only when some row has no zone and a spot to read it at.
+ */
+function BorderZones({
+  url,
+  spots,
+  sheets,
+  onRead,
+}: {
+  url: string;
+  spots: Record<string, { page: number; x: number; y: number }>;
+  sheets: number;
+  onRead: (zones: Record<string, string>) => void;
+}) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [error, setError] = useState<Error | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+  const rows = Object.keys(spots).length;
+  if (rows === 0) return null;
+  const run = async () => {
+    setError(null);
+    setResult(null);
+    setStatus("Loading the OCR engine (about 7 MB, once)…");
+    try {
+      const { readBorders } = await import("../lib/ocr");
+      const pages = Object.values(spots).map((p) => p.page);
+      const grids = await readBorders(url, pages, (i, n) =>
+        setStatus(`Reading the border of sheet ${i} of ${n}…`),
+      );
+      const zones = zonesAtSpots(spots, grids, sheets);
+      onRead(zones);
+      const n = Object.keys(zones).length;
+      setResult(
+        n === 0
+          ? "No zoned border could be read on the drawing: type the zones by hand."
+          : `${n} of ${rows} row${rows === 1 ? "" : "s"} zoned from the border: check them against the drawing, then fill.`,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e : new Error(String(e)));
+    } finally {
+      setStatus(null);
+    }
+  };
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="secondary"
+        onClick={run}
+        disabled={status !== null}
+        data-testid="fai-border-read"
+        title="For a border whose zone letters and numbers are drawn as lines, not text: reads them by OCR in your browser"
+      >
+        Read the border&apos;s zones (OCR)
+      </Button>
+      {status && <span className="text-sm text-stone-700">{status}</span>}
+      {result && (
+        <span className="text-sm text-stone-700" data-testid="fai-border-result">
+          {result}
+        </span>
+      )}
+      <ErrorText error={error} />
+    </span>
   );
 }
 
