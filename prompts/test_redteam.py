@@ -74,6 +74,25 @@ class SuiteForTest(unittest.TestCase):
             with mock.patch.object(redteam, "_has_pytest", return_value=False):
                 self.assertIsNotNone(redteam.suite_for(repo / "m.py", repo))
 
+    def test_venture_js_runs_only_the_suites_that_reach_the_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            app = repo / "ventures" / "v" / "apps" / "a"
+            app.mkdir(parents=True)
+            (app / "calc.mjs").write_text("export const f = (x) => x + 1;\n")
+            (app / "wrap.mjs").write_text('import { f } from "./calc.mjs";\nexport const g = f;\n')
+            (app / "other.mjs").write_text("export const h = 2;\n")
+            (app / "wrap.test.mjs").write_text('import { g } from "./wrap.mjs";\n')
+            (app / "page.test.mjs").write_text('readFileSync(new URL("./calc.mjs", import.meta.url));\n')
+            (app / "other.test.mjs").write_text('import { h } from "./other.mjs";\n')
+            argv, _ = redteam.suite_for(app / "calc.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/apps/a/page.test.mjs",
+                                    "ventures/v/apps/a/wrap.test.mjs"])
+            # A file no suite references keeps the whole-venture glob (nothing to narrow).
+            (app / "lone.mjs").write_text("export const z = 0;\n")
+            argv, _ = redteam.suite_for(app / "lone.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
+
 
 
 def _running(pid: int) -> bool:

@@ -210,6 +210,9 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                     chain = " && ".join(shlex.join(c) for c in (
                         cmd, ["node", "platform/ci/usage_contract.mjs", "ventures"]))
                     return ["sh", "-c", chain], repo
+                guards = venture_guards(path, vdir, repo)
+                if guards:
+                    return ["node", "--test", *guards], repo
                 return cmd, repo
             return None
         sibling = path.with_name(path.stem + ".test.mjs")
@@ -242,6 +245,41 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                 return [sys.executable, "-m", "unittest", test.stem], test.parent
         return None
     return None
+
+
+VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
+
+
+def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
+    """The venture's *.test.mjs files that reach `path`, directly or through other files.
+
+    The whole-venture glob made every file of a large plain-JS venture read as ">20s (too
+    slow)" (residential-takeoff: 168 suites, all 111 files ruled out, 2026-11-29 friction), so
+    the bet with construction priority could not be campaigned. A test that never references
+    the file, nor any file that does, cannot catch its mutant, so the narrower suite measures
+    the same thing. References are read loosely (the basename in quotes or after a slash:
+    imports, readFileSync, script tags), which over-includes rather than misses; an empty
+    result, or one that is every suite anyway, falls back to the glob.
+    """
+    files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
+             and "node_modules" not in f.parts]
+    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in files}
+    tests = {f for f in files if f.name.endswith(".test.mjs")}
+    reached, frontier, hit = {path}, [path], set()
+    while frontier:
+        name = frontier.pop().name
+        ref = re.compile(r"""["'`/]""" + re.escape(name) + r"""["'`?#]""")
+        for f, text in texts.items():
+            if f in reached or not ref.search(text):
+                continue
+            reached.add(f)
+            if f in tests:
+                hit.add(f)
+            else:
+                frontier.append(f)
+    if not hit or hit == tests:
+        return []
+    return sorted(t.relative_to(repo).as_posix() for t in hit)
 
 
 NODE_TS_TEST = re.compile(
