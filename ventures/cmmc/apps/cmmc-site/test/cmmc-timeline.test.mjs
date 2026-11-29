@@ -80,3 +80,24 @@ test("the home page and the level comparison link to it", () => {
   for (const path of ["/", "/cmmc-level-1-vs-level-2"])
     assert.ok(pages.find((p) => p.path === path).body.includes(`href="${TIMELINE_PATH}"`), path);
 });
+
+test("the page's phase numbers, dates and level names agree with the rule and the pages it links", () => {
+  // Mutation gaps (redteam 2026-11-29): a heading off by one, a level named against the page it
+  // links to, or the wrong DFARS clause pair, all went out with every earlier test green.
+  assert.deepEqual(
+    phases().map((p) => p.n),
+    [1, 2, 3, 4],
+  );
+  const body = flat(buildPages().find((p) => p.path === TIMELINE_PATH).body);
+  const headings = [...body.matchAll(/<h3>Phase (\d):/g)].map((m) => Number(m[1]));
+  assert.deepEqual(headings, [1, 2, 3, 4]);
+  assert.match(body, /<h3>Phase 2: third-party Level 2 \(planned 10 Nov 2026, suspended\)<\/h3>/);
+  assert.match(body, /no new date \(.*?\)\. Phase 1 continues/);
+  for (const level of [1, 2])
+    assert.match(
+      body,
+      new RegExp(`<strong>Level ${level}:</strong>[^<]*<a href="/cmmc-level-${level}-requirements">`),
+    );
+  assert.match(body, /required for award under DFARS 7019\/7020 today/);
+  assert.match(body, /contracts that name Level 2 \(C3PAO\) will need an assessment/);
+});
