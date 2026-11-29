@@ -364,3 +364,76 @@ describe("the /discogs-taxes worked month", () => {
     expect(r.sales.map((x) => x.netCents)).toEqual([4428, 7558, 3074]);
   });
 });
+
+// The worked month on the site's /grailed-taxes page (seller-books-site/src/pages.mjs, GRAILED_EXAMPLE) is
+// this fixture: an invented sheet of sold listings, since Grailed offers no sales export (docs/IMPORTERS.md).
+// It goes through the real import with the suggested mapping, so the page's figures are what the importer
+// books: the tax Grailed collected stays out (no column of it is suggested), the cancelled order is skipped,
+// the commission and processing fee land on their own lines and the label is postage.
+describe("the /grailed-taxes worked month", () => {
+  const text = readFileSync(
+    new URL("../fixtures/grailed-sales-sheet.csv", import.meta.url),
+    "utf8",
+  );
+  const s = suggestMapping(headerRow(text));
+  const r = parseMappedCsv(text, "grailed", {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  });
+
+  it("suggests every column but the tax Grailed collected", () => {
+    expect(s.fields).toEqual({
+      orderId: "Order ID",
+      date: "Sold Date",
+      title: "Item",
+      status: "Status",
+      itemPrice: "Sold Price",
+      shipping: "Shipping",
+      shippingLabel: "Shipping Label",
+      net: "Payout",
+    });
+    expect(s.fees).toEqual([
+      { column: "Grailed Commission", kind: "commission" },
+      { column: "Processing Fee", kind: "payment_processing" },
+    ]);
+    expect(s.priceIncludes).toEqual([]);
+  });
+
+  it("books three sales with no sales tax of the seller's, and skips the cancelled order", () => {
+    expect(
+      r.sales.map((x) => [
+        x.externalId,
+        x.itemCents,
+        x.shippingChargedCents,
+        x.salesTaxCents,
+        x.shippingLabelCents,
+      ]),
+    ).toEqual([
+      ["G-301", 14000, 1500, 0, 950],
+      ["G-302", 9500, 1200, 0, 875],
+      ["G-304", 38000, 0, 0, 1420],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
+  });
+
+  it("files the commission and the processing fee, and the payout is the sale less them and the label", () => {
+    expect(r.sales.map((x) => x.fees.map((f) => [f.kind, f.amountCents]))).toEqual([
+      [
+        ["commission", 1260],
+        ["payment_processing", 590],
+      ],
+      [
+        ["commission", 570],
+        ["payment_processing", 420],
+      ],
+      [
+        ["commission", 3420],
+        ["payment_processing", 1375],
+      ],
+    ]);
+    expect(r.sales.map((x) => x.netCents)).toEqual([12700, 8835, 31785]);
+  });
+});
