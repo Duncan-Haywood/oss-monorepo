@@ -389,6 +389,15 @@ end cut from a new shingle, or offcuts of 6 in or more reused for later ends. Ga
 gable and short by 1 or 2 bundles on 5 of the 16 hips when no offcut is reused.
 `how-many-bundles-of-shingles.html` shows the table; `shingle-bench.test.mjs` fails if a figure drifts
 and checks the bench's surface against `roof.mjs`'s squares.
+`underlayment-bench.mjs` (2026-11-29) rolls out every course of underlayment on the same 16 roofs:
+synthetic 48 in x 250 ft (4 in head lap), #15 felt 36 in x 144 ft and #30 felt 36 in x 72 ft (2 in head
+laps), remnants carried to the next course and an end lap per join; and ice and water shield (36 in x
+66-2/3 ft, 3 in head lap) far enough up from every eave to reach 24 in inside the wall. `roof.mjs`'s
+underlayment rule (area x waste / rated roll) came within one roll; its ice shield count, area x 1.10 /
+200, was 1 or 2 rolls short on all 32 roofs, since (12 + 24) in x the slope factor is always over one
+36 in course. `roof.mjs` now lays ice shield in whole courses (`iceShieldWidth`, `iceShieldLap`,
+reports `iceShieldCourses` and `iceShieldLaid`, default waste 1.05) and is never under the laid count.
+`how-many-rolls-of-underlayment.html` shows the tables; `underlayment-bench.test.mjs` pins them.
 
 ## DXF floor plan import (2026-10-27)
 

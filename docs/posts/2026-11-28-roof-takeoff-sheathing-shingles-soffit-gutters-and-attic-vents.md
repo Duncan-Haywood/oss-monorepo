@@ -94,8 +94,18 @@ to 2,000, with the reason. Those are sanity bounds, not a schedule.
 
 **Ice shield** is opt-in. Set `roofing.iceShield` to how far inside the wall it must reach (24 in
 is common where codes ask for it). Its depth up the slope is that plus the overhang, times the
-slope factor, and its area is that depth along every eave: 84 ft x 36 in x 1.054 = **265.6 sq ft,
-2 rolls** of 200 sq ft with 10% for laps. Rakes, valleys and penetrations are not counted.
+slope factor: (12 + 24) in x 1.054 = 37.9 in. That is more than one 36 in roll, so the membrane
+goes on in **two whole courses** (the second lapped 3 in over the first) along all 84 ft of eave:
+84 ft x 2 courses x 3 ft = 504 sq ft laid, **3 rolls** of 200 sq ft with 5% for end laps and
+remnants. Rakes, valleys and penetrations are not counted.
+
+Until 2026-11-29 the tool counted the strip's area instead (84 ft x 37.9 in = 265.6 sq ft, plus
+10%: 2 rolls), as if the roll could be cut to 37.9 in. Laying the courses out on 32 test roofs
+showed that count 1 or 2 rolls short on every one, and the roof takeoff now counts courses: the
+tables are on the
+[underlayment and ice shield rolls page](https://marisstella.app/wall-framing-takeoff/how-many-rolls-of-underlayment.html).
+The same page checks the underlayment rule (area x waste / roll coverage) against every course
+rolled out, for synthetic, #15 and #30 felt: within one roll either way on all 16 houses.
 
 **Valley flashing** appears when the roof has valleys, which is when it has a cross wing (below):
 valley feet times 1.1 for laps, over a 50 ft roll.

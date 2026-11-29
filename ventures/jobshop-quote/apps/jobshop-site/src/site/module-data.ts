@@ -417,7 +417,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     limits: [
       "It is a draft to check against the drawing, not a finished AS9102 report: the inspector confirms every row, and the app does not measure parts",
-      "A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout, unsure reads marked. OCR misses dimensions drawn without text and text running up the sheet, which you add and click yourself. Encrypted PDFs are refused",
+      "A scanned drawing with no text layer is read by OCR in your browser on request (the drawing is not sent anywhere): its rows are proposed for you to check, each with its balloon on its callout, unsure reads marked. Each sheet is read upright and turned each way, so text running up or down the sheet is read too; OCR misses dimensions drawn without text, which you add and click yourself. Encrypted PDFs are refused",
       "A characteristic whose text is not found on the drawing gets no balloon rather than a guessed place until you click its spot or type its zone, and a balloon placed from the text sits beside its callout with no leader to a far-off feature unless you click that feature",
       "Forms 1 and 2 are drafts too: the serial number, your supplier code and the signatures are yours to fill, an outside-service step whose name is no known special process is listed for you rather than placed, and results are recorded for one part per sheet",
     ],

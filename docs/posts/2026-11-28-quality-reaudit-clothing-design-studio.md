@@ -66,3 +66,32 @@ Scores: correctness, verification and claims 3; completeness, fitness and domain
 That meets the bar: the three gating dimensions are all 3 and the median of the seven is 3. The
 block is still drafted from typical ratios and has never been checked on a real sample. Cut a
 test garment before production.
+
+## Update, 29 November: the shoulders grade evenly now
+
+The first open defect above is fixed. Until today, a 4 cm minimum armhole width capped the
+across-shoulder in XS and S on its own. A regular-fit tee went 40.0, 44.0, 47.4 cm from XS to M,
+steps of 4.0 and 3.4 cm where every larger size stepped 1.76. A grader would send that back,
+because a grade rule steps evenly.
+
+The studio now picks one shoulder step for the whole size run. The typical +1.76 cm per size
+stays when it fits. When it would leave the smallest size's armhole narrower than 3.25 cm,
+the step goes up to the least value that keeps that width. The 3.25 cm floor is the narrowest
+at which every garment, fit and size still drafts pieces that don't cross themselves. The step
+never goes above +3.2 cm, about 40% of the chest step. If that still isn't enough, every size
+gets narrower by the same amount, so the steps stay even.
+
+| tee, across shoulder (cm) | XS | S | M | L | XL | XXL | step |
+|---|---|---|---|---|---|---|---|
+| regular, before | 40.0 | 44.0 | 47.4 | 49.16 | 50.92 | 52.68 | 4.0, 4.0, 3.4, 1.76... |
+| regular, now | 41.5 | 44.45 | 47.4 | 50.35 | 53.3 | 56.25 | 2.95 |
+| slim, now | 38.5 | 41.7 | 44.9 | 48.1 | 51.3 | 54.5 | 3.2 (1.3 cm narrower) |
+| relaxed, now | 44.5 | 46.55 | 48.6 | 50.65 | 52.7 | 54.75 | 2.05 |
+
+Hoodies at regular fit and every oversized garment keep +1.76 cm. The pattern notes say which
+rule applied, and the spec sheet prints the same figures as the pattern. A factory's own
+shoulder grade is used as given. `grade.test.mjs` checks even steps in all 16 garment-and-fit
+runs. Two seeded bugs, one that never raises the step and one that never narrows the run, each
+failed a test. The floor, the 3.2 cm cap and the typical steps are judgment figures, not a
+standard, and no real sample has been checked against them. Cut a test garment before you
+commit to production.

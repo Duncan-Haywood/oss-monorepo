@@ -1,5 +1,6 @@
 // Inventory: lots (bulk buys, cost spread over items) and single items.
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
+import { parseLotLines } from "@shared/lot-lines";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { PurchaseReceipts } from "../components/expense-receipts";
@@ -181,21 +182,7 @@ export function InventoryPage() {
           vendor: lot.vendor || null,
           totalCostCents: dollarsToCents(lot.cost),
           splitBy: lot.splitBy,
-          items: lot.lines
-            .split("\n")
-            .map((l) => l.trim())
-            .filter(Boolean)
-            .map((l) => {
-              const [title = "", sku = "", cost = "", value = ""] = l
-                .split("|")
-                .map((p) => p.trim());
-              return {
-                title,
-                sku: sku || null,
-                costCents: cost ? dollarsToCents(cost) : null,
-                estimatedValueCents: value ? dollarsToCents(value) : null,
-              };
-            }),
+          items: parseLotLines(lot.lines),
         },
       }),
     onSuccess: () => {
@@ -352,7 +339,8 @@ export function InventoryPage() {
             {lot.splitBy === "value"
               ? "Items without a cost share what is left of the lot cost in proportion to their expected price, so a $40 bin holding one $200 coat and twenty $5 shirts puts $26.67 on the coat rather than $1.90. Until every item has a price the lot is split evenly."
               : "Items without a cost share what is left of the lot cost evenly."}{" "}
-            Use the same SKU (custom label) you list with, and imported sales link to the item
+            Lines can be pasted from a spreadsheet (title, SKU, cost, expected price columns). Use
+            the same SKU (custom label) you list with, and imported sales link to the item
             automatically.
           </p>
           <button className="btn" type="submit" disabled={addLot.isPending}>

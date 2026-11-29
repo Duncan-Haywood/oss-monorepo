@@ -49,6 +49,18 @@ export const MILLER_NOTICE_CATEGORY_LABELS: Record<AttachmentCategory, string> =
 };
 
 /**
+ * Files kept with a Texas notice of claim sent (Tex. Prop. Code § 53.003(b): in person, by certified
+ * mail, or by a traceable private delivery or mailing service that can confirm proof of receipt), or
+ * with a § 53.055 copy of the filed retainage lien affidavit.
+ */
+export const TX_NOTICE_CATEGORY_LABELS: Record<AttachmentCategory, string> = {
+  backup: "Mailing receipt (certified mail receipt or the carrier's shipping receipt)",
+  photo: "Proof of receipt (return receipt, tracking record or a signed receipt for hand delivery)",
+  signed: "File-stamped affidavit (for a copy of the filed lien affidavit)",
+  other: "Other (the notice as sent)",
+};
+
+/**
  * Files kept with one of the company's insurance certificates: the certificate itself (usually an
  * ACORD 25 from the agent), the endorsements a subcontract asks for alongside it (additional insured,
  * waiver of subrogation, primary and non-contributory), and the policy's own pages. The kinds reuse

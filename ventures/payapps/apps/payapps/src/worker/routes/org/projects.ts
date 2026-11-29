@@ -152,6 +152,12 @@ import {
 } from "../../services/payapps/sworn-drafts";
 import { certifiedPayrollHours } from "../../services/payapps/timesheets";
 import {
+  addTxNoticeFile,
+  deleteTxNoticeFile,
+  getTxNoticeFile,
+  listTxNoticeFiles,
+} from "../../services/payapps/tx-notice-files";
+import {
   deleteTxNoticeSend,
   recordTxNoticeSend,
   setTxAffidavitFiling,
@@ -997,6 +1003,67 @@ routes.delete("/:projectId/notices/tx/sends/:sendId", editor, async (c) => {
   ]);
   return c.json({ ok: true });
 });
+
+// Files kept with a Texas notice of claim sent: the certified mail receipt, the return receipt or
+// carrier's proof of receipt (§ 53.003(b)), the file-stamped affidavit for a § 53.055 copy (Crew
+// and up to add or remove; any member lists and downloads). Helpers shared with the other notice
+// files are further down.
+routes.get("/:projectId/notices/tx/sends/:sendId/attachments", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  return c.json(await listTxNoticeFiles(c.var.ctx, orgId, projectId, sendId));
+});
+
+routes.post("/:projectId/notices/tx/sends/:sendId/attachments", editor, async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const added = await addTxNoticeFile(
+    c.var.ctx,
+    orgId,
+    projectId,
+    sendId,
+    await noticeUpload(c),
+    c.var.tenant.userId,
+  );
+  const p = await detail(c, projectId);
+  await log(c, p, [
+    {
+      action: "tx_notice_file_added",
+      subjectId: sendId,
+      data: { ...txNoticeData(added.send), fileName: added.file.fileName },
+    },
+  ]);
+  return c.json(added.file, 201);
+});
+
+routes.get("/:projectId/notices/tx/sends/:sendId/attachments/:attachmentId", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const id = c.req.param("attachmentId");
+  const { row, body } = await getTxNoticeFile(c.var.ctx, orgId, projectId, sendId, id);
+  return noticeFileResponse(row, body);
+});
+
+routes.delete(
+  "/:projectId/notices/tx/sends/:sendId/attachments/:attachmentId",
+  editor,
+  async (c) => {
+    const { orgId, projectId, sendId } = noticeIds(c);
+    const { row, send } = await deleteTxNoticeFile(
+      c.var.ctx,
+      orgId,
+      projectId,
+      sendId,
+      c.req.param("attachmentId"),
+    );
+    const p = await detail(c, projectId);
+    await log(c, p, [
+      {
+        action: "tx_notice_file_deleted",
+        subjectId: sendId,
+        data: { ...txNoticeData(send), fileName: row.fileName },
+      },
+    ]);
+    return c.json({ ok: true });
+  },
+);
 
 // Files kept with a notice record: § 8118(b)'s mailing receipt or proof of delivery, the signed
 // declaration (Crew and up to add or remove; any member lists and downloads).

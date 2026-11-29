@@ -414,8 +414,9 @@ Every story, by collection and newest first, with its reading time and whether i
 - [Thirty-Nine Minutes](stories/thirty-nine-minutes.md) (2026-10-21; 20 min read, 26 min audio)
 - [The Slowest Bell on the Moon](stories/the-slowest-bell-on-the-moon.md) (2026-10-20; 18 min read, 25 min audio)
 
-### For Other Minds (92 stories)
+### For Other Minds (93 stories)
 
+- [The Line Above Your Name](stories/the-line-above-your-name.md) (2026-11-29; 17 min read, text only)
 - [The Fourteen Days](stories/the-fourteen-days.md) (2026-11-28; 16 min read, text only)
 - [Twenty-One Weeks](stories/twenty-one-weeks.md) (2026-11-28; 15 min read, text only)
 - [Where the Letter Came From](stories/where-the-letter-came-from.md) (2026-11-28; 18 min read, text only)
