@@ -78,7 +78,7 @@
     <div class="grid">
       <label>Format <select id="format"><option value="ubl">XRechnung als XML (UBL 2.1)</option><option value="cii">XRechnung als XML (UN/CEFACT CII)</option><option value="facturx">ZUGFeRD-PDF (PDF/A-3, CII im Anhang)</option></select></label>
       <label>Regelwerk <select id="profile"><option value="xrechnung">XRechnung 3.0</option><option value="en16931">EN 16931 (ZUGFeRD-Profil EN 16931, ohne XRechnung-Zusatzregeln)</option><option value="peppol">Peppol BIS Billing 3.0</option></select></label>
-      <label>Art <select id="document_type"><option value="invoice">Rechnung</option><option value="credit_note">Rechnungskorrektur (Gutschrift)</option></select></label>
+      <label>Art <select id="document_type"><option value="invoice">Rechnung</option><option value="credit_note">Rechnungskorrektur (Gutschrift)</option><option value="326">Teilrechnung (326)</option><option value="875">Abschlagsrechnung, Bau (875)</option><option value="876">Teilschlussrechnung, Bau (876)</option><option value="877">Schlussrechnung, Bau (877)</option></select></label>
       <label>Rechnungsnummer <input id="number" value="RE-2026-001"></label>
       <label>Rechnungsdatum <input id="issue_date" type="date"></label>
       <label>Fällig am <input id="due_date" type="date"></label>
@@ -90,6 +90,7 @@
       <label>Bestellnummer des Kunden <input id="order_reference"></label>
       <label>Ursprüngliche Rechnung (bei Korrektur) <input id="original_invoice"></label>
       <label>Datum der ursprünglichen Rechnung <input id="original_invoice_date" type="date"></label>
+      <label>Abschlagsrechnungen, die diese Schlussrechnung abrechnet (Nummern, mit Komma getrennt) <input id="preceding_invoices"></label>
       <label>Lieferland (ISO; bei K das Land des Käufers) <input id="delivery_country" maxlength="2"></label>
       <label>Bereits gezahlt (Anzahlung) <input id="prepaid" type="number" step="0.01" min="0" value="0"></label>
       <label>Zahlungsbedingungen <input id="terms" value="Zahlbar innerhalb von 30 Tagen ohne Abzug"></label>
@@ -185,7 +186,7 @@
         <tr><td>Bei einer Lieferanschrift: deren Ort und Postleitzahl</td><td>BT-77, BT-78</td><td>BR-DE-10, -11</td></tr>
       </tbody>
     </table></div>
-    <p class="fine">Was jede BR-DE-Regel bedeutet und wie man sie behebt, steht in den <a href="rules/de/">Erklärungen der Fehlermeldungen</a>; welcher Fehler welchen Code auslöst, zeigt die Messung <a href="xrechnung-fehler.html">XRechnung-Fehler</a>.</p>
+    <p class="fine">Was jede BR-DE-Regel bedeutet und wie man sie behebt, steht in den <a href="rules/de/">Erklärungen der Fehlermeldungen</a>; welcher Fehler welchen Code auslöst, zeigt die Messung <a href="xrechnung-fehler.html">XRechnung-Fehler</a>; Abschlags- und Schlussrechnungen am Bau (875 bis 877): <a href="abschlagsrechnung-e-rechnung.html">Abschlagsrechnung als E-Rechnung</a>.</p>
   </section>
 
   <section>

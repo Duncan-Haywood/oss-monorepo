@@ -110,6 +110,9 @@ test("the German form shows the creator's messages in German", () => {
     { number: "1", issue_date: "2026-11-02", due_date: "2026-11-01", seller: { name: "S", city: "B", country: "DE" }, buyer: { name: "K", country: "DE" }, lines: [{ description: "x", unit_price: 1, tax_percent: 0, tax_category: "S" }], charges: [{ amount: 0 }], allowances: [{ amount: 1, tax_percent: 19 }], prepaid: 999, document_type: "credit_note" },
     { number: "1", issue_date: "2026-11-02", seller: { name: "S", city: "B", country: "DE", tax_number: "12/345/67890" }, buyer: { name: "K", country: "DE" }, lines: [{ description: "x", unit_price: 1, tax_percent: 7, tax_category: "E" }] },
     { number: "1", issue_date: "2026-11-02", seller: { name: "S", city: "B", country: "DE", vat_id: "DE136695976" }, buyer: { name: "K", country: "AT", vat_id: "ATU13585627" }, lines: [{ description: "x", unit_price: 1, tax_percent: 0, tax_category: "K", tax_reason: "ig" }] },
+    { number: "1", issue_date: "2026-11-02", type_code: "877", preceding_invoices: [{ number: "", date: "x" }], seller: { name: "S", city: "B", country: "DE", vat_id: "DE136695976" }, buyer: { name: "K", country: "DE" }, lines: [{ description: "x", unit_price: 1, tax_percent: 19 }] },
+    { number: "1", issue_date: "2026-11-02", type_code: "999", preceding_invoices: [{ number: "A", date: "2026-02-30" }], seller: { name: "S", city: "B", country: "DE", vat_id: "DE136695976" }, buyer: { name: "K", country: "DE" }, lines: [{ description: "x", unit_price: 1, tax_percent: 19 }] },
+    { number: "1", issue_date: "2026-11-02", document_type: "credit_note", type_code: "380", preceding_invoices: "AR-1", seller: { name: "S", city: "B", country: "DE", vat_id: "DE136695976" }, buyer: { name: "K", country: "DE" }, lines: [{ description: "x", unit_price: 1, tax_percent: 19 }] },
   ];
   let seen = 0;
   for (const profile of ["xrechnung", "en16931", "peppol"]) {

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abschlagsrechnung als E-Rechnung: 875, 876, 877 oder 326?</title>
+<meta name="description" content="Abschlags- und Schlussrechnung als XRechnung oder Peppol: welcher Code (BT-3) durchgeht, und gemessen, welche Fehler beim Abzug der Abschläge durchrutschen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/abschlagsrechnung-e-rechnung.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Abschlagsrechnung als E-Rechnung: 875, 876, 877 oder 326?">
+<meta property="og:description" content="Abschlags- und Schlussrechnung als XRechnung oder Peppol: welcher Code (BT-3) durchgeht, und gemessen, welche Fehler beim Abzug der Abschläge durchrutschen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/abschlagsrechnung-e-rechnung.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Welcher Code gehört in eine Abschlagsrechnung als XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Für Bauleistungen gibt es eigene Codes: 875 (Abschlagsrechnung), 876 (Teilschlussrechnung) und 877 (Schlussrechnung); außerhalb des Baus 326 (Teilrechnung). Alle vier bestanden in unserer Messung die offiziellen XRechnung-Regeln in UBL und in CII ohne Meldung. Welchen Code Ihr Auftraggeber erwartet, steht oft in seinen Rechnungsvorgaben; im Zweifel fragen Sie ihn."}}, {"@type": "Question", "name": "Geht eine Abschlagsrechnung auch über Peppol ins Ausland?", "acceptedAnswer": {"@type": "Answer", "text": "Mit 875, 876 und 877 ja: Sie bestanden in unserer Messung die Peppol-Regeln auch mit einem Käufer in Österreich. Eine Teilrechnung mit 326 an einen Käufer in Österreich wiesen die Peppol-Regeln ab (PEPPOL-EN16931-P0112): 326 ist in Peppol nur erlaubt, wenn Verkäufer und Käufer beide in Deutschland sind."}}, {"@type": "Question", "name": "Wie ziehe ich die Abschläge in der Schlussrechnung ab?", "acceptedAnswer": {"@type": "Answer", "text": "Zwei Wege bestanden in unserer Messung alle Regeln: der ganze Auftrag mit den gezahlten Abschlägen brutto als bereits gezahlt (BT-113), oder die Abschläge als Minuspositionen netto mit ihrer Umsatzsteuer. Welcher Weg zu Ihrer Umsatzsteuer passt, regelt § 14 Abs. 5 UStG; klären Sie das mit Ihrer Steuerberatung, bevor die erste Schlussrechnung als E-Rechnung rausgeht."}}, {"@type": "Question", "name": "Merkt der Validator, wenn ich die Abschläge vergessen habe?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Eine Schlussrechnung, die den ganzen Auftrag noch einmal fordert, bestand in unserer Messung alle offiziellen Regeln, ebenso eine, die die Abschläge nur netto statt brutto als bereits gezahlt abzog. Abgewiesen wurde nur der Widerspruch, wenn ein bereits gezahlter Betrag eingetragen, der fällige Betrag aber nicht vermindert war (BR-CO-16)."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="gutschrift-e-rechnung.html">Gutschrift als E-Rechnung</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a></p>
+<header>
+<h1>Abschlagsrechnung und Schlussrechnung als E-Rechnung</h1>
+<p class="lede">Wer am Bau arbeitet, rechnet selten mit einer einzigen Rechnung ab: erst Abschläge, dann die Schlussrechnung. Ab 2027 gehen auch diese bei vielen Betrieben als E-Rechnung an den Auftraggeber. Dabei geht es um zwei Dinge: den Rechnungsart-Code (BT-3) und den Abzug der Abschläge in der Schlussrechnung. Die Codes gingen in unserer Messung fast überall durch; den Abzug prüfen die offiziellen Regeln kaum.</p>
+<p><a class="cta" href="xrechnung-erstellen.html">Abschlags- oder Schlussrechnung erstellen</a> <a class="cta alt" href="./?profil=xrechnung#drop">Rechnung prüfen</a></p>
+</header>
+<section>
+<h2>Die Codes</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Code (BT-3)</th><th scope="col">Bedeutung</th><th scope="col">wofür</th></tr></thead>
+<tbody>
+<tr><td>875</td><td>Abschlagsrechnung (Bau)</td><td>der Abschlag nach Baufortschritt, etwa nach § 632a BGB oder nach VOB/B</td></tr>
+<tr><td>876</td><td>Teilschlussrechnung (Bau)</td><td>die Schlussrechnung über einen abgenommenen, in sich abgeschlossenen Teil der Leistung</td></tr>
+<tr><td>877</td><td>Schlussrechnung (Bau)</td><td>die letzte Rechnung über den ganzen Auftrag, die die Abschläge davor abrechnet</td></tr>
+<tr><td>326</td><td>Teilrechnung</td><td>eine Rechnung über einen Teil der Leistung außerhalb des Baus</td></tr>
+<tr><td>380</td><td>Handelsrechnung</td><td>die gewöhnliche Rechnung; manche Auftraggeber wollen auch Abschläge so</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Die Liste ist die der XRechnung-Regel <a href="rules/de/br-de-17.html">BR-DE-17</a>, die Bedeutungen die der Codeliste UNTDID 1001. Ein Code außerhalb dieser Liste ist in der XRechnung eine Warnung, kein Fehler; eine Eingangsplattform kann ihn trotzdem ablehnen. Für Gutschriften und Korrekturen (381, 384, 389) siehe <a href="gutschrift-e-rechnung.html">Gutschrift als E-Rechnung</a>.</p>
+</section>
+<section>
+<h2>Gemessen: welcher Code wo durchgeht</h2>
+<p>Ausgangspunkt ist ein erfundener Auftrag: ein Elektrobetrieb in Berlin, ein Generalunternehmer in Hamburg, 50.000,00 Euro netto zu 19 %. Der Ersteller dieses Werkzeugs schrieb dieselbe Rechnung mit jedem Code, als XRechnung in UBL und in CII und als Peppol BIS Billing 3.0, einmal mit einem Käufer in Deutschland und einmal mit demselben Käufer in Wien. Jede Datei wurde mit den offiziellen Regeln ihres Regelwerks geprüft (EN-16931-Schematron und die XRechnung-Regeln der KoSIT, bzw. die Peppol-Regeln, ausgewählt über BT-24) und mit den zusätzlichen Prüfungen dieses Werkzeugs.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">XRechnung UBL</th><th scope="col">XRechnung CII</th><th scope="col">Peppol, Käufer in Deutschland</th><th scope="col">Peppol, Käufer in Österreich</th></tr></thead>
+<tbody>
+<tr data-code="380"><td>380</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr data-code="326"><td>326</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td><td>abgewiesen: PEPPOL-EN16931-P0112</td></tr>
+<tr data-code="875"><td>875</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr data-code="876"><td>876</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr data-code="877"><td>877</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 29. November 2026 mit <code>abschlagsrechnung-bench.mjs</code> im Quellcode dieses Werkzeugs; jede Zelle ist an das Ergebnis des Skripts gebunden und gilt für die offiziellen Regeln wie für die Prüfungen dieses Werkzeugs. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie umsatzsteuerlich richtig ist.</p>
+<p><strong>Was auffällt:</strong> Die Bau-Codes 875 bis 877 kennt nicht nur die XRechnung, sie bestanden auch die Peppol-Regeln, sogar mit einem Käufer in Österreich. Ausgerechnet die allgemeine Teilrechnung 326 wiesen die Peppol-Regeln dort ab: <a href="rules/de/peppol-en16931-p0112.html">PEPPOL-EN16931-P0112</a> erlaubt sie nur, wenn Verkäufer und Käufer beide in Deutschland sitzen.</p>
+<p><strong>Ein Fehler, den diese Messung in unserem eigenen Werkzeug fand:</strong> Bis zum 29. November 2026 hat die zusätzliche Prüfung dieses Werkzeugs die Codes 875 und 876 als unbekannt abgewiesen (INV-032), obwohl die offiziellen Regeln sie annehmen. Seitdem kennt sie alle Codes der offiziellen Liste BR-CL-01, und der Ersteller schreibt 326, 875, 876 und 877.</p>
+</section>
+<section>
+<h2>Gemessen: der Abzug der Abschläge in der Schlussrechnung</h2>
+<p>Derselbe Auftrag, zwei bezahlte Abschlagsrechnungen davor: <code>AR-2026-009</code> über 20.000,00 Euro netto (23.800,00 brutto) und <code>AR-2026-011</code> über 15.000,00 Euro netto (17.850,00 brutto). Die Schlussrechnung (877, XRechnung) wurde auf sechs Arten geschrieben und geprüft wie oben. Richtig offen sind 17.850,00 Euro.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Schlussrechnung</th><th scope="col">bereits gezahlt (BT-113)</th><th scope="col">fällig (BT-115)</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th></tr></thead>
+<tbody>
+<tr data-final="0"><td>ganzer Auftrag, die gezahlten Abschläge brutto als bereits gezahlt, beide Abschlagsrechnungen genannt (BT-25), UBL</td><td>41.650,00</td><td>17.850,00</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr data-final="1"><td>dasselbe in CII</td><td>41.650,00</td><td>17.850,00</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr data-final="2"><td>die Abschläge als Minuspositionen netto mit 19 % abgezogen, Abschlagsrechnungen genannt</td><td>0,00</td><td>17.850,00</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr data-final="3"><td>die Abschläge gar nicht abgezogen: der ganze Auftrag noch einmal gefordert</td><td>0,00</td><td>59.500,00</td><td>keine Meldung</td><td>keine Meldung (der Ersteller warnt)</td></tr>
+<tr data-final="4"><td>bereits gezahlt eingetragen, der fällige Betrag aber nicht vermindert</td><td>41.650,00</td><td>59.500,00</td><td>abgewiesen: BR-CO-16</td><td>Fehler INV-029</td></tr>
+<tr data-final="5"><td>die Abschläge nur netto (35.000,00) als bereits gezahlt eingetragen</td><td>35.000,00</td><td>24.500,00</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 29. November 2026 mit <code>abschlagsrechnung-bench.mjs</code>. Erfundene Zahlen; keine Aussage darüber, welcher Weg umsatzsteuerlich richtig ist.</p>
+<p><strong>Was durchrutscht:</strong> Die Regeln rechnen nur nach, ob die Beträge in sich stimmen: fällig ist Bruttobetrag minus bereits gezahlt (BR-CO-16). Ob die Abschläge überhaupt abgezogen sind, und ob brutto oder nur netto, kann keine Regel wissen, denn die Abschlagsrechnungen stehen nicht in der Datei. Eine Schlussrechnung über 59.500,00 Euro statt 17.850,00 bestand jede Prüfung, eine über 24.500,00 ebenso. Ein Bezug auf die Abschlagsrechnungen in BT-25 ist nirgends Pflicht.</p>
+<p><strong>Was der Ersteller dazu tut:</strong> Er schreibt eine 876 oder 877 ohne bereits gezahlten Betrag und ohne genannte Abschlagsrechnung trotzdem, warnt aber, dass eine Schlussrechnung die Abschläge davor in der Regel abrechnet. Die Abschlagsrechnungen können Sie mit Nummer nennen; jede wird ein eigener Bezug in BT-25.</p>
+<p class="fine">Wie die Abschläge und die Umsatzsteuer darauf in der Endrechnung abzusetzen sind, regelt § 14 Abs. 5 UStG (<a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html" rel="noopener">gesetze-im-internet.de</a>; die Seite antwortete bei dieser Messung am 29. November 2026 nicht, der Wortlaut ist hier deshalb nicht zitiert). Welche Darstellung Ihr Fall verlangt, klären Sie mit Ihrer Steuerberatung.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Den Code mit dem Auftraggeber abstimmen:</strong> Viele Generalunternehmer und öffentliche Auftraggeber geben vor, ob Abschläge als 875 oder als 380 kommen sollen.</li>
+<li><strong>Die Abschläge sichtbar abziehen:</strong> Entweder als bereits gezahlt (BT-113) mit dem gezahlten Bruttobetrag, oder als Minuspositionen mit ihrer Umsatzsteuer, und den fälligen Betrag selbst nachrechnen. Kein Validator merkt, wenn hier etwas fehlt.</li>
+<li><strong>Die Abschlagsrechnungen nennen:</strong> Nummer und Datum jeder Abschlagsrechnung in BT-25 (in UBL je eine <code>cac:BillingReference</code>, in CII je ein <code>ram:InvoiceReferencedDocument</code>), damit der Auftraggeber die Schlussrechnung zuordnen kann.</li>
+<li><strong>Bei Behörden die Leitweg-ID:</strong> Auch jede Abschlagsrechnung an einen öffentlichen Auftraggeber braucht sie in BT-10 (<a href="leitweg-id-pruefen.html">Leitweg-ID prüfen</a>).</li>
+<li><strong>Bei § 13b UStG:</strong> Bauleistungen an andere Bauunternehmer können unter die Steuerschuldnerschaft des Leistungsempfängers fallen; der Ersteller hat dafür ein eigenes Beispiel (<a href="xrechnung-erstellen.html">XRechnung erstellen</a>).</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Rechnungen vieler Mandanten auf einmal prüft, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Welcher Code gehört in eine Abschlagsrechnung als XRechnung?</h3>
+<p>Für Bauleistungen gibt es eigene Codes: 875 (Abschlagsrechnung), 876 (Teilschlussrechnung) und 877 (Schlussrechnung); außerhalb des Baus 326 (Teilrechnung). Alle vier bestanden in unserer Messung die offiziellen XRechnung-Regeln in UBL und in CII ohne Meldung. Welchen Code Ihr Auftraggeber erwartet, steht oft in seinen Rechnungsvorgaben; im Zweifel fragen Sie ihn.</p>
+<h3>Geht eine Abschlagsrechnung auch über Peppol ins Ausland?</h3>
+<p>Mit 875, 876 und 877 ja: Sie bestanden in unserer Messung die Peppol-Regeln auch mit einem Käufer in Österreich. Eine Teilrechnung mit 326 an einen Käufer in Österreich wiesen die Peppol-Regeln ab (PEPPOL-EN16931-P0112): 326 ist in Peppol nur erlaubt, wenn Verkäufer und Käufer beide in Deutschland sind.</p>
+<h3>Wie ziehe ich die Abschläge in der Schlussrechnung ab?</h3>
+<p>Zwei Wege bestanden in unserer Messung alle Regeln: der ganze Auftrag mit den gezahlten Abschlägen brutto als bereits gezahlt (BT-113), oder die Abschläge als Minuspositionen netto mit ihrer Umsatzsteuer. Welcher Weg zu Ihrer Umsatzsteuer passt, regelt § 14 Abs. 5 UStG; klären Sie das mit Ihrer Steuerberatung, bevor die erste Schlussrechnung als E-Rechnung rausgeht.</p>
+<h3>Merkt der Validator, wenn ich die Abschläge vergessen habe?</h3>
+<p>Nein. Eine Schlussrechnung, die den ganzen Auftrag noch einmal fordert, bestand in unserer Messung alle offiziellen Regeln, ebenso eine, die die Abschläge nur netto statt brutto als bereits gezahlt abzog. Abgewiesen wurde nur der Widerspruch, wenn ein bereits gezahlter Betrag eingetragen, der fällige Betrag aber nicht vermindert war (BR-CO-16).</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

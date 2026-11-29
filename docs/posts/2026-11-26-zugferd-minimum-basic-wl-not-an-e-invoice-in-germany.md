@@ -2,7 +2,7 @@
 title: "ZUGFeRD MINIMUM and BASIC WL are not e-invoices in Germany, and our checker now says so"
 seo_title: "Is ZUGFeRD MINIMUM an e-invoice in Germany? No: BASIC WL neither"
 date: 2026-11-26
-tags: [for-customers, einvoice-preflight, e-invoicing, zugferd, factur-x, xrechnung, leitweg-id, gutschrift, credit-note, germany, france, accountants]
+tags: [for-customers, einvoice-preflight, e-invoicing, zugferd, factur-x, xrechnung, leitweg-id, gutschrift, credit-note, abschlagsrechnung, construction, germany, france, accountants]
 description: "The BMF counts XRechnung and ZUGFeRD from 2.0.1 as e-invoices except MINIMUM and BASIC WL. How to spot the profile, and what our checker reports."
 ---
 
@@ -283,6 +283,30 @@ on the German page
 [XRechnung-Fehler](https://marisstella.app/einvoice-preflight/xrechnung-fehler.html);
 `xrechnung-fehler-bench.mjs` reproduces it, and the page's test fails if a
 result or a KoSIT code changes.
+
+**Update, 2026-11-29: progress and final invoices in construction.** A
+subcontractor bills a job in stages: progress invoices (Abschlagsrechnungen),
+then a final invoice (Schlussrechnung) that settles them. XRechnung lists
+type codes for these, 875, 876 and 877, besides the partial invoice 326. The
+creator now writes all four (`type_code`), and names each progress invoice a
+final invoice settles in its own BT-25 reference (`preceding_invoices`). We
+wrote one invented job (50,000 euro net at 19 %) with each code as
+XRechnung in UBL and CII and as Peppol BIS, to a buyer in Germany and one in
+Austria. Every file passed the official rules, except 326 to the Austrian
+buyer, which Peppol's PEPPOL-EN16931-P0112 rejects because it allows 326 only
+between two German parties. The measurement also found a bug of ours: our
+own extra checks refused 875 and 876 as unknown codes (INV-032) although the
+official rules take them. They now know every code in the official BR-CL-01
+lists. Then the final invoice, settling two paid progress invoices six ways:
+one that bills the whole job again, and one that deducts the progress
+invoices net instead of gross, both passed every rule. The only mistake
+caught was a prepaid amount the amount due ignores (BR-CO-16). The rules check
+that the totals add up, not that the earlier invoices were deducted, so that
+check is yours. The creator now warns when a final invoice deducts nothing.
+
+The tables are on the German page
+[Abschlagsrechnung als E-Rechnung](https://marisstella.app/einvoice-preflight/abschlagsrechnung-e-rechnung.html);
+`abschlagsrechnung-bench.mjs` reproduces them.
 
 This is not tax advice. Whether a particular invoice must be an e-invoice
 depends on the transaction and the dates above; your tax adviser decides.

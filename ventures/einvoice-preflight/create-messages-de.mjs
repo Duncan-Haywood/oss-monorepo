@@ -55,6 +55,12 @@ export const DE_MESSAGES = [
   [/^XRechnung requires the deliver-to city \(BT-77\) and post code \(BT-78\)/, "Die XRechnung verlangt zum Lieferland auch Ort (BT-77) und Postleitzahl (BT-78) der Lieferanschrift (BR-DE-10, BR-DE-11). Liefern Sie in das Land des Käufers, wird seine Anschrift verwendet; sonst lassen Sie das Lieferland leer."],
   [/^An intra-community supply \(K\) needs the delivery date or the invoicing period/, "Eine innergemeinschaftliche Lieferung (K) braucht das Lieferdatum oder den Leistungszeitraum (BR-IC-11)."],
   [/^Format must be "ubl" or "cii"\.$/, "Das Format ist UBL oder CII."],
+  [/^A credit note is written with type code 381/, "Eine Rechnungskorrektur hat immer den Code 381; lassen Sie die Rechnungsart leer."],
+  [/^Type code "(.*)" is not one this creator writes\./, (m) => `Den Code „${m[1]}“ schreibt dieser Ersteller nicht. Möglich sind 380 (Rechnung), 326 (Teilrechnung), 875 (Abschlagsrechnung, Bau), 876 (Teilschlussrechnung, Bau) und 877 (Schlussrechnung, Bau).`],
+  [/^preceding_invoices must be a list/, "Die Abschlagsrechnungen sind eine Liste von Nummern (mit Datum)."],
+  [/^Each preceding invoice needs its number \(BT-25\)\.$/, "Jede genannte Abschlagsrechnung braucht ihre Nummer (BT-25)."],
+  [/^A preceding invoice's date must be a real date/, "Das Datum einer genannten Abschlagsrechnung muss ein gültiges Datum sein."],
+  [/^A final invoice usually settles the progress invoices before it/, "Eine Schlussrechnung rechnet in der Regel die Abschlagsrechnungen davor ab: Tragen Sie unter „Bereits gezahlt“ ein, was auf sie gezahlt wurde (BT-113), und nennen Sie sie (BT-25), oder klären Sie mit Ihrer Steuerberatung, wie Sie sie abrechnen (§ 14 Abs. 5 UStG)."],
 ];
 
 /** The message in German, or the English text when there is none. */
@@ -71,6 +77,7 @@ const FIELD = {
   number: "Rechnungsnummer", issue_date: "Rechnungsdatum", due_date: "Fälligkeit", currency: "Währung",
   buyer_reference: "Käuferreferenz", payment: "Zahlung", lines: "Positionen", prepaid: "Bereits gezahlt",
   original_invoice: "Ursprüngliche Rechnung", original_invoice_date: "Datum der ursprünglichen Rechnung",
+  type_code: "Rechnungsart", preceding_invoices: "Abschlagsrechnungen",
   period: "Leistungszeitraum", delivery_date: "Liefer-/Leistungsdatum", delivery_country: "Lieferland",
   delivery_address: "Lieferanschrift", allowances: "Abschläge", charges: "Zuschläge", format: "Format",
   name: "Name", city: "Ort", street: "Straße", postal_code: "PLZ", country: "Land", vat_id: "USt-IdNr.",
@@ -81,7 +88,7 @@ const FIELD = {
 export function pathDe(path) {
   return String(path).split(".").map((part) => {
     const m = /^(\w+)\[(\d+)\]$/.exec(part);
-    if (m) return `${{ lines: "Position", allowances: "Abschlag", charges: "Zuschlag" }[m[1]] || m[1]} ${Number(m[2]) + 1}`;
+    if (m) return `${{ lines: "Position", allowances: "Abschlag", charges: "Zuschlag", preceding_invoices: "Abschlagsrechnung" }[m[1]] || m[1]} ${Number(m[2]) + 1}`;
     return ROLE[part] || FIELD[part] || part;
   }).join(" · ");
 }

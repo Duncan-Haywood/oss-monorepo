@@ -154,6 +154,10 @@ export function initCreator(t = {}, examples = EN_EXAMPLES) {
       original_invoice_date: g("original_invoice_date"), delivery_country: g("delivery_country"),
       ...adjustments(),
     };
+    // A numeric type (326, 875, 876, 877) is an invoice with that type code (BT-3).
+    if (/^\d+$/.test(d.document_type)) Object.assign(d, { type_code: d.document_type, document_type: "invoice" });
+    const preceding = g("preceding_invoices");
+    if (preceding) d.preceding_invoices = preceding.split(/\s*[;,]\s*/).filter(Boolean).map((number) => ({ number }));
     if ($("profile").value === "hr") Object.assign(d, { issue_time: g("issue_time"), process: g("process"), operator: { name: g("operator_name"), oib: g("operator_oib") } });
     if ($("profile").value === "france") {
       Object.assign(d, { billing_mode: g("billing_mode"), notes: ["PMD", "PMT", "AAB"].map((subject) => ({ subject, text: g(`note_${subject}`) })) });
