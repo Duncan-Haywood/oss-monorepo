@@ -112,7 +112,14 @@ export function planForOpenJobs(openJobs) {
   return PAYAPPS_JOB_LIMITS.find((p) => p.maxActiveJobs === null || openJobs <= p.maxActiveJobs);
 }
 
-/** Month-by-month CSV for a quote request. Job names never reach it, so no formula cells. */
+/** One CSV cell, with spreadsheet formula injection defused (a leading =, +, -, @, tab or CR). */
+export function csvCell(c) {
+  let s = String(c);
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** Month-by-month CSV for a quote request. Job names never reach it; cells pass csvCell anyway. */
 export function toCsv(result) {
-  return ["Month,Pay apps,Open jobs", ...result.rows.map((r) => `${r.label},${r.payApps},${r.openJobs}`)].join("\n") + "\n";
+  return ["Month,Pay apps,Open jobs", ...result.rows.map((r) => [r.label, r.payApps, r.openJobs].map(csvCell).join(","))].join("\n") + "\n";
 }

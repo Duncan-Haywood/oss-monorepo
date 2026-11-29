@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PAYAPPS_JOB_LIMITS, monthLabel, parseJobs, parseLag, parseMonth, planForOpenJobs, toCsv, volume } from "./siteline.mjs";
+import { PAYAPPS_JOB_LIMITS, csvCell, monthLabel, parseJobs, parseLag, parseMonth, planForOpenJobs, toCsv, volume } from "./siteline.mjs";
 
 const page = readFileSync(new URL("siteline-alternatives.html", import.meta.url), "utf8");
 const plansTs = readFileSync(new URL("../payapps/apps/payapps/src/shared/plans.ts", import.meta.url), "utf8");
@@ -51,6 +51,9 @@ test("retainage billing adds one pay app and keeps the job open until then", () 
 });
 
 test("plan by open jobs and the CSV", () => {
+  assert.equal(csvCell("=1+1"), "'=1+1");
+  assert.equal(csvCell("-12.5"), "-12.5");
+  assert.equal(csvCell('a,"b"'), '"a,""b"""');
   assert.equal(planForOpenJobs(1).name, "Free");
   assert.equal(planForOpenJobs(2).name, "Solo");
   assert.equal(planForOpenJobs(5).name, "Solo");

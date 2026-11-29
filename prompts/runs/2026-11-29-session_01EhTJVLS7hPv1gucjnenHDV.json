@@ -32,7 +32,8 @@
   "errors": [
     "Inserted the comparison-page link into nav.mjs's generated block by mistake (duplicate line); removed and regenerated before commit.",
     "Meta description first draft 171 chars; page.test.mjs caught it (limit 160).",
-    "parseMonth first used Number() beside String.match, which number-parse.test.mjs's class guard rejects; rewritten with .test() guards and a parseLag helper so the page no longer reads '1e1' as 10."
+    "parseMonth first used Number() beside String.match, which number-parse.test.mjs's class guard rejects; rewritten with .test() guards and a parseLag helper so the page no longer reads '1e1' as 10.",
+    "CI changed-ventures: check_csv_formula_guard.py flagged siteline.mjs's toCsv (no formula guard, though its cells are only month labels and counts); added csvCell like ucr-fee-calculator's and tests. That check is not in run_venture_tests.py --changed locally without the unwired checks."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +44,10 @@
     {
       "file": "ventures/pay-app-guides/nav.mjs",
       "issue": "The 'add a page' comment is good; it could also say llms.txt and README rows are hand-written and the comparison page's own link list is inside the generated block."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "Local run prints 'unwired tree checks not run (about 90 s)'; one of them (check_csv_formula_guard) is what failed in CI. Running python3 platform/ci/unwired_checks.py before the first push would have caught it."
     }
   ],
   "deviations": [
