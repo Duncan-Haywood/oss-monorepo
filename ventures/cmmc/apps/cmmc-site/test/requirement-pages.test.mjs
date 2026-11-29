@@ -65,7 +65,11 @@ test("linked both ways: Level 2 page to each, each to its family, neighbours and
   }
 });
 
-test("titles fit a search result", () => {
+test("titles and descriptions fit a search result (the catalogue check allows 160)", () => {
+  for (const r of requirementEntries()) {
+    const d = byPath.get(r.path).description;
+    assert.ok(d.length >= 70 && d.length <= 160, `${r.path} description is ${d.length}`);
+  }
   for (const r of requirementEntries()) {
     const t = byPath.get(r.path).title;
     assert.ok(t.length <= 75, `${t} is ${t.length}`);

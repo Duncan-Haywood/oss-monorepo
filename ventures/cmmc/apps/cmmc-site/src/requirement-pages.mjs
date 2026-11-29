@@ -76,7 +76,7 @@ function rev3Line(r) {
   return "Withdrawn.";
 }
 
-/** A description for search results: the code, the requirement, then the numbers, under 200 characters. */
+/** A description for search results: the code, the requirement, then the numbers, within the catalogue check's 160-character budget. */
 function describe(r) {
   const verdict = {
     yes: "POA&M allowed",
@@ -86,7 +86,7 @@ function describe(r) {
   };
   const tail = ` ${r.objectives.length} objective${r.objectives.length === 1 ? "" : "s"}, ${r.weight} SPRS point${r.weight === 1 ? "" : "s"}, ${verdict[r.poam.status]}.`;
   const lead = `CMMC ${r.code}: ${r.text}`;
-  const room = 199 - tail.length;
+  const room = 155 - tail.length;
   const cut = lead.length <= room ? lead : `${lead.slice(0, lead.lastIndexOf(" ", room - 2))}…`;
   return `${cut}${tail}`;
 }
