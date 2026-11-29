@@ -12,7 +12,9 @@
 //
 // What it does not do: a border drawn as lines with no text labels (or labels drawn as geometry),
 // fewer than three labels on an axis, or labels that are not evenly spaced give no grid, and every
-// characteristic on that sheet keeps a blank zone for the inspector. Nothing is guessed.
+// characteristic on that sheet keeps a blank zone for the inspector. Nothing is guessed. A scan has
+// no text runs: its border labels are found as glyph-sized marks and read by OCR one at a time
+// (shared/zone-labels.ts) and handed to `zoneGridFromLabels`.
 import type { PdfLayout, TextRun } from "./pdf-text";
 
 export interface ZoneAxis {
@@ -112,19 +114,47 @@ function evenlySpaced(chain: Label[], along: (l: Label) => number): boolean {
   return gaps.every((g) => Math.abs(g - median) <= median * 0.25);
 }
 
-/** Two chains of the same labels (both edges of the border) merged: each label's mean position. */
-function axisOf(chains: Label[][], along: (l: Label) => number): ZoneAxis | null {
+/**
+ * The chains of one axis (both edges of the border) merged into one: each label's mean position.
+ * When the edges' chains together make one longer chain (a scan's OCR misreads a different label on
+ * each edge, so the top reads 6 to 1 and the bottom 8 to 2), their union is used, provided it is
+ * still consecutive in one direction and evenly spaced; otherwise the longest chains alone.
+ */
+function axisOf(
+  chains: Label[][],
+  along: (l: Label) => number,
+  values: ((l: Label) => number)[],
+): ZoneAxis | null {
   const usable = chains.filter((c) => c.length >= MIN_LABELS);
   if (!usable.length) return null;
+  const merge = (cs: Label[][]) => {
+    const pos = new Map<string, number[]>();
+    for (const c of cs) for (const l of c) pos.set(l.text, [...(pos.get(l.text) ?? []), along(l)]);
+    return [...pos.entries()]
+      .map(([text, ps]) => ({
+        text,
+        x: 0,
+        y: 0,
+        centre: ps.reduce((a, b) => a + b, 0) / ps.length,
+      }))
+      .sort((a, b) => a.centre - b.centre);
+  };
   const longest = Math.max(...usable.map((c) => c.length));
-  const pos = new Map<string, number[]>();
-  for (const c of usable.filter((c) => c.length === longest))
-    for (const l of c) pos.set(l.text, [...(pos.get(l.text) ?? []), along(l)]);
-  const entries = [...pos.entries()].map(([text, ps]) => ({
-    text,
-    centre: ps.reduce((a, b) => a + b, 0) / ps.length,
-  }));
-  entries.sort((a, b) => a.centre - b.centre);
+  let entries = merge(usable.filter((c) => c.length === longest));
+  if (usable.length > 1) {
+    const union = merge(usable);
+    const centre = (l: Label) => (l as Label & { centre: number }).centre;
+    const consecutive = values.some((value) => {
+      const vs = union.map(value);
+      const step = (vs[1] as number) - (vs[0] as number);
+      return (
+        (step === 1 || step === -1) &&
+        vs.every((v, i) => i === 0 || v - (vs[i - 1] as number) === step)
+      );
+    });
+    if (union.length > entries.length && consecutive && evenlySpaced(union, centre))
+      entries = union;
+  }
   return { labels: entries.map((e) => e.text), centres: entries.map((e) => e.centre) };
 }
 
@@ -135,7 +165,32 @@ function axisOf(chains: Label[][], along: (l: Label) => number): ZoneAxis | null
 export function zoneGrid(layout: PdfLayout, pageIndex: number): ZoneGrid | null {
   const page = layout.pages[pageIndex];
   if (!page) return null;
-  const [bx0, by0, bx1, by1] = page.mediaBox;
+  const labels: ZoneLabel[] = [];
+  for (const run of layout.runs) {
+    if (run.page !== pageIndex) continue;
+    labels.push({ text: run.text, ...centreOf(run) });
+  }
+  return zoneGridFromLabels(labels, page.mediaBox);
+}
+
+/** A candidate border label: its text and its centre in page space (points, y up). */
+export interface ZoneLabel {
+  text: string;
+  x: number;
+  y: number;
+}
+
+/**
+ * The zone grid from candidate labels on a page whose box is `box` ([x0, y0, x1, y1] in points),
+ * however they were read: a text layer's runs (`zoneGrid`) or a scan's OCR (`shared/zone-labels.ts`).
+ * Candidates that are not a single letter or a one- or two-digit number, or that lie outside the
+ * edge bands, are ignored, so callers may pass everything they read.
+ */
+export function zoneGridFromLabels(
+  candidates: readonly ZoneLabel[],
+  box: readonly [number, number, number, number] | readonly number[],
+): ZoneGrid | null {
+  const [bx0 = 0, by0 = 0, bx1 = 0, by1 = 0] = box;
   const left = Math.min(bx0, bx1);
   const right = Math.max(bx0, bx1);
   const bottom = Math.min(by0, by1);
@@ -148,18 +203,16 @@ export function zoneGrid(layout: PdfLayout, pageIndex: number): ZoneGrid | null 
 
   const letters: { left: Label[]; right: Label[] } = { left: [], right: [] };
   const numbers: { top: Label[]; bottom: Label[] } = { top: [], bottom: [] };
-  for (const run of layout.runs) {
-    if (run.page !== pageIndex) continue;
-    const text = run.text.trim();
+  for (const cand of candidates) {
+    const text = cand.text.trim();
     if (!/^(?:[A-Z]|[1-9]\d?)$/.test(text)) continue;
-    const c = centreOf(run);
-    const label = { text, x: c.x, y: c.y };
+    const label = { text, x: cand.x, y: cand.y };
     if (/^[A-Z]$/.test(text)) {
-      if (c.x - left <= bandX) letters.left.push(label);
-      else if (right - c.x <= bandX) letters.right.push(label);
+      if (label.x - left <= bandX) letters.left.push(label);
+      else if (right - label.x <= bandX) letters.right.push(label);
     } else {
-      if (c.y - bottom <= bandY) numbers.bottom.push(label);
-      else if (top - c.y <= bandY) numbers.top.push(label);
+      if (label.y - bottom <= bandY) numbers.bottom.push(label);
+      else if (top - label.y <= bandY) numbers.top.push(label);
     }
   }
 
@@ -168,20 +221,26 @@ export function zoneGrid(layout: PdfLayout, pageIndex: number): ZoneGrid | null 
   const byY = (l: Label) => l.y;
   const byX = (l: Label) => l.x;
   // Try the alphabet both with and without I and O; keep the longer reading.
+  const withIO = (l: Label) => letterIndex(l.text, false);
+  const noIO = (l: Label) => letterIndex(l.text, true);
   const letterChains = (side: Label[]) => {
-    const withIO = bestChain(side, (l) => letterIndex(l.text, false), byY, byX, tolX);
-    const noIO = bestChain(
-      side.filter((l) => letterIndex(l.text, true) >= 0),
-      (l) => letterIndex(l.text, true),
+    const all = bestChain(side, withIO, byY, byX, tolX);
+    const skipped = bestChain(
+      side.filter((l) => noIO(l) >= 0),
+      noIO,
       byY,
       byX,
       tolX,
     );
-    return noIO.length > withIO.length ? noIO : withIO;
+    return skipped.length > all.length ? skipped : all;
   };
-  const rows = axisOf([letterChains(letters.left), letterChains(letters.right)], byY);
-  const numberChain = (side: Label[]) => bestChain(side, (l) => Number(l.text), byX, byY, tolY);
-  const cols = axisOf([numberChain(numbers.bottom), numberChain(numbers.top)], byX);
+  const rows = axisOf([letterChains(letters.left), letterChains(letters.right)], byY, [
+    withIO,
+    noIO,
+  ]);
+  const num = (l: Label) => Number(l.text);
+  const numberChain = (side: Label[]) => bestChain(side, num, byX, byY, tolY);
+  const cols = axisOf([numberChain(numbers.bottom), numberChain(numbers.top)], byX, [num]);
   if (!rows || !cols) return null;
   return { rows, cols };
 }
@@ -199,6 +258,21 @@ function nearest(axis: ZoneAxis, v: number): string {
 /** The zone a point on the page lies in, letter first ("C4"), the way Form 3 is usually filled. */
 export function zoneAt(grid: ZoneGrid, x: number, y: number): string {
   return `${nearest(grid.rows, y)}${nearest(grid.cols, x)}`;
+}
+
+/**
+ * The zone a point lies in, or null when it lies beyond the labels that were read (more than half a
+ * label spacing past the first or last one on either axis). A scan's OCR can miss a border's end
+ * label, and the nearest label read is then not the zone; the point is left for the inspector.
+ */
+export function zoneWithin(grid: ZoneGrid, x: number, y: number): string | null {
+  const inside = (axis: ZoneAxis, v: number) => {
+    const first = span(axis, axis.labels[0] as string);
+    const last = span(axis, axis.labels.at(-1) as string);
+    if (!first || !last) return false;
+    return v >= Math.min(first[0], last[0]) && v <= Math.max(first[1], last[1]);
+  };
+  return inside(grid.rows, y) && inside(grid.cols, x) ? zoneAt(grid, x, y) : null;
 }
 
 /** Grids per page, read once per page on first use. */

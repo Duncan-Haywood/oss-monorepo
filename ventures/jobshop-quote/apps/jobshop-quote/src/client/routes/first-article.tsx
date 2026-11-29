@@ -377,6 +377,9 @@ export function FirstArticlePage() {
               picked.forEach((p, i) => {
                 const no = nos[i];
                 if (no && p.at) next[no] = { ...next[no], at: p.at };
+                // The zone read from the scan's border, unless the inspector typed one.
+                if (no && p.zone && !next[no]?.location?.trim())
+                  next[no] = { ...next[no], location: p.zone };
               });
               return next;
             });
@@ -808,7 +811,7 @@ function ScanReader({
       const { pages, sheets } = await readScan(url, (i, n) =>
         setStatus(`Reading sheet ${i} of ${n}… (a few seconds a sheet, in your browser)`),
       );
-      setRead({ ...draftFromOcr(pages, taken, room), sheets });
+      setRead({ ...draftFromOcr(pages, taken, room, sheets), sheets });
       setSkip(new Set());
     } catch (e) {
       setError(e instanceof Error ? e : new Error(String(e)));
@@ -826,7 +829,8 @@ function ScanReader({
         on its callout. OCR misreads small print, so check every row against the drawing; rows with
         a character the reader was unsure of are marked. Each sheet is read three times, upright and
         turned each way, so text running up or down the sheet is read too; dimensions drawn without
-        text still need adding by hand.
+        text still need adding by hand. Where the sheet has a zoned border, its letters and numbers
+        are read too and each row's Zone is filled from where its callout is.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={run} disabled={busy} data-testid="fai-ocr-read">
@@ -895,6 +899,7 @@ function ScanReader({
                       </td>
                       <td className="p-1 text-xs text-stone-600">
                         {r.at ? `on its callout, sheet ${r.at.page + 1}` : "click it after adding"}
+                        {r.zone && <span data-testid="fai-ocr-zone">, zone {r.zone}</span>}
                       </td>
                     </tr>
                   ))}

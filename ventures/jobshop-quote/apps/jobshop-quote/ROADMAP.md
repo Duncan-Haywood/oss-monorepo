@@ -1109,6 +1109,32 @@ checks the pair. No customers yet.
   (`test/e2e/20-fai-scan-ocr.spec.ts`): 11 of the 12 rows the text-layer copy drafts (the missing one
   the vertical "2.200 ±.005") plus "Ra 63", which the text-layer draft of the same drawing does not
   list; "POSITION Ø.010 A B C" reads without its datums.
+- First article zones on a scanned drawing (2026-11-29, fai-ocr-zones, every plan). A scan has no text
+  layer, so the border's zone letters and numbers were never read and every OCR-drafted row came in
+  with a blank Zone (Form 3's Reference Location). Tesseract's sparse read of the whole sheet skips
+  the labels: each is one glyph alone between two frame lines, and on the zoned test scan it read
+  none of the 24. Now the upright read of each sheet also reads its border
+  (`src/client/lib/ocr.ts` `readBorder`): `src/shared/zone-labels.ts` makes the rendered sheet black
+  and white, finds the glyph-sized marks (4 to 30 points tall, not much wider than tall; frame lines
+  followed to their end and dropped; two marks side by side joined as a "10") in the outer 10% of
+  each side, and copies each mark's own pixels, and nothing near it, onto a white tile (a PGM, which
+  the engine's image library reads in the browser and in Node alike) read as one line of capitals
+  and digits. Cut out clean, all 24 read right in Node at 200 dpi; cropped from the picture with the
+  frame lines in the crop, 4 of 24 were misread or empty, and each edge band read as one block lost
+  most of them. The reads go to
+  `zoneGridFromLabels` (`drawing-zones.ts`, the text-layer reader's own rules: a run of consecutive,
+  evenly spaced labels on one line per axis), which now also merges both edges' runs when together
+  they make one longer run, so a label misread on the top edge is filled from the bottom one; and a
+  point beyond the labels read gets no zone (`zoneWithin`) rather than the nearest label's. Each
+  proposed row's zone is where the middle of its words lies, as the text-layer reader names it; the
+  scan reader shows it ("on its callout, sheet 1, zone C4") and adding the rows fills each row's
+  Zone unless one is typed, "SH2 C4" on a drawing of several sheets. Measured on
+  `test/fixtures/pdf/zoned-drawing-scan.pdf` (the zoned drawing's sheet 1 as a noisy, 0.4°-turned
+  200 dpi scan): the grid A to D by 8 to 1, and "4.000 ±.005" D7, "1/4-20 UNC-2B" C4, both "2X Ø.250"
+  rows B3, the zones the Chromium original's text layer gives; with the real engine in Node
+  (`src/shared/zone-labels.test.ts`) and in Chromium (`test/e2e/20-fai-scan-ocr.spec.ts`, the
+  saved rows' Zone). A border drawn as lines on a PDF that has a text layer (labels as stroked
+  glyphs) is still not read: that file takes the text-layer route, not OCR.
 - First article OCR reads text running up the sheet (2026-11-29, fai-ocr-vertical). Tesseract's
   sparse mode reads only text that runs across, so the scan's vertical "2.200 ±.005" (a part's
   height, dimensioned up the sheet as drawings do) was never drafted. Each sheet is now read twice
@@ -1322,7 +1348,8 @@ checks the pair. No customers yet.
     send scans: text at an angle other than a quarter turn; datum letters joined to
     the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
     on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
-    the real scan's "POSITION Ø.010 A B C" now drafted whole). The text-layer draft of
+    the real scan's "POSITION Ø.010 A B C" now drafted whole); the scan's zoned border read, each
+    mark alone, and the rows' Zone filled from it, done 2026-11-29 (fai-ocr-zones). The text-layer draft of
     `test/fixtures/pdf/bracket-drawing-chrome.pdf` missed its "Ra 63" row and the frame's datum C,
     because the reader glued two callouts printed on one baseline ("A B CRa 63"); a string drawn
     more than an em back from the last one's end now starts a new line, and one more than an em
