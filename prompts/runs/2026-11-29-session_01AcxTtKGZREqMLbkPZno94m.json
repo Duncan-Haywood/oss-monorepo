@@ -29,12 +29,18 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "New billing tests failed biome ci (format, then import order) in all five packages jobs; I had run node --test and tsc but not biome. Fixed with pnpm exec biome check --write in two follow-up commits."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam.py",
       "issue": "campaign's closing tally line prints only the latest campaign's numbers (seeded 10) after a second campaign, which looked at first like the first campaign had been overwritten; `tally` shows the full 17."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "step 5 says run the target's suite; for pnpm ventures the CI packages job also runs biome ci, which a suite-only check misses. Worth naming `pnpm exec biome ci <pkg>` there."
     }
   ],
   "deviations": [
