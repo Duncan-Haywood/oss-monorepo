@@ -48,7 +48,7 @@ export const CASES = [
   ["PL-014", "brak bloku Adnotacje", drop(/\s*<Adnotacje>.*?<\/Adnotacje>/s)],
   ["PL-001", "WariantFormularza 2 (schemat FA(2))", (x) => once(x, "<WariantFormularza>3</WariantFormularza>", "<WariantFormularza>2</WariantFormularza>")],
   ["PL-021", "data wystawienia (P_1) za tydzień", (x) => once(x, "<P_1>2026-03-02</P_1>", `<P_1>${inAWeek()}</P_1>`)],
-  ["PL-018", "plik zapisany z BOM UTF-8 (EF BB BF)", (x) => "﻿" + x],
+  ["PL-018", "plik zapisany z BOM UTF-8 (EF BB BF)", (x) => "\uFEFF" + x],
   ["PL-018", "deklaracja kodowania windows-1250", (x) => once(x, 'encoding="UTF-8"', 'encoding="windows-1250"')],
   ["PL-018", "instrukcja przetwarzania (<?xml-stylesheet?>) w pliku", (x) => once(x, "<Faktura ", '<?xml-stylesheet type="text/xsl" href="faktura.xsl"?>\n<Faktura ')],
   ["PL-019", "znak sterujący w nazwie towaru (np. z kopiowania z Excela)", (x) => once(x, "<P_7>Szkolenie</P_7>", "<P_7>Szkolenie\u0001</P_7>")],
