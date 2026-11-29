@@ -1,0 +1,392 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtKGZREqMLbkPZno94m",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T09:06:24Z",
+  "ended": "2026-11-29T09:07:06Z",
+  "wall_minutes": 3.68,
+  "tokens_in": 2493188,
+  "tokens_out": 10717,
+  "cost_usd": 1.2366,
+  "tool_calls": 34,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20355",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam.py",
+      "issue": "campaign's closing tally line prints only the latest campaign's numbers (seeded 10) after a second campaign, which looked at first like the first campaign had been overwritten; `tally` shows the full 17."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no blog post: a red-team run that adds test guards has nothing for a customer to read",
+      "did": "recorded the outcome in the PR body and this record",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty; route drew redteam. Campaigns: payapps billing factory.ts 6/7, jobshop-quote billing cost-model.ts 9/10. Both escapes became gaps with new tests in all five billing copies (check_billing_copies.py 0 drift); rerun 17/17. Guard added: MODEL_PRICES invariant test (cache write = 1.25x input) runs in every billing copy's suite on every PR. Hunt over qbo-sync retainage.ts/money.ts and apps/payapps ports/billing.ts production guard found no reproducible defect.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/packages/billing/src/factory.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 429105322,
+        "commit": "c93f4c3cb",
+        "sites": 7,
+        "baseline_seconds": 1.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/src/factory.ts",
+            "line": 32,
+            "col": 25,
+            "operator": "eq-flip",
+            "before": "if (env.FAKE_EXTERNALS === \"true\" || env.APP_ENV === \"test\") {",
+            "after": "if (env.FAKE_EXTERNALS !== \"true\" || env.APP_ENV === \"test\") {",
+            "line_text": "  if (env.FAKE_EXTERNALS === \"true\" || env.APP_ENV === \"test\") {",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/factory.ts",
+            "line": 32,
+            "col": 36,
+            "operator": "or-to-and",
+            "before": "if (env.FAKE_EXTERNALS === \"true\" || env.APP_ENV === \"test\") {",
+            "after": "if (env.FAKE_EXTERNALS === \"true\" && env.APP_ENV === \"test\") {",
+            "line_text": "  if (env.FAKE_EXTERNALS === \"true\" || env.APP_ENV === \"test\") {",
+            "caught": true,
+            "seconds": 1.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/factory.ts",
+            "line": 32,
+            "col": 51,
+            "operator": "eq-flip",
+            "before": "if (env.FAKE_EXTERNALS === \"true\" || env.APP_ENV === \"test\") {",
+            "after": "if (env.FAKE_EXTERNALS === \"true\" || env.APP_ENV !== \"test\") {",
+            "line_text": "  if (env.FAKE_EXTERNALS === \"true\" || env.APP_ENV === \"test\") {",
+            "caught": true,
+            "seconds": 1.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/factory.ts",
+            "line": 34,
+            "col": 41,
+            "operator": "or-to-and",
+            "before": "secret: env.BILLING_WEBHOOK_SECRET || FAKE_WEBHOOK_SECRET,",
+            "after": "secret: env.BILLING_WEBHOOK_SECRET && FAKE_WEBHOOK_SECRET,",
+            "line_text": "      secret: env.BILLING_WEBHOOK_SECRET || FAKE_WEBHOOK_SECRET,",
+            "caught": false,
+            "seconds": 1.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test checked that the fake provider uses a configured BILLING_WEBHOOK_SECRET; || to && made it keep the public default secret. Test added in fake.test.ts."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/factory.ts",
+            "line": 40,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "if (provider === \"paddle\" && env.BILLING_API_KEY && env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "after": "if (provider !== \"paddle\" && env.BILLING_API_KEY && env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "line_text": "  if (provider === \"paddle\" && env.BILLING_API_KEY && env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "caught": true,
+            "seconds": 1.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/factory.ts",
+            "line": 40,
+            "col": 28,
+            "operator": "and-to-or",
+            "before": "if (provider === \"paddle\" && env.BILLING_API_KEY && env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "after": "if (provider === \"paddle\" || env.BILLING_API_KEY && env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "line_text": "  if (provider === \"paddle\" && env.BILLING_API_KEY && env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "caught": true,
+            "seconds": 1.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/src/factory.ts",
+            "line": 40,
+            "col": 51,
+            "operator": "and-to-or",
+            "before": "if (provider === \"paddle\" && env.BILLING_API_KEY && env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "after": "if (provider === \"paddle\" && env.BILLING_API_KEY || env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "line_text": "  if (provider === \"paddle\" && env.BILLING_API_KEY && env.BILLING_WEBHOOK_SECRET?.trim()) {",
+            "caught": true,
+            "seconds": 1.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/jobshop-quote/packages/billing)",
+        "seed": 951539451,
+        "commit": "c93f4c3cb",
+        "sites": 36,
+        "baseline_seconds": 1.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 13,
+            "col": 54,
+            "operator": "times-to-div",
+            "before": "export const centsToMicros = (cents: number) => cents * MICROS_PER_CENT;",
+            "after": "export const centsToMicros = (cents: number) => cents / MICROS_PER_CENT;",
+            "line_text": "export const centsToMicros = (cents: number) => cents * MICROS_PER_CENT;",
+            "caught": true,
+            "seconds": 1.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 38,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "inputPerMTok: 2,",
+            "after": "inputPerMTok: 3,",
+            "line_text": "    inputPerMTok: 2,",
+            "caught": false,
+            "seconds": 1.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test read MODEL_PRICES; a wrong Sonnet input price passed. Added an invariant test (cache write = 1.25x input, read < input < output) to boundaries.test.ts in all five billing copies."
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 80,
+            "col": 21,
+            "operator": "times-to-div",
+            "before": "u.outputTokens * p.outputPerMTok +",
+            "after": "u.outputTokens / p.outputPerMTok +",
+            "line_text": "      u.outputTokens * p.outputPerMTok +",
+            "caught": true,
+            "seconds": 1.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 81,
+            "col": 24,
+            "operator": "times-to-div",
+            "before": "u.cacheReadTokens * p.cacheReadPerMTok +",
+            "after": "u.cacheReadTokens / p.cacheReadPerMTok +",
+            "line_text": "      u.cacheReadTokens * p.cacheReadPerMTok +",
+            "caught": true,
+            "seconds": 1.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 111,
+            "col": 10,
+            "operator": "times-to-div",
+            "before": "units * h.perUnitMicros",
+            "after": "units / h.perUnitMicros",
+            "line_text": "    units * h.perUnitMicros",
+            "caught": true,
+            "seconds": 1.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 124,
+            "col": 90,
+            "operator": "const-plus-one",
+            "before": "export const PADDLE_FEES: MerchantFees = { provider: \"paddle\", percent: 0.05, fixedCents: 50 };",
+            "after": "export const PADDLE_FEES: MerchantFees = { provider: \"paddle\", percent: 0.05, fixedCents: 51 };",
+            "line_text": "export const PADDLE_FEES: MerchantFees = { provider: \"paddle\", percent: 0.05, fixedCents: 50 };",
+            "caught": true,
+            "seconds": 1.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 131,
+            "col": 47,
+            "operator": "times-to-div",
+            "before": "return Math.round(centsToMicros(chargeCents) * fees.percent + centsToMicros(fees.fixedCents));",
+            "after": "return Math.round(centsToMicros(chargeCents) / fees.percent + centsToMicros(fees.fixedCents));",
+            "line_text": "  return Math.round(centsToMicros(chargeCents) * fees.percent + centsToMicros(fees.fixedCents));",
+            "caught": true,
+            "seconds": 1.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 163,
+            "col": 51,
+            "operator": "const-plus-one",
+            "before": "const months = charge.interval === \"year\" ? 12 : 1;",
+            "after": "const months = charge.interval === \"year\" ? 12 : 2;",
+            "line_text": "  const months = charge.interval === \"year\" ? 12 : 1;",
+            "caught": true,
+            "seconds": 1.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 164,
+            "col": 68,
+            "operator": "div-to-times",
+            "before": "const fee = Math.round(merchantFeeMicros(charge.cents, opts.fees) / months);",
+            "after": "const fee = Math.round(merchantFeeMicros(charge.cents, opts.fees) * months);",
+            "line_text": "  const fee = Math.round(merchantFeeMicros(charge.cents, opts.fees) / months);",
+            "caught": true,
+            "seconds": 1.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/billing/src/cost-model.ts",
+            "line": 173,
+            "col": 60,
+            "operator": "plus-to-minus",
+            "before": "totalMicros: costs.variableMicros + costs.hostingMicros + fee + reserve,",
+            "after": "totalMicros: costs.variableMicros + costs.hostingMicros - fee + reserve,",
+            "line_text": "    totalMicros: costs.variableMicros + costs.hostingMicros + fee + reserve,",
+            "caught": true,
+            "seconds": 1.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": []
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "dedc4fed-5654-5a19-bf16-78d181903eb6",
+    "transcripts": 1,
+    "first": "2026-11-29T09:06:24Z",
+    "last": "2026-11-29T09:10:05Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 62,
+        "output": 10717,
+        "thinking": 2378,
+        "cache_read": 2426029,
+        "cache_write_5m": 0,
+        "cache_write_1h": 67097,
+        "api_equivalent_usd": 1.2366,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 62,
+      "output": 10717,
+      "thinking": 2378,
+      "cache_read": 2426029,
+      "cache_write_5m": 0,
+      "cache_write_1h": 67097,
+      "api_equivalent_usd": 1.2366,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 31,
+      "Edit": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.68,
+      "active_minutes": 3.68,
+      "model_minutes": 2.1,
+      "tool_minutes": 1.59,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "seed and triage 17 mutants, write two tests across five copies",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 161.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
