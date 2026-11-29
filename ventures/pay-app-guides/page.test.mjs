@@ -352,6 +352,7 @@ const FAQ_PAGES = [
   "schedule-of-values-template.html", "construction-invoice-template.html", "change-order-template.html", "wip-schedule-template.html", "stored-materials-billing.html",
   "sworn-statement.html", "final-payment-affidavit.html", "tm-tickets.html", "punch-list.html", "daily-report-template.html", "submittal-log-template.html",
   "es-como-llenar-una-solicitud-de-pago.html",
+  "es-renuncia-de-gravamen-condicional-e-incondicional.html",
   // state-forms.mjs: one page per state with statutory waiver forms
   ...["arizona", "california", "florida", "georgia", "massachusetts", "michigan", "mississippi", "missouri", "nevada", "texas", "utah", "wyoming"].map((s) => `${s}-lien-waiver-forms.html`),
   // bond-states.mjs: one page per state with public job bond claim steps (named in its nav group)
@@ -450,7 +451,16 @@ test("the state bond claim table links each of its thirty-seven states and the D
 });
 
 test("each Spanish page is paired with its English page and says the app is in English", () => {
-  const pairs = { "es-como-llenar-una-solicitud-de-pago.html": "how-to-fill-out-a-pay-application.html" };
+  const pairs = {
+    "es-como-llenar-una-solicitud-de-pago.html": "how-to-fill-out-a-pay-application.html",
+    "es-renuncia-de-gravamen-condicional-e-incondicional.html": "conditional-vs-unconditional-lien-waivers.html",
+  };
+  // What each translation must carry over unchanged from its English page: the worked example's
+  // figures, or the statute sections and the date they were read.
+  const sameAsEnglish = {
+    "es-como-llenar-una-solicitud-de-pago.html": ["$158,500", "$79,850", "$7,985", "$71,865", "$31,500", "$40,365", "$86,635"],
+    "es-renuncia-de-gravamen-condicional-e-incondicional.html": ["sectionNum=8132", "sectionNum=8134", "sectionNum=8136", "sectionNum=8138", "0713.20.html", "2026-11-24"],
+  };
   for (const name of PAGES.filter((f) => f.startsWith("es-"))) {
     const html = page(name);
     const en = pairs[name];
@@ -462,9 +472,12 @@ test("each Spanish page is paired with its English page and says the app is in E
     assert.ok(page(en).includes(`<link rel="alternate" hreflang="en" href="./${en}">`), `${en} lacks its en self alternate`);
     assert.match(html, /La aplicación está en inglés por ahora\./, name);
     assert.match(html, /sin revisión de un hablante nativo/, name);
-    // Same worked example as the English guide: the summary page figures must not drift.
-    for (const n of ["$158,500", "$79,850", "$7,985", "$71,865", "$31,500", "$40,365", "$86,635"]) {
+    assert.ok(sameAsEnglish[name], `${name}: add what it must share with ${en} to sameAsEnglish`);
+    for (const n of sameAsEnglish[name]) {
       assert.ok(html.includes(n) && page(en).includes(n), `${name}: ${n}`);
     }
+    // Its FAQ markup in Spanish too, and the English page links back to it from the header.
+    assert.match(html, /"@type": "FAQPage", "inLanguage": "es"/, name);
+    assert.ok(page(en).includes(`<a href="${name}" hreflang="es" lang="es">`), `${en}: no header link to ${name}`);
   }
 });

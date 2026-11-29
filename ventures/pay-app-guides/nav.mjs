@@ -140,6 +140,7 @@ export const GROUPS = [
   // Spanish versions (<html lang="es">, each paired with its English page by hreflang).
   ["En español", [
     ["es-como-llenar-una-solicitud-de-pago.html", "Cómo llenar una solicitud de pago"],
+    ["es-renuncia-de-gravamen-condicional-e-incondicional.html", "Renuncia de gravamen condicional e incondicional"],
   ]],
 ];
 
