@@ -14,11 +14,13 @@ measurements to improve the sub-prompts and the documentation.
 
 Owner, 2026-10-30 and 2026-11-24: security findings are fixed "as soon as they arise",
 the backlog is cleared, and new ones are stopped "before they hit main". So, unless the
-starting message names a task, read the security queue first:
-`python3 platform/ci/security_next.py` prints the top alert that no run has claimed and no
-triage note has cleared (exit 0), or says there is none (exit 3); `--claim` takes it with a
-push that fails if another run got there first. It reads
-`origin/security-alerts:QUEUE.md`, the claim branches and the triage notes for you.
+starting message names a task, claim from the security queue first:
+`python3 platform/ci/security_next.py --claim` takes the top alert that no run has claimed and
+no triage note has cleared (exit 0), with a push that fails if another run got there first, or
+says there is none (exit 3). Claim before reading the alert, not after: with about sixteen runs
+an hour, a plain read (no `--claim`) lists the same top alert to several of them, and the
+minutes spent reading it are when another run claims it (five sessions, 2026-11-26 to 29). It
+reads `origin/security-alerts:QUEUE.md`, the claim branches and the triage notes for you.
 
 - It lists alerts: take the top one with no `security-fix/code-scanning-<n>` branch
   (`git ls-remote`); its `alerts/<n>.md` says how. This comes before ideas, website
