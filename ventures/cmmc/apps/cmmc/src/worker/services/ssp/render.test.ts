@@ -258,4 +258,22 @@ describe("renderSsp asset inventory", () => {
       expect(renderSsp({ ...base, level: 1, personnel })).not.toContain("Personnel records");
     });
   });
+
+  it("prints the Incidents tab's line under each 3.6.x requirement, on Level 2 only", () => {
+    const incidentResponse = {
+      "IR.L2-3.6.1":
+        "- Incident response records (Incidents tab, as of 2026-11-29): Plan approved.",
+      "IR.L2-3.6.3": "- Incident response records (Incidents tab, as of 2026-11-29): No test.",
+    };
+    const md = renderSsp({ ...base, incidentResponse });
+    const at = (id: string) => {
+      const start = md.indexOf(`#### ${id} `);
+      return md.slice(start, md.indexOf("\n#### ", start + 1));
+    };
+    expect(at("IR.L2-3.6.1")).toContain(incidentResponse["IR.L2-3.6.1"]);
+    expect(at("IR.L2-3.6.3")).toContain(incidentResponse["IR.L2-3.6.3"]);
+    expect(at("IR.L2-3.6.2")).not.toContain("Incidents tab");
+    expect(md.match(/Incidents tab/g)).toHaveLength(2);
+    expect(renderSsp({ ...base, level: 1, incidentResponse })).not.toContain("Incidents tab");
+  });
 });

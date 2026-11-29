@@ -98,6 +98,13 @@ The [CMMC Workspace](https://cmmc.marisstella.app) already had a cyber incident 
   The calendar shows dates and counts only, never a scenario, an action or a contact.
 - **Downloads.** The plan and each test record download as Markdown, ready to put in front of an
   assessor or attach to the SSP.
+- **In the SSP itself (added 2026-11-29).** The Level 2 system security plan now prints one line
+  from the Incidents tab under each of 3.6.1, 3.6.2 and 3.6.3, dated the day you generate it: whether
+  the plan is approved and when, which of the six activities still have no written procedure, whether
+  the authorities and officials are listed, the certificate's state (no holder, no expiry date,
+  expiring within 60 days, expired), and the last and next test dates, with an overdue test marked.
+  Because the SSP goes to your prime and your assessor, those lines carry no names, phone numbers,
+  procedures or incident count: the plan download is where the details live.
 
 The plan, the tests and the register are on every plan, the free Level 1 plan included. A shop with a
 flowed-down 7012 clause needs to be ready to report whatever it pays for. The

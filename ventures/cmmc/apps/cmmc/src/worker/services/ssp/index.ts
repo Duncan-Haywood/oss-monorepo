@@ -1,9 +1,11 @@
 import type { CmmcLevel } from "@shared/controls";
+import { irSspLines } from "@shared/incident-response";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { evidence, organization } from "../../db/schema";
 import { listAssets, networkDiagram } from "../assets";
 import { recordsFor } from "../controls";
+import { getPlan, listTests } from "../incident-response";
 import { getProfile, listMembers } from "../orgs";
 import { personnelRecords } from "../personnel";
 import { listPoam } from "../poam";
@@ -45,6 +47,7 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
   const level = levelOverride ?? (profile.targetLevel === 1 ? 1 : 2);
   // Counts only: the SSP is shared with primes and assessors, so no names leave the People tab.
   const people = level === 2 ? await personnelRecords(ctx, orgId) : null;
+  const ir = level === 2 ? await Promise.all([getPlan(ctx, orgId), listTests(ctx, orgId)]) : null;
   const gaps: Record<string, number> = {};
   for (const i of people?.check.issues ?? []) gaps[i.controlId] = (gaps[i.controlId] ?? 0) + 1;
   return renderSsp({
@@ -84,6 +87,10 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
           requirements: people.check.requirements,
           gaps,
         }
+      : undefined,
+    // Dates and yes/no only: no names, contacts or incident counts reach the shared SSP.
+    incidentResponse: ir
+      ? irSspLines(ir[0], ir[1], ctx.now().toISOString().slice(0, 10))
       : undefined,
   });
 }
