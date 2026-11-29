@@ -30,13 +30,27 @@ checks under one rule code (`BR-FR-12_BT-49`); a page is per code, taken from th
 message, not the check id, because one check's id and message disagree (`BR-FR-08_BT-151-2` is a
 BR-FR-15 message). The page quotes FNFE's French messages (UBL and CII) and, on the English page,
 our translation from `../plain/br-fr-en.json`. `pages.mjs` maps each check id to its page
-(`ALIASES`), so a BR-FR finding in the checker links to it. The last test in `rules.test.mjs`
+(`ALIASES`), so a BR-FR finding in the checker links to it. A test in `rules.test.mjs`
 runs FNFE's own example invoice (`../fixtures/fr-fnfe/uc1-en16931-ubl.xml`) with one thing
 changed and asserts which BR-FR rules fire, so each page's claims hold. Writing them turned up two
 things the message does not say: BR-FR-21 passes a buyer address that is the SIRET (it begins with
 the SIREN) and passes when the buyer's SIREN is absent (`starts-with` an empty string; BR-FR-11
 fires instead), and an already-paid framework (S2) that exempts a past due date from BR-FR-CO-07
 brings in BR-FR-CO-09 (prepaid amount equal to the total, nothing left to pay).
+
+XRechnung BR-TMP and extension rules (added 2026-11-29, `data/br-tmp-dex.json`, English, German and
+French): every BR-TMP rule (BR-TMP-2 to -7 and -CVD-01; they run on every XRechnung, not only an
+extension) and three BR-DEX rules of the XRechnung extension: BR-DEX-01 (attachment MIME codes), -09
+(amount due with third-party payments) and -15 (sub-invoice lines in CII). BR-DEX-02 to -08 and -10
+to -14 have no page yet. The last test in `rules.test.mjs` puts each mistake into
+`../examples/ubl-invoice.xml` or `../examples/cii-invoice.xml` (made an XRechnung) and asserts what
+fires. Writing them turned up three things the messages do not say: BR-TMP-3 compares the gross and
+net base quantities as text, so `1` and `1.0` are rejected, and a unit code on the net price alone
+passes although the message says it must then be on the gross price too; an `application/xml`
+attachment, which the BR-DEX-01 message allows in the extension, still fails the core rule BR-CL-24
+in the same run; and an extension invoice whose amount due includes a third-party payment, as
+BR-DEX-09 requires, fails BR-CO-16, which knows nothing of those payments. The pages say so and tell
+the reader to ask the recipient how its validator treats extension files.
 
 ## How it is built
 
