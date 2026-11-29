@@ -25,6 +25,7 @@ import companySubmittalRoutes from "./routes/org/company-submittals";
 import dailyReportRoutes from "./routes/org/daily-reports";
 import digestRoutes from "./routes/org/digest";
 import estimateRoutes from "./routes/org/estimates";
+import exportRoutes from "./routes/org/export";
 import gettingStartedRoutes from "./routes/org/getting-started";
 import insuranceRoutes from "./routes/org/insurance";
 import jobCostRoutes from "./routes/org/job-cost";
@@ -96,6 +97,7 @@ export function createApp() {
   org.route("/members", memberRoutes);
   org.route("/billing", orgBillingRoutes);
   org.route("/reports", reportRoutes);
+  org.route("/export", exportRoutes);
   org.route("/getting-started", gettingStartedRoutes);
   org.route("/digest", digestRoutes);
   org.route("/insurance", insuranceRoutes);
