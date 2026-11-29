@@ -205,5 +205,27 @@ The German page has a check-digit field that runs in the browser:
 `leitweg-id-bench.mjs` reproduces the table, and the page's test fails if a
 result changes.
 
+**Update, 2026-11-29: which formats you may still send in 2027 and 2028.**
+The question we are asked most is not about profiles but about dates: "do I
+already need this?" The answer turns on three things, and the BMF's FAQ
+(question 11, re-read directly on 2026-11-27) states each. In 2025 and 2026
+every issuer may still send a "sonstige Rechnung": paper always, a PDF by
+email only if the customer agrees. For supplies made in 2027 the same holds
+only for a business whose Gesamtumsatz in 2026 was at most 800,000 euro; above
+that, invoices to German business customers must be e-invoices, and only an
+existing EDI procedure may run to the end of 2027. From 2028 the turnover line
+is gone. Two exceptions stay: a Kleinunternehmer under § 19 UStG (§ 34a UStDV)
+and an invoice of at most 250 euro gross (§ 33 UStDV), the latter not for a
+reverse-charge supply under § 13b UStG, which catches small construction jobs
+between contractors.
+
+We wrote those rules as one small function (`pflicht-2027.mjs`) and put it on
+a German page that answers for your own case in the browser, with the full
+decision table the same function prints:
+[E-Rechnung Pflicht 2027](https://marisstella.app/einvoice-preflight/e-rechnung-pflicht-2027.html).
+Its test pins each row to the engine and the boundary to the euro (800,000
+inside, 800,000.01 not). It does not know about down payments, tax-exempt
+supplies or a VAT group; those go to your adviser.
+
 This is not tax advice. Whether a particular invoice must be an e-invoice
 depends on the transaction and the dates above; your tax adviser decides.
