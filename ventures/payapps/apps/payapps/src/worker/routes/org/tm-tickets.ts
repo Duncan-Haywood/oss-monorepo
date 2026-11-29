@@ -42,12 +42,14 @@ import {
 import {
   changeOrderFromTickets,
   createTmTicket,
+  deleteCompanyTmRateSheet,
   deleteTmRateSheet,
   deleteTmTicket,
   getTmTicket,
   loadTmTicketDocument,
   loadTmTicketLog,
   otherTmRateSheets,
+  saveCompanyTmRateSheet,
   saveTmRateSheet,
   signTmTicket,
   tmSignatureImage,
@@ -59,6 +61,7 @@ import type { AppEnv } from "../../types";
 
 const routes = new Hono<AppEnv>();
 const editor = requireRole("editor");
+const admin = requireRole("admin");
 const projectId = (c: { req: { param: (k: "projectId") => string | undefined } }) =>
   c.req.param("projectId") ?? "";
 /** `?prices=0` prints the field copy (quantities and blank signature lines, no money). */
@@ -182,6 +185,21 @@ routes.post("/change-order", editor, validate("json", tmChangeOrderSchema), asyn
 routes.get("/rate-sheet/others", editor, async (c) =>
   c.json(await otherTmRateSheets(c.var.ctx, c.var.tenant.orgId, projectId(c))),
 );
+
+/**
+ * The company's default sheet, set from any job's T&M page: jobs with no sheet of their own bill at
+ * it. Admins only (it reaches every job); read with each job's log.
+ */
+routes.put("/rate-sheet/company", admin, validate("json", tmRateSheetSchema), async (c) => {
+  await getProjectRow(c.var.ctx, c.var.tenant.orgId, projectId(c));
+  return c.json(await saveCompanyTmRateSheet(c.var.ctx, c.var.tenant, c.req.valid("json")));
+});
+
+routes.delete("/rate-sheet/company", admin, async (c) => {
+  await getProjectRow(c.var.ctx, c.var.tenant.orgId, projectId(c));
+  await deleteCompanyTmRateSheet(c.var.ctx, c.var.tenant.orgId);
+  return c.json({ ok: true });
+});
 
 routes.put("/rate-sheet", editor, validate("json", tmRateSheetSchema), async (c) =>
   c.json(await saveTmRateSheet(c.var.ctx, c.var.tenant, projectId(c), c.req.valid("json"))),
