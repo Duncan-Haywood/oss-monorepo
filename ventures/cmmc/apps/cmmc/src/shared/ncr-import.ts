@@ -112,6 +112,9 @@ export const ncrRefKey = (ref: string) =>
 /** Undo the export's formula guard: a leading ' before = + - @ is the guard, not the value. */
 const unguard = (s: string) => (/^'[=+\-@]/.test(s) ? s.slice(1) : s);
 
+/** The words of a where-found or disposition cell, without the numbers ("RTV 2231", "CNC2"). */
+const words = (s: string) => normalise(s).replace(/\d+/g, " ").replace(/\s+/g, " ").trim();
+
 const CLEAN = /^[^\p{Cc}\s](?:[^\p{Cc}]*[^\p{Cc}\s])?$/u;
 
 // ---- cells ----
@@ -122,7 +125,7 @@ const SOURCE_BY_LABEL = new Map(
 
 /** Where the parts were found, from the words a log uses; null when none say it. */
 export function parseNcrSource(cell: string): NcrSource | null {
-  const n = normalise(cell);
+  const n = words(cell);
   if (!n) return null;
   const exact = SOURCE_BY_LABEL.get(n);
   if (exact) return exact;
@@ -155,7 +158,7 @@ const DISPOSITION_BY_LABEL = new Map(
  * supplier (RTV). "Accept" alone is not read: it can mean use as is or that the part was good.
  */
 export function parseDisposition(cell: string): Disposition | null {
-  const n = normalise(cell);
+  const n = words(cell);
   if (!n) return null;
   const exact = DISPOSITION_BY_LABEL.get(n);
   if (exact) return exact;
@@ -397,6 +400,7 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
     };
 
     let ref = "";
+    let refKey = "";
     if (refCell) {
       if (refCell.length > NCR_REF_MAX || !CLEAN.test(refCell)) {
         issues.push({
@@ -405,13 +409,13 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
         });
         continue;
       }
-      const key = ncrRefKey(refCell);
-      const prior = seen.get(key);
+      refKey = ncrRefKey(refCell);
+      const prior = seen.get(refKey);
       if (prior !== undefined) {
         note(`same NCR number as line ${prior}; only line ${prior} is imported.`);
         continue;
       }
-      seen.set(key, line);
+      // Claimed only when the row is imported (below): a row left out does not take its number.
       ref = refCell;
     }
 
@@ -435,7 +439,11 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
     if (!partNumber && !jobRef) missing.push("a part number or job");
     if (quantity === null || quantity < 1)
       missing.push(
-        qtyCell ? `a quantity ("${qtyCell.slice(0, 20)}" is not a whole number)` : "a quantity",
+        !qtyCell
+          ? "a quantity"
+          : quantity === null
+            ? `a quantity ("${qtyCell.slice(0, 20)}" is not a whole number)`
+            : `a quantity of at least 1 ("${qtyCell.slice(0, 20)}")`,
       );
     if (missing.length) {
       const anything = (table[r] ?? []).some((v, c) => c !== col.ref && v.trim());
@@ -491,6 +499,7 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
     const dispCell = raw("disposition");
     const disposition = parseDisposition(dispCell);
     const dispositionBy = clip("dispositionBy");
+    const approval = clip("customerApproval");
     if (dispCell && !BLANK.test(normalise(dispCell)) && !disposition) {
       note(
         `"${dispCell.slice(0, 40)}" is not a disposition this log reads (use as is, rework, repair, scrap, return to supplier); the NCR comes in awaiting disposition, with those words in its notes.`,
@@ -503,7 +512,7 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
         disposition,
         dispositionBy,
         dispositionOn: dates.dispositionOn ?? null,
-        customerApproval: clip("customerApproval"),
+        customerApproval: approval,
       };
       const errs = errorsOf(withDisp);
       if (errs.length) {
@@ -556,10 +565,10 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
       );
     }
 
-    const approval = clip("customerApproval");
     if (approval && !fields.disposition)
       notes.push(`Customer approval in the imported log: ${approval}`);
     fields.dispositionNotes = notes.join("\n").slice(0, NCR_TEXT_MAX);
+    if (refKey) seen.set(refKey, line);
     plan.rows.push({
       line,
       ref,

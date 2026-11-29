@@ -482,7 +482,7 @@ export function planGaugeImport(
       });
       continue;
     }
-    seen.set(key, line);
+    // The number is claimed only when the row is imported (below): a row left out does not take it.
     const note = (message: string) => issues.push({ line, message: `${tag}: ${message}` });
 
     const kindCell = raw("kind");
@@ -593,6 +593,7 @@ export function planGaugeImport(
         ? "in_house"
         : "external"
       : null;
+    seen.set(key, line);
     plan.rows.push({
       line,
       tag,

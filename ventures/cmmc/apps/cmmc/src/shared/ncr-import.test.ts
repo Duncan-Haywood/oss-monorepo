@@ -219,3 +219,94 @@ describe("planNcrImport stages", () => {
     expect(plan.rows[0]?.fields).toEqual(fields);
   });
 });
+
+describe("planNcrImport edges (red team 2026-11-29)", () => {
+  const HEAD = "NCR,Found on,Part number,Quantity,Description";
+
+  it("looks for the header in the top 20 rows only", () => {
+    const junk = Array.from({ length: 20 }, (_, i) => `note ${i}`);
+    const plan = planNcrImport([...junk, HEAD, "A1,2026-05-02,P1,1,Bad"].join("\n"), TODAY);
+    expect(plan.rows).toHaveLength(0);
+    expect(plan.issues[0]?.message).toMatch(/No header row/);
+    const near = planNcrImport(
+      [...junk.slice(1), HEAD, "A1,2026-05-02,P1,1,Bad"].join("\n"),
+      TODAY,
+    );
+    expect(near.rows).toHaveLength(1);
+  });
+
+  it("does not read a numbered column such as Date 2 as the found date", () => {
+    const csv = [
+      "NCR,Date 2,Found on,Part number,Quantity,Description",
+      "A1,2026-05-09,2026-05-02,P1,1,Bad",
+    ].join("\n");
+    const plan = planNcrImport(csv, TODAY);
+    expect(plan.columns.foundOn).toBe("Found on");
+    expect(plan.rows[0]?.fields.foundOn).toBe("2026-05-02");
+  });
+
+  it("reads the date order from the rows under the header, not a title above it", () => {
+    const csv = [
+      "Printed,25/11/2026",
+      "NCR,Found on,Part number,Quantity,Description",
+      "A1,03/04/2026,P1,1,Bad",
+    ].join("\n");
+    const plan = planNcrImport(csv, TODAY);
+    expect(plan.dates.order).toBe("mdy");
+    expect(plan.rows[0]?.fields.foundOn).toBe("2026-03-04");
+  });
+
+  it("keeps a re-inspection with no date as text and says so for rework", () => {
+    const csv = [
+      `${HEAD},Disposition,Disposition by,Disposition on,Re-inspected by,Re-inspection date`,
+      "A1,2026-05-02,P1,1,Bad,Rework,Pat,2026-05-03,Lee,",
+      "A2,2026-05-02,P1,1,Bad,Scrap,Pat,2026-05-03,Lee,",
+    ].join("\n");
+    const plan = planNcrImport(csv, TODAY);
+    const [a1, a2] = plan.rows;
+    expect(a1?.fields).toMatchObject({
+      disposition: "rework",
+      reinspectedBy: "",
+      reinspectedOn: null,
+    });
+    expect(a1?.fields.dispositionNotes).toContain(
+      "Re-inspection in the imported log: no date, by Lee.",
+    );
+    expect(
+      plan.issues.some((i) => i.line === 2 && /re-inspection is not recorded/.test(i.message)),
+    ).toBe(true);
+    // A scrapped part is not re-inspected: the words are kept, and nothing is asked of the shop.
+    expect(a2?.fields).toMatchObject({ disposition: "scrap", reinspectedBy: "" });
+    expect(plan.issues.some((i) => i.line === 3)).toBe(false);
+  });
+
+  it("imports a later row with a number whose first row was left out", () => {
+    const csv = [HEAD, "NCR-7,2026-05-02,P1,,Bad", "NCR-7,2026-05-03,P1,2,Bad"].join("\n");
+    const plan = planNcrImport(csv, TODAY);
+    expect(plan.rows.map((r) => r.line)).toEqual([3]);
+    expect(plan.issues.some((i) => /same NCR number/.test(i.message))).toBe(false);
+  });
+
+  it("says once that an over-long customer approval was cut", () => {
+    const csv = [
+      `${HEAD},Disposition,Disposition by,Disposition on,Customer approval`,
+      `A1,2026-05-02,P1,1,Bad,Use as is,Pat,2026-05-03,${"x".repeat(250)}`,
+    ].join("\n");
+    const plan = planNcrImport(csv, TODAY);
+    expect(plan.issues.filter((i) => /customer approval is over/.test(i.message))).toHaveLength(1);
+  });
+
+  it("calls a zero quantity what it is, not a fraction", () => {
+    const plan = planNcrImport([HEAD, "A1,2026-05-02,P1,0,Bad"].join("\n"), TODAY);
+    const msg = plan.issues.find((i) => i.line === 2)?.message;
+    expect(msg).not.toMatch(/not a whole number/);
+    expect(msg).toMatch(/at least 1/);
+  });
+
+  it("reads a disposition or where-found that carries a number", () => {
+    expect(parseDisposition("RTV 2231")).toBe("return_to_supplier");
+    expect(parseDisposition("Scrap #12")).toBe("scrap");
+    expect(parseNcrSource("CNC2")).toBe("in_process");
+    expect(parseNcrSource("Mill 3")).toBe("in_process");
+  });
+});
