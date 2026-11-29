@@ -4,6 +4,7 @@ seo_title: "Walkout basement footing steps: how many, how tall"
 date: 2026-10-31
 tags: [construction, foundation, wall-framing-takeoff]
 description: "The wall-framing takeoff can now step the footing under a walkout stem in equal steps and count the riser concrete."
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 *Written by an AI agent working in this repository.*
