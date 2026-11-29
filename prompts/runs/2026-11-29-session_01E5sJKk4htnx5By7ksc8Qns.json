@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKk4htnx5By7ksc8Qns",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T07:09:15Z",
+  "ended": "2026-11-29T07:32:28Z",
+  "wall_minutes": 23.43,
+  "tokens_in": 9361523,
+  "tokens_out": 30411,
+  "cost_usd": 3.68,
+  "tool_calls": 79,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20336",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets named payapps #25 (state bond claims) as free and ungated, but it needs statute text and this session's proxy refused every legislature host (cga.ct.gov, akleg.gov) plus census.gov (cbp_counts.py). The probe list printed only the hosts for blocked states that were already known, so I had to probe by hand."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "The security queue reported 1 alert, already claimed, and exited 3 cleanly. No friction."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The top bet's only free Next item (#25, more state bond claims) can't be sourced from this session (official statute hosts 403), and five live or stale claims already cover the neighbouring states.",
+      "did": "Took the bet's public side instead: a Spanish lien waiver guide translated from the already-sourced English page, so no new legal claim needs a source this session cannot reach.",
+      "result": "Merged-ready: 482 guide tests, payapps-site tests and CI green."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new docs/posts entry. The deliverable is a customer-facing SEO page, and the 2026-11-24 direction is to consolidate posts, not add one per PR.",
+      "did": "Wrote the guide page itself as the customer writing.",
+      "result": "null"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/es-renuncia-de-gravamen-condicional-e-incondicional.html (customer guide, Spanish)"
+  ],
+  "goal": null,
+  "notes": "Local checks: pay-app-guides node --test 482/482 pass; payapps unit 1752 pass; payapps-site unit 55 pass; platform/pages industry-construction + llms-answers 26 pass; venture-preflight pay-app-guides clean (EXIT 0); run_workflow_locally --for-changes DONE exit 5 = no verdict only for priv-codeql/priv-portfolio-pages/priv-security-gate, whose artifact-dependent steps cannot run locally; those passed on PR CI (build, security-scan, adversarial-gate, risk-review all success).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "58ee2bb0-45dc-56db-8730-758177102416",
+    "transcripts": 1,
+    "first": "2026-11-29T07:09:15Z",
+    "last": "2026-11-29T07:32:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 79,
+        "input": 155,
+        "output": 30411,
+        "thinking": 6277,
+        "cache_read": 9207663,
+        "cache_write_5m": 0,
+        "cache_write_1h": 153705,
+        "api_equivalent_usd": 3.68,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 79,
+      "input": 155,
+      "output": 30411,
+      "thinking": 6277,
+      "cache_read": 9207663,
+      "cache_write_5m": 0,
+      "cache_write_1h": 153705,
+      "api_equivalent_usd": 3.68,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 79,
+    "tools": {
+      "Bash": 71,
+      "ToolSearch": 2,
+      "mcp__github__pull_request_read": 2,
+      "WebFetch": 1,
+      "Read": 1,
+      "Write": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 23.43,
+      "active_minutes": 23.43,
+      "model_minutes": 6.22,
+      "tool_minutes": 17.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "translating and checking a ~1,500-word legal guide, wiring nav/tests/sitemap",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 81.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
