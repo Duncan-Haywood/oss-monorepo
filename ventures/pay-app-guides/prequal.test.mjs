@@ -43,6 +43,17 @@ test("OSHA years: header skipped, tabs read, bad lines reported by number, newes
   ]);
 });
 
+test("commas: quoted cells stay whole, a thousands comma cut in two is refused, not misread", () => {
+  const { years, errors } = parseOshaYears('2025,"104,000",3,1,0\n2024,96,500,2,1\n2023,88000,1,0\n2022,"88000,1,0');
+  assert.deepEqual(years.map((y) => [y.year, y.hours]), [[2025, 104000], [2023, 88000]]);
+  assert.deepEqual(errors, [
+    "Line 2: 96,500 looks like a number with a thousands comma: write 96500, or put it in double quotes",
+    "Line 4: a double quote is never closed",
+  ]);
+  const d = parseDocuments('"License, CA C-10",2027-06-30');
+  assert.deepEqual(d.docs, [{ name: "License, CA C-10", expires: "2027-06-30" }]);
+});
+
 test("the combined rate sums cases and hours, it is not the average of the yearly rates", () => {
   // A small bad year: 2 cases in 10,000 hours (TRIR 40) and a big clean one, 0 in 190,000.
   const r = oshaRates([{ year: 2025, hours: 10000, recordable: 2, dart: 1, fatalities: 0 }, { year: 2024, hours: 190000, recordable: 0, dart: 0, fatalities: 0 }]);

@@ -49,8 +49,37 @@ export function incidenceRate(cases, hours) {
   return Math.round((cases * OSHA_BASE_HOURS / hours) * 100) / 100;
 }
 
-function splitLine(line) {
-  return line.includes("\t") ? line.split("\t") : line.split(",");
+/**
+ * One row's cells: tabs when the row has any (a spreadsheet paste), else commas outside double
+ * quotes, so "104,000" in quotes stays one cell. Returns { cells, quoted } or a string error.
+ */
+export function splitCsvLine(line) {
+  if (line.includes("\t")) { const cells = line.split("\t").map((c) => c.trim()); return { cells, quoted: cells.map(() => true) }; }
+  const cells = [], quoted = [];
+  let cur = "", inQuotes = false, wasQuoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cur += ch;
+    } else if (ch === '"') { inQuotes = true; wasQuoted = true; }
+    else if (ch === ",") { cells.push(cur.trim()); quoted.push(wasQuoted); cur = ""; wasQuoted = false; }
+    else cur += ch;
+  }
+  if (inQuotes) return "a double quote is never closed";
+  cells.push(cur.trim()); quoted.push(wasQuoted);
+  return { cells, quoted };
+}
+
+/** An unquoted "96" then "500" in a comma row is 96,500 cut in two: say so rather than misread it. */
+function thousandsSplit(cells, quoted) {
+  for (let k = 1; k + 1 < cells.length; k++) {
+    if (!quoted[k] && !quoted[k + 1] && /^\d{1,3}$/.test(cells[k]) && /^\d{3}$/.test(cells[k + 1])) {
+      return `${cells[k]},${cells[k + 1]} looks like a number with a thousands comma: write ${cells[k]}${cells[k + 1]}, or put it in double quotes`;
+    }
+  }
+  return null;
 }
 
 /**
@@ -63,9 +92,13 @@ export function parseOshaYears(text) {
   lines.forEach((raw, i) => {
     const line = raw.trim();
     if (!line) return;
-    const cells = splitLine(line).map((c) => c.trim());
-    if (i === 0 && !/^\d{4}$/.test(cells[0])) return; // header
     const n = i + 1;
+    const split = splitCsvLine(line);
+    if (typeof split === "string") { errors.push(`Line ${n}: ${split}`); return; }
+    const { cells, quoted } = split;
+    if (i === 0 && !/^\d{4}$/.test(cells[0])) return; // header
+    const cut = thousandsSplit(cells, quoted);
+    if (cut) { errors.push(`Line ${n}: ${cut}`); return; }
     if (!/^\d{4}$/.test(cells[0])) { errors.push(`Line ${n}: start with the year, e.g. 2025`); return; }
     if (cells.length < 4) { errors.push(`Line ${n}: needs year, hours, recordable cases and DART cases`); return; }
     try {
@@ -108,8 +141,10 @@ export function parseDocuments(text) {
   String(text ?? "").split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim();
     if (!line) return;
-    const cells = splitLine(line).map((c) => c.trim());
     const n = i + 1;
+    const split = splitCsvLine(line);
+    if (typeof split === "string") { errors.push(`Line ${n}: ${split}`); return; }
+    const { cells } = split;
     if (i === 0 && /^(document|paper|name)$/i.test(cells[0])) return; // header
     const name = cells[0];
     const when = (cells[1] ?? "").trim();
