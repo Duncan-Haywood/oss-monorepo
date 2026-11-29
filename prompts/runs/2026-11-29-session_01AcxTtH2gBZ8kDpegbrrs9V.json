@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtH2gBZ8kDpegbrrs9V",
+  "track": "polish",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T15:07:25Z",
+  "ended": "2026-11-29T15:12:58Z",
+  "wall_minutes": 5.71,
+  "tokens_in": 3977716,
+  "tokens_out": 13616,
+  "cost_usd": 1.8382,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20422",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First stills run failed: the turned part has one quantity, so the Job card shows no 'quantity ordered' field; removed that step"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "docs/reports/polish-2026-11-29-jobshop-win-loss-shop-load-stills.md",
+      "issue": "Items 1 and 2 both regenerate the same stills and edit capture.stills.ts; polish_next.py hands them to separate runs, so this run had to stack on PR #20418's branch to avoid binary WebP conflicts"
+    }
+  ],
+  "deviations": [
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "Started the branch from PR #20418's head, not origin/main, since both PRs regenerate the same binary stills",
+      "did": "stacked PR",
+      "result": "diff on top is one commit; merges cleanly once #20418 lands"
+    },
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "No docs/posts post: one extra still is not worth a reader's time on its own",
+      "did": "agent note in docs/reports only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/polish-2026-11-29-jobshop-lathe-job-still.md"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3), no ideas; drew polish. Claimed item 2 via polish_next.py --claim. pnpm stills 1 passed; jobshop-site 200 unit + 13 worker pass; tsc both apps + biome pass. Only shop-load-desktop.webp changed among the eight stills.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4aab2b75-d231-5106-a3bc-5efdc838cad9",
+    "transcripts": 1,
+    "first": "2026-11-29T15:07:25Z",
+    "last": "2026-11-29T15:13:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 78,
+        "output": 13616,
+        "thinking": 1896,
+        "cache_read": 3878918,
+        "cache_write_5m": 0,
+        "cache_write_1h": 98720,
+        "api_equivalent_usd": 1.8382,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 78,
+      "output": 13616,
+      "thinking": 1896,
+      "cache_read": 3878918,
+      "cache_write_5m": 0,
+      "cache_write_1h": 98720,
+      "api_equivalent_usd": 1.8382,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 37,
+      "mcp__github__pull_request_read": 2,
+      "ToolSearch": 1,
+      "Read": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.71,
+      "active_minutes": 5.71,
+      "model_minutes": 3.12,
+      "tool_minutes": 2.6,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "script a turned-part quote in the stills, rerun, alt text, for a mid-level dev",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 108.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
