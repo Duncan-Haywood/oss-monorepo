@@ -198,6 +198,30 @@ export const SOURCES = [
     note: "Scoring starts at 110 and subtracts 1, 3 or 5 points per requirement not met; the lowest score is -203.",
   },
   {
+    id: "nist-cmvp",
+    title: "Cryptographic Module Validation Program (CMVP)",
+    url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "FIPS 140-2 modules accepted for protecting CUI through September 21, 2026, then placed on the Historical list; saved in apps/cmmc-site/fixtures/fips/.",
+  },
+  {
+    id: "nist-cmvp-modules",
+    title: "CMVP Validated Modules (and the validated modules search)",
+    url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "What Active, Historical and Revoked certificates mean; certificates are issued for cryptographic modules.",
+  },
+  {
+    id: "nist-cmvp-transition",
+    title: "FIPS 140-3 Transition Effort",
+    url: "https://csrc.nist.gov/projects/fips-140-3-transition-effort",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "Transition schedule: all FIPS 140-2 certificates placed on the Historical List on September 22, 2026.",
+  },
+  {
     id: "dfars-7012",
     title:
       "DFARS 252.204-7012, Safeguarding Covered Defense Information and Cyber Incident Reporting",

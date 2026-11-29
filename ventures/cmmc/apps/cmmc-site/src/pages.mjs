@@ -9,6 +9,7 @@ import { COMPARE_PATH, comparePage } from "./compare.mjs";
 import { crmPage } from "./crm-reader.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
+import { FIPS_PATH, fipsPage } from "./fips.mjs";
 import { appLegalUrl, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
 import { level2RequirementsPage } from "./level2-requirements.mjs";
@@ -448,7 +449,7 @@ ${RESULT_MARKER}
 <h2>How the score works</h2>
 <p>Start at 110. Each of the 110 requirements you do not fully meet subtracts its point value: 5, 3 or 1. Two requirements
 have a partial value of 3 instead of 5: multi-factor authentication (3.5.3) used for remote and privileged users but not yet
-for everyone, and encryption of CUI (3.13.11) that is not FIPS-validated. The system security plan (3.12.4) has no points,
+for everyone, and encryption of CUI (3.13.11) that is not FIPS-validated (<a href="${FIPS_PATH}">what FIPS-validated means</a>). The system security plan (3.12.4) has no points,
 but without one no score can be produced. With every point-bearing requirement open, the score is ${MIN_SCORE}.</p>
 ${renderForm()}
 <h2>Common questions</h2>
@@ -473,6 +474,7 @@ ${cta}`,
     timelinePage({ cite, statusBox, sourcesList, cta }),
     crmPage({ cite, statusBox, sourcesList, cta, open }),
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
+    fipsPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
     assessmentSheetPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     poamTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
