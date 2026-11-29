@@ -17,6 +17,8 @@
 //     break) gets no spot: the inspector clicks it, as for any added row.
 //   - A repeated feature ("4X ⌀.250", rows 4.1 to 4.4) becomes one row per instance, each spotted at
 //     the callout; the balloons spread round it with leaders (fai-balloons.ts, `besideClick`).
+//   - Text running up the sheet (a vertical dimension) is read by a second pass on the sheet
+//     turned a quarter; only its lines over no word the upright read had are kept (`turnedLines`).
 // Pure: the engine and the page's pixel-to-PDF transform are inputs, so tests use fakes.
 
 import {
@@ -302,6 +304,63 @@ export function draftFromOcr(
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
+
+/** A turned read's line must average at least this confidence to be kept (its noise does not). */
+export const TURNED_MIN_CONFIDENCE = 70;
+
+/** A word's box on the sheet in PDF points (any corner order the page's transform gives). */
+function pdfBox(page: OcrPage, w: OcrWord): Box {
+  const a = page.toPdf(w.x0, w.y0);
+  const b = page.toPdf(w.x1, w.y1);
+  return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+}
+
+type Box = [number, number, number, number];
+
+/** The area two boxes share, in square points. */
+function shared(a: Box, b: Box): number {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]);
+  const h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+/** Of a turned word's box, the share that sure upright words cover above which it is a re-read. */
+export const TURNED_COVERED = 0.5;
+
+/**
+ * The lines worth keeping from a second read of a sheet turned a quarter clockwise: the text that
+ * runs up the sheet (a vertical dimension, "2.200 ±.005" beside a part's height), which the upright
+ * read skips because Tesseract's sparse mode reads only text that runs across. Turned, that text
+ * runs across, and everything the upright read already had runs up and comes back as noise. So a
+ * turned line is kept only when:
+ *   - it has a digit (every dimension and tolerance does; the noise is mostly letters and signs);
+ *   - its words average at least TURNED_MIN_CONFIDENCE (the noise reads at 0 to 60);
+ *   - none of its words is half or more covered by words the upright read was sure of (that text
+ *     is already read). Covered, not touched: upright, the vertical text itself comes back as a
+ *     small sure fragment of its own (its "±" read as "+" in Node and "+H" in Chromium on the real
+ *     scan), which must not hide it.
+ * The kept lines keep the turned page's own transform, so their balloons land on the sheet where
+ * the text is, whatever way the sheet was turned to read it.
+ */
+export function turnedLines(upright: OcrPage, turned: OcrPage): OcrPage {
+  const taken = upright.lines
+    .flatMap((l) => l.words)
+    .filter((w) => w.text.trim() && (w.confidence ?? 100) >= UNSURE_BELOW)
+    .map((w) => pdfBox(upright, w));
+  const lines = turned.lines.filter((l) => {
+    const ws = l.words.filter((w) => w.text.trim());
+    if (ws.length === 0 || !ws.some((w) => /\d/.test(w.text))) return false;
+    const mean = ws.reduce((n, w) => n + (w.confidence ?? 100), 0) / ws.length;
+    if (mean < TURNED_MIN_CONFIDENCE) return false;
+    return !ws.some((w) => {
+      const box = pdfBox(turned, w);
+      const area = (box[2] - box[0]) * (box[3] - box[1]);
+      const covered = taken.reduce((n, t) => n + shared(box, t), 0);
+      return area > 0 && covered >= TURNED_COVERED * area;
+    });
+  });
+  return { page: turned.page, lines, toPdf: turned.toPdf };
+}
 
 /**
  * The scale to render a sheet at for OCR: about 300 pixels an inch, less on a large sheet so the

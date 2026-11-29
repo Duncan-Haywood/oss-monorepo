@@ -1,0 +1,1018 @@
+[
+  {
+    "id": "BR-16",
+    "source": "en16931",
+    "terms": [
+      "BG-25"
+    ],
+    "en": {
+      "title": "The invoice has no invoice line",
+      "meaning": "Every EN 16931 invoice or credit note needs at least one invoice line (BG-25). A total on its own is not enough: the receiving system reads quantities, prices and VAT categories from the lines.",
+      "causes": [
+        "The software wrote only the header and totals, for example for a lump-sum or advance invoice.",
+        "A credit note was built as a single document-level allowance with no line.",
+        "The lines were written in an element the syntax does not know (a custom extension or a misspelled tag), so the validator sees none."
+      ],
+      "fix": [
+        "Add at least one line with its own number, quantity, net amount, item name and VAT category; a lump sum can be one line with quantity 1.",
+        "In UBL use cac:InvoiceLine in an Invoice and cac:CreditNoteLine in a CreditNote; in CII use ram:IncludedSupplyChainTradeLineItem.",
+        "Recalculate the totals so the sum of line net amounts (BT-106) matches the lines."
+      ]
+    },
+    "de": {
+      "title": "Die Rechnung hat keine Rechnungsposition",
+      "meaning": "Jede Rechnung oder Gutschrift nach EN 16931 braucht mindestens eine Rechnungsposition (BG-25). Ein Gesamtbetrag allein reicht nicht: Das empfangende System liest Mengen, Preise und Umsatzsteuerkategorien aus den Positionen.",
+      "causes": [
+        "Die Software schreibt nur Kopf und Summen, etwa bei einer Pauschal- oder Abschlagsrechnung.",
+        "Eine Gutschrift wurde als einzelner Nachlass auf Belegebene ohne Position erstellt.",
+        "Die Positionen stehen in einem Element, das die Syntax nicht kennt (eigene Erweiterung oder falsch geschriebenes Tag), sodass der Validator keine findet."
+      ],
+      "fix": [
+        "Legen Sie mindestens eine Position mit eigener Nummer, Menge, Nettobetrag, Artikelname und Umsatzsteuerkategorie an; eine Pauschale kann eine Position mit Menge 1 sein.",
+        "In UBL gehört cac:InvoiceLine in eine Invoice und cac:CreditNoteLine in eine CreditNote; in CII ist es ram:IncludedSupplyChainTradeLineItem.",
+        "Berechnen Sie die Summen neu, damit die Summe der Positionsnettobeträge (BT-106) zu den Positionen passt."
+      ]
+    },
+    "fr": {
+      "title": "La facture n'a aucune ligne",
+      "meaning": "Toute facture ou tout avoir EN 16931 doit contenir au moins une ligne de facture (BG-25). Un total seul ne suffit pas : le système du destinataire lit les quantités, les prix et les catégories de TVA dans les lignes.",
+      "causes": [
+        "Le logiciel n'écrit que l'en-tête et les totaux, par exemple pour une facture forfaitaire ou d'acompte.",
+        "Un avoir a été construit comme une seule remise au niveau du document, sans ligne.",
+        "Les lignes figurent dans un élément que la syntaxe ne connaît pas (extension maison ou balise mal orthographiée), donc le validateur n'en voit aucune."
+      ],
+      "fix": [
+        "Ajoutez au moins une ligne avec son numéro, sa quantité, son montant net, le nom de l'article et sa catégorie de TVA ; un forfait peut être une ligne de quantité 1.",
+        "En UBL, utilisez cac:InvoiceLine dans une Invoice et cac:CreditNoteLine dans une CreditNote ; en CII, ram:IncludedSupplyChainTradeLineItem.",
+        "Recalculez les totaux pour que la somme des montants nets des lignes (BT-106) corresponde aux lignes."
+      ]
+    },
+    "nl": {
+      "title": "De factuur heeft geen factuurregel",
+      "meaning": "Elke factuur of creditnota volgens EN 16931 heeft minstens één factuurregel (BG-25) nodig. Alleen een totaal is niet genoeg: het ontvangende systeem leest hoeveelheden, prijzen en btw-categorieën uit de regels.",
+      "causes": [
+        "De software schreef alleen de kop en de totalen, bijvoorbeeld bij een forfaitaire factuur of een voorschotfactuur.",
+        "Een creditnota is opgebouwd als één korting op documentniveau zonder regel.",
+        "De regels staan in een element dat de syntaxis niet kent (een eigen uitbreiding of een verkeerd gespelde tag), dus de validator ziet er geen."
+      ],
+      "fix": [
+        "Voeg minstens één regel toe met een eigen nummer, hoeveelheid, nettobedrag, artikelnaam en btw-categorie; een forfait kan één regel met hoeveelheid 1 zijn.",
+        "Gebruik in UBL cac:InvoiceLine in een Invoice en cac:CreditNoteLine in een CreditNote; in CII is het ram:IncludedSupplyChainTradeLineItem.",
+        "Bereken de totalen opnieuw zodat de som van de nettobedragen van de regels (BT-106) bij de regels past."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"C62\">1</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">500.00</cbc:LineExtensionAmount>\n  <cac:Item>\n    <cbc:Name>Installation, lump sum</cbc:Name>\n    <cac:ClassifiedTaxCategory>\n      <cbc:ID>S</cbc:ID>\n      <cbc:Percent>19</cbc:Percent>\n      <cac:TaxScheme>\n        <cbc:ID>VAT</cbc:ID>\n      </cac:TaxScheme>\n    </cac:ClassifiedTaxCategory>\n  </cac:Item>\n  <cac:Price>\n    <cbc:PriceAmount currencyID=\"EUR\">500.00</cbc:PriceAmount>\n  </cac:Price>\n</cac:InvoiceLine>"
+  },
+  {
+    "id": "BR-CO-04",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151"
+    ],
+    "en": {
+      "title": "An invoice line has no VAT category code",
+      "meaning": "Each invoice line (BG-25) must say which VAT category it falls under, in the Invoiced item VAT category code (BT-151): S, Z, E, AE, K, G, O, L or M. The VAT breakdown is built from these codes, so a line without one cannot be checked.",
+      "causes": [
+        "The line carries a VAT rate but no category code, because the software only knows percentages.",
+        "The category sits in the wrong place, for example on the price or in a note instead of the item's tax category.",
+        "In UBL the tax scheme is missing or not VAT, so the category is not read as a VAT category."
+      ],
+      "fix": [
+        "Give every line a category code: in UBL cac:Item/cac:ClassifiedTaxCategory/cbc:ID with cac:TaxScheme/cbc:ID VAT; in CII ram:ApplicableTradeTax with ram:TypeCode VAT and ram:CategoryCode under ram:SpecifiedLineTradeSettlement.",
+        "Use the code that matches how the line is taxed; which one applies to a sale is a question for your tax adviser, not the file format.",
+        "Make sure the VAT breakdown has one entry per category and rate the lines use."
+      ]
+    },
+    "de": {
+      "title": "Einer Rechnungsposition fehlt der Umsatzsteuerkategorie-Code",
+      "meaning": "Jede Rechnungsposition (BG-25) muss angeben, unter welche Umsatzsteuerkategorie sie fällt, im Code der Umsatzsteuerkategorie des Artikels (BT-151): S, Z, E, AE, K, G, O, L oder M. Die Umsatzsteuer-Aufschlüsselung wird aus diesen Codes gebildet; eine Position ohne Code lässt sich nicht prüfen.",
+      "causes": [
+        "Die Position hat einen Steuersatz, aber keinen Kategorie-Code, weil die Software nur Prozentsätze kennt.",
+        "Die Kategorie steht an der falschen Stelle, etwa am Preis oder in einer Bemerkung statt in der Steuerkategorie des Artikels.",
+        "In UBL fehlt das Steuerschema oder es ist nicht VAT, sodass die Kategorie nicht als Umsatzsteuerkategorie gelesen wird."
+      ],
+      "fix": [
+        "Geben Sie jeder Position einen Kategorie-Code: in UBL cac:Item/cac:ClassifiedTaxCategory/cbc:ID mit cac:TaxScheme/cbc:ID VAT; in CII ram:ApplicableTradeTax mit ram:TypeCode VAT und ram:CategoryCode unter ram:SpecifiedLineTradeSettlement.",
+        "Verwenden Sie den Code, der zur Besteuerung der Position passt; welcher für einen Umsatz gilt, klärt Ihre Steuerberatung, nicht das Dateiformat.",
+        "Achten Sie darauf, dass die Aufschlüsselung je verwendeter Kategorie und Satz einen Eintrag hat."
+      ]
+    },
+    "fr": {
+      "title": "Une ligne de facture n'a pas de code de catégorie de TVA",
+      "meaning": "Chaque ligne de facture (BG-25) doit indiquer sa catégorie de TVA dans le code de catégorie de TVA de l'article facturé (BT-151) : S, Z, E, AE, K, G, O, L ou M. La ventilation de TVA est construite à partir de ces codes ; une ligne sans code ne peut pas être contrôlée.",
+      "causes": [
+        "La ligne porte un taux de TVA mais pas de code de catégorie, car le logiciel ne connaît que les pourcentages.",
+        "La catégorie est au mauvais endroit, par exemple sur le prix ou dans une note au lieu de la catégorie de taxe de l'article.",
+        "En UBL, le schéma de taxe manque ou n'est pas VAT, donc la catégorie n'est pas lue comme une catégorie de TVA."
+      ],
+      "fix": [
+        "Donnez un code de catégorie à chaque ligne : en UBL cac:Item/cac:ClassifiedTaxCategory/cbc:ID avec cac:TaxScheme/cbc:ID VAT ; en CII ram:ApplicableTradeTax avec ram:TypeCode VAT et ram:CategoryCode sous ram:SpecifiedLineTradeSettlement.",
+        "Utilisez le code qui correspond à l'imposition de la ligne ; le choix pour une vente donnée relève de votre conseil fiscal, pas du format de fichier.",
+        "Vérifiez que la ventilation de TVA a une entrée par catégorie et par taux utilisés dans les lignes."
+      ]
+    },
+    "nl": {
+      "title": "Een factuurregel heeft geen btw-categoriecode",
+      "meaning": "Elke factuurregel (BG-25) moet aangeven onder welke btw-categorie hij valt, in de btw-categoriecode van het gefactureerde artikel (BT-151): S, Z, E, AE, K, G, O, L of M. De btw-uitsplitsing wordt uit deze codes opgebouwd; een regel zonder code kan niet worden gecontroleerd.",
+      "causes": [
+        "De regel heeft een btw-tarief maar geen categoriecode, omdat de software alleen percentages kent.",
+        "De categorie staat op de verkeerde plek, bijvoorbeeld bij de prijs of in een opmerking in plaats van in de belastingcategorie van het artikel.",
+        "In UBL ontbreekt het belastingschema of het is niet VAT, waardoor de categorie niet als btw-categorie wordt gelezen."
+      ],
+      "fix": [
+        "Geef elke regel een categoriecode: in UBL cac:Item/cac:ClassifiedTaxCategory/cbc:ID met cac:TaxScheme/cbc:ID VAT; in CII ram:ApplicableTradeTax met ram:TypeCode VAT en ram:CategoryCode onder ram:SpecifiedLineTradeSettlement.",
+        "Gebruik de code die past bij hoe de regel belast wordt; welke code voor een verkoop geldt, is een vraag voor uw belastingadviseur, niet voor het bestandsformaat.",
+        "Zorg dat de btw-uitsplitsing één regel heeft per categorie en tarief die de factuurregels gebruiken."
+      ]
+    },
+    "ubl": "<cac:Item>\n  <cbc:Name>Consulting</cbc:Name>\n  <cac:ClassifiedTaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme>\n      <cbc:ID>VAT</cbc:ID>\n    </cac:TaxScheme>\n  </cac:ClassifiedTaxCategory>\n</cac:Item>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <ram:ApplicableTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:ApplicableTradeTax>\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-CO-18",
+    "source": "en16931",
+    "terms": [
+      "BG-23"
+    ],
+    "en": {
+      "title": "The invoice has no VAT breakdown",
+      "meaning": "Every invoice needs at least one VAT breakdown group (BG-23): per VAT category and rate, the taxable amount, the VAT amount, the category code and the rate. This applies even when no VAT is charged, for example an exempt or reverse-charge invoice, where the breakdown shows a VAT amount of zero.",
+      "causes": [
+        "The software leaves the breakdown out when the VAT total is zero.",
+        "Only the VAT total was written (in UBL cac:TaxTotal with a cbc:TaxAmount but no cac:TaxSubtotal).",
+        "In CII the trade tax was written on the lines only, not under ram:ApplicableHeaderTradeSettlement."
+      ],
+      "fix": [
+        "Add one breakdown entry per VAT category and rate used on the lines, allowances and charges.",
+        "In UBL put a cac:TaxSubtotal inside cac:TaxTotal; in CII put ram:ApplicableTradeTax under ram:ApplicableHeaderTradeSettlement.",
+        "For a zero-VAT invoice, the entry still carries the taxable amount, a VAT amount of 0, the category code and, where the category needs one, the exemption reason."
+      ]
+    },
+    "de": {
+      "title": "Die Rechnung hat keine Umsatzsteuer-Aufschlüsselung",
+      "meaning": "Jede Rechnung braucht mindestens eine Umsatzsteuer-Aufschlüsselung (BG-23): je Umsatzsteuerkategorie und Satz die Bemessungsgrundlage, den Steuerbetrag, den Kategorie-Code und den Satz. Das gilt auch, wenn keine Umsatzsteuer berechnet wird, etwa bei steuerfreien Umsätzen oder Reverse Charge; dann zeigt die Aufschlüsselung einen Steuerbetrag von null.",
+      "causes": [
+        "Die Software lässt die Aufschlüsselung weg, wenn die Umsatzsteuer null ist.",
+        "Es wurde nur der Steuergesamtbetrag geschrieben (in UBL cac:TaxTotal mit cbc:TaxAmount, aber ohne cac:TaxSubtotal).",
+        "In CII steht die Steuer nur an den Positionen, nicht unter ram:ApplicableHeaderTradeSettlement."
+      ],
+      "fix": [
+        "Legen Sie je Umsatzsteuerkategorie und Satz, die Positionen, Nachlässe und Zuschläge verwenden, einen Aufschlüsselungseintrag an.",
+        "In UBL gehört ein cac:TaxSubtotal in cac:TaxTotal; in CII ein ram:ApplicableTradeTax unter ram:ApplicableHeaderTradeSettlement.",
+        "Bei einer Rechnung ohne Umsatzsteuer enthält der Eintrag trotzdem Bemessungsgrundlage, Steuerbetrag 0, Kategorie-Code und, wo die Kategorie es verlangt, den Befreiungsgrund."
+      ]
+    },
+    "fr": {
+      "title": "La facture n'a pas de ventilation de TVA",
+      "meaning": "Toute facture doit contenir au moins un groupe de ventilation de TVA (BG-23) : par catégorie et par taux, la base imposable, le montant de TVA, le code de catégorie et le taux. C'est aussi vrai quand aucune TVA n'est facturée (exonération, autoliquidation) : la ventilation affiche alors un montant de TVA nul.",
+      "causes": [
+        "Le logiciel omet la ventilation quand la TVA totale est nulle.",
+        "Seul le total de TVA a été écrit (en UBL, cac:TaxTotal avec cbc:TaxAmount mais sans cac:TaxSubtotal).",
+        "En CII, la taxe n'est écrite que sur les lignes, pas sous ram:ApplicableHeaderTradeSettlement."
+      ],
+      "fix": [
+        "Ajoutez une entrée de ventilation par catégorie et par taux utilisés dans les lignes, remises et charges.",
+        "En UBL, placez un cac:TaxSubtotal dans cac:TaxTotal ; en CII, un ram:ApplicableTradeTax sous ram:ApplicableHeaderTradeSettlement.",
+        "Pour une facture sans TVA, l'entrée porte quand même la base imposable, un montant de TVA de 0, le code de catégorie et, si la catégorie l'exige, le motif d'exonération."
+      ]
+    },
+    "nl": {
+      "title": "De factuur heeft geen btw-uitsplitsing",
+      "meaning": "Elke factuur heeft minstens één btw-uitsplitsing (BG-23) nodig: per btw-categorie en tarief het belastbare bedrag, het btw-bedrag, de categoriecode en het tarief. Dat geldt ook als er geen btw wordt aangerekend, zoals bij vrijstelling of verlegging; de uitsplitsing toont dan een btw-bedrag van nul.",
+      "causes": [
+        "De software laat de uitsplitsing weg als de btw nul is.",
+        "Alleen het btw-totaal is geschreven (in UBL cac:TaxTotal met cbc:TaxAmount maar zonder cac:TaxSubtotal).",
+        "In CII staat de belasting alleen op de regels, niet onder ram:ApplicableHeaderTradeSettlement."
+      ],
+      "fix": [
+        "Voeg per btw-categorie en tarief die de regels, kortingen en toeslagen gebruiken één uitsplitsingsregel toe.",
+        "Zet in UBL een cac:TaxSubtotal in cac:TaxTotal; in CII een ram:ApplicableTradeTax onder ram:ApplicableHeaderTradeSettlement.",
+        "Bij een factuur zonder btw bevat de regel toch het belastbare bedrag, een btw-bedrag van 0, de categoriecode en, waar de categorie dat vraagt, de reden van vrijstelling."
+      ]
+    },
+    "ubl": "<cac:TaxTotal>\n  <cbc:TaxAmount currencyID=\"EUR\">95.00</cbc:TaxAmount>\n  <cac:TaxSubtotal>\n    <cbc:TaxableAmount currencyID=\"EUR\">500.00</cbc:TaxableAmount>\n    <cbc:TaxAmount currencyID=\"EUR\">95.00</cbc:TaxAmount>\n    <cac:TaxCategory>\n      <cbc:ID>S</cbc:ID>\n      <cbc:Percent>19</cbc:Percent>\n      <cac:TaxScheme>\n        <cbc:ID>VAT</cbc:ID>\n      </cac:TaxScheme>\n    </cac:TaxCategory>\n  </cac:TaxSubtotal>\n</cac:TaxTotal>",
+    "cii": "<ram:ApplicableHeaderTradeSettlement>\n  <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>\n  <ram:ApplicableTradeTax>\n    <ram:CalculatedAmount>95.00</ram:CalculatedAmount>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:BasisAmount>500.00</ram:BasisAmount>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:ApplicableTradeTax>\n</ram:ApplicableHeaderTradeSettlement>"
+  },
+  {
+    "id": "BR-S-02",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-31",
+      "BT-32",
+      "BT-63"
+    ],
+    "en": {
+      "title": "Standard-rated lines but no seller VAT or tax number",
+      "meaning": "When any invoice line has VAT category S (standard rated), the invoice must identify the seller for VAT: the Seller VAT identifier (BT-31), the Seller tax registration identifier (BT-32, for example a German Steuernummer) or the Seller tax representative VAT identifier (BT-63). An invoice that charges VAT without saying who charges it fails.",
+      "causes": [
+        "The seller's VAT number is printed in the PDF footer or a note but not written in the structured field.",
+        "The number was put in the seller's legal registration identifier (BT-30) or the seller identifier (BT-29), which this rule does not read.",
+        "In CII the tax registration has no schemeID, or one other than VA (VAT number) or FC (tax number)."
+      ],
+      "fix": [
+        "Write the VAT identifier with its country prefix (for example DE123456789) as BT-31; a seller with only a tax number writes it as BT-32.",
+        "In UBL use cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID with cac:TaxScheme/cbc:ID VAT for BT-31; in CII ram:SpecifiedTaxRegistration/ram:ID with schemeID VA (BT-31) or FC (BT-32).",
+        "If a tax representative invoices for the seller, give the representative's VAT identifier as BT-63 instead."
+      ]
+    },
+    "de": {
+      "title": "Positionen zum Normalsatz ohne USt-IdNr. oder Steuernummer des Verkäufers",
+      "meaning": "Hat eine Rechnungsposition die Umsatzsteuerkategorie S (Normalsatz), muss die Rechnung den Verkäufer steuerlich ausweisen: mit der Umsatzsteuer-Identifikationsnummer des Verkäufers (BT-31), seiner Steuernummer (BT-32) oder der USt-IdNr. seines Steuervertreters (BT-63). Eine Rechnung, die Umsatzsteuer berechnet, ohne zu sagen, wer sie berechnet, fällt durch.",
+      "causes": [
+        "Die USt-IdNr. steht in der Fußzeile des PDFs oder in einer Bemerkung, aber nicht im strukturierten Feld.",
+        "Die Nummer wurde als Registernummer des Verkäufers (BT-30) oder Verkäuferkennung (BT-29) eingetragen; diese Felder liest die Regel nicht.",
+        "In CII hat die Steuerregistrierung kein schemeID oder ein anderes als VA (USt-IdNr.) oder FC (Steuernummer)."
+      ],
+      "fix": [
+        "Tragen Sie die USt-IdNr. mit Länderkennung (zum Beispiel DE123456789) als BT-31 ein; wer nur eine Steuernummer hat, trägt sie als BT-32 ein.",
+        "In UBL: cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID mit cac:TaxScheme/cbc:ID VAT für BT-31; in CII: ram:SpecifiedTaxRegistration/ram:ID mit schemeID VA (BT-31) oder FC (BT-32).",
+        "Rechnet ein Steuervertreter für den Verkäufer ab, geben Sie stattdessen dessen USt-IdNr. als BT-63 an."
+      ]
+    },
+    "fr": {
+      "title": "Lignes au taux normal sans numéro de TVA ni identifiant fiscal du vendeur",
+      "meaning": "Dès qu'une ligne de facture porte la catégorie de TVA S (taux normal), la facture doit identifier fiscalement le vendeur : son numéro de TVA (BT-31), son identifiant d'enregistrement fiscal (BT-32) ou le numéro de TVA de son représentant fiscal (BT-63). Une facture qui applique de la TVA sans dire qui la facture est rejetée.",
+      "causes": [
+        "Le numéro de TVA du vendeur figure dans le pied de page du PDF ou dans une note, mais pas dans le champ structuré.",
+        "Le numéro a été placé dans l'identifiant légal du vendeur (BT-30, le SIREN par exemple) ou l'identifiant du vendeur (BT-29), que cette règle ne lit pas.",
+        "En CII, l'enregistrement fiscal n'a pas de schemeID, ou un autre que VA (numéro de TVA) ou FC (identifiant fiscal)."
+      ],
+      "fix": [
+        "Indiquez le numéro de TVA avec son préfixe pays (par exemple FR12345678901) en BT-31 ; un vendeur sans numéro de TVA mais avec un identifiant fiscal l'indique en BT-32.",
+        "En UBL : cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID avec cac:TaxScheme/cbc:ID VAT pour BT-31 ; en CII : ram:SpecifiedTaxRegistration/ram:ID avec schemeID VA (BT-31) ou FC (BT-32).",
+        "Si un représentant fiscal facture pour le vendeur, donnez plutôt son numéro de TVA en BT-63."
+      ]
+    },
+    "nl": {
+      "title": "Regels met normaal tarief maar geen btw- of belastingnummer van de verkoper",
+      "meaning": "Heeft een factuurregel btw-categorie S (normaal tarief), dan moet de factuur de verkoper voor de btw identificeren: met het btw-identificatienummer van de verkoper (BT-31), zijn fiscaal registratienummer (BT-32) of het btw-nummer van zijn fiscaal vertegenwoordiger (BT-63). Een factuur die btw aanrekent zonder te zeggen wie dat doet, faalt.",
+      "causes": [
+        "Het btw-nummer van de verkoper staat in de voettekst van de pdf of in een opmerking, maar niet in het gestructureerde veld.",
+        "Het nummer staat in het juridische registratienummer van de verkoper (BT-30, bijvoorbeeld het ondernemings- of KvK-nummer) of de verkopersidentificatie (BT-29); die velden leest deze regel niet.",
+        "In CII heeft de belastingregistratie geen schemeID, of een ander dan VA (btw-nummer) of FC (fiscaal nummer)."
+      ],
+      "fix": [
+        "Vul het btw-nummer met landcode (bijvoorbeeld BE0123456789) in als BT-31; een verkoper met alleen een fiscaal nummer vult dat in als BT-32.",
+        "In UBL: cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID met cac:TaxScheme/cbc:ID VAT voor BT-31; in CII: ram:SpecifiedTaxRegistration/ram:ID met schemeID VA (BT-31) of FC (BT-32).",
+        "Factureert een fiscaal vertegenwoordiger voor de verkoper, geef dan diens btw-nummer als BT-63."
+      ]
+    },
+    "ubl": "<cac:AccountingSupplierParty>\n  <cac:Party>\n    <cac:PartyTaxScheme>\n      <cbc:CompanyID>DE123456789</cbc:CompanyID>\n      <cac:TaxScheme>\n        <cbc:ID>VAT</cbc:ID>\n      </cac:TaxScheme>\n    </cac:PartyTaxScheme>\n  </cac:Party>\n</cac:AccountingSupplierParty>",
+    "cii": "<ram:SellerTradeParty>\n  <ram:Name>Example GmbH</ram:Name>\n  <ram:SpecifiedTaxRegistration>\n    <ram:ID schemeID=\"VA\">DE123456789</ram:ID>\n  </ram:SpecifiedTaxRegistration>\n</ram:SellerTradeParty>"
+  },
+  {
+    "id": "BR-S-05",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-152"
+    ],
+    "en": {
+      "title": "A standard-rated line has a VAT rate of zero",
+      "meaning": "A line with VAT category S (standard rated) must carry a VAT rate above zero in the Invoiced item VAT rate (BT-152). A rate of 0 means a different category: zero rated (Z), exempt (E), reverse charge (AE), intra-community supply (K) or export (G).",
+      "causes": [
+        "The software defaults every line to category S and only changes the rate to 0 for untaxed items.",
+        "The rate field is empty, which the rule does not accept as greater than zero.",
+        "The rate was written as a fraction (0.19) or with a percent sign in the wrong field; a fraction passes this rule but is the wrong rate."
+      ],
+      "fix": [
+        "For a taxed line, write the rate as a plain percentage (for example 19 or 7) in cbc:Percent (UBL) or ram:RateApplicablePercent (CII).",
+        "For a line without VAT, change the category code to the one that applies (ask your tax adviser which) and give its rate as 0.",
+        "Rebuild the VAT breakdown so each category and rate on the lines has its own entry."
+      ]
+    },
+    "de": {
+      "title": "Eine Position zum Normalsatz hat den Steuersatz null",
+      "meaning": "Eine Position mit Umsatzsteuerkategorie S (Normalsatz) muss im Umsatzsteuersatz des Artikels (BT-152) einen Satz über null tragen. Ein Satz von 0 gehört zu einer anderen Kategorie: Nullsatz (Z), steuerbefreit (E), Reverse Charge (AE), innergemeinschaftliche Lieferung (K) oder Ausfuhr (G).",
+      "causes": [
+        "Die Software setzt jede Position auf Kategorie S und ändert bei unversteuerten Artikeln nur den Satz auf 0.",
+        "Das Feld für den Satz ist leer, was die Regel nicht als größer null gelten lässt.",
+        "Der Satz wurde als Bruch (0.19) oder mit Prozentzeichen im falschen Feld geschrieben; ein Bruch besteht diese Regel, ist aber der falsche Satz."
+      ],
+      "fix": [
+        "Schreiben Sie bei einer steuerpflichtigen Position den Satz als einfache Prozentzahl (zum Beispiel 19 oder 7) in cbc:Percent (UBL) oder ram:RateApplicablePercent (CII).",
+        "Bei einer Position ohne Umsatzsteuer ändern Sie den Kategorie-Code auf den zutreffenden (welcher, klärt Ihre Steuerberatung) und setzen den Satz auf 0.",
+        "Bauen Sie die Umsatzsteuer-Aufschlüsselung neu auf, damit jede Kategorie und jeder Satz der Positionen einen eigenen Eintrag hat."
+      ]
+    },
+    "fr": {
+      "title": "Une ligne au taux normal a un taux de TVA nul",
+      "meaning": "Une ligne de catégorie S (taux normal) doit porter un taux de TVA supérieur à zéro dans le taux de TVA de l'article facturé (BT-152). Un taux de 0 correspond à une autre catégorie : taux zéro (Z), exonération (E), autoliquidation (AE), livraison intracommunautaire (K) ou exportation (G).",
+      "causes": [
+        "Le logiciel met toutes les lignes en catégorie S et ne passe le taux à 0 que pour les articles non taxés.",
+        "Le champ du taux est vide, ce que la règle n'accepte pas comme supérieur à zéro.",
+        "Le taux a été écrit en fraction (0.19) ou avec un signe % dans le mauvais champ ; une fraction passe cette règle mais donne un mauvais taux."
+      ],
+      "fix": [
+        "Pour une ligne taxée, écrivez le taux en pourcentage simple (par exemple 20 ou 5.5) dans cbc:Percent (UBL) ou ram:RateApplicablePercent (CII).",
+        "Pour une ligne sans TVA, changez le code de catégorie pour celui qui s'applique (votre conseil fiscal vous dira lequel) et indiquez un taux de 0.",
+        "Reconstruisez la ventilation de TVA pour que chaque catégorie et chaque taux des lignes ait sa propre entrée."
+      ]
+    },
+    "nl": {
+      "title": "Een regel met normaal tarief heeft een btw-tarief van nul",
+      "meaning": "Een regel met btw-categorie S (normaal tarief) moet in het btw-tarief van het gefactureerde artikel (BT-152) een tarief boven nul hebben. Een tarief van 0 hoort bij een andere categorie: nultarief (Z), vrijgesteld (E), verlegd (AE), intracommunautaire levering (K) of uitvoer (G).",
+      "causes": [
+        "De software zet elke regel standaard op categorie S en zet bij onbelaste artikelen alleen het tarief op 0.",
+        "Het tariefveld is leeg, wat de regel niet als groter dan nul aanvaardt.",
+        "Het tarief is als breuk (0.19) of met een procentteken in het verkeerde veld geschreven; een breuk komt door deze regel maar is het verkeerde tarief."
+      ],
+      "fix": [
+        "Schrijf bij een belaste regel het tarief als gewoon percentage (bijvoorbeeld 21 of 6) in cbc:Percent (UBL) of ram:RateApplicablePercent (CII).",
+        "Bij een regel zonder btw wijzigt u de categoriecode in de code die van toepassing is (vraag uw belastingadviseur welke) en geeft u tarief 0.",
+        "Bouw de btw-uitsplitsing opnieuw op zodat elke categorie en elk tarief van de regels een eigen regel heeft."
+      ]
+    },
+    "ubl": "<cac:ClassifiedTaxCategory>\n  <cbc:ID>S</cbc:ID>\n  <cbc:Percent>19</cbc:Percent>\n  <cac:TaxScheme>\n    <cbc:ID>VAT</cbc:ID>\n  </cac:TaxScheme>\n</cac:ClassifiedTaxCategory>"
+  },
+  {
+    "id": "BR-AE-02",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-31",
+      "BT-32",
+      "BT-63",
+      "BT-48",
+      "BT-47"
+    ],
+    "en": {
+      "title": "Reverse-charge lines without the seller's and buyer's identifiers",
+      "meaning": "When an invoice line has VAT category AE (reverse charge), the buyer pays the VAT, so both parties must be identified. The invoice needs the Seller VAT identifier (BT-31), Seller tax registration identifier (BT-32) or Seller tax representative VAT identifier (BT-63), and also the Buyer VAT identifier (BT-48) or the Buyer legal registration identifier (BT-47).",
+      "causes": [
+        "The buyer's VAT number is missing, often because the customer record in the invoicing software has none.",
+        "The buyer's number was written as the buyer identifier (BT-46) or in a note, which this rule does not read.",
+        "The seller's identifiers are present on standard-rated invoices but left off when the software switches to reverse charge."
+      ],
+      "fix": [
+        "Ask the buyer for their VAT identifier and store it in the customer record; write it as BT-48 with its country prefix.",
+        "In UBL put it in cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID with cac:TaxScheme/cbc:ID VAT; in CII in ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID with schemeID VA.",
+        "Keep the seller's BT-31, BT-32 or BT-63 on the invoice as well.",
+        "Whether reverse charge applies to the sale is a tax question; the rule only checks that both parties are identified when the file says it does."
+      ]
+    },
+    "de": {
+      "title": "Reverse-Charge-Positionen ohne Kennungen von Verkäufer und Käufer",
+      "meaning": "Hat eine Rechnungsposition die Umsatzsteuerkategorie AE (Reverse Charge, Steuerschuldnerschaft des Leistungsempfängers), schuldet der Käufer die Steuer; deshalb müssen beide Seiten ausgewiesen sein. Die Rechnung braucht die USt-IdNr. des Verkäufers (BT-31), seine Steuernummer (BT-32) oder die USt-IdNr. seines Steuervertreters (BT-63) und zusätzlich die USt-IdNr. des Käufers (BT-48) oder seine Registernummer (BT-47).",
+      "causes": [
+        "Die USt-IdNr. des Käufers fehlt, oft weil der Kundenstamm in der Rechnungssoftware keine enthält.",
+        "Die Nummer des Käufers steht als Käuferkennung (BT-46) oder in einer Bemerkung; das liest die Regel nicht.",
+        "Die Kennungen des Verkäufers stehen auf Rechnungen zum Normalsatz, fehlen aber, wenn die Software auf Reverse Charge umstellt."
+      ],
+      "fix": [
+        "Fragen Sie den Käufer nach seiner USt-IdNr., hinterlegen Sie sie im Kundenstamm und schreiben Sie sie mit Länderkennung als BT-48.",
+        "In UBL in cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID mit cac:TaxScheme/cbc:ID VAT; in CII in ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID mit schemeID VA.",
+        "Lassen Sie BT-31, BT-32 oder BT-63 des Verkäufers ebenfalls auf der Rechnung.",
+        "Ob für den Umsatz Reverse Charge gilt, ist eine Steuerfrage; die Regel prüft nur, dass beide Seiten ausgewiesen sind, wenn die Datei es so angibt."
+      ]
+    },
+    "fr": {
+      "title": "Lignes en autoliquidation sans identifiants du vendeur et de l'acheteur",
+      "meaning": "Quand une ligne de facture porte la catégorie de TVA AE (autoliquidation), c'est l'acheteur qui acquitte la TVA, donc les deux parties doivent être identifiées. La facture doit contenir le numéro de TVA du vendeur (BT-31), son identifiant fiscal (BT-32) ou le numéro de TVA de son représentant fiscal (BT-63), et aussi le numéro de TVA de l'acheteur (BT-48) ou son identifiant légal (BT-47).",
+      "causes": [
+        "Le numéro de TVA de l'acheteur manque, souvent parce que la fiche client du logiciel n'en a pas.",
+        "Le numéro de l'acheteur a été écrit comme identifiant de l'acheteur (BT-46) ou dans une note, que cette règle ne lit pas.",
+        "Les identifiants du vendeur figurent sur les factures au taux normal mais disparaissent quand le logiciel passe en autoliquidation."
+      ],
+      "fix": [
+        "Demandez à l'acheteur son numéro de TVA, enregistrez-le dans sa fiche client et écrivez-le en BT-48 avec son préfixe pays.",
+        "En UBL, dans cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID avec cac:TaxScheme/cbc:ID VAT ; en CII, dans ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID avec schemeID VA.",
+        "Gardez aussi le BT-31, BT-32 ou BT-63 du vendeur sur la facture.",
+        "Savoir si l'autoliquidation s'applique à la vente est une question fiscale ; la règle vérifie seulement que les deux parties sont identifiées quand le fichier l'indique."
+      ]
+    },
+    "nl": {
+      "title": "Verlegde regels zonder identificatie van verkoper en koper",
+      "meaning": "Heeft een factuurregel btw-categorie AE (verlegging), dan betaalt de koper de btw; daarom moeten beide partijen geïdentificeerd zijn. De factuur heeft het btw-nummer van de verkoper (BT-31), zijn fiscaal registratienummer (BT-32) of het btw-nummer van zijn fiscaal vertegenwoordiger (BT-63) nodig, en daarnaast het btw-nummer van de koper (BT-48) of zijn juridisch registratienummer (BT-47).",
+      "causes": [
+        "Het btw-nummer van de koper ontbreekt, vaak omdat de klantenfiche in de factuursoftware er geen heeft.",
+        "Het nummer van de koper staat als koperidentificatie (BT-46) of in een opmerking; dat leest deze regel niet.",
+        "De nummers van de verkoper staan op facturen met normaal tarief, maar vallen weg als de software naar verlegging overschakelt."
+      ],
+      "fix": [
+        "Vraag de koper om zijn btw-nummer, bewaar het in de klantenfiche en schrijf het met landcode als BT-48.",
+        "In UBL in cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID met cac:TaxScheme/cbc:ID VAT; in CII in ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID met schemeID VA.",
+        "Laat ook BT-31, BT-32 of BT-63 van de verkoper op de factuur staan.",
+        "Of verlegging op de verkoop van toepassing is, is een belastingvraag; de regel controleert alleen dat beide partijen geïdentificeerd zijn als het bestand dat zegt."
+      ]
+    },
+    "ubl": "<cac:AccountingCustomerParty>\n  <cac:Party>\n    <cac:PartyTaxScheme>\n      <cbc:CompanyID>FR12345678901</cbc:CompanyID>\n      <cac:TaxScheme>\n        <cbc:ID>VAT</cbc:ID>\n      </cac:TaxScheme>\n    </cac:PartyTaxScheme>\n  </cac:Party>\n</cac:AccountingCustomerParty>",
+    "cii": "<ram:BuyerTradeParty>\n  <ram:Name>Exemple SARL</ram:Name>\n  <ram:SpecifiedTaxRegistration>\n    <ram:ID schemeID=\"VA\">FR12345678901</ram:ID>\n  </ram:SpecifiedTaxRegistration>\n</ram:BuyerTradeParty>"
+  },
+  {
+    "id": "BR-AE-05",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-152"
+    ],
+    "en": {
+      "title": "A reverse-charge line has a VAT rate other than zero",
+      "meaning": "On a line with VAT category AE (reverse charge) the seller charges no VAT, so the Invoiced item VAT rate (BT-152) must be 0. The buyer accounts for the VAT at their own rate; that rate does not go on the seller's invoice.",
+      "causes": [
+        "The software kept the normal rate (for example 19) on the line when the category was switched to AE.",
+        "The rate element was left out; in UBL the rule then cannot read a 0 and fails.",
+        "The buyer's local rate was written on the line to show what they will pay."
+      ],
+      "fix": [
+        "Set the rate to 0 on every AE line: cbc:Percent in UBL, ram:RateApplicablePercent in CII.",
+        "Do the same in the AE entry of the VAT breakdown, with a VAT amount of 0 and the exemption reason text or code the breakdown requires.",
+        "Check the line net amounts and totals again; no VAT is added for these lines."
+      ]
+    },
+    "de": {
+      "title": "Eine Reverse-Charge-Position hat einen Steuersatz ungleich null",
+      "meaning": "Auf einer Position mit Umsatzsteuerkategorie AE (Reverse Charge) berechnet der Verkäufer keine Umsatzsteuer; der Umsatzsteuersatz des Artikels (BT-152) muss daher 0 sein. Der Käufer erklärt die Steuer zu seinem eigenen Satz; dieser Satz gehört nicht auf die Rechnung des Verkäufers.",
+      "causes": [
+        "Die Software hat beim Umstellen auf AE den normalen Satz (zum Beispiel 19) an der Position stehen lassen.",
+        "Das Element für den Satz fehlt; in UBL kann die Regel dann keine 0 lesen und schlägt fehl.",
+        "Der Satz im Land des Käufers wurde an die Position geschrieben, um zu zeigen, was er zahlen wird."
+      ],
+      "fix": [
+        "Setzen Sie den Satz an jeder AE-Position auf 0: cbc:Percent in UBL, ram:RateApplicablePercent in CII.",
+        "Ebenso im AE-Eintrag der Umsatzsteuer-Aufschlüsselung, mit Steuerbetrag 0 und dem Befreiungsgrund als Text oder Code, den die Aufschlüsselung verlangt.",
+        "Prüfen Sie Positionsnettobeträge und Summen erneut; für diese Positionen wird keine Umsatzsteuer aufgeschlagen."
+      ]
+    },
+    "fr": {
+      "title": "Une ligne en autoliquidation a un taux de TVA non nul",
+      "meaning": "Sur une ligne de catégorie AE (autoliquidation), le vendeur ne facture pas de TVA : le taux de TVA de l'article facturé (BT-152) doit donc être 0. L'acheteur déclare la TVA à son propre taux, qui ne figure pas sur la facture du vendeur.",
+      "causes": [
+        "Le logiciel a gardé le taux normal (par exemple 20) sur la ligne en passant la catégorie à AE.",
+        "L'élément du taux est absent ; en UBL, la règle ne peut alors pas lire 0 et échoue.",
+        "Le taux du pays de l'acheteur a été écrit sur la ligne pour montrer ce qu'il paiera."
+      ],
+      "fix": [
+        "Mettez le taux à 0 sur chaque ligne AE : cbc:Percent en UBL, ram:RateApplicablePercent en CII.",
+        "Faites de même dans l'entrée AE de la ventilation de TVA, avec un montant de TVA de 0 et le motif d'exonération (texte ou code) que la ventilation exige.",
+        "Revérifiez les montants nets des lignes et les totaux : aucune TVA n'est ajoutée pour ces lignes."
+      ]
+    },
+    "nl": {
+      "title": "Een verlegde regel heeft een btw-tarief dat niet nul is",
+      "meaning": "Op een regel met btw-categorie AE (verlegging) rekent de verkoper geen btw aan, dus het btw-tarief van het gefactureerde artikel (BT-152) moet 0 zijn. De koper geeft de btw aan tegen zijn eigen tarief; dat tarief hoort niet op de factuur van de verkoper.",
+      "causes": [
+        "De software liet het normale tarief (bijvoorbeeld 21) op de regel staan toen de categorie naar AE ging.",
+        "Het tariefelement ontbreekt; in UBL kan de regel dan geen 0 lezen en faalt hij.",
+        "Het tarief in het land van de koper is op de regel gezet om te tonen wat hij zal betalen."
+      ],
+      "fix": [
+        "Zet het tarief op elke AE-regel op 0: cbc:Percent in UBL, ram:RateApplicablePercent in CII.",
+        "Doe hetzelfde in de AE-regel van de btw-uitsplitsing, met een btw-bedrag van 0 en de reden van vrijstelling (tekst of code) die de uitsplitsing vraagt.",
+        "Controleer de nettobedragen van de regels en de totalen opnieuw; voor deze regels wordt geen btw opgeteld."
+      ]
+    },
+    "ubl": "<cac:ClassifiedTaxCategory>\n  <cbc:ID>AE</cbc:ID>\n  <cbc:Percent>0</cbc:Percent>\n  <cac:TaxScheme>\n    <cbc:ID>VAT</cbc:ID>\n  </cac:TaxScheme>\n</cac:ClassifiedTaxCategory>"
+  },
+  {
+    "id": "BR-IC-02",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-31",
+      "BT-63",
+      "BT-48"
+    ],
+    "en": {
+      "title": "Intra-community supply without both VAT numbers",
+      "meaning": "When an invoice line has VAT category K (intra-community supply), the invoice must carry the Seller VAT identifier (BT-31) or the Seller tax representative VAT identifier (BT-63), and the Buyer VAT identifier (BT-48). Unlike most other categories, a tax number (BT-32) or a legal registration number does not replace the VAT identifiers here.",
+      "causes": [
+        "The seller has only a national tax number on the invoice (for example a German Steuernummer as BT-32).",
+        "The buyer's VAT number is missing or was written as the buyer's legal registration identifier (BT-47).",
+        "In CII the buyer's number has schemeID FC instead of VA."
+      ],
+      "fix": [
+        "Write the seller's VAT identifier with its country prefix as BT-31, or the tax representative's as BT-63.",
+        "Write the buyer's VAT identifier as BT-48: in UBL cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID with cac:TaxScheme/cbc:ID VAT; in CII ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID with schemeID VA.",
+        "Whether the sale is an intra-community supply is a tax question; the rule only checks the identifiers once the file uses category K."
+      ]
+    },
+    "de": {
+      "title": "Innergemeinschaftliche Lieferung ohne beide USt-IdNrn.",
+      "meaning": "Hat eine Rechnungsposition die Umsatzsteuerkategorie K (innergemeinschaftliche Lieferung), muss die Rechnung die USt-IdNr. des Verkäufers (BT-31) oder seines Steuervertreters (BT-63) und die USt-IdNr. des Käufers (BT-48) enthalten. Anders als bei den meisten Kategorien ersetzen eine Steuernummer (BT-32) oder eine Registernummer die USt-IdNrn. hier nicht.",
+      "causes": [
+        "Der Verkäufer hat nur seine Steuernummer auf der Rechnung (als BT-32).",
+        "Die USt-IdNr. des Käufers fehlt oder steht als Registernummer des Käufers (BT-47).",
+        "In CII hat die Nummer des Käufers schemeID FC statt VA."
+      ],
+      "fix": [
+        "Schreiben Sie die USt-IdNr. des Verkäufers mit Länderkennung als BT-31, oder die des Steuervertreters als BT-63.",
+        "Schreiben Sie die USt-IdNr. des Käufers als BT-48: in UBL cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID mit cac:TaxScheme/cbc:ID VAT; in CII ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID mit schemeID VA.",
+        "Ob eine innergemeinschaftliche Lieferung vorliegt, ist eine Steuerfrage; die Regel prüft nur die Nummern, sobald die Datei Kategorie K verwendet."
+      ]
+    },
+    "fr": {
+      "title": "Livraison intracommunautaire sans les deux numéros de TVA",
+      "meaning": "Quand une ligne de facture porte la catégorie de TVA K (livraison intracommunautaire), la facture doit contenir le numéro de TVA du vendeur (BT-31) ou de son représentant fiscal (BT-63), et le numéro de TVA de l'acheteur (BT-48). Contrairement à la plupart des catégories, un identifiant fiscal (BT-32) ou un identifiant légal ne remplace pas ici les numéros de TVA.",
+      "causes": [
+        "Le vendeur n'a qu'un identifiant fiscal national sur la facture (en BT-32).",
+        "Le numéro de TVA de l'acheteur manque ou a été écrit comme identifiant légal de l'acheteur (BT-47, le SIREN par exemple).",
+        "En CII, le numéro de l'acheteur a le schemeID FC au lieu de VA."
+      ],
+      "fix": [
+        "Indiquez le numéro de TVA du vendeur avec son préfixe pays en BT-31, ou celui du représentant fiscal en BT-63.",
+        "Indiquez le numéro de TVA de l'acheteur en BT-48 : en UBL cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID avec cac:TaxScheme/cbc:ID VAT ; en CII ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID avec schemeID VA.",
+        "Savoir si la vente est une livraison intracommunautaire est une question fiscale ; la règle ne vérifie les numéros qu'une fois que le fichier utilise la catégorie K."
+      ]
+    },
+    "nl": {
+      "title": "Intracommunautaire levering zonder beide btw-nummers",
+      "meaning": "Heeft een factuurregel btw-categorie K (intracommunautaire levering), dan moet de factuur het btw-nummer van de verkoper (BT-31) of van zijn fiscaal vertegenwoordiger (BT-63) bevatten, en het btw-nummer van de koper (BT-48). Anders dan bij de meeste categorieën vervangt een fiscaal nummer (BT-32) of een juridisch registratienummer de btw-nummers hier niet.",
+      "causes": [
+        "De verkoper heeft alleen een nationaal fiscaal nummer op de factuur (als BT-32).",
+        "Het btw-nummer van de koper ontbreekt of staat als juridisch registratienummer van de koper (BT-47).",
+        "In CII heeft het nummer van de koper schemeID FC in plaats van VA."
+      ],
+      "fix": [
+        "Schrijf het btw-nummer van de verkoper met landcode als BT-31, of dat van de fiscaal vertegenwoordiger als BT-63.",
+        "Schrijf het btw-nummer van de koper als BT-48: in UBL cac:AccountingCustomerParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID met cac:TaxScheme/cbc:ID VAT; in CII ram:BuyerTradeParty/ram:SpecifiedTaxRegistration/ram:ID met schemeID VA.",
+        "Of de verkoop een intracommunautaire levering is, is een belastingvraag; de regel controleert de nummers pas als het bestand categorie K gebruikt."
+      ]
+    },
+    "ubl": "<cac:AccountingCustomerParty>\n  <cac:Party>\n    <cac:PartyTaxScheme>\n      <cbc:CompanyID>NL123456789B01</cbc:CompanyID>\n      <cac:TaxScheme>\n        <cbc:ID>VAT</cbc:ID>\n      </cac:TaxScheme>\n    </cac:PartyTaxScheme>\n  </cac:Party>\n</cac:AccountingCustomerParty>",
+    "cii": "<ram:BuyerTradeParty>\n  <ram:Name>Voorbeeld B.V.</ram:Name>\n  <ram:SpecifiedTaxRegistration>\n    <ram:ID schemeID=\"VA\">NL123456789B01</ram:ID>\n  </ram:SpecifiedTaxRegistration>\n</ram:BuyerTradeParty>"
+  },
+  {
+    "id": "BR-IC-11",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-72",
+      "BG-14"
+    ],
+    "en": {
+      "title": "Intra-community supply without a delivery date or invoicing period",
+      "meaning": "If the VAT breakdown (BG-23) has an entry with category K (intra-community supply), the invoice must say when the goods were delivered: the Actual delivery date (BT-72) or the Invoicing period (BG-14). The issue date alone does not satisfy the rule.",
+      "causes": [
+        "The software writes a delivery date only when it differs from the invoice date.",
+        "The delivery date was put in a note or on the line instead of the delivery group.",
+        "In CII an invoicing period was written with no start or end date."
+      ],
+      "fix": [
+        "Add the date the goods were delivered: in UBL cac:Delivery/cbc:ActualDeliveryDate; in CII ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime.",
+        "For a collective invoice covering several deliveries, give the invoicing period instead, with a start date, an end date or both.",
+        "Dates in UBL are written YYYY-MM-DD; in CII as udt:DateTimeString with format 102 (YYYYMMDD)."
+      ]
+    },
+    "de": {
+      "title": "Innergemeinschaftliche Lieferung ohne Lieferdatum oder Abrechnungszeitraum",
+      "meaning": "Enthält die Umsatzsteuer-Aufschlüsselung (BG-23) einen Eintrag mit Kategorie K (innergemeinschaftliche Lieferung), muss die Rechnung angeben, wann geliefert wurde: mit dem tatsächlichen Lieferdatum (BT-72) oder dem Abrechnungszeitraum (BG-14). Das Rechnungsdatum allein erfüllt die Regel nicht.",
+      "causes": [
+        "Die Software schreibt ein Lieferdatum nur, wenn es vom Rechnungsdatum abweicht.",
+        "Das Lieferdatum steht in einer Bemerkung oder an der Position statt in der Lieferangabe.",
+        "In CII wurde ein Abrechnungszeitraum ohne Beginn- oder Enddatum geschrieben."
+      ],
+      "fix": [
+        "Ergänzen Sie das Lieferdatum: in UBL cac:Delivery/cbc:ActualDeliveryDate; in CII ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime.",
+        "Bei einer Sammelrechnung über mehrere Lieferungen geben Sie stattdessen den Abrechnungszeitraum an, mit Beginn, Ende oder beidem.",
+        "Daten schreibt UBL als JJJJ-MM-TT; CII als udt:DateTimeString im Format 102 (JJJJMMTT)."
+      ]
+    },
+    "fr": {
+      "title": "Livraison intracommunautaire sans date de livraison ni période de facturation",
+      "meaning": "Si la ventilation de TVA (BG-23) contient une entrée de catégorie K (livraison intracommunautaire), la facture doit dire quand les biens ont été livrés : par la date de livraison effective (BT-72) ou la période de facturation (BG-14). La date d'émission seule ne suffit pas.",
+      "causes": [
+        "Le logiciel n'écrit une date de livraison que si elle diffère de la date de facture.",
+        "La date de livraison figure dans une note ou sur la ligne au lieu du groupe livraison.",
+        "En CII, une période de facturation a été écrite sans date de début ni de fin."
+      ],
+      "fix": [
+        "Ajoutez la date de livraison : en UBL cac:Delivery/cbc:ActualDeliveryDate ; en CII ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime.",
+        "Pour une facture récapitulative de plusieurs livraisons, indiquez plutôt la période de facturation, avec une date de début, de fin ou les deux.",
+        "En UBL les dates s'écrivent AAAA-MM-JJ ; en CII en udt:DateTimeString au format 102 (AAAAMMJJ)."
+      ]
+    },
+    "nl": {
+      "title": "Intracommunautaire levering zonder leveringsdatum of factuurperiode",
+      "meaning": "Heeft de btw-uitsplitsing (BG-23) een regel met categorie K (intracommunautaire levering), dan moet de factuur zeggen wanneer de goederen geleverd zijn: met de werkelijke leveringsdatum (BT-72) of de factuurperiode (BG-14). De factuurdatum alleen is niet genoeg.",
+      "causes": [
+        "De software schrijft alleen een leveringsdatum als die van de factuurdatum verschilt.",
+        "De leveringsdatum staat in een opmerking of op de regel in plaats van in de leveringsgroep.",
+        "In CII is een factuurperiode geschreven zonder begin- of einddatum."
+      ],
+      "fix": [
+        "Voeg de leveringsdatum toe: in UBL cac:Delivery/cbc:ActualDeliveryDate; in CII ram:ApplicableHeaderTradeDelivery/ram:ActualDeliverySupplyChainEvent/ram:OccurrenceDateTime.",
+        "Bij een verzamelfactuur over meerdere leveringen geeft u in plaats daarvan de factuurperiode, met een begindatum, een einddatum of beide.",
+        "Datums schrijft UBL als JJJJ-MM-DD; CII als udt:DateTimeString in formaat 102 (JJJJMMDD)."
+      ]
+    },
+    "ubl": "<cac:Delivery>\n  <cbc:ActualDeliveryDate>2026-11-20</cbc:ActualDeliveryDate>\n  <cac:DeliveryLocation>\n    <cac:Address>\n      <cbc:CityName>Lyon</cbc:CityName>\n      <cbc:PostalZone>69002</cbc:PostalZone>\n      <cac:Country>\n        <cbc:IdentificationCode>FR</cbc:IdentificationCode>\n      </cac:Country>\n    </cac:Address>\n  </cac:DeliveryLocation>\n</cac:Delivery>",
+    "cii": "<ram:ApplicableHeaderTradeDelivery>\n  <ram:ShipToTradeParty>\n    <ram:PostalTradeAddress>\n      <ram:PostcodeCode>69002</ram:PostcodeCode>\n      <ram:CityName>Lyon</ram:CityName>\n      <ram:CountryID>FR</ram:CountryID>\n    </ram:PostalTradeAddress>\n  </ram:ShipToTradeParty>\n  <ram:ActualDeliverySupplyChainEvent>\n    <ram:OccurrenceDateTime>\n      <udt:DateTimeString format=\"102\">20261120</udt:DateTimeString>\n    </ram:OccurrenceDateTime>\n  </ram:ActualDeliverySupplyChainEvent>\n</ram:ApplicableHeaderTradeDelivery>"
+  },
+  {
+    "id": "BR-IC-12",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-80",
+      "BT-77",
+      "BT-78"
+    ],
+    "en": {
+      "title": "Intra-community supply without the deliver-to country",
+      "meaning": "If the VAT breakdown (BG-23) has an entry with category K (intra-community supply), the invoice must give the Deliver to country code (BT-80): the two-letter country the goods went to. The buyer's address country does not count, even when it is the same.",
+      "causes": [
+        "The software writes the delivery address only when it differs from the buyer's address.",
+        "A delivery address was written without a country code, or with a country name instead of the ISO code.",
+        "In CII the country sits in the buyer's address (ram:BuyerTradeParty) rather than the ship-to party."
+      ],
+      "fix": [
+        "Add the delivery country as an ISO 3166-1 two-letter code (FR, NL, AT): in UBL cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode; in CII ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CountryID.",
+        "Repeat the country even when it equals the buyer's country.",
+        "In an XRechnung, a delivery address with only a country fails BR-DE-10 and BR-DE-11: add the deliver-to city (BT-77) and post code (BT-78) as well.",
+        "Give the actual delivery date (BT-72) in the same delivery group, which BR-IC-11 asks for."
+      ]
+    },
+    "de": {
+      "title": "Innergemeinschaftliche Lieferung ohne Lieferland",
+      "meaning": "Enthält die Umsatzsteuer-Aufschlüsselung (BG-23) einen Eintrag mit Kategorie K (innergemeinschaftliche Lieferung), muss die Rechnung den Ländercode der Lieferanschrift (BT-80) angeben: das zweistellige Land, in das die Ware ging. Das Land der Käuferanschrift zählt nicht, auch wenn es dasselbe ist.",
+      "causes": [
+        "Die Software schreibt die Lieferanschrift nur, wenn sie von der Käuferanschrift abweicht.",
+        "Eine Lieferanschrift wurde ohne Ländercode geschrieben, oder mit dem Ländernamen statt dem ISO-Code.",
+        "In CII steht das Land in der Käuferanschrift (ram:BuyerTradeParty) statt beim Warenempfänger."
+      ],
+      "fix": [
+        "Ergänzen Sie das Lieferland als zweistelligen Code nach ISO 3166-1 (FR, NL, AT): in UBL cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode; in CII ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CountryID.",
+        "Wiederholen Sie das Land auch dann, wenn es dem Land des Käufers entspricht.",
+        "In einer XRechnung fällt eine Lieferanschrift nur mit Land durch BR-DE-10 und BR-DE-11: ergänzen Sie Ort (BT-77) und Postleitzahl (BT-78) der Lieferanschrift.",
+        "Geben Sie in derselben Lieferangabe auch das Lieferdatum (BT-72) an, das BR-IC-11 verlangt."
+      ]
+    },
+    "fr": {
+      "title": "Livraison intracommunautaire sans pays de livraison",
+      "meaning": "Si la ventilation de TVA (BG-23) contient une entrée de catégorie K (livraison intracommunautaire), la facture doit indiquer le code pays de livraison (BT-80) : le pays, en deux lettres, où les biens ont été livrés. Le pays de l'adresse de l'acheteur ne compte pas, même s'il est identique.",
+      "causes": [
+        "Le logiciel n'écrit l'adresse de livraison que si elle diffère de celle de l'acheteur.",
+        "Une adresse de livraison a été écrite sans code pays, ou avec le nom du pays au lieu du code ISO.",
+        "En CII, le pays figure dans l'adresse de l'acheteur (ram:BuyerTradeParty) et non chez le destinataire de la livraison."
+      ],
+      "fix": [
+        "Ajoutez le pays de livraison en code ISO 3166-1 à deux lettres (DE, BE, ES) : en UBL cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode ; en CII ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CountryID.",
+        "Répétez le pays même s'il est celui de l'acheteur.",
+        "Dans une XRechnung, une adresse de livraison réduite au pays échoue à BR-DE-10 et BR-DE-11 : ajoutez aussi la ville (BT-77) et le code postal (BT-78) de livraison.",
+        "Indiquez aussi la date de livraison effective (BT-72) dans le même groupe livraison, que demande BR-IC-11."
+      ]
+    },
+    "nl": {
+      "title": "Intracommunautaire levering zonder land van levering",
+      "meaning": "Heeft de btw-uitsplitsing (BG-23) een regel met categorie K (intracommunautaire levering), dan moet de factuur de landcode van het afleveradres (BT-80) geven: het land, in twee letters, waar de goederen naartoe gingen. Het land van het adres van de koper telt niet, ook niet als het hetzelfde is.",
+      "causes": [
+        "De software schrijft het afleveradres alleen als het van het adres van de koper verschilt.",
+        "Een afleveradres is zonder landcode geschreven, of met de landnaam in plaats van de ISO-code.",
+        "In CII staat het land in het adres van de koper (ram:BuyerTradeParty) in plaats van bij de ontvanger van de levering."
+      ],
+      "fix": [
+        "Voeg het land van levering toe als ISO 3166-1-code van twee letters (DE, FR, LU): in UBL cac:Delivery/cac:DeliveryLocation/cac:Address/cac:Country/cbc:IdentificationCode; in CII ram:ShipToTradeParty/ram:PostalTradeAddress/ram:CountryID.",
+        "Herhaal het land ook als het gelijk is aan het land van de koper.",
+        "In een XRechnung faalt een afleveradres met alleen een land op BR-DE-10 en BR-DE-11: voeg ook de plaats (BT-77) en postcode (BT-78) van het afleveradres toe.",
+        "Geef in dezelfde leveringsgroep ook de werkelijke leveringsdatum (BT-72), die BR-IC-11 vraagt."
+      ]
+    },
+    "ubl": "<cac:Delivery>\n  <cbc:ActualDeliveryDate>2026-11-20</cbc:ActualDeliveryDate>\n  <cac:DeliveryLocation>\n    <cac:Address>\n      <cbc:CityName>Lyon</cbc:CityName>\n      <cbc:PostalZone>69002</cbc:PostalZone>\n      <cac:Country>\n        <cbc:IdentificationCode>FR</cbc:IdentificationCode>\n      </cac:Country>\n    </cac:Address>\n  </cac:DeliveryLocation>\n</cac:Delivery>",
+    "cii": "<ram:ApplicableHeaderTradeDelivery>\n  <ram:ShipToTradeParty>\n    <ram:PostalTradeAddress>\n      <ram:PostcodeCode>69002</ram:PostcodeCode>\n      <ram:CityName>Lyon</ram:CityName>\n      <ram:CountryID>FR</ram:CountryID>\n    </ram:PostalTradeAddress>\n  </ram:ShipToTradeParty>\n</ram:ApplicableHeaderTradeDelivery>"
+  },
+  {
+    "id": "BR-E-01",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BG-20",
+      "BG-21",
+      "BT-151",
+      "BT-95",
+      "BT-102",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Exempt lines need exactly one exempt VAT breakdown",
+      "meaning": "If any invoice line, document-level allowance or document-level charge has VAT category E (exempt from VAT), the VAT breakdown (BG-23) must contain exactly one entry with category E. Not zero entries, and not one per line or per exemption reason.",
+      "causes": [
+        "The software leaves the breakdown out for exempt lines because their VAT is zero.",
+        "One E entry was written per line or per exemption reason, giving two or more.",
+        "The lines use E but the breakdown uses another code, such as Z or O."
+      ],
+      "fix": [
+        "Add up the net amounts of all E lines, minus E allowances and plus E charges, and write one breakdown entry with category E, that taxable amount, rate 0 and VAT amount 0.",
+        "Give the exemption reason in that entry (BT-120 text or BT-121 code), which BR-E-10 requires.",
+        "If the lines really fall under different exemptions, the format still allows only one E entry; describe them in the reason text."
+      ]
+    },
+    "de": {
+      "title": "Steuerbefreite Positionen brauchen genau einen Aufschlüsselungseintrag E",
+      "meaning": "Hat eine Rechnungsposition, ein Nachlass oder ein Zuschlag auf Belegebene die Umsatzsteuerkategorie E (steuerbefreit), muss die Umsatzsteuer-Aufschlüsselung (BG-23) genau einen Eintrag mit Kategorie E enthalten. Nicht keinen, und auch nicht einen je Position oder je Befreiungsgrund.",
+      "causes": [
+        "Die Software lässt die Aufschlüsselung für steuerbefreite Positionen weg, weil die Steuer null ist.",
+        "Es wurde ein E-Eintrag je Position oder je Befreiungsgrund geschrieben, also zwei oder mehr.",
+        "Die Positionen verwenden E, die Aufschlüsselung aber einen anderen Code wie Z oder O."
+      ],
+      "fix": [
+        "Addieren Sie die Nettobeträge aller E-Positionen, abzüglich E-Nachlässen und zuzüglich E-Zuschlägen, und schreiben Sie einen Aufschlüsselungseintrag mit Kategorie E, dieser Bemessungsgrundlage, Satz 0 und Steuerbetrag 0.",
+        "Geben Sie in diesem Eintrag den Befreiungsgrund an (Text BT-120 oder Code BT-121), den BR-E-10 verlangt.",
+        "Fallen die Positionen wirklich unter verschiedene Befreiungen, erlaubt das Format trotzdem nur einen E-Eintrag; beschreiben Sie sie im Text des Befreiungsgrunds."
+      ]
+    },
+    "fr": {
+      "title": "Les lignes exonérées exigent exactement une ventilation de TVA E",
+      "meaning": "Si une ligne, une remise ou une charge au niveau du document porte la catégorie de TVA E (exonéré), la ventilation de TVA (BG-23) doit contenir exactement une entrée de catégorie E. Ni zéro, ni une par ligne ou par motif d'exonération.",
+      "causes": [
+        "Le logiciel omet la ventilation pour les lignes exonérées parce que leur TVA est nulle.",
+        "Une entrée E a été écrite par ligne ou par motif d'exonération, soit deux ou plus.",
+        "Les lignes utilisent E mais la ventilation utilise un autre code, comme Z ou O."
+      ],
+      "fix": [
+        "Additionnez les montants nets de toutes les lignes E, moins les remises E et plus les charges E, et écrivez une seule entrée de catégorie E avec cette base, un taux de 0 et un montant de TVA de 0.",
+        "Indiquez dans cette entrée le motif d'exonération (texte BT-120 ou code BT-121), qu'exige BR-E-10.",
+        "Si les lignes relèvent vraiment d'exonérations différentes, le format n'admet quand même qu'une entrée E ; décrivez-les dans le texte du motif."
+      ]
+    },
+    "nl": {
+      "title": "Vrijgestelde regels vragen precies één btw-uitsplitsing E",
+      "meaning": "Heeft een factuurregel, een korting of een toeslag op documentniveau btw-categorie E (vrijgesteld), dan moet de btw-uitsplitsing (BG-23) precies één regel met categorie E bevatten. Niet nul, en ook niet één per factuurregel of per vrijstellingsreden.",
+      "causes": [
+        "De software laat de uitsplitsing voor vrijgestelde regels weg omdat de btw nul is.",
+        "Er is één E-regel per factuurregel of per vrijstellingsreden geschreven, dus twee of meer.",
+        "De factuurregels gebruiken E, maar de uitsplitsing een andere code zoals Z of O."
+      ],
+      "fix": [
+        "Tel de nettobedragen van alle E-regels op, min E-kortingen en plus E-toeslagen, en schrijf één uitsplitsingsregel met categorie E, dat belastbare bedrag, tarief 0 en btw-bedrag 0.",
+        "Geef in die regel de reden van vrijstelling (tekst BT-120 of code BT-121), die BR-E-10 vraagt.",
+        "Vallen de regels echt onder verschillende vrijstellingen, dan staat het formaat toch maar één E-regel toe; beschrijf ze in de tekst van de reden."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">1200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>E</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReason>Exempt under the applicable national provision</cbc:TaxExemptionReason>\n    <cac:TaxScheme>\n      <cbc:ID>VAT</cbc:ID>\n    </cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>"
+  },
+  {
+    "id": "BR-50",
+    "source": "en16931",
+    "terms": [
+      "BT-84",
+      "BG-17"
+    ],
+    "en": {
+      "title": "Credit transfer given but the account number is empty",
+      "meaning": "When the payment means is credit transfer (code 30, or 58 for SEPA credit transfer) and a payee account is written, the Payment account identifier (BT-84) must not be empty. Usually this is the IBAN the buyer should pay to.",
+      "causes": [
+        "The template writes an empty account element for every invoice, and the IBAN field in the company settings was never filled.",
+        "The IBAN was put in the account name or a note instead of the account identifier.",
+        "In CII the account has neither ram:IBANID nor ram:ProprietaryID filled."
+      ],
+      "fix": [
+        "Write the IBAN without spaces in cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID (UBL) or ram:PayeePartyCreditorFinancialAccount/ram:IBANID (CII); for a non-IBAN account use ram:ProprietaryID.",
+        "If you do not want to be paid by credit transfer, use the payment means code that matches how you are paid and leave the account out.",
+        "Check the IBAN's check digits before sending; this rule only checks that the field is not empty."
+      ]
+    },
+    "de": {
+      "title": "Überweisung angegeben, aber die Kontonummer ist leer",
+      "meaning": "Ist das Zahlungsmittel Überweisung (Code 30 oder 58 für SEPA-Überweisung) und wird ein Zahlungsempfängerkonto geschrieben, darf die Kennung des Zahlungskontos (BT-84) nicht leer sein. Meist ist das die IBAN, auf die der Käufer zahlen soll.",
+      "causes": [
+        "Die Vorlage schreibt bei jeder Rechnung ein leeres Kontoelement, und das IBAN-Feld in den Firmenstammdaten wurde nie gefüllt.",
+        "Die IBAN steht im Kontonamen oder in einer Bemerkung statt in der Kontokennung.",
+        "In CII ist weder ram:IBANID noch ram:ProprietaryID gefüllt."
+      ],
+      "fix": [
+        "Schreiben Sie die IBAN ohne Leerzeichen in cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID (UBL) oder ram:PayeePartyCreditorFinancialAccount/ram:IBANID (CII); für ein Konto ohne IBAN ram:ProprietaryID.",
+        "Wollen Sie nicht per Überweisung bezahlt werden, verwenden Sie den passenden Zahlungsmittel-Code und lassen das Konto weg.",
+        "Prüfen Sie die Prüfziffern der IBAN vor dem Versand; diese Regel prüft nur, dass das Feld nicht leer ist."
+      ]
+    },
+    "fr": {
+      "title": "Virement indiqué mais le numéro de compte est vide",
+      "meaning": "Quand le moyen de paiement est le virement (code 30, ou 58 pour le virement SEPA) et qu'un compte bénéficiaire est écrit, l'identifiant du compte de paiement (BT-84) ne doit pas être vide. C'est en général l'IBAN sur lequel l'acheteur doit payer.",
+      "causes": [
+        "Le modèle écrit un élément de compte vide sur chaque facture, et le champ IBAN des paramètres de la société n'a jamais été rempli.",
+        "L'IBAN a été mis dans le nom du compte ou dans une note au lieu de l'identifiant du compte.",
+        "En CII, ni ram:IBANID ni ram:ProprietaryID n'est rempli."
+      ],
+      "fix": [
+        "Écrivez l'IBAN sans espaces dans cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID (UBL) ou ram:PayeePartyCreditorFinancialAccount/ram:IBANID (CII) ; pour un compte sans IBAN, ram:ProprietaryID.",
+        "Si vous ne voulez pas être payé par virement, utilisez le code de moyen de paiement qui correspond et omettez le compte.",
+        "Vérifiez la clé de contrôle de l'IBAN avant l'envoi ; cette règle vérifie seulement que le champ n'est pas vide."
+      ]
+    },
+    "nl": {
+      "title": "Overschrijving opgegeven maar het rekeningnummer is leeg",
+      "meaning": "Is het betaalmiddel overschrijving (code 30, of 58 voor SEPA-overschrijving) en wordt een rekening van de begunstigde geschreven, dan mag de identificatie van de betaalrekening (BT-84) niet leeg zijn. Meestal is dat de IBAN waarop de koper moet betalen.",
+      "causes": [
+        "Het sjabloon schrijft op elke factuur een leeg rekeningelement, en het IBAN-veld in de bedrijfsgegevens is nooit ingevuld.",
+        "De IBAN staat in de rekeningnaam of in een opmerking in plaats van in de rekeningidentificatie.",
+        "In CII is ram:IBANID noch ram:ProprietaryID ingevuld."
+      ],
+      "fix": [
+        "Schrijf de IBAN zonder spaties in cac:PaymentMeans/cac:PayeeFinancialAccount/cbc:ID (UBL) of ram:PayeePartyCreditorFinancialAccount/ram:IBANID (CII); voor een rekening zonder IBAN ram:ProprietaryID.",
+        "Wilt u niet per overschrijving betaald worden, gebruik dan de betaalmiddelcode die past en laat de rekening weg.",
+        "Controleer de controlecijfers van de IBAN voor het versturen; deze regel controleert alleen dat het veld niet leeg is."
+      ]
+    },
+    "ubl": "<cac:PaymentMeans>\n  <cbc:PaymentMeansCode>58</cbc:PaymentMeansCode>\n  <cac:PayeeFinancialAccount>\n    <cbc:ID>DE02120300000000202051</cbc:ID>\n    <cbc:Name>Example GmbH</cbc:Name>\n  </cac:PayeeFinancialAccount>\n</cac:PaymentMeans>",
+    "cii": "<ram:SpecifiedTradeSettlementPaymentMeans>\n  <ram:TypeCode>58</ram:TypeCode>\n  <ram:PayeePartyCreditorFinancialAccount>\n    <ram:IBANID>DE02120300000000202051</ram:IBANID>\n  </ram:PayeePartyCreditorFinancialAccount>\n</ram:SpecifiedTradeSettlementPaymentMeans>"
+  },
+  {
+    "id": "BR-CL-01",
+    "source": "en16931",
+    "terms": [
+      "BT-3"
+    ],
+    "en": {
+      "title": "The document type code is not an invoice or credit note code",
+      "meaning": "The Invoice type code (BT-3) must be one of the invoice or credit note codes of UNTDID 1001, such as 380 (commercial invoice), 381 (credit note), 384 (corrected invoice), 389 (self-billed invoice) or 326 (partial invoice). In UBL the lists differ by document: an Invoice takes invoice codes and a CreditNote takes credit note codes.",
+      "causes": [
+        "A credit note was sent as a UBL Invoice with type code 381, which the Invoice list does not contain.",
+        "The software wrote its own document type (for example 1, INV or RE) instead of a UNTDID 1001 code.",
+        "The code has a space, a leading zero or other text around it."
+      ],
+      "fix": [
+        "For an ordinary invoice use 380; for a credit note in UBL build a CreditNote document with cbc:CreditNoteTypeCode 381, or in CII use ram:TypeCode 381.",
+        "For partial or final invoices on a project, use 326 or the construction codes 875, 876 and 877 where the receiving platform accepts them.",
+        "Write the code alone, digits only, in cbc:InvoiceTypeCode (UBL) or rsm:ExchangedDocument/ram:TypeCode (CII). National rules (XRechnung, Peppol, France) may allow fewer codes than this list."
+      ]
+    },
+    "de": {
+      "title": "Der Dokumentart-Code ist kein Rechnungs- oder Gutschrift-Code",
+      "meaning": "Der Rechnungsartcode (BT-3) muss einer der Rechnungs- oder Gutschrift-Codes aus UNTDID 1001 sein, etwa 380 (Handelsrechnung), 381 (Gutschrift/Rechnungskorrektur), 384 (korrigierte Rechnung), 389 (Selbstfakturierung) oder 326 (Teilrechnung). In UBL unterscheiden sich die Listen nach Dokument: eine Invoice nimmt Rechnungscodes, eine CreditNote Gutschrift-Codes.",
+      "causes": [
+        "Eine Gutschrift wurde als UBL-Invoice mit Code 381 gesendet; die Invoice-Liste enthält 381 nicht.",
+        "Die Software schreibt eine eigene Dokumentart (zum Beispiel 1, INV oder RE) statt eines Codes aus UNTDID 1001.",
+        "Der Code enthält ein Leerzeichen, eine führende Null oder anderen Text."
+      ],
+      "fix": [
+        "Für eine normale Rechnung nehmen Sie 380; für eine Gutschrift in UBL ein CreditNote-Dokument mit cbc:CreditNoteTypeCode 381, in CII ram:TypeCode 381.",
+        "Für Abschlags-, Teil- und Schlussrechnungen im Projekt eignen sich 326 oder die Bau-Codes 875, 876 und 877, sofern die empfangende Plattform sie annimmt.",
+        "Schreiben Sie nur die Ziffern in cbc:InvoiceTypeCode (UBL) oder rsm:ExchangedDocument/ram:TypeCode (CII). Nationale Regeln (XRechnung, Peppol, Frankreich) können weniger Codes erlauben als diese Liste."
+      ]
+    },
+    "fr": {
+      "title": "Le code de type de document n'est pas un code de facture ou d'avoir",
+      "meaning": "Le code de type de facture (BT-3) doit être l'un des codes de facture ou d'avoir de l'UNTDID 1001, par exemple 380 (facture commerciale), 381 (avoir), 384 (facture rectificative), 389 (autofacture) ou 326 (facture partielle). En UBL, les listes diffèrent selon le document : une Invoice prend des codes de facture, une CreditNote des codes d'avoir.",
+      "causes": [
+        "Un avoir a été envoyé comme Invoice UBL avec le code 381, que la liste des Invoice ne contient pas.",
+        "Le logiciel écrit son propre type de document (par exemple 1, INV ou FA) au lieu d'un code UNTDID 1001.",
+        "Le code contient une espace, un zéro initial ou un autre texte."
+      ],
+      "fix": [
+        "Pour une facture ordinaire, utilisez 380 ; pour un avoir en UBL, construisez un document CreditNote avec cbc:CreditNoteTypeCode 381, ou en CII ram:TypeCode 381.",
+        "Pour les factures d'acompte, partielles ou de solde d'un chantier, 326 ou les codes bâtiment 875, 876 et 877 conviennent si la plateforme destinataire les accepte.",
+        "Écrivez le code seul, en chiffres, dans cbc:InvoiceTypeCode (UBL) ou rsm:ExchangedDocument/ram:TypeCode (CII). Les règles nationales (XRechnung, Peppol, France) peuvent admettre moins de codes que cette liste."
+      ]
+    },
+    "nl": {
+      "title": "De documenttypecode is geen factuur- of creditnotacode",
+      "meaning": "De factuurtypecode (BT-3) moet een van de factuur- of creditnotacodes uit UNTDID 1001 zijn, zoals 380 (handelsfactuur), 381 (creditnota), 384 (gecorrigeerde factuur), 389 (self-billing) of 326 (deelfactuur). In UBL verschillen de lijsten per document: een Invoice neemt factuurcodes, een CreditNote creditnotacodes.",
+      "causes": [
+        "Een creditnota is als UBL-Invoice met code 381 verstuurd; de lijst voor Invoice bevat 381 niet.",
+        "De software schrijft een eigen documenttype (bijvoorbeeld 1, INV of FACT) in plaats van een code uit UNTDID 1001.",
+        "De code bevat een spatie, een voorloopnul of andere tekst."
+      ],
+      "fix": [
+        "Gebruik voor een gewone factuur 380; voor een creditnota in UBL een CreditNote-document met cbc:CreditNoteTypeCode 381, in CII ram:TypeCode 381.",
+        "Voor voorschot-, deel- en eindfacturen in een project passen 326 of de bouwcodes 875, 876 en 877, als het ontvangende platform ze aanvaardt.",
+        "Schrijf alleen de cijfers in cbc:InvoiceTypeCode (UBL) of rsm:ExchangedDocument/ram:TypeCode (CII). Nationale regels (XRechnung, Peppol, Frankrijk) kunnen minder codes toestaan dan deze lijst."
+      ]
+    },
+    "ubl": "<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\n<!-- a credit note is its own UBL document: <CreditNote> with -->\n<cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode>",
+    "cii": "<rsm:ExchangedDocument>\n  <ram:ID>GS-2026-014</ram:ID>\n  <ram:TypeCode>381</ram:TypeCode>\n</rsm:ExchangedDocument>"
+  },
+  {
+    "id": "BR-CO-03",
+    "source": "en16931",
+    "terms": [
+      "BT-7",
+      "BT-8"
+    ],
+    "en": {
+      "title": "Both a VAT point date and a VAT point date code are given",
+      "meaning": "The Value added tax point date (BT-7) and the Value added tax point date code (BT-8) say the same thing two ways: either the exact date VAT becomes due, or a code saying it is the invoice date, the delivery date or the payment date (codes 3, 35 and 432 in UBL; 5, 29 and 72 in CII). An invoice may carry one of them or neither, never both.",
+      "causes": [
+        "The software always writes a tax point code and also fills in the date when one is entered.",
+        "A template copied from another invoice kept the code while the date was added by hand.",
+        "In CII the date code (ram:DueDateTypeCode) and ram:TaxPointDate were both written in the VAT breakdown."
+      ],
+      "fix": [
+        "Keep only the one you need: the date in cbc:TaxPointDate (UBL) or ram:TaxPointDate (CII), or the code in cac:InvoicePeriod/cbc:DescriptionCode (UBL) or ram:DueDateTypeCode (CII).",
+        "If neither is needed, leave both out; the rule passes with none.",
+        "Check every VAT breakdown entry in CII, since the rule looks at the whole document."
+      ]
+    },
+    "de": {
+      "title": "Steuerdatum und Code des Steuerdatums sind beide angegeben",
+      "meaning": "Das Datum der Steuerfälligkeit (BT-7) und der Code für das Datum der Steuerfälligkeit (BT-8) sagen dasselbe auf zwei Wegen: entweder das genaue Datum oder ein Code, nach dem es das Rechnungsdatum, das Lieferdatum oder das Zahlungsdatum ist (Codes 3, 35 und 432 in UBL; 5, 29 und 72 in CII). Eine Rechnung darf eines davon tragen oder keines, nie beide.",
+      "causes": [
+        "Die Software schreibt immer einen Code und zusätzlich das Datum, wenn eines eingegeben wird.",
+        "Eine von einer anderen Rechnung kopierte Vorlage behielt den Code, das Datum wurde von Hand ergänzt.",
+        "In CII wurden der Code (ram:DueDateTypeCode) und ram:TaxPointDate beide in der Umsatzsteuer-Aufschlüsselung geschrieben."
+      ],
+      "fix": [
+        "Behalten Sie nur eines: das Datum in cbc:TaxPointDate (UBL) oder ram:TaxPointDate (CII), oder den Code in cac:InvoicePeriod/cbc:DescriptionCode (UBL) oder ram:DueDateTypeCode (CII).",
+        "Braucht es keines, lassen Sie beide weg; ohne beide besteht die Regel.",
+        "Prüfen Sie in CII jeden Eintrag der Aufschlüsselung, denn die Regel schaut auf das ganze Dokument."
+      ]
+    },
+    "fr": {
+      "title": "Date d'exigibilité de la TVA et code de cette date donnés ensemble",
+      "meaning": "La date d'exigibilité de la TVA (BT-7) et le code de cette date (BT-8) disent la même chose de deux façons : soit la date exacte, soit un code indiquant qu'il s'agit de la date de facture, de livraison ou de paiement (codes 3, 35 et 432 en UBL ; 5, 29 et 72 en CII). Une facture peut porter l'un des deux ou aucun, jamais les deux.",
+      "causes": [
+        "Le logiciel écrit toujours un code et ajoute la date quand on en saisit une.",
+        "Un modèle copié d'une autre facture a gardé le code alors que la date a été ajoutée à la main.",
+        "En CII, le code (ram:DueDateTypeCode) et ram:TaxPointDate ont tous deux été écrits dans la ventilation de TVA."
+      ],
+      "fix": [
+        "Ne gardez que celui qu'il vous faut : la date dans cbc:TaxPointDate (UBL) ou ram:TaxPointDate (CII), ou le code dans cac:InvoicePeriod/cbc:DescriptionCode (UBL) ou ram:DueDateTypeCode (CII).",
+        "Si aucun n'est nécessaire, omettez les deux ; la règle passe sans eux.",
+        "En CII, vérifiez chaque entrée de la ventilation, car la règle regarde tout le document."
+      ]
+    },
+    "nl": {
+      "title": "Zowel een btw-datum als een code voor die datum opgegeven",
+      "meaning": "De datum waarop de btw verschuldigd wordt (BT-7) en de code voor die datum (BT-8) zeggen hetzelfde op twee manieren: de exacte datum, of een code die zegt dat het de factuurdatum, de leveringsdatum of de betaaldatum is (codes 3, 35 en 432 in UBL; 5, 29 en 72 in CII). Een factuur mag één van beide hebben of geen van beide, nooit allebei.",
+      "causes": [
+        "De software schrijft altijd een code en vult daarnaast de datum in als die wordt ingevoerd.",
+        "Een sjabloon dat van een andere factuur is gekopieerd, behield de code terwijl de datum met de hand werd toegevoegd.",
+        "In CII zijn de code (ram:DueDateTypeCode) en ram:TaxPointDate allebei in de btw-uitsplitsing geschreven."
+      ],
+      "fix": [
+        "Houd alleen de ene die u nodig hebt: de datum in cbc:TaxPointDate (UBL) of ram:TaxPointDate (CII), of de code in cac:InvoicePeriod/cbc:DescriptionCode (UBL) of ram:DueDateTypeCode (CII).",
+        "Is geen van beide nodig, laat ze dan allebei weg; de regel slaagt zonder.",
+        "Controleer in CII elke regel van de uitsplitsing, want de regel kijkt naar het hele document."
+      ]
+    },
+    "ubl": "<cbc:TaxPointDate>2026-11-30</cbc:TaxPointDate>\n<!-- and no cbc:DescriptionCode in cac:InvoicePeriod -->",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>95.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:BasisAmount>500.00</ram:BasisAmount>\n  <ram:CategoryCode>S</ram:CategoryCode>\n  <ram:DueDateTypeCode>5</ram:DueDateTypeCode>\n  <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-CO-19",
+    "source": "en16931",
+    "terms": [
+      "BG-14",
+      "BT-73",
+      "BT-74"
+    ],
+    "en": {
+      "title": "An invoicing period without a start or end date",
+      "meaning": "If the invoice has an Invoicing period (BG-14), it must give the Invoicing period start date (BT-73), the end date (BT-74) or both. An empty period group, or in CII one with neither date, fails.",
+      "causes": [
+        "The software always writes the period element and fills it only for subscriptions or service periods.",
+        "The period was described in a note (\"November 2026\") while the structured group stayed empty.",
+        "In UBL the group holds only a cbc:DescriptionCode; that passes this rule, but in CII there is no such escape and the dates are required."
+      ],
+      "fix": [
+        "Fill the start and end date of the service period: cac:InvoicePeriod/cbc:StartDate and cbc:EndDate in UBL; ram:BillingSpecifiedPeriod/ram:StartDateTime and ram:EndDateTime in CII.",
+        "If the invoice has no period, remove the empty group.",
+        "Make sure the end date is not before the start date, which BR-29 checks."
+      ]
+    },
+    "de": {
+      "title": "Ein Abrechnungszeitraum ohne Beginn- oder Enddatum",
+      "meaning": "Enthält die Rechnung einen Abrechnungszeitraum (BG-14), muss er das Anfangsdatum (BT-73), das Enddatum (BT-74) oder beide angeben. Eine leere Zeitraumgruppe, in CII auch eine ohne beide Daten, fällt durch.",
+      "causes": [
+        "Die Software schreibt das Zeitraum-Element immer und füllt es nur bei Abos oder Leistungszeiträumen.",
+        "Der Zeitraum steht in einer Bemerkung (\"November 2026\"), die strukturierte Gruppe blieb leer.",
+        "In UBL enthält die Gruppe nur einen cbc:DescriptionCode; das besteht diese Regel, in CII gibt es diesen Ausweg nicht und die Daten sind Pflicht."
+      ],
+      "fix": [
+        "Füllen Sie Beginn und Ende des Leistungszeitraums: cac:InvoicePeriod/cbc:StartDate und cbc:EndDate in UBL; ram:BillingSpecifiedPeriod/ram:StartDateTime und ram:EndDateTime in CII.",
+        "Hat die Rechnung keinen Zeitraum, entfernen Sie die leere Gruppe.",
+        "Achten Sie darauf, dass das Enddatum nicht vor dem Anfangsdatum liegt; das prüft BR-29."
+      ]
+    },
+    "fr": {
+      "title": "Une période de facturation sans date de début ni de fin",
+      "meaning": "Si la facture comporte une période de facturation (BG-14), celle-ci doit donner la date de début (BT-73), la date de fin (BT-74) ou les deux. Un groupe période vide, ou en CII un groupe sans aucune des deux dates, est rejeté.",
+      "causes": [
+        "Le logiciel écrit toujours l'élément période et ne le remplit que pour les abonnements ou les prestations sur une période.",
+        "La période est décrite dans une note (« novembre 2026 ») alors que le groupe structuré est resté vide.",
+        "En UBL, le groupe ne contient qu'un cbc:DescriptionCode ; cela passe cette règle, mais en CII cette échappatoire n'existe pas et les dates sont obligatoires."
+      ],
+      "fix": [
+        "Renseignez le début et la fin de la période de prestation : cac:InvoicePeriod/cbc:StartDate et cbc:EndDate en UBL ; ram:BillingSpecifiedPeriod/ram:StartDateTime et ram:EndDateTime en CII.",
+        "Si la facture n'a pas de période, supprimez le groupe vide.",
+        "Vérifiez que la date de fin n'est pas antérieure à la date de début, ce que contrôle BR-29."
+      ]
+    },
+    "nl": {
+      "title": "Een factuurperiode zonder begin- of einddatum",
+      "meaning": "Heeft de factuur een factuurperiode (BG-14), dan moet die de begindatum (BT-73), de einddatum (BT-74) of beide geven. Een lege periodegroep, of in CII een groep zonder een van beide datums, faalt.",
+      "causes": [
+        "De software schrijft het periode-element altijd en vult het alleen bij abonnementen of dienstperiodes.",
+        "De periode staat in een opmerking (\"november 2026\") terwijl de gestructureerde groep leeg bleef.",
+        "In UBL bevat de groep alleen een cbc:DescriptionCode; dat slaagt voor deze regel, maar in CII bestaat die uitweg niet en zijn de datums verplicht."
+      ],
+      "fix": [
+        "Vul begin en einde van de dienstperiode in: cac:InvoicePeriod/cbc:StartDate en cbc:EndDate in UBL; ram:BillingSpecifiedPeriod/ram:StartDateTime en ram:EndDateTime in CII.",
+        "Heeft de factuur geen periode, verwijder dan de lege groep.",
+        "Zorg dat de einddatum niet vóór de begindatum ligt; dat controleert BR-29."
+      ]
+    },
+    "ubl": "<cac:InvoicePeriod>\n  <cbc:StartDate>2026-11-01</cbc:StartDate>\n  <cbc:EndDate>2026-11-30</cbc:EndDate>\n</cac:InvoicePeriod>",
+    "cii": "<ram:BillingSpecifiedPeriod>\n  <ram:StartDateTime>\n    <udt:DateTimeString format=\"102\">20261101</udt:DateTimeString>\n  </ram:StartDateTime>\n  <ram:EndDateTime>\n    <udt:DateTimeString format=\"102\">20261130</udt:DateTimeString>\n  </ram:EndDateTime>\n</ram:BillingSpecifiedPeriod>"
+  }
+]

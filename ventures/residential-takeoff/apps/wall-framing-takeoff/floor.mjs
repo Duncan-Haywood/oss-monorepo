@@ -313,7 +313,8 @@ export function layoutFloor(f, plan) {
   };
   for (const [i, c] of centres.entries()) {
     const os = cutAt(c);
-    for (const [y0, y1] of spans) for (const [a, b] of runs(y0, y1, os)) joists.push({ x: c - THICK / 2, y: a, length: b - a, size: f.joist, edge: i === 0 || i === centres.length - 1, tail: os.length > 0 });
+    // A tail joist is a run that stops at an opening's header; the same joist line's run in the other span is a full joist.
+    for (const [y0, y1] of spans) for (const [a, b] of runs(y0, y1, os)) joists.push({ x: c - THICK / 2, y: a, length: b - a, size: f.joist, edge: i === 0 || i === centres.length - 1, tail: os.some((o) => Math.abs(b - o.cut[0]) < EPS || Math.abs(a - o.cut[1]) < EPS) });
   }
   const trimmers = [];
   for (const [k, o] of openings.entries()) for (const [c, i] of [[o.left, centres.indexOf(o.left)], [o.right, centres.indexOf(o.right)]]) {
@@ -429,7 +430,9 @@ export function layoutFloor(f, plan) {
     const c = cantileverCheck;
     notes.push(`Cantilever joist, ${c.size} over a ${formatInches(c.backspan)} backspan with ${formatInches(c.overhang)} out: ${c.ok ? "passes" : "FAILS"} on your figures (bending ${c.fb.toFixed(0)} psi, shear ${c.fv.toFixed(0)} psi, tip deflection ${c.defl.toFixed(2)} in against ${c.deflAllowed.toFixed(2)}, support reaction ${c.reactions[1].toFixed(0)} lb)${c.ok ? "" : `: ${c.breaks.join("; ")}`}${c.uplift > 0 ? `. The near support lifts ${c.uplift.toFixed(0)} lb a joist: it needs a tie-down` : ""}. One joist, uniform load; a wall or post on the tip, doubled joists and the engineer's detailing are not in it.`);
   }
-  if (cant) notes.push(`Joists cantilever ${formatLength(cant)} past the back support, ${(cant / f.depth).toFixed(2)} of the ${formatLength(f.depth)} supported span${cant > f.depth / 3 + EPS ? "; that is more than a third of it, and a common rule of thumb asks for the backspan to be at least 3 times the overhang, so have the engineer check it" : ""}. Cantilever size, backspan nailing and any tie-down are the engineer's call.`);
+  // The overhang is weighed against the joist piece behind the back support: past a beam that is depth - beam, not the whole floor.
+  const backspan = f.beam != null ? f.depth - f.beam : f.depth;
+  if (cant) notes.push(`Joists cantilever ${formatLength(cant)} past the back support, ${(cant / backspan).toFixed(2)} of the ${formatLength(backspan)} backspan behind it${cant > backspan / 3 + EPS ? "; that is more than a third of it, and a common rule of thumb asks for the backspan to be at least 3 times the overhang, so have the engineer check it" : ""}. Cantilever size, backspan nailing and any tie-down are the engineer's call.`);
   const pen = f.penetrations?.length ? checkPenetrations(f.joist, f.beam != null ? Math.max(f.beam, f.depth - f.beam) : f.depth, f.penetrations, f.limits) : [];
   for (const h of pen) if (!h.ok) notes.push(`Joist ${h.type} ${h.n}: ${h.why.join("; ")}. Move it, sleeve it or ask the engineer.`);
   notes.push("Joist size and spacing are your inputs and are not checked against a span table or code; bearing, other hangers and fasteners are not in the takeoff.");

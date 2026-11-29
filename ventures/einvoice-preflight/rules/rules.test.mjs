@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
-import { LANGS, REQUIRED_LANGS, SOURCES, langsOf, loadRules, official, officialChecks, renderAll, slugOf } from "./build.mjs";
+import { LANGS, REQUIRED_LANGS, SOURCES, langsOf, loadRules, official, officialChecks, renderAll, renderPagesModule, slugOf } from "./build.mjs";
 
 /** XML with its comments removed, repeated until nothing changes. */
 function withoutComments(x) {
@@ -185,4 +185,15 @@ test("the BR-DE-18 Skonto snippet passes; no trailing line break or a decimal co
   assert.ok(!(await fired(terms(byId.get("BR-DE-18").ubl))).includes("BR-DE-18"));
   assert.ok((await fired(terms("<cac:PaymentTerms><cbc:Note>#SKONTO#TAGE=14#PROZENT=2.00#</cbc:Note></cac:PaymentTerms>"))).includes("BR-DE-18"));
   assert.ok((await fired(terms("<cac:PaymentTerms><cbc:Note>#SKONTO#TAGE=14#PROZENT=2,00#\n</cbc:Note></cac:PaymentTerms>"))).includes("BR-DE-18"));
+});
+
+test("rules/pages.mjs lists every rule page, and the checker links findings through it", async () => {
+  assert.equal(fs.readFileSync(new URL("pages.mjs", here), "utf8"), renderPagesModule(rules), "run `node rules/build.mjs`");
+  const { rulePage } = await import("./pages.mjs");
+  for (const r of rules) for (const lang of langsOf(r)) assert.ok(fs.existsSync(new URL(`../${rulePage(r.id, lang)}`, here)), `${r.id}/${lang}`);
+  assert.equal(rulePage("BR-DE-15", "nl"), "rules/en/br-de-15.html", "a language a rule lacks falls back to English");
+  assert.equal(rulePage("INV-001"), null);
+  const page = fs.readFileSync(new URL("../index.html", here), "utf8");
+  assert.match(page, /import\("\.\/rules\/pages\.mjs"\)/);
+  assert.match(page, /rulePage\(error\.rule\)/);
 });
