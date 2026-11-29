@@ -7,9 +7,10 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `2c969ab11fc2` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 2c969ab11fc2 origin/main -- <path>` before fixing (each alert file says how).
+Scanned commit: `93779f2d45f3` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 93779f2d45f3 origin/main -- <path>` before fixing (each alert file says how).
 
-- [high] #1541 `js/incomplete-multi-character-sanitization` in `ventures/machine-shop-guides/coc.test.mjs:9`: alerts/1541.md
+- [high] #1542 `js/incomplete-multi-character-sanitization` in `ventures/einvoice-preflight/xrechnung-erstellen.test.mjs:131`: alerts/1542.md
+- [high] #1543 `js/incomplete-multi-character-sanitization` in `ventures/machine-shop-guides/coc.test.mjs:11`: alerts/1543.md
 
 ## Triaged, awaiting dismissal
 
