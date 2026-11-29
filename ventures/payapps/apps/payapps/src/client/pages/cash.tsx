@@ -322,7 +322,11 @@ export function CashReportView({
             <Tile
               label="Paid"
               cents={r.totals.paidCents}
-              note={`of ${formatCents(r.totals.appliedCents)} applied`}
+              note={
+                r.totals.jointToSuppliersCents > 0
+                  ? `of ${formatCents(r.totals.appliedCents)} applied; ${formatCents(r.totals.jointToSuppliersCents)} of it went to suppliers on joint checks`
+                  : `of ${formatCents(r.totals.appliedCents)} applied`
+              }
             />
             <Tile
               label="Past due"

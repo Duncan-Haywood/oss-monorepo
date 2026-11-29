@@ -1147,7 +1147,7 @@ Built · in testing
 
 # What you're owed, across every job
 
-One report of every application you have sent: billed, paid, still owed and retainage held, with due dates from each subcontract's pay terms and the most overdue application named, so you know who to call this week.
+One report of every application you have sent: billed, paid, still owed and retainage held, with due dates from each subcontract's pay terms and the most overdue application named, so you know who to call this week. A joint check made out to you and a supplier is recorded whole with the supplier's share, so the report shows what went to suppliers apart from the cash you kept.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcash)
 
@@ -1171,6 +1171,7 @@ Every plan, including Free on one job. See [pricing](https://marisstella.app/pay
 ## Free guides on this
 
 - [Pay app cash forecast](https://marisstella.app/pay-app-guides/pay-app-cash-forecast.html)
+- [Joint checks](https://marisstella.app/pay-app-guides/joint-checks.html)
 - [Prompt payment laws by state](https://marisstella.app/pay-app-guides/prompt-payment-laws.html)
 - [When the GC pays short](https://marisstella.app/pay-app-guides/paid-short.html)
 - [Pay-if-paid clauses](https://marisstella.app/pay-app-guides/pay-if-paid-clauses.html)

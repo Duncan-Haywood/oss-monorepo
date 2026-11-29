@@ -329,6 +329,8 @@ export const paymentDto = (p: PaymentRow): PaymentDto => ({
   amountCents: p.amountCents,
   receivedOn: p.receivedOn,
   reference: p.reference,
+  jointPayee: p.jointPayee,
+  jointPayeeCents: p.jointPayeeCents,
   createdAt: p.createdAt.toISOString(),
 });
 

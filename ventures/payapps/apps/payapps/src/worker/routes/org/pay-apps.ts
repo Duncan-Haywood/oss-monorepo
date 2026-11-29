@@ -459,6 +459,9 @@ routes.post("/:payAppId/payments", editor, validate("json", recordPaymentSchema)
     amountCents: input.amountCents,
     date: input.receivedOn,
     reference: input.reference?.trim() || null,
+    ...(input.jointPayee?.trim()
+      ? { jointPayee: input.jointPayee.trim(), jointPayeeCents: input.jointPayeeCents }
+      : {}),
   });
   const sent = await autoSend(c, paymentId);
   return c.json({ ...sent.d, quickbooksAuto: sent.quickbooksAuto }, 201);

@@ -144,6 +144,7 @@ export function toCashInput(
           payments: paymentsOf(b, a.id).map((p) => ({
             amountCents: p.amountCents,
             receivedOn: p.receivedOn,
+            jointPayeeCents: p.jointPayeeCents,
           })),
           waivers: waivers.get(a.id) ?? [],
           shortClose:
@@ -341,6 +342,7 @@ export function cashReportCsv(r: CashReport): string {
     "Interest accrued on past-due applications",
     "Interest earned on applications paid late",
     "Applications paid late",
+    "Paid by joint check to suppliers",
   ];
   const rows = r.projects.map((p) => [
     p.name,
@@ -404,6 +406,7 @@ export function cashReportCsv(r: CashReport): string {
           `#${a.number} due ${a.dueOn}, paid ${a.paidOn} (${a.daysLate} days): ${amt(a.interestCents)}${a.settled ? ` (${a.settled.kind} ${a.settled.on})` : ""}`,
       )
       .join("; ") || null,
+    amt(p.jointToSuppliersCents),
   ]);
   const t = r.totals;
   const total = [
@@ -441,13 +444,14 @@ export function cashReportCsv(r: CashReport): string {
     amt(t.interestCents),
     amt(t.paidLateInterestCents),
     null,
+    amt(t.jointToSuppliersCents),
   ];
   const lines = [
     header,
     ...rows,
     total,
     [
-      `As of ${r.asOf}. Drafts are not counted. Past due and the next 30 days count only jobs with pay terms set, and on pay-when-paid jobs only applications whose owner payment to the GC is recorded or whose job has an outer limit (the rest is under "Waiting on the owner's payment"). Pending change orders (additions) adds up those waiting for the GC's approval that add money; deductions are listed but not added. Backcharged, disputed and written off are balances of applications paid short that were closed: they count as neither paid nor outstanding. Interest is simple interest at each job's late-payment rate, not in any other column: on past-due applications to the report date, and on applications paid late in the last ${PAID_LATE_WINDOW_DAYS} days from the due date to the last payment; "Interest earned on applications paid late" leaves out those marked billed or waived, which the last column names.`,
+      `As of ${r.asOf}. Drafts are not counted. Past due and the next 30 days count only jobs with pay terms set, and on pay-when-paid jobs only applications whose owner payment to the GC is recorded or whose job has an outer limit (the rest is under "Waiting on the owner's payment"). Pending change orders (additions) adds up those waiting for the GC's approval that add money; deductions are listed but not added. Backcharged, disputed and written off are balances of applications paid short that were closed: they count as neither paid nor outstanding. Interest is simple interest at each job's late-payment rate, not in any other column: on past-due applications to the report date, and on applications paid late in the last ${PAID_LATE_WINDOW_DAYS} days from the due date to the last payment; "Interest earned on applications paid late" leaves out those marked billed or waived, which "Applications paid late" names. "Paid by joint check to suppliers" is the part of Paid that was endorsed over to a supplier on a joint check: paid on the application, but not money the company kept.`,
     ],
   ];
   return `${lines.map((l) => l.map(csvCell).join(",")).join("\r\n")}\r\n`;
