@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKjZyWHAqEinn6jGzvV",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-11-29T17:26:39Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20450",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    "curl and WebFetch to sellerledger.com, myresellergenie.com and apps.shopify.com failed (proxy 403 / not in allowed domains); facts came from WebSearch excerpts only."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' names PR #18927, a 103 h old docs-only PR about private-monorepo PRs for an app since moved here; landing it would add a stale agent doc, so it is not useful 'finished work'."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "The 'Auth, session or payment code' check fires on the plain word 'session' in a comment of a static marketing page, and 'New outbound hosts' fires on <a href> citations that the code never calls."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No separate blog post: the deliverable is itself a customer-facing SEO page, and a post restating it would be the thin post the 2026-11-24 consolidation direction warns against.",
+      "did": "Shipped the marketing page with llms.txt and the sitemap updated, and no post",
+      "result": "merged with the page as the write-up"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "Skipped the 'Finish first' stalled PR #18927 (stale docs about private-repo PRs).",
+      "did": "Took a bet #5 front-door page instead",
+      "result": "page shipped"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/seller-ledger-alternative, a customer-facing comparison page)"
+  ],
+  "goal": null,
+  "notes": "Site tests: node --test 'test/*.test.mjs' 206 pass 0 fail; biome check clean on changed files. Security queue: nothing to claim (exit 3). Ideas inbox empty. Claimed claim/seller-books/seller-ledger-alternative.",
+  "corrections": [],
+  "redteam": null
+}
