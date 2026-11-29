@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="Was 89 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta name="description" content="Was 99 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="Was 89 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta property="og:description" content="Was 99 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Woher stammen diese Regel-IDs?","acceptedAnswer":{"@type":"Answer","text":"Aus den offiziellen Prüfartefakten: dem XRechnung-Schematron der KoSIT für BR-DE-Regeln, den EN-16931-Validierungsartefakten von CEN/TC 434 für BR-Regeln und den BIS-Billing-3-Regeln von OpenPeppol für PEPPOL-Regeln. Jede Seite nennt die Version und verlinkt sie."}},{"@type":"Question","name":"Ist eine Warnung eine Abweisung?","acceptedAnswer":{"@type":"Answer","text":"Nein. Eine Regel mit dem Schweregrad Warnung oder Hinweis weist die Rechnung in den offiziellen Regelwerken nicht allein ab, eine empfangende Plattform kann aber strenger sein. Ein Fehler (fatal) führt zur Abweisung."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Fehlermeldungen bei E-Rechnungen, erklärt</h1>
-<p>89 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
+<p>99 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
 <nav class="langs" aria-label="Andere Sprachen"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -107,6 +107,16 @@
 <li><a href="br-de-cvd-06-a.html"><strong>BR-DE-CVD-06-a</strong></a>: Position mit CVD-Fahrzeugklasse braucht genau ein cva-Attribut</li>
 <li><a href="br-de-cvd-06-b.html"><strong>BR-DE-CVD-06-b</strong></a>: Position mit cva-Attribut braucht genau eine CVD-Fahrzeugklasse</li>
 <li><a href="br-de-tmp-32.html"><strong>BR-DE-TMP-32</strong></a>: Kein Liefer- oder Leistungsdatum angegeben</li>
+<li><a href="br-dex-01.html"><strong>BR-DEX-01</strong></a>: MIME-Code des Anhangs nicht zulässig (XRechnung-Extension)</li>
+<li><a href="br-dex-09.html"><strong>BR-DEX-09</strong></a>: Zahlbetrag stimmt mit Zahlungen Dritter nicht (Extension)</li>
+<li><a href="br-dex-15.html"><strong>BR-DEX-15</strong></a>: CII-Datei nutzt Unterpositionen (XRechnung-Extension)</li>
+<li><a href="br-tmp-2.html"><strong>BR-TMP-2</strong></a>: Ort des externen Dokuments ist keine absolute URL</li>
+<li><a href="br-tmp-3.html"><strong>BR-TMP-3</strong></a>: Basismenge bei Brutto- und Nettopreis unterschiedlich (CII)</li>
+<li><a href="br-tmp-4.html"><strong>BR-TMP-4</strong></a>: Beleg hat mehr als eine Beschreibung (CII)</li>
+<li><a href="br-tmp-5.html"><strong>BR-TMP-5</strong></a>: Mehrere Anhänge in einem Beleg (CII)</li>
+<li><a href="br-tmp-6.html"><strong>BR-TMP-6</strong></a>: UBL-Datum steht nicht im Format JJJJ-MM-TT</li>
+<li><a href="br-tmp-7.html"><strong>BR-TMP-7</strong></a>: CII-Datum ohne format=&quot;102&quot; oder nicht JJJJMMTT</li>
+<li><a href="br-tmp-cvd-01.html"><strong>BR-TMP-CVD-01</strong></a>: Schema der Artikelklassifikation nicht aus UNTDID 7143 (CVD)</li>
 </ul>
 </section>
 <section>

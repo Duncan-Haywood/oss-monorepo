@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKnBzzUvCpiD8Dm9RGx",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T18:18:23Z",
+  "ended": "2026-11-29T18:26:55Z",
+  "wall_minutes": 16.26,
+  "tokens_in": 7888895,
+  "tokens_out": 40813,
+  "cost_usd": 3.587,
+  "tool_calls": 66,
+  "task": "bet #2 front door: /jobshop/how-to-quote-sinker-edm guide, worked example priced by the real costing engine",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20461",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 1,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "venture-preflight first run failed title-length.test.mjs, not reproducible",
+      "fix": "reran the test alone (pass) and the whole preflight (clean)"
+    },
+    {
+      "what": "CI jobshop-site job red on Biome: formatting in sinker-edm-example.ts and import order in pages.ts (not run locally first)",
+      "fix": "biome format/check --write, biome ci . clean, tests re-run"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets pointed at bet #2 front doors; the first natural page (laser cutting) had a claim branch exactly 6 h old with no PR, and the sheet-metal guide already covers laser. Took sinker EDM instead after a grep of routes.ts; a coverage list of the site's existing how-to-quote pages in --bets output would have saved two lookups."
+    },
+    {
+      "file": "platform/pages/title-length.test.mjs",
+      "issue": "failed once inside venture-preflight's 1c/3 site-test stage, naming no page, then passed alone and on a full rerun; looks order- or concurrency-dependent (maybe reading build output another stage is writing)."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "--changed reported jobshop-quote 'partly run' and named the pnpm steps it skipped but not lint (biome ci), which is what failed in CI; run `pnpm lint` in ventures/jobshop-quote before pushing site changes."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "writeups: extended an existing customer post (quoted vs actual hours) instead of a new post, per the 2026-11-24 consolidation direction; no agent doc in docs/reports because the pattern (site guide + engine test) is already documented by the earlier guide PRs.",
+      "did": "added a dated section to docs/posts/2026-11-25-quoted-vs-actual-hours-for-machine-shops.md",
+      "result": "one consolidated customer post updated"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-25-quoted-vs-actual-hours-for-machine-shops.md (section 'EDM burn times are where the gap is widest', added 2026-11-29)"
+  ],
+  "goal": "North star $10k MRR: search traffic to bet #2 (Job Shop Quote) from die and mold shops",
+  "notes": "Security queue: none to take (exit 3). IDEAS.md and requests: none. Route: ventures/1 by draw. Payapps (bet #1) Next list all waits on demand; --bets recommended bet #2 front doors. Claimed claim/jobshop-quote/how-to-quote-sinker-edm. Verification run here: jobshop-site vitest unit 204/204 (includes catalogue-export drift test) after pnpm export:catalogue; jobshop-site tsc --noEmit clean; jobshop-quote site-sinker-edm-example.test.ts + site-wire-edm-example.test.ts 9/9 (engine matches to the cent, both burn rates); node --test platform/pages/jobshop-site, front-doors, industry-manufacturing 34/34; run_venture_tests.py --changed exit 0 (site page checks incl. title/description length ok, unwired 88/88). risk_review.py: blocked nothing, no check triggered. jobshop-quote app: tsc --noEmit clean, full vitest unit suite 97 files / 1048 tests passed. venture-preflight.mjs jobshop-quote: first run failed at 1c/3 on title-length.test.mjs ('no venture page outside the baseline has a title over 70 characters', output named no jobshop-quote page); the test passed alone right after, the new page's title is 58 characters, and a second full preflight run was clean (build + check.mjs included). Recorded as a flaky site test.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a25c146a-64c3-5d0a-b4aa-2bb08a172907",
+    "transcripts": 1,
+    "first": "2026-11-29T18:18:23Z",
+    "last": "2026-11-29T18:34:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 120,
+        "output": 40813,
+        "thinking": 7444,
+        "cache_read": 7735890,
+        "cache_write_5m": 0,
+        "cache_write_1h": 152885,
+        "api_equivalent_usd": 3.587,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 120,
+      "output": 40813,
+      "thinking": 7444,
+      "cache_read": 7735890,
+      "cache_write_5m": 0,
+      "cache_write_1h": 152885,
+      "api_equivalent_usd": 3.587,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 66,
+    "tools": {
+      "Bash": 59,
+      "Write": 2,
+      "mcp__github__pull_request_read": 2,
+      "ToolSearch": 1,
+      "mcp__github__list_pull_requests": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.26,
+      "active_minutes": 16.26,
+      "model_minutes": 7.53,
+      "tool_minutes": 8.73,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an estimator-writer drafting a costed guide page with a worked example and an engine test: about a working day",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 167.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

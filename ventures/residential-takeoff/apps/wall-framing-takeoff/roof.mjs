@@ -162,7 +162,7 @@ function ceilingJoistRows(r, plan, centres, notes, width = r.width, label = "") 
     const pieces = [mid + 3, width - mid + 3];
     if (pieces.some((p) => p > cl + EPS)) return { error: `A ${formatLength(Math.max(...pieces))} ceiling joist piece is longer than the longest ${r.ceilingJoist} listed (${formatLength(cl)}); list longer boards or move the bearing wall.` };
     for (const c of centres) for (const p of pieces) rows.push({ x: c - THICK / 2, length: p, size: r.ceilingJoist });
-    notes.push(`Ceiling joists are ${label}two pieces lapped 6 in over an interior bearing wall ${formatLength(mid)} from the left eave; the wall, the lap nailing and the load path are yours and the engineer's.`);
+    notes.push(`${label || "Ceiling joists are "}two pieces lapped 6 in over an interior bearing wall ${formatLength(mid)} from the left eave; the wall, the lap nailing and the load path are yours and the engineer's.`);
   }
   return { rows };
 }

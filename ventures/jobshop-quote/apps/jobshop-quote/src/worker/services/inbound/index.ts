@@ -8,6 +8,7 @@
 // and a listed address counts only when Cloudflare's SPF/DKIM/DMARC results vouch for it
 // (shared/sender-auth.ts), so a forged From cannot get past the list.
 import type { InboundEmailDto } from "@shared/api";
+import { isColleague } from "@shared/colleague";
 import { addressOf, parseEmail } from "@shared/mime";
 import { messageIdsIn, threadChain } from "@shared/quote-email";
 import { newReplyText } from "@shared/reply-text";
@@ -236,11 +237,22 @@ export type ReceiveResult =
 /** Thread ids looked up for a parent RFQ (a long References chain is cut to its newest). */
 const MAX_THREAD_IDS = 20;
 
+/** The RFQ a reply goes onto, and the address it is credited to on that RFQ. */
+export interface ThreadMatch {
+  rfqId: string;
+  /** The reply's sender, or on a colleague's reply the verified address. */
+  fromAddress: string;
+  /** A colleague at the RFQ sender's company domain, not the sender themselves. */
+  colleague: boolean;
+}
+
 /**
  * The open emailed RFQ a reply belongs to: one whose own Message-ID is the reply's In-Reply-To or in
- * its References, that is not yet quoted or archived, and that came from the same sender. Null
- * otherwise, and the reply becomes an RFQ of its own as before. Matching the sender keeps a forward
- * from someone else (or a stranger who learned a Message-ID) from adding files to an RFQ.
+ * its References, that is not yet quoted or archived, and that came from the same sender, or from a
+ * colleague: `verifiedSender` (an address SPF/DKIM/DMARC vouched for) at the RFQ sender's own
+ * company domain, never a free mailbox provider (shared/colleague.ts). Null otherwise, and the reply
+ * becomes an RFQ of its own as before. Matching the sender keeps a forward from someone else (or a
+ * stranger who learned a Message-ID) from adding files to an RFQ.
  */
 export async function threadParent(
   ctx: AppContext,
@@ -248,7 +260,8 @@ export async function threadParent(
   inReplyTo: string | null,
   references: string | null,
   sender: string,
-): Promise<string | null> {
+  verifiedSender: string | null = null,
+): Promise<ThreadMatch | null> {
   const direct = messageIdsIn(inReplyTo);
   const chain = messageIdsIn(references).reverse(); // newest first
   const ids = [...new Set([...direct, ...chain])].slice(0, MAX_THREAD_IDS);
@@ -264,12 +277,20 @@ export async function threadParent(
     .where(and(eq(rfqs.orgId, orgId), eq(rfqs.source, "email"), inArray(rfqs.messageId, ids)))
     .all();
   const who = sender.toLowerCase();
-  const open = rows.filter(
-    (r) => (r.status === "new" || r.status === "extracted") && r.fromAddress?.toLowerCase() === who,
-  );
+  const open = rows.filter((r) => r.status === "new" || r.status === "extracted");
   for (const id of ids) {
     const hit = open.find((r) => r.messageId === id);
-    if (hit) return hit.id;
+    if (!hit) continue;
+    if (hit.fromAddress?.toLowerCase() === who) {
+      return { rfqId: hit.id, fromAddress: sender, colleague: false };
+    }
+    // The RFQ's sender again behind another envelope (a mailing service's bounce address).
+    if (verifiedSender && hit.fromAddress?.toLowerCase() === verifiedSender.toLowerCase()) {
+      return { rfqId: hit.id, fromAddress: verifiedSender, colleague: false };
+    }
+    if (verifiedSender && isColleague(hit.fromAddress, verifiedSender)) {
+      return { rfqId: hit.id, fromAddress: verifiedSender, colleague: true };
+    }
   }
   return null;
 }
@@ -396,17 +417,29 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
     return { ok: false, reason: "The email had no text or readable attachments" };
   }
 
-  // A later email in an open emailed RFQ's thread, from the same sender: the model or drawing that
-  // came after the RFQ, and what the buyer wrote above the quoted message ("qty is now 200"), go onto
-  // that RFQ instead of opening a second one. A reply that is only the quoted message adds nothing.
+  // A later email in an open emailed RFQ's thread, from the same sender or a verified colleague at
+  // the sender's company: the model or drawing that came after the RFQ, and what the buyer wrote
+  // above the quoted message ("qty is now 200"), go onto that RFQ instead of opening a second one.
+  // A reply that is only the quoted message adds nothing.
   const sender = envelopeFrom ?? headerFrom;
   const forged = auth.checked && auth.dmarc === "fail";
+  // The From header first: it is the person; the envelope may be a mailing service's bounce address.
+  const verifiedSender =
+    (auth.fromVerified ? headerFrom : null) ?? (auth.envelopeVerified ? envelopeFrom : null);
   if (sender && !forged) {
-    const parent = await threadParent(ctx, orgId, email.inReplyTo, email.references, sender);
-    if (parent) {
+    const match = await threadParent(
+      ctx,
+      orgId,
+      email.inReplyTo,
+      email.references,
+      sender,
+      verifiedSender,
+    );
+    if (match) {
+      const parent = match.rfqId;
       const replyText = newReplyText(bodyText);
       const r = await addFollowUp(ctx, orgId, parent, {
-        fromAddress: sender,
+        fromAddress: match.fromAddress,
         files,
         replyText,
         maxBodyChars: MAX_BODY_CHARS,
@@ -416,6 +449,7 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
         rfqId: parent,
         added: r.added.length,
         textAdded: r.textAdded,
+        colleague: match.colleague,
       });
       // Members who asked hear that files or new text arrived, as for a new RFQ; a redelivery and a
       // reply that is only the quoted message stay quiet. The notice never carries the text itself.
@@ -424,7 +458,7 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
           orgId,
           rfqId: parent,
           subject: email.subject,
-          fromAddress: sender,
+          fromAddress: match.fromAddress,
           filesStored: r.added.length,
           notes: notes.length + r.full.length,
           followUp: true,
