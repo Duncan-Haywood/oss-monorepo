@@ -118,7 +118,7 @@ export function txSendDto(
  * Each pay app's balance, read the way the cash report reads it (src/shared/cash-report.ts), and the
  * retainage held: line 5 of the latest sent application, as the cash report counts it.
  */
-async function appBalances(ctx: AppContext, orgId: string, projectId: string) {
+export async function txAppBalances(ctx: AppContext, orgId: string, projectId: string) {
   const b = await loadBundle(ctx, orgId, projectId);
   const computed = new Map(b.computed.map((c) => [c.periodId, c]));
   let retainageHeldCents = 0;
@@ -185,7 +185,7 @@ export async function txNoticeLog(
     txNoticeFileCounts(ctx, orgId, projectId),
   ]);
   const kind = p.txProjectKind ?? null;
-  const { balances, retainageHeldCents, outstandingCents } = await appBalances(
+  const { balances, retainageHeldCents, outstandingCents } = await txAppBalances(
     ctx,
     orgId,
     projectId,

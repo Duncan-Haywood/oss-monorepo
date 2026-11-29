@@ -192,8 +192,8 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "Lien deadlines and notices on every job",
       intro:
-        "Each job shows the last day to protect your right to be paid, from its state and your last day on site: the mechanics lien deadline on a private job, the Miller Act or the state's bond claim steps on a public one. The cash page and the weekly email warn you 45 days ahead while the job still owes you money.",
-      plan: `${EVERY_PLAN} The preliminary notices, the Miller Act notice and their logs are Crew plan and up.`,
+        "Each job shows the last day to protect your right to be paid, from its state and your last day on site: the mechanics lien deadline on a private job, the Miller Act or the state's bond claim steps on a public one. The cash page and the weekly email warn you 45 days ahead while the job still owes you money. On a Texas job, the lien affidavit itself is drafted from the job, with every unpaid month and every notice of claim you logged.",
+      plan: `${EVERY_PLAN} The preliminary notices, the Miller Act notice, the Texas lien affidavit and their logs are Crew plan and up.`,
       guides: [
         {
           label: "Mechanics lien deadline calculator",

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   TX_MAX_REMINDERS,
+  type TxAffidavitSend,
   type TxAppBalance,
   type TxRetainageDates,
+  txAffidavitMonths,
+  txAffidavitNoticeLines,
   txNoticeTexts,
   txRetainageDeadlines,
   txRetainageTexts,
@@ -448,5 +451,47 @@ describe("Texas lien affidavit for unpaid work (§§ 53.052(b)-(c), 53.055, 53.1
     expect(
       txWorkAffidavit({ lastFurnishedOn: null, filedOn: "July 1" }, false, []).filed,
     ).toBeNull();
+  });
+});
+
+describe("the lien affidavit's items 3 and 8 (§ 53.054(a)(3), (8))", () => {
+  const send = (over: Partial<TxAffidavitSend>): TxAffidavitSend => ({
+    kind: "labor-materials",
+    workMonth: "2026-03",
+    recipient: "owner",
+    sentOn: "2026-05-12",
+    method: "certified-mail",
+    tracking: null,
+    ...over,
+  });
+
+  it("names the unpaid months oldest first, and nothing when none", () => {
+    expect(txAffidavitMonths([{ workMonth: "2026-03" }, { workMonth: "2026-04" }])).toBe(
+      "March 2026, April 2026",
+    );
+    expect(txAffidavitMonths([])).toBe("");
+  });
+
+  it("lists only notices of claim sent to the owner, oldest first, with date and method", () => {
+    const lines = txAffidavitNoticeLines([
+      send({ workMonth: "2026-04", sentOn: "2026-06-10", tracking: "9407 1118" }),
+      send({}),
+      // Not to the owner, and not a notice of claim: neither is listed.
+      send({ recipient: "original-contractor", sentOn: "2026-05-11" }),
+      send({ kind: "lien-affidavit-copy", workMonth: null, sentOn: "2026-08-01" }),
+      send({ kind: "affidavit-copy", workMonth: null, sentOn: "2026-08-02" }),
+      send({
+        kind: "retainage",
+        workMonth: null,
+        sentOn: "2026-07-01",
+        method: "in-person",
+      }),
+    ]);
+    expect(lines.split("\n")).toEqual([
+      "2026-05-12: notice of claim for unpaid labor or materials, March 2026 work, sent by certified mail",
+      "2026-06-10: notice of claim for unpaid labor or materials, April 2026 work, sent by certified mail (9407 1118)",
+      "2026-07-01: notice of claim for unpaid retainage, sent in person",
+    ]);
+    expect(txAffidavitNoticeLines([send({ recipient: "original-contractor" })])).toBe("");
   });
 });

@@ -105,6 +105,13 @@ export {
 export { normalizeState, US_STATES, type UsState } from "./states.ts";
 export { STATUTORY_STATES } from "./statutory.ts";
 export {
+  TX_AFFIDAVIT_CHECKED_ON,
+  TX_AFFIDAVIT_PHRASES,
+  TX_HOMESTEAD_NOTICE,
+  TX_LIEN_AFFIDAVIT_ID,
+  txLienAffidavit,
+} from "./tx-affidavit.ts";
+export {
   TX_AFFIDAVIT_COPY_DAYS,
   TX_DELIVERY_METHOD_LABELS,
   TX_DELIVERY_METHODS,
