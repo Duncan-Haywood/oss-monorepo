@@ -350,7 +350,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "Daily reports from the job site",
       intro:
-        "One report per job and day, with the crew and man-hours, the work done, delays and the hours they cost, deliveries, inspections and photos, kept with the job and printed as a PDF for a day or a date range.",
+        "One report per job and day, with the crew and man-hours, the work done, delays and the hours they cost, deliveries, inspections and photos, kept with the job and printed as a PDF for a day or a date range. Written on a phone with no signal, a report is kept on the device and sent when the signal is back.",
       plan: EVERY_PLAN,
       guides: [
         {
@@ -369,7 +369,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "T&M tickets signed on site, billed as a change order",
       intro:
-        "Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device, on paper or on their own phone through an emailed link, and turn the signed, priced tickets into one change order for their total.",
+        "Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device, on paper or on their own phone through an emailed link, and turn the signed, priced tickets into one change order for their total. A ticket saved with no signal is kept on the device and sent when the signal is back.",
       plan: EVERY_PLAN,
       guides: [{ label: "T&M tickets", path: "/pay-app-guides/tm-tickets.html" }],
     },
