@@ -47,6 +47,18 @@ built-in checks missed. XRechnung now takes the buyer's address when the goods g
 warns otherwise (same fix in the paid copy). It also measured that the Schematron v2.6.0 does not flag a
 missing BT-34 or BT-49; the creator warns.
 
+**Invoice creator, in French (2026-11-29, `creer-facture-electronique.html`).** The same form in French, with
+the France profile from the start (SIREN, billing mode BT-23, the coded PMD/PMT/AAB notes, VAT on debits, the
+delivery address), French messages (`create-messages-fr.mjs`, tested as the German ones are) and six French
+examples (`create-examples-fr.mjs`: services at 20 % with VAT on debits, goods at 20 % and 5.5 % with an
+allowance, a micro-entrepreneur under art. 293 B du CGI, construction subcontracting under reverse charge
+(art. 283, 2 nonies du CGI), an intra-community supply to Germany, a credit note).
+`creer-facture-electronique-bench.mjs` writes each as Factur-X PDF, CII and UBL and runs the EN 16931 Schematron
+and FNFE-MPE's BR-FR rules: all 18 pass. Its first run found a creator bug: a CII credit note named the
+original invoice (BT-25) but dropped its date (BT-26), which BR-FR-CO-05 (fatal) rejects; the UBL writer kept
+it. The CII writer now writes `FormattedIssueDateTime` (same fix in the paid copy), so German credit notes carry
+the date too. The French guides' "Créer ma facture" buttons now open this page instead of the English form.
+
 **XRechnung viewer, in German (2026-11-28, `xrechnung-anzeigen.html`).** A received XRechnung
 (UBL or CII) or the XML inside a ZUGFeRD / Factur-X PDF shown as a readable invoice: document type,
 number, dates, Leitweg-ID, both parties, lines, VAT per rate or category, gross, prepaid, payable,
