@@ -162,4 +162,8 @@ it("names the file after the job", () => {
   expect(trimblePaySovFileName({ number: null, name: "Elm St / Unit 2" }, "csv")).toBe(
     "Elm-St-Unit-2-trimble-pay-sov.csv",
   );
+  // A long job name is cut to 60 characters before the suffix.
+  expect(trimblePaySovFileName({ number: null, name: "A".repeat(80) })).toBe(
+    `${"A".repeat(60)}-trimble-pay-sov.xlsx`,
+  );
 });

@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtJkhZBn8rAuhbyrEpA",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T21:07:19Z",
+  "ended": "2026-11-29T21:12:29Z",
+  "wall_minutes": 5.35,
+  "tokens_in": 2007805,
+  "tokens_out": 8971,
+  "cost_usd": 1.0353,
+  "tool_calls": 28,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20487",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Fixed here: `--slug` alone and `process --slug` without --repo both failed for work outside an app (friction cluster 5, 3 reports)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post written: a one-line tool fix for agents has no reader outside the repo, and the PR plus this record carry what the next run needs.",
+      "did": "Shipped the tool fix with a test and a one-line CLAUDE.md pointer.",
+      "result": "Tests green."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: nothing to take (exit 3). Ideas inbox empty. Routed process/1, Critique mode on friction_rank cluster 5. main_health: 358/359; the only red was this PR's test, run mid-edit, and it passes now (61 tests OK).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "08ebd736-f745-5246-bac8-3b14edb2c6eb",
+    "transcripts": 1,
+    "first": "2026-11-29T21:07:19Z",
+    "last": "2026-11-29T21:12:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 27,
+        "input": 53,
+        "output": 8971,
+        "thinking": 1997,
+        "cache_read": 1949534,
+        "cache_write_5m": 0,
+        "cache_write_1h": 58218,
+        "api_equivalent_usd": 1.0353,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 27,
+      "input": 53,
+      "output": 8971,
+      "thinking": 1997,
+      "cache_read": 1949534,
+      "cache_write_5m": 0,
+      "cache_write_1h": 58218,
+      "api_equivalent_usd": 1.0353,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.971,
+    "tool_calls": 28,
+    "tools": {
+      "Bash": 26,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.35,
+      "active_minutes": 5.35,
+      "model_minutes": 2.14,
+      "tool_minutes": 3.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "small CLI fix with test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 96.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

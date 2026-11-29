@@ -467,6 +467,30 @@ stops the count on what you pay. The engine is a port of the one in our free
 ai-bookkeeper tool. There it is tested against the worked examples in the
 IRS's own Form 2210 instructions.
 
+## Self-employment tax: where most of a small seller's bill comes from (added 2026-11-29)
+
+Reselling profit carries social security and Medicare on Schedule SE, on
+top of income tax. The 2026 form (read from irs.gov on 2026-11-29) takes
+92.35% of the Schedule C profit, stops if that is under $400, and charges
+12.4% on it up to the $184,500 wage base and 2.9% on all of it. Run
+through the same function Seller Books' quarterly estimates use, a single
+seller with no other job owes:
+
+| Schedule C profit | Self-employment tax |
+|---|---|
+| $433.12 | $0.00 |
+| $1,000.00 | $141.29 |
+| $7,500.00 | $1,059.72 |
+| $10,000.00 | $1,412.96 |
+| $25,000.00 | $3,532.39 |
+| $50,000.00 | $7,064.78 |
+
+A W-2 job only helps once its wages use up most of the wage base: with
+$180,000 of 2026 wages, a $20,000 reselling profit owes $1,093.63 instead
+of $2,825.91, and the Medicare part ($535.63) is the same either way. The
+lines, the mistakes and the optional method are on the
+[self-employment tax page](https://marisstella.app/seller-books/self-employment-tax).
+
 ## Sharing the books with your bookkeeper (added 2026-11-26)
 
 The Business plan's extra seats are meant for the people who touch a

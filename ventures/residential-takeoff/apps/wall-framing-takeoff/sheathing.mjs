@@ -271,6 +271,12 @@ export function sheathe(plan, result) {
       const length = hdr && Number.isFinite(plateY) ? Math.round((plateY - (hdr.y + hdr.h)) * 16) / 16 : null;
       return { wall: w.id, x: n, size: w.stud, length };
     });
+    // A header that comes within a board's thickness of the top plate leaves no room for a nailer: a 3/8 in
+    // "nailer" was listed over a 2x12 patio-door header on 8 ft walls (2026-11-29). The joint nails to the
+    // header and the plate instead, and no piece goes on the lumber order.
+    const tight = nailerPieces.filter((p) => p.length != null && p.length < THICK - EPS);
+    for (const p of tight) notes.push(`${w.id}: a panel joint at ${formatInches(p.x)} falls over an opening, and its header comes within ${formatInches(p.length)} of the top plate, too little for a nailer: nail both panel edges to the header and the top plate there.`);
+    for (const p of tight) nailerPieces.splice(nailerPieces.indexOf(p), 1);
     for (const p of nailerPieces) notes.push(`${w.id}: a panel joint at ${formatInches(p.x)} falls over an opening with no cripple under it; fit a ${p.size} nailer${p.length > EPS ? ` ${formatInches(p.length)} long` : ""} on end between the header and the top plate there.`);
     const panels = [];
     courses.forEach((course, ci) => {

@@ -14,6 +14,7 @@
 // silently. Columns that hold credentials (an encrypted QuickBooks token, a signing link's hash, an
 // OAuth state) are never written, whatever table they are in (`isSecretColumn`).
 
+import { formulaSafe } from "@shared/csv-safe";
 import { zipStored } from "@shared/gc-export/xlsx-write";
 import { eq, getTableColumns, getTableName, is } from "drizzle-orm";
 import { SQLiteTable } from "drizzle-orm/sqlite-core";
@@ -108,7 +109,7 @@ function plain(v: unknown): unknown {
 export function csvCell(v: unknown): string {
   if (v === null || v === undefined) return "";
   let s = typeof v === "object" ? JSON.stringify(v) : String(v);
-  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
+  s = formulaSafe(s);
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
