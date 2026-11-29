@@ -9,6 +9,7 @@ import {
   type LoadMachine,
   leadTimes,
   leadTimeText,
+  orderLeadTime,
   shopLoad,
 } from "./shop-load";
 
@@ -166,5 +167,78 @@ describe("leadTimes", () => {
       problems: ["NEW-2: an operation with no cycle time"],
     });
     expect(leadTimeText(lt as LeadTime)).toBeNull();
+  });
+});
+
+describe("orderLeadTime", () => {
+  const part = (partNumber: string, quantities: number[], ops: ReturnType<typeof op>[]) => ({
+    partNumber,
+    inputs: { ...emptyCostInputs(quantities), operations: ops },
+  });
+
+  it("queues the quote's parts behind each other on a shared machine, at each part's largest break", () => {
+    // Backlog: 1 mill day. Part A: 480 min at its largest break; part B: 480 min. Each alone would
+    // be done day 2; together on the one mill, day 3 (Wednesday).
+    const backlog = job("B", "2026-12-15", [
+      { partNumber: "B", starts: 1, operations: [op("mill", 480, 0)] },
+    ]);
+    const a = part("A", [10, 40], [op("mill", 0, 12)]); // 40 x 12 = 480 min
+    const b = part("B-2", [80], [op("mill", 0, 6)]); // 80 x 6 = 480 min
+    const alone = leadTimes(a.inputs, "A", [backlog], [mill], MON);
+    expect(alone[1]).toMatchObject({ quantity: 40, workingDays: 2 });
+    const order = orderLeadTime([a, b], [backlog], [mill], MON, 0);
+    expect(order).toMatchObject({
+      quantities: [
+        { partNumber: "A", quantity: 40 },
+        { partNumber: "B-2", quantity: 80 },
+      ],
+      hours: 16,
+      machineDoneOn: "2026-12-02",
+      machineDays: 3,
+      totalDays: 3,
+      shipOn: "2026-12-02",
+      text: "1 week ARO",
+      problems: [],
+    });
+  });
+
+  it("adds the estimator's days for finishing and shipping over the weekend", () => {
+    const a = part("A", [40], [op("mill", 0, 12)]); // one mill day: done Monday
+    const order = orderLeadTime([a], [], [mill], MON, 7);
+    // Monday + 7 working days = Wednesday of the next week; 8 working days = 2 weeks.
+    expect(order).toMatchObject({
+      machineDoneOn: MON,
+      machineDays: 1,
+      extraDays: 7,
+      totalDays: 8,
+      shipOn: "2026-12-09",
+      text: "2 weeks ARO",
+    });
+  });
+
+  it("parts on different machines run side by side", () => {
+    const a = part("A", [40], [op("mill", 0, 12)]); // 1 mill day
+    const b = part("B", [80], [op("lathe", 0, 12)]); // 16 h on a 16 h lathe: 1 day
+    expect(orderLeadTime([a, b], [], [mill, lathe], MON, 0).machineDays).toBe(1);
+  });
+
+  it("never guesses: any part that can't be planned leaves the order without a date", () => {
+    const a = part("A", [40], [op("mill", 0, 12)]);
+    const blank = part("NEW-2", [5], [op("mill", 30, null)]);
+    const noHours = part("C", [5], [op("saw", 5, 1)]);
+    const saw: LoadMachine = { id: "saw", name: "Saw", hoursPerDay: null, active: true };
+    const order = orderLeadTime([a, blank, noHours], [], [mill, saw], MON, 3);
+    expect(order).toMatchObject({ machineDoneOn: null, shipOn: null, text: null });
+    expect(order.problems).toEqual([
+      "NEW-2: an operation with no cycle time",
+      "Saw: set its hours per day",
+    ]);
+    expect(orderLeadTime([], [], [mill], MON, 0).problems).toEqual(["the quote has no parts"]);
+  });
+
+  it("refuses extra days that are not a whole number from 0 to 60", () => {
+    const a = part("A", [40], [op("mill", 0, 12)]);
+    for (const bad of [-1, 1.5, 61, Number.NaN])
+      expect(() => orderLeadTime([a], [], [mill], MON, bad)).toThrow(RangeError);
   });
 });

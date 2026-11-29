@@ -9,6 +9,7 @@ import {
   getQuoteJob,
   getQuoteLeadTime,
   getShopLoad,
+  parseExtraDays,
   saveQuoteJob,
   setMachineHours,
 } from "../../services/quotes/shop-load";
@@ -34,7 +35,14 @@ export const shopLoadRoutes = new Hono<AppEnv>()
 /** Mounted under /quotes, beside the quote routes. */
 export const quoteJobRoutes = new Hono<AppEnv>()
   .get("/:quoteId/lead-time", async (c) =>
-    c.json(await getQuoteLeadTime(c.var.ctx, c.var.tenant.orgId, c.req.param("quoteId"))),
+    c.json(
+      await getQuoteLeadTime(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.req.param("quoteId"),
+        parseExtraDays(c.req.query("extra")),
+      ),
+    ),
   )
   .get("/:quoteId/job", async (c) =>
     c.json(await getQuoteJob(c.var.ctx, c.var.tenant.orgId, c.req.param("quoteId"))),
