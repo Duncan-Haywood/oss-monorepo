@@ -271,6 +271,7 @@ const TAX_PAGE_LINKS = {
   grailed: `Taxes on Grailed sales, your own wardrobe or pieces you flip, the 1099-K and the sales tax Grailed collects, with one month of sales worked through: <a href="${href("/grailed-taxes")}">Grailed taxes</a>.`,
   discogs: `Taxes on Discogs sales, your own collection or records you flip, the 1099-K and the sales tax Discogs collects, with one month of orders worked through: <a href="${href("/discogs-taxes")}">Discogs taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
+  square: `Taxes on sales you take on Square at a market or pop-up, the sales tax you collect, gift cards and refunds, with one month worked through: <a href="${href("/square-taxes")}">Square taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
 const taxLink = (slug) => {
@@ -3641,6 +3642,236 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /square-taxes: the search market, flea-market and pop-up sellers make ("Square taxes for small business",
+// "Square 1099-K", "do I pay taxes on Square sales", "Square sales tax at a craft fair"). The worked example is
+// the app's own Square fixture (apps/seller-books/test/fixtures/square-transactions.csv, an invented March of
+// market days built to a header row a seller posted on the Square Community) taken through the importer's
+// rules (importers/square.ts: a payment's income is Net Sales plus Tip and Service Charges; Tax is kept out of
+// income; Fees is line 10; a gift card sold alone books only its fee; a refund is its own row on its own date,
+// the goods and tip given back on line 2 and the tax handed back netted off the tax collected; a failed,
+// canceled, declined, voided or pending row is left out; services/books/schedule-c.ts sums the lines).
+// test/square-taxes.test.mjs re-reads the fixture and the importer and checks every figure. squareup.com and
+// irs.gov refused this environment on 2026-11-29, so nothing here quotes Square, states a Square fee rate or
+// says when Square sends a 1099-K; the IRS wording is the PayPal page's (read 2026-11-28) and box 1a's
+// definition the 1099-K page's (read 2026-11-26).
+export const SQUARE_CHECKED_ON = "2026-11-28";
+/**
+ * The rows of the app's Square fixture the importer books, in file order. kind: sale (a payment with goods),
+ * fee (a payment for a gift card alone: only its fee is booked) or refund. goodsCents is Net Sales (after
+ * any discount), tipCents Tip, taxCents Tax, giftCardCents Gift Card Sales, feeCents the fee charged
+ * (negative when given back), all from the seller's side: a refund's amounts are positive here.
+ */
+export const SQUARE_EXAMPLE = [
+  {
+    title: "Vintage denim jacket",
+    date: "2026-03-14",
+    kind: "sale",
+    tender: "card, a $5.00 discount",
+    goodsCents: 3500,
+    tipCents: 0,
+    taxCents: 210,
+    giftCardCents: 0,
+    feeCents: 97,
+  },
+  {
+    title: "2 x Paperback",
+    date: "2026-03-14",
+    kind: "sale",
+    tender: "cash",
+    goodsCents: 1200,
+    tipCents: 0,
+    taxCents: 0,
+    giftCardCents: 0,
+    feeCents: 0,
+  },
+  {
+    title: "Cast iron skillet",
+    date: "2026-03-15",
+    kind: "sale",
+    tender: "card, with a $3.00 tip",
+    goodsCents: 6000,
+    tipCents: 300,
+    taxCents: 0,
+    giftCardCents: 0,
+    feeCents: 164,
+  },
+  {
+    title: "Part of the skillet's price given back",
+    date: "2026-03-18",
+    kind: "refund",
+    tender: "refund",
+    goodsCents: 1000,
+    tipCents: 0,
+    taxCents: 0,
+    giftCardCents: 0,
+    feeCents: 0,
+  },
+  {
+    title: "eGift Card",
+    date: "2026-03-16",
+    kind: "fee",
+    tender: "card, a gift card sold",
+    goodsCents: 0,
+    tipCents: 0,
+    taxCents: 0,
+    giftCardCents: 2500,
+    feeCents: 66,
+  },
+  {
+    title: "Vintage denim jacket returned",
+    date: "2026-03-20",
+    kind: "refund",
+    tender: "refund, the fee given back",
+    goodsCents: 3500,
+    tipCents: 0,
+    taxCents: 210,
+    giftCardCents: 0,
+    feeCents: -97,
+  },
+];
+/** The fixture's rows the importer leaves out, with why. */
+export const SQUARE_LEFT_OUT = [
+  ["Lamp, $20.00, status Failed", "No money moved: only completed payments are booked."],
+];
+/** The example's Schedule C lines (1 gross receipts, tips included; 2 returns; 10 fees) and the sales tax. */
+export function squareLines(rows = SQUARE_EXAMPLE) {
+  const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
+  return {
+    line1: sum((r) => (r.kind === "sale" ? r.goodsCents + r.tipCents : 0)),
+    line2: sum((r) => (r.kind === "refund" ? r.goodsCents + r.tipCents : 0)),
+    line10: sum((r) => r.feeCents),
+    tips: sum((r) => (r.kind === "sale" ? r.tipCents : 0)),
+    giftCards: sum((r) => r.giftCardCents),
+    taxCollected: sum((r) => (r.kind === "sale" ? r.taxCents : 0)),
+    taxGivenBack: sum((r) => (r.kind === "refund" ? r.taxCents : 0)),
+  };
+}
+
+function squareTaxes() {
+  const path = "/square-taxes";
+  const title = "Square taxes for resellers";
+  const description =
+    "Taxes on Square sales at a flea market, craft fair or pop-up: card and cash, the sales tax you collect, gift cards, refunds, one month worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = squareLines();
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on sales I take with Square?",
+      a: "On the profit from things you bought or made to sell, yes, whether or not a form arrives. Square is only how the buyer paid. Your own things sold for less than you paid are not income, wherever you sold them.",
+    },
+    {
+      q: "Are cash sales rung up in Square taxable?",
+      a: `The same as card sales. Cash you ring up in the Square app is in the Transactions CSV with no fee, so it comes into the books with the card sales; cash you took without ringing it up is still income and is typed in by hand. In the example on this page, the ${cents(1200)} of paperbacks was paid in cash.`,
+    },
+    {
+      q: "Is the sales tax I collect on Square income?",
+      a: `No. The tax a buyer pays at your table is the state's money that you hold until you file; it is not gross receipts. In the example, ${cents(L.taxCollected)} was collected on the jacket and handed back with it when it was returned.`,
+    },
+    {
+      q: "Are Square fees deductible?",
+      a: `Yes, for a business: the processing fee on each card payment is a cost of selling and sits with the other fees on line 10. Read it from the Fees column rather than working it out from a rate, because what Square charged is in the file. A fee given back on a refund lowers the total.`,
+    },
+    {
+      q: "If Square sends me a 1099-K, will it match my sales?",
+      a: "Rarely. Box 1a counts gross payments before refunds, fees and anything else is taken off, so tax, tips and refunded sales are in it, and cash is not. Your books are how you match it month by month.",
+    },
+  ];
+  const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
+  const exRows = SQUARE_EXAMPLE.map(
+    (r) =>
+      `        <tr><th scope="row">${esc(r.title)}<br><span class="muted">${esc(r.date)}, ${esc(r.tender)}</span></th><td>${r.kind === "fee" ? `none (${amt(r.giftCardCents)} gift card)` : `${r.kind === "refund" ? "−" : ""}${amt(r.goodsCents + r.tipCents)}`}</td><td>${r.taxCents ? amt(r.kind === "refund" ? -r.taxCents : r.taxCents) : "none"}</td><td>${r.feeCents ? amt(r.feeCents) : "none"}</td></tr>`,
+  ).join("\n");
+  const outRows = SQUARE_LEFT_OUT.map(
+    ([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`,
+  ).join("\n");
+  const net = L.line1 - L.line2 - L.line10;
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Square is the card reader on a lot of folding tables: a flea market, a craft fair, a vintage pop-up, a booth in an antique mall. The money from a market day mixes your sales with the sales tax you collected, tips, the odd gift card and a refund a week later, and the deposit has Square's fees taken out. So neither the day's total nor the deposit is the number you report. Here is what is taxable, what to do with the sales tax, and one invented month of market sales worked into Schedule C lines.</p>
+  <h2>Is it taxable?</h2>
+  <p>What you sold decides it, not how you were paid. Selling your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things bought or made to sell are business or hobby income, paid by card, by cash or by <a href="${href("/venmo-taxes")}">Venmo</a> at the same table. Cash counts the same as card, though no payment form will ever count it for you.</p>
+  <h2>The sales tax you collect at the booth</h2>
+  <p>On a marketplace, the marketplace usually collects and sends the sales tax. At your own table, nobody does but you: the tax you charge at checkout is money you hold for the state. It is not income, so it stays out of line 1, and a refund that hands it back lowers what you owe, not your sales. Whether your state taxes the item, and whether a one-day event needs its own permit, is your state's rule: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>If a 1099-K comes</h2>
+  <p>Payment platforms report on Form 1099-K. For payment apps and online marketplaces the IRS puts the federal line this way: &ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Square is a card processor rather than an app you send friends money on, so check Square's own tax help in your Dashboard for when it files one for you; this page could not read Square's pages when it was written and does not guess. Either way, <a href="${href("/1099-k")}">box 1a counts gross payments</a> &ldquo;${esc(BOX_1A_QUOTE)}&rdquo;, so it includes the tax and tips you collected and the sales you refunded, while cash paid into your hand was never a card payment for it to count. No form does not mean no income.</p>
+  <h2>What one month looks like</h2>
+  <p>Square's Transactions CSV (Dashboard, Transactions, pick the dates, Export) has one row per payment and one per refund, marked in Event Type. Each row splits the money: Gross Sales, Discounts, Net Sales (the goods after discounts), Gift Card Sales, Tax, Tip, Total Collected, Fees and Net Total, plus the tender (card or cash), the Description and a Transaction Status. Net Total is what reaches your balance, and it still has the sales tax in it.</p>
+  <div class="worked">
+    <p class="muted">One invented March: the sample file ${esc(SITE_NAME)}'s Square importer is tested on. Of its 7 rows, these 6 are income, refunds or fees:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Goods and tips</th><th scope="col">Sales tax</th><th scope="col">Square fee</th></tr></thead>
+      <tbody>
+${exRows}
+      </tbody>
+    </table></div>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (the jacket after its discount, the paperbacks and the skillet, its ${cents(L.tips)} tip included); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (${cents(1000)} off the skillet and the jacket's ${cents(3500)}, each in the month it went back); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (${cents(97)}, ${cents(164)} and the ${cents(66)} on the gift card, less the ${cents(97)} given back with the jacket). Line 1 less those two is ${cents(net)}. The items' cost comes off after that.</p>
+    <p>Kept apart: <strong>${cents(L.taxCollected)}</strong> of sales tax collected on the jacket and ${cents(L.taxGivenBack)} handed back when it was returned, so this month owes the state ${cents(L.taxCollected - L.taxGivenBack)} on it; and the <strong>${cents(L.giftCards)}</strong> gift card, which is not a sale yet. The money is owed to whoever holds the card until it is spent, and the spend shows up later as an ordinary payment's sales; only the fee Square took on it is a cost now.</p>
+    <p class="muted">The other row is left out:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Why it is not income or a fee</th></tr></thead>
+      <tbody>
+${outRows}
+      </tbody>
+    </table></div>
+    <p class="muted">The jacket's fee came back with its refund in this invented file. Whether Square gives a fee back on a refund is shown in your own export, so ${esc(SITE_NAME)} reads the Fees column on each row rather than assuming either way, and states no fee rate.</p>
+  </div>
+  <h2>What the file does not tell you</h2>
+  <p>What each item cost you. The file has the price, not the thrift receipt, so link each sale to its item (or a share of a mixed lot) and cost of goods follows: <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>. Nor the booth fee, the table rental or the miles to the market: those are expenses you add, and the drive to an event is on the <a href="${href("/mileage-deduction")}">mileage deduction</a> page. A partial refund also shows on the payment's own row; it is booked from its separate Refund row, so export a date range that includes it.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Export the month's Transactions CSV and import it; each row is kept once by its transaction and payment IDs, so an overlapping range is not counted twice. Payments come in as sales with their fees, tips and service charges in income and the tax kept apart, refunds lower the month they were given, gift cards wait until they are spent, and every row left out is listed with its reason. Cash you took without ringing it up is typed in as a sale made off the marketplaces. Sell on eBay, Etsy or Poshmark between markets? They go in the same books. More on the <a href="${href("/platforms/square")}">Square page</a>.</p>
+  <p class="muted">The IRS pages quoted here were read between 2026-11-26 and ${esc(SQUARE_CHECKED_ON)}; rules and thresholds change, so check it before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "square" })}</div>`;
+  const text = `# ${title}
+
+A market day on Square mixes sales with the sales tax you collected, tips, gift cards and refunds, and the deposit has fees taken out, so neither is the number you report.
+
+## Is it taxable?
+
+What was sold decides it, not how it was paid. Personal items sold at a loss are not income; items bought or made to sell are business or hobby income. Cash counts the same as card.
+
+## Sales tax
+
+At your own table you collect the sales tax: it is the state's money, not income, and a refund that hands it back lowers what you owe. See ${href("/reseller-sales-tax")}.
+
+## If a 1099-K comes
+
+IRS (${IRS_1099K}), for payment apps and marketplaces: "${IRS_1099K_THRESHOLD_QUOTE}" Square's own rule was not readable when this was written; check Square's tax help. Box 1a counts gross payments "${BOX_1A_QUOTE}"; cash paid in hand was never a card payment for it to count.
+
+## One month worked through
+
+Invented example (the importer's sample Transactions CSV; 6 of 7 rows count): ${SQUARE_EXAMPLE.map((r) => `${r.title} (${r.date}, ${r.tender}): ${r.kind === "fee" ? `gift card ${cents(r.giftCardCents)}` : `${r.kind === "refund" ? "-" : ""}${cents(r.goodsCents + r.tipCents)}`}, tax ${cents(r.taxCents)}, fee ${cents(r.feeCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)} (a ${cents(L.tips)} tip included), line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}; ${cents(net)} before cost of goods. Sales tax ${cents(L.taxCollected)} collected and ${cents(L.taxGivenBack)} given back, kept out of income; the ${cents(L.giftCards)} gift card is not a sale until spent. Left out: ${SQUARE_LEFT_OUT.map(([a]) => a).join("; ")}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Square taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /shopify-taxes: the search Shopify store owners who resell make ("do I pay taxes on Shopify sales",
 // "Shopify 1099-K", "Shopify marketplace sales tax"). The worked example is the app's own two Shopify
 // fixtures (apps/seller-books/test/fixtures/shopify-orders-export.csv and
@@ -6978,6 +7209,7 @@ export function allPages() {
     paypalTaxes(),
     venmoTaxes(),
     cashAppTaxes(),
+    squareTaxes(),
     shopifyTaxes(),
     etsyTaxes(),
     depopTaxes(),
