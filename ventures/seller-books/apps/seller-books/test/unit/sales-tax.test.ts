@@ -6,6 +6,7 @@ import {
   SELLER_TAX_CAVEATS,
   SELLER_TAX_CHANNELS,
   salesTaxCsvRows,
+  type SalesTaxCellInput,
   sellerSalesTaxRows,
   taxCollector,
   totalsBy,
@@ -158,6 +159,32 @@ describe("the P&L's sales tax split", () => {
     const csv = salesTaxCsvRows(rows, (p) => p);
     expect(csv[1]?.[7]).toBe(SELLER_TAX_CAVEATS.discogs);
     expect(SELLER_TAX_CAVEATS.discogs).toMatch(/marketplace facilitator/);
+  });
+});
+
+describe("which seller-collected months get a row", () => {
+  const cell = (o: Partial<SalesTaxCellInput> = {}): SalesTaxCellInput => ({
+    platform: "shopify",
+    month: "2026-04",
+    sellerSalesTaxCents: 0,
+    sellerSalesTaxRefundedCents: 0,
+    itemSalesCents: 0,
+    shippingChargedCents: 0,
+    refundsCents: 0,
+    ...o,
+  });
+
+  it("drops a month with nothing in it, and keeps one with any single amount", () => {
+    expect(sellerSalesTaxRows([cell()])).toEqual([]);
+    for (const field of [
+      "sellerSalesTaxCents",
+      "sellerSalesTaxRefundedCents",
+      "itemSalesCents",
+      "shippingChargedCents",
+      "refundsCents",
+    ] as const) {
+      expect(sellerSalesTaxRows([cell({ [field]: 1 }), cell({ month: "2026-05" })])).toHaveLength(1);
+    }
   });
 });
 

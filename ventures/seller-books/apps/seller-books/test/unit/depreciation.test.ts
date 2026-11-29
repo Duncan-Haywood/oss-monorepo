@@ -107,6 +107,9 @@ describe("line 13 for a year", () => {
     expect(y1.line13Cents).toBe(520_000);
     const y2 = depreciationForYear([a], 2026);
     expect(y2.rows[0]).toMatchObject({ bonusCents: 0, macrsCents: 192_000 });
+    // The row's total, shown on the tax page, is the sum of its parts in every year.
+    expect(y1.rows[0]?.totalCents).toBe(520_000);
+    expect(y2.rows[0]?.totalCents).toBe(192_000);
     // Every year adds back to the cost.
     let total = 0;
     for (let y = 2025; y <= 2031; y++) total += depreciationForYear([a], y).line13Cents;
