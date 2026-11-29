@@ -85,6 +85,22 @@ class RouteTest(PromptTestCase):
                 r = promptctl.route(self.fx.root, rng=random.Random(seed))
                 self.assertNotEqual(r["track"], "review")
 
+    def test_a_skipped_due_review_says_why(self):
+        from unittest import mock
+        every = promptctl.load_routing(self.fx.root)["review_every"]
+        for i in range(every):
+            self.fx.run(f"r{i}.json", _record())
+        with mock.patch.object(promptctl, "review_claimed", return_value=20454):
+            r = promptctl.route(self.fx.root, rng=random.Random(0))
+        self.assertIn("review due but claimed by PR #20454", r["reason"])
+        r = promptctl.route(self.fx.root, skip_review=True, rng=random.Random(0))
+        self.assertIn("review due but skipped (--skip-review)", r["reason"])
+        data = json.loads((self.fx.root / "routing.json").read_text())
+        data["review_when_due"] = 1e-9
+        self.fx.routing(data)
+        r = promptctl.route(self.fx.root, rng=random.Random(0))
+        self.assertIn("review due but this run not drawn for it", r["reason"])
+
     def test_a_stale_review_claim_expires(self):
         from datetime import datetime, timezone
         now = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
