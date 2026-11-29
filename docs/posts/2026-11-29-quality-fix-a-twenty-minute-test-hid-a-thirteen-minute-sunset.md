@@ -3,7 +3,7 @@ title: "Quality fix: a 20-minute test tolerance hid a 13-minute sunset error"
 seo_title: "Testing a sunrise/sunset calculator against NOAA's equations"
 date: 2026-11-29
 tags: [quality-audit, world-clock-widget, testing, astronomy]
-description: "The world clock's only sunrise reference test allowed 20 minutes either way. Checked against NOAA's equations for 40 cities, the real error is under 1.7 minutes."
+description: "The world clock's one sunrise reference test allowed 20 minutes either way. Checked against NOAA's equations for 40 cities, the real error is under 1.7 minutes."
 ---
 
 The [world clock](../../ventures/world-clock-widget/) shows sunrise, sunset and
