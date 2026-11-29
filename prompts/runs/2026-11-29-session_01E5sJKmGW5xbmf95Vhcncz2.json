@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKmGW5xbmf95Vhcncz2",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T02:09:18Z",
+  "ended": "2026-11-29T02:14:07Z",
+  "wall_minutes": 5.04,
+  "tokens_in": 5109195,
+  "tokens_out": 22797,
+  "cost_usd": 2.3737,
+  "tool_calls": 49,
+  "task": "payapps bet #1: Texas notices of claim part 5, receipts and proof of receipt per notice record (tx-notice-receipt)",
+  "projects": [
+    "payapps",
+    "pay-app-guides"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20280",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "security_next.py --claim reported 1 alert, already claimed by another run; fine, but it took ~40 s and gave nothing to do"
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "3,350 lines; the open work is only in 'Next (suite, by promise)' at the end, so reading that section alone was enough to find a task"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "no new blog post: this is a small slice of an existing module, so I extended the existing Texas lien notice guide's product paragraph instead, in line with the consolidation direction",
+      "did": "one-sentence update to ventures/pay-app-guides/texas-lien-notice.html",
+      "result": "guide matches what the product does"
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry, Texas part 5)",
+    "ventures/pay-app-guides/texas-lien-notice.html (product paragraph)"
+  ],
+  "goal": "bet #1 payapps: deepen the paid lien-notice module (Crew plan) toward paying subcontractors",
+  "notes": "Mirrors the Miller notice files (PR #20237): table tx_notice_files (migration 0101), service tx-notice-files.ts, 4 routes, job-history actions tx_notice_file_added/deleted, usedBytes counts them, UI on the Texas notice log. Local verification: pnpm typecheck clean; biome no errors; pnpm test: unit 171 files / 1734 passed, 4 skipped; worker 104 files / 666 passed, exit 0. venture-preflight payapps run in background (result in PR summary).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "750f44ae-9edb-5ab3-9fd3-abb2717f579d",
+    "transcripts": 1,
+    "first": "2026-11-29T02:09:18Z",
+    "last": "2026-11-29T02:14:20Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 93,
+        "output": 22797,
+        "thinking": 1441,
+        "cache_read": 4994289,
+        "cache_write_5m": 0,
+        "cache_write_1h": 114813,
+        "api_equivalent_usd": 2.3737,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 93,
+      "output": 22797,
+      "thinking": 1441,
+      "cache_read": 4994289,
+      "cache_write_5m": 0,
+      "cache_write_1h": 114813,
+      "api_equivalent_usd": 2.3737,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 49,
+    "tools": {
+      "Bash": 46,
+      "Read": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.04,
+      "active_minutes": 5.04,
+      "model_minutes": 3.76,
+      "tool_minutes": 1.27,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "schema+migration, service, 4 routes, UI, 6 API tests, following an existing pattern",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 252.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

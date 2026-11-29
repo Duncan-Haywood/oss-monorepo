@@ -758,6 +758,37 @@ export const txNoticeSends = sqliteTable(
 );
 
 /**
+ * Files kept with a Texas notice of claim recorded as sent: the certified mail receipt, the return
+ * receipt or the private carrier's proof of receipt (§ 53.003(b)), and for a § 53.055 copy, the
+ * file-stamped affidavit (migration 0101). Keys under
+ * orgs/{orgId}/projects/{projectId}/tx-notices/{sendId}/ (services/payapps/tx-notice-files.ts).
+ */
+export const txNoticeFiles = sqliteTable(
+  "tx_notice_files",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    sendId: text("send_id")
+      .notNull()
+      .references(() => txNoticeSends.id, { onDelete: "cascade" }),
+    r2Key: text("r2_key").notNull(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    category: text("category", { enum: ATTACHMENT_CATEGORIES }).notNull().default("backup"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("tx_notice_files_send_idx").on(t.orgId, t.sendId),
+    uniqueIndex("tx_notice_files_key_uq").on(t.r2Key),
+  ],
+);
+
+/**
  * Files kept with a California notice recorded as given (§ 8118(b)'s mailing receipt or proof of
  * delivery, the signed declaration). Same bucket, limits and rules as change-order files; keys under
  * orgs/{orgId}/projects/{projectId}/notices/{sendId}/, so deleting the job clears them, and deleting
