@@ -188,7 +188,9 @@ describe("a later email in an emailed RFQ's thread", () => {
     await send(address, reply("<n1@x.test>", { files: [], text }));
     const sent = mine(before);
     expect(sent).toHaveLength(1);
-    expect(sent[0]?.subject).toBe("A reply was added to an RFQ by email: RFQ - brackets and spacers");
+    expect(sent[0]?.subject).toBe(
+      "A reply was added to an RFQ by email: RFQ - brackets and spacers",
+    );
     expect(sent[0]?.text).toContain("its message was added to the end of that RFQ's email text");
     expect(sent[0]?.text).toContain("Files: none");
     expect(sent[0]?.text).toContain('press "Re-extract"');

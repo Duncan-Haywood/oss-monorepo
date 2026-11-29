@@ -69,7 +69,9 @@ function aiLine(f: ArrivalFacts): string {
 
 function subjectPrefix(f: ArrivalFacts): string {
   if (!f.followUp) return "New RFQ by email";
-  return f.filesStored > 0 ? "Files added to an RFQ by email" : "A reply was added to an RFQ by email";
+  return f.filesStored > 0
+    ? "Files added to an RFQ by email"
+    : "A reply was added to an RFQ by email";
 }
 
 export function arrivalEmail(appUrl: string, f: ArrivalFacts): { subject: string; text: string } {
