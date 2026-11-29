@@ -266,8 +266,9 @@ const capitalize = (s: string) => (s ? s[0]?.toUpperCase() + s.slice(1) : s);
 export function icsText(s: string): string {
   return (
     s
+      // CR (\u000d) is kept here so the newline step below can turn a lone CR into a line break.
       // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what is removed
-      .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "")
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
       .replace(/\\/g, "\\\\")
       .replace(/;/g, "\\;")
       .replace(/,/g, "\\,")

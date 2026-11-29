@@ -330,7 +330,7 @@ const foldIcs = (text) => text.split("\r\n").map((line) => {
 export function expiryCalendar(result, now = "2026-01-01T00:00:00Z") {
   const stamp = new Date(now).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//coi-expiry-gap-checker//EN", "CALSCALE:GREGORIAN"];
-  const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
   for (const p of result.policies) {
     if (p.expiry == null || p.expiry < result.asOf) continue;
     const day = Math.max(p.expiry - result.requirements.leadDays, result.asOf);

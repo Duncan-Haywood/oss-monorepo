@@ -329,7 +329,7 @@ export function canTake(desk, sit, bufferMin = 30) {
   return { ok: why.length === 0, why };
 }
 
-const icsText = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, (c) => `\\${c}`);
+const icsText = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/[,;]/g, (c) => `\\${c}`);
 const icsDT = (date, min) => {
   const d = addDays(date, Math.floor(min / 1440));
   return `${d.replace(/-/g, "")}T${fmtMin(min % 1440).replace(":", "")}00`;
