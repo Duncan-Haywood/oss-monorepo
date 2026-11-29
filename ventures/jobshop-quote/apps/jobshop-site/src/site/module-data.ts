@@ -128,6 +128,7 @@ export const MODULES: readonly ModuleData[] = [
       },
       { label: "How to quote waterjet cutting", path: "/how-to-quote-waterjet-cutting" },
       { label: "How to quote plasma cutting", path: "/how-to-quote-plasma-cutting" },
+      { label: "How to quote 5-axis machining", path: "/how-to-quote-5-axis-machining" },
       { label: "How to work out a machine shop hourly rate", path: "/machine-shop-hourly-rate" },
     ],
     faq: {
