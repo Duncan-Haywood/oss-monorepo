@@ -906,6 +906,218 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /zelle-taxes: the search a reseller paid by Zelle makes ("does Zelle report to the IRS?", "do I pay taxes
+// on Zelle payments?"). Zelle's FAQ answer "Does Zelle® report how much money I receive to the IRS?" was read
+// through search-engine excerpts on 2026-11-29 (zellepay.com and zelle.com are not reachable from the build
+// environment); the three sentences quoted are its wording as the excerpts gave it. The IRS lines are the
+// ones the PayPal page already quotes ("Understanding your Form 1099-K", read 2026-11-28). The worked example
+// is invented and labelled so; test/zelle-taxes.test.mjs runs it through the app's own deposit check
+// (apps/seller-books/src/shared/reconcile-payouts.ts) at each of its three steps.
+export const ZELLE_CHECKED_ON = "2026-11-29";
+export const ZELLE_FAQ_URL = "https://www.zellepay.com/node/11666";
+// A fragment of the FAQ's first sentence, word for word; the rest of that sentence names the old $600
+// line, which the site never repeats (the federal line is $20,000 and 200 transactions).
+export const ZELLE_NO_REPORT_QUOTE =
+  "does not report any transactions made on the Zelle Network® to the IRS";
+export const ZELLE_LAW_QUOTE =
+  "The law requiring certain payment networks to provide forms 1099K for information reporting does not apply to the Zelle Network®.";
+export const ZELLE_YOUR_JOB_QUOTE =
+  "If payments you receive on the Zelle Network® are taxable, it is your responsibility to report them to the IRS.";
+/**
+ * One invented September: a reseller's bank statement and the books before the check. Step 1 runs the
+ * check as is; step 2 unticks the roommate's share of the bills; step 3 adds the lamp as a typed-in sale.
+ */
+export const ZELLE_EXAMPLE = {
+  from: "2026-09-01",
+  to: "2026-09-30",
+  deposits: [
+    { line: 2, date: "2026-09-05", description: "ZELLE FROM DRESSER BUYER", amountCents: 4500 },
+    { line: 4, date: "2026-09-09", description: "EBAY COMMERCE PAYOUT", amountCents: 16300 },
+    { line: 6, date: "2026-09-12", description: "ZELLE FROM ROOMMATE", amountCents: 6000 },
+    { line: 8, date: "2026-09-19", description: "ZELLE FROM LAMP BUYER", amountCents: 2500 },
+  ],
+  books: [
+    {
+      platform: "ebay",
+      month: "2026-09",
+      orders: 5,
+      revenueCents: 20000,
+      feesCents: 2700,
+      postageCents: 1000,
+    },
+    {
+      platform: "direct",
+      month: "2026-09",
+      orders: 1,
+      revenueCents: 4500,
+      feesCents: 0,
+      postageCents: 0,
+    },
+  ],
+  /** Step 2: the roommate's line, unticked as not a sale. */
+  notASale: 6,
+  /** Step 3: the lamp, typed in as a sale made off the marketplaces. */
+  lampCents: 2500,
+};
+/** The example's three steps, worked here without the app; the test checks them against the app's check. */
+export function zelleExampleSteps(ex = ZELLE_EXAMPLE) {
+  const zelle = (excluded) =>
+    ex.deposits.filter((d) => /\bZELLE\b/.test(d.description) && !excluded.includes(d.line));
+  const step = (excluded, directCents) => {
+    const zelleCents = zelle(excluded).reduce((s, d) => s + d.amountCents, 0);
+    return {
+      zelleCents,
+      zelleCount: zelle(excluded).length,
+      directSalesCents: directCents,
+      uncoveredCents: Math.max(0, zelleCents - directCents),
+    };
+  };
+  const typed = ex.books.find((b) => b.platform === "direct").revenueCents;
+  return [step([], typed), step([ex.notASale], typed), step([ex.notASale], typed + ex.lampCents)];
+}
+
+function zelleTaxes() {
+  const path = "/zelle-taxes";
+  const title = "Zelle taxes for resellers";
+  const description =
+    "Does Zelle report to the IRS? No, and it sends no 1099-K, but a sale paid by Zelle is still income. How to find every Zelle sale on a bank statement.";
+  const cents = (c) => `$${(c / 100).toFixed(2)}`;
+  const ex = ZELLE_EXAMPLE;
+  const [s1, s2, s3] = zelleExampleSteps(ex);
+  const dep = (line) => ex.deposits.find((d) => d.line === line);
+  const roommate = dep(ex.notASale);
+  const lamp = dep(8);
+  const ebay = ex.books.find((b) => b.platform === "ebay");
+  const ebayExpected = ebay.revenueCents - ebay.feesCents - ebay.postageCents;
+  const faqs = [
+    {
+      q: "Does Zelle report payments to the IRS?",
+      a: `No. Zelle's FAQ says Zelle “${ZELLE_NO_REPORT_QUOTE}”, and that “${ZELLE_LAW_QUOTE}” So there is no Form 1099-K for Zelle payments, at any amount.`,
+    },
+    {
+      q: "Do I have to pay taxes on money I get through Zelle?",
+      a: `Only on the part that is income. Zelle's FAQ: “${ZELLE_YOUR_JOB_QUOTE}” A buyer paying for something you bought to resell is sales income, the same as a marketplace sale. A friend paying back their half of dinner is not: the IRS says “${IRS_PERSONAL_PAYMENTS_QUOTE}”`,
+    },
+    {
+      q: "If Zelle sends no 1099-K, how would anyone know?",
+      a: "That is the wrong question for your books: the income is reportable whether or not a form exists, and a form never sets what you owe. What the missing form does change is that nothing reminds you of these sales, so the bank statement is the only record. The deposit check below is how to read it.",
+    },
+    {
+      q: "Do I need a business Zelle account?",
+      a: "Not for the tax. A bank account used only for the reselling makes the books easier, because every Zelle line on it is likely a sale and nothing personal has to be sorted out, but the tax is the same either way. Whether your bank lets you take business payments on a personal profile is its terms, not a tax rule.",
+    },
+    {
+      q: "Do I charge sales tax on a sale paid by Zelle?",
+      a: "No marketplace collected it, so it is a sale you made yourself and your state's rule decides, the same as cash at a flea market.",
+    },
+  ];
+  const stepRows = [
+    ["1. Run the check", s1],
+    [`2. Untick “${roommate.description}”`, s2],
+    [`3. Type in the lamp, ${cents(ex.lampCents)}`, s3],
+  ]
+    .map(
+      ([label, s]) =>
+        `        <tr><th scope="row">${esc(label)}</th><td>${cents(s.zelleCents)} (${s.zelleCount})</td><td>${cents(s.directSalesCents)}</td><td>${cents(s.uncoveredCents)}</td></tr>`,
+    )
+    .join("\n");
+  const depRows = ex.deposits
+    .map(
+      (d) =>
+        `        <tr><th scope="row">${esc(shortDate(d.date))}</th><td>${esc(d.description)}</td><td>${cents(d.amountCents)}</td></tr>`,
+    )
+    .join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Zelle is how a lot of local sales get paid: a dresser picked up from the curb, a box of records at a meetup. It moves money bank to bank, sends no sales report and no tax form, and that is exactly why its sales are the easiest ones to leave out of the books.</p>
+  <h2>Does Zelle report to the IRS?</h2>
+  <p>No. Zelle's own <a href="${ZELLE_FAQ_URL}">FAQ answer</a> says Zelle &ldquo;${esc(ZELLE_NO_REPORT_QUOTE)}&rdquo;, at any total. It gives the reason: &ldquo;${esc(ZELLE_LAW_QUOTE)}&rdquo; Venmo, PayPal and Cash App are payment platforms that can send a <a href="${href("/1099-k")}">Form 1099-K</a>; Zelle is not one of them.</p>
+  <p>The next sentence matters more: &ldquo;${esc(ZELLE_YOUR_JOB_QUOTE)}&rdquo; No form means no reminder, not no tax.</p>
+  <h2>What is taxable</h2>
+  <p>The same as anywhere else: it is what you sold, not how you were paid. Your own things sold for less than you paid are not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things you bought to resell are business or hobby income. Money that is not a sale at all is not income: the IRS says &ldquo;${esc(IRS_PERSONAL_PAYMENTS_QUOTE)}&rdquo; A business reports its gross sales on <a href="${href("/schedule-c-worksheet")}">Schedule C</a>, Zelle sales included, and deducts what made them: <a href="${href("/cost-of-goods-sold")}">what the items cost</a>, <a href="${href("/mileage-deduction")}">the miles</a> to source and to meet buyers.</p>
+  <h2>Finding the Zelle sales on a bank statement</h2>
+  <p>A Zelle sale exists in exactly one place: a line on your bank statement, next to your marketplace payouts and whatever your friends paid you back. One invented September, four deposits:</p>
+  <div class="worked">
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${depRows}
+      </tbody>
+    </table></div>
+    <p class="muted">The books already hold September's eBay sales, which should pay out ${cents(ebayExpected)}, and one sale typed in by hand: the dresser, ${cents(ex.books.find((b) => b.platform === "direct").revenueCents)}.</p>
+  </div>
+  <p>The eBay payout matches its sales. The three Zelle lines come to ${cents(s1.zelleCents)} against ${cents(s1.directSalesCents)} of sales typed in, so up to ${cents(s1.uncoveredCents)} of Zelle money has no sale behind it in the books. Two things close that gap, and you need both:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th scope="col">Step</th><th scope="col">Zelle in</th><th scope="col">Sales typed in</th><th scope="col">Not covered</th></tr></thead>
+    <tbody>
+${stepRows}
+    </tbody>
+  </table></div>
+  <p>The ${cents(roommate.amountCents)} from the roommate was their share of the bills: not a sale, so it is unticked and drops out. The ${cents(lamp.amountCents)} &ldquo;${esc(lamp.description)}&rdquo; was a sale nobody typed in; once it is in the books, with the lamp's cost moved to cost of goods sold, nothing is left uncovered. Typed-in sales can also be cash sales, so a month where they run above the Zelle total proves nothing and is not flagged; only Zelle money above them is.</p>
+  <h2>The check in ${esc(SITE_NAME)}</h2>
+  <p>On the Imports page, &ldquo;Did I import everything?&rdquo; reads the CSV of your bank account (every US bank offers one). Deposits that name a marketplace are set against the payouts your books expect (<a href="${href("/reconcile-payouts")}">how that part works</a>). Deposits with Zelle in the description are set against the sales you typed in as sales made off the marketplaces, month by month, and each month with Zelle money above them is named with the amount. Every deposit that names no platform is listed with a tick box, so the roommate, the refund and the birthday money can be unticked. The statement is read to make the comparison and is not saved.</p>
+  <p>Zelle sales are typed in on the Imports page: the date, what sold, what the buyer paid. Pick the item from your stock and its cost moves to cost of goods sold. Sales paid by <a href="${href("/venmo-taxes")}">Venmo</a>, <a href="${href("/paypal-taxes")}">PayPal</a> or <a href="${href("/cash-app-taxes")}">Cash App</a> import from those apps' statements instead, and <a href="${href("/facebook-marketplace-taxes")}">Facebook Marketplace</a> pickups paid by Zelle are typed in the same way as any other.</p>
+  <h2>Sales tax</h2>
+  <p>Nobody collected tax on a Zelle sale for you. It is a sale you made yourself, and whether tax was due on it is your state's rule. If you charged it, ${esc(SITE_NAME)} keeps it apart from your sales as tax you collected, by month, for your state return. More in <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <p class="muted">Zelle's wording is from its FAQ answer &ldquo;Does Zelle&reg; report how much money I receive to the IRS?&rdquo;, read through search excerpts ${esc(ZELLE_CHECKED_ON)}; check the page before relying on it. The IRS wording is from &ldquo;Understanding your Form 1099-K&rdquo;. The September above is invented.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "zelle" })}</div>`;
+  const text = `# ${title}
+
+Zelle moves money bank to bank and sends no sales report and no tax form, so its sales are the easiest ones to leave out of the books.
+
+## Does Zelle report to the IRS?
+
+No. Zelle's FAQ (${ZELLE_FAQ_URL}) says Zelle "${ZELLE_NO_REPORT_QUOTE}", and "${ZELLE_LAW_QUOTE}" And: "${ZELLE_YOUR_JOB_QUOTE}"
+
+## What is taxable
+
+What you sold decides it, not how you were paid. Personal items sold at a loss are not income; items bought to resell are. IRS: "${IRS_PERSONAL_PAYMENTS_QUOTE}"
+
+## Finding the Zelle sales on a bank statement
+
+Invented September: ${ex.deposits.map((d) => `${d.date} ${d.description} ${cents(d.amountCents)}`).join("; ")}. Books: eBay expects ${cents(ebayExpected)}; one sale typed in, the dresser.
+
+${mdList([
+  `Run the check: Zelle in ${cents(s1.zelleCents)}, typed in ${cents(s1.directSalesCents)}, not covered ${cents(s1.uncoveredCents)}.`,
+  `Untick the roommate's ${cents(roommate.amountCents)} (not a sale): not covered ${cents(s2.uncoveredCents)}.`,
+  `Type in the lamp, ${cents(ex.lampCents)}: not covered ${cents(s3.uncoveredCents)}.`,
+])}
+
+## In ${SITE_NAME}
+
+The deposit check sets Zelle deposits against the sales typed in as made off the marketplaces, month by month, names each month with Zelle money above them, and lists every deposit that names no platform with a tick box. The statement is not saved. Zelle wording read through search excerpts ${ZELLE_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Zelle taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /poshmark-taxes: the search Poshmark sellers make ("do I have to pay taxes on Poshmark"). The worked
 // example is the app's own Poshmark fixture (apps/seller-books/test/fixtures/poshmark-my-sales-report.csv,
 // an invented My Sales Report) taken through the importer's arithmetic: Poshmark's fee is not a column, so
@@ -6997,7 +7209,7 @@ ${totalRows}
   <p>The books are complete here; the money is not in this account. Either it is still on Poshmark (some sellers leave a balance to shop with), or it is paid to another bank account or card. Neither is an error in the books, but the other account's statement is the one to check.</p>
   <h2>Money in that isn't a payout</h2>
   <p>Not every deposit that names a platform is a payout. The ${usdc(refund.amountCents)} &ldquo;${esc(refund.description)}&rdquo; on ${shortDate(refund.date)} is a refund of something the reseller bought; counted as a payout, it would look like Amazon sales missing from the books. Untick it and it drops out. PayPal, Venmo and Cash App lines are the same: they can be money from friends as easily as sales.</p>
-  <p>Money in that names no platform is counted apart: here ${usdc(f.otherDepositsCents)}, the &ldquo;${esc(zelle.description)}&rdquo; on ${shortDate(zelle.date)}. If that was a sale, it belongs in the books as a sale made off the marketplaces, with its item's cost. If it was a friend paying you back, it is not income.</p>
+  <p>Money in that names no platform is counted apart: here ${usdc(f.otherDepositsCents)}, the &ldquo;${esc(zelle.description)}&rdquo; on ${shortDate(zelle.date)}. If that was a sale, it belongs in the books as a sale made off the marketplaces, with its item's cost. If it was a friend paying you back, it is not income. Zelle lines are also set against the sales you typed in for the month, since Zelle sends no report of its own: see <a href="${href("/zelle-taxes")}">Zelle taxes</a>.</p>
   <h2>The deposit check in ${esc(SITE_NAME)}</h2>
   <p>On the Imports page, &ldquo;Did I import everything?&rdquo; reads the CSV of the account your payouts go to (every US bank and card issuer offers one) and does this table for you: each deposit whose description names a platform is set against what your books expect from that platform, month by month, over the statement's dates, for all the <a href="${href("/platforms")}">platforms</a> you import. It names the months with deposits and no sales, the platforms whose deposits run ahead of or behind the books, and the money in that names no platform. Every matched deposit is listed so you can check it and untick any that isn't a payout. The statement is read to make the comparison and is not saved.</p>
   <p>Matching is by the platform's name in the bank's description, which banks word differently, so the list of matches is there to be read, not trusted blindly. Charges a platform bills to your card instead of taking from your balance make the books expect more than it pays out; if a platform runs short every month by about the same amount, that is the place to look.</p>
@@ -7426,6 +7638,7 @@ export function allPages() {
     paypalTaxes(),
     venmoTaxes(),
     cashAppTaxes(),
+    zelleTaxes(),
     squareTaxes(),
     shopifyTaxes(),
     etsyTaxes(),

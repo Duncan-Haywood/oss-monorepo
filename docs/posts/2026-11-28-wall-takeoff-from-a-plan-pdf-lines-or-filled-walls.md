@@ -80,9 +80,8 @@ into one wall with the opening on it, but only when something in the gap says wh
 - **A curve reaching into the gap** (the swing arc, which ends at the far jamb) makes it a door.
 - **A line running along the wall inside its thickness for at least 80% of the gap** (the glass or
   sill of a window drawn with its faces broken) makes it a window.
-- **Nothing drawn in the gap** leaves it as two walls. That is a cased opening, or two separate
-  walls that happen to line up, and the sheet alone cannot tell which. A gap that a hall wall runs
-  into is also left alone.
+- **Nothing drawn in the gap** makes it a cased opening, to confirm (since 2026-11-29, below).
+  A gap that a hall wall runs into is always left as two walls.
 
 The opening's width is the gap's. On a test wall with a 36 in door, the joined wall's takeoff
 gets a two-ply 2x10 header 39 in long (the door plus 1-1/2 in of bearing each side; the header
@@ -91,11 +90,29 @@ door, where the two pieces had neither. A sliding door drawn with no swing comes
 so check each one. Tested on made-up sheets (`planpdf-doors.test.mjs`, and a real PDF Bezier
 swing in `planpdf-filled.test.mjs`), not yet on a real permit set.
 
+## Cased openings: an empty gap (added 2026-11-29)
+
+A doorway with no door, a pass-through, or a garage door shown open is drawn as a gap with nothing
+in it. It is framed exactly like a door: a header over it, a king and a jack stud each side, the
+top plate running across, the bottom plate cut out. Leaving it as two walls lost all of that, and
+in a house with an open kitchen and a couple of wide doorways that is several headers short.
+
+So an empty gap of 18 in to 12 ft between two walls in line is now joined too, as a door marked
+as a cased opening. The sheet alone cannot tell a cased opening from two separate walls that
+happen to line up, so the page counts how many it joined this way and asks you to check each. If
+one is really two walls, Undo, untick "Join an empty gap in a wall as a cased opening" beside
+Find walls, and find again; the gaps then come in as two pieces, as before. On the test wall,
+the cased opening's header, studs and plates come out the same as the 36 in door's. It shows as
+a door, so the opening schedule lists it as one and the trim takeoff cases it on both sides, as
+a cased opening is. Tested on made-up sheets (`planpdf-doors.test.mjs`,
+`planpdf-filled.test.mjs`); how often an empty gap on a real permit set is two walls rather than
+an opening has not been counted yet.
+
 ## What it still misses
 
 - Walls drawn as a single line, and curved walls.
-- A gap with nothing drawn in it (a cased opening) comes in as two pieces. Draw the opening into
-  the wall after.
+- Two separate walls that line up across an empty gap are joined as a cased opening unless you
+  turn that off (above).
 - A wall that really runs less than 2 ft past a corner is cut back to it.
 - Scanned PDFs (pictures, not line work). Trace those as a picture instead.
 - Casework (counters and cabinets) and slab edges in line with a wall can come in as walls.

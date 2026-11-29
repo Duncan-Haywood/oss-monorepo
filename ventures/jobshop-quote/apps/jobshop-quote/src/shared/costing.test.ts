@@ -131,6 +131,44 @@ describe("computeCost", () => {
     });
   });
 
+  it("prices the marketing stills' bracket at the stills shop's markups (hand-checked)", () => {
+    // test/stills/capture.stills.ts asserts these prices on screen before it takes the quote
+    // stills: BRK-1001, a 4 x 3 x 0.5 in 6061 blank, 60 min setup, 12 min a part on a $95/h mill,
+    // anodize $3 a part with a $150 lot minimum, at labor 25%, material 20%, outside 15%.
+    const stillsCard: RateCard = {
+      ...card,
+      laborMarkupBps: 2_500,
+      materialMarkupBps: 2_000,
+      outsideServiceMarkupBps: 1_500,
+      minimumLineCents: 0,
+    };
+    const r = priced(
+      {
+        ...bracket,
+        quantities: [10, 50, 100],
+        material: {
+          materialId: "al",
+          blank: { shape: "rect", lengthIn: 4, widthIn: 3, thicknessIn: 0.5 },
+          partsPerStock: null,
+        },
+      },
+      stillsCard,
+    );
+    // qty 10: cost 2,896 + 9,500 + 19,000 + 15,000 = 46,396; markup 579 (20% of 2,896)
+    //   + 7,125 (25% of 28,500) + 2,250 (15% of 15,000) = 9,954; 56,350 / 10 = $56.35.
+    // qty 50: cost 14,479 + 9,500 + 95,000 + 15,000 = 133,979; markup 2,896 + 26,125 + 2,250 =
+    //   31,271; 165,250 / 50 = $33.05.
+    // qty 100: cost 28,958 + 9,500 + 190,000 + 30,000 = 258,458; markup 5,792 + 49,875 + 4,500 =
+    //   60,167; 318,625 / 100 = 3,186.25, rounded up to $31.87.
+    expect(
+      r.breaks.map((b) => [b.costCents, b.markupCents, b.unitPriceCents, b.totalCents]),
+    ).toEqual([
+      [46_396, 9_954, 5_635, 56_350],
+      [133_979, 31_271, 3_305, 165_250],
+      [258_458, 60_167, 3_187, 318_700],
+    ]);
+  });
+
   it("unit price falls as quantity rises (setup and lot charges amortise)", () => {
     const units = priced(bracket).breaks.map((b) => b.unitPriceCents);
     expect(units[0]).toBeGreaterThan(units[1] ?? 0);

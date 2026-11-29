@@ -1,7 +1,8 @@
 // findWalls joins a wall broken by a door or window into one wall with the
 // opening on it (`bridgeDoorGaps`), but only on what is drawn in the gap: a
-// swing arc makes it a door, a glazing line along the wall a window, and an
-// empty gap or one a hall wall runs into stays two walls. Made-up pages in
+// swing arc makes it a door, a glazing line along the wall a window, an empty
+// gap a cased opening marked to confirm (or two walls with `cased: false`),
+// and a gap a hall wall runs into stays two walls. Made-up pages in
 // sheet points placed one point to one grid inch (y up on the sheet, down on
 // the grid), the way planpdf-pairing.test.mjs builds them; curve chords are
 // flagged in `curve` as the PDF reader flags a Bezier's pieces.
@@ -54,11 +55,39 @@ test("a wall broken by a 36 in door with its swing drawn comes in as one wall wi
   assert.equal(w.a.x < w.b.x ? o.offset : 400 - o.offset - o.width, 120);
 });
 
-test("an empty gap (a cased opening, or two walls that line up) stays two walls", () => {
+test("an empty gap comes in as a cased opening on one wall, marked to confirm", () => {
   const r = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500)]), TRACE, BOX));
+  assert.ok(r.ok);
+  assert.equal(r.walls.length, 1, JSON.stringify(r.walls));
+  assert.equal(r.openings.length, 1);
+  const [o] = r.openings, [w] = r.walls;
+  assert.deepEqual([o.kind, o.cased, o.width], ["door", true, 36]);
+  assert.equal(w.a.x < w.b.x ? o.offset : 400 - o.offset - o.width, 120);
+});
+
+test("with cased: false an empty gap (two walls that line up) stays two walls", () => {
+  const r = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500)]), TRACE, BOX, { cased: false }));
   assert.ok(r.ok);
   assert.equal(r.walls.length, 2);
   assert.deepEqual(r.openings, []);
+});
+
+test("a cased opening between two doors keeps every opening in order, and only it is marked", () => {
+  const d1 = swing(220, 36), d2 = swing(500, 30);
+  const r = /** @type {any} */ (findWalls(page([...piece(60, 220), ...piece(256, 340), ...piece(388, 500), ...piece(530, 700), ...d1.leaf, ...d2.leaf], [...d1.arc, ...d2.arc]), TRACE, BOX));
+  assert.ok(r.ok);
+  assert.equal(r.walls.length, 1, JSON.stringify(r.walls));
+  const w = r.walls[0], fwd = w.a.x < w.b.x;
+  const spans = r.openings.map((o) => [...(fwd ? [60 + o.offset, 60 + o.offset + o.width] : [700 - o.offset - o.width, 700 - o.offset]), !!o.cased]).sort((p, q) => p[0] - q[0]);
+  assert.deepEqual(spans, [[220, 256, false], [340, 388, true], [500, 530, false]]);
+});
+
+test("a hall wall running into an empty gap keeps it two walls even with cased openings on", () => {
+  const hall = [[236, 103, 236, 300], [240, 103, 240, 300]];
+  const r = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500), ...hall]), TRACE, BOX));
+  assert.ok(r.ok);
+  assert.deepEqual(r.openings, []);
+  assert.equal(r.walls.filter((w) => w.a.y === w.b.y).length, 2);
 });
 
 test("a glazing line along the wall inside the gap makes it a window", () => {
@@ -114,6 +143,7 @@ test("walls not in line are never joined", () => {
   const walls = [{ a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, thickness: 6 }, { a: { x: 136, y: 2 }, b: { x: 300, y: 2 }, thickness: 6 }];
   const marks = [{ a: { x: 118, y: 0 }, b: { x: 120, y: 3 }, curve: true }];
   assert.equal(bridgeDoorGaps(walls, marks, 6).length, 2);
+  assert.equal(bridgeDoorGaps(walls, [], 6).length, 2, "out of line, not even as a cased opening");
   walls[1].a.y = walls[1].b.y = 0.5;
   const j = bridgeDoorGaps(walls, marks, 6);
   assert.equal(j.length, 1);
@@ -138,7 +168,7 @@ test("the takeoff reads the found door: a header and its jacks, not two walls' e
   const header = t.cuts.filter((c) => c.kind === "header");
   assert.deepEqual(header.map((c) => [c.size, c.length, c.qty]), [["2x10", 39, 2]], "a two-ply header, the door plus 1-1/2 in bearing each side");
   // without the swing the same sheet is two walls: no header, and no plate across the door
-  const bare = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500), ...d.leaf]), TRACE, BOX));
+  const bare = /** @type {any} */ (findWalls(page([...piece(100, 220), ...piece(256, 500), ...d.leaf]), TRACE, BOX, { cased: false }));
   const sk2 = emptySketch();
   for (const w of bare.walls) addWall(sk2, w.a, w.b);
   const t2 = /** @type {any} */ (takeoff({ ...samplePlan(), walls: planFromSketch(sk2).plan.walls }));
@@ -147,4 +177,20 @@ test("the takeoff reads the found door: a header and its jacks, not two walls' e
   const plate = (x, kind) => x.cuts.filter((c) => c.kind === kind).reduce((n, c) => n + c.length * c.qty, 0);
   assert.equal(plate(t, "top plate") - plate(t2, "top plate"), 36, "the joined wall's top plate runs over the door");
   assert.equal(plate(t, "bottom plate"), plate(t2, "bottom plate"), "and its bottom plate stops at the door either way");
+});
+
+test("the takeoff frames a cased opening like the door it replaces: the same header and plates", () => {
+  const d = swing(220, 36);
+  const frame = (/** @type {any} */ r) => {
+    const sk = emptySketch();
+    const ids = r.walls.map((w) => addWall(sk, w.a, w.b)?.id);
+    for (const o of r.openings) assert.ok(addOpening(sk, ids[o.wall], o.kind, o.offset + o.width / 2, o.width).ok);
+    const t = /** @type {any} */ (takeoff({ ...samplePlan(), walls: planFromSketch(sk).plan.walls }));
+    assert.ok(t.ok, (t.errors || []).join(" "));
+    return t.cuts.filter((c) => ["header", "top plate", "bottom plate", "king stud", "jack stud"].includes(c.kind)).map((c) => [c.kind, c.size, c.length, c.qty]).sort();
+  };
+  const door = frame(findWalls(page([...piece(100, 220), ...piece(256, 500), ...d.leaf], d.arc), TRACE, BOX));
+  const cased = frame(findWalls(page([...piece(100, 220), ...piece(256, 500)]), TRACE, BOX));
+  assert.ok(door.some((c) => c[0] === "header"));
+  assert.deepEqual(cased, door);
 });

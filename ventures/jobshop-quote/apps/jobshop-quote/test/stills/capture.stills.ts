@@ -6,9 +6,10 @@
 //
 // Only what the hosted app does today is shown: AI reading of RFQs is not switched on there, so the
 // part is entered by hand and the blank and operations are typed on the quote line. Every name is
-// invented and the site's captions say so. The quote's figures are asserted against the hand check in
-// test/e2e/01-rfq-to-quote.spec.ts (same rate card, same part), so a still can never show a price the
-// arithmetic doesn't back.
+// invented and the site's captions say so. The quote's figures are asserted against a hand check:
+// test/e2e/01-rfq-to-quote.spec.ts's rate card and part, at the markups set below (labor 25%, material
+// 20%, outside 15%), worked in src/shared/costing.test.ts ("the marketing stills' bracket"), so a still
+// can never show a price the arithmetic doesn't back.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -40,6 +41,24 @@ async function toSite(page: Page, name: string) {
     join(SITE_SHOTS, `${name}.webp`),
     Buffer.from(dataUrl.split(",")[1] ?? "", "base64"),
   );
+}
+
+/** Fills the rate card's markups: labor as given, material 20%, outside services 15%. */
+async function setMarkups(page: Page, labor: string) {
+  const rules = card(page, "Shop and pricing rules");
+  await field(rules, "Labor markup %").fill(labor);
+  await field(rules, "Material markup %").fill("20");
+  await field(rules, "Outside service markup %").fill("15");
+}
+
+/** Opens the rate card, sets the markups and saves them. */
+async function saveMarkups(page: Page, orgPath: string, labor: string) {
+  await page.goto(`${orgPath}/rate-card`);
+  await setMarkups(page, labor);
+  await card(page, "Shop and pricing rules").getByRole("button", { name: "Save" }).click();
+  await settle(page);
+  await page.reload();
+  await expect(field(card(page, "Shop and pricing rules"), "Labor markup %")).toHaveValue(labor);
 }
 
 async function settle(page: Page) {
@@ -118,6 +137,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await field(rules, "Terms (printed on quotes)").fill(
     "Net 30. FOB our dock. Material certs on request. Prices are for the quantities shown.",
   );
+  // A shop's ordinary markups (a new shop starts at 0%, which left Win/loss's markup tiles at 0.0%).
+  await setMarkups(page, "25");
   await rules.getByRole("button", { name: "Save" }).click();
   await settle(page);
   const logo = await page.evaluate(async () => {
@@ -209,14 +230,14 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await line.getByRole("button", { name: "Save line" }).click();
   await expect(line.getByText("priced", { exact: true })).toBeVisible();
 
-  // The hand check in 01-rfq-to-quote.spec.ts: unit $46.40 / $26.80 / $25.85, total $464 / $1,340 /
-  // $2,585.
+  // The hand check in costing.test.ts: unit $56.35 / $33.05 / $31.87, total $563.50 / $1,652.50 /
+  // $3,187.00 (01-rfq-to-quote.spec.ts's $46.40 / $26.80 / $25.85 at 0% markups).
   const rows = line.locator("table tbody tr");
   await expect(rows).toHaveCount(3);
   for (const [i, unit, total] of [
-    [0, "$46.40", "$464.00"],
-    [1, "$26.80", "$1,340.00"],
-    [2, "$25.85", "$2,585.00"],
+    [0, "$56.35", "$563.50"],
+    [1, "$33.05", "$1,652.50"],
+    [2, "$31.87", "$3,187.00"],
   ] as const) {
     await expect(rows.nth(i).locator("td").nth(7)).toHaveText(unit);
     await expect(rows.nth(i).locator("td").nth(8)).toHaveText(total);
@@ -272,7 +293,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await c.goto(linkPath);
   await expect(c.getByText("Example Precision", { exact: true })).toBeVisible();
   // The customer's page carries the prices, never the costs behind them.
-  for (const unit of ["$46.40", "$26.80", "$25.85"])
+  for (const unit of ["$56.35", "$33.05", "$31.87"])
     await expect(c.getByText(unit).first()).toBeVisible();
   await expect(c.getByText("$95.00")).toHaveCount(0);
   await settle(c);
@@ -325,6 +346,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
 
   // The quote log: three more made-up RFQs quoted the same way, one won, one lost, one still a
   // draft, so the log, its totals and the follow-up list show a shop's week rather than one quote.
+  // The rush job is quoted at 45% labor markup (the rate card's markups are shop-wide, so they are
+  // raised for it and put back after), so Win/loss's markup bands and tiles have two figures to show.
   const more = [
     {
       subject: "Sensor plates",
@@ -353,6 +376,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
       setup: "40",
       cycle: "15",
       outcome: "lost",
+      laborMarkup: "45",
     },
     {
       subject: "Fixture blocks",
@@ -371,6 +395,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   ] as const;
   let sensorPlatesUrl = "";
   for (const m of more) {
+    const rush = "laborMarkup" in m ? m.laborMarkup : null;
+    if (rush) await saveMarkups(page, orgPath, rush);
     await page.getByRole("link", { name: "RFQs" }).click();
     const rfq = card(page, "New RFQ");
     await field(rfq, "Subject").fill(m.subject);
@@ -424,6 +450,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
       await outcome.getByRole("button", { name: "Lost", exact: true }).click();
     }
     await expect(page.getByText(m.outcome, { exact: true }).first()).toBeVisible();
+    if (rush) await saveMarkups(page, orgPath, "25");
   }
   await page.goto(orgPath);
   await expect(card(page, "Quote log").getByRole("row")).toHaveCount(5);
