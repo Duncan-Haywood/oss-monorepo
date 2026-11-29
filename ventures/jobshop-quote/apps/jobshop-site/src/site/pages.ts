@@ -70,6 +70,13 @@ import {
   BANDS as TOLERANCE_BANDS,
   CALLOUTS as TOLERANCE_CALLOUTS,
 } from "./tolerance-example";
+import {
+  FORECAST,
+  TOOLING,
+  TOOLING_MACHINES,
+  toolingQuote,
+  recovery as toolingRecovery,
+} from "./tooling-example";
 import { priceTurningExample, EXAMPLE as TURN_EXAMPLE } from "./turning-example";
 import {
   AL6061_LB_PER_IN3,
@@ -4261,6 +4268,190 @@ export function minimumChargeGuidePage(ctx: RenderContext): Html {
 ${ctaBand(ctx, "Put your minimums on the rate card once", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
+/**
+ * A guide aimed at the searches job shops make about one-time charges ("NRE charge machining",
+ * "how to quote tooling", "fixture cost on a quote", "amortize tooling cost"): what counts as tooling,
+ * three ways to price it (its own NRE line, folded into the lot, spread over the forecast), what each
+ * has recovered after every repeat order, and what to write on the quote. Figures from
+ * ./tooling-example, priced to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-tooling-example.test.ts).
+ */
+const listAnd = (xs: string[]) =>
+  xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+
+export function toolingGuidePage(ctx: RenderContext): Html {
+  const q = toolingQuote();
+  const rec = toolingRecovery();
+  const lots = FORECAST.annualParts / FORECAST.lotSize;
+  const atForecast = rec[lots - 1];
+  const first = rec[0];
+  const smallest = q.rows[0];
+  if (!atForecast || !first || !smallest) throw new Error("the tooling example's rows");
+  const qty = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "part" : "parts"}`;
+  const rate = (i: number) => usdCents(TOOLING_MACHINES[i]?.hourlyRateCents ?? 0);
+  const machine = (i: number) => TOOLING_MACHINES[i]?.name ?? "";
+  const nreTotal = q.nre.totalCents;
+  const pctOf = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
+  const priceRows: [string, (r: (typeof q.rows)[number]) => string][] = [
+    ["Part alone: price each", (r) => usdCents(r.part.unitPriceCents)],
+    ["Part alone: line total", (r) => usdCents(r.part.totalCents)],
+    ["1. Part + NRE line: first order", (r) => usdCents(r.part.totalCents + nreTotal)],
+    ["2. Tooling in the lot: price each", (r) => usdCents(r.inLot.unitPriceCents)],
+    ["2. Tooling in the lot: line total", (r) => usdCents(r.inLot.totalCents)],
+    ["3. Spread over the forecast: price each", (r) => usdCents(r.spread.unitPriceCents)],
+    ["3. Spread over the forecast: line total", (r) => usdCents(r.spread.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote tooling, fixtures and NRE charges</h1>
+    <p class="lead">Some jobs need something made or bought once before the first good part: a fixture,
+    soft jaws, a form tool, a gauge. Charge it once as its own line, fold it into the parts, or spread it
+    over the customer's forecast, and you get three very different quotes and three very different
+    outcomes when the repeat order comes. A worked example, priced to the cent, and what to write on the
+    quote.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>What counts as tooling</h2>
+    <p>Non-recurring engineering (NRE) or tooling is work and material spent for one part number that the
+    next order does not need again: a dedicated fixture or vacuum plate, a set of soft jaws kept for the
+    job, a custom ground or form tool, a check gauge, a CMM program and its fixture, or the engineering
+    to design any of them. Setup is not tooling: a setup is torn down at the end of the run and paid
+    again on the next order. The test is simple. If the shop would not pay for it again on a repeat order,
+    it is a candidate for a one-time charge.</p>
+    <p>Programming a new part sits in between. Many shops charge the first program as NRE and only a
+    prove-out on repeats; others keep it in setup. Either is fine if the quote says which.</p>
+
+    <h2>The worked example</h2>
+    <p>A thin-wall 6061 housing, quoted at ${listAnd(q.rows.map((r) => r.quantity.toLocaleString("en-US")))} parts, on the same mill at
+    ${rate(0)} an hour and with the same anodizer as the <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">CNC
+    quoting guide</a>. The second operation needs tooling the shop does not own yet.
+    <strong>Every number is made up to show the arithmetic</strong>; none is a typical fixture or tool
+    price. Use your own.</p>
+    <ul>
+      ${TOOLING.map(
+        (t) =>
+          html`<li><strong>${t.label}:</strong> ${t.operations.map(
+            (o) =>
+              html`${o.label.toLowerCase()}, ${o.setupMinutes} min at the ${machine(o.machine)} rate (${rate(o.machine)} an hour); `,
+          )}${t.boughtLabel.toLowerCase()}, ${usdCents(t.boughtCents)}.</li>`,
+      )}
+      <li><strong>Markups:</strong> as in the CNC guide. Bought tooling takes the material markup; shop
+      time carries its margin in the hourly rate.</li>
+    </ul>
+    <p>The tooling costs the shop ${usdCents(q.toolingCostCents)} and is priced at
+    ${usdCents(nreTotal)} with the markup. The customer forecasts ${qty(FORECAST.annualParts)} a year,
+    released in lots of ${FORECAST.lotSize.toLocaleString("en-US")}.</p>
+
+    <h3>Three ways to price it</h3>
+    <ol>
+      <li><strong>Its own line (NRE).</strong> A second line on the quote, quantity 1, "tooling, one time":
+      ${usdCents(nreTotal)}. The part's price each is the part's price alone, the same on every
+      repeat.</li>
+      <li><strong>In the lot.</strong> The tooling's operations and bought items go on the part line, so
+      every quantity break carries all of it.</li>
+      <li><strong>Spread over the forecast.</strong> The tooling's cost divided by the
+      ${FORECAST.annualParts.toLocaleString("en-US")} parts forecast, ${usdCents(q.spreadPerPartCents)} a
+      part (rounded up), added to each part as an extra and marked up once.</li>
+    </ol>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up housing at three quantities, its tooling priced three ways. Each component is rounded to the cent, then summed; the price each is rounded up to the cent. The NRE line is ${usdCents(nreTotal)} at every quantity.</caption>
+        <thead><tr><th scope="col">First order</th>${q.rows.map((r) => html`<th scope="col">${qty(r.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${priceRows.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${q.rows.map((r) => html`<td>${cell(r)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>On the first order, methods 1 and 2 charge almost the same total (they differ only by rounding the
+    price each). What differs is the price each the buyer sees: at ${qty(smallest.quantity)} the tooling
+    in the lot puts the housing at ${usdCents(smallest.inLot.unitPriceCents)} against
+    ${usdCents(smallest.part.unitPriceCents)} alone, and a buyer comparing piece prices across three
+    quotes sees only that. Spread over the forecast, the first lot looks cheap: it carries
+    ${pctOf(first.spreadCents, nreTotal)} of the tooling.</p>
+
+    <h3>What each has recovered, order by order</h3>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Paid toward the tooling (priced at ${usdCents(nreTotal)}) after each lot of ${FORECAST.lotSize.toLocaleString("en-US")}, if the tooling stays on the line every time. Figures are what the tooling adds to the lot's total, markup included.</caption>
+        <thead><tr><th scope="col">Lots shipped</th><th scope="col">1. NRE line</th><th scope="col">2. In the lot, left on</th><th scope="col">3. Spread</th></tr></thead>
+        <tbody>
+          ${rec.map(
+            (r) =>
+              html`<tr><th scope="row">${r.orders} (${qty(r.parts)})</th><td>${usdCents(r.nreCents)}</td><td>${usdCents(r.inLotCents)}</td><td>${usdCents(r.spreadCents)}</td></tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>The NRE line is paid once and is done.</strong> Whatever the customer orders next, the
+      tooling is covered, and the part's price is the part's price.</li>
+      <li><strong>Tooling left in the lot is charged again on every repeat.</strong> After ${lots} lots
+      the customer has paid ${usdCents(atForecast.inLotCents)} for tooling priced at
+      ${usdCents(nreTotal)}. That is how a repeat customer finds a cheaper shop. It happens when a repeat
+      quote is copied from the last one and nobody takes the tooling out.</li>
+      <li><strong>The spread pays off only if the forecast ships.</strong> After one lot it has recovered
+      ${usdCents(first.spreadCents)}; it passes ${usdCents(nreTotal)} with lot ${lots}. If the
+      program is cancelled after the first release, the shop has paid for the fixture.</li>
+    </ul>
+
+    <h2>Which to use</h2>
+    <ul>
+      <li><strong>An NRE line by default.</strong> It is the honest price: the buyer sees what the tooling
+      costs and what a part costs, and can compare both. It is also the only method that is right
+      whatever happens next.</li>
+      <li><strong>Spread it when the volume is committed.</strong> A blanket order, a long-term agreement
+      or a tooling clause that bills the unrecovered balance if the forecast is not met makes the spread
+      safe. A forecast in an email does not.</li>
+      <li><strong>In the lot when the buyer will only take a piece price,</strong> and only for that
+      order. Mark the repeat quote's line so the tooling comes off.</li>
+      <li><strong>Split it.</strong> Some shops charge part of the tooling as NRE and spread the rest:
+      the customer's up-front cost is lower, and the shop's risk is the spread part only.</li>
+    </ul>
+
+    <h2>What to write on the quote</h2>
+    <ul>
+      <li>The tooling as its own line, with what it is ("Op 2 fixture, groove form tool"), and that it is
+      charged once per part number and revision.</li>
+      <li>Who owns the tooling once it is paid for, where it is kept, and for how long it is kept after the
+      last order. Some customers' purchase terms say how tooling they own is to be marked and kept; read them
+      before you quote.</li>
+      <li>That a drawing revision that changes the fixtured features may need new tooling, quoted then.</li>
+      <li>For a spread: the forecast it assumes, and what is billed if fewer parts are ordered.</li>
+      <li>Lead time: tooling is built before the first part, so it adds to the first order's lead time
+      and not to the repeats'.</li>
+    </ul>
+    <p class="fineprint">Tooling ownership and recovery terms are a contract matter between you and your
+    customer. This page lists what shops commonly write down; it is not legal advice.</p>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} has no tooling field: tooling is priced with the inputs every line already has. Add an
+    engineering rate to your rate card as a machine ("${machine(1)}"), put fixture design and the fixture
+    plate's machining on the line as operations with setup minutes and no cycle time, and put bought
+    tooling under the line's extras as a charge per lot. For an NRE line, add a second line for the same
+    part number, quantity 1, with the material set to customer-supplied so nothing is bought by the pound.
+    For a spread, add one extra per part. The example above is priced to the cent the app gives for the
+    same inputs, checked by a test in its code. On a repeat order the app shows the part's earlier quotes
+    and can copy a line from one; copy the part line, not the tooling line, and if the tooling was
+    folded into the lot, delete its operations and extras from the copy.</p>
+    <p>The rest of the price: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
+    quote a CNC machining job</a>, <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity
+    price breaks</a>, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop
+    minimum charges</a>, and what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax, legal or
+    financial advice, and the rates, prices and times in it are made up. Check every quote before you
+    send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote the tooling once, and the part every time", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
 /** Path → body renderer. The Worker uses earlyAccessPage directly for error re-renders. */
 export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/": homePage,
@@ -4286,6 +4477,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/machine-shop-minimum-charge": minimumChargeGuidePage,
   "/how-to-quote-first-article-inspection": faiGuidePage,
   "/machining-tolerances": toleranceGuidePage,
+  "/how-to-quote-tooling-and-nre": toolingGuidePage,
   "/faq": faqPage,
   "/early-access": (ctx) => earlyAccessPage(ctx),
   "/early-access/thanks": thanksPage,

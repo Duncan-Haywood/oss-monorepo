@@ -1466,3 +1466,28 @@ the cent. It runs the job a second time with the outside cut at the slow speed
 too, which shows what over-specifying an edge costs. The page also says where
 the app stops: from a DXF it suggests one cut operation at a single speed, with
 no lead-ins, so a part that needs two edge qualities has its time split by hand.
+
+## Update, 29 November 2026: charging for a fixture once, not every order
+
+A job that needs a dedicated fixture or a custom form tool raises the same
+question every time: charge the tooling once, fold it into the parts, or spread
+it over the customer's forecast. The [tooling and NRE guide](https://marisstella.app/jobshop/how-to-quote-tooling-and-nre)
+prices one made-up job all three ways: a thin-wall housing whose second
+operation needs a fixture plate and a ground groove tool, costing the shop
+$1,024.63 and priced at $1,103.38. On the first order, a separate one-time line
+and the tooling folded into the lot come to nearly the same total. What differs
+is the piece price the buyer compares: $110.73 against $66.60 at 25 parts.
+
+The bigger difference shows up on the repeats. Leave the tooling on a line that
+is copied for every reorder, and after four lots of 250 the customer has paid
+$4,410.00 for tooling priced at $1,103.38. Spread it at $1.03 a part over a
+1,000-part forecast, and the first lot recovers $295.00. The shop gets the rest
+only if the forecast ships. The guide also lists what a quote should say
+about the tooling: who owns it, how long it is kept, and what a drawing
+revision does to it.
+
+The figures are invented and labelled that way. A test in Job Shop Quote's code
+prices every line with the app's costing engine and checks each break to the
+cent. The app has no tooling field. The fixture's design and machining go on
+as operations with setup time only, and the bought items as extras per lot,
+which is how the page says to enter them.

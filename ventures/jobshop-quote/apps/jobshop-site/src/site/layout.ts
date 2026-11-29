@@ -124,6 +124,7 @@ ${body}
             <li><a href="${href(ctx, "/how-to-quote-welding")}">How to quote welding</a></li>
             <li><a href="${href(ctx, "/how-to-quote-wire-edm")}">How to quote wire EDM</a></li>
             <li><a href="${href(ctx, "/how-to-quote-waterjet-cutting")}">How to quote waterjet cutting</a></li>
+            <li><a href="${href(ctx, "/how-to-quote-tooling-and-nre")}">How to quote tooling and NRE</a></li>
             <li><a href="${href(ctx, "/quantity-price-breaks")}">Quantity price breaks</a></li>
             <li><a href="${href(ctx, "/how-to-quote-cnc-turning")}">How to quote turned parts</a></li>
             <li><a href="${href(ctx, "/how-to-quote-outside-processing")}">How to quote outside processing</a></li>
