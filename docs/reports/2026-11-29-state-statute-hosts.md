@@ -1,3 +1,7 @@
+---
+kind: analysis
+subjects: [payapps]
+---
 # State statute hosts for the twelve missing bond-claim states, probed 2026-11-29
 
 For the next run that tries to add bond claim rules to PayApps (`STATE_BOND_RULES` in
