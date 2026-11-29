@@ -317,6 +317,11 @@ export function findWalls(page, trace, box, opts = {}) {
 }
 
 export const GAP_MIN = 18, GAP_MAX = 144; // inches: a closet door to a 12 ft slider or garage door
+// a door leaf's length against its gap: a leaf is drawn the door's width, and
+// the found walls' gap can run a few inches past the door to a jamb stub (on
+// the VA sheet, a 48 in leaf in a 56 in gap); a pair of doors' leaves are each
+// half the gap
+export const LEAF_MIN = 0.4, LEAF_MAX = 1.2;
 
 /**
  * Walls found in line with each other with a door-sized gap between them,
@@ -366,6 +371,15 @@ export function bridgeDoorGaps(walls, marks, thickness, opts = {}) {
     if (g.items.length < 2) continue;
     g.items.sort((p, q) => p.t0 - q.t0);
     const along = (p) => p.x * g.dx + p.y * g.dy, across = (p) => -p.x * g.dy + p.y * g.dx - g.off;
+    /** A line from inside the opening's band (2 in of slack each end) out of it, at 30° or more to the wall, `LEAF_MIN` to `LEAF_MAX` of the gap long. */
+    const isLeaf = (/** @type {{ a: Pt, b: Pt }} */ m, /** @type {number} */ e, /** @type {number} */ s) => {
+      const ml = Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y), gap = s - e;
+      if (!(ml >= LEAF_MIN * gap && ml <= LEAF_MAX * gap)) return false;
+      const aa = across(m.a), ab = across(m.b);
+      if (Math.abs(aa - ab) < ml * Math.sin(30 * Math.PI / 180)) return false;
+      const foot = (/** @type {Pt} */ p, /** @type {number} */ c) => { const t = along(p); return t >= e - 2 && t <= s + 2 && Math.abs(c) <= half; };
+      return (foot(m.a, aa) && Math.abs(ab) > half) || (foot(m.b, ab) && Math.abs(aa) > half);
+    };
     /** What is drawn in the gap from `e` to `s` along this line: "door", "window", "cased" (nothing) or null (a hall: leave it). */
     const gapKind = (e, s) => {
       const inBand = (p, lo, hi) => { const t = along(p); return t > lo && t < hi && Math.abs(across(p)) <= half; };
@@ -379,6 +393,12 @@ export function bridgeDoorGaps(walls, marks, thickness, opts = {}) {
       for (const m of marks) {
         if (m.curve && [m.a, m.b].some((p) => inBand(p, e - 1, s + 1))) return "door";
       }
+      // a door leaf: a straight line standing off the wall from a point in the
+      // opening, about a door's width long. Checked before the window test,
+      // because a CAD export often draws its swing arc as straight chords (no
+      // curve to find) and its room fills meeting on the centre line across
+      // the doorway, a line the window test would take for glass.
+      for (const m of marks) if (!m.curve && isLeaf(m, e, s)) return "door";
       for (const m of marks) {
         if (m.curve) continue;
         const ta = along(m.a), tb = along(m.b), aa = across(m.a), ab = across(m.b);

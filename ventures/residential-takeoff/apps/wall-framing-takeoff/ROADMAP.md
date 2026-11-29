@@ -566,8 +566,10 @@ From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/a
    walls; 21 wrong finds and 1 real wall dropped). The same check inside the pairing, done
    2026-11-29 (pairing-face-check, `planpdf-pairing.test.mjs`): a pair under 30% is turned down before
    it is taken, so its lines stay free for the right partner (the page 47 Den wall's case, reproduced
-   on a made-up page; the real sheet was not reachable to re-bench, wbdg.org 403). Next: re-run
-   `planpdf-real-bench.mjs` on the VA sheet when it can be fetched, slab edges merged onto exterior walls, and
+   on a made-up page; re-benched on the real sheet 2026-11-29, real-sheet-rebench: page 47 gains the
+   Den's top wall, 158 to 159, page 43 unchanged; the same run found every opening the door-gap bridge
+   joined there with no curve read as a window, 21 of 21 really doors, and added the leaf check that
+   reads them as doors, `docs/plan-pdf-real-sheet.md`). Next: slab edges merged onto exterior walls, and
    a residential permit set counted wall by wall against a hand-traced ground truth;
    walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
