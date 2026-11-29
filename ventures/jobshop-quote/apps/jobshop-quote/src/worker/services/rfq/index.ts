@@ -149,6 +149,66 @@ export async function createEmailedRfq(
   return rfqId;
 }
 
+/**
+ * Files from a later email in an emailed RFQ's thread (services/inbound, `threadParent`): the model
+ * or drawing the customer sends after the RFQ. Stored on that RFQ, linked to its parts by the same
+ * rule as an upload, and noted under the RFQ's intake notes. A file the RFQ already holds (same
+ * bytes: a redelivery, or the original drawing re-attached) is skipped, so a second delivery of the
+ * same reply adds nothing. Returns how many were added and the names left out for lack of room.
+ */
+export async function addFollowUpFiles(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string,
+  input: { fromAddress: string | null; files: UploadedFile[]; intakeNotes: string[] },
+): Promise<{ added: string[]; full: string[] }> {
+  const row = await getRfqRow(ctx, orgId, rfqId);
+  const existing = await ctx.db
+    .select({ sha256: rfqFiles.sha256 })
+    .from(rfqFiles)
+    .where(and(eq(rfqFiles.orgId, orgId), eq(rfqFiles.rfqId, rfqId)))
+    .all();
+  const held = new Set(existing.map((e) => e.sha256));
+  const fresh: UploadedFile[] = [];
+  for (const f of input.files) {
+    const hash = await sha256Hex(f.bytes);
+    if (held.has(hash)) continue;
+    held.add(hash);
+    fresh.push(f);
+  }
+  const room = Math.max(0, MAX_FILES - existing.length);
+  const take = fresh.slice(0, room);
+  const full = fresh.slice(room).map((f) => f.name);
+  const ids: string[] = [];
+  for (const f of take) ids.push(await addFile(ctx, orgId, rfqId, f));
+  const added = take.map((f) => f.name);
+  if (added.length > 0 || full.length > 0) {
+    const who = input.fromAddress ? ` from ${input.fromAddress}` : "";
+    const notes = [...row.intakeNotes];
+    if (added.length > 0) {
+      notes.push(`A later email in this thread${who} added ${added.join(", ")}.`);
+    }
+    for (const name of full) {
+      notes.push(
+        `${name} (a later email in this thread) was not stored: an RFQ holds at most ${MAX_FILES} files.`,
+      );
+    }
+    notes.push(...input.intakeNotes.map((n) => `Later email: ${n}`));
+    await ctx.db
+      .update(rfqs)
+      .set({ intakeNotes: notes.slice(-50) })
+      .where(and(eq(rfqs.orgId, orgId), eq(rfqs.id, rfqId)));
+  }
+  if (ids.length > 0) await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: ids });
+  ctx.logger.info("inbound.follow_up_files", {
+    orgId,
+    rfqId,
+    added: added.length,
+    full: full.length,
+  });
+  return { added, full };
+}
+
 const mimeOf = (f: Pick<UploadedFile, "name" | "type">) => uploadMimeType(f.name, f.type);
 
 async function addFile(

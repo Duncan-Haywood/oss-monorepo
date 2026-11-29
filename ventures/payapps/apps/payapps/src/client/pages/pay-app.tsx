@@ -481,7 +481,7 @@ export function PayAppPage() {
         </p>
       </section>
 
-      <PaymentsPanel base={base} app={a} onChanged={onSaved} />
+      <PaymentsPanel base={base} app={a} onChanged={onSaved} job={{ orgId, projectId }} />
 
       {project.data?.payTermsBasis === "owner_paid" && (
         <OwnerPaymentPanel

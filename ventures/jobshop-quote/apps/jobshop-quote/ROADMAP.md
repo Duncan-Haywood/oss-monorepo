@@ -1296,9 +1296,11 @@ checks the pair. No customers yet.
     sparse mode skips) read by a second pass on the sheet turned a quarter; datum letters joined to
     the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
     on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
-    the real scan's "POSITION Ø.010 A B C" now drafted whole). Found while testing it: the
-    text-layer draft of `test/fixtures/pdf/bracket-drawing-chrome.pdf` lists no "Ra 63" row though
-    the sheet prints it (the OCR read of the scan does), worth a look.
+    the real scan's "POSITION Ø.010 A B C" now drafted whole). The text-layer draft of
+    `test/fixtures/pdf/bracket-drawing-chrome.pdf` missed its "Ra 63" row and the frame's datum C,
+    because the reader glued two callouts printed on one baseline ("A B CRa 63"); a string drawn
+    more than an em back from the last one's end now starts a new line, and one more than an em
+    past it a new word, measured with the font's own widths, done 2026-11-29 (fai-surface-finish).
 
 ## Open questions for the owner
 

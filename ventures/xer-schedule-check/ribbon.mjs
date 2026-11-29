@@ -49,6 +49,9 @@ const round1 = (x) => Math.round(x * 10) / 10;
 function cell(id, count, total) {
   const r = RULES.get(id);
   if (r.kind === "count") return { count, total, value: count, pass: count <= r.max };
+  // nothing due by the data date (point 11): n/a, neither a pass nor a
+  // failure, as dcma.mjs scores it for the project
+  if (!total && id === 11) return { count, total, value: null, pass: null, na: true };
   if (!total) return { count, total, value: null, pass: true };
   if (r.kind === "fs") { const v = (100 * (total - count)) / total; return { count, total, value: round1(v), pass: v >= r.min }; }
   const v = (100 * count) / total;
@@ -153,7 +156,7 @@ export function ribbon(xer, report, opts = {}) {
     let failing = 0, findings = 0;
     for (const id of ids) {
       cells[id] = cell(id, g.counts[id] || 0, g.totals[id] || 0);
-      if (!cells[id].pass) failing++;
+      if (cells[id].pass === false) failing++;
       findings += g.counts[id] || 0;
     }
     if (!g.population.size && !findings && !Object.keys(g.extra).length) continue; // only complete work
@@ -179,8 +182,8 @@ const fmt = (c, id) => (!c ? "" : RULES.get(id).kind === "count" ? String(c.coun
 export function ribbonText(rb) {
   const head = ["Group", "Open", "Failing", ...rb.columns.map((c) => SHORT.get(c.id) || c.name)];
   const rows = rb.groups.map((g) => [label(g).slice(0, 40), String(g.population), String(g.failing),
-    ...rb.columns.map((c) => fmt(g.cells[c.id], c.id) + (g.cells[c.id].pass ? "" : "*"))]);
-  rows.push(["Project", "", String(rb.columns.filter((c) => rb.project[c.id] && !rb.project[c.id].pass).length), ...rb.columns.map((c) => fmt(rb.project[c.id], c.id) + (rb.project[c.id] && !rb.project[c.id].pass ? "*" : ""))]);
+    ...rb.columns.map((c) => fmt(g.cells[c.id], c.id) + (g.cells[c.id].pass === false ? "*" : ""))]);
+  rows.push(["Project", "", String(rb.columns.filter((c) => rb.project[c.id] && rb.project[c.id].pass === false).length), ...rb.columns.map((c) => fmt(rb.project[c.id], c.id) + (rb.project[c.id] && rb.project[c.id].pass === false ? "*" : ""))]);
   const w = head.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
   const line = (r) => r.map((v, i) => (i === 0 ? v.padEnd(w[i]) : v.padStart(w[i]))).join("  ");
   const out = [`DCMA 14-point by ${rb.label} (points 1-11; * fails the threshold on that group's own activities)`, line(head), ...rows.map(line)];
@@ -201,7 +204,7 @@ export function ribbonCsv(rb) {
   const rows = [head];
   for (const g of rb.groups) {
     const r = [g.code, g.name, g.population, g.failing, g.findings];
-    for (const c of rb.columns) { const x = g.cells[c.id]; r.push(x.count, x.total, x.value ?? "", x.pass ? "yes" : "no"); }
+    for (const c of rb.columns) { const x = g.cells[c.id]; r.push(x.count, x.total, x.value ?? "", x.na ? "n/a" : x.pass ? "yes" : "no"); }
     for (const e of rb.extraColumns) r.push(g.extra[e.id] || 0);
     rows.push(r);
   }
@@ -212,9 +215,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 export function ribbonHtml(rb) {
   const th = rb.columns.map((c) => `<th title="${esc(`${c.id} ${c.name}, threshold ${c.threshold}`)}">${c.id}<br><small>${esc(SHORT.get(c.id) || c.name)}</small></th>`).join("");
-  const td = (x, id) => `<td class="${x.pass ? "ok" : "bad"}" title="${esc(`${x.count} of ${x.total}`)}">${esc(fmt(x, id))}</td>`;
+  const td = (x, id) => `<td class="${x.na ? "na" : x.pass ? "ok" : "bad"}" title="${esc(`${x.count} of ${x.total}`)}">${esc(fmt(x, id))}</td>`;
   const body = rb.groups.map((g) => `<tr><th scope="row">${g.code && g.code !== g.name ? `<code>${esc(g.code)}</code> ` : ""}${esc(g.name)}</th><td>${g.population}</td><td>${g.failing}</td>${rb.columns.map((c) => td(g.cells[c.id], c.id)).join("")}<td>${g.extra["out-of-sequence"] || 0}</td></tr>`).join("");
-  const proj = `<tr class="total"><th scope="row">Whole project</th><td></td><td>${rb.columns.filter((c) => rb.project[c.id] && !rb.project[c.id].pass).length}</td>${rb.columns.map((c) => (rb.project[c.id] ? td(rb.project[c.id], c.id) : "<td></td>")).join("")}<td></td></tr>`;
+  const proj = `<tr class="total"><th scope="row">Whole project</th><td></td><td>${rb.columns.filter((c) => rb.project[c.id] && rb.project[c.id].pass === false).length}</td>${rb.columns.map((c) => (rb.project[c.id] ? td(rb.project[c.id], c.id) : "<td></td>")).join("")}<td></td></tr>`;
   return `<table class="ribbon"><thead><tr><th>${esc(rb.label)}</th><th>Open</th><th>Failing</th>${th}<th>Out of<br><small>sequence</small></th></tr></thead><tbody>${body}${proj}</tbody></table>`
     + (rb.warnings.length ? `<ul class="warn">${rb.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : "");
 }
