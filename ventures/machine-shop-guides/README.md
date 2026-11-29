@@ -59,8 +59,11 @@ Today an estimator opens the customer's model in CAD (SolidWorks, Fusion, a free
   `page.test.mjs` fails on drift). Job Shop Quote is open, so each page links to
   `https://jobshop-quote.marisstella.app/sign-up?from=machine-shop-guides/<page>`
   and says what the free plan covers and what is off (paid plans, AI reading);
-  the CMMC workspace still links to
-  <https://marisstella.app/industries/manufacturing/>.
+  CMMC Workspace is open on its free Level 1 plan too (`CMMC_APP_URL`), so the
+  same status also links
+  `https://cmmc.marisstella.app/signup?from=machine-shop-guides/<page>`, says
+  Level 2 (SPRS score, POA&M) is paid and not on sale yet, and names the
+  manufacturing page for both.
   Ten pages also name the Job Shop Quote module that does their job and link its
   page under `https://marisstella.app/jobshop/` (`PAGE_MODULES` in `cta.mjs`; the
   label and description are the module's own from

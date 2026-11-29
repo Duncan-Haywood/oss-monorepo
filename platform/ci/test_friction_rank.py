@@ -481,3 +481,19 @@ def test_by_design_holds_while_later_reports_restate_it(tmp_path):
                               "at": "2026-11-12"}])
     c = fr.apply_verdicts(fr.rank(fr.load(runs)), fr.load_verdicts(f))[0]
     assert c["verdict"] is None and c["reopened"]["by"] == "y"
+
+
+def test_edit_hints_flag_any_later_edit_of_a_doc_only_cluster_file():
+    commits = [("2026-11-28T12:00:00+00:00", "aaa", "jobshop (bet #2): first article list", ["p/bets.md"]),
+               ("2026-11-27T12:00:00+00:00", "bbb", "older edit", ["p/bets.md"])]
+    doc = {"file": "p/bets.md", "last_at": "2026-11-28T06:39:00Z", "names": []}
+    code = {"file": "p/bets.md", "last_at": "2026-11-28T06:39:00Z", "names": ["tool.py"]}
+    late = {"file": "p/bets.md", "last_at": "2026-11-28T13:00:00Z", "names": []}
+    fr.edit_hints([doc, code, late], commits)
+    assert doc["edited"][1] == "aaa"  # a venture commit counts for a doc-only row
+    assert code["edited"] is None and late["edited"] is None  # code rows use annotate; none after
+
+
+def test_norm_file_drops_a_trailing_flag():
+    assert fr.norm_file("platform/ci/roadmap_claim.py --bets") == "platform/ci/roadmap_claim.py"
+    assert fr.norm_file("prompts/x.md (step 2)") == "prompts/x.md"

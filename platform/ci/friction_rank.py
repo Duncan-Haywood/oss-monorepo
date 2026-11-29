@@ -147,6 +147,9 @@ def norm_file(f):
     f = re.sub(r"\s*\(.*?\)\s*", "", f)
     f = re.split(r"\s+and\s+|,\s*", f)[0]
     f = re.sub(r":\d+(-\d+)?$", "", f)  # drop line numbers
+    # "platform/ci/roadmap_claim.py --bets": the flag split one tool's reports into two
+    # clusters, and the flagged one never matched a commit path (2026-11-27..29).
+    f = re.split(r"\s+(?=-)", f)[0]
     return f or "(unknown)"
 
 
@@ -396,6 +399,28 @@ def annotate(ranked, commits, edge=None, counts=None):
             hit = next((p for p in paths for n in names if p == n or p.endswith("/" + n)), None)
             if hit:
                 c["touched"] = (when[:10], sha, subj, hit)
+                break
+    return ranked
+
+
+def edit_hints(ranked, commits):
+    """Set c["edited"] to the newest commit of any track ((date, sha, subject)) after the
+    last report that edits the reported file, for clusters that name no code file.
+
+    `annotate` counts only code (data and docs change with every content run), so a row
+    about a doc stayed live after the doc was fixed: on 2026-11-29 the bets.md "#3 has none
+    yet" line and wall-framing ROADMAP item 1 were both fixed by venture commits the day they
+    were reported and still led the --live list. Of the 11 doc-only live rows that day, 3 had
+    their file edited after the last report and 2 of those were the fix. A hint, not a
+    hide: the row prints the commit and sorts after rows nobody has touched."""
+    for c in ranked:
+        c["edited"] = None
+        if c.get("names"):
+            continue
+        after = utc(c["last_at"])
+        for when, sha, subj, paths in commits:  # newest first
+            if utc(when) > after and c["file"] in paths:
+                c["edited"] = (when[:10], sha, subj)
                 break
     return ranked
 
@@ -655,6 +680,7 @@ def main(argv=None):
             commits, edge = changes(oldest, rev)
         annotate(ranked, commits, edge, basename_counts())
         fix_hints(ranked, commits)
+        edit_hints(ranked, commits)
     prs = None if a.no_prs or not ranked else open_prs()
     claims(ranked, prs, codeowner_rules())
     apply_verdicts(ranked, load_verdicts(a.verdicts))
@@ -665,7 +691,7 @@ def main(argv=None):
         hidden = sum(1 for c in ranked if c.get("touched"))
         settled = sum(1 for c in ranked if c.get("verdict") and not c.get("touched"))
         ranked = [c for c in ranked if not c.get("touched") and not c.get("verdict")]
-        ranked.sort(key=lambda c: bool(c.get("fixes")))  # stable: rank kept within each group
+        ranked.sort(key=lambda c: bool(c.get("fixes") or c.get("edited")))  # stable: rank kept within each group
     ranked = ranked[: a.top]
     for c in ranked:
         c.pop("issues", None)
@@ -703,6 +729,9 @@ def main(argv=None):
         if f and not t:
             more = f" (+{len(f) - 1} more)" if len(f) > 1 else ""
             print(f"       edited since by a fix commit: {f[0][0]} {f[0][1]} {f[0][2][:90]}{more}")
+        e = c.get("edited")
+        if e and not t and not f:
+            print(f"       reported file edited since (check it answers the report): {e[0]} {e[1]} {e[2][:80]}")
         v = c.get("verdict")
         if v:
             print(f"       verdict {v['at'][:10]}: {v['verdict']} ({v['by']}) {v.get('note', '')[:120]}")
