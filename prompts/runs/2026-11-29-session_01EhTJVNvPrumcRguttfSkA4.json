@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVNvPrumcRguttfSkA4",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T17:56:21Z",
+  "ended": "2026-11-29T18:11:57Z",
+  "wall_minutes": 15.79,
+  "tokens_in": 3156823,
+  "tokens_out": 13301,
+  "cost_usd": 1.5195,
+  "tool_calls": 39,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20453",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "run_workflow_locally.py --for-changes in the foreground was killed by a 115 s timeout; reran it in run_in_background."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "'Finish first' had led every --bets run with PR #18927 for 104 h. That PR was docs only and add/add-conflicted with a doc of the same name on main, and two records that day called it not worth landing. Fixed here with a 48 h cap; older PRs go to stalled_prs.py."
+    },
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "The top cluster (105 sessions, 'every bet's Next list is gated') is a demand state, not a doc fault. Most of its concrete sub-asks (demand-gate phrasing, open front-door slugs, payapps #25 marked waits-on-a-source) have already landed, but the cluster still heads --live. A verdict of by-design would stop process runs re-reading it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-1.md",
+      "why": "No agent-owned backlog item was open, and main_health was 359/359 green, so the run critiqued the top friction cluster and shipped one tool fix instead of filing backlog rows",
+      "did": "Capped roadmap_claim 'Finish first' at 48 h and re-landed PR #18927's record and doc",
+      "result": "merged"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: this is an internal tooling change with nothing a customer reader needs",
+      "did": "PR body and run record only; re-landed one agent doc",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/ventures-2026-11-25-payapps-opening-from-sheet-retainage.md (re-landed from PR #18927)"
+  ],
+  "goal": null,
+  "notes": "Backlog: no agent-owned item open (promptctl backlog). security_next --claim: exit 3, nothing to take. ideas.py: nothing pending. main_health.py: 359/359 pass. Local checks: test_roadmap_claim 60 OK (1 new); promptctl validate ok; run_workflow_locally --for-changes: portfolio-validate 110/110, ventures-tests 6/6, prompts-ci 2/2 and every other runnable step passed; UNRUN are only the artifact-fed security-gate steps that run in GitHub. Claim: claim/payapps/finish-first-age-cap.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8110e4ad-9b9a-592e-97be-c4ded90d93d4",
+    "transcripts": 1,
+    "first": "2026-11-29T17:56:21Z",
+    "last": "2026-11-29T18:12:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 72,
+        "output": 13301,
+        "thinking": 3075,
+        "cache_read": 3077027,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79724,
+        "api_equivalent_usd": 1.5195,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 72,
+      "output": 13301,
+      "thinking": 3075,
+      "cache_read": 3077027,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79724,
+      "api_equivalent_usd": 1.5195,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 36,
+      "ToolSearch": 1,
+      "mcp__github__pull_request_read": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.79,
+      "active_minutes": 15.79,
+      "model_minutes": 2.23,
+      "tool_minutes": 13.56,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "senior dev: read friction, small tool change + test, re-land a stale PR",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 98.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
