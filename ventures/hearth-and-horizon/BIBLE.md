@@ -409,6 +409,20 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- **The light that stays in** *(Drafting, 2026-11-29.)* Total internal reflection in a
+  typhoon-night fibre repair in an invented barangay in the hills of Aurora
+  province, Philippines, Thursday 10 October 2052. A fallen tree cuts the
+  barangay's only link; a dying man's son is a seafarer in the Gulf and a
+  landslide closes the road. The network cooperative's linewoman does a
+  temporary mechanical splice in the rain against the engineer's reasonable
+  "no" (you will do it twice). Numbers: critical angle 48.6° for water, 41.8°
+  for glass, about 84.5° at a core of 1.4682 and NA 0.14; the ray picture's
+  bend limit (about 2 mm) against the data sheet's (centimetres), and why; a
+  link budget of 7.7 dB against 11 dB, with a pinched cable tie costing 4.6 dB
+  (about 65% of the light) found by the red glow of a visual fault locator.
+  The chapel's prayer leader leads the prayers for the dying; the anointing
+  waits for the priest behind the landslide.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
