@@ -207,4 +207,6 @@ test("amounts typed with thousands separators or a dollar sign are read, not zer
   const r = reconcileRow({ platform: "Etsy", box1a: "$1,200.50", refunds: "1,000" });
   assert.equal(r.box1a, 1200.5);
   assert.equal(r.refunds, 1000);
+  assert.equal(reconcileRow({ box1a: "29,99" }).box1a, 0, "a decimal comma is not read as 2999");
+  assert.equal(reconcileRow({ box1a: "12,00,000" }).box1a, 0, "commas out of thousands shape are not dropped");
 });

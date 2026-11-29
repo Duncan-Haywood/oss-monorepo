@@ -29,7 +29,15 @@ function nonNegNumber(value) {
   if (value === "" || value == null) return 0;
   // "1,200" and "$1,200.50" are how amounts are copied off a 1099-K or a
   // payout statement; Number() alone reads them as NaN and the row as 0.
-  const n = Number(typeof value === "string" ? value.replace(/[$,\s]/g, "") : value);
+  // Commas are dropped only in thousands-separator shape: "29,99" is not a
+  // US dollar amount and stays unread rather than becoming 2999
+  // (platform/ci/check_money_comma.py).
+  let text = typeof value === "string" ? value.trim().replace(/^\$\s*/, "") : value;
+  if (typeof text === "string" && text.includes(",")) {
+    text = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text) ? text.split(",").join("") : "";
+  }
+  if (text === "") return 0;
+  const n = Number(text);
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 

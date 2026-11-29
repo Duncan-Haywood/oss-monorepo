@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First cut of the comma parser stripped every comma; check_money_comma.py (run by run_workflow_locally --for-changes, changed-ventures step) caught it; rewritten to read the comma by thousands shape, with a '29,99' test"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -46,7 +48,7 @@
     "docs/posts/2026-11-23-quality-audit-round-106.md (extended with a dated 2026-11-29 fix section, per the README's consolidated-post rule for fix sessions)"
   ],
   "goal": null,
-  "notes": "Quality track, mode fix (seeded mode draw; 0 high open). Subject ventures/1099k-reconciliation-worksheet (seller-books front door, bet #5). Fixed defects 3,4,5,6 of 2026-11-23 audit; partial on 8 (commas parsed; negatives still 0); 2 left open in README Known gaps. Verification: node --test '*.test.mjs' 54 pass 0 fail. Audit's three surviving mutants re-run with quality_mutate.py: totalExpenses sum (calc.mjs:121) caught, adjustedGrossReceipts sum (calc.mjs:120) caught, CSV fees/cogs swap (calc.mjs:201) caught. Example Schedule C block hand-checked: line1 9200+5400=14600, fees 540+1080=1620, cogs 3100+2200=5300. risk_review.py: nothing blocked. Fix PR: #20474.",
+  "notes": "Quality track, mode fix (seeded mode draw; 0 high open). Subject ventures/1099k-reconciliation-worksheet (seller-books front door, bet #5). Fixed defects 3,4,5,6 of 2026-11-23 audit; partial on 8 (commas parsed; negatives still 0); 2 left open in README Known gaps. Verification: node --test '*.test.mjs' 54 pass 0 fail. Audit's three surviving mutants re-run with quality_mutate.py: totalExpenses sum (calc.mjs:121) caught, adjustedGrossReceipts sum (calc.mjs:120) caught, CSV fees/cogs swap (calc.mjs:201) caught. Example Schedule C block hand-checked: line1 9200+5400=14600, fees 540+1080=1620, cogs 3100+2200=5300. risk_review.py: nothing blocked. Fix PR: #20474. Local CI: run_workflow_locally.py --for-changes, every workflow green except changed-ventures (the comma check above), fixed and re-run: check_money_comma.py exit 0, test_check_money_comma OK, venture suite 54/54.",
   "corrections": [],
   "redteam": null,
   "usage": {
