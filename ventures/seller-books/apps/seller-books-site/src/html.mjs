@@ -157,6 +157,7 @@ ${stackTables(page.body)}
       <a href="${href("/whatnot-taxes")}">Whatnot taxes</a>
       <a href="${href("/mercari-taxes")}">Mercari taxes</a>
       <a href="${href("/stockx-taxes")}">StockX taxes</a>
+      <a href="${href("/reverb-taxes")}">Reverb taxes</a>
       <a href="${href("/amazon-taxes")}">Amazon taxes</a>
       <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>
       <a href="${href("/paypal-taxes")}">PayPal taxes</a>

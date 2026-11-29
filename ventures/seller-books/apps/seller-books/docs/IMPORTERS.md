@@ -569,6 +569,9 @@ fixed importer: `reverb` is a column-mapped platform, and the seller confirms ea
 - **Payout check:** a bank line naming REVERB matches the platform by its key (`matchPlatform`).
 - **Test:** `test/unit/mapped-import.test.ts`, "an order-total export like Reverb's": headers written from the
   field list above for the test, not a Reverb export.
+  The same file, "the /reverb-taxes worked month": `test/fixtures/reverb-orders-like.csv` (invented, same
+  headers) through the real import with the suggested mapping; the site's `/reverb-taxes` page works that month
+  to Schedule C, and `seller-books-site/test/reverb-taxes.test.mjs` checks the page against the fixture.
 
 ### Discogs (added 2026-11-29, column-mapped)
 

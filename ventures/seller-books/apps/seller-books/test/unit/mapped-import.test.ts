@@ -1,5 +1,7 @@
 // The column-mapped CSV import (src/shared/column-mapping.ts, importers/mapped.ts). The file below is
 // written for the test, not a platform's export: the point of this importer is that no layout is assumed.
+
+import { readFileSync } from "node:fs";
 import { type ColumnMapping, mappingProblems, suggestMapping } from "@shared/column-mapping";
 import { ImportFormatError } from "@worker/services/importers";
 import { headerRow, parseMappedCsv } from "@worker/services/importers/mapped";
@@ -210,6 +212,55 @@ describe("an order-total export like Reverb's", () => {
     });
     expect(r.sales.map((x) => [x.kind, x.refundCents])).toEqual([["refund", 13200]]);
     expect(r.skipped[0]?.reason).toMatch(/more than the total/);
+  });
+});
+
+// The worked month on the site's /reverb-taxes page (seller-books-site/src/pages.mjs, REVERB_EXAMPLE) is this
+// fixture, invented in the same field layout as REVERB_LIKE. Here it goes through the real import with the
+// suggested mapping, so the page's figures are what the importer books.
+describe("the /reverb-taxes worked month", () => {
+  const text = readFileSync(new URL("../fixtures/reverb-orders-like.csv", import.meta.url), "utf8");
+  const s = suggestMapping(headerRow(text));
+  const r = parseMappedCsv(text, "reverb", {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  });
+
+  it("books three sales, item and shipping apart from Reverb's tax, and skips the cancelled order", () => {
+    expect(
+      r.sales.map((x) => [x.externalId, x.itemCents, x.shippingChargedCents, x.salesTaxCents]),
+    ).toEqual([
+      ["R-101", 90000, 6000, 7200],
+      ["R-102", 9500, 800, 0],
+      ["R-104", 70000, 5000, 5600],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
+  });
+
+  it("files each fee on its own line and leaves the total-fees column out", () => {
+    expect(r.sales.map((x) => x.fees.map((f) => [f.kind, f.amountCents]))).toEqual([
+      [
+        ["commission", 4800],
+        ["payment_processing", 3341],
+        ["advertising", 900],
+      ],
+      [
+        ["commission", 515],
+        ["payment_processing", 378],
+      ],
+      [
+        ["commission", 3750],
+        ["payment_processing", 2620],
+      ],
+    ]);
+    expect(r.sales.map((x) => [x.shippingLabelCents, x.netCents])).toEqual([
+      [4500, 82459],
+      [950, 8457],
+      [5200, 63430],
+    ]);
   });
 });
 
