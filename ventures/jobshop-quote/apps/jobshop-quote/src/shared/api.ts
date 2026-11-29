@@ -1,5 +1,6 @@
 // Request schemas (validated by the Worker, used as types by the SPA) and response DTO types.
 import { z } from "zod";
+import type { ControlledMark } from "./controlled-data";
 import {
   type CostBreak,
   type CostInputs,
@@ -795,6 +796,11 @@ export type RfqDetailDto = RfqDto & {
   allowance: { pages: number; units: number; counted: number };
   /** Who reads it on "Extract": the AI model, or the rule reader when AI is not switched on. */
   reader: "ai" | "rules";
+  /**
+   * CUI, export-control and DFARS/CMMC markings found in the subject, email text and files
+   * (src/shared/controlled-data.ts). A "stop" mark keeps the RFQ away from the AI reader.
+   */
+  controlled: ControlledMark[];
   parts: RfqPartDto[];
   quoteIds: string[];
 };
