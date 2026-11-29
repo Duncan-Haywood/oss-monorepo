@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { card, field } from "../e2e/helpers";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -64,6 +64,25 @@ async function saveMarkups(page: Page, orgPath: string, labor: string) {
 async function settle(page: Page) {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
+}
+
+/**
+ * Fails when a select's chosen option is wider than the box shows: the Machine select once read
+ * "Okuma LB30…" in the turned still at 1280 px. Measures the option text in the select's own font
+ * against its width less padding and the native arrow (about 24 px).
+ */
+async function expectSelectUnclipped(select: Locator) {
+  const room = await select.evaluate((el) => {
+    const s = el as HTMLSelectElement;
+    const cs = getComputedStyle(s);
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return 0;
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const text = s.options[s.selectedIndex]?.text ?? "";
+    const box = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24;
+    return box - ctx.measureText(text).width;
+  });
+  expect(room, "selected option is cut off").toBeGreaterThanOrEqual(0);
 }
 
 /** The viewport (not the full page): the site shows these at a fixed aspect ratio. */
@@ -254,6 +273,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   // The quote line from its heading down: inputs on the left, the priced table and breakdown right.
   await line.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.evaluate(() => window.scrollBy(0, -16));
+  await expectSelectUnclipped(field(line, "Machine"));
   await shot(page, "quote-line-desktop");
 
   // The same quote on a phone, in the same signed-in session.
@@ -551,6 +571,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await expect(turnedLine.getByText(/59 parts per bar, whole bars charged/)).toBeVisible();
   await turnedLine.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.evaluate(() => window.scrollBy(0, -16));
+  await expectSelectUnclipped(field(turnedLine, "Machine"));
   await shot(page, "quote-line-turned-desktop");
   await page.getByRole("button", { name: "Mark sent" }).click();
   const turnedOutcome = card(page, "Outcome");
