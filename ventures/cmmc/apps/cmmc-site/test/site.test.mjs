@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { SHEET_FILE } from "../src/assessment-sheet.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
 import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
+import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
 import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
@@ -153,6 +154,7 @@ for (const [mode, launch] of MODES) {
       `/${SUPPLIER_LIST_FILE}`,
       `/${TRAINING_FILE}`,
       `/${VISITOR_LOG_FILE}`,
+      `/${IR_PLAN_FILE}`,
       `/${CROSSWALK_FILE}`,
     ]);
     if (launch.open)
