@@ -414,6 +414,16 @@ before writing the first scene.
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
+- **Faustina and the Soup at the Gate** *(Drafting, 2026-11-29.)* Kraków
+  (Łagiewniki), about 1937: Sister Faustina Kowalska on duty at the convent
+  gate, and an invented girl, Zosia, who is afraid of the big gate, the dark
+  road home and the ragged old man in the soup queue. Faustina gives her five
+  words to say when she is afraid ("Jesus, I trust in you") and treats every
+  caller as if he were Christ. The young man at the gate is told after the
+  story as what Faustina wrote in her diary, a private revelation, never as
+  something a character saw. Feast 5 October (optional memorial in the General
+  Roman Calendar since 2020).
+
 ## What not to do
 
 - No cliffhanger endings that depend on a sequel. Each story stands alone.
