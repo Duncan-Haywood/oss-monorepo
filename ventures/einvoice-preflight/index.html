@@ -404,7 +404,10 @@
     // handlers below are attached as soon as the page is (page-engine.mjs).
     let engine = null;
     let engineLoad = null;
-    const loadEngine = () => (engineLoad ||= import("./page-engine.mjs").then((m) => (engine = m)));
+    // Which findings have an explanation page (rules/pages.mjs, written by rules/build.mjs), loaded with the engine.
+    let rulePage = () => null;
+    const loadEngine = () => (engineLoad ||= Promise.all([import("./page-engine.mjs"), import("./rules/pages.mjs").catch(() => null)])
+      .then(([m, pages]) => { if (pages) rulePage = pages.rulePage; return (engine = m); }));
     import { wireBuyButton, checkLicence } from "./licence.mjs";
     import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
 
@@ -591,7 +594,7 @@
           return `<article><h3><code>${escapeHtml(report.file)}</code></h3>${envelope}<p class="pass">PASS — no supported defects found.</p></article>`;
         }
         const findings = report.errors.map((error) => (
-          `<div class="finding">${error.severity === "note" || error.severity === "warning" ? `<em>${error.severity}</em> ` : ""}<strong>${escapeHtml(error.rule)}</strong> at <code>${escapeHtml(error.path || "/")}</code><br>${escapeHtml(error.message)}${error.message_fr ? `<br><span class="fix" lang="fr">FNFE-MPE text: ${escapeHtml(error.message_fr)}</span>` : ""}<br><span class="fix">Fix: ${escapeHtml(error.fix)}</span></div>`
+          `<div class="finding">${error.severity === "note" || error.severity === "warning" ? `<em>${error.severity}</em> ` : ""}<strong>${escapeHtml(error.rule)}</strong> at <code>${escapeHtml(error.path || "/")}</code><br>${escapeHtml(error.message)}${error.message_fr ? `<br><span class="fix" lang="fr">FNFE-MPE text: ${escapeHtml(error.message_fr)}</span>` : ""}<br><span class="fix">Fix: ${escapeHtml(error.fix)}</span>${rulePage(error.rule) ? `<br><a class="fix" href="${rulePage(error.rule)}">What ${escapeHtml(error.rule)} means, its usual causes and corrected XML</a>` : ""}</div>`
         )).join("");
         return `<article><h3><code>${escapeHtml(report.file)}</code></h3>${envelope}${report.errors.some((error) => error.severity !== "note" && error.severity !== "warning") ? `<p class="fail">FAIL</p>` : `<p class="pass">PASS — notes and warnings only.</p>`}${findings}</article>`;
       });
