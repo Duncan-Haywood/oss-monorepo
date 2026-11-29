@@ -651,3 +651,12 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   it", as his twelfth-century lives tell it; the fine clothes given up, the barefoot peacemaker,
   and the white canons at Prémontré (Christmas 1121). An invented girl in Xanten sees him before
   and after and learns the verse.
+- *(Done: Faustina and the Soup at the Gate, Kraków, 2026-11-29.)* **Faustina and the Soup at the Gate**  Kraków
+  (Łagiewniki), about 1937: Sister Faustina Kowalska on duty at the convent
+  gate, and an invented girl, Zosia, who is afraid of the big gate, the dark
+  road home and the ragged old man in the soup queue. Faustina gives her five
+  words to say when she is afraid ("Jesus, I trust in you") and treats every
+  caller as if he were Christ. The young man at the gate is told after the
+  story as what Faustina wrote in her diary, a private revelation, never as
+  something a character saw. Feast 5 October (optional memorial in the General
+  Roman Calendar since 2020).

@@ -109,6 +109,8 @@ export interface SspInput {
   policies?: SspPolicy[];
   /** People tab counts for 3.2.1-3.2.3 and 3.9.1-3.9.2 (Level 2 only). Counts, never names. */
   personnel?: SspPersonnel;
+  /** Incidents tab lines for 3.6.1-3.6.3 keyed by control id (Level 2 only; `irSspLines`). */
+  incidentResponse?: Record<string, string>;
 }
 
 /** What the People tab's records show, per requirement, on the day the SSP is generated. */
@@ -306,6 +308,8 @@ export function renderSsp(input: SspInput): string {
     out.push(`- Evidence files on record: ${input.evidenceCount[c.id] ?? 0}`);
     const people = level === 2 && input.personnel ? personnelLine(input.personnel, c.id) : null;
     if (people) out.push(people);
+    const ir = level === 2 ? input.incidentResponse?.[c.id] : undefined;
+    if (ir) out.push(ir);
     out.push("");
     out.push(para(r?.statement ?? ""));
     if (exception) {
