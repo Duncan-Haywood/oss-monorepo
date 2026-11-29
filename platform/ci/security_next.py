@@ -24,7 +24,10 @@ the top alert, so the rest were claimed by hand or not at all (2026-11-27 fricti
 is no flag to claim a list"). --claim now also claims the top alert's batch (`batch_of`)
 and names each number won or lost; `--claim --no-batch` takes the top one alone.
 
-The parsing (`parse_queue`, `triaged_numbers`, `pick`, `batch_of`) touches no network and is unit-tested
+Fixed since the scan: the queue lags main by about an hour, so an alert whose flagged line
+an earlier PR already removed is not offered (`drop_fixed`); it is listed as fixed instead.
+
+The parsing (`parse_queue`, `triaged_numbers`, `pick`, `batch_of`, `line_gone`) touches no network and is unit-tested
 in test_security_next.py.
 """
 from __future__ import annotations
@@ -170,6 +173,65 @@ def claim(n: int) -> str | None:
     return sha if r.returncode == 0 else None
 
 
+SEEN = re.compile(r"Last seen on commit: `([0-9a-f]{40})`")
+
+
+def line_gone(old_text: str, line_no: int, new_text: str | None) -> str | None:
+    """Why the flagged line looks fixed on main, or None while it may still be there.
+
+    `old_text` is the file at the commit CodeQL scanned, `new_text` the file on main (None
+    if main has no such file). The line counts as gone only when its text appears on no
+    line of main's copy, so a line that merely moved (edits above it) stays workable.
+    """
+    if new_text is None:
+        return "the file is gone from main"
+    lines = old_text.splitlines()
+    if not 0 < line_no <= len(lines):
+        return None
+    flagged = lines[line_no - 1].strip()
+    if not flagged:
+        return None
+    if any(flagged == ln.strip() for ln in new_text.splitlines()):
+        return None
+    return f"line {line_no} (`{flagged[:70]}`) is no longer in the file on main"
+
+
+def gone_since_scan(alert: dict, fetched: set[str]) -> str | None:
+    """line_gone for one queued alert, read from git; None when it cannot tell.
+
+    The queue lags main by about an hour, so a fix merged after the scan stays listed and
+    --claim handed it out anyway: alert #1544 went to a run after an earlier PR had fixed it
+    (run record, 2026-11-29), and #1547, the queue's only alert later that day, was the same.
+    Each alert file names the scanned commit in full, and fetching it at depth 1 takes
+    about 1.5 s, so --claim checks instead of leaving every run to diff by hand.
+    """
+    note = git("show", f"origin/{QUEUE_BRANCH}:alerts/{alert['number']}.md", check=False).stdout
+    m = SEEN.search(note)
+    path, _, line = alert["where"].rpartition(":")
+    if not m or not line.isdigit():
+        return None
+    sha = m[1]
+    if sha not in fetched:
+        if git("fetch", "-q", "--depth=1", "origin", sha, check=False).returncode != 0:
+            return None
+        fetched.add(sha)
+    old = git("show", f"{sha}:{path}", check=False)
+    if old.returncode != 0:
+        return None
+    new = git("show", f"origin/main:{path}", check=False)
+    return line_gone(old.stdout, int(line), new.stdout if new.returncode == 0 else None)
+
+
+def drop_fixed(todo: list[dict]) -> tuple[list[dict], list[tuple[dict, str]]]:
+    """(still workable, [(alert, why)] fixed on main since the scan)."""
+    fetched: set[str] = set()
+    keep, gone = [], []
+    for a in todo:
+        why = gone_since_scan(a, fetched)
+        (gone.append((a, why)) if why else keep.append(a))
+    return keep, gone
+
+
 def current_branch() -> str:
     return git("rev-parse", "--abbrev-ref", "HEAD", check=False).stdout.strip()
 
@@ -232,11 +294,14 @@ def main(argv: list[str] | None = None) -> int:
     claimed = claimed_numbers(git("ls-remote", "origin", f"refs/heads/{BRANCH_PREFIX}*").stdout)
     triaged = triaged_on_main()
     scanned = re.search(r"Scanned commit: `([0-9a-f]+)`", queue)
-    todo = pick(alerts, claimed, triaged)
+    todo, fixed = drop_fixed(pick(alerts, claimed, triaged))
     listed = {a["number"] for a in alerts}
     print(f"{len(alerts)} alert(s) queued; {len(listed & claimed)} claimed, "
-          f"{len((listed - claimed) & triaged)} more triaged ({TRIAGE_JSON}, {TRIAGE_GLOB}); "
-          f"{len(todo)} workable.")
+          f"{len((listed - claimed) & triaged)} more triaged ({TRIAGE_JSON}, {TRIAGE_GLOB}), "
+          f"{len(fixed)} fixed on main since the scan; {len(todo)} workable.")
+    for a, why in fixed:
+        print(f"  fixed since the scan, not offered: #{a['number']} {a['rule']} in "
+              f"`{a['where']}`: {why}; the next CodeQL run on main clears it.")
     if not todo:
         if args.claim:
             # The usual way here: a plain read listed an alert, another run claimed it
