@@ -703,7 +703,7 @@ function LineEditor({
               return (
                 <div
                   key={opKeys[i] ?? i}
-                  className="mb-2 grid grid-cols-2 items-end gap-1 border-b border-stone-100 pb-2 sm:mb-1 sm:grid-cols-[1.2fr_1.2fr_0.8fr_0.8fr_auto] sm:border-0 sm:pb-0"
+                  className="mb-2 grid grid-cols-2 items-end gap-1 border-b border-stone-100 pb-2 sm:mb-1 sm:grid-cols-[minmax(12rem,2fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] sm:border-0 sm:pb-0"
                 >
                   <Field label="Machine">
                     <Select
@@ -1489,10 +1489,10 @@ function Extras({ inputs, setInputs }: { inputs: CostInputs; setInputs: (i: Cost
           </Button>
         </div>
       ))}
-      <div className="mt-1 grid grid-cols-[1fr_1fr_auto] gap-1 sm:grid-cols-[1.4fr_0.8fr_0.8fr_auto]">
+      <div className="mt-1 grid grid-cols-[1fr_1fr_auto] gap-1">
         <Input
           placeholder="Label"
-          className="col-span-3 sm:col-span-1"
+          className="col-span-3"
           value={f.label}
           onChange={(e) => setF({ ...f, label: e.target.value })}
         />
