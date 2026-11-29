@@ -173,8 +173,8 @@ export const SHOTS = {
   customerPage: {
     file: "customer-quote-phone.webp",
     width: 390,
-    height: 1082,
-    alt: "The customer's page for the same quote on a phone, opened from a link with no account: the shop's name and contact lines, the quote number, dates and lead time, a link to the PDF as sent, and an Accept this quote form where the buyer picks 10, 50 or 100 of BRK-1001 at the quoted prices or not ordering the part, sees the total, types their name, email, PO number and a note, and accepts the quote or declines it, with the shop's terms below.",
+    height: 916,
+    alt: "The customer's page for the same quote on a phone, opened from a link with no account: the shop's name and contact lines, the quote number, dates and lead time, a link to the PDF as sent, and an Accept this quote form where the buyer picks 10, 50 or 100 of BRK-1001 at the quoted prices or not ordering the part, sees the total, types their name, email, PO number and a note, and accepts the quote or declines it.",
   },
   quoteLog: {
     file: "quote-log-desktop.webp",
@@ -186,13 +186,20 @@ export const SHOTS = {
 
 type Shot = (typeof SHOTS)[keyof typeof SHOTS];
 
+/** Stills this wide or narrower are phone screenshots. */
+export const PHONE_SHOT_MAX_WIDTH = 430;
+
 function shotImg(ctx: RenderContext, s: Shot): Html {
   return html`<img src="${href(ctx, `/shots/${s.file}`)}" width="${s.width}" height="${s.height}" loading="lazy" decoding="async" alt="${s.alt}">`;
 }
 
-/** A full-width still that opens at full size, with a caption. */
+/**
+ * A still that opens at full size, with a caption. A desktop still runs full width; a phone still
+ * (390 px wide) is held to phone size and centred, not blown up to the column's width.
+ */
 export function shotFigure(ctx: RenderContext, s: Shot, caption: string): Html {
-  return html`<figure class="shot">
+  const cls = s.width <= PHONE_SHOT_MAX_WIDTH ? "shot shot-phone shot-solo" : "shot";
+  return html`<figure class="${cls}">
   <a class="shot-link" href="${href(ctx, `/shots/${s.file}`)}">${shotImg(ctx, s)}</a>
   <figcaption>${caption}</figcaption>
 </figure>`;
