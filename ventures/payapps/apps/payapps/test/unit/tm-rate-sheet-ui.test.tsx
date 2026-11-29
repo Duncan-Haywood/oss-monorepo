@@ -124,3 +124,35 @@ it("says so when no other job has a sheet", async () => {
   fireEvent.click(screen.getByText("Copy from another job"));
   expect(await screen.findByText(/None of your other jobs has a rate sheet yet/)).toBeTruthy();
 });
+
+it("shows the company default on a job with no sheet, and an editor gives the job its own from it", async () => {
+  const company: TmRateSheetDto = { ...saved, source: "2027 standard rates" };
+  const { fetchMock, onSaved } = mount({ company });
+  expect(screen.getByText(/uses the company default below/)).toBeTruthy();
+  expect(screen.getByText("From: 2027 standard rates")).toBeTruthy();
+  // An editor (not an admin) gets no company controls.
+  expect(screen.queryByText("Edit the company default")).toBeNull();
+  fireEvent.click(screen.getByText("Give this job its own sheet"));
+  expect(
+    (screen.getByLabelText("Where the rates come from (optional)") as HTMLInputElement).value,
+  ).toBe("Company default (2027 standard rates)");
+  fireEvent.click(screen.getByText("Save rate sheet"));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  expect(fetchMock.mock.calls[0]?.[0]).toBe(`${base}/rate-sheet`);
+});
+
+it("lets an admin make the job's sheet the company default, saved to the company route", async () => {
+  const { fetchMock, onSaved } = mount({ sheet: saved, canSetCompany: true });
+  expect(screen.getByText(/No company default yet/)).toBeTruthy();
+  fireEvent.click(screen.getByText("Make this job's sheet the company default"));
+  expect(screen.getByText(/Editing the company default/)).toBeTruthy();
+  fireEvent.click(screen.getByText("Save company default"));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  const [url, init] = fetchMock.mock.calls[0] ?? [];
+  expect(url).toBe(`${base}/rate-sheet/company`);
+  expect(init?.method).toBe("PUT");
+  expect(JSON.parse(String(init?.body))).toMatchObject({
+    labor: [{ name: "Journeyman electrician", rateCents: 9500, unit: null }],
+    source: "Subcontract Exhibit D",
+  });
+});

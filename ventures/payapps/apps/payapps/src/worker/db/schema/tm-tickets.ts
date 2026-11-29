@@ -94,6 +94,32 @@ export const tmRateSheets = sqliteTable(
 );
 
 /**
+ * The company's default T&M rate sheet (one per company): the rates a contractor bills on every job
+ * whose subcontract sets none of its own. A job with its own sheet (tm_rate_sheets) uses that one;
+ * a job without one starts its tickets from this. Same shape and checks as the job's sheet.
+ */
+export const tmCompanyRateSheets = sqliteTable(
+  "tm_company_rate_sheets",
+  {
+    id: text("id").primaryKey(),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    labor: json<TmRateLine[]>("labor").notNull(),
+    material: json<TmRateLine[]>("material").notNull(),
+    equipment: json<TmRateLine[]>("equipment").notNull(),
+    laborMarkupBps: integer("labor_markup_bps"),
+    materialMarkupBps: integer("material_markup_bps"),
+    equipmentMarkupBps: integer("equipment_markup_bps"),
+    source: text("source"),
+    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("tm_company_rate_sheets_org_uq").on(t.orgId)],
+);
+
+/**
  * Files kept with one T&M ticket (photos of the extra work, material receipts, a scan of the signed
  * paper copy): the same rules, bucket and storage limit as daily report files; objects under
  * orgs/{orgId}/projects/{projectId}/tm-tickets/{ticketId}/, so deleting the ticket or the job

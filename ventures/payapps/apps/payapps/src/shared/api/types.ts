@@ -1728,6 +1728,11 @@ export interface TmTicketLogDto {
   rates: TmRates;
   /** The job's rate sheet, or null when none is saved. */
   rateSheet: TmRateSheetDto | null;
+  /**
+   * The company's default sheet, or null. A job with no sheet of its own uses it: new tickets start
+   * from its markups and blank rates fill from it.
+   */
+  companyRateSheet: TmRateSheetDto | null;
   /** A first draft of the sheet from the rates on this job's tickets (null with no priced line). */
   rateSheetDraft: TmRateSheet | null;
   /** The job's schedule-of-values lines, for the change order the tickets go on. */
@@ -1736,6 +1741,8 @@ export interface TmTicketLogDto {
   suggestedChangeOrderNumber: string;
   /** Editors and up write tickets; viewers read. */
   canEdit: boolean;
+  /** Admins and owners set the company's default sheet, since it reaches every job. */
+  canSetCompanyRateSheet: boolean;
 }
 
 /** A price-list item (src/shared/price-list.ts). */

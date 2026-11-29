@@ -103,6 +103,18 @@ another company gets 404 on every route, including billing its own change order 
   job left out, most recently changed first, at most 25 (`otherTmRateSheets`). Picking one fills the
   form with its rates and markups and a "where from" of "Copied from <job> (<its source>)"; nothing is
   saved until the editor checks the rates against this job's subcontract and saves.
+- Company default sheet (2026-11-29, tm-company-rate-sheet): one per company
+  (`tm_company_rate_sheets`, migration 0108), the same shape and checks as a job's sheet.
+  `PUT`/`DELETE .../tm-tickets/rate-sheet/company` (admins and owners, since it reaches every job; the
+  job in the path must be the company's) saves it whole or removes it. The log returns it as
+  `companyRateSheet`, with `canSetCompanyRateSheet`. A job with no sheet of its own uses it: `rates`
+  is `jobRates(rateSheet ?? companyRateSheet, ...)`, and the page starts new tickets from its markups,
+  fills blank rates from it and checks unbilled tickets against it. A job's own sheet always wins.
+  On the panel: a job without a sheet shows the default and "Give this job its own sheet" (the form
+  filled from it, "where from" set to "Company default (<its source>)"); an admin gets "Make this
+  job's sheet the company default", "Edit the company default" and "Remove the company default".
+  Changing or removing it reprices no ticket. Tests: `test/worker/tm-tickets.test.ts` ("uses the
+  company default sheet ..."), `test/unit/tm-rate-sheet-ui.test.tsx`.
 
 ## In the weekly email (part 2, 2026-11-26)
 
@@ -225,6 +237,7 @@ rates from the job, markups kept, nothing from a report without own crew).
 
 ## Not yet
 
-A company-wide default sheet (copying from another job covers it for now, done 2026-11-29). For signing by link, the signer's copy,
+A company default set from its own settings page rather than from a job (it is set from any job's
+T&M page for now), if contractors ask. For signing by link, the signer's copy,
 its PDF and the sender's expiry reminder are done (2026-11-29, tm-sign-copy-and-reminder and
 tm-signer-copy).
