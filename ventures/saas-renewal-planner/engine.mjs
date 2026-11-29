@@ -182,7 +182,7 @@ export function emailDraft(row, opts = {}) {
   return lines.join("\n");
 }
 
-const icsText = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const icsText = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 const icsDay = (iso) => iso.replace(/-/g, "");
 const addDay = (iso) => isoDate(parseDate(iso) + DAY);
 

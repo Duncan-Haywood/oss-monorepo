@@ -268,3 +268,12 @@ test("no venture escapes TEXT with a no-op backslash string", async () => {
   walk(root);
   assert.deepEqual(hits, []);
 });
+
+// RFC 5545 3.3.11: a line break in TEXT is written "\n". An escaper that maps only LF leaves the
+// CR of Windows line ends (and a lone old-Mac CR) raw inside the content line, which ends the line
+// early: 14 escapers in 13 ventures, 2026-11-29 (platform/ci/check_ics_newline_escape.py is the lint).
+test("CRLF and lone CR in user text stay inside one TEXT value", () => {
+  const text = "First line\r\nsecond line\rthird line";
+  clean(bookkeeperIcs([{ date: "2026-12-01", title: text, description: text }]));
+  clean(mandateIcs([{ date: "2027-01-01", country: "A", page: "a.html", status: "Planned", note: text }]));
+});
