@@ -22,7 +22,7 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the thirty-eight states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the thirty-nine states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
@@ -49,6 +49,7 @@ describe("state bond claims", () => {
       "ND",
       "NE",
       "NJ",
+      "NM",
       "NV",
       "NY",
       "OH",
@@ -463,6 +464,29 @@ describe("state bond claims", () => {
       "AS 36.25.020(c)",
     ]);
     expect(ak.notes.join(" ")).toMatch(/one-half of a contract up to \$1,000,000/);
+  });
+
+  it("New Mexico: 90-day notice by registered mail for a sub's sub; the suit waits on final settlement", () => {
+    const nm = checked("NM", "second", ACCEPTED);
+    // 10 July + 90 days = Thursday 8 October 2026.
+    expect(dueOf(nm, "NMSA 1978, \u00a7 13-4-19(B)")).toBe("2026-10-08");
+    const suit = nm.steps.find((s) => s.citation === "NMSA 1978, \u00a7 13-4-19(D)");
+    // Acceptance entered or not, the statute counts from the public body's final settlement.
+    expect(suit?.dueOn).toBeNull();
+    expect(suit?.waitsFor).toMatch(/final settlement/);
+    expect(nm.dated.map((s) => s.citation)).toEqual(["NMSA 1978, \u00a7 13-4-19(B)"]);
+    expect(checked("NM", "first").steps.map((s) => s.citation)).toEqual([
+      "NMSA 1978, \u00a7 13-4-19(D)",
+    ]);
+    expect(checked("NM", "remote").steps.map((s) => s.citation)).toEqual([
+      "NMSA 1978, \u00a7 13-4-19(B)",
+      "NMSA 1978, \u00a7 13-4-19(D)",
+    ]);
+    const notes = STATE_BOND_RULES.NM?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/\$25,000/);
+    expect(notes).toMatch(/no less than 50%/);
+    expect(notes).toMatch(/no judgment is entered within 30 days/);
+    expect(STATE_BOND_RULES.NM?.url).toMatch(/^https:\/\/nmonesource\.com\//);
   });
 
   it("Wyoming: no notice from any tier; the suit counts from the posted final completion date", () => {
