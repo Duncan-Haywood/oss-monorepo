@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung archivieren: was das BMF verlangt, gemessen</title>
+<meta name="description" content="E-Rechnung aufbewahren: acht Jahre, die XML unversehrt im Original. Gemessen: was ein Validator nach dem Umformatieren oder einer getauschten IBAN noch merkt.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-archivieren.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung archivieren: was das BMF verlangt, gemessen">
+<meta property="og:description" content="E-Rechnung aufbewahren: acht Jahre, die XML unversehrt im Original. Gemessen: was ein Validator nach dem Umformatieren oder einer getauschten IBAN noch merkt.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-archivieren.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie lange muss ich eine E-Rechnung aufbewahren?", "acceptedAnswer": {"@type": "Answer", "text": "Umsatzsteuerlich acht Jahre, wie jede ein- und ausgehende Rechnung (§ 14b Abs. 1 UStG; BMF-Schreiben vom 15. Oktober 2025, Rn. 60). Fristen nach anderen Vorschriften, etwa der Abgabenordnung, bleiben laut BMF unberührt; klären Sie diese mit Ihrer Steuerberatung."}}, {"@type": "Question", "name": "Reicht es, die E-Rechnung als PDF oder ausgedruckt aufzubewahren?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Laut BMF ist bei einer E-Rechnung zumindest der strukturierte Teil, also die XML, so aufzubewahren, dass er unversehrt in seiner ursprünglichen Form vorliegt, und die Aufbewahrung muss grundsätzlich im empfangenen Format erfolgen. Ein Ausdruck oder ein PDF der Ansicht enthält die XML nicht."}}, {"@type": "Question", "name": "Muss ich bei einer ZUGFeRD-Rechnung das PDF aufbewahren?", "acceptedAnswer": {"@type": "Answer", "text": "Zumindest die XML darin, die bei einem hybriden Format der führende Teil ist. Am einfachsten bewahren Sie die empfangene PDF-Datei unverändert auf, denn sie enthält die XML. Enthält der Bildteil abweichende Rechnungsangaben, kann er laut BMF eine weitere Rechnung darstellen; der Vorsteuerabzug ist nur aus dem strukturierten Teil möglich."}}, {"@type": "Question", "name": "Brauche ich ein GoBD-zertifiziertes Archiv?", "acceptedAnswer": {"@type": "Answer", "text": "Für die Umsatzsteuer nicht zwingend: Laut BMF liegt allein wegen einer Speicherung außerhalb eines GoBD-konformen Datenverarbeitungssystems regelmäßig kein Verstoß gegen § 14b Abs. 1 UStG vor. Für andere als umsatzsteuerliche Zwecke verweist das BMF auf die GoBD."}}, {"@type": "Question", "name": "Erkennt ein E-Rechnungs-Validator, ob eine Datei verändert wurde?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. In unserem Versuch bestanden eine neu formatierte XRechnung und eine mit getauschter IBAN alle eingebauten und offiziellen Regeln. Ein Validator prüft, ob eine Datei eine gültige E-Rechnung ist, nicht, ob sie noch die empfangene ist. Das zeigt nur eine Prüfsumme (etwa SHA-256), die beim Empfang festgehalten wurde."}}, {"@type": "Question", "name": "Darf ich die XML zum Lesen umwandeln?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, zum Anzeigen, etwa mit dem kostenlosen Viewer der Finanzverwaltung im ELSTER-Portal oder einer Visualisierung. Aufbewahrt werden muss aber die XML selbst in ihrer ursprünglichen Form; die Ansicht ist eine Kopie zum Lesen."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a></p>
+<header>
+<h1>E-Rechnung archivieren: was aufbewahrt werden muss und was ein Validator nicht sieht</h1>
+<p class="lede">Seit dem 1. Januar 2025 kommen E-Rechnungen an, und jede muss acht Jahre so aufbewahrt werden, dass die XML unversehrt in ihrer ursprünglichen Form vorliegt. Was zwischen Postfach und Archiv mit einer Datei passieren kann, haben wir gemessen: dieselbe Rechnung als XRechnung und als ZUGFeRD-PDF, jeweils einmal verändert, mit den eingebauten und den offiziellen Regeln geprüft und ihre SHA-256-Prüfsumme mit der empfangenen Datei verglichen.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">E-Rechnung beim Empfang prüfen</a> <a class="cta alt" href="xrechnung-anzeigen.html">XRechnung anzeigen</a></p>
+<p class="fine">Prüfer und Anzeige sind kostenlos, ohne Konto, und laufen im Browser; die Oberfläche des Prüfers ist bisher englisch.</p>
+</header>
+<section>
+<h2>Was für die Aufbewahrung gilt</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Frage</th><th scope="col">Antwort</th><th scope="col">Quelle</th></tr></thead>
+<tbody>
+<tr><td>Wie lange?</td><td>Acht Jahre, für jede ein- und ausgehende Rechnung.</td><td>§ 14b Abs. 1 UStG; BMF-Schreiben Rn. 60; BMF-FAQ Frage 13</td></tr>
+<tr><td>Was genau?</td><td>Zumindest den strukturierten Teil (die XML), unversehrt in seiner ursprünglichen Form, grundsätzlich im empfangenen Format.</td><td>BMF-Schreiben Rn. 60; Abschnitt 14b.1 Abs. 1 Sätze 2 und 4 UStAE</td></tr>
+<tr><td>Wozu?</td><td>Die Finanzverwaltung muss die Datei maschinell auswerten können.</td><td>Abschnitt 14b.1 Abs. 5 Satz 4 UStAE</td></tr>
+<tr><td>Was heißt unversehrt?</td><td>Die nach dem UStG erforderlichen Angaben wurden während oder nach der Übermittlung nicht geändert. Echtheit und Unversehrtheit sind durch innerbetriebliche Kontrollverfahren sicherzustellen.</td><td>Abschnitt 14.4 Abs. 3 und 14b.1 Abs. 6 UStAE</td></tr>
+<tr><td>Und bei ZUGFeRD?</td><td>Bei einem hybriden Format ist der strukturierte Teil führend; bei Abweichungen gehen seine Daten dem Bildteil vor. Ein Bildteil mit abweichenden Rechnungsangaben kann eine weitere Rechnung darstellen; der Vorsteuerabzug ist nur aus dem strukturierten Teil möglich.</td><td>Abschnitt 14.4 Abs. 3 und 14c.1 Abs. 4a UStAE</td></tr>
+<tr><td>Mit Signatur übermittelt?</td><td>Dann ist auch die qualifizierte elektronische Signatur als Nachweis aufzubewahren.</td><td>Abschnitt 14b.1 Abs. 6 Satz 2 UStAE</td></tr>
+<tr><td>GoBD-konformes System nötig?</td><td>Für die Umsatzsteuer regelmäßig nicht: allein die Speicherung außerhalb eines GoBD-konformen Systems ist kein Verstoß gegen § 14b Abs. 1 UStG. Für andere Zwecke gelten die GoBD und die Abgabenordnung.</td><td>BMF-Schreiben Rn. 60 und 61; BMF-FAQ Frage 13</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Quellen: <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-10-15-einfuehrung-obligatorische-e-rechnung.html" rel="noopener">BMF-Schreiben vom 15. Oktober 2025</a> (Einführung der obligatorischen E-Rechnung, mit den Änderungen des Umsatzsteuer-Anwendungserlasses, UStAE) und <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Bundesministerium der Finanzen, Fragen und Antworten zur E-Rechnung</a>, beide am 29. November 2026 gelesen. Das ergänzende BMF-Schreiben vom 15. Oktober 2026 ändert an der Aufbewahrung nichts.</p>
+</section>
+<section>
+<h2>Gemessen: was ein Validator nach dem Archivieren noch merkt</h2>
+<p>Ausgangspunkt ist die Beispielrechnung des kostenlosen Erstellers, einmal als XRechnung (CII) und einmal als ZUGFeRD-PDF im Profil EN 16931 erzeugt. Jede Kopie wurde einmal so verändert, wie es zwischen Postfach und Archiv vorkommt, und dann mit den eigenen Regeln des Prüfers und dem offiziellen EN-16931- und XRechnung-Schematron geprüft.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Kopie</th><th scope="col">als E-Rechnung gelesen</th><th scope="col">eingebaute Regeln</th><th scope="col">offizielle Regeln</th><th scope="col">SHA-256 wie empfangen</th></tr></thead>
+<tbody>
+<tr><td>XRechnung, unverändert wie empfangen</td><td>ja</td><td>keine</td><td>keine</td><td>gleich</td></tr>
+<tr><td>XRechnung, im Editor neu formatiert (eingerückt)</td><td>ja</td><td>keine</td><td>keine</td><td>anders</td></tr>
+<tr><td>XRechnung, Zeilenenden auf Windows (CRLF) umgestellt</td><td>ja</td><td>keine</td><td>keine</td><td>anders</td></tr>
+<tr><td>XRechnung, IBAN (BT-84) gegen eine andere gültige getauscht</td><td>ja</td><td>keine</td><td>keine</td><td>anders</td></tr>
+<tr><td>ZUGFeRD-PDF, unverändert wie empfangen</td><td>ja</td><td>keine</td><td>keine</td><td>gleich</td></tr>
+<tr><td>ZUGFeRD-PDF, angehängte XML entfernt (Seite unverändert)</td><td>nein: „keine eingebettete Rechnungsdatei“</td><td>–</td><td>–</td><td>anders</td></tr>
+<tr><td>ZUGFeRD-PDF, IBAN in der XML getauscht (Seite zeigt die alte)</td><td>ja</td><td>keine</td><td>keine</td><td>anders</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">„Keine“ heißt: keine Meldung der Stufe „fatal“, die Datei besteht. Gemessen am 29. November 2026 mit <code>archiv-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. Die Änderungen sind von Hand an den Bytes gemacht und stehen für das, was andere Programme mit einer Datei tun können; sie sagen nichts über ein bestimmtes Produkt.</p>
+<p><strong>Ein Validator prüft die Gültigkeit, nicht die Herkunft.</strong> Die neu formatierte und die umkodierte XRechnung sind inhaltlich gleich und bestehen alle Regeln, sind aber nicht mehr die empfangene Datei, die das BMF in ihrer ursprünglichen Form verlangt. Speichern Sie die Datei so, wie sie ankam, und öffnen Sie zum Lesen eine Kopie.</p>
+<p><strong>Die gefährlichste Zeile ist die letzte.</strong> In der ZUGFeRD-PDF wurde nur die IBAN in der angehängten XML getauscht. Die Seite, die ein Mensch liest, zeigt weiter die alte IBAN; der strukturierte Teil, der laut BMF führend ist, nennt die neue, und beide Regelwerke lassen die Datei ohne Meldung passieren. Wer nach der Seite prüft und nach der XML bucht oder zahlt, sieht den Unterschied nicht. Nur eine beim Empfang festgehaltene Prüfsumme zeigt, dass die Datei nicht mehr dieselbe ist; ob die IBAN stimmt, klärt nur der Abgleich mit dem Lieferanten.</p>
+<p><strong>Eine PDF ohne XML ist keine E-Rechnung mehr.</strong> Wird eine ZUGFeRD-Datei neu gespeichert, gedruckt oder „optimiert“ und verliert dabei ihren Anhang, sieht die Seite unverändert aus, aber der Prüfer findet keine Rechnungsdaten mehr. Prüfen Sie jede umgewandelte Datei, bevor das Original gelöscht wird.</p>
+</section>
+<section>
+<h2>Was Sie beim Archivieren tun können</h2>
+<ul>
+<li><strong>Beim Empfang prüfen und festhalten:</strong> die Datei prüfen und ihre SHA-256-Prüfsumme notieren, bevor jemand sie öffnet oder weiterleitet. Unter Windows zeigt <code>certutil -hashfile rechnung.xml SHA256</code> sie an, unter macOS und Linux <code>shasum -a 256 rechnung.xml</code>.</li>
+<li><strong>Original unverändert ablegen:</strong> die empfangene XML oder ZUGFeRD-PDF, nicht die Ansicht, keinen Ausdruck und keine neu gespeicherte Fassung. Zum Lesen eine Kopie öffnen, etwa mit <a href="xrechnung-anzeigen.html">XRechnung anzeigen</a>.</li>
+<li><strong>Bei ZUGFeRD nach der XML zahlen:</strong> Betrag und IBAN aus dem strukturierten Teil mit der Seite und mit bekannten Bankdaten des Lieferanten vergleichen.</li>
+<li><strong>Vor dem Löschen eines Originals:</strong> die Prüfsumme der archivierten Datei mit der notierten vergleichen.</li>
+</ul>
+<p>Mehr zum Empfang: <a href="e-rechnung-pflicht-2027.html">E-Rechnung Pflicht 2027</a>, <a href="xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD</a>, <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>.</p>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Arbeitsbereich ist in Entwicklung: Er erklärt jede verletzte Regel verständlich auf Deutsch, schlägt eine korrigierte Datei vor und hält je Mandant jede geprüfte Datei mit ihrer SHA-256-Prüfsumme und dem Ergebnis fest, sodass eine spätere Kopie damit verglichen werden kann. Er ist kein Archiv und ersetzt keines. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>; ein Beispiel für einen druckbaren Prüfbericht (englisch): <a href="audit-pack-for-accountants.html">Audit pack for accountants</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wie lange muss ich eine E-Rechnung aufbewahren?</h3>
+<p>Umsatzsteuerlich acht Jahre, wie jede ein- und ausgehende Rechnung (§ 14b Abs. 1 UStG; BMF-Schreiben vom 15. Oktober 2025, Rn. 60). Fristen nach anderen Vorschriften, etwa der Abgabenordnung, bleiben laut BMF unberührt; klären Sie diese mit Ihrer Steuerberatung.</p>
+<h3>Reicht es, die E-Rechnung als PDF oder ausgedruckt aufzubewahren?</h3>
+<p>Nein. Laut BMF ist bei einer E-Rechnung zumindest der strukturierte Teil, also die XML, so aufzubewahren, dass er unversehrt in seiner ursprünglichen Form vorliegt, und die Aufbewahrung muss grundsätzlich im empfangenen Format erfolgen. Ein Ausdruck oder ein PDF der Ansicht enthält die XML nicht.</p>
+<h3>Muss ich bei einer ZUGFeRD-Rechnung das PDF aufbewahren?</h3>
+<p>Zumindest die XML darin, die bei einem hybriden Format der führende Teil ist. Am einfachsten bewahren Sie die empfangene PDF-Datei unverändert auf, denn sie enthält die XML. Enthält der Bildteil abweichende Rechnungsangaben, kann er laut BMF eine weitere Rechnung darstellen; der Vorsteuerabzug ist nur aus dem strukturierten Teil möglich.</p>
+<h3>Brauche ich ein GoBD-zertifiziertes Archiv?</h3>
+<p>Für die Umsatzsteuer nicht zwingend: Laut BMF liegt allein wegen einer Speicherung außerhalb eines GoBD-konformen Datenverarbeitungssystems regelmäßig kein Verstoß gegen § 14b Abs. 1 UStG vor. Für andere als umsatzsteuerliche Zwecke verweist das BMF auf die GoBD.</p>
+<h3>Erkennt ein E-Rechnungs-Validator, ob eine Datei verändert wurde?</h3>
+<p>Nein. In unserem Versuch bestanden eine neu formatierte XRechnung und eine mit getauschter IBAN alle eingebauten und offiziellen Regeln. Ein Validator prüft, ob eine Datei eine gültige E-Rechnung ist, nicht, ob sie noch die empfangene ist. Das zeigt nur eine Prüfsumme (etwa SHA-256), die beim Empfang festgehalten wurde.</p>
+<h3>Darf ich die XML zum Lesen umwandeln?</h3>
+<p>Ja, zum Anzeigen, etwa mit dem kostenlosen Viewer der Finanzverwaltung im ELSTER-Portal oder einer Visualisierung. Aufbewahrt werden muss aber die XML selbst in ihrer ursprünglichen Form; die Ansicht ist eine Kopie zum Lesen.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Fristen und Schwellenwerte können sich ändern; maßgeblich sind die aktuellen Texte des Bundesministeriums der Finanzen.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
