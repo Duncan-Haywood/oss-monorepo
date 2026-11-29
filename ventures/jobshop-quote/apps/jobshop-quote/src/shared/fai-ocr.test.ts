@@ -359,6 +359,21 @@ describe("turnedLines on an angled read", () => {
     expect(turnedLines([kept], elsewhere, ANGLED_MIN_DIGITS).lines).toHaveLength(1);
   });
 
+  it("judges confidence without a misread it puts right: 2.200 at 93 beside £.005 at 30 is kept", () => {
+    // As Chromium read the 45° fixture: the ± read as £, at 30.
+    const empty: OcrPage = { page: 0, toPdf, lines: [] };
+    const read = (second: string): OcrPage => {
+      const l = line(1600, 1400, `2.200 ${second}`);
+      l.words = l.words.map((w, i) =>
+        i === 1 ? { ...w, confidence: 30 } : { ...w, confidence: 93 },
+      );
+      return { page: 0, toPdf: back, lines: [l] };
+    };
+    expect(turnedLines(empty, read("£.005"), ANGLED_MIN_DIGITS).lines).toHaveLength(1);
+    // A low word that is not a known misread still counts.
+    expect(turnedLines(empty, read("Q.005"), ANGLED_MIN_DIGITS).lines).toEqual([]);
+  });
+
   it("drops a sure lone digit at the angled reads' floor, which the quarter turns keep", () => {
     const empty: OcrPage = { page: 0, toPdf, lines: [] };
     const lone: OcrPage = { page: 0, toPdf: back, lines: [line(1600, 1400, "2")] };

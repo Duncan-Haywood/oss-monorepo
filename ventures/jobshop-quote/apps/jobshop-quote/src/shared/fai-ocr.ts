@@ -384,7 +384,8 @@ export const TURNED_COVERED = 0.5;
  * runs across, and everything the upright read already had runs up and comes back as noise. So a
  * turned line is kept only when:
  *   - it has a digit (every dimension and tolerance does; the noise is mostly letters and signs);
- *   - its words average at least TURNED_MIN_CONFIDENCE (the noise reads at 0 to 60);
+ *   - its words average at least TURNED_MIN_CONFIDENCE (the noise reads at 0 to 60), leaving out
+ *     a word `fixMisreads` puts right;
  *   - none of its words is half or more covered by words the upright read was sure of (that text
  *     is already read). Covered, not touched: upright, the vertical text itself comes back as a
  *     small sure fragment of its own (its "±" read as "+" in Node and "+H" in Chromium on the real
@@ -417,7 +418,13 @@ export function turnedLines(
     const ws = l.words.filter((w) => w.text.trim());
     if (ws.length === 0) return false;
     if (ws.reduce((n, w) => n + (w.text.match(/\d/g)?.length ?? 0), 0) < minDigits) return false;
-    const mean = ws.reduce((n, w) => n + (w.confidence ?? 100), 0) / ws.length;
+    // A word fixMisreads puts right ("£.005" after "2.200" is "±.005") is a known misread, read at
+    // low confidence by nature (30 in Chromium on the 45° fixture, beside "2.200" at 93); it is
+    // left out of the mean, and its row is marked unsure anyway.
+    const fixed = fixMisreads(ws);
+    const judged = ws.filter((w, i) => fixed[i] === w);
+    const by = judged.length > 0 ? judged : ws;
+    const mean = by.reduce((n, w) => n + (w.confidence ?? 100), 0) / by.length;
     if (mean < TURNED_MIN_CONFIDENCE) return false;
     return !ws.some((w) => {
       const box = pdfBox(turned, w);

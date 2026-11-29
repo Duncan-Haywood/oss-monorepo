@@ -160,6 +160,8 @@ test("text along a 45° edge is read when the inspector asks for the angled read
   // Asked for, the angled reads find it, once.
   await page.getByTestId("fai-ocr-angled").check();
   await page.getByTestId("fai-ocr-read").click();
+  // The first read's list goes while the second runs; the status names each turn.
+  await expect(page.getByText(/turned \d+° (anti)?clockwise/)).toBeVisible({ timeout: 60_000 });
   await expect(result).toBeVisible({ timeout: 240_000 });
   await expect(result.getByRole("checkbox", { name: /^Add 2\.200 ±\.005/ })).toHaveCount(1);
   await page.getByTestId("fai-ocr-add").click();
