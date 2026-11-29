@@ -3563,8 +3563,9 @@ nothing to copy. No customers yet. Paid plans are dark
   files per ticket with the "PDF + photos" and "CO backup + photos" packets, and ticket rows in the
   job history; part 3a, the signature by emailed link, done 2026-11-29, tm-remote-signature; a rate
   sheet copied from another job, done 2026-11-29, tm-rate-sheet-copy; a daily report's own crew
-  started as a ticket, done 2026-11-29, tm-from-daily-report): a company default sheet, if
-  contractors ask (a reminder to the sender before a
+  started as a ticket, done 2026-11-29, tm-from-daily-report; a company default sheet that jobs with none of their own use,
+  done 2026-11-29, tm-company-rate-sheet): the default edited from a company settings page instead
+  of a job's T&M page, if contractors ask (a reminder to the sender before a
   signing link expires and the signer's own copy of what they signed, done 2026-11-29,
   tm-sign-copy-and-reminder; the signed ticket's PDF attached to that copy and downloadable from the
   signed link, done 2026-11-29, tm-signer-copy)

@@ -807,6 +807,10 @@ function SignForm({
   );
 }
 
+/** The sheet new tickets on this job start from: its own, else the company's default. */
+const sheetInUse = (d: Pick<TmTicketLogDto, "rateSheet" | "companyRateSheet">) =>
+  d.rateSheet ?? d.companyRateSheet ?? null;
+
 function TicketBody({
   t,
   base,
@@ -1061,7 +1065,7 @@ export function TmTicketsPage() {
     emptyTmForm(
       nextTicketNumber(outbox, base, d.nextNumber),
       today,
-      d.rateSheet || d.items[0] ? startingMarkups(d.rateSheet, d.items[0]) : undefined,
+      sheetInUse(d) || d.items[0] ? startingMarkups(sheetInUse(d), d.items[0]) : undefined,
     );
   // Opened from a daily report's "T&M ticket" link: start the new ticket from that report's crew.
   useEffect(() => {
@@ -1211,8 +1215,10 @@ export function TmTicketsPage() {
       <RateSheetPanel
         base={base}
         sheet={d.rateSheet}
+        company={d.companyRateSheet}
         draft={d.rateSheetDraft}
         canEdit={d.canEdit}
+        canSetCompany={d.canSetCompanyRateSheet}
         onSaved={refresh}
       />
 
@@ -1273,7 +1279,7 @@ export function TmTicketsPage() {
               set={setForm}
               rates={d.rates}
               signed={false}
-              fromSheet={!!d.rateSheet}
+              fromSheet={!!sheetInUse(d)}
             />
             <div className="flex gap-2">
               <button type="submit" className="btn" disabled={add.isPending}>
@@ -1595,7 +1601,7 @@ export function TmTicketsPage() {
                             set={(f) => setEditing({ ...editing, form: f })}
                             rates={d.rates}
                             signed={editing.signed}
-                            fromSheet={!!d.rateSheet}
+                            fromSheet={!!sheetInUse(d)}
                           />
                           <div className="flex gap-2">
                             <button type="submit" className="btn" disabled={save.isPending}>
@@ -1641,7 +1647,7 @@ export function TmTicketsPage() {
                   {open === t.id && editing?.id !== t.id && (
                     <tr>
                       <td className="td bg-slate-50" colSpan={cols}>
-                        <TicketBody t={t} base={base} sheet={d.rateSheet} />
+                        <TicketBody t={t} base={base} sheet={sheetInUse(d)} />
                       </td>
                     </tr>
                   )}
