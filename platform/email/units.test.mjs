@@ -146,3 +146,77 @@ test('the Worker entry wires the service the tests cover', () => {
   assert.match(toml, /^name = "marisstella-mail"$/m);
   assert.ok(!/@/.test(toml.replace(/^#.*$/gm, '')), 'no address in wrangler.toml');
 });
+
+test('8bit bodies keep their declared charset; bytes go in, not UTF-8 text (round 111 audit)', () => {
+  const bytes = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));
+  // ISO-8859-1 8bit body: 0xE9 is 'é'.
+  const latin = parseMessage(bytes('From: a@b.test\r\nSubject: x\r\nContent-Type: text/plain; charset=iso-8859-1\r\nContent-Transfer-Encoding: 8bit\r\n\r\nCaf\xe9 ouvert'));
+  assert.equal(latin.text, 'Café ouvert');
+  // Windows-1252 smart quotes in a multipart part.
+  const win = parseMessage(bytes('From: a@b.test\r\nContent-Type: multipart/alternative; boundary=z\r\n\r\n--z\r\nContent-Type: text/plain; charset=windows-1252\r\n\r\n\x93refund\x94 \x80 5\r\n--z--\r\n'));
+  assert.equal(win.text, '“refund” € 5');
+  // Shift_JIS: 0x93FA 0x967B is 日本.
+  const sjis = parseMessage(bytes('From: a@b.test\r\nContent-Type: text/plain; charset=Shift_JIS\r\n\r\n\x93\xfa\x96\x7b'));
+  assert.equal(sjis.text, '日本');
+  // UTF-8 bytes, undeclared, and raw UTF-8 in a header (RFC 6532), still read as UTF-8.
+  const utf = parseMessage(new TextEncoder().encode('From: Jürgen <j@b.test>\r\nSubject: Grüße\r\n\r\nGrüße'));
+  assert.deepEqual([utf.fromName, utf.subject, utf.text], ['Jürgen', 'Grüße', 'Grüße']);
+  // Undeclared and not valid UTF-8: Windows-1252, not U+FFFD.
+  assert.equal(parseMessage(bytes('From: a@b.test\r\n\r\nna\xefve')).text, 'naïve');
+  // A UTF-8 character cut by the parse limit does not flip the guess to Windows-1252.
+  const cut = new TextEncoder().encode('From: a@b.test\r\n\r\ncafé €').slice(0, -1);
+  assert.match(parseMessage(cut).text, /^café /);
+});
+
+test('the ingest path passes bytes, so an ISO-8859-1 refund threat is read and flagged', () => {
+  const src = readFileSync(new URL('./service.mjs', import.meta.url), 'utf8');
+  assert.ok(!/parseMessage\(new TextDecoder/.test(src) && !/TextDecoder\(\)\.decode\(raw/.test(src), 'service.mjs must not decode the raw message as UTF-8 before parsing');
+  const raw = Uint8Array.from('From: p@example.org\r\nSubject: commande\r\nContent-Type: text/plain; charset=iso-8859-1\r\n\r\nJe veux un remboursement, sinon mon avocat \xe9crira. I want a refund.', (c) => c.charCodeAt(0));
+  const m = parseMessage(raw);
+  assert.ok(!m.text.includes('�'));
+  assert.ok(classify(m, {}, ['refund']).flags.includes('refund'));
+});
+
+test('quoted-printable transport padding is removed (RFC 2045 6.7 rule 3)', () => {
+  const m = parseMessage('From: a@b.test\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nsoft=  \r\nbreak and trailing   \r\nCaf=C3=A9');
+  assert.equal(m.text, 'softbreak and trailing\r\nCafé');
+});
+
+test('RFC 2231 filenames are decoded and continuations joined', () => {
+  const raw = [
+    'From: a@b.test', 'Content-Type: multipart/mixed; boundary=q', '',
+    '--q', 'Content-Type: text/plain', '', 'see attached',
+    '--q', "Content-Type: application/pdf", "Content-Disposition: attachment; filename*=UTF-8''r%C3%A9sum%C3%A9.pdf", 'Content-Transfer-Encoding: base64', '', 'AAAA',
+    '--q', 'Content-Type: application/pdf', 'Content-Disposition: attachment; filename*0="annual-"; filename*1="report.pdf"', '', 'x',
+    '--q--', '',
+  ].join('\r\n');
+  assert.deepEqual(parseMessage(raw).attachments.map((a) => a.filename), ['résumé.pdf', 'annual-report.pdf']);
+});
+
+test('an encoded comma in a display name does not split the address list (RFC 2047 6.1)', () => {
+  assert.deepEqual(parseAddressList('=?UTF-8?Q?Doe=2C_John?= <john@x.test>, ann@y.test'), [{ name: 'Doe, John', address: 'john@x.test' }, { name: '', address: 'ann@y.test' }]);
+});
+
+test('buildMime: encoded words at most 75 chars and folded, specials quoted, numeric zone', () => {
+  const subject = 'Grüße aus München, wir haben Ihre Rücksendung erhalten und prüfen sie nun gründlich. Vielen Dank für Ihre Geduld!';
+  const raw = buildMime({ from: 'support@marisstella.app', fromName: 'Doe, John', to: 'c@d.test', subject, text: 'x', messageId: '<1@m>', date: new Date('2026-11-29T10:00:00Z') });
+  const head = raw.split('\r\n\r\n')[0];
+  for (const w of head.match(/=\?[^?]+\?[BQ]\?[^?]*\?=/g)) assert.ok(w.length <= 75, `${w.length}: ${w}`);
+  assert.equal(parseMessage(raw).subject, subject);
+  assert.match(head, /^From: "Doe, John" <support@marisstella\.app>$/m);
+  assert.deepEqual(parseAddressList(head.match(/^From: (.*)$/m)[1]), [{ name: 'Doe, John', address: 'support@marisstella.app' }]);
+  assert.match(head, /^Date: Sun, 29 Nov 2026 10:00:00 \+0000$/m);
+});
+
+test('classifier: DMARC fail alone is spam, even with SPF and DKIM passing', () => {
+  const c = (authResults, from = 'ann@example.com') => classify({ subject: 'hi', text: 'hello', from, authResults }, box('support'), cfg.flag_to_owner).category;
+  assert.equal(c('mx; spf=pass; dkim=pass; dmarc=fail'), 'spam');
+  assert.equal(c('mx; spf=pass; dkim=pass; dmarc=pass'), 'support');
+  assert.equal(c('mx; spf=fail; dkim=pass; dmarc=pass'), 'support');
+});
+
+test('service and classifier share one category list', async () => {
+  const svc = await import('./service.mjs');
+  const cls = await import('./classify.mjs');
+  assert.equal(svc.CATEGORIES, cls.CATEGORIES);
+});

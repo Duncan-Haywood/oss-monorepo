@@ -37,7 +37,7 @@
 //     GET  /healthz
 
 import { parseMessage, baseSubject, buildMime } from './mime.mjs';
-import { classify } from './classify.mjs';
+import { classify, CATEGORIES } from './classify.mjs';
 import { checkSend } from './guardrails.mjs';
 import { normalizeAddress, complianceParts } from '../aws/stacks/email-ops/sender/policy.mjs';
 
@@ -47,7 +47,7 @@ export const INBOUND_DAILY_CAP = 1000;
 export const ALERT_DAILY_CAP = 20;
 export const SEND_LOG_DAYS = 400;
 export const THREAD_SUBJECT_DAYS = 30;
-export const CATEGORIES = Object.freeze(['support', 'billing', 'lead', 'vendor_notice', 'spam', 'other']);
+export { CATEGORIES }; // one list, owned by classify.mjs (round 111 audit: two copies could drift)
 const STATUSES = new Set(['open', 'answered', 'closed']);
 const SCOPES = { read: 1, agent: 2, owner: 3 };
 
@@ -188,8 +188,8 @@ export function createService({ store, sender, alerter, cfg, ownerAddress = '', 
     const at = now();
     if (!(await store.takeDaily('inbound', day(at), INBOUND_DAILY_CAP))) return { reject: 'This mailbox has reached its daily limit; please try again tomorrow.' };
 
-    const text = new TextDecoder().decode(raw.subarray(0, PARSE_BYTES));
-    const msg = parseMessage(text);
+    // Bytes, not text: each part's own charset decodes it (round 111 audit, mime.mjs).
+    const msg = parseMessage(raw.subarray(0, PARSE_BYTES));
     const contact = normalizeAddress(msg.replyTo) || normalizeAddress(msg.from) || normalizeAddress(envFrom) || '';
     const verdict = classify({ ...msg, text: ownText(msg.text) }, inbox, flagReasons);
 

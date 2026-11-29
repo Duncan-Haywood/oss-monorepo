@@ -69,3 +69,13 @@ This session attached the private repository read-only, so the paywall fix is le
 ## What changed since the last round
 
 Round 110 also found 0 of 3 sampled subjects at the bar, and its flagship also had right arithmetic and one path that broke a promise. The pattern holds this round. In all four subjects the core computation matched an independent recompute. What failed each one was a case the author did not model: a staffing step that makes profit non-monotonic, a vendor's newer file format, a MIME epilogue, and a billing check placed on one of three drafting paths. Three of the four highs are fixed in this PR, each with a test that fails on the old code. The grants paywall is queued for a fix session with write access to the private repository.
+
+## Follow-up, 2026-11-29: the rest of platform/email's defects
+
+A fix session took all seven open `platform/email` defects. Every one now has a test that fails on the old code. The scores above are unchanged: a later round re-audits the subject.
+
+- **Charset (medium).** The inbound path decoded the whole raw message as UTF-8 before parsing it. `parseMessage` now takes the message's bytes, and each part's declared charset decodes that part. An 8-bit `charset=iso-8859-1` body reading `Caf` + `0xE9` now gives `Café`, not `Caf�`. The tests also cover Windows-1252 curly quotes and the euro sign, Shift_JIS `日本`, raw UTF-8 headers (RFC 6532), and undeclared 8-bit text, which is read as UTF-8 when it is valid and as Windows-1252 otherwise. A UTF-8 character cut in half by the 512 KB parse limit no longer switches the guess to Windows-1252. One test reads `service.mjs` and fails if it goes back to decoding the raw message first. A seeded mutant that forces UTF-8 on 8-bit parts is caught.
+- **DMARC rule (medium).** A new test sends `spf=pass; dkim=pass; dmarc=fail`, which only the DMARC rule marks as spam. The `dmarc=fail` → `dmarc=none` mutant that survived the audit is now caught.
+- **Lows.** RFC 2231 filenames decode (`filename*=UTF-8''r%C3%A9sum%C3%A9.pdf` → `résumé.pdf`), and `filename*0`/`*1` continuations are joined. Quoted-printable transport padding is removed. Address lists are split before encoded names are decoded, so `=?UTF-8?Q?Doe=2C_John?=` stays one name. Outgoing subjects are cut into encoded words of 75 characters or fewer and folded. Display names that contain specials are quoted. The Date header ends in `+0000`, not `GMT`. The category list now lives only in `classify.mjs`.
+
+The suite went from 39 to 47 tests, and all pass (`node --test units.test.mjs service.test.mjs cli.test.mjs store.test.mjs`).
