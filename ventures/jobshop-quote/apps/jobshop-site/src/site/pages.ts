@@ -117,7 +117,7 @@ export function primaryCta(ctx: RenderContext, cls = "btn btn-primary"): Html {
 export const AI_OFF_SHORT =
   "Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet.";
 /** Said wherever the site describes AI reading, while the hosted app has it switched off. */
-export const AI_OFF = `${AI_OFF_SHORT} Until it is, the app reads them by fixed rules: labelled lines (Part number, Qty, Material, Finish, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.`;
+export const AI_OFF = `${AI_OFF_SHORT} Until it is, the app reads them by fixed rules: labelled lines (Part number or DWG NO, Rev, Description, Qty, Material, Finish, Tolerances, Due) and parts tables with a header row, each value shown with the line it came from. You check those and enter the rest yourself.`;
 const INBOUND_OFF =
   "RFQs by email to a shop address are not switched on in the hosted app yet: upload the files instead.";
 
