@@ -129,6 +129,58 @@ test("text running down a scanned sheet is read by a third pass turned the other
   await expect(result.getByRole("checkbox", { name: /^Add 2\.200 ±\.005/ })).toHaveCount(1);
 });
 
+const SCAN_ANGLED = readFileSync(
+  new URL("../fixtures/pdf/bracket-drawing-scan-angled.pdf", import.meta.url),
+);
+
+test("text along a 45° edge is read when the inspector asks for the angled reads, and ballooned where it is", async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  await signUpWithShop(page, { tag: "faiocrangle", shop: "E2E Scan Angle Shop" });
+  await page.getByRole("link", { name: "RFQs" }).click();
+  const newRfq = card(page, "New RFQ");
+  await field(newRfq, "Subject").fill("RFQ - scanned bracket print, height at 45 degrees");
+  await field(newRfq, "Paste the RFQ email").fill(EMAIL);
+  await field(newRfq, "Drawings and attachments").setInputFiles([
+    { name: "BRK-2001-scan-angled.pdf", mimeType: "application/pdf", buffer: SCAN_ANGLED },
+  ]);
+  await newRfq.getByRole("button", { name: "Create and extract" }).click();
+  await page.waitForURL(/\/rfqs\/[^/]+$/);
+  await page.getByTestId("fai-scan-link").click();
+  await page.waitForURL(/\/first-article$/);
+
+  // The three quarter-turn reads miss it.
+  await page.getByTestId("fai-ocr-read").click();
+  const result = page.getByTestId("fai-ocr-result");
+  await expect(result).toBeVisible({ timeout: 120_000 });
+  await expect(result).toContainText("4.000 ±.005");
+  await expect(result).not.toContainText("2.200");
+
+  // Asked for, the angled reads find it, once.
+  await page.getByTestId("fai-ocr-angled").check();
+  await page.getByTestId("fai-ocr-read").click();
+  // The first read's list goes while the second runs; the status names each turn.
+  await expect(page.getByText(/turned \d+° (anti)?clockwise/)).toBeVisible({ timeout: 60_000 });
+  await expect(result).toBeVisible({ timeout: 240_000 });
+  await expect(result.getByRole("checkbox", { name: /^Add 2\.200 ±\.005/ })).toHaveCount(1);
+  await page.getByTestId("fai-ocr-add").click();
+  await page.getByRole("button", { name: "Save results" }).click();
+  await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+
+  const sheetUrl = page.url().replace(/^https?:\/\/[^/]+\/app\//, "/api/orgs/");
+  const sheet = (await (await page.request.get(sheetUrl)).json()) as {
+    rows: { requirement: string; entry: { at?: { page: number; x: number; y: number } } }[];
+  };
+  const row = sheet.rows.find((r) => r.requirement === "2.200 ±.005");
+  // Spotted at the text's lower left end, about (517, 376) in PDF points (shared/fai-ocr.test.ts).
+  expect(row?.entry.at?.page).toBe(0);
+  expect(row?.entry.at?.x).toBeGreaterThan(500);
+  expect(row?.entry.at?.x).toBeLessThan(535);
+  expect(row?.entry.at?.y).toBeGreaterThan(355);
+  expect(row?.entry.at?.y).toBeLessThan(395);
+});
+
 const ZONED_SCAN = readFileSync(new URL("../fixtures/pdf/zoned-drawing-scan.pdf", import.meta.url));
 
 test("a scanned drawing's zoned border is read too, and each row's Zone filled from it", async ({

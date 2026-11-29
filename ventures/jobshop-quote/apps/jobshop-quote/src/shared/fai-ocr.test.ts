@@ -3,6 +3,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { draftCharacteristics } from "./fai-characteristics";
 import {
+  ANGLED_MIN_DIGITS,
+  ANGLED_TURNS,
+  angledFrame,
   draftFromOcr,
   fixMisreads,
   type OcrLine,
@@ -281,6 +284,111 @@ describe("turnedLines", () => {
   });
 });
 
+describe("angledFrame", () => {
+  // The forward turn the browser draws: clockwise by `deg` about the middles (y down).
+  const forward = (f: ReturnType<typeof angledFrame>, deg: number, x: number, y: number) => {
+    const t = (deg * Math.PI) / 180;
+    const dx = x - f.uprightWidth / 2;
+    const dy = y - f.uprightHeight / 2;
+    return [
+      f.width / 2 + dx * Math.cos(t) - dy * Math.sin(t),
+      f.height / 2 + dx * Math.sin(t) + dy * Math.cos(t),
+    ] as const;
+  };
+
+  it("maps a turned pixel back to where it was on the upright sheet, at every angle", () => {
+    for (const deg of ANGLED_TURNS) {
+      const f = angledFrame(792, 612, deg);
+      for (const [x, y] of [
+        [0, 0],
+        [f.uprightWidth, 0],
+        [f.uprightWidth, f.uprightHeight],
+        [123, 456],
+      ] as const) {
+        const [bx, by] = f.back(...forward(f, deg, x, y));
+        expect(bx).toBeCloseTo(x, 6);
+        expect(by).toBeCloseTo(y, 6);
+      }
+    }
+  });
+
+  it("fits the whole turned sheet on the canvas, corners and all", () => {
+    for (const deg of ANGLED_TURNS) {
+      const f = angledFrame(792, 612, deg);
+      for (const [x, y] of [
+        [0, 0],
+        [f.uprightWidth, 0],
+        [0, f.uprightHeight],
+        [f.uprightWidth, f.uprightHeight],
+      ] as const) {
+        const [tx, ty] = forward(f, deg, x, y);
+        expect(tx).toBeGreaterThanOrEqual(-1);
+        expect(tx).toBeLessThanOrEqual(f.width + 1);
+        expect(ty).toBeGreaterThanOrEqual(-1);
+        expect(ty).toBeLessThanOrEqual(f.height + 1);
+      }
+    }
+  });
+
+  it("turns rising text level at a positive angle: a 45° rising line reads across", () => {
+    const f = angledFrame(792, 612, 45);
+    // A line rising to the right on the upright sheet, from (100, 300) to (200, 200).
+    const a = forward(f, 45, 100, 300);
+    const b = forward(f, 45, 200, 200);
+    expect(b[1] - a[1]).toBeCloseTo(0, 6);
+    expect(b[0]).toBeGreaterThan(a[0]);
+  });
+
+  it("uses one scale for every turn, small enough for the 45° canvas to stay in 16 million pixels", () => {
+    const scales = ANGLED_TURNS.map((d) => angledFrame(2448, 1584, d).scale);
+    expect(new Set(scales).size).toBe(1);
+    const f = angledFrame(2448, 1584, 45);
+    expect(f.width * f.height).toBeLessThanOrEqual(16_000_000 * 1.001);
+    // A letter sheet turned 45° still gets close to 300 pixels an inch (290).
+    expect(angledFrame(612, 792, 45).scale * 72).toBeGreaterThan(285);
+  });
+});
+
+describe("turnedLines on an angled read", () => {
+  const t = Math.PI / 4;
+  // Turned pixels (x, y) back to upright about (1220, 905): the inverse of a 45° clockwise turn.
+  const back = (x: number, y: number): [number, number] =>
+    toPdf(
+      1220 + (x - 1220) * Math.cos(t) + (y - 905) * Math.sin(t),
+      905 - (x - 1220) * Math.sin(t) + (y - 905) * Math.cos(t),
+    );
+
+  it("drops a slanted word an earlier angled read kept, and keeps one elsewhere", () => {
+    const kept: OcrPage = { page: 0, toPdf: back, lines: [line(1200, 900, "2.200 ±.005")] };
+    const again: OcrPage = { page: 0, toPdf: back, lines: [line(1202, 901, "2.200 +.005")] };
+    expect(turnedLines([kept], again, ANGLED_MIN_DIGITS).lines).toEqual([]);
+    const elsewhere: OcrPage = { page: 0, toPdf: back, lines: [line(1600, 1400, "1.500")] };
+    expect(turnedLines([kept], elsewhere, ANGLED_MIN_DIGITS).lines).toHaveLength(1);
+  });
+
+  it("judges confidence without a misread it puts right: 2.200 at 93 beside £.005 at 30 is kept", () => {
+    // As Chromium read the 45° fixture: the ± read as £, at 30.
+    const empty: OcrPage = { page: 0, toPdf, lines: [] };
+    const read = (second: string): OcrPage => {
+      const l = line(1600, 1400, `2.200 ${second}`);
+      l.words = l.words.map((w, i) =>
+        i === 1 ? { ...w, confidence: 30 } : { ...w, confidence: 93 },
+      );
+      return { page: 0, toPdf: back, lines: [l] };
+    };
+    expect(turnedLines(empty, read("£.005"), ANGLED_MIN_DIGITS).lines).toHaveLength(1);
+    // A low word that is not a known misread still counts.
+    expect(turnedLines(empty, read("Q.005"), ANGLED_MIN_DIGITS).lines).toEqual([]);
+  });
+
+  it("drops a sure lone digit at the angled reads' floor, which the quarter turns keep", () => {
+    const empty: OcrPage = { page: 0, toPdf, lines: [] };
+    const lone: OcrPage = { page: 0, toPdf: back, lines: [line(1600, 1400, "2")] };
+    expect(turnedLines(empty, lone, ANGLED_MIN_DIGITS).lines).toEqual([]);
+    expect(turnedLines(empty, lone).lines).toHaveLength(1);
+  });
+});
+
 describe("ocrScale", () => {
   it("renders a letter sheet at 300 pixels an inch", () => {
     expect(ocrScale(612, 792)).toBeCloseTo(300 / 72);
@@ -501,6 +609,88 @@ describe("draftFromOcr on a real scan", () => {
     expect(row?.at?.y).toBeGreaterThan(395);
     expect(row?.at?.y).toBeLessThan(425);
   }, 90_000);
+
+  // The optional angled reads (client/lib/ocr.ts `readAngled`), after the three: Tesseract turns
+  // the picture about its middle on a canvas of the same size (the browser draws a bigger one,
+  // `angledFrame`; the fixture's text is near the middle, so nothing it needs is cropped), so a
+  // pixel (x, y) of a read turned `deg` clockwise was at the inverse turn of (x, y) about (1107, 859).
+  async function angledReads(name: string) {
+    const three = await threeReads(name);
+    const { createWorker, OEM, PSM } = await import("tesseract.js");
+    const lang = fileURLToPath(
+      new URL("../../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
+    );
+    const w = await createWorker("eng", OEM.LSTM_ONLY, {
+      langPath: lang,
+      gzip: true,
+      cacheMethod: "none",
+    });
+    try {
+      await w.setParameters({
+        tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+        preserve_interword_spaces: "1",
+        user_defined_dpi: "200",
+      });
+      const jpeg = Buffer.from(scanJpeg(name));
+      const px = 72 / 200;
+      const kept: OcrPage[] = [three.upright, three.up, three.down];
+      const angled: OcrPage[] = [];
+      for (const deg of ANGLED_TURNS) {
+        const t = (deg * Math.PI) / 180;
+        const r = await w.recognize(jpeg, { rotateRadians: t }, { blocks: true, text: false });
+        const lines: OcrLine[] = [];
+        for (const b of r.data.blocks ?? [])
+          for (const p of b.paragraphs)
+            for (const l of p.lines)
+              lines.push({
+                words: l.words.map((x) => ({ text: x.text, ...x.bbox, confidence: x.confidence })),
+              });
+        const back = (x: number, y: number): [number, number] => {
+          const ex = x - 1107;
+          const ey = y - 859;
+          const ux = 1107 + ex * Math.cos(t) + ey * Math.sin(t);
+          const uy = 859 - ex * Math.sin(t) + ey * Math.cos(t);
+          return [ux * px, 618.48 - uy * px];
+        };
+        const more = turnedLines(kept, { page: 0, lines, toPdf: back }, ANGLED_MIN_DIGITS);
+        if (more.lines.length > 0) {
+          kept.push(more);
+          angled.push(more);
+        }
+      }
+      return { ...three, angled };
+    } finally {
+      await w.terminate();
+    }
+  }
+
+  it("reads a dimension along a 45° edge from the angled reads, once, spotted where it starts", async () => {
+    // bracket-drawing-scan-angled.pdf: the vertical "2.200 ±.005" turned to rise at 45°
+    // (test/fixtures/pdf/README.md). The quarter-turn reads miss it; one angled read keeps it.
+    const { upright, up, down, angled } = await angledReads("bracket-drawing-scan-angled.pdf");
+    const quarter = draftFromOcr([upright, up, down]);
+    expect(quarter.rows.some((r) => r.row.requirement.startsWith("2.200"))).toBe(false);
+    expect(angled.flatMap((p) => p.lines)).toHaveLength(1);
+    const all = draftFromOcr([upright, up, down, ...angled]);
+    expect(all.rows).toHaveLength(quarter.rows.length + 1);
+    const row = all.rows.find((r) => r.row.requirement.startsWith("2.200"));
+    expect(row?.row).toMatchObject({ requirement: "2.200 ±.005", lower: 2.195, upper: 2.205 });
+    // The text's start, its lower left end, is at about pixel (1437, 680) on the scan:
+    // x 517, y 374 in PDF points.
+    expect(row?.at?.x).toBeGreaterThan(505);
+    expect(row?.at?.x).toBeLessThan(530);
+    expect(row?.at?.y).toBeGreaterThan(360);
+    expect(row?.at?.y).toBeLessThan(390);
+  }, 180_000);
+
+  it("adds no row from the angled reads on a scan with no angled text", async () => {
+    const { upright, up, down, angled } = await angledReads("bracket-drawing-scan.pdf");
+    const quarter = draftFromOcr([upright, up, down]);
+    const all = draftFromOcr([upright, up, down, ...angled]);
+    expect(all.rows.map((r) => r.row.requirement)).toEqual(
+      quarter.rows.map((r) => r.row.requirement),
+    );
+  }, 180_000);
 
   it("adds nothing from the third read on a sheet whose text runs up, so nothing is drafted twice", async () => {
     const { upright, up, down } = await threeReads("bracket-drawing-scan.pdf");

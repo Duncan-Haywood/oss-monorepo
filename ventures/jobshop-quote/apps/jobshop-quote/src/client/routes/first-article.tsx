@@ -953,6 +953,7 @@ function ScanReader({
   const [error, setError] = useState<Error | null>(null);
   const [read, setRead] = useState<(OcrDraft & { sheets: number }) | null>(null);
   const [skip, setSkip] = useState<Set<number>>(new Set());
+  const [angled, setAngled] = useState(false);
   const busy = status !== null;
   const run = async () => {
     setError(null);
@@ -960,8 +961,15 @@ function ScanReader({
     setStatus("Loading the OCR engine (about 7 MB, once)…");
     try {
       const { readScan } = await import("../lib/ocr");
-      const { pages, sheets } = await readScan(url, (i, n) =>
-        setStatus(`Reading sheet ${i} of ${n}… (a few seconds a sheet, in your browser)`),
+      const { pages, sheets } = await readScan(
+        url,
+        (i, n, angle) =>
+          setStatus(
+            angle === undefined
+              ? `Reading sheet ${i} of ${n}… (a few seconds a sheet, in your browser)`
+              : `Reading sheet ${i} of ${n} turned ${Math.abs(angle)}° ${angle > 0 ? "clockwise" : "anticlockwise"}…`,
+          ),
+        { angled },
       );
       setRead({ ...draftFromOcr(pages, taken, room, sheets), sheets });
       setSkip(new Set());
@@ -981,13 +989,24 @@ function ScanReader({
         on its callout. OCR misreads small print, so check every row against the drawing; rows with
         a character the reader was unsure of are marked. Each sheet is read three times, upright and
         turned each way, so text running up or down the sheet is read too; dimensions drawn without
-        text still need adding by hand. Where the sheet has a zoned border, its letters and numbers
-        are read too and each row's Zone is filled from where its callout is.
+        text still need adding by hand. Text along a sloped edge (an aligned dimension) is read when
+        you tick "Also read text at an angle". Where the sheet has a zoned border, its letters and
+        numbers are read too and each row's Zone is filled from where its callout is.
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={run} disabled={busy} data-testid="fai-ocr-read">
           {read ? "Read again" : "Read the scan"}
         </Button>
+        <label className="flex items-center gap-1.5 text-sm text-stone-700">
+          <input
+            type="checkbox"
+            checked={angled}
+            disabled={busy}
+            onChange={(e) => setAngled(e.target.checked)}
+            data-testid="fai-ocr-angled"
+          />
+          Also read text at an angle (ten more reads a sheet, slower)
+        </label>
         {status && <span className="text-sm text-stone-700">{status}</span>}
         <ErrorText error={error} />
       </div>
