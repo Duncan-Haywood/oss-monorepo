@@ -139,9 +139,6 @@ class ShallowBoundaryTest(unittest.TestCase):
             self.assertEqual(pn.commit_order(src), ["polish-2026-11-03-c.md", "polish-2026-11-02-b.md", "polish-2026-11-01-a.md"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 def _git(cwd, *args):
     return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True)
@@ -194,3 +191,7 @@ class ClaimTest(unittest.TestCase):
         self.assertEqual(list(marks[self.note]), [1])
         nxt = pn.next_open([d / self.note], marks)
         self.assertEqual(nxt[1], 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
