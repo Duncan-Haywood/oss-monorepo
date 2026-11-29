@@ -5,7 +5,8 @@
 // "2026-11-28.3": the weekly email it describes now lists punch list items past their due date.
 // "2026-11-29.1": the Privacy Policy covers T&M tickets signed through an emailed link (the signer's
 // name and address, and the one email sent on the company's behalf).
-export const POLICY_VERSION = "2026-11-29.1";
+// "2026-11-29.2": the signer of a T&M ticket through an emailed link is emailed a copy of the signed ticket.
+export const POLICY_VERSION = "2026-11-29.2";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

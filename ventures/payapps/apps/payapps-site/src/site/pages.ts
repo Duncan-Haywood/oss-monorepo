@@ -548,7 +548,7 @@ export const FEATURES: readonly Feature[] = [
     bullets: [
       "Labor by trade with workers and hours, material with quantities and units, equipment hours; rates can wait until the office prices it",
       "The GC's representative signs on the screen (or on paper); once signed, the work and the quantities are locked, and rates and markups can still be set",
-      "Super already left the site? Email them a link: they read the work and quantities (no prices) on their phone and sign with a finger. The link works once, for 14 days, and stops working if the quantities change; you get an email when it is signed",
+      "Super already left the site? Email them a link: they read the work and quantities (no prices) on their phone and sign with a finger. The link works once, for 14 days, and stops working if the quantities change; you get an email when it is signed, and they get their own copy of the signed ticket as a PDF, without prices",
       "Labor, material and equipment markups, each on its own subtotal, carried to the next ticket; rates already used on the job fill in on request",
       "A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC",
       "Signed tickets not on a change order yet are listed in the weekly money-to-chase email, job by job, with the oldest work date",

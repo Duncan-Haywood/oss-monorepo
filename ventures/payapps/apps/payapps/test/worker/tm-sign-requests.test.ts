@@ -173,6 +173,57 @@ describe("T&M signature by email link", () => {
     expect(unsigned.signedRemotely).toBeNull();
   });
 
+  it("emails the signer their copy as a PDF without prices or notes, and the link downloads it", async () => {
+    const { tm, as, ticket } = await job();
+    await call(`${tm}/${ticket.id}`, {
+      method: "PATCH",
+      as,
+      json: { notes: "Internal: push for 15% on this one" },
+    });
+    const { token, email } = await send(tm, as, ticket.id);
+    // Nothing to download before it is signed.
+    expect((await api(`/api/tm-sign/${token}/ticket.pdf`)).status).toBe(409);
+    expect((await api(`/api/tm-sign/${"A".repeat(43)}/ticket.pdf`)).status).toBe(404);
+
+    const before = testFakes.email.sent.length;
+    expect((await post(token, sign())).status).toBe(200);
+    const copy = testFakes.email.sent
+      .slice(before)
+      .find((m) => m.to.includes(email) && /signed copy/.test(m.subject));
+    expect(copy?.subject).toBe("Your signed copy of T&M 1 for Mesa Clinic TI (Test Mechanical)");
+    expect(copy?.text).toContain(`/sign/tm/${token}`);
+    expect(copy?.text).not.toMatch(/\$|98\.50/);
+    expect(copy?.attachments).toHaveLength(1);
+    const file = copy?.attachments?.[0];
+    expect(file?.type).toBe("application/pdf");
+    expect(file?.filename).toBe("tm-ticket-1-mesa-clinic-ti.pdf");
+    const attached = new TextDecoder().decode(file?.content);
+    expect(attached.startsWith("%PDF")).toBe(true);
+    expect(attached).toContain("Relocate two duplex receptacles");
+    expect(attached).toContain(`Signed through a link emailed to ${email}`);
+    expect(attached).not.toMatch(/\$98\.50|98\.50\/h|Internal: push/);
+
+    // The link downloads the same copy, kept out of caches.
+    const res = await api(`/api/tm-sign/${token}/ticket.pdf`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("application/pdf");
+    expect(res.headers.get("Cache-Control")).toContain("no-store");
+    expect(res.headers.get("Content-Disposition")).toContain("tm-ticket-1-mesa-clinic-ti.pdf");
+    const downloaded = new TextDecoder().decode(new Uint8Array(await res.arrayBuffer()));
+    expect(downloaded).toContain("Relocate two duplex receptacles");
+    expect(downloaded).not.toContain("Internal: push");
+
+    // The contractor's own priced copy still has the prices and notes.
+    const office = new TextDecoder().decode(
+      new Uint8Array(await (await api(`${tm}/${ticket.id}/ticket.pdf`, { as })).arrayBuffer()),
+    );
+    expect(office).toContain("Internal: push");
+
+    // Taken off the ticket by the contractor: no signed copy to give.
+    await call(`${tm}/${ticket.id}/signature`, { method: "DELETE", as });
+    expect((await api(`/api/tm-sign/${token}/ticket.pdf`)).status).toBe(409);
+  });
+
   it("closes the link when the quantities change, a newer link is sent, or it is withdrawn", async () => {
     const { tm, as, ticket } = await job();
     const first = await send(tm, as, ticket.id);

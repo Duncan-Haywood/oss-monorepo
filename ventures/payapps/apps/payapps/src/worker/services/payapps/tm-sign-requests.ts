@@ -13,6 +13,8 @@
 //  - the ticket records the address the link went to and when it was signed, for the PDF;
 //  - emails are throttled per company (30 an hour) and per ticket (5 a day), so a company account
 //    cannot be used to mail strangers in bulk; the sample job sends none;
+//  - once signed, the signer is emailed their own copy: the ticket's PDF as they saw it (work and
+//    quantities, no prices, no notes), which the link also downloads for as long as it shows;
 //  - logs carry ids only, never an address.
 import type { TmRemoteSignBody, TmSignRequestBody } from "@shared/api/schemas";
 import type { TmRemoteSignDto, TmTicketDto } from "@shared/api/types";
@@ -25,11 +27,13 @@ import { newId } from "../../lib/ids";
 import { isSafeEmailAddress } from "../../ports/email";
 import type { Tenant } from "../../types";
 import { allowSend, type RenderedEmail, render } from "../auth/emails";
+import { tmTicketFileName, tmTicketPdf } from "../export/tm-ticket-export";
 import { getProjectRow } from "./bundle";
 import {
   contractor,
   getTmTicket,
   getTmTicketRow,
+  loadTmTicketDocument,
   tmLatestDate,
   writeSignature,
 } from "./tm-tickets";
@@ -113,6 +117,46 @@ export function ticketSignedEmail(opts: {
     action: { label: "Open the T&M tickets", url: opts.url },
     footer: "You get this because you sent the signature request.",
   });
+}
+
+export function signerCopyEmail(opts: {
+  signerName: string;
+  contractorName: string;
+  projectName: string;
+  ticketNumber: number;
+  signedOn: string;
+  link: string;
+}): RenderedEmail {
+  const label = tmLabel(opts.ticketNumber);
+  return render({
+    subject: `Your signed copy of ${label} for ${opts.projectName} (${opts.contractorName})`,
+    greetingName: opts.signerName,
+    paragraphs: [
+      `You signed ${label} on ${opts.projectName} for ${opts.contractorName}, dated ${opts.signedOn}. The attached PDF is your copy: the work and quantities you signed for, with your signature and the time it was signed.`,
+      "It shows no prices: the contractor prices the ticket and bills it on a change order, which comes to your company separately.",
+    ],
+    action: { label: `View ${label} again`, url: opts.link },
+    footer: `PayApps sends this on ${opts.contractorName}'s behalf because you signed through a link they sent. Keep it with the job's records.`,
+  });
+}
+
+/**
+ * The signer's copy of the ticket as a PDF: what the link showed them (the field copy, no prices)
+ * and the signature, without the contractor's notes, which the link never shows.
+ */
+export async function signerCopyPdf(
+  ctx: AppContext,
+  r: Pick<RequestRow, "orgId" | "projectId" | "ticketId">,
+): Promise<{ bytes: Uint8Array; filename: string }> {
+  const doc = await loadTmTicketDocument(
+    ctx,
+    r.orgId,
+    r.projectId,
+    { ticketId: r.ticketId },
+    false,
+  );
+  const copy = { ...doc, tickets: doc.tickets.map((t) => ({ ...t, notes: null })) };
+  return { bytes: tmTicketPdf(copy), filename: tmTicketFileName(copy) };
 }
 
 /** Emails the representative a link to sign one unsigned ticket; cancels any earlier link. */
@@ -297,6 +341,23 @@ async function view(ctx: AppContext, r: RequestRow, t: TicketRow): Promise<TmRem
   };
 }
 
+/** The signed copy through the link; only once it has signed there (409 before). */
+export async function remoteSignedCopy(
+  ctx: AppContext,
+  token: string,
+): Promise<{ bytes: Uint8Array; filename: string }> {
+  const r = await findRequest(ctx, token);
+  if (r.status !== "signed") {
+    throw new AppError(409, "not_signed", "The ticket has not been signed through this link");
+  }
+  const t = await getTmTicketRow(ctx, r.orgId, r.projectId, r.ticketId);
+  // Unsigned on the contractor's side since: there is no signed copy to give.
+  if (!t.signedName || !t.signedOn) {
+    throw new AppError(409, "not_signed", "The contractor took this signature off the ticket");
+  }
+  return signerCopyPdf(ctx, r);
+}
+
 /** What the link shows; reading it changes nothing (mail scanners open links). */
 export async function remoteSignView(ctx: AppContext, token: string): Promise<TmRemoteSignDto> {
   const r = await findRequest(ctx, token);
@@ -367,6 +428,29 @@ export async function remoteSign(
   const after = await getTmTicket(ctx, r.orgId, r.projectId, r.ticketId);
   const signedRow = await getTmTicketRow(ctx, r.orgId, r.projectId, r.ticketId);
   const request = { ...r, status: "signed" as const, signedAt: now };
+
+  // The signer's own copy, with the PDF (best effort; the link downloads it too).
+  try {
+    const [company, project, copy] = await Promise.all([
+      contractor(ctx, r.orgId),
+      getProjectRow(ctx, r.orgId, r.projectId),
+      signerCopyPdf(ctx, r),
+    ]);
+    await ctx.email.send({
+      to: [r.signerEmail],
+      ...signerCopyEmail({
+        signerName: input.signedName.trim(),
+        contractorName: company.name,
+        projectName: project.name,
+        ticketNumber: row.number,
+        signedOn: input.signedOn,
+        link: signLink(ctx, token),
+      }),
+      attachments: [{ filename: copy.filename, type: "application/pdf", content: copy.bytes }],
+    });
+  } catch (e) {
+    ctx.logger.warn("tm_sign_request.copy_email_failed", { requestId: r.id, error: String(e) });
+  }
 
   // Tell whoever sent the link (best effort; the signature stands either way).
   if (r.sentBy) {

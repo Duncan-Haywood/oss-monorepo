@@ -155,7 +155,10 @@ export function TmSignPage() {
         <p className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-900">
           Signed by {view.signed.name}
           {view.signed.title ? `, ${view.signed.title}` : ""} on {view.signed.on}. The contractor
-          has been told; you can close this page.
+          has been told, and a copy of the signed ticket (no prices) was emailed to you.{" "}
+          <a className="font-medium underline" href={`${path}/ticket.pdf`} download>
+            Download the signed copy (PDF)
+          </a>
         </p>
       ) : view.state !== "open" ? (
         <p className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">

@@ -164,6 +164,16 @@ representative a link to sign on their own phone (`services/payapps/tm-sign-requ
 - **What the ticket keeps.** The usual signature fields plus `signed_remote_email` and
   `signed_remote_at`; the PDF prints "Signed through a link emailed to <address>, <time> UTC" under
   the name, and the ticket page says the same. Unsigning clears them.
+- **The signer's copy (part 3b, 2026-11-29).** Once signed, the signer is emailed "Your signed copy
+  of T&M <n>" with the ticket's PDF attached: the field copy (work and quantities, no rates, markups
+  or total), their drawn signature and the "signed through a link" line, without the ticket's notes,
+  which the link never shows them (`signerCopyPdf`). Both sides then hold the same record of what was
+  signed, which is what settles a later "we never agreed to that". The signed page links the same PDF
+  at `GET /api/tm-sign/:token/ticket.pdf` (no session; 409 before it is signed there or after the
+  contractor takes the signature off; `no-store`, `nosniff`). Attachments are PDFs only, at most three
+  and 5 MB a message, with a plain file name (`ports/email.ts`, `checkAttachments`); the fake sender
+  makes the same check, so a test catches a file the real one would refuse. Best effort: a failed copy
+  email leaves the signature standing and the download still works.
 - **Who hears.** The member who sent the link gets an email when it is signed. The job history gets
   "signature requested from <name> by a link emailed to <address>", "the signature link ...
   withdrawn" and the signature row "through the link emailed to <address>", with no member as the
@@ -174,10 +184,12 @@ representative a link to sign on their own phone (`services/payapps/tm-sign-requ
 
 Tests: `test/worker/tm-sign-requests.test.ts` (email, view without prices, sign once, PDF line,
 history, closed by quantity change, replacement, withdrawal, device signature and expiry, 404s,
-editors only, another company's ticket, a header-injection address, the per-ticket throttle).
+editors only, another company's ticket, a header-injection address, the per-ticket throttle; the
+signer's copy: the email, its PDF without prices or notes, the download and its 409s);
+`src/worker/ports/email.test.ts` (attachments: type, size, count and file name).
 
 ## Not yet
 
 Copying a rate sheet from another job or a company-wide default, and a daily report's crew turned
-into a ticket (ROADMAP "Next"). For signing by link: a reminder email before the link expires, and a
-copy of the signed ticket emailed to the signer, if contractors ask.
+into a ticket (ROADMAP "Next"). For signing by link: a reminder email before the link expires, if
+contractors ask.

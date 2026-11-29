@@ -186,6 +186,13 @@ the labor, material and equipment quantities (no rates, no markups, no total), a
 finger after ticking a line that says they saw that work done. You get an email when it is
 signed, and the ticket's PDF prints the address the link went to and the time it was signed.
 
+The signer gets something back too. Once they sign, PayApps emails them their own copy of the
+signed ticket as a PDF: the work and quantities, their signature and the time it was signed, with
+no prices and none of your notes, and the signing page offers the same PDF to download. A paper
+ticket is often carbon-copied for the same reason. When both of you hold the same record of what
+was signed, a later "we never agreed to that" has less to stand on, and the superintendent has a
+copy to put in the GC's own change file without asking you for one.
+
 The link works once and for 14 days. It stops working if you withdraw it, send a newer one, get
 the ticket signed on the phone in person, or change the date, the work or any quantity after
 sending it, so nobody signs for hours that changed after they read them. Changing a rate does
