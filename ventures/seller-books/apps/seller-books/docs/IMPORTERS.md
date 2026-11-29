@@ -603,6 +603,9 @@ this environment); the orders export's exact header text was not seen. So `disco
   through PayPal, whose own import covers that money.
 - **Test:** `test/unit/mapped-import.test.ts`, "a fee statement like Discogs'": headers written from the
   description above for the test, not a Discogs export.
+  The same layout, "the /discogs-taxes worked month": `test/fixtures/discogs-orders-like.csv` (invented) through
+  the real import with the suggested mapping; the site's `/discogs-taxes` page works that month to Schedule C,
+  and `seller-books-site/test/discogs-taxes.test.mjs` checks the page against the fixture.
 
 ## Your own sourcing sheet (inventory, not a marketplace report)
 

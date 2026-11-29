@@ -268,6 +268,7 @@ const TAX_PAGE_LINKS = {
   venmo: `Taxes on sales paid by Venmo, goods and services or a friend paying you back, the 1099-K, and one month's statement worked through: <a href="${href("/venmo-taxes")}">Venmo taxes</a>.`,
   "cash-app": `Taxes on sales paid by Cash App, friends and family money, the 1099-K, and one month of activity worked through: <a href="${href("/cash-app-taxes")}">Cash App taxes</a>.`,
   reverb: `Taxes on Reverb sales, your own gear or gear you flip, the 1099-K and the sales tax Reverb collects, with one month of orders worked through: <a href="${href("/reverb-taxes")}">Reverb taxes</a>.`,
+  discogs: `Taxes on Discogs sales, your own collection or records you flip, the 1099-K and the sales tax Discogs collects, with one month of orders worked through: <a href="${href("/discogs-taxes")}">Discogs taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
@@ -2083,6 +2084,226 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Reverb taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /discogs-taxes: the search Discogs sellers make ("do I pay taxes on Discogs sales", "Discogs 1099-K",
+// "selling my record collection on Discogs taxes"). The worked month is the app's own fixture
+// (apps/seller-books/test/fixtures/discogs-orders-like.csv, invented in the layout the app's Discogs test
+// writes from Discogs' description of its fee statement; docs/IMPORTERS.md, "Discogs"), which
+// apps/seller-books/test/unit/mapped-import.test.ts runs through the real column-mapped import, and
+// test/discogs-taxes.test.mjs re-reads here, so the page, the fixture and the importer cannot drift apart.
+// support.discogs.com does not answer this environment: what this page says about Discogs was read through
+// search-engine excerpts of the linked articles on 2026-11-29 (the same reads IMPORTERS.md records), so
+// nothing is quoted from Discogs, no fee rate is stated as Discogs', and nothing is said about which form
+// Discogs or PayPal sends.
+export const DISCOGS_CHECKED_ON = "2026-11-29";
+export const DISCOGS_TAX_FAQ_URL = "https://support.discogs.com/hc/articles/4409783155981";
+export const DISCOGS_FEE_URL = "https://support.discogs.com/hc/articles/7485742491789";
+export const DISCOGS_STATEMENT_URL = "https://support.discogs.com/hc/articles/4422862070029";
+/**
+ * The fixture's rows, in file order (cents). `kind`: "business" (bought to resell; `costCents` is what it
+ * cost), "personal" (from the seller's own collection; `paidCents` is what they paid) or "cancelled".
+ * `mfTaxCents` is the tax Discogs collected as the marketplace facilitator: the buyer's, not the seller's.
+ */
+export const DISCOGS_EXAMPLE = [
+  {
+    id: "D-201",
+    title: "Blue Note reissue LP (bought to resell)",
+    kind: "business",
+    status: "Shipped",
+    itemCents: 4500,
+    shippingCents: 600,
+    mfTaxCents: 408,
+    discogsFeeCents: 459,
+    paypalFeeCents: 213,
+    payoutCents: 4428,
+    costCents: 1200,
+  },
+  {
+    id: "D-202",
+    title: "1970s prog LP (bought to resell)",
+    kind: "business",
+    status: "Shipped",
+    itemCents: 8000,
+    shippingCents: 800,
+    mfTaxCents: 704,
+    discogsFeeCents: 880,
+    paypalFeeCents: 362,
+    payoutCents: 7558,
+    costCents: 2500,
+  },
+  {
+    id: "D-203",
+    title: "Jazz 45",
+    kind: "cancelled",
+    status: "Cancelled",
+    itemCents: 1500,
+    shippingCents: 400,
+    mfTaxCents: 152,
+    discogsFeeCents: 0,
+    paypalFeeCents: 0,
+    payoutCents: 0,
+  },
+  {
+    id: "D-204",
+    title: "First pressing (my own collection)",
+    kind: "personal",
+    status: "Shipped",
+    itemCents: 3000,
+    shippingCents: 600,
+    mfTaxCents: 288,
+    discogsFeeCents: 360,
+    paypalFeeCents: 166,
+    payoutCents: 3074,
+    paidCents: 5500,
+  },
+];
+/** Postage the seller bought for the two flips outside Discogs (the export has no label column): invented. */
+export const DISCOGS_POSTAGE_CENTS = 1140;
+/** The month's figures: Schedule C lines from the business rows, and the gross every sold row adds to. */
+export function discogsLines(rows = DISCOGS_EXAMPLE, postage = DISCOGS_POSTAGE_CENTS) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const biz = rows.filter((r) => r.kind === "business");
+  const sold = rows.filter((r) => r.kind !== "cancelled");
+  const line1 = sum(biz, (r) => r.itemCents + r.shippingCents);
+  const line10 = sum(biz, (r) => r.discogsFeeCents + r.paypalFeeCents);
+  const cogs = sum(biz, (r) => r.costCents);
+  return {
+    line1,
+    line10,
+    postage,
+    cogs,
+    payouts: sum(biz, (r) => r.payoutCents),
+    profit: line1 - line10 - postage - cogs,
+    taxCollected: sum(sold, (r) => r.mfTaxCents),
+    soldGross: sum(sold, (r) => r.itemCents + r.shippingCents),
+  };
+}
+
+function discogsTaxes() {
+  const path = "/discogs-taxes";
+  const title = "Discogs taxes for record sellers";
+  const description =
+    "Do you pay taxes on Discogs sales? Your own collection or records you flip, the 1099-K, the sales tax Discogs collects, and a month worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = discogsLines();
+  const own = DISCOGS_EXAMPLE.find((r) => r.kind === "personal");
+  const ownSale = own.itemCents + own.shippingCents;
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Discogs sales?",
+      a: "On records you bought to resell, yes, on the profit, whether or not a form arrives. A record from your own collection sold for less than you paid is not income and the loss is not deductible. Digging crates, buying collections and selling the records is usually a business, reported on Schedule C, where the Discogs fee, PayPal's fee, postage and what the records cost come off before any tax.",
+    },
+    {
+      q: "I'm selling my record collection on Discogs. Is that taxable?",
+      a: `Records sold for less than you paid for them are not income. Records that sold for more than you paid (an original pressing bought cheap years ago) are a capital gain, reported on Form 8949 and Schedule D, not Schedule C. Keep what you can of what you paid; with no record of it, ask a tax professional how to support a cost. In the month on this page, the first pressing is ${cents(ownSale)} of the ${cents(L.soldGross)} sold, bought for ${cents(own.paidCents)}: none of it is income.`,
+    },
+    {
+      q: "Will I get a 1099-K for Discogs sales?",
+      a: `A form comes from whoever processed the payments, and the IRS line is: “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower. The form counts gross payments, before fees, and counts your own collection and your flips alike. Below the line there may be no form, and the profit is reportable either way.`,
+    },
+    {
+      q: "Are Discogs fees tax deductible?",
+      a: "For a business, yes: the Discogs selling fee and the payment processor's fee are costs of selling (Schedule C line 10, commissions and fees), and postage you buy is line 27a. On your own records sold at a loss they deduct nothing, because that sale is not income to begin with.",
+    },
+    {
+      q: "Do I collect sales tax on Discogs sales?",
+      a: "Not in the US states where Discogs is the marketplace facilitator: Discogs collects and sends that tax itself, and sellers cannot opt out there. It is the buyer's tax, not your income. Tax you set for a state where Discogs does not collect is yours to report and pay to that state, and so is tax on sales you make off Discogs.",
+    },
+  ];
+  const row = (r) => {
+    const note =
+      r.kind === "business"
+        ? `cost ${cents(r.costCents)}`
+        : r.kind === "personal"
+          ? `your own; paid ${cents(r.paidCents)}`
+          : "not a sale";
+    return `        <tr><th scope="row">${esc(r.id)} ${esc(r.title)}</th><td>${esc(r.status)}</td><td>${cents(r.itemCents)}</td><td>${cents(r.shippingCents)}</td><td>${cents(r.mfTaxCents)}</td><td>${cents(r.discogsFeeCents)}</td><td>${cents(r.paypalFeeCents)}</td><td>${cents(r.payoutCents)}</td><td>${esc(note)}</td></tr>`;
+  };
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Most people selling on Discogs are selling one of two things: records from their own collection, which are rarely taxable, or records they bought to sell, which is a business. A 1099-K counts both the same way. Here is how to tell them apart, what comes out of a Discogs sale, what the 1099-K counts and the sales tax Discogs handles, with one invented month of Discogs orders worked into Schedule C lines.</p>
+  <h2>Your own collection or records you flip</h2>
+  <p>A record you bought to listen to and sell for less than you paid is a personal item sold at a loss: not income, and the loss is not deductible. Sold for more than you paid (an original pressing that went up), it is a capital gain. Both stay off Schedule C (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Records you buy to resell, from estate sales, thrift stores, record fairs or whole collections, are business or hobby income, whatever the forms say. A business reports gross sales on Schedule C and deducts what made them: the Discogs fee, the payment fee, postage and mailers, <a href="${href("/cost-of-goods-sold")}">what each record cost</a>, and <a href="${href("/mileage-deduction")}">the miles</a> to a collection pickup. A collection bought for one price is split across its records: see <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> for lots.</p>
+  <h2>What comes out of a Discogs sale</h2>
+  <p>Discogs charges its selling fee on the item price and the shipping (<a href="${DISCOGS_FEE_URL}">Discogs on its selling fee</a>), and the payment processor takes its own fee. Discogs' monthly fee statement lists, per order, the Discogs fee, any tax charged on that fee (sellers in some countries pay VAT or GST on it), the PayPal fee and the payout (<a href="${DISCOGS_STATEMENT_URL}">Discogs on its transaction history</a>). Rates differ by seller and change, so this page states none: the books take each fee from your own file.</p>
+  <h2>The 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds. The form comes from whoever processed your payments, and it reports gross payments, before fees. That means it counts your own collection and your flips alike, and is higher than your profit by the fees, the postage you paid and what the records cost. More on matching a form to your books: <a href="${href("/1099-k")}">Form 1099-K for resellers</a>; if your Discogs money arrives through PayPal, see <a href="${href("/paypal-taxes")}">PayPal taxes</a> too, so the same sale is not counted twice.</p>
+  <h2>One month worked through</h2>
+  <div class="worked">
+    <p class="muted">Four invented orders in a layout like Discogs' fee statement: two records bought to resell, one cancelled order and a record from the seller's own collection. Every figure, the fees and costs included, is made up; none is a Discogs rate.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Item price</th><th scope="col">Shipping</th><th scope="col">Tax (Discogs')</th><th scope="col">Discogs fee</th><th scope="col">PayPal fee</th><th scope="col">Payout</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+${DISCOGS_EXAMPLE.map(row).join("\n")}
+      </tbody>
+    </table></div>
+    <p>Leave out the cancelled order (no sale) and the first pressing (your own, sold for ${cents(ownSale)} with shipping after costing ${cents(own.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the item prices and the shipping charged, without the tax Discogs collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees (the Discogs and PayPal fees), <strong>${cents(L.line10)}</strong>; line 27a, postage, <strong>${cents(L.postage)}</strong> bought outside Discogs and entered as an expense; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less line 10. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>A gross figure of the kind the form reports would count every sold order before fees and without Discogs' tax: ${cents(L.soldGross)} for this month. The ${cents(L.soldGross - L.line1)} between that and line 1 is the first pressing, which belongs at the top of Schedule 1 if the form includes it, not on Schedule C.</p>
+  </div>
+  <h2>Sales tax</h2>
+  <p>Discogs says it collects and sends the tax on orders under US marketplace facilitator laws (and VAT and GST abroad), that sellers cannot opt out in those states, and that US sales tax a seller sets for other states goes to the seller (<a href="${DISCOGS_TAX_FAQ_URL}">Discogs' taxes FAQ</a>). In the example, the ${cents(L.taxCollected)} Discogs collected on the sold orders is the buyer's, already handled, so it stays out of your sales and your income. Because a Discogs file can hold either kind of tax, ${esc(SITE_NAME)} counts a tax column you match as yours and says so on its sales tax report: match the tax you charged, not Discogs'. More: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Export your orders from your Discogs seller dashboard as CSV and import it. Discogs does not publish the export's exact headers, so ${esc(SITE_NAME)} suggests a match for each column and you confirm it once: item price, shipping, the Discogs fee and the payment fee on their own lines, a tax charged on the fee as another fee, and no column of the tax Discogs collected or of a rate counted as money; cancelled orders skipped. The choice is saved for the next file. ${esc(SITE_NAME)} books every row you import and cannot tell your own records from stock, so take your personal sales out of the file first. Record what each record or collection cost, link it to its sale, and cost of goods follows. Sell on eBay or Reverb too? They go in the same books (see the <a href="${href("/platforms/discogs")}">Discogs page</a>).</p>
+  <p class="muted">Discogs' pages were read through search-engine excerpts on ${esc(DISCOGS_CHECKED_ON)} (support.discogs.com did not answer our reader directly). Fees, thresholds and the states Discogs collects in change, so check Discogs' help centre and the IRS before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "dg" })}</div>`;
+  const text = `# ${title}
+
+Records from your own collection sold at a loss are not income; records bought to resell are a business. A 1099-K counts both.
+
+## Your own collection or records you flip
+
+Personal records sold for less than you paid: not income, loss not deductible. Sold for more: a capital gain (Form 8949, Schedule D). Records bought to resell: Schedule C, less the Discogs fee, the payment fee, postage, cost of goods and mileage.
+
+## What comes out of a Discogs sale
+
+The Discogs selling fee, charged on item price and shipping (${DISCOGS_FEE_URL}); the payment processor's fee; tax on the fee in some countries. The fee statement lists each per order (${DISCOGS_STATEMENT_URL}). No rate is stated here.
+
+## The 1099-K
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. The form comes from whoever processed the payments and reports gross, before fees.
+
+## One month worked through
+
+Invented orders: ${DISCOGS_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): item ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, Discogs-collected tax ${cents(r.mfTaxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27a postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own record (Schedule 1 entry space if reported).
+
+## Sales tax
+
+Discogs collects and remits as marketplace facilitator in the US states with those laws; sellers cannot opt out there; tax a seller sets for other states is the seller's (${DISCOGS_TAX_FAQ_URL}). Discogs-collected tax is kept out of income.
+
+## Keeping the books
+
+Orders CSV from the Discogs seller dashboard, imported by matching its columns once; personal sales taken out of the file first. Read ${DISCOGS_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Discogs taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -6528,6 +6749,7 @@ export function allPages() {
     mercariTaxes(),
     stockxTaxes(),
     reverbTaxes(),
+    discogsTaxes(),
     amazonTaxes(),
     tiktokShopTaxes(),
     paypalTaxes(),
