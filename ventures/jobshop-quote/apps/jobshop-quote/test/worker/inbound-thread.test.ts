@@ -3,8 +3,8 @@
 // archived RFQ, never on a failed DMARC check, and a redelivery adds nothing.
 import { env } from "cloudflare:workers";
 import type { InboundEmailDto, RfqDetailDto, RfqDto } from "@shared/api";
-import { createAppContext } from "@worker/context";
-import { rfqs } from "@worker/db/schema";
+import { createAppContext, testFakes } from "@worker/context";
+import { rfqs, user } from "@worker/db/schema";
 import { receiveEmail } from "@worker/services/inbound";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
@@ -146,6 +146,29 @@ describe("a later email in an emailed RFQ's thread", () => {
     const after = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
     expect(after.bodyText).toBe(rfq.bodyText);
     expect(after.intakeNotes).toHaveLength(1);
+  });
+
+  it("tells members who asked that files were added, once, not that a new RFQ arrived", async () => {
+    const { t, address, rfqId } = await setup();
+    await json<InboundEmailDto>(
+      api(t.path("/inbound-email/notify"), { method: "PUT", as: t.userId, json: { notify: true } }),
+    );
+    const me = (await testDb().select().from(user).where(eq(user.id, t.userId)).get())?.email ?? "";
+    const mine = (since: number) =>
+      testFakes.email.sent.slice(since).filter((m) => m.to.includes(me));
+    const before = testFakes.email.sent.length;
+    await send(address, reply("<rfq2@x.test>"));
+    const sent = mine(before);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.subject).toBe("Files added to an RFQ by email: RFQ - brackets and spacers");
+    expect(sent[0]?.text).toContain("its files were added to that RFQ");
+    expect(sent[0]?.text).toContain(`/rfqs/${rfqId}`);
+    expect(sent[0]?.text).toContain("Files: 1 stored");
+
+    // A redelivery adds nothing and mails nobody.
+    const mid = testFakes.email.sent.length;
+    await send(address, reply("<rfq2@x.test>"));
+    expect(mine(mid)).toHaveLength(0);
   });
 
   it("finds the RFQ through References when In-Reply-To names a later message", async () => {

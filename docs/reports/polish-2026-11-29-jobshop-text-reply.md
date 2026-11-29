@@ -49,6 +49,8 @@ No AI call happens at intake, so a reply cannot spend the shop's allowance.
 
 ## Still weakest, next
 
+0. A text-only follow-up sends no "Email me when an RFQ arrives" notice (PR #20259 notifies on files
+   added only; merged into this branch, kept as is). A "the buyer replied on RFQ …" notice would fit.
 1. The appended text is only read on a fresh "Read with AI"; parts the estimator already edited are
    not diffed against the change. A "changes since the last read" hint on the RFQ would help.
 2. A colleague at the buyer's company (same domain, other address) replying still opens a new RFQ

@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { draftCharacteristics } from "./fai-characteristics";
-import { draftFromOcr, fixMisreads, type OcrLine, type OcrPage, ocrScale } from "./fai-ocr";
+import {
+  draftFromOcr,
+  fixMisreads,
+  type OcrLine,
+  type OcrPage,
+  ocrScale,
+  turnedLines,
+} from "./fai-ocr";
 import { faiAddedRowSchema } from "./fai-results";
 
 // A fake engine read of an invented bracket scan, rendered at 4 px a point: each line is words with
@@ -191,6 +198,82 @@ describe("fixMisreads on a feature control frame", () => {
   });
 });
 
+// The same sheet read again turned a quarter clockwise: the canvas is the page on its side, so a
+// turned pixel (x, y) is PDF (y, x) at 4 px a point (the page's bottom-left corner at the top-left).
+const turnedPdf = (x: number, y: number): [number, number] => [y / PX, x / PX];
+function turned(lines: OcrLine[]): OcrPage {
+  return { page: 0, toPdf: turnedPdf, lines };
+}
+
+describe("turnedLines", () => {
+  // Turned, the vertical "2.200 ±.005" at PDF x 530, y 380 to 440 runs across at y = 4 × 530.
+  const vertical = line(380 * PX, 530 * PX, "2.200 ±.005");
+
+  it("keeps a turned dimension where the upright read had nothing, spotted where it starts", () => {
+    const extra = turnedLines(SHEET, turned([vertical]));
+    expect(extra.lines).toHaveLength(1);
+    const d = draftFromOcr([SHEET, extra]);
+    const row = d.rows.find((r) => r.row.requirement === "2.200 ±.005");
+    expect(row?.row).toMatchObject({ lower: 2.195, upper: 2.205 });
+    // Its first word's left end is the text's foot on the sheet: x 530 (+ half its height), y 380.
+    expect(row?.at).toEqual({ page: 0, x: 531.25, y: 380 });
+    // The upright rows are all still there, before it.
+    expect(d.rows.at(-1)?.row.requirement).toBe("2.200 ±.005");
+    expect(d.rows).toHaveLength(draftFromOcr([SHEET]).rows.length + 1);
+  });
+
+  it("drops a turned line over a word the upright read was sure of", () => {
+    // "MATERIAL:" is upright at PDF x 25 to 43, y 764.5 to 767; turned, it runs up and is read as
+    // noise inside its box (turned pixels x 3058 to 3068 are PDF y 764.5 to 767, y 104 to 160 x 26 to 40).
+    const noise: OcrLine = {
+      words: [{ text: "6O61", x0: 3058, y0: 104, x1: 3068, y1: 160, confidence: 88 }],
+    };
+    expect(turnedLines(SHEET, turned([noise])).lines).toEqual([]);
+  });
+
+  it("keeps a turned line over the upright read's noise of it: unsure words and a small sure sign", () => {
+    // Upright, the vertical text comes back as fragments over it (on the real scan, its ± read as a
+    // sure "+H" in Chromium): an unsure "0)" over all of "2.200", and a sure "+H" over a corner of
+    // it, PDF x 531 to 533, y 383 to 388 (the turned "2.200" is x 530 to 532.5, y 380 to 390).
+    const frag = (
+      text: string,
+      confidence: number,
+      x0: number,
+      y0: number,
+      x1: number,
+      y1: number,
+    ) => ({
+      words: [
+        { text, confidence, x0: x0 * PX, x1: x1 * PX, y0: (792 - y1) * PX, y1: (792 - y0) * PX },
+      ],
+    });
+    const upright: OcrPage = {
+      page: 0,
+      toPdf,
+      lines: [frag("0)", 12, 529, 379, 534, 402), frag("+H", 68, 531, 383, 533, 388)],
+    };
+    expect(turnedLines(upright, turned([vertical])).lines).toHaveLength(1);
+    // A sure upright word over most of it is the same text read upright: dropped.
+    const reread: OcrPage = { ...upright, lines: [frag("2.200", 90, 529, 379, 534, 391)] };
+    expect(turnedLines(reread, turned([vertical])).lines).toEqual([]);
+  });
+
+  it("drops turned lines with no digit and lines read at low confidence", () => {
+    const words = (text: string, confidence: number): OcrLine => ({
+      words: line(0, 4000, text).words.map((w) => ({ ...w, confidence })),
+    });
+    const extra = turnedLines(SHEET, turned([words("ONC <C", 80), words(">35 2k", 41)]));
+    expect(extra.lines).toEqual([]);
+  });
+
+  it("keeps the turned page's index and transform, so balloons land on the right sheet", () => {
+    const t: OcrPage = { ...turned([vertical]), page: 2 };
+    const extra = turnedLines({ ...SHEET, page: 2 }, t);
+    expect(extra.page).toBe(2);
+    expect(extra.toPdf).toBe(turnedPdf);
+  });
+});
+
 describe("ocrScale", () => {
   it("renders a letter sheet at 300 pixels an inch", () => {
     expect(ocrScale(612, 792)).toBeCloseTo(300 / 72);
@@ -277,6 +360,67 @@ describe("draftFromOcr on a real scan", () => {
         expect(row.at?.y).toBeLessThan(619);
       }
       expect(d.fixed.length).toBeGreaterThanOrEqual(3);
+      // The upright read has no vertical dimension: the turned read below adds it.
+      expect(reqs.some((q) => q.startsWith("2.200"))).toBe(false);
+    } finally {
+      await w.terminate();
+    }
+  }, 60_000);
+
+  it("reads the vertical 2.200 ±.005 from a second read turned a quarter, and nothing twice", async () => {
+    const { createWorker, OEM, PSM } = await import("tesseract.js");
+    const lang = fileURLToPath(
+      new URL("../../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
+    );
+    const w = await createWorker("eng", OEM.LSTM_ONLY, {
+      langPath: lang,
+      gzip: true,
+      cacheMethod: "none",
+    });
+    try {
+      await w.setParameters({
+        tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+        preserve_interword_spaces: "1",
+        user_defined_dpi: "200",
+      });
+      const read = async (rotateRadians?: number) => {
+        const opts = rotateRadians === undefined ? {} : { rotateRadians };
+        const r = await w.recognize(Buffer.from(scanJpeg()), opts, { blocks: true, text: false });
+        const lines: OcrLine[] = [];
+        for (const b of r.data.blocks ?? [])
+          for (const p of b.paragraphs)
+            for (const l of p.lines)
+              lines.push({
+                words: l.words.map((x) => ({ text: x.text, ...x.bbox, confidence: x.confidence })),
+              });
+        return lines;
+      };
+      // The picture is 2214 x 1718 pixels at 200 dpi on a 797.04 x 618.48 point page.
+      const px = 72 / 200;
+      const pdf = (x: number, y: number): [number, number] => [x * px, 618.48 - y * px];
+      const upright: OcrPage = { page: 0, lines: await read(), toPdf: pdf };
+      // Tesseract turns the picture a quarter clockwise about its centre (1107, 859) on a canvas
+      // of the same size (the browser turns the whole sheet with pdf.js instead): a turned pixel
+      // (x, y) was at (1107 + (y - 859), 859 - (x - 1107)).
+      const back = (x: number, y: number) => pdf(1107 + (y - 859), 859 - (x - 1107));
+      const turnedRead: OcrPage = { page: 0, lines: await read(Math.PI / 2), toPdf: back };
+      const extra = turnedLines(upright, turnedRead);
+      // Of the turned read's ~25 lines (the upright text, now running up, read as noise), one is kept.
+      expect(turnedRead.lines.length).toBeGreaterThan(10);
+      expect(extra.lines).toHaveLength(1);
+      const both = draftFromOcr([upright, extra]);
+      const alone = draftFromOcr([upright]);
+      expect(both.rows).toHaveLength(alone.rows.length + 1);
+      const row = both.rows.find((r) => r.row.requirement.startsWith("2.200"));
+      expect(row?.row).toMatchObject({ requirement: "2.200 ±.005", lower: 2.195, upper: 2.205 });
+      // "+.005" read for "±.005", put right and marked unsure.
+      expect(row?.unsure).toBe(true);
+      // Spotted at the text's foot: the Chromium original prints it at x 526 to 535, y 368 to 411
+      // (PDF, y up); the scan is shifted a few points by its 0.4° turn and margins.
+      expect(row?.at?.x).toBeGreaterThan(515);
+      expect(row?.at?.x).toBeLessThan(545);
+      expect(row?.at?.y).toBeGreaterThan(355);
+      expect(row?.at?.y).toBeLessThan(385);
     } finally {
       await w.terminate();
     }
