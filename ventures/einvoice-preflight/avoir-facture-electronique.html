@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avoir et facture électronique : 381, 384 ou facture négative ?</title>
+<meta name="description" content="Avoir ou facture rectificative en Factur-X, CII ou UBL : quel code, quelle référence à la facture d&#x27;origine, et ce que les règles BR-FR rejettent.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/avoir-facture-electronique.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Avoir et facture électronique : 381, 384 ou facture négative ?">
+<meta property="og:description" content="Avoir ou facture rectificative en Factur-X, CII ou UBL : quel code, quelle référence à la facture d&#x27;origine, et ce que les règles BR-FR rejettent.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/avoir-facture-electronique.html">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Un avoir doit-il citer la facture d'origine ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Selon la doctrine fiscale, la facture rectificative ou la note d'avoir doit faire référence de manière explicite à la facture initiale, avec son numéro et sa date (BOI-TVA-DECLA-30-20-20-20, § 220, qui commente le 5 du I de l'article 289 du CGI). En facture électronique, la règle BR-FR-CO-05 de FNFE-MPE rejette un avoir (261, 381, 396, 502, 503) qui ne donne pas le numéro (BT-25) avec la date (BT-26) de la facture d'origine."}}, {"@type": "Question", "name": "Quel code de type de document pour un avoir ?", "acceptedAnswer": {"@type": "Answer", "text": "Pour l'avoir du vendeur, 381. Les règles françaises acceptent aussi 261 (avoir d'autofacturation, émis par le client), 396 (avoir d'affacturage), 502 et 503. Pour une facture qui annule et remplace la précédente, 384 (facture rectificative). Tout code hors de la liste de la règle BR-FR-04, comme 383 (note de débit), est rejeté."}}, {"@type": "Question", "name": "Un avoir peut-il avoir des montants négatifs ?", "acceptedAnswer": {"@type": "Answer", "text": "Les règles ne l'interdisent pas : dans notre mesure, un avoir 381 aux montants négatifs a passé les règles officielles et les contrôles de cet outil. Mais un avoir porte déjà le sens du crédit ; avec des montants négatifs, il dit le contraire, et le client peut lire une nouvelle somme à payer. Un seul signe : un avoir aux montants positifs, ou une facture aux montants négatifs."}}, {"@type": "Question", "name": "Puis-je annuler une facture par une facture négative ?", "acceptedAnswer": {"@type": "Answer", "text": "La norme EN 16931 et les règles BR-FR acceptent une facture 380 aux montants négatifs : dans notre mesure, elle a passé toutes les règles, même sans référence à la facture d'origine. Aucune règle ne vous rappellera donc de citer cette facture ; la doctrine fiscale demande pourtant la référence à la facture initiale. Citez-la toujours, numéro et date."}}, {"@type": "Question", "name": "Ma plateforme a rejeté mon avoir avec BR-FR-CO-05. Que faire ?", "acceptedAnswer": {"@type": "Answer", "text": "La référence à la facture d'origine manque ou n'a pas de date. Ajoutez le numéro et la date de la facture corrigée : en CII et Factur-X dans ram:InvoiceReferencedDocument (IssuerAssignedID et FormattedIssueDateTime), en UBL dans cac:BillingReference/cac:InvoiceDocumentReference (cbc:ID et cbc:IssueDate). Le vérificateur de cet outil le signale avant l'envoi (FR-011 si seule la date manque, INV-033 si la référence manque)."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="verifier-facture-electronique.html">Vérifier une facture électronique</a> · <a href="creer-facture-electronique.html">Créer une facture électronique</a> · <a href="br-fr-error-codes.html" hreflang="en">Codes BR-FR</a></p>
+<header>
+<h1>Avoir, facture rectificative, annulation : ce que la facture électronique exige</h1>
+<p class="lede">Avec la facture électronique, vos avoirs passent eux aussi par une plateforme agréée, et ses règles les contrôlent. Trois choses comptent : le code de type de document (BT-3), la référence à la facture d'origine avec sa date (BT-25 et BT-26) et le signe des montants. Dans notre mesure, les règles françaises rejettent un avoir sans la date de la facture d'origine, mais laissent passer un avoir aux montants doublement négatifs et une facture négative qui ne cite aucune facture.</p>
+<p><a class="cta" href="./?profil=france#drop">Vérifier un avoir avec les règles françaises</a> <a class="cta alt" href="creer-facture-electronique.html">Créer un avoir</a></p>
+</header>
+<section>
+<h2>Ce que dit la règle fiscale</h2>
+<p>Pour une vente annulée, un rabais ou une remise, la rectification de la facture se fait « soit de l'envoi d'une facture nouvelle annulant et remplaçant la précédente, soit, selon des usages commerciaux établis de longue date, de l'envoi d'une note d'avoir » (BOI-TVA-DECLA-30-20-20-20, § 210). Dans les deux cas, le document doit « faire référence de manière explicite à la facture initiale (numéro et date de la facture) » (§ 220, qui commente le 5 du I de l'article 289 du CGI). Une facture de remplacement doit en outre porter « la mention expresse de l'annulation » de la précédente (§ 240).</p>
+<p class="fine">Source : <a href="https://bofip.impots.gouv.fr/bofip/142-PGP.html/identifiant%3DBOI-TVA-DECLA-30-20-20-20-20190925" rel="noopener">BOFiP, BOI-TVA-DECLA-30-20-20-20, version du 25 septembre 2019</a>, §§ 210 à 240, lu le 29 novembre 2026. Le choix entre avoir et facture de remplacement, et le traitement de la TVA, relèvent de vous et de votre expert-comptable.</p>
+</section>
+<section>
+<h2>Les codes que les règles françaises acceptent</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Code (BT-3)</th><th scope="col">Document</th><th scope="col">Référence exigée</th></tr></thead>
+<tbody>
+<tr><td>380</td><td>facture ; avec des montants négatifs, aussi une annulation par facture négative</td><td>aucune règle ne l'exige</td></tr>
+<tr><td>381</td><td>avoir du vendeur</td><td>numéro et date de la facture d'origine (<a href="rules/fr/br-fr-co-05.html">BR-FR-CO-05</a>)</td></tr>
+<tr><td>261, 396, 502, 503</td><td>avoir d'autofacturation, d'affacturage et autres avoirs</td><td>numéro et date (<a href="rules/fr/br-fr-co-05.html">BR-FR-CO-05</a>)</td></tr>
+<tr><td>384, 471, 472, 473</td><td>facture rectificative (annule et remplace)</td><td>une seule facture antérieure, avec sa date (<a href="rules/fr/br-fr-co-04.html">BR-FR-CO-04</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Listes tirées des règles BR-FR de FNFE-MPE (<a href="rules/fr/br-fr-04.html">BR-FR-04</a>, BR-FR-CO-04 et BR-FR-CO-05), telles que l'outil les exécute. Un code hors de la liste de BR-FR-04, comme 383 (note de débit), est rejeté. La règle BR-FR-CO-05 accepte aussi la référence portée sur chaque ligne plutôt qu'en en-tête.</p>
+</section>
+<section>
+<h2>Mesuré : ce que les contrôles trouvent</h2>
+<p>Point de départ : l'avoir d'exemple du créateur de factures (un cabinet parisien, un client parisien, une heure de formation facturée en trop, 144,00 euros TTC), écrit avec le profil France, une fois comme avoir citant la facture <code>F-2026-0101</code> du 2 novembre 2026, une fois comme facture avec la même ligne. Dans chaque fichier, une seule erreur de code, de référence ou de signe ; puis deux contrôles : les règles officielles (le Schematron EN 16931 du CEN et les règles BR-FR de FNFE-MPE) et les contrôles propres à cet outil. Les onze premiers fichiers sont en CII, le XML que porte une Factur-X ; les trois derniers en UBL, où facture et avoir sont deux types de fichier distincts.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Fichier</th><th scope="col">règles officielles</th><th scope="col">cet outil</th></tr></thead>
+<tbody>
+<tr><td>Facture (380), correcte</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Avoir (381) avec le numéro et la date de la facture d'origine, correct</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Avoir (381) sans référence à la facture d'origine (BT-25 absent)</td><td>rejeté : <a href="rules/fr/br-fr-co-05.html">BR-FR-CO-05</a></td><td>erreur INV-033 (référence absente)</td></tr>
+<tr><td>Avoir (381) avec le numéro mais sans la date de la facture d'origine (BT-26 absente)</td><td>rejeté : <a href="rules/fr/br-fr-co-05.html">BR-FR-CO-05</a></td><td>erreur FR-011 (date de la facture d'origine absente)</td></tr>
+<tr><td>Avoir (381) aux montants négatifs (double négatif)</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Annulation par une facture (380) aux montants négatifs, avec référence</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Annulation par une facture (380) aux montants négatifs, sans référence</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Facture rectificative (384) sans référence</td><td>rejeté : <a href="rules/fr/br-fr-co-04.html">BR-FR-CO-04</a></td><td>erreur FR-012 (référence absente)</td></tr>
+<tr><td>Facture rectificative (384) avec référence</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Avoir d'autofacturation (261), émis par le client, avec référence</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Note de débit (383)</td><td>rejeté : <a href="rules/fr/br-fr-04.html">BR-FR-04</a></td><td>erreur FR-010 (code hors de la liste française), INV-033 (référence absente)</td></tr>
+<tr><td>Avoir en UBL (fichier CreditNote, 381), correct</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>Fichier CreditNote en UBL avec le code 380</td><td>rejeté : <a href="rules/fr/br-cl-01.html">BR-CL-01</a></td><td>erreur INV-034 (type de fichier et code discordants)</td></tr>
+<tr><td>Fichier Invoice en UBL avec le code 381</td><td>rejeté : <a href="rules/fr/br-cl-01.html">BR-CL-01</a></td><td>erreur INV-034 (type de fichier et code discordants), INV-033 (référence absente)</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Mesuré le 29 novembre 2026 avec <code>avoir-bench.mjs</code> dans le code source de cet outil ; le tableau est lié au résultat du script. « Aucun message » veut dire que le fichier passe le contrôle, pas qu'il est juste au regard de la TVA, ni qu'une plateforme agréée l'acceptera.</p>
+<p><strong>Ce que les règles rejettent :</strong> un avoir sans référence, ou avec le numéro mais sans la date de la facture d'origine (BR-FR-CO-05), une facture rectificative 384 sans référence (BR-FR-CO-04), une note de débit 383 (BR-FR-04), et en UBL un fichier dont le type et le code ne concordent pas (BR-CL-01).</p>
+<p><strong>Ce qui passe tout :</strong> un avoir aux montants négatifs, qui dit au client l'inverse de ce qu'on voulait, et une annulation par facture négative qui ne cite aucune facture. Aucune règle, ni officielle ni de cet outil, ne les signale.</p>
+<p><strong>Ce que la mesure a corrigé :</strong> avant cette page, les contrôles propres à l'outil ne voyaient ni l'avoir sans date de la facture d'origine ni la 384 sans référence, que seules les règles officielles rejetaient ; ils les signalent désormais (FR-011, FR-012). Ils rejetaient aussi à tort un avoir d'autofacturation 261 en CII (INV-034) ; ce n'est plus le cas.</p>
+</section>
+<section>
+<h2>Avant d'envoyer un avoir</h2>
+<ul>
+<li><strong>Choisir le code :</strong> 381 pour votre avoir, 384 pour une facture qui annule et remplace la précédente, 261 seulement pour l'avoir que votre client émet en autofacturation.</li>
+<li><strong>Toujours citer la facture d'origine :</strong> son numéro et sa date, en CII et Factur-X dans <code>ram:InvoiceReferencedDocument</code>, en UBL dans <code>cac:BillingReference</code>.</li>
+<li><strong>Un seul signe :</strong> un avoir aux montants positifs, ou une facture aux montants négatifs ; jamais un avoir négatif pour corriger une facture ordinaire.</li>
+<li><strong>Les mentions de la facture :</strong> l'avoir reprend les mentions obligatoires, sous réserve des dispenses de la doctrine ; voir <a href="nouvelles-mentions-obligatoires-facture-2026.html">les mentions obligatoires de 2026</a>.</li>
+<li><strong>Vérifier le fichier entier :</strong> <a href="verifier-facture-electronique.html">vérifier une facture électronique</a> contrôle aussi les totaux, le SIREN et les autres règles BR-FR.</li>
+</ul>
+</section>
+<section>
+<h2>Pour les experts-comptables et les équipes de facturation</h2>
+<p>Un service payant, qui explique en français chaque règle non respectée, propose un fichier corrigé et contrôle les factures et avoirs de nombreux clients à la fois, est en préparation. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et échéances</a>.</p>
+</section>
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Un avoir doit-il citer la facture d'origine ?</h3>
+<p>Oui. Selon la doctrine fiscale, la facture rectificative ou la note d'avoir doit faire référence de manière explicite à la facture initiale, avec son numéro et sa date (BOI-TVA-DECLA-30-20-20-20, § 220, qui commente le 5 du I de l'article 289 du CGI). En facture électronique, la règle BR-FR-CO-05 de FNFE-MPE rejette un avoir (261, 381, 396, 502, 503) qui ne donne pas le numéro (BT-25) avec la date (BT-26) de la facture d'origine.</p>
+<h3>Quel code de type de document pour un avoir ?</h3>
+<p>Pour l'avoir du vendeur, 381. Les règles françaises acceptent aussi 261 (avoir d'autofacturation, émis par le client), 396 (avoir d'affacturage), 502 et 503. Pour une facture qui annule et remplace la précédente, 384 (facture rectificative). Tout code hors de la liste de la règle BR-FR-04, comme 383 (note de débit), est rejeté.</p>
+<h3>Un avoir peut-il avoir des montants négatifs ?</h3>
+<p>Les règles ne l'interdisent pas : dans notre mesure, un avoir 381 aux montants négatifs a passé les règles officielles et les contrôles de cet outil. Mais un avoir porte déjà le sens du crédit ; avec des montants négatifs, il dit le contraire, et le client peut lire une nouvelle somme à payer. Un seul signe : un avoir aux montants positifs, ou une facture aux montants négatifs.</p>
+<h3>Puis-je annuler une facture par une facture négative ?</h3>
+<p>La norme EN 16931 et les règles BR-FR acceptent une facture 380 aux montants négatifs : dans notre mesure, elle a passé toutes les règles, même sans référence à la facture d'origine. Aucune règle ne vous rappellera donc de citer cette facture ; la doctrine fiscale demande pourtant la référence à la facture initiale. Citez-la toujours, numéro et date.</p>
+<h3>Ma plateforme a rejeté mon avoir avec BR-FR-CO-05. Que faire ?</h3>
+<p>La référence à la facture d'origine manque ou n'a pas de date. Ajoutez le numéro et la date de la facture corrigée : en CII et Factur-X dans ram:InvoiceReferencedDocument (IssuerAssignedID et FormattedIssueDateTime), en UBL dans cac:BillingReference/cac:InvoiceDocumentReference (cbc:ID et cbc:IssueDate). Le vérificateur de cet outil le signale avant l'envoi (FR-011 si seule la date manque, INV-033 si la référence manque).</p>
+</section>
+<footer>
+<p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice). <strong>Vérifiez le résultat vous-même avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs déclinent toute responsabilité pour les dommages liés à son utilisation.</p>
+<p><strong>Rien ne quitte votre navigateur.</strong> Tous les contrôles s'exécutent localement. Cette page ne charge aucun script. Seuls les textes publiés par l'administration fiscale et les règles en vigueur des plateformes font foi.</p>
+<p class="support">Free to use and source available. Gratuit et au code ouvert : le <a href="LICENSE" rel="noopener">code est sous licence FSL-1.1-MIT</a> ; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+</main>
+</body></html>

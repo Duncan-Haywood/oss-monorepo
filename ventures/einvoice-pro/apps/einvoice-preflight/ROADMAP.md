@@ -376,6 +376,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   paid-tier check that reads the progress invoices themselves (the accountant uploads the job's
   invoices together) and says whether the final one deducts them, which no Schematron can. Also open: `document.mjs` maps a few codes (262, 296 and others) to a different kind than UBL's BR-CL-01 lists them under; left as it was.
 
+- French "Avoir et facture électronique" front door, FR-011 / FR-012, CII credit-note kinds (2026-11-29,
+  avoir-facture-electronique): `avoir-bench.mjs` (free copy) measures 14 credit-note files (11 CII, 3 UBL)
+  under EN 16931 + BR-FR. Rejected: no reference or no BT-26 date (BR-FR-CO-05), 384 without reference
+  (BR-FR-CO-04), 383 (BR-FR-04), UBL root/code mismatch (BR-CL-01). Passed everything: a credit note
+  with negated amounts, a negative 380 citing nothing. Fixes in both copies: the built-in France profile
+  now has FR-011 (credit note reference without its date; waits when lines carry references) and
+  FR-012 (corrective invoice without reference), with en/de/fr/nl templates here; the CII reader takes
+  the document kind from the type code (261, 396, 502, 503 credit notes, 383 debit note), where only
+  381 counted, so a valid 261 failed INV-034; CII and UBL readers keep the BT-26 date as
+  `original_invoice_date`. Open: a warning for a credit note with negated amounts on the France
+  profile (the paid INV-066 covers the German case; not measured here), and for a negative 380 citing no
+  invoice.
+
 - XRechnung BR-TMP and extension rule pages (2026-11-29, xrechnung-br-dex-rule-pages): ten pages in
   EN/DE/FR in the free front door's `rules/` (every BR-TMP rule, BR-DEX-01, -09, -15), each claim
   asserted under the official rules in `rules/rules.test.mjs`; `xrechnung-fehler.html` links them.
