@@ -3,9 +3,9 @@
 // (platform/ci/check_billing_copies.py notes a test file that drifts).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { MODEL_PRICES } from "./cost-model.ts";
 import { isWithinPastDueGrace, pastDueGraceUntil } from "./grace.ts";
 import { periodKeyFor, quotaPeriodStart } from "./period.ts";
-import { MODEL_PRICES } from "./cost-model.ts";
 import { type BillablePlan, checkPricingBand, deriveLargestQuota } from "./pricing.ts";
 
 const month = { cents: 100, interval: "month" } as const;
