@@ -1031,6 +1031,26 @@ class ClaimRaceTest(unittest.TestCase):
         # "#201610" must not match #20161.
         self.assertIsNone(rc.superseded(rows[1], rc.parse_pr_rows("20400\t2026-11-29T09:00:00Z\tfalse\tsee #201610\n")))
 
+    def test_finish_first_leaves_prs_older_than_two_days_to_triage(self):
+        # 2026-11-29: #18927 led "Finish first" for 104 h; its doc was already on main.
+        rows = rc.parse_pr_rows(
+            "18927\t2026-11-25T10:00:00Z\tfalse\tdocs: PayApps opening balance (bet #1)\n"
+            "20292\t2026-11-29T03:00:00Z\tfalse\tpayapps (bet #1): lien deadline\n")
+        now = rc.calendar.timegm((2026, 11, 29, 18, 0, 0, 0, 0, 0))
+        self.assertEqual([r["number"] for r in rc.stalled_bet_prs(rows, now)], [18927, 20292])
+        self.assertEqual([r["number"] for r in rc.stalled_bet_prs(rows, now, max_age=rc.STALE_S)], [20292])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows), 1)
+        out = buf.getvalue()
+        self.assertNotIn("#18927", out)
+        self.assertIn("1 more quiet 48+ h", out)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_stalled_bet_prs(Path("."), now, rows=rows[:1]), 0)
+        self.assertIn("1 bet PR(s) quiet 48+ h", buf.getvalue())
+        self.assertNotIn("Finish first", buf.getvalue())
+
     def test_near_least_spreads_ties_but_keeps_a_clear_leader(self):
         counts = {1: 8, 2: 7, 3: 9, 4: 14, 5: 7}
         firsts = {rc.near_least(list(counts), counts.get, f"{i:x}0")[0] for i in range(16)}
