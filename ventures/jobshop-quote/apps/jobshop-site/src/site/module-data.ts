@@ -520,10 +520,12 @@ export const MODULES: readonly ModuleData[] = [
       "Each machine's hours a day, Monday to Friday, set by an admin",
       "Each job's finish day and \"after the due date\" when it is late; each machine's open hours and the day it is booked until",
       'On a draft quote, "Lead time from shop load" gives the day, the working days and "N weeks ARO" for every quantity break',
+      "The whole quote as one order: every part at its largest break, run together so parts that share a machine wait for each other, plus the working days you type for finishing, outside services and shipping",
+      "One click puts that \"N weeks ARO\" in the quote's lead time field, the one the PDF and the customer's page print",
       "A won quote's Job card saves the due date, the quantity ordered and the shipped day",
     ],
     limits: [
-      "Holidays, work already done on a job, finishing and outside-service days are not counted, and the page says so",
+      "Holidays and work already done on a job are not counted, and the page says so; finishing, outside-service and shipping days count only as the number you type",
       'A machine with no hours a day or a line with no cycle time is listed as "can\'t plan" with the reason',
     ],
     guides: [

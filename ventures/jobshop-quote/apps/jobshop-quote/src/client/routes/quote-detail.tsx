@@ -239,7 +239,7 @@ export function QuoteDetailPage() {
         <QuoteQuickBooksCard orgId={orgId} quote={q} canSend={canEstimate(org.data?.role)} />
       )}
       <Header orgId={orgId} quote={q} editable={editable} onSaved={setData} />
-      {draft && <LeadTimeCard quote={q} />}
+      {draft && <LeadTimeCard quote={q} editable={editable} onSaved={setData} />}
       {q.lines.map((l) => (
         <LineEditor
           key={l.id}
@@ -281,6 +281,10 @@ function Header({
     validUntil: quote.validUntil ?? "",
     notes: quote.notes ?? "",
   });
+  // The lead time card can set the field; take its value without dropping other unsaved edits.
+  useEffect(() => {
+    setF((prev) => ({ ...prev, leadTimeText: quote.leadTimeText ?? "" }));
+  }, [quote.leadTimeText]);
   const save = useMutation({
     mutationFn: () =>
       api<QuoteDetailDto>(orgApi(orgId, `/quotes/${quote.id}`), {

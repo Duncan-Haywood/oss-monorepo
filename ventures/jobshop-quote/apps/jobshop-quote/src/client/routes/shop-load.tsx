@@ -3,7 +3,12 @@
 // The model and its limits are in src/shared/shop-load.ts; the page states them.
 
 import type { QuoteDetailDto } from "@shared/api";
-import type { LeadTime, ShopLoad } from "@shared/shop-load";
+import {
+  type LeadTime,
+  MAX_EXTRA_DAYS,
+  type OrderLeadTime,
+  type ShopLoad,
+} from "@shared/shop-load";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -16,6 +21,7 @@ interface LeadDto {
   today: string;
   openJobs: number;
   lines: { lineId: string; partNumber: string; breaks: (LeadTime & { text: string | null })[] }[];
+  order: OrderLeadTime;
 }
 interface JobDto {
   dueOn: string | null;
@@ -174,18 +180,40 @@ export function ShopLoadPage() {
 }
 
 /** On a quote page: when each quantity break's machine work would finish if won today. */
-export function LeadTimeCard({ quote }: { quote: QuoteDetailDto }) {
+export function LeadTimeCard({
+  quote,
+  editable,
+  onSaved,
+}: {
+  quote: QuoteDetailDto;
+  editable: boolean;
+  onSaved: (q: QuoteDetailDto) => void;
+}) {
   const orgId = useOrgId();
+  const [extraText, setExtraText] = useState("0");
+  const extra = /^\d{1,2}$/.test(extraText.trim()) ? Number(extraText.trim()) : null;
+  const extraOk = extra !== null && extra <= MAX_EXTRA_DAYS;
   const q = useQuery({
     queryKey: [
       "lead-time",
       orgId,
       quote.id,
+      extraOk ? extra : 0,
       JSON.stringify(quote.lines.map((l) => [l.id, l.inputs])),
     ],
-    queryFn: () => api<LeadDto>(orgApi(orgId, `/quotes/${quote.id}/lead-time`)),
+    queryFn: () =>
+      api<LeadDto>(orgApi(orgId, `/quotes/${quote.id}/lead-time?extra=${extraOk ? extra : 0}`)),
     enabled: quote.lines.length > 0,
   });
+  const use = useMutation({
+    mutationFn: (text: string) =>
+      api<QuoteDetailDto>(orgApi(orgId, `/quotes/${quote.id}`), {
+        method: "PATCH",
+        body: { leadTimeText: text },
+      }),
+    onSuccess: onSaved,
+  });
+  const order = q.data?.order;
   if (quote.lines.length === 0) return null;
   return (
     <Card
@@ -223,6 +251,54 @@ export function LeadTimeCard({ quote }: { quote: QuoteDetailDto }) {
               </ul>
             </div>
           ))}
+          {order && (
+            <div className="mt-2 border-t border-stone-200 pt-2">
+              <div className="font-medium text-stone-800">Whole order</div>
+              <p className="text-stone-600">
+                Every part at its largest break (
+                {order.quantities.map((p) => `${p.partNumber} ${p.quantity} pcs`).join(", ")}), run
+                together, so parts that share a machine wait for each other. A smaller break can
+                only finish sooner.
+              </p>
+              <Field label="Plus working days for finishing, outside services and shipping">
+                <Input
+                  inputMode="numeric"
+                  value={extraText}
+                  onChange={(e) => setExtraText(e.target.value)}
+                  aria-invalid={!extraOk}
+                  className="w-24"
+                />
+              </Field>
+              {!extraOk && (
+                <p className="text-red-700">A whole number of days from 0 to {MAX_EXTRA_DAYS}.</p>
+              )}
+              {order.text ? (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <span>
+                    Machine work done {order.machineDoneOn} ({days(order.machineDays ?? 0)}
+                    {order.extraDays > 0
+                      ? `), ships about ${order.shipOn} (${days(order.totalDays ?? 0)})`
+                      : ")"}
+                    : <strong>{order.text}</strong>
+                  </span>
+                  {editable && extraOk && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => use.mutate(order.text as string)}
+                      disabled={use.isPending || quote.leadTimeText === order.text}
+                    >
+                      {quote.leadTimeText === order.text
+                        ? "On the quote"
+                        : "Use as the quote's lead time"}
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <p>Can&apos;t plan the whole order: {order.problems.join("; ")}</p>
+              )}
+              <ErrorText error={use.error} />
+            </div>
+          )}
         </div>
       )}
     </Card>

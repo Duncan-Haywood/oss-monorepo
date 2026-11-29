@@ -1641,3 +1641,31 @@ next read. It also works for shops without AI reading turned on, where the
 rule reader does the reading. A test in the app's code sends the RFQ, reads
 it, confirms a part, sends a reply, and checks that the card names the reply's
 text, its new file and the confirmed part, and that a second read clears it.
+
+## Update, 29 November 2026: one lead time for the whole quote
+
+The quote page's "Lead time from shop load" card used to plan each part on
+its own, behind the jobs already on the floor. Most RFQs carry more than one
+part, and on a small shop those parts often go through the same machine. Say
+a quote has two parts. The first needs 16 hours on the one mill and the second
+needs 8. The card showed one done in two days and the other in one, and both
+lines were right, but the order as a whole needs three days on that mill.
+The estimator then typed "1 week ARO" into the quote's lead time field and
+added finishing and shipping in their head.
+
+The card now also plans the whole quote as one order. Every part runs at
+its largest quantity break, so the date holds whichever break the customer
+picks, and parts on the same machine wait for each other. The estimator types
+how many working days finishing, outside services and shipping add, from 0
+to 60. The card prints the day the machine work is done, the day the parts
+ship and "N weeks ARO". One button puts that text in the quote's lead time
+field, which the PDF and the customer's page already print. If any part
+can't be planned (a blank cycle time, or a machine with no hours a day set),
+the order gets no date, and the card says why rather than guessing.
+
+It is still an estimate built from the routings on your quotes, not a
+schedule. Holidays and work already done on open jobs are not counted, and
+the days for finishing and shipping are only the number you type. A test in
+the app's code puts two parts on one mill and checks that they take 2 and 1
+days alone, 3 together and 6 with 3 days added. The [shop load and lead time
+page](https://marisstella.app/jobshop/machine-shop-lead-time) describes it.

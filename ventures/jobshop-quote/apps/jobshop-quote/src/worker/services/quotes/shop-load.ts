@@ -11,6 +11,8 @@ import {
   type LoadMachine,
   leadTimes,
   leadTimeText,
+  MAX_EXTRA_DAYS,
+  orderLeadTime,
   shopLoad,
 } from "@shared/shop-load";
 import { shopDay } from "@shared/time-zone";
@@ -151,8 +153,26 @@ export async function getShopLoad(ctx: AppContext, orgId: string) {
   return { today, openWonDays: OPEN_WON_DAYS, ...shopLoad(jobs, ms, today) };
 }
 
-/** GET /quotes/:id/lead-time: per line and quantity break, when its machine work would finish. */
-export async function getQuoteLeadTime(ctx: AppContext, orgId: string, quoteId: string) {
+/** The `extra` query value: working days added for finishing, outside services and shipping. */
+export function parseExtraDays(raw: string | undefined): number {
+  if (raw === undefined || raw === "") return 0;
+  const n = /^\d{1,3}$/.test(raw) ? Number(raw) : Number.NaN;
+  if (!Number.isInteger(n) || n > MAX_EXTRA_DAYS)
+    throw badRequest(`extra must be a whole number of working days from 0 to ${MAX_EXTRA_DAYS}`);
+  return n;
+}
+
+/**
+ * GET /quotes/:id/lead-time?extra=N: per line and quantity break, when its machine work would
+ * finish; and the whole quote as one order (every part at its largest break, placed together)
+ * with N working days added, as the text for the quote's lead time field.
+ */
+export async function getQuoteLeadTime(
+  ctx: AppContext,
+  orgId: string,
+  quoteId: string,
+  extraDays = 0,
+) {
   const q = await getQuote(ctx, orgId, quoteId);
   const settings = await getSettings(ctx, orgId);
   const [ms, jobs] = await Promise.all([
@@ -170,7 +190,14 @@ export async function getQuoteLeadTime(ctx: AppContext, orgId: string, quoteId: 
       breaks: times.map((t) => ({ ...t, text: leadTimeText(t) })),
     };
   });
-  return { today, openJobs: others.length, lines };
+  const order = orderLeadTime(
+    q.lines.map((l) => ({ partNumber: l.partNumber, inputs: l.inputs })),
+    others,
+    ms,
+    today,
+    extraDays,
+  );
+  return { today, openJobs: others.length, lines, order };
 }
 
 /** GET /quotes/:id/job: the saved job for a won quote (empty when none yet). */

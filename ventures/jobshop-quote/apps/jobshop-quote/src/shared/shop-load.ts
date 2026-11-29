@@ -330,3 +330,92 @@ export function leadTimeText(lt: LeadTime): string | null {
   const weeks = Math.ceil(lt.workingDays / 5);
   return `${weeks} week${weeks === 1 ? "" : "s"} ARO`;
 }
+
+/** Most extra working days an estimator may add for finishing, outside services and shipping. */
+export const MAX_EXTRA_DAYS = 60;
+
+export interface OrderPart {
+  partNumber: string;
+  inputs: CostInputs;
+}
+
+export interface OrderLeadTime {
+  /** Per part, the quantity planned: its largest break (the longest of its alternatives). */
+  quantities: { partNumber: string; quantity: number }[];
+  hours: number;
+  /** The day the whole order's machine work would finish; null when it can't be planned. */
+  machineDoneOn: string | null;
+  /** Working days to that day, then with the extra days added. */
+  machineDays: number | null;
+  extraDays: number;
+  totalDays: number | null;
+  /** The day after the extra days (finishing, outside services, shipping); null when unplanned. */
+  shipOn: string | null;
+  /** "N weeks ARO" for the quote's lead time field; null when it can't be planned. */
+  text: string | null;
+  problems: string[];
+}
+
+/**
+ * The whole quote as one order, if won today and put behind every open job: every part at its
+ * largest quantity break, all placed together (so parts that share a machine queue behind each
+ * other, which the per-part `leadTimes` cannot show), then `extraDays` working days the estimator
+ * adds for what the estimate carries no time for. Taking the largest break means the date holds
+ * whichever break the customer picks; a smaller order can only finish sooner.
+ */
+export function orderLeadTime(
+  parts: ReadonlyArray<OrderPart>,
+  jobs: ReadonlyArray<LoadJob>,
+  machineRows: ReadonlyArray<LoadMachine>,
+  today: string,
+  extraDays: number,
+): OrderLeadTime {
+  if (!Number.isInteger(extraDays) || extraDays < 0 || extraDays > MAX_EXTRA_DAYS)
+    throw new RangeError(`extra days must be a whole number from 0 to ${MAX_EXTRA_DAYS}`);
+  const base = schedule(jobs, machineRows, today);
+  const quantities: OrderLeadTime["quantities"] = [];
+  const lines: LoadLine[] = [];
+  const problems: string[] = [];
+  for (const p of parts) {
+    if (p.inputs.quantities.length === 0) {
+      problems.push(`${p.partNumber}: no quantity`);
+      continue;
+    }
+    const quantity = Math.max(...p.inputs.quantities);
+    quantities.push({ partNumber: p.partNumber, quantity });
+    lines.push({
+      partNumber: p.partNumber,
+      starts: startsFor(quantity, p.inputs.falloutBps),
+      operations: p.inputs.operations,
+    });
+  }
+  if (parts.length === 0) problems.push("the quote has no parts");
+  problems.push(...lineProblems(lines, base.machines));
+  const hours = round2(jobHours(lines));
+  const none = {
+    quantities,
+    hours,
+    machineDoneOn: null,
+    machineDays: null,
+    extraDays,
+    totalDays: null,
+    shipOn: null,
+    text: null,
+  };
+  if (problems.length > 0) return { ...none, problems: [...new Set(problems)] };
+  const end = place(lines, base.machines, new Map(base.free));
+  const { day, workingDays } = finishDay(base.load.startOn, end);
+  const totalDays = workingDays + extraDays;
+  const weeks = Math.ceil(totalDays / 5);
+  return {
+    quantities,
+    hours,
+    machineDoneOn: day,
+    machineDays: workingDays,
+    extraDays,
+    totalDays,
+    shipOn: addWorkingDays(day, extraDays),
+    text: `${weeks} week${weeks === 1 ? "" : "s"} ARO`,
+    problems: [],
+  };
+}
