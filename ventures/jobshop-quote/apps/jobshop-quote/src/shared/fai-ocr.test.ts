@@ -142,6 +142,13 @@ describe("fixMisreads", () => {
     expect(out[1]?.confidence).toBeLessThan(60);
     expect(out[0]?.confidence).toBe(95);
   });
+  it("reads © before a number as Ø too (seen on a scan straightened from 3°)", () => {
+    const fixed: string[] = [];
+    const out = fixMisreads(words("4X", "©.201", "+.003/-.000"), fixed);
+    expect(out.map((w) => w.text)).toEqual(["4X", "Ø.201", "+.003/-.000"]);
+    expect(fixed).toEqual(["©.201 → Ø.201"]);
+    expect(fixMisreads(words("©", "2026")).map((w) => w.text)).toEqual(["©", "2026"]);
+  });
   it("leaves a unilateral tolerance, a + with no number before it and an email address alone", () => {
     const t = (...w: string[]) => fixMisreads(words(...w)).map((x) => x.text);
     expect(t("1.000", "+.003", "-.000")).toEqual(["1.000", "+.003", "-.000"]);

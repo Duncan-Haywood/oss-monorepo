@@ -1387,7 +1387,12 @@ checks the pair. No customers yet.
     the upright read and the second pass's kept lines so a vertical dimension is drafted once, done
     2026-11-29 (fai-ocr-down: the scan with its height turned to run down drafts "2.200 ±.005"
     spotted at the text's top; the original scan's third pass adds nothing). Next there, if shops
-    send scans: text at an angle other than a quarter turn; datum letters joined to
+    send scans: text at an angle other than a quarter turn (a whole sheet scanned crooked, 1° to
+    8° either way, is measured and straightened before every read, its rows mapped back to the
+    sheet as scanned, done 2026-11-29, fai-ocr-deskew: on the bracket scan turned 1.5° to 6°, all
+    12 rows at 12 of 13 angles straightened against 6 of 13 read as scanned; "©.201" put right
+    as "Ø.201"; next, if shops send them, a single callout printed at an angle on a straight
+    sheet); datum letters joined to
     the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
     on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
     the real scan's "POSITION Ø.010 A B C" now drafted whole); the scan's zoned border read, each
