@@ -3927,7 +3927,8 @@ export function faiGuidePage(ctx: RenderContext): Html {
     opens the same screen with a "Read the scan" button: the scan's text is read by OCR in your
     browser (nothing is uploaded for it), the dimensions, tolerances, notes and material lines it
     finds are listed for you to tick, rows with an unsure character are marked, and the ones you add
-    get their balloon on their callout. Add what OCR missed and click its place on the drawing; the
+    get their balloon on their callout and, on a sheet with a zoned border, their zone, read from the
+    border's letters and numbers one at a time. Add what OCR missed and click its place on the drawing; the
     ballooned drawing and the CSV carry every row and result the same way.
     "Forms 1 and 2" drafts the other two forms: Form 1 from the
     RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a

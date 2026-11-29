@@ -5,9 +5,19 @@
 // (vite.config.ts copies them in at build time), so the drawing is never uploaded anywhere and no
 // third-party CDN is fetched. Loaded only when the inspector asks for a read: about 3.9 MB of
 // engine and 2.9 MB of model (gzipped), the model kept in the browser's IndexedDB afterwards.
-// What the words become is pure and tested: shared/fai-ocr.ts.
+// What the words become is pure and tested: shared/fai-ocr.ts. The upright read also reads the
+// border's zone letters and numbers, one mark at a time (shared/zone-labels.ts), for the Zone column.
 
+import type { ZoneGrid } from "@shared/drawing-zones";
 import { MAX_OCR_SHEETS, type OcrLine, type OcrPage, ocrScale, turnedLines } from "@shared/fai-ocr";
+import {
+  greyFromRgba,
+  LABEL_CHARS,
+  type LabelRead,
+  labelMarks,
+  labelTile,
+  zoneGridFromReads,
+} from "@shared/zone-labels";
 import { openDoc } from "../components/drawing-picker";
 
 /** Where vite.config.ts puts the engine's files in the built app. */
@@ -72,7 +82,7 @@ export async function readScan(
     // Upright, then turned a quarter clockwise so text running up the sheet (a vertical
     // dimension) runs across and is read too, then a quarter anticlockwise for text running down
     // it; shared/fai-ocr.ts `turnedLines` keeps only what no earlier read had.
-    const upright = await readSheet(w, page, i, page.rotate);
+    const upright = await readSheet(w, page, i, page.rotate, true);
     const up = turnedLines(upright, await readSheet(w, page, i, (page.rotate + 90) % 360));
     const down = turnedLines([upright, up], await readSheet(w, page, i, (page.rotate + 270) % 360));
     pages.push(upright);
@@ -90,6 +100,7 @@ async function readSheet(
   page: PdfPage,
   index: number,
   rotation: number,
+  zones = false,
 ): Promise<OcrPage> {
   const base = page.getViewport({ scale: 1, rotation });
   const viewport = page.getViewport({ scale: ocrScale(base.width, base.height), rotation });
@@ -110,13 +121,57 @@ async function readSheet(
             ...(wd.confidence === undefined ? {} : { confidence: wd.confidence }),
           })),
         });
-  canvas.width = 0;
-  canvas.height = 0;
   // Canvas pixels are the viewport's, so pdf.js maps them back to the page's user space, the
   // space the balloons are drawn in, whatever the rotation the sheet was read at.
-  return {
-    page: index,
-    lines,
-    toPdf: (x, y) => viewport.convertToPdfPoint(x, y) as [number, number],
-  };
+  const toPdf = (x: number, y: number) => viewport.convertToPdfPoint(x, y) as [number, number];
+  let grid: ZoneGrid | null = null;
+  if (zones) {
+    try {
+      grid = await readBorder(w, canvas, viewport.scale, toPdf, page.view);
+    } catch {
+      grid = null; // no zones is the same as no border: the rows still come
+    }
+  }
+  canvas.width = 0;
+  canvas.height = 0;
+  return { page: index, lines, toPdf, grid };
+}
+
+/**
+ * The sheet's zone grid: each glyph-sized mark in the border bands cut out alone and read as one
+ * line of capitals and digits, then the reads handed to the zone reader. The engine's settings for
+ * the sheet read are put back afterwards.
+ */
+async function readBorder(
+  w: TesseractWorker,
+  canvas: HTMLCanvasElement,
+  scale: number,
+  toPdf: (x: number, y: number) => [number, number],
+  box: number[],
+): Promise<ZoneGrid | null> {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const img = greyFromRgba(data, canvas.width, canvas.height);
+  const marks = labelMarks(img, scale);
+  if (marks.length < 6) return null; // two axes of three labels at the least
+  const { PSM } = await import("tesseract.js");
+  await w.setParameters({
+    tessedit_pageseg_mode: PSM.SINGLE_LINE,
+    tessedit_char_whitelist: LABEL_CHARS,
+  });
+  try {
+    const reads: LabelRead[] = [];
+    for (const mark of marks) {
+      const tile = new Blob([labelTile(img, mark)], { type: "image/x-portable-graymap" });
+      const r = await w.recognize(tile, {}, { text: true });
+      reads.push({ text: r.data.text, confidence: r.data.confidence, mark });
+    }
+    return zoneGridFromReads(reads, toPdf, box);
+  } finally {
+    await w.setParameters({
+      tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+      tessedit_char_whitelist: "",
+    });
+  }
 }
