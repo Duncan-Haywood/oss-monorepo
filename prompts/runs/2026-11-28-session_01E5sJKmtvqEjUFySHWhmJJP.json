@@ -858,7 +858,8 @@
       {
         "file": "ventures/",
         "issue": "Same class outside bet #1, not swept: about 300 non-test files under ventures/ build dates with Date.UTC(+m[1] ...) or Date.UTC(y ...) from a typed YYYY-MM-DD, and those that parse user input read a 0026 year as 1926. Fix per venture: refuse a year before 1900 in each input parser (see ventures/pay-app-guides/two-digit-year.test.mjs for the sweep test to copy), starting with the ranked bets in portfolio/monetization/bets.md. A repo-wide lint is hard because most hits are internal date math on already-valid dates.",
-        "patched": false
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20290 (bets #3 and #6; #1 in PR #20225, #2, #4, #5 in PR #20234)"
       },
       {
         "file": "ventures/pay-app-guides/bondrules.mjs",

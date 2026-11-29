@@ -1,0 +1,271 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtKWeVhaXYy3QSXGyPe",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T03:07:22Z",
+  "ended": "2026-11-29T03:09:54Z",
+  "wall_minutes": 4.76,
+  "tokens_in": 3710552,
+  "tokens_out": 15695,
+  "cost_usd": 1.6684,
+  "tool_calls": 46,
+  "task": "redteam: close the open two-digit-year sweep for bets #3 and #6, seed 8 mutants on platform/ci",
+  "projects": [
+    "einvoice-pro",
+    "residential-takeoff",
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20290",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "targets --probe 20 reports any file in a big venture (einvoice-pro, residential-takeoff) as '>20s (too slow)' because it times the whole venture suite, so the venture I had just fixed could not be mutated; went with --under platform instead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "No post: tightened input validation and tests; nothing new for a customer or searcher.",
+      "did": "Write-up in the PR body and this record.",
+      "result": "Nothing a reader needs is lost."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Open list step 0: the 2026-11-28 ventures/ two-digit-year sweep is now done for every ranked bet in ventures/ (#1-#6); bet #7 lives in private-monorepo. Campaign on platform/ci/check_unreachable_exit.py: 6/8 caught, 2 gaps (capture_output, --help description) guarded, 8/8 after. Checks: run_venture_tests.py einvoice-pro residential-takeoff ok; unittest test_check_unreachable_exit ok. Guard: tests over every date the scheduler reads and the einvoice issue date; no new lint (most Date.UTC hits are internal date math, per the 2026-11-28 note).",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "platform/ci/check_unreachable_exit.py",
+        "test": "/usr/local/bin/python3 -m unittest test_check_unreachable_exit  (in platform/ci)",
+        "seed": 531974001,
+        "commit": "e3053e2cd",
+        "sites": 12,
+        "baseline_seconds": 1.2,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "platform/ci/check_unreachable_exit.py",
+            "line": 35,
+            "col": 43,
+            "operator": "div-to-times",
+            "before": "venture = cli.relative_to(root / \"ventures\").parts[0]",
+            "after": "venture = cli.relative_to(root * \"ventures\").parts[0]",
+            "line_text": "            venture = cli.relative_to(root / \"ventures\").parts[0]",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "platform/ci/check_unreachable_exit.py",
+            "line": 35,
+            "col": 63,
+            "operator": "const-plus-one",
+            "before": "venture = cli.relative_to(root / \"ventures\").parts[0]",
+            "after": "venture = cli.relative_to(root / \"ventures\").parts[1]",
+            "line_text": "            venture = cli.relative_to(root / \"ventures\").parts[0]",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "platform/ci/check_unreachable_exit.py",
+            "line": 44,
+            "col": 45,
+            "operator": "true-to-false",
+            "before": "capture_output=True, timeout=timeout)",
+            "after": "capture_output=False, timeout=timeout)",
+            "line_text": "                              capture_output=True, timeout=timeout)",
+            "caught": false,
+            "seconds": 1.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "capture_output=False spilled each CLI's output into the CI report; new test_cli_output_stays_out_of_the_report"
+          },
+          {
+            "file": "platform/ci/check_unreachable_exit.py",
+            "line": 53,
+            "col": 54,
+            "operator": "const-plus-one",
+            "before": "codes = list(pool.map(lambda vc: exit_code(vc[1]), clis))",
+            "after": "codes = list(pool.map(lambda vc: exit_code(vc[2]), clis))",
+            "line_text": "        codes = list(pool.map(lambda vc: exit_code(vc[1]), clis))",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "platform/ci/check_unreachable_exit.py",
+            "line": 56,
+            "col": 19,
+            "operator": "const-plus-one",
+            "before": "if code == 0:",
+            "after": "if code == 1:",
+            "line_text": "        if code == 0:",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "platform/ci/check_unreachable_exit.py",
+            "line": 65,
+            "col": 66,
+            "operator": "const-plus-one",
+            "before": "ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])",
+            "after": "ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])",
+            "line_text": "    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])",
+            "caught": false,
+            "seconds": 1.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "--help lost its description (blank line); new test_help_names_what_the_check_does"
+          },
+          {
+            "file": "platform/ci/check_unreachable_exit.py",
+            "line": 72,
+            "col": 11,
+            "operator": "const-plus-one",
+            "before": "return 1 if bad else 0",
+            "after": "return 2 if bad else 0",
+            "line_text": "    return 1 if bad else 0",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "platform/ci/check_unreachable_exit.py",
+            "line": 72,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "return 1 if bad else 0",
+            "after": "return 1 if bad else 1",
+            "line_text": "    return 1 if bad else 0",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/schedule.mjs",
+        "issue": "deadline had no year range check: 0026-12-31 (two-digit-year typo) read as before the start and the sample job reported daysLate 36 with lateCost 3600; crewOff took 0026 and 9999 dates (9999 walks the calendar day by day), holidays took a rolled-over 2026-02-30. Reproduced with node -e schedule({...sampleSchedule(), deadline:'0026-12-31', carryPerDay:100}).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20290"
+      },
+      {
+        "file": "ventures/einvoice-pro/apps/einvoice-preflight/checks.mjs",
+        "issue": "checkInvoice gave no finding for issue_date 0026-08-24 (valid ISO, so a two-digit-year typo shipped silently on JSON, UBL and CII input). Now an INV-003 warning (non-blocking) for a year before 1900.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20290"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "13421135-938c-59c5-b5e7-ae0d933b0c5b",
+    "transcripts": 1,
+    "first": "2026-11-29T03:07:22Z",
+    "last": "2026-11-29T03:12:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 45,
+        "input": 89,
+        "output": 15695,
+        "thinking": 3087,
+        "cache_read": 3631993,
+        "cache_write_5m": 0,
+        "cache_write_1h": 78470,
+        "api_equivalent_usd": 1.6684,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 45,
+      "input": 89,
+      "output": 15695,
+      "thinking": 3087,
+      "cache_read": 3631993,
+      "cache_write_5m": 0,
+      "cache_write_1h": 78470,
+      "api_equivalent_usd": 1.6684,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 44,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.76,
+      "active_minutes": 4.76,
+      "model_minutes": 2.93,
+      "tool_minutes": 1.82,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "reproduce two date bugs, write failing tests, fix, triage 2 mutants",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 179.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
