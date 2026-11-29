@@ -105,4 +105,68 @@ describe("sourcing sheet import", () => {
       await json<Summary>(await importSheet(other.userId, other.orgId, sheetCsv)),
     ).toMatchObject({ itemsCreated: 6, duplicatesSkipped: 0 });
   });
+
+  it("makes lots from a lot column, split by expected price, and does not repeat them on re-import", async () => {
+    const { userId, orgId } = await setupTenant();
+    const csv = [
+      "Item,SKU,Qty,Cost,Date Bought,Lot,Expected Price",
+      "Wool coat,COAT-1,1,40.00,2026-02-07,Goodwill bin 2/7,200",
+      "Shirt,SHIRT-1,19,,2026-02-07,Goodwill bin 2/7,5",
+      "Vase,VASE-1,1,4.00,2026-02-07,,",
+    ].join("\n");
+    const preview = await json<
+      Summary & { lotsCreated: { name: string; itemCount: number; note: string }[] }
+    >(await importSheet(userId, orgId, csv, true));
+    expect(preview).toMatchObject({ itemsCreated: 21, totalCostCents: 4400 });
+    expect(preview.lotsCreated).toEqual([
+      expect.objectContaining({ name: "Goodwill bin 2/7", itemCount: 20 }),
+    ]);
+
+    expect((await importSheet(userId, orgId, csv)).status).toBe(201);
+    const lots = await json<{
+      items: {
+        id: string;
+        name: string;
+        totalCostCents: number;
+        splitBy: string;
+        itemCount: number;
+        unallocatedCents: number;
+        missingValueCount: number;
+      }[];
+    }>(await api(`/api/orgs/${orgId}/inventory/lots`, { as: userId }));
+    expect(lots.items).toEqual([
+      expect.objectContaining({
+        name: "Goodwill bin 2/7",
+        totalCostCents: 4000,
+        splitBy: "value",
+        itemCount: 20,
+        unallocatedCents: 0,
+        missingValueCount: 0,
+      }),
+    ]);
+    const items = await json<{
+      items: {
+        sku: string | null;
+        lotId: string | null;
+        costCents: number;
+        costIsManual: boolean;
+        estimatedValueCents: number | null;
+      }[];
+    }>(await api(`/api/orgs/${orgId}/inventory/items?limit=500`, { as: userId }));
+    expect(items.items.find((i) => i.sku === "COAT-1")).toMatchObject({
+      lotId: lots.items[0]?.id,
+      costCents: 2712,
+      costIsManual: false,
+      estimatedValueCents: 20000,
+    });
+    expect(items.items.find((i) => i.sku === "VASE-1")).toMatchObject({
+      lotId: null,
+      costCents: 400,
+    });
+
+    const again = await json<Summary & { lotsAlreadyInBooks: number }>(
+      await importSheet(userId, orgId, csv),
+    );
+    expect(again).toMatchObject({ itemsCreated: 0, duplicatesSkipped: 21, lotsAlreadyInBooks: 1 });
+  });
 });
