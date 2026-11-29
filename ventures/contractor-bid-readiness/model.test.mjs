@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assessBid, daysUntilDue, deadlineSentence, dueInstant, markdownReport, usableTimeZone } from './model.mjs';
+import { assessBid, daysUntilDue, deadlineSentence, dueInstant, markdownReport, summaryText, usableTimeZone } from './model.mjs';
 
 const items = [{ name: 'Scope', owner: '', status: 'ready', note: '' }];
 const at = (when) => new Date(when);
@@ -143,4 +143,35 @@ test('the report names the due time and zone', () => {
 test('a later day with a due time names the time', () => {
   assert.equal(deadlineSentence(3, { minutesRemaining: 4000, dueTime: '10:00', timeZone: 'America/Denver' }), '3 days remain (due at 10:00 America/Denver time).');
   assert.equal(deadlineSentence(-2, { minutesRemaining: -3000, dueTime: '10:00' }), 'The deadline passed 2 days ago.');
+});
+
+// The DST test above only crosses a 23- or 25-hour day when the runner's own
+// zone observes DST; CI runs in UTC, where the Math.round -> Math.floor mutant
+// survived (quality audit 2026-11-19, defect 3). Pin a DST zone for this test.
+test('the day count survives a daylight-saving boundary in a zone that has one, whatever the runner TZ', () => {
+  const before = process.env.TZ;
+  process.env.TZ = 'America/New_York';
+  try {
+    // 2099: clocks go forward overnight into 9 March and back into 2 November.
+    assert.notEqual(new Date(2099, 2, 9).getTimezoneOffset(), new Date(2099, 2, 8).getTimezoneOffset(), 'TZ took effect');
+    assert.equal(daysUntilDue('2099-03-09', new Date(2099, 2, 8, 12)), 1, '23-hour day');
+    assert.equal(daysUntilDue('2099-11-02', new Date(2099, 10, 1, 12)), 1, '25-hour day');
+    assert.equal(daysUntilDue('2099-03-15', new Date(2099, 2, 1, 9)), 14, 'two weeks across spring forward');
+  } finally {
+    if (before === undefined) delete process.env.TZ; else process.env.TZ = before;
+  }
+});
+
+test('an empty checklist is never "Ready" (quality audit 2026-11-19, defect 3)', () => {
+  const empty = assessBid([], '2099-01-10', at('2099-01-01T09:00:00'));
+  assert.equal(empty.ready, false);
+  assert.match(summaryText(empty), /^No requirements listed yet/);
+});
+
+test('summaryText is the sentence the page shows, deadline included', () => {
+  const now = at('2099-01-01T09:00:00');
+  assert.equal(summaryText(assessBid(items, '2098-12-23', now)), 'Ready: all 1 listed items are marked ready. The deadline passed 9 days ago.');
+  const two = [...items, { name: 'Bond', owner: 'Lee', status: 'blocked', note: '' }];
+  assert.equal(summaryText(assessBid(two, '2099-01-06', now)), '1 of 2 listed items need attention. 5 days remain.');
+  assert.equal(summaryText(assessBid(items, '', now)), 'Ready: all 1 listed items are marked ready. Add a deadline for urgency context.');
 });

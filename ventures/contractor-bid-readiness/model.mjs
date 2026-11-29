@@ -150,6 +150,20 @@ export function deadlineSentence(daysRemaining, timing = {}) {
   return `${daysRemaining} day${daysRemaining === 1 ? '' : 's'} remain${daysRemaining === 1 ? 's' : ''}${at ? ` (due${at})` : ''}.`;
 }
 
+/**
+ * The readiness report's one-line summary, as the page shows it. Moved here
+ * from an inline template in index.html so a test drives the exact sentence a
+ * visitor reads (quality audit 2026-11-19, defect 3: "no test drives
+ * index.html's summary").
+ */
+export function summaryText(result) {
+  const deadline = deadlineSentence(result.daysRemaining, result);
+  if (result.rows.length === 0) return `No requirements listed yet: add the documents the solicitation asks for. ${deadline}`;
+  return result.ready
+    ? `Ready: all ${result.rows.length} listed items are marked ready. ${deadline}`
+    : `${result.missing.length} of ${result.rows.length} listed items need attention. ${deadline}`;
+}
+
 export function markdownReport(result, opportunity, dueDate) {
   const lines = [`# Bid readiness: ${opportunity || 'Untitled opportunity'}`, '', `Due date: ${dueDate || 'Not set'}${result.dueTime ? ` ${result.dueTime}` : ''}${result.timeZone ? ` (${result.timeZone})` : ''}`, `Deadline: ${deadlineSentence(result.daysRemaining, result)}${result.daysRemaining === null ? '' : ` (${result.urgency})`}`, `Result: ${result.ready ? 'All listed items ready' : `${result.missing.length} item(s) need attention`}`, ''];
   for (const row of result.rows) lines.push(`- [${row.status === 'ready' ? 'x' : ' '}] **${row.name}** (${row.status})${row.owner ? ` | owner: ${row.owner}` : ''}${row.note ? ` | ${row.note}` : ''}`);
