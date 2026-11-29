@@ -52,6 +52,7 @@ export function LienDeadlinePanel(props: {
   const [last, setLast] = useState(p.lastFurnishedOn ?? "");
   const [completed, setCompleted] = useState(p.workCompletedOn ?? "");
   const [noc, setNoc] = useState(p.noticeOfCompletionOn ?? "");
+  const [kyFiled, setKyFiled] = useState(p.kyLienFiledOn ?? "");
   const [owner, setOwner] = useState<PublicOwner | "">(p.publicOwner ?? "");
   const [tier, setTier] = useState<MillerTier | "">(p.millerTier ?? "");
   useEffect(() => {
@@ -64,12 +65,14 @@ export function LienDeadlinePanel(props: {
     setLast(p.lastFurnishedOn ?? "");
     setCompleted(p.workCompletedOn ?? "");
     setNoc(p.noticeOfCompletionOn ?? "");
+    setKyFiled(p.kyLienFiledOn ?? "");
   }, [
     p.lienState,
     p.lienResidential,
     p.lastFurnishedOn,
     p.workCompletedOn,
     p.noticeOfCompletionOn,
+    p.kyLienFiledOn,
   ]);
 
   const save = useMutation({
@@ -91,6 +94,8 @@ export function LienDeadlinePanel(props: {
             fields?.noticeOfCompletion || (owner === "state_local" && s === "CA")
               ? noc || null
               : null,
+          // A Kentucky public job dates the six-month suit from the lien statement's filing (KRS 376.260(1)).
+          kyLienFiledOn: owner === "state_local" && s === "KY" ? kyFiled || null : null,
           publicOwner: owner || null,
           millerTier: owner ? tier || null : null,
         },
@@ -122,6 +127,7 @@ export function LienDeadlinePanel(props: {
           lastFurnishedOn: p.lastFurnishedOn ?? null,
           acceptedOn: p.workCompletedOn ?? null,
           completionRecordedOn: p.noticeOfCompletionOn ?? null,
+          lienFiledOn: p.kyLienFiledOn ?? null,
         })
       : null;
   // The next bond date still ahead (else the latest passed one) leads the summary.
@@ -423,6 +429,20 @@ export function LienDeadlinePanel(props: {
                     value={noc}
                     onChange={(e) => setNoc(e.target.value)}
                     aria-label="Day the public body recorded a notice of completion"
+                  />
+                </label>
+              )}
+              {upper === "KY" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Lien statement filed with the county clerk on, if it has been
+                  </span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={kyFiled}
+                    onChange={(e) => setKyFiled(e.target.value)}
+                    aria-label="Day the lien statement was filed with the county clerk"
                   />
                 </label>
               )}
