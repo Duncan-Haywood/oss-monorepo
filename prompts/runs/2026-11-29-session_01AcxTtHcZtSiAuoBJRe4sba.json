@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtHcZtSiAuoBJRe4sba",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T19:07:28Z",
+  "ended": "2026-11-29T19:14:51Z",
+  "wall_minutes": 7.53,
+  "tokens_in": 3643313,
+  "tokens_out": 25714,
+  "cost_usd": 2.0759,
+  "tool_calls": 37,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20466",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "index.html edit script asserted on the FAQ privacy sentence, which appears once with a literal em dash (JSON-LD) and once as &mdash; (HTML); rerun with both forms"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "fix mode: queue --paid listed only one row (already named by an open PR); the paid filter missed front doors to bets such as contractor-bid-readiness (front_door_for payapps in verticals.json), so I had to cross-reference verticals.json by hand"
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-25-quality-fix-a-bid-due-at-2pm.md (extended with a 2026-11-29 section)"
+  ],
+  "goal": null,
+  "notes": "Quality track, mode fix (seeded, 0 high open). Security queue empty (exit 3), no ideas. Subject ventures/contractor-bid-readiness (front door to PayApps). Fixed defects 3, 4 and 6 of the 2026-11-19 audit, recorded with mark-fixed; scores unchanged until a re-audit. Checks: 78/78 node tests in UTC and TZ=America/New_York; quality_mutate: the Math.floor DST mutant (previously survived in UTC), the empty-guard mutant and the draft blank mutant were all caught; a Playwright walk of save/restore/shared-link/new-checklist had no page errors. Fix PRs: #20466.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5ec0ef66-6224-5cfb-8f07-698a0e2020ce",
+    "transcripts": 1,
+    "first": "2026-11-29T19:07:28Z",
+    "last": "2026-11-29T19:15:00Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 36,
+        "input": 71,
+        "output": 25714,
+        "thinking": 3141,
+        "cache_read": 3536483,
+        "cache_write_5m": 0,
+        "cache_write_1h": 106759,
+        "api_equivalent_usd": 2.0759,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 36,
+      "input": 71,
+      "output": 25714,
+      "thinking": 3141,
+      "cache_read": 3536483,
+      "cache_write_5m": 0,
+      "cache_write_1h": 106759,
+      "api_equivalent_usd": 2.0759,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.971,
+    "tool_calls": 37,
+    "tools": {
+      "Bash": 33,
+      "Write": 1,
+      "Read": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.53,
+      "active_minutes": 7.53,
+      "model_minutes": 4.19,
+      "tool_minutes": 3.34,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

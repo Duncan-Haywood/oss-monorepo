@@ -23,11 +23,13 @@ test('the page has the button, status line, and decode-before-first-render wirin
   const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
   assert.match(page, /<button id="copyShare" type="button">Copy shareable link<\/button>/);
   assert.match(page, /id="shareStatus"/);
-  assert.match(page, /import \{ encodeInputs, decodeInputs \} from '.\/share\.mjs';/);
+  assert.match(page, /import \{ encodeInputs, decodeInputs, shareCuts, shareCutNotice \} from '.\/share\.mjs';/);
   // Decoded before the two placeholder rows are ever added, so a recipient
   // opening a shared link sees the sender's requirements, not the example.
   assert.match(page, /const shared = decodeInputs\(window\.location\.hash \|\| window\.location\.search\);/);
-  assert.match(page, /shared\.items\.forEach\(item => add\(item\)\)/);
+  assert.match(page, /inputs\.items\.forEach\(item => add\(item\)\)/);
+  // A shared link wins over the checklist saved in this browser.
+  assert.match(page, /if \(shared\.items && shared\.items\.length\) \{\n  show\(shared\);/);
 });
 
 test('every top-level field index.html reads has a share slot', () => {
@@ -125,4 +127,15 @@ test('a share link carries the due time and the issuing office zone (quality aud
   assert.deepEqual(decodeInputs(`#${hash}`), { opportunity: 'Roof', due: '2099-06-15', dueTime: '14:00', timeZone: 'America/Chicago' });
   assert.deepEqual(decodeInputs('#time=25:99&tz=%3Cscript%3E'), {}, 'a malformed time or zone is dropped');
   assert.equal(encodeInputs({ dueTime: '', timeZone: '' }), '', 'blank timing fields are omitted');
+});
+
+test('shareCuts names what a link leaves out, so nobody thinks a cut note arrived whole (quality audit 2026-11-19, defect 6)', async () => {
+  const { shareCuts, shareCutNotice, MAX_ROWS, MAX_ROW_TEXT } = await import('./share.mjs');
+  const small = { opportunity: 'Roof', items: [{ name: 'Bond', owner: '', status: 'ready', note: 'ok' }] };
+  assert.deepEqual(shareCuts(small), { droppedRows: 0, cutCells: 0 });
+  assert.equal(shareCutNotice(shareCuts(small)), '');
+  const big = { items: Array.from({ length: MAX_ROWS + 3 }, (_, i) => ({ name: `r${i}`, owner: '', status: 'ready', note: i === 0 ? 'x'.repeat(MAX_ROW_TEXT + 1) : '' })) };
+  assert.deepEqual(shareCuts(big), { droppedRows: 3, cutCells: 1 });
+  assert.match(shareCutNotice(shareCuts(big)), /3 rows past the first 100 are not in the link; 1 field was cut to 120 characters/);
+  assert.equal(shareCuts({ items: [{ name: 'y'.repeat(MAX_ROW_TEXT), owner: '', status: 'ready', note: '' }] }).cutCells, 0, 'exactly at the limit is not cut');
 });

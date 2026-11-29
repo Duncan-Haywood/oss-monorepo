@@ -15,6 +15,14 @@ co-bidder as a link they can open and keep editing, instead of retyping it
 from a PDF or the Markdown export. It is free, requires no account or API key,
 and keeps bid details in the browser.
 
+The checklist is saved in this browser's own storage as you type
+(`draft.mjs`), so a refresh, a closed tab or a restart brings it back. A
+checklist opened from someone else's share link is not saved until you edit
+it, and the page offers "Open my saved checklist" so opening a link never
+replaces your own. "Start a new checklist" removes the saved one. When copying
+a share link would cut a note past 120 characters or drop rows past 100, the
+page says so (`share.mjs`, `shareCuts`).
+
 ## The deadline: date, time and the office's time zone
 
 A solicitation's deadline is a minute on a particular clock ("2:00 PM local
@@ -56,9 +64,8 @@ confirm requirements with the issuing authority.
 
 ## Known gaps (quality audit 2026-11-19)
 
-From [`portfolio/quality/audits/2026-11-19-contractor-bid-readiness.json`](../../portfolio/quality/audits/2026-11-19-contractor-bid-readiness.json):
-
-- **Checklist rows are not saved** between visits unless a share link is copied.
-- **The DST test only bites when the runner's time zone observes DST**; run
-  `TZ=America/New_York node --test '*.test.mjs'` as well.
-- **Share links cut notes at 120 characters and rows past 100** without saying so.
+From [`portfolio/quality/audits/2026-11-19-contractor-bid-readiness.json`](../../portfolio/quality/audits/2026-11-19-contractor-bid-readiness.json),
+all fixed by 2026-11-29 (rows saved in the browser; a DST test pinned to
+America/New_York so it bites in a UTC runner; share links say what they cut).
+Still open: the page's own script has no browser test in CI (`page.test.mjs`
+checks its wiring by text), and one browser holds one checklist at a time.
