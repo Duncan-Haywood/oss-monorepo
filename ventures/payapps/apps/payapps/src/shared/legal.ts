@@ -8,7 +8,9 @@
 // "2026-11-29.2": the signer of a T&M ticket gets a copy of what they signed, and the sender a
 // reminder before an unsigned link expires.
 // "2026-11-29.3": the signer's copy carries the signed ticket as a PDF (with their drawn signature).
-export const POLICY_VERSION = "2026-11-29.3";
+// "2026-11-29.4": the Privacy Policy covers daily reports and T&M tickets kept on the device while
+// typed or saved with no signal.
+export const POLICY_VERSION = "2026-11-29.4";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];
