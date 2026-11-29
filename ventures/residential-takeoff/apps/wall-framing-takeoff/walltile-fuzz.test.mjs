@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { layoutWallTile, wallTileText } from "./walltile.mjs";
+import { layoutWallTile, surfaceLayoutTiles, wallTileText } from "./walltile.mjs";
 
 // Seeded property test on invented tiled surfaces (some hostile): refused with
 // a reason, or areas and whole-unit counts match an independent recount.
@@ -59,7 +59,13 @@ test("fuzz: random wall tile inputs are recounted by hand or refused with a reas
     const w = t.tileWidth ?? 3, l = t.tileLength ?? 6, j = t.joint ?? 0.125;
     const need = base * (1 + (t.waste ?? 0.1)) + diag * (1 + (t.diagonalWaste ?? 0.15));
     if (p.tiles * (w + j) * (l + j) / 144 + 1e-6 < need) bad.push("tiles do not cover the area plus waste");
-    if ((p.tiles - 1) * (w + j) * (l + j) / 144 > need + 1e-6) bad.push("tiles over-rounded");
+    const areaTiles = Math.ceil(need / ((w + j) * (l + j) / 144) - 1e-9);
+    const diagNeed = diag * (1 + (t.diagonalWaste ?? 0.15));
+    const layout = surfaces.filter((s) => !s.diagonal).reduce((a, s) => a + surfaceLayoutTiles(s, l, w, j), 0) + (diag > 0 ? Math.ceil(diagNeed / ((w + j) * (l + j) / 144) - 1e-9) : 0);
+    if (p.areaTiles !== areaTiles) bad.push(`area tiles ${p.areaTiles} vs ${areaTiles}`);
+    if (p.layoutTiles !== layout) bad.push(`layout tiles ${p.layoutTiles} vs ${layout}`);
+    if (p.tiles !== Math.max(areaTiles, layout)) bad.push("tiles are not the larger of area and layout");
+    if (p.tileBasis !== (layout > areaTiles ? "layout" : "area")) bad.push("tile basis");
     if (p.thinsetBags * 80 + 1e-6 < net) bad.push("thinset does not cover");
     if (p.backerSheets * 15 + 1e-6 < board * 1.1) bad.push("backer sheets do not cover");
     if (!board && (p.backerSheets || p.screws)) bad.push("backer without board");
