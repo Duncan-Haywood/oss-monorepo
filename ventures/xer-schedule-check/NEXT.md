@@ -13,8 +13,12 @@ ribbon, trend and GAO views rather than a one-line fix:
   project's start and finish (CCA exempts 3 open finish milestones).
 - Points 2-4 count links whose predecessor is a level-of-effort or WBS summary
   activity (698 on CCA; FS share 84.0% with them, 85.0% without).
-- Seeded bugs in the SF backward lag and the start-float type branch of
-  `cpm.mjs` still pass every test; point 12's pass margin is untested.
+- The SF backward lag out of a *finished* predecessor (`cpm.mjs:703`, the
+  `lc.subWork(sv.lf, rel.lag)` arm) runs only under a non-default
+  `bwDoneFS` variant, so no test on the default engine can reach it; either
+  test it under that variant or drop the arm. (The live SF lag, the
+  start-float branch and point 12's margin are pinned in
+  `cpm-mutants.test.mjs` since 2026-11-29.)
 
 ## Parked from flagships.yaml `next:`
 
