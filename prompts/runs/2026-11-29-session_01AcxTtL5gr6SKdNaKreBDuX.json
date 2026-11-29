@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtL5gr6SKdNaKreBDuX",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T22:06:04Z",
+  "ended": "2026-11-29T22:17:49Z",
+  "wall_minutes": 12.01,
+  "tokens_in": 9181085,
+  "tokens_out": 36874,
+  "cost_usd": 3.9083,
+  "tool_calls": 76,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20501",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Every ranked bet's Next list is 'free and not gated: none' (53 of 70 items wait on demand); about 25 minutes went on reading bets #1, #3, #5 and #6 before a gated item turned out to be unblocked: the bench host (wbdg.org) that the tool probed as 'ok'. The '--bets' summary could list items whose gating host now answers ahead of everything else."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/README.md",
+      "issue": "Says the CMMC sibling is labelled 'coming' everywhere; CMMC is live and open and the site source no longer says 'coming'. Stale README line, not fixed here."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/planpdf-real-bench.mjs",
+      "issue": "wbdg.org answers with a 301 to its S3 bucket; the bench's fetch follows it, but a plain curl without -L saves a 134-byte HTML body whose hash mismatches. Worth a line in the doc."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took bet #6 rather than the top bet: bets #1 to #5 had nothing ungated and their front-door pages are saturated (34 to 63 PRs each this week), while bet #6's real-sheet re-bench was unblocked because its host answered again.",
+      "did": "Re-benched the plan-PDF wall finder on the real VA sheet at four commits, found the door-gap bridge reading 21 of 21 doors as windows, and fixed it.",
+      "result": "22 of 23 joins on the real sheet are now real doors (was 2 of 23)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new blog post: this is a measurement plus a fix inside a product, so the write-up went into the product's measurement doc that the next run reads.",
+      "did": "Extended docs/plan-pdf-real-sheet.md with the re-bench section, and updated the README and ROADMAP.",
+      "result": "n/a"
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/planpdf-doors.test.mjs",
+      "why": "An existing control ('without the swing') drew the leaf without the arc; under the new rule a leaf alone is a door.",
+      "did": "The control now leaves out both leaf and arc, which matches what its comment says.",
+      "result": "suite green"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/docs/plan-pdf-real-sheet.md (extended: Re-bench, 2026-11-29)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); IDEAS empty; routed ventures/1. Local verification: run_venture_tests --changed: wall-framing-takeoff 1411 tests, residential-takeoff 1447, 0 failed; page checks, typecheck and unwired checks ok. Live health checks of payapps, seller-books, cmmc and jobshop-quote all answered ok, and the sign-up pages render.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3d5ebaad-ef9b-52ec-b066-0f09940cfa7d",
+    "transcripts": 1,
+    "first": "2026-11-29T22:06:04Z",
+    "last": "2026-11-29T22:18:04Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 72,
+        "input": 137,
+        "output": 36874,
+        "thinking": 10825,
+        "cache_read": 9009910,
+        "cache_write_5m": 0,
+        "cache_write_1h": 171038,
+        "api_equivalent_usd": 3.9083,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 72,
+      "input": 137,
+      "output": 36874,
+      "thinking": 10825,
+      "cache_read": 9009910,
+      "cache_write_5m": 0,
+      "cache_write_1h": 171038,
+      "api_equivalent_usd": 3.9083,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 76,
+    "tools": {
+      "Bash": 68,
+      "Read": 3,
+      "Edit": 3,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.01,
+      "active_minutes": 12.01,
+      "model_minutes": 7.43,
+      "tool_minutes": 4.58,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an engineer fetching the sheet, benching four commits, auditing overlays, writing the leaf rule and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 153.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
