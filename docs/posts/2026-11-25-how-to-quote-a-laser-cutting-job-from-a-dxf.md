@@ -108,3 +108,15 @@ wear per spindle minute. Its table shows the step that catches shops out: 17 pan
 48 × 96 in sheet at $24.49 each, and an 18th buys a second sheet and lifts the price to $35.79
 each (every rate and price in it is invented to show the method, and priced to the cent the app
 gives by a test in its code).
+
+*Updated 2026-11-29: the gas and the edge.* "What it leaves out" above names gas and consumables.
+A new guide, [How to quote laser cutting](https://marisstella.app/jobshop/how-to-quote-laser-cutting),
+puts them back in: a made-up 10 gauge mild steel mounting plate (an outside, six small holes, a slot
+and an etched part number), priced with the nozzle as a cost per pierce and the assist gas as a cost
+per beam-on minute, then the bench time to break the parts out of their tabs. It prices the same part
+twice, cut with oxygen and with nitrogen. On its invented figures nitrogen's gas costs $0.28 more a
+part, yet the plate comes out at $7.73 each at 500 against $10.08 with oxygen, because nitrogen cuts
+the thin sheet faster and leaves an oxide-free edge the powder coat can go straight onto, while the
+oxygen-cut edge is stripped by hand. The guide also says when that can flip (thicker plate, a laser
+with a lower hourly rate), and every figure in it is priced to the cent the app gives by a test in
+its code.

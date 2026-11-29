@@ -1015,7 +1015,9 @@ app gives for the same inputs, checked by a test in its code.
 
 No account needed to try the arithmetic: the free
 DXF nesting tool nests your parts in the
-browser and prices the nest from your rates. For machined parts, see
+browser and prices the nest from your rates. Flat laser parts with no bends, and oxygen against
+nitrogen: how to quote laser
+cutting. For machined parts, see
 how to quote a CNC machining job;
 for welded assemblies, how to quote
 welding and fabrication jobs; for what goes on the quote you send, the
@@ -2462,7 +2464,9 @@ plate with drilled holes, are priced to the cent the app gives for the same inpu
 test in its code. You can see how a quote is
 built.
 
-Thinner sheet that is laser cut and bent:
+Thinner sheet on a fiber laser:
+how to quote laser cutting;
+laser cut and bent:
 how to quote sheet metal and laser
 cut parts; thick plate that needs a clean edge:
 how to quote waterjet
@@ -2479,6 +2483,215 @@ engineering or financial advice, and the speeds, prices, times and rates in it a
 every quote before you send it.
 
 ### Quote your next plasma job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote laser cutting
+
+Source: https://marisstella.app/jobshop/how-to-quote-laser-cutting
+
+Guide
+
+## How to quote laser cutting
+
+A fiber laser cuts a small sheet part in well under a minute, so the cut is rarely
+what a laser quote gets wrong. The pierces, the slower holes, the assist gas, the edge the gas
+leaves, the sheet and the minimums are. Here is the method, a worked example at 1,
+50 and 500 mounting plates, and the same part cut with
+oxygen and with nitrogen.
+
+### The method in seven steps
+
+- Read the drawing for what changes the price. Material, grade and thickness,
+the smallest hole against the thickness, the tightest tolerance, whether the edges will be
+painted, powder coated or welded, any marking, and the finish.
+
+- Measure the path and count the pierces. Add the length of every profile the
+head follows, from the DXF. Every closed contour, each hole included, is a pierce, with a short
+lead-in the head also travels.
+
+- Pick the assist gas, then the speeds. Oxygen and nitrogen give different cut
+speeds, pierce times and edges on the same steel, so take the speed for each profile from your
+cut chart for that material, thickness and gas. Small holes run slower than the outside.
+
+- Price the consumables by the pierce and by the minute. Nozzles and protective
+windows wear with pierces; the gas is bought by the minute the beam is on. Nitrogen at high
+pressure can cost several times what oxygen does per minute, so price it on the line, not hidden
+in the laser's rate, unless your rate already holds it.
+
+- Price the edge work after the laser. Breaking the parts out of their tabs
+(micro-joints), deburring, and on an oxygen-cut edge that will be painted or powder coated,
+removing the oxide layer, each at the bench's rate.
+
+- Price the sheet. The part's share of the sheet is its outline plus the spacing
+to its neighbours in the nest, plus an allowance for the skeleton, with the supplier's minimum on
+a small order.
+
+- Quote every quantity. Loading the sheet, the program and the first-part check
+are setup, paid once per run; repeat the sum at each break, since setup, the finisher's lot
+minimum and the material minimum spread differently at each.
+
+### A worked example
+
+A mounting plate cut from 10 ga mild steel sheet, 8 × 5 in with 1/2 in corner radii, six 13/32 in holes and a
+1/2 in wide slot 2 in long, with its part number etched, cut on a fiber laser, broken out of its
+tabs and powder coated by a vendor. Every number here is made up to show the
+arithmetic; they are not typical cut speeds, gas prices, consumable lives, prices or rates
+for any laser, gas supplier, material or region. Use your own.
+
+- Path: the outside is 25.14 in, each hole 1.28 in, the
+slot 4.57 in, plus a 0.1 in lead-in at each of the 8 pierces:
+38.19 in a part.
+
+- Cut with oxygen: the outside profile: (25.14 + 0.1) in ÷ 100 in/min = 0.26 min; six 13/32 in holes: 6 × (1.28 + 0.1) in ÷ 35 in/min = 0.24 min; the 1/2 × 2 in slot: (4.57 + 0.1) in ÷ 60 in/min = 0.08 min. Pierces: 8 ×
+1 s, 0.14 min. The beam is on for
+0.72 min a part.
+
+- Cut with nitrogen: the outside profile: (25.14 + 0.1) in ÷ 180 in/min = 0.15 min; six 13/32 in holes: 6 × (1.28 + 0.1) in ÷ 70 in/min = 0.12 min; the 1/2 × 2 in slot: (4.57 + 0.1) in ÷ 110 in/min = 0.05 min. Pierces: 8 ×
+0.4 s, 0.06 min. The beam is on for
+0.38 min a part.
+
+- Etch: 2.5 in of the part number at 200
+in/min, 0.02 min, with no pierce and, priced here, no gas.
+
+- Fiber laser: $165.00 an hour, run time and the
+15 min setup (load the sheet, call up the program, check the first part)
+alike.
+
+- Nozzle and gas: $0.01 a pierce for the nozzle and
+window, plus the gas at $0.08 a beam minute for oxygen and
+$0.90 for nitrogen: $0.14 a part with
+oxygen, $0.42 with nitrogen.
+
+- Bench: $60.00 an hour.
+2.5 min a part after oxygen (break out the tabs, strip the oxide off the cut edges for the powder coat),
+0.75 min after nitrogen (break out the tabs: the nitrogen-cut edge is
+oxide-free and taken here as ready to coat).
+
+- Material: the part's share of the sheet, 8.375 × 5.375
+× 0.135 in at 0.284 lb/cu in, is 1.73 lb,
+at $0.65 a lb plus 15% for the skeleton, with a
+$30.00 supplier minimum per line.
+
+- Powder coat (outside vendor): $3.25 a part, minimum
+$125.00 a lot.
+
+- Markup: 20% on material, nozzle and gas,
+15% on the powder coat, none on labor (the shop rates are taken to
+hold the margin already); a $100.00 minimum per line.
+
+The made-up mounting plate cut with nitrogen. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 mounting plate50 mounting plates500 mounting plates
+
+Material (sheet share)$30.00$64.51$645.05Setups$41.25$41.25$41.25Run time$1.86$92.51$925.00Nozzle and gas$0.42$21.00$210.00Powder coat (outside)$125.00$162.50$1,625.00Cost$198.53$381.77$3,446.30Markup$24.83$41.48$414.76Price each$223.36$8.47$7.73Line total$223.36$423.50$3,865.00
+
+The same plate cut with oxygen, the oxide stripped before the powder coat.
+Line1 mounting plate50 mounting plates500 mounting plates
+
+Material (sheet share)$30.00$64.51$645.05Setups$41.25$41.25$41.25Run time$4.55$226.75$2,267.50Nozzle and gas$0.14$7.00$70.00Powder coat (outside)$125.00$162.50$1,625.00Cost$200.94$502.01$4,648.80Markup$24.78$38.68$386.76Price each$225.72$10.82$10.08Line total$225.72$541.00$5,040.00
+
+#### Oxygen or nitrogen?
+
+Per part, the cut with nitrogen is $1.10 of laser time,
+$0.42 of nozzle and gas and $0.75 at the bench:
+$2.27. With oxygen it is $2.04, $0.14
+and $2.50: $4.68. Nitrogen's gas costs
+$0.28 more a part, and it still wins, because it
+cuts this gauge faster and leaves an edge the powder coat can go straight onto. At
+500 parts the price each is $7.73 with nitrogen against
+$10.08 with oxygen.
+
+On these figures nitrogen is cheaper even for a bare part whose oxide could stay
+($2.27 against $2.93 a part with the same 0.75 min at the
+bench), because the laser's hourly rate is far larger than the gas. That depends on your numbers:
+on thicker plate nitrogen slows down and uses more gas, and a laser with a lower rate weighs the
+gas more, so the answer can flip. Price both from your own cut chart and gas bill, and say on the
+quote which gas, and so which edge, you priced.
+
+What the tables show:
+
+- The cut is the small part. With nitrogen the laser's time and the gas are
+$1.52 a part. The sheet is
+$1.29 a part and the powder coat
+$3.25 before markup. A price per inch of cut leaves most of the
+quote out.
+
+- Holes cost more than their inches. The six holes are 22% of the
+path but, cut slower and each with its own pierce, 43% of the beam time.
+
+- Minimums decide the one-off. At 1 mounting plate
+the $41.25 setup, the $125.00 powder coat
+minimum and the $30.00 material minimum are
+99%
+of the cost, so the price each falls from $223.36 to
+$8.47 to $7.73, and the gas makes almost
+no difference to the one-off ($223.36 against
+$225.72).
+
+- At volume it is the finish and the edge. At 500 parts the powder
+coat is 47% of the nitrogen cost; with
+oxygen the run time, mostly the oxide stripping, is
+49%.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing by the inch alone. Two parts with the same cut length can differ
+several times over in pierces, small holes, sheet, edge work and finish.
+
+- One gas cost for every job. A nitrogen job and an oxygen job on the same laser
+have different gas bills and different edges; price the gas the job will be cut with.
+
+- Forgetting the oxide. An oxygen-cut edge that will be painted or powder coated
+usually needs the oxide removed first, on every edge of every part, holes included.
+
+- Leaving out break-out. Parts held in the skeleton by tabs are knocked out and
+the tab marks ground off, by hand, part by part.
+
+- Holes smaller than the thickness. Many shops will not laser a hole much smaller
+than the sheet is thick without a slower, lower-quality cut; a hole that must fit closely is
+drilled or reamed after, and that is an operation to quote.
+
+- Pricing the sheet by the part's outline. The spacing in the nest, the skeleton
+and a remnant you cannot sell are paid for too.
+
+### Doing it in Job Shop Quote
+
+From a DXF Job Shop Quote measures the cut length and counts the pierces, and suggests one "Cut
+from DXF" operation at your laser's speed and pierce time for the line's material and thickness,
+from your own cut chart. For this part that is 37.39 in and
+8 pierces, 0.27 min with nitrogen at the outside's
+180 in/min. It uses one speed for the whole path and adds no lead-ins, so
+when the holes run slower, as here, you change that time or split it into an operation per profile,
+as above (0.38 min). On a material sold by the sheet it also counts how many
+blanks fit on one sheet from a rectangular nest. Each quote line then carries the sheet from your
+rate card with its minimum, the laser and the bench each at its own rate, the nozzle and gas as an
+extra per part, and the powder coat as an outside service with its lot minimum. Every quantity break
+follows, every figure showing the rate it came from, and a line missing a time or a material is
+blocked rather than priced as if it were free. Both versions of the example above are priced to the
+cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+Laser-cut parts that are then bent:
+how to quote sheet metal and laser
+cut parts; thicker plate on a plasma table:
+how to quote plasma cutting;
+a material the laser should not cut:
+how to quote waterjet
+cutting; hardware pressed into the parts:
+how to quote hardware
+insertion; the powder coat and its minimum:
+how to quote outside
+processing; the shop rates themselves:
+how to work out a machine shop
+hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next laser job this way
 
 The Early access plan is free and needs no card.
 
@@ -5189,6 +5402,7 @@ Start free
 ### Free guides on this
 
 - How to quote sheet metal and laser cut parts
+- How to quote laser cutting
 - How to quote welding and fabrication jobs
 - How to quote tube bending
 - How to quote hardware insertion and kitting
