@@ -245,7 +245,14 @@ TASK_HINTS: list[tuple[str, tuple[str, ...]]] = [
     ("research", ("research programme", "research program", "phd", "paper")),
     ("process", ("the prompts", "the process", "routing", "backlog")),
     ("quality", ("quality audit", "quality-audit")),
+    ("security", ("code-scanning alert", "security_next", "security-fix/", "security queue")),
 ]
+
+# Weight-0 tracks that are never drawn but are still inferred from the task:
+# a paused track (research) must not reopen on a stray word, while the
+# security track has no weight only because step 0 of prompt.md, not the
+# draw, sends runs to it.
+INFER_UNWEIGHTED = {"security"}
 
 
 # One line per track that `route` prints under the sub-prompt, so a run sees
@@ -271,7 +278,8 @@ def infer_track(task: str, tracks: dict[str, Any]) -> str | None:
     explicit `--track` still reaches it."""
     low = task.lower()
     for track, words in TASK_HINTS:
-        if (track in tracks and float(tracks[track].get("weight", 0)) > 0
+        if (track in tracks
+                and (float(tracks[track].get("weight", 0)) > 0 or track in INFER_UNWEIGHTED)
                 and any(w in low for w in words)):
             return track
     return None

@@ -23,7 +23,8 @@ minutes spent reading it are when another run claims it (five sessions, 2026-11-
 reads `origin/security-alerts:QUEUE.md`, the claim branches and the triage notes for you.
 
 - It lists alerts: take the top one with no `security-fix/code-scanning-<n>` branch
-  (`git ls-remote`); its `alerts/<n>.md` says how. This comes before ideas, website
+  (`git ls-remote`); its `alerts/<n>.md` says how. The run is on the `security` track:
+  follow [`prompts/security/prompt-0.md`](prompts/security/prompt-0.md), not a drawn route. This comes before ideas, website
   requests and routing, every run, until the queue is empty. An alert you read and find
   harmless goes in `platform/security/codeql-triage.json` with its reason; the queue then
   lists it under "Triaged, awaiting dismissal", which is not work for a session.
@@ -74,7 +75,7 @@ reason. What is built for a request stays MIT licensed under the repository
 owner's copyright.
 
 If the message that started the session names a specific task, pass its track:
-`route --track ventures|research|process|explore|redteam|creative|polish|perf|quality|review` (otherwise
+`route --track ventures|research|process|explore|redteam|creative|polish|perf|quality|security|review` (otherwise
 the draw can send you elsewhere).
 A direct request ([`human-requests.md`](.github/prompts/human-requests.md))
 that fits no track takes the closest one by the work's nature (`process` for repo or
