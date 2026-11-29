@@ -64,7 +64,8 @@ playwright) a venture's own workflow runs, and prints PART rather than ok: this 
 them, and payapps' "ok, 10 tests" hid its 1,956 vitest tests (js_run_elsewhere, 2026-11-27).
 
 A named local run also runs platform/pages/typecheck.mjs over the ventures with a `// @ts-check`
-file, CI's tsc step (`--no-typecheck` skips it): a TS diagnostic once went red only in CI (2026-11-28).
+file, CI's tsc step, and `biome ci` over the changed files of a venture whose workflow lints
+with Biome (`--no-typecheck` skips both): each once went red only in CI (2026-11-28, -29).
 
 Exit 0 when every suite passes (ventures with no tests are skipped), else 1.
 """
@@ -858,6 +859,27 @@ def type_check(slugs):
     return True, ok, out
 
 
+def biome_check(slugs, base_ref="origin/main"):
+    """`biome ci` over the named ventures' changed files, as their own
+    workflows lint them (biome_changed.py). A local pass skipped it, so a
+    lint finding first went red in CI (three run records, 2026-11-29).
+    Returns (ran, rc, out): rc 0 clean, 1 a finding, 2 Biome did not start."""
+    import io
+    import biome_changed
+    found = subprocess.run(["git", "merge-base", base_ref, "HEAD"], cwd=ROOT,
+                           capture_output=True, text=True)
+    base = found.stdout.strip()
+    if found.returncode != 0 or not base:
+        return False, 0, ""
+    paths = [p for p in (since_paths(base) or [])
+             if any(p.startswith(f"ventures/{s}/") for s in slugs)]
+    if not paths or not biome_changed.groups(paths, biome_changed.lint_roots()):
+        return False, 0, ""
+    buf = io.StringIO()
+    rc = biome_changed.lint(paths, out=lambda line: print(line, file=buf))
+    return True, rc, buf.getvalue()
+
+
 STALE_DAYS = 7
 
 
@@ -958,7 +980,8 @@ def main(argv):
                     "which a named local run otherwise adds")
     ap.add_argument("--no-typecheck", action="store_true",
                     help="skip platform/pages/typecheck.mjs over the named ventures' // @ts-check "
-                    "files, which a named local run otherwise adds (CI runs it as its own step)")
+                    "files and `biome ci` over their changed files (biome_changed.py), which a "
+                    "named local run otherwise adds (CI runs each as its own step)")
     ap.add_argument("--no-unwired", action="store_true",
                     help="skip the check_*.py scripts (and, with --since, the unit tests and "
                     "doc_index check) no workflow runs (unwired_checks.py)")
@@ -1101,6 +1124,12 @@ def main(argv):
                   flush=True)
             if not ok:
                 print(out[-3000:])
+    # The venture workflows' `pnpm exec biome ci` step, over the changed files.
+    if named and not ON_ACTIONS and not args.no_typecheck:
+        ran, rc, out = biome_check(lint_slugs)
+        if ran:
+            page_red = page_red or rc == 1
+            print(out.rstrip(), flush=True)
     # `--since` is CI's mode (ventures-tests.yml): also run the tree checks no
     # workflow names, which no PR ran before 2026-11-12 (unwired_checks.py).
     unwired_red = False
