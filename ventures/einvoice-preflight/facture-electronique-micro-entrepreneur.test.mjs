@@ -59,10 +59,14 @@ test("the dates are the deadline file's own sentences, with its DGFiP sources", 
 });
 
 test("its buttons open the creator and the checker with the France profile, and both honour it", () => {
-  assert.match(html, /href="create\.html\?profile=france"/);
+  // Since 2026-11-29 the button opens the French creator, whose first (default) profile is France
+  // and which has the micro-entrepreneur's example.
+  assert.match(html, /href="creer-facture-factur-x\.html"/);
   assert.match(html, /href="\.\/\?profil=france#drop"/);
-  const create = read("create.html");
-  assert.match(create, /<option value="france">/);
+  const fr = read("creer-facture-factur-x.html");
+  assert.match(fr, /<select id="profile"><option value="france">/);
+  assert.match(fr, /<option value="franchise">Micro-entrepreneur, franchise en base/);
+  assert.match(read("create.html"), /<option value="france">/);
   const form = read("create-form.mjs"); // the form logic, since 2026-11-29
   assert.match(form, /new URLSearchParams\(location\.search\)/);
   assert.match(form, /q\.get\("profile"\)/);

@@ -730,6 +730,10 @@ export function toCii(doc) {
   o.push(`<rsm:CrossIndustryInvoice`);
   o.push(`    xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100"`);
   o.push(`    xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100"`);
+  // qdt only when BT-26 is written (the preceding invoice's date, qdt:DateTimeString), so files
+  // without it stay byte-for-byte as before.
+  const precedingDate = doc.original_invoice && doc.original_invoice_date;
+  if (precedingDate) o.push(`    xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100"`);
   o.push(`    xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">`);
   o.push(`  <rsm:ExchangedDocumentContext>`);
   if (prof.profileId) o.push(`    <ram:BusinessProcessSpecifiedDocumentContextParameter><ram:ID>${esc(prof.profileId)}</ram:ID></ram:BusinessProcessSpecifiedDocumentContextParameter>`);
@@ -837,7 +841,13 @@ export function toCii(doc) {
   if (t.prepaid) o.push(`        <ram:TotalPrepaidAmount>${fixed(t.prepaid)}</ram:TotalPrepaidAmount>`);
   o.push(`        <ram:DuePayableAmount>${fixed(t.due)}</ram:DuePayableAmount>`);
   o.push(`      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>`);
-  if (doc.original_invoice) o.push(`      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${esc(doc.original_invoice)}</ram:IssuerAssignedID></ram:InvoiceReferencedDocument>`);
+  // BG-3: the preceding invoice (BT-25) and, when given, its date (BT-26). Until 2026-11-29 the CII
+  // writer dropped BT-26 though the UBL writer kept it, so a French credit note in CII or Factur-X
+  // failed BR-FR-CO-05 (creer-facture-factur-x-bench.mjs).
+  if (doc.original_invoice) {
+    const when = precedingDate ? `<ram:FormattedIssueDateTime><qdt:DateTimeString format="102">${doc.original_invoice_date.replace(/-/g, "")}</qdt:DateTimeString></ram:FormattedIssueDateTime>` : "";
+    o.push(`      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${esc(doc.original_invoice)}</ram:IssuerAssignedID>${when}</ram:InvoiceReferencedDocument>`);
+  }
   o.push(`    </ram:ApplicableHeaderTradeSettlement>`);
   o.push(`  </rsm:SupplyChainTradeTransaction>`);
   o.push(`</rsm:CrossIndustryInvoice>`);
