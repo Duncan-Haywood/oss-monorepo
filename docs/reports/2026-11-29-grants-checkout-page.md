@@ -1,7 +1,7 @@
 ---
 kind: milestone
 date: 2026-11-29
-subjects: [grants, billing]
+subjects: [billing]
 ---
 # Grant Autopilot has its own Paddle checkout page (2026-11-29)
 
