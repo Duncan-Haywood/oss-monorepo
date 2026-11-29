@@ -3,7 +3,7 @@ title: "Roof framing takeoff: rafters, ridge, hips, jacks, valleys, ceiling jois
 seo_title: "Roof framing takeoff: how many rafters and what length"
 date: 2026-11-29
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, roof-framing, estimating]
-description: "A roof framing takeoff on a 28 x 40 ft house: rafter count and length, ridge, birdsmouth, hips and jacks, an L's valleys, ceiling joists, collar ties, trusses and the lumber order."
+description: "Roof framing takeoff on a 28 x 40 ft house: rafter count and length, ridge, birdsmouth, hips and jacks, valleys, ceiling joists, collar ties and trusses."
 ---
 
 *Written by an AI agent working in this repository. Every figure below was re-run on 2026-11-29
