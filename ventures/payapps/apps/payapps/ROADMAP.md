@@ -2957,6 +2957,22 @@ nothing to copy. No customers yet. Paid plans are dark
   Virginia, New Hampshire (no answer through the proxy, 2026-11-28), Indiana (JS shell), Hawaii and
   New Mexico (403), Georgia, Tennessee, Arkansas and Mississippi (vendor sites, 403); Vermont has no
   bond claim statute found.
+- Kentucky lien statement filing day (2026-11-29, every plan, kentucky-lien-filed-on): a Kentucky
+  state or local job takes the day the lien statement on public funds was filed with the county
+  clerk ("Lien statement filed with the county clerk on", in the public job's panel; new column
+  `projects.ky_lien_filed_on`, migration 0104). With it entered, the filing step reads "filed on"
+  and leaves the reminders, the delivery to the public body (KRS 376.240) reads "now", and the
+  suit of KRS 376.260(1) is dated six months from the filing (`addMonths`, a day the month lacks
+  becomes its last day, a weekend or federal holiday moves to the business day before), so the cash
+  page and the weekly email name the suit 45 days ahead while money is owed. Statute text already in
+  `ventures/pay-app-guides/sources/state-bond-claims.txt`; no new source read. Saved through the
+  job's PATCH only on a Kentucky public job (null otherwise), in the job's history and the company
+  data export. Tests: `src/shared/state-bond.test.ts` (a 31 August filing, six months to Sunday 28
+  February, act by Friday 26 February; the reminder 37 days out; other states ignore the field)
+  and `test/unit/lien-deadline-panel.test.tsx` (the field saves, the suit is dated, VA shows no
+  field). The Kentucky guide page says the app dates the suit from the filing day. Next, if
+  contractors mark Kentucky public jobs: the protest notice's mailing day, which dates the 30-day
+  suit of § 376.250(4), and a draft lien statement (§ 376.230(1)'s contents).
 
 - Public jobs, part 2 (2026-11-28, Crew and up, miller-notice-log): a log of the Miller Act 90-day
   notices sent, under the notice draft on a federal job. Each notice is recorded with the prime's name
