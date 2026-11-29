@@ -242,7 +242,11 @@ const vehicleBody = z
     placedInService: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)), "Not a date")
+      .refine((d) => {
+        const [y, m, day] = d.split("-").map(Number) as [number, number, number];
+        const t = new Date(Date.UTC(y, m - 1, day));
+        return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === day;
+      }, "Not a calendar date")
       .nullable()
       .default(null),
     odometerStart: milesIn,

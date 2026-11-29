@@ -94,6 +94,7 @@ describe("vehicle (Schedule C Part IV)", () => {
   it("refuses a bad date, backwards odometer readings and viewers", async () => {
     const { userId, orgId } = await setupTenant();
     expect((await put(userId, orgId, 2026, { placedInService: "2026-13-45" })).status).toBe(400);
+    expect((await put(userId, orgId, 2026, { placedInService: "2026-02-30" })).status).toBe(400);
     expect((await put(userId, orgId, 2026, { odometerStart: 500, odometerEnd: 100 })).status).toBe(
       400,
     );
