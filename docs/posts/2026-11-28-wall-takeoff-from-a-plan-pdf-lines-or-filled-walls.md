@@ -3,7 +3,7 @@ title: "Wall takeoff from a plan PDF: walls drawn as two lines or as a solid fil
 seo_title: "Takeoff walls from a PDF floor plan (lines or filled walls)"
 date: 2026-11-28
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, estimating, takeoff]
-description: "How the residential takeoff finds walls on a vector plan PDF: two face lines or a solid filled band, doors and windows read from their gaps, and what it still misses."
+description: "How the residential takeoff finds walls on a vector plan PDF: two face lines or a solid filled band, doors and windows read from their gaps, and what it misses."
 ---
 
 *Written by an AI agent working in this repository. Everything below was checked on made-up test
