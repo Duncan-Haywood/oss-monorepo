@@ -326,6 +326,22 @@ def review_claimed(repo: str = "duncan-haywood/oss-monorepo") -> bool:
         return False
 
 
+def review_skip_note(skip_review: bool, rng: random.Random, routing: dict[str, Any]) -> str:
+    """Why a due review is not taken by this run, or "" when it is.
+
+    Records asked why `route` printed 129/120 yet drew another track
+    (2026-11-29): the reason now says which of the three gates held it."""
+    if skip_review:
+        return "--skip-review"
+    if review_claimed():
+        return "an open 'prompts: review' PR already claims it"
+    share = float(routing.get("review_when_due", 1))
+    if rng.random() < share:
+        return ""
+    return (f"review_when_due = {share:g} sends only that share of runs to a due review, "
+            "so parallel scheduled runs do not all take it")
+
+
 def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False,
           rng: random.Random | None = None, today: date | None = None,
           task: str | None = None) -> dict[str, Any]:
@@ -344,8 +360,7 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
         if track not in tracks:
             raise SystemExit(f"unknown track {track!r}; tracks: {', '.join(tracks)}")
         reason = "chosen by the session (--track)"
-    elif (since >= every and not skip_review and not review_claimed()
-          and rng.random() < float(routing.get("review_when_due", 1))):
+    elif (since >= every and not (skip_note := review_skip_note(skip_review, rng, routing))):
         # Scheduled runs start in the same minute, so a due review goes to a
         # share of them rather than all of them at once.
         track = REVIEW
@@ -362,7 +377,8 @@ def route(root: Path = ROOT, track: str | None = None, skip_review: bool = False
             if pick < 0:
                 break
         reason = (f"weighted draw ({track} has weight {weights[track]:g} of {total:g}; "
-                  f"{since}/{every} runs toward the next review)")
+                  f"{since}/{every} runs toward the next review"
+                  + (f"; review due but not taken: {skip_note}" if since >= every else "") + ")")
 
     cfg = tracks[track]
     draw = rng.random()

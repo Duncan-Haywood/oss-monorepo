@@ -232,6 +232,21 @@ class RouteTest(PromptTestCase):
         r = promptctl.route(self.fx.root, skip_review=True, rng=random.Random(0))
         self.assertNotEqual(r["track"], "review")
 
+    def test_a_due_review_not_taken_says_why(self):
+        for i in range(3):
+            self.fx.run(f"2026-10-0{i + 1}-s{i}.json", _record(day=f"2026-10-0{i + 1}"))
+        r = promptctl.route(self.fx.root, skip_review=True, rng=random.Random(0))
+        self.assertIn("review due but not taken: --skip-review", r["reason"])
+        from unittest import mock
+        with mock.patch.object(promptctl, "review_claimed", return_value=True):
+            r = promptctl.route(self.fx.root, rng=random.Random(0))
+        self.assertIn("already claims it", r["reason"])
+        data = json.loads((self.fx.root / "routing.json").read_text())
+        data["review_when_due"] = 0.25
+        self.fx.routing(data)
+        reasons = [promptctl.route(self.fx.root, rng=random.Random(s))["reason"] for s in range(40)]
+        self.assertTrue(any("review_when_due = 0.25" in x for x in reasons))
+
     def test_candidate_share_splits_runs(self):
         self.fx.prompt("ventures", 1)
         self.fx.edit_routing("ventures", candidate=1, candidate_share=1.0)

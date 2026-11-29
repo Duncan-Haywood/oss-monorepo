@@ -582,8 +582,14 @@ def held_subjects(prs: list[tuple[int, str | None]], audits: list[dict], pop: di
 # the tool that runs first hands over the other modes' steps (README, "Five modes").
 MODE_STEPS = {
     "census": ("python3 platform/ci/quality_audit.py census --n 6", "docs/posts/<date>-quality-census-<slug>.md"),
-    "fix": ("python3 platform/ci/quality_audit.py queue --severity high", "docs/posts/<date>-quality-fix-<slug>.md"),
-    "reaudit": ("python3 platform/ci/quality_audit.py reaudit", "docs/posts/<date>-quality-reaudit-<slug>.md"),
+    # Fix and re-audit sessions extend the subject's existing quality post (CLAUDE.md, owner 2026-11-24:
+    # consolidated posts); 123 quality deviations by 2026-11-29 did that instead of the new-file name.
+    "fix": ("python3 platform/ci/quality_audit.py queue --severity high",
+            "extend the subject's existing post (`ls docs/posts/*quality*<slug>*`); "
+            "only if none, docs/posts/<date>-quality-fix-<slug>.md"),
+    "reaudit": ("python3 platform/ci/quality_audit.py reaudit",
+                "extend the subject's existing post (`ls docs/posts/*quality*<slug>*`); "
+                "only if none, docs/posts/<date>-quality-reaudit-<slug>.md"),
     "reflect": ("python3 platform/ci/quality_audit.py metrics --md",
                 "portfolio/quality/reflections/<date>-<slug>.md and docs/posts/<date>-quality-reflection-<slug>.md"),
 }
