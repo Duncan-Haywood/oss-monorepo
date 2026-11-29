@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKnqCsuERX8GiNtRcVV",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T03:18:19Z",
+  "ended": "2026-11-29T03:24:57Z",
+  "wall_minutes": 6.85,
+  "tokens_in": 3111861,
+  "tokens_out": 14257,
+  "cost_usd": 1.5841,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20294",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --paid` showed xer-schedule-check's row without a 'claimed' marker, but `claim` then answered TAKEN (claim branch 2 h old). Only the clothing-design-studio rows carried the claimed line. The queue's claim display seems to miss some claim branches, so one claim round-trip was wasted."
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --severity high` failed its history fetch (>90s) and printed 'changed since audit: unknown'; the --paid run right after fetched fine."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Fix mode names a new post docs/posts/<date>-quality-fix-<slug>.md; CLAUDE.md (2026-11-24) asks for consolidated posts instead.",
+      "did": "Added an 'Update, 2026-11-29' section to the subject's existing 2026-11-28 re-audit post.",
+      "result": "one post covers the re-audit and its follow-up fix"
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "why": "The only open high (world-clock-widget) is a demoted free tool, and the paid row (xer-schedule-check) was claimed, so I took a low defect on a construction product, per the north star.",
+      "did": "Fixed wall-framing-takeoff defect 1 (input-handling) and partly fixed defect 2.",
+      "result": "merged with a regression test and a caught mutant"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-quality-reaudit-wall-framing-takeoff.md (extended)"
+  ],
+  "goal": null,
+  "notes": "Mode: fix (no sample seed). Subject: ventures/wall-framing-takeoff, audit 2026-11-28-wall-framing-takeoff-reaudit.json. Defect 1 fixed (fixed_by PR #20294); defect 2 partly fixed (the page now states the limit; the engine still uses one limit) and left open. Fix PRs: #20294. Share meeting the bar: n/a (fix mode). Verification: node --test '*.test.mjs' in the venture: 1347 tests, 1346 pass, 0 fail, 1 skipped; page+supplysize re-run after the page edit: 159 pass. quality_mutate: removing the segment unknownKeys call was caught. risk_review: nothing triggered. Security queue: none to take (2 claimed). IDEAS: none.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "64ee96e2-0a0c-5d2d-bff4-bf12681e56dc",
+    "transcripts": 1,
+    "first": "2026-11-29T03:18:19Z",
+    "last": "2026-11-29T03:25:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 64,
+        "output": 14257,
+        "thinking": 1967,
+        "cache_read": 3025092,
+        "cache_write_5m": 0,
+        "cache_write_1h": 86705,
+        "api_equivalent_usd": 1.5841,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 64,
+      "output": 14257,
+      "thinking": 1967,
+      "cache_read": 3025092,
+      "cache_write_5m": 0,
+      "cache_write_1h": 86705,
+      "api_equivalent_usd": 1.5841,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 33,
+      "ToolSearch": 1,
+      "mcp__github__pull_request_read": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.85,
+      "active_minutes": 6.85,
+      "model_minutes": 2.65,
+      "tool_minutes": 4.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "validator change, tests, page and doc edits for a JS developer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 126.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
