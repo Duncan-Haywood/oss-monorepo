@@ -166,6 +166,7 @@ ${stackTables(page.body)}
       <a href="${href("/paypal-taxes")}">PayPal taxes</a>
       <a href="${href("/venmo-taxes")}">Venmo taxes</a>
       <a href="${href("/cash-app-taxes")}">Cash App taxes</a>
+      <a href="${href("/zelle-taxes")}">Zelle taxes</a>
       <a href="${href("/square-taxes")}">Square taxes</a>
       <a href="${href("/shopify-taxes")}">Shopify taxes</a>
       <a href="${href("/etsy-taxes")}">Etsy taxes</a>

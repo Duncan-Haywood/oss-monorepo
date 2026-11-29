@@ -2,6 +2,7 @@
 import { PLATFORM_LABELS, PLATFORMS } from "@shared/enums";
 import {
   gapThreshold,
+  isZelle,
   matchPlatform,
   monthsBetween,
   type PayoutBooksCell,
@@ -180,5 +181,90 @@ describe("reconcilePayouts", () => {
     const r = run([], [cell("ebay", "2025-12", 3, 9000)]);
     expect(r.platforms).toEqual([]);
     expect(r.findings[0]).toMatch(/^No deposit names a platform/);
+  });
+});
+
+describe("Zelle money in against direct sales", () => {
+  it("reads Zelle bank lines and nothing that only contains the letters", () => {
+    expect(isZelle("ZELLE FROM J SMITH")).toBe(true);
+    expect(isZelle("Zelle payment from Pat")).toBe(true);
+    expect(isZelle("ONLINE TRANSFER ZELLE CREDIT 1234")).toBe(true);
+    expect(isZelle("GAZELLE OUTDOOR SUPPLY")).toBe(false);
+    expect(isZelle("ZELLEN GMBH")).toBe(false);
+    expect(isZelle("EBAY COMMERCE PAYOUT")).toBe(false);
+  });
+
+  it("is null when no deposit is a Zelle payment", () => {
+    const r = run([dep("2026-01-05", "PAYROLL ACME", 100000)], []);
+    expect(r.zelle).toBeNull();
+    expect(r.findings.some((f) => f.startsWith("Zelle"))).toBe(false);
+  });
+
+  it("sets each month's Zelle deposits against the direct sales typed in", () => {
+    // January: $45 + $30 by Zelle, $45 typed in: $30 uncovered.
+    // February: $60 by Zelle, $80 typed in (a cash sale as well): nothing uncovered.
+    // March: $25 by Zelle, nothing typed in: $25 uncovered.
+    const r = run(
+      [
+        dep("2026-01-10", "ZELLE FROM PICKUP BUYER", 4500),
+        dep("2026-01-22", "Zelle payment from Sam", 3000),
+        dep("2026-02-14", "ZELLE FROM DRESSER BUYER", 6000),
+        dep("2026-03-03", "ZELLE FROM LAMP BUYER", 2500),
+        dep("2026-03-09", "EBAY COMMERCE PAYOUT", 5000),
+      ],
+      [
+        cell("direct", "2026-01", 1, 4500),
+        cell("direct", "2026-02", 2, 8000),
+        cell("ebay", "2026-03", 1, 6000, 1000),
+      ],
+    );
+    expect(r.zelle).toEqual({
+      zelleCents: 16000,
+      zelleCount: 4,
+      directSalesCents: 12500,
+      uncoveredCents: 5500,
+      months: [
+        {
+          month: "2026-01",
+          zelleCents: 7500,
+          zelleCount: 2,
+          directSalesCents: 4500,
+          uncoveredCents: 3000,
+        },
+        {
+          month: "2026-02",
+          zelleCents: 6000,
+          zelleCount: 1,
+          directSalesCents: 8000,
+          uncoveredCents: 0,
+        },
+        {
+          month: "2026-03",
+          zelleCents: 2500,
+          zelleCount: 1,
+          directSalesCents: 0,
+          uncoveredCents: 2500,
+        },
+      ],
+    });
+    const z = r.findings.filter((f) => f.startsWith("Zelle, "));
+    expect(z).toHaveLength(2);
+    expect(z[0]).toMatch(
+      /^Zelle, 2026-01: \$75\.00 came in by Zelle \(2 payments\) and \$45\.00 of sales made off the marketplaces is typed in for that month, so up to \$30\.00/,
+    );
+    expect(z[1]).toMatch(/^Zelle, 2026-03: \$25\.00 came in by Zelle \(1 payment\) and \$0\.00/);
+    // Direct sales are not a platform with payouts: no row for them in the payout table.
+    expect(r.platforms.map((p) => p.platform)).toEqual(["ebay"]);
+  });
+
+  it("drops an unticked Zelle line, as with any deposit", () => {
+    const loan = dep("2026-01-12", "ZELLE FROM MOM", 20000);
+    const sale = dep("2026-01-20", "ZELLE FROM BUYER", 4000);
+    const books = [cell("direct", "2026-01", 1, 4000)];
+    const before = run([loan, sale], books, "2026-01-01", "2026-01-31");
+    expect(before.zelle?.uncoveredCents).toBe(20000);
+    const after = run([loan, sale], books, "2026-01-01", "2026-01-31", [loan.line]);
+    expect(after.zelle).toMatchObject({ zelleCents: 4000, uncoveredCents: 0 });
+    expect(after.findings.some((f) => f.startsWith("Zelle, "))).toBe(false);
   });
 });

@@ -573,6 +573,8 @@ From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/a
    (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
    one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:
    a swing arc in the gap makes a door, a glazing line a window, an empty gap or a hall stays two
-   walls); next, if people use it: a cased opening (an empty gap) offered as an opening to confirm
-   rather than left as two walls, and the door-gap reading counted on a real permit set.
+   walls); a cased opening (an empty gap) joined as a door marked to confirm, with a checkbox to
+   leave such gaps as two walls, done 2026-11-29 (cased-opening-gap, `planpdf-doors.test.mjs`,
+   made-up sheets only); next, if people use it: the door-gap and cased-opening reading counted
+   on a real permit set (how often an empty gap is really two walls that line up).
 
