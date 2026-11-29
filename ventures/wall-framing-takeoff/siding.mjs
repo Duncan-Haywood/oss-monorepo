@@ -70,7 +70,7 @@ export function validateSiding(d) {
 }
 
 /** Rise and the two slopes (rise per inch) of a gable wall, or null for a level wall. */
-function gableOf(/** @type {any} */ w, /** @type {number} */ eave) {
+export function gableOf(/** @type {any} */ w, /** @type {number} */ eave) {
   if (!w.gable || !(w.gable.pitch > 0)) return null;
   const peak = w.gable.peak ?? w.length / 2;
   if (!(peak > 0 && peak <= w.length)) return null;

@@ -81,3 +81,28 @@ test("barrierRollSqFt is accepted at its limits and refused just outside them", 
   for (const v of [50, 3000]) assert.equal(validateStucco({ barrierRollSqFt: v }).length, 0, String(v));
   for (const v of [49, 3001]) assert.ok(validateStucco({ barrierRollSqFt: v }).length > 0, String(v));
 });
+
+test("weep screed stops at doors and a door's casing bead has no sill piece", async () => {
+  const { screedRuns } = await import("./stucco.mjs");
+  // A 20 ft wall with a 3 ft door at 5 ft and a 6 ft door at 12 ft: runs of 5, 4 and 2 ft.
+  const w = { id: "D", length: 240, openings: [{ kind: "door", offset: 144, width: 72, height: 80 }, { kind: "door", offset: 60, width: 36, height: 80 }] };
+  assert.deepEqual(screedRuns(w), [60, 48, 24]);
+  assert.deepEqual(screedRuns({ length: 240, openings: [{ kind: "door", width: 36, height: 80 }] }), [204]);
+  assert.deepEqual(screedRuns({ length: 120, openings: [{ kind: "window", offset: 10, width: 36, height: 48 }] }), [120]);
+  assert.deepEqual(screedRuns({ length: 36, openings: [{ kind: "door", offset: 0, width: 36, height: 80 }] }), []);
+  const s = layoutStucco({}, { studLength: 96, walls: [w] });
+  assert.equal(s.trim.screed.feet, 11);
+  assert.equal(s.trim.casing.feet, (36 + 80 + 80 + 72 + 80 + 80) / 12); // head and two jambs each, no sill
+  // the window in the first plan keeps all four sides: 2 x 48 + 2 x 48 in
+  assert.equal(layoutStucco({}, plan).trim.casing.feet, 16);
+});
+
+test("a gable wall's triangle counts toward its control joints, and a joint under the slope runs up to it", () => {
+  // A 28 ft wall, 8 ft to the eave, 4:12 gable peaking in the middle (rise 56 in): 224 + 65.3 = 289.3 sq ft,
+  // over two 144 sq ft panels, so three panels and two joints at 112 and 224 in, each 96 + 112 x 4/12 = 133.33 in tall.
+  const flat = layoutStucco({}, { studLength: 96, walls: [{ id: "G", length: 336 }] });
+  assert.equal(flat.trim.joints.count, 1);
+  const g = layoutStucco({}, { studLength: 96, walls: [{ id: "G", length: 336, gable: { pitch: 4 } }] });
+  assert.equal(g.trim.joints.count, 2);
+  assert.ok(Math.abs(g.trim.joints.feet - (2 * (96 + 112 / 3)) / 12) < 1e-9);
+});

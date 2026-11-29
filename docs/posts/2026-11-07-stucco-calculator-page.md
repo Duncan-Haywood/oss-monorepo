@@ -2,6 +2,7 @@
 title: "How many bags of stucco does a house need? A free calculator"
 date: 2026-11-07
 description: "A free page turns a house size, openings and coat thickness into lath sheets, plaster bags with rebound, barrier rolls and metal trim."
+folded_into: writing/stucco-takeoff-lath-plaster-bags-weep-screed-casing-bead-and-control-joints/
 tags: [construction, wall-framing-takeoff, tools]
 ---
 

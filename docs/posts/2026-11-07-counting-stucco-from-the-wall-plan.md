@@ -4,6 +4,7 @@ seo_title: "Stucco takeoff: lath, plaster bags and trim from the wall plan"
 date: 2026-11-07
 tags: [wall-framing-takeoff, construction, stucco]
 description: "The framing takeoff now counts cement stucco over metal lath from the same walls and openings the siding uses, with every assumption typed and visible."
+folded_into: writing/stucco-takeoff-lath-plaster-bags-weep-screed-casing-bead-and-control-joints/
 ---
 
 The wall-framing takeoff covered studs, sheathing and siding but had nothing for stucco, the usual exterior in much of the US South and West. `--stucco` now takes the exterior walls the siding counts (same height, gables, openings) and works out the barrier rolls, lath sheets and fasteners, plaster bags, and the metal trim: weep screed, casing bead round openings, corner bead and control joints.
