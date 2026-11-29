@@ -115,6 +115,29 @@ describe("createBillingProvider", () => {
       );
     }
   });
+
+  it("the fake keeps a configured webhook secret, and the public default only when none is set (redteam 2026-11-29)", async () => {
+    const body = {
+      providerEventId: "evt_s",
+      type: "subscription.updated",
+      providerSubscriptionId: "sub_1",
+    };
+    const custom = createBillingProvider({
+      FAKE_EXTERNALS: "true",
+      BILLING_WEBHOOK_SECRET: "demo-s3cret",
+    });
+    assert.ok(custom);
+    // Signed with the configured secret: accepted.
+    const ev = await custom.parseWebhook(await fakeWebhookRequest(URL_, body, "demo-s3cret"));
+    assert.equal(ev.providerSubscriptionId, "sub_1");
+    // Signed with the public default constant: refused once a real secret is set.
+    await assert.rejects(custom.parseWebhook(await fakeWebhookRequest(URL_, body)));
+    // No secret configured: the default constant still works for tests and the demo.
+    const dflt = createBillingProvider({ APP_ENV: "test" });
+    assert.ok(dflt);
+    const ev2 = await dflt.parseWebhook(await fakeWebhookRequest(URL_, body));
+    assert.equal(ev2.providerSubscriptionId, "sub_1");
+  });
 });
 
 describe("SignedFakeBillingProvider boundaries (redteam 2026-11-28)", () => {

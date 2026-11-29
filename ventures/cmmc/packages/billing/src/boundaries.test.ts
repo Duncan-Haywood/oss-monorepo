@@ -3,6 +3,7 @@
 // (platform/ci/check_billing_copies.py notes a test file that drifts).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { MODEL_PRICES } from "./cost-model.ts";
 import { isWithinPastDueGrace, pastDueGraceUntil } from "./grace.ts";
 import { periodKeyFor, quotaPeriodStart } from "./period.ts";
 import { type BillablePlan, checkPricingBand, deriveLargestQuota } from "./pricing.ts";
@@ -60,5 +61,17 @@ describe("dates that failed to parse", () => {
   it("an Invalid Date past_due start gives no grace and no unprintable grace end", () => {
     assert.equal(pastDueGraceUntil("past_due", bad), null);
     assert.equal(isWithinPastDueGrace("past_due", bad, now), false);
+  });
+});
+
+describe("model price table (redteam 2026-11-29)", () => {
+  // A mistyped input price went unnoticed: no test read the table. Every model's 5-minute cache
+  // write is 1.25x its input price (the ModelPrice doc), so a wrong input or cache-write figure fails.
+  it("every model's cache write is 1.25x its input price, and all prices are positive", () => {
+    for (const [model, p] of Object.entries(MODEL_PRICES)) {
+      assert.ok(Math.abs(p.cacheWritePerMTok - 1.25 * p.inputPerMTok) < 1e-9, model);
+      for (const v of Object.values(p)) assert.ok(v > 0, model);
+      assert.ok(p.cacheReadPerMTok < p.inputPerMTok && p.inputPerMTok < p.outputPerMTok, model);
+    }
   });
 });
