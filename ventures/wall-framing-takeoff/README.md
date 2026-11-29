@@ -224,6 +224,10 @@ Plan `"advanced": { "twoStudCorners": true, "ladderTees": true, "singleTopPlate"
   within 1 in of the stud centres (the IRC R602.3.2 exception; check your
   edition), which this tool cannot see. On the example house it takes 345 pieces
   / 253 boards / $2,384.44 down to 329 / 238 / $2,173.88 (-8.8%, 20 ties).
+  That keeps the 92-5/8 in precuts, so the ceiling drops 1-1/2 in; with `studLength: 94.125`
+  the wall stays 97-1/8 in and the saving is $2,225.72 (-6.7%; all three details at 24 in -26.5%
+  instead of -28.0%). Worked through in `advanced-framing-guide-bench.mjs` and the
+  [advanced framing takeoff guide](../../docs/posts/2026-11-29-advanced-framing-takeoff-24-inch-studs-two-stud-corners-ladder-tees-single-top-plate.md).
 
 Measured on the built-in example house (`samplePlan`, 8 walls, priced stock;
 `takeoff().summary`; rerun 2026-11-26, checked by `published-figures.test.mjs`):

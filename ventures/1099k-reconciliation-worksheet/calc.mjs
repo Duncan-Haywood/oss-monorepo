@@ -27,7 +27,17 @@
 
 function nonNegNumber(value) {
   if (value === "" || value == null) return 0;
-  const n = Number(value);
+  // "1,200" and "$1,200.50" are how amounts are copied off a 1099-K or a
+  // payout statement; Number() alone reads them as NaN and the row as 0.
+  // Commas are dropped only in thousands-separator shape: "29,99" is not a
+  // US dollar amount and stays unread rather than becoming 2999
+  // (platform/ci/check_money_comma.py).
+  let text = typeof value === "string" ? value.trim().replace(/^\$\s*/, "") : value;
+  if (typeof text === "string" && text.includes(",")) {
+    text = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text) ? text.split(",").join("") : "";
+  }
+  if (text === "") return 0;
+  const n = Number(text);
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
@@ -56,7 +66,11 @@ export function reconcileRow(row = {}) {
 
   const nonIncomeAdjustments = round2(refunds + salesTax);
   const rawAdjustedGrossReceipts = round2(box1a - nonIncomeAdjustments);
-  const adjustedGrossReceipts = Math.max(0, rawAdjustedGrossReceipts);
+  // Not floored at zero: a floor made the TOTAL line stop footing (Box 1a
+  // 1,100 less adjustments 130 shown as 1,000; quality audit 2026-11-23,
+  // defect 6). A negative figure is impossible data and the
+  // adjustments-exceed-box1a finding below says so.
+  const adjustedGrossReceipts = rawAdjustedGrossReceipts;
   const totalExpenses = round2(fees + cogs + shipping);
   const estimatedNetProfit = round2(adjustedGrossReceipts - totalExpenses);
 
@@ -105,12 +119,17 @@ export function reconcileAll(rows = []) {
   const totals = reconciled.reduce(
     (sum, r) => ({
       box1a: round2(sum.box1a + r.box1a),
+      refunds: round2(sum.refunds + r.refunds),
+      salesTax: round2(sum.salesTax + r.salesTax),
+      fees: round2(sum.fees + r.fees),
+      cogs: round2(sum.cogs + r.cogs),
+      shipping: round2(sum.shipping + r.shipping),
       nonIncomeAdjustments: round2(sum.nonIncomeAdjustments + r.nonIncomeAdjustments),
       adjustedGrossReceipts: round2(sum.adjustedGrossReceipts + r.adjustedGrossReceipts),
       totalExpenses: round2(sum.totalExpenses + r.totalExpenses),
       estimatedNetProfit: round2(sum.estimatedNetProfit + r.estimatedNetProfit),
     }),
-    { box1a: 0, nonIncomeAdjustments: 0, adjustedGrossReceipts: 0, totalExpenses: 0, estimatedNetProfit: 0 },
+    { box1a: 0, refunds: 0, salesTax: 0, fees: 0, cogs: 0, shipping: 0, nonIncomeAdjustments: 0, adjustedGrossReceipts: 0, totalExpenses: 0, estimatedNetProfit: 0 },
   );
 
   const findings = reconciled.flatMap((r) => r.findings);
@@ -153,6 +172,29 @@ const CSV_HEADERS = [
   "Shipping you paid", "Total costs", "Estimated net profit",
 ];
 
+/**
+ * Where each worksheet figure goes on Schedule C (Form 1040), per the
+ * Instructions for Schedule C: 1099-K amounts are included in line 1 gross
+ * receipts, returns and allowances go on line 2, cost of goods sold is
+ * worked out in Part III (line 42) and carried to line 4, commissions and
+ * fees go on line 10, and expenses with no line of their own are listed in
+ * Part V and carried to line 27a. Marketplace-remitted sales tax has no
+ * line of its own: it is inside line 1 because box 1a includes it, and how
+ * it comes back out is a preparer's call, so the CSV names it and says so
+ * rather than picking a line. Business rows only: personal items sold at a
+ * loss go on Schedule 1 lines 8z/24z instead (see the platform-loss finding).
+ */
+export function scheduleCLines(totals) {
+  return [
+    ["Line 1 Gross receipts (includes every 1099-K box 1a; add sales no 1099-K reported)", totals.box1a],
+    ["Line 2 Returns and allowances (refunds)", totals.refunds],
+    ["Marketplace-remitted sales tax inside line 1 (no line of its own; ask your preparer how to back it out)", totals.salesTax],
+    ["Line 4 Cost of goods sold (from Part III line 42; Part III also needs inventory figures)", totals.cogs],
+    ["Line 10 Commissions and fees (platform fees)", totals.fees],
+    ["Part V Other expenses, to line 27a (shipping you paid)", totals.shipping],
+  ];
+}
+
 function csvField(value) {
   const s = String(value);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -170,8 +212,16 @@ export function toCsv(result) {
   if (result.rows.length > 1) {
     const t = result.totals;
     lines.push([
-      "TOTAL", t.box1a, "", "", t.nonIncomeAdjustments, t.adjustedGrossReceipts, "", "", "", t.totalExpenses, t.estimatedNetProfit,
+      "TOTAL", t.box1a, t.refunds, t.salesTax, t.nonIncomeAdjustments, t.adjustedGrossReceipts,
+      t.fees, t.cogs, t.shipping, t.totalExpenses, t.estimatedNetProfit,
     ].map(csvField).join(","));
+  }
+  if (result.rows.length > 0) {
+    // A second block a preparer can key from without re-adding columns
+    // (quality audit 2026-11-23, defect 4).
+    lines.push("");
+    lines.push(["Schedule C (Form 1040), business rows only", "Amount"].map(csvField).join(","));
+    for (const [label, amount] of scheduleCLines(result.totals)) lines.push([label, amount].map(csvField).join(","));
   }
   return lines.join("\n") + "\n";
 }

@@ -355,6 +355,15 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   BR-TMP and BR-DEX-01, -09, -15 pages followed the same day (below). Open: the measured "only warned" cases are a
   candidate paid-tier warning ("passes KoSIT, a recipient may still reject").
 
+- Facture d'acompte and French "Facture d'acompte électronique" front door (2026-11-29,
+  facture-acompte-electronique): the free creator writes type 386 and, under the France profile, refuses
+  326 and 875-877, which `facture-acompte-bench.mjs` measured rejected by BR-FR-04 (the free copy wrote them
+  silently since the entry below); built-in FR-010 mirrors BR-FR-04's list. A French final invoice that
+  deducts nothing, or deducts the deposit net, passes every official rule, as in Germany. Open: port FR-010
+  when the paid copy gets the France profile; the paid-tier deposit-matching check below covers French
+  factures d'acompte too (same upload, BT-25 numbers against the deposit invoices' totals); built-in XR-007
+  blocks 386/383 where KoSIT's BR-DE-17 only warns.
+
 - Construction invoice types and German "Abschlagsrechnung als E-Rechnung" front door (2026-11-29,
   abschlagsrechnung-e-rechnung): the creator takes `type_code` (380, 326, 875, 876, 877) and
   `preceding_invoices` (each a BT-25 reference, UBL `cac:BillingReference`, CII
@@ -367,13 +376,13 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   paid-tier check that reads the progress invoices themselves (the accountant uploads the job's
   invoices together) and says whether the final one deducts them, which no Schematron can. Also open: `document.mjs` maps a few codes (262, 296 and others) to a different kind than UBL's BR-CL-01 lists them under; left as it was.
 
-- French "Avoir et facture électronique" front door, FR-010 / FR-011, CII credit-note kinds (2026-11-29,
+- French "Avoir et facture électronique" front door, FR-011 / FR-012, CII credit-note kinds (2026-11-29,
   avoir-facture-electronique): `avoir-bench.mjs` (free copy) measures 14 credit-note files (11 CII, 3 UBL)
   under EN 16931 + BR-FR. Rejected: no reference or no BT-26 date (BR-FR-CO-05), 384 without reference
   (BR-FR-CO-04), 383 (BR-FR-04), UBL root/code mismatch (BR-CL-01). Passed everything: a credit note
   with negated amounts, a negative 380 citing nothing. Fixes in both copies: the built-in France profile
-  now has FR-010 (credit note reference without its date; waits when lines carry references) and
-  FR-011 (corrective invoice without reference), with en/de/fr/nl templates here; the CII reader takes
+  now has FR-011 (credit note reference without its date; waits when lines carry references) and
+  FR-012 (corrective invoice without reference), with en/de/fr/nl templates here; the CII reader takes
   the document kind from the type code (261, 396, 502, 503 credit notes, 383 debit note), where only
   381 counted, so a valid 261 failed INV-034; CII and UBL readers keep the BT-26 date as
   `original_invoice_date`. Open: a warning for a credit note with negated amounts on the France
@@ -393,6 +402,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   reads it, a negative invoice's sign on the header base, Verifactu chain findings matched by the whole
   record id, a 400 for a wrong-typed batch name, and INV-038's fix with two decimals. 6 free tests that
   failed on this copy now pass here (docs/reports/2026-11-27-einvoice-free-paid-drift.md, "2026-11-28").
+
+- Final invoice against its progress invoices (2026-11-29, final-invoice-deductions): the "Open"
+  paid-tier check from abschlagsrechnung-e-rechnung. A batch with a Schlussrechnung (877) or
+  Teilschlussrechnung (876) returns `jobs`: the final invoice read with the 875/326 invoices it
+  settles (every BT-25, now kept as `preceding_invoices` by `ubl.mjs`/`cii.mjs`), `PRO-JOB-001`..`006`
+  (deducts nothing, net instead of gross, another amount, named but not uploaded, uploaded but not
+  named, matches as BT-113 or minus lines), DE/FR/EN, a card per job in the workspace, never blocking
+  (`pro/progress.mjs`, `pro/progress.test.mjs`, pro/README.md "Final invoices and progress
+  invoices"). Open: keep jobs in the run history and the dashboard; NL/PL text; the free tool's
+  `abschlagsrechnung-e-rechnung.html` pointing at it once the workspace is deployed.
 
 ## Next (by what stands between the bet and a paying accountant)
 

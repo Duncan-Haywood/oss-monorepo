@@ -530,12 +530,12 @@ export const TEMPLATES = {
     de: ["Die Art des Umsatzes (Lieferung, Leistung oder beides) ist nicht angegeben; die Reform macht sie zur Pflicht.", "Ergänzen Sie einen Hinweis, ob Lieferungen, Leistungen oder beides abgerechnet werden."],
     fr: ["La catégorie de l'opération (biens, services ou mixte) n'est pas indiquée ; la réforme la rend obligatoire.", "Ajoutez une mention précisant s'il s'agit de livraisons de biens, de prestations de services ou des deux."],
   },
-  "FR-010": {
+  "FR-011": {
     en: ["The credit note names the invoice it corrects without that invoice's date; the French platform rules (BR-FR-CO-05) reject it.", "Add the corrected invoice's issue date next to its number (BT-26)."],
     de: ["Die Gutschrift nennt die korrigierte Rechnung ohne deren Datum; die französischen Plattformregeln (BR-FR-CO-05) weisen sie ab.", "Ergänzen Sie neben der Nummer das Datum der korrigierten Rechnung (BT-26)."],
     fr: ["L'avoir cite la facture qu'il corrige sans sa date ; les règles des plateformes (BR-FR-CO-05) le rejettent.", "Ajoutez la date de la facture d'origine à côté de son numéro (BT-26)."],
   },
-  "FR-011": {
+  "FR-012": {
     en: ["The corrective invoice names no prior invoice; the French platform rules (BR-FR-CO-04) want exactly one, with its date.", "Add the number and date of the invoice this one corrects, or send an ordinary invoice (380)."],
     de: ["Die korrigierte Rechnung nennt keine frühere Rechnung; die französischen Plattformregeln (BR-FR-CO-04) verlangen genau eine, mit Datum.", "Ergänzen Sie Nummer und Datum der berichtigten Rechnung oder senden Sie eine gewöhnliche Rechnung (380)."],
     fr: ["La facture rectificative ne cite aucune facture antérieure ; les règles des plateformes (BR-FR-CO-04) en exigent une seule, avec sa date.", "Ajoutez le numéro et la date de la facture rectifiée, ou envoyez une facture ordinaire (380)."],

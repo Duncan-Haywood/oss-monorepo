@@ -156,6 +156,8 @@ ${c.deadlineSummary()}
 <h2>All your clients at a glance</h2>
 <p>The workspace lists every client with its status over the last 7 to 365 days: which ones sent invoices that still fail, the rules that fail most often, and who has not been checked lately. Clients that need you come first. Download the same table as a CSV for your own records. It is built from the check history alone (file names, checksums and rule ids), so it does not count against your invoice allowance.</p>
 
+<h2>Final invoices that deduct the progress invoices</h2>
+<p>For construction clients: upload the job's progress invoices (type code 875 or 326) together with the final invoice (877, or 876 for a partial final invoice). Each file is checked on its own as usual; the final invoice is then read against the others: whether it deducts what they billed, whether it deducts their net instead of their gross, and which progress invoice is named but missing or uploaded but not named. A final invoice that deducts nothing passes every official rule, so no validator reports it. These are warnings for you to judge (a short payment or a cash discount can explain a difference), not errors, and they cost nothing extra.</p>
 <h2>Pricing for firms</h2>
 ${c.plansTable()}
 <p class="small">Proposed early-access prices, excluding VAT. How we set them: ${c.a("pricing", "pricing")}.</p>

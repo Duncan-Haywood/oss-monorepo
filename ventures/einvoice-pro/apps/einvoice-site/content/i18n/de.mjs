@@ -157,6 +157,8 @@ ${c.deadlineSummary()}
 <h2>Alle Mandanten auf einen Blick</h2>
 <p>Der Arbeitsbereich zeigt jeden Mandanten mit seinem Stand der letzten 7 bis 365 Tage: wer Rechnungen geschickt hat, die noch fehlerhaft sind, welche Regeln am häufigsten verletzt werden und wer länger nicht geprüft wurde. Mandanten mit Handlungsbedarf stehen oben. Dieselbe Tabelle gibt es als CSV für Ihre eigenen Unterlagen. Sie entsteht allein aus dem Prüfverlauf (Dateinamen, Prüfsummen und Regel-IDs) und zählt daher nicht gegen Ihr Rechnungskontingent.</p>
 
+<h2>Schlussrechnungen, die die Abschläge abziehen</h2>
+<p>Für Mandanten am Bau: die Abschlagsrechnungen eines Auftrags (Rechnungsart 875 oder 326) zusammen mit der Schlussrechnung (877, bei einer Teilschlussrechnung 876) hochladen. Jede Datei wird wie gewohnt einzeln geprüft; danach wird die Schlussrechnung gegen die übrigen gelesen: ob sie abzieht, was diese berechnet haben, ob sie netto statt brutto abzieht, und welche Abschlagsrechnung genannt, aber nicht hochgeladen, oder hochgeladen, aber nicht genannt ist. Eine Schlussrechnung, die nichts abzieht, besteht jede offizielle Regel; kein Validator meldet sie. Es sind Warnungen zu Ihrer Beurteilung (eine gekürzte Zahlung oder Skonto kann eine Differenz erklären), keine Fehler, und sie kosten nichts extra.</p>
 <h2>Preise für Kanzleien</h2>
 ${c.plansTable()}
 <p class="small">Vorgeschlagene Preise für den Frühzugang, zzgl. USt. Wie wir sie festlegen: ${c.a("pricing", "Preise")}.</p>

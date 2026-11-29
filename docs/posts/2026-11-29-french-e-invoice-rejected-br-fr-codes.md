@@ -81,7 +81,7 @@ in French, with the full table).
 
 The measurement also found gaps in our own checker. Its built-in checks
 did not flag the missing date or the 384 with no reference; only the
-official rules did. It now flags them as `FR-010` and `FR-011`. It also
+official rules did. It now flags them as `FR-011` and `FR-012`. It also
 wrongly flagged a valid self-billed credit note (261) in CII as a
 type mismatch, because the CII reader treated only 381 as a credit note.
 That is fixed in the free checker and in the paid copy.

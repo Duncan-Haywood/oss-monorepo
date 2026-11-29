@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVMsaudTkW1SqzBb2Ab",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T19:56:03Z",
+  "ended": "2026-11-29T20:01:18Z",
+  "wall_minutes": 5.42,
+  "tokens_in": 2726829,
+  "tokens_out": 17029,
+  "cost_usd": 1.5865,
+  "tool_calls": 32,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20474",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First cut of the comma parser stripped every comma; check_money_comma.py (run by run_workflow_locally --for-changes, changed-ventures step) caught it; rewritten to read the comma by thousands shape, with a '29,99' test"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "security_next.py --claim found one workable alert (#1548) and it was claimed by another run while this one ran; the step took ~1 tool call and fell through to routing as documented, no friction beyond the race itself"
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`queue --paid` showed a single row with an open PR; the useful filter for a fix session is 'paid product or its front door' (verticals.json front_door_for), which needed a manual grep to find 1099k-reconciliation-worksheet -> seller-books"
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-23-quality-audit-round-106.md (extended with a dated 2026-11-29 fix section, per the README's consolidated-post rule for fix sessions)"
+  ],
+  "goal": null,
+  "notes": "Quality track, mode fix (seeded mode draw; 0 high open). Subject ventures/1099k-reconciliation-worksheet (seller-books front door, bet #5). Fixed defects 3,4,5,6 of 2026-11-23 audit; partial on 8 (commas parsed; negatives still 0); 2 left open in README Known gaps. Verification: node --test '*.test.mjs' 54 pass 0 fail. Audit's three surviving mutants re-run with quality_mutate.py: totalExpenses sum (calc.mjs:121) caught, adjustedGrossReceipts sum (calc.mjs:120) caught, CSV fees/cogs swap (calc.mjs:201) caught. Example Schedule C block hand-checked: line1 9200+5400=14600, fees 540+1080=1620, cogs 3100+2200=5300. risk_review.py: nothing blocked. Fix PR: #20474. Local CI: run_workflow_locally.py --for-changes, every workflow green except changed-ventures (the comma check above), fixed and re-run: check_money_comma.py exit 0, test_check_money_comma OK, venture suite 54/54.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "70c5dcfe-21a1-5daa-8880-7701aadb4240",
+    "transcripts": 1,
+    "first": "2026-11-29T19:56:03Z",
+    "last": "2026-11-29T20:01:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 30,
+        "input": 59,
+        "output": 17029,
+        "thinking": 4323,
+        "cache_read": 2636985,
+        "cache_write_5m": 0,
+        "cache_write_1h": 89785,
+        "api_equivalent_usd": 1.5865,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 30,
+      "input": 59,
+      "output": 17029,
+      "thinking": 4323,
+      "cache_read": 2636985,
+      "cache_write_5m": 0,
+      "cache_write_1h": 89785,
+      "api_equivalent_usd": 1.5865,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.967,
+    "tool_calls": 32,
+    "tools": {
+      "Bash": 30,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.42,
+      "active_minutes": 5.42,
+      "model_minutes": 2.61,
+      "tool_minutes": 2.82,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a developer fixing four calculator defects with tests and docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 189.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

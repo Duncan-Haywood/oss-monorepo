@@ -1,6 +1,6 @@
 // The French "Avoir et facture électronique" page: every measured row on it is bound to
 // avoir-bench.mjs, so a change to the creator or the checker that moves a result fails here
-// until the page is updated. Also the built-in FR-010 / FR-011 checks and the CII type-code fix
+// until the page is updated. Also the built-in FR-011 / FR-012 checks and the CII type-code fix
 // that the measurement led to.
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -19,14 +19,14 @@ const EXPECTED = [
   [[], [], [], []],
   [[], [], [], []],
   [["INV-033"], [], ["BR-FR-CO-05_BT-3"], []],
-  [["FR-010"], [], ["BR-FR-CO-05_BT-3"], []],
+  [["FR-011"], [], ["BR-FR-CO-05_BT-3"], []],
   [[], [], [], []],
   [[], [], [], []],
   [[], [], [], []],
-  [["FR-011"], [], ["BR-FR-CO-04_BT-4"], []],
+  [["FR-012"], [], ["BR-FR-CO-04_BT-4"], []],
   [[], [], [], []],
   [[], [], [], []],
-  [["INV-033"], [], ["BR-FR-04_BT-3"], []],
+  [["INV-033", "FR-010"], [], ["BR-FR-04_BT-3"], []],
   [[], [], [], []],
   [["INV-034"], [], ["BR-CL-01"], []],
   [["INV-034", "INV-033"], [], ["BR-CL-01"], []],
@@ -35,10 +35,11 @@ const EXPECTED = [
 const BUILTIN_CELL = {
   "": "aucun message",
   "INV-033": "erreur INV-033 (référence absente)",
-  "FR-010": "erreur FR-010 (date de la facture d'origine absente)",
-  "FR-011": "erreur FR-011 (référence absente)",
+  "FR-011": "erreur FR-011 (date de la facture d'origine absente)",
+  "FR-012": "erreur FR-012 (référence absente)",
   "INV-034": "erreur INV-034 (type de fichier et code discordants)",
   "INV-033,INV-034": "erreur INV-034 (type de fichier et code discordants), INV-033 (référence absente)",
+  "FR-010,INV-033": "erreur FR-010 (code hors de la liste française), INV-033 (référence absente)",
 };
 const OFFICIAL_CELL = {
   "": "aucun message",
@@ -104,22 +105,22 @@ test("each table row on the page is the measured result", () => {
   for (const f of ["br-fr-co-04", "br-fr-co-05", "br-fr-04", "br-cl-01"]) assert.ok(fs.existsSync(new URL(`./rules/fr/${f}.html`, import.meta.url)), f);
 });
 
-test("FR-010: a credit note's reference without its date; not when the date or a line reference is there", () => {
+test("FR-011: a credit note's reference without its date; not when the date or a line reference is there", () => {
   const base = { document_type: "credit_note", document_code: "381", original_invoice: "F-1", supplier: {}, customer: {} };
   const rules = (inv) => inspectFrenchProfile(inv).map((f) => f.rule);
-  assert.ok(rules(base).includes("FR-010"));
-  assert.ok(!rules({ ...base, original_invoice_date: "2026-11-02" }).includes("FR-010"));
-  assert.ok(!rules({ ...base, line_invoice_references: true }).includes("FR-010"));
-  for (const code of ["261", "396", "502", "503"]) assert.ok(rules({ ...base, document_code: code }).includes("FR-010"), code);
+  assert.ok(rules(base).includes("FR-011"));
+  assert.ok(!rules({ ...base, original_invoice_date: "2026-11-02" }).includes("FR-011"));
+  assert.ok(!rules({ ...base, line_invoice_references: true }).includes("FR-011"));
+  for (const code of ["261", "396", "502", "503"]) assert.ok(rules({ ...base, document_code: code }).includes("FR-011"), code);
   // No reference at all is INV-033's finding, not repeated here.
-  assert.ok(!rules({ ...base, original_invoice: "" }).includes("FR-010"));
+  assert.ok(!rules({ ...base, original_invoice: "" }).includes("FR-011"));
 });
 
-test("FR-011: a corrective invoice with no prior invoice", () => {
+test("FR-012: a corrective invoice with no prior invoice", () => {
   const rules = (inv) => inspectFrenchProfile({ document_type: "invoice", supplier: {}, customer: {}, ...inv }).map((f) => f.rule);
-  for (const code of ["384", "471", "472", "473"]) assert.ok(rules({ document_code: code }).includes("FR-011"), code);
-  assert.ok(!rules({ document_code: "384", original_invoice: "F-1" }).includes("FR-011"));
-  assert.ok(!rules({ document_code: "380" }).includes("FR-011"));
+  for (const code of ["384", "471", "472", "473"]) assert.ok(rules({ document_code: code }).includes("FR-012"), code);
+  assert.ok(!rules({ document_code: "384", original_invoice: "F-1" }).includes("FR-012"));
+  assert.ok(!rules({ document_code: "380" }).includes("FR-012"));
 });
 
 test("CII: the type code alone says credit or debit note (261 is no longer a mismatch)", () => {

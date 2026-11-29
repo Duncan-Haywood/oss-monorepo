@@ -432,6 +432,13 @@ export function parseCiiInvoice(source) {
     .some((line) => nestedText(line, "SpecifiedLineTradeSettlement", "InvoiceReferencedDocument", "IssuerAssignedID"))) {
     invoice.line_invoice_references = true;
   }
+  // Every BT-25 (BG-3 repeats on a final invoice), kept only when there are two or more (ubl.mjs).
+  const precedingAll = [];
+  for (const ref of (settlement?.children ?? []).filter((c) => c.name === "InvoiceReferencedDocument")) {
+    const id = nestedText(ref, "IssuerAssignedID");
+    if (id && !precedingAll.includes(id)) precedingAll.push(id);
+  }
+  if (precedingAll.length > 1) invoice.preceding_invoices = precedingAll;
   const buyerRef = textOf(agreement, "BuyerReference");
   if (buyerRef) invoice.buyer_reference = buyerRef;
   const specification = nestedText(firstChild(root, "ExchangedDocumentContext"), "GuidelineSpecifiedDocumentContextParameter", "ID");

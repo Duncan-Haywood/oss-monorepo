@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First claim (facture-acompte-electronique) was taken by another run the same minute; claimed avoir-facture-electronique instead."
+    "First claim (facture-acompte-electronique) was taken by another run the same minute; claimed avoir-facture-electronique instead.",
+    "PR #20478 conflicted with main: PR #20477 (facture-acompte) landed FR-010 for BR-FR-04 while this branch also used FR-010. Renumbered this run's rules to FR-011/FR-012 in both copies, the paid templates, page, post and ROADMAP; the 383 row now also shows FR-010."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -45,6 +46,10 @@
     {
       "file": "ventures/einvoice-preflight/src/einvoice_preflight/formats.py",
       "issue": "The Python CLI mirrors cii.mjs's document kind; nothing ties the two, so the same 381-only bug lived in both. Found by grep, not by a parity test."
+    },
+    {
+      "file": "ventures/einvoice-preflight/profile.mjs",
+      "issue": "Rule ids (FR-nnn) are hand-numbered, so two parallel runs picked the same next id; a claim covers the topic, not the id. A registry or a merge-time duplicate-id test would catch it."
     }
   ],
   "deviations": [
@@ -60,7 +65,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Free copy node --test 2611 pass/0 fail; Python unittest 453 OK; paid pro 306/0, checker 2435/0. Bench found 3 built-in gaps (FR-010, FR-011 new; CII 261 INV-034 false positive fixed) in free, paid and Python copies. run_venture_tests first failed on description-length (161+ chars); shortened to 146, platform/pages checks 38/0, venture-preflight clean.",
+  "notes": "Free copy node --test 2611 pass/0 fail; Python unittest 453 OK; paid pro 306/0, checker 2435/0. Bench found 3 built-in gaps (FR-011, FR-012 new; CII 261 INV-034 false positive fixed) in free, paid and Python copies. run_venture_tests first failed on description-length (161+ chars); shortened to 146, platform/pages checks 38/0, venture-preflight clean. After merging main: free 2619/0, paid pro 319/0, checker 2435/0, Python OK.",
   "corrections": [],
   "redteam": null,
   "usage": {

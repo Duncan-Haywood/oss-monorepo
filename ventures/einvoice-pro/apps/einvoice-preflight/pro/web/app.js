@@ -133,6 +133,12 @@ const T = {
     notFixed: "Not fixed automatically",
     ai: "AI",
     refused: "Not sent",
+    jobTitle: "Final invoice and progress invoices",
+    jobOk: "Deductions match",
+    jobCheck: "Check the deduction",
+    jobIncomplete: "Not all progress invoices in this batch",
+    jobSettles: "Settles",
+    jobNote: "Read across the files of this batch; it does not change any file's result.",
     tooLarge: "larger than 1 MB",
     empty: "empty file",
     files: "files",
@@ -273,6 +279,12 @@ const T = {
     notFixed: "Nicht automatisch korrigiert",
     ai: "KI",
     refused: "Nicht gesendet",
+    jobTitle: "Schlussrechnung und Abschlagsrechnungen",
+    jobOk: "Abzüge stimmen",
+    jobCheck: "Abzug prüfen",
+    jobIncomplete: "Nicht alle Abschlagsrechnungen in diesem Stapel",
+    jobSettles: "Rechnet ab",
+    jobNote: "Aus den Dateien dieses Stapels zusammen gelesen; das Ergebnis der einzelnen Dateien ändert sich nicht.",
     tooLarge: "größer als 1 MB",
     empty: "leere Datei",
     files: "Dateien",
@@ -413,6 +425,12 @@ const T = {
     notFixed: "Non corrigé automatiquement",
     ai: "IA",
     refused: "Non envoyé",
+    jobTitle: "Facture finale et factures d'acompte",
+    jobOk: "Les déductions concordent",
+    jobCheck: "Vérifier la déduction",
+    jobIncomplete: "Toutes les factures d'acompte ne sont pas dans ce lot",
+    jobSettles: "Solde",
+    jobNote: "Lu sur l'ensemble des fichiers de ce lot ; le résultat de chaque fichier ne change pas.",
     tooLarge: "plus de 1 Mo",
     empty: "fichier vide",
     files: "fichiers",
@@ -554,6 +572,12 @@ const T = {
     notFixed: "Nie poprawiono automatycznie",
     ai: "AI",
     refused: "Nie wysłano",
+    jobTitle: "Faktura końcowa i faktury zaliczkowe",
+    jobOk: "Potrącenia się zgadzają",
+    jobCheck: "Sprawdź potrącenie",
+    jobIncomplete: "Nie wszystkie faktury zaliczkowe są w tej partii",
+    jobSettles: "Rozlicza",
+    jobNote: "Odczytane łącznie z plików tej partii; wynik poszczególnych plików się nie zmienia.",
     tooLarge: "większy niż 1 MB",
     empty: "pusty plik",
     files: "pliki",
@@ -694,6 +718,12 @@ const T = {
     notFixed: "Niet automatisch gecorrigeerd",
     ai: "AI",
     refused: "Niet verzonden",
+    jobTitle: "Eindfactuur en voorschotfacturen",
+    jobOk: "Aftrek klopt",
+    jobCheck: "Controleer de aftrek",
+    jobIncomplete: "Niet alle voorschotfacturen zitten in deze batch",
+    jobSettles: "Verrekent",
+    jobNote: "Gelezen over de bestanden van deze batch; het resultaat van elk bestand verandert niet.",
     tooLarge: "groter dan 1 MB",
     empty: "leeg bestand",
     files: "bestanden",
@@ -1692,6 +1722,27 @@ function resultCard(r, source) {
   );
 }
 
+/** A final invoice against the progress invoices it settles. @param {any} job */
+function jobCard(job) {
+  const ok = job.status === "ok";
+  const badge = h("span", { class: ok ? "badge ok" : "badge bad" }, ok ? t("jobOk") : job.status === "check" ? t("jobCheck") : t("jobIncomplete"));
+  const settles = (job.settles ?? []).map((/** @type {any} */ p) => p.number || p.file).join(", ");
+  return h(
+    "article",
+    { class: "card result job" },
+    h("h3", {}, badge, " ", `${t("jobTitle")}: ${job.final?.number || job.final?.file || ""}`),
+    settles ? h("p", { class: "small" }, `${t("jobSettles")}: ${settles}`) : null,
+    h(
+      "ul",
+      { class: "findings" },
+      ...(job.findings ?? []).map((/** @type {any} */ f) =>
+        h("li", { class: "finding" }, h("p", {}, h("code", {}, f.rule), ` (${f.severity}) `, f.message)),
+      ),
+    ),
+    h("p", { class: "small" }, t("jobNote")),
+  );
+}
+
 /** @param {any} run */
 function runRow(run) {
   const tt = run.totals ?? {};
@@ -1751,6 +1802,8 @@ async function clientView() {
           const file = batch[i] && batch[i].name === one.file ? batch[i] : batch.find((f) => f.name === one.file);
           results.append(resultCard(one, file ? { file, q } : undefined));
         });
+        // Final invoices read against the progress invoices in the same batch (pro/progress.mjs).
+        for (const job of r.jobs ?? []) results.prepend(jobCard(job));
       }
     } catch (e) {
       msg.replaceChildren(errorBox(e));
