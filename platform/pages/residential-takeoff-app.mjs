@@ -28,10 +28,15 @@ const PRODUCTION = 'https://marisstella.app/';
 export const OWN_PAGES = ['index.html', 'terms.html', 'refunds.html', 'privacy.html'];
 const ASSETS = ['ifc-engine.wasm'];
 
-/** `./x.mjs` specifiers a page or module imports, statically or with `import()`. */
+/**
+ * `./x.mjs` specifiers a page or module imports, statically, with `import()`, or through the
+ * page's `lib("./x.mjs")` helper (which wraps `import()` for the modules a button loads on
+ * demand). Before 2026-11-29 `lib()` was not followed, so the drawings PDF, drawings and
+ * opening-schedule buttons asked the live site for modules the build never copied.
+ */
 export function localImports(text) {
   const found = new Set();
-  for (const m of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.\/[\w./-]+\.mjs)["']/g)) found.add(m[1].slice(2));
+  for (const m of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\blib\s*\(\s*|\bimport\s+)["'](\.\/[\w./-]+\.mjs)["']/g)) found.add(m[1].slice(2));
   return [...found];
 }
 

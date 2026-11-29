@@ -63,6 +63,19 @@ called `planFromSketch` import it from `sketchplan.mjs`. A failed fetch says
   does not import `dxf.mjs`. The static-import list and two schedule tests
   were updated to the new shape (same wiring checked, not weakened).
 
+## A deploy bug this found
+
+The `pages` CI job failed on the first push: `platform/pages/residential-takeoff-app.mjs`
+copies only the modules the page imports, and its `localImports` followed `from`,
+`import` and `import()`, not the page's `lib("./x.mjs")` helper. So `materiallist.mjs`
+dropped out of the copy. Checking the build on `main` showed the bug was already live:
+`pdf.mjs`, `drawings.mjs` and `openingschedule.mjs` (the "Drawings PDF", "Drawings" and
+door/window schedule buttons, all `lib()` since the app moved in) were never copied
+to `/residential-takeoff/`, so those buttons failed with "Could not load ...". The
+live URLs could not be probed from the session (proxy), but the build output was clear.
+`localImports` now follows `lib(` too. The test lists all eight on-demand modules, and its
+"every module the page imports was copied" loop now covers them.
+
 ## Not changed, ranked for the next run
 
 1. `budget.mjs` (14k exclusive) runs in `renderBudget()` on every takeoff, so
