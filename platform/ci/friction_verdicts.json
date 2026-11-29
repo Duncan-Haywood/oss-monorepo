@@ -519,6 +519,30 @@
    "by": "PR #20448",
    "at": "2026-11-29T17:25:02Z",
    "note": "main_health.py TEST_FILE runs any platform/ci test file as CI does; cloud-session.md points to it"
+  },
+  {
+   "file": "portfolio/monetization/bets.md",
+   "match": "(?:#3 has none yet)|Bet\\ \\#4\\ says\\ 'new\\ private\\-monorepo/apps/cmmc'\\ but\\ three\\ open\\ PRs\\ \\(\\#19601,\\ \\#19689,|The\\ ranking\\ table\\ still\\ says\\ bet\\ \\#4\\ CMMC\\ is\\ built\\ in\\ private\\-monorepo/apps/cmmc;",
+   "verdict": "fixed",
+   "by": "bets.md row 3 now names the owner's Impressum/Art. 27 items",
+   "at": "2026-11-29T23:02:46Z",
+   "note": "The '#3 has none yet' text is gone from bets.md (checked 2026-11-29)"
+  },
+  {
+   "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+   "match": "platform/billing",
+   "verdict": "fixed",
+   "by": "be9ddab42 (checkout-on-paddle-part-1)",
+   "at": "2026-11-29T23:02:47Z",
+   "note": "Milestones 2026-11-27 says the separate Worker plan was dropped for platform/billing; Next item 1 is part 2 (checked 2026-11-29)"
+  },
+  {
+   "file": "ventures/machine-shop-guides/README.md",
+   "match": "manufacturing page",
+   "verdict": "fixed",
+   "by": "process friction-doc-edit-hints PR",
+   "at": "2026-11-29T23:02:48Z",
+   "note": "README now says the CTA links cmmc.marisstella.app/signup, as cta.mjs does"
   }
  ]
 }
