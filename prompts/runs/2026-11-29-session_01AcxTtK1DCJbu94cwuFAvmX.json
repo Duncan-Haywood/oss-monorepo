@@ -31,7 +31,9 @@
   "outcome": "success",
   "errors": [
     "number-parse.test.mjs lint failed the first full run: three Number( calls in prequal.mjs guarded by .match, not .test; rewritten with a .test on the line before (a first fix that satisfied the lint by a comment was reverted as gaming it)",
-    "two prequal.test.mjs expectations wrong on first run (a bare '$' parsed as blank; check-flag order); fixed"
+    "two prequal.test.mjs expectations wrong on first run (a bare '$' parsed as blank; check-flag order); fixed",
+    "CI changed-ventures: platform/ci/test_csv_thousands_split.py flagged prequal.mjs (comma split + comma-stripping number reader); unquoted 96,500 would have been misread. Fixed with a quote-aware split and a refused thousands pair, with a test. Local run_venture_tests with --no-unwired had skipped this check",
+    "CI validate: portfolio/monetization/test_transition.py stale; adding the page moved pay-app-guides above babysitting-business-kit by source lines; transition.py --write"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -46,6 +48,10 @@
     {
       "file": "prompt.md",
       "issue": "security_next.py --claim listed 1 alert, already claimed by another run: exit 3 worked as documented, no friction beyond the extra ~30 s"
+    },
+    {
+      "file": "ventures/pay-app-guides/README.md",
+      "issue": "Adding a guide page also needs portfolio/monetization/transition.py --write (pay-app-guides' size can reorder the proprietary list); nav.mjs's header names nav, industry-construction and llms-answers but not this, and test_csv_thousands_split only runs in the unwired set that --no-unwired skips"
     }
   ],
   "deviations": [
