@@ -994,6 +994,25 @@ class ClaimRaceTest(unittest.TestCase):
         with mock.patch.object(rc, "open_bet_prs", lambda r: None):
             self.assertIsNone(rc.open_pr_titles(Path(".")))
 
+    def test_stalled_bet_prs_skip_ones_a_newer_pr_relanded(self):
+        # 2026-11-29: #20159 and #20161 were listed after #20358 and #20356 re-landed them.
+        rows = rc.parse_pr_rows(
+            "20159\t2026-11-28T15:00:00Z\tfalse\tpolish(seller-books, bet #5): sized fields [seller-books-sized-fields]\n"
+            "20161\t2026-11-28T15:00:00Z\tfalse\teinvoice-preflight (bet #3 front door): Gutschrift [gutschrift-e-rechnung]\n"
+            "20107\t2026-11-28T15:00:00Z\tfalse\tresidential-takeoff (bet #6): drywall guide [drywall-takeoff-guide]\n"
+            "20200\t2026-11-28T15:00:00Z\tfalse\tpayapps (bet #1): lien page [lien-page]\n"
+            "20358\t2026-11-29T09:00:00Z\ttrue\tpolish(seller-books, bet #5): re-landed [seller-books-sized-fields]\n")
+        relands = rc.parse_pr_rows(
+            "20356\t2026-11-29T09:27:04Z\tfalse\teinvoice-preflight (bet #3): re-landed from PR #20161 on today's main\n"
+            "20100\t2026-11-28T09:00:00Z\tfalse\tolder PR, same slug cannot supersede a newer one [lien-page]\n")
+        now = rc.calendar.timegm((2026, 11, 29, 10, 0, 0, 0, 0, 0))
+        self.assertEqual([r["number"] for r in rc.stalled_bet_prs(rows, now, relands)], [20107, 20200])
+        self.assertEqual(rc.superseded(rows[0], rows), 20358)   # open draft re-land, same slug
+        self.assertEqual(rc.superseded(rows[1], relands), 20356)  # merged re-land names the number
+        self.assertIsNone(rc.superseded(rows[3], relands))
+        # "#201610" must not match #20161.
+        self.assertIsNone(rc.superseded(rows[1], rc.parse_pr_rows("20400\t2026-11-29T09:00:00Z\tfalse\tsee #201610\n")))
+
     def test_near_least_spreads_ties_but_keeps_a_clear_leader(self):
         counts = {1: 8, 2: 7, 3: 9, 4: 14, 5: 7}
         firsts = {rc.near_least(list(counts), counts.get, f"{i:x}0")[0] for i in range(16)}
