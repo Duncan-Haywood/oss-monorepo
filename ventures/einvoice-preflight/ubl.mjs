@@ -47,7 +47,21 @@ export function parseXmlTree(source) {
     }
     stack[stack.length - 1].text += token;
   }
+  // A file that ends with elements still open is not XML at all: a download or mail transfer
+  // that broke off, or a save that did not finish (added 2026-11-29: a truncated XRechnung used
+  // to reach the CII reader as a half tree and fail with "Cannot read properties of null").
+  // The tree stays lenient for the national readers that name a cut-off file themselves
+  // (PL-017, IT-022); the UBL and CII readers refuse it through assertCompleteXml().
+  if (stack.length > 1 || /<[^>]*$/.test(text.trimEnd())) root.incomplete = stack.length > 1 ? stack[stack.length - 1].name : "#tag";
   return root;
+}
+
+/** Throws a plain message for a tree parseXmlTree() marked incomplete. The BMF counts such a
+ * file as a format error, a "sonstige Rechnung" (letter of 15 Oct 2025, Rn. 6a). */
+export function assertCompleteXml(tree) {
+  if (!tree || !tree.incomplete) return;
+  const open = tree.incomplete === "#tag" ? "" : ` (<${tree.incomplete}> is never closed)`;
+  throw new Error(`The file ends before the XML is complete${open}: it was probably cut off in a download, mail transfer or save. This is not a readable e-invoice; ask the sender for the file again.`);
 }
 
 function descendants(node, name) {
@@ -515,6 +529,7 @@ function billingReference(root) {
 
 export function parseUblInvoice(source) {
   const tree = parseXmlTree(source);
+  assertCompleteXml(tree);
   const root = descendants(tree, "Invoice")[0]
     || descendants(tree, "CreditNote")[0]
     || descendants(tree, "DebitNote")[0];

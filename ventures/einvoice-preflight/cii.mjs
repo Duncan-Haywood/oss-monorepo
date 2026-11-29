@@ -4,7 +4,7 @@
 // Amounts stay the strings written in the file so the checks convert them
 // once. DTD and entity declarations are rejected by parseXmlTree.
 
-import { parseXmlTree, registrationPlace, xmlValue } from "./ubl.mjs";
+import { assertCompleteXml, parseXmlTree, registrationPlace, xmlValue } from "./ubl.mjs";
 import { parseDecimal } from "./numbers.mjs";
 import { unreadableLeaves } from "./xmlvalues.mjs";
 
@@ -360,6 +360,7 @@ function paymentTermsDays(settlement) {
 
 export function parseCiiInvoice(source) {
   const tree = parseXmlTree(source);
+  assertCompleteXml(tree);
   const root = descendants(tree, "CrossIndustryInvoice")[0];
   if (!root) throw new Error("CII document root must be CrossIndustryInvoice");
 

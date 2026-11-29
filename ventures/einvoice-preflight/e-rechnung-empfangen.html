@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung empfangen: was Sie prüfen müssen, gemessen</title>
+<meta name="description" content="Seit 2025 muss jedes Unternehmen E-Rechnungen empfangen. An zehn Dateien gemessen: welche Fehler ein Validator meldet und welche keiner sieht.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-empfangen.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung empfangen: was Sie prüfen müssen, gemessen">
+<meta property="og:description" content="Seit 2025 muss jedes Unternehmen E-Rechnungen empfangen. An zehn Dateien gemessen: welche Fehler ein Validator meldet und welche keiner sieht.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-empfangen.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Muss ich E-Rechnungen empfangen können?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, seit dem 1. Januar 2025 jedes inländische Unternehmen, auch Kleinunternehmer nach § 19 UStG und Vermieter mit nur steuerfreien Umsätzen. Ausnahmen für den Empfang sieht das BMF nicht vor (BMF-FAQ Frage 12; Abschnitt 14.1 Abs. 5 UStAE)."}}, {"@type": "Question", "name": "Reicht ein E-Mail-Postfach für den Empfang?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Laut BMF genügt bereits ein E-Mail-Postfach, und es muss kein eigenes Postfach nur für E-Rechnungen sein (BMF-FAQ Frage 8; Abschnitt 14.1 Abs. 5 Satz 3 UStAE). Eine Zustimmung des Empfängers zur E-Rechnung ist nicht nötig."}}, {"@type": "Question", "name": "Darf ich eine E-Rechnung ablehnen und eine Papier- oder PDF-Rechnung verlangen?", "acceptedAnswer": {"@type": "Answer", "text": "Sie haben laut BMF kein Anrecht darauf: Wer eine E-Rechnung nicht empfangen kann oder die Annahme verweigert, kann keine sonstige Rechnung verlangen, und der Aussteller hat seine Pflichten erfüllt, wenn er sich nachweislich um die Übermittlung bemüht hat (Abschnitt 14.1 Abs. 5 Sätze 4 und 5 UStAE)."}}, {"@type": "Question", "name": "Muss ich jede empfangene E-Rechnung validieren?", "acceptedAnswer": {"@type": "Answer", "text": "Eine Validierung ist laut BMF keine Voraussetzung für den Vorsteuerabzug, aber sinnvoll. Sie ersetzt nicht Ihre Pflicht, die Rechnung auf Vollständigkeit und Richtigkeit zu prüfen, sondern unterstützt sie; auf ihr technisches Ergebnis zu Format und Geschäftsregeln können Sie sich bei der Sorgfalt eines ordentlichen Kaufmanns verlassen. Den Validierungsbericht aufzubewahren bietet sich an (BMF-Schreiben vom 15. Oktober 2025, Rn. 35a)."}}, {"@type": "Question", "name": "Ist eine E-Rechnung mit einem Validierungsfehler ungültig?", "acceptedAnswer": {"@type": "Answer", "text": "Das hängt von der Art des Fehlers ab. Ein Formatfehler macht die Datei zur sonstigen Rechnung (Rn. 6a). Ein Geschäftsregelfehler zu einer umsatzsteuerlichen Pflichtangabe macht sie zu einer nicht ordnungsmäßigen Rechnung; ein Geschäftsregelfehler zu anderen Inhalten, etwa die fehlende Käuferreferenz BT-10, ist umsatzsteuerlich unbeachtlich (Rn. 35a)."}}, {"@type": "Question", "name": "Ich habe noch eine PDF-Rechnung bekommen. Darf ich daraus Vorsteuer ziehen?", "acceptedAnswer": {"@type": "Answer", "text": "Bis Ende 2026 dürfen alle Aussteller noch eine sonstige Rechnung stellen, bei bis zu 800.000 Euro Vorjahresumsatz bis Ende 2027; eine PDF per E-Mail nur mit Ihrer Zustimmung. Solange das erlaubt ist, gilt sie für den Vorsteuerabzug als ordnungsmäßig, und das BMF beanstandet das falsche Format nicht, wenn Sie davon ausgehen konnten, dass der Aussteller die Übergangsregel nutzen durfte (BMF-FAQ Fragen 2, 11 und 12b)."}}, {"@type": "Question", "name": "Wie kann ich eine XRechnung lesen?", "acceptedAnswer": {"@type": "Answer", "text": "Mit einem Viewer: etwa dem kostenlosen E-Rechnungs-Viewer der Finanzverwaltung unter www.e-rechnung.elster.de oder einer Visualisierung im Browser. Bei ZUGFeRD empfiehlt das BMF, den XML-Teil selbst anzuzeigen, denn bei Abweichungen gilt die XML, nicht die PDF-Seite (BMF-FAQ Frage 12a)."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a></p>
+<header>
+<h1>E-Rechnung empfangen: was ankommt, was ein Validator meldet und was Sie selbst prüfen</h1>
+<p class="lede">Seit dem 1. Januar 2025 muss jedes inländische Unternehmen E-Rechnungen empfangen können, ein E-Mail-Postfach genügt. Schwieriger ist, was danach kommt: Ist die Datei eine E-Rechnung, eine sonstige Rechnung oder eine fehlerhafte? Das BMF unterscheidet drei Arten von Fehlern. Welche davon ein Validator sieht, haben wir an zehn Dateien gemessen, die so oder ähnlich in jedem Rechnungspostfach landen.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Empfangene E-Rechnung prüfen</a> <a class="cta alt" href="xrechnung-anzeigen.html">XRechnung anzeigen</a></p>
+<p class="fine">Prüfer und Anzeige sind kostenlos, ohne Konto, und laufen im Browser; die Datei wird nicht hochgeladen. Die Oberfläche des Prüfers ist bisher englisch.</p>
+</header>
+<section>
+<h2>Was für den Empfang gilt</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Frage</th><th scope="col">Antwort</th><th scope="col">Quelle</th></tr></thead>
+<tbody>
+<tr><td>Wer muss empfangen können?</td><td>Seit dem 1. Januar 2025 jedes inländische Unternehmen, ohne Ausnahme, auch Kleinunternehmer nach § 19 UStG.</td><td>BMF-FAQ Frage 12; Abschnitt 14.1 Abs. 5 Sätze 1 und 2 UStAE</td></tr>
+<tr><td>Womit?</td><td>Ein E-Mail-Postfach genügt; ein eigenes nur für E-Rechnungen ist nicht nötig. Der Übermittlungsweg ist zivilrechtlich zu vereinbaren.</td><td>BMF-FAQ Frage 8; Abschnitt 14.1 Abs. 4 Satz 7 und Abs. 5 Satz 3 UStAE</td></tr>
+<tr><td>Muss ich zustimmen?</td><td>Nein: Eine E-Rechnung an ein anderes inländisches Unternehmen braucht keine Zustimmung. Eine PDF per E-Mail dagegen nur mit Zustimmung, solange sie noch erlaubt ist.</td><td>Abschnitt 14.1 Abs. 4 Satz 4 UStAE; BMF-FAQ Frage 11</td></tr>
+<tr><td>Und wenn ich keine annehmen kann?</td><td>Dann haben Sie kein Anrecht auf eine Papier- oder PDF-Rechnung; der Aussteller hat seine Pflicht erfüllt, wenn er sich nachweislich um die Übermittlung bemüht hat.</td><td>Abschnitt 14.1 Abs. 5 Sätze 4 und 5 UStAE</td></tr>
+<tr><td>Muss ich die Daten weiterverarbeiten?</td><td>Nein, über die Aufbewahrung hinaus nicht.</td><td>BMF-FAQ Frage 9</td></tr>
+<tr><td>Wie lese ich sie?</td><td>Mit einem Viewer, etwa dem der Finanzverwaltung (www.e-rechnung.elster.de). Bei ZUGFeRD gilt die XML, nicht die PDF-Seite; das BMF empfiehlt, die XML selbst anzuzeigen.</td><td>BMF-FAQ Frage 12a</td></tr>
+<tr><td>Wie lange aufbewahren?</td><td>Acht Jahre, die XML unversehrt im empfangenen Format.</td><td>§ 14b Abs. 1 UStG; BMF-FAQ Frage 13</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Quellen: <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-10-15-einfuehrung-obligatorische-e-rechnung.html" rel="noopener">BMF-Schreiben vom 15. Oktober 2025</a> (Einführung der obligatorischen E-Rechnung, mit den Änderungen des Umsatzsteuer-Anwendungserlasses, UStAE) und <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">Bundesministerium der Finanzen, Fragen und Antworten zur E-Rechnung</a>, beide am 29. November 2026 gelesen.</p>
+</section>
+<section>
+<h2>Drei Arten von Fehlern, und welche ein Validator sieht</h2>
+<p>Das BMF-Schreiben unterscheidet, was bei einer empfangenen Datei schiefgehen kann:</p>
+<ul>
+<li><strong>Formatfehler</strong> (Rn. 6a): Die Datei entspricht nicht der zulässigen Syntax oder deren technischen Vorgaben. Dann ist sie keine E-Rechnung, sondern eine sonstige Rechnung, „unerheblich, welcher Art die Formatfehler sind“.</li>
+<li><strong>Geschäftsregelfehler</strong> (Rn. 6b): Die Angaben sind unvollständig oder widersprechen sich, etwa ein Steuerbetrag, der nicht zum Steuersatz passt. Betrifft der Fehler eine umsatzsteuerliche Pflichtangabe, ist die Rechnung nicht ordnungsmäßig; betrifft er andere Inhalte, etwa die Käuferreferenz BT-10, ist er umsatzsteuerlich unbeachtlich (Rn. 35a).</li>
+<li><strong>Inhaltsfehler ohne Regelverstoß</strong> (Rn. 35a): Eine Angabe ist falsch, aber keine Regel schlägt an, zum Beispiel ein falscher Steuersatz. Die Validierung findet nichts, die Rechnung ist trotzdem nicht ordnungsmäßig.</li>
+</ul>
+<p>Gemessen haben wir das an der Beispielrechnung des kostenlosen Erstellers, einmal als XRechnung (CII) und einmal als ZUGFeRD-PDF im Profil EN 16931. Jede Kopie wurde einmal so verändert, wie es bei einem Absender vorkommt, und dann mit den eigenen Regeln des Prüfers und dem offiziellen EN-16931- und XRechnung-Schematron der KoSIT geprüft.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Empfangene Datei</th><th scope="col">als E-Rechnung gelesen</th><th scope="col">eingebaute Regeln</th><th scope="col">offizielle Regeln</th><th scope="col">Was das BMF dazu sagt</th></tr></thead>
+<tbody>
+<tr><td>XRechnung, fehlerfrei</td><td>ja</td><td>keine</td><td>keine</td><td>E-Rechnung: Formate nach EN 16931 sind immer zulässig (Rn. 24).</td></tr>
+<tr><td>ZUGFeRD-PDF (EN 16931), fehlerfrei</td><td>ja</td><td>keine</td><td>keine</td><td>E-Rechnung: ZUGFeRD ab 2.0.1, außer den Profilen MINIMUM und BASIC-WL (Abschnitt 14.1 Abs. 14 UStAE).</td></tr>
+<tr><td>PDF ohne angehängte XML</td><td>nein: „keine eingebettete Rechnungsdatei“</td><td>–</td><td>–</td><td>Sonstige Rechnung, wie jedes einfache PDF (BMF-FAQ Frage 2).</td></tr>
+<tr><td>XRechnung, beim Download abgeschnitten</td><td>nein: „Datei endet, bevor die XML vollständig ist“</td><td>–</td><td>–</td><td>Formatfehler: eine sonstige Rechnung, gleich welcher Art der Fehler ist (Rn. 6a).</td></tr>
+<tr><td>XRechnung, Betrag mit Dezimalkomma (350,00)</td><td>ja</td><td>keine</td><td>XML-VALUE-01</td><td>Formatfehler, denn die Syntax verlangt einen Dezimalpunkt: eine sonstige Rechnung (Rn. 6a).</td></tr>
+<tr><td>XRechnung ohne Käuferreferenz (BT-10)</td><td>ja</td><td>XR-001</td><td>BR-DE-15, XR-001</td><td>Geschäftsregelfehler, umsatzsteuerlich unbeachtlich: das BMF nennt genau dieses Feld (Rn. 35a).</td></tr>
+<tr><td>XRechnung, Steuerbetrag passt nicht zum Steuersatz</td><td>ja</td><td>INV-018, INV-038</td><td>BR-CO-17, BR-S-09, INV-018, INV-038</td><td>Geschäftsregelfehler zu einer Pflichtangabe (Steuerbetrag): keine ordnungsmäßige Rechnung (Rn. 6b und 35a).</td></tr>
+<tr><td>XRechnung ohne USt-IdNr. des Verkäufers</td><td>ja</td><td>XR-009</td><td>BR-CO-26, BR-DE-16, BR-S-02, XR-009</td><td>Pflichtangabe fehlt (Steuernummer oder USt-IdNr.): keine ordnungsmäßige Rechnung (Rn. 35a).</td></tr>
+<tr><td>XRechnung, falscher Steuersatz (19 statt 7 %), richtig gerechnet</td><td>ja</td><td>keine</td><td>keine</td><td>Inhaltsfehler, den keine Validierung meldet: das BMF nennt den fehlerhaften Steuersatz als Beispiel (Rn. 35a).</td></tr>
+<tr><td>XRechnung ohne Leistungsdatum</td><td>ja</td><td>keine</td><td>keine</td><td>Keine Regel verlangt das Feld; ob der Zeitpunkt der Leistung angegeben ist, prüfen Sie selbst (Rn. 35a).</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">„Keine“ heißt: keine Meldung der Stufe „fatal“. Gemessen am 29. November 2026 mit <code>empfang-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. Die Fehler sind von Hand in die Dateien gesetzt und stehen für das, was die Software eines Absenders falsch machen kann; sie sagen nichts über ein bestimmtes Produkt. Die rechte Spalte gibt die Einordnung des BMF wieder, nicht unsere.</p>
+<p><strong>Zwei Fehler fand die Messung im Prüfer selbst.</strong> Die abgeschnittene Datei brach mit einer technischen Meldung ab („Cannot read properties of null“) statt zu sagen, dass die Datei unvollständig ist; und beim Dezimalkomma schoben die offiziellen Regeln die Schuld auf ein geschütztes Leerzeichen. Beides ist behoben: Die Meldungen nennen jetzt das offene Element und den Betrag mit Komma.</p>
+<p><strong>Die eingebauten Regeln sehen das Dezimalkomma nicht.</strong> Sie lesen die Summe der Positionen (BT-106) nicht, in der das Komma steht; erst die offiziellen Regeln stoßen darauf. Prüfen Sie im Zweifel mit beiden, wie es der Prüfer im Browser von selbst tut.</p>
+<p><strong>Die gefährlichsten Zeilen sind die letzten zwei.</strong> Ein falscher, aber durchgerechneter Steuersatz und ein fehlendes Leistungsdatum bestehen alle Regeln. Das BMF sagt ausdrücklich, dass eine Validierung Ihre Pflicht, die Rechnung auf Vollständigkeit und Richtigkeit zu prüfen, nicht ersetzt (Rn. 35a). Ob der Satz stimmt und ob der Zeitpunkt der Leistung angegeben ist, sieht nur, wer weiß, was geliefert wurde.</p>
+</section>
+<section>
+<h2>Was Sie beim Empfang tun können</h2>
+<ul>
+<li><strong>Eine Adresse festlegen</strong> und Lieferanten mitteilen, an die E-Rechnungen gehen; ein bestehendes Postfach genügt.</li>
+<li><strong>Jede Datei prüfen, bevor sie gebucht wird:</strong> Wird sie gar nicht gelesen oder meldet sie einen Formatfehler, ist es keine E-Rechnung; bitten Sie den Absender um eine neue Datei. Den Prüfbericht aufzubewahren bietet sich laut BMF an (Rn. 35a). <a href="./?profil=xrechnung#drop">Zum Prüfer</a>.</li>
+<li><strong>Die Meldung einordnen:</strong> Die verletzte Regel ist auf ihrer eigenen Seite erklärt, etwa <a href="rules/de/br-de-15.html">BR-DE-15</a> (Käuferreferenz, umsatzsteuerlich unbeachtlich) oder <a href="rules/de/br-de-16.html">BR-DE-16</a> (USt-IdNr. oder Steuernummer fehlt).</li>
+<li><strong>Den Inhalt selbst prüfen:</strong> Steuersatz, Leistung, Leistungszeitpunkt, Betrag und IBAN mit Bestellung und Lieferung abgleichen. Bei ZUGFeRD nach der XML, nicht nach der PDF-Seite: <a href="xrechnung-anzeigen.html">XRechnung anzeigen</a>.</li>
+<li><strong>Das Original unverändert ablegen:</strong> <a href="e-rechnung-archivieren.html">E-Rechnung archivieren</a>.</li>
+</ul>
+<p>Mehr dazu: <a href="e-rechnung-pflicht-2027.html">E-Rechnung Pflicht 2027</a>, <a href="xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD</a>, <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>, <a href="gutschrift-e-rechnung.html">Gutschrift als E-Rechnung</a>.</p>
+</section>
+<section>
+<h2>Für Steuerberater und Buchhaltungen</h2>
+<p>Ein kostenpflichtiger Arbeitsbereich ist in Entwicklung: Er erklärt jede verletzte Regel verständlich auf Deutsch, ordnet sie wie oben als Format-, Geschäftsregel- oder unbeachtlichen Fehler ein, schlägt dem Absender eine korrigierte Datei vor und hält je Mandant jede geprüfte Datei mit ihrem Prüfbericht fest. Er ersetzt die eigene Prüfung des Inhalts nicht. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>; ein Beispiel für einen druckbaren Prüfbericht (englisch): <a href="audit-pack-for-accountants.html">Audit pack for accountants</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Muss ich E-Rechnungen empfangen können?</h3>
+<p>Ja, seit dem 1. Januar 2025 jedes inländische Unternehmen, auch Kleinunternehmer nach § 19 UStG und Vermieter mit nur steuerfreien Umsätzen. Ausnahmen für den Empfang sieht das BMF nicht vor (BMF-FAQ Frage 12; Abschnitt 14.1 Abs. 5 UStAE).</p>
+<h3>Reicht ein E-Mail-Postfach für den Empfang?</h3>
+<p>Ja. Laut BMF genügt bereits ein E-Mail-Postfach, und es muss kein eigenes Postfach nur für E-Rechnungen sein (BMF-FAQ Frage 8; Abschnitt 14.1 Abs. 5 Satz 3 UStAE). Eine Zustimmung des Empfängers zur E-Rechnung ist nicht nötig.</p>
+<h3>Darf ich eine E-Rechnung ablehnen und eine Papier- oder PDF-Rechnung verlangen?</h3>
+<p>Sie haben laut BMF kein Anrecht darauf: Wer eine E-Rechnung nicht empfangen kann oder die Annahme verweigert, kann keine sonstige Rechnung verlangen, und der Aussteller hat seine Pflichten erfüllt, wenn er sich nachweislich um die Übermittlung bemüht hat (Abschnitt 14.1 Abs. 5 Sätze 4 und 5 UStAE).</p>
+<h3>Muss ich jede empfangene E-Rechnung validieren?</h3>
+<p>Eine Validierung ist laut BMF keine Voraussetzung für den Vorsteuerabzug, aber sinnvoll. Sie ersetzt nicht Ihre Pflicht, die Rechnung auf Vollständigkeit und Richtigkeit zu prüfen, sondern unterstützt sie; auf ihr technisches Ergebnis zu Format und Geschäftsregeln können Sie sich bei der Sorgfalt eines ordentlichen Kaufmanns verlassen. Den Validierungsbericht aufzubewahren bietet sich an (BMF-Schreiben vom 15. Oktober 2025, Rn. 35a).</p>
+<h3>Ist eine E-Rechnung mit einem Validierungsfehler ungültig?</h3>
+<p>Das hängt von der Art des Fehlers ab. Ein Formatfehler macht die Datei zur sonstigen Rechnung (Rn. 6a). Ein Geschäftsregelfehler zu einer umsatzsteuerlichen Pflichtangabe macht sie zu einer nicht ordnungsmäßigen Rechnung; ein Geschäftsregelfehler zu anderen Inhalten, etwa die fehlende Käuferreferenz BT-10, ist umsatzsteuerlich unbeachtlich (Rn. 35a).</p>
+<h3>Ich habe noch eine PDF-Rechnung bekommen. Darf ich daraus Vorsteuer ziehen?</h3>
+<p>Bis Ende 2026 dürfen alle Aussteller noch eine sonstige Rechnung stellen, bei bis zu 800.000 Euro Vorjahresumsatz bis Ende 2027; eine PDF per E-Mail nur mit Ihrer Zustimmung. Solange das erlaubt ist, gilt sie für den Vorsteuerabzug als ordnungsmäßig, und das BMF beanstandet das falsche Format nicht, wenn Sie davon ausgehen konnten, dass der Aussteller die Übergangsregel nutzen durfte (BMF-FAQ Fragen 2, 11 und 12b).</p>
+<h3>Wie kann ich eine XRechnung lesen?</h3>
+<p>Mit einem Viewer: etwa dem kostenlosen E-Rechnungs-Viewer der Finanzverwaltung unter www.e-rechnung.elster.de oder einer Visualisierung im Browser. Bei ZUGFeRD empfiehlt das BMF, den XML-Teil selbst anzuzeigen, denn bei Abweichungen gilt die XML, nicht die PDF-Seite (BMF-FAQ Frage 12a).</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Fristen und Schwellenwerte können sich ändern; maßgeblich sind die aktuellen Texte des Bundesministeriums der Finanzen.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
