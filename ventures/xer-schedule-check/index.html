@@ -41,6 +41,7 @@
     .pill.fail { background: #f8dcd6; color: #7a1f10; }
     table.ribbon td { text-align: right; white-space: nowrap; }
     table.ribbon td.bad { background: #f8dcd6; color: #7a1f10; font-weight: 600; }
+    table.ribbon td.na { color: #666; }
     table.ribbon tr.total th, table.ribbon tr.total td { border-top: 2px solid currentColor; }
     .pill.warn { background: #fdf0d5; color: #6d520e; }
     .big { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 10px 0 14px; }
@@ -652,12 +653,12 @@
       last = r;
       const p = r.project;
       $("#warnings").innerHTML = r.warnings.length ? `<div class="warnbox"><strong>Read with care:</strong><ul>${r.warnings.slice(0, 20).map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
-      const tiles = [[`${r.passed} of 14`, "DCMA points pass"], [p.dataDate || "n/a", "data date"], [p.finish || "n/a", "forecast finish (recomputed)"], [p.mustFinish || "none", "must finish by"], [`${p.open} / ${p.activities}`, "open / all activities"]];
+      const tiles = [[`${r.passed} of ${r.measured}`, r.notMeasured.length ? `DCMA points pass (${r.notMeasured.length} not measurable)` : "DCMA points pass"], [p.dataDate || "n/a", "data date"], [p.finish || "n/a", "forecast finish (recomputed)"], [p.mustFinish || "none", "must finish by"], [`${p.open} / ${p.activities}`, "open / all activities"]];
       $("#big").innerHTML = tiles.map(([x, l]) => `<div><strong>${esc(x)}</strong>${esc(l)}</div>`).join("");
       const s = p.settings;
       $("#settings").textContent = `${p.name} · ${/^MSPDI/.test(p.version || "") ? "Microsoft Project XML" + p.version.slice(5) : "P6 " + (p.version || "?")} · ${p.relationships} relationships · ${p.calendars} calendar${p.calendars === 1 ? "" : "s"} · float: ${s.floatType.replace("FT_", "")} · lag calendar: ${s.lagCalendar.replace("rcal_", "")} · ${s.progressOverride ? "progress override" : "retained logic"}`;
-      $("#score tbody").innerHTML = r.checks.map((c) => `<tr><td class="n">${c.id}</td><td><a href="#check-${c.id}">${esc(c.name)}</a></td><td class="n">${esc(fmt(c.value, c.unit))}${c.unit ? " " + esc(c.unit) : ""}</td><td>${esc(c.threshold)}</td><td><span class="pill ${c.pass ? "pass" : "fail"}">${c.pass ? "pass" : "fail"}</span></td><td class="n">${c.total ? `${c.count} / ${c.total}` : ""}</td></tr>`).join("");
-      $("#details").innerHTML = r.checks.map((c) => `<div id="check-${c.id}"><h3>${c.id}. ${esc(c.name)} <span class="pill ${c.pass ? "pass" : "fail"}">${c.pass ? "pass" : "fail"}</span></h3><p class="note">${esc(c.note)}</p>${c.items.length ? `<details><summary>${c.items.length} item${c.items.length === 1 ? "" : "s"}</summary>${itemsTable(c.items)}</details>` : ""}</div>`).join("");
+      $("#score tbody").innerHTML = r.checks.map((c) => `<tr><td class="n">${c.id}</td><td><a href="#check-${c.id}">${esc(c.name)}</a></td><td class="n">${esc(fmt(c.value, c.unit))}${c.unit ? " " + esc(c.unit) : ""}</td><td>${esc(c.threshold)}</td><td><span class="pill ${c.na ? "warn" : c.pass ? "pass" : "fail"}">${c.na ? "n/a" : c.pass ? "pass" : "fail"}</span></td><td class="n">${c.total ? `${c.count} / ${c.total}` : ""}</td></tr>`).join("");
+      $("#details").innerHTML = r.checks.map((c) => `<div id="check-${c.id}"><h3>${c.id}. ${esc(c.name)} <span class="pill ${c.na ? "warn" : c.pass ? "pass" : "fail"}">${c.na ? "n/a" : c.pass ? "pass" : "fail"}</span></h3><p class="note">${esc(c.note)}</p>${c.items.length ? `<details><summary>${c.items.length} item${c.items.length === 1 ? "" : "s"}</summary>${itemsTable(c.items)}</details>` : ""}</div>`).join("");
       $("#extra").innerHTML = r.extra.map((e) => `<div><h3>${esc(e.name)} <span class="pill ${e.pass ? "pass" : "warn"}">${e.count}</span></h3><p class="note">${esc(e.note)}</p>${e.items.length ? `<details><summary>${e.items.length} item${e.items.length === 1 ? "" : "s"}</summary>${itemsTable(e.items)}</details>` : ""}</div>`).join("");
       const rc = r.recompute;
       $("#recompute").textContent = rc.compared
@@ -697,7 +698,7 @@
       try {
         const r = assess(xer, { projId, baseline: dcmaBase });
         render(r);
-        status.textContent = `Done: ${r.passed} of 14 points pass${r.baseline && r.baseline.source === "file" ? `; missed tasks and BEI against the baseline (${r.baseline.matched} of ${r.baseline.activities} activities matched by activity ID)` : ""}. Scroll down for the detail.`;
+        status.textContent = `Done: ${r.passed} of ${r.measured} points pass${r.notMeasured.length ? ` (${r.notMeasured.length} not measurable on this file)` : ""}${r.baseline && r.baseline.source === "file" ? `; missed tasks and BEI against the baseline (${r.baseline.matched} of ${r.baseline.activities} activities matched by activity ID)` : ""}. Scroll down for the detail.`;
         return true;
       } catch (e) {
         status.textContent = `Could not assess this file: ${e.message}`;
@@ -1483,8 +1484,8 @@
       lastTrend = r;
       const s = r.summary, U = r.updates;
       const pc = (x) => (x === null || x === undefined ? "-" : `${Math.round(x * 100)}%`);
-      const rows = U.map((u) => `<tr><td>${esc(u.label)}</td><td>${esc(u.dataDate.slice(0, 10))}</td><td class="n"><span class="pill ${u.passed >= 12 ? "pass" : u.passed >= 9 ? "warn" : "fail"}">${u.passed}/14</span></td><td>${esc(u.finish.slice(0, 10))}</td><td class="n">${sgn(u.finishMoved)}</td><td class="n">${u.open}</td><td class="n">${u.critical}</td><td class="n">${u.negative}</td><td class="n">${u.nearCritical}</td><td class="n">${pc(u.pathKept)}</td><td class="n">${u.baselineExecution.bei ?? "-"}</td><td class="n">${u.baselineExecution.missed}</td></tr>`).join("");
-      const grid = U[0].points.map((pt, i) => `<tr><td>${pt.id}. ${esc(pt.name)}</td>${U.map((u) => `<td class="n"><span class="pill ${u.points[i].pass ? "pass" : "fail"}" title="${esc(String(u.points[i].value ?? ""))} ${esc(u.points[i].unit || "")}">${u.points[i].pass ? "pass" : "fail"}</span></td>`).join("")}</tr>`).join("");
+      const rows = U.map((u) => `<tr><td>${esc(u.label)}</td><td>${esc(u.dataDate.slice(0, 10))}</td><td class="n"><span class="pill ${u.passed >= 12 ? "pass" : u.passed >= 9 ? "warn" : "fail"}">${u.passed}/${u.measured ?? 14}</span></td><td>${esc(u.finish.slice(0, 10))}</td><td class="n">${sgn(u.finishMoved)}</td><td class="n">${u.open}</td><td class="n">${u.critical}</td><td class="n">${u.negative}</td><td class="n">${u.nearCritical}</td><td class="n">${pc(u.pathKept)}</td><td class="n">${u.baselineExecution.bei ?? "-"}</td><td class="n">${u.baselineExecution.missed}</td></tr>`).join("");
+      const grid = U[0].points.map((pt, i) => `<tr><td>${pt.id}. ${esc(pt.name)}</td>${U.map((u) => `<td class="n"><span class="pill ${u.points[i].na ? "warn" : u.points[i].pass ? "pass" : "fail"}" title="${esc(String(u.points[i].value ?? ""))} ${esc(u.points[i].unit || "")}">${u.points[i].na ? "n/a" : u.points[i].pass ? "pass" : "fail"}</span></td>`).join("")}</tr>`).join("");
       const newly = U.filter((u) => u.newlyFailing.length).map((u) => `<p><strong>${esc(u.label)}</strong>: ${u.newlyFailing.map((n) => `${esc(n.name)} ${n.count} (${esc(n.codes.slice(0, 8).join(", "))}${n.count > 8 ? ", ..." : ""})`).join("; ")}</p>`).join("");
       const CAUSE = { "finish later": "its own forecast finish moved later", "late finish earlier": "late finish moved earlier (work after it tightened)", both: "finish later and late finish earlier", calendar: "calendar arithmetic" };
       const ero = r.erosion.slice(0, 40).map((e) => `<tr><td>${esc(e.code)}</td><td>${esc(e.name)}</td><td>${esc(e.float.join(" → "))}</td><td class="n">${e.perMonth}</td><td class="n">${e.floatNow > 0 ? e.monthsToZero : `<span class="pill fail">critical</span>`}</td><td>${esc(Object.hasOwn(CAUSE, e.cause) ? CAUSE[e.cause] : e.cause)}</td></tr>`).join("");
