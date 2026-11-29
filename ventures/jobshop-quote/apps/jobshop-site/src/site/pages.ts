@@ -92,6 +92,12 @@ import {
   usd,
 } from "./shop-rate";
 import {
+  P20_LB_PER_IN3,
+  priceSinkerEdmExample,
+  EXAMPLE as SINKER_EXAMPLE,
+  attendedRateVariant as sinkerAttendedVariant,
+} from "./sinker-edm-example";
+import {
   priceSwissExample,
   EXAMPLE as SWISS_EXAMPLE,
   type SwissBreak,
@@ -134,12 +140,6 @@ import {
   priceWireEdmExample,
   upToHundredth,
 } from "./wire-edm-example";
-import {
-  attendedRateVariant as sinkerAttendedVariant,
-  EXAMPLE as SINKER_EXAMPLE,
-  P20_LB_PER_IN3,
-  priceSinkerEdmExample,
-} from "./sinker-edm-example";
 
 export interface RenderContext {
   /** "" or a path like "/jobshop": prefixed to every internal link. */

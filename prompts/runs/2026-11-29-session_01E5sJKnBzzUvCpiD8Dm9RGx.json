@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 5,
   "outcome": "success",
@@ -35,6 +35,10 @@
     {
       "what": "venture-preflight first run failed title-length.test.mjs, not reproducible",
       "fix": "reran the test alone (pass) and the whole preflight (clean)"
+    },
+    {
+      "what": "CI jobshop-site job red on Biome: formatting in sinker-edm-example.ts and import order in pages.ts (not run locally first)",
+      "fix": "biome format/check --write, biome ci . clean, tests re-run"
     }
   ],
   "integrity_issues": [],
@@ -46,6 +50,10 @@
     {
       "file": "platform/pages/title-length.test.mjs",
       "issue": "failed once inside venture-preflight's 1c/3 site-test stage, naming no page, then passed alone and on a full rerun; looks order- or concurrency-dependent (maybe reading build output another stage is writing)."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "--changed reported jobshop-quote 'partly run' and named the pnpm steps it skipped but not lint (biome ci), which is what failed in CI; run `pnpm lint` in ventures/jobshop-quote before pushing site changes."
     }
   ],
   "deviations": [

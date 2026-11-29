@@ -186,12 +186,26 @@ export function priceSinkerEdmExample(e: SinkerEdmExample): SinkerResult {
       setupMinutes: e.sinker.setupMinutes,
       cycleMinutesPerPart: changeMinutes,
     },
-    { label: "Sinker EDM: roughing burn", machine: m, setupMinutes: 0, cycleMinutesPerPart: roughMinutes },
-    { label: "Sinker EDM: finishing burn", machine: m, setupMinutes: 0, cycleMinutesPerPart: finishMinutes },
+    {
+      label: "Sinker EDM: roughing burn",
+      machine: m,
+      setupMinutes: 0,
+      cycleMinutesPerPart: roughMinutes,
+    },
+    {
+      label: "Sinker EDM: finishing burn",
+      machine: m,
+      setupMinutes: 0,
+      cycleMinutesPerPart: finishMinutes,
+    },
     ...e.afterOperations,
   ];
   const extras: SinkerExtra[] = [
-    { label: "Graphite for the electrodes", perPartCents: graphitePerPartCents, lotCents: graphiteLotCents },
+    {
+      label: "Graphite for the electrodes",
+      perPartCents: graphitePerPartCents,
+      lotCents: graphiteLotCents,
+    },
     { label: "Dielectric, filters and power", perPartCents: consumablesCents, lotCents: 0 },
   ];
 
