@@ -28,6 +28,7 @@ import {
   SOURCES,
   STATUS_CHECKED,
 } from "./site.mjs";
+import { buildSupplierListWorkbook, SUPPLIER_LIST_FILE } from "./supplier-list.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(HERE, "..");
@@ -389,6 +390,7 @@ export function build({
     for (const s of Object.values(SHOTS)) files[s.file] = readFileSync(join(APP, "assets", s.file));
   files[TEMPLATE_FILE] = buildPoamWorkbook();
   files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
+  files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);

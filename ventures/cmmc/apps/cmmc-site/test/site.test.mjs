@@ -15,6 +15,7 @@ import { buildPages, SHOTS } from "../src/pages.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
+import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
 
 const SITE = "https://marisstella.app/cmmc";
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -145,6 +146,7 @@ for (const [mode, launch] of MODES) {
       ...(launch.open ? Object.values(SHOTS).map((s) => `/${s.file}`) : []),
       `/${TEMPLATE_FILE}`,
       `/${GAUGE_LOG_FILE}`,
+      `/${SUPPLIER_LIST_FILE}`,
       `/${CROSSWALK_FILE}`,
     ]);
     if (launch.open)

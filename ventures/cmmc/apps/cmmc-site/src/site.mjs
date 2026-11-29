@@ -134,6 +134,14 @@ export const SOURCES = [
     note: "Level 1 (Self) is assessed annually and entered in SPRS; where an SP 800-171A objective says CUI, read FCI (170.15(c)(1)(i)).",
   },
   {
+    id: "cfr-170-23",
+    title: "32 CFR 170.23, Application to subcontractors",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-C/section-170.23",
+    publisher: "eCFR",
+    checked: "2026-11-26",
+    note: "Level 1 (Self) for FCI only, at least Level 2 (Self) for CUI, Level 2 (C3PAO) for CUI under a Level 2 (C3PAO) or Level 3 prime; quoted verbatim and hash-pinned in apps/cmmc src/shared/suppliers.ts, read 26 Nov 2026.",
+  },
+  {
     id: "cfr-170-22",
     title: "32 CFR 170.22, Affirmation",
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.22",
@@ -204,7 +212,7 @@ export const SOURCES = [
     url: "https://www.iso.org/standard/62085.html",
     publisher: "ISO",
     checked: "2026-11-26",
-    note: "Named for clause 7.1.5's number and heading only (monitoring and measuring resources); no text of the standard is quoted. apps/cmmc checked the clause headings against the standard's contents page on 26 Nov 2026 (its docs/SOURCES.md).",
+    note: "Named for clause numbers and headings only (7.1.5, monitoring and measuring resources; 8.4, control of externally provided processes, products and services); no text of the standard is quoted. apps/cmmc checked the clause headings against the standard's contents page on 26 Nov 2026 (its docs/SOURCES.md).",
   },
   {
     id: "nist-800-171r2",
