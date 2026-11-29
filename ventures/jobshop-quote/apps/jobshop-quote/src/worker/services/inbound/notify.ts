@@ -1,6 +1,6 @@
 // "Email me when an RFQ arrives": each member of a shop chooses it for themselves (off by default),
-// and receiveEmail calls notifyRfqArrival once per new emailed RFQ or follow-up added to one (never
-// for a redelivery).
+// and receiveEmail calls notifyRfqArrival once per new emailed RFQ, and once per later email in an
+// RFQ's thread whose files were added to it (never for a redelivery).
 //
 // Rules (docs/EMAIL.md, "RFQ arrival emails"):
 // - Only current members who turned it on, at most MAX_RECIPIENTS, one message each (no shared To).
@@ -38,7 +38,7 @@ export interface ArrivalFacts {
   fromAddress: string | null;
   filesStored: number;
   notes: number;
-  /** A later email in an RFQ's thread, added to that RFQ rather than opening a new one. */
+  /** A later email in an emailed RFQ's thread whose files were added to that RFQ. */
   followUp?: boolean;
 }
 
@@ -52,7 +52,7 @@ export function arrivalEmail(appUrl: string, f: ArrivalFacts): { subject: string
       : `${f.filesStored} stored${f.notes > 0 ? ` (${f.notes} intake note${f.notes === 1 ? "" : "s"} on the RFQ)` : ""}`;
   const text = [
     f.followUp
-      ? `A follow-up email in an RFQ's thread arrived at ${shop}'s RFQ email address and was added to that RFQ.`
+      ? `A later email in an RFQ's thread arrived at ${shop}'s RFQ email address; its files were added to that RFQ.`
       : `A new RFQ arrived at ${shop}'s RFQ email address.`,
     "",
     `Subject: ${subject}`,
@@ -67,7 +67,7 @@ export function arrivalEmail(appUrl: string, f: ArrivalFacts): { subject: string
     `Turn it off on the RFQs page: ${base}/app/${encodeURIComponent(f.orgId)}/rfqs`,
   ].join("\n");
   return {
-    subject: `${f.followUp ? "RFQ follow-up by email" : "New RFQ by email"}: ${subject}`,
+    subject: `${f.followUp ? "Files added to an RFQ by email" : "New RFQ by email"}: ${subject}`,
     text,
   };
 }

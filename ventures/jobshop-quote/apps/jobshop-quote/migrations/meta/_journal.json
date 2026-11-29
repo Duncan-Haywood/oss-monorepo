@@ -337,13 +337,6 @@
       "when": 1795896573681,
       "tag": "0047_finishing_vendor_code",
       "breakpoints": true
-    },
-    {
-      "idx": 48,
-      "version": "6",
-      "when": 1795911067167,
-      "tag": "0048_rfq_follow_up_emails",
-      "breakpoints": true
     }
   ]
 }

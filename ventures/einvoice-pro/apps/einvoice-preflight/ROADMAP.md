@@ -316,6 +316,13 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   the official EN 16931 and KoSIT rules flag 1 of 11 buyer-reference mistakes (the missing one,
   BR-DE-15). Front door: the German page `leitweg-id-pruefen.html` with an in-browser check-digit field.
 
+- German "E-Rechnung Pflicht 2027" front door (2026-11-29, e-rechnung-pflicht-2027): the free tool's
+  `pflicht-2027.mjs` turns the year of the supply, the issuer's prior-year Gesamtumsatz (800,000 euro for
+  2027), recipient and the § 33 / § 34a UStDV exceptions (not under § 13b) into which formats may still be
+  sent (e-invoice, paper, PDF with consent, non-e-invoice EDI), each rule quoting BMF FAQ question 11. The
+  page `e-rechnung-pflicht-2027.html` evaluates it in the browser and prints its decision table, bound by
+  `e-rechnung-pflicht-2027.test.mjs`. The answer engine is free; the paid workspace is the step after "yes".
+
 - Free-edition checker fixes ported (2026-11-28, einvoice-pro-free-fixes): strict ISO dates in one
   `parseIsoDate`, one cent-rounding helper with the 10^13-unit fix, credit-note gross read as the CLI
   reads it, a negative invoice's sign on the header base, Verifactu chain findings matched by the whole

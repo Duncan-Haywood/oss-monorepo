@@ -540,6 +540,9 @@ export interface PaymentDto {
   amountCents: number;
   receivedOn: string;
   reference: string | null;
+  /** A joint check: the second payee (a supplier) and its share of the check; both null otherwise. */
+  jointPayee: string | null;
+  jointPayeeCents: number | null;
   createdAt: string;
 }
 

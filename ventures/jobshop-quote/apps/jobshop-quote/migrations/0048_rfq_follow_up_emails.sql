@@ -1,1 +1,0 @@
-ALTER TABLE `rfqs` ADD `follow_up_message_ids` text DEFAULT '[]' NOT NULL;

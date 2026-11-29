@@ -1,0 +1,169 @@
+// A later email in an emailed RFQ's thread (services/inbound, threadParent): the customer's model or
+// drawing sent after the RFQ goes onto that RFQ, from the same sender only, never onto a quoted or
+// archived RFQ, never on a failed DMARC check, and a redelivery adds nothing.
+import { env } from "cloudflare:workers";
+import type { InboundEmailDto, RfqDetailDto, RfqDto } from "@shared/api";
+import { createAppContext, testFakes } from "@worker/context";
+import { rfqs, user } from "@worker/db/schema";
+import { receiveEmail } from "@worker/services/inbound";
+import { eq } from "drizzle-orm";
+import { describe, expect, it } from "vitest";
+import { DRAWING_TEXT, RFQ_EMAIL } from "../fixtures/rfq";
+import { api, json, setupTenant, testDb } from "./helpers";
+
+const b64 = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const DANA = "dana.ortiz@example-robotics.test";
+
+function message(opts: {
+  messageId: string;
+  from?: string;
+  headers?: string[];
+  files: { name: string; type: string; body: string }[];
+  text?: string;
+}) {
+  const lines = [
+    `From: Dana Ortiz <${opts.from ?? DANA}>`,
+    "To: shop",
+    "Subject: RFQ - brackets and spacers",
+    `Message-ID: ${opts.messageId}`,
+    ...(opts.headers ?? []),
+    'Content-Type: multipart/mixed; boundary="b"',
+    "",
+    "--b",
+    "Content-Type: text/plain; charset=utf-8",
+    "",
+    opts.text ?? RFQ_EMAIL,
+  ];
+  for (const f of opts.files) {
+    lines.push(
+      "--b",
+      `Content-Type: ${f.type}; name="${f.name}"`,
+      `Content-Disposition: attachment; filename="${f.name}"`,
+      "Content-Transfer-Encoding: base64",
+      "",
+      b64(f.body),
+    );
+  }
+  lines.push("--b--");
+  return new TextEncoder().encode(lines.join("\r\n"));
+}
+
+const DRAWING = { name: "BRK-1001.pdf", type: "application/pdf", body: DRAWING_TEXT };
+const NOTES = { name: "BRK-1001-notes.txt", type: "text/plain", body: "Deburr all edges. Rev B." };
+
+async function send(to: string, raw: Uint8Array, from = DANA, auth?: string) {
+  return receiveEmail(createAppContext(env), {
+    from,
+    to,
+    rawSize: raw.byteLength,
+    raw,
+    authenticationResults: auth,
+  });
+}
+
+async function setup() {
+  const t = await setupTenant();
+  const dto = await json<InboundEmailDto>(
+    api(t.path("/inbound-email/rotate"), { method: "POST", as: t.userId }),
+  );
+  if (!dto.address) throw new Error("no address");
+  const first = await send(dto.address, message({ messageId: "<rfq1@x.test>", files: [DRAWING] }));
+  if (!first.ok) throw new Error("refused");
+  return { t, address: dto.address, rfqId: first.rfqId };
+}
+
+const reply = (messageId: string, extra: Partial<Parameters<typeof message>[0]> = {}) =>
+  message({
+    messageId,
+    headers: ["In-Reply-To: <rfq1@x.test>", "References: <rfq1@x.test>"],
+    text: "Here is the notes file I forgot.\r\n\r\n> earlier text",
+    files: [DRAWING, NOTES],
+    ...extra,
+  });
+
+describe("a later email in an emailed RFQ's thread", () => {
+  it("adds its new files to the open RFQ, notes it, and a redelivery adds nothing", async () => {
+    const { t, address, rfqId } = await setup();
+    const r = await send(address, reply("<rfq2@x.test>"));
+    expect(r).toEqual({ ok: true, rfqId, duplicate: false, followUp: true });
+
+    const rfq = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
+    // The drawing it re-attached is the same bytes, so only the new file is stored.
+    expect(rfq.files.map((f) => f.fileName)).toEqual(["BRK-1001.pdf", "BRK-1001-notes.txt"]);
+    expect(rfq.intakeNotes).toEqual([
+      `A later email in this thread from ${DANA} added BRK-1001-notes.txt.`,
+    ]);
+    const list = await json<{ items: RfqDto[] }>(api(t.path("/rfqs"), { as: t.userId }));
+    expect(list.items).toHaveLength(1);
+
+    const again = await send(address, reply("<rfq2@x.test>"));
+    expect(again).toEqual({ ok: true, rfqId, duplicate: true, followUp: true });
+    const after = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
+    expect(after.files).toHaveLength(2);
+    expect(after.intakeNotes).toHaveLength(1);
+  });
+
+  it("tells members who asked that files were added, once, not that a new RFQ arrived", async () => {
+    const { t, address, rfqId } = await setup();
+    await json<InboundEmailDto>(
+      api(t.path("/inbound-email/notify"), { method: "PUT", as: t.userId, json: { notify: true } }),
+    );
+    const me = (await testDb().select().from(user).where(eq(user.id, t.userId)).get())?.email ?? "";
+    const mine = (since: number) =>
+      testFakes.email.sent.slice(since).filter((m) => m.to.includes(me));
+    const before = testFakes.email.sent.length;
+    await send(address, reply("<rfq2@x.test>"));
+    const sent = mine(before);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.subject).toBe("Files added to an RFQ by email: RFQ - brackets and spacers");
+    expect(sent[0]?.text).toContain("its files were added to that RFQ");
+    expect(sent[0]?.text).toContain(`/rfqs/${rfqId}`);
+    expect(sent[0]?.text).toContain("Files: 1 stored");
+
+    // A redelivery adds nothing and mails nobody.
+    const mid = testFakes.email.sent.length;
+    await send(address, reply("<rfq2@x.test>"));
+    expect(mine(mid)).toHaveLength(0);
+  });
+
+  it("finds the RFQ through References when In-Reply-To names a later message", async () => {
+    const { address, rfqId } = await setup();
+    const r = await send(
+      address,
+      reply("<rfq3@x.test>", {
+        headers: [
+          "In-Reply-To: <shop-reply@shop.test>",
+          "References: <rfq1@x.test> <shop-reply@shop.test>",
+        ],
+      }),
+    );
+    expect(r).toMatchObject({ ok: true, rfqId, followUp: true });
+  });
+
+  it("opens a new RFQ for another sender, a quoted or archived RFQ, a failed DMARC check or no files", async () => {
+    const { t, address, rfqId } = await setup();
+    const other = "buyer@elsewhere.test";
+    const fromOther = await send(address, reply("<o1@x.test>", { from: other }), other);
+    expect(fromOther.ok && fromOther.rfqId).not.toBe(rfqId);
+
+    const forged = await send(
+      address,
+      reply("<o2@x.test>"),
+      DANA,
+      "mx.cloudflare.net; spf=fail; dkim=none; dmarc=fail header.from=example-robotics.test",
+    );
+    expect(forged.ok && forged.rfqId).not.toBe(rfqId);
+
+    const textOnly = await send(address, reply("<o3@x.test>", { files: [] }));
+    expect(textOnly.ok && textOnly.rfqId).not.toBe(rfqId);
+
+    for (const status of ["quoted", "archived"] as const) {
+      await testDb().update(rfqs).set({ status }).where(eq(rfqs.id, rfqId));
+      const r = await send(address, reply(`<s-${status}@x.test>`));
+      expect(r.ok && r.rfqId).not.toBe(rfqId);
+    }
+    const orig = await json<RfqDetailDto>(api(t.path(`/rfqs/${rfqId}`), { as: t.userId }));
+    expect(orig.files).toHaveLength(1);
+    expect(orig.intakeNotes).toEqual([]);
+  });
+});

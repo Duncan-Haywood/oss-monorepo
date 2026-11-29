@@ -476,6 +476,14 @@ export const payAppPayments = sqliteTable(
     receivedOn: text("received_on").notNull(),
     /** Check number, ACH trace or other reference the bookkeeper matches against. */
     reference: text("reference"),
+    /**
+     * A joint check: the supplier (or sub-subcontractor) the GC named as a second payee, and the
+     * share of the check endorsed over to it (src/shared/payments.ts, jointShareProblem). The whole
+     * amount still counts against the application; the share is money that never reached the
+     * contractor. Both null on an ordinary payment.
+     */
+    jointPayee: text("joint_payee"),
+    jointPayeeCents: cents("joint_payee_cents"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },

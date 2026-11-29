@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "Write overwrote an existing src/shared/follow-up.ts (quote follow-ups) with a new helper; typecheck caught it at once, restored from git and the helper moved to src/shared/reply-thread.ts.",
-    "First fix (polish note items 1 and 4) duplicated PR #20256, opened 9 minutes earlier by a concurrent session; slug_dupe on the item text found nothing, only the 'jobshop' search before push did. Force-push to drop it was refused by auto mode, so it was reverted on the branch."
+    "First fix (polish note items 1 and 4) duplicated PR #20256, opened 9 minutes earlier by a concurrent session; slug_dupe on the item text found nothing, only the 'jobshop' search before push did. Force-push to drop it was refused by auto mode, so it was reverted on the branch.",
+    "Second piece (follow-up emails join their RFQ) duplicated PR #20258, merged while this PR waited for CI; resolved by taking main's design and shipping only its note's item 1 (arrival notice for follow-up files)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -42,14 +43,18 @@
     {
       "file": "CLAUDE.md",
       "issue": "'run slug_dupe.py <slug-or-keyword>' with a phrase from the note returned 'no duplicate' because only titles are searched; the product slug ('jobshop') surfaced the open duplicate. Suggest searching the product slug too by default."
+    },
+    {
+      "file": "prompts/polish_next.py",
+      "issue": "Three concurrent polish runs drew the same note's items within an hour (#20256, #20258, this one). A claim step (push a branch or draft PR naming the item before building) would have saved two builds."
     }
   ],
   "deviations": [
     {
       "file": "prompts/polish/prompt-0.md",
-      "why": "Item 1/4 was taken by a concurrent PR, so took item 5 (inbound email follow-ups), which is product code for bet #2 rather than page polish.",
-      "did": "Built follow-up threading with migration, tests and docs.",
-      "result": "Merged-ready, all suites green."
+      "why": "Items taken twice by concurrent PRs; shipped the next untaken item from the newest note instead of forcing an overlapping design.",
+      "did": "Notice for follow-up files, 1 test, docs.",
+      "result": "green locally"
     },
     {
       "file": "prompts/goals.md",
@@ -59,10 +64,10 @@
     }
   ],
   "writeups": [
-    "docs/reports/polish-2026-11-29-jobshop-email-follow-ups.md"
+    "docs/reports/polish-2026-11-29-jobshop-follow-up-notice.md"
   ],
   "goal": null,
-  "notes": "jobshop-quote: typecheck clean; pnpm test 909 unit + 345 worker pass; run_venture_tests.py jobshop-quote ok; biome clean. e2e 01 passed on the reverted first fix.",
+  "notes": "Final diff: follow-up arrival notice on main's inbound-thread path. jobshop-quote typecheck clean; pnpm test 909 unit + 345 worker pass.",
   "corrections": [],
   "redteam": null,
   "usage": {

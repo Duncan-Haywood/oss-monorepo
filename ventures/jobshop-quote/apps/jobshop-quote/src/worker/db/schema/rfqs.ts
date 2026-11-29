@@ -30,11 +30,6 @@ export const rfqs = sqliteTable(
      * quote-email.ts `threadChain`): the quote's reply keeps the chain, not just this message.
      */
     threadReferences: text("thread_references"),
-    /**
-     * Message-IDs of later emails in this RFQ's thread that were added to it (services/inbound,
-     * "follow-ups"): a redelivery of one is not added twice.
-     */
-    followUpMessageIds: json<string[]>("follow_up_message_ids").notNull().default([]),
     /** What intake skipped or read with a fallback (unsupported attachments, winmail.dat...). */
     intakeNotes: json<string[]>("intake_notes").notNull().default([]),
     /** The pasted email / message body. */

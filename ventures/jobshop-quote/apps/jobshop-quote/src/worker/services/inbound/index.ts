@@ -9,8 +9,7 @@
 // (shared/sender-auth.ts), so a forged From cannot get past the list.
 import type { InboundEmailDto } from "@shared/api";
 import { addressOf, parseEmail } from "@shared/mime";
-import { threadChain } from "@shared/quote-email";
-import { newReplyText, parentMessageIds, sameSender } from "@shared/reply-thread";
+import { messageIdsIn, threadChain } from "@shared/quote-email";
 import {
   MAX_REFUSED_SENDERS,
   parseSenderEntry,
@@ -18,12 +17,12 @@ import {
   senderAllowed,
 } from "@shared/sender-allowlist";
 import { firstOfJoined, verifySenders } from "@shared/sender-auth";
-import { and, count, eq, gte, inArray, ne, or, sql } from "drizzle-orm";
+import { and, count, eq, gte, inArray } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { rfqs, shopSettings } from "../../db/schema";
 import { AppError } from "../../lib/errors";
 import {
-  addEmailedFollowUp,
+  addFollowUpFiles,
   createEmailedRfq,
   isAcceptedFile,
   MAX_FILE_BYTES,
@@ -230,39 +229,46 @@ export const REFUSED_UNVERIFIED =
   "This shop takes RFQs by email only from listed senders whose mail passes SPF, DKIM or DMARC; your message did not, so contact the shop";
 
 export type ReceiveResult =
-  /** `followUp`: the message was a later email in an RFQ's thread and was added to that RFQ. */
-  { ok: true; rfqId: string; duplicate: boolean; followUp?: true } | { ok: false; reason: string };
+  | { ok: true; rfqId: string; duplicate: boolean; followUp?: boolean }
+  | { ok: false; reason: string };
 
-/** Rows whose follow-up emails include this Message-ID. */
-const hasFollowUp = (messageId: string) =>
-  sql`exists (select 1 from json_each(${rfqs.followUpMessageIds}) where json_each.value = ${messageId})`;
+/** Thread ids looked up for a parent RFQ (a long References chain is cut to its newest). */
+const MAX_THREAD_IDS = 20;
 
 /**
- * The emailed RFQ a reply belongs to: the first of `parentIds` (nearest parent first) that is an
- * RFQ's own Message-ID or one of its follow-ups'. Archived RFQs are not reopened.
+ * The open emailed RFQ a reply belongs to: one whose own Message-ID is the reply's In-Reply-To or in
+ * its References, that is not yet quoted or archived, and that came from the same sender. Null
+ * otherwise, and the reply becomes an RFQ of its own as before. Matching the sender keeps a forward
+ * from someone else (or a stranger who learned a Message-ID) from adding files to an RFQ.
  */
-async function threadParent(ctx: AppContext, orgId: string, parentIds: string[]) {
-  if (parentIds.length === 0) return null;
+export async function threadParent(
+  ctx: AppContext,
+  orgId: string,
+  inReplyTo: string | null,
+  references: string | null,
+  sender: string,
+): Promise<string | null> {
+  const direct = messageIdsIn(inReplyTo);
+  const chain = messageIdsIn(references).reverse(); // newest first
+  const ids = [...new Set([...direct, ...chain])].slice(0, MAX_THREAD_IDS);
+  if (ids.length === 0) return null;
   const rows = await ctx.db
     .select({
       id: rfqs.id,
       messageId: rfqs.messageId,
-      followUps: rfqs.followUpMessageIds,
+      status: rfqs.status,
       fromAddress: rfqs.fromAddress,
     })
     .from(rfqs)
-    .where(
-      and(
-        eq(rfqs.orgId, orgId),
-        eq(rfqs.source, "email"),
-        ne(rfqs.status, "archived"),
-        or(inArray(rfqs.messageId, parentIds), ...parentIds.map(hasFollowUp)),
-      ),
-    )
+    .where(and(eq(rfqs.orgId, orgId), eq(rfqs.source, "email"), inArray(rfqs.messageId, ids)))
     .all();
-  for (const id of parentIds) {
-    const hit = rows.find((r) => r.messageId === id || r.followUps.includes(id));
-    if (hit) return hit;
+  const who = sender.toLowerCase();
+  const open = rows.filter(
+    (r) => (r.status === "new" || r.status === "extracted") && r.fromAddress?.toLowerCase() === who,
+  );
+  for (const id of ids) {
+    const hit = open.find((r) => r.messageId === id);
+    if (hit) return hit.id;
   }
   return null;
 }
@@ -343,12 +349,6 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
       .where(and(eq(rfqs.orgId, orgId), eq(rfqs.messageId, messageId)))
       .get();
     if (seen) return { ok: true, rfqId: seen.id, duplicate: true };
-    const seenFollowUp = await ctx.db
-      .select({ id: rfqs.id })
-      .from(rfqs)
-      .where(and(eq(rfqs.orgId, orgId), hasFollowUp(messageId)))
-      .get();
-    if (seenFollowUp) return { ok: true, rfqId: seenFollowUp.id, duplicate: true, followUp: true };
   }
 
   const notes = [...email.notes];
@@ -385,38 +385,6 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
     }
   }
 
-  // A later email in the thread of an RFQ this sender's company emailed ("here's the STEP file")
-  // joins that RFQ instead of opening a second one. Mail that failed DMARC never does.
-  const parent =
-    auth.checked && auth.dmarc === "fail"
-      ? null
-      : await threadParent(ctx, orgId, parentMessageIds(email.references, email.inReplyTo));
-  if (parent && sameSender(parent.fromAddress, [envelopeFrom, headerFrom])) {
-    const added = await addEmailedFollowUp(ctx, orgId, parent.id, {
-      messageId,
-      fromAddress: envelopeFrom ?? headerFrom,
-      text: newReplyText(email.text).slice(0, MAX_BODY_CHARS),
-      intakeNotes: notes,
-      files,
-      maxBodyChars: MAX_BODY_CHARS,
-    });
-    log.info("inbound.rfq_follow_up", {
-      rfqId: parent.id,
-      files: added.filesStored,
-      notes: added.notes.length,
-    });
-    await notifyRfqArrival(ctx, {
-      orgId,
-      rfqId: parent.id,
-      subject: email.subject,
-      fromAddress: envelopeFrom ?? headerFrom,
-      filesStored: added.filesStored,
-      notes: added.notes.length - 1,
-      followUp: true,
-    });
-    return { ok: true, rfqId: parent.id, duplicate: false, followUp: true };
-  }
-
   let bodyText = email.text;
   if (bodyText.length > MAX_BODY_CHARS) {
     bodyText = bodyText.slice(0, MAX_BODY_CHARS);
@@ -425,6 +393,40 @@ export async function receiveEmail(ctx: AppContext, msg: InboundMessage): Promis
   if (!bodyText.trim() && files.length === 0) {
     log.info("inbound.refused_empty", { notes: notes.length });
     return { ok: false, reason: "The email had no text or readable attachments" };
+  }
+
+  // A later email in an open emailed RFQ's thread, from the same sender, with files: the model or
+  // drawing that came after the RFQ goes onto that RFQ instead of opening a second one.
+  const sender = envelopeFrom ?? headerFrom;
+  const forged = auth.checked && auth.dmarc === "fail";
+  if (files.length > 0 && sender && !forged) {
+    const parent = await threadParent(ctx, orgId, email.inReplyTo, email.references, sender);
+    if (parent) {
+      const r = await addFollowUpFiles(ctx, orgId, parent, {
+        fromAddress: sender,
+        files,
+        intakeNotes: notes,
+      });
+      log.info("inbound.rfq_follow_up", { rfqId: parent, added: r.added.length });
+      // Members who asked hear that the file arrived, as for a new RFQ; a redelivery stays quiet.
+      if (r.added.length > 0) {
+        await notifyRfqArrival(ctx, {
+          orgId,
+          rfqId: parent,
+          subject: email.subject,
+          fromAddress: sender,
+          filesStored: r.added.length,
+          notes: notes.length + r.full.length,
+          followUp: true,
+        });
+      }
+      return {
+        ok: true,
+        rfqId: parent,
+        duplicate: r.added.length === 0 && r.full.length === 0,
+        followUp: true,
+      };
+    }
   }
 
   let rfqId: string;

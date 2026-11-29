@@ -150,59 +150,63 @@ export async function createEmailedRfq(
 }
 
 /**
- * A later email in an emailed RFQ's thread (services/inbound): its new text goes under the RFQ's
- * body after a "Follow-up email" line, its files join the RFQ's (STEP/DXF reach the parts they
- * name, as an upload does), and its notes join the intake notes. Nothing already on the RFQ is
- * changed, so values extracted from the first email keep their quotes. No AI read happens here.
+ * Files from a later email in an emailed RFQ's thread (services/inbound, `threadParent`): the model
+ * or drawing the customer sends after the RFQ. Stored on that RFQ, linked to its parts by the same
+ * rule as an upload, and noted under the RFQ's intake notes. A file the RFQ already holds (same
+ * bytes: a redelivery, or the original drawing re-attached) is skipped, so a second delivery of the
+ * same reply adds nothing. Returns how many were added and the names left out for lack of room.
  */
-export async function addEmailedFollowUp(
+export async function addFollowUpFiles(
   ctx: AppContext,
   orgId: string,
   rfqId: string,
-  input: {
-    messageId: string | null;
-    fromAddress: string | null;
-    text: string;
-    intakeNotes: string[];
-    files: UploadedFile[];
-    maxBodyChars: number;
-  },
-): Promise<{ filesStored: number; notes: string[] }> {
+  input: { fromAddress: string | null; files: UploadedFile[]; intakeNotes: string[] },
+): Promise<{ added: string[]; full: string[] }> {
   const row = await getRfqRow(ctx, orgId, rfqId);
   const existing = await ctx.db
-    .select({ id: rfqFiles.id })
+    .select({ sha256: rfqFiles.sha256 })
     .from(rfqFiles)
     .where(and(eq(rfqFiles.orgId, orgId), eq(rfqFiles.rfqId, rfqId)))
     .all();
+  const held = new Set(existing.map((e) => e.sha256));
+  const fresh: UploadedFile[] = [];
+  for (const f of input.files) {
+    const hash = await sha256Hex(f.bytes);
+    if (held.has(hash)) continue;
+    held.add(hash);
+    fresh.push(f);
+  }
   const room = Math.max(0, MAX_FILES - existing.length);
-  const notes = [...input.intakeNotes];
-  for (const f of input.files.slice(room)) {
-    notes.push(`${f.name} was not stored: an RFQ holds at most ${MAX_FILES} files.`);
+  const take = fresh.slice(0, room);
+  const full = fresh.slice(room).map((f) => f.name);
+  const ids: string[] = [];
+  for (const f of take) ids.push(await addFile(ctx, orgId, rfqId, f));
+  const added = take.map((f) => f.name);
+  if (added.length > 0 || full.length > 0) {
+    const who = input.fromAddress ? ` from ${input.fromAddress}` : "";
+    const notes = [...row.intakeNotes];
+    if (added.length > 0) {
+      notes.push(`A later email in this thread${who} added ${added.join(", ")}.`);
+    }
+    for (const name of full) {
+      notes.push(
+        `${name} (a later email in this thread) was not stored: an RFQ holds at most ${MAX_FILES} files.`,
+      );
+    }
+    notes.push(...input.intakeNotes.map((n) => `Later email: ${n}`));
+    await ctx.db
+      .update(rfqs)
+      .set({ intakeNotes: notes.slice(-50) })
+      .where(and(eq(rfqs.orgId, orgId), eq(rfqs.id, rfqId)));
   }
-  const files = input.files.slice(0, room);
-  const label = `--- Follow-up email${input.fromAddress ? ` from ${input.fromAddress}` : ""} ---`;
-  let bodyText = row.bodyText;
-  if (input.text) {
-    const joined = `${row.bodyText.trimEnd()}\n\n${label}\n${input.text}`;
-    if (joined.length <= input.maxBodyChars) bodyText = joined;
-    else notes.push("A follow-up email's text was not added: the RFQ's text is at its limit.");
-  }
-  const said = files.length > 0 ? files.map((f) => f.name).join(", ") : "no files";
-  notes.unshift(
-    `Follow-up email${input.fromAddress ? ` from ${input.fromAddress}` : ""} added: ${said}.`,
-  );
-  const intakeNotes = [...row.intakeNotes, ...notes].slice(-100);
-  const followUpMessageIds = input.messageId
-    ? [...row.followUpMessageIds, input.messageId].slice(-200)
-    : row.followUpMessageIds;
-  await ctx.db
-    .update(rfqs)
-    .set({ bodyText, intakeNotes, followUpMessageIds })
-    .where(and(eq(rfqs.id, rfqId), eq(rfqs.orgId, orgId)));
-  const added: string[] = [];
-  for (const f of files) added.push(await addFile(ctx, orgId, rfqId, f));
-  if (added.length > 0) await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: added });
-  return { filesStored: added.length, notes };
+  if (ids.length > 0) await linkPartsToGeometry(ctx, orgId, rfqId, { fileIds: ids });
+  ctx.logger.info("inbound.follow_up_files", {
+    orgId,
+    rfqId,
+    added: added.length,
+    full: full.length,
+  });
+  return { added, full };
 }
 
 const mimeOf = (f: Pick<UploadedFile, "name" | "type">) => uploadMimeType(f.name, f.type);

@@ -618,12 +618,6 @@ checks the pair. No customers yet.
   `Headers.get` value keeps only the first header) and two worker tests (six forgeries refused,
   including a sender-written "pass" below Cloudflare's, a pass for another domain, and the real
   buyer through both header paths).
-- Inbound RFQ email, follow-ups join their RFQ (2026-11-29, migration 0048): a later email in an
-  emailed RFQ's thread from the same company (sender domain), not archived and not failing DMARC,
-  adds its files (a STEP reaches the part it names) and its new text (quoted reply cut off) to that
-  RFQ instead of opening a second one; a redelivery is a no-op (`rfqs.follow_up_message_ids`), and
-  opted-in members get "RFQ follow-up by email". docs/EMAIL.md, "Follow-ups join their RFQ"; tests:
-  `src/shared/reply-thread.test.ts`, `test/worker/inbound-follow-up.test.ts`.
 
 - Removal rate per material (2026-11-25, item 5): a mill clears aluminum several times faster than
   steel and far faster than titanium, so one removal rate per machine mis-timed every "Rough from
@@ -1300,9 +1294,11 @@ checks the pair. No customers yet.
     browser drafting its rows, each spotted on its callout, done 2026-11-28 (fai-scan-ocr). Next
     there, if shops send scans: text running up the sheet (vertical dimensions, which Tesseract's
     sparse mode skips) read by a second pass on the sheet turned a quarter; datum letters joined to
-    the tolerance ("@.010ABC") split back into the frame's datums. Found while testing it: the
-    text-layer draft of `test/fixtures/pdf/bracket-drawing-chrome.pdf` lists no "Ra 63" row though
-    the sheet prints it (the OCR read of the scan does), worth a look.
+    the tolerance ("@.010ABC") split back into the frame's datums. The text-layer draft of
+    `test/fixtures/pdf/bracket-drawing-chrome.pdf` missed its "Ra 63" row and the frame's datum C,
+    because the reader glued two callouts printed on one baseline ("A B CRa 63"); a string drawn
+    more than an em back from the last one's end now starts a new line, and one more than an em
+    past it a new word, measured with the font's own widths, done 2026-11-29 (fai-surface-finish).
 
 ## Open questions for the owner
 
