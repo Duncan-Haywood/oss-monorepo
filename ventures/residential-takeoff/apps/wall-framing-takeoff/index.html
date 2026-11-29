@@ -216,6 +216,7 @@
       <div><label for="inR">Wall R-value (blank: R-15 for 2x4, R-21 for 2x6)</label><input id="inR" type="number" min="1" max="60" step="1" placeholder="15"></div>
       <div><label for="inPrice">Price per bag (blank: none)</label><input id="inPrice" type="number" min="0" step="0.01" placeholder="e.g. 60"></div>
       <div><label for="inRim">Rim joist bays (needs the floor option)</label><select id="inRim"><option value="">Not counted</option><option value="true">Count front and back rim bays</option></select></div>
+      <div><label for="inPart">Interior partitions (walls marked "Partition")</label><select id="inPart"><option value="">Not filled (exterior walls only)</option><option value="true">Fill them too (sound batts; kept out of R and heat loss)</option></select></div>
       <div><label for="inEff">Effective wall R from the framing placed (parallel path)</label><select id="inEff"><option value="">Not worked out</option><option value="true">Work out effective wall R</option></select></div>
       <div><label for="inContR">Continuous exterior insulation R (blank: none)</label><input id="inContR" type="number" min="0" max="30" step="0.5" placeholder="e.g. 5"></div>
       <div><label for="inAssumedF">Framing fraction to compare against (blank: 0.25)</label><input id="inAssumedF" type="number" min="0.05" max="0.59" step="0.01" placeholder="0.25"></div>
@@ -903,6 +904,7 @@
         if ($("#inR").value.trim()) ins.rValue = Number($("#inR").value);
         if ($("#inPrice").value.trim()) ins.price = Number($("#inPrice").value);
         if ($("#inRim").value) ins.rim = true;
+        if ($("#inPart").value) ins.partitions = true;
         if ($("#inEff").value) {
           ins.assembly = {};
           if ($("#inContR").value.trim()) ins.assembly.continuousR = Number($("#inContR").value);
@@ -1226,7 +1228,7 @@
     function renderInsulation(ins) {
       $("#insulationCard").hidden = !ins;
       if (!ins) return;
-      $("#insulationOut").innerHTML = `<pre style="white-space:pre-wrap;overflow-x:auto">${esc(insulationText(ins).join("\n"))}</pre><p class="note">Open cavity is the wall panel area less every framing member placed and each opening's rough area. Bag coverage and R-values are the figures you type from the label; they are not checked against a real insulation order.</p>`;
+      $("#insulationOut").innerHTML = `<pre style="white-space:pre-wrap;overflow-x:auto">${esc(insulationText(ins).join("\n"))}</pre><p class="note">Open cavity is the exterior wall panel area less every framing member placed and each opening's rough area (partitions only when you ask for them). Bag coverage and R-values are the figures you type from the label; they are not checked against a real insulation order.</p>`;
     }
     function renderDeck(dk) {
       $("#deckCard").hidden = !dk;
@@ -1570,6 +1572,7 @@
         $("#inBag").value = ins.bagSqFt != null ? String(ins.bagSqFt) : ""; $("#inWaste").value = ins.waste != null ? String(ins.waste) : "";
         $("#inR").value = ins.rValue != null ? String(ins.rValue) : ""; $("#inPrice").value = ins.price != null ? String(ins.price) : "";
         $("#inRim").value = ins.rim ? "true" : "";
+        $("#inPart").value = ins.partitions ? "true" : "";
         $("#inEff").value = ins.assembly ? "true" : "";
         $("#inContR").value = ins.assembly?.continuousR ?? "";
         $("#inAssumedF").value = ins.assembly?.assumedFramingFraction ?? "";
