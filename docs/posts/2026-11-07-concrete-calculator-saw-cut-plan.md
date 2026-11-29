@@ -4,6 +4,7 @@ seo_title: "Slab control joint spacing calculator: panels and saw-cut length"
 date: 2026-11-07
 tags: [wall-framing-takeoff, concrete, construction]
 description: "A slab order says how much concrete to buy. The free calculator now also prints control-joint panels, saw-cut feet and cut depth from a checkable rule of thumb."
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 Ordering concrete is half the job. A slab that is poured without control joints cracks where it likes. The wall-framing-takeoff concrete calculator now prints a joint plan under the order for a slab.
