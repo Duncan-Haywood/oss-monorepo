@@ -387,7 +387,14 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
     const refCell = raw("ref").replace(/\s+/g, " ");
     const who = refCell || "This row";
     const note = (message: string) => issues.push({ line, message: `${who}: ${message}` });
+    // Each cell is read once per row, so a second read of a column never repeats its note.
+    const clipped = new Map<NcrColumnKind, string>();
     const clip = (kind: NcrColumnKind) => {
+      const got = clipped.get(kind) ?? clipOnce(kind);
+      clipped.set(kind, got);
+      return got;
+    };
+    const clipOnce = (kind: NcrColumnKind) => {
       const max = SHORT[kind] ?? (LONG.has(kind) ? NCR_TEXT_MAX : NCR_SHORT_MAX);
       const v = LONG.has(kind) ? raw(kind) : raw(kind).replace(/\s+/g, " ");
       if (BLANK.test(normalise(v)) && kind !== "description") return "";
@@ -491,11 +498,13 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
     const dispCell = raw("disposition");
     const disposition = parseDisposition(dispCell);
     const dispositionBy = clip("dispositionBy");
+    const approval = clip("customerApproval");
+    const byAndOn = `${dispositionBy ? `, by ${dispositionBy}` : ""}${dates.dispositionOn ? `, on ${dates.dispositionOn}` : ""}`;
     if (dispCell && !BLANK.test(normalise(dispCell)) && !disposition) {
       note(
         `"${dispCell.slice(0, 40)}" is not a disposition this log reads (use as is, rework, repair, scrap, return to supplier); the NCR comes in awaiting disposition, with those words in its notes.`,
       );
-      notes.push(`Disposition in the imported log: ${dispCell.slice(0, 200)}`);
+      notes.push(`Disposition in the imported log: ${dispCell.slice(0, 200)}${byAndOn}.`);
     }
     if (disposition) {
       const withDisp = {
@@ -503,23 +512,18 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
         disposition,
         dispositionBy,
         dispositionOn: dates.dispositionOn ?? null,
-        customerApproval: clip("customerApproval"),
+        customerApproval: approval,
       };
       const errs = errorsOf(withDisp);
       if (errs.length) {
         note(
           `the disposition (${DISPOSITION_LABEL[disposition].toLowerCase()}) is not recorded: ${errs.join(" ")} The NCR comes in awaiting disposition, with the file's words in its notes.`,
         );
-        notes.push(
-          `Disposition in the imported log: ${dispCell}${dispositionBy ? `, by ${dispositionBy}` : ""}${dates.dispositionOn ? `, on ${dates.dispositionOn}` : ""}.`,
-        );
+        notes.push(`Disposition in the imported log: ${dispCell}${byAndOn}.`);
       } else Object.assign(fields, withDisp);
     } else if (dispositionBy || dates.dispositionOn) {
       // Who and when with no readable decision: kept as text, not as a disposition.
-      if (!dispCell)
-        notes.push(
-          `Disposition in the imported log: none given${dispositionBy ? `, by ${dispositionBy}` : ""}${dates.dispositionOn ? `, on ${dates.dispositionOn}` : ""}.`,
-        );
+      if (!dispCell) notes.push(`Disposition in the imported log: none given${byAndOn}.`);
     }
 
     const reinspectedBy = clip("reinspectedBy");
@@ -556,7 +560,6 @@ export function planNcrImport(csv: string, today: string, dateOrder?: DateOrder)
       );
     }
 
-    const approval = clip("customerApproval");
     if (approval && !fields.disposition)
       notes.push(`Customer approval in the imported log: ${approval}`);
     fields.dispositionNotes = notes.join("\n").slice(0, NCR_TEXT_MAX);
