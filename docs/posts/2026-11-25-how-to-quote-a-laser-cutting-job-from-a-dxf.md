@@ -2,7 +2,7 @@
 title: "How to quote a laser or plasma cutting job from a DXF: cut length, pierces and sheets"
 seo_title: "How to quote laser cutting from a DXF: price per part"
 date: 2026-11-25
-updated: 2026-11-27
+updated: 2026-11-29
 description: "Price a laser, plasma or waterjet job from its DXF files: nest the parts, time cut length and pierces at your speeds, charge the sheets, price each part."
 tags: [jobshop-quote, dxf-nesting, for-customers, manufacturing, sheet-metal]
 ---
@@ -97,3 +97,14 @@ parts, priced to the cent the app gives, is at
 [How to quote sheet metal and laser cut parts](https://marisstella.app/jobshop/how-to-quote-sheet-metal).
 This free nesting page stays free, and is still the quickest way to price a whole nest of mixed
 parts without an account.
+
+*Updated 2026-11-29: router work.* A CNC router cutting plastic or wood sheet is quoted from the
+same DXF, but two things change the arithmetic. A through cut in thick sheet is often two or more
+passes, so the spindle travels the outline more than once, and loading the sheet and changing tools
+happen once per sheet, not once per part. The new guide,
+[How to quote CNC routing](https://marisstella.app/jobshop/how-to-quote-cnc-routing), works a
+made-up 1/2 in HDPE access panel through both, with a pocket timed by its stepover and the bits'
+wear per spindle minute. Its table shows the step that catches shops out: 17 panels fill one
+48 × 96 in sheet at $24.49 each, and an 18th buys a second sheet and lifts the price to $35.79
+each (every rate and price in it is invented to show the method, and priced to the cent the app
+gives by a test in its code).

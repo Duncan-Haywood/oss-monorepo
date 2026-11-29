@@ -75,6 +75,12 @@ import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./q
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
 import { RFQ_CHECKS, RFQ_CSV_COLUMNS, RFQ_CSV_FILE, RFQ_SECTIONS } from "./rfq-checklist";
+import {
+  dxfMeasures as dxfRouterMeasures,
+  dxfSuggestionMinutes as dxfRouterSuggestionMinutes,
+  priceRouterExample,
+  EXAMPLE as ROUTER_EXAMPLE,
+} from "./router-example";
 import { compareRush, RUSH, rushLine } from "./rush-example";
 import { flatBlank, priceSheetExample, EXAMPLE as SHEET_EXAMPLE } from "./sheet-metal-example";
 import {
@@ -2988,6 +2994,204 @@ ${ctaBand(ctx, "Quote your next plasma job this way", ctx.launch.open ? "The Ear
 }
 
 /**
+ * A guide aimed at the searches router shops make ("how to quote CNC routing", "CNC router pricing
+ * per hour", "how to price CNC router work", "HDPE cutting cost per sheet"). Method plus one made-up
+ * HDPE access panel: passes by depth per pass, a ramp per contour per pass, a pocket cleared by its
+ * stepover, holes drilled on the router, the sheet's loading and tool changes shared over the parts it
+ * holds, whole sheets bought at the parts per sheet the app's nest gives, bit wear and a bench
+ * operation, priced in ./router-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-router-example.test.ts). No industry figures are quoted.
+ */
+export function routerGuidePage(ctx: RenderContext): Html {
+  const e = ROUTER_EXAMPLE;
+  const r = priceRouterExample(e);
+  const [one, full, past, many] = r.breaks;
+  if (!one || !full || !past || !many)
+    throw new Error("the router guide example quotes four quantities");
+  const [outside, window] = e.profiles;
+  const [outsideT, windowT] = r.profileTimes;
+  if (!outside || !window || !outsideT || !windowT)
+    throw new Error("the router guide example has two profiles");
+  const router = e.machines[e.routerMachine];
+  const bench = e.machines[e.benchMachine];
+  if (!router || !bench) throw new Error("the router guide example has a router and a bench");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const profileLine = (p: (typeof e.profiles)[number], t: (typeof r.profileTimes)[number]) =>
+    `${p.lengthIn} in, ${p.depthIn} in deep at ${e.maxDepthPerPassIn} in a pass, so ${t.passes} ${t.passes === 1 ? "pass" : "passes"}: ${t.pathIn.toFixed(2)} in ÷ ${p.feedInPerMin} in/min = ${t.minutesExact.toFixed(3)} min`;
+  const dxf = dxfRouterMeasures(e);
+  const dxfMinutes = dxfRouterSuggestionMinutes(e, outside.feedInPerMin);
+  const profileMinutes = outsideT.minutesExact + windowT.minutesExact;
+  const oneShare = Math.round(((one.materialCents + one.setupCents) / one.costCents) * 100);
+  const sheetEachAtFull = Math.round(full.materialCents / full.quantity);
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Sheets bought", (b) => String(b.sheets)],
+    ["Material (whole sheets)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bit wear", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote CNC routing</h1>
+    <p class="lead">A router quote is mostly the sheet. The spindle time is a few minutes a part once
+    you count the passes the depth needs, the pockets and the holes, but the sheet is bought whole, its
+    loading and tool changes are paid once per sheet, and one part more than a sheet holds buys
+    another. Here is the method and a worked example at ${qty(one.quantity)}, ${qty(full.quantity)},
+    ${qty(past.quantity)} and ${qty(many.quantity)} ${plural(many.quantity)}.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what changes the price.</strong> Material and thickness, every
+      through profile, pocket and hole, the tightest tolerance and where it is, the edge finish (as cut,
+      flame polished, radiused), inside corners sharper than the bit can cut, and whether the customer
+      supplies the sheet.</li>
+      <li><strong>Count the passes.</strong> A through cut in 1/2 in sheet may be two or three passes,
+      depending on the material, the bit and how the part is held. Path × passes is what the spindle
+      travels: a part with the same outline cut in one pass takes half the time.</li>
+      <li><strong>Time each feature at its feed.</strong> Profiles at their feed (an inside cutout often
+      slower than the outside), a ramp or plunge at each contour on each pass, pockets as their area ÷
+      the stepover at the pocketing feed, and each drilled hole at its cycle time.</li>
+      <li><strong>Count what happens once per sheet.</strong> Loading the sheet, checking the vacuum,
+      clearing the skeleton and each tool change happen per sheet, not per part. Divide them by the parts
+      the sheet holds.</li>
+      <li><strong>Buy whole sheets from the nest.</strong> Nest the part with the gap the bit and the
+      tabs need, count the parts per sheet and buy sheets, not square inches, unless you can sell the
+      drop. Then add the bench: breaking tabs, cleaning edges, deburring holes, and any edge finish.</li>
+      <li><strong>Quote every quantity, and the sheet breaks.</strong> The program and the machine setup
+      are paid once per run. Repeat the sum at each break, and check the quantity just past a full
+      sheet: it is where the price each jumps.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>An ${e.partName} cut from ${e.materialName}, ${e.part.widthIn} × ${e.part.lengthIn} in with
+    1/2 in corner radii, a 4 × 6 in window, ${e.holes.label} drilled on the router and
+    ${e.pocket.label}, cut from a ${e.sheetDescription} with tabs holding the parts. <strong>Every
+    number here is made up to show the arithmetic</strong>; they are not typical feeds, depths of cut,
+    bit lives, prices or rates for any router, bit, material or region. Use your own.</p>
+    <ul>
+      <li><strong>Outside profile:</strong> ${profileLine(outside, outsideT)}.</li>
+      <li><strong>Window:</strong> ${profileLine(window, windowT)} (slower, for the inside corners).</li>
+      <li><strong>Ramps:</strong> ${r.ramps} (each contour on each pass, plus the pocket) ×
+      ${e.rampSeconds} s = ${r.rampMinutesExact.toFixed(3)} min.</li>
+      <li><strong>Pocket:</strong> ${e.pocket.areaSqIn} sq in ÷ ${e.pocket.stepoverIn} in stepover =
+      ${r.pocketPathIn.toFixed(2)} in of path at ${e.pocket.feedInPerMin} in/min =
+      ${r.pocketMinutesExact.toFixed(3)} min.</li>
+      <li><strong>Holes:</strong> ${e.holes.count} × ${e.holes.secondsEach} s =
+      ${r.holeMinutesExact.toFixed(3)} min. With the profiles, ramps and pocket, the spindle runs
+      ${r.spindleMinutesExact.toFixed(3)} min a part, rounded up to ${r.spindleMinutes.toFixed(2)} min.</li>
+      <li><strong>Once per sheet:</strong> ${e.perSheet.handlingMinutes} min to load, check the vacuum
+      and clear the skeleton, plus ${e.perSheet.toolChanges} tool changes × ${e.perSheet.secondsPerToolChange}
+      s: ${r.perSheetMinutesExact.toFixed(2)} min ÷ ${e.partsPerSheet} parts = ${r.perSheetShareMinutes.toFixed(2)}
+      min a part, rounded up.</li>
+      <li><strong>${router.name}:</strong> ${usdCents(router.hourlyRateCents)} an hour, with a
+      ${e.programMinutes} min program and nest and a ${e.setupMinutes} min setup (zero the machine,
+      check the spoilboard and the bits) once per run.</li>
+      <li><strong>Material:</strong> ${usdCents(e.sheetPriceCents)} a ${e.sheetDescription}. With a
+      ${e.sheet.gapIn} in gap between parts and from the edge, the app's rectangular nest fits
+      ${e.partsPerSheet} panels on a sheet, mixing the two orientations.</li>
+      <li><strong>Bit wear:</strong> ${usdCents(e.bitWearPerSpindleMinuteCents)} a spindle minute (the
+      bits' price divided by the minutes they last in this material) × ${r.spindleMinutes.toFixed(2)} =
+      ${usdCents(r.bitWearCents)} a part.</li>
+      <li><strong>${bench.name}:</strong> ${usdCents(bench.hourlyRateCents)} an hour,
+      ${e.bench.minutesPerPart} min a part to ${e.bench.label.toLowerCase()}.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and bit wear, none on labor
+      (the shop rates are taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per
+      line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up access panel at four quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${qty(b.quantity)} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The one-off is a sheet and a setup.</strong> At ${qty(one.quantity)} panel the sheet
+      and the setups are ${oneShare}% of the cost, so it is priced at ${usdCents(one.unitPriceCents)}. Say
+      on the quote that the price includes the whole sheet, or quote the part from a remnant if you
+      have one.</li>
+      <li><strong>The price each jumps one part past a full sheet.</strong> ${qty(full.quantity)} panels
+      fill one sheet at ${usdCents(full.unitPriceCents)} each; ${qty(past.quantity)} need a second
+      sheet and are ${usdCents(past.unitPriceCents)} each. Offer the full-sheet quantity as a break, or
+      price the extra part from the drop if you can sell or reuse it.</li>
+      <li><strong>Passes cost more than inches.</strong> The two profiles are
+      ${(dxf.cutLengthIn - e.holes.count * Math.PI * e.holes.diameterIn).toFixed(2)} in of outline,
+      but at ${e.maxDepthPerPassIn} in a pass the spindle travels it twice: ${profileMinutes.toFixed(2)}
+      min of the ${r.spindleMinutes.toFixed(2)}.</li>
+      <li><strong>At volume it is still the sheet.</strong> At ${qty(many.quantity)} panels the
+      ${many.sheets} sheets are ${Math.round((many.materialCents / many.costCents) * 100)}% of the cost
+      and run time ${Math.round((many.runCents / many.costCents) * 100)}%; the sheet is
+      ${usdCents(sheetEachAtFull)} a panel. A tighter nest or a better sheet price moves this quote
+      more than a faster feed.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Timing one pass.</strong> A through cut in thick sheet is often two or more passes, and
+      a finishing pass for a clean edge is another.</li>
+      <li><strong>Pricing the part's share of the sheet.</strong> Unless you can sell the drop, the
+      customer's ${qty(past.quantity)} parts bought ${past.sheets} sheets.</li>
+      <li><strong>Leaving out the per-sheet time.</strong> Loading, the vacuum check, clearing the
+      skeleton and tool changes are real minutes, and on small parts they can outweigh the cut.</li>
+      <li><strong>Forgetting the tabs and the edges.</strong> Breaking tabs, sanding the tab marks,
+      deburring holes and flame polishing acrylic are bench minutes on every part.</li>
+      <li><strong>Sharp inside corners.</strong> A router leaves the bit's radius in every inside
+      corner. A drawing that needs a square corner needs a smaller bit, a relief or a hand finish:
+      quote it.</li>
+      <li><strong>Pricing bits into nothing.</strong> Compression and O-flute bits wear quickly in some
+      plastics and composites; price them per spindle minute or hold them in the rate.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>From a DXF ${SITE_NAME} measures the cut length and counts the contours, and suggests one "Cut
+    from DXF" operation at your router's feed and pierce time (here, the ramp) for the line's
+    material, from your own feed chart. For this part that is ${dxf.cutLengthIn.toFixed(2)} in (the outside, the window and the
+    six holes as cut) and ${dxf.pierceCount} contours, ${dxfMinutes.toFixed(2)} min at the outside's
+    ${outside.feedInPerMin} in/min. It times one pass at one feed, does not see pockets, and times the
+    holes as cut contours rather than drilled, so for a part cut in two passes, as here, you change that time or split it into operations
+    as above (${r.spindleMinutes.toFixed(2)} min), and add the per-sheet share yourself. From the DXF's
+    flat size and the sheet size and gap on the material row, it nests the part and counts the sheets each quantity needs, so
+    the jump past a full sheet shows on the quote. The router and the bench each bill at their own
+    rate, bit wear rides as an extra per part, every quantity break shows the rate it came from, and a
+    line missing a time or a material is blocked rather than priced as if it were free. The example
+    above is priced to the cent the app gives for the same inputs, checked by a test in its code. You
+    can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Metal sheet that is laser cut and bent:
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal and laser
+    cut parts</a>; thick plate or a material a router cannot cut:
+    <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
+    cutting</a>; the parts per sheet and the sheet's price:
+    <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>; the
+    breaks themselves:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price breaks</a>; the shop
+    rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the feeds, prices, times and rates in it are made up. Check
+    every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next router job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches 5-axis shops and their buyers make ("how to quote 5-axis machining",
  * "5-axis vs 3-axis cost", "5-axis machining hourly rate", "3+2 machining cost"). Method plus one
  * made-up 6061 housing with features on five faces, quoted on a 3-axis VMC with a setup per face and
@@ -5608,6 +5812,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
   "/how-to-quote-surface-grinding": grindingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
+  "/how-to-quote-cnc-routing": routerGuidePage,
   "/how-to-quote-5-axis-machining": fiveAxisGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,
   "/how-to-quote-cnc-turning": turningGuidePage,

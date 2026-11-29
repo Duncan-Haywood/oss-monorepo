@@ -206,6 +206,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-cnc-routing",
+      label: "How to quote CNC routing",
+      title: `How to quote CNC routing · ${SITE_NAME}`,
+      description:
+        "Quote CNC router work in plastic and wood sheet: passes by depth, pockets by stepover, per-sheet loading, whole sheets from the nest and bit wear.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-5-axis-machining",
       label: "How to quote 5-axis machining",
       title: `How to quote 5-axis machining · ${SITE_NAME}`,
