@@ -863,6 +863,8 @@ export function ProjectPage() {
                       <DelayBackup
                         projectBase={path("")}
                         base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
+                        scheduleDays={c.scheduleDays}
+                        onScheduleSet={c.status === "pending" ? setData : undefined}
                       />
                     </td>
                   </tr>

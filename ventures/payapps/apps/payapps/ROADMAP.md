@@ -2640,6 +2640,17 @@ nothing to copy. No customers yet. Paid plans are dark
   delete keeps the report, filters, PDF text, attach, viewer read-only, another company's activity
   refused, cross-tenant 404s).
 
+- Job schedule, part 2: the delay log's days as the change order's time (2026-11-29, every plan,
+  delay-days-co-time). Under "Attach the delay log" on a change order's files, the form says how many
+  days the picked log covers (the activity and date range as picked; a date with two reports counts
+  once) and, on a pending change order, "Ask for N calendar days" sets the contract time it requests
+  to that count through the existing `PUT .../change-orders/:coId/schedule` (job history "contract
+  time"), or says the change order already asks for that many. Nothing is set without the click, and
+  the button's note says whether those days earn time is for the subcontract and the GC; hours are
+  still never turned into days. `delayDaysPicked` in `src/shared/schedule-delays.ts` (tests beside
+  it); `test/unit/delay-backup-time.test.tsx` (count, click, the activity pick, no button once
+  approved).
+
 - Crew timesheets, part 1 (2026-11-27, hours on every plan, posting with job costing,
   job-cost-timesheets-part-1): the company's crew list (name, trade, hourly rate; inactive rather than
   deleted once a worker has hours), each worker's hours by day on a job and schedule-of-values line
@@ -3424,8 +3435,9 @@ nothing to copy. No customers yet. Paid plans are dark
   workdays, done 2026-11-27; the daily reports' missing days skipping the company's holidays, done
   2026-11-27): a GC's schedule read from its PDF export into activities (the P6/XER import is done
   2026-11-27; delays against an activity from the daily reports' lost hours, with the delay log as
-  change order backup, done 2026-11-27, job-schedule-part-2-delays); the delay log's days as
-  calendar days on the change order's time, if contractors ask
+  change order backup, done 2026-11-27, job-schedule-part-2-delays; the delay log's days as
+  calendar days on the change order's time, done 2026-11-29, delay-days-co-time); next, if
+  contractors ask: working days instead of report days, counted on the job's workweek and holidays
 - Company documents, part 3 (files per document as pay application backup done 2026-11-26, the
   documents to renew in the weekly email done 2026-11-27): which jobs' GCs hold each one, as the
   insurance page records holders, if contractors ask

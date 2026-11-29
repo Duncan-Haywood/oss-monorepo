@@ -161,7 +161,10 @@ for subcontractors, on every plan:
   up, the schedule lists the days and hours per activity, and the delay log (each day's hours,
   weather and the delay as written) prints as a PDF for one activity or all, in a date range. On
   a change order, "Attach the delay log" keeps it with the change order's files as backup. It
-  adds up what was typed and never turns hours into days;
+  adds up what was typed and never turns hours into days. Since 2026-11-29 the same form counts the
+  days the picked log covers (a date with two reports counts once) and, while the change order is
+  pending, one click asks for that many calendar days on it. Whether those days earn time is for
+  your subcontract and the GC; nothing is filled in until you click;
 - the GC's P6 schedule imported (added 2026-11-27): choose the `.xer` file, find your activities
   by ID, name or WBS, and tick them. The file is read in your browser and is not uploaded. Dates,
   percent complete and the driving finish-to-start link come across, and any other links are

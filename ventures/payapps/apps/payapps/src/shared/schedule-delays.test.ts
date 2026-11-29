@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   type DelayActivityFacts,
   type DelayReportFacts,
+  delayDaysPicked,
   delayLog,
   delayTotalsText,
   isDelayDay,
@@ -99,5 +100,42 @@ describe("delayLog", () => {
     expect(log.groups).toEqual([]);
     expect(log.dayCount).toBe(0);
     expect(delayTotalsText({ dayCount: 1, hours: 8, hoursNotStated: 0 })).toBe("1 day, 8 h lost");
+  });
+});
+
+describe("delayDaysPicked", () => {
+  const log = delayLog(
+    [
+      rep("r1", "2026-11-05", 4, "a2"),
+      rep("r2", "2026-11-06", 2, "a1"),
+      // A second report on the same date, another activity: the date counts once.
+      rep("r3", "2026-11-06", 3, "a2"),
+      rep("r4", "2026-11-12", null, "a2"),
+      rep("r5", "2026-11-13", 8),
+    ],
+    activities,
+  );
+
+  it("counts each date once across every activity", () => {
+    expect(delayDaysPicked(log)).toEqual({ days: 4, firstOn: "2026-11-05", lastOn: "2026-11-13" });
+  });
+
+  it("follows the picked activity and date range, blanks meaning all", () => {
+    expect(delayDaysPicked(log, { activityId: "a2", from: "", to: "" })).toEqual({
+      days: 3,
+      firstOn: "2026-11-05",
+      lastOn: "2026-11-12",
+    });
+    expect(
+      delayDaysPicked(log, { activityId: "a2", from: "2026-11-06", to: "2026-11-11" }),
+    ).toEqual({ days: 1, firstOn: "2026-11-06", lastOn: "2026-11-06" });
+  });
+
+  it("is zero with nothing picked", () => {
+    expect(delayDaysPicked(log, { from: "2026-12-01" })).toEqual({
+      days: 0,
+      firstOn: null,
+      lastOn: null,
+    });
   });
 });
