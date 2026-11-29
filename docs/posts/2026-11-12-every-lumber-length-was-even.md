@@ -4,6 +4,7 @@ seo_title: "Halving a cutting-stock knapsack with a common factor"
 date: 2026-11-12
 tags: [wall-framing-takeoff, performance, algorithms, cutting-stock]
 description: "Every lumber length in the optimizer's knapsack was even. Dividing out the common factor cut our slowest engine test by 28%, same answers."
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 ---
 
 The [wall framing takeoff](https://marisstella.app/wall-framing-takeoff/)

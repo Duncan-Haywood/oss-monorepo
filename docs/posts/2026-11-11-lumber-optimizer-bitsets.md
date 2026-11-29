@@ -4,6 +4,7 @@ seo_title: "Speeding up an exact cutting-stock DP with bitsets"
 date: 2026-11-11
 tags: [wall-framing-takeoff, performance, algorithms, cutting-stock]
 description: "An exact lumber search spent 0.5 s per wall testing which cutting patterns fit. Bitsets made the test suite 57% faster with identical answers."
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 ---
 
 The [wall framing takeoff](https://marisstella.app/wall-framing-takeoff/)
