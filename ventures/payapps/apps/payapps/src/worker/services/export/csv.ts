@@ -1,6 +1,7 @@
 // CSV exports of a pay application: the continuation sheet (one row per schedule-of-values line) and
 // the application summary. RFC 4180 quoting; text cells that a spreadsheet would run as a formula are
 // prefixed with an apostrophe.
+import { formulaSafe } from "@shared/csv-safe";
 import { centsToDecimal } from "@shared/money";
 import { lineRatesNote } from "@shared/payapp-math";
 import { quantityDecimal, unitPriceDecimal } from "@shared/unit-price";
@@ -10,8 +11,7 @@ export function csvCell(value: string | number | null): string {
   if (value === null) return "";
   let s = String(value);
   // A plain number such as "-12.50" stays a number; anything else a spreadsheet could run is text.
-  if (typeof value === "string" && /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s))
-    s = `'${s}`;
+  if (typeof value === "string") s = formulaSafe(s);
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

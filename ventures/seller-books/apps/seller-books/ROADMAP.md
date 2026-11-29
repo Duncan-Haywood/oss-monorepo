@@ -13,6 +13,10 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   out of the admin shop counts (README, "Trying it on a sample shop"). Next, if sellers ask: a second
   platform's report in the sample (needs a paid plan's limits, so not on Free), and the banner naming the year
   when the sample is dated last year.
+- Self-employment tax page (2026-11-29, self-employment-tax): the site's `/self-employment-tax` walks the 2026
+  Schedule SE (read from irs.gov's PDF this day: line 7 is $184,500, matching `SS_WAGE_BASE[2026]`) and shows
+  `selfEmploymentTax` at six profits, the $433.13 line where the tax starts, and a $20,000 profit with and without
+  $180,000 of W-2 wages. The site test runs the app's function on each figure.
 - A fee the buyer paid is not the seller's (2026-11-29, vinted-buyer-fee): the column-mapped import no
   longer suggests a "Buyer Protection Fee" or "Buyer Fee" column as the seller's fee, nor "Vinted Fee" on a
   file imported as Vinted (Vinted charges sellers no selling fee; its fee is the buyer's,
