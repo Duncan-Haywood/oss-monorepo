@@ -1326,8 +1326,10 @@ finish; quote the passes the drawing needs.
 - Forgetting the start holes. Every inside profile needs one, made on another
 machine before the wire, and every start needs a thread.
 
-- Forgetting the work before and after the wire. Squaring and grinding the blank,
-the heat treat (and its minimum), and the inspection are often as much as the cut on a one-off.
+- Forgetting the work before and after the wire. Squaring and grinding the blank
+(how to quote surface
+grinding), the heat treat (and its minimum), and the inspection are often as much as the cut on a
+one-off.
 
 - Billing unattended hours that were not. Wire breaks, slugs that need taking out
 and parts that must be re-clamped turn burn time back into someone's time.
@@ -1542,6 +1544,187 @@ engineering or financial advice, and the speeds, prices, times and rates in it a
 every quote before you send it.
 
 ### Quote your next waterjet job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote surface grinding
+
+Source: https://marisstella.app/jobshop/how-to-quote-surface-grinding
+
+Guide
+
+## How to quote surface grinding
+
+A surface grinding quote is a count: how much stock is on each face, how many passes
+take it off, how many strokes make a pass, and how long a stroke takes. Here is the method, a worked
+example at 1, 5 and 25 die plates, and
+the mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the drawing for what needs grinding. The faces with a tolerance, flatness,
+parallelism or finish that milling will not hold, the hardness (ground after heat treat, or
+before), and edges that must be square to the faces. A callout like 0.750 ±0.0002 on a
+thickness is a grinding operation, not a finishing pass on the mill.
+
+- Decide the stock on each face. What the mill leaves for the grinder, enough to
+clean up the face after heat treat distortion, and how much of it is left for finishing at a light
+down feed. Every thousandth is passes.
+
+- Count the passes. Roughing passes = roughing stock ÷ roughing down feed;
+finishing passes = finishing stock ÷ finishing down feed; then the spark-out passes with no down
+feed. Each is rounded up to a whole pass.
+
+- Count the strokes and time them. Strokes per pass = the face's width ÷ the
+crossfeed, coarse while roughing and fine while finishing. Minutes per stroke = (the face's length
++ the overtravel) ÷ (table speed in ft/min × 12). Add a dress of the wheel before finishing.
+
+- Add the handling and the work around the grinder. Loading, indicating,
+flipping and cleaning the part on the chuck, grinding edges square on an angle plate, deburring
+and demagnetizing; and before the grinder, the saw, the mill and the heat treat with its lot
+minimum.
+
+- Quote every quantity. The chuck setup, the angle plate and the mill's setup
+are paid once per run, and the heat treater's minimum covers a lot, so repeat the sum at each
+break.
+
+### A worked example
+
+A die plate in A2 tool steel, annealed flat bar, 6 × 4 in, sawn from bar, milled
+oversize, hardened by a vendor, then surface ground on both faces to 0.750 ±0.0002 in thick
+and parallel, with two edges ground square. Every number here is made up to show the
+arithmetic; they are not typical feeds, wheel speeds, prices or rates for any grinder,
+wheel, material or region. Use your own.
+
+- Material: the sawn blank, 6.25 × 4.25 ×
+1 in at 0.284 lb/cu in, is 7.54 lb, at
+$9.00 a lb plus 5% for the saw kerf and bar ends, with
+a $75.00 supplier minimum per line.
+
+- Before the grinder: Bandsaw at $65.00 an
+hour, 5 min setup and 4 min a part;
+CNC mill at $95.00 an hour, 30 min setup and
+18 min a part to mill six sides, leaving 0.010 in on each
+face to grind.
+
+- Harden and temper (outside vendor): $18.00 a part, minimum
+$150.00 a lot.
+
+- Passes on each face: 0.008 in of roughing stock at
+0.001 in a pass is 8 passes; the last 0.002 in at
+0.0002 in a pass is 10 finishing passes; then 2
+spark-out passes.
+
+- Strokes: a 4 in wide face at 0.25 in crossfeed is
+16 strokes a roughing pass; at 0.1 in it is
+40 a finishing pass. Each stroke covers 6 in plus
+1 in of overtravel at 50 ft/min (600
+in/min), 0.0117 min.
+
+- Each face: 8 roughing passes × 16 strokes = 128 strokes, 1.493 min; 10 finishing and 2 spark-out passes × 40 strokes = 480 strokes, 5.600 min; plus the 2 min dress, 9.093 min, rounded up to 9.10 min.
+
+- Surface grinder: $85.00 an hour,
+20 min to set up the chuck and dress the wheel, 4
+min a part to load, indicate, flip and clean, and both faces: 22.20 min a
+part. Then 15 min setup and 10 min a part to
+grind two edges square on an angle plate.
+
+- Bench: $60.00 an hour,
+8 min a part to deburr, demagnetize and inspect.
+
+- Markup: 20% on material,
+15% on the heat treat, none on labor (the shop rates are taken to
+hold the margin already); a $200.00 minimum per line.
+
+The made-up die plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 die plate5 die plates25 die plates
+
+Material (sawn blank)$75.00$356.44$1,782.21Setups$102.50$102.50$102.50Run time$86.45$432.25$2,161.25Heat treat (outside)$150.00$150.00$450.00Cost$413.95$1,041.19$4,495.96Markup$37.50$93.79$423.94Price each$451.45$227.00$196.80Line total$451.45$1,135.00$4,920.00
+
+What the table shows:
+
+- Finishing is the time, not roughing. On each face 1.49
+min of roughing takes off 0.008 in, and 7.60
+min of finishing, spark-out and the dress take off the last 0.002 in:
+84% of the face's time. A quote that divides the stock by one down feed misses most of
+it.
+
+- Stock left is a price. If the mill left 0.020 in a
+face instead of 0.010, each face would need 18 roughing passes,
+3.72 min more a part on the grinder, and the price each would be
+$456.73 for 1 and $202.07 at
+25 instead of $451.45 and
+$196.80. Agree the grind stock with whoever mills the part, and check it
+covers the heat treat's distortion.
+
+- Minimums decide the one-off. At 1 die plate the
+$102.50 of setups, the $150.00 heat treat
+minimum and the $75.00 material minimum are
+79%
+of the cost. The heat treat minimum still binds at 5; at 25 the
+vendor's per-part price takes over, which is why the price each falls from
+$451.45 to $227.00 to
+$196.80.
+
+- At volume it is run time and material. At 25 parts, run time
+on every machine is 48% of the cost and the
+tool steel 40%; the grinder alone is
+$31.45 a part. Grinding several plates at
+once on the chuck, or a coarser finishing crossfeed the finish allows, is where a lower price would
+come from.
+
+### Mistakes that lose money on jobs you win
+
+- One down feed for all the stock. Finishing passes take far less per pass, at a
+finer crossfeed, and spark-out passes take nothing. Count them apart.
+
+- Leaving out the overtravel. The wheel runs past both ends of the face on every
+stroke; on a short part the overtravel can be a large share of the stroke.
+
+- Forgetting the dress and the handling. Dressing before finishing, indicating the
+part, flipping it, cleaning the chuck and checking size between passes are minutes on every
+part.
+
+- Grinding stock nobody agreed. A mill that leaves too much, or a heat treat that
+bends the part more than the stock allows, turns into more passes or a scrapped part.
+
+- Pricing hard parts at a soft-steel pace. Hardened tool steel, a thin part that
+warps, or a flatness callout that needs the part turned over several times all slow the job down;
+time them from your own jobs.
+
+- Missing the heat treat's minimum. A lot charge on one or two plates can be more
+than the grinding.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out grinding times: you type each face's minutes as an operation on
+your surface grinder, as above. What it does: on the RFQ review its tolerance check reads a callout
+like 0.750 ±0.0002 as a precision tolerance and says it often means grinding, so the line is
+checked before it is priced. Each quote line then carries the bar from your rate card priced by the
+pound with its minimum, the saw, mill, grinder and bench each at its own rate, and the heat treat as
+an outside service with its lot minimum. Every quantity break follows, every figure showing the rate
+it came from, and a line missing a time or a material is blocked rather than priced as if it were
+free. The example above, and the same job with twice the grind stock, are priced to the cent the
+app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+How tight is tight:
+machining tolerances read as zones;
+die and punch work after the grinder:
+how to quote wire EDM; the heat
+treat and its minimum:
+how to quote outside
+processing; the shop rates themselves:
+how to work out a machine shop
+hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the feeds, speeds, prices, times and rates in it are made up.
+Check every quote before you send it.
+
+### Quote your next grinding job this way
 
 The Early access plan is free and needs no card.
 
@@ -3112,7 +3295,8 @@ machining time guide
 shows how cycle time builds up.
 
 - An extra operation. Reaming, honing or grinding to size is an operation of its
-own, in house or as an
+own, in house (how to quote
+surface grinding) or as an
 outside process.
 
 - Inspection. A gauge you need to buy or calibrate, a CMM program, checking every
@@ -4198,6 +4382,7 @@ Start free
 ### Free guides on this
 
 - Machining tolerances read as zones
+- How to quote surface grinding
 - RFQ review checklist (free CSV)
 - How to quote a CNC machining job
 - How to estimate CNC machining time

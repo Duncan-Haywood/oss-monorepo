@@ -1466,3 +1466,22 @@ the cent. It runs the job a second time with the outside cut at the slow speed
 too, which shows what over-specifying an edge costs. The page also says where
 the app stops: from a DXF it suggests one cut operation at a single speed, with
 no lead-ins, so a part that needs two edge qualities has its time split by hand.
+
+## Update, 29 November 2026: quoting surface grinding
+
+Grinding is where a quote that divides the stock by one down feed goes
+wrong. The [surface grinding guide](https://marisstella.app/jobshop/how-to-quote-surface-grinding)
+works one made-up job through: an A2 die plate, sawn, milled oversize,
+hardened by a vendor, then ground on both faces to 0.750 ±0.0002 in with two
+edges ground square. The stock on each face is split into roughing, finishing
+and spark-out passes, each pass into strokes from the crossfeed, and each
+stroke is timed from the face's length and overtravel at the table speed. In
+the example the last two thousandths, at a fine crossfeed, take 84% of each
+face's time.
+
+The numbers are invented and labelled that way. A test in Job Shop Quote's code
+prices the same inputs with the app's costing engine and checks every figure to
+the cent, and runs the job again with twice the grind stock left by the mill.
+The page says where the app stops: it does not work out grinding times, which
+are typed per face. Its tolerance check does read the 0.750 ±0.0002 callout as a
+precision tolerance that often means grinding, and the same test checks that.

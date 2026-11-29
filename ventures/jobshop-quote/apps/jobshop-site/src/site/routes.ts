@@ -176,6 +176,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-surface-grinding",
+      label: "How to quote surface grinding",
+      title: `How to quote surface grinding · ${SITE_NAME}`,
+      description:
+        "Quote surface grinding: stock per face, roughing, finishing and spark-out passes, strokes from the crossfeed, table speed, dressing and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-cnc-turning",
       label: "How to quote CNC turning and lathe parts",
       title: `How to quote CNC turning and lathe parts · ${SITE_NAME}`,

@@ -531,6 +531,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     guides: [
       { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
+      { label: "How to quote surface grinding", path: "/how-to-quote-surface-grinding" },
       { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
       {
