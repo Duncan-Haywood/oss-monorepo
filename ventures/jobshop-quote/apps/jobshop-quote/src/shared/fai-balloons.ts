@@ -223,6 +223,12 @@ export interface BalloonOptions {
    * only where the text gives no grid.
    */
   grids?: SavedGrids;
+  /**
+   * The ballooned file's document title (its Info /Title, what a PDF viewer shows in its title bar
+   * and a document system lists), e.g. the drawing's name and the serial numbers on the sheet. The
+   * drawing's other Info entries (author, dates) are kept. Absent: the drawing's own title stays.
+   */
+  title?: string;
 }
 
 /**
@@ -850,6 +856,83 @@ function trailerOf(text: string, head: number): TrailerInfo | null {
   return { prev, stream, size, root, info, id };
 }
 
+/**
+ * A PDF text string for any text (PDF 32000-1, 7.9.2.2): UTF-16BE with its byte order mark, as a
+ * hex string, so no character typed into the title (a parenthesis, a backslash) can end it early.
+ */
+export function pdfTextString(s: string): string {
+  let hex = "FEFF";
+  for (let i = 0; i < s.length; i++)
+    hex += s.charCodeAt(i).toString(16).padStart(4, "0").toUpperCase();
+  return `<${hex}>`;
+}
+
+/**
+ * A dictionary's inner text with the top-level `/Key value` entry removed, the value read as a
+ * literal string (balanced parentheses, backslash escapes), a hex string, a name, a number, a
+ * reference, an array or a dictionary. Unchanged when the key is not there.
+ */
+export function withoutKey(inner: string, key: string): string {
+  let i = 0;
+  const n = inner.length;
+  const skipWs = () => {
+    while (i < n && /\s/.test(inner[i] as string)) i++;
+  };
+  // Skips one value starting at i.
+  const value = (): void => {
+    skipWs();
+    const c = inner[i];
+    if (c === "(") {
+      let d = 0;
+      for (; i < n; i++) {
+        const ch = inner[i];
+        if (ch === "\\") i++;
+        else if (ch === "(") d++;
+        else if (ch === ")" && --d === 0) {
+          i++;
+          return;
+        }
+      }
+    } else if (c === "<" && inner[i + 1] === "<") {
+      i += 2;
+      for (skipWs(); i < n && !(inner[i] === ">" && inner[i + 1] === ">"); skipWs()) {
+        if (inner[i] === "/") name();
+        else {
+          i++;
+          continue;
+        }
+        value();
+      }
+      i += 2;
+    } else if (c === "<") {
+      const end = inner.indexOf(">", i);
+      i = end < 0 ? n : end + 1;
+    } else if (c === "[") {
+      i++;
+      for (skipWs(); i < n && inner[i] !== "]"; skipWs()) value();
+      i++;
+    } else if (c === "/") name();
+    else {
+      const ref = /^\d+\s+\d+\s+R(?![A-Za-z])/.exec(inner.slice(i, i + 32));
+      if (ref) i += ref[0].length;
+      else while (i < n && !/[\s/<>[\]()]/.test(inner[i] as string)) i++;
+    }
+  };
+  const name = (): string => {
+    const start = i++;
+    while (i < n && !/[\s/<>[\]()%{}]/.test(inner[i] as string)) i++;
+    return inner.slice(start + 1, i);
+  };
+  for (skipWs(); i < n; skipWs()) {
+    if (inner[i] !== "/") return inner;
+    const start = i;
+    const k = name();
+    value();
+    if (k === key) return `${inner.slice(0, start)}${inner.slice(i)}`;
+  }
+  return inner;
+}
+
 const encodeLatin1 = (s: string) => {
   const out = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff;
@@ -930,8 +1013,22 @@ export async function balloonPdf(
     );
   }
 
+  let info = trailer.info;
+  const title = opts.title?.trim();
+  if (title) {
+    const num = info ? Number(/^\d+/.exec(info)?.[0]) : null;
+    const body = num != null ? layout.objects.get(num)?.body?.trim() : undefined;
+    const dict = body?.startsWith("<<") ? body : null;
+    const kept = dict ? withoutKey(dict.slice(2, -2), "Title").trim() : "";
+    const entries = `/Title ${pdfTextString(title)}${kept ? ` ${kept}` : ""}`;
+    // The drawing's own Info object is replaced in place when it could be read; otherwise a new one.
+    const n = dict && num != null ? num : next++;
+    write(n, dict && num != null ? generationOf(text, n) : 0, `<< ${entries} >>`);
+    info = `${n} ${dict && num != null ? generationOf(text, n) : 0} R`;
+  }
+
   const xrefAt = pos;
-  const extra = `${trailer.info ? ` /Info ${trailer.info}` : ""}${trailer.id ? ` /ID ${trailer.id}` : ""}`;
+  const extra = `${info ? ` /Info ${info}` : ""}${trailer.id ? ` /ID ${trailer.id}` : ""}`;
   if (trailer.stream) {
     // A cross-reference stream for an update to a file that uses them (PDF 32000-1, 7.5.8):
     // W [1 4 2], uncompressed, its own entry included.
