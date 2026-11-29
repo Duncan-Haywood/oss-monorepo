@@ -1,0 +1,505 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVKsf55HthNyJiKdLcP",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T09:55:56Z",
+  "ended": "2026-11-29T09:56:34Z",
+  "wall_minutes": 5.32,
+  "tokens_in": 4686023,
+  "tokens_out": 19693,
+  "cost_usd": 2.0761,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20363",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "biome format and two typecheck errors in the new parity test on first run; fixed before push"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/pay-app-guides/calc.mjs",
+      "issue": "promptPayInterest takes rate as percent text while PROMPT_PAY stores a fraction; first grid run was off by 100x until I read the page's fill code"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "No new blog post: a test-only guard has nothing to tell a customer",
+      "did": "wrote an agent doc in docs/reports instead",
+      "result": "doc lands in this PR"
+    }
+  ],
+  "writeups": [
+    "docs/reports/redteam-2026-11-29-late-interest-preset-parity.md"
+  ],
+  "goal": null,
+  "notes": "Guard added: late-interest-parity.test.ts plus payapps-ci.yml now checks out pay-app-guides and triggers on its calc.mjs. First run: green (the presets agree today); it catches the seeded VA-rate and month-slice mutants. Local verification: biome ci, typecheck, test:unit 178 files / 1810 tests pass; validate_workflows OK.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/late-interest.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 697333802,
+        "commit": "a2ff18c9d",
+        "sites": 91,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 99,
+            "col": 9,
+            "operator": "const-plus-one",
+            "before": "bps: 100,",
+            "after": "bps: 101,",
+            "line_text": "    bps: 100,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Virginia preset 1% -> 1.01%: no test tied the presets to the free calculator's PROMPT_PAY rows they were copied from. New late-interest-parity.test.ts checks every preset's rate, period, method, days and URL against its row."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 160,
+            "col": 69,
+            "operator": "const-plus-one",
+            "before": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));",
+            "after": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(6, 7) - 1, +iso.slice(8, 10));",
+            "line_text": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Month sliced from one digit: identical for months 01-09, wrong for 10-12, and no test used a two-digit month. The parity grid's dates cross October to December."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 160,
+            "col": 75,
+            "operator": "minus-to-plus",
+            "before": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));",
+            "after": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) + 1, +iso.slice(8, 10));",
+            "line_text": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 160,
+            "col": 94,
+            "operator": "const-plus-one",
+            "before": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));",
+            "after": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 11));",
+            "line_text": "const parse = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Every caller passes a 10-character YYYY-MM-DD (DB date columns and the cash report's asOf), so slice(8,11) reads the same two characters as slice(8,10)."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 188,
+            "col": 64,
+            "operator": "const-plus-one",
+            "before": "if (daysLate === 0 || terms.bps <= 0) return { interestCents: 0, daysLate };",
+            "after": "if (daysLate === 0 || terms.bps <= 0) return { interestCents: 1, daysLate };",
+            "line_text": "  if (daysLate === 0 || terms.bps <= 0) return { interestCents: 0, daysLate };",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 197,
+            "col": 12,
+            "operator": "ge-to-gt",
+            "before": "if (day >= daysLate) break;",
+            "after": "if (day > daysLate) break;",
+            "line_text": "    if (day >= daysLate) break;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "A payment on exactly the asOf day then adds a zero-length final segment with a lower balance: zero days add nothing pro rata, and the fraction method takes each month's highest balance, which a later (never higher) balance cannot raise."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 218,
+            "col": 72,
+            "operator": "div-to-times",
+            "before": "for (const s of segments) raw += (s.cents * rate * (s.to - s.from)) / len;",
+            "after": "for (const s of segments) raw += (s.cents * rate * (s.to - s.from)) * len;",
+            "line_text": "    for (const s of segments) raw += (s.cents * rate * (s.to - s.from)) / len;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/late-interest.ts",
+            "line": 236,
+            "col": 8,
+            "operator": "eq-flip",
+            "before": "if (t === \"\") return null;",
+            "after": "if (t !== \"\") return null;",
+            "line_text": "  if (t === \"\") return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/retainage-release.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 342626259,
+        "commit": "a2ff18c9d",
+        "sites": 68,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+            "line": 63,
+            "col": 88,
+            "operator": "const-plus-one",
+            "before": "new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency: \"USD\" }).format(cents / 100);",
+            "after": "new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency: \"USD\" }).format(cents / 101);",
+            "line_text": "  new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency: \"USD\" }).format(cents / 100);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+            "line": 92,
+            "col": 19,
+            "operator": "minus-to-plus",
+            "before": "let left = total - shares.reduce((s, x) => s + Number(x.base), 0);",
+            "after": "let left = total + shares.reduce((s, x) => s + Number(x.base), 0);",
+            "line_text": "  let left = total - shares.reduce((s, x) => s + Number(x.base), 0);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+            "line": 99,
+            "col": 29,
+            "operator": "const-plus-one",
+            "before": "out[i] = (out[i] ?? 0) + 1;",
+            "after": "out[i] = (out[i] ?? 0) + 2;",
+            "line_text": "    out[i] = (out[i] ?? 0) + 1;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+            "line": 100,
+            "col": 12,
+            "operator": "const-plus-one",
+            "before": "left -= 1;",
+            "after": "left -= 2;",
+            "line_text": "    left -= 1;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+            "line": 111,
+            "col": 17,
+            "operator": "eq-flip",
+            "before": "if (scope.kind === \"selected\") {",
+            "after": "if (scope.kind !== \"selected\") {",
+            "line_text": "  if (scope.kind === \"selected\") {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+            "line": 131,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "if (inScope.length === 0) {",
+            "after": "if (inScope.length === 1) {",
+            "line_text": "  if (inScope.length === 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+            "line": 160,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "if (issues.length) target = 0;",
+            "after": "if (issues.length) target = 1;",
+            "line_text": "  if (issues.length) target = 0;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/retainage-release.ts",
+            "line": 178,
+            "col": 93,
+            "operator": "const-plus-one",
+            "before": "const changeCents = planLines.reduce((s, l) => s + l.releaseCents - l.currentReleaseCents, 0);",
+            "after": "const changeCents = planLines.reduce((s, l) => s + l.releaseCents - l.currentReleaseCents, 1);",
+            "line_text": "  const changeCents = planLines.reduce((s, l) => s + l.releaseCents - l.currentReleaseCents, 0);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/qbo-interest.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 230949150,
+        "commit": "a2ff18c9d",
+        "sites": 9,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+            "line": 42,
+            "col": 35,
+            "operator": "const-plus-one",
+            "before": ": `LI${payAppDocNumber}`.slice(0, QBO_DOC_NUMBER_MAX);",
+            "after": ": `LI${payAppDocNumber}`.slice(1, QBO_DOC_NUMBER_MAX);",
+            "line_text": "    : `LI${payAppDocNumber}`.slice(0, QBO_DOC_NUMBER_MAX);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+            "line": 45,
+            "col": 51,
+            "operator": "gt-to-ge",
+            "before": "const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}\u2026` : s);",
+            "after": "const clip = (s: string, max: number) => (s.length >= max ? `${s.slice(0, max - 1)}\u2026` : s);",
+            "line_text": "const clip = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}\u2026` : s);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "A description or memo exactly at the QuickBooks limit was clipped one short; boundary test added."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+            "line": 48,
+            "col": 45,
+            "operator": "or-to-and",
+            "before": "if (!Number.isSafeInteger(i.interestCents) || i.interestCents <= 0) {",
+            "after": "if (!Number.isSafeInteger(i.interestCents) && i.interestCents <= 0) {",
+            "line_text": "  if (!Number.isSafeInteger(i.interestCents) || i.interestCents <= 0) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+            "line": 48,
+            "col": 64,
+            "operator": "le-to-lt",
+            "before": "if (!Number.isSafeInteger(i.interestCents) || i.interestCents <= 0) {",
+            "after": "if (!Number.isSafeInteger(i.interestCents) || i.interestCents < 0) {",
+            "line_text": "  if (!Number.isSafeInteger(i.interestCents) || i.interestCents <= 0) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+            "line": 48,
+            "col": 67,
+            "operator": "const-plus-one",
+            "before": "if (!Number.isSafeInteger(i.interestCents) || i.interestCents <= 0) {",
+            "after": "if (!Number.isSafeInteger(i.interestCents) || i.interestCents <= 1) {",
+            "line_text": "  if (!Number.isSafeInteger(i.interestCents) || i.interestCents <= 0) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "A 1-cent interest would be refused as nothing to invoice; test added."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+            "line": 52,
+            "col": 26,
+            "operator": "eq-flip",
+            "before": "const days = i.daysLate === 1 ? \"1 day\" : `${i.daysLate} days`;",
+            "after": "const days = i.daysLate !== 1 ? \"1 day\" : `${i.daysLate} days`;",
+            "line_text": "  const days = i.daysLate === 1 ? \"1 day\" : `${i.daysLate} days`;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+            "line": 56,
+            "col": 4,
+            "operator": "const-plus-one",
+            "before": "4000,",
+            "after": "4001,",
+            "line_text": "    4000,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "QuickBooks limit off by one; unreachable today (job name capped at 200), but the clip is the only guard against a QBO 400 if a longer field reaches it. Exact-length test added."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/qbo-interest.ts",
+            "line": 60,
+            "col": 4,
+            "operator": "const-plus-one",
+            "before": "1000,",
+            "after": "1001,",
+            "line_text": "    1000,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "QuickBooks limit off by one; unreachable today (job name capped at 200), but the clip is the only guard against a QBO 400 if a longer field reaches it. Exact-length test added."
+          }
+        ]
+      }
+    ],
+    "real_defects": []
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3e05cbd9-98f1-5763-bdff-783459dbb98f",
+    "transcripts": 1,
+    "first": "2026-11-29T09:55:56Z",
+    "last": "2026-11-29T10:01:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 97,
+        "output": 19693,
+        "thinking": 4343,
+        "cache_read": 4590450,
+        "cache_write_5m": 0,
+        "cache_write_1h": 95476,
+        "api_equivalent_usd": 2.0761,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 97,
+      "output": 19693,
+      "thinking": 4343,
+      "cache_read": 4590450,
+      "cache_write_5m": 0,
+      "cache_write_1h": 95476,
+      "api_equivalent_usd": 2.0761,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 49,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.32,
+      "active_minutes": 5.32,
+      "model_minutes": 3.27,
+      "tool_minutes": 2.05,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "three mutation campaigns, a cross-venture parity test and CI wiring",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 144.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
