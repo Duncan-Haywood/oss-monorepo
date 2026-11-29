@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVMCiZdwfh98abBjWXh",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T07:56:38Z",
+  "ended": "2026-11-29T08:04:40Z",
+  "wall_minutes": 8.22,
+  "tokens_in": 2670770,
+  "tokens_out": 40730,
+  "cost_usd": 2.158,
+  "tool_calls": 29,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20341",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/subjects.txt",
+      "issue": "The unused 'catenary' candidate overlaps The Bunting That Would Not Go Straight (end pull wS/8h, 'pulling it straight costs everything'); overlap.mjs reports it unused because that story never says 'catenary'. Arrow's theorem is listed unused though Three Winners for One Hall covers it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "No blog post or podcast episode: the audio cap is exceeded (581 of 400 MB) and the 2026-11-24 direction is to consolidate posts rather than add one per PR; a creative-shelf post would not serve the paid products.",
+      "did": "Story text, regenerated pages and feeds, BIBLE/DONE entry only.",
+      "result": "Tests pass; nothing lost that a reader asked for."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/forty-four-in-february.md"
+  ],
+  "goal": null,
+  "notes": "Creative track, Hearth & Horizon shelf: 'Forty-Four in February' (slug forty-four-in-february), the 80/20 rule in a Kenyan village water committee's rota, 2058; text only (audio cap). Security queue: nothing claimable (exit 3). IDEAS and website requests empty. Weekdays, sunset times and all log arithmetic recomputed in Python before commit; node --test in ventures/hearth-and-horizon: 22/22 pass. risk_review: no blocks; two flags are false positives (story text words 'phone', 'drip').",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "aa6d3589-7938-5df8-a695-989090284013",
+    "transcripts": 1,
+    "first": "2026-11-29T07:56:38Z",
+    "last": "2026-11-29T08:04:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 28,
+        "input": 58,
+        "output": 40730,
+        "thinking": 20701,
+        "cache_read": 2566987,
+        "cache_write_5m": 0,
+        "cache_write_1h": 103725,
+        "api_equivalent_usd": 2.158,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 28,
+      "input": 58,
+      "output": 40730,
+      "thinking": 20701,
+      "cache_read": 2566987,
+      "cache_write_5m": 0,
+      "cache_write_1h": 103725,
+      "api_equivalent_usd": 2.158,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.961,
+    "tool_calls": 29,
+    "tools": {
+      "Bash": 26,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.22,
+      "active_minutes": 8.22,
+      "model_minutes": 7.6,
+      "tool_minutes": 0.62,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a 5,000-word researched short story with checked arithmetic, about a day of a writer's time",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 278.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
