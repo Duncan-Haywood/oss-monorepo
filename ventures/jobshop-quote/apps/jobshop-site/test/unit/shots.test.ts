@@ -83,6 +83,16 @@ describe("app screenshots", () => {
     }
   });
 
+  it("shows a turned part's quote line on the turning guide and the quoting module page", () => {
+    // Before 2026-11-29 the only quote-line still was the milled bracket, on pages that sell turning.
+    const quoting = MODULES.find((m) => m.id === "quoting");
+    for (const page of ["how-to-quote-cnc-turning", quoting?.path.slice(1)]) {
+      const p = [...files].find(([f]) => f === `${page}.html` || f === `${page}/index.html`)?.[1];
+      expect(p, page).toBeDefined();
+      expect(p as string, page).toContain(`<img src="/shots/${SHOTS.quoteLineTurned.file}"`);
+    }
+  });
+
   it("says the shop and part are made up, on the home page", () => {
     expect(files.get("index.html")).toContain("The shop, customer and part are made up");
   });
