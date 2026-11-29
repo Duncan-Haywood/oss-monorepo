@@ -148,13 +148,21 @@ class ParseTest(unittest.TestCase):
                       # einvoice-preflight #1 and jobshop-quote #3, both listed "free" on 2026-11-28.
                       "Hosting, part 3: the owner supplies the Impressum address; then point the CTA at /app",
                       "launch (first deploy done 2026-11-27) the deploy workflow is ported to oss-monorepo; "
-                      "run the deploy once, onboard the sender domain"):
+                      "run the deploy once, onboard the sender domain",
+                      # payapps #25, --bets' "free" pick for 14 sessions (2026-11-28 to 29): "the
+                      # next bond date" inside a done note is history, not a "next, ..." ask.
+                      "State bond claims part 2 (part 1, the next bond date on the cash page, done "
+                      "2026-11-27; MA and OR added 2026-11-27, part 2d); more states, each read from "
+                      "the statute page, if contractors mark public jobs"):
             self.assertIsNotNone(rc.gate(gated), gated)
         # Gated only when every open ask waits: one free ask leaves the item free, and the
         # history in the item (done notes, "X is done") is not an ask.
         mixed = ("Policies, part 2 (calendar done 2026-11-26): an import of an existing policy binder "
                  "from .docx files; the manual as a PDF if shops ask for one")
         self.assertIsNone(rc.gate(mixed))
+        # A bare "next" that opens a sub-clause of a done note still starts an open ask.
+        self.assertEqual(rc.open_asks("Export (CSV done 2026-11-26; next the XLSX file for the bank)"),
+                         ["the XLSX file for the bank"])
         # A state clause is history, but a conditional one is still an open ask.
         self.assertEqual(rc.open_asks("the workflow is ported to oss-monorepo; add the CSV export now"),
                          ["add the CSV export now"])
