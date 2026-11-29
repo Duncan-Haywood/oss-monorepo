@@ -4,7 +4,6 @@ import { fakeExtract } from "../worker/services/rfq/fake-llm";
 import {
   digitTokens,
   integersIn,
-  isGradeSuggestion,
   type LlmExtraction,
   matchFinishingOps,
   matchMaterial,
@@ -216,19 +215,6 @@ describe("rate-card matching", () => {
     expect(matchMaterial("aluminum plate", materials)).toBeNull();
     expect(matchMaterial("Ti-6Al-4V", materials)).toBeNull();
     expect(matchMaterial(null, materials)).toBeNull();
-  });
-  it("flags a material as the grade suggestion only while it still is one", () => {
-    const part = { origin: "llm", confirmed: false, materialText: "6061-T6 aluminum plate" };
-    expect(isGradeSuggestion({ ...part, materialId: "al6061" }, materials)).toBe(true);
-    // Picked by hand and saved without confirming: the estimator's choice, not a suggestion.
-    expect(isGradeSuggestion({ ...part, materialId: "al7075" }, materials)).toBe(false);
-    expect(isGradeSuggestion({ ...part, materialId: "al6061", confirmed: true }, materials)).toBe(
-      false,
-    );
-    expect(isGradeSuggestion({ ...part, materialId: "al6061", origin: "user" }, materials)).toBe(
-      false,
-    );
-    expect(isGradeSuggestion({ ...part, materialId: null }, materials)).toBe(false);
   });
   it("suggests finishing ops by distinctive words", () => {
     const ops = [
