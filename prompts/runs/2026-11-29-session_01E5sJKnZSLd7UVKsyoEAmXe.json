@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKnZSLd7UVKsyoEAmXe",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T10:18:32Z",
+  "ended": "2026-11-29T10:27:39Z",
+  "wall_minutes": 9.36,
+  "tokens_in": 9265602,
+  "tokens_out": 39971,
+  "cost_usd": 3.8169,
+  "tool_calls": 83,
+  "task": "seller-books (bet #5): Schedule C Part IV filled whole [mileage-log-part-iv]",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20373",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "irs.gov blocked by the session proxy (curl 403, WebFetch ENOTFOUND)",
+      "effect": "Part IV line labels written from the 2025 form as known, flagged in vehicle.ts and ROADMAP for re-check"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets said every bet's Next list waits on demand and pointed at front-door pages, but bet #5's platform tax pages are all taken (ebay, mercari, paypal... merged); finding a real gap (Part IV) took reading the worksheet code instead"
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "irs.gov unreachable via both curl and WebFetch this session; source checks for tax products cannot be done from here"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No new blog post: the change extends the existing /mileage-deduction customer page (section + FAQ on Part IV) instead, per the consolidation direction",
+      "did": "extended the existing page",
+      "result": "site tests 158/158"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/mileage-deduction, Part IV section)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md"
+  ],
+  "goal": "Move bet #5 toward a paying customer: a Schedule C-ready output with no blank Part IV",
+  "notes": "Security queue empty (exit 3), IDEAS empty, route drew ventures. Verified locally: tsc clean, biome clean, seller-books unit 492/492 and worker 198/198, site node --test 158/158. Live hosts (marisstella.app) blocked by proxy, so no live check.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0392be93-b579-5ff5-bbb1-84205ee0a683",
+    "transcripts": 1,
+    "first": "2026-11-29T10:18:32Z",
+    "last": "2026-11-29T10:27:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 78,
+        "input": 150,
+        "output": 39971,
+        "thinking": 5849,
+        "cache_read": 9116243,
+        "cache_write_5m": 0,
+        "cache_write_1h": 149209,
+        "api_equivalent_usd": 3.8169,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 78,
+      "input": 150,
+      "output": 39971,
+      "thinking": 5849,
+      "cache_read": 9116243,
+      "cache_write_5m": 0,
+      "cache_write_1h": 149209,
+      "api_equivalent_usd": 3.8169,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 83,
+    "tools": {
+      "Bash": 77,
+      "ToolSearch": 2,
+      "Write": 2,
+      "WebFetch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.36,
+      "active_minutes": 9.36,
+      "model_minutes": 7.15,
+      "tool_minutes": 2.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior dev: schema+migration, API, UI form, PDF/CSV, tests for one Schedule C part",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 157.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
