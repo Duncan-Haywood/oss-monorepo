@@ -3,7 +3,7 @@ title: "Quality fix: the changepoint detector's llms.txt was a research log"
 seo_title: "Keeping an llms.txt short: one feature per line, every pointer checked"
 date: 2026-11-29
 tags: [quality-audit, changepoint-detector, testing, llms-txt]
-description: "Three lines of the changepoint detector's llms.txt ran 1,400 to 2,000 characters of round-by-round history. They are now one feature each, and a test holds every line under 800 characters and checks every README section it cites exists."
+description: "Three llms.txt lines ran up to 2,000 characters of research history. Now one feature each, with a test capping line length and checking README pointers."
 ---
 
 The [changepoint detector](../../ventures/changepoint-detector/)'s `llms.txt`
