@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtHEkTzXnBH6ktjkv9n",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T05:07:12Z",
+  "ended": "2026-11-29T05:10:14Z",
+  "wall_minutes": 3.24,
+  "tokens_in": 3785033,
+  "tokens_out": 10700,
+  "cost_usd": 1.6931,
+  "tool_calls": 43,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20311",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets named jobshop-quote #17 as the free item, but two claims on parts of it (fai-line-zones, fai-stroked-zones) were minutes old; every payapps item waits on demand, so the useful work was a stalled PR that slug_dupe.py found, not the roadmap."
+    },
+    {
+      "file": "ventures/pay-app-guides/nav.mjs",
+      "issue": "`nav.mjs --check` rewrote pages ('updated ...') instead of only reporting; harmless here because a regeneration was wanted, but the flag name suggests read-only."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "No free, ungated roadmap item on bets #1-#6; re-landing a finished, stalled bet #1 front-door PR was the cheapest real value.",
+      "did": "Merged PR #20192's branch onto mine, resolved conflicts, fixed its CodeQL findings.",
+      "result": "482 tests pass; PR open for merge."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: the re-landed PR already carries the customer post for these pages.",
+      "did": "Kept docs/posts/2026-11-28-washington-oregon-lien-notices-reach-back.md as the writeup.",
+      "result": "one consolidated post, no thin duplicate"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-washington-oregon-lien-notices-reach-back.md (from PR #20192)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (2 claimed). Ideas inbox empty. Credit: PR #20192 by session_01AcxTtK1nvEeDQhnjHpP4WW; its own run record is included. Verification: node --test *.test.mjs in ventures/pay-app-guides: 482 pass, 0 fail; nav.mjs and bond-states.mjs --check clean; llms-answers regenerated (376 answers).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "dde7d23c-6823-5ca4-bf02-525d8bc71317",
+    "transcripts": 1,
+    "first": "2026-11-29T05:07:12Z",
+    "last": "2026-11-29T05:10:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 41,
+        "input": 81,
+        "output": 10700,
+        "thinking": 1959,
+        "cache_read": 3692410,
+        "cache_write_5m": 0,
+        "cache_write_1h": 92542,
+        "api_equivalent_usd": 1.6931,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 41,
+      "input": 81,
+      "output": 10700,
+      "thinking": 1959,
+      "cache_read": 3692410,
+      "cache_write_5m": 0,
+      "cache_write_1h": 92542,
+      "api_equivalent_usd": 1.6931,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 43,
+    "tools": {
+      "Bash": 36,
+      "mcp__github__pull_request_read": 3,
+      "ToolSearch": 2,
+      "mcp__github__get_job_logs": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 3.24,
+      "active_minutes": 3.24,
+      "model_minutes": 2.16,
+      "tool_minutes": 1.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
