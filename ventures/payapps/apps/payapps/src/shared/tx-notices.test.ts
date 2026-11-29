@@ -7,6 +7,8 @@ import {
   txRetainageDeadlines,
   txRetainageTexts,
   txUnpaidMonths,
+  txWorkAffidavit,
+  txWorkAffidavitTexts,
 } from "./tx-notices";
 
 const app = (
@@ -361,5 +363,90 @@ describe("Texas retainage lien affidavit filed (§§ 53.055, 53.158(a))", () => 
     );
     expect(unknown.filed).toMatchObject({ late: null, suit: null, copy: { due: "2027-06-07" } });
     expect(txRetainageDeadlines(dates({ affidavitFiledOn: "June 1" }), []).filed).toBeNull();
+  });
+});
+
+const WORK_COPY = (recipient: "owner" | "original-contractor") => ({
+  kind: "lien-affidavit-copy" as const,
+  workMonth: null,
+  recipient,
+});
+
+describe("Texas lien affidavit for unpaid work (§§ 53.052(b)-(c), 53.055, 53.158(a))", () => {
+  // Last work Wednesday 10 March 2027: the 15th day of the fourth month after March is Thursday
+  // 15 July 2027; residential, the third month, Tuesday 15 June 2027.
+  const last = { lastFurnishedOn: "2027-03-10", filedOn: null };
+
+  it("dates the affidavit from the last day of work, a month earlier on a residential job", () => {
+    expect(txWorkAffidavit(last, false, []).affidavit).toMatchObject({
+      statutory: "2027-07-15",
+      due: "2027-07-15",
+    });
+    expect(txWorkAffidavit(last, true, []).affidavit?.due).toBe("2027-06-15");
+    expect(
+      txWorkAffidavit({ lastFurnishedOn: null, filedOn: null }, false, []).affidavit,
+    ).toBeNull();
+    // Not filed: nothing here (the job's lien deadline line reminds to file).
+    expect(txWorkAffidavitTexts(txWorkAffidavit(last, false, []), 500_000, "2027-07-01")).toEqual(
+      [],
+    );
+  });
+
+  it("the filing starts the copies' five days, counted only from its own copies", () => {
+    // Filed Thursday 1 July 2027: the fifth day is Tuesday 6 July (5 July, the Monday, is not a
+    // Texas legal holiday; 4 July is a Sunday and the statute counts calendar days).
+    const filed = { ...last, filedOn: "2027-07-01" };
+    // A retainage copy does not count for this affidavit.
+    const d = txWorkAffidavit(filed, false, [
+      { kind: "affidavit-copy", workMonth: null, recipient: "owner" },
+    ]);
+    expect(d.filed).toMatchObject({
+      filedOn: "2027-07-01",
+      late: false,
+      copy: { statutory: "2027-07-06", missing: ["owner", "original-contractor"] },
+    });
+    expect(d.filed?.copy).toMatchObject({ due: "2027-07-06", holidays: [] });
+    expect(txWorkAffidavitTexts(d, 500_000, "2027-07-01")).toEqual([
+      "Texas lien affidavit for unpaid work filed 2027-07-01: send a copy to the owner and the original contractor in 5 days, by 2027-07-06 (Tex. Prop. Code § 53.055), and record it on the job.",
+    ]);
+    const one = txWorkAffidavit(filed, false, [WORK_COPY("owner")]);
+    expect(one.filed?.copy.missing).toEqual(["original-contractor"]);
+    const both = txWorkAffidavit(filed, false, [
+      WORK_COPY("owner"),
+      WORK_COPY("original-contractor"),
+    ]);
+    expect(txWorkAffidavitTexts(both, 500_000, "2027-07-02")).toEqual([]);
+    // Missed: said for 30 days after, then dropped.
+    expect(txWorkAffidavitTexts(one, 500_000, "2027-07-20")[0]).toContain(
+      "its copy to the original contractor was due",
+    );
+    expect(txWorkAffidavitTexts(one, 500_000, "2027-09-01")).toEqual([]);
+    // Paid in full: nothing.
+    expect(txWorkAffidavitTexts(one, 0, "2027-07-02")).toEqual([]);
+  });
+
+  it("the suit in the 60 days up to the first anniversary of the last day to file", () => {
+    const d = txWorkAffidavit({ ...last, filedOn: "2027-07-01" }, false, [
+      WORK_COPY("owner"),
+      WORK_COPY("original-contractor"),
+    ]);
+    // 15 July 2028 is a Saturday: § 53.003(e) moves it to Monday 17 July.
+    expect(d.filed?.suit).toMatchObject({ statutory: "2028-07-15", due: "2028-07-17" });
+    expect(txWorkAffidavitTexts(d, 500_000, "2028-05-17")).toEqual([]);
+    expect(txWorkAffidavitTexts(d, 500_000, "2028-05-18")).toEqual([
+      "Texas lien for unpaid work ($5,000.00 owed): a suit to foreclose it must be brought by 2028-07-17, in 60 days, the first anniversary of the last day to file the affidavit (Tex. Prop. Code § 53.158(a)), unless the record owner agreed in writing to extend it and the agreement was recorded. Talk to a construction lawyer.",
+    ]);
+    expect(txWorkAffidavitTexts(d, 500_000, "2028-07-18")).toEqual([]);
+  });
+
+  it("a filing after the date is late; without a last day of work, no suit date", () => {
+    expect(txWorkAffidavit({ ...last, filedOn: "2027-07-16" }, false, []).filed?.late).toBe(true);
+    expect(txWorkAffidavit({ ...last, filedOn: "2027-07-16" }, true, []).filed?.late).toBe(true);
+    expect(txWorkAffidavit({ ...last, filedOn: "2027-07-15" }, false, []).filed?.late).toBe(false);
+    const unknown = txWorkAffidavit({ lastFurnishedOn: null, filedOn: "2027-07-01" }, false, []);
+    expect(unknown.filed).toMatchObject({ late: null, suit: null });
+    expect(
+      txWorkAffidavit({ lastFurnishedOn: null, filedOn: "July 1" }, false, []).filed,
+    ).toBeNull();
   });
 });

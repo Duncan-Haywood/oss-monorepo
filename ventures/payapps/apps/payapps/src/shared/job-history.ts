@@ -55,6 +55,7 @@ export const JOB_EVENT_ACTIONS = [
   "tx_project_kind_set",
   "tx_retainage_dates_set",
   "tx_affidavit_filing_set",
+  "tx_lien_affidavit_filing_set",
   "tx_notice_recorded",
   "tx_notice_deleted",
   "tx_notice_file_added",
@@ -337,7 +338,9 @@ const txNotice = (d: JobEventData) => {
       ? "Texas notice of claim for unpaid retainage"
       : d.txKind === "affidavit-copy"
         ? "Copy of the Texas lien affidavit for retainage"
-        : `Texas notice of claim for ${d.txWorkMonth ?? "a month's"} work`;
+        : d.txKind === "lien-affidavit-copy"
+          ? "Copy of the Texas lien affidavit for unpaid work"
+          : `Texas notice of claim for ${d.txWorkMonth ?? "a month's"} work`;
   const to = d.txRecipient ? TX_RECIPIENT_NAMES[d.txRecipient] : "a recipient";
   const how = d.txMethod ? ` ${TX_HOW[d.txMethod]}` : "";
   const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
@@ -453,6 +456,10 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return d.date
         ? `Texas lien affidavit for retainage filed with the county clerk ${d.date}${d.txAffidavitRecording ? `, instrument ${d.txAffidavitRecording}` : ""}`
         : "Texas lien affidavit for retainage: filing cleared";
+    case "tx_lien_affidavit_filing_set":
+      return d.date
+        ? `Texas lien affidavit for unpaid work filed with the county clerk ${d.date}${d.txAffidavitRecording ? `, instrument ${d.txAffidavitRecording}` : ""}`
+        : "Texas lien affidavit for unpaid work: filing cleared";
     case "tx_notice_recorded":
       return `${txNotice(d)} recorded as sent`;
     case "tx_notice_deleted":

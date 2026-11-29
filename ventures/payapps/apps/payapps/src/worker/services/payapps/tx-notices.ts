@@ -16,9 +16,19 @@ import type {
   TxNoticeSendBody,
   TxRetainageDatesBody,
 } from "@shared/api/schemas";
-import type { TxNoticeLogDto, TxNoticeSendDto, TxRetainageDto } from "@shared/api/types";
+import type {
+  TxNoticeLogDto,
+  TxNoticeSendDto,
+  TxRetainageDto,
+  TxWorkAffidavitDto,
+} from "@shared/api/types";
 import { expectedCents, paymentPosition } from "@shared/payments";
-import { type TxRetainageDates, txRetainageDeadlines, txUnpaidMonths } from "@shared/tx-notices";
+import {
+  type TxRetainageDates,
+  txRetainageDeadlines,
+  txUnpaidMonths,
+  txWorkAffidavit,
+} from "@shared/tx-notices";
 import { and, asc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { projects, txNoticeSends } from "../../db/schema";
@@ -39,6 +49,9 @@ async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
       txOriginalEndedHow: projects.txOriginalEndedHow,
       txAffidavitFiledOn: projects.txAffidavitFiledOn,
       txAffidavitRecording: projects.txAffidavitRecording,
+      txLienAffidavitFiledOn: projects.txLienAffidavitFiledOn,
+      txLienAffidavitRecording: projects.txLienAffidavitRecording,
+      lastFurnishedOn: projects.lastFurnishedOn,
       isSample: projects.isSample,
     })
     .from(projects)
@@ -48,7 +61,21 @@ async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
   return p;
 }
 
-function timing(r: SendRow, residential: boolean, affidavitFiledOn: string | null) {
+/** The two affidavits' filing days, which date the "affidavit-copy" and "lien-affidavit-copy" records. */
+export interface TxFilings {
+  affidavitFiledOn: string | null;
+  lienAffidavitFiledOn: string | null;
+}
+const NO_FILINGS: TxFilings = { affidavitFiledOn: null, lienAffidavitFiledOn: null };
+const filingsOf = (p: {
+  txAffidavitFiledOn: string | null;
+  txLienAffidavitFiledOn: string | null;
+}): TxFilings => ({
+  affidavitFiledOn: p.txAffidavitFiledOn,
+  lienAffidavitFiledOn: p.txLienAffidavitFiledOn,
+});
+
+function timing(r: SendRow, residential: boolean, filings: TxFilings) {
   try {
     return txSendTiming({
       kind: r.kind,
@@ -56,7 +83,7 @@ function timing(r: SendRow, residential: boolean, affidavitFiledOn: string | nul
       residential,
       method: r.method,
       sentOn: r.sentOn,
-      affidavitFiledOn,
+      ...filings,
     });
   } catch (e) {
     throw badRequest(e instanceof Error ? e.message : "Bad date");
@@ -66,10 +93,10 @@ function timing(r: SendRow, residential: boolean, affidavitFiledOn: string | nul
 export function txSendDto(
   r: SendRow,
   kind: ProjectKind | null,
-  affidavitFiledOn: string | null = null,
+  filings: TxFilings = NO_FILINGS,
   fileCount = 0,
 ): TxNoticeSendDto {
-  const t = timing(r, kind === "residential", affidavitFiledOn);
+  const t = timing(r, kind === "residential", filings);
   return {
     id: r.id,
     kind: r.kind,
@@ -122,7 +149,11 @@ async function appBalances(ctx: AppContext, orgId: string, projectId: string) {
       },
     ];
   });
-  return { balances, retainageHeldCents };
+  const outstandingCents = balances.reduce(
+    (s, a) => s + (a.sent && a.remainingCents > 0 ? a.remainingCents : 0),
+    0,
+  );
+  return { balances, retainageHeldCents, outstandingCents };
 }
 
 const retainageDatesOf = (p: {
@@ -154,7 +185,11 @@ export async function txNoticeLog(
     txNoticeFileCounts(ctx, orgId, projectId),
   ]);
   const kind = p.txProjectKind ?? null;
-  const { balances, retainageHeldCents } = await appBalances(ctx, orgId, projectId);
+  const { balances, retainageHeldCents, outstandingCents } = await appBalances(
+    ctx,
+    orgId,
+    projectId,
+  );
   const unpaidMonths = kind ? txUnpaidMonths(balances, rows, kind === "residential") : [];
   const dates = retainageDatesOf(p);
   const deadlines = txRetainageDeadlines(dates, rows);
@@ -192,14 +227,44 @@ export async function txNoticeLog(
         }
       : null,
   };
+  const work = txWorkAffidavit(
+    { lastFurnishedOn: p.lastFurnishedOn, filedOn: p.txLienAffidavitFiledOn },
+    kind === "residential",
+    rows,
+  );
+  const wf = work.filed;
+  const workAffidavit: TxWorkAffidavitDto = {
+    lastFurnishedOn: p.lastFurnishedOn,
+    outstandingCents,
+    affidavit: work.affidavit
+      ? {
+          statutory: work.affidavit.statutory,
+          due: work.affidavit.due,
+          holidays: work.affidavit.holidays,
+        }
+      : null,
+    filing: wf
+      ? {
+          filedOn: wf.filedOn,
+          recording: p.txLienAffidavitRecording,
+          late: wf.late,
+          copyDue: wf.copy.due,
+          copyHolidays: wf.copy.holidays,
+          copyMissing: wf.copy.missing,
+          suitDue: wf.suit?.due ?? null,
+        }
+      : null,
+  };
+  const filings = filingsOf(p);
   return {
     projectKind: kind,
-    sends: rows.map((r) => txSendDto(r, kind, p.txAffidavitFiledOn, counts.get(r.id) ?? 0)),
+    sends: rows.map((r) => txSendDto(r, kind, filings, counts.get(r.id) ?? 0)),
     unpaidMonths,
     methods: TX_DELIVERY_METHODS.map((id) => ({ id, label: TX_DELIVERY_METHOD_LABELS[id] })),
     recipients: TX_NOTICE_RECIPIENTS.map((id) => ({ id, label: TX_NOTICE_RECIPIENT_LABELS[id] })),
     recipientPrefill,
     retainage,
+    workAffidavit,
   };
 }
 
@@ -281,6 +346,36 @@ export async function setTxAffidavitFiling(
   return { ...next, changed, isSample: p.isSample };
 }
 
+/**
+ * The day the lien affidavit for unpaid labor or materials was filed with the county clerk
+ * (§ 53.052(b)-(c)) and its instrument number; null clears both. A future day is refused.
+ */
+export async function setTxLienAffidavitFiling(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  input: TxAffidavitFilingBody,
+) {
+  await assertLienWaivers(ctx, orgId);
+  const p = await loadProject(ctx, orgId, projectId);
+  const today = ctx.now().toISOString().slice(0, 10);
+  if (input.filedOn && input.filedOn > today) {
+    throw badRequest("Enter the day it was filed, not a planned one");
+  }
+  const next = {
+    txLienAffidavitFiledOn: input.filedOn,
+    txLienAffidavitRecording: input.filedOn ? input.recording?.trim() || null : null,
+  };
+  await ctx.db
+    .update(projects)
+    .set(next)
+    .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)));
+  const changed =
+    p.txLienAffidavitFiledOn !== next.txLienAffidavitFiledOn ||
+    p.txLienAffidavitRecording !== next.txLienAffidavitRecording;
+  return { ...next, changed, isSample: p.isSample };
+}
+
 /** Record a Texas notice of claim as sent to one recipient. */
 export async function recordTxNoticeSend(
   ctx: AppContext,
@@ -306,7 +401,7 @@ export async function recordTxNoticeSend(
     createdBy: userId,
     createdAt: ctx.now(),
   };
-  const send = txSendDto(row, p.txProjectKind ?? null, p.txAffidavitFiledOn);
+  const send = txSendDto(row, p.txProjectKind ?? null, filingsOf(p));
   await ctx.db.insert(txNoticeSends).values(row);
   return { send, isSample: p.isSample };
 }

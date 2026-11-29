@@ -743,6 +743,13 @@
       "when": 1795934218318,
       "tag": "0105_ca_no_notice_of_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "6",
+      "when": 1795942810217,
+      "tag": "0106_tx_lien_affidavit_filed",
+      "breakpoints": true
     }
   ]
 }

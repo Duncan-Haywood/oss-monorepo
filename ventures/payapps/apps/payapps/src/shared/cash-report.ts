@@ -72,10 +72,13 @@ import {
   type TxRetainageDates,
   type TxSendFacts,
   type TxUnpaidMonth,
+  type TxWorkAffidavitDates,
   txNoticeTexts,
   txRetainageDeadlines,
   txRetainageTexts,
   txUnpaidMonths,
+  txWorkAffidavit,
+  txWorkAffidavitTexts,
 } from "./tx-notices";
 import {
   type WaiverFollowUpInput,
@@ -223,6 +226,8 @@ export interface CashReportProjectInput {
     sends: TxSendFacts[];
     /** The saved contract end dates for the retainage notice and affidavit (§§ 53.057, 53.052(d)). */
     retainage?: TxRetainageDates;
+    /** The last day of work and the lien affidavit's filing day (§ 53.052(b)-(c)). */
+    workAffidavit?: TxWorkAffidavitDates;
   } | null;
   /** The GC's monthly billing cutoff, day of the month (src/shared/billing-cutoff.ts); null when not set. */
   billingDay?: number | null;
@@ -926,9 +931,13 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
   if (caText) actions.push(caText);
   const flText = flNoticeText(p.status === "active" ? p.flNotice : null, asOf);
   if (flText) actions.push(flText);
+  // A filed Texas lien affidavit for unpaid work (§ 53.052(b)-(c)) ends the "file by" line; its
+  // copies and suit date follow from txWorkAffidavitTexts below.
+  const txWork = p.txNotice?.workAffidavit;
+  const txFiled = Boolean(txWork?.filedOn) && p.lienDeadline?.state === "TX";
   const lien = p.lienDeadline ?? null;
   const lienText = lienDeadlineText(
-    lien,
+    txFiled ? null : lien,
     { outstandingCents, retainageHeldCents, workComplete },
     asOf,
   );
@@ -943,6 +952,15 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
     : null;
   if (bondText) actions.push(bondText);
   if (p.status === "active") actions.push(...txNoticeTexts(txUnpaidMonthsOf(p), asOf));
+  if (p.txNotice && txWork?.filedOn) {
+    actions.push(
+      ...txWorkAffidavitTexts(
+        txWorkAffidavit(txWork, p.txNotice.residential, p.txNotice.sends),
+        outstandingCents,
+        asOf,
+      ),
+    );
+  }
   if (p.txNotice?.retainage) {
     actions.push(
       ...txRetainageTexts(

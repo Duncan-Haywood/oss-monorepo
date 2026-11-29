@@ -253,9 +253,16 @@ export const TX_DELIVERY_METHOD_LABELS: Record<TxDeliveryMethod, string> = {
 
 /**
  * The notices recorded: the two notices of claim (§ 53.056 for a month's unpaid labor or materials,
- * § 53.057 for retainage) and the copy of a filed retainage lien affidavit (§ 53.055).
+ * § 53.057 for retainage), the copy of a filed retainage lien affidavit (§ 53.055, "affidavit-copy")
+ * and the copy of a filed lien affidavit for unpaid labor or materials (§§ 53.052(b)-(c), 53.055,
+ * "lien-affidavit-copy", added 2026-11-29).
  */
-export const TX_NOTICE_KINDS = ["labor-materials", "retainage", "affidavit-copy"] as const;
+export const TX_NOTICE_KINDS = [
+  "labor-materials",
+  "retainage",
+  "affidavit-copy",
+  "lien-affidavit-copy",
+] as const;
 export type TxNoticeKind = (typeof TX_NOTICE_KINDS)[number];
 
 export interface TxSendTiming {
@@ -281,24 +288,28 @@ export function txSendTiming(input: {
   sentOn: string;
   /** YYYY-MM-DD the retainage lien affidavit was filed, for an "affidavit-copy" record. */
   affidavitFiledOn?: string | null;
+  /** YYYY-MM-DD the lien affidavit for unpaid work was filed, for a "lien-affidavit-copy" record. */
+  lienAffidavitFiledOn?: string | null;
 }): TxSendTiming {
   parseDate(input.sentOn);
-  if (input.kind === "affidavit-copy") {
-    if (!input.affidavitFiledOn) {
+  if (input.kind === "affidavit-copy" || input.kind === "lien-affidavit-copy") {
+    const filedOn =
+      input.kind === "affidavit-copy" ? input.affidavitFiledOn : input.lienAffidavitFiledOn;
+    if (!filedOn) {
       return {
         due: null,
         onTime: null,
         text: "Copy of the lien affidavit: due 5 days after it is filed (§ 53.055); record the day it was filed.",
       };
     }
-    const due = txAffidavitCopyDue(input.affidavitFiledOn);
+    const due = txAffidavitCopyDue(filedOn);
     const onTime = input.sentOn <= due.due;
     return {
       due,
       onTime,
       text: onTime
-        ? `On time: sent ${input.sentOn}, by ${due.due}, 5 days after the affidavit was filed on ${input.affidavitFiledOn} (§ 53.055).`
-        : `Late: sent ${input.sentOn}, after ${due.due}, 5 days after the affidavit was filed on ${input.affidavitFiledOn} (§ 53.055).`,
+        ? `On time: sent ${input.sentOn}, by ${due.due}, 5 days after the affidavit was filed on ${filedOn} (§ 53.055).`
+        : `Late: sent ${input.sentOn}, after ${due.due}, 5 days after the affidavit was filed on ${filedOn} (§ 53.055).`,
     };
   }
   if (input.kind === "retainage" || !input.workMonth) {

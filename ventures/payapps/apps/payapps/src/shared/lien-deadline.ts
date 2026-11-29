@@ -1,5 +1,5 @@
 // The last day to record (or file) a mechanics lien on a job, for a subcontractor or supplier, in the
-// thirty-two places (thirty states, Kentucky among them, and the District of Columbia) whose filing clock PayApps carries. The money a sub is owed is only as safe as
+// thirty-three places (thirty-two states and the District of Columbia) whose filing clock PayApps carries. The money a sub is owed is only as safe as
 // its lien rights, and those end on a date most subs never write down: the job page shows it and the
 // cash page and weekly email name it when money is still owed and the date is near.
 //
@@ -24,7 +24,10 @@
 // sub's notice in KRS 376.010(4) and (5) in the notes) and the District of Columbia (D.C. Code
 // §§ 40-301.02(a)(1), 40-303.01) were added after that, from the statute text on each one's own code
 // site (apps.legislature.ky.gov, code.dccouncil.gov); excerpts in sources/2026-11-28-ky-dc.md of the
-// same calculator. Only the lien-filing clock is here; preliminary notices have their own panels
+// same calculator. Pennsylvania (Mechanics' Lien Law of 1963 § 502(a), 49 P.S. § 1502, with the
+// sub's 30-day formal notice of § 501(b.1) in the notes) was added 2026-11-29 from the act's text
+// on the General Assembly's own site (palegis.us); excerpts in sources/2026-11-29-pennsylvania.md of
+// the same calculator. Only the lien-filing clock is here; preliminary notices have their own panels
 // (California, Florida, Texas, packages/lien-waivers).
 //
 // Safe side, always. Where a statute counts from completion of the whole project (California,
@@ -87,6 +90,7 @@ export const LIEN_DEADLINE_STATES = [
   "NY",
   "OH",
   "OR",
+  "PA",
   "RI",
   "SC",
   "SD",
@@ -406,6 +410,16 @@ export const LIEN_DEADLINE_RULES: Record<LienDeadlineState, StateRule> = {
     notes: [
       "A subcontractor, supplier or laborer hired by the contractor with the owner has the contractor's rights and obligations (§ 40-303.01). The notice of intent may be recorded during construction or within 90 days after the earlier of completion or termination of the project; a copy goes to the owner by certified mail within 5 business days of recording (§ 40-301.02(a)).",
       "A subcontractor also serves the notice on the owner (§ 40-303.03); until it does, the owner may keep paying the contractor and the lien shrinks by those payments, so serve it early.",
+    ],
+  },
+  PA: {
+    name: "Pennsylvania",
+    citation: "Mechanics' Lien Law of 1963 § 502(a), 49 P.S. § 1502",
+    act: "file a claim with the prothonotary",
+    commercial: { type: "months_after_last", months: 6 },
+    notes: [
+      "A subcontractor's claim is valid only if a formal written notice of intention to file it reached the owner at least 30 days before the claim is filed (§ 501(b.1)), so give it by 30 days before this date. On a searchable project whose owner filed a Notice of Commencement in the State Construction Notices Directory, a subcontractor also files a Notice of Furnishing there within 45 days after first working or delivering to the site (§ 501.3(b)).",
+      "Written notice of the filing is served on the owner within one month after filing, and an affidavit of service filed within 20 days after service (§ 502(a)). The claim must exceed $500, and on the owner's own residence of one or two units, or a single townhouse, a subcontractor has no lien once the owner has paid the contractor the full contract price (§ 301).",
     ],
   },
   WA: {
