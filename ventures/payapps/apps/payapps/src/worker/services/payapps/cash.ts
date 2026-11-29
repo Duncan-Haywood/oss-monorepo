@@ -99,6 +99,7 @@ export function toCashInput(
               lastFurnishedOn: p.lastFurnishedOn ?? null,
               acceptedOn: p.workCompletedOn ?? null,
               completionRecordedOn: p.noticeOfCompletionOn ?? null,
+              lienFiledOn: p.kyLienFiledOn ?? null,
             }),
             tier: p.millerTier ?? null,
           }

@@ -156,6 +156,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-hardware-insertion",
+      label: "How to quote hardware insertion and kitting",
+      title: `How to quote hardware insertion and kitting · ${SITE_NAME}`,
+      description:
+        "Quote self-clinching nuts, studs and standoffs: hardware by the piece or the box, a loss allowance, one press pass per type, screw kits and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-wire-edm",
       label: "How to quote wire EDM work",
       title: `How to quote wire EDM work · ${SITE_NAME}`,

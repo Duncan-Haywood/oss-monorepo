@@ -141,3 +141,56 @@ class ShallowBoundaryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _git(cwd, *args):
+    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True)
+
+
+class ClaimTest(unittest.TestCase):
+    """--claim against a real bare remote: the second run for one item gets the next one."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        t = Path(self.tmp.name)
+        self.bare, self.a, self.b = t / "origin.git", t / "a", t / "b"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(self.bare)], check=True)
+        for c in (self.a, self.b):
+            subprocess.run(["git", "clone", "-q", str(self.bare), str(c)], check=True,
+                           capture_output=True)
+        _git(self.a, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+             "commit", "-q", "--allow-empty", "-m", "base")
+        _git(self.a, "push", "-q", "origin", "HEAD:refs/heads/main")
+        for c in (self.a, self.b):
+            _git(c, "fetch", "-q", "origin")
+        self.note = "polish-2026-11-29-x.md"
+        self.cands = [(self.note, 1, "one"), (self.note, 2, "two")]
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_slug(self):
+        self.assertEqual(pn.claim_slug("polish-2026-11-29-Jobshop x.md", 2),
+                         "2026-11-29-jobshop-x-item-2")
+
+    def test_second_run_takes_next_item(self):
+        won = pn.take(self.cands, {}, root=self.a)
+        self.assertEqual(won[:2], (self.note, 1))
+        # run b has not read claims (its read raced a's push): the push itself must refuse
+        won_b = pn.take(self.cands, {}, root=self.b)
+        self.assertEqual(won_b[:2], (self.note, 2))
+        self.assertIsNone(pn.take(self.cands, {}, root=self.b))
+        claims = pn.read_claims(self.a)
+        self.assertEqual(set(claims), {"2026-11-29-x-item-1", "2026-11-29-x-item-2"})
+
+    def test_live_claim_marks_item_and_stale_one_does_not(self):
+        d = Path(self.tmp.name) / "notes"
+        d.mkdir()
+        (d / self.note).write_text("# X\n\n## Still weakest\n\n1. one\n2. two\n")
+        now = 10_000_000.0
+        claims = {"2026-11-29-x-item-1": (1, int(now - 600), "m"),
+                  "2026-11-29-x-item-2": (1, int(now - 7 * 3600), "m")}
+        marks = pn.claim_marks([d / self.note], claims, now)
+        self.assertEqual(list(marks[self.note]), [1])
+        nxt = pn.next_open([d / self.note], marks)
+        self.assertEqual(nxt[1], 2)

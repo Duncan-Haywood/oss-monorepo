@@ -1510,3 +1510,29 @@ the rows drafted by OCR got D7, C4 and B3, the same zones the original PDF's
 text gives. The whole read still runs in the browser, and the drawing isn't
 sent anywhere. The [first article page](https://marisstella.app/jobshop/first-article-inspection-software)
 says what the screen does and where it stops.
+
+## Update, 29 November 2026: quoting the hardware in a sheet-metal part
+
+Plenty of sheet-metal parts leave the shop with self-clinching nuts, studs and
+standoffs pressed in, and often a bag of loose screws as well. On a quote the
+hardware looks like a few cents a piece. Most of what it costs isn't the
+pieces. A new guide, [how to quote hardware insertion and
+kitting](https://marisstella.app/jobshop/how-to-quote-hardware-insertion),
+works through a made-up aluminum chassis panel at 10, 50 and 200:
+
+- **The press costs more than the stocked hardware.** Fourteen pieces take
+  2.29 minutes a panel at the press. At the example's rate that's $2.86, against
+  $1.73 for the stocked nuts and studs, which includes a 3% allowance for
+  pieces lost at the press.
+- **Each hardware type is a separate pass.** Every type needs its own tooling,
+  and every panel gets picked up and handled again. Two more nuts of a type
+  already on the part add seconds. One new type adds a whole pass.
+- **The box decides the small order.** The standoffs only come in a box of
+  500, so the $325 box comes to $32.50 a panel at 10. Priced per piece, it
+  would be $1.30 a panel.
+
+The price each goes from $104.20 at 10 panels to $31.29 at 200. All the figures
+are made up, and the guide says so. A test in Job Shop Quote's code prices the
+same inputs with the app's costing engine and checks every figure to the cent.
+The guide also says where the app stops: it doesn't read hardware tables or
+time a press. The estimator works out those times and types them in.
