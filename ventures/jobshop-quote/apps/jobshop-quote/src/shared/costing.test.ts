@@ -617,6 +617,16 @@ describe("sheet-metal suggestions from a DXF flat pattern", () => {
     });
   });
 
+  it("uses a machine whose cut speed is under 1 in/min (thick plate on a waterjet)", () => {
+    // 84.25 / 0.5 = 168.5 min + 5 × 1.5 s = 0.125 min -> 168.625, rounded up to 168.63
+    expect(
+      suggestCuttingOperation(flat, [mill, { ...laser, cutSpeedInPerMin: 0.5 }]),
+    ).toMatchObject({
+      machineId: "laser",
+      cycleMinutesPerPart: 168.63,
+    });
+  });
+
   it("says when the rate card has no pierce time", () => {
     const op = suggestCuttingOperation(flat, [{ ...laser, pierceSeconds: null }]);
     expect(op?.label).toBe("Cut from DXF: 84.3 in at 300 in/min (no pierce time on the rate card)");
@@ -915,6 +925,15 @@ describe("peck cycles on deep holes", () => {
     });
   });
 
+  it("converts the peck seconds to minutes once per cycle", () => {
+    // 1.5 in at Ø0.25 pecked every 0.25×D: 24 plunges, 23 pecks × 6 s = 138 s = 2.3 min;
+    // 1.5 in at 6 in/min = 0.25 min; 2.55
+    const op = suggestDrillingOperation(deepHole, [
+      { ...vmc, peckDepthDiameters: 0.25, secondsPerPeck: 6 },
+    ]);
+    expect(op?.cycleMinutesPerPart).toBe(2.55);
+  });
+
   it("only flags deep holes when the rate card lacks either peck value", () => {
     for (const m of [
       { ...vmc, peckDepthDiameters: 1 },
@@ -977,6 +996,15 @@ describe("drilling at the line material's feed", () => {
     });
     // 3 in at 15 in/min = 0.2 min
     expect(suggestDrillingOperation(plate, [vmc], [], al, feeds)?.cycleMinutesPerPart).toBe(0.6);
+  });
+
+  it("uses a material feed under 1 in/min", () => {
+    // 6 × 4 s = 0.4 min; 3 in at 0.5 in/min = 6 min
+    const slow = [{ machineId: "vmc", materialId: "ss304", drillFeedInPerMin: 0.5 }];
+    expect(suggestDrillingOperation(plate, [vmc], [], ss304, slow)).toMatchObject({
+      label: "Drill from CAD: 6 holes × 4 s + 3 in deep at 0.5 in/min (feed for 304 SS plate)",
+      cycleMinutesPerPart: 6.4,
+    });
   });
 
   it("chooses the machine with a feed for the material over the others", () => {
