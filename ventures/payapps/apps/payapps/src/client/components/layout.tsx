@@ -36,7 +36,8 @@ export function Layout() {
     me.data &&
     !me.data.legal.acceptedAt &&
     !pathname.startsWith("/legal/") &&
-    pathname !== "/unsubscribe";
+    pathname !== "/unsubscribe" &&
+    !pathname.startsWith("/sign/");
   // The "Start free" link's page (lib/signup-source.ts), posted once the visitor is signed in.
   const signedInId = me.data?.user.id;
   useEffect(() => {

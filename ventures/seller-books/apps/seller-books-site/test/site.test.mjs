@@ -22,7 +22,12 @@ import {
   DE_MINIMIS_ELECTION_TITLE,
   DE_MINIMIS_LIMIT_CENTS,
   DEDUCTION_LINES,
+  DEPOP_CHECKED_ON,
+  DEPOP_EXAMPLE,
+  DEPOP_FEE_NEWS_QUOTE,
+  DEPOP_FEE_NEWS_URL,
   DEPOSIT_EXAMPLE,
+  depopLines,
   depositExampleFigures,
   EBAY_CHECKED_ON,
   EBAY_EXAMPLE,
@@ -34,9 +39,18 @@ import {
   ESTIMATE_DUE_DATES_2026,
   ESTIMATE_EXAMPLE,
   ESTIMATE_RESULT,
+  ETSY_CHECKED_ON,
+  ETSY_EXAMPLE,
+  ETSY_FEES_URL,
+  ETSY_LISTING_QUOTE,
+  ETSY_TAX_URL,
+  ETSY_TRANSACTION_QUOTE,
+  ETSY_TRANSACTION_SHIPPING_QUOTE,
   ebayLines,
   ebayPublishedFeeCents,
   equipmentLine,
+  etsyLines,
+  etsyTransactionFeeCents,
   FACEBOOK_CHECKED_ON,
   FACEBOOK_EXAMPLE,
   FACEBOOK_FEE,
@@ -1701,6 +1715,259 @@ describe("the TikTok Shop taxes page", () => {
     assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
     assert.ok(read("llms.txt").includes(`${BASE_PATH}/tiktok-shop-taxes)`));
     assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/tiktok-shop-taxes`));
+  });
+});
+
+describe("the Etsy taxes page", () => {
+  const page = () => pages.find((p) => p.path === "/etsy-taxes");
+  const appFile = (rel) =>
+    readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
+  const cells = (line) => {
+    const out = [];
+    let cur = "";
+    let q = false;
+    for (const c of line) {
+      if (c === '"') q = !q;
+      else if (c === "," && !q) {
+        out.push(cur);
+        cur = "";
+      } else cur += c;
+    }
+    out.push(cur);
+    return out;
+  };
+  const table = (rel) => {
+    const [head, ...rest] = appFile(rel).trim().split("\n");
+    const cols = cells(head);
+    return rest.map(cells).map((r) => (name) => r[cols.indexOf(name)]);
+  };
+  const money = (v) => (!v || v === "--" ? 0 : Math.round(Number(v.replace(/[$,]/g, "")) * 100));
+
+  test("the example is the importer's own two fixtures, row for row", () => {
+    const orders = table("test/fixtures/etsy-sold-orders.csv");
+    assert.equal(orders.length, ETSY_EXAMPLE.orders.length);
+    orders.forEach((at, i) => {
+      const o = ETSY_EXAMPLE.orders[i];
+      assert.equal(o.id, at("Order ID"));
+      assert.equal(o.valueCents, money(at("Order Value")));
+      assert.equal(o.discountCents, money(at("Discount Amount")));
+      assert.equal(o.shippingCents, money(at("Shipping")) - money(at("Shipping Discount")));
+      assert.equal(o.taxCents, money(at("Sales Tax")));
+      assert.equal(o.totalCents, money(at("Order Total")));
+      assert.equal(o.processingCents, money(at("Card Processing Fees")));
+      assert.equal(at("Currency"), "USD");
+      assert.equal(at("Status"), "Completed");
+    });
+    const st = table("test/fixtures/etsy-statement.csv");
+    const net = (pred) => st.filter(pred).map((at) => money(at("Net")));
+    const E = ETSY_EXAMPLE;
+    assert.deepEqual(
+      net((at) => at("Title").startsWith("Transaction fee:")),
+      [-E.transactionCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Title").startsWith("Transaction fee (shipping)")),
+      [-E.transactionShippingCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Title") === "Listing fee"),
+      [-E.listingCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Type") === "Shipping"),
+      [-E.labelCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Type") === "Marketing"),
+      [-E.adsCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Type") === "Refund"),
+      [-E.refundCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Title") === "Credit for transaction fee"),
+      [E.feeCreditCents],
+    );
+    // Everything else is skipped: the sale, the processing fee (on the Orders file), the tax and the deposit.
+    const used = (at) =>
+      /^Transaction fee|^Listing fee$|^Credit for transaction fee$/.test(at("Title")) ||
+      ["Shipping", "Marketing", "Refund"].includes(at("Type"));
+    assert.deepEqual(
+      st.filter((at) => !used(at)).map((at) => at("Type")),
+      ["Sale", "Fee", "Tax", "Deposit"],
+    );
+    assert.equal(st.filter((at) => !used(at))[1]("Title"), "Processing fee");
+    // The importer and Schedule C code do what the page says.
+    const imp = appFile("src/worker/services/importers/etsy.ts");
+    assert.match(imp, /itemCents: Math\.max\(0, value - discount\)/);
+    assert.match(imp, /shippingChargedCents: Math\.max\(0, shipping - shipDiscount\)/);
+    assert.match(imp, /pushFee\(fees, "payment_processing", row\.get\("cardFees"\)/);
+    assert.match(imp, /if \(\/processing fee\/\.test\(t\)\) return "skip"/);
+    assert.match(
+      imp,
+      /type === "sale" \|\| type === "deposit" \|\| type === "payment" \|\| type === "tax"/,
+    );
+    assert.match(imp, /type === "marketing"\s*\? "advertising"/);
+    const sc = appFile("src/worker/services/books/schedule-c.ts");
+    assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27a:postage", c\.amountCents\)/);
+    assert.match(sc, /add\(c\.kind === "advertising" \? "8" : "10", c\.amountCents\)/);
+  });
+
+  test("the Schedule C lines and Etsy's 6.5%, by hand", () => {
+    assert.deepEqual(etsyLines(), {
+      line1: 11270,
+      line2: 2000,
+      line8: 300,
+      line10: 562,
+      line27a: 510,
+      tax: 662,
+      net: 7898,
+    });
+    // The app's own books test nets Etsy's May at $92.70 - $8.62 - $5.10: the same $78.98.
+    assert.equal(9270 - 862 - 510, etsyLines().net);
+    // 6.5% of $34.20 is $2.223, of $6.50 $0.4225, of $20.00 $1.30, of $72.00 $4.68.
+    assert.equal(etsyTransactionFeeCents(3420), ETSY_EXAMPLE.transactionCents);
+    assert.equal(etsyTransactionFeeCents(650), ETSY_EXAMPLE.transactionShippingCents);
+    assert.equal(etsyTransactionFeeCents(2000), ETSY_EXAMPLE.feeCreditCents);
+    assert.equal(etsyTransactionFeeCents(7200), 468);
+    const html = htmlOf(page());
+    for (const s of [
+      "$112.70",
+      "$20.00",
+      "$3.00",
+      "$5.62",
+      "$5.10",
+      "$6.62",
+      "$78.98",
+      "$4.68",
+      "$34.20",
+    ])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("Etsy's words quoted with their sources; the sample's gaps said", () => {
+    const html = htmlOf(page());
+    assert.match(ETSY_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+    for (const s of [
+      ETSY_FEES_URL,
+      ETSY_TAX_URL,
+      ETSY_TRANSACTION_QUOTE,
+      ETSY_TRANSACTION_SHIPPING_QUOTE,
+      ETSY_LISTING_QUOTE,
+      "One invented month",
+      "it has no transaction fee rows for order 3022222222",
+      "The sample's processing fees are invented",
+      "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+      "over $20,000 and more than 200 transactions",
+      '"@type":"FAQPage"',
+    ])
+      assert.ok(html.includes(s.replaceAll("'", "&#39;")) || html.includes(s), s);
+  });
+
+  test("linked from the Etsy platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/etsy-taxes"`;
+    const plat = htmlOf(pages.find((p) => p.path === "/platforms/etsy"));
+    assert.ok(plat.includes(link));
+    assert.ok(plat.includes("one month of the Orders file and statement worked through"));
+    assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/etsy-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/etsy-taxes`));
+  });
+});
+
+describe("the Depop taxes page", () => {
+  const page = () => pages.find((p) => p.path === "/depop-taxes");
+  const appFile = (rel) =>
+    readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
+
+  test("the example is the importer's own fixture, row for row", () => {
+    const [head, ...lines] = appFile("test/fixtures/depop-sales.csv").trim().split("\n");
+    const cols = head.split(",");
+    const at = (row, name) => row.split(",")[cols.indexOf(name)];
+    const money = (v) => (v ? Math.round(Number(v.replace("$", "")) * 100) : 0);
+    assert.equal(lines.length, DEPOP_EXAMPLE.length);
+    lines.forEach((l, i) => {
+      const r = DEPOP_EXAMPLE[i];
+      assert.equal(r.title, at(l, "Description"));
+      assert.equal(r.itemCents, money(at(l, "Item price")));
+      assert.equal(r.shippingCents, money(at(l, "Buyer shipping cost")));
+      assert.equal(r.labelCents, money(at(l, "USPS Cost")));
+      assert.equal(r.taxCents, money(at(l, "Sales tax")));
+      assert.equal(r.paymentFeeCents, money(at(l, "Depop Payments fee")));
+      assert.equal(r.depopFeeCents, money(at(l, "Depop fee")));
+      assert.equal(r.boostCents, money(at(l, "Boosting fee")));
+      assert.equal(r.refundCents, money(at(l, "Refunded")));
+      assert.equal(r.netCents, money(at(l, "Total")));
+      // The total paid is the sale less the label and the fees; the sales tax is not in it.
+      assert.equal(
+        r.netCents,
+        r.itemCents +
+          r.shippingCents -
+          r.labelCents -
+          r.paymentFeeCents -
+          r.depopFeeCents -
+          r.boostCents,
+      );
+    });
+    // The importer files the columns where the page says, and the worksheet groups them so.
+    const imp = appFile("src/worker/services/importers/depop.ts");
+    assert.match(imp, /pushFee\(fees, "payment_processing", row\.get\("paymentFee"\)/);
+    assert.match(imp, /pushFee\(fees, "commission", row\.get\("sellingFee"\)/);
+    assert.match(imp, /pushFee\(fees, "advertising", row\.get\("boostingFee"\)/);
+    assert.match(imp, /shippingLabelCents: abs\(parseMoney\(row\.get\("labelCost"\)\)\)/);
+    assert.match(imp, /kind: "refund"/);
+    assert.match(imp, /refund recorded on the sale date/);
+    const sc = appFile("src/worker/services/books/schedule-c.ts");
+    assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
+    assert.match(sc, /else returns \+= s\.refundCents/);
+    assert.match(sc, /add\(f\.kind === "advertising" \? "8" : "10", f\.amountCents\)/);
+    // Depop is a marketplace in the app's sales tax report.
+    const st = appFile("src/shared/sales-tax.ts");
+    assert.ok(!/"depop"/.test(st.slice(st.indexOf("SELLER_COLLECTED"), st.indexOf("]);"))));
+  });
+
+  test("the Schedule C lines, by hand", () => {
+    assert.deepEqual(depopLines(), {
+      line1: 12200,
+      line2: 9500,
+      line8: 176,
+      line10: 524,
+      line27a: 1740,
+      tax: 936,
+      net: 9760,
+    });
+    const L = depopLines();
+    assert.equal(L.line1 - L.line8 - L.line10 - L.line27a, L.net);
+    const html = htmlOf(page());
+    for (const s of ["$122.00", "$95.00", "$1.76", "$5.24", "$17.40", "$9.36", "$97.60", "$78.65"])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("no Depop rate stated as fact; sources and the dated check", () => {
+    const html = htmlOf(page());
+    assert.match(DEPOP_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(html.includes(`did not load when we checked (${DEPOP_CHECKED_ON})`));
+    assert.ok(html.includes("we state no processing or boosting rate as Depop's"));
+    assert.ok(!/3\.3%|\$0\.45|8%|12%/.test(html), "no third-party rate");
+    for (const s of [
+      DEPOP_FEE_NEWS_URL,
+      DEPOP_FEE_NEWS_QUOTE,
+      "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+      "over $20,000 and more than 200 transactions",
+      '"@type":"FAQPage"',
+    ])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("linked from the Depop platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/depop-taxes"`;
+    assert.ok(htmlOf(pages.find((p) => p.path === "/platforms/depop")).includes(link));
+    assert.ok(!htmlOf(pages.find((p) => p.path === "/platforms/ebay")).includes("Taxes on Depop"));
+    assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/depop-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/depop-taxes`));
   });
 });
 

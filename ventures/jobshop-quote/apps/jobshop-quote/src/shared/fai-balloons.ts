@@ -35,7 +35,9 @@
 // gets its balloon at the feature and a balloon the text search put in the wrong place can be moved.
 // The balloon sits just clear of the spot (it is filled white, so on the spot it would hide the
 // feature), at the place nearby clearest of text and other balloons, with a leader line from it to
-// a dot on the spot (`besideClick`).
+// a dot on the spot (`besideClick`). A balloon placed beside its text that had to step past other
+// balloons (a stacked title block, a crowded note list) or was pulled in at the page's edge gets a
+// leader back to its callout too, so a staggered balloon still says whose number it is.
 // Its text still takes its place in the search, so no other row's balloon moves. Clicked balloons
 // are listed in `byClick`; a click off the page, or on a page the file does not have, is ignored.
 
@@ -63,9 +65,11 @@ export interface BalloonPlacement {
   /** True when placed where the inspector clicked on the drawing. */
   byClick?: true;
   /**
-   * A clicked balloon's leader: the spot the inspector clicked (the feature), in the page's user
-   * space. The balloon sits clear of it, so its white disc never hides the feature, and a line with
-   * a dot at its end points from the balloon to the spot. Absent when the balloon is on the spot.
+   * A balloon's leader, in the page's user space: for a clicked balloon, the spot the inspector
+   * clicked (the feature; the balloon sits clear of it, so its white disc never hides it); for a
+   * balloon beside its text that had to move off its callout (stepped past other balloons, or pulled
+   * in at the page's edge), the gap just before the callout. A line with a dot at its end points
+   * from the balloon to it. Absent when the balloon sits where it points.
    */
   leader?: { x: number; y: number };
 }
@@ -565,8 +569,10 @@ function place(
   const digitH = clamp(run.size * 0.9, 5, 10);
   const r = Math.max(digitH * 1.05, (label.length * digitH * 0.75) / 2 + digitH * 0.45);
   const gap = Math.max(1.5, run.size * 0.2);
-  let x = ox - dx * (r + gap) + run.upX * run.size * 0.35;
-  let y = oy - dy * (r + gap) + run.upY * run.size * 0.35;
+  const homeX = ox - dx * (r + gap) + run.upX * run.size * 0.35;
+  const homeY = oy - dy * (r + gap) + run.upY * run.size * 0.35;
+  let x = homeX;
+  let y = homeY;
   // Step back along the text's line (away from the text) until clear of the balloons already on
   // this page: stacked title-block lines then stagger instead of landing on the line above.
   for (let i = 0; i < 8; i++) {
@@ -582,13 +588,26 @@ function place(
   const hix = Math.max(bx0, bx1) - r - 1;
   const loy = Math.min(by0, by1) + r + 1;
   const hiy = Math.max(by0, by1) - r - 1;
-  return {
+  const fx = lox < hix ? clamp(x, lox, hix) : x;
+  const fy = loy < hiy ? clamp(y, loy, hiy) : y;
+  const out: Omit<BalloonPlacement, "zone"> = {
     label,
     page: pageIndex,
-    x: round2(lox < hix ? clamp(x, lox, hix) : x),
-    y: round2(loy < hiy ? clamp(y, loy, hiy) : y),
+    x: round2(fx),
+    y: round2(fy),
     r: round2(r),
   };
+  // A balloon pushed off its callout (staggered past the balloons already there, or pulled in at
+  // the page's edge) gets a leader back to the callout, so the inspector can tell whose number it
+  // is. The leader ends in the gap just before the text, at mid-height, so its dot hides no glyph.
+  // A balloon moved less than one radius from where it would sit still touches its text: no leader.
+  // A leader whose end is under the balloon itself would draw nothing, so none is kept.
+  const lx = ox - dx * gap * 0.5 + run.upX * run.size * 0.35;
+  const ly = oy - dy * gap * 0.5 + run.upY * run.size * 0.35;
+  if (Math.hypot(fx - homeX, fy - homeY) > r && Math.hypot(fx - lx, fy - ly) > 1.5 * r) {
+    out.leader = { x: round2(lx), y: round2(ly) };
+  }
+  return out;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

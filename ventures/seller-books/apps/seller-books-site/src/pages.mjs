@@ -262,6 +262,9 @@ const TAX_PAGE_LINKS = {
   whatnot: `Taxes on Whatnot sales, the 1099-K, tips, giveaways and the sales tax Whatnot collects, with one week worked through: <a href="${href("/whatnot-taxes")}">Whatnot taxes</a>.`,
   amazon: `Taxes on Amazon sales, why deposits aren't income, FBA fees, reimbursements and the sales tax Amazon collects, with one month's report worked through: <a href="${href("/amazon-taxes")}">Amazon taxes</a>.`,
   stockx: `Taxes on StockX sales, its seller fees, the 1099-K and why it can read lower than your sales, with three flips worked through: <a href="${href("/stockx-taxes")}">StockX taxes</a>.`,
+  depop: `Taxes on Depop sales, the 1099-K, boosting and refunds, with a sample download worked through: <a href="${href("/depop-taxes")}">Depop taxes</a>.`,
+  etsy: `Taxes on Etsy sales, the 1099-K and the sales tax Etsy remits, with one month of the Orders file and statement worked through: <a href="${href("/etsy-taxes")}">Etsy taxes</a>.`,
+  paypal: `Taxes on sales paid by PayPal, goods and services or friends and family, the 1099-K, and one month of activity worked through: <a href="${href("/paypal-taxes")}">PayPal taxes</a>.`,
   "tiktok-shop": `Taxes on TikTok Shop sales, the 1099-K, creator commissions and the sales tax TikTok Shop collects, with one statement worked through: <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>.`,
 };
 const taxLink = (slug) => {
@@ -2306,6 +2309,631 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "TikTok Shop taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /paypal-taxes: the search sellers paid through PayPal make ("do I pay taxes on PayPal sales", "PayPal
+// 1099-K", "PayPal goods and services taxes"). The worked example is the app's own PayPal fixture
+// (apps/seller-books/test/fixtures/paypal-activity-download.csv, an invented Activity download) taken
+// through the importer's rules (importers/paypal.ts): a completed payment received is a sale, its Gross
+// less shipping, insurance and sales tax is the item, shipping is in gross receipts and the tax is kept
+// apart; the Fee column is a fee (line 10), given back in part on a refund; a chargeback fee row is a fee;
+// holds, transfers, currency conversions, payments sent, credits back, marketplace payouts, pending rows
+// and other currencies are left out with a reason (services/books/schedule-c.ts sums the lines).
+// test/site.test.mjs re-reads the fixture and the importer and checks every figure. The IRS wording is
+// from "Understanding your Form 1099-K" (page last reviewed 17-Nov-2026), read 2026-11-28. PayPal's own
+// help article served no readable text to an automated reader that day, so nothing here quotes PayPal.
+export const PAYPAL_CHECKED_ON = "2026-11-28";
+export const IRS_1099K_THRESHOLD_QUOTE =
+  "Third party settlement organizations (TPSOs) (payment apps and online marketplaces) are required to report payments on Form 1099-K when the total amount of payments you receive for goods or services through the platform exceeds $20,000 in more than 200 transactions.";
+export const IRS_PERSONAL_PAYMENTS_QUOTE =
+  "Money you received from friends and family as a gift or repayment for a personal expense should not be reported on a Form 1099-K. These payments aren't taxable income.";
+export const IRS_MARK_NON_BUSINESS_QUOTE =
+  "Be sure to note these types of payments as non-business in the payment apps when possible.";
+/**
+ * The rows of the app's PayPal fixture the importer keeps, in file order (PayPal lists newest first).
+ * kind: sale (a completed payment received), refund (money sent back to a buyer), fee (a fee row of its
+ * own). grossCents is PayPal's Gross; feeCents is the fee charged (negative when given back, as on a
+ * refund); netCents is PayPal's Net.
+ */
+export const PAYPAL_EXAMPLE = [
+  {
+    title: "Refund on the denim jacket",
+    kind: "refund",
+    grossCents: -2000,
+    shipCents: 0,
+    taxCents: 0,
+    feeCents: -40,
+    netCents: -1960,
+  },
+  {
+    title: "Vintage lamp, local pickup",
+    kind: "sale",
+    grossCents: 2500,
+    shipCents: 0,
+    taxCents: 0,
+    feeCents: 117,
+    netCents: 2383,
+  },
+  {
+    title: "Wool coat, shipped",
+    kind: "sale",
+    grossCents: 6350,
+    shipCents: 800,
+    taxCents: 350,
+    feeCents: 271,
+    netCents: 6079,
+  },
+  {
+    title: "Chargeback fee",
+    kind: "fee",
+    grossCents: -2000,
+    shipCents: 0,
+    taxCents: 0,
+    feeCents: 2000,
+    netCents: -2000,
+  },
+  {
+    title: "Denim jacket",
+    kind: "sale",
+    grossCents: 4000,
+    shipCents: 0,
+    taxCents: 0,
+    feeCents: 175,
+    netCents: 3825,
+  },
+];
+/** The fixture's rows the importer leaves out, in file order, with what to do about each. */
+export const PAYPAL_LEFT_OUT = [
+  ["Transfer to the bank, $100.00", "Your own money moving, not income or a cost."],
+  [
+    "Payment from eBay, $50.00",
+    "eBay's own report carries the sales behind it; counting both would count them twice.",
+  ],
+  [
+    "Hold for a dispute on the wool coat, $15.00",
+    "Money set aside, not earned or spent. If the dispute is lost, the reversal is a later row.",
+  ],
+  [
+    "Listing app subscription you paid, $9.99",
+    "A payment you sent: enter it as an expense (it is a business cost).",
+  ],
+  [
+    "Payment still pending, $15.00",
+    "Only completed payments are imported; it comes in with a later download.",
+  ],
+  [
+    "Payment in euros, €30.00",
+    "The books are in US dollars: download in USD, or type the sale in.",
+  ],
+  [
+    "Refund from a supply store, $12.00",
+    "Money back on something you bought: lower that cost instead.",
+  ],
+  ["Currency conversion, $5.00", "Your own money changing currency."],
+  ["Poly mailers you bought, $30.00", "A payment you sent: enter it as a supplies expense."],
+];
+/** The example's Schedule C lines: 1 gross receipts (items and the shipping buyers paid), 2 returns, 10 fees; tax kept apart. */
+export function paypalLines(rows = PAYPAL_EXAMPLE) {
+  const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
+  return {
+    line1: sum((r) => (r.kind === "sale" ? r.grossCents - r.taxCents : 0)),
+    line2: sum((r) => (r.kind === "refund" ? -r.grossCents - r.taxCents : 0)),
+    line10: sum((r) => r.feeCents),
+    salesTax: sum((r) => (r.kind === "sale" ? r.taxCents : 0)),
+    net: sum((r) => r.netCents),
+  };
+}
+
+function paypalTaxes() {
+  const path = "/paypal-taxes";
+  const title = "PayPal taxes for resellers";
+  const description =
+    "Do you pay taxes on PayPal sales? Goods and services or friends and family, when a 1099-K comes, and one month of an Activity download worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = paypalLines();
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on PayPal sales?",
+      a: "On the profit from things you bought to resell, yes, whether or not a form arrives. PayPal is only how the money reached you: what makes it income is what was sold. Your own things sold for less than you paid are not income, and neither is a friend paying you back.",
+    },
+    {
+      q: "Does PayPal send a 1099-K?",
+      a: `PayPal is a payment app, which the IRS calls a third party settlement organization. In the IRS's words, “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower, and a form can arrive below the line. The income is reportable either way.`,
+    },
+    {
+      q: "Is friends and family money taxable?",
+      a: `Not when it really is a gift or a repayment. The IRS: “${IRS_PERSONAL_PAYMENTS_QUOTE}” A buyer who pays for an item as friends and family is still paying for an item, though: the sale is income however the payment was labelled.`,
+    },
+    {
+      q: "Are PayPal fees deductible?",
+      a: `Yes, for a business: the fee on each payment received, and chargeback or dispute fees, are costs of selling and sit with the other fees on line 10. When you refund a buyer, PayPal may give part of the original fee back; that part lowers the fee. In the example on this page, the refund handed back ${cents(40)} of fee.`,
+    },
+    {
+      q: "My eBay or Poshmark payouts go to PayPal. Do I count them?",
+      a: `Not again. A payout is the net of sales the marketplace already reports, so count the sales from the marketplace's own report and leave the payout out. ${SITE_NAME}'s PayPal importer skips payments from the marketplaces it imports for that reason.`,
+    },
+  ];
+  const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
+  const inGross = (r) =>
+    [
+      r.shipCents && `${cents(r.shipCents)} shipping`,
+      r.taxCents && `${cents(r.taxCents)} sales tax`,
+    ]
+      .filter(Boolean)
+      .join(" and ");
+  const exRows = PAYPAL_EXAMPLE.map(
+    (r) =>
+      `        <tr><th scope="row">${esc(r.title)}${inGross(r) ? `<br><span class="muted">${esc(inGross(r))} in the gross</span>` : ""}</th><td>${amt(r.grossCents)}</td><td>${amt(r.feeCents)}</td><td>${amt(r.netCents)}</td></tr>`,
+  ).join("\n");
+  const outRows = PAYPAL_LEFT_OUT.map(
+    ([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`,
+  ).join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">PayPal is where the sales no marketplace pays out land: a local pickup, an Instagram or Facebook sale paid by PayPal, your own site's checkout. It is also where friends pay you back, marketplaces send payouts and you pay for supplies. So the PayPal balance is not the number you report. Here is what is taxable, when a 1099-K comes, and one month of PayPal activity worked into Schedule C lines.</p>
+  <h2>Is it taxable?</h2>
+  <p>What you sold decides it, not how you were paid. Selling your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things bought to resell are business or hobby income, paid by PayPal, cash or anything else. And money that is not a sale at all is not income: the <a href="${IRS_1099K}">IRS page on Form 1099-K</a> says &ldquo;${esc(IRS_PERSONAL_PAYMENTS_QUOTE)}&rdquo;</p>
+  <h2>Goods and services, or friends and family</h2>
+  <p>A PayPal payment is sent either for goods and services or to friends and family. That label is what the 1099-K follows: the form reports payments for goods or services, and the IRS asks you to mark personal ones that way: &ldquo;${esc(IRS_MARK_NON_BUSINESS_QUOTE)}&rdquo; The label does not change the tax. A buyer who pays for a jacket as friends and family has still bought a jacket, and that sale is income; it just reaches no form, and the buyer gives up PayPal's purchase protection.</p>
+  <h2>When PayPal sends a 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds, and the IRS adds that you may get one below the line anyway. When one comes, <a href="${href("/1099-k")}">box 1a counts gross payments</a>, before refunds and fees, so it will not match your profit. No form does not mean no income.</p>
+  <h2>What one month looks like</h2>
+  <p>PayPal's Activity download (Activity, Statements, Activity download, as a CSV) has one row per balance entry: a payment received or sent, a refund, a fee, a hold, a transfer to your bank, a currency conversion. For a payment received, Gross is what the buyer paid, shipping and any sales tax included; Fee is PayPal's fee; Net is what reached your balance.</p>
+  <div class="worked">
+    <p class="muted">One invented month: the sample download ${esc(SITE_NAME)}'s PayPal importer is tested on. Of its 14 rows, these 5 are income, refunds or fees:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Gross</th><th scope="col">Fee</th><th scope="col">Net</th></tr></thead>
+      <tbody>
+${exRows}
+      </tbody>
+    </table></div>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (three sales, with the ${cents(800)} the coat's buyer paid for shipping; the ${cents(350)} of sales tax is not yours and is kept apart); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the jacket's refund); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (the three payments' fees, less the ${cents(40)} given back on the refund, plus the ${cents(2000)} chargeback fee). Line 1 less those two is ${cents(L.line1 - L.line2 - L.line10)}: the month's Net added up (${cents(L.net)}) less the sales tax. The postage you paid and the items' cost come off after that.</p>
+    <p class="muted">The other 9 rows are left out, each for a reason:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Why it is not income or a fee</th></tr></thead>
+      <tbody>
+${outRows}
+      </tbody>
+    </table></div>
+  </div>
+  <h2>Payouts from marketplaces</h2>
+  <p>eBay, Poshmark, Etsy and the others can pay out to PayPal. Each payout is the net of sales the marketplace already counted, so the sales come from the marketplace's own report, with its fees beside them, and the payout is left out. Count both and the same sale is income twice. See the <a href="${href("/ebay-taxes")}">eBay</a> and <a href="${href("/poshmark-taxes")}">Poshmark</a> pages for their reports.</p>
+  <h2>Sales tax</h2>
+  <p>On a sale through a marketplace, the marketplace usually collects the sales tax. On a sale paid straight into your PayPal account, nobody collected it but you: whatever tax the buyer paid at your checkout is the state's money, to file and pay on your state return. ${esc(SITE_NAME)} keeps it out of gross receipts and lists it as sales tax you collected. Whether your state taxes the item, and whether you need a permit, is your state's rule: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Download the Activity CSV in US dollars and import it; each row is kept once by its transaction ID, so overlapping months are not counted twice. Payments received come in as sales with their fees, shipping and tax split out, refunds lower the month they were given, and every row left out is listed with its reason. Every payment received is imported as a sale, because the file cannot tell a buyer from a friend paying you back: delete the ones that were not sales. Supplies you paid for by PayPal go in as expenses, stock as inventory. More on the <a href="${href("/platforms/paypal")}">PayPal page</a>; paid by Venmo too? It goes in the same books (see <a href="${href("/platforms/venmo")}">Venmo</a>).</p>
+  <p class="muted">The IRS page was read on ${esc(PAYPAL_CHECKED_ON)}; rules and thresholds change, so check it before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "pp" })}</div>`;
+  const text = `# ${title}
+
+PayPal holds sales no marketplace pays out, plus payouts, repayments from friends and purchases, so the balance is not the number you report.
+
+## Is it taxable?
+
+What was sold decides it, not how it was paid. Personal items sold at a loss are not income; items bought to resell are business or hobby income. IRS (${IRS_1099K}): "${IRS_PERSONAL_PAYMENTS_QUOTE}"
+
+## Goods and services, or friends and family
+
+The 1099-K reports payments for goods or services. "${IRS_MARK_NON_BUSINESS_QUOTE}" A sale paid as friends and family is still a sale.
+
+## When PayPal sends a 1099-K
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. Box 1a is gross payments, before refunds and fees.
+
+## One month worked through
+
+Invented example (the importer's sample Activity download; 5 of 14 rows count): ${PAYPAL_EXAMPLE.map((r) => `${r.title}: gross ${cents(r.grossCents)}, fee ${cents(r.feeCents)}, net ${cents(r.netCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)} (shipping in, ${cents(L.salesTax)} sales tax kept apart), line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)} (fees less ${cents(40)} given back on the refund, plus a ${cents(2000)} chargeback fee). Left out: ${PAYPAL_LEFT_OUT.map(([a]) => a).join("; ")}.
+
+## Marketplace payouts
+
+Count the marketplace's own report, not the payout to PayPal, or each sale is counted twice.
+
+## Sales tax
+
+Tax a buyer paid at your own checkout is the state's money, kept out of gross receipts. IRS page read ${PAYPAL_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "PayPal taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /depop-taxes: the search Depop sellers make ("do I pay taxes on Depop"). The worked example is the app's
+// own Depop fixture (apps/seller-books/test/fixtures/depop-sales.csv, an invented sales download) taken
+// through the importer's arithmetic (importers/depop.ts: item price plus buyer shipping is gross, the USPS
+// label is postage, the Depop Payments and Depop fees are line 10, boosting is advertising on line 8, a
+// refund is its own row on line 2; services/books/schedule-c.ts). test/site.test.mjs re-reads the fixture
+// and checks every figure. Depop's zero US selling fee is quoted from its own newsroom post (15 July 2024,
+// read 2026-11-28). Depop's help centre fee article and its sales tax blog post returned 403 when we
+// checked, so the page states no processing or boosting rate as Depop's and quotes nothing from them. The
+// download's exact header strings are not verified either (docs/IMPORTERS.md, "Depop"), and the page says so.
+export const DEPOP_CHECKED_ON = "2026-11-28";
+export const DEPOP_FEE_NEWS_URL =
+  "https://news.depop.com/depop-removes-selling-fees-in-the-united-states-evolves-fee-structure/";
+export const DEPOP_FEE_NEWS_QUOTE =
+  "Zero selling fees are available to sellers located in the U.S. and to USD sales only";
+const DEPOP_FEE_ARTICLE = "https://depophelp.zendesk.com/hc/en-gb/articles/360001791127";
+/** The two rows of the app's Depop fixture, in cents. */
+export const DEPOP_EXAMPLE = [
+  {
+    title: "Y2K baby tee",
+    itemCents: 2200,
+    shippingCents: 500,
+    labelCents: 500,
+    taxCents: 176,
+    paymentFeeCents: 129,
+    depopFeeCents: 0,
+    boostCents: 176,
+    refundCents: 0,
+    netCents: 1895,
+  },
+  {
+    title: "Carhartt chore coat",
+    itemCents: 9500,
+    shippingCents: 0,
+    labelCents: 1240,
+    taxCents: 760,
+    paymentFeeCents: 395,
+    depopFeeCents: 0,
+    boostCents: 0,
+    refundCents: 9500,
+    netCents: 7865,
+  },
+];
+/** The example's Schedule C lines: 1 gross receipts, 2 returns, 8 advertising (boosting), 10 fees, 27a postage. */
+export function depopLines(rows = DEPOP_EXAMPLE) {
+  const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
+  return {
+    line1: sum((r) => r.itemCents + r.shippingCents),
+    line2: sum((r) => r.refundCents),
+    line8: sum((r) => r.boostCents),
+    line10: sum((r) => r.paymentFeeCents + r.depopFeeCents),
+    line27a: sum((r) => r.labelCents),
+    tax: sum((r) => r.taxCents),
+    net: sum((r) => r.netCents),
+  };
+}
+
+function depopTaxes() {
+  const path = "/depop-taxes";
+  const title = "Depop taxes for resellers";
+  const description =
+    "Do you pay taxes on Depop sales? What is taxable, when a 1099-K comes, why your payout is not income, and where fees, boosting and refunds go on Schedule C.";
+  const cents = (c) => `$${(c / 100).toFixed(2)}`;
+  const L = depopLines();
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Depop sales?",
+      a: "It depends on what you sold. Your own clothes sold for less than you paid for them are not income. Things you bought to resell, vintage you sourced or pieces you made are business (or hobby) income, whether or not you get a form.",
+    },
+    {
+      q: "Will I get a 1099-K from Depop?",
+      a: "For federal reporting, a payment platform files a Form 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions. Some states require one at lower amounts, and one can come below the line. Business income is reportable either way.",
+    },
+    {
+      q: "Do I report the item price or what Depop paid me?",
+      a: `The sale: the item price plus the shipping the buyer paid. What reaches you is that less the label, the payment processing fee and any boosting fee, and those are expenses. In the example on this page, ${cents(L.net)} was paid out from ${cents(L.line1)} of sales.`,
+    },
+    {
+      q: "Is the Depop boosting fee deductible?",
+      a: "A business can deduct the costs of selling. Boosting is paid promotion, so the worksheet puts it on line 8, advertising, apart from the processing fee on line 10. Your preparer may group it differently; the total deducted is the same.",
+    },
+    {
+      q: "Are there still Depop selling fees in the US?",
+      a: `Depop's own post of 15 July 2024 says “${DEPOP_FEE_NEWS_QUOTE}”, and that the payment processing fee still applies. A sale from before then, or in another currency, can carry a selling fee; ${SITE_NAME} reads whatever your download shows on each row.`,
+    },
+  ];
+  const exRows = DEPOP_EXAMPLE.map(
+    (r) =>
+      `        <tr><th scope="row">${esc(r.title)}</th><td>${cents(r.itemCents)}</td><td>${cents(r.shippingCents)}</td><td>${cents(r.labelCents)}</td><td>${cents(r.paymentFeeCents)}</td><td>${cents(r.boostCents)}</td><td>${cents(r.taxCents)}</td><td>${cents(r.netCents)}</td><td>${r.refundCents ? cents(r.refundCents) : "none"}</td></tr>`,
+  ).join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Depop pays you what is left after the label and its fees, so your payout is not the number you report. Here is what is taxable, who sends a form, and how a Depop sales download becomes Schedule C lines, refund included.</p>
+  <h2>Is it taxable?</h2>
+  <p>Clearing out your own wardrobe for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Sourcing vintage to flip, or making and selling pieces, is business or hobby income, whatever the forms say. A business reports its gross sales on Schedule C and deducts what made them: Depop's fees, boosting, the labels, <a href="${href("/cost-of-goods-sold")}">the cost of the items</a> that sold and <a href="${href("/mileage-deduction")}">the miles</a> to thrift stores and the post office.</p>
+  <h2>When you get a 1099-K</h2>
+  <p>Under the <a href="${IRS_1099K_FAQ_GENERAL}">IRS general FAQs</a>, a platform files a Form 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions; some states are lower, and a form can come below the line. When one comes, <a href="${href("/1099-k")}">box 1a counts gross payments</a>, before fees and refunds, so it will not match your payouts. No form does not mean no income.</p>
+  <h2>Your payout is not your income</h2>
+  <p>Depop's sales download (Selling Hub, then Stats, then Download sales) gives each sale's item price, the buyer's shipping, the label, the sales tax and each fee, and the total paid to you. ${esc(SITE_NAME)} counts the item price and the buyer's shipping as gross receipts, the label as postage, the payment processing and any selling fee as fees, and boosting as advertising. The buyer's sales tax is in its own column and is not in the total paid to you, so it is not income.</p>
+  <div class="worked">
+    <p class="muted">One invented month: the two rows of the sample download ${esc(SITE_NAME)}'s Depop importer is tested on. The coat was refunded in full.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Item</th><th scope="col">Item price</th><th scope="col">Buyer shipping</th><th scope="col">USPS label</th><th scope="col">Payments fee</th><th scope="col">Boosting fee</th><th scope="col">Sales tax</th><th scope="col">Total paid</th><th scope="col">Refunded</th></tr></thead>
+      <tbody>
+${exRows}
+      </tbody>
+    </table></div>
+    <p>The Depop fee column reads $0.00 on both rows. On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong>; line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the coat); line 8, advertising, <strong>${cents(L.line8)}</strong> (boosting); line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27a, postage, <strong>${cents(L.line27a)}</strong>. Line 1 less lines 8, 10 and 27a is ${cents(L.line1 - L.line8 - L.line10 - L.line27a)}, exactly the two totals paid; the ${cents(L.tax)} of sales tax is in neither. The refund then comes off on line 2, and the items' cost after that.</p>
+    <p class="muted">The download has no separate refund date, so ${esc(SITE_NAME)} records a refund on the sale date and says so on import; move it if it fell in another year. Whether Depop returned any of its fee on a refund shows in your account, not in this file. Depop's <a href="${DEPOP_FEE_ARTICLE}">fee article</a> did not load when we checked (${esc(DEPOP_CHECKED_ON)}), so we state no processing or boosting rate as Depop's: your download's figures are what was charged. Depop documents what the file contains but not its exact column names, so the importer accepts several spellings; if yours is refused, the column-mapped import reads it.</p>
+  </div>
+  <h2>Selling fees</h2>
+  <p>Depop's <a href="${DEPOP_FEE_NEWS_URL}">post of 15 July 2024</a> says &ldquo;${esc(DEPOP_FEE_NEWS_QUOTE)}&rdquo; and that the usual payment processing fee still applies. Older sales and non-US sales can carry a selling fee; it lands on line 10 with the rest.</p>
+  <h2>Sales tax</h2>
+  <p>The buyer's sales tax is a separate column on the download. ${esc(SITE_NAME)} counts tax on marketplace sales, Depop's included, as collected by the marketplace, keeping it out of income and out of the tax you collected yourself. A sale you make off Depop, at a market or by a payment app, is your own and follows your state's rule. More in <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Download your sales from Depop (up to three months per file), import the CSV, and each row becomes a sale with its label and fees beside it and any refund as its own entry. Link items to your stock and their cost moves to cost of goods sold. Sell on Poshmark, eBay or Mercari too? They go in the same books (see the <a href="${href("/platforms/depop")}">Depop page</a> and the others), and the worksheet adds them up.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "depop" })}</div>`;
+  const text = `# ${title}
+
+Depop pays you what is left after the label and its fees, so your payout is not the number you report.
+
+## Is it taxable?
+
+Personal items sold at a loss are not income. Items bought or made to sell are business or hobby income. A business reports gross sales on Schedule C and deducts Depop's fees, boosting, labels, cost of goods and mileage.
+
+## When you get a 1099-K
+
+Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_GENERAL}); some states are lower. Box 1a is gross, before fees and refunds.
+
+## Your payout is not your income
+
+Gross receipts are item price plus buyer shipping; the label is postage (27a), payment processing and selling fees line 10, boosting line 8 (advertising), refunds line 2. Sales tax is its own column and not income. Invented example (the importer's sample download): ${DEPOP_EXAMPLE.map((r) => `${r.title}: ${cents(r.itemCents)} + ${cents(r.shippingCents)} shipping, paid ${cents(r.netCents)}${r.refundCents ? `, refunded ${cents(r.refundCents)}` : ""}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; totals paid ${cents(L.net)}. Depop's fee article did not load on ${DEPOP_CHECKED_ON}; no processing or boosting rate is stated as Depop's.
+
+## Selling fees
+
+Depop, 15 July 2024: "${DEPOP_FEE_NEWS_QUOTE}" (${DEPOP_FEE_NEWS_URL}); the payment processing fee still applies.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Depop taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /etsy-taxes: the search Etsy sellers make ("do I pay taxes on Etsy sales", "Etsy taxes", "Etsy 1099-K").
+// The worked example is the app's own two Etsy fixtures (apps/seller-books/test/fixtures/etsy-sold-orders.csv
+// and etsy-statement.csv, both invented) taken through the importer's arithmetic (importers/etsy.ts): an
+// Orders row's Order Value less its Discount Amount is the item price, Shipping less Shipping Discount is the
+// shipping charged, Sales Tax is kept out and Card Processing Fees is the processing fee; the statement's Fee
+// rows are Etsy's other fees, Marketing rows advertising, Shipping rows postage and Refund rows refunds, while
+// its Sale, Tax, Deposit and processing-fee rows are skipped. Lines from services/books/schedule-c.ts.
+// test/site.test.mjs re-reads both fixtures and checks every figure. Etsy's words are quoted from its Help
+// Center (fees: article 115014483627; US sales tax: article 360000343968), read 2026-11-28. Etsy's legal fee
+// policy page answers automated readers with 403, so the page quotes the help article only.
+export const ETSY_CHECKED_ON = "2026-11-28";
+export const ETSY_FEES_URL = "https://help.etsy.com/hc/en-us/articles/115014483627";
+export const ETSY_LISTING_QUOTE = "$0.20 per listing.";
+export const ETSY_TRANSACTION_QUOTE =
+  "6.5% of the total order amount in your designated listing currency.";
+export const ETSY_TRANSACTION_SHIPPING_QUOTE =
+  "This fee applies to shipping and gift wrapping (if you charge your customers for those).";
+export const ETSY_PROCESSING_QUOTE = "This rate and percent vary by country.";
+export const ETSY_TAX_URL = "https://help.etsy.com/hc/en-us/articles/360000343968";
+export const ETSY_TAX_QUOTE =
+  "Etsy automatically calculates, collects, and remits US sales tax on behalf of sellers located anywhere in the world when:";
+export const ETSY_OPT_OUT_QUOTE =
+  "Sellers can't opt out of Etsy automatically collecting sales tax.";
+/** The rows of the app's two Etsy fixtures that reach the books. */
+export const ETSY_EXAMPLE = {
+  orders: [
+    {
+      id: "3011111111",
+      what: "Blue glass vase, 10% coupon",
+      valueCents: 3800,
+      discountCents: 380,
+      shippingCents: 650,
+      taxCents: 0,
+      totalCents: 4070,
+      processingCents: 147,
+    },
+    {
+      id: "3022222222",
+      what: "Two items",
+      valueCents: 6400,
+      discountCents: 0,
+      shippingCents: 800,
+      taxCents: 662,
+      totalCents: 7862,
+      processingCents: 261,
+    },
+  ],
+  // Statement rows: the vase's transaction fees, one listing fee, a label, Etsy Ads, a $20 partial refund on
+  // the second order with its transaction fee credited back. Sale, Tax, Deposit and processing rows skipped.
+  transactionCents: 222,
+  transactionShippingCents: 42,
+  listingCents: 20,
+  labelCents: 510,
+  adsCents: 300,
+  refundCents: 2000,
+  feeCreditCents: 130,
+};
+const etsyItem = (o) => o.valueCents - o.discountCents;
+/** The example's Schedule C lines: 1 gross receipts, 2 returns, 8 advertising, 10 fees, 27a postage. */
+export function etsyLines(ex = ETSY_EXAMPLE) {
+  const line1 = ex.orders.reduce((a, o) => a + etsyItem(o) + o.shippingCents, 0);
+  const line10 =
+    ex.orders.reduce((a, o) => a + o.processingCents, 0) +
+    ex.transactionCents +
+    ex.transactionShippingCents +
+    ex.listingCents -
+    ex.feeCreditCents;
+  const tax = ex.orders.reduce((a, o) => a + o.taxCents, 0);
+  const net = line1 - ex.refundCents - ex.adsCents - line10 - ex.labelCents;
+  return {
+    line1,
+    line2: ex.refundCents,
+    line8: ex.adsCents,
+    line10,
+    line27a: ex.labelCents,
+    tax,
+    net,
+  };
+}
+/** Etsy's published 6.5% transaction fee on an amount, to the cent. */
+export function etsyTransactionFeeCents(cents) {
+  return Math.round(cents * 0.065);
+}
+
+function etsyTaxes() {
+  const path = "/etsy-taxes";
+  const title = "Etsy taxes for sellers";
+  const description =
+    "Do you pay taxes on Etsy sales? What is taxable, when Etsy sends a 1099-K, the sales tax Etsy remits, and how Etsy's two downloads become Schedule C lines.";
+  const cents = (c) => `$${(c / 100).toFixed(2)}`;
+  const money = (c) =>
+    `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const L = etsyLines();
+  const E = ETSY_EXAMPLE;
+  const [vase, two] = E.orders;
+  const twoFee = etsyTransactionFeeCents(etsyItem(two) + two.shippingCents);
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Etsy sales?",
+      a: "On the profit from things you make or buy to sell, yes, whether or not Etsy sends you a form. Selling your own used things for less than you paid is not income. A handmade shop deducts its materials as cost of goods sold, a vintage shop what it paid for the pieces.",
+    },
+    {
+      q: "Does Etsy send a 1099-K?",
+      a: "For federal reporting, a platform files a Form 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions. Some states require one at lower amounts, and a platform may send one below the line. Business income is reportable either way.",
+    },
+    {
+      q: "Do I report my deposits or my sales?",
+      a: `Your sales. A deposit is money moving from your Etsy payment account to your bank, after fees, labels, ads and refunds have come out. Gross receipts are the item price after any coupon, plus the shipping the buyer paid; the fees, labels and ads are expenses. In the example on this page, ${money(L.net)} was left for the seller from ${money(L.line1)} of sales.`,
+    },
+    {
+      q: "Do I report the sales tax Etsy collected?",
+      a: `No. In Etsy's words, “${ETSY_TAX_QUOTE}” (followed by the states' conditions), and “${ETSY_OPT_OUT_QUOTE}” That tax is in the buyer's order total, but it is not your income, and ${SITE_NAME} keeps it out of gross receipts.`,
+    },
+    {
+      q: "Why do I need two Etsy files?",
+      a: "The Orders file (Shop Manager, Settings, Options, Download Data) has each order's price, shipping, tax and processing fee, but not Etsy's other fees. The monthly payment account statement has the transaction, listing and ads fees, labels and refunds, but its sale rows are payments, not prices. Seller Books reads the sales from the first and the costs from the second, and skips what both carry so nothing counts twice.",
+    },
+  ];
+  const orderRows = E.orders
+    .map(
+      (o) =>
+        `        <tr><th scope="row">${esc(o.id)}</th><td>${esc(o.what)}</td><td>${cents(etsyItem(o))}</td><td>${cents(o.shippingCents)}</td><td>${cents(o.taxCents)}</td><td>${cents(o.totalCents)}</td><td>${cents(o.processingCents)}</td></tr>`,
+    )
+    .join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Etsy's deposits are what is left after fees, labels, ads and refunds, and the buyer's total can include sales tax Etsy pays to the state for you. Here is what is taxable, who sends a form, and how a month of Etsy's two downloads becomes Schedule C lines.</p>
+  <h2>Is it taxable?</h2>
+  <p>A shop that makes or buys things to sell has business (or hobby) income, whatever the forms say. Clearing out your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). A business reports its gross sales on Schedule C and deducts what made them: Etsy's fees, shipping labels, Etsy Ads, <a href="${href("/cost-of-goods-sold")}">the cost of the goods</a> that sold (materials for handmade, the purchase price for vintage), <a href="${href("/mileage-deduction")}">the miles</a> to the craft store and the post office.</p>
+  <h2>When Etsy sends a 1099-K</h2>
+  <p>Under the <a href="${IRS_1099K_FAQ_GENERAL}">IRS general FAQs</a>, a platform files a Form 1099-K when its payments to you for the year are over $20,000 and more than 200 transactions; some states are lower, and a form can come below the line. When one comes, <a href="${href("/1099-k")}">box 1a counts gross payments</a>, before fees and refunds, so it will not match your deposits. No form does not mean no income.</p>
+  <h2>Sales tax Etsy collects</h2>
+  <p>Etsy's <a href="${ETSY_TAX_URL}">US sales tax article</a> says &ldquo;${esc(ETSY_TAX_QUOTE)}&rdquo; followed by each state's conditions, and &ldquo;${esc(ETSY_OPT_OUT_QUOTE)}&rdquo; The Sales Tax column of your Orders file is that tax, and your statement shows it going back out as &ldquo;Sales tax paid by buyer&rdquo;. It is not your income: ${esc(SITE_NAME)} keeps it out of gross receipts and out of the sales tax you collected yourself, at a craft fair for instance (<a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>).</p>
+  <h2>Two files, line by line</h2>
+  <p>The Orders file has one row per order: the order value, any coupon, shipping, sales tax, the total and the card processing fee. The payment account statement has one row per ledger entry: Sale, Fee, Marketing, Shipping, Refund, Tax and Deposit. Sales come from the first file; Etsy's other fees, labels, ads and refunds from the second. The statement's Sale, Tax and Deposit rows, and its processing fee rows, are skipped, because the Orders file already holds them.</p>
+  <div class="worked">
+    <p class="muted">One invented month: the two sample files ${esc(SITE_NAME)}'s Etsy importer is tested on. The orders:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">What</th><th scope="col">Item after coupon</th><th scope="col">Shipping</th><th scope="col">Sales tax</th><th scope="col">Order total</th><th scope="col">Processing fee</th></tr></thead>
+      <tbody>
+${orderRows}
+      </tbody>
+    </table></div>
+    <p>From the statement: transaction fees on the vase of ${cents(E.transactionCents)} (its price) and ${cents(E.transactionShippingCents)} (its shipping), a ${cents(E.listingCents)} listing fee, a ${cents(E.labelCents)} USPS label, ${cents(E.adsCents)} of Etsy Ads, and a ${cents(E.refundCents)} partial refund on order ${esc(two.id)} with ${cents(E.feeCreditCents)} of its transaction fee credited back.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${money(L.line1)}</strong> (items after the coupon plus shipping, without the ${cents(L.tax)} of tax); line 2, returns and allowances, <strong>${cents(L.line2)}</strong>; line 8, advertising, <strong>${cents(L.line8)}</strong> (Etsy Ads); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (processing, transaction and listing fees, less the credit); line 27a, postage, <strong>${cents(L.line27a)}</strong>. What is left is <strong>${money(L.net)}</strong>; the goods' cost comes off after that.</p>
+  </div>
+  <h2>What Etsy's own rates give</h2>
+  <p>Etsy's <a href="${ETSY_FEES_URL}">fees article</a> (read ${esc(ETSY_CHECKED_ON)}) gives the listing fee as &ldquo;${esc(ETSY_LISTING_QUOTE)}&rdquo; and the transaction fee as &ldquo;${esc(ETSY_TRANSACTION_QUOTE)}&rdquo; &ldquo;${esc(ETSY_TRANSACTION_SHIPPING_QUOTE)}&rdquo; The sample's vase follows it: 6.5% of ${cents(etsyItem(vase))} is ${cents(etsyTransactionFeeCents(etsyItem(vase)))}, and of ${cents(vase.shippingCents)} shipping ${cents(etsyTransactionFeeCents(vase.shippingCents))}; the ${cents(E.feeCreditCents)} credit is 6.5% of the ${cents(E.refundCents)} refund. The sample statement is short, though: it has no transaction fee rows for order ${esc(two.id)}, which at 6.5% of ${cents(etsyItem(two) + two.shippingCents)} would be ${cents(twoFee)}, so a real month's line 10 would be that much higher. On payment processing the article says only that it is a set rate plus a percent, and &ldquo;${esc(ETSY_PROCESSING_QUOTE)}&rdquo; The sample's processing fees are invented. ${esc(SITE_NAME)} applies none of these rates and books what your files say was charged.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Download the Orders file and the same month's payment account statement and import both. Each order becomes a sale with its processing fee, the statement's fees, labels and ads are booked by month, refunds keep their order number and deposits are skipped. Link sales to your stock by SKU and their cost moves to cost of goods sold. Sell on eBay, Poshmark or at craft fairs too? They go in the same books (see the <a href="${href("/platforms/etsy")}">Etsy page</a> and the others), and the worksheet adds them up.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "etsy" })}</div>`;
+  const text = `# ${title}
+
+Etsy's deposits are what is left after fees, labels, ads and refunds; the buyer's total can include sales tax Etsy remits for you.
+
+## Is it taxable?
+
+Things you make or buy to sell are business or hobby income; personal items sold at a loss are not. A business reports gross sales on Schedule C and deducts Etsy's fees, labels, Etsy Ads, cost of goods (materials or purchase price) and mileage.
+
+## When Etsy sends a 1099-K
+
+Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_GENERAL}); some states are lower. Box 1a is gross, before fees and refunds.
+
+## Sales tax Etsy collects
+
+"${ETSY_TAX_QUOTE}" ... "${ETSY_OPT_OUT_QUOTE}" (${ETSY_TAX_URL}). Not your income.
+
+## Two files, line by line
+
+Sales from the Orders file; Etsy's other fees, labels, ads and refunds from the monthly payment account statement (its Sale, Tax, Deposit and processing rows skipped). Invented example (the importer's sample files): ${E.orders.map((o) => `order ${o.id}: ${cents(etsyItem(o))} after coupon + ${cents(o.shippingCents)} shipping, ${cents(o.taxCents)} tax, processing ${cents(o.processingCents)}`).join("; ")}; transaction fees ${cents(E.transactionCents)} + ${cents(E.transactionShippingCents)}; listing ${cents(E.listingCents)}; label ${cents(E.labelCents)}; Etsy Ads ${cents(E.adsCents)}; refund ${cents(E.refundCents)} with ${cents(E.feeCreditCents)} fee credit. Schedule C: line 1 ${money(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; net ${money(L.net)}.
+
+## What Etsy's own rates give
+
+Listing: "${ETSY_LISTING_QUOTE}" Transaction: "${ETSY_TRANSACTION_QUOTE}" "${ETSY_TRANSACTION_SHIPPING_QUOTE}" (${ETSY_FEES_URL}, read ${ETSY_CHECKED_ON}). The sample statement omits order ${two.id}'s transaction fee, ${cents(twoFee)} at 6.5%. Processing: "${ETSY_PROCESSING_QUOTE}"
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Etsy taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -4966,6 +5594,9 @@ export function allPages() {
     stockxTaxes(),
     amazonTaxes(),
     tiktokShopTaxes(),
+    paypalTaxes(),
+    etsyTaxes(),
+    depopTaxes(),
     costOfGoodsSold(),
     inventorySpreadsheet(),
     sellThrough(),

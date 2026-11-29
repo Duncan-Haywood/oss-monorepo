@@ -2395,6 +2395,21 @@ nothing to copy. No customers yet. Paid plans are dark
   Why: a GC disputing T&M hours asks for photos of the work and the material receipts, and a ticket's
   history (when it was signed, what changed after) is what a claim over extra work turns on.
 
+- T&M tickets, part 3a: the signature by emailed link (2026-11-29, every plan, tm-remote-signature):
+  "Send to sign" on an unsigned ticket emails the GC's representative a link (`/sign/tm/<token>`, no
+  account) to read the work and quantities, never the prices, and sign with a finger. 32-byte token,
+  only its SHA-256 stored; 14 days, used once; a newer link, a withdrawal, a device signature, a change
+  order or a change to the work or quantities after sending (`signedFactsKey`) closes it, and the page
+  says which. A drawn signature and a ticked statement are required. The ticket keeps the address and
+  time (`signed_remote_email`, `signed_remote_at`, migration 0102 with `tm_sign_requests`), the PDF
+  prints them, the sender gets an email when it is signed, and the job history has the request, the
+  withdrawal and the signature "through the link emailed to ...". 30 requests an hour per company, 5
+  a day per ticket, none from the sample job. `services/payapps/tm-sign-requests.ts`,
+  `routes/tm-sign.ts`, `pages/tm-sign.tsx`, `components/signature-pad.tsx` (shared with the on-device
+  form); docs/TM-TICKETS.md, "Signing by email link"; privacy policy 2026-11-29.1; marketing T&M page
+  and llms.txt. Tests: `test/worker/tm-sign-requests.test.ts`. Why: the superintendent who directed the
+  work has often left by the time it is done, and an unsigned ticket is the one a GC disputes.
+
 - Lower-tier waivers, part 1 (2026-11-26, Crew and up to change, every plan to read,
   lower-tier-waivers): on each pay application, the lien waivers the contractor collects from its own
   suppliers and sub-subcontractors to hand the GC with its own. The panel offers the job's purchase-order
@@ -3350,8 +3365,9 @@ nothing to copy. No customers yet. Paid plans are dark
   company's holidays left out of the missing days, if a holiday listed as missing turns out to annoy
 - T&M tickets, part 3 (part 2 is done 2026-11-26: the rate sheet, the weekly-email line, photos and
   files per ticket with the "PDF + photos" and "CO backup + photos" packets, and ticket rows in the
-  job history): a rate sheet copied from another job or a company default, a daily report's crew
-  started as a ticket and a remote signature by email link, if contractors ask
+  job history; part 3a, the signature by emailed link, done 2026-11-29, tm-remote-signature): a rate
+  sheet copied from another job or a company default, a daily report's crew started as a ticket, a
+  reminder before a signing link expires and a signed copy emailed to the signer, if contractors ask
 - Public jobs, part 2 (part 1 done 2026-11-27: the owner on the job, Miller Act dates, the 16-state
   retainage cap check; part 2a, the Miller Act notice drafted from the job, done 2026-11-27; the log
   of Miller notices sent with the delivery date, done 2026-11-28, miller-notice-log; the scanned
