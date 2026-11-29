@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKmqHZNzgHxv3BMLoqU",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T14:18:24Z",
+  "ended": "2026-11-29T14:25:54Z",
+  "wall_minutes": 7.8,
+  "tokens_in": 6071239,
+  "tokens_out": 31414,
+  "cost_usd": 2.8831,
+  "tool_calls": 56,
+  "task": "bet #6 front door: one trim and paint takeoff guide, thin posts folded in; trim paint default fixed",
+  "projects": [
+    "wall-framing-takeoff",
+    "residential-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20416",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": true,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "For payapps (bet #1) all 25 Next items wait on demand, so the first ~10 minutes went to reading a roadmap with nothing to take; --bets pointed to bet #6's front door straight away, so running --bets first would have saved that time."
+    },
+    {
+      "file": "ventures/residential-takeoff/README.md",
+      "issue": "The engine exists twice (free ventures/wall-framing-takeoff and paid residential-takeoff/apps/wall-framing-takeoff). A fix to a shared module has to be made in both by hand, and nothing flags the copies drifting apart."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/CLAUDE.md",
+      "why": "The free edition is frozen apart from lead-magnet upkeep, but its paint default overcounted trim paint about 7x, and the guide would have printed that.",
+      "did": "Fixed the default in both copies (a fix to a broken tool, which the rules allow) and kept trimFtPerGal as an override.",
+      "result": "Both suites green; the guide shows the old and new figures side by side."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-trim-and-paint-takeoff-baseboard-casing-shoe-and-gallons-from-the-plan.md"
+  ],
+  "goal": "$10k MRR via bet #6 front door (search traffic for baseboard/casing/paint takeoff)",
+  "notes": "Security queue empty (exit 3). IDEAS empty. Routed ventures/1. Payapps had no free items; chose the bet #6 front door per roadmap_claim --bets. slug_dupe trim-takeoff: none. Verification: trim-paint-guide-bench.test.mjs 6/6; run_venture_tests.py wall-framing-takeoff residential-takeoff: 1379 + 1431 tests ok, page checks ok, typecheck ok; platform/pages/writing-fold.test.mjs 7/7; risk_review: no check triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "676b0b94-a42a-5c3e-a3a5-9ae2490b8329",
+    "transcripts": 1,
+    "first": "2026-11-29T14:18:24Z",
+    "last": "2026-11-29T14:26:12Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 53,
+        "input": 104,
+        "output": 31414,
+        "thinking": 8360,
+        "cache_read": 5937776,
+        "cache_write_5m": 0,
+        "cache_write_1h": 133359,
+        "api_equivalent_usd": 2.8831,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 53,
+      "input": 104,
+      "output": 31414,
+      "thinking": 8360,
+      "cache_read": 5937776,
+      "cache_write_5m": 0,
+      "cache_write_1h": 133359,
+      "api_equivalent_usd": 2.8831,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 52,
+      "Write": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.8,
+      "active_minutes": 7.8,
+      "model_minutes": 6.41,
+      "tool_minutes": 1.4,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an estimator writing a worked trim and paint guide with checked figures, plus a defaults fix",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 208.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

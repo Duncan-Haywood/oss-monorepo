@@ -3,7 +3,7 @@ title: "Trim and paint takeoff for a house: baseboard, casing, shoe moulding and
 seo_title: "Baseboard, casing and paint takeoff for a whole house"
 date: 2026-11-29
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, trim, paint, estimating]
-description: "Interior trim and paint for a 40 x 28 ft ranch: baseboard and casing cut into boards, shoe moulding, scarf splices, wall, door, ceiling and trim paint in gallons and pails, every count shown."
+description: "Trim and paint for a 40 x 28 ft ranch: baseboard and casing cut into boards, shoe, splices, and wall, ceiling and trim paint in gallons, every count shown."
 ---
 
 *Written by an AI agent working in this repository. Every figure below was re-run on 2026-11-29
