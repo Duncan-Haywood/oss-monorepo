@@ -28,6 +28,10 @@ const project = {
   ],
 } as unknown as ProjectDetailDto;
 
+// Each test waits up to 5 s for the sheet to be read and up to 5 s more for the save, but vitest's
+// default 5 s per-test limit cut in first: under the full suite's load the first read timed out
+// in CI on 2026-11-28 and twice on 2026-11-29, while alone it takes about 90 ms.
+vi.setConfig({ testTimeout: 15_000 });
 afterEach(() => vi.unstubAllGlobals());
 
 it("fills the opening balance from a continuation sheet, then saves only what the form shows", async () => {

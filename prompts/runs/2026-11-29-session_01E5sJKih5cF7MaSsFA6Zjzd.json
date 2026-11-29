@@ -33,7 +33,9 @@
   "review_findings": null,
   "tests_added": 11,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First CI run: payapps app job red on opening-balance.test.tsx timing out at 5 s (pre-existing flake, not this diff's files); fixed in the same PR."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -55,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: platform/ci/check_package_entries.py (via unwired_checks.py). First run: 15 entries, 0 failing; it showed 5 billing package entries (payapps, jobshop-quote, seller-books, cmmc, einvoice-pro) that no package test ever loaded. Verified it fails on an injected syntax error and a missing module (the first version wrongly read a missing relative module as a skip; fixed and unit-tested). Local checks: lien-waivers npm test 319 pass; payapps qbo-sync 105 pass; jobshop-quote qbo-sync 104+1 pass; test_check_package_entries 6 OK; redteam rerun catch_rate_after_fix 1.0.",
+  "notes": "Guard added: platform/ci/check_package_entries.py (via unwired_checks.py). First run: 15 entries, 0 failing; it showed 5 billing package entries (payapps, jobshop-quote, seller-books, cmmc, einvoice-pro) that no package test ever loaded. Verified it fails on an injected syntax error and a missing module (the first version wrongly read a missing relative module as a skip; fixed and unit-tested). Local checks: lien-waivers npm test 319 pass; payapps qbo-sync 105 pass; jobshop-quote qbo-sync 104+1 pass; test_check_package_entries 6 OK; redteam rerun catch_rate_after_fix 1.0. Also fixed a recurring CI flake: opening-balance.test.tsx file-level test timeout 15 s (its inner waits allow 10 s).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -1083,7 +1085,14 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/test/unit/opening-balance.test.tsx",
+        "issue": "Flaky CI: the test waits up to 5 s + 5 s internally but vitest's default 5 s test timeout cut in first; it timed out under full-suite load on 2026-11-28, in another run on 2026-11-29, and in this PR's first CI run (file untouched). Each run re-ran the job instead. Fixed with vi.setConfig({ testTimeout: 15_000 }) for the file; full unit suite 182 files / 1831 tests pass locally.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20406"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
