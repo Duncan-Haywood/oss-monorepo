@@ -600,6 +600,8 @@ export function retainageCapCheck(
                                                                                                    
      
                          
+                                                                                            
+                         
  
 
 /** The 15th day of the nth month after the month of `iso` (Texas Gov't Code ch. 2253). */
@@ -671,7 +673,7 @@ export const STATE_BOND_RULES                                = {
       "The statement is due, whichever is later, within 60 days after the last day of the month you last furnished or by the date of substantial completion (§ 376.230(1)). PayApps dates the 60 days, which is never later than the real deadline. File it, verified by affidavit, in the county clerk's office of the county where the public owner's seat of government is (§ 376.230(2)), stating the amount due, your last day and the name of the improvement.",
       "Then deliver an attested copy to the public body and file with it a signed copy of your letter to the contractor, with the post office receipt showing you sent the contractor an attested copy by certified mail, return receipt requested, or by registered mail (§ 376.240). The public body withholds the amount from the contractor's payments (§ 376.250(1)).",
       "If the contractor does not file a written protest with the public body within 30 days of the delivery, the public body pays you the amount withheld. If it does, the public body mails you notice of the protest, and the lien is released unless you sue and have the summons served on the public body within 30 days after that notice is mailed (§ 376.250(2)-(4)).",
-      "Otherwise the suit must begin within six months from filing the statement with the clerk (§ 376.260(1)), in the Circuit Court of the county where the improvement is, or of the main campus's county for a public university (§ 376.250(5)). PayApps does not know the filing day, so that date waits on it.",
+      "Otherwise the suit must begin within six months from filing the statement with the clerk (§ 376.260(1)), in the Circuit Court of the county where the improvement is, or of the main campus's county for a public university (§ 376.250(5)). The six months count from the day the statement is filed in the clerk's office, so keep the clerk's file-stamped copy.",
       "Claiming more than is actually due makes you liable for the damage, court costs and attorney's fees included (§ 376.220(3)). A statement that you expect to furnish, filed before you start, makes the lien relate back to that filing (§ 376.210(2)).",
       "Construction contracts over $100,000 also need a payment bond (KRS 45A.190(2)(b) for the state, 45A.435(1)(b) for local agencies), but those sections set no notice or suit dates for a claim on it: read the bond. The purchasing agency gives you a certified copy for a reasonable fee (KRS 45A.195(2), 45A.440(2)).",
     ],
@@ -1165,38 +1167,59 @@ function stateBondSteps(state        , d          )                  {
         return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
       };
       const FILED = "the day you file the lien statement with the county clerk";
-      return [
-        step(
-          {
+      // Once the filing day is entered, the filing step is done (no longer dated, so the reminders
+      // move on), the delivery is due at once (the statute sets no day: undated, nothing waited on)
+      // and the six-month suit of § 376.260(1) is dated from it.
+      const F = d.filedOn;
+      const file                = F
+        ? {
             who: "all",
             act: "File a lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is",
             citation: "KRS 376.230",
-            rule: `within 60 days after the last day of the month of ${LAST}, or by substantial completion if later; dated from the first, the earlier`,
-          },
-          L,
-          (from) => addDays(monthEnd(from), 60),
-          LAST,
-        ),
-        step(
-          {
-            who: "all",
-            act: "Deliver the attested copy to the public body, with your certified-mail letter sending one to the contractor and its receipt",
-            citation: "KRS 376.240",
-            rule: "as soon as the statement is filed: the lien reaches only the balance unpaid from the delivery",
-          },
-          null,
-          null,
-          FILED,
-        ),
+            rule: `filed on ${F}`,
+            statutoryOn: null,
+            dueOn: null,
+            waitsFor: null,
+          }
+        : step(
+            {
+              who: "all",
+              act: "File a lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is",
+              citation: "KRS 376.230",
+              rule: `within 60 days after the last day of the month of ${LAST}, or by substantial completion if later; dated from the first, the earlier`,
+            },
+            L,
+            (from) => addDays(monthEnd(from), 60),
+            LAST,
+          );
+      const deliver = {
+        who: "all"         ,
+        act: "Deliver the attested copy to the public body, with your certified-mail letter sending one to the contractor and its receipt",
+        citation: "KRS 376.240",
+        rule: "as soon as the statement is filed: the lien reaches only the balance unpaid from the delivery",
+      };
+      return [
+        file,
+        F
+          ? {
+              ...deliver,
+              rule: `now: the statement was filed on ${F}, and the lien reaches only the balance unpaid from the delivery`,
+              statutoryOn: null,
+              dueOn: null,
+              waitsFor: null,
+            }
+          : step(deliver, null, null, FILED),
         step(
           {
             who: "all",
             act: "Bring suit to enforce the lien in the Circuit Court of the county where the improvement is",
             citation: "KRS 376.260(1)",
-            rule: "within six months from filing the statement; within 30 days after the public body mails you notice of a contractor's protest, if one is filed (§ 376.250(4))",
+            rule: F
+              ? `within six months from filing the statement on ${F}; within 30 days after the public body mails you notice of a contractor's protest, if one is filed (§ 376.250(4)), which comes first if it does`
+              : "within six months from filing the statement; within 30 days after the public body mails you notice of a contractor's protest, if one is filed (§ 376.250(4))",
           },
-          null,
-          null,
+          F,
+          (from) => addMonths(from, 6),
           FILED,
         ),
       ];
@@ -2228,6 +2251,8 @@ export function stateBondClaim(
                                
                                                                                              
                           
+                                                                                                    
+                                
    ,
 )                        {
   const s = state?.trim().toUpperCase();
@@ -2245,6 +2270,7 @@ export function stateBondClaim(
     acceptedOn: input.acceptedOn,
     recordedOn,
     noneRecorded: windowClosed,
+    filedOn: s === "KY" ? (input.lienFiledOn ?? null) : null,
   });
   const steps = input.tier === "first" ? all.filter((x) => x.who === "all") : all;
   const dated = steps

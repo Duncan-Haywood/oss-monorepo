@@ -392,6 +392,61 @@ describe("state bond claims", () => {
     expect(passed).toContain("what is left on the lien.");
   });
 
+  it("Kentucky: the filing day entered ends the filing step and dates the six-month suit", () => {
+    // Filed 31 August 2026: six months is 28 February 2027 (no 31st), a Sunday, so act by Friday 26 February.
+    const ky = stateBondClaim("KY", {
+      tier: "second",
+      lastFurnishedOn: "2026-07-10",
+      acceptedOn: null,
+      lienFiledOn: "2026-08-31",
+    });
+    if (ky?.kind !== "checked") throw new Error("expected KY");
+    const [file, deliver, suit] = ky.steps;
+    expect(file?.dueOn).toBeNull();
+    expect(file?.waitsFor).toBeNull();
+    expect(file?.rule).toBe("filed on 2026-08-31");
+    expect(deliver?.dueOn).toBeNull();
+    expect(deliver?.waitsFor).toBeNull();
+    expect(deliver?.rule).toMatch(/^now: the statement was filed on 2026-08-31/);
+    expect(suit?.statutoryOn).toBe("2027-02-28");
+    expect(suit?.dueOn).toBe("2027-02-26");
+    expect(suit?.rule).toMatch(/filing the statement on 2026-08-31/);
+    expect(ky.dated.map((x) => x.citation)).toEqual(["KRS 376.260(1)"]);
+    // The reminder moves on from the filing to the suit.
+    const t =
+      stateBondText(
+        ky,
+        { outstandingCents: 500_000, retainageHeldCents: 0 },
+        "2027-01-20",
+        "second",
+      ) ?? "";
+    expect(t).toMatch(
+      /^Kentucky lien on public funds in 37 days: Bring suit to enforce the lien .* by 2027-02-26/,
+    );
+    // A plain mid-month filing: 10 September 2026 + six months = Wednesday 10 March 2027.
+    const sept = stateBondClaim("KY", {
+      tier: "first",
+      lastFurnishedOn: "2026-07-10",
+      acceptedOn: null,
+      lienFiledOn: "2026-09-10",
+    });
+    if (sept?.kind !== "checked") throw new Error("expected KY");
+    expect(sept.steps[2]?.dueOn).toBe("2027-03-10");
+    // Only Kentucky reads the filing day.
+    const tx = stateBondClaim("TX", {
+      tier: "second",
+      lastFurnishedOn: "2026-07-10",
+      acceptedOn: null,
+      lienFiledOn: "2026-08-31",
+    });
+    const txPlain = stateBondClaim("TX", {
+      tier: "second",
+      lastFurnishedOn: "2026-07-10",
+      acceptedOn: null,
+    });
+    expect(tx).toEqual(txPlain);
+  });
+
   it("Alaska: 90-day notice by registered mail for a sub's sub; the suit waits on final settlement", () => {
     const ak = checked("AK", "second", ACCEPTED);
     // 10 July + 90 days = Thursday 8 October 2026.

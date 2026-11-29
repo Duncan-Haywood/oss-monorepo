@@ -201,6 +201,7 @@ const JOB_FIELD_LABELS: Record<string, string> = {
   workCompletedOn: "project completion (lien deadline)",
   noticeOfCompletionOn: "notice of completion recorded (lien deadline)",
   noNoticeOfCompletion: "no notice of completion recorded (bond claim)",
+  kyLienFiledOn: "lien statement filed with the county clerk (Kentucky public job)",
   publicOwner: "public job (owner)",
   millerTier: "who you contracted with (bond claim)",
   procoreSsov: "Procore SOV positions for the invoice sheet",

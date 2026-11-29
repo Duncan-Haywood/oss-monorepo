@@ -23,6 +23,7 @@ function project(fields: Partial<ProjectDetailDto>): ProjectDetailDto {
     workCompletedOn: null,
     noticeOfCompletionOn: null,
     noNoticeOfCompletion: false,
+    kyLienFiledOn: null,
     publicOwner: null,
     millerTier: null,
     retainagePctBps: 1000,
@@ -98,6 +99,7 @@ it("saves the state and last day through the job's PATCH", async () => {
     workCompletedOn: null,
     noticeOfCompletionOn: null,
     noNoticeOfCompletion: false,
+    kyLienFiledOn: null,
     publicOwner: null,
     millerTier: null,
   });
@@ -176,6 +178,51 @@ it("leaves an acceptance-based step undated until the acceptance day is entered,
     workCompletedOn: "2026-12-14",
     millerTier: "first",
   });
+});
+
+it("dates a Kentucky public job's suit from the filing day, and saves the day only on a KY public job", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(
+      new Response("{}", { status: 200, headers: { "content-type": "application/json" } }),
+    );
+  show(project({ publicOwner: "state_local", lienState: "KY", lastFurnishedOn: "2026-07-10" }));
+  // The delivery and the suit both wait on the filing day.
+  expect(
+    screen.getAllByText(/Not dated: PayApps needs the day you file the lien statement/),
+  ).toHaveLength(2);
+  fireEvent.change(
+    screen.getByLabelText("Day the lien statement was filed with the county clerk"),
+    {
+      target: { value: "2026-09-10" },
+    },
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    publicOwner: "state_local",
+    lienState: "KY",
+    kyLienFiledOn: "2026-09-10",
+  });
+  cleanup();
+  // Saved: the suit is dated six months on, and the filing step reads as done.
+  show(
+    project({
+      publicOwner: "state_local",
+      lienState: "KY",
+      lastFurnishedOn: "2026-07-10",
+      kyLienFiledOn: "2026-09-10",
+    }),
+  );
+  expect(screen.getByText(/Bring suit to enforce the lien .* by 2027-03-10/)).toBeTruthy();
+  expect(screen.getByText(/filed on 2026-09-10 \(KRS 376\.230\)/)).toBeTruthy();
+  // Another state's public job shows no filing field and saves null.
+  cleanup();
+  show(project({ publicOwner: "state_local", lienState: "VA" }));
+  expect(
+    screen.queryByLabelText("Day the lien statement was filed with the county clerk"),
+  ).toBeNull();
 });
 
 it("names the states it covers for a state it does not", () => {

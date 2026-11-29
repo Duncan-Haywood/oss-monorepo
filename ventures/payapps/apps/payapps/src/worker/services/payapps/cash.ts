@@ -103,6 +103,7 @@ export function toCashInput(
               completionRecordedOn: p.noticeOfCompletionOn ?? null,
               noNoticeRecorded: p.noNoticeOfCompletion === true,
               today,
+              lienFiledOn: p.kyLienFiledOn ?? null,
             }),
             tier: p.millerTier ?? null,
           }

@@ -53,6 +53,7 @@ export function LienDeadlinePanel(props: {
   const [completed, setCompleted] = useState(p.workCompletedOn ?? "");
   const [noc, setNoc] = useState(p.noticeOfCompletionOn ?? "");
   const [noneRecorded, setNoneRecorded] = useState(p.noNoticeOfCompletion === true);
+  const [kyFiled, setKyFiled] = useState(p.kyLienFiledOn ?? "");
   const [owner, setOwner] = useState<PublicOwner | "">(p.publicOwner ?? "");
   const [tier, setTier] = useState<MillerTier | "">(p.millerTier ?? "");
   useEffect(() => {
@@ -66,6 +67,7 @@ export function LienDeadlinePanel(props: {
     setCompleted(p.workCompletedOn ?? "");
     setNoc(p.noticeOfCompletionOn ?? "");
     setNoneRecorded(p.noNoticeOfCompletion === true);
+    setKyFiled(p.kyLienFiledOn ?? "");
   }, [
     p.lienState,
     p.lienResidential,
@@ -73,6 +75,7 @@ export function LienDeadlinePanel(props: {
     p.workCompletedOn,
     p.noticeOfCompletionOn,
     p.noNoticeOfCompletion,
+    p.kyLienFiledOn,
   ]);
 
   const save = useMutation({
@@ -96,6 +99,8 @@ export function LienDeadlinePanel(props: {
               : null,
           // §§ 9204(a), 9356(b): the mark means nothing once a recording date is entered.
           noNoticeOfCompletion: owner === "state_local" && s === "CA" && !noc && noneRecorded,
+          // A Kentucky public job dates the six-month suit from the lien statement's filing (KRS 376.260(1)).
+          kyLienFiledOn: owner === "state_local" && s === "KY" ? kyFiled || null : null,
           publicOwner: owner || null,
           millerTier: owner ? tier || null : null,
         },
@@ -129,6 +134,7 @@ export function LienDeadlinePanel(props: {
           completionRecordedOn: p.noticeOfCompletionOn ?? null,
           noNoticeRecorded: p.noNoticeOfCompletion === true,
           today: today(),
+          lienFiledOn: p.kyLienFiledOn ?? null,
         })
       : null;
   // The next bond date still ahead (else the latest passed one) leads the summary.
@@ -444,6 +450,20 @@ export function LienDeadlinePanel(props: {
                     None was recorded (checked with the public body or the county recorder): count
                     90 and 75 days from completion once the 15 days to record one have passed
                   </span>
+                </label>
+              )}
+              {upper === "KY" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Lien statement filed with the county clerk on, if it has been
+                  </span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={kyFiled}
+                    onChange={(e) => setKyFiled(e.target.value)}
+                    aria-label="Day the lien statement was filed with the county clerk"
+                  />
                 </label>
               )}
             </div>

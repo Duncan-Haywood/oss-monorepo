@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "789e2fd0-de87-460e-92fd-1856260e422e",
+  "id": "d65f91d3-f55d-4b93-a5d2-05f48a37a7ba",
   "prevId": "189f0cc8-7cd0-43e8-8952-99aaffc280b1",
   "tables": {
     "account": {
@@ -7226,13 +7226,12 @@
           "notNull": false,
           "autoincrement": false
         },
-        "no_notice_of_completion": {
-          "name": "no_notice_of_completion",
-          "type": "integer",
+        "ky_lien_filed_on": {
+          "name": "ky_lien_filed_on",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
+          "notNull": false,
+          "autoincrement": false
         },
         "public_owner": {
           "name": "public_owner",

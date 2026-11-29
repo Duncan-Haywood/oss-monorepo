@@ -178,6 +178,8 @@ const projectFields = z.object({
   noticeOfCompletionOn: isoDate.nullish(),
   /** A California public job: no notice of completion was recorded (Civ. Code §§ 9204, 9356(b)). */
   noNoticeOfCompletion: z.boolean().optional(),
+  /** A Kentucky public job: the day the lien statement was filed with the county clerk. */
+  kyLienFiledOn: isoDate.nullish(),
   /** A public job: "federal" (Miller Act) or "state_local"; null makes it private again. */
   publicOwner: z.enum(PUBLIC_OWNERS).nullish(),
   /** Federal job: who the company contracted with; null when not said. */
