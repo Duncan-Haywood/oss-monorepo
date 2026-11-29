@@ -814,8 +814,10 @@ function Reconcile1099k() {
       <ErrorText error={run.error} />
       {r && (
         <div className="space-y-3">
+          {/* Both tables stack on a phone (.table-stack): unstacked, the month table's Difference
+              column sat past the card's edge at 390 px. */}
           <div className="overflow-x-auto">
-            <table className="table">
+            <table className="table table-stack" data-testid="reconcile-bases">
               <thead>
                 <tr>
                   <th>Books total</th>
@@ -830,8 +832,12 @@ function Reconcile1099k() {
                       {b.label}
                       {b.key === r.closest ? (r.matches ? " (matches)" : " (closest)") : ""}
                     </td>
-                    <td className="text-right">{usd(b.booksCents)}</td>
-                    <td className="text-right">{usd(b.differenceCents)}</td>
+                    <td className="num" data-label="Books">
+                      {usd(b.booksCents)}
+                    </td>
+                    <td className="num" data-label="Form minus books">
+                      {usd(b.differenceCents)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -839,7 +845,7 @@ function Reconcile1099k() {
           </div>
           {r.months && (
             <div className="overflow-x-auto">
-              <table className="table">
+              <table className="table table-stack" data-testid="reconcile-months">
                 <thead>
                   <tr>
                     <th>Month</th>
@@ -853,10 +859,16 @@ function Reconcile1099k() {
                   {r.months.map((m, i) => (
                     <tr key={m.month}>
                       <td>{MONTH_SHORT[i]}</td>
-                      <td className="text-right">{m.booksOrders}</td>
-                      <td className="text-right">{usd(m.booksCents)}</td>
-                      <td className="text-right">{m.formCents == null ? "" : usd(m.formCents)}</td>
-                      <td className="text-right">
+                      <td className="num" data-label="Orders">
+                        {m.booksOrders}
+                      </td>
+                      <td className="num" data-label="Books">
+                        {usd(m.booksCents)}
+                      </td>
+                      <td className="num" data-label="Form">
+                        {m.formCents == null ? "" : usd(m.formCents)}
+                      </td>
+                      <td className="num" data-label="Difference">
                         {m.differenceCents == null ? "" : usd(m.differenceCents)}
                       </td>
                     </tr>

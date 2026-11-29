@@ -205,12 +205,26 @@ export function reconcile1099k(input: Reconcile1099kInput): Reconcile1099kResult
           `Boxes 5a-5l add to ${usd(sum)}, not the ${usd(input.box1aCents)} typed for box 1a. Check both against the form before reading the months.`,
         );
     }
+    // Months the form has sales for and the books have no orders in. One is named on its own; several
+    // are one finding, so a year with nothing imported reads as one line, not eleven alike.
+    const missing: { name: string; cents: number }[] = [];
     for (let i = 0; i < 12; i++) {
       const row = months[i] as MonthRow;
       if (row.formCents != null && row.formCents > 0 && row.booksOrders === 0)
-        findings.push(
-          `${MONTH_NAMES[i]}: the form shows ${usd(row.formCents)} and the books have no ${input.year} orders for this platform that month. Import that month's report.`,
-        );
+        missing.push({ name: MONTH_NAMES[i] as string, cents: row.formCents });
+    }
+    const only = missing[0];
+    if (missing.length === 1 && only)
+      findings.push(
+        `${only.name}: the form shows ${usd(only.cents)} and the books have no ${input.year} orders for this platform that month. Import that month's report.`,
+      );
+    else if (missing.length > 1) {
+      const total = missing.reduce((s, m) => s + m.cents, 0);
+      const names = missing.map((m) => m.name);
+      const list = `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+      findings.push(
+        `${list}: the form shows ${usd(total)} across these ${missing.length} months and the books have no ${input.year} orders for this platform in any of them. Import those months' reports.`,
+      );
     }
     // A sale near a month end that the books date in one month and the platform in the next shows up as
     // two differences of opposite sign that cancel.
