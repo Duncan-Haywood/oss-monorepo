@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 /** The English page's strings. A page overrides any of them. */
 export const EN = {
   locale: "en",
-  units: [["C62", "piece"], ["HUR", "hour"], ["DAY", "day"], ["MON", "month"], ["KGM", "kg"], ["SET", "set"]],
+  units: [["C62", "piece"], ["HUR", "hour"], ["MTK", "m²"], ["MTR", "metre"], ["MTQ", "m³"], ["LS", "lump sum"], ["DAY", "day"], ["MON", "month"], ["KGM", "kg"], ["TNE", "tonne"], ["LTR", "litre"], ["SET", "set"]],
   line: { description: "Description", quantity: "Quantity", unit: "Unit", unitPrice: "Unit price (net)", vatPercent: "VAT percent", vatCategory: "VAT category", reason: "Exemption reason", reasonPlaceholder: "if 0% exempt", kpd: "KPD 2025 class (Croatia)", hrLabel: "Croatian out-of-scope label", remove: "Remove line" },
   adjustment: { type: "Allowance or charge", charge: "charge", allowance: "allowance", reason: "Reason", reasonPlaceholder: "Delivery", amount: "Amount (net)", remove: "Remove allowance or charge" },
   none: "none", auto: "auto",

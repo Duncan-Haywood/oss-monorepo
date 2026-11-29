@@ -12,6 +12,7 @@
 //
 // Zero dependencies. Runs in Node 20+ and in the browser (create.html).
 
+import { UNIT_ALIASES, UNIT_CODES as BR_CL_23_UNITS } from "./units.mjs";
 import { roundHalfUpToCents } from "./checks.mjs";
 import { paymentTermsText } from "./profile.mjs";
 
@@ -96,13 +97,8 @@ function luhnOk(digits) {
   return sum % 10 === 0;
 }
 const CATEGORIES = new Set(["S", "Z", ...NEEDS_REASON]);
-const UNIT_CODES = new Set(["C62", "HUR", "DAY", "MON", "KGM", "LTR", "MTR", "MTK", "KMT", "WEE", "ANN", "SET", "PCE"]);
-const UNIT_ALIASES = {
-  piece: "C62", pieces: "C62", pcs: "C62", unit: "C62", units: "C62", item: "C62",
-  hour: "HUR", hours: "HUR", h: "HUR", hr: "HUR",
-  day: "DAY", days: "DAY", month: "MON", months: "MON", week: "WEE", weeks: "WEE", year: "ANN",
-  kg: "KGM", l: "LTR", m: "MTR", m2: "MTK", km: "KMT", set: "SET", flat: "C62", "flat rate": "C62",
-};
+// The codes the creator writes from a typed unit; any code BR-CL-23 accepts is taken as written.
+const UNIT_CODES = BR_CL_23_UNITS;
 
 const esc = (value) =>
   String(value ?? "")
@@ -130,8 +126,9 @@ function dateOk(value) {
 function unitCode(raw) {
   const t = text(raw);
   if (!t) return "C62";
-  if (UNIT_CODES.has(t.toUpperCase())) return t.toUpperCase();
-  return UNIT_ALIASES[t.toLowerCase()] || "";
+  // A word first ("m" is a metre, "t" a tonne), then any code BR-CL-23 accepts.
+  if (Object.hasOwn(UNIT_ALIASES, t.toLowerCase())) return UNIT_ALIASES[t.toLowerCase()];
+  return UNIT_CODES.has(t.toUpperCase()) ? t.toUpperCase() : "";
 }
 
 function normalizeParty(raw, role) {
@@ -221,6 +218,10 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       warn("seller.contact", "XRechnung requires a seller contact with name, phone and email (BR-DE-2, -5, -6, -7).");
     }
     if (!seller.street || !seller.postal_code) warn("seller.street", "XRechnung requires the seller's street and postal code (BR-DE-3, BR-DE-4).");
+    // BR-DE-8, BR-DE-9 (fatal): the buyer's city (BT-52) and post code (BT-53). A trade business's
+    // paper invoice to a regular customer often names the customer only; every such XRechnung
+    // failed both rules (handwerker-bench.mjs, 2026-11-29).
+    if (!buyer.city || !buyer.postal_code) warn("buyer.city", "XRechnung requires the buyer's city and post code (BR-DE-8, BR-DE-9).");
     if (!text(d.payment && d.payment.iban) && !(d.payment && d.payment.means)) {
       warn("payment", "XRechnung requires payment instructions (BR-DE-1): add an IBAN or a payment means code.");
     }
