@@ -114,6 +114,7 @@ import {
   toolingQuote,
   recovery as toolingRecovery,
 } from "./tooling-example";
+import { EXAMPLE as BEND_EXAMPLE, priceTubeBendingExample } from "./tube-bending-example";
 import { priceTurningExample, EXAMPLE as TURN_EXAMPLE } from "./turning-example";
 import {
   AL6061_LB_PER_IN3,
@@ -1936,6 +1937,218 @@ export function weldingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next weldment this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches tube and fabrication shops make ("how to quote tube bending", "tube
+ * bending cost per bend", "how to calculate tube cut length for bending", "bend deduction for tube").
+ * Method plus one made-up stainless seat-back frame: the centerline length from the drawing's legs less
+ * the bend gain at each bend, the clamp grip trimmed after bending, parts per 20 ft stick, the die set
+ * and springback trials as setup, a cycle from a load time plus seconds per bend, priced in
+ * ./tube-bending-example to the cent the app's costing engine gives, with whole sticks and with the
+ * length used (apps/jobshop-quote/test/unit/site-tube-bending-example.test.ts). No industry figures,
+ * bend tables or maker's prices are quoted.
+ */
+export function tubeBendingGuidePage(ctx: RenderContext): Html {
+  const e = BEND_EXAMPLE;
+  const r = priceTubeBendingExample(e);
+  const [small, mid, large] = r.breaks;
+  const [smallUsed, midUsed, largeUsed] = r.lengthUsedBreaks;
+  if (!small || !mid || !large || !smallUsed || !midUsed || !largeUsed)
+    throw new Error("the tube bending guide example quotes three quantities");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const inch = (x: number, d = 3) => Number(x.toFixed(d)).toString();
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const gain = r.gainsIn[0] ?? 0;
+  const arc = r.arcsIn[0] ?? 0;
+  const angle = e.bends[0]?.angleDeg ?? 90;
+  const tangent = e.clrIn * Math.tan((angle * Math.PI) / 180 / 2);
+  const allSame = e.bends.every((b) => b.angleDeg === angle);
+  const gainsTotal = r.gainsIn.reduce((s, g) => s + g, 0);
+  const benderRate = e.machines[e.bender.machine]?.hourlyRateCents ?? 0;
+  const bendSetupCents = Math.round(
+    ((e.bender.toolingMinutes + e.bender.firstPieceMinutes) / 60) * benderRate,
+  );
+  const stickCents = (e.stickLengthIn / 12) * e.pricePerFootCents;
+  const trim = e.otherOperations[0];
+  const check = e.otherOperations[1];
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Tube (whole sticks)", (b) => usdCents(b.materialCents)],
+    ["Setup, die set and springback trials", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Electropolish (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const usedGap = (b: (typeof r.breaks)[number], u: (typeof r.breaks)[number]) =>
+    usdCents(b.unitPriceCents - u.unitPriceCents);
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote tube bending</h1>
+    <p class="lead">A bent tube part is quoted from three things the drawing does not hand you: the length
+    to cut before it is bent, how many of those lengths come out of a stick, and the setup of a die set
+    that bends one tube size at one radius. Here is the method, a worked example at ${small.quantity},
+    ${mid.quantity} and ${large.quantity} frames, and the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what changes the price.</strong> Tube material, outside diameter
+      and wall, every leg length and bend angle, the centerline radius (CLR) of each bend, the plane of
+      each bend, the tolerances on angles and legs, ovality or wall-thinning limits, the ends (cut square,
+      notched, flared, drilled) and the finish. Bends at more than one radius mean more than one die set;
+      a CLR you have no tooling for is a tooling purchase or a question to the customer.</li>
+      <li><strong>Develop the centerline length.</strong> Drawings usually dimension each leg to the
+      point where the centerlines would meet if the bend were a sharp corner. The tube does not go to
+      that corner: it follows an arc. At each bend, subtract the <em>bend gain</em>, the two tangent
+      lengths 2 × CLR × tan(angle ÷ 2) less the arc CLR × angle (in radians). The sum of the legs less the
+      gains is the length of tube in the part.</li>
+      <li><strong>Add what is cut off after bending.</strong> A rotary-draw bender's clamp die grips a
+      straight length past the last bend. When the end leg is too short for it, or the end is trimmed to
+      a tight length after bending, add that grip to the cut length, plus the saw kerf.</li>
+      <li><strong>Count cut lengths per stick.</strong> Usable stick length ÷ cut length, rounded down.
+      Whatever is left is drop: charge it, or price only the length used and keep the drop for another
+      job, but decide which.</li>
+      <li><strong>Price the bender.</strong> Setup is changing the die set (bend, clamp and pressure
+      dies, the wiper and the mandrel) and bending trial pieces until each angle comes back right after
+      springback. Run time per part is loading and unloading plus each bend's feed, rotate and bend.
+      Saw, trim, drilling or notching, and the check on the fixture go at their own stations' rates.</li>
+      <li><strong>Add outside finish, fallout and markup, and quote every quantity.</strong> Plating,
+      powder coat or electropolish carry lot minimums; a first bend that comes back wrong is a part
+      started and scrapped. Repeat the sum at each break, since the die set, the trials and the vendor's
+      minimum spread differently at each.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName} in ${e.materialName}: legs of ${e.legsIn.map((l) => `${l}`).join(", ")} in to the
+    intersection points, ${e.bends.length} bends${allSame ? ` of ${angle}°` : ""} on one ${e.clrIn} in
+    CLR die set, sawn to length, mandrel bent on a CNC rotary-draw bender, the grip trimmed and four holes
+    drilled, checked on a fixture and electropolished by a vendor. <strong>Every number here is made up
+    to show the arithmetic</strong>; they are not typical times, prices, rates or allowances for any
+    bender, tube or region, and whether a bend needs a mandrel is for your own tooling chart. Use your
+    own.</p>
+    <ul>
+      <li><strong>Bend gain:</strong> at a ${angle}° bend on a ${e.clrIn} in CLR each tangent is
+      ${e.clrIn} × tan(${angle / 2}°) = ${inch(tangent)} in, so the legs run
+      ${inch(2 * tangent)} in into the corner while the arc is ${e.clrIn} × π × ${angle}/180 =
+      ${inch(arc)} in. The gain is ${inch(2 * tangent)} − ${inch(arc)} = ${inch(gain, 4)} in a bend.</li>
+      <li><strong>Centerline length:</strong> the legs add to ${inch(r.legsTotalIn)} in; less
+      ${e.bends.length} × ${inch(gain, 4)} = ${inch(gainsTotal, 4)} in of gain, the tube in the part is
+      ${inch(r.centerlineExactIn, 4)} in, typed as ${r.blankLengthIn.toFixed(2)} in (rounded up to the
+      hundredth).</li>
+      <li><strong>Cut length:</strong> ${r.blankLengthIn.toFixed(2)} in + ${inch(e.gripIn)} in grip +
+      ${inch(e.kerfIn)} in kerf = ${inch(r.cutLengthIn)} in.</li>
+      <li><strong>Sticks:</strong> ${e.tube.description}, ${e.stickLengthIn} in each at
+      ${usdCents(e.pricePerFootCents)} a foot (${usdCents(stickCents)} a stick). ${e.stickLengthIn} ÷
+      ${inch(r.cutLengthIn)} = ${r.partsPerStick} cut lengths a stick, with ${inch(r.dropPerStickIn, 2)} in
+      of drop.</li>
+      <li><strong>${machineName(e.saw.machine)}</strong> at ${rateOf(e.saw.machine)} an hour:
+      ${e.saw.minutesPerPart} min a part to cut and deburr both ends, ${e.saw.setupMinutes} min to set the
+      stop.</li>
+      <li><strong>${machineName(e.bender.machine)}</strong> at ${rateOf(e.bender.machine)} an hour:
+      ${e.bender.toolingMinutes} min to change the die set and ${e.bender.firstPieceMinutes} min of
+      springback trials, ${e.bender.toolingMinutes + e.bender.firstPieceMinutes} min of setup
+      (${usdCents(bendSetupCents)}) once per job. Each part: ${e.bender.loadMinutesPerPart} min to load
+      and unload plus ${e.bends.length} bends × ${e.bender.secondsPerBend} s =
+      ${r.bendMinutesExact.toFixed(3)} min, rounded up to ${r.bendMinutes.toFixed(2)} min.</li>
+      <li><strong>${machineName(trim?.machine ?? 2)}</strong> at ${rateOf(trim?.machine ?? 2)} an hour:
+      trim the grip and drill four holes, ${trim?.cycleMinutesPerPart ?? 0} min a part,
+      ${trim?.setupMinutes ?? 0} min setup. <strong>${machineName(check?.machine ?? 3)}</strong> at
+      ${rateOf(check?.machine ?? 3)} an hour: check on the fixture and clean,
+      ${check?.cycleMinutesPerPart ?? 0} min a part, ${check?.setupMinutes ?? 0} min to set up the
+      fixture.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>Fallout</strong> of ${pctBps(e.falloutBps)}: parts started are the quantity ÷
+      ${1 - e.falloutBps / 10_000}, rounded up, so ${small.quantity} frame starts ${small.starts} (a spare
+      bent in case the first is off), ${mid.quantity} start ${mid.starts} and ${large.quantity} start
+      ${large.starts}: ${r.sticks.join(", ")} sticks.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on tube,
+      ${pctBps(e.outsideServiceMarkupBps)} on the outside service, none on labor (the shop rates are taken
+      to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up seat-back frame at three quantities, whole sticks charged. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${b.quantity === 1 ? "frame" : "frames"}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+          <tr><th scope="row">Price each, length used only</th>${r.lengthUsedBreaks.map((b) => html`<td>${usdCents(b.unitPriceCents)}</td>`)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The die set and the trials decide the one-off.</strong> At ${small.quantity} frame the
+      ${usdCents(small.setupCents)} of setup and the ${usdCents(e.finishingLotChargeCents)} electropolish
+      minimum are ${Math.round(((small.setupCents + small.finishingCents) / small.costCents) * 100)}% of the
+      cost. At ${large.quantity} the same setup is ${usdCents(Math.round(large.setupCents / large.quantity))}
+      a frame, which is why the price each falls from ${usdCents(small.unitPriceCents)} to
+      ${usdCents(mid.unitPriceCents)} to ${usdCents(large.unitPriceCents)}.</li>
+      <li><strong>At volume it is tube.</strong> At ${large.quantity} frames the sticks
+      (${usdCents(large.materialCents)}) are ${Math.round((large.materialCents / large.costCents) * 100)}% of
+      the cost, more than the run time (${usdCents(large.runCents)}). A shorter grip or a cut list that
+      gets one more part from each stick is where a lower price comes from.</li>
+      <li><strong>The drop is a pricing decision.</strong> Charging whole sticks against only the length
+      used adds ${usedGap(small, smallUsed)}, ${usedGap(mid, midUsed)} and ${usedGap(large, largeUsed)} a
+      frame at the three quantities: the ${inch(r.dropPerStickIn, 2)} in left on each stick, and at
+      ${small.quantity} frame a whole stick bought for ${small.starts} of its ${r.partsPerStick} cut lengths.
+      Price the length used only if that tube really goes into other work.</li>
+      <li><strong>The bend gain is small in money and large in fit.</strong> The ${inch(gainsTotal, 2)} in of
+      gain is worth about ${usdCents(Math.round((gainsTotal / 12) * e.pricePerFootCents))} of tube a frame,
+      but a frame cut from the summed legs comes off the bender ${inch(gainsTotal, 2)} in too long and does
+      not fit its mating parts.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Cutting to the sum of the legs.</strong> Every bend makes the part longer than the
+      drawing if you do; take the bend gain off at each one, or bend a test piece and measure.</li>
+      <li><strong>Forgetting the grip.</strong> The clamp needs straight tube to hold. A short end leg means
+      a longer cut and a trim operation after bending, both on the quote.</li>
+      <li><strong>Quoting the setup as one die change.</strong> Springback trials take real bender time and
+      tube, and a second CLR on the drawing is a second die set and a second setup.</li>
+      <li><strong>Pricing by the foot used when the drop goes in the bin.</strong> Count parts per stick
+      and charge the whole stick unless the drop has a home.</li>
+      <li><strong>Missing a tolerance or a wall limit.</strong> Tight angle or leg tolerances, ovality or
+      wall-thinning limits and a small CLR on thin wall can mean a mandrel, more trials, a check fixture and
+      more scrap. Your tooling chart, not a rule of thumb, says what the bend needs.</li>
+      <li><strong>Leaving out the ends.</strong> Notching, flaring, drilling and deburring after the bend
+      are often as long as the bending itself.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not read bend tables, develop centerlines or time a bender: you work out the
+    length and the times above and type them in. Each quote line then carries the tube from your rate card
+    priced by the foot, the centerline as the blank length, the grip and kerf as the row's cut allowance,
+    the ${e.stickLengthIn} in stick as its bar length, so the app counts ${r.partsPerStick} parts a stick and
+    charges whole sticks (or, with no stick length on the row, the length used). The die set and the
+    trials go in as the bender's setup, charged once per quantity break, each operation at its machine's
+    rate, and the electropolish as an outside service with its lot minimum. A line missing a time or a
+    material is blocked rather than priced as if it were free. The example above is priced to the cent the
+    app gives for the same inputs, both ways, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Bar stock bought the same way: <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how
+    to quote turned parts</a>; welded frames:
+    <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote welding jobs</a>; plating
+    and coating minimums: <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to
+    quote outside processing</a>; your rate itself:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">machine shop hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what tooling, mandrel or tolerance a bend needs, and the
+    times, allowances, prices and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next bent part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -5807,6 +6020,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-cnc-machining": quoteGuidePage,
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
+  "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-wire-edm": wireEdmGuidePage,
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,

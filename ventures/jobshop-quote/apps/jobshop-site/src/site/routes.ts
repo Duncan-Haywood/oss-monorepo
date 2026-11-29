@@ -156,6 +156,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-tube-bending",
+      label: "How to quote tube bending",
+      title: `How to quote tube bending · ${SITE_NAME}`,
+      description:
+        "Quote bent tube parts: centerline length less the bend gain, the clamp grip, parts per stick, die set and springback setup, seconds per bend, worked through.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-hardware-insertion",
       label: "How to quote hardware insertion and kitting",
       title: `How to quote hardware insertion and kitting · ${SITE_NAME}`,
