@@ -3,10 +3,10 @@
 import { parseCsv } from "@shared/csv";
 import {
   quarterOf,
+  type SalesTaxCellInput,
   SELLER_TAX_CAVEATS,
   SELLER_TAX_CHANNELS,
   salesTaxCsvRows,
-  type SalesTaxCellInput,
   sellerSalesTaxRows,
   taxCollector,
   totalsBy,
@@ -183,7 +183,9 @@ describe("which seller-collected months get a row", () => {
       "shippingChargedCents",
       "refundsCents",
     ] as const) {
-      expect(sellerSalesTaxRows([cell({ [field]: 1 }), cell({ month: "2026-05" })])).toHaveLength(1);
+      expect(sellerSalesTaxRows([cell({ [field]: 1 }), cell({ month: "2026-05" })])).toHaveLength(
+        1,
+      );
     }
   });
 });
