@@ -217,36 +217,45 @@ describe("placeBalloons with the inspector's rows", () => {
     return { layout, draft, plain: placeBalloons(layout, draft) };
   };
 
-  it("balloons an added row whose text the reader missed (Ra 63 beside the position frame)", async () => {
+  it("drafts and balloons the surface finish printed on the position frame's baseline", async () => {
     const { layout, draft, plain } = await setup();
-    // The draft numbers 1-9; the surface finish on the frame's line is not among them.
-    expect(draft.characteristics.some((c) => /Ra/i.test(c.requirement))).toBe(false);
-    const res = placeBalloons(layout, draft, { added: [{ no: "10", requirement: "Ra 63" }] });
+    // "Ra 63" shares the frame's baseline 160 pt to its left; the text reader splits the two, so the
+    // frame keeps datum C and the finish is row 5.
+    const rows = draft.characteristics.map((c) => `${c.no} ${c.requirement}`);
+    expect(rows).toContain("4 POSITION Ø.010 A B C");
+    expect(rows).toContain("5 Ra 63");
+    const b4 = plain.placements.find((p) => p.label === "4");
+    const b5 = plain.placements.find((p) => p.label === "5");
+    const ra = layout.runs.find((r) => r.text.startsWith("Ra 63"));
+    // Balloon 5 is beside "Ra 63", on its line, not on the frame's.
+    expect(b5 && ra && b5.x < ra.x0 && ra.x0 - b5.x < 15 && Math.abs(b5.y - ra.y0) < 6).toBe(true);
+    expect(b4 && b5 && Math.abs(b5.x - b4.x) > b5.r + b4.r).toBe(true);
+  });
+
+  it("balloons an added row where its text is printed, the drafted balloons unmoved", async () => {
+    const { layout, draft, plain } = await setup();
+    // A row the draft does not list (the title block's drawing number, standing in for a missed one).
+    const res = placeBalloons(layout, draft, { added: [{ no: "11", requirement: "BRK-2001" }] });
     expect(res.unplaced).toEqual([]);
-    const b10 = res.placements.find((p) => p.label === "10");
-    const b4 = res.placements.find((p) => p.label === "4");
-    expect(b10).toBeTruthy();
-    // On the frame's line (the finish symbol is printed on it), clear of every other balloon.
-    expect(b10 && b4 && Math.abs(b10.y - b4.y) < 6 && Math.abs(b10.x - b4.x) > b10.r + b4.r).toBe(
-      true,
-    );
+    const b11 = res.placements.find((p) => p.label === "11");
+    const dwg = layout.runs.find((r) => r.text.startsWith("DWG NO"));
+    expect(b11 && dwg && Math.abs(b11.y - dwg.y0) < 6).toBe(true);
     for (const o of res.placements)
-      if (o !== b10 && b10)
-        expect(Math.hypot(o.x - b10.x, o.y - b10.y)).toBeGreaterThanOrEqual(o.r + b10.r);
-    // The drafted balloons did not move.
-    expect(res.placements.filter((p) => p.label !== "10")).toEqual(plain.placements);
+      if (o !== b11 && b11)
+        expect(Math.hypot(o.x - b11.x, o.y - b11.y)).toBeGreaterThanOrEqual(o.r + b11.r);
+    expect(res.placements.filter((p) => p.label !== "11")).toEqual(plain.placements);
   });
 
   it("never puts an added row on a place a drafted row already took, nor on too short a text", async () => {
     const { layout, draft, plain } = await setup();
     const res = placeBalloons(layout, draft, {
       added: [
-        { no: "10", requirement: "4.000 ±.005" }, // row 1's text, which appears once
-        { no: "11", requirement: "A" }, // would land on any A
-        { no: "12", requirement: "CHAMFER" }, // not on the drawing
+        { no: "11", requirement: "4.000 ±.005" }, // row 1's text, which appears once
+        { no: "12", requirement: "A" }, // would land on any A
+        { no: "13", requirement: "CHAMFER" }, // not on the drawing
       ],
     });
-    expect(res.unplaced).toEqual(["10", "11", "12"]);
+    expect(res.unplaced).toEqual(["11", "12", "13"]);
     expect(res.placements).toEqual(plain.placements);
     expect(addedKeyUsable(matchKey(".01"))).toBe(true);
     expect(addedKeyUsable(matchKey("THRU"))).toBe(false);
@@ -257,7 +266,7 @@ describe("placeBalloons with the inspector's rows", () => {
     const { layout, draft, plain } = await setup();
     const labels = (skip: string[]) =>
       placeBalloons(layout, draft, { skip: new Set(skip) }).placements.map((p) => p.label);
-    expect(labels(["5"])).toEqual(["1", "2", "3", "4", "6", "7", "8", "9"]);
+    expect(labels(["5"])).toEqual(["1", "2", "3", "4", "6", "7", "8", "9", "10"]);
     expect(labels(["3.2"])).toContain("3");
     expect(labels(["3.1", "3.2", "3.3", "3.4"])).not.toContain("3");
     // The others stay exactly where they were.
@@ -270,7 +279,7 @@ describe("placeBalloons with the inspector's rows", () => {
     const pdf = fixture("bracket-drawing-chrome.pdf");
     const draft = draftCharacteristics((await extractPdfText(pdf)) ?? "");
     const res = await balloonPdf(pdf, draft, {
-      added: [{ no: "10", requirement: "Ra 63" }],
+      added: [{ no: "11", requirement: "BRK-2001" }],
       skip: new Set(["7"]),
     });
     expect(res?.placements.map((p) => p.label)).toEqual([
@@ -283,6 +292,7 @@ describe("placeBalloons with the inspector's rows", () => {
       "8",
       "9",
       "10",
+      "11",
     ]);
   });
 });
