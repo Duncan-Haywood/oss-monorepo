@@ -2679,7 +2679,7 @@ function venmoCashAppTaxes() {
   const path = "/venmo-cash-app-taxes";
   const title = "Venmo and Cash App taxes for resellers";
   const description =
-    "Do you pay taxes on sales paid by Venmo or Cash App? What is taxable, when a 1099-K comes, friends and family money, and one month of each app's statement worked to Schedule C.";
+    "Do you pay taxes on Venmo or Cash App sales? What is taxable, friends and family money, the 1099-K, and a month of each app's statement worked to Schedule C.";
   const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
   const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
   const V = p2pLines(VENMO_EXAMPLE);
