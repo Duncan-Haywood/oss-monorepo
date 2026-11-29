@@ -123,6 +123,7 @@ export const PROBLEMS = [
       ['pay-app-guides/change-order-template.html', 'Change order form template (Excel)', 'A free change order request: priced lines, overhead and profit, new contract sum and completion date, signatures.'],
       ['pay-app-guides/how-to-fill-out-a-pay-application.html', 'How to fill out a pay application', 'The continuation sheet column by column and the summary page line by line.'],
       ['pay-app-guides/es-como-llenar-una-solicitud-de-pago.html', 'Cómo llenar una solicitud de pago (en español)', 'The same pay application guide in Spanish, with each line’s English name as it appears on the form.'],
+      ['pay-app-guides/es-renuncia-de-gravamen-condicional-e-incondicional.html', 'Renuncia de gravamen condicional e incondicional (en español)', 'The conditional vs unconditional lien waiver guide in Spanish, with the English terms printed on a waiver.'],
       ['pay-app-guides/electrical-contractor-billing.html', 'Pay apps for electrical contractors', 'An SOV by area and phase, switchgear and fixtures as stored materials, extras on signed tickets, certified payroll on public jobs.'],
       ['pay-app-guides/mechanical-contractor-billing.html', 'Pay apps for HVAC and plumbing', 'Equipment as stored materials, start-up and balancing as their own lines, and the close-out package retainage waits on.'],
       ['pay-app-guides/drywall-contractor-billing.html', 'Pay apps for drywall and framing', 'An SOV by floor and phase, stocked board, extras from other trades, back charges and punch lists.'],

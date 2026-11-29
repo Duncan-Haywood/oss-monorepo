@@ -171,6 +171,10 @@ export const MODULE_PAGES: readonly ModulePage[] = [
           label: "Conditional vs unconditional lien waivers",
           path: "/pay-app-guides/conditional-vs-unconditional-lien-waivers.html",
         },
+        {
+          label: "Renuncia de gravamen condicional e incondicional (en español)",
+          path: "/pay-app-guides/es-renuncia-de-gravamen-condicional-e-incondicional.html",
+        },
         { label: "Free lien waiver log", path: "/pay-app-guides/lien-waiver-log.html" },
         {
           label: "Miller Act payment bond claims",
