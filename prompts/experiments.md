@@ -2036,3 +2036,7 @@ subscription, should a scheduled venture run default to launch work
 - Metric: `roadmap_claim.py` friction reports saying a shipped topic was
   named untouched (2 on 2026-11-29); compare at the next review.
 - Result: (next review)
+
+## E131: Review 2026-11-29, second session (reduced pass)
+
+- Routed by `review_when_due` (120 merged runs since E130). In progress.
