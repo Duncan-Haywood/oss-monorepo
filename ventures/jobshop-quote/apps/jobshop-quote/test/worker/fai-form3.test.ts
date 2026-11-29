@@ -134,6 +134,105 @@ describe("first article list", () => {
     );
   });
 
+  it("judges several parts by serial number, per part and per row, into the CSV and Form 1", async () => {
+    const t = await setupTenant();
+    const rfq = await rfqWith(t, "BRK-1001.pdf", DRAWING, "application/pdf");
+    const base = `/rfqs/${rfq.id}/files/${rfq.files[0]?.id}`;
+    const path = t.path(`${base}/first-article`);
+    const saved = await json<FaiSheetDto>(
+      api(path, {
+        method: "PUT",
+        as: t.userId,
+        json: {
+          parts: [" 001 ", "002", "003"],
+          entries: {
+            "3": { result: "3.250", more: ["3.251", "3.256", ""], ncr: "NCR-9" },
+            "4.1": { result: ".2015", more: [".2020"] },
+            "1": { result: "ok", more: ["ok", "ok", "extra past the last part"] },
+          },
+          added: [],
+        },
+      }),
+    );
+    expect(saved.parts).toEqual(["001", "002", "003"]);
+    const row = (no: string) => saved.rows.find((r) => r.no === no);
+    expect(row("3")?.verdict).toBe("reject");
+    expect(row("3")?.perPart).toEqual(["accept", "accept", "reject"]);
+    expect(row("3")?.reason).toBe("S/N 003: 3.256 is over the upper limit 3.255 in");
+    expect(row("4.1")?.verdict).toBe("open");
+    expect(row("4.1")?.reason).toBe("no result yet for S/N 003");
+    expect(row("1")?.verdict).toBe("accept");
+    // Results past the sheet's last part are not kept, nor trailing blanks.
+    expect(row("1")?.entry.more).toEqual(["ok", "ok"]);
+    expect(row("3")?.entry.more).toEqual(["3.251", "3.256"]);
+    expect(saved.partSummaries).toEqual([
+      { label: "S/N 001", accepted: 3, rejected: 0, open: 5 },
+      { label: "S/N 002", accepted: 3, rejected: 0, open: 5 },
+      { label: "S/N 003", accepted: 1, rejected: 1, open: 6 },
+    ]);
+
+    const csv = (await (await api(t.path(`${base}/form3.csv`), { as: t.userId })).text())
+      .trimEnd()
+      .split("\r\n");
+    expect(csv).toContain("Parts,S/N 001; S/N 002; S/N 003");
+    expect(csv.find((r) => r.startsWith("Char. No."))).toContain(
+      "Results (S/N 001),Results (S/N 002),Results (S/N 003)",
+    );
+    expect(csv.find((r) => r.startsWith("3,"))).toBe(
+      "3,,,3.250 ±.005,3.250,3.251,3.256,,,,NCR-9,Dimension,3.245,3.255,in,value,6,reject,S/N 003: 3.256 is over the upper limit 3.255 in",
+    );
+
+    const forms = await json<{ form1: { label: string; value: string }[] }>(
+      api(t.path(`${base}/first-article/forms`), { as: t.userId }),
+    );
+    expect(forms.form1.find((f) => f.label === "Serial Number")?.value).toBe("001, 002, 003");
+
+    // A number per part: two rejecting parts, one with its own number and none on the row, so the
+    // row asks for the other's; numbers past the last part and trailing blanks are not kept.
+    const perPart = await json<FaiSheetDto>(
+      api(path, {
+        method: "PUT",
+        as: t.userId,
+        json: {
+          parts: ["001", "002", "003"],
+          entries: {
+            "3": { result: "3.250", more: ["3.257", "3.256"], partNcr: ["", "NCR-10", "", ""] },
+          },
+          added: [],
+        },
+      }),
+    );
+    const r3 = perPart.rows.find((r) => r.no === "3");
+    expect(r3?.entry.partNcr).toEqual(["", "NCR-10"]);
+    expect(r3?.reason).toBe(
+      "S/N 002: 3.257 is over the upper limit 3.255 in; S/N 003: 3.256 is over the upper limit 3.255 in; enter a nonconformance number for S/N 003",
+    );
+    expect(perPart.summary.rejectsWithoutNcr).toBe(1);
+    const csv2 = (await (await api(t.path(`${base}/form3.csv`), { as: t.userId })).text()).split(
+      "\r\n",
+    );
+    expect(csv2.find((r) => r.startsWith("3,"))).toContain(
+      ",3.250,3.257,3.256,,,NCR-10,,Dimension,",
+    );
+
+    // Back to one part: the others' results are dropped, and the sheet is judged as before.
+    const one = await json<FaiSheetDto>(
+      api(path, {
+        method: "PUT",
+        as: t.userId,
+        json: { parts: [""], entries: { "3": { result: "3.250", more: ["3.256"] } }, added: [] },
+      }),
+    );
+    expect(one.parts).toEqual([]);
+    expect(one.partSummaries).toEqual([]);
+    expect(one.rows.find((r) => r.no === "3")).toMatchObject({
+      verdict: "accept",
+      entry: { result: "3.250" },
+    });
+    expect(one.rows.find((r) => r.no === "3")?.entry.more).toBeUndefined();
+    expect(one.rows.find((r) => r.no === "3")?.entry.partNcr).toBeUndefined();
+  });
+
   it("lets a viewer read the sheet but not save it, and hides it from another shop", async () => {
     const t = await setupTenant();
     const rfq = await rfqWith(t, "BRK-1001.pdf", DRAWING, "application/pdf");

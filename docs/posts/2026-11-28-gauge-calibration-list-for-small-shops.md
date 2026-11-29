@@ -72,6 +72,31 @@ After the import, the list does the rest. It keeps a recall list of what is over
 a dashboard card, and calendar alarms 60 and 7 days ahead. The calendar shows counts only, never gauge
 ids. It also asks for an impact record whenever a calibration is found out of tolerance.
 
+## No list yet? Start from the free template
+
+Some shops have no gauge list at all, or one that lives on a clipboard. For them there is now a free
+[gauge calibration log template](https://marisstella.app/cmmc/gauge-calibration-log-template) in Excel
+(added 2026-11-29). It needs no sign-up and has no macros. It opens in Excel, Google Sheets, LibreOffice
+and Numbers.
+
+- **Gauge list:** 300 rows with the columns above: id, description, type, serial, range, location,
+  owner (the machinists' own tools included), status, interval in months, last calibration, who did it,
+  the result as found, the certificate, what it traces to and the method. The type, owner, status and
+  result cells are drop-downs.
+- **Two columns are worked out.** *Recalibrate by* is the interval in calendar months after the last
+  calibration, so 31 January plus one month is 28 February. *State today* reads Overdue from that date
+  itself, Due within 30 days, Current, Never calibrated, Needs an interval, Out of tolerance (check
+  what it measured) or Not in use. These are the same rules the workspace's register uses.
+- **Calibrations:** a sheet for the history, one row per calibration, with as found, as left, the
+  certificate, the readings and a column for what an out-of-tolerance gauge measured.
+- **Summary:** what is overdue and due this month, the next due date, and the first thing an auditor
+  would ask about.
+
+Its headers are the ones the importer reads, so moving it into the workspace later is **Import a gauge
+list** and a preview. The two worked-out columns are ignored on import: the workspace works the due date
+out itself. Two tests check this. One builds the template and runs it through the app's own importer.
+The other recalculates it in LibreOffice and checks every state and date against the app's rules.
+
 ## From an out-of-tolerance result to a corrective action
 
 The impact record answers "which parts did it measure?". An auditor usually asks a second question:

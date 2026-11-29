@@ -156,6 +156,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-hardware-insertion",
+      label: "How to quote hardware insertion and kitting",
+      title: `How to quote hardware insertion and kitting · ${SITE_NAME}`,
+      description:
+        "Quote self-clinching nuts, studs and standoffs: hardware by the piece or the box, a loss allowance, one press pass per type, screw kits and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-wire-edm",
       label: "How to quote wire EDM work",
       title: `How to quote wire EDM work · ${SITE_NAME}`,
@@ -171,6 +181,36 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       title: `How to quote waterjet cutting · ${SITE_NAME}`,
       description:
         "Quote waterjet cutting: path and pierces, cut speed by edge quality, abrasive and wear parts per minute, plate share, secondary ops and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-surface-grinding",
+      label: "How to quote surface grinding",
+      title: `How to quote surface grinding · ${SITE_NAME}`,
+      description:
+        "Quote surface grinding: stock per face, roughing, finishing and spark-out passes, strokes from the crossfeed, table speed, dressing and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-plasma-cutting",
+      label: "How to quote plasma cutting",
+      title: `How to quote plasma cutting · ${SITE_NAME}`,
+      description:
+        "Quote CNC plasma cutting: path and pierces, holes slower than outsides, consumables per start and per minute, plate share, dross and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
+      path: "/how-to-quote-5-axis-machining",
+      label: "How to quote 5-axis machining",
+      title: `How to quote 5-axis machining · ${SITE_NAME}`,
+      description:
+        "Quote 5-axis machining against 3-axis: setups per face, 3+2 in one clamping, dovetail stock, CAM programming and the quantity where the cheaper machine changes.",
       changefreq: "monthly",
       priority: 0.7,
       lastmod: CONTENT_DATE,
@@ -284,6 +324,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       changefreq: "monthly",
       priority: 0.7,
       lastmod: "2026-11-28",
+    },
+    {
+      path: "/how-to-quote-tooling-and-nre",
+      label: "How to quote tooling and NRE",
+      title: `How to quote tooling, fixtures and NRE charges · ${SITE_NAME}`,
+      description:
+        "Price a fixture or form tool as a one-time NRE line, in the lot, or spread over the forecast, and what each recovers by the repeat order. Worked example.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: "2026-11-29",
     },
     {
       path: "/faq",

@@ -204,13 +204,38 @@ test("a run feeding a rarely used fixture still carries that fixture's flow (aud
   // Every fixture busy <= 1% of the hour made the 99% quantile 0 gpm: a 300 ft
   // 1/2 in PEX branch to one shower showed no friction loss and passed.
   const plan = { staticPsi: 40, minPsi: 20, material: "pex", fixtureTypes: { sh: { gpm: 2.5, p: 0.0093 } },
-    segments: [{ id: "b", lengthFt: 300, maxSize: "1/2", fixtures: { sh: 1 } }] };
+    // There is no size cap field: the run is sized on pressure. It once said
+    // maxSize: "1/2", which was ignored and read as a cap (audit 2026-11-28).
+    segments: [{ id: "b", lengthFt: 300, fixtures: { sh: 1 } }] };
   const r = sizeSupply(plan);
   const b = r.segments.find((s) => s.id === "b");
   assert.equal(b.demandGpm, 2.5);
+  // 2.5 gpm in a 0.681 in bore: 0.00557 ft3/s over 0.002529 ft2 = 2.20 ft/s.
+  assert.equal(b.size, "3/4");
+  assert.ok(Math.abs(b.velocityFps - 2.20) < 0.01, `velocity ${b.velocityFps}`);
   assert.ok(b.lossPsi > 1, `loss ${b.lossPsi}`);
   // the floor is the largest fixture on the run, not the sum
   const two = sizeSupply({ staticPsi: 60, minPsi: 20, fixtureTypes: { wc: { gpm: 3, p: 0.005 }, lav: { gpm: 1.5, p: 0.005 } },
     segments: [{ id: "m", lengthFt: 10, fixtures: { wc: 1, lav: 2 } }] });
   assert.equal(two.segments[0].demandGpm, 3);
+});
+
+test("unknown keys are refused, not ignored (audit 2026-11-28-wall-framing-takeoff-reaudit, defect 1)", () => {
+  const seg = { ...EXAMPLE, segments: EXAMPLE.segments.map((x, i) => (i === 3 ? { ...x, maxSize: "1/2" } : x)) };
+  const e1 = validateSupply(seg);
+  assert.equal(e1.length, 1);
+  assert.match(e1[0], /^Segment bath-1: maxSize is not a field; fields are id, parent/);
+  assert.equal(sizeSupply(seg).ok, false);
+  // a case slip names the field it meant
+  const typo = { ...EXAMPLE, segments: [{ ...EXAMPLE.segments[0], minsize: "1" }, ...EXAMPLE.segments.slice(1)] };
+  assert.match(validateSupply(typo)[0], /minsize is not a field \(did you mean minSize\?\)/);
+  const top = { ...EXAMPLE, maxVelocityFPS: 5 };
+  assert.match(validateSupply(top)[0], /^Supply plan: maxVelocityFPS is not a field \(did you mean maxVelocityFps\?\)/);
+  const fx = { ...EXAMPLE, fixtureTypes: { ...EXAMPLE.fixtureTypes, lav: { ...EXAMPLE.fixtureTypes.lav, flowGpm: 2 } } };
+  assert.match(validateSupply(fx).join("\n"), /Fixture type lav: flowGpm is not a field/);
+  // keys the page sends with an undefined value are still known fields
+  assert.deepEqual(validateSupply({ ...EXAMPLE, quantile: undefined, roughnessFt: undefined }), []);
+  // a long hostile key is cut in the message
+  const long = "k".repeat(500);
+  assert.ok(validateSupply({ ...EXAMPLE, [long]: 1 })[0].length < 300);
 });

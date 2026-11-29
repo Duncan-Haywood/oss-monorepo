@@ -27,6 +27,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   what each item should sell for (`services/books/lots.ts`, migration 0018), matching the
   cost-of-goods guide's worked lot to the cent; even until every shared item has a price.
 
+- Discogs (2026-11-29, discogs-mapped-import): a column-mapped platform for record sellers
+  (docs/IMPORTERS.md, "Discogs"), its tax counted as the seller's with a facilitator caveat on the sales tax
+  report, and a site page at /platforms/discogs. The column suggester, for every platform, now files a tax on
+  the marketplace's fee as a fee and never offers a rate or a facilitator-tax column as money. Next, if
+  sellers ask: a fixed importer once a real Discogs orders export's header row is seen.
+
 ## Next
 
 - Sourcing-sheet lots, part 2: a lot whose items sit on rows with

@@ -57,6 +57,8 @@ export function toCashInput(
   closeouts: ReadonlyMap<string, CloseoutReadiness> = new Map(),
   flSends: ReadonlyMap<string, { recipient: FlNoticeRecipient }[]> = new Map(),
   txSends: ReadonlyMap<string, TxSendFacts[]> = new Map(),
+  /** Today, for California's § 9204(a) window; without it a "none recorded" mark moves no date. */
+  today?: string,
 ): CashReportProjectInput {
   const p = b.project;
   const missing = p.caFirstFurnishedOn ? missingRecipients(noticeSends.get(p.id) ?? []) : [];
@@ -99,6 +101,9 @@ export function toCashInput(
               lastFurnishedOn: p.lastFurnishedOn ?? null,
               acceptedOn: p.workCompletedOn ?? null,
               completionRecordedOn: p.noticeOfCompletionOn ?? null,
+              noNoticeRecorded: p.noNoticeOfCompletion === true,
+              today,
+              lienFiledOn: p.kyLienFiledOn ?? null,
             }),
             tier: p.millerTier ?? null,
           }
@@ -255,7 +260,7 @@ export async function orgCashReport(
   const asOf = isoDay(ctx.now());
   const closeouts = await closeoutReadinessByJob(ctx, orgId, bundles, asOf);
   return cashReport(
-    bundles.map((b) => toCashInput(b, waivers, noticeSends, closeouts, flSends, txSends)),
+    bundles.map((b) => toCashInput(b, waivers, noticeSends, closeouts, flSends, txSends, asOf)),
     asOf,
   );
 }

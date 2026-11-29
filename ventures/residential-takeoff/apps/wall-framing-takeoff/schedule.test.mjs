@@ -323,3 +323,23 @@ test("resolveRates hands back a malformed schedule for schedule() to report inst
     assert.equal(schedule(out).ok, false, JSON.stringify(bad));
   }
 });
+
+// Red team 2026-11-29: a two-digit year typed into a date box (Chrome keeps "26" as 0026) gave a
+// deadline of 0026-12-31, which read as before the start, so the sample job was "36 working days
+// late" with a $3,600 late cost. Every date the schedule reads is held to the start's year range.
+test("a deadline, crewOff or holiday with a typo'd year is refused, not counted", () => {
+  const s = sampleSchedule();
+  for (const dl of ["0026-12-31", "0202-12-31", "1026-12-31", "9999-12-31"]) {
+    const r = schedule({ ...s, deadline: dl, carryPerDay: 100 });
+    assert.equal(r.ok, false, `deadline ${dl}`);
+    assert.match(r.errors.join(" "), /deadline/);
+  }
+  assert.equal(schedule({ ...s, deadline: "2026-12-31" }).ok, true);
+  for (const h of ["0026-03-02", "9999-12-31"]) {
+    const r = schedule({ ...s, crewOff: { framing: [h] } });
+    assert.equal(r.ok, false, `crewOff ${h}`);
+  }
+  const rolled = schedule({ ...s, holidays: ["2026-02-30"] });
+  assert.equal(rolled.ok, false, "2026-02-30 is not a day");
+  assert.match(rolled.errors.join(" "), /holidays/);
+});

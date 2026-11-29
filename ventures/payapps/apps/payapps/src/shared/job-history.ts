@@ -80,6 +80,8 @@ export const JOB_EVENT_ACTIONS = [
   "tm_ticket_created",
   "tm_ticket_changed",
   "tm_ticket_signed",
+  "tm_ticket_signature_requested",
+  "tm_ticket_signature_request_canceled",
   "tm_ticket_unsigned",
   "tm_ticket_billed",
   "tm_ticket_deleted",
@@ -159,6 +161,10 @@ export interface JobEventData {
   signedBy?: string;
   signedTitle?: string | null;
   drawn?: boolean;
+  /** A T&M signature request: the representative's name (signedBy) and the address it went to. */
+  sentTo?: string;
+  /** Signed through the emailed link sent to `sentTo`. */
+  remote?: boolean;
   /** Punch list item number on the job (printed "P-004"). */
   punchNumber?: number;
 }
@@ -195,6 +201,8 @@ const JOB_FIELD_LABELS: Record<string, string> = {
   lastFurnishedOn: "last day furnished (lien deadline)",
   workCompletedOn: "project completion (lien deadline)",
   noticeOfCompletionOn: "notice of completion recorded (lien deadline)",
+  noNoticeOfCompletion: "no notice of completion recorded (bond claim)",
+  kyLienFiledOn: "lien statement filed with the county clerk (Kentucky public job)",
   publicOwner: "public job (owner)",
   millerTier: "who you contracted with (bond claim)",
   procoreSsov: "Procore SOV positions for the invoice sheet",
@@ -526,7 +534,11 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return `${tm(d)} changed: ${parts.join(", ")}`;
     }
     case "tm_ticket_signed":
-      return `${tm(d)} signed for the GC by ${signer(d)} on ${d.date ?? ""}${d.drawn ? ", signature drawn on the device" : ", on paper"}`;
+      return `${tm(d)} signed for the GC by ${signer(d)} on ${d.date ?? ""}${d.remote ? `, through the link emailed to ${d.sentTo ?? ""}` : d.drawn ? ", signature drawn on the device" : ", on paper"}`;
+    case "tm_ticket_signature_requested":
+      return `${tm(d)}: signature requested from ${d.signedBy ?? ""} by a link emailed to ${d.sentTo ?? ""}`;
+    case "tm_ticket_signature_request_canceled":
+      return `${tm(d)}: the signature link emailed to ${d.sentTo ?? ""} withdrawn`;
     case "tm_ticket_unsigned":
       return `${tm(d)}: signature by ${signer(d)} dated ${d.date ?? ""} taken off`;
     case "tm_ticket_billed":

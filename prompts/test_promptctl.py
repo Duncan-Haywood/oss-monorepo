@@ -188,6 +188,18 @@ class RouteTest(PromptTestCase):
             self.assertEqual(r["track"], "ventures")
         self.assertEqual(promptctl.route(self.fx.root, track="research")["track"], "research")
 
+    def test_a_security_alert_task_reaches_the_unweighted_security_track(self):
+        tracks = {"ventures": {"weight": 1}, "security": {"weight": 0},
+                  "research": {"weight": 0}}
+        task = "security: fix code-scanning alert #1546 (js/incomplete-url-substring-sanitization)"
+        self.assertEqual(promptctl.infer_track(task, tracks), "security")
+        # the exemption is for security only: a paused track stays paused
+        self.assertIsNone(promptctl.infer_track("finish the research paper", tracks))
+        # and the real routing names a security prompt that exists
+        real = promptctl.load_routing(promptctl.ROOT)["tracks"]["security"]
+        self.assertEqual(real["weight"], 0)
+        self.assertTrue(promptctl.prompt_path(promptctl.ROOT, "security", real["champion"]).is_file())
+
     def test_mrr_words_route_to_ventures(self):
         for task in ("work toward 10k MRR", "ship the paid tier for the top bet",
                      "a pricing page and checkout for payapps"):

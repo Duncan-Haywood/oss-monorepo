@@ -16,6 +16,19 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Vendor and supplier code columns in the rate-card spreadsheet (2026-11-29, `rate-card-vendor-columns`):
+  the finishing import reads a "Vendor" (or "Supplier", "Supplier name", "Outside vendor name") column
+  as the outside service's vendor and a "Supplier code" ("Approval code", "Special process supplier
+  code", "Vendor #") column as the customer's approval code, so both reach the first article's Form 2
+  without retyping. Before, a "Vendor" header was read as the yes/no outside-service flag and a column of
+  vendor names failed every row; a yes/no cell in it is still read that way. A row with a vendor and no
+  outside-service mark is saved as an outside service (said in the preview); a row the sheet marks
+  in-house drops its vendor and code, as the editor does; the server re-plans the rows with the same
+  rules. A "CAGE code" column is left out with the reason (it names the vendor, not the customer's
+  approval). The CSV export, blank template and workbook carry both columns, the workbook as text so
+  a code like "0042" keeps its zero. `src/shared/rate-card-import.ts`, tests beside it and in
+  `test/worker/rate-card-import.test.ts`.
+
 - Minimum charge guide (2026-11-28, `minimum-order-charge-guide`): https://marisstella.app/jobshop/machine-shop-minimum-charge,
   a made-up spacer anodized and bare at 1 to 100 parts, which of the three minimums (material minimum,
   vendor lot charge, line minimum) sets each price and where each lets go, and a line minimum worked out
@@ -1109,6 +1122,54 @@ checks the pair. No customers yet.
   (`test/e2e/20-fai-scan-ocr.spec.ts`): 11 of the 12 rows the text-layer copy drafts (the missing one
   the vertical "2.200 ±.005") plus "Ra 63", which the text-layer draft of the same drawing does not
   list; "POSITION Ø.010 A B C" reads without its datums.
+- First article zones on a scanned drawing (2026-11-29, fai-ocr-zones, every plan). A scan has no text
+  layer, so the border's zone letters and numbers were never read and every OCR-drafted row came in
+  with a blank Zone (Form 3's Reference Location). Tesseract's sparse read of the whole sheet skips
+  the labels: each is one glyph alone between two frame lines, and on the zoned test scan it read
+  none of the 24. Now the upright read of each sheet also reads its border
+  (`src/client/lib/ocr.ts` `readBorder`): `src/shared/zone-labels.ts` makes the rendered sheet black
+  and white, finds the glyph-sized marks (4 to 30 points tall, not much wider than tall; frame lines
+  followed to their end and dropped; two marks side by side joined as a "10") in the outer 10% of
+  each side, and copies each mark's own pixels, and nothing near it, onto a white tile (a PGM, which
+  the engine's image library reads in the browser and in Node alike) read as one line of capitals
+  and digits. Cut out clean, all 24 read right in Node at 200 dpi; cropped from the picture with the
+  frame lines in the crop, 4 of 24 were misread or empty, and each edge band read as one block lost
+  most of them. The reads go to
+  `zoneGridFromLabels` (`drawing-zones.ts`, the text-layer reader's own rules: a run of consecutive,
+  evenly spaced labels on one line per axis), which now also merges both edges' runs when together
+  they make one longer run, so a label misread on the top edge is filled from the bottom one; and a
+  point beyond the labels read gets no zone (`zoneWithin`) rather than the nearest label's. Each
+  proposed row's zone is where the middle of its words lies, as the text-layer reader names it; the
+  scan reader shows it ("on its callout, sheet 1, zone C4") and adding the rows fills each row's
+  Zone unless one is typed, "SH2 C4" on a drawing of several sheets. Measured on
+  `test/fixtures/pdf/zoned-drawing-scan.pdf` (the zoned drawing's sheet 1 as a noisy, 0.4°-turned
+  200 dpi scan): the grid A to D by 8 to 1, and "4.000 ±.005" D7, "1/4-20 UNC-2B" C4, both "2X Ø.250"
+  rows B3, the zones the Chromium original's text layer gives; with the real engine in Node
+  (`src/shared/zone-labels.test.ts`) and in Chromium (`test/e2e/20-fai-scan-ocr.spec.ts`, the
+  saved rows' Zone). A border drawn as lines on a PDF that has a text layer is read since
+  2026-11-29 (fai-stroked-zones, above).
+- First article zones from a border drawn as outlines (2026-11-29, fai-stroked-zones, every plan). A
+  CAD export often outlines its border's lettering, so the PDF's text layer carries the callouts but
+  not the zone letters and numbers: the text reader found no grid and every row's Zone stayed blank,
+  and the OCR border read only ran on scans. Now the sheet tells the screen which of the first ten
+  sheets have no grid from their text (`bordersUnread`), and "Read the border's zones" renders just
+  those sheets with pdf.js and reads each border mark alone with the same engine and code a scan's
+  border uses (`src/client/lib/ocr.ts` `readBorders`; the sheet's own text is not read again). The
+  grid is saved with the sheet (`fai_inspections.grids`, migration 0049; validated by
+  `zoneGridSchema`: 3 to 26 single letters and 3 to 50 numbers, each with its position, sheets 0 to
+  9; a later save merges over it sheet by sheet, a scan keeps none), and every zone reader on the
+  server takes it where the text gives none (`sheetGrid` in `src/shared/drawing-zones.ts`): the
+  rows' zones offered by "Fill zones", Form 3's Reference Location and the balloons placed by a
+  typed zone. The text's own grid always wins. Fixture: `test/fixtures/pdf/zoned-drawing-outlined-border.pdf`
+  (callouts as text, border labels as DejaVu Sans outlines; `scripts/fixtures/stroked-border-drawing.py`
+  and `.mjs`). Tests: `src/shared/fai-saved-grids.test.ts` (no grid from the text, the four callouts
+  in D7, C4, B3 and C6 from a saved grid, a typed zone ballooned on it, the text winning, the
+  schema), `test/worker/fai-balloons.test.ts` (save, keep, CSV, a bad grid refused) and
+  `test/e2e/22-fai-outlined-border.spec.ts` (Chromium, the real engine: the read says "zones A to D by
+  1 to 8", and the saved rows' zones are D7, C4, B3 and C6). Not done: labels drawn as single-stroke
+  lines (Hershey-style CAD fonts) are tested only through the scan path's mark finder, and a border
+  read is offered only for sheets whose text has no grid at all, not for one whose text grid is
+  partial.
 - First article OCR reads text running up the sheet (2026-11-29, fai-ocr-vertical). Tesseract's
   sparse mode reads only text that runs across, so the scan's vertical "2.200 ±.005" (a part's
   height, dimensioned up the sheet as drawings do) was never drafted. Each sheet is now read twice
@@ -1297,13 +1358,24 @@ checks the pair. No customers yet.
     drawing PDF, the drawing zone from the border's labels, and Forms 1 and 2 drafted, done
     2026-11-28; Form 2's entries saved per row and the quote's outside services on it, done
     2026-11-28; the vendor and its approval code saved on the rate card's outside-service step and
-    filled into the row, done 2026-11-28; next for the forms: vendor and code columns in the
-    rate-card spreadsheet, if shops keep vendors there): results for more than one
-    part per sheet, if shops use the screen. Zones, next: a border
-    whose labels are drawn as lines (OCR or glyph shapes) (a clicked row's zone is read at the click
-    since 2026-11-28, fai-click-balloons). Balloons, next:
-    a leader line from a text-placed balloon to a feature far from its callout (clicked balloons
-    have leaders since 2026-11-28, fai-click-leaders), and balloons on a scanned drawing
+    filled into the row, done 2026-11-28; vendor and code columns in the rate-card spreadsheet
+    import, export and workbook, done 2026-11-29, rate-card-vendor-columns); results for more than one
+    part per sheet done 2026-11-29 (fai-multi-part-results: up to 10 serial numbers per sheet, a
+    result per part per row, each part judged alone and the row rejecting by part name, per-part
+    counts, a Results column per serial number in the CSV, the serial numbers on Form 1); a
+    nonconformance number per part done 2026-11-29 (fai-nc-per-part: `partNcr` on the entry, the
+    row's number standing for every rejecting part without its own, the reason naming the parts
+    still without one, a Nonconformance Number column per serial number in the CSV, moved with its
+    part when one is taken off); next, if shops ask: the ballooned PDF's title naming the parts. Zones: a border
+    whose labels are drawn as outlines on a PDF with a text layer, read by OCR in the browser and
+    saved with the sheet, done 2026-11-29 (fai-stroked-zones); next, if shops send them: a sheet whose
+    text gives part of a grid (one axis as text, the other outlined) (a clicked row's zone is read
+    at the click since 2026-11-28, fai-click-balloons). Balloons: a text-placed balloon that had to step past
+    the balloons already there (a notes block, a title block) or was pulled in at the page's edge
+    has a leader back to the gap before its callout since 2026-11-29 (fai-text-leaders: on the
+    test bracket, note 2 and the FINISH line); next, if shops ask, a leader from a text-placed
+    balloon to a feature far from its callout without a click (clicked balloons have leaders since
+    2026-11-28, fai-click-leaders, and are the way to point at a feature today), and balloons on a scanned drawing
     (rows found in the text are ballooned since 2026-11-28, fai-added-row-balloons; rows with a
     typed zone in that zone, fai-zone-balloons; a balloon where the inspector clicks on the drawing,
     rendered by pdf.js on the screen, found or not, done 2026-11-28, fai-click-balloons). The
@@ -1318,7 +1390,8 @@ checks the pair. No customers yet.
     send scans: text at an angle other than a quarter turn; datum letters joined to
     the tolerance ("@.010ABC") split back into the frame's datums, done 2026-11-29 (fai-ocr-datums: run
     on to the tolerance or in a word of their own, only after a geometric tolerance's symbol or name,
-    the real scan's "POSITION Ø.010 A B C" now drafted whole). The text-layer draft of
+    the real scan's "POSITION Ø.010 A B C" now drafted whole); the scan's zoned border read, each
+    mark alone, and the rows' Zone filled from it, done 2026-11-29 (fai-ocr-zones). The text-layer draft of
     `test/fixtures/pdf/bracket-drawing-chrome.pdf` missed its "Ra 63" row and the frame's datum C,
     because the reader glued two callouts printed on one baseline ("A B CRa 63"); a string drawn
     more than an em back from the last one's end now starts a new line, and one more than an em

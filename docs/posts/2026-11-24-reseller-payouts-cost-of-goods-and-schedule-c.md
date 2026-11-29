@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, facebook-marketplace, poshmark, mercari, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -1293,6 +1293,63 @@ The new page, [Mercari taxes](https://marisstella.app/seller-books/mercari-taxes
 works the same three sales and quotes Mercari's Sales Tax Policy, under
 which Mercari collects and remits sales tax for its sellers. It states no
 Mercari fee rate: your report's charged amounts are what count.
+
+## Etsy: two downloads, one month (added 2026-11-28)
+
+Etsy splits a month across two files. The Orders file has each order's
+price, coupon, shipping, sales tax and card processing fee; the monthly
+payment account statement has the transaction, listing and Etsy Ads fees,
+labels and refunds, and repeats the sales and processing fees, so those
+rows are skipped. Take the two sample files Seller Books' Etsy importer is
+tested on (invented):
+
+| Order | Item after coupon | Shipping | Sales tax | Processing fee |
+| --- | ---: | ---: | ---: | ---: |
+| 3011111111 (vase, 10% coupon) | $34.20 | $6.50 | $0.00 | $1.47 |
+| 3022222222 (two items) | $64.00 | $8.00 | $6.62 | $2.61 |
+
+From the statement: $2.22 and $0.42 of transaction fees on the vase, a
+$0.20 listing fee, a $5.10 label, $3.00 of Etsy Ads and a $20.00 partial
+refund with $1.30 of transaction fee credited back. Line 1 is $112.70
+(the $6.62 of tax Etsy remits is left out), line 2 $20.00, line 8 $3.00,
+line 10 $5.62, line 27a $5.10, leaving $78.98, the same figure the app's
+own books test reaches. The new page,
+[Etsy taxes](https://marisstella.app/seller-books/etsy-taxes), quotes
+Etsy's fees article (read 2026-11-28: "$0.20 per listing" and "6.5% of
+the total order amount", shipping and gift wrap included) and its US sales
+tax article, and says plainly where the sample is short: it has no
+transaction fee rows for the second order, which at 6.5% of $72.00 would
+add $4.68 to line 10.
+
+## Depop: the payout leaves out the label, the boost and the refund (added 2026-11-28)
+
+Depop's sales download (Selling Hub, Stats, Download sales) lists each
+sale's item price, the buyer's shipping, the USPS label, the sales tax, the
+Depop Payments, Depop and boosting fees, any refund, and the total paid to
+you. Seller Books reads it as two kinds of entry: the sale, with the label
+on line 27a, the processing and selling fees on line 10 and boosting on
+line 8 (it is paid promotion), and the refund as its own row on line 2.
+The two invented rows the importer is tested on:
+
+| Item | Price | Buyer shipping | Label | Payments fee | Boost | Paid out | Refunded |
+|---|---|---|---|---|---|---|---|
+| Baby tee | $22.00 | $5.00 | $5.00 | $1.29 | $1.76 | $18.95 | none |
+| Chore coat | $95.00 | $0.00 | $12.40 | $3.95 | $0.00 | $78.65 | $95.00 |
+
+$97.60 was paid out, but line 1 is $122.00 (price plus the buyer's
+shipping). Line 8 takes $1.76, line 10 $5.24 and line 27a $17.40, which
+brings it back to $97.60 exactly; the $9.36 of sales tax is in neither
+figure. The coat's $95.00 refund then comes off on line 2. The download has
+no refund date, so the refund is booked on the sale date and the import
+says so; move it if the refund fell in January. The Depop fee column reads
+$0.00 on both rows: Depop's own post of 15 July 2024 says "Zero selling
+fees are available to sellers located in the U.S. and to USD sales only",
+while the payment processing fee still applies. The new page,
+[Depop taxes](https://marisstella.app/seller-books/depop-taxes), has the
+1099-K threshold and the rest. Depop's fee article did not load when we
+checked on 2026-11-28, so neither the page nor this post states a
+processing or boosting rate as Depop's; your download's figures are what
+was charged.
 
 ## A free inventory spreadsheet, if you are not ready for books yet (added 2026-11-27)
 

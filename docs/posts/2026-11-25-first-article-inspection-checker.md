@@ -62,6 +62,8 @@ The list's numbers only help if the same numbers are on the drawing. Next to the
 
 The positions come from the PDF's own text layer: where each callout's text is drawn on the sheet. The drawing itself is not rewritten. The balloons are added on top as a standard PDF update, so the original file is still all there, byte for byte, underneath. A callout whose text can't be found gets no balloon. It isn't put at a guessed spot, so a missing balloon on the sheet means that row needs placing by hand. On the invented bracket drawing in the app's tests, every listed characteristic got its balloon beside its callout. We checked that by rendering the file with a separate PDF reader (poppler), not only by reading our own output back.
 
+Balloons on lines printed close together can't all sit right before their text, because each would land on the one above. The notes block and a title block are where that happens. So a balloon that collides with another one steps sideways along its own line until it is clear. Since 29 November, a balloon that had to move like that gets a thin leader back to the start of its callout, ending in a small dot. Before, it could end up out in the margin with nothing to say which line it numbered. On the test bracket, two balloons move: note 2 (`DEBURR ALL HOLES`) steps past the balloon for note 1, and the title block's `FINISH` line steps past `MATERIAL`. Both now point back at their lines, which we checked on a page rendered by poppler. A balloon that sits where it belongs gets no line, so the sheet stays clean. One that is pulled in at the edge of the page over its own text gets no line either, because the line would be hidden under the balloon.
+
 It shares the list's limits. Anything not written as text has nothing to balloon (a scanned drawing is read by OCR first, below). Check the sheet against the list before it goes in the report.
 
 ## The drawing zone, read from the border (added 28 November 2026)
@@ -95,6 +97,19 @@ OCR misreads small print, so the screen tells you where to look first:
 - reading again only offers rows that aren't on the screen yet.
 
 We tested it on the bracket drawing from the app's tests, printed to a 200 dpi greyscale picture, turned 0.4°, with noise, blur and JPEG compression added, roughly what a copier produces. From the scan it listed 11 of the 12 rows the original PDF's text gives, in the browser and in the Node test alike, plus the `Ra 63` surface finish, which the text-layer read of the same drawing misses. The one it missed was `2.200 ±.005`, a vertical dimension: text running up the sheet isn't read yet. `POSITION Ø.010 A B C` first came through without its datum letters. Since 29 November it comes through whole, marked unsure, so check the frame against the sheet. Anything drawn as lines rather than text still needs adding and clicking by hand, the same as on any drawing.
+
+## Three pieces on one sheet (added 29 November 2026)
+
+Not every first article is one part. A PO may ask for the first three pieces off the machine to be measured, or a part comes off a fixture with several stations and the customer wants each one checked. The free checker above already reads several result columns as several parts. The inspection screen now does the same.
+
+Under the counts there is a **Serial number** box. Fill in the first piece's serial number, press **Add a part** for each of the others, and every row gets a result box per serial number. Each part is judged on its own by the rules above, and the row then takes the worst of them:
+
+- `3.250`, `3.251` and `3.256` against `3.250 ±.005` on parts 001, 002 and 003 rejects the row, and the reason names the part: `S/N 003: 3.256 is over the upper limit 3.255 in`;
+- a part out of its limits rejects the row even while another part has no result yet;
+- a row stays open while any part has no result, and says which: `no result yet for S/N 002`;
+- one nonconformance number on the row covers its rejects, or each rejecting part takes its own. A box opens beside a part's result once it rejects; a blank one uses the row's number. With 002 and 003 both out, `NCR-10` on 002 and nothing on the row, the reason ends `enter a nonconformance number for S/N 003`, and the sheet counts the row as a reject without a number until 003 has one.
+
+Below the counts, each part gets its own line, such as `S/N 003: 0 accepted, 1 rejected, 6 open`, so a sheet where one piece is the trouble shows it. In the Form 3 CSV, the Results column becomes one column per serial number, `Results (S/N 001)` to `Results (S/N 003)`, and the Nonconformance Number column the same way (a rejecting part shows the number that covers it, its own or the row's), with each part's counts at the top. The serial numbers also fill the Serial Number field on Form 1. The sheet holds up to 10 parts. Taking one off takes its results and its own nonconformance number with it, and the parts after it move up a place.
 
 ## Where it fits
 

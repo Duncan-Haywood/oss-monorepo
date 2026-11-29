@@ -16,6 +16,21 @@ import { ANNUAL_DISCOUNT, EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/pl
 import { appLink, CMMC_SITE_URL, CONTACT_EMAIL, type Launch, PUBLISHER, SITE_NAME } from "./config";
 import { EXAMPLE as CYCLE_EXAMPLE, cycleTimeExample, DEEP_HOLE_RATIO } from "./cycle-time-example";
 import { EXAMPLE as FAI_EXAMPLE, type FaiVariant, priceFaiExample } from "./fai-example";
+import {
+  crossoverQuantity,
+  EXAMPLE as FIVE_AXIS_EXAMPLE,
+  type FiveAxisBreak,
+  priceRouting,
+} from "./five-axis-example";
+import {
+  A2_LB_PER_IN3,
+  doubleStockVariant,
+  EXAMPLE as GRIND_EXAMPLE,
+  type GrindFaceTime,
+  priceGrindingExample,
+  THICKNESS_CALLOUT,
+} from "./grinding-example";
+import { EXAMPLE as HW_EXAMPLE, priceHardwareExample } from "./hardware-example";
 import { type Html, html } from "./html";
 import {
   type MarkupBreak,
@@ -47,6 +62,15 @@ import {
 } from "./minimum-charge-example";
 import { MODULES } from "./module-data";
 import { EXAMPLE as OUTSIDE_EXAMPLE, priceOutsideExample } from "./outside-processing-example";
+import {
+  dxfMeasures as dxfPlasmaMeasures,
+  dxfSuggestionMinutes as dxfPlasmaSuggestionMinutes,
+  EXAMPLE as PLASMA_EXAMPLE,
+  type PlasmaProfile,
+  type PlasmaProfileTime,
+  priceDrilledVariant,
+  pricePlasmaExample,
+} from "./plasma-example";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
@@ -70,6 +94,13 @@ import {
   BANDS as TOLERANCE_BANDS,
   CALLOUTS as TOLERANCE_CALLOUTS,
 } from "./tolerance-example";
+import {
+  FORECAST,
+  TOOLING,
+  TOOLING_MACHINES,
+  toolingQuote,
+  recovery as toolingRecovery,
+} from "./tooling-example";
 import { priceTurningExample, EXAMPLE as TURN_EXAMPLE } from "./turning-example";
 import {
   AL6061_LB_PER_IN3,
@@ -1466,6 +1497,8 @@ export function quoteGuidePage(ctx: RenderContext): Html {
     plasma or press-brake work: see <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to
     quote sheet metal and laser cut parts</a>; thick plate on a waterjet:
     <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
+    cutting</a>; plate on a plasma table:
+    <a class="link" href="${href(ctx, "/how-to-quote-plasma-cutting")}">how to quote plasma
     cutting</a>; welded frames and fabrications:
     <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote welding jobs</a>. What to put on the quote you send, with a template to
     download: <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote
@@ -1832,6 +1865,211 @@ ${ctaBand(ctx, "Quote your next weldment this way", ctx.launch.open ? "The Early
 }
 
 /**
+ * A guide aimed at the searches sheet-metal and enclosure shops make ("how to quote PEM insertion",
+ * "self-clinching hardware cost", "hardware insertion cost per piece", "quoting hardware on sheet metal
+ * parts"). Method plus one made-up aluminum chassis panel: the hardware per part with a loss allowance,
+ * a non-stock standoff bought by the box, the press time one hardware type per pass, and a bag of loose
+ * screws, priced in ./hardware-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-hardware-example.test.ts). No industry figures or maker's prices
+ * are quoted.
+ */
+export function hardwareGuidePage(ctx: RenderContext): Html {
+  const e = HW_EXAMPLE;
+  const r = priceHardwareExample(e);
+  const [small, mid, large] = r.breaks;
+  const box = r.boxes[0];
+  const standoff = e.pressed.find((p) => p.boxOf !== null);
+  if (!small || !mid || !large || !box || !standoff)
+    throw new Error("the hardware guide example quotes three quantities and one boxed item");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const pressRate = e.machines[e.press.machine]?.hourlyRateCents ?? 0;
+  const pressRunCents = Math.round((r.pressMinutes / 60) * pressRate);
+  const pieceText = (c: number) => (Number.isInteger(c) ? usdCents(c) : `$${(c / 100).toFixed(3)}`);
+  const piecesPerPart = e.pressed.reduce((s, p) => s + p.perPart, 0);
+  // What the standoffs would add per panel if charged per piece instead of by the box.
+  const standoffPieceCents = standoff.perPart * standoff.pieceCents;
+  const boxPerPanel = (q: number) => Math.round(box.boxCents / q);
+  const forming = e.formingOperations;
+  const kitOp = e.otherOperations[0];
+  const firstPiece = e.otherOperations[1];
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Material (whole sheets)", (b) => usdCents(b.materialCents)],
+    ["Setup, tooling and first piece", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Hardware, standoff box and screw kit", (b) => usdCents(b.extrasCents)],
+    ["Conversion coat (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote hardware insertion and kitting</h1>
+    <p class="lead">Self-clinching nuts, studs and standoffs look like a few cents a piece on the quote.
+    The money is in what goes with them: one press pass per hardware type, pieces lost at the press, the
+    item only sold by the box, and the bag of screws someone counts by hand. Here is the method, a worked
+    example at ${small.quantity}, ${mid.quantity} and ${large.quantity} panels, and the mistakes that lose
+    money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the hardware table and the notes.</strong> Each item's type, thread, length,
+      material and finish, how many go in each part and which side they press from, any "or equivalent"
+      allowance, and any note about installing before or after the finish. A brand-name part with no
+      equivalent allowed is a question about lead time and price, not a guess.</li>
+      <li><strong>Price each item the way you buy it.</strong> Stocked items per piece, at what your
+      hardware costs you today. Items you only buy for this job by the box or reel: the whole box, once per
+      job, unless you will really use the rest.</li>
+      <li><strong>Add a loss allowance.</strong> Pieces are dropped, mis-fed or pressed crooked and drilled
+      out. Allow a share of the pieces used, measured on your own jobs, so the hardware on the quote covers
+      what you consume, not just what ships.</li>
+      <li><strong>Time the press one hardware type at a time.</strong> Each type needs its own punch and
+      anvil, so it is its own pass: the tooling set once per job, every part picked up and oriented again,
+      then each insert at its own seconds. Three types of hardware is three passes, even with only a few
+      pieces of each.</li>
+      <li><strong>Price the kit, the check and the order of operations.</strong> Loose screws counted and
+      bagged per part, a first-piece check of threads and push-out, and whether the finish goes on before
+      or after the hardware, which changes who does what and when.</li>
+      <li><strong>Add markup and quote every quantity.</strong> Tooling, the first piece, the box and the
+      finisher's minimum spread differently at each break, so repeat the sum at every one.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>An aluminum ${e.partName}: laser cut from ${e.materialName}, bent, sent out for a conversion coat,
+    then ${piecesPerPart} pieces of self-clinching hardware pressed in, and ${e.kit.description} shipped with
+    each. <strong>Every number here is made up to show the arithmetic</strong>; they are not typical
+    prices, times or rates for any hardware, maker, region or shop. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> ${e.sheetDescription} at ${usdCents(e.sheetPriceCents)}, ${e.partsPerSheet}
+      panels a sheet, whole sheets charged: ${Math.ceil(small.starts / e.partsPerSheet)} at
+      ${small.quantity}, ${Math.ceil(large.starts / e.partsPerSheet)} at ${large.quantity}.</li>
+      <li><strong>Cut and bend</strong>, timed as in the
+      <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">sheet-metal guide</a>:
+      ${forming.map((o, i) => html`${i > 0 ? "; " : ""}${o.label.toLowerCase()} on the ${machineName(o.machine)} at ${rateOf(o.machine)} an hour, ${o.setupMinutes} min setup and ${o.cycleMinutesPerPart} min a panel`)}.</li>
+      <li><strong>Hardware, stocked:</strong> ${e.pressed
+        .filter((p) => p.boxOf === null)
+        .map(
+          (p, i) =>
+            html`${i > 0 ? " and " : ""}${p.perPart} × ${p.description} at ${pieceText(p.pieceCents)}`,
+        )}
+      is ${usdCents(r.stockedNoLossCents)} a panel; with a ${pctBps(e.insertionLossBps)} loss allowance,
+      ${usdCents(r.stockedHardwareCents)}.</li>
+      <li><strong>Hardware, non-stock:</strong> ${standoff.perPart} × ${standoff.description} a panel,
+      sold only in a box of ${box.boxOf} at ${usdCents(box.boxCents)}. At ${large.quantity} panels with the
+      allowance that is ${box.piecesAtLargest} pieces, so one box covers every quantity quoted; it is
+      charged once per job.</li>
+      <li><strong>${machineName(e.press.machine)}</strong> at ${rateOf(e.press.machine)} an hour, one pass per
+      type, ${e.press.handlingMinutesPerPass} min to pick up, orient and set down each panel on each pass:
+      <ul>
+        ${r.passes.map(
+          (p) =>
+            html`<li>${p.description}: ${e.press.handlingMinutesPerPass} + ${p.pieces} × ${e.pressed.find((x) => x.description === p.description)?.insertSeconds ?? 0} s = ${p.minutes.toFixed(3)} min</li>`,
+        )}
+      </ul>
+      ${r.pressMinutes.toFixed(2)} min a panel (rounded up to the hundredth), and
+      ${e.pressed.length} × ${e.press.toolingMinutesPerType} = ${r.pressSetupMinutes} min of tooling set once
+      per job.</li>
+      <li><strong>${kitOp?.label ?? "Kit"}:</strong> ${e.kit.screwsPerPart} screws at
+      ${pieceText(e.kit.screwCents)} and a ${pieceText(e.kit.bagCents)} bag, ${usdCents(r.kitCents)} a panel,
+      and ${kitOp?.cycleMinutesPerPart ?? 0} min at the ${machineName(kitOp?.machine ?? 3).toLowerCase()}
+      (${rateOf(kitOp?.machine ?? 3)} an hour) to count, bag and label.</li>
+      <li><strong>${firstPiece?.label ?? "First piece"}:</strong> ${firstPiece?.setupMinutes ?? 0} min once
+      per job.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a panel, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot, before the hardware goes in.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material, hardware and the kit,
+      ${pctBps(e.outsideServiceMarkupBps)} on the outside service, none on labor (the shop rates are taken
+      to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up chassis panel at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} panels</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The press costs more than the stocked hardware.</strong> ${piecesPerPart} pieces at the
+      press are ${usdCents(pressRunCents)} a panel of time against ${usdCents(r.stockedHardwareCents)} of
+      stocked nuts and studs. A quote that adds up the pieces and stops there misses most of the cost.</li>
+      <li><strong>Hardware types, not pieces, drive the press time.</strong> Of the
+      ${r.pressMinutes.toFixed(2)} min a panel, ${(e.pressed.length * e.press.handlingMinutesPerPass).toFixed(2)}
+      min is handling the panel ${e.pressed.length} times, and each type adds ${e.press.toolingMinutesPerType}
+      min of tooling to the job. Two more nuts of a type already on the part cost seconds; one new type
+      costs a whole pass.</li>
+      <li><strong>The box decides the small order.</strong> The ${usdCents(box.boxCents)} box of standoffs is
+      ${usdCents(boxPerPanel(small.quantity))} a panel at ${small.quantity}, ${usdCents(boxPerPanel(mid.quantity))}
+      at ${mid.quantity} and ${usdCents(boxPerPanel(large.quantity))} at ${large.quantity}; priced per piece
+      it would have been ${usdCents(standoffPieceCents)} a panel at every quantity. Quoted per piece at
+      ${small.quantity}, the shop would buy the box and carry the rest on its shelf.</li>
+      <li><strong>The price each falls from ${usdCents(small.unitPriceCents)} to ${usdCents(mid.unitPriceCents)}
+      to ${usdCents(large.unitPriceCents)}.</strong> At ${small.quantity} panels the setups, the box and the
+      finisher's minimum are ${Math.round(((small.setupCents + box.boxCents + small.finishingCents) / small.costCents) * 100)}%
+      of the cost; at ${large.quantity} they are
+      ${Math.round(((large.setupCents + box.boxCents + large.finishingCents) / large.costCents) * 100)}%, and run
+      time (${usdCents(large.runCents)}) and sheet (${usdCents(large.materialCents)}) are what is left to win
+      on.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Hardware at catalog price, no allowance.</strong> The quote covers what ships; the shop
+      pays for what it consumes, including the pieces on the floor and the ones drilled out.</li>
+      <li><strong>Per-piece price for a non-stock item.</strong> If it only comes by the box, the box is
+      the cost of the job unless another job will use the rest.</li>
+      <li><strong>One press time for all hardware.</strong> Each type is a tooling change and another
+      pass of every part; studs and standoffs near a bend or on a flange can need a different anvil or a
+      slower, two-hand load.</li>
+      <li><strong>Ignoring the finish order.</strong> Hardware pressed before plating or painting can take
+      the finish in its threads, and hardware pressed after needs the coater's lot back before the press can
+      start. Agree the order with the customer and ask the hardware maker's guidance for the finish.</li>
+      <li><strong>Not quoting the hole.</strong> Self-clinching hardware needs its own hole size and
+      distance from the edge and bends, and a sheet hardness it can clinch into; a part that does not meet
+      them is a question before the quote, not rework after it.</li>
+      <li><strong>Leaving out counting and bagging.</strong> Loose hardware shipped with the part is
+      labor per part, a bag and a label, and a short count is a customer complaint.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not read hardware tables or time a press: you work out the hardware and the
+    times above and type them in. Each quote line then carries the sheet from your rate card bought whole,
+    one operation per station at that machine's rate (laser, brake, the insertion press with its tooling as
+    setup, the bench), the stocked hardware and the screw kit as extras per part, the standoff box as an
+    extra charged once per lot, and the conversion coat as an outside service with its lot minimum. Extras
+    are charged on the parts shipped and marked up at your material rate, so the loss allowance belongs in
+    the per-part figure, as above. Every quantity break then follows, every figure showing the rate it
+    came from, and a line missing a time or a material is blocked rather than priced as if it were free.
+    The example above is priced to the cent the app gives for the same inputs, checked by a test in its
+    code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For the cut and bend before the hardware, see
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal</a>; for the
+    finish, <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for small orders, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">minimum
+    charges</a>; for your shop rate itself,
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say how any maker's hardware must be installed, and the
+    prices, times, allowances and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next hardware job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches wire EDM shops make ("how to quote wire EDM", "wire EDM cost per
  * square inch", "wire EDM pricing", "EDM hourly rate"). Method plus one made-up D2 die insert: the cut
  * length from the profiles and lead-ins, the main cut from the cut area at an area speed, skim passes
@@ -1999,8 +2237,10 @@ export function wireEdmGuidePage(ctx: RenderContext): Html {
       finish; quote the passes the drawing needs.</li>
       <li><strong>Forgetting the start holes.</strong> Every inside profile needs one, made on another
       machine before the wire, and every start needs a thread.</li>
-      <li><strong>Forgetting the work before and after the wire.</strong> Squaring and grinding the blank,
-      the heat treat (and its minimum), and the inspection are often as much as the cut on a one-off.</li>
+      <li><strong>Forgetting the work before and after the wire.</strong> Squaring and grinding the blank
+      (<a class="link" href="${href(ctx, "/how-to-quote-surface-grinding")}">how to quote surface
+      grinding</a>), the heat treat (and its minimum), and the inspection are often as much as the cut on a
+      one-off.</li>
       <li><strong>Billing unattended hours that were not.</strong> Wire breaks, slugs that need taking out
       and parts that must be re-clamped turn burn time back into someone's time.</li>
       <li><strong>Missing a taper, small radius or recast note.</strong> Taper cuts can run slower, an inside
@@ -2241,6 +2481,629 @@ export function waterjetGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next waterjet job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches grinding and tool shops make ("how to quote surface grinding",
+ * "surface grinding cost", "grinding time calculation", "precision grinding pricing"). Method plus
+ * one made-up A2 die plate: stock per face split into roughing, finishing and spark-out passes,
+ * strokes per pass from the crossfeed, minutes per stroke from the table speed, a dress per face,
+ * the outside heat treat and the work around the grinder, priced in ./grinding-example to the cent
+ * the app's costing engine gives (apps/jobshop-quote/test/unit/site-grinding-example.test.ts). No
+ * industry figures are quoted.
+ */
+export function grindingGuidePage(ctx: RenderContext): Html {
+  const e = GRIND_EXAMPLE;
+  const r = priceGrindingExample(e);
+  const thick = priceGrindingExample(doubleStockVariant(e));
+  const [small, mid, large] = r.breaks;
+  const [tSmall, , tLarge] = thick.breaks;
+  if (!small || !mid || !large || !tSmall || !tLarge)
+    throw new Error("the grinding guide example quotes three quantities");
+  const face = r.faceTimes[0];
+  const thickFace = thick.faceTimes[0];
+  if (!face || !thickFace) throw new Error("the grinding guide example grinds a face");
+  const [saw, mill] = e.beforeOperations;
+  const [edges, bench] = e.afterOperations;
+  if (!saw || !mill || !edges || !bench)
+    throw new Error("the grinding guide example has two operations before and two after");
+  const f = e.faces[0];
+  if (!f) throw new Error("the grinding guide example has a face");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const grinderRate = e.machines[e.grinder.machine]?.hourlyRateCents ?? 0;
+  const roughStock = e.stockPerFaceIn - e.finishStockIn;
+  const finishShare = Math.round(
+    ((face.finishMinutes + e.dressMinutesPerFace) / face.minutesExact) * 100,
+  );
+  const extraGrindMinutes = thick.grinderMinutes - r.grinderMinutes;
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Material (sawn blank)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Heat treat (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const passLine = (t: GrindFaceTime) =>
+    `${t.roughPasses} roughing passes × ${t.roughStrokesPerPass} strokes = ${t.roughPasses * t.roughStrokesPerPass} strokes, ${t.roughMinutes.toFixed(3)} min; ${t.finishPasses} finishing and ${t.sparkOutPasses} spark-out passes × ${t.finishStrokesPerPass} strokes = ${(t.finishPasses + t.sparkOutPasses) * t.finishStrokesPerPass} strokes, ${t.finishMinutes.toFixed(3)} min; plus the ${e.dressMinutesPerFace} min dress, ${t.minutesExact.toFixed(3)} min, rounded up to ${t.minutes.toFixed(2)} min`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote surface grinding</h1>
+    <p class="lead">A surface grinding quote is a count: how much stock is on each face, how many passes
+    take it off, how many strokes make a pass, and how long a stroke takes. Here is the method, a worked
+    example at ${small.quantity}, ${mid.quantity} and ${large.quantity} ${plural(large.quantity)}, and
+    the mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what needs grinding.</strong> The faces with a tolerance, flatness,
+      parallelism or finish that milling will not hold, the hardness (ground after heat treat, or
+      before), and edges that must be square to the faces. A callout like ${THICKNESS_CALLOUT} on a
+      thickness is a grinding operation, not a finishing pass on the mill.</li>
+      <li><strong>Decide the stock on each face.</strong> What the mill leaves for the grinder, enough to
+      clean up the face after heat treat distortion, and how much of it is left for finishing at a light
+      down feed. Every thousandth is passes.</li>
+      <li><strong>Count the passes.</strong> Roughing passes = roughing stock ÷ roughing down feed;
+      finishing passes = finishing stock ÷ finishing down feed; then the spark-out passes with no down
+      feed. Each is rounded up to a whole pass.</li>
+      <li><strong>Count the strokes and time them.</strong> Strokes per pass = the face's width ÷ the
+      crossfeed, coarse while roughing and fine while finishing. Minutes per stroke = (the face's length
+      + the overtravel) ÷ (table speed in ft/min × 12). Add a dress of the wheel before finishing.</li>
+      <li><strong>Add the handling and the work around the grinder.</strong> Loading, indicating,
+      flipping and cleaning the part on the chuck, grinding edges square on an angle plate, deburring
+      and demagnetizing; and before the grinder, the saw, the mill and the heat treat with its lot
+      minimum.</li>
+      <li><strong>Quote every quantity.</strong> The chuck setup, the angle plate and the mill's setup
+      are paid once per run, and the heat treater's minimum covers a lot, so repeat the sum at each
+      break.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName} in ${e.materialName}, ${f.lengthIn} × ${f.widthIn} in, sawn from bar, milled
+    oversize, hardened by a vendor, then surface ground on both faces to ${THICKNESS_CALLOUT} in thick
+    and parallel, with two edges ground square. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical feeds, wheel speeds, prices or rates for any grinder,
+    wheel, material or region. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> the sawn blank, ${e.blank.lengthIn} × ${e.blank.widthIn} ×
+      ${e.blank.thicknessIn} in at ${A2_LB_PER_IN3} lb/cu in, is ${r.blankWeightLb.toFixed(2)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the saw kerf and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>Before the grinder:</strong> ${machineName(saw.machine)} at ${rateOf(saw.machine)} an
+      hour, ${saw.setupMinutes} min setup and ${saw.cycleMinutesPerPart} min a part;
+      ${machineName(mill.machine)} at ${rateOf(mill.machine)} an hour, ${mill.setupMinutes} min setup and
+      ${mill.cycleMinutesPerPart} min a part to mill six sides, leaving ${e.stockPerFaceIn.toFixed(3)} in on each
+      face to grind.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>Passes on each face:</strong> ${roughStock.toFixed(3)} in of roughing stock at
+      ${e.roughDepthIn} in a pass is ${face.roughPasses} passes; the last ${e.finishStockIn} in at
+      ${e.finishDepthIn} in a pass is ${face.finishPasses} finishing passes; then ${e.sparkOutPasses}
+      spark-out passes.</li>
+      <li><strong>Strokes:</strong> a ${f.widthIn} in wide face at ${e.roughCrossfeedIn} in crossfeed is
+      ${face.roughStrokesPerPass} strokes a roughing pass; at ${e.finishCrossfeedIn} in it is
+      ${face.finishStrokesPerPass} a finishing pass. Each stroke covers ${f.lengthIn} in plus
+      ${e.overtravelIn} in of overtravel at ${e.tableFeetPerMin} ft/min (${e.tableFeetPerMin * 12}
+      in/min), ${face.minutesPerStroke.toFixed(4)} min.</li>
+      <li><strong>Each face:</strong> ${passLine(face)}.</li>
+      <li><strong>${machineName(e.grinder.machine)}:</strong> ${rateOf(e.grinder.machine)} an hour,
+      ${e.grinder.setupMinutes} min to set up the chuck and dress the wheel, ${e.handlingMinutesPerPart}
+      min a part to load, indicate, flip and clean, and both faces: ${r.grinderMinutes.toFixed(2)} min a
+      part. Then ${edges.setupMinutes} min setup and ${edges.cycleMinutesPerPart} min a part to
+      ${edges.label.toLowerCase()}.</li>
+      <li><strong>${machineName(bench.machine)}:</strong> ${rateOf(bench.machine)} an hour,
+      ${bench.cycleMinutesPerPart} min a part to deburr, demagnetize and inspect.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material,
+      ${pctBps(e.outsideServiceMarkupBps)} on the heat treat, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up die plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>Finishing is the time, not roughing.</strong> On each face ${face.roughMinutes.toFixed(2)}
+      min of roughing takes off ${roughStock.toFixed(3)} in, and ${(face.finishMinutes + e.dressMinutesPerFace).toFixed(2)}
+      min of finishing, spark-out and the dress take off the last ${e.finishStockIn} in:
+      ${finishShare}% of the face's time. A quote that divides the stock by one down feed misses most of
+      it.</li>
+      <li><strong>Stock left is a price.</strong> If the mill left ${(e.stockPerFaceIn * 2).toFixed(3)} in a
+      face instead of ${e.stockPerFaceIn.toFixed(3)}, each face would need ${thickFace.roughPasses} roughing passes,
+      ${extraGrindMinutes.toFixed(2)} min more a part on the grinder, and the price each would be
+      ${usdCents(tSmall.unitPriceCents)} for ${tSmall.quantity} and ${usdCents(tLarge.unitPriceCents)} at
+      ${tLarge.quantity} instead of ${usdCents(small.unitPriceCents)} and
+      ${usdCents(large.unitPriceCents)}. Agree the grind stock with whoever mills the part, and check it
+      covers the heat treat's distortion.</li>
+      <li><strong>Minimums decide the one-off.</strong> At ${small.quantity} ${plural(small.quantity)} the
+      ${usdCents(small.setupCents)} of setups, the ${usdCents(e.finishingLotChargeCents)} heat treat
+      minimum and the ${usdCents(e.materialMinimumCents)} material minimum are
+      ${Math.round(((small.setupCents + small.finishingCents + small.materialCents) / small.costCents) * 100)}%
+      of the cost. The heat treat minimum still binds at ${mid.quantity}; at ${large.quantity} the
+      vendor's per-part price takes over, which is why the price each falls from
+      ${usdCents(small.unitPriceCents)} to ${usdCents(mid.unitPriceCents)} to
+      ${usdCents(large.unitPriceCents)}.</li>
+      <li><strong>At volume it is run time and material.</strong> At ${large.quantity} parts, run time
+      on every machine is ${Math.round((large.runCents / large.costCents) * 100)}% of the cost and the
+      tool steel ${Math.round((large.materialCents / large.costCents) * 100)}%; the grinder alone is
+      ${usdCents(Math.round((r.grinderMinutes / 60) * grinderRate))} a part. Grinding several plates at
+      once on the chuck, or a coarser finishing crossfeed the finish allows, is where a lower price would
+      come from.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One down feed for all the stock.</strong> Finishing passes take far less per pass, at a
+      finer crossfeed, and spark-out passes take nothing. Count them apart.</li>
+      <li><strong>Leaving out the overtravel.</strong> The wheel runs past both ends of the face on every
+      stroke; on a short part the overtravel can be a large share of the stroke.</li>
+      <li><strong>Forgetting the dress and the handling.</strong> Dressing before finishing, indicating the
+      part, flipping it, cleaning the chuck and checking size between passes are minutes on every
+      part.</li>
+      <li><strong>Grinding stock nobody agreed.</strong> A mill that leaves too much, or a heat treat that
+      bends the part more than the stock allows, turns into more passes or a scrapped part.</li>
+      <li><strong>Pricing hard parts at a soft-steel pace.</strong> Hardened tool steel, a thin part that
+      warps, or a flatness callout that needs the part turned over several times all slow the job down;
+      time them from your own jobs.</li>
+      <li><strong>Missing the heat treat's minimum.</strong> A lot charge on one or two plates can be more
+      than the grinding.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out grinding times: you type each face's minutes as an operation on
+    your surface grinder, as above. What it does: on the RFQ review its tolerance check reads a callout
+    like ${THICKNESS_CALLOUT} as a precision tolerance and says it often means grinding, so the line is
+    checked before it is priced. Each quote line then carries the bar from your rate card priced by the
+    pound with its minimum, the saw, mill, grinder and bench each at its own rate, and the heat treat as
+    an outside service with its lot minimum. Every quantity break follows, every figure showing the rate
+    it came from, and a line missing a time or a material is blocked rather than priced as if it were
+    free. The example above, and the same job with twice the grind stock, are priced to the cent the
+    app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>How tight is tight:
+    <a class="link" href="${href(ctx, "/machining-tolerances")}">machining tolerances read as zones</a>;
+    die and punch work after the grinder:
+    <a class="link" href="${href(ctx, "/how-to-quote-wire-edm")}">how to quote wire EDM</a>; the heat
+    treat and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; the shop rates themselves:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the feeds, speeds, prices, times and rates in it are made up.
+    Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next grinding job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches plasma shops make ("how to quote plasma cutting", "plasma cutting
+ * cost per inch", "CNC plasma pricing", "plasma consumables cost per part"). Method plus one made-up
+ * A36 base plate: path length per profile with a lead-in at each pierce, the holes slower than the
+ * outside, pierce time, consumables per start and per arc-on minute, the part's share of the plate,
+ * grinding the dross and an outside galvanize, priced in ./plasma-example to the cent the app's
+ * costing engine gives, and again with the bolt holes drilled instead
+ * (apps/jobshop-quote/test/unit/site-plasma-example.test.ts). No industry figures are quoted.
+ */
+export function plasmaGuidePage(ctx: RenderContext): Html {
+  const e = PLASMA_EXAMPLE;
+  const r = pricePlasmaExample(e);
+  const drilled = priceDrilledVariant(e);
+  const [small, mid, large] = r.breaks;
+  const [dSmall, dMid, dLarge] = drilled.breaks;
+  if (!small || !mid || !large || !dSmall || !dMid || !dLarge)
+    throw new Error("the plasma guide example quotes three quantities");
+  const [outside, holes] = e.profiles;
+  const [outsideT, holesT] = r.profileTimes;
+  if (!outside || !holes || !outsideT || !holesT)
+    throw new Error("the plasma guide example has two profiles");
+  const [grind] = e.afterOperations;
+  if (!grind) throw new Error("the plasma guide example has an operation after the table");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const table = e.machines[e.table.machine];
+  if (!table) throw new Error("the plasma guide example has a plasma table");
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const tableCents = Math.round((r.arcMinutes / 60) * table.hourlyRateCents);
+  const perInchCents = (tableCents + r.consumablesCents) / r.pathIn;
+  const dxf = dxfPlasmaMeasures(e);
+  const dxfMinutes = dxfPlasmaSuggestionMinutes(e, outside.speedInPerMin);
+  const startsShare = Math.round((r.startsConsumablesCents / r.consumablesCents) * 100);
+  // The holes' own starts, plus their cutting and their share of the pierce minutes at the arc rate.
+  const holesArcMinutes = holesT.minutes + (r.pierceMinutes * holes.count) / r.pierces;
+  const holesConsumablesCents =
+    holes.count * e.consumablesPerStartCents + holesArcMinutes * e.consumablesPerArcMinuteCents;
+  const drill = drilled.variant.drillOperation;
+  const lines: [string, (b: (typeof r.breaks)[number]) => string][] = [
+    ["Material (plate share)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Consumables", (b) => usdCents(b.extrasCents)],
+    ["Galvanize (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const profileLine = (p: PlasmaProfile, t: PlasmaProfileTime) =>
+    `${p.count === 1 ? "" : `${p.count} × `}(${p.lengthIn} + ${e.leadInIn}) in = ${t.pathIn.toFixed(3)} in ÷ ${p.speedInPerMin} in/min = ${t.minutesExact.toFixed(3)} min, rounded up to ${t.minutes.toFixed(2)} min`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote plasma cutting</h1>
+    <p class="lead">A plasma quote is a few minutes of arc time, and on most parts the cut itself is
+    the cheap part. Pierces wear the consumables, holes cut slower than outsides, and the dross, the
+    plate and the finish's minimum decide the one-off. Here is the method, a worked example at
+    ${small.quantity}, ${mid.quantity} and ${large.quantity} ${plural(large.quantity)}, and the same plate
+    with its bolt holes drilled instead.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what changes the price.</strong> Material and thickness, which
+      holes must fit a bolt or a pin, the tightest tolerance and where it is, whether the cut edges
+      will be welded, painted or galvanized, and the finish after cutting.</li>
+      <li><strong>Measure the path and count the pierces.</strong> Add the length of every profile the
+      torch follows, from the DXF or the drawing. Every closed contour, each hole included, is a
+      pierce, and each pierce has a lead-in and lead-out the torch also travels.</li>
+      <li><strong>Time each profile at the speed it is run at.</strong> Minutes = path ÷ cut speed, with
+      the speed from your table's cut chart for that material, thickness and amperage. Holes are often
+      run slower than the outside, with their own lead-ins, to come out rounder and straighter, so time
+      them on their own.</li>
+      <li><strong>Price the consumables by the start and by the minute.</strong> Electrode and nozzle
+      life is counted in starts as much as in arc time, so a part with many holes wears them faster than
+      its inches suggest. Price them as a cost per pierce plus a cost per arc-on minute for gas, power
+      and wear, not hidden in the table's rate unless your rate already holds them.</li>
+      <li><strong>Price the plate and the work after the table.</strong> The part's share of the plate
+      is its outline plus the spacing to its neighbours in the nest, plus an allowance for the skeleton.
+      Then grinding the dross and breaking the edges, drilling or reaming any hole that must fit, and
+      the outside finish with its lot minimum, each at its own rate.</li>
+      <li><strong>Quote every quantity.</strong> Loading the plate, setting the nest and checking the
+      torch is setup, paid once per run; repeat the sum at each break, since setups, the finisher's
+      minimum and the material minimum spread differently at each.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.blank.thicknessIn} in thick ${e.partName} cut from ${e.materialName}, 10 in square with
+    1 in corner radii and four 7/8 in bolt holes: the outside cut at a speed for a plain edge, the
+    holes slower for a rounder hole, the dross ground off and the edges broken, and the plates hot-dip
+    galvanized by a vendor. <strong>Every number here is made up to show the arithmetic</strong>; they
+    are not typical cut speeds, consumable lives, prices or rates for any table, torch, material or
+    region. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> the part's share of the plate, ${e.blank.lengthIn} ×
+      ${e.blank.widthIn} × ${e.blank.thicknessIn} in at ${STEEL_LB_PER_IN3} lb/cu in, is
+      ${r.blankWeightLb.toFixed(2)} lb, at ${usdCents(e.pricePerLbCents)} a lb plus
+      ${pctBps(e.scrapBps)} for the skeleton and the plate's edge, with a
+      ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>Outside profile:</strong> ${profileLine(outside, outsideT)}.</li>
+      <li><strong>Bolt holes:</strong> ${profileLine(holes, holesT)}.</li>
+      <li><strong>Pierces:</strong> ${r.pierces} contours, so ${r.pierces} pierces × ${e.pierceSeconds} s
+      = ${r.pierceMinutesExact.toFixed(3)} min, rounded up to ${r.pierceMinutes.toFixed(2)} min. With the
+      cuts, the arc is on for ${r.arcMinutes.toFixed(2)} min a part over ${r.pathIn.toFixed(2)} in of
+      path.</li>
+      <li><strong>${machineName(e.table.machine)}:</strong> ${rateOf(e.table.machine)} an hour, run time
+      and the ${e.table.setupMinutes} min setup (load the plate, set the nest, check the torch) alike.</li>
+      <li><strong>Consumables:</strong> ${usdCents(e.consumablesPerStartCents)} a start (the electrode,
+      nozzle and shield's price divided by the starts they last) × ${r.pierces} =
+      ${usdCents(r.startsConsumablesCents)}, plus ${usdCents(e.consumablesPerArcMinuteCents)} an arc-on
+      minute × ${r.arcMinutes.toFixed(2)} = ${usdCents(Math.round(r.arcConsumablesCentsExact))}:
+      ${usdCents(r.consumablesCents)} a part, ${startsShare}% of it from the starts.</li>
+      <li><strong>After the table:</strong> ${machineName(grind.machine)} at ${rateOf(grind.machine)} an
+      hour, ${grind.cycleMinutesPerPart} min a part to grind the dross and break the edges.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot (many galvanizers price by the pound; turn their price
+      into a figure per part from the finished weight).</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and consumables,
+      ${pctBps(e.outsideServiceMarkupBps)} on the galvanize, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up base plate at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The cut is the small part.</strong> The table's time and its consumables come to
+      ${usdCents(tableCents + r.consumablesCents)} a part, about ${perInchCents.toFixed(1)}¢ an inch
+      of path. The plate is ${usdCents(Math.round(large.materialCents / large.quantity))} a part at
+      ${large.quantity}, and grinding the dross is ${usdCents(Math.round((grind.cycleMinutesPerPart / 60) * (e.machines[grind.machine]?.hourlyRateCents ?? 0)))}.
+      A price per inch of cut leaves most of the quote out.</li>
+      <li><strong>Holes cost more than their inches.</strong> The four holes are
+      ${Math.round((holesT.pathIn / r.pathIn) * 100)}% of the path but, cut slower and each with its
+      own pierce, ${Math.round((holesArcMinutes / r.arcMinutes) * 100)}%
+      of the arc time and ${Math.round((holesConsumablesCents / r.consumablesCents) * 100)}% of the
+      consumables.</li>
+      <li><strong>Minimums decide the one-off.</strong> At ${small.quantity} ${plural(small.quantity)}
+      the ${usdCents(small.setupCents)} setup, the ${usdCents(e.finishingLotChargeCents)} galvanize
+      minimum and the ${usdCents(e.materialMinimumCents)} material minimum are
+      ${Math.round(((small.setupCents + small.finishingCents + small.materialCents) / small.costCents) * 100)}%
+      of the cost, which is why the price each falls from ${usdCents(small.unitPriceCents)} to
+      ${usdCents(mid.unitPriceCents)} to ${usdCents(large.unitPriceCents)}.</li>
+      <li><strong>At volume it is the plate.</strong> At ${large.quantity} parts the material is
+      ${Math.round((large.materialCents / large.costCents) * 100)}% of the cost and run time
+      ${Math.round((large.runCents / large.costCents) * 100)}%: a better nest or a better plate price
+      moves this quote more than a faster cut.</li>
+    </ul>
+
+    <h3>Cut the holes, or drill them?</h3>
+    <p>A plasma-cut hole is slightly tapered and can be out of round, so holes that must fit a bolt
+    closely, take a thread or locate the part are often drilled or reamed after the table, and many
+    shops will not cut a hole much smaller than the plate is thick. Priced here with the four holes
+    drilled on the ${machineName(drill.machine).toLowerCase()} at ${rateOf(drill.machine)} an hour
+    (${drill.setupMinutes} min setup, ${holes.drillMinutesEach} min a hole, ${drill.cycleMinutesPerPart.toFixed(2)}
+    min a part) and only the outside cut on the table (${drilled.pierces} pierce,
+    ${drilled.arcMinutes.toFixed(2)} min of arc, ${usdCents(drilled.consumablesCents)} of consumables),
+    the price each is ${usdCents(dSmall.unitPriceCents)}, ${usdCents(dMid.unitPriceCents)} and
+    ${usdCents(dLarge.unitPriceCents)} instead of ${usdCents(small.unitPriceCents)},
+    ${usdCents(mid.unitPriceCents)} and ${usdCents(large.unitPriceCents)}. Drilling saves
+    consumables and arc time but costs more in drill time and a second setup, so quote it when the
+    drawing needs a hole the torch cannot give, and say on the quote which you priced.</p>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing by the inch alone.</strong> Two parts with the same cut length can differ
+      several times over in pierces, hole count, plate and grinding.</li>
+      <li><strong>Leaving out the pierces.</strong> Every hole is a start on the electrode and nozzle,
+      and thick plate needs a longer pierce delay, a higher pierce height, or a drilled start hole.</li>
+      <li><strong>One speed for every feature.</strong> Holes and tight inside corners run slower than
+      a straight outside; time them at the speed you will actually cut them.</li>
+      <li><strong>Forgetting the dross.</strong> Grinding, breaking edges for paint or galvanize, and
+      flattening a part that warped are bench time on every part.</li>
+      <li><strong>Pricing the plate by the part's outline.</strong> The spacing in the nest, the
+      skeleton and the plate's edge are paid for too, and a remnant you cannot sell is scrap.</li>
+      <li><strong>Promising a hole the torch cannot hold.</strong> A bolt hole with a close fit, a
+      tapped hole or a tight true position is a drilling, reaming or machining operation; quote it.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>From a DXF ${SITE_NAME} measures the cut length and counts the pierces, and suggests one "Cut
+    from DXF" operation at your plasma table's speed and pierce time for the line's material and
+    thickness, from your own cut chart. For this part that is ${dxf.cutLengthIn.toFixed(2)} in and
+    ${dxf.pierceCount} pierces, ${dxfMinutes.toFixed(2)} min at the outside's ${outside.speedInPerMin}
+    in/min. It uses one speed for the whole path and adds no lead-ins, so when the holes run slower, as
+    here, you change that time or split it into an operation per profile, as above
+    (${r.arcMinutes.toFixed(2)} min). Each quote line then carries the plate from your rate card priced
+    by the pound with its minimum, the table, bench and drill press each at its own rate, the
+    consumables as an extra per part, and the galvanize as an outside service with its lot minimum.
+    Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+    or a material is blocked rather than priced as if it were free. The example above, and the same
+    plate with drilled holes, are priced to the cent the app gives for the same inputs, checked by a
+    test in its code. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is
+    built</a>.</p>
+    <p>Thinner sheet that is laser cut and bent:
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal and laser
+    cut parts</a>; thick plate that needs a clean edge:
+    <a class="link" href="${href(ctx, "/how-to-quote-waterjet-cutting")}">how to quote waterjet
+    cutting</a>; the plates welded into a frame:
+    <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote welding jobs</a>; the
+    galvanize and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; the shop rates themselves:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
+    every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next plasma job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches 5-axis shops and their buyers make ("how to quote 5-axis machining",
+ * "5-axis vs 3-axis cost", "5-axis machining hourly rate", "3+2 machining cost"). Method plus one
+ * made-up 6061 housing with features on five faces, quoted on a 3-axis VMC with a setup per face and
+ * on a 5-axis machine run 3+2 in one clamping, both priced in ./five-axis-example to the cent the
+ * app's costing engine gives, with the quantity where the cheaper routing changes
+ * (apps/jobshop-quote/test/unit/site-five-axis-example.test.ts). No industry figures are quoted.
+ */
+export function fiveAxisGuidePage(ctx: RenderContext): Html {
+  const e = FIVE_AXIS_EXAMPLE;
+  const three = priceRouting(e, e.threeAxis);
+  const five = priceRouting(e, e.fiveAxis);
+  const [t1, t10, t50] = three.breaks;
+  const [f1, f10, f50] = five.breaks;
+  if (!t1 || !t10 || !t50 || !f1 || !f10 || !f50)
+    throw new Error("the 5-axis guide example quotes three quantities");
+  const cross = crossoverQuantity(e);
+  if (cross === null) throw new Error("the 5-axis guide example has a crossover quantity");
+  const [tc] = priceRouting(e, e.threeAxis, [cross]).breaks;
+  const [fc] = priceRouting(e, e.fiveAxis, [cross]).breaks;
+  if (!tc || !fc) throw new Error("the crossover prices");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const programMinutes = (ops: typeof e.threeAxis.operations) =>
+    ops.filter((o) => o.machine === 2).reduce((s, o) => s + o.setupMinutes, 0);
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const lines: [string, (b: FiveAxisBreak) => string][] = [
+    ["Material (blank)", (b) => usdCents(b.materialCents)],
+    ["Setups and programming", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Anodize (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const routingTable = (r: typeof three, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption} Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const opList = (ops: typeof e.threeAxis.operations) =>
+    html`<ul>${ops.map(
+      (o) =>
+        html`<li>${o.label}: ${machineName(o.machine)} at ${rateOf(o.machine)} an hour, ${[o.setupMinutes > 0 ? `${o.setupMinutes} min ${o.machine === 2 ? "once per job" : "setup"}` : "", o.cycleMinutesPerPart > 0 ? `${o.cycleMinutesPerPart} min a part` : ""].filter(Boolean).join(", ")}.</li>`,
+    )}</ul>`;
+  const runEach = (r: typeof three) => usdCents(Math.round(r.runCostPerPartCents));
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote 5-axis machining</h1>
+    <p class="lead">A 5-axis machine costs more an hour, so it is easy to quote a 5-axis job as a
+    3-axis job at a higher rate and lose it, or to put everything on the 5-axis and lose money on the
+    long runs. What it really changes is the setups. Here is the method, and one made-up part quoted
+    both ways at ${t1.quantity}, ${t10.quantity} and ${t50.quantity} ${plural(t50.quantity)}, with the
+    quantity where the cheaper machine changes.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Count the faces the features are on.</strong> On a 3-axis mill every face with a
+      pocket, hole or thread is its own setup, plus one to face the side it was held by. Note which
+      features must hold a position to features on another face: on a 3-axis machine each re-clamp
+      adds its own error to that tolerance.</li>
+      <li><strong>Decide 3+2 or simultaneous.</strong> Most prismatic parts are 3+2 (or
+      "positional") work: the table tilts to a face, locks, and the spindle cuts as on a 3-axis
+      machine. Simultaneous 5-axis, with every axis moving, is for blends, impellers and undercuts, and
+      takes longer to program and to prove out. Quote the one the part needs.</li>
+      <li><strong>Price the workholding.</strong> A 5-axis part is usually held by a dovetail or a
+      tall grip on extra stock so the tool can reach every side, which means a taller blank, an
+      operation to prepare it and one to cut it off. A 3-axis routing needs jaws or fixtures for each
+      side instead.</li>
+      <li><strong>Price the programming as its own line.</strong> CAM time, collision checks in
+      simulation and the first-part prove-out are paid once per job. Put them at their own rate, not
+      hidden in the machine's setup.</li>
+      <li><strong>Time each operation at its machine's rate.</strong> Setup minutes, then cycle
+      minutes a part, including loading, indicating and inspecting in every op, at that machine's own
+      hourly rate.</li>
+      <li><strong>Quote every quantity both ways.</strong> The 5-axis routing usually saves setups and
+      costs more per part; the quantity where the two lines cross decides which machine you quote on,
+      and it moves with every part.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A ${e.partName} machined from ${e.materialName}, 4 × 3 × 2 in finished, with pockets, holes and threads on its
+    top, both sides and both ends: ${e.faces} faces with features, anodized by a vendor.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical rates,
+    times or prices for any machine, material or region. Use your own.</p>
+    <ul>
+      <li><strong>Material:</strong> ${usdCents(e.pricePerLbCents)} a pound at ${AL6061_LB_PER_IN3}
+      lb/cu in, plus ${pctBps(e.scrapBps)} for the saw and facing, with a
+      ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>Fallout:</strong> ${pctBps(e.falloutBps)} of parts started, rounded up to a whole
+      part, so one good part means starting ${t1.starts} and fifty means ${t50.starts}.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material,
+      ${pctBps(e.outsideServiceMarkupBps)} on the anodize, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Routing 1: ${e.threeAxis.name}</h3>
+    <p>A ${e.threeAxis.blank.lengthIn} × ${e.threeAxis.blank.widthIn} ×
+    ${e.threeAxis.blank.thicknessIn} in blank (${three.blankWeightLb.toFixed(2)} lb), ${e.faces}
+    vise setups on the VMC, the sides and ends in soft jaws:</p>
+    ${opList(e.threeAxis.operations)}
+    ${routingTable(three, `The housing on a 3-axis VMC: ${three.setupMinutes} min of setups and programming, ${three.cycleMinutesPerPart} min of machine and bench time a part.`)}
+
+    <h3>Routing 2: ${e.fiveAxis.name}</h3>
+    <p>A ${e.fiveAxis.blank.lengthIn} × ${e.fiveAxis.blank.widthIn} × ${e.fiveAxis.blank.thicknessIn} in
+    blank (${five.blankWeightLb.toFixed(2)} lb, the extra ${(e.fiveAxis.blank.thicknessIn - e.threeAxis.blank.thicknessIn).toFixed(2)}
+    in for the dovetail), all ${e.faces} faces cut 3+2 in one clamping:</p>
+    ${opList(e.fiveAxis.operations)}
+    ${routingTable(five, `The housing on a 5-axis machine, 3+2: ${five.setupMinutes} min of setups and programming, ${five.cycleMinutesPerPart} min of machine and bench time a part.`)}
+
+    <p>What the two tables show:</p>
+    <ul>
+      <li><strong>The 5-axis wins on setups, not on the rate.</strong> Its setups and programming are
+      ${usdCents(five.setupCostCents)} against ${usdCents(three.setupCostCents)}, even with
+      ${programMinutes(e.fiveAxis.operations)} min of programming against
+      ${programMinutes(e.threeAxis.operations)}. Its run cost a part is ${runEach(five)} against
+      ${runEach(three)}: fewer minutes at a higher rate came to almost the same.</li>
+      <li><strong>The one-off and the short run go to the 5-axis.</strong> At ${t1.quantity}
+      ${plural(t1.quantity)} it quotes ${usdCents(f1.totalCents)} against ${usdCents(t1.totalCents)};
+      at ${t10.quantity}, ${usdCents(f10.totalCents)} against ${usdCents(t10.totalCents)}.</li>
+      <li><strong>The long run goes to the 3-axis.</strong> The dovetail stock adds material to every
+      part, and at ${t50.quantity} the 3-axis quotes ${usdCents(t50.totalCents)} against
+      ${usdCents(f50.totalCents)}. The lines cross at ${cross} ${plural(cross)}
+      (${usdCents(tc.totalCents)} against ${usdCents(fc.totalCents)}): below that, quote the 5-axis;
+      from there up, the 3-axis, unless the tolerances between faces need one clamping.</li>
+      <li><strong>The crossover is this part's, not a rule.</strong> More faces, tighter positions
+      between faces or a costlier 3-axis fixture move it up; a cheaper 5-axis rate or a shorter cycle on it
+      moves it up too; a part with two faces may never cross.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Quoting a 5-axis job at the 3-axis cycle with a higher rate.</strong> The saving is in
+      the setups you no longer do; the time a part changes too, so build both from the operations.</li>
+      <li><strong>Leaving out the dovetail.</strong> The taller blank, preparing it and cutting it off
+      are on every part.</li>
+      <li><strong>Hiding programming in the setup.</strong> A 5-axis program and its simulation take
+      longer than a 3-axis one; on a one-off they can be the biggest line.</li>
+      <li><strong>Quoting every job on the 5-axis because it is there.</strong> On a long run of a part
+      with two or three faces, a 3-axis or a fixture plate with several parts may well be cheaper.</li>
+      <li><strong>Forgetting the tolerance between faces.</strong> If a hole on one end must be true to
+      a bore on the top, the 3-axis routing needs inspection and perhaps a fixture to hold it; price
+      that, or quote the one-clamping routing.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>Each machine goes on your rate card with its own hourly and setup rate, CAM programming
+    included. On a quote line you list the operations (here a programming line with setup minutes only,
+    then each op on its machine), choose the blank from your material list, and add the anodize as an
+    outside service with its lot minimum. ${SITE_NAME} prices every quantity break, every figure
+    showing the rate it came from, and a line missing a time or a material is blocked rather than priced
+    as if it were free. To compare routings, copy the line and change its operations and blank. It does
+    not choose the routing or time the 5-axis program for you; from a STEP file it gives the blank size
+    and a roughing, drilling and tapping time you can start from. Both routings above are priced to the
+    cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Building the cycle times:
+    <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
+    machining time</a>; the whole quote for a milled part:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; the rate for each machine:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop
+    hourly rate</a>; the break points:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the rates, times and prices in it are made up. Check every
+    quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next 5-axis job both ways", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -3927,7 +4790,8 @@ export function faiGuidePage(ctx: RenderContext): Html {
     opens the same screen with a "Read the scan" button: the scan's text is read by OCR in your
     browser (nothing is uploaded for it), the dimensions, tolerances, notes and material lines it
     finds are listed for you to tick, rows with an unsure character are marked, and the ones you add
-    get their balloon on their callout. Add what OCR missed and click its place on the drawing; the
+    get their balloon on their callout and, on a sheet with a zoned border, their zone, read from the
+    border's letters and numbers one at a time. Add what OCR missed and click its place on the drawing; the
     ballooned drawing and the CSV carry every row and result the same way.
     "Forms 1 and 2" drafts the other two forms: Form 1 from the
     RFQ's part, your shop name, the won quote's PO number and the drawing's title block, and Form 2 as a
@@ -4060,7 +4924,8 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
       <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">machining time guide</a>
       shows how cycle time builds up.</li>
       <li><strong>An extra operation.</strong> Reaming, honing or grinding to size is an operation of its
-      own, in house or as an
+      own, in house (<a class="link" href="${href(ctx, "/how-to-quote-surface-grinding")}">how to quote
+      surface grinding</a>) or as an
       <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">outside process</a>.</li>
       <li><strong>Inspection.</strong> A gauge you need to buy or calibrate, a CMM program, checking every
       part instead of a sample. Inspection time is setup minutes on an inspection machine, charged once
@@ -4261,6 +5126,190 @@ export function minimumChargeGuidePage(ctx: RenderContext): Html {
 ${ctaBand(ctx, "Put your minimums on the rate card once", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
+/**
+ * A guide aimed at the searches job shops make about one-time charges ("NRE charge machining",
+ * "how to quote tooling", "fixture cost on a quote", "amortize tooling cost"): what counts as tooling,
+ * three ways to price it (its own NRE line, folded into the lot, spread over the forecast), what each
+ * has recovered after every repeat order, and what to write on the quote. Figures from
+ * ./tooling-example, priced to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-tooling-example.test.ts).
+ */
+const listAnd = (xs: string[]) =>
+  xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+
+export function toolingGuidePage(ctx: RenderContext): Html {
+  const q = toolingQuote();
+  const rec = toolingRecovery();
+  const lots = FORECAST.annualParts / FORECAST.lotSize;
+  const atForecast = rec[lots - 1];
+  const first = rec[0];
+  const smallest = q.rows[0];
+  if (!atForecast || !first || !smallest) throw new Error("the tooling example's rows");
+  const qty = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "part" : "parts"}`;
+  const rate = (i: number) => usdCents(TOOLING_MACHINES[i]?.hourlyRateCents ?? 0);
+  const machine = (i: number) => TOOLING_MACHINES[i]?.name ?? "";
+  const nreTotal = q.nre.totalCents;
+  const pctOf = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`;
+  const priceRows: [string, (r: (typeof q.rows)[number]) => string][] = [
+    ["Part alone: price each", (r) => usdCents(r.part.unitPriceCents)],
+    ["Part alone: line total", (r) => usdCents(r.part.totalCents)],
+    ["1. Part + NRE line: first order", (r) => usdCents(r.part.totalCents + nreTotal)],
+    ["2. Tooling in the lot: price each", (r) => usdCents(r.inLot.unitPriceCents)],
+    ["2. Tooling in the lot: line total", (r) => usdCents(r.inLot.totalCents)],
+    ["3. Spread over the forecast: price each", (r) => usdCents(r.spread.unitPriceCents)],
+    ["3. Spread over the forecast: line total", (r) => usdCents(r.spread.totalCents)],
+  ];
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote tooling, fixtures and NRE charges</h1>
+    <p class="lead">Some jobs need something made or bought once before the first good part: a fixture,
+    soft jaws, a form tool, a gauge. Charge it once as its own line, fold it into the parts, or spread it
+    over the customer's forecast, and you get three very different quotes and three very different
+    outcomes when the repeat order comes. A worked example, priced to the cent, and what to write on the
+    quote.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>What counts as tooling</h2>
+    <p>Non-recurring engineering (NRE) or tooling is work and material spent for one part number that the
+    next order does not need again: a dedicated fixture or vacuum plate, a set of soft jaws kept for the
+    job, a custom ground or form tool, a check gauge, a CMM program and its fixture, or the engineering
+    to design any of them. Setup is not tooling: a setup is torn down at the end of the run and paid
+    again on the next order. The test is simple. If the shop would not pay for it again on a repeat order,
+    it is a candidate for a one-time charge.</p>
+    <p>Programming a new part sits in between. Many shops charge the first program as NRE and only a
+    prove-out on repeats; others keep it in setup. Either is fine if the quote says which.</p>
+
+    <h2>The worked example</h2>
+    <p>A thin-wall 6061 housing, quoted at ${listAnd(q.rows.map((r) => r.quantity.toLocaleString("en-US")))} parts, on the same mill at
+    ${rate(0)} an hour and with the same anodizer as the <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">CNC
+    quoting guide</a>. The second operation needs tooling the shop does not own yet.
+    <strong>Every number is made up to show the arithmetic</strong>; none is a typical fixture or tool
+    price. Use your own.</p>
+    <ul>
+      ${TOOLING.map(
+        (t) =>
+          html`<li><strong>${t.label}:</strong> ${t.operations.map(
+            (o) =>
+              html`${o.label.toLowerCase()}, ${o.setupMinutes} min at the ${machine(o.machine)} rate (${rate(o.machine)} an hour); `,
+          )}${t.boughtLabel.toLowerCase()}, ${usdCents(t.boughtCents)}.</li>`,
+      )}
+      <li><strong>Markups:</strong> as in the CNC guide. Bought tooling takes the material markup; shop
+      time carries its margin in the hourly rate.</li>
+    </ul>
+    <p>The tooling costs the shop ${usdCents(q.toolingCostCents)} and is priced at
+    ${usdCents(nreTotal)} with the markup. The customer forecasts ${qty(FORECAST.annualParts)} a year,
+    released in lots of ${FORECAST.lotSize.toLocaleString("en-US")}.</p>
+
+    <h3>Three ways to price it</h3>
+    <ol>
+      <li><strong>Its own line (NRE).</strong> A second line on the quote, quantity 1, "tooling, one time":
+      ${usdCents(nreTotal)}. The part's price each is the part's price alone, the same on every
+      repeat.</li>
+      <li><strong>In the lot.</strong> The tooling's operations and bought items go on the part line, so
+      every quantity break carries all of it.</li>
+      <li><strong>Spread over the forecast.</strong> The tooling's cost divided by the
+      ${FORECAST.annualParts.toLocaleString("en-US")} parts forecast, ${usdCents(q.spreadPerPartCents)} a
+      part (rounded up), added to each part as an extra and marked up once.</li>
+    </ol>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up housing at three quantities, its tooling priced three ways. Each component is rounded to the cent, then summed; the price each is rounded up to the cent. The NRE line is ${usdCents(nreTotal)} at every quantity.</caption>
+        <thead><tr><th scope="col">First order</th>${q.rows.map((r) => html`<th scope="col">${qty(r.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${priceRows.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${q.rows.map((r) => html`<td>${cell(r)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>On the first order, methods 1 and 2 charge almost the same total (they differ only by rounding the
+    price each). What differs is the price each the buyer sees: at ${qty(smallest.quantity)} the tooling
+    in the lot puts the housing at ${usdCents(smallest.inLot.unitPriceCents)} against
+    ${usdCents(smallest.part.unitPriceCents)} alone, and a buyer comparing piece prices across three
+    quotes sees only that. Spread over the forecast, the first lot looks cheap: it carries
+    ${pctOf(first.spreadCents, nreTotal)} of the tooling.</p>
+
+    <h3>What each has recovered, order by order</h3>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Paid toward the tooling (priced at ${usdCents(nreTotal)}) after each lot of ${FORECAST.lotSize.toLocaleString("en-US")}, if the tooling stays on the line every time. Figures are what the tooling adds to the lot's total, markup included.</caption>
+        <thead><tr><th scope="col">Lots shipped</th><th scope="col">1. NRE line</th><th scope="col">2. In the lot, left on</th><th scope="col">3. Spread</th></tr></thead>
+        <tbody>
+          ${rec.map(
+            (r) =>
+              html`<tr><th scope="row">${r.orders} (${qty(r.parts)})</th><td>${usdCents(r.nreCents)}</td><td>${usdCents(r.inLotCents)}</td><td>${usdCents(r.spreadCents)}</td></tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>The NRE line is paid once and is done.</strong> Whatever the customer orders next, the
+      tooling is covered, and the part's price is the part's price.</li>
+      <li><strong>Tooling left in the lot is charged again on every repeat.</strong> After ${lots} lots
+      the customer has paid ${usdCents(atForecast.inLotCents)} for tooling priced at
+      ${usdCents(nreTotal)}. That is how a repeat customer finds a cheaper shop. It happens when a repeat
+      quote is copied from the last one and nobody takes the tooling out.</li>
+      <li><strong>The spread pays off only if the forecast ships.</strong> After one lot it has recovered
+      ${usdCents(first.spreadCents)}; it passes ${usdCents(nreTotal)} with lot ${lots}. If the
+      program is cancelled after the first release, the shop has paid for the fixture.</li>
+    </ul>
+
+    <h2>Which to use</h2>
+    <ul>
+      <li><strong>An NRE line by default.</strong> It is the honest price: the buyer sees what the tooling
+      costs and what a part costs, and can compare both. It is also the only method that is right
+      whatever happens next.</li>
+      <li><strong>Spread it when the volume is committed.</strong> A blanket order, a long-term agreement
+      or a tooling clause that bills the unrecovered balance if the forecast is not met makes the spread
+      safe. A forecast in an email does not.</li>
+      <li><strong>In the lot when the buyer will only take a piece price,</strong> and only for that
+      order. Mark the repeat quote's line so the tooling comes off.</li>
+      <li><strong>Split it.</strong> Some shops charge part of the tooling as NRE and spread the rest:
+      the customer's up-front cost is lower, and the shop's risk is the spread part only.</li>
+    </ul>
+
+    <h2>What to write on the quote</h2>
+    <ul>
+      <li>The tooling as its own line, with what it is ("Op 2 fixture, groove form tool"), and that it is
+      charged once per part number and revision.</li>
+      <li>Who owns the tooling once it is paid for, where it is kept, and for how long it is kept after the
+      last order. Some customers' purchase terms say how tooling they own is to be marked and kept; read them
+      before you quote.</li>
+      <li>That a drawing revision that changes the fixtured features may need new tooling, quoted then.</li>
+      <li>For a spread: the forecast it assumes, and what is billed if fewer parts are ordered.</li>
+      <li>Lead time: tooling is built before the first part, so it adds to the first order's lead time
+      and not to the repeats'.</li>
+    </ul>
+    <p class="fineprint">Tooling ownership and recovery terms are a contract matter between you and your
+    customer. This page lists what shops commonly write down; it is not legal advice.</p>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} has no tooling field: tooling is priced with the inputs every line already has. Add an
+    engineering rate to your rate card as a machine ("${machine(1)}"), put fixture design and the fixture
+    plate's machining on the line as operations with setup minutes and no cycle time, and put bought
+    tooling under the line's extras as a charge per lot. For an NRE line, add a second line for the same
+    part number, quantity 1, with the material set to customer-supplied so nothing is bought by the pound.
+    For a spread, add one extra per part. The example above is priced to the cent the app gives for the
+    same inputs, checked by a test in its code. On a repeat order the app shows the part's earlier quotes
+    and can copy a line from one; copy the part line, not the tooling line, and if the tooling was
+    folded into the lot, delete its operations and extras from the copy.</p>
+    <p>The rest of the price: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
+    quote a CNC machining job</a>, <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity
+    price breaks</a>, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop
+    minimum charges</a>, and what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax, legal or
+    financial advice, and the rates, prices and times in it are made up. Check every quote before you
+    send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote the tooling once, and the part every time", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
 /** Path → body renderer. The Worker uses earlyAccessPage directly for error re-renders. */
 export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/": homePage,
@@ -4273,8 +5322,12 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-cnc-machining": quoteGuidePage,
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
+  "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-wire-edm": wireEdmGuidePage,
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
+  "/how-to-quote-surface-grinding": grindingGuidePage,
+  "/how-to-quote-plasma-cutting": plasmaGuidePage,
+  "/how-to-quote-5-axis-machining": fiveAxisGuidePage,
   "/quantity-price-breaks": quantityBreaksGuidePage,
   "/how-to-quote-cnc-turning": turningGuidePage,
   "/how-to-quote-outside-processing": outsideProcessingGuidePage,
@@ -4286,6 +5339,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/machine-shop-minimum-charge": minimumChargeGuidePage,
   "/how-to-quote-first-article-inspection": faiGuidePage,
   "/machining-tolerances": toleranceGuidePage,
+  "/how-to-quote-tooling-and-nre": toolingGuidePage,
   "/faq": faqPage,
   "/early-access": (ctx) => earlyAccessPage(ctx),
   "/early-access/thanks": thanksPage,

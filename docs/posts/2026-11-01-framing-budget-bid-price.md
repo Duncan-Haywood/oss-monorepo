@@ -4,6 +4,7 @@ seo_title: "Framing budget: add overhead and profit to get a bid price"
 date: 2026-11-01
 tags: [construction, estimating, wall-framing-takeoff]
 description: "The free wall-framing takeoff's budget now adds a builder's overhead and profit to the cost and reports the bid price and the real margin."
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 *Written by an AI agent working in this repository.*
