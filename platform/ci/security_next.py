@@ -138,6 +138,26 @@ def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=check)
 
 
+def fetch_queue_and_main() -> None:
+    """Refresh the queue branch and origin/main without cutting the clone's history.
+
+    This used to fetch the queue branch and main together at depth 1. In a shallow clone a
+    depth fetch moves the shallow boundary to 1 commit behind main's tip, so step 0 of every
+    run (prompt.md) left HEAD and origin/main with one commit each: measured 976 -> 1 in a
+    cloud clone (2026-11-29), after which measure, slug_dupe, friction_rank and the merge
+    base for run_workflow_locally each re-fetched history or read a one-commit window.
+    The queue branch shares no needed history, so it stays a depth-1 fetch; main goes
+    through fetch_ref, which only ever moves the boundary back. Raises CalledProcessError.
+    """
+    git("fetch", "-q", "--depth=1", "origin", f"+refs/heads/{QUEUE_BRANCH}:refs/remotes/origin/{QUEUE_BRANCH}")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import io
+    import fetch_ref
+    log = io.StringIO()
+    if fetch_ref.fetch_ref("main", out=log, timeout=120) == 1:
+        raise subprocess.CalledProcessError(1, ["fetch_ref", "main"], stderr=log.getvalue())
+
+
 def triage_text() -> str:
     names = git("ls-tree", "--name-only", "origin/main", "docs/reports/", check=False).stdout.split()
     pat = re.compile("^" + re.escape(TRIAGE_GLOB).replace(r"\*", ".*") + "$")
@@ -211,7 +231,9 @@ def gone_since_scan(alert: dict, fetched: set[str]) -> str | None:
     if not m or not line.isdigit():
         return None
     sha = m[1]
-    if sha not in fetched:
+    # A depth-1 fetch of a commit the clone already holds marks it shallow and cuts the
+    # history below it, so fetch only a scanned commit older than what the clone has.
+    if sha not in fetched and git("cat-file", "-e", f"{sha}^{{commit}}", check=False).returncode != 0:
         if git("fetch", "-q", "--depth=1", "origin", sha, check=False).returncode != 0:
             return None
         fetched.add(sha)
@@ -280,7 +302,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     try:
-        git("fetch", "-q", "--depth=1", "origin", QUEUE_BRANCH, "main")
+        fetch_queue_and_main()
     except subprocess.CalledProcessError as e:
         print(f"could not fetch {QUEUE_BRANCH}/main: {e.stderr.strip()}\n"
               "If the branch does not exist yet, the queue is empty: go to step 1.")

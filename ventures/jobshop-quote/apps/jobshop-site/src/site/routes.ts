@@ -186,6 +186,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-sinker-edm",
+      label: "How to quote sinker EDM",
+      title: `How to quote sinker EDM and ram EDM work · ${SITE_NAME}`,
+      description:
+        "Quote sinker (ram) EDM: roughing by volume, finishing by area, electrode sets and their wear, an unattended burn rate, outside polish and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-waterjet-cutting",
       label: "How to quote waterjet cutting",
       title: `How to quote waterjet cutting · ${SITE_NAME}`,

@@ -2,6 +2,7 @@
 title: "Quoted vs actual hours: your finished jobs already know how far off your quotes are"
 seo_title: "Estimated vs actual hours for machine shops: free quote calibration"
 date: 2026-11-25
+updated: 2026-11-29
 tags: [for-customers, jobshop-quote, machine-shop-guides, cnc, quoting, job-costing]
 description: "Paste your job history and see, per machine, how far quoted setup hours and cycle times ran from actuals, what that cost, and the factor for the next quote."
 ---
@@ -77,6 +78,23 @@ on a job that is under way (every open job counts in full until it ships), and f
 services, which carry no time in a quote, so add their days. It doesn't guess. A machine with no hours a
 day, an operation with no cycle time, or a won quote with several quantity breaks and no quantity
 saved is listed as "can't plan" with the reason, and takes no capacity.
+
+## EDM burn times are where the gap is widest (added 2026-11-29)
+
+Burn hours on a sinker or wire EDM are quoted from a rate (cubic inches an hour roughing, square
+inches an hour finishing) that changes with the electrode, the steel, the depth and how well a rib
+flushes, so one rate typed in for every job drifts further from the actuals than a mill's cycle time
+does. The new guide,
+[How to quote sinker EDM](https://marisstella.app/jobshop/how-to-quote-sinker-edm), works a made-up
+P20 mold insert with a ribbed cavity through the method: roughing by the volume left after rough
+milling, finishing by the cavity's surface area, the electrodes as sets of graphite and graphite-mill
+time that wear out after a set number of parts, and burn time at an unattended rate against setup at
+an attended one. In it, billing the 151.4 minutes of burn at the attended rate instead of the
+unattended one raises a 25-insert order from $368.69 to $482.24 an insert, and pricing the electrodes
+as one share a part charges 2.75 sets on an 8-insert order that burns 2. Every rate and price in it
+is invented to show the arithmetic, and its table is priced to the cent the app gives, both ways, by
+a test in its code. Put the sinker in your job history as its own machine, and the comparison above
+shows how far its burn rates run from what the jobs took.
 
 ## Where this is going
 

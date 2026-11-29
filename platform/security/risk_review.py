@@ -470,11 +470,11 @@ def stale_base_warning(base: str, head: str, merge_base: str, nfiles: int) -> st
                               capture_output=True).returncode != 0:
                 return (f"warning: {head} merged {p[:12]} (in {m[:12]}), which {base} does not contain, "
                         f"so these {nfiles} file(s) may include another branch's or a newer main's changes. "
-                        f"If it was main: `git fetch --depth=40 origin main` and rerun, or pass --base {p[:12]}.")
+                        f"If it was main: `python3 platform/ci/fetch_ref.py main` and rerun, or pass --base {p[:12]}.")
     shallow = git("rev-parse", "--is-shallow-repository").strip() == "true"
     if shallow and nfiles > 150:
         return (f"warning: {nfiles} changed files in a shallow clone; if that is more than this branch "
-                f"changed, {base} is stale: `git fetch --depth=40 origin main` and rerun, or pass --base HEAD~<n>.")
+                f"changed, {base} is stale: `python3 platform/ci/fetch_ref.py main` and rerun, or pass --base HEAD~<n>.")
     return None
 
 

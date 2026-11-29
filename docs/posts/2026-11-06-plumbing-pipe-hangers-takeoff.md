@@ -4,6 +4,7 @@ seo_title: "Pipe hanger and strap count for a plumbing rough-in takeoff"
 date: 2026-11-06
 tags: [wall-framing-takeoff, plumbing, takeoff]
 description: "The plumbing rough-in takeoff now counts drain hangers and supply straps from the spacing you type, and adds them to the budget."
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 Pipe sticks and fittings are the part of a plumbing order everyone remembers. Hangers and straps are the part that gets bought at the last minute, at retail.

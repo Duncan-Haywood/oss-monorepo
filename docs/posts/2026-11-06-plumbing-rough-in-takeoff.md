@@ -4,6 +4,7 @@ seo_title: "Plumbing rough-in takeoff: drain, vent and PEX from fixture runs"
 date: 2026-11-06
 tags: [wall-framing-takeoff, plumbing, construction]
 description: "The open-source framing takeoff now turns a fixture list with typed pipe runs into drain and vent sticks, PEX coils, traps, stops, fittings and a budget."
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 The wall framing takeoff covered lumber, sheathing, roofing, electrical and finishes, but not plumbing. It now has a `--plumbing` option.

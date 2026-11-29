@@ -4,6 +4,7 @@ seo_title: "Plumbing rough-in calculator: drain pipe, PEX coils, traps"
 date: 2026-11-06
 tags: [wall-framing-takeoff, plumbing, calculators]
 description: "A free browser page adds your fixture pipe runs into drain and vent sticks, PEX coils, traps and stops, with waste."
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 The whole-house takeoff gained plumbing rough-in quantities earlier today, but only through the command line. It now has its own page, `plumbing-calculator.html`, in the same shape as the flooring and drywall pages: edit the fixtures, read the order.

@@ -3,6 +3,7 @@ title: "Putting outlet boxes on the studs"
 date: 2026-11-04
 description: "The wall-framing takeoff now places each receptacle box against a real stud, and flags walls where that breaks the 6-foot rule."
 tags: [wall-framing-takeoff, construction, electrical]
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 # Putting outlet boxes on the studs

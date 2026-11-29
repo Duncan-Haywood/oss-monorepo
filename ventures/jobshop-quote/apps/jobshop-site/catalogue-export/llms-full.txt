@@ -1725,13 +1725,205 @@ to work out a machine shop hourly rate; the heat treat and its minimum:
 how to quote outside
 processing; machined parts: how
 to quote a CNC machining job; minimums on a line:
-machine shop minimum charges.
+machine shop minimum charges;
+cavities burned with an electrode: how
+to quote sinker EDM.
 
 This page explains a common costing method. It is not accounting, tax,
 engineering or financial advice, and the speeds, prices, times and rates in it are made up. Check
 every quote before you send it.
 
 ### Quote your next wire EDM job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote sinker EDM
+
+Source: https://marisstella.app/jobshop/how-to-quote-sinker-edm
+
+Guide
+
+## How to quote sinker EDM work
+
+A sinker (ram) EDM quote has two halves: the hours the machine burns, and the
+electrodes it burns with. The burn comes from how much steel is left to remove and how fine the
+finish must be; the electrodes are graphite, mill time and wear. Here is the method, a worked example
+at 1, 5 and 25 mold inserts, and the
+mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the drawing for what changes the price. The steel and its hardness (burned
+after heat treat or pre-hardened), the cavity's depth, its narrowest ribs and sharpest inside
+corners, the surface finish on the burned faces (a texture number or an Ra), the tolerance on
+depth and widths, and any limit on the recast layer. Ribs and corners a cutter cannot reach are why
+the job is on a sinker at all; the finish decides how long the last electrode burns.
+
+- Mill away what a cutter can. EDM removes steel slowly, so rough mill the
+pocket first and quote only the volume left for the electrode: the ribs, the corners and the
+stock left on the walls.
+
+- Time the roughing burn from the volume. Roughing minutes = cubic inches left ÷
+your removal rate for that electrode material, steel and depth, × 60. Use the rate from your own
+machine's burn records or its technology tables.
+
+- Time the finishing burn from the area. The finishing electrode works the
+cavity's whole surface at low power: minutes = surface area ÷ your area rate for the finish the
+drawing asks for, × 60. Add changing to and picking up each electrode on every part.
+
+- Price the electrodes as sets. A set is every electrode one part needs (here a
+roughing and a finishing electrode). Each set costs its graphite plus its graphite-mill time, and
+programming them is once per job. Decide from your own records how many parts one set burns before
+it wears past the tolerance; a larger order needs more sets.
+
+- Decide the rate for burn time, then quote every quantity. A sinker can burn
+while nobody stands at it. If yours does, price the setup at an attended rate and the burn at a
+lower one, add the dielectric, filters and power per burn hour, the work before and after (squaring,
+rough milling, polish, inspection), and repeat the sum at each break.
+
+### A worked example
+
+A mold insert in pre-hardened P20 mold steel with a ribbed cavity: squared and the pocket rough milled,
+a roughing and a finishing graphite electrode cut on a graphite mill, the ribs burned on a sinker,
+the cavity polished by a vendor and the insert inspected. One electrode set burns 4
+inserts. Every number here is made up to show the arithmetic; they are not typical
+removal rates, wear, prices or rates for any machine, graphite grade, steel or region. Use your
+own.
+
+- Material: a 4.5 × 3.5 × 2.06 in
+block at 0.284 lb/cu in is 9.21 lb, at
+$4.20 a lb plus 5% for the saw cut, with a
+$45.00 supplier minimum per line.
+
+- Roughing burn: 0.42 cu in left after rough milling ÷
+0.5 cu in an hour × 60 = 50.40 min a part.
+
+- Finishing burn: 6.2 sq in of cavity surface ÷
+4 sq in an hour × 60 = 93.00 min.
+
+- Electrode changes: 2 electrodes ×
+4 min to change and pick up = 8 min. With the burns,
+that is 151.40 min on the sinker a part.
+
+- Sinker EDM: burn time at $50.00 an
+hour (the machine runs unattended), the 50 min setup at
+$95.00 an hour (someone indicates the block and sets the electrodes). In
+Job Shop Quote's rate card that is the machine's hourly rate and its setup rate.
+
+- Electrode sets: $96.00 of graphite and
+72 min on the graphite mill at
+$85.00 an hour per set, 45 min to program and set up
+once. The quote line carries the first set less one share on the lot
+($72.00 of graphite and 99 min of setup with the
+programming) and one share, 1/4 of a set,
+on each part ($24.00 of graphite and 18 min of mill
+time). That counts 1, 2 and 7 sets at 1,
+5 and 25: exactly the sets each order burns.
+
+- Around the sinker: CNC mill at
+$95.00 an hour, 40 min setup and
+32 min a part to square the block and rough mill the pocket;
+Inspection bench at $65.00 an hour,
+20 min a part.
+
+- Dielectric, filters and power: $4.00 per
+burn hour × 2.5233 h = $10.09 a part.
+
+- Cavity polish (outside vendor): $35.00 a part, minimum
+$150.00 a lot.
+
+- Markup: 20% on material, graphite and consumables,
+15% on the polish, none on labor (the shop rates are taken to hold
+the margin already); a $300.00 minimum per line.
+
+The made-up mold insert at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line1 mold insert5 mold inserts25 mold inserts
+
+Material (P20 block)$45.00$203.18$1,015.89Setups and the first electrode set's mill time$282.75$282.75$282.75Run time$224.01$1,119.99$5,600.01Graphite, dielectric and filters$106.09$242.45$924.25Polish (outside)$150.00$175.00$875.00Cost$807.85$2,023.37$8,697.90Markup$52.72$115.38$519.28Price each$860.57$427.75$368.69Line total$860.57$2,138.75$9,217.25
+
+What the table shows:
+
+- The rate for burn time is the biggest single decision. At
+$50.00 an hour the 151.40 min on the sinker cost
+$126.17 a part; at the attended $95.00 they would cost
+$239.72, and the price each would be $974.12 for
+1 and $482.24 at 25 instead of
+$860.57 and $368.69. Charge the lower rate only
+for hours the machine really burns alone: a job that needs someone to flush a deep rib or swap
+electrodes by hand is attended time.
+
+- The finish is the longest burn. The finishing electrode's
+93 min, $77.50 a part, is more than the roughing.
+A finer finish than the drawing needs costs that on every insert; one it does need and you left off
+loses it.
+
+- Electrodes decide the one-off. At 1 mold insert
+the setups with the first set's mill time ($282.75), the first set's graphite
+and the polish minimum are
+65%
+of the cost. At 25 the same setups are
+$11.31 an insert, which is why the price each
+falls from $860.57 to $427.75 to
+$368.69.
+
+- Shares and whole sets. One share a part counts whole sets only at quantities one
+past a multiple of 4. At 8 inserts the shares count 2.75 sets while the
+job burns 2, about $148.50 more than
+the electrodes cost before markup ($198.00 a set). Treat that as the wear allowance it
+is, or type the sets the order burns on the line by hand.
+
+### Mistakes that lose money on jobs you win
+
+- Quoting the whole cavity as a burn. Steel a cutter can reach is far cheaper to
+mill; quote the volume that is left for the electrode, and the milling that leaves it.
+
+- Forgetting electrode wear. One set rarely lasts a long order to tolerance. Count
+the sets from your own records of how many parts one burns.
+
+- Leaving out the programming and the graphite mill's setup. On a one-off they are
+a large part of the cost, and they are there whether the order is one insert or fifty.
+
+- One removal rate for every job. The rate changes with the electrode material,
+the steel, the depth and how well the cavity flushes; a deep, narrow rib burns slower than an open
+pocket. Keep a record of real burns.
+
+- Billing unattended hours that were not. Deep ribs that need someone to flush or
+lift the electrode turn burn time back into someone's time.
+
+- Missing a finish, recast or polish note. A fine texture adds finishing passes and
+often an extra electrode, a recast-layer limit adds passes at lower power, and a polished cavity
+usually goes to a vendor with a lot minimum
+(how to quote outside
+processing).
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not compute EDM burn times or design electrodes: you work out the times above and
+type them in. Each quote line then carries the block from your rate card priced by the pound with its
+minimum, one operation per station at that machine's rate (mill, graphite mill, sinker, bench), the
+sinker's setup at its setup rate and its burn time at its hourly rate, the graphite and the dielectric
+as extras (a lot amount and a per-part amount), and the polish as an outside service with its lot
+minimum. Every quantity break then follows, every figure showing the rate it came from, and a line
+missing a time or a material is blocked rather than priced as if it were free. The example above, and
+the same job at the attended rate, are priced to the cent the app gives for the same inputs, checked by
+a test in its code. You can see how a quote is
+built.
+
+Through-cuts and profiles in hardened plate: how
+to quote wire EDM; the electrodes and fixtures as a one-time charge instead:
+how to quote tooling and NRE;
+the shop rates themselves: how to
+work out a machine shop hourly rate; how long a sinker job holds the machine:
+quoting lead times from shop
+load.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the removal rates, wear, prices, times and rates in it are made
+up. Check every quote before you send it.
+
+### Quote your next sinker EDM job this way
 
 The Early access plan is free and needs no card.
 
@@ -4917,6 +5109,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote CNC turning and lathe parts
 - How to quote Swiss machining
 - How to quote wire EDM work
+- How to quote sinker EDM
 - How to quote outside processing (heat treat, plating)
 - How to set quantity price breaks
 - How to quote tooling, fixtures and NRE

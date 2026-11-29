@@ -3,6 +3,7 @@ title: "Will a 3-inch drain fit in a 2x6 wall?"
 date: 2026-11-04
 description: "The wall-framing takeoff now checks pipe and cable holes against the stud drilling limits. A 3-inch drain does not fit a single 2x6 stud."
 tags: [wall-framing-takeoff, construction, plumbing]
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 # Will a 3-inch drain fit in a 2x6 wall?
