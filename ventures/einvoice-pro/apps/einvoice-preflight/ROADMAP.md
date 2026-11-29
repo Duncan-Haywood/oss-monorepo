@@ -352,8 +352,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   only by the official rules. `build-xrechnung-fehler-page.mjs` writes `xrechnung-fehler.html` from it and
   from the compiled KoSIT rules (all 61 codes with a plain-German line, each BR-DE code linked to its
   `rules/de/` page); `xrechnung-fehler-page.test.mjs` fails on a moved result or an unexplained new code.
-  Open: BR-DEX and BR-TMP codes have no `rules/de/` page yet; the measured "only warned" cases are a
+  BR-TMP and BR-DEX-01, -09, -15 pages followed the same day (below). Open: the measured "only warned" cases are a
   candidate paid-tier warning ("passes KoSIT, a recipient may still reject").
+
+- XRechnung BR-TMP and extension rule pages (2026-11-29, xrechnung-br-dex-rule-pages): ten pages in
+  EN/DE/FR in the free front door's `rules/` (every BR-TMP rule, BR-DEX-01, -09, -15), each claim
+  asserted under the official rules in `rules/rules.test.mjs`; `xrechnung-fehler.html` links them.
+  Measured: BR-TMP-3 fails `1` vs `1.0`; the extension's `application/xml` attachment still fails
+  BR-CL-24, and a BR-DEX-09-correct amount due with a third-party payment fails BR-CO-16 (both core
+  rules do not know the extension). Candidate paid-tier explanation: say which of a conflicting pair
+  the recipient's validator is likely to run. Open: BR-DEX-02 to -08 and -10 to -14.
 
 - Free-edition checker fixes ported (2026-11-28, einvoice-pro-free-fixes): strict ISO dates in one
   `parseIsoDate`, one cent-rounding helper with the 10^13-unit fix, credit-note gross read as the CLI

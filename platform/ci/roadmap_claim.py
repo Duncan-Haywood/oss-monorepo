@@ -553,9 +553,17 @@ def merged_claims(repo: str, info: dict[str, tuple[int, str]], branch: str = "ma
     stamps = [ts for ts, _ in info.values() if ts]
     if not stamps:
         return {}
-    shallow = git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == "true"
-    git(repo, "fetch", "-q", "--no-tags", *(["--depth=200"] if shallow else []), "origin",
-        f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
+    # Through fetch_ref, not `--depth=200`: in a shallow clone a depth fetch moves the
+    # boundary to 200 commits behind the tip, so every --bets or claim cut a history that
+    # measure or slug_dupe had deepened (976 -> 200 commits, 2026-11-29), and the front-door
+    # tally then read "the clone's history starts" today. fetch_ref only moves it back.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import io
+    import fetch_ref
+    try:  # at least a day, as the old 200 commits gave; older history the clone has stays
+        fetch_ref.fetch_ref(branch, cwd=repo, out=io.StringIO(), timeout=120)
+    except subprocess.TimeoutExpired:
+        pass  # read what the clone has
     log = git(repo, "log", f"refs/remotes/origin/{branch}", f"--since={min(stamps) - 3600}",
               "--format=%ct%x09%s")
     if log.returncode != 0:

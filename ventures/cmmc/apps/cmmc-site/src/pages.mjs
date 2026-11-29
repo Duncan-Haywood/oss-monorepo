@@ -38,6 +38,7 @@ import {
 import { MIN_SCORE, RESULT_MARKER, renderForm } from "./sprs.mjs";
 import { SPRS_SUBMIT_PATH, sprsSubmitPage } from "./sprs-submit.mjs";
 import { supplierListPage } from "./supplier-list.mjs";
+import { TRAINING_PATH, trainingRecordsPage } from "./training-records.mjs";
 import { VISITOR_LOG_PATH, visitorLogPage } from "./visitor-log.mjs";
 
 /** "2026-11-24" -> "24 Nov 2026" */
@@ -261,7 +262,7 @@ ${open ? shotsSection() : ""}
   <p>Shops of roughly 5 to 100 people that machine or fabricate parts for defense or aerospace primes, have no full-time
   security staff, and need to post a Level 1 or Level 2 self-assessment. DoD estimates ${cite("venable-size", "229,818 small entities")}
   among the 337,968 contractors the CMMC rule affects.</p>
-  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the physical access one). Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
+  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the physical access one). Handling CUI? Keep the people side of Level 2 in the free <a href="${TRAINING_PATH}">training records template</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 </section>
 <section>
   <h2>What it is not</h2>
@@ -375,6 +376,7 @@ ${open ? 'Everything on the left is in the workspace today; what each plan inclu
     <li>Keeps ISO 9001 / AS9100 records (document control, internal audits, corrective actions) beside the CMMC work, and imports the master document list you already keep in Excel. A revision counts as released only where your list gives its approval date; the rest come in as drafts, listed by line, not guessed. Link the approved file of each revision as its controlled copy: the history keeps its name and SHA-256, so you can show an auditor which file was released. Each internal audit downloads as a report: scope, auditor, findings with what was seen and the corrective action each opened, and what is still open. Keeps the gauge list too: every caliper, micrometer and pin gauge with its interval, certificate and due date, a recall list of what is overdue or due in 30 days (on the dashboard, and as alarms in your own calendar 60 and 7 days ahead), and, when a gauge is found out of tolerance, a record of what it measured since its last good calibration. Already keep a gauge list in Excel? Import it (or start from the free <a href="/gauge-calibration-log-template">gauge calibration log template</a>, whose columns it reads): a last calibration is recorded only where the list gives its result or you state it, so nothing on the list is a calibration nobody can vouch for. Keeps the log of nonconforming parts (NCRs) too: where they were found, the disposition with who decided it and when, the re-inspection of reworked parts, a corrective action opened from an NCR in one click, and the parts that keep coming back. Already keep a red-tag log in Excel? Import it (or start from the free <a href="/ncr-log-template">NCR log template</a>): your NCR numbers are kept, and a disposition comes in only where the row says who and when.</li>
     <li>Keeps your quality objectives (ISO 9001 6.2) as records: on-time delivery, returns in ppm, first article passed first time, each with an at-least or at-most target, an owner and a result per month. The management review then fills in its objectives input from those months (met in 8 of 11, the latest result, the months nobody recorded) instead of someone copying figures off a whiteboard, and the results download as a CSV.</li>
     <li>Keeps the cyber incident register (3.6.1, 3.6.2) with the DFARS 252.204-7012 clocks: the DIBNet report due 72 hours after discovery and images kept at least 90 days after it. Beside it, the incident response plan an assessor asks to see before any incident: who leads, who files on DIBNet and holds the medium assurance certificate (with its expiry in your calendar), who inside and outside the company is told, and your own procedure for each of the six phases 3.6.1 names. Record each tabletop exercise for 3.6.3, with its findings and actions, and the next test date follows from the interval you choose. On every plan, the free one included.</li>
+    <li>Keeps personnel and training records for 3.2.1 to 3.2.3 and 3.9.1 to 3.9.2: each person's security awareness, role-based and insider threat training with its refresher date on your interval, screening before CUI access, and the date access was removed when someone left or transferred. Imports a roster or a training provider's completion export (or start from the free <a href="${TRAINING_PATH}">training records template</a>, whose columns are the People export's own); a training date never moves backwards, and which requirement a course counts for is your choice, never read from its title.</li>
     <li>Exports the SSP, POA&amp;M and score worksheet as documents you own and can hand to an assessor or prime.</li>
   </ul>
 </section>
@@ -499,6 +501,7 @@ ${cta}`,
     supplierListPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     visitorLogPage({ cite, statusBox, sourcesList, cta }),
     incidentPlanPage({ cite, statusBox, sourcesList, cta }),
+    trainingRecordsPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     comparePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     open
       ? pricingPage(launch)

@@ -31,6 +31,7 @@ import {
   STATUS_CHECKED,
 } from "./site.mjs";
 import { buildSupplierListWorkbook, SUPPLIER_LIST_FILE } from "./supplier-list.mjs";
+import { buildTrainingRecordsWorkbook, TRAINING_FILE } from "./training-records.mjs";
 import { buildVisitorLogWorkbook, VISITOR_LOG_FILE } from "./visitor-log.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -397,6 +398,7 @@ export function build({
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
   files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
+  files[TRAINING_FILE] = buildTrainingRecordsWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);

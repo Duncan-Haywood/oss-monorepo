@@ -223,7 +223,7 @@ the survivor is still open. A conflict is not a reason to close: merge `main`
 in and resolve it. Steps and tools:
 [`.github/prompts/duplicate-work.md`](.github/prompts/duplicate-work.md).
 
-Clones are shallow: fetch a branch with `git fetch --depth=40 origin <branch>` (without `--depth` it pulls the full ~5 GB history). Content reads (`git show origin/main:<path>`) are fine;
+Clones are shallow: fetch a branch or main with `python3 platform/ci/fetch_ref.py <branch>` (a plain fetch can pull the full ~5 GB history, and `--depth=N` cuts the clone's history to N commits: 976 -> 1, 2026-11-29). Content reads (`git show origin/main:<path>`) are fine;
 when you need history for a merge, `git fetch --deepen=500 origin main` until
 `git merge-base HEAD origin/main` answers.
 To start your branch from current main, `git checkout -B <branch> origin/main`

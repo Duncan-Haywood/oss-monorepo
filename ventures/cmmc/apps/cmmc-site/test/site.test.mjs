@@ -18,6 +18,7 @@ import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
+import { TRAINING_FILE } from "../src/training-records.mjs";
 import { VISITOR_LOG_FILE } from "../src/visitor-log.mjs";
 
 const SITE = "https://marisstella.app/cmmc";
@@ -151,6 +152,7 @@ for (const [mode, launch] of MODES) {
       `/${GAUGE_LOG_FILE}`,
       `/${NCR_LOG_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
+      `/${TRAINING_FILE}`,
       `/${VISITOR_LOG_FILE}`,
       `/${IR_PLAN_FILE}`,
       `/${CROSSWALK_FILE}`,
