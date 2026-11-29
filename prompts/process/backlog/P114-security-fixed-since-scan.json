@@ -20,7 +20,7 @@
   "baseline": "2026-11-29: at least 2 alerts (#1544, #1547) handed out after their fix had merged",
   "opened": "2026-11-29",
   "source": "process run (critique, doc_friction on prompt.md step 0)",
-  "pr": "this",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20459",
   "result": null,
   "history": [
     {
