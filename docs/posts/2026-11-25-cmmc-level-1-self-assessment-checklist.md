@@ -89,3 +89,9 @@ Three points from the regulation text matter most to a small shop:
 - **A missing marking is not an exemption.** Section 2002.20(a)(7) says the lack of a CUI marking "does not exempt the authorized holder" from handling rules when the information qualifies. When a prime sends an unmarked drawing that looks controlled, ask in writing for a properly marked copy and protect it until they answer.
 
 The page sorts seven kinds of paperwork a shop holds into FCI, CUI, neither or ask, with the quotation each reading rests on. The readings are ours, and the contract and its markings decide.
+
+## Update, 29 November 2026: a page for each requirement
+
+People search for one requirement at a time ("AC.L1-b.1.iii", "FAR 52.204-21 (b)(1)(ix)"), and until today each search landed on the long page holding all fifteen. The workspace's site now has a page per Level 1 requirement, at the same address the long page used as its anchor, for example [PE.L1-b.1.ix](https://marisstella.app/cmmc/pe-l1-b-1-ix). Each one holds the FAR text word for word, every SP 800-171A objective under it with FCI read for CUI, our example of what a small shop shows (labelled as ours), and the Level 2 requirements it matches, each with its SPRS points there, so a shop can see what carries over if a contract later brings CUI. Item (ix) shows why that helps: it is three Level 2 requirements (3.10.3 to 3.10.5) and six objectives, the reason CMMC 1.0 material counts 17 practices where the current rule counts 15.
+
+Nothing on the pages is new: they are built from the same data as the long page, which the site's tests already check against the FAR text and the app's own mapping, and a new test checks each page against that data and that the links run both ways (the long page and the Level 2 pages link to each Level 1 page, and each links back).

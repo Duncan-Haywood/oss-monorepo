@@ -10,7 +10,7 @@
 // Flat paths, not /requirements/ac-l2-3-1-1: the catalogue copy (platform/pages/cmmc-site.mjs)
 // rewrites "/cmmc/x" links to "./x", which only works for pages at the top level.
 
-import { LEVEL1_PATH, level1Requirements } from "./level1-requirements.mjs";
+import { level1Requirements } from "./level1-requirements.mjs";
 import { FAMILY_SHOWS, LEVEL2_PATH, level2Requirements } from "./level2-requirements.mjs";
 import { POAM_PATH } from "./poam-rules.mjs";
 import { crosswalk, REV3_PATH } from "./rev2-vs-rev3.mjs";
@@ -103,7 +103,7 @@ export function requirementPages({ cite, statusBox, sourcesList, cta }) {
     const next = all[i + 1];
     const siblings = all.filter((s) => s.family === r.family && s.nistId !== r.nistId);
     const l1 = r.level1.length
-      ? `Yes: it is part of ${r.level1.map((q) => `<a href="${LEVEL1_PATH}">${q.id}</a> (${esc(q.name.toLowerCase())})`).join(", ")}, so a Level 1 shop meets it too, reading FCI for CUI.`
+      ? `Yes: it is part of ${r.level1.map((q) => `<a href="/${q.id.toLowerCase().replaceAll(".", "-")}">${q.id}</a> (${esc(q.name.toLowerCase())})`).join(", ")}, so a Level 1 shop meets it too, reading FCI for CUI.`
       : "No: Level 1 does not include it.";
     const faq = [
       {
