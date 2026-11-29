@@ -366,7 +366,7 @@ export async function companyCloseoutInputs(
   ctx: AppContext,
   orgId: string,
   opts: { excludeSample?: boolean } = {},
-): Promise<CompanyCloseoutInput[]> {
+): Promise<(CompanyCloseoutInput & { id: string })[]> {
   const conds = [
     eq(closeoutItems.orgId, orgId),
     eq(projects.orgId, orgId),
@@ -378,6 +378,7 @@ export async function companyCloseoutInputs(
   if (opts.excludeSample) conds.push(eq(projects.isSample, false));
   return ctx.db
     .select({
+      id: closeoutItems.id,
       projectId: closeoutItems.projectId,
       projectName: projects.name,
       projectNumber: projects.number,

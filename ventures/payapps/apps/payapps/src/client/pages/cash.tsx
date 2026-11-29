@@ -65,6 +65,135 @@ export function CashPage() {
       />
       <UnsentQuickBooksPayments orgId={orgId} role={role} />
       <DigestCard orgId={orgId} />
+      <CalendarFeedCard orgId={orgId} />
+    </div>
+  );
+}
+
+interface CalendarFeedSetting {
+  enabled: boolean;
+  createdAt: string | null;
+  lastFetchedAt: string | null;
+}
+
+interface CalendarFeedLink {
+  url: string;
+  webcalUrl: string;
+  setting: CalendarFeedSetting;
+}
+
+/** The member's own deadline calendar link (services/payapps/calendar-feed.ts). */
+export function CalendarFeedCard({ orgId }: { orgId: string }) {
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ["calendar-feed", orgId],
+    queryFn: () => api<CalendarFeedSetting>(orgPath(orgId, "/calendar")),
+  });
+  // The link exists only in this response: the server keeps a hash of it.
+  const [link, setLink] = useState<CalendarFeedLink | null>(null);
+  const [copied, setCopied] = useState(false);
+  const make = useMutation({
+    mutationFn: () => api<CalendarFeedLink>(orgPath(orgId, "/calendar"), { method: "POST" }),
+    onSuccess: (r) => {
+      setLink(r);
+      setCopied(false);
+      qc.setQueryData(["calendar-feed", orgId], r.setting);
+    },
+  });
+  const off = useMutation({
+    mutationFn: () => api<CalendarFeedSetting>(orgPath(orgId, "/calendar"), { method: "DELETE" }),
+    onSuccess: (r) => {
+      setLink(null);
+      qc.setQueryData(["calendar-feed", orgId], r);
+    },
+  });
+  const s = q.data;
+  const busy = make.isPending || off.isPending;
+  const copy = async () => {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link.url);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="card space-y-2" id="calendar">
+      <h2 className="font-semibold">Deadlines in your calendar</h2>
+      <p className="text-sm text-slate-600">
+        A calendar you subscribe to in Google Calendar, Outlook or Apple Calendar: payment due dates
+        by each job's pay terms, lien and bond claim deadlines, insurance and license expiry dates,
+        RFI answers and submittals due back, the last day to send a submittal, and punch list and
+        close-out items due. It updates by itself (most calendar apps check a few times a day). The
+        sample job is never included.
+      </p>
+      <ErrorText error={q.error ?? make.error ?? off.error} />
+      {s && !link && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => {
+              if (
+                !s.enabled ||
+                window.confirm(
+                  "Make a new link? The calendar already subscribed with the old link stops updating.",
+                )
+              )
+                make.mutate();
+            }}
+          >
+            {s.enabled ? "Make a new link" : "Get my calendar link"}
+          </button>
+          {s.enabled && (
+            <button
+              type="button"
+              className="underline text-slate-600"
+              disabled={busy}
+              onClick={() => off.mutate()}
+            >
+              Turn off
+            </button>
+          )}
+          {s.enabled && (
+            <span className="text-xs text-slate-500">
+              On since {s.createdAt?.slice(0, 10)}
+              {s.lastFetchedAt
+                ? `; your calendar last checked it ${s.lastFetchedAt.slice(0, 10)}.`
+                : "; no calendar has checked it yet."}
+            </span>
+          )}
+        </div>
+      )}
+      {link && (
+        <div className="space-y-2 text-sm">
+          <label className="block">
+            <span className="text-xs text-slate-500">Your calendar link (shown once)</span>
+            <input
+              className="input w-full font-mono text-xs"
+              readOnly
+              value={link.url}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="btn" onClick={copy}>
+              {copied ? "Copied" : "Copy link"}
+            </button>
+            <a className="underline" href={link.webcalUrl}>
+              Open in my calendar app
+            </a>
+          </div>
+          <p className="text-xs text-slate-600">
+            Google Calendar: Other calendars, +, From URL, paste. Outlook: Add calendar, Subscribe
+            from web, paste. iPhone: tap "Open in my calendar app". Anyone with this link can read
+            these dates and amounts, so keep it to yourself; "Make a new link" stops the old one.
+            The link stops working if you leave the company.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

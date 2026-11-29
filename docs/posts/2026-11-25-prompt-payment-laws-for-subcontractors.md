@@ -2,7 +2,7 @@
 title: "How many days a GC has to pay you, read from eleven states' prompt payment laws"
 seo_title: "Prompt payment laws for subcontractors: 11 states, deadlines, interest"
 date: 2026-11-25
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [for-customers, payapps, construction, prompt-payment, pay-if-paid, joint-checks, pay-app-guides]
 description: "Texas gives a GC 7 days, Ohio 10, Illinois 15. Prompt payment deadlines in eleven states, and which states void pay-if-paid clauses, with a clause reader."
 ---
@@ -176,6 +176,22 @@ The weekly email that lists what to chase (Monday by default) now carries both f
 applications paid late that nobody has billed or waived yet, with how many applications that is.
 A total you see every week is harder to forget than one on a report you have to open; once every
 late application is marked, the line drops out of the email.
+
+## The due dates in the calendar you already open (added 2026-11-29)
+
+A due date only helps if someone sees it before it passes, and most project managers live in
+Outlook or Google Calendar, not in a billing report. PayApps now gives each person a private
+calendar link (on the cash page, every plan): subscribe to it once and every unpaid pay
+application appears on the day it falls due under the job's pay terms, with the amount still
+owed and a reminder the day before. The same calendar carries each job's lien or bond claim
+deadline with a two-week reminder, insurance and license expiry dates, RFIs and submittals due
+back, and punch list and close-out items due.
+
+Two details matter. A pay-when-paid application whose owner payment is not recorded has no due
+date, so it is left off rather than given a guessed one; an outer limit in the subcontract ("in
+any event within 60 days") puts it back on that date. And the link is the only key a calendar
+app can send, so treat it like a password: anyone holding it can read the dates and amounts,
+and making a new link stops the old one at once. The app keeps only a hash of it.
 
 **Where this goes.** PayApps, our hosted pay-app billing for specialty subcontractors, keeps
 every pay application, payment and retainage balance per job and shows what is owed, when it was
