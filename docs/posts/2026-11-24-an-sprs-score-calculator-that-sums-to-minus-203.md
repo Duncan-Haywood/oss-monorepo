@@ -244,3 +244,29 @@ Every quotation on the page is checked by a test against the text saved from
 the guides, with each file's hash pinned, so a quote cannot drift from its
 source. The SPRS screens themselves can change faster than the guides do,
 which is why each guide's date is on the page.
+
+## One page per requirement (added 29 Nov 2026)
+
+People look requirements up by number: "SC.L2-3.13.11", "3.5.3 MFA", "AC.L2-3.1.1".
+Each of the 110 now has its own page, at
+[marisstella.app/cmmc/sc-l2-3-13-11](https://marisstella.app/cmmc/sc-l2-3-13-11)
+and so on, with what was spread over four pages brought together for that one
+requirement: the wording from NIST SP 800-171 Rev. 2, every SP 800-171A
+objective, its point value and partial credit, whether an open one may sit on
+a POA&M under 32 CFR 170.21, the Level 1 requirement it also serves, and what
+became of it in Rev. 3. A few things the pages make plain, counted from the
+same data the calculator uses:
+
+- **23 requirements have a single objective**, and the most any one has is 15.
+  A requirement with one objective is met or not met with nothing in between,
+  apart from the two partial credits.
+- **17 of the 110 also serve Level 1**: the 15 FAR 52.204-21 requirements map
+  to 17 NIST numbers, so a shop moving from Level 1 to Level 2 has those
+  started.
+- **Rev. 3 keeps 77 of the 110 numbers.** 22 were withdrawn and folded into
+  another requirement, 5 are addressed by another one, and 6 were withdrawn
+  outright. CMMC still assesses Rev. 2, so the pages lead with the Rev. 2 text.
+
+No page adds a fact of its own: a test checks each one against the modules the
+calculator, the POA&M page, the Level 1 page and the Rev. 3 crosswalk already
+use, so the 110 pages cannot disagree with them.

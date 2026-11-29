@@ -14,6 +14,7 @@ import { level2RequirementsPage } from "./level2-requirements.mjs";
 import { publicPlans } from "./plans.mjs";
 import { poamRulesPage } from "./poam-rules.mjs";
 import { poamTemplatePage } from "./poam-template.mjs";
+import { requirementPages } from "./requirement-pages.mjs";
 import { REV3_PATH, rev2VsRev3Page } from "./rev2-vs-rev3.mjs";
 import {
   CONSENT_TEXT,
@@ -466,6 +467,7 @@ ${cta}`,
     poamRulesPage({ cite, statusBox, sourcesList, cta }),
     level1RequirementsPage({ cite, statusBox, sourcesList, cta }),
     level2RequirementsPage({ cite, statusBox, sourcesList, cta }),
+    ...requirementPages({ cite, statusBox, sourcesList, cta }),
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
     fciCuiPage({ cite, statusBox, sourcesList, cta }),
