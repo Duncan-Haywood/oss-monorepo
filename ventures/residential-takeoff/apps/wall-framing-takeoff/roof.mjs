@@ -29,6 +29,7 @@ function iceShield(g, eaveFeet, overhang, k, hipEnds = 0) {
   return { iceShieldArea, iceShieldCourses, iceShieldLaid, iceShieldRolls: Math.ceil(iceShieldLaid * (g.iceShieldWaste ?? 1.05) / (g.iceShieldRoll ?? 200) - 1e-9) };
 }
 
+/** @typedef {{ width: number, projection: number, pitch?: number, at?: number, side?: "left" | "right", valley?: string }} Wing */
 /** Roofing nails for the shingle field: nails per square x squares x waste, in pounds and boxes. Opt-in `roofing.capNailsPerFoot` (nails per foot of ridge and hip cap) and `roofing.starterNailsPerFoot` (nails per foot of eave) add those, with the same waste; typed rules, not a manufacturer's schedule. Underlayment fasteners are not counted. */
 function roofingNails(squares, g, ridgeFeet = 0, eaveFeet = 0) {
   const field = Math.ceil(squares * g.waste * g.nailsPerSquare - 1e-9);
