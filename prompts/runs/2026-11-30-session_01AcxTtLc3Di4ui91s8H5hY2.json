@@ -1,0 +1,144 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtLc3Di4ui91s8H5hY2",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T04:07:05Z",
+  "ended": "2026-11-30T04:13:50Z",
+  "wall_minutes": 6.96,
+  "tokens_in": 5700489,
+  "tokens_out": 21483,
+  "cost_usd": 2.5605,
+  "tool_calls": 53,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20565",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Playwright check first read a stale #result (the previous run's 'created') and reported France as created without the PDF; re-ran with the result cleared.",
+    "Bare server.mjs 404s fonts/PreflightSans-*.ttf so Factur-X fails there; pro/serve.mjs (the hosted entry) serves them. Pre-existing, unchanged."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets said 'Start here: payapps launch-open-quality-audit' though a live claim line-7-certified (0 min old) already covered that exact audit finding; only the per-app listing showed it."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md",
+      "issue": "Item #10 said 'the paid page keeps its ... line allowances' but the paid page had no line-allowance input, only the engine did; read as 'expose them', done as a discount column."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post: a form port inside a paid app; the llms.txt and ROADMAP entries carry the facts, and a customer post on a form field would be thin (fold guidance).",
+      "did": "Updated llms.txt and the page's feature list instead.",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "venture-preflight.mjs not run: the change is one existing page and a module in the paid app, no new venture or catalogue page; app suite + browser check cover it.",
+      "did": "Ran the checker suite and a Chromium walk against pro/serve.mjs.",
+      "result": "2,353 pass, 0 fail; all five paths created with no preflight finding."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)",
+    "ventures/einvoice-pro/apps/einvoice-preflight/llms.txt"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3). Bet #1 payapps launch item claimed by another run minutes earlier; took bet #3 einvoice-preflight Next #10. Verification: page-create.test.mjs 8 pass; checker suite 2,507 tests, 2,353 pass, 0 fail, 154 skipped (slimdom/fontoxpath not installed); edition_drift --diff clean; risk_review no block.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c6de56fd-5082-5d67-bb58-a9807aaa76af",
+    "transcripts": 1,
+    "first": "2026-11-30T04:07:05Z",
+    "last": "2026-11-30T04:14:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 49,
+        "input": 93,
+        "output": 21483,
+        "thinking": 3371,
+        "cache_read": 5573425,
+        "cache_write_5m": 0,
+        "cache_write_1h": 126971,
+        "api_equivalent_usd": 2.5605,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 49,
+      "input": 93,
+      "output": 21483,
+      "thinking": 3371,
+      "cache_read": 5573425,
+      "cache_write_5m": 0,
+      "cache_write_1h": 126971,
+      "api_equivalent_usd": 2.5605,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 50,
+      "Read": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.96,
+      "active_minutes": 6.96,
+      "model_minutes": 4.23,
+      "tool_minutes": 2.73,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "port a form module, add a column with tests, browser-check five invoice paths",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 156.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

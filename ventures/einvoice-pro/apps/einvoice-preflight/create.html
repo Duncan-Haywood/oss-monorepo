@@ -9,7 +9,7 @@
   <meta property="og:title" content="Free XRechnung &amp; Peppol invoice creator">
   <meta property="og:description" content="Create a compliant UBL or CII e-invoice in your browser. Computes VAT, checks the result, no account, no upload.">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"E-invoice Creator","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in a web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"featureList":"XRechnung 3.0 UBL and CII, Peppol BIS Billing 3.0, EN 16931, invoices and credit notes, mixed VAT rates, reverse charge, intra-EU, Kleinunternehmer exemption, built-in preflight check, local-only processing"}
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"E-invoice Creator","applicationCategory":"BusinessApplication","operatingSystem":"Any (runs in a web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"featureList":"XRechnung 3.0 UBL and CII, Peppol BIS Billing 3.0, EN 16931, France réforme 2026 (SIREN, billing mode, PMD/PMT/AAB), invoices, credit notes, partial, prepayment and construction progress and final invoices (326, 386, 875-877), line discounts, mixed VAT rates, reverse charge, intra-EU, Kleinunternehmer exemption, built-in preflight check, local-only processing"}
   </script>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #15202b; background: #eef2f6; }
@@ -49,8 +49,8 @@
     <h2>Document</h2>
     <div class="grid">
       <label>Format <select id="format"><option value="ubl">UBL 2.1 XML</option><option value="cii">UN/CEFACT CII XML</option><option value="facturx">Factur-X / ZUGFeRD PDF (PDF/A-3, CII inside)</option></select></label>
-      <label>Profile <select id="profile"><option value="xrechnung">XRechnung 3.0 (Germany)</option><option value="peppol">Peppol BIS Billing 3.0</option><option value="en16931">EN 16931 core</option><option value="hr">HR-CIUS 2025 (Croatia, Fiskalizacija 2.0)</option></select></label>
-      <label>Type <select id="document_type"><option value="invoice">Invoice</option><option value="credit_note">Credit note</option></select></label>
+      <label>Profile <select id="profile"><option value="xrechnung">XRechnung 3.0 (Germany)</option><option value="peppol">Peppol BIS Billing 3.0</option><option value="en16931">EN 16931 core</option><option value="france">France (réforme 2026, BR-FR rules)</option><option value="hr">HR-CIUS 2025 (Croatia, Fiskalizacija 2.0)</option></select></label>
+      <label>Type <select id="document_type"><option value="invoice">Invoice</option><option value="credit_note">Credit note</option><option value="326">Partial invoice (326)</option><option value="386">Prepayment invoice (386)</option><option value="875">Progress invoice, construction (875)</option><option value="876">Partial final invoice, construction (876)</option><option value="877">Final invoice, construction (877)</option></select></label>
       <label>Invoice number <input id="number" value="RE-2026-001"></label>
       <label>Issue date <input id="issue_date" type="date"></label>
       <label>Due date <input id="due_date" type="date"></label>
@@ -62,6 +62,7 @@
       <label>Order reference <input id="order_reference"></label>
       <label>Original invoice (credit notes) <input id="original_invoice"></label>
       <label>Original invoice date <input id="original_invoice_date" type="date"></label>
+      <label>Earlier invoices this one settles (final invoices; numbers, comma-separated) <input id="preceding_invoices"></label>
       <label>Deliver-to country (ISO; K defaults to the buyer's) <input id="delivery_country" maxlength="2"></label>
       <label>Already paid (prepaid) <input id="prepaid" type="number" step="0.01" min="0" value="0"></label>
       <label>Payment terms text <input id="terms" value="Payable within 30 days"></label>
@@ -79,6 +80,26 @@
     </div>
   </section>
 
+  <section id="frSection" hidden lang="fr">
+    <h2>France (réforme 2026)</h2>
+    <p class="muted" style="font-size:.85rem">Les règles BR-FR que les plateformes agréées appliquent demandent en plus : le SIREN du vendeur (BT-30, champ « SIREN » ci-dessous), le cadre de facturation (BT-23), les trois mentions codées PMD, PMT et AAB, et les adresses électroniques des deux parties (BT-34, BT-49). En franchise en base, choisissez la catégorie <b>E</b> avec le motif « TVA non applicable, art. 293 B du CGI » : le code VATEX-FR-FRANCHISE est ajouté.</p>
+    <div class="grid">
+      <label>Cadre de facturation (BT-23) <select id="billing_mode"><option value="S1">S1 – prestation de services</option><option value="B1">B1 – livraison de biens</option><option value="M1">M1 – biens et services</option><option value="S2">S2 – services, déjà payée</option><option value="B2">B2 – biens, déjà payée</option><option value="M2">M2 – mixte, déjà payée</option><option value="S4">S4 – services, facture définitive après acompte</option><option value="B4">B4 – biens, facture définitive après acompte</option><option value="M4">M4 – mixte, facture définitive après acompte</option></select></label>
+      <label>Pénalités de retard (PMD) <input id="note_PMD" value="Pénalités de retard : taux d'intérêt de la BCE majoré de 10 points."></label>
+      <label>Indemnité de recouvrement (PMT) <input id="note_PMT" value="Indemnité forfaitaire pour frais de recouvrement : 40 euros."></label>
+      <label>Escompte (AAB) <input id="note_AAB" value="Pas d'escompte pour paiement anticipé."></label>
+      <label><input id="vat_on_debits" type="checkbox"> Option pour le paiement de la TVA d'après les débits (BT-8)</label>
+    </div>
+    <p class="muted" style="font-size:.85rem">Adresse de livraison des biens, si elle diffère de l'adresse du client (BT-70, BT-75 à BT-80) .</p>
+    <div class="grid">
+      <label>Lieu de livraison (nom) <input id="da_name"></label>
+      <label>Rue <input id="da_street"></label>
+      <label>Code postal <input id="da_postal_code"></label>
+      <label>Ville <input id="da_city"></label>
+      <label>Pays (ISO) <input id="da_country" maxlength="2"></label>
+    </div>
+  </section>
+
   <section>
     <h2>Seller (you)</h2>
     <div class="grid" id="seller">
@@ -87,6 +108,8 @@
       <label>Country (ISO) <input data-k="country" maxlength="2" value="DE"></label>
       <label>VAT ID <input data-k="vat_id" placeholder="DE123456789"></label>
       <label>Tax number (if no VAT ID) <input data-k="tax_number"></label>
+      <label>Seller ID or register no. (needed if no VAT ID) <input data-k="company_id" placeholder="HRB 12345 / supplier no."></label>
+      <label>SIREN / registration no. (BT-30) <input data-k="legal_id" inputmode="numeric"></label>
       <label>E-address scheme <input data-k="endpoint_scheme" value="EM"></label>
       <label>E-address (email / GLN / ...) <input data-k="endpoint_id"></label>
       <label>Contact name <input data-k="contact_name"></label><label>Contact phone <input data-k="contact_phone"></label>
@@ -101,6 +124,7 @@
       <label>Postal code <input data-k="postal_code"></label><label>City <input data-k="city"></label>
       <label>Country (ISO) <input data-k="country" maxlength="2" value="DE"></label>
       <label>VAT ID (optional) <input data-k="vat_id"></label>
+      <label>SIREN / registration no. (BT-47) <input data-k="legal_id" inputmode="numeric"></label>
       <label>E-address scheme <input data-k="endpoint_scheme" value="EM"></label>
       <label>E-address <input data-k="endpoint_id"></label>
     </div>
@@ -116,12 +140,13 @@
 
   <section>
     <h2>Lines</h2>
-    <div class="lines-scroll"><table class="lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price (net)</th><th>VAT %</th><th>VAT category</th><th>Exemption reason</th><th>KPD (HR)</th><th>HR label</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+    <div class="lines-scroll"><table class="lines"><thead><tr><th>Description</th><th>Qty</th><th>Unit</th><th>Unit price (net)</th><th>Disc. %</th><th>Disc. reason</th><th>VAT %</th><th>VAT category</th><th>Exemption reason</th><th>KPD (HR)</th><th>HR label</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
     <div class="actions"><button type="button" class="secondary" id="addLine">+ Add line</button></div>
     <h3 style="font-size:1rem;margin:1rem 0 .3rem">Allowances and charges on the whole invoice</h3>
     <div class="lines-scroll"><table class="lines"><thead><tr><th>Type</th><th>Reason</th><th>Amount (net)</th><th>VAT %</th><th>VAT category</th><th>Exemption reason</th><th>HR label</th><th></th></tr></thead><tbody id="adjustments"></tbody></table></div>
     <div class="actions"><button type="button" class="secondary" id="addAdjustment">+ Add allowance or charge</button></div>
     <p class="muted" style="font-size:.85rem">A discount on the whole invoice is an <b>allowance</b>, a delivery or packaging fee a <b>charge</b>; each counts in its VAT rate's row (EN 16931 BG-20, BG-21). In Croatia, an amount outside the VAT base takes an <b>HR label</b>: POVNAK (refundable deposit), PP (consumption tax), PPMV (special tax on motor vehicles) or N (another non-taxable fee, e.g. tourist tax). The label also works on a line, in the HR label column there. It is written as the Porezna uprava's own samples write it: exempt (E) in the EN layer, outside the VAT base (O) in the HR extension.</p>
+    <p class="muted" style="font-size:.85rem">A <b>line discount</b> (Disc. %) is taken off that line's quantity × price and written on the line itself (EN 16931 BG-27, with its percent and base), the way a trade discount (<i>Rabatt</i>, <i>remise</i>) is printed per row; the line's net and VAT follow. The reason defaults to "Discount".</p>
     <p class="muted" style="font-size:.85rem">0% needs a category: <b>Z</b> zero-rated, <b>E</b> exempt (e.g. Kleinunternehmer § 19 UStG), <b>AE</b> reverse charge, <b>K</b> intra-EU supply, <b>G</b> export, <b>O</b> outside scope. All but Z need a reason.</p>
     <div class="totals" id="totals"></div>
   </section>
@@ -146,185 +171,8 @@
   </footer>
 
   <script type="module">
-    import { generateInvoice } from "./generate.mjs";
-    // The Factur-X writer and the preflight (about 800 kB compressed together) load on first use: the form and its
-    // live totals need only generate.mjs. Any press, focus or key on the page starts the fetch.
-    let generateFacturX, FACTURX_PROFILES, preflightDocuments, buildJsonReport, heavyLoad = null;
-    const loadHeavy = () => (heavyLoad ||= Promise.all([import("./facturx-pdf.mjs"), import("./report.mjs")])
-      .then(([fx, rep]) => { ({ generateFacturX, FACTURX_PROFILES } = fx); ({ preflightDocuments, buildJsonReport } = rep); })
-      .catch((e) => { heavyLoad = null; throw e; }));
-    for (const t of ["pointerdown", "focusin", "keydown"]) document.addEventListener(t, () => loadHeavy().catch(() => {}), { once: true, passive: true });
-    import { recordUsage, readOptOut, writeOptOut, usageStorage } from "./usage.mjs";
-
-    const $ = (id) => document.getElementById(id);
-    const optedOut = () => $("usageOptOut").checked;
-    const safe = (fn) => { try { fn(); } catch {} };
-    let lastXml = "", lastName = "invoice.xml";
-
-    function party(id) {
-      const v = {}; document.querySelectorAll(`#${id} [data-k]`).forEach((el) => { v[el.dataset.k] = el.value.trim(); });
-      const p = { name: v.name, street: v.street, postal_code: v.postal_code, city: v.city, country: v.country, vat_id: v.vat_id, tax_number: v.tax_number };
-      if (v.endpoint_id) p.endpoint = { scheme: v.endpoint_scheme, id: v.endpoint_id };
-      if (v.contact_name || v.contact_phone || v.contact_email) p.contact = { name: v.contact_name, phone: v.contact_phone, email: v.contact_email };
-      return p;
-    }
-    function lineRow(l = {}) {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td><input data-f="description" aria-label="Description" value=""></td><td><input data-f="quantity" aria-label="Quantity" type="number" step="any" value="1" style="width:5em"></td>
-        <td><select data-f="unit" aria-label="Unit"><option value="C62">piece</option><option value="HUR">hour</option><option value="DAY">day</option><option value="MON">month</option><option value="KGM">kg</option><option value="SET">set</option></select></td>
-        <td><input data-f="unit_price" aria-label="Unit price (net)" type="number" step="any" style="width:7em"></td><td><input data-f="tax_percent" aria-label="VAT percent" type="number" step="any" value="19" style="width:4.5em"></td>
-        <td><select data-f="tax_category" aria-label="VAT category"><option value="">auto</option><option>S</option><option>Z</option><option>E</option><option>AE</option><option>K</option><option>G</option><option>O</option></select></td>
-        <td><input data-f="tax_reason" aria-label="Exemption reason" placeholder="if 0% exempt"></td><td><input data-f="kpd" aria-label="KPD 2025 class (Croatia)" placeholder="62.20.30" style="width:6.5em"></td><td><select data-f="hr_label" aria-label="Croatian out-of-scope label"><option value="">none</option><option>POVNAK</option><option>PP</option><option>PPMV</option><option>N</option></select></td><td><button type="button" class="secondary" aria-label="Remove line">×</button></td>`;
-      for (const [k, v] of Object.entries(l)) { const el = tr.querySelector(`[data-f="${k}"]`); if (el) el.value = v; }
-      tr.querySelector("button").onclick = () => { tr.remove(); showTotals(); };
-      tr.addEventListener("input", showTotals);
-      $("lines").appendChild(tr);
-    }
-    function adjustmentRow(a = {}) {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td><select data-f="type" aria-label="Allowance or charge"><option value="charge">charge</option><option value="allowance">allowance</option></select></td>
-        <td><input data-f="reason" aria-label="Reason" placeholder="Delivery"></td><td><input data-f="amount" aria-label="Amount (net)" type="number" step="any" min="0" style="width:7em"></td>
-        <td><input data-f="tax_percent" aria-label="VAT percent" type="number" step="any" value="19" style="width:4.5em"></td>
-        <td><select data-f="tax_category" aria-label="VAT category"><option value="">auto</option><option>S</option><option>Z</option><option>E</option><option>AE</option><option>K</option><option>G</option><option>O</option></select></td>
-        <td><input data-f="tax_reason" aria-label="Exemption reason" placeholder="if 0% exempt"></td><td><select data-f="hr_label" aria-label="Croatian out-of-scope label"><option value="">none</option><option>POVNAK</option><option>PP</option><option>PPMV</option><option>N</option></select></td><td><button type="button" class="secondary" aria-label="Remove allowance or charge">×</button></td>`;
-      for (const [k, v] of Object.entries(a)) { const el = tr.querySelector(`[data-f="${k}"]`); if (el) el.value = v; }
-      tr.querySelector("button").onclick = () => { tr.remove(); showTotals(); };
-      tr.addEventListener("input", showTotals);
-      $("adjustments").appendChild(tr);
-    }
-    function adjustments() {
-      const out = { allowances: [], charges: [] };
-      for (const tr of $("adjustments").children) {
-        const o = {}; tr.querySelectorAll("[data-f]").forEach((el) => { o[el.dataset.f] = el.value; });
-        const { type, ...rest } = o;
-        (type === "allowance" ? out.allowances : out.charges).push(rest);
-      }
-      return out;
-    }
-    function lines() {
-      return [...$("lines").children].map((tr) => {
-        const o = {}; tr.querySelectorAll("[data-f]").forEach((el) => { o[el.dataset.f] = el.value; }); return o;
-      });
-    }
-    function draft() {
-      const g = (id) => $(id).value.trim();
-      const d = {
-        document_type: g("document_type"), number: g("number"), issue_date: g("issue_date"), due_date: g("due_date"), currency: g("currency"),
-        buyer_reference: g("buyer_reference"), order_reference: g("order_reference"), original_invoice: g("original_invoice"),
-        prepaid: g("prepaid") || 0, terms: g("terms"), seller: party("seller"), buyer: party("buyer"), lines: lines(),
-        delivery_date: g("delivery_date"), period: { start: g("period_start"), end: g("period_end") },
-        original_invoice_date: g("original_invoice_date"), delivery_country: g("delivery_country"),
-        ...adjustments(),
-      };
-      if ($("profile").value === "hr") Object.assign(d, { issue_time: g("issue_time"), process: g("process"), operator: { name: g("operator_name"), oib: g("operator_oib") } });
-      const pay = {}; document.querySelectorAll("#payment [data-k]").forEach((el) => { pay[el.dataset.k] = el.value.trim(); });
-      d.payment = pay;
-      return d;
-    }
-    const opts = () => ({ format: $("format").value === "facturx" ? "cii" : $("format").value, profile: $("profile").value });
-    let fontBytes = null;
-    const loadFonts = async () => {
-      if (fontBytes) return fontBytes;
-      const get = async (n) => new Uint8Array(await (await fetch(`fonts/PreflightSans-${n}.ttf`)).arrayBuffer());
-      fontBytes = { regular: await get("Regular"), bold: await get("Bold") };
-      return fontBytes;
-    };
-    let lastBlob = null;
-    const money = (n, c) => new Intl.NumberFormat("en", { style: "currency", currency: /^[A-Z]{3}$/.test(c) ? c : "EUR" }).format(n);
-    const li = (items, cls) => items.length ? `<ul class="msgs ${cls}">${items.map((m) => `<li>${esc(m.path)}: ${esc(m.message)}</li>`).join("")}</ul>` : "";
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-    function showTotals() {
-      const r = generateInvoice(draft(), opts());
-      const t = r.totals;
-      const keys = ["net", ...(t && t.allowances ? ["allowances"] : []), ...(t && t.charges ? ["charges"] : []), "tax", "gross", "due"];
-      $("totals").innerHTML = t ? keys.map((k) => `<div class="metric"><strong>${money(k === "allowances" ? -t[k] : t[k], $("currency").value.toUpperCase())}</strong><span>${{ net: "Net of lines", allowances: "Allowances", charges: "Charges", tax: "VAT", gross: "Gross", due: "Amount due" }[k]}</span></div>`).join("") : "";
-    }
-    document.querySelectorAll("input,select").forEach((el) => el.addEventListener("input", showTotals));
-
-    $("generate").onclick = async () => {
-      safe(() => recordUsage(usageStorage(), optedOut(), "einvoice_create_attempted"));
-      const pdfWanted = $("format").value === "facturx";
-      try { await loadHeavy(); } catch {
-        $("result").innerHTML = `<p class="err">The PDF writer and preflight did not load. Check your connection and try again.</p>`;
-        return;
-      }
-      if (pdfWanted && !Object.hasOwn(FACTURX_PROFILES, $("profile").value)) {
-        $("result").innerHTML = `<p class="err"><b>Factur-X takes the XRechnung or EN 16931 profile.</b> Peppol BIS travels as XML over the Peppol network, not as a PDF: pick UBL or CII for it.</p>`;
-        return;
-      }
-      let r = generateInvoice(draft(), opts());
-      if (r.ok && pdfWanted) {
-        try {
-          r = generateFacturX(draft(), { profile: $("profile").value, fonts: await loadFonts() });
-        } catch (e) {
-          $("result").innerHTML = `<p class="err">Could not build the PDF: ${esc(e.message)}</p>`;
-          return;
-        }
-      }
-      const out = $("result"), pre = $("xml");
-      $("download").disabled = true; pre.hidden = true;
-      if (!r.ok) { out.innerHTML = `<p class="err"><b>Not created yet — fix these first:</b></p>${li(r.errors, "err")}${li(r.warnings, "warn")}`; return; }
-      lastXml = r.xml; lastName = r.filename;
-      lastBlob = pdfWanted ? new Blob([r.pdf], { type: "application/pdf" }) : new Blob([r.xml], { type: "application/xml" });
-      const check = buildJsonReport(await preflightDocuments([{ name: r.filename, source: pdfWanted ? r.pdf : r.xml }]));
-      const findings = check.errors || [];
-      out.innerHTML = `<p class="ok">E-invoice created.</p>${li(r.warnings, "warn") ? `<p class="warn"><b>Your chosen profile also expects:</b></p>${li(r.warnings, "warn")}` : ""}` +
-        (findings.length ? `<p class="err"><b>Preflight found ${findings.length} issue(s) in the generated file:</b></p><ul class="msgs err">${findings.map((f) => `<li>${esc(f.rule)} ${esc(f.message)}</li>`).join("")}</ul>` : `<p class="ok">Preflight: no findings.</p>`) +
-        (pdfWanted ? `<p class="muted">The PDF is PDF/A-3b with the CII XML embedded as ${esc(FACTURX_PROFILES[$("profile").value].filename)}; the XML is shown below. Writer output checked with veraPDF; the printed page is drawn from the same data.</p>` : "") +
-        `<p class="muted">Preflight is a shape and arithmetic check, not a full schema or Schematron validation. Run it through your network's validator (e.g. the KoSIT validator for XRechnung) before sending.</p>`;
-      pre.textContent = r.xml; pre.hidden = false; $("download").disabled = false;
-      safe(() => recordUsage(usageStorage(), optedOut(), pdfWanted ? "einvoice_facturx_created" : "einvoice_created"));
-      $("download").textContent = pdfWanted ? "Download PDF" : "Download XML";
-    };
-    $("download").onclick = () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(lastBlob || new Blob([lastXml], { type: "application/xml" })); a.download = lastName; a.click();
-      URL.revokeObjectURL(a.href);
-    };
-    const showHr = () => { $("hrSection").hidden = $("profile").value !== "hr"; };
-    $("profile").addEventListener("change", showHr);
-    $("example").onclick = () => {
-      if ($("profile").value === "hr") return croatianExample();
-      const set = (root, vals) => Object.entries(vals).forEach(([k, v]) => { const el = document.querySelector(`#${root} [data-k="${k}"]`); if (el) el.value = v; });
-      set("seller", { name: "Muster Software GmbH", street: "Hauptstrasse 1", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976", endpoint_scheme: "EM", endpoint_id: "billing@muster.example", contact_name: "Erika Muster", contact_phone: "+49 30 123456", contact_email: "billing@muster.example" });
-      set("buyer", { name: "Kunde AG", street: "Marktplatz 2", postal_code: "20095", city: "Hamburg", country: "DE", endpoint_scheme: "EM", endpoint_id: "ap@kunde.example" });
-      set("payment", { iban: "DE02120300000000202051", bic: "BYLADEM1001", account_name: "Muster Software GmbH" });
-      $("buyer_reference").value = "04011000-12345-03";
-      $("delivery_date").value = $("issue_date").value;
-      $("lines").innerHTML = "";
-      lineRow({ description: "Consulting", quantity: 2, unit: "HUR", unit_price: 100, tax_percent: 19 });
-      lineRow({ description: "Printed handbook", quantity: 3, unit: "C62", unit_price: 50, tax_percent: 7 });
-      $("adjustments").innerHTML = "";
-      adjustmentRow({ type: "charge", reason: "Shipping", amount: 4.9, tax_percent: 7 });
-      showTotals();
-    };
-    // Made-up companies and operator; the OIB check digits are valid. The third line is exempt,
-    // so the file carries the HR extension.
-    function croatianExample() {
-      const set = (root, vals) => Object.entries(vals).forEach(([k, v]) => { const el = document.querySelector(`#${root} [data-k="${k}"]`); if (el) el.value = v; });
-      set("seller", { name: "Primjer Usluge d.o.o.", street: "Ilica 1", postal_code: "10000", city: "Zagreb", country: "HR", vat_id: "HR12345678903", endpoint_scheme: "", endpoint_id: "" });
-      set("buyer", { name: "Kupac Primjer d.d.", street: "Riva 5", postal_code: "21000", city: "Split", country: "HR", vat_id: "HR98765432106", endpoint_scheme: "", endpoint_id: "" });
-      set("payment", { iban: "HR1210010051863000160", bic: "", account_name: "Primjer Usluge d.o.o." });
-      $("currency").value = "EUR"; $("number").value = "42-1-1"; $("buyer_reference").value = "";
-      if (!$("due_date").value) $("due_date").value = new Date(Date.parse($("issue_date").value) + 30 * 864e5).toISOString().slice(0, 10);
-      $("issue_time").value = "09:30:00"; $("process").value = "P1"; $("operator_name").value = "Ana Operater"; $("operator_oib").value = "55556666775";
-      $("lines").innerHTML = "";
-      lineRow({ description: "IT podrška", quantity: 2, unit: "HUR", unit_price: 100, tax_percent: 25, kpd: "62.20.30" });
-      lineRow({ description: "Priručnik (tiskani)", quantity: 3, unit: "C62", unit_price: 20, tax_percent: 5, kpd: "58.11.11" });
-      lineRow({ description: "Tečaj", quantity: 1, unit: "C62", unit_price: 150, tax_percent: 0, tax_category: "E", tax_reason: "Oslobođeno PDV-a prema čl. 39. Zakona o PDV-u", kpd: "85.59.09" });
-      // A refundable deposit on the printed handbooks' packaging: outside the VAT base (HR:POVNAK).
-      $("adjustments").innerHTML = "";
-      adjustmentRow({ type: "charge", reason: "Povratna naknada", amount: 0.3, tax_percent: 0, hr_label: "POVNAK" });
-      showTotals();
-    }
-    $("addLine").onclick = () => lineRow();
-    $("addAdjustment").onclick = () => adjustmentRow();
-    showHr();
-    $("issue_date").value = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    lineRow();
-    showTotals();
-    safe(() => { $("usageOptOut").checked = readOptOut(usageStorage()); $("usageOptOut").addEventListener("change", () => writeOptOut(usageStorage(), $("usageOptOut").checked)); });
+    import { initCreator } from "./create-form.mjs";
+    initCreator();
   </script>
 </body>
 </html>
