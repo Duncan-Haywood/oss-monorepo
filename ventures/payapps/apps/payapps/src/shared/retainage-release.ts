@@ -9,7 +9,7 @@
 // what each holds, by largest remainder, so the line amounts always add up to the target to the
 // cent and no line is ever released past what it holds.
 
-import { applyBps, BPS_DENOMINATOR, type ContinuationLine } from "./payapp-math";
+import { allocateProRata, applyBps, BPS_DENOMINATOR, type ContinuationLine } from "./payapp-math";
 
 /** Which lines the release applies to. */
 export type ReleaseScope =
@@ -75,32 +75,7 @@ export function lineIsComplete(line: ContinuationLine): boolean {
   );
 }
 
-/**
- * Splits `total` across `weights` in proportion, rounding by largest remainder (ties go to the
- * earlier line). Assumes 0 <= total <= Σ weights and every weight >= 0, so no share exceeds its
- * weight. BigInt keeps total × weight exact for any contract size.
- */
-export function allocateProRata(total: number, weights: readonly number[]): number[] {
-  const sum = weights.reduce((s, w) => s + w, 0);
-  if (sum <= 0 || total <= 0) return weights.map(() => 0);
-  const T = BigInt(total);
-  const S = BigInt(sum);
-  const shares = weights.map((w) => {
-    const num = T * BigInt(w);
-    return { base: num / S, rem: num % S };
-  });
-  let left = total - shares.reduce((s, x) => s + Number(x.base), 0);
-  const order = shares
-    .map((x, i) => ({ i, rem: x.rem }))
-    .sort((a, b) => (a.rem === b.rem ? a.i - b.i : a.rem > b.rem ? -1 : 1));
-  const out = shares.map((x) => Number(x.base));
-  for (const { i } of order) {
-    if (left <= 0) break;
-    out[i] = (out[i] ?? 0) + 1;
-    left -= 1;
-  }
-  return out;
-}
+export { allocateProRata };
 
 export function planRetainageRelease(
   lines: readonly ContinuationLine[],

@@ -3454,9 +3454,17 @@ nothing to copy. No customers yet. Paid plans are dark
   well; plan a "certified below billed" credit memo for it without a short close (if people ask).
   Also left: a GC who marks up the continuation sheet line by line (their approved figures as column D)
   rather than cutting the total; the total-level carry gives the same line 8 (if people ask).
-- Open (quality audit 2026-11-30, low): a job moved in mid-way recomputes retainage at today's rate
-  instead of carrying the amount already held (`payapp-math.ts:600`); a mixed change order is classed
-  by its net (`:249`)
+- Done 2026-11-30 (launch-open-quality-audit-2026-11; quality audit 2026-11-30 defect 1): a job moved
+  in mid-way carries the old line 5a when it is below what the rate in force gives on the work carried
+  over (a lower rate on the early work, or a release nobody entered): the gap counts as released before
+  the move, spread over the lines in proportion to their retainage by largest remainder
+  (`openingCarry`), so the first application here no longer withholds it again and a later rate cut
+  never takes a line below zero. The warning stays (non-blocking) and says what was carried and where
+  to enter the real per-line releases. A higher old figure is not carried: the rate in force applies to
+  all work to date, and the warning says the difference is released, so check it with the GC.
+  Defect 2 (a mixed change order classed by its net) kept as is: a change order changes the contract
+  sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
+  lists change orders, not their lines; additions less deductions give the same line 2 either way.
 
 ## Next (suite, by promise)
 
