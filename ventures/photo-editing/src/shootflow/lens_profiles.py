@@ -61,7 +61,7 @@ import re
 import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Iterable
+from typing import TYPE_CHECKING, Iterable, NoReturn
 from xml.parsers import expat
 
 from shootflow.dng_opcodes import VignetteRadial, WarpRectilinear2
@@ -177,7 +177,7 @@ def _texts(el, tag: str) -> tuple[str, ...]:
     return tuple((e.text or "").strip() for e in el.findall(tag) if (e.text or "").strip())
 
 
-def _refuse_dtd(*_args) -> None:
+def _refuse_dtd(*_args: object) -> NoReturn:
     raise LensProfileError("DOCTYPE or entity declaration refused")
 
 
