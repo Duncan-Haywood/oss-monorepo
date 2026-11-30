@@ -210,6 +210,16 @@ Tests: `src/shared/mime.test.ts` (headers, encodings, multiparts, forwarded mail
 through extraction, arrival emails: own setting only, opted-in current members only, none on a
 redelivery, a failed send keeps the RFQ, defanged text).
 
+End to end in the browser: `test/e2e/24-emailed-rfq-reply.spec.ts` (2026-11-30). The e2e server sets
+`INBOUND_EMAIL_DOMAIN=rfq.e2e.test` (`test/e2e/vite.e2e.config.ts`), and `deliverEmail` in
+`test/e2e/helpers.ts` posts a raw message to the dev server's local email trigger
+(`/cdn-cgi/handler/email?from=&to=`, served by `@cloudflare/vite-plugin` from Miniflare), which runs
+the worker's own `email` handler: the path Email Routing takes in production, with no route added to
+the app. A 200 is accepted; a 400 carries the `setReject` text. The spec turns the address on in the
+UI, refuses an unknown address, reads and confirms the emailed RFQ, then checks that the buyer's
+reply in the thread lands on it as "New since the last read" (new line only, the confirmed part
+named) and that a stranger citing the same Message-ID gets an RFQ of their own.
+
 
 ### Routing as code (`email-routing.json`, `scripts/email-routing.mjs`, 2026-11-26)
 
