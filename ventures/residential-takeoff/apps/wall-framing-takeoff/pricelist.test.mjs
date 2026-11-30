@@ -149,3 +149,65 @@ test("bench: on the example house, optimising on the prices costs less than opti
   const both = measure(plan, SHAPES[3][1]);
   assert.ok(both.saving > 0.02, `precut discount and long-board premium: over 2% saved (${both.saving})`);
 });
+
+// Red-team run 2026-11-30: tests for mutants that got through the suite, then for real defects found reading the reader as a stranger's CSV.
+test("CSV edges: a last line with no newline, a lone CR line ending, a single-column row", () => {
+  assert.deepEqual(parseCsv("a\nX"), [["a"], ["X"]], "a one-cell last line with no trailing newline is kept");
+  assert.deepEqual(parseCsv("h\rX\nY"), [["h"], ["X"], ["Y"]], "a lone CR ends a line without eating the next one's first character");
+});
+
+test("boundaries: 24 bare is feet and 25 is inches, 100 ft is the longest board, 5,000 rows the most", () => {
+  assert.equal(yardLength("24"), 288);
+  assert.equal(yardLength("25"), 25);
+  assert.deepEqual(readLumber("SPF", "2x4", '1200"'), { size: "2x4", length: 1200 });
+  assert.equal(readLumber("SPF", "2x4", '1200.5"'), null, "over 100 ft is not a board");
+  const rows = (/** @type {number} */ n) => "description,price\n" + "2x4x8,4\n".repeat(n);
+  assert.equal(readPriceList(rows(5000)).ok, true);
+  assert.match(readPriceList(rows(5001)).errors.join(" "), /over 5,000 rows/);
+});
+
+test("applying: a board 1/16 in off the stock length is added, not matched", () => {
+  const plan = { stock: [{ size: "2x4", length: 96, price: 8 }] };
+  const list = { ok: true, errors: [], boards: [{ line: 2, text: "x", size: "2x4", length: 96 + 1 / 16, price: 4, precut: false }], prices: [], skipped: [] };
+  const a = applyPriceList(plan, list);
+  assert.equal(a.added, 1);
+  assert.equal(a.replaced, 0);
+  const near = applyPriceList(plan, { ...list, boards: [{ ...list.boards[0], length: 96.06 }] });
+  assert.equal(near.replaced, 1, "within 1/16 in is the same board");
+});
+
+test("a unit written per or with a slash is still a unit: a price per square is not a price per bundle", () => {
+  const r = readPriceList("description,price,unit\nArchitectural shingles,98,/SQ\nArchitectural shingles,98,per sq\nSynthetic underlayment,0.12,$/sf\nRidge cap,60,per LF\n2x4x8 SPF,0.60,per lf\n2x10x12 SYP,610,/MBF\n");
+  assert.deepEqual(r.prices, [], "no per-area or per-foot price taken as a piece price");
+  assert.deepEqual(r.skipped.map((s) => s.line), [2, 3, 4, 5]);
+  for (const s of r.skipped) assert.match(s.why, /by the piece/);
+  assert.deepEqual(r.boards.map((b) => [b.line, b.price]), [[6, 4.8], [7, 12.2]], "8 ft at 0.60 a foot = 4.80; 20 board feet at 610 per 1,000 = 12.20");
+});
+
+test("a zero price is not read: a free board would be chosen for being free", () => {
+  const r = readPriceList("description,price,unit\n2x4x8 SPF,0,EA\n2x4x10 SPF,5.10,EA\nRoof OSB 7/16,0.00,EA\n");
+  assert.deepEqual(r.boards.map((b) => b.line), [3]);
+  assert.deepEqual(r.prices, []);
+  assert.deepEqual(r.skipped.map((s) => s.line), [2, 4]);
+  for (const s of r.skipped) assert.match(s.why, /price is 0/);
+});
+
+test("fascia, corner and siding boards with a size fill their price, not the framing lumber list", () => {
+  const r = readPriceList("description,price,unit\n1x6x16 primed fascia,18,EA\n1x4x16 corner board,12,EA\n2x6x16 SPF,11,EA\n");
+  assert.deepEqual(r.prices.map((p) => [p.line, p.key, p.price]), [[2, "fasciaBoard", 18], [3, "cornerBoard", 12]]);
+  assert.deepEqual(r.boards.map((b) => [b.line, b.size]), [[4, "2x6"]]);
+});
+
+test("a precut length after other words is read; a fraction too short for a board is not", () => {
+  assert.deepEqual(readLumber("2x4 SPF stud 92-5/8"), { size: "2x4", length: 92.625 });
+  assert.deepEqual(readLumber("2x6 stud 104 5/8 KD"), { size: "2x6", length: 104.625 });
+  assert.equal(readLumber("2x4 actual 1-1/2"), null);
+});
+
+test("a title line above a tab- or semicolon-separated header still finds the header", () => {
+  for (const sep of ["\t", ";"]) {
+    const r = readPriceList(`ABC Lumber, price list\ndescription${sep}price${sep}unit\n2x4x8 SPF${sep}4.12${sep}EA\n`);
+    assert.equal(r.ok, true, JSON.stringify(r.errors));
+    assert.deepEqual(r.boards.map((b) => [b.size, b.length, b.price]), [["2x4", 96, 4.12]]);
+  }
+});
