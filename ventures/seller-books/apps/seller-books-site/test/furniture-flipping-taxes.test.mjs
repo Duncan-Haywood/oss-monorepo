@@ -87,6 +87,11 @@ describe("the furniture flipping taxes page", () => {
         costCents: pieceCost(p),
         status: p.sold ? "sold" : "in_stock",
         disposedDate: p.sold ? p.sold.date : null,
+        // "Add to cost" on the piece: its materials and its hauler, dated the day it came home.
+        additions: [
+          { date: p.date, kind: "materials", amountCents: p.materialsCents },
+          { date: p.date, kind: "other", amountCents: p.haulingCents },
+        ].filter((a) => a.amountCents > 0),
       })),
       unallocatedLots: [],
       businessMiles: 0,
@@ -98,7 +103,7 @@ describe("the furniture flipping taxes page", () => {
     );
     for (const [n, c] of Object.entries(y.lines)) assert.equal(lines[n], c, `line ${n}`);
     const partIII = Object.fromEntries(ws.partIII.map((l) => [l.line, l.amountCents]));
-    assert.deepEqual(partIII, y.appPartIII);
+    assert.deepEqual(partIII, y.partIII);
     assert.deepEqual(ws.unlinkedSales, null);
   });
 

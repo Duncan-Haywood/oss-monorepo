@@ -175,6 +175,13 @@ export const inventoryItem = sqliteTable(
      * line 35 by itself (services/books/schedule-c.ts, "Donations").
      */
     donatedValueCents: cents("donated_value_cents"),
+    /**
+     * Materials, parts and hauling put into the item after it was bought ("Add to cost"): the sum of its
+     * `itemCostAddition` rows. `costCents` includes it, so the item carries them into cost of goods sold or
+     * closing inventory; what it cost to buy is `costCents - addedCostCents` (Schedule C line 36, while the
+     * additions go on lines 38 and 39 in the year they are dated). A lot's split shares only the buying cost.
+     */
+    addedCostCents: cents("added_cost_cents").notNull().default(0),
     /** The order that sold this item (status "sold"). One order can sell several items (quantity > 1). */
     soldBySaleId: text("sold_by_sale_id"),
     /**
@@ -304,6 +311,33 @@ export const purchaseReceipt = sqliteTable(
     index("purchase_receipt_org_idx").on(t.orgId),
     index("purchase_receipt_lot_idx").on(t.lotId),
     index("purchase_receipt_item_idx").on(t.itemId),
+  ],
+);
+
+/**
+ * Something put into an item after it was bought (paint, stain, parts, fabric: "materials"; a hauler or freight
+ * bringing it in: "other"), dated, for Schedule C Part III: materials and supplies on line 38, other costs on
+ * line 39, in the year of `date` (IRS Publication 334, "Cost of Goods Sold"). Its amount is also in the item's
+ * cost (`inventoryItem.addedCostCents`), so it leaves with the item.
+ */
+export const itemCostAddition = sqliteTable(
+  "item_cost_addition",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => inventoryItem.id, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    /** "materials" (line 38) or "other" (line 39: hauling, freight in). */
+    kind: text("kind").notNull(),
+    amountCents: cents("amount_cents").notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("item_cost_addition_org_date_idx").on(t.orgId, t.date),
+    index("item_cost_addition_item_idx").on(t.itemId),
   ],
 );
 

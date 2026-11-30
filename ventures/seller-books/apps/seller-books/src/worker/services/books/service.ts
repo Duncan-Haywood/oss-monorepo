@@ -11,6 +11,7 @@ import {
   homeOffice,
   inventoryItem,
   inventoryLot,
+  itemCostAddition,
   mileageTrip,
   platformCharge,
   sale,
@@ -24,6 +25,7 @@ import { allocateLotCost } from "./lots";
 import { buildPnl, type PnlSaleInput } from "./pnl";
 import {
   buildScheduleC,
+  type CostAddition,
   DE_MINIMIS_LIMIT_CENTS,
   type HomeOfficeInput,
   type ScInput,
@@ -377,13 +379,14 @@ async function loadScheduleCInput(
 ): Promise<Omit<ScInput, "businessMiles">> {
   const from = `${year}-01-01`;
   const to = `${year}-12-31`;
-  const [sales, charges, expenses, items, lots, filedOpeningCents, equipmentAssets] =
+  const [sales, charges, expenses, itemRows, lots, filedOpeningCents, equipmentAssets, additions] =
     await Promise.all([
       loadSales(ctx, orgId, from, to),
       loadCharges(ctx, orgId, from, to),
       loadExpenses(ctx, orgId, from, to),
       ctx.db
         .select({
+          id: inventoryItem.id,
           acquiredDate: inventoryItem.acquiredDate,
           costCents: inventoryItem.costCents,
           status: inventoryItem.status,
@@ -407,14 +410,43 @@ async function loadScheduleCInput(
         ),
       getFiledInventory(ctx, orgId, year - 1),
       loadEquipmentAssets(ctx, orgId, to),
+      ctx.db
+        .select({
+          itemId: itemCostAddition.itemId,
+          date: itemCostAddition.date,
+          kind: itemCostAddition.kind,
+          amountCents: itemCostAddition.amountCents,
+        })
+        .from(itemCostAddition)
+        .where(eq(itemCostAddition.orgId, orgId)),
     ]);
+  // Every addition, whatever its date: an item's cost holds them all, and the builder takes out those after
+  // the day it counts.
+  const byItem = new Map<string, CostAddition[]>();
+  for (const a of additions) {
+    const list = byItem.get(a.itemId) ?? [];
+    list.push({
+      date: a.date,
+      kind: a.kind === "materials" ? "materials" : "other",
+      amountCents: a.amountCents,
+    });
+    byItem.set(a.itemId, list);
+  }
+  const items = itemRows.map(({ id, ...it }) => {
+    const adds = byItem.get(id);
+    return adds ? { ...it, additions: adds } : it;
+  });
   const unallocatedLots: { acquiredDate: string; cents: number }[] = [];
   for (const lot of lots) {
     const lotItems = await ctx.db
-      .select({ id: inventoryItem.id, costCents: inventoryItem.costCents })
+      .select({
+        id: inventoryItem.id,
+        costCents: inventoryItem.costCents,
+        addedCostCents: inventoryItem.addedCostCents,
+      })
       .from(inventoryItem)
       .where(and(eq(inventoryItem.orgId, orgId), eq(inventoryItem.lotId, lot.id)));
-    const carried = lotItems.reduce((s, i) => s + i.costCents, 0);
+    const carried = lotItems.reduce((s, i) => s + i.costCents - i.addedCostCents, 0);
     if (carried < lot.totalCostCents) {
       unallocatedLots.push({ acquiredDate: lot.acquiredDate, cents: lot.totalCostCents - carried });
     }
@@ -778,6 +810,7 @@ export async function reallocateLot(ctx: AppContext, orgId: string, lotId: strin
       costCents: inventoryItem.costCents,
       costIsManual: inventoryItem.costIsManual,
       estimatedValueCents: inventoryItem.estimatedValueCents,
+      addedCostCents: inventoryItem.addedCostCents,
     })
     .from(inventoryItem)
     .where(and(eq(inventoryItem.orgId, orgId), eq(inventoryItem.lotId, lotId)))
@@ -786,13 +819,15 @@ export async function reallocateLot(ctx: AppContext, orgId: string, lotId: strin
     lot.totalCostCents,
     items.map((i) => ({
       id: i.id,
-      manualCostCents: i.costIsManual ? i.costCents : null,
+      // The lot shares only what the items cost to buy; what was put into one afterwards stays on it.
+      manualCostCents: i.costIsManual ? i.costCents - i.addedCostCents : null,
       estimatedValueCents: i.estimatedValueCents,
     })),
     lot.splitBy === "value" ? "value" : "even",
   );
   for (const i of items) {
-    const cost = result.costs.get(i.id);
+    const share = result.costs.get(i.id);
+    const cost = share === undefined ? undefined : share + i.addedCostCents;
     if (!i.costIsManual && cost !== undefined && cost !== i.costCents) {
       await ctx.db
         .update(inventoryItem)

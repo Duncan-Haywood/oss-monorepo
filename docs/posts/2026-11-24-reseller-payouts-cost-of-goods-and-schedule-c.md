@@ -1625,9 +1625,15 @@ refinished in November and still unsold carries its $43.60, $18.60 of it
 stain and finish, into 2027 on line 41. Deducting every can as supplies on
 the day it was bought would have moved $18.60 of profit from 2027 into 2026:
 the same total, a different year. The year nets $396.25. Seller Books keeps
-a piece's materials in its cost (the Inventory page's new "Add to cost"
-button, for pieces bought on their own), so its worksheet shows lines 36 to
-39 as one line 36; lines 40 to 42 agree. The page,
+a piece's materials in its cost: "Add to cost" on the Inventory page records
+each can of stain or hauler's bill with its date and whether it was
+materials or hauling. Since 2026-11-30 the worksheet puts those amounts on
+line 38 and line 39 in the year they were spent, with line 36 left at what
+the pieces cost to buy, so its Part III reads like the form. Paint bought in
+January for a dresser bought in December is next year's line 38, and the
+dresser is in this year's closing inventory at its purchase price. This
+works on pieces from a lot too: the lot's split shares only what the lot
+cost, and the paint stays on the piece it went into. The page,
 [furniture flipping taxes](https://marisstella.app/seller-books/furniture-flipping-taxes),
 has every line, and a test runs the year through the app's own worksheet.
 

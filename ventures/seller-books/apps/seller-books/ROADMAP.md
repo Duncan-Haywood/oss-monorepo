@@ -7,13 +7,25 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Materials on lines 38 and 39, part 2 (2026-11-30, cogs-lines-38-39): "Add to cost" now records each amount as a
+  dated row (migration 0022, `item_cost_addition`; the item's `added_cost_cents` is their sum and is in its
+  cost). The Schedule C worksheet takes them out of line 36 and lists materials on line 38 and hauling or freight
+  on line 39 in the year each is dated; opening and closing inventory count an item without an addition dated
+  after the day (`costOnDate`), so a piece bought in December and refinished in January has its January paint on
+  next year's line 38. Works on lot items too: the lot's split shares only the buying cost, and the lot's
+  "unallocated" figure leaves additions out. Typed costs are the buying cost, with additions kept on top. Only an
+  item in stock takes or loses an addition. The panel on the Inventory page lists, adds and removes them; the
+  shop export carries the table. Tests: `test/unit/cost-additions.test.ts`, `test/worker/added-cost.test.ts`,
+  `test/e2e/22-added-cost.spec.ts`. Additions made before this (through the old `costCents` PATCH) stay in the
+  buying cost on line 36. Line 37 (cost of labor) is not built: an owner's own time is not a cost.
+
 - Furniture flipping taxes page and "Add to cost" (2026-11-30, furniture-flipping-taxes): the site's
   `/furniture-flipping-taxes` works an invented refinisher's 2026 (six pieces, materials and a hauler in each
   piece's cost, a coffee table unsold at year end carrying its stain into 2027, shared supplies on line 22, a
   sander under the de minimis limit) to Schedule C, with Publication 334's lines 37, 38, 39 and 41 quoted (read
   2026-11-30). The Inventory page gains "Add to cost" on items bought on their own (PATCH costCents, which the API
   already took); worker `test/worker/added-cost.test.ts`, site `test/furniture-flipping-taxes.test.mjs` (through
-  `priceMileage` and `buildScheduleC`). The worksheet still shows lines 36 to 39 as one line 36: see Next.
+  `priceMileage` and `buildScheduleC`). Lines 38 and 39 apart: done the same day (cogs-lines-38-39).
 - Year-end inventory count page (2026-11-30, year-end-inventory-count): the site's `/year-end-inventory-count`
   says what line 41 needs, how to run the December 31 count, and what an item lost, broken or kept does to lines
   36, 41 and 42, and works an invented shop's count (seven items, three not on the shelf) through the app's own
@@ -135,9 +147,6 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Next
 
-- Materials on lines 38 and 39, part 2: keep a piece's added materials and hauling apart from what it cost to
-  buy, so the worksheet fills Part III lines 38 and 39 instead of one line 36, and "Add to cost" works on a lot
-  item without taking from the other items' shares, if sellers ask
 - Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
   4562), with each trip tagged to its vehicle, if sellers ask
 - Sourcing-sheet lots, part 2: a lot whose items sit on rows with
