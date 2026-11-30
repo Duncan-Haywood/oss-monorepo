@@ -143,3 +143,19 @@ test('liveIndustries reads the built tree', () => {
   assert.deepEqual([...liveIndustries(dir)], ['nonprofits']);
   assert.equal(renderPageDoor({ pageId: 'household', toRoot: '../../' }), '');
 });
+
+// Until 2026-11-30 the "Machine & fabrication shops" shelf, the one category that is
+// manufacturing by definition, had no door, so bets #2 and #4 got none of its category traffic.
+test('the job-shops shelf is a door to manufacturing, and so is every free tool on it', async () => {
+  assert.equal(pageDoor('job-shops'), 'manufacturing');
+  const { categoryFor } = await import('./build.mjs');
+  const t = JSON.parse(readFileSync(new URL('portfolio/monetization/transition.json', root), 'utf8'));
+  const proprietary = new Set(t.proprietary.map((row) => row.venture));
+  const { readdirSync } = await import('node:fs');
+  const shelf = readdirSync(new URL('ventures/', root), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && categoryFor(entry.name).id === 'job-shops')
+    .map((entry) => entry.name);
+  assert.ok(shelf.length >= 4, `only ${shelf.length} tools on the job-shops shelf`);
+  for (const slug of shelf) assert.equal(toolDoor(slug), proprietary.has(slug) ? null : 'manufacturing', slug);
+  assert.equal(toolDoor('gage-rr'), 'manufacturing');
+});
