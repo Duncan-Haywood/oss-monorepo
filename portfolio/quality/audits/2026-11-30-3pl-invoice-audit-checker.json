@@ -1,0 +1,167 @@
+{
+  "date": "2026-11-30",
+  "subject": "ventures/3pl-invoice-audit-checker",
+  "stratum": "venture",
+  "seed": "2026-11-30-d-0a60",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 123, see run record",
+  "status": "audited",
+  "professional": "a 3PL billing analyst / e-commerce operations lead who reconciles monthly fulfilment invoices; they check first that every quantity on the invoice, summed per fee, ties to the brand's order export, receiving log and WMS snapshots, that postage and freight pass-through lines are reconciled against carrier cost rather than the warehouse rate card, and that the account minimum and surcharges are tested on the corrected totals",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Independent Python recompute (scratchpad 3pl/recompute.py, written from the page's stated rate card and records, not from calc.mjs) of the shipped default invoice (index.html:57-95): storage 30 pallets x $18 = $540, pick first ($2.10-$1.85) x 3,200 = $800, pack 150 x $0.60 = $90, duplicate returns $315, unlisted project fee $250, minimum $1,500 (other charges far above it), fuel base 260+5,920+765+1,920+315 = $9,180, 4% = $367.20, over $112.80; total $3,607.80 of $17,355.00 (20.79%), supported $13,747.20. calc.mjs and the rendered page (Playwright) agree to the cent. But three probes (scratchpad 3pl/probe.mjs and node -e) give wrong answers a user would act on: (1) two receiving lines of 30 pallets each against a receiving log of 40 flag nothing and show expected $260 on each line (calc.mjs:289-301 compares each line, not the per-fee sum, with the period total); (2) min $1,000, picks $900, fuel billed $150 vs $36 contracted: the true shortfall is $64 and a $64 top-up is fair, but the tool flags the $64 minimum as recoverable (total $178 vs correct $114) because the minimum pass (calc.mjs:318) runs before the surcharge pass corrects the fuel line (calc.mjs:333); (3) 'Shipping - UPS Ground postage, 3200 x $8.40' is classified as no fee and shown as $26,880 recoverable, 100% of the invoice (calc.mjs:274-283).",
+    "completeness": "Claimed and checked end to end (node + Playwright): rate above contract, quantity above records, storage over average on-hand, arithmetic, duplicates, unlisted charges, minimum double-billing and excess top-up, fuel/handling surcharge on base, needs-review hold for ambiguous receiving, credits excluded, ranked findings table, dispute note, CSV export, share link in hash (917-char hash), local usage counter with opt-out: all work. Partial: 'judged on the corrected charges' for the minimum is not true for surcharge lines (probe 2). No stubs, TODOs or dead links found; the two SEO pages and llms.txt links resolve; served-copy shows no placeholder origin.",
+    "verification": "`node --test '*.test.mjs'` in the subject dir: 89 pass, 0 fail, 0.42 s (calc 49, page 12, usage 9, two SEO pages 19). quality_mutate.py on calc.mjs: qty-over priced at billed rate instead of min(rate, contract) (calc.mjs:294) caught; additional-units record = unitsShipped (calc.mjs:89) caught; overcharge cap removed (calc.mjs:310) caught; minimum shortfall +$0.50 (calc.mjs:320) caught; kitting dropped from the surcharge base (calc.mjs:50) SURVIVED; duplicates only when the line has a category (calc.mjs:251) SURVIVED; !l.duplicate dropped from the surcharge base (calc.mjs:333) survived but is an equivalent mutant (a duplicate's owed amount is already 0). 4 of 6 non-equivalent caught. No test sums split lines per fee or puts an overbilled surcharge next to a minimum, so the two logic errors above are untested.",
+    "craft": "Read calc.mjs (473 lines: pure ES module, careful CSV parser with quotes and bracketed credits, cents rounding, CSV-injection guard in toCsv, clear model comment), index.html script (render, share, copy, usage), usage.mjs (blocked-storage safe, opt-out key kept apart from counters). Defects: quantity check per line rather than per fee (design-level logic error), pass ordering minimum-before-surcharge, validation messages leak internal keys to users ('Record: ordersShipped cannot be negative.', seen in Playwright; calc.mjs:69,81), classifier puts 'Order handling fee' (a per-order fee) into the handling surcharge (calc.mjs:209) and so flags it 100% unlisted when no handling % is set.",
+    "claims": "Disclaimer (no warranty, not legal or financial advice, responsible for verifying) present on index.html:154, both SEO pages and README; llms.txt carries the estimate line and FSL-1.1-MIT, matching LICENSE. Privacy: Playwright saw zero requests outside the served files on all three pages, matching 'never uploaded' and 'no network call'; usage counter is local storage only, DNT/GPC honoured (usage.mjs). Unbacked or wrong: README 'Judged on the corrected charges' (minimum) is false when a surcharge line is overbilled (probe 2); index.html:135 FAQ 'Five come up again and again' is a frequency claim with no source, and VENTURE.yaml lists the matching hypothesis as untested; the headline 'Every line matched the rate card and the counts you entered' (index.html:193) shows on probe 1, where billed pallets exceed the count entered by 50%. Example invoice and rate card are labelled as defaults, not as market rates.",
+    "fitness": "Walked the job a brand ops lead does monthly: paste the invoice, enter rate card and counts, send a dispute. On the shipped example it works in a minute and the note is well worded (asks for review, names the record). On a realistic invoice it fails in the first hour: postage/label pass-through lines, usually the largest dollars on a fulfilment invoice, come back as 100% recoverable; receiving itemised per PO/ASN and storage split by zone or location type escape the quantity check entirely; no field for a postage markup, packaging SKUs priced per item, or tiered pick rates. A careful analyst could use it only after deleting postage lines and pre-summing quantities by fee by hand.",
+    "domain": "Compared with how 3PL invoice reconciliation is done (per-fee quantity tie-out to WMS/OMS totals, postage reconciled against carrier invoices with the contracted markup, minimums tested on the corrected month): the rate-x-quantity model, cap at line amount, no netting of undercharges, minimum as shortfall floor and surcharge on a base are standard. Departures: quantities tied out per line not per fee; no pass-through/postage category; surcharge base fixed in code (calc.mjs:50) rather than taken from the contract; storage averaged with an on-page caveat that many contracts bill on peak or snapshot counts (fair). Rate card defaults are illustrative and uncited but labelled as the example."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "per-line overcharges on the shipped default invoice (storage, pick first, pack, duplicate, unlisted)",
+      "method": "independent hand recompute in Python from index.html's stated rate card and records",
+      "command": "python3 -I scratchpad/3pl/recompute.py",
+      "expected": "540.00, 800.00, 90.00, 315.00, 250.00",
+      "observed": "calc.mjs auditFromFlat: 540, 800, 90, 315, 250",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "fuel surcharge base and overcharge on the default invoice",
+      "method": "hand sum of corrected receiving, pick, pack, returns lines (duplicate excluded) x 4%",
+      "command": "python3 -I scratchpad/3pl/recompute.py",
+      "expected": "base 9,180.00, expected 367.20, over 112.80",
+      "observed": "expectedAmount 367.2, overcharge 112.8",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "headline totals on the rendered page",
+      "method": "independent recompute vs Playwright read of #headline, #billed, #supported, #share",
+      "command": "node scratchpad/3pl/pw.cjs",
+      "expected": "$3,607.80 to dispute; billed $17,355.00; supported $13,747.20; 20.79%; 7 of 11",
+      "observed": "$3,607.80 to dispute; $17,355.00; $13,747.20; 20.79%; 7 of 11",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "receiving split across two PO lines (30 + 30 pallets) vs receiving log of 40",
+      "method": "per-fee tie-out by hand: 20 pallets x $6.50 over",
+      "command": "node scratchpad/3pl/probe.mjs calc.mjs (split receiving)",
+      "expected": "130.00 recoverable",
+      "observed": "0 recoverable, each line expected 260 (sum 520 > billed 390)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "account minimum next to an overbilled fuel surcharge (min 1,000; picks 900; fuel 150 vs 4%; top-up 64)",
+      "method": "hand: corrected other charges 936, shortfall 64, so the top-up is fair; only fuel 114 over",
+      "command": "node scratchpad/3pl/probe.mjs calc.mjs (min vs overbilled fuel)",
+      "expected": "recoverable 114.00",
+      "observed": "recoverable 178.00 (minimum flagged 64)",
+      "result": "fail"
+    },
+    {
+      "dimension": "fitness",
+      "what": "postage pass-through line on a real-shaped invoice",
+      "method": "standard 3PL invoice layout: postage/labels billed at carrier cost plus markup, not from the warehouse rate card",
+      "command": "node -e auditInvoice({rateCard:{pickFirst:1.85}}, 'Shipping - UPS Ground postage,3200,8.40,26880')",
+      "expected": "held for review or out of scope, not recoverable",
+      "observed": "26,880 recoverable, 100% of invoice, 'No fee in the rate card matches'",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "89 pass, 0 fail, 0.42 s",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer on every page",
+      "method": "read index.html, both SEO pages, README",
+      "command": "grep -n 'No warranty' *.html README.md",
+      "expected": "present on all four",
+      "observed": "present on all four",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'never uploaded' / 'no network call' on all three pages",
+      "method": "Playwright request log with files served via page.route",
+      "command": "node scratchpad/3pl/pw.cjs",
+      "expected": "no request outside the served files",
+      "observed": "external requests [] on index and both SEO pages; no page errors",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "README 'Judged on the corrected charges' for the account minimum",
+      "method": "probe 2 above",
+      "command": "node scratchpad/3pl/probe.mjs calc.mjs",
+      "expected": "minimum judged after surcharges are corrected",
+      "observed": "judged against the billed fuel surcharge",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "FAQ 'Five come up again and again' (index.html:135)",
+      "method": "look for a source file or measured data",
+      "command": "grep -rn 'again and again' ventures/3pl-invoice-audit-checker; VENTURE.yaml hypotheses",
+      "expected": "a cited source or data",
+      "observed": "none; VENTURE.yaml marks the frequency hypothesis untested",
+      "result": "fail"
+    },
+    {
+      "dimension": "craft",
+      "what": "validation message on a negative count",
+      "method": "Playwright: set orders shipped to -5",
+      "command": "node scratchpad/3pl/pw.cjs",
+      "expected": "readable label, stale result hidden",
+      "observed": "'Record: ordersShipped cannot be negative.' (internal key); result hidden",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "mobile layout at 390 px on all three pages",
+      "method": "Playwright scrollWidth",
+      "command": "node scratchpad/3pl/pw.cjs",
+      "expected": "390",
+      "observed": "390, 390, 390",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {"where": "calc.mjs:294", "change": "Math.max(0, line.qty - actual) * Math.min(line.rate, contractRate) -> Math.max(0, line.qty - actual) * line.rate", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "calc.mjs:89", "change": "return Math.max(0, records.unitsShipped - records.ordersShipped); -> return records.unitsShipped;", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "calc.mjs:310", "change": "line.overcharge = cents(Math.min(total, Math.max(0, line.amount))); -> line.overcharge = cents(total);", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "calc.mjs:320", "change": "const topUp = Math.max(0, card.accountMinimum - owedExMinimum); -> ... - owedExMinimum + 0.5);", "caught": true, "test_cmd": "node --test *.test.mjs"},
+    {"where": "calc.mjs:50", "change": "'pack', 'returns', 'kitting']); -> 'pack', 'returns']);", "caught": false, "test_cmd": "node --test *.test.mjs"},
+    {"where": "calc.mjs:251", "change": "if (line.amount > 0 && seen.has(k)) line.duplicate = true; -> ... && seen.has(k) && line.category) ...", "caught": false, "test_cmd": "node --test *.test.mjs"},
+    {"where": "calc.mjs:333", "change": "BASE_CATEGORIES.has(l.category) && !l.duplicate && l.amount > 0 -> BASE_CATEGORIES.has(l.category) && l.amount > 0 (equivalent mutant: a duplicate's owed amount is already 0)", "caught": false, "test_cmd": "node --test *.test.mjs"}
+  ],
+  "defects": [
+    {"severity": "high", "what": "Postage, label and freight pass-through lines (usually the largest dollars on a 3PL invoice) are classified as no rate-card fee and shown as 100% recoverable; a 3,200-label UPS line becomes $26,880 'to dispute'. Needs a pass-through category (held for review, or checked against carrier cost plus a contracted markup).", "where": "ventures/3pl-invoice-audit-checker/calc.mjs:274", "category": "scope-gap", "origin": "spec"},
+    {"severity": "high", "what": "Quantity is compared per invoice line, not per fee: receiving itemised by PO (30 + 30 pallets vs a log of 40) or storage split by zone flags nothing and the page says 'Every line matched ... the counts you entered'; each line also shows the full-period expected amount.", "where": "ventures/3pl-invoice-audit-checker/calc.mjs:289", "category": "logic-error", "origin": "implementation"},
+    {"severity": "medium", "what": "The account-minimum pass runs before the surcharge pass, so the minimum is judged against the billed (not corrected) fuel/handling surcharge; a fair top-up is flagged as recoverable (probe: $178 vs correct $114), contradicting the README's 'Judged on the corrected charges'. Fix: run the surcharge block (calc.mjs:332-346) before the minimum block (calc.mjs:317-330); the surcharge base never includes the minimum, so there is no circularity.", "where": "ventures/3pl-invoice-audit-checker/calc.mjs:318", "category": "logic-error", "origin": "implementation"},
+    {"severity": "medium", "what": "'Order handling fee' (a common per-order fee name) is classified as the handling surcharge percent; with no handling % in the card it is flagged 100% recoverable as unlisted.", "where": "ventures/3pl-invoice-audit-checker/calc.mjs:209", "category": "logic-error", "origin": "implementation"},
+    {"severity": "low", "what": "FAQ says the five errors 'come up again and again' with no source; VENTURE.yaml lists the frequency hypothesis as untested.", "where": "ventures/3pl-invoice-audit-checker/index.html:135", "category": "overclaim", "origin": "claims"},
+    {"severity": "low", "what": "Validation errors show internal keys to users ('Record: ordersShipped cannot be negative.', 'Rate card: pickFirst ...') instead of the field labels.", "where": "ventures/3pl-invoice-audit-checker/calc.mjs:81", "category": "input-handling", "origin": "implementation"},
+    {"severity": "low", "what": "Seeded mutants survive: dropping kitting from the surcharge base, and restricting duplicates to categorised lines; no test sums split lines per fee or pairs an overbilled surcharge with a minimum.", "where": "ventures/3pl-invoice-audit-checker/calc.test.mjs:1", "category": "untested-core", "origin": "tests"}
+  ],
+  "fix_prs": [],
+  "verdict": "A clean, private, well-disclaimed engine whose arithmetic is exact on the shipped example ($3,607.80 of $17,355.00, recomputed by hand and read off the rendered page), with a good dispute note and honest privacy claims (no network requests on any page). It does not meet the bar for a 3PL billing analyst: on a realistically shaped invoice the headline is wrong in both directions. Postage pass-through lines are reported as 100% recoverable, quantities itemised per PO or zone escape the tie-out entirely, and the minimum is judged before surcharges are corrected, contrary to the README. Tests are green (89) and catch 4 of 6 non-equivalent mutants but none of these cases. Finished for what it claims (completeness 3), correctness, claims, fitness and domain at 2."
+}
