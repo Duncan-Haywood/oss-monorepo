@@ -158,10 +158,13 @@ export function checkSyntax(email) {
   if (!LOCAL_OK.test(local)) return { level: "error", reason: "has a character that is not allowed before the @" };
   if (!domain) return { level: "error", reason: "has nothing after the @" };
   if (domain.length > 253) return { level: "error", reason: "has a domain that is too long" };
+  // RFC 5321 4.5.3.1.3: a path is at most 256 octets with its angle brackets, so 254 for the address.
+  if (e.length > 254) return { level: "error", reason: "is longer than 254 characters, the most mail servers accept" };
   const labels = domain.split(".");
   if (labels.length < 2) return { level: "error", reason: "has a domain with no dot (like .com)" };
   for (const l of labels) {
     if (!l) return { level: "error", reason: "has an empty part in the domain (a double or trailing dot)" };
+    if (l.length > 63) return { level: "error", reason: "has a domain part longer than 63 characters" };
     if (!/^[A-Za-z0-9-]+$/.test(l)) return { level: "error", reason: "has a character that is not allowed in the domain" };
     if (l.startsWith("-") || l.endsWith("-")) return { level: "error", reason: "has a domain part starting or ending with a hyphen" };
   }

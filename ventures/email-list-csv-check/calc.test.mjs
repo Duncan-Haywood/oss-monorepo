@@ -279,3 +279,14 @@ test("likely-duplicate check does not depend on row order (audit 2026-11-30)", (
     assert.equal(validate(csv).findings.filter((f) => f.code === "alias-dup").length, 1, csv);
   }
 });
+
+test("RFC 5321 length limits: 64 local, 254 address, 63 per label (audit 2026-11-30)", () => {
+  assert.equal(checkSyntax("a".repeat(64) + "@x.com"), null);
+  assert.equal(checkSyntax("a".repeat(65) + "@x.com").level, "error");
+  assert.equal(checkSyntax("a@" + "b".repeat(63) + ".com"), null);
+  assert.equal(checkSyntax("a@" + "b".repeat(64) + ".com").level, "error");
+  const long = "a".repeat(60) + "@" + Array(5).fill("b".repeat(50)).join(".") + ".com"; // 319 chars
+  assert.equal(checkSyntax(long).level, "error");
+  const ok254 = "a".repeat(64) + "@" + ["b".repeat(60), "c".repeat(60), "d".repeat(60)].join(".") + ".com"; // 251
+  assert.equal(checkSyntax(ok254), null);
+});
