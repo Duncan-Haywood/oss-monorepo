@@ -4,11 +4,15 @@
 // deleted, so the months a past management review counted stay on the record. The rules are pure,
 // in @shared/quality-objectives.
 import {
+  correctiveActionFromObjective,
   MAX_OBJECTIVE_RESULTS,
   MAX_OBJECTIVES_PER_ORG,
+  MISSED_RUN_FOR_CA,
   type MonthlyResult,
+  missedRun,
   objectiveStanding,
   objectivesCsv,
+  QUALITY_OBJECTIVES_CLAUSE_ID,
   type QualityObjectiveFields,
   upsertResult,
   validateObjective,
@@ -16,11 +20,12 @@ import {
 } from "@shared/quality-objectives";
 import { and, asc, count, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { qualityObjective } from "../../db/schema";
+import { correctiveAction, qualityObjective } from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { audit } from "../audit";
 import { assertQualityPlan } from "../billing";
+import { insertCorrectiveAction } from "../internal-audits";
 
 export type ObjectiveRow = typeof qualityObjective.$inferSelect;
 export type ObjectiveInput = Omit<QualityObjectiveFields, "retiredOn"> & {
@@ -69,6 +74,7 @@ async function getRow(ctx: AppContext, orgId: string, id: string) {
 function describe(r: ObjectiveRow, on: string) {
   const from = `${Number(on.slice(0, 4)) - 1}${on.slice(4, 7)}-01`;
   const s = objectiveStanding(r, from < `${r.startMonth}-01` ? `${r.startMonth}-01` : from, on, on);
+  const run = missedRun(r);
   return {
     ...r,
     standing: {
@@ -76,6 +82,9 @@ function describe(r: ObjectiveRow, on: string) {
       recorded: s.recorded.length,
       missing: s.missing,
       latest: s.latest,
+      // The latest results missed in a row, and the corrective action raised on them, if any.
+      missedRun: run.months.map((m) => m.month),
+      correctiveActionRef: run.correctiveActionRef,
     },
   };
 }
@@ -223,4 +232,60 @@ export async function deleteObjective(
 
 export async function objectiveResultsCsv(ctx: AppContext, orgId: string) {
   return objectivesCsv(await listObjectiveRows(ctx, orgId));
+}
+
+/**
+ * "Raise a corrective action" on an objective that missed its target MISSED_RUN_FOR_CA or more
+ * months running: opens CA-nnnn in the corrective-action log (clause 10.2) against clause 6.2,
+ * drafted from the objective and the missed months, raised today, and writes its number on the
+ * latest missed month. One link per run: a second press while the linked action exists is refused;
+ * if that action was deleted, a new one can be raised. A run that ends (a month meets the target)
+ * and starts again later is a new run and can raise its own.
+ */
+export async function raiseObjectiveCorrectiveAction(
+  ctx: AppContext,
+  orgId: string,
+  actorUserId: string,
+  id: string,
+  input: { ownerUserId?: string | null; dueOn?: string | null },
+) {
+  await assertQualityPlan(ctx, orgId);
+  const row = await getRow(ctx, orgId, id);
+  const run = missedRun(row);
+  if (run.months.length < MISSED_RUN_FOR_CA)
+    throw conflict(
+      `A corrective action is raised here once the target is missed ${MISSED_RUN_FOR_CA} months running; open one on the Audits tab for anything else.`,
+    );
+  if (run.correctiveActionRef) {
+    const linked = await ctx.db
+      .select({ id: correctiveAction.id })
+      .from(correctiveAction)
+      .where(
+        and(eq(correctiveAction.orgId, orgId), eq(correctiveAction.ref, run.correctiveActionRef)),
+      )
+      .get();
+    if (linked) throw conflict(`These months already have ${run.correctiveActionRef}.`);
+  }
+  const ca = await insertCorrectiveAction(ctx, orgId, actorUserId, {
+    source: "other",
+    clauseId: QUALITY_OBJECTIVES_CLAUSE_ID,
+    ...correctiveActionFromObjective(row, run.months),
+    raisedOn: today(ctx),
+    ownerUserId: input.ownerUserId ?? null,
+    dueOn: input.dueOn ?? null,
+  });
+  const last = run.months[run.months.length - 1]?.month;
+  // The link moves to the run's latest month; an older month's stale link (deleted action) is cleared.
+  const runMonths = new Set(run.months.map((m) => m.month));
+  const results = row.results.map((r) => {
+    if (!runMonths.has(r.month)) return r;
+    const { correctiveActionRef: _old, ...rest } = r;
+    return r.month === last ? { ...rest, correctiveActionRef: ca.ref } : rest;
+  });
+  await ctx.db
+    .update(qualityObjective)
+    .set({ results })
+    .where(and(eq(qualityObjective.id, id), eq(qualityObjective.orgId, orgId)));
+  await record(ctx, orgId, actorUserId, "corrective_action", id);
+  return { correctiveAction: ca, objective: describe(await getRow(ctx, orgId, id), today(ctx)) };
 }

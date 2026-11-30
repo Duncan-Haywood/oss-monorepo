@@ -887,14 +887,26 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   in Level 1?" line. Each page's sign-up is tagged with its own path. Next: read which of them bring sign-ups once the
   `from=` tags have counts.
 
+- Management review, part 4a (2026-11-30, management-review-corrective-action, Level 2 + Quality): a quality
+  objective that missed its target two months running (the latest results, in consecutive calendar months; a
+  met month or a month with no result ends the run) shows "Raise a corrective action" on the register. It opens
+  CA-nnnn in the corrective-action log against clause 6.2, source "Other", raised today, its nonconformity
+  drafted from the objective, its target, each missed month's figure and note; the number is written on the
+  run's latest month (in the results JSON, no migration) and shown on the register and the results table. One
+  link per run: a second press is refused while the action exists; deleting it frees the run; a corrected
+  figure keeps the link; a run that ends and starts again raises its own. Two months is this register's
+  default, not a rule of ISO 9001. `missedRun` and `correctiveActionFromObjective` in
+  `src/shared/quality-objectives.ts`, `raiseObjectiveCorrectiveAction` in `services/quality-objectives`,
+  `POST /quality-objectives/:id/corrective-action`; unit, component and worker tests.
+
 ## Next
 
 - Management review, part 4 (part 1 done 2026-11-28; part 2, the next review's due date and open review
   actions in the calendar file, the subscribable link and a dashboard card, done 2026-11-28,
   management-review-due-dates; part 3, quality objectives kept as their own records with a result per
-  month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives): a
-  "Raise a corrective action" from a review action or from an objective missed two months running, a
-  reminder in the calendar file when last month's result is not in, if shops ask
+  month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives; part 4a,
+  "Raise a corrective action" from an objective missed two months running, done 2026-11-30): the same
+  from a review action, a reminder in the calendar file when last month's result is not in, if shops ask
 - Gauges and calibration, part 4 (the free gauge calibration log template on the marketing site, its headers the
   import's, done 2026-11-29, gauge-calibration-log-template; part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
   2026-11-28; part 2, due dates in the calendar file and link and the dashboard card, done 2026-11-28;
