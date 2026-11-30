@@ -1,0 +1,9 @@
+{
+  "product": "CMMC Workspace",
+  "value": "keeps the CMMC Level 1 self-assessment, the SPRS affirmation dates and the evidence for each of the 15 requirements in one place, and adds the ISO 9001 records (calibration, NCRs, corrective actions, internal audits) a prime asks a machine shop for in the same audit",
+  "proof": "Level 1 is free with no card (https://marisstella.app/cmmc/), so you can finish the self-assessment before your next DoD award asks for the SPRS entry.",
+  "sender": "[the sender's own name, set by the person who sends]",
+  "company": "[the operator's legal name, from docs/legal/OPERATOR.md]",
+  "address": "[the operator's postal address, required by CAN-SPAM]",
+  "booking_link": ""
+}

@@ -53,13 +53,17 @@ export const naicsWords = (code) => NAICS_WORDS[code] || `NAICS ${code}`;
 // More awards, more contracts carrying the CMMC clause; more buying commands (Army, Navy, Air Force, DLA), more
 // primes and contracting officers asking for the SPRS score. A recipient with hundreds of awards in a year is
 // usually a parts distributor or a larger firm, not the 10-to-100-person shop the product is priced for.
-export const WEIGHTS = { perAward: 1, awardCap: 10, perAgency: 2, agencyCap: 4, recentDays: 90, recent: 4, sizable: 25000, perSizable: 1, sizableCap: 5, bulkAwards: 200, bulk: -8 };
+// Recency is 180 days, not 90: DoD publishes its contract actions to FPDS (and so USAspending) 90 days late, so
+// a 90-day window would hold almost nothing.
+export const WEIGHTS = { perAward: 1, awardCap: 10, perAgency: 2, agencyCap: 4, recentDays: 180, recent: 4, sizable: 25000, perSizable: 1, sizableCap: 5, bulkAwards: 200, bulk: -8 };
 
 export function daysBefore(ymd, n) {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10);
 }
 const day = (s) => (s ? String(s).slice(0, 10) : "");
+// When the award was made: the base obligation date (the performance start can lie a year ahead).
+export const awardDate = (a) => day(a["Base Obligation Date"] || a["Start Date"]);
 const up = (s) => String(s || "").replace(/\s+/g, " ").trim().toUpperCase();
 const csvCell = (v) => {
   let s = v === undefined || v === null ? "" : String(v);
@@ -86,7 +90,7 @@ export function buildProspects(awards, opts = {}) {
   const kept = [];
   const recentCut = daysBefore(today, WEIGHTS.recentDays);
   for (const [uei, rows] of by) {
-    const latest = [...rows].sort((x, y) => day(y["Start Date"]).localeCompare(day(x["Start Date"])))[0];
+    const latest = [...rows].sort((x, y) => awardDate(y).localeCompare(awardDate(x)))[0];
     const loc = latest["Recipient Location"] || {};
     if (loc.location_country_code && up(loc.location_country_code) !== "USA") { dropped.foreign++; continue; }
     const name = String(latest["Recipient Name"] || "").trim();
@@ -98,10 +102,10 @@ export function buildProspects(awards, opts = {}) {
     const amounts = rows.map((r) => Number(r["Award Amount"])).filter((n) => Number.isFinite(n));
     const total = amounts.reduce((s, n) => s + Math.max(0, n), 0);
     const sizable = amounts.filter((n) => n >= WEIGHTS.sizable).length;
-    const last = day(latest["Start Date"]);
+    const last = awardDate(latest);
     const why = [];
     let score = Math.min(rows.length, WEIGHTS.awardCap) * WEIGHTS.perAward;
-    why.push(`${rows.length} DoD award${rows.length === 1 ? "" : "s"}`);
+    why.push(`${rows.length} DoD award${rows.length === 1 ? "" : "s"} with an action in the window`);
     score += Math.min(agencies.size, WEIGHTS.agencyCap) * WEIGHTS.perAgency;
     why.push(`from ${agencies.size} buying command${agencies.size === 1 ? "" : "s"}`);
     score += Math.min(sizable, WEIGHTS.sizableCap) * WEIGHTS.perSizable;
@@ -154,6 +158,8 @@ export function summarize({ prospects, dropped, recipients, awards }) {
     kept: prospects.length,
     dropped,
     likely_distributors: prospects.filter((p) => p.bulk).length,
+    awarded_within_recent_days: prospects.filter((p) => p.why.includes(`awarded within ${WEIGHTS.recentDays} days`)).length,
+    by_last_award_quarter: count((p) => (p.last_award ? `${p.last_award.slice(0, 4)}-Q${Math.ceil(Number(p.last_award.slice(5, 7)) / 3)}` : "(none)")).sort((x, y) => String(y[0]).localeCompare(String(x[0]))),
     by_main_naics: count((p) => `${p.main_naics} ${naicsWords(p.main_naics)}`),
     by_awards: count((p) => bucket(p.awards, [[1, 1, "1"], [2, 3, "2-3"], [4, 9, "4-9"], [10, 49, "10-49"], [50, 199, "50-199"], [200, 1e9, "200+"]])),
     by_buying_commands: count((p) => String(p.agency_count)),
@@ -173,13 +179,18 @@ export function insideRepo(path) {
   }
 }
 
-export const FIELDS = ["Award ID", "Recipient Name", "Recipient UEI", "Award Amount", "Start Date", "Awarding Sub Agency", "Description", "NAICS", "Recipient Location"];
+export const FIELDS = ["Award ID", "Recipient Name", "Recipient UEI", "Award Amount", "Base Obligation Date", "Start Date", "Awarding Sub Agency", "Description", "NAICS", "Recipient Location"];
 
-async function post(body, fetchImpl) {
+export const COUNT_API = "https://api.usaspending.gov/api/v2/search/spending_by_award_count/";
+// spending_by_award stops after 10,000 records for one query (page 100 of 100): a code and window with more is
+// read in halves of the window until each half fits (aircraft parts, 336413, has about 23,500 a year).
+export const RECORD_CAP = 10000;
+
+async function post(body, fetchImpl, url = API) {
   for (let attempt = 1; ; attempt++) {
     let r;
     try {
-      r = await fetchImpl(API, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+      r = await fetchImpl(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
       if (r.ok) return await r.json();
     } catch (e) {
       if (attempt >= 4) throw new Error(`usaspending: ${e.message}`);
@@ -208,19 +219,36 @@ export function query({ since, until, naics, page }) {
   };
 }
 
-export async function fetchAll({ since, until, naics = DEFAULT_NAICS, fetchImpl = fetch, log = () => {} }) {
+const ymdDays = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
+const addDays = (ymd, n) => daysBefore(ymd, -n);
+
+// The window [since, until] split until each piece's count is under the cap: [[since, until], ...].
+export async function windows({ since, until, naics, fetchImpl = fetch, cap = RECORD_CAP }) {
+  const { filters } = query({ since, until, naics, page: 1 });
+  const d = await post({ filters }, fetchImpl, COUNT_API);
+  const count = Number(d?.results?.contracts ?? 0);
+  const span = ymdDays(since, until);
+  if (count < cap || span < 1) return [[since, until]];
+  const mid = addDays(since, Math.floor(span / 2));
+  return [...(await windows({ since, until: mid, naics, fetchImpl, cap })), ...(await windows({ since: addDays(mid, 1), until, naics, fetchImpl, cap }))];
+}
+
+export async function fetchAll({ since, until, naics = DEFAULT_NAICS, fetchImpl = fetch, log = () => {}, cap = RECORD_CAP }) {
   const out = [];
   for (const code of naics) {
     let n = 0;
-    for (let page = 1; ; page++) {
-      const d = await post(query({ since, until, naics: code, page }), fetchImpl);
-      const rows = d.results || [];
-      out.push(...rows);
-      n += rows.length;
-      if (!d.page_metadata?.hasNext || !rows.length) break;
-      if (page % 25 === 0) log(`${code}: ${n}`);
+    const parts = await windows({ since, until, naics: code, fetchImpl, cap });
+    for (const [a, b] of parts) {
+      for (let page = 1; ; page++) {
+        const d = await post(query({ since: a, until: b, naics: code, page }), fetchImpl);
+        const rows = d.results || [];
+        out.push(...rows);
+        n += rows.length;
+        if (!d.page_metadata?.hasNext || !rows.length) break;
+        if (page % 25 === 0) log(`${code}: ${n}`);
+      }
     }
-    log(`${code} ${naicsWords(code)}: ${n} awards`);
+    log(`${code} ${naicsWords(code)}: ${n} award rows${parts.length > 1 ? ` in ${parts.length} windows` : ""}`);
   }
   return out;
 }
