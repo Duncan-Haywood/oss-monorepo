@@ -3,6 +3,7 @@ title: "The last three areas in doubt were a brick band's underside"
 date: 2026-11-24
 tags: [ifc-quantity-takeoff, ifc, bim, archicad, quantity-takeoff, ventures]
 description: "Three ArchiCAD coping areas six to nineteen times their profile were the flat underside. Reading faces off a body built from signed pieces named them."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 The [IFC quantity takeoff](https://marisstella.app/ifc-quantity-takeoff/)

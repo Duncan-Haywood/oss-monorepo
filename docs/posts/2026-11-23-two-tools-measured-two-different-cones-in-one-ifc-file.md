@@ -3,6 +3,7 @@ title: "Two tools, two different cones: the 0.12% an IFC exporter's B-spline hid
 date: 2026-11-23
 tags: [ifc-quantity-takeoff, ventures, bim, geometry]
 description: "One IFC fitting is two solids: polynomial faces 0.042 mm inside circular edges. Our takeoff reads the faces, IfcOpenShell the circles. Both are right."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/) reads
