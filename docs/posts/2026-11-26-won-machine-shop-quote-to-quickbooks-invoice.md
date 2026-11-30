@@ -109,8 +109,13 @@ is exactly what that quote's own file would say. A quote is left out, with the r
   has to pick the quantity ordered on the quote's own page (the app never guesses which break);
 - it was already sent through the QuickBooks connection, so importing it would bill it twice.
 
-The app does not record what you imported, so untick the quotes you already brought in. If a number
-is used twice, QuickBooks will tell you.
+Next Friday's list should not offer last Friday's wins again. Every file you download, from a quote
+page or from this card, is remembered per quote: the card leaves those quotes unticked and shows the
+date they went into a QuickBooks Online or Desktop file, and the quote's own page says the same,
+with who downloaded it. It is a reminder, not a lock. A download is not an import (the file may never
+have reached QuickBooks, or the import may have failed), so you can still tick a quote and download
+it again. QuickBooks Online also warns on an invoice number it has already seen; Desktop does not,
+which is where the reminder matters most.
 
 ## Status
 
