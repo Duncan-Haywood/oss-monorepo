@@ -3,6 +3,7 @@ title: "The wall framing takeoff now reads walls drawn as two lines"
 date: 2026-10-27
 description: "The wall-framing-takeoff DXF import pairs the two face lines of an architect wall into one centre line, so drawings need no redrawing as centre lines first."
 tags: [wall-framing-takeoff, construction, dxf, takeoff]
+folded_into: writing/framing-takeoff-from-a-dxf-floor-plan/
 ---
 
 The first DXF import in [wall-framing-takeoff](../../ventures/wall-framing-takeoff/) only read walls drawn as single centre lines, which is not how most architects draw. A wall is usually two parallel lines, its two faces, and a partition that butts a wall breaks the face line it meets.
