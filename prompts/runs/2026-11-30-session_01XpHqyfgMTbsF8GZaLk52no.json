@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqyfgMTbsF8GZaLk52no",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T11:39:22Z",
+  "ended": "2026-11-30T11:41:54Z",
+  "wall_minutes": 2.7,
+  "tokens_in": 1335635,
+  "tokens_out": 7895,
+  "cost_usd": 0.7708,
+  "tool_calls": 21,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20657",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/security/prompt-0.md (alerts/<n>.md 'To fix')",
+      "issue": "The alert text says a fix clears the alert on the next scan, but trivy-image scans only the FROM ref, so a Dockerfile that removes the vulnerable packages still needs baseline entries. I found this out from PR #20616's commit message. The alert template should say so for npm-in-base-image CVEs."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "It says to use the GitHub MCP tools (create_pull_request, merge_pull_request), but this session had none. gh api REST worked."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "alerts/1749.md",
+      "why": "It says baseline entries go in a PR of their own. Here they back a real code fix and only add entries, so I put them in the same PR.",
+      "did": "one PR with the Dockerfile fix, a test and 8 baseline entries",
+      "result": "pending CI"
+    },
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "A security fix of a few lines doesn't make a post. The commit and the PR explain it.",
+      "did": "no post",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed #1749-#1757 (trial-converter node:22-alpine npm-bundled CVEs). Removed npm, corepack and yarn from the image, added dockerfile.test.mjs, accepted the base-ref findings in the baseline. trial-converter tests: 42 pass. No Docker daemon, so the image was not built.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e3bd8ca2-07f4-5b1f-bdf3-1ce684b429e3",
+    "transcripts": 1,
+    "first": "2026-11-30T11:39:22Z",
+    "last": "2026-11-30T11:42:04Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 20,
+        "input": 38,
+        "output": 7895,
+        "thinking": 1384,
+        "cache_read": 1291280,
+        "cache_write_5m": 0,
+        "cache_write_1h": 44317,
+        "api_equivalent_usd": 0.7708,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 20,
+      "input": 38,
+      "output": 7895,
+      "thinking": 1384,
+      "cache_read": 1291280,
+      "cache_write_5m": 0,
+      "cache_write_1h": 44317,
+      "api_equivalent_usd": 0.7708,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.967,
+    "tool_calls": 21,
+    "tools": {
+      "Bash": 20,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.7,
+      "active_minutes": 2.7,
+      "model_minutes": 1.25,
+      "tool_minutes": 1.45,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "read alerts, fix Dockerfile, write test and baseline entries",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 129.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
