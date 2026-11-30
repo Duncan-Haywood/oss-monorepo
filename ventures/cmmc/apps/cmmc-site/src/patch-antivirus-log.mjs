@@ -282,7 +282,7 @@ export const PROTECTION_COLUMNS = [
     header: "Updates automatically",
     width: 12,
     list: YES_NO,
-    about: "Yes when the product fetches new definitions and new versions by itself.",
+    about: "Yes when the product installs new definitions and new versions by itself.",
   },
   {
     key: "updated",

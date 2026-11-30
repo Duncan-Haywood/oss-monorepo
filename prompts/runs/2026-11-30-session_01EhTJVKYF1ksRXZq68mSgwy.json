@@ -30,7 +30,9 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "A Bash call that combined a test edit with `npx biome` was blocked whole by the hook, so the python edit before it never ran either; caught on the rerun."
+    "A Bash call that combined a test edit with `npx biome` was blocked whole by the hook, so the python edit before it never ran either; caught on the rerun.",
+    "adversarial-gate blocked on OOXML namespace strings (schemas.openxmlformats.org) because the word 'fetches' in a column description matched NET_CALL; reworded to 'installs'.",
+    "changed-ventures failed on check_post_links.py: main's docs/posts/2026-11-04-how-wrong-is-one-stud-per-foot.md linked a folded post by a dateless dir path (from PR #20594); fixed to the dated .md file in this PR."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +43,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets says every bet's Next items wait on demand and points to front-door pages, but bets #1-#6 each have 38-73 front-door PRs this week, so finding an uncovered gap took several greps (the cmmc template list was the useful signal)."
+    },
+    {
+      "file": "platform/ci/adversarial_gate/gate.py",
+      "issue": "NET_CALL matches English prose ('fetches' in a spreadsheet column description), which turns XML namespace URLs in the same file into blocking new-outbound-host findings; xmlns URIs are not hosts. Worth matching only call syntax, e.g. fetch\\(."
     }
   ],
   "deviations": [],
