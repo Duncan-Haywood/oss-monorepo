@@ -50,8 +50,25 @@ describe("home and features page app screenshots", () => {
     const imgs = [home, features].flatMap((p) => [
       ...p.matchAll(/<img src="\/payapps\/shots\/([^"]+)"([^>]*)>/g),
     ]);
+    // Phone versions of a laptop still (<source> in a <picture>), at 2x.
+    const sources = [home, features].flatMap((p) => [
+      ...p.matchAll(
+        /<source media="\(max-width: [\d.]+rem\)" srcset="\/payapps\/shots\/([^" ]+) 2x"([^>]*)>(?=<img )/g,
+      ),
+    ]);
+    expect(sources.length).toBeGreaterThan(0);
+    for (const [, name, attrs] of sources) {
+      const b = readFileSync(`${SHOTS_DIR}/${name}`);
+      expect(b.subarray(12, 16).toString("latin1"), name).toBe("VP8X");
+      const [, cw, ch] = /width="(\d+)" height="(\d+)"/.exec(attrs ?? "") ?? [];
+      expect(`${b.readUIntLE(24, 3) + 1}x${b.readUIntLE(27, 3) + 1}`, name).toBe(
+        `${Number(cw) * 2}x${Number(ch) * 2}`,
+      );
+    }
     // Every committed still is shown on one of the two pages, and nothing points at a missing file.
-    expect([...new Set(imgs.map((m) => m[1]))].sort()).toEqual(readdirSync(SHOTS_DIR).sort());
+    expect([...new Set([...imgs, ...sources].map((m) => m[1]))].sort()).toEqual(
+      readdirSync(SHOTS_DIR).sort(),
+    );
     for (const [, name, attrs] of imgs) {
       // A VP8X WebP header stores canvas width-1 and height-1 as 24-bit little-endian at 24 and 27.
       const b = readFileSync(`${SHOTS_DIR}/${name}`);

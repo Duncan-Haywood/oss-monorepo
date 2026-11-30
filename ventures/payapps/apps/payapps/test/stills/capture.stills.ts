@@ -144,6 +144,38 @@ async function cropShot(
   });
 }
 
+/**
+ * A phone still of one card, from the top of `card` to the bottom of `last` (default: the card's own
+ * foot), cut at the card's edges plus a small margin. On the site's phone layout a laptop still of
+ * one card shrinks to under half size; this is the same card as the app lays it out at 390 px, shown
+ * there instead (pages.ts, `phone`).
+ */
+async function phoneCardShot(page: Page, name: string, card: Locator, last: Locator = card) {
+  mkdirSync(OUT, { recursive: true });
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
+  await card.scrollIntoViewIfNeeded();
+  const a = await card.boundingBox();
+  const b = await last.boundingBox();
+  if (!a || !b) throw new Error(`${name}: the card is not on the page`);
+  const pad = 8;
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const top = Math.max(0, Math.floor(a.y + scrollY) - pad);
+  const left = Math.max(0, Math.floor(a.x) - pad);
+  await page.screenshot({
+    path: join(OUT, `${name}.png`),
+    animations: "disabled",
+    caret: "hide",
+    fullPage: true,
+    clip: {
+      x: left,
+      y: top,
+      width: Math.ceil(a.x + a.width) + pad - left,
+      height: Math.ceil(b.y + b.height + scrollY) + pad - top,
+    },
+  });
+}
+
 /** The card (`.card`) headed by this text. */
 const cardWith = (page: Page, text: string) =>
   page
@@ -335,4 +367,27 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await cropShot(page, "lien-waivers-desktop", waivers, waivers, true);
   await toSite(page, "quickbooks-desktop");
   await toSite(page, "lien-waivers-desktop");
+
+  // The change order log and the QuickBooks card as the app lays them out on a phone, for the site's
+  // phone layout, where the laptop stills of them shrink below half size.
+  const phone2 = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    storageState: await page.context().storageState(),
+  });
+  const q = await phone2.newPage();
+  await q.goto(jobUrl);
+  const coPhone = cardWith(q, "Change orders");
+  await expect(coPhone.getByRole("cell", { name: "$9,500.00", exact: true })).toBeVisible();
+  // Cut at the log's last row: the empty "add" form below it says nothing about the product.
+  await phoneCardShot(q, "change-order-phone", coPhone, coPhone.locator("table").first());
+  await q.goto(payApp1Url);
+  const qboPhone = cardWith(q, "QuickBooks Online");
+  await expect(qboPhone.getByRole("button", { name: "Send to QuickBooks" })).toBeVisible();
+  await phoneCardShot(q, "quickbooks-phone", qboPhone);
+  await toSite(q, "change-order-phone");
+  await toSite(q, "quickbooks-phone");
+  await phone2.close();
 });
