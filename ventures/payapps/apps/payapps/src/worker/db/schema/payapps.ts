@@ -28,6 +28,7 @@ import { JOB_EVENT_ACTIONS, type JobEventData } from "@shared/job-history";
 import { LATE_INTEREST_METHODS, LATE_INTEREST_PERIODS } from "@shared/late-interest";
 import { MILLER_SERVICE_METHODS } from "@shared/miller-log";
 import { PAY_APP_EVENT_ACTIONS, type PayAppEventData } from "@shared/pay-app-history";
+import { PROPERTY_TYPES } from "@shared/property-type";
 import { MILLER_TIERS, PUBLIC_OWNERS } from "@shared/public-jobs";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { cents, createdAt, json, ts, updatedAt } from "./_columns";
@@ -190,6 +191,13 @@ export const projects = sqliteTable(
      */
     gaNocFiled: integer("ga_noc_filed", { mode: "boolean" }),
     gaNocContractor: text("ga_noc_contractor"),
+    /**
+     * The property type where a state's waiver form turns on it (src/shared/property-type.ts):
+     * new residential construction, a repair or remodel of an existing home, or other work; null
+     * when not said. It starts Missouri's unconditional final waiver on the statutory residential
+     * form (Mo. Rev. Stat. § 429.016.27) or the general one (migration 0112).
+     */
+    propertyType: text("property_type", { enum: PROPERTY_TYPES }),
     /**
      * Lien deadline (src/shared/lien-deadline.ts, migration 0086): the state the property is in (two
      * letters), whether the job is residential (states with a shorter clock for a home), the day this

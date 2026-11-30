@@ -420,6 +420,7 @@ export async function waiverOverview(
     forms: forms.map(formDto),
     alternatives: state ? alternativeForms(state).map(formDto) : [],
     gaNoc: { filed: b.project.gaNocFiled, contractor: b.project.gaNocContractor },
+    propertyType: b.project.propertyType ?? null,
   };
 }
 

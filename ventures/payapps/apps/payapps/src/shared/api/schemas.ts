@@ -56,6 +56,7 @@ import {
   MAX_PRICE_LIST_BATCH,
   MAX_PRICE_NOTE_LENGTH,
 } from "../price-list";
+import { PROPERTY_TYPES } from "../property-type";
 import { MILLER_TIERS, PUBLIC_OWNERS } from "../public-jobs";
 import { PUNCH_SOURCES } from "../punch-list";
 import { RFI_IMPACTS } from "../rfi";
@@ -161,6 +162,8 @@ const projectFields = z.object({
   gaNocFiled: z.boolean().nullish(),
   /** Georgia: the contractor's name and address as the notice of commencement shows them. */
   gaNocContractor: optText(300),
+  /** The property type where a state's waiver form turns on it (Missouri); null: not said. */
+  propertyType: z.enum(PROPERTY_TYPES).nullish(),
   /** Lien deadline: the property's state (two letters; null clears it). */
   lienState: z
     .string()
