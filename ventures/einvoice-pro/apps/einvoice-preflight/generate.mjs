@@ -12,7 +12,7 @@
 //
 // Zero dependencies. Runs in Node 20+ and in the browser (create.html).
 
-import { UNIT_ALIASES, UNIT_CODES as BR_CL_23_UNITS } from "./units.mjs";
+import { AMBIGUOUS_UNITS, UNIT_ALIASES, UNIT_CODES as BR_CL_23_UNITS } from "./units.mjs";
 import { roundHalfUpToCents } from "./checks.mjs";
 import { paymentTermsText } from "./profile.mjs";
 
@@ -299,7 +299,11 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
     const price = num(l.unit_price);
     if (price === null || price < 0) err(`${path}.unit_price`, "Unit price must be a number, 0 or more (use a credit note for refunds).");
     const unit = unitCode(l.unit);
-    if (!unit) err(`${path}.unit`, `Unknown unit "${text(l.unit)}". Use a UN/ECE code (C62 piece, HUR hour, DAY, MON, KGM...) or hours/days/pieces.`);
+    if (!unit) {
+      const u = text(l.unit).toLowerCase();
+      const ambiguous = Object.hasOwn(AMBIGUOUS_UNITS, u) ? AMBIGUOUS_UNITS[u] : null;
+      err(`${path}.unit`, `Unknown unit "${text(l.unit)}". ${ambiguous ? `Write ${ambiguous.en}.` : "Use a UN/ECE code (C62 piece, HUR hour, DAY, MON, KGM...) or hours/days/pieces."}`);
+    }
     const tax = taxOf(l, path);
     if (hr && text(l.kpd) && !/^\d{2}\.\d{2}\.\d{2}$/.test(text(l.kpd))) {
       err(`${path}.kpd`, "KPD 2025 class as six digits in pairs, e.g. 62.20.30 (HR-BR-25, HR-BR-CL-2).");

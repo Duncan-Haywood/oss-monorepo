@@ -463,7 +463,10 @@ function readProcesses(
     const fromSpec = processForSpec(s.spec);
     // The spec's family wins over the line's first word when both name a process (a line can call
     // up two: "ANODIZE PER MIL-A-8625, SEAL PER ..."); a spec of no known family takes the word.
-    const name = fromSpec ?? test ?? word;
+    // A word that narrows the family ("HARD ANODIZE PER MIL-A-8625") wins, so the row matches the
+    // quote's "Hard anodize" step instead of leaving it a second, spec-less row.
+    const narrows = Boolean(fromSpec && word?.endsWith(` ${fromSpec.toLowerCase()}`));
+    const name = narrows ? word : (fromSpec ?? test ?? word);
     if (!name) {
       push({
         kind: "special process",

@@ -888,3 +888,49 @@ accepted:
     fingerprint: 07abd49b981700dc
     reason: "go-jose/v3 3.0.5 (RSA JWK parsing DoS) has no fixed v3 release (the fix is only in v4) and reaches Caddy only through caddytls -> caddypki -> smallstep/certificates, i.e. Caddy's internal CA and acme_server, which parse JWKs from ACME clients; the counter's Caddyfile configures only reverse_proxy with public ACME issuance, no acme_server or tls internal. The same module is already inside the caddy:2-alpine image compose.yaml pulls on main; this go.mod (code-scanning alert #1665) rebuilds Caddy to fix x/net and can only expose it to osv-scanner, not add it."
     added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-124851
+    path: ventures/ig-media-pipeline/deploy/Dockerfile
+    fingerprint: 4ca46941f3d94711
+    reason: "libzstd1 1.5.7+dfsg-1 in python:3.12-slim-trixie@sha256:5b5fe805 (the newest python:3.12-slim digest on 2026-11-30); the Dockerfile's first RUN does `apt-get update && apt-get upgrade -y` before installing anything, which installs Debian's fix 1.5.7+dfsg-1+deb13u1 from trixie-security, so the built image does not ship the vulnerable version. trivy-image reads only the FROM ref. The move from bookworm (code-scanning alerts #1798-#1803: libpam CVE-2025-6020, zlib1g CVE-2026-85091 and this CVE, all fixable and unfixed in the bookworm tag) leaves this as the only fixable high in the base; the fingerprint ties the entry to this digest, so a new pin is re-scanned."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-102276
+    path: ventures/trial-converter/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-102278
+    path: ventures/trial-converter/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-13149
+    path: ventures/trial-converter/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-14257
+    path: ventures/trial-converter/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-69152
+    path: ventures/trial-converter/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-69192
+    path: ventures/trial-converter/Dockerfile
+    reason: "ip-address 10.1.0 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-9496
+    path: ventures/trial-converter/Dockerfile
+    reason: "pacote 19.0.2 and 20.0.1 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-33671
+    path: ventures/trial-converter/Dockerfile
+    reason: "picomatch 4.0.3 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
+    added: 2026-11-30

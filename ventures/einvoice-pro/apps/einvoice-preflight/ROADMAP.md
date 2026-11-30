@@ -47,6 +47,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   (the paid copies already use the shared `xml-text.mjs` helpers, the newer form), the free
   edition's `cenRules` scoping (the paid side scopes by BT-24, decided 2026-11-28), the zero-rate
   margin (BR-Z/E/AE-09 want 0 exactly) and the free-only pages (`page-engine.mjs`, page builders).
+- INV-070 and French trade units (2026-11-30, facture-electronique-btp, in the same PR as the free edition):
+  a reverse-charge reason (autoliquidation, § 13b UStG, VATEX-EU-AE) with no category AE anywhere is a
+  warning, explained in EN/DE/FR/NL (`tax.mjs` `inspectReverseChargeCategory`); "ens", "u", "fft",
+  "m.l." read as SET, C62, LS, MTR and "ml" refused as ambiguous (`units.mjs`,
+  `reverse-charge-category.test.mjs`).
 - Port from the free edition (2026-11-30, port-fr-units-rules): INV-069 (a line unit that is not a
   UN/ECE Rec 20/21 code, BR-CL-23; `units.mjs` and `unit-codes-data.mjs`, read by the UBL and CII
   parsers), FR-009 (SIRET where BR-FR-32 wants the SIREN), FR-010 (BR-FR-04's type code list) and

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { draftCharacteristics } from "./fai-characteristics";
 import {
   ANGLED_MIN_DIGITS,
@@ -404,7 +405,13 @@ describe("ocrScale", () => {
 // (bracket-drawing-chrome.pdf) printed to a 200 dpi greyscale picture, turned 0.4°, with noise, blur
 // and JPEG compression, as an office copier scans it; no text layer. Tesseract (the same engine
 // and model the browser runs, here in Node) reads its picture, and the rows follow.
-describe("draftFromOcr on a real scan", () => {
+//
+// Speed (docs/history/jobshop-quote-ocr-tests-perf-2026-11-30.md): a read is ~0.5-1 s of one core,
+// and the tests below need 29 different ones (3 scans x upright and two quarter turns, plus 10
+// angled turns of 2 scans). Each read is made once (`read` keeps it by scan and turn), on a pool of
+// engines, one per core up to four, and the tests run concurrently, so the reads overlap. Every
+// engine is made with the same model and parameters, so which one reads a picture does not matter.
+describe.concurrent("draftFromOcr on a real scan", () => {
   function scanJpeg(name = "bracket-drawing-scan.pdf"): Uint8Array {
     const pdf = readFileSync(
       fileURLToPath(new URL(`../../test/fixtures/pdf/${name}`, import.meta.url)),
@@ -415,7 +422,13 @@ describe("draftFromOcr on a real scan", () => {
     return pdf.subarray(start, text.indexOf("endstream", start));
   }
 
-  it("drafts the drawing's rows, with the ± and Ø misreads put right and marked unsure", async () => {
+  type Engine = Awaited<ReturnType<typeof import("tesseract.js")["createWorker"]>>;
+  const ENGINES = Math.min(4, availableParallelism());
+  const engines: Promise<Engine>[] = [];
+  const idle: Engine[] = [];
+  const waiting: ((e: Engine) => void)[] = [];
+
+  async function newEngine(): Promise<Engine> {
     const { createWorker, OEM, PSM } = await import("tesseract.js");
     const lang = fileURLToPath(
       new URL("../../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
@@ -426,167 +439,166 @@ describe("draftFromOcr on a real scan", () => {
       // No copy of the model written into the working directory.
       cacheMethod: "none",
     });
-    try {
-      await w.setParameters({
-        tessedit_pageseg_mode: PSM.SPARSE_TEXT,
-        preserve_interword_spaces: "1",
-        user_defined_dpi: "200",
-      });
-      const r = await w.recognize(Buffer.from(scanJpeg()), {}, { blocks: true, text: false });
-      const lines: OcrLine[] = [];
-      for (const b of r.data.blocks ?? [])
-        for (const p of b.paragraphs)
-          for (const l of p.lines)
-            lines.push({
-              words: l.words.map((x) => ({ text: x.text, ...x.bbox, confidence: x.confidence })),
-            });
-      // The picture fills a 797.04 x 618.48 point page at 200 dpi.
-      const px = 72 / 200;
-      const d = draftFromOcr([{ page: 0, lines, toPdf: (x, y) => [x * px, 618.48 - y * px] }]);
-      const reqs = d.rows.map((r) => r.row.requirement);
-      expect(reqs).toEqual(
-        expect.arrayContaining([
-          "Note 1: BREAK SHARP EDGES .010 MAX",
-          "Note 2: DEBURR ALL HOLES",
-          "4.000 ±.005",
-          "1/4-20 UNC-2B",
-          "MATERIAL: 6061-T6 ALUMINUM",
-          "FINISH: CLEAR ANODIZE",
-        ]),
-      );
-      // The frame's datums, read run on to the tolerance ("@.010AB"), are split back on.
-      const frame = d.rows.find((r) => r.kind === "gdt");
-      expect(frame?.row.requirement).toBe("POSITION Ø.010 A B C");
-      expect(frame?.row).toMatchObject({ lower: 0, upper: 0.01 });
-      expect(frame?.unsure).toBe(true);
-      const dia = d.rows.filter((r) => r.row.requirement.includes("Ø.201"));
-      expect(dia).toHaveLength(4);
-      expect(dia[0]?.row).toMatchObject({ lower: 0.201, upper: 0.204, unit: "in" });
-      expect(dia.every((r) => r.unsure)).toBe(true);
-      const len = d.rows.find((r) => r.row.requirement === "4.000 ±.005");
-      expect(len?.row).toMatchObject({ lower: 3.995, upper: 4.005 });
-      expect(len?.unsure).toBe(true);
-      // Every row is spotted on the sheet.
-      for (const row of d.rows) {
-        expect(row.at?.page).toBe(0);
-        expect(row.at?.x).toBeGreaterThan(0);
-        expect(row.at?.x).toBeLessThan(797);
-        expect(row.at?.y).toBeGreaterThan(0);
-        expect(row.at?.y).toBeLessThan(619);
-      }
-      expect(d.fixed.length).toBeGreaterThanOrEqual(3);
-      // The upright read has no vertical dimension: the turned read below adds it.
-      expect(reqs.some((q) => q.startsWith("2.200"))).toBe(false);
-    } finally {
-      await w.terminate();
+    await w.setParameters({
+      tessedit_pageseg_mode: PSM.SPARSE_TEXT,
+      preserve_interword_spaces: "1",
+      user_defined_dpi: "200",
+    });
+    return w;
+  }
+
+  function borrow(): Promise<Engine> {
+    const e = idle.pop();
+    if (e) return Promise.resolve(e);
+    if (engines.length < ENGINES) {
+      const made = newEngine();
+      engines.push(made);
+      return made;
     }
+    return new Promise((resolve) => waiting.push(resolve));
+  }
+
+  function giveBack(e: Engine) {
+    const next = waiting.shift();
+    if (next) next(e);
+    else idle.push(e);
+  }
+
+  afterAll(async () => {
+    const made = await Promise.allSettled(engines);
+    await Promise.all(made.map((m) => (m.status === "fulfilled" ? m.value.terminate() : null)));
+  });
+
+  // One read of a scan's picture, turned `rotateRadians` clockwise by Tesseract (none: upright),
+  // made once whichever tests ask for it.
+  const reads = new Map<string, Promise<OcrLine[]>>();
+  function read(name: string, rotateRadians?: number): Promise<OcrLine[]> {
+    const key = `${name} ${rotateRadians ?? "upright"}`;
+    let lines = reads.get(key);
+    if (!lines) {
+      lines = (async () => {
+        const w = await borrow();
+        try {
+          const opts = rotateRadians === undefined ? {} : { rotateRadians };
+          const r = await w.recognize(Buffer.from(scanJpeg(name)), opts, {
+            blocks: true,
+            text: false,
+          });
+          const out: OcrLine[] = [];
+          for (const b of r.data.blocks ?? [])
+            for (const p of b.paragraphs)
+              for (const l of p.lines)
+                out.push({
+                  words: l.words.map((x) => ({
+                    text: x.text,
+                    ...x.bbox,
+                    confidence: x.confidence,
+                  })),
+                });
+          return out;
+        } finally {
+          giveBack(w);
+        }
+      })();
+      reads.set(key, lines);
+    }
+    return lines;
+  }
+
+  it("drafts the drawing's rows, with the ± and Ø misreads put right and marked unsure", async () => {
+    const lines = await read("bracket-drawing-scan.pdf");
+    // The picture fills a 797.04 x 618.48 point page at 200 dpi.
+    const px = 72 / 200;
+    const d = draftFromOcr([{ page: 0, lines, toPdf: (x, y) => [x * px, 618.48 - y * px] }]);
+    const reqs = d.rows.map((r) => r.row.requirement);
+    expect(reqs).toEqual(
+      expect.arrayContaining([
+        "Note 1: BREAK SHARP EDGES .010 MAX",
+        "Note 2: DEBURR ALL HOLES",
+        "4.000 ±.005",
+        "1/4-20 UNC-2B",
+        "MATERIAL: 6061-T6 ALUMINUM",
+        "FINISH: CLEAR ANODIZE",
+      ]),
+    );
+    // The frame's datums, read run on to the tolerance ("@.010AB"), are split back on.
+    const frame = d.rows.find((r) => r.kind === "gdt");
+    expect(frame?.row.requirement).toBe("POSITION Ø.010 A B C");
+    expect(frame?.row).toMatchObject({ lower: 0, upper: 0.01 });
+    expect(frame?.unsure).toBe(true);
+    const dia = d.rows.filter((r) => r.row.requirement.includes("Ø.201"));
+    expect(dia).toHaveLength(4);
+    expect(dia[0]?.row).toMatchObject({ lower: 0.201, upper: 0.204, unit: "in" });
+    expect(dia.every((r) => r.unsure)).toBe(true);
+    const len = d.rows.find((r) => r.row.requirement === "4.000 ±.005");
+    expect(len?.row).toMatchObject({ lower: 3.995, upper: 4.005 });
+    expect(len?.unsure).toBe(true);
+    // Every row is spotted on the sheet.
+    for (const row of d.rows) {
+      expect(row.at?.page).toBe(0);
+      expect(row.at?.x).toBeGreaterThan(0);
+      expect(row.at?.x).toBeLessThan(797);
+      expect(row.at?.y).toBeGreaterThan(0);
+      expect(row.at?.y).toBeLessThan(619);
+    }
+    expect(d.fixed.length).toBeGreaterThanOrEqual(3);
+    // The upright read has no vertical dimension: the turned read below adds it.
+    expect(reqs.some((q) => q.startsWith("2.200"))).toBe(false);
   }, 60_000);
 
   it("reads the vertical 2.200 ±.005 from a second read turned a quarter, and nothing twice", async () => {
-    const { createWorker, OEM, PSM } = await import("tesseract.js");
-    const lang = fileURLToPath(
-      new URL("../../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
-    );
-    const w = await createWorker("eng", OEM.LSTM_ONLY, {
-      langPath: lang,
-      gzip: true,
-      cacheMethod: "none",
-    });
-    try {
-      await w.setParameters({
-        tessedit_pageseg_mode: PSM.SPARSE_TEXT,
-        preserve_interword_spaces: "1",
-        user_defined_dpi: "200",
-      });
-      const read = async (rotateRadians?: number) => {
-        const opts = rotateRadians === undefined ? {} : { rotateRadians };
-        const r = await w.recognize(Buffer.from(scanJpeg()), opts, { blocks: true, text: false });
-        const lines: OcrLine[] = [];
-        for (const b of r.data.blocks ?? [])
-          for (const p of b.paragraphs)
-            for (const l of p.lines)
-              lines.push({
-                words: l.words.map((x) => ({ text: x.text, ...x.bbox, confidence: x.confidence })),
-              });
-        return lines;
-      };
-      // The picture is 2214 x 1718 pixels at 200 dpi on a 797.04 x 618.48 point page.
-      const px = 72 / 200;
-      const pdf = (x: number, y: number): [number, number] => [x * px, 618.48 - y * px];
-      const upright: OcrPage = { page: 0, lines: await read(), toPdf: pdf };
-      // Tesseract turns the picture a quarter clockwise about its centre (1107, 859) on a canvas
-      // of the same size (the browser turns the whole sheet with pdf.js instead): a turned pixel
-      // (x, y) was at (1107 + (y - 859), 859 - (x - 1107)).
-      const back = (x: number, y: number) => pdf(1107 + (y - 859), 859 - (x - 1107));
-      const turnedRead: OcrPage = { page: 0, lines: await read(Math.PI / 2), toPdf: back };
-      const extra = turnedLines(upright, turnedRead);
-      // Of the turned read's ~25 lines (the upright text, now running up, read as noise), one is kept.
-      expect(turnedRead.lines.length).toBeGreaterThan(10);
-      expect(extra.lines).toHaveLength(1);
-      const both = draftFromOcr([upright, extra]);
-      const alone = draftFromOcr([upright]);
-      expect(both.rows).toHaveLength(alone.rows.length + 1);
-      const row = both.rows.find((r) => r.row.requirement.startsWith("2.200"));
-      expect(row?.row).toMatchObject({ requirement: "2.200 ±.005", lower: 2.195, upper: 2.205 });
-      // "+.005" read for "±.005", put right and marked unsure.
-      expect(row?.unsure).toBe(true);
-      // Spotted at the text's foot: the Chromium original prints it at x 526 to 535, y 368 to 411
-      // (PDF, y up); the scan is shifted a few points by its 0.4° turn and margins.
-      expect(row?.at?.x).toBeGreaterThan(515);
-      expect(row?.at?.x).toBeLessThan(545);
-      expect(row?.at?.y).toBeGreaterThan(355);
-      expect(row?.at?.y).toBeLessThan(385);
-    } finally {
-      await w.terminate();
-    }
+    // The picture is 2214 x 1718 pixels at 200 dpi on a 797.04 x 618.48 point page.
+    const px = 72 / 200;
+    const pdf = (x: number, y: number): [number, number] => [x * px, 618.48 - y * px];
+    const [uprightLines, turnedLinesRead] = await Promise.all([
+      read("bracket-drawing-scan.pdf"),
+      read("bracket-drawing-scan.pdf", Math.PI / 2),
+    ]);
+    const upright: OcrPage = { page: 0, lines: uprightLines, toPdf: pdf };
+    // Tesseract turns the picture a quarter clockwise about its centre (1107, 859) on a canvas
+    // of the same size (the browser turns the whole sheet with pdf.js instead): a turned pixel
+    // (x, y) was at (1107 + (y - 859), 859 - (x - 1107)).
+    const back = (x: number, y: number) => pdf(1107 + (y - 859), 859 - (x - 1107));
+    const turnedRead: OcrPage = { page: 0, lines: turnedLinesRead, toPdf: back };
+    const extra = turnedLines(upright, turnedRead);
+    // Of the turned read's ~25 lines (the upright text, now running up, read as noise), one is kept.
+    expect(turnedRead.lines.length).toBeGreaterThan(10);
+    expect(extra.lines).toHaveLength(1);
+    const both = draftFromOcr([upright, extra]);
+    const alone = draftFromOcr([upright]);
+    expect(both.rows).toHaveLength(alone.rows.length + 1);
+    const row = both.rows.find((r) => r.row.requirement.startsWith("2.200"));
+    expect(row?.row).toMatchObject({ requirement: "2.200 ±.005", lower: 2.195, upper: 2.205 });
+    // "+.005" read for "±.005", put right and marked unsure.
+    expect(row?.unsure).toBe(true);
+    // Spotted at the text's foot: the Chromium original prints it at x 526 to 535, y 368 to 411
+    // (PDF, y up); the scan is shifted a few points by its 0.4° turn and margins.
+    expect(row?.at?.x).toBeGreaterThan(515);
+    expect(row?.at?.x).toBeLessThan(545);
+    expect(row?.at?.y).toBeGreaterThan(355);
+    expect(row?.at?.y).toBeLessThan(385);
   }, 60_000);
 
   // The three reads readScan makes of a sheet (client/lib/ocr.ts): upright, a quarter clockwise
   // for text running up, a quarter anticlockwise for text running down, each turned read filtered
   // by `turnedLines` against the reads before it.
   async function threeReads(name: string) {
-    const { createWorker, OEM, PSM } = await import("tesseract.js");
-    const lang = fileURLToPath(
-      new URL("../../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
-    );
-    const w = await createWorker("eng", OEM.LSTM_ONLY, {
-      langPath: lang,
-      gzip: true,
-      cacheMethod: "none",
-    });
-    try {
-      await w.setParameters({
-        tessedit_pageseg_mode: PSM.SPARSE_TEXT,
-        preserve_interword_spaces: "1",
-        user_defined_dpi: "200",
-      });
-      const jpeg = Buffer.from(scanJpeg(name));
-      const read = async (rotateRadians?: number) => {
-        const opts = rotateRadians === undefined ? {} : { rotateRadians };
-        const r = await w.recognize(jpeg, opts, { blocks: true, text: false });
-        const lines: OcrLine[] = [];
-        for (const b of r.data.blocks ?? [])
-          for (const p of b.paragraphs)
-            for (const l of p.lines)
-              lines.push({
-                words: l.words.map((x) => ({ text: x.text, ...x.bbox, confidence: x.confidence })),
-              });
-        return lines;
-      };
-      const px = 72 / 200;
-      const pdf = (x: number, y: number): [number, number] => [x * px, 618.48 - y * px];
-      const upright: OcrPage = { page: 0, lines: await read(), toPdf: pdf };
-      // Clockwise, a turned pixel (x, y) was at (1107 + (y - 859), 859 - (x - 1107)), as above;
-      // anticlockwise, at (1107 - (y - 859), 859 + (x - 1107)).
-      const cw = (x: number, y: number) => pdf(1107 + (y - 859), 859 - (x - 1107));
-      const acw = (x: number, y: number) => pdf(1107 - (y - 859), 859 + (x - 1107));
-      const up = turnedLines(upright, { page: 0, lines: await read(Math.PI / 2), toPdf: cw });
-      const downRead: OcrPage = { page: 0, lines: await read(-Math.PI / 2), toPdf: acw };
-      const down = turnedLines([upright, up], downRead);
-      return { upright, up, down, downRead };
-    } finally {
-      await w.terminate();
-    }
+    const [uprightLines, cwLines, acwLines] = await Promise.all([
+      read(name),
+      read(name, Math.PI / 2),
+      read(name, -Math.PI / 2),
+    ]);
+    const px = 72 / 200;
+    const pdf = (x: number, y: number): [number, number] => [x * px, 618.48 - y * px];
+    const upright: OcrPage = { page: 0, lines: uprightLines, toPdf: pdf };
+    // Clockwise, a turned pixel (x, y) was at (1107 + (y - 859), 859 - (x - 1107)), as above;
+    // anticlockwise, at (1107 - (y - 859), 859 + (x - 1107)).
+    const cw = (x: number, y: number) => pdf(1107 + (y - 859), 859 - (x - 1107));
+    const acw = (x: number, y: number) => pdf(1107 - (y - 859), 859 + (x - 1107));
+    const up = turnedLines(upright, { page: 0, lines: cwLines, toPdf: cw });
+    const downRead: OcrPage = { page: 0, lines: acwLines, toPdf: acw };
+    const down = turnedLines([upright, up], downRead);
+    return { upright, up, down, downRead };
   }
 
   it("reads text running down the sheet from a third read turned the other way", async () => {
@@ -614,54 +626,32 @@ describe("draftFromOcr on a real scan", () => {
   // the picture about its middle on a canvas of the same size (the browser draws a bigger one,
   // `angledFrame`; the fixture's text is near the middle, so nothing it needs is cropped), so a
   // pixel (x, y) of a read turned `deg` clockwise was at the inverse turn of (x, y) about (1107, 859).
+  // The reads are made together; each is filtered in ANGLED_TURNS order, as the product does.
   async function angledReads(name: string) {
-    const three = await threeReads(name);
-    const { createWorker, OEM, PSM } = await import("tesseract.js");
-    const lang = fileURLToPath(
-      new URL("../../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
-    );
-    const w = await createWorker("eng", OEM.LSTM_ONLY, {
-      langPath: lang,
-      gzip: true,
-      cacheMethod: "none",
-    });
-    try {
-      await w.setParameters({
-        tessedit_pageseg_mode: PSM.SPARSE_TEXT,
-        preserve_interword_spaces: "1",
-        user_defined_dpi: "200",
-      });
-      const jpeg = Buffer.from(scanJpeg(name));
-      const px = 72 / 200;
-      const kept: OcrPage[] = [three.upright, three.up, three.down];
-      const angled: OcrPage[] = [];
-      for (const deg of ANGLED_TURNS) {
-        const t = (deg * Math.PI) / 180;
-        const r = await w.recognize(jpeg, { rotateRadians: t }, { blocks: true, text: false });
-        const lines: OcrLine[] = [];
-        for (const b of r.data.blocks ?? [])
-          for (const p of b.paragraphs)
-            for (const l of p.lines)
-              lines.push({
-                words: l.words.map((x) => ({ text: x.text, ...x.bbox, confidence: x.confidence })),
-              });
-        const back = (x: number, y: number): [number, number] => {
-          const ex = x - 1107;
-          const ey = y - 859;
-          const ux = 1107 + ex * Math.cos(t) + ey * Math.sin(t);
-          const uy = 859 - ex * Math.sin(t) + ey * Math.cos(t);
-          return [ux * px, 618.48 - uy * px];
-        };
-        const more = turnedLines(kept, { page: 0, lines, toPdf: back }, ANGLED_MIN_DIGITS);
-        if (more.lines.length > 0) {
-          kept.push(more);
-          angled.push(more);
-        }
+    const radians = ANGLED_TURNS.map((deg) => (deg * Math.PI) / 180);
+    const [three, ...turned] = await Promise.all([
+      threeReads(name),
+      ...radians.map((t) => read(name, t)),
+    ]);
+    const px = 72 / 200;
+    const kept: OcrPage[] = [three.upright, three.up, three.down];
+    const angled: OcrPage[] = [];
+    radians.forEach((t, n) => {
+      const back = (x: number, y: number): [number, number] => {
+        const ex = x - 1107;
+        const ey = y - 859;
+        const ux = 1107 + ex * Math.cos(t) + ey * Math.sin(t);
+        const uy = 859 - ex * Math.sin(t) + ey * Math.cos(t);
+        return [ux * px, 618.48 - uy * px];
+      };
+      const lines = turned[n] ?? [];
+      const more = turnedLines(kept, { page: 0, lines, toPdf: back }, ANGLED_MIN_DIGITS);
+      if (more.lines.length > 0) {
+        kept.push(more);
+        angled.push(more);
       }
-      return { ...three, angled };
-    } finally {
-      await w.terminate();
-    }
+    });
+    return { ...three, angled };
   }
 
   it("reads a dimension along a 45° edge from the angled reads, once, spotted where it starts", async () => {

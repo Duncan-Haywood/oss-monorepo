@@ -3,6 +3,8 @@
 // here; creer-facture-electronique.test.mjs fails when a message the French form can produce has no
 // French text. Croatian messages are left out: the French page does not offer that profile.
 
+import { AMBIGUOUS_UNITS } from "./units.mjs";
+
 const OF = { seller: "du vendeur", buyer: "du client" };
 const KIND = { charge: "Une majoration", allowance: "Une remise" };
 
@@ -31,7 +33,10 @@ export const FR_MESSAGES = [
   [/^Line description is required\.$/, "Le libellé de la ligne manque."],
   [/^Quantity must be a non-zero number\.$/, "La quantité doit être un nombre différent de 0."],
   [/^Unit price must be a number, 0 or more/, "Le prix unitaire est un nombre positif ou nul (pour un remboursement, émettez un avoir)."],
-  [/^Unknown unit "(.*)"\./, (m) => `Unité inconnue « ${m[1]} ». Choisissez une unité de la liste.`],
+  [/^Unknown unit "(.*)"\./, (m) => {
+    const a = Object.hasOwn(AMBIGUOUS_UNITS, m[1].toLowerCase()) ? AMBIGUOUS_UNITS[m[1].toLowerCase()] : null;
+    return a ? `Unité « ${m[1]} » ambiguë : écrivez ${a.fr}.` : `Unité inconnue « ${m[1]} ». Choisissez une unité de la liste.`;
+  }],
   [/^The (charge|allowance) amount must be a number above 0\.$/, (m) => `Le montant ${m[1] === "charge" ? "de la majoration" : "de la remise"} doit être supérieur à 0.`],
   [/^A document-level (charge|allowance) needs a reason/, (m) => `${KIND[m[1]]} sur toute la facture demande un motif, par exemple « ${m[1] === "charge" ? "Frais de port" : "Remise commerciale"} » (${m[1] === "charge" ? "BR-38" : "BR-33"}).`],
   [/^VAT category (\w+) ([\d.]+) % has more than one exemption reason code/, (m) => `La catégorie ${m[1]} à ${m[2]} % porte plusieurs codes d'exonération ; une ligne du récapitulatif de TVA n'en porte qu'un (BT-121) : répartissez-les sur plusieurs factures.`],

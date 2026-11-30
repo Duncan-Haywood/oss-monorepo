@@ -24,6 +24,19 @@ export const UNIT_ALIASES = {
   stk: "C62", "stk.": "C62", "stück": "C62", "pièce": "C62", "pièces": "C62",
   tag: "DAY", tage: "DAY", jour: "DAY", jours: "DAY", monat: "MON", mois: "MON",
   pauschal: "LS", pauschale: "LS", psch: "LS", "psch.": "LS", pschl: "LS", forfait: "LS", "lump sum": "LS",
+  // As French trades write them on a devis or a situation (facture-electronique-btp.html, 2026-11-30):
+  // "ens" for an ensemble, "u" for a unit, "fft" for a forfait, "m.l." for a mètre linéaire.
+  ens: "SET", "ens.": "SET", ensemble: "SET", u: "C62", "u.": "C62", "unité": "C62", "unités": "C62",
+  fft: "LS", ft: "LS", forf: "LS", "forf.": "LS", "m.l.": "MTR", "mètre linéaire": "MTR", "mètres linéaires": "MTR",
+  j: "DAY", "mètres": "MTR",
+};
+
+/**
+ * Abbreviations with two common meanings, which the creator will not guess: "ml" is a mètre
+ * linéaire on a French building invoice and a millilitre everywhere else.
+ */
+export const AMBIGUOUS_UNITS = {
+  ml: { codes: ["MTR", "MLT"], en: "MTR if it is a linear metre (mètre linéaire), MLT if it is a millilitre", fr: "MTR s'il s'agit de mètres linéaires, MLT s'il s'agit de millilitres" },
 };
 
 /** The UN/ECE code for a unit a person wrote ("Std" → HUR), or "" when it is not one we know. */
@@ -46,11 +59,14 @@ export function inspectUnitCodes(invoice) {
       // BR-CL-23 compares the code as written (no spaces inside), so "hur" is rejected like "Std".
       if (UNIT_CODES.has(raw.trim())) continue;
       const suggestion = suggestUnitCode(raw);
+      const ambiguous = Object.hasOwn(AMBIGUOUS_UNITS, raw.trim().toLowerCase()) ? AMBIGUOUS_UNITS[raw.trim().toLowerCase()] : null;
       findings.push({
         rule: "INV-069",
         message: `Line ${index + 1}: unit "${raw}" (${field}) is not a UN/ECE Recommendation 20/21 code (EN 16931 BR-CL-23); the official rules reject it.`,
         fix: suggestion
           ? `Write the code ${suggestion} instead of "${raw}".`
+          : ambiguous
+          ? `Write ${ambiguous.en}, instead of "${raw}".`
           : "Use a UN/ECE code, for example C62 (piece), HUR (hour), MTK (square metre), MTR (metre) or LS (lump sum).",
         path: `/lines/${index}/${key}`,
       });
