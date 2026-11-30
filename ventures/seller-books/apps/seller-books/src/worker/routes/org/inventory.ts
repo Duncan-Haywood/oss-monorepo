@@ -28,6 +28,8 @@ import type { AppEnv } from "../../types";
 import { MAX_IMPORT_BYTES } from "./imports";
 import { isoDate, page, pageQuery, positiveCents } from "./schemas";
 
+const dollarsText = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
 const routes = new Hono<AppEnv>();
 
 const text = (max: number) => z.string().trim().max(max);
@@ -75,7 +77,8 @@ routes.get("/lots", async (c) => {
     .select({
       lotId: inventoryItem.lotId,
       costCents: inventoryItem.costCents,
-      addedCostCents: inventoryItem.addedCostCents,
+      materialsCents: inventoryItem.materialsCents,
+      otherCostsCents: inventoryItem.otherCostsCents,
       costIsManual: inventoryItem.costIsManual,
       estimatedValueCents: inventoryItem.estimatedValueCents,
       receiptPriceCents: inventoryItem.receiptPriceCents,
@@ -88,7 +91,10 @@ routes.get("/lots", async (c) => {
     items: lots.map((l) => {
       const mine = items.filter((i) => i.lotId === l.id);
       // What was put into an item after buying it is not part of the lot's cost.
-      const carried = mine.reduce((s, i) => s + i.costCents - i.addedCostCents, 0);
+      const carried = mine.reduce(
+        (s, i) => s + i.costCents - i.materialsCents - i.otherCostsCents,
+        0,
+      );
       const shared = mine.filter((i) => !i.costIsManual);
       return {
         ...l,
@@ -333,10 +339,7 @@ routes.patch(
       sku: text(100).nullish(),
       source: text(200).nullish(),
       acquiredDate: isoDate.optional(),
-      /**
-       * A number sets a typed-in cost (what it cost to buy: materials added later stay on top of it); null
-       * returns a lot item to its share of the lot.
-       */
+      /** A number sets a typed-in cost; null returns a lot item to its share of the lot. */
       costCents: positiveCents.nullable().optional(),
       status: z.enum(["in_stock", "written_off", "personal_use"]).optional(),
       disposedDate: isoDate.nullish(),
@@ -376,8 +379,13 @@ routes.patch(
     if (body.costCents !== undefined) {
       if (body.costCents === null && !item.lotId)
         throw badRequest("An item outside a lot needs its cost.");
+      const added = item.materialsCents + item.otherCostsCents;
+      if (body.costCents !== null && body.costCents < added)
+        throw badRequest(
+          `This item's cost includes ${dollarsText(added)} of materials and other costs added to it, so it cannot be less than that.`,
+        );
       patch.costIsManual = body.costCents !== null;
-      if (body.costCents !== null) patch.costCents = body.costCents + item.addedCostCents;
+      if (body.costCents !== null) patch.costCents = body.costCents;
     }
     if (body.status !== undefined) {
       patch.status = body.status;
@@ -416,6 +424,148 @@ routes.patch(
   },
 );
 
+// "Add to cost": materials or other costs (hauling) put into an item after it was bought. Each amount is a dated
+// row (item_cost_addition) and raises the item's cost and its materials or other-costs total, so it sits in closing
+// inventory while the item waits and leaves with it when it sells, and the Schedule C worksheet puts it on Part III
+// line 38 (materials and supplies) or 39 (other costs) in the year of its date, not on line 36 with what the item
+// cost to buy. With no date it is dated the day the item was bought. A negative amount takes back one typed in by
+// mistake, never below zero. Items in a lot take it too: the lot's split shares only the buying cost
+// (services/books/service.ts, reallocateLot). Only an item still in stock: one that has left inventory has its
+// cost of goods in a year that may be filed.
+routes.get("/items/:id/added-cost", async (c) => {
+  const { orgId } = c.var.tenant;
+  const db = c.var.ctx.db;
+  const item = await db
+    .select()
+    .from(inventoryItem)
+    .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+    .get();
+  if (!item) throw notFound("Item");
+  const rows = await db
+    .select()
+    .from(itemCostAddition)
+    .where(and(eq(itemCostAddition.orgId, orgId), eq(itemCostAddition.itemId, item.id)))
+    .orderBy(itemCostAddition.date, itemCostAddition.createdAt);
+  const dated = rows.reduce((s, r) => s + r.amountCents, 0);
+  return c.json({
+    items: rows,
+    boughtCents: item.costCents - item.materialsCents - item.otherCostsCents,
+    /** Added before amounts were dated: counted in the year the item was bought. */
+    undatedCents: item.materialsCents + item.otherCostsCents - dated,
+  });
+});
+
+routes.post(
+  "/items/:id/added-cost",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      kind: z.enum(["materials", "other"]),
+      amountCents: z.number().int().min(-100_000_000).max(100_000_000),
+      date: isoDate.optional(),
+      note: text(200).nullish(),
+    }),
+  ),
+  async (c) => {
+    const { orgId } = c.var.tenant;
+    const { kind, amountCents, date, note } = c.req.valid("json");
+    if (amountCents === 0) throw badRequest("Type an amount other than zero.");
+    const db = c.var.ctx.db;
+    const item = await db
+      .select()
+      .from(inventoryItem)
+      .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+      .get();
+    if (!item) throw notFound("Item");
+    if (item.status !== "in_stock")
+      throw badRequest("Only an item in stock can take added cost: this one has left inventory.");
+    if (item.returnSaleId)
+      throw badRequest(
+        "This item came back on a refund at its original cost; add to the cost of a new item instead.",
+      );
+    const day = date ?? item.acquiredDate;
+    if (day < item.acquiredDate)
+      throw badRequest(`The date is before the item was bought (${item.acquiredDate}).`);
+    const column = kind === "materials" ? "materialsCents" : "otherCostsCents";
+    const next = item[column] + amountCents;
+    if (next < 0)
+      throw badRequest(
+        `Only ${dollarsText(item[column])} of ${kind === "materials" ? "materials" : "other costs"} has been added to this item.`,
+      );
+    const col = kind === "materials" ? inventoryItem.materialsCents : inventoryItem.otherCostsCents;
+    await db.batch([
+      db.insert(itemCostAddition).values({
+        id: newId("ica"),
+        orgId,
+        itemId: item.id,
+        date: day,
+        kind,
+        amountCents,
+        note: note || null,
+      }),
+      db
+        .update(inventoryItem)
+        .set({
+          [column]: sql`${col} + ${amountCents}`,
+          costCents: sql`${inventoryItem.costCents} + ${amountCents}`,
+        })
+        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
+    ]);
+    return c.json(
+      await db
+        .select()
+        .from(inventoryItem)
+        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId)))
+        .get(),
+    );
+  },
+);
+
+/** Removes one dated amount (and takes it off the item), while the item is in stock. */
+routes.delete("/items/:id/added-cost/:aid", requireRole("editor"), async (c) => {
+  const { orgId } = c.var.tenant;
+  const db = c.var.ctx.db;
+  const item = await db
+    .select()
+    .from(inventoryItem)
+    .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+    .get();
+  if (!item) throw notFound("Item");
+  if (item.status !== "in_stock")
+    throw badRequest("This item has left inventory; its cost stays as it was when it left.");
+  const row = await db
+    .select()
+    .from(itemCostAddition)
+    .where(
+      and(
+        eq(itemCostAddition.id, c.req.param("aid")),
+        eq(itemCostAddition.orgId, orgId),
+        eq(itemCostAddition.itemId, item.id),
+      ),
+    )
+    .get();
+  if (!row) throw notFound("Added cost");
+  const column = row.kind === "materials" ? "materialsCents" : "otherCostsCents";
+  if (item[column] - row.amountCents < 0)
+    throw badRequest("Removing this would take the item's added cost below zero.");
+  const col =
+    row.kind === "materials" ? inventoryItem.materialsCents : inventoryItem.otherCostsCents;
+  await db.batch([
+    db
+      .delete(itemCostAddition)
+      .where(and(eq(itemCostAddition.id, row.id), eq(itemCostAddition.orgId, orgId))),
+    db
+      .update(inventoryItem)
+      .set({
+        [column]: sql`${col} - ${row.amountCents}`,
+        costCents: sql`${inventoryItem.costCents} - ${row.amountCents}`,
+      })
+      .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
+  ]);
+  return c.json({ ok: true });
+});
+
 routes.delete("/items/:id", requireRole("editor"), async (c) => {
   const { orgId } = c.var.tenant;
   const db = c.var.ctx.db;
@@ -440,124 +590,6 @@ routes.delete("/items/:id", requireRole("editor"), async (c) => {
       .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
   ]);
   if (item.lotId) await reallocateLot(c.var.ctx, orgId, item.lotId);
-  return c.json({ ok: true });
-});
-
-// ---- added cost (Schedule C lines 38 and 39) ----------------------------------------------------------
-
-export const COST_ADDITION_KINDS = ["materials", "other"] as const;
-
-const costAdditionInput = z.object({
-  date: isoDate,
-  /** "materials" (paint, parts, fabric: line 38) or "other" (hauling, freight in: line 39). */
-  kind: z.enum(COST_ADDITION_KINDS),
-  amountCents: positiveCents.refine((n) => n > 0, "Type an amount above zero."),
-  note: text(200).nullish(),
-});
-
-async function ownItem(c: { var: AppEnv["Variables"] }, orgId: string, id: string) {
-  const item = await c.var.ctx.db
-    .select()
-    .from(inventoryItem)
-    .where(and(eq(inventoryItem.id, id), eq(inventoryItem.orgId, orgId)))
-    .get();
-  if (!item) throw notFound("Item");
-  return item;
-}
-
-routes.get("/items/:id/cost-additions", async (c) => {
-  const { orgId } = c.var.tenant;
-  const item = await ownItem(c, orgId, c.req.param("id"));
-  const rows = await c.var.ctx.db
-    .select()
-    .from(itemCostAddition)
-    .where(and(eq(itemCostAddition.orgId, orgId), eq(itemCostAddition.itemId, item.id)))
-    .orderBy(itemCostAddition.date, itemCostAddition.createdAt);
-  return c.json({ items: rows, boughtCents: item.costCents - item.addedCostCents });
-});
-
-/**
- * Materials or hauling put into an item still in stock: a dated row (line 38 or 39 in its year) and the same
- * amount on the item's cost, in one batch. An item already sold, written off or taken has left inventory, so
- * nothing can be added to it (its cost of goods is in a year that may be filed).
- */
-routes.post(
-  "/items/:id/cost-additions",
-  requireRole("editor"),
-  validate("json", costAdditionInput),
-  async (c) => {
-    const { orgId } = c.var.tenant;
-    const body = c.req.valid("json");
-    const db = c.var.ctx.db;
-    const item = await ownItem(c, orgId, c.req.param("id"));
-    if (item.status !== "in_stock")
-      throw badRequest("Only an item in stock can take added cost: this one has left inventory.");
-    if (item.returnSaleId)
-      throw badRequest(
-        "This item came back on a refund at its original cost; add to the cost of a new item instead.",
-      );
-    if (body.date < item.acquiredDate)
-      throw badRequest(`The date is before the item was bought (${item.acquiredDate}).`);
-    const id = newId("ica");
-    await db.batch([
-      db.insert(itemCostAddition).values({
-        id,
-        orgId,
-        itemId: item.id,
-        date: body.date,
-        kind: body.kind,
-        amountCents: body.amountCents,
-        note: body.note || null,
-      }),
-      db
-        .update(inventoryItem)
-        .set({
-          costCents: sql`${inventoryItem.costCents} + ${body.amountCents}`,
-          addedCostCents: sql`${inventoryItem.addedCostCents} + ${body.amountCents}`,
-        })
-        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
-    ]);
-    return c.json(
-      await db
-        .select()
-        .from(inventoryItem)
-        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId)))
-        .get(),
-      201,
-    );
-  },
-);
-
-routes.delete("/items/:id/cost-additions/:aid", requireRole("editor"), async (c) => {
-  const { orgId } = c.var.tenant;
-  const db = c.var.ctx.db;
-  const item = await ownItem(c, orgId, c.req.param("id"));
-  if (item.status !== "in_stock")
-    throw badRequest("This item has left inventory; its cost stays as it was when it left.");
-  const row = await db
-    .select()
-    .from(itemCostAddition)
-    .where(
-      and(
-        eq(itemCostAddition.id, c.req.param("aid")),
-        eq(itemCostAddition.orgId, orgId),
-        eq(itemCostAddition.itemId, item.id),
-      ),
-    )
-    .get();
-  if (!row) throw notFound("Added cost");
-  await db.batch([
-    db
-      .delete(itemCostAddition)
-      .where(and(eq(itemCostAddition.id, row.id), eq(itemCostAddition.orgId, orgId))),
-    db
-      .update(inventoryItem)
-      .set({
-        costCents: sql`${inventoryItem.costCents} - ${row.amountCents}`,
-        addedCostCents: sql`${inventoryItem.addedCostCents} - ${row.amountCents}`,
-      })
-      .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
-  ]);
   return c.json({ ok: true });
 });
 

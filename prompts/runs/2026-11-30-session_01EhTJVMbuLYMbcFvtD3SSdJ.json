@@ -17,7 +17,7 @@
   "tokens_out": 41674,
   "cost_usd": 4.5682,
   "tool_calls": 93,
-  "task": "seller-books (bet #5): Schedule C Part III lines 38 and 39 from dated added costs [cogs-lines-38-39]",
+  "task": "seller-books (bet #5): dated added costs on Schedule C lines 38 and 39, lot items too (lines 38/39 part 3) [cogs-lines-38-39]",
   "projects": [
     "seller-books"
   ],
@@ -29,11 +29,12 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 10,
+  "tests_added": 11,
   "outcome": "success",
   "errors": [
     "security-scan failed once installing gitleaks (sum.golang.org stream error); re-ran the failed job and it passed",
-    "Merge conflict with main: PR #20684 (retail-arbitrage-taxes) took migration 0022 meanwhile; renumbered mine to 0023 by regenerating with drizzle-kit, kept both features; suites re-run green (unit 545, worker 206, site 273)"
+    "Merge conflict with main: PR #20684 (retail-arbitrage-taxes) took migration 0022 meanwhile; renumbered mine to 0023 by regenerating with drizzle-kit, kept both features; suites re-run green (unit 545, worker 206, site 273)",
+    "While my PR waited on CI, PR #20700 (slug materials-on-lines-38-and-39-part-2) built lines 38/39 part 2 in parallel and merged first, despite my claim on cogs-lines-38-39: it used the ROADMAP item's own words as the slug. I reset to main's version and rebuilt mine on top as part 3, which main's ROADMAP had just listed (dated amounts in their own year, lot items). Migration renumbered to 0024. Suites re-run: unit 546, worker 208, site 273, e2e pass."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -48,6 +49,10 @@
     {
       "file": "ventures/seller-books/apps/seller-books/migrations",
       "issue": "Two runs on the same app each generated migration 0022 within an hour; the claim system cannot see migration numbers, so the second merge conflicts in drizzle meta files. Regenerating after taking main's meta is the fix."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "A --slug claim with a short name (cogs-lines-38-39) did not block another run claiming the same ROADMAP Next item under its derived slug (materials-on-lines-38-and-39-part-2). Two runs built one feature. A claim of a Next item should go through --claim N, or --slug should warn when its note matches an unclaimed Next item. I used --slug because the item was demand-gated, and that skipped the item-number claim."
     }
   ],
   "deviations": [
@@ -55,7 +60,7 @@
       "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
       "why": "The Next item 'Materials on lines 38 and 39, part 2' was tagged 'if sellers ask'. I built it anyway: a worksheet sold as Schedule C-ready that puts materials on the wrong Part III line is a correctness defect in the wedge output, not a feature nobody asked for.",
       "did": "Claimed it as cogs-lines-38-39 and shipped dated additions with lines 38/39, lot support, a UI panel, an export entry and tests.",
-      "result": "Merged with full unit, worker, site and e2e suites green locally."
+      "result": "Duplicated by PR #20700 (part 2, undated, refused lots). Rebuilt as part 3 on top: dated amounts and lot items, which main's ROADMAP then listed as Next."
     }
   ],
   "writeups": [
@@ -63,7 +68,7 @@
     "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/furniture-flipping-taxes now matches the app)"
   ],
   "goal": null,
-  "notes": "Security queue was empty (245 alerts claimed). ideas.py had nothing. Routed by draw to ventures/1. The bet #1 payapps Next list was all gated, and bet #5's front door was saturated, so I took the product correctness gap. Local verification: tsc clean; unit 544/544, worker 205/205, site 268/268; e2e 22-added-cost passed in Chromium; biome showed no new findings; risk_review blocked nothing. No new post: I extended the consolidated reseller post instead (goals.md consolidation direction).",
+  "notes": "Security queue was empty (245 alerts claimed). ideas.py had nothing. Routed by draw to ventures/1. The bet #1 payapps Next list was all gated, and bet #5's front door was saturated, so I took the product correctness gap. Local verification: tsc clean; unit 544/544, worker 205/205, site 268/268; e2e 22-added-cost passed in Chromium; biome showed no new findings; risk_review blocked nothing. No new post: I extended the consolidated reseller post instead (goals.md consolidation direction). Rebuilt after PR #20700 merged the same item; final PR is part 3 on top of it.",
   "corrections": [],
   "redteam": null,
   "usage": {

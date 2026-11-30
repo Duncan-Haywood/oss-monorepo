@@ -6,7 +6,7 @@
 // Cost of goods sold uses Part III with the seller's own inventory records (specific identification, at
 // cost): 35 opening inventory + 36 purchases (less items withdrawn for personal use) + 38 materials and
 // supplies + 39 other costs − 41 closing inventory = 42 COGS. Lines 38 and 39 are what the seller put into
-// items after buying them (Add to cost), in the year each addition is dated; line 37 (cost of labor) is not
+// items after buying them (Add to cost), each amount in the year it is dated; line 37 (cost of labor) is not
 // built: a one-person shop's own time is not a cost (Publication 334). Line 35 is last year's line 41: when the seller has entered the figure from the
 // return they filed, that figure is line 35 and the books' own count on December 31 is shown beside it, with
 // a warning when they differ (a return's opening inventory has to match the prior closing inventory, and
@@ -74,6 +74,18 @@ export interface ScInput {
   items: {
     acquiredDate: string;
     costCents: number;
+    /**
+     * Parts of `costCents` added after the purchase ("Add to cost"): materials and supplies (line 38) and other
+     * costs such as hauling (line 39); omitted = 0. The dated part of each is in `additions`, counted in the year
+     * of each date; the rest (added before amounts were dated) counts in the year the item was bought.
+     */
+    materialsCents?: number;
+    otherCostsCents?: number;
+    /**
+     * Each amount added, dated (it is already in `costCents` and in the totals above). An item on hand on a day
+     * before an addition's date is counted without it. Omitted = none.
+     */
+    additions?: CostAddition[];
     status: string;
     disposedDate: string | null;
     /**
@@ -87,13 +99,6 @@ export interface ScInput {
     sku?: string | null;
     /** Set on a written-off item that was donated: its fair market value that day. */
     donatedValueCents?: number | null;
-    /**
-     * Materials, parts or hauling put into the item after it was bought, each dated ("Add to cost"). They are
-     * already in `costCents`; Part III takes them out of line 36 and puts each on line 38 (materials) or 39
-     * (other) in the year of its date, and an item on hand on a day before an addition's date is counted
-     * without it. Omitted = none.
-     */
-    additions?: CostAddition[];
   }[];
   /** Lot cost not carried by any item (counted as a purchase so it is not lost; flagged). */
   unallocatedLots: { acquiredDate: string; cents: number }[];
@@ -131,7 +136,7 @@ export interface CostAddition {
   amountCents: number;
 }
 
-/** An item's cost on `date`: its cost less any addition dated after that day. */
+/** An item's cost on `date`: its cost less any dated addition after that day. */
 export function costOnDate(it: { costCents: number; additions?: CostAddition[] }, date: string) {
   let c = it.costCents;
   for (const a of it.additions ?? []) if (a.date > date) c -= a.amountCents;
@@ -466,12 +471,21 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   let suspectItems = 0;
   let suspectCents = 0;
   for (const it of input.items) {
-    const added = (it.additions ?? []).reduce((s, a) => s + a.amountCents, 0);
     if (onHandAt(it, `${input.year - 1}-12-31`))
       opening += costOnDate(it, `${input.year - 1}-12-31`);
+    const dated = { materials: 0, other: 0 };
+    for (const a of it.additions ?? []) dated[a.kind] += a.amountCents;
+    // Totals omitted = the dated amounts are all there is.
+    const m = it.materialsCents ?? dated.materials;
+    const o = it.otherCostsCents ?? dated.other;
     if (inYear(it.acquiredDate)) {
       if (it.returnSaleId) restocked += it.costCents;
-      else purchases += it.costCents - added;
+      else {
+        purchases += it.costCents - m - o;
+        // What was added before amounts were dated counts in the year the item was bought.
+        materials += m - dated.materials;
+        otherCosts += o - dated.other;
+      }
     }
     if (!it.returnSaleId)
       for (const a of it.additions ?? [])
@@ -737,7 +751,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
             line: "38",
             label: "Materials and supplies",
             amountCents: materials,
-            note: "Put into items after they were bought (Add to cost on the Inventory page)",
+            note: "Put into items after they were bought (paint, parts, hardware), in the year spent; in their cost until they sell",
           },
         ]
       : []),
@@ -747,7 +761,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
             line: "39",
             label: "Other costs",
             amountCents: otherCosts,
-            note: "Hauling and freight to bring items in (Add to cost on the Inventory page)",
+            note: "Hauling and other costs put into items, in the year spent; in their cost until they sell",
           },
         ]
       : []),

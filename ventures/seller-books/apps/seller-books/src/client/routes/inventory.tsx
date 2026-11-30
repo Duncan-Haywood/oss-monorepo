@@ -38,8 +38,9 @@ interface Item {
   acquiredDate: string;
   costCents: number;
   costIsManual: boolean;
-  /** Materials and hauling added after buying it (in costCents too): components/added-cost.tsx. */
-  addedCostCents: number;
+  /** Parts of the cost added after buying it ("Add to cost"): Schedule C lines 38 and 39. */
+  materialsCents: number;
+  otherCostsCents: number;
   estimatedValueCents: number | null;
   /** Its price on its lot's receipt, before tax: weights its share of a lot split by receipt. */
   receiptPriceCents: number | null;
@@ -677,9 +678,15 @@ export function InventoryPage() {
                       {i.lotId && !i.costIsManual && (
                         <span className="ml-1 text-xs text-stone-500">(lot share)</span>
                       )}
-                      {i.addedCostCents > 0 && (
+                      {(i.materialsCents > 0 || i.otherCostsCents > 0) && (
                         <span className="block text-xs text-stone-500">
-                          incl. {usd(i.addedCostCents)} added
+                          incl.{" "}
+                          {[
+                            i.materialsCents > 0 ? `${usd(i.materialsCents)} materials` : "",
+                            i.otherCostsCents > 0 ? `${usd(i.otherCostsCents)} other costs` : "",
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
                         </span>
                       )}
                       {i.receiptPriceCents != null && (
@@ -724,14 +731,18 @@ export function InventoryPage() {
                         </button>
                       )
                     )}
-                    {(i.addedCostCents > 0 || (canEdit && i.status === "in_stock")) && (
+                    {(i.materialsCents > 0 ||
+                      i.otherCostsCents > 0 ||
+                      (canEdit && i.status === "in_stock")) && (
                       <button
                         type="button"
                         className="underline"
                         aria-expanded={openAdded === i.id}
                         onClick={() => setOpenAdded(openAdded === i.id ? null : i.id)}
                       >
-                        {i.addedCostCents > 0 ? "Added cost" : "Add to cost"}
+                        {i.materialsCents > 0 || i.otherCostsCents > 0
+                          ? "Added cost"
+                          : "Add to cost"}
                       </button>
                     )}
                     {i.status === "in_stock" && (

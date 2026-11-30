@@ -32,7 +32,7 @@ test("materials and hauling added to an item land on Part III lines 38 and 39", 
     await expect(panel.getByRole("listitem").filter({ hasText: note })).toBeVisible();
   }
   await expect(row).toContainText("$83.60");
-  await expect(row).toContainText("incl. $58.60 added");
+  await expect(row).toContainText("incl. $18.60 materials, $40.00 other costs");
 
   await nav(page, "Schedule C worksheet");
   await labelled(page, "Tax year").fill("2026");

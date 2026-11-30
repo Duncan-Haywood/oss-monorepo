@@ -12,5 +12,4 @@ CREATE TABLE `item_cost_addition` (
 );
 --> statement-breakpoint
 CREATE INDEX `item_cost_addition_org_date_idx` ON `item_cost_addition` (`org_id`,`date`);--> statement-breakpoint
-CREATE INDEX `item_cost_addition_item_idx` ON `item_cost_addition` (`item_id`);--> statement-breakpoint
-ALTER TABLE `inventory_item` ADD `added_cost_cents` integer DEFAULT 0 NOT NULL;
+CREATE INDEX `item_cost_addition_item_idx` ON `item_cost_addition` (`item_id`);

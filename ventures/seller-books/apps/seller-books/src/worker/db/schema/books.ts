@@ -160,6 +160,16 @@ export const inventoryItem = sqliteTable(
     acquiredDate: text("acquired_date").notNull(),
     costCents: cents("cost_cents").notNull(),
     /**
+     * The part of `costCents` that is materials and supplies put into the piece after it was bought (paint,
+     * stain, hardware, parts): Schedule C line 38 in the year it was bought, not line 36. Added with "Add to
+     * cost" (routes/org/inventory.ts, "added-cost"); 0 for most items. The dated part of it is in
+     * `itemCostAddition` rows, each on line 38 in the year of its own date; any rest (added before rows were
+     * kept) counts in the year the item was bought.
+     */
+    materialsCents: cents("materials_cents").notNull().default(0),
+    /** The part of `costCents` that is other costs put into it (hauling it home, cartage in): line 39. */
+    otherCostsCents: cents("other_costs_cents").notNull().default(0),
+    /**
      * Where it was bought (a thrift store, a garage sale, a supplier), as the seller typed it. Null for an
      * item in a lot means the lot's vendor; the stock report groups profit by it (services/books/stock.ts).
      */
@@ -183,13 +193,6 @@ export const inventoryItem = sqliteTable(
      * line 35 by itself (services/books/schedule-c.ts, "Donations").
      */
     donatedValueCents: cents("donated_value_cents"),
-    /**
-     * Materials, parts and hauling put into the item after it was bought ("Add to cost"): the sum of its
-     * `itemCostAddition` rows. `costCents` includes it, so the item carries them into cost of goods sold or
-     * closing inventory; what it cost to buy is `costCents - addedCostCents` (Schedule C line 36, while the
-     * additions go on lines 38 and 39 in the year they are dated). A lot's split shares only the buying cost.
-     */
-    addedCostCents: cents("added_cost_cents").notNull().default(0),
     /** The order that sold this item (status "sold"). One order can sell several items (quantity > 1). */
     soldBySaleId: text("sold_by_sale_id"),
     /**
@@ -323,10 +326,10 @@ export const purchaseReceipt = sqliteTable(
 );
 
 /**
- * Something put into an item after it was bought (paint, stain, parts, fabric: "materials"; a hauler or freight
- * bringing it in: "other"), dated, for Schedule C Part III: materials and supplies on line 38, other costs on
- * line 39, in the year of `date` (IRS Publication 334, "Cost of Goods Sold"). Its amount is also in the item's
- * cost (`inventoryItem.addedCostCents`), so it leaves with the item.
+ * One amount put into an item after it was bought (paint, stain, parts, fabric: "materials"; a hauler or freight
+ * bringing it in: "other"), dated, for Schedule C Part III: line 38 or 39 in the year of `date` (IRS Publication
+ * 334, "Cost of Goods Sold"). The item's `materialsCents` / `otherCostsCents` and `costCents` include it, so it
+ * leaves with the item. A negative amount takes back an earlier one typed by mistake.
  */
 export const itemCostAddition = sqliteTable(
   "item_cost_addition",

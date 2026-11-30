@@ -14146,11 +14146,6 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     .map((entry) => `${RESEARCH_TOPICS_DIR}/${entry.name}`)
     .sort();
 
-  // The engineering status page: what the agent fleet shipped, is working on,
-  // spent and is blocked on, read from the committed run records and history.
-  // `noindex` and in no sitemap; see `engineering.mjs`.
-  await buildEngineeringPage(outDir, base);
-
   // PayApps' own marketing site (paid bet #1), copied in whole from the app's committed
   // static export, without the catalogue chrome (`payapps-site.mjs`). Before the
   // construction page, which links it.
@@ -14199,6 +14194,12 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     titles: new Map(surfaces.map((s) => [s.slug, s.title])),
     socialCard: `${base}${SOCIAL_CARD_FILE}`,
   });
+
+  // The engineering status page: what the agent fleet shipped, is working on,
+  // spent and is blocked on, read from the committed run records and history.
+  // `noindex` and in no sitemap; see `engineering.mjs`. After the updates page,
+  // whose merges it reads (cut to its own 600) instead of a second git log.
+  await buildEngineeringPage(outDir, base, { merges: updatesData?.merges });
 
   // The work queue (see `queue.mjs`): a read-only view of what the agents
   // take next, in prompt.md's order, from the same files they read.

@@ -102,4 +102,26 @@ describe("Part III with added cost", () => {
     // 2,500 bought − 8,360 withdrawn at cost; 38 and 39 as spent: the year's cost of goods is nil.
     expect(p).toMatchObject({ "36": 2500 - 8360, "38": 1860, "39": 4000, "41": 0, "42": 0 });
   });
+
+  it("counts what was added before amounts were dated in the year the item was bought", () => {
+    // $30 of materials on the item's total, $10 of it dated 2027-01-05: the other $20 is 2026's line 38.
+    const piece = {
+      acquiredDate: "2026-12-01",
+      costCents: 5000 + 3000,
+      materialsCents: 3000,
+      status: "in_stock",
+      disposedDate: null,
+      additions: [{ date: "2027-01-05", kind: "materials" as const, amountCents: 1000 }],
+    };
+    expect(part(buildScheduleC(base(2026, [piece])))).toMatchObject({
+      "36": 5000,
+      "38": 2000,
+      "41": 7000,
+    });
+    expect(part(buildScheduleC(base(2027, [piece])))).toMatchObject({
+      "35": 7000,
+      "38": 1000,
+      "41": 8000,
+    });
+  });
 });

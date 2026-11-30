@@ -7,17 +7,29 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
-- Materials on lines 38 and 39, part 2 (2026-11-30, cogs-lines-38-39): "Add to cost" now records each amount as a
-  dated row (migration 0023, `item_cost_addition`; the item's `added_cost_cents` is their sum and is in its
-  cost). The Schedule C worksheet takes them out of line 36 and lists materials on line 38 and hauling or freight
-  on line 39 in the year each is dated; opening and closing inventory count an item without an addition dated
-  after the day (`costOnDate`), so a piece bought in December and refinished in January has its January paint on
-  next year's line 38. Works on lot items too: the lot's split shares only the buying cost, and the lot's
-  "unallocated" figure leaves additions out. Typed costs are the buying cost, with additions kept on top. Only an
-  item in stock takes or loses an addition. The panel on the Inventory page lists, adds and removes them; the
-  shop export carries the table. Tests: `test/unit/cost-additions.test.ts`, `test/worker/added-cost.test.ts`,
-  `test/e2e/22-added-cost.spec.ts`. Additions made before this (through the old `costCents` PATCH) stay in the
-  buying cost on line 36. Line 37 (cost of labor) is not built: an owner's own time is not a cost.
+- Materials on lines 38 and 39, part 3 (2026-11-30, cogs-lines-38-39): each amount added is now a dated row
+  (migration 0024, `item_cost_addition`; `materials_cents` and `other_costs_cents` stay the totals). The worksheet
+  puts a dated amount on line 38 or 39 in the year of its date, so pulls bought in January for a chest bought in
+  December are next year's line 38, and the chest is in this year's closing inventory at its purchase price
+  (`costOnDate`); amounts added before the rows existed still count in the year the item was bought. "Add to cost"
+  works on lot items: the lot's split shares only the buying cost and the addition stays on the item it went into;
+  the lot's "unallocated" figure leaves additions out. `POST .../added-cost` takes an optional `date` (defaults to
+  the day bought) and `note`; `GET .../added-cost` lists the rows and `DELETE .../added-cost/:aid` removes one;
+  only an item in stock takes or loses an amount. The Inventory page's two prompts became a panel that lists, adds
+  and removes them with a date; the shop export carries the table. Tests: `test/unit/cost-additions.test.ts`,
+  `test/worker/added-cost.test.ts` (dated and lot cases added), `test/e2e/22-added-cost.spec.ts`. Built in
+  parallel with part 2 by another run under a different slug; rebuilt on top of it after it merged.
+
+- Materials on lines 38 and 39, part 2 (2026-11-30, materials-on-lines-38-and-39-part-2): "Add to cost" asks
+  whether an amount is materials (line 38) or another cost such as hauling (line 39) and keeps each apart inside
+  the item's cost (migration 0023, `materials_cents`, `other_costs_cents`; `POST .../inventory/items/:id/added-cost`,
+  a negative amount taking back a mistake). The worksheet, its CSV, PDF and year-end package fill Part III lines
+  38 and 39 in the year the item was bought, and line 36 keeps only the purchase price; a typed cost below what
+  was added is refused. The site's `/furniture-flipping-taxes` now shows the app giving the form's own Part III
+  (its test runs the pieces through `buildScheduleC` with the parts apart). Tests: `test/worker/added-cost.test.ts`.
+  Built before a seller asked (the item was gated "if sellers ask"): the furniture page sends refinishers to a
+  worksheet that otherwise disagreed with the form's lines.
+
 - Retail arbitrage taxes page and the receipt split (2026-11-30, retail-arbitrage-taxes): a lot's cost can be
   split "by each item's price on the receipt" (`services/books/lots.ts`, "receipt"; `receipt_price_cents`,
   migration 0022), so a store receipt's sales tax and coupons are shared over its items by shelf price and none
@@ -35,7 +47,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   sander under the de minimis limit) to Schedule C, with Publication 334's lines 37, 38, 39 and 41 quoted (read
   2026-11-30). The Inventory page gains "Add to cost" on items bought on their own (PATCH costCents, which the API
   already took); worker `test/worker/added-cost.test.ts`, site `test/furniture-flipping-taxes.test.mjs` (through
-  `priceMileage` and `buildScheduleC`). Lines 38 and 39 apart: done the same day (cogs-lines-38-39).
+  `priceMileage` and `buildScheduleC`). The worksheet still shows lines 36 to 39 as one line 36: see Next.
 - Year-end inventory count page (2026-11-30, year-end-inventory-count): the site's `/year-end-inventory-count`
   says what line 41 needs, how to run the December 31 count, and what an item lost, broken or kept does to lines
   36, 41 and 42, and works an invented shop's count (seven items, three not on the shelf) through the app's own

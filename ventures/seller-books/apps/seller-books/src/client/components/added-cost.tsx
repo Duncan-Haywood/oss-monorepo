@@ -27,10 +27,10 @@ export function AddedCost(props: {
   canEdit: boolean;
 }) {
   const qc = useQueryClient();
-  const path = orgPath(props.orgId, `/inventory/items/${props.itemId}/cost-additions`);
+  const path = orgPath(props.orgId, `/inventory/items/${props.itemId}/added-cost`);
   const list = useQuery({
     queryKey: ["cost-additions", props.orgId, props.itemId],
-    queryFn: () => api<{ items: Addition[]; boughtCents: number }>(path),
+    queryFn: () => api<{ items: Addition[]; boughtCents: number; undatedCents: number }>(path),
   });
   const [form, setForm] = useState({
     amount: "",
@@ -75,6 +75,13 @@ export function AddedCost(props: {
         line 38 (materials) or 39 (hauling, freight) in the year you spent it. Your own time is not
         a cost.
         {list.data && <> Bought for {usd(list.data.boughtCents)}.</>}
+        {list.data && list.data.undatedCents > 0 && (
+          <>
+            {" "}
+            {usd(list.data.undatedCents)} added earlier with no date counts in the year it was
+            bought.
+          </>
+        )}
       </p>
       {rows.length > 0 && (
         <ul className="space-y-1">
@@ -84,7 +91,7 @@ export function AddedCost(props: {
               <span className="num">{usd(a.amountCents)}</span>
               <span className="text-stone-600">{ADDITION_KIND_LABEL[a.kind]}</span>
               {a.note && <span className="text-stone-500">· {a.note}</span>}
-              {props.canEdit && props.inStock && (
+              {props.canEdit && props.inStock && a.amountCents > 0 && (
                 <button
                   type="button"
                   className="text-xs text-red-700 underline"

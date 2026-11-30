@@ -57,7 +57,7 @@ describe("the furniture flipping taxes page", () => {
     assert.equal(app.unpricedMiles, 0);
   });
 
-  test("the year's lines and the app's Part III are what the app's worksheet gives", async () => {
+  test("the year's lines and Part III, 36 to 39 apart, are what the app's worksheet gives", async () => {
     const { buildScheduleC } = await import(
       new URL("worker/services/books/schedule-c.ts", appSrc).href
     );
@@ -85,13 +85,10 @@ describe("the furniture flipping taxes page", () => {
       items: ex.pieces.map((p) => ({
         acquiredDate: p.date,
         costCents: pieceCost(p),
+        materialsCents: p.materialsCents,
+        otherCostsCents: p.haulingCents,
         status: p.sold ? "sold" : "in_stock",
         disposedDate: p.sold ? p.sold.date : null,
-        // "Add to cost" on the piece: its materials and its hauler, dated the day it came home.
-        additions: [
-          { date: p.date, kind: "materials", amountCents: p.materialsCents },
-          { date: p.date, kind: "other", amountCents: p.haulingCents },
-        ].filter((a) => a.amountCents > 0),
       })),
       unallocatedLots: [],
       businessMiles: 0,

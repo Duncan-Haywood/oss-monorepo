@@ -166,8 +166,15 @@
     {
       "idx": 23,
       "version": "6",
-      "when": 1796049752931,
-      "tag": "0023_item_cost_additions",
+      "when": 1796049480419,
+      "tag": "0023_inventory_added_costs",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796052086742,
+      "tag": "0024_item_cost_additions",
       "breakpoints": true
     }
   ]

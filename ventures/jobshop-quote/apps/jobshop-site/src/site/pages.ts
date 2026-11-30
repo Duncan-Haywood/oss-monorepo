@@ -91,6 +91,13 @@ import {
   priceDrilledVariant,
   pricePlasmaExample,
 } from "./plasma-example";
+import {
+  COVERAGE_FT2_PER_LB_AT_1_MIL,
+  EXAMPLE as POWDER_EXAMPLE,
+  type PowderBreak,
+  type PowderColourResult,
+  pricePowderCoatingExample,
+} from "./powder-coating-example";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
 import { priceExample, EXAMPLE as QUOTE_EXAMPLE, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
@@ -1963,7 +1970,9 @@ export function weldingGuidePage(ctx: RenderContext): Html {
     to work out a machine shop hourly rate</a>. Laser-cut and bent parts:
     <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal</a>;
     machined parts: <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC
-    machining job</a>; what goes on the quote you send: the
+    machining job</a>; powder coating the frames in house instead of sending them out:
+    <a class="link" href="${href(ctx, "/how-to-quote-powder-coating")}">how to quote powder coating</a>;
+    what goes on the quote you send: the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, does not say what a welding code requires, and the speeds, factors,
@@ -1971,6 +1980,214 @@ export function weldingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next weldment this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches shops with their own powder line make ("how to quote powder coating",
+ * "powder coating price per square foot", "how much powder do I need", "powder coating cost
+ * calculator"). Method plus one made-up steel guard panel: the coated area from its size, the powder
+ * from the area, film thickness, specific gravity, transfer efficiency and reclaim, spray minutes from
+ * the area, wash and oven minutes as a share of a rack and a batch, the colour change and the oven
+ * warm-up as setups, priced in ./powder-coating-example in a custom colour and in the shop's standing
+ * black to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-powder-coating-example.test.ts). No industry figures or powder
+ * makers' prices are quoted.
+ */
+export function powderCoatingGuidePage(ctx: RenderContext): Html {
+  const e = POWDER_EXAMPLE;
+  const r = pricePowderCoatingExample(e);
+  const [custom, black] = r.colours;
+  if (!custom || !black) throw new Error("the powder coating guide prices two colours");
+  const [small, mid, large] = custom.breaks;
+  const [bSmall, bMid, bLarge] = black.breaks;
+  const [oSmall, oMid, oLarge] = r.oven;
+  if (!small || !mid || !large || !bSmall || !bMid || !bLarge || !oSmall || !oMid || !oLarge)
+    throw new Error("the powder coating guide example quotes three quantities");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const perFt2 = (cents: number) => usdCents(Math.round(cents / r.areaFt2));
+  const runPerPart = Math.round(large.runCents / large.starts);
+  const lines: [string, (b: PowderBreak) => string][] = [
+    ["Setup (wash, colour change, oven warm-up, first piece)", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Powder and masking caps", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Price per sq ft", (b) => perFt2(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: PowderColourResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} panels</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote powder coating</h1>
+    <p class="lead">A powder coating quote is mostly time on the line, not powder: masking, the wash,
+    the booth, a share of the oven, and the colour change and warm-up that every job pays once. Here is
+    the method, a worked example at ${small.quantity}, ${mid.quantity} and ${large.quantity} panels in a
+    custom colour and in the shop's standing black, and why one price per square foot does not fit
+    every job.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing or the parts for what changes the price.</strong> The colour, gloss
+      and texture, the film thickness or the powder maker's product it calls for, one coat or two
+      (primer, base and clear), the pretreatment, every thread, hole and surface to mask, whether the
+      parts arrive clean or with oil, rust, mill scale or old paint to strip, and how they can hang.
+      A missing colour code or film thickness is a question to the customer, not a guess.</li>
+      <li><strong>Work out the coated area.</strong> Both faces of a sheet part, every face of a frame,
+      the outside and the reachable inside of a box. Square feet = square inches ÷ 144.</li>
+      <li><strong>Turn the area into powder.</strong> One pound of a powder of specific gravity 1 covers
+      ${COVERAGE_FT2_PER_LB_AT_1_MIL} sq ft at 1 mil, so a pound of your powder covers
+      ${COVERAGE_FT2_PER_LB_AT_1_MIL} ÷ (specific gravity × mils). That is what lands on the part;
+      divide by the transfer efficiency for what leaves the gun, and add back only the share of the
+      overspray you reclaim and spray again. Specific gravity is on the powder's data sheet; transfer
+      efficiency and reclaim are your own booth's figures.</li>
+      <li><strong>Time each station.</strong> Masking per cap, plug or strip of tape; hanging per part
+      plus the part's share of a rack through the wash; spray minutes from the area at the rate your
+      sprayers coat it; the part's share of an oven batch (the batch's load, ramp, time at temperature
+      and unload ÷ parts per batch); unracking, unmasking, inspection and packing. Each at that
+      station's own rate.</li>
+      <li><strong>Charge the once-per-job work once.</strong> The booth cleanout and gun purge for the
+      colour, heating the oven and the wash, and the first-piece film thickness and adhesion check are
+      setups: the same at 8 parts or 200.</li>
+      <li><strong>Add an allowance for recoats, markup, and quote every quantity.</strong> Parts with
+      runs, outgassing or thin film are stripped and coated again; plan the starts, not just the parts
+      shipped. Then repeat the sum at each break, and check how the starts fill your racks and oven
+      batches.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied ${e.panel.gauge} steel ${e.partName}s, ${e.panel.lengthIn} × ${e.panel.widthIn} in
+    with a ${e.panel.flangeIn} in flange on all four sides and ${e.mask.caps} tapped holes, masked,
+    washed, sprayed, cured, inspected and packed in house. <strong>Every number here is made up to show
+    the arithmetic</strong>; they are not typical speeds, prices, rates or efficiencies for any powder,
+    booth, oven, region or trade. Use your own.</p>
+    <ul>
+      <li><strong>Area:</strong> both faces of the ${e.panel.lengthIn} × ${e.panel.widthIn} in face and
+      the four flanges, 2 × (${e.panel.lengthIn * e.panel.widthIn} + 2 × (${e.panel.lengthIn} +
+      ${e.panel.widthIn}) × ${e.panel.flangeIn}) = ${r.areaIn2.toLocaleString("en-US")} sq in, or
+      ${r.areaFt2.toFixed(2)} sq ft a panel (the sheet's cut edges are left out).</li>
+      <li><strong>Powder:</strong> at specific gravity ${e.specificGravity} and ${e.filmMils} mils a pound
+      covers ${COVERAGE_FT2_PER_LB_AT_1_MIL} ÷ (${e.specificGravity} × ${e.filmMils}) =
+      ${r.coverageFt2PerLb.toFixed(2)} sq ft, so ${r.appliedLb.toFixed(3)} lb lands on each panel. At
+      ${pctBps(e.transferEfficiencyBps)} transfer efficiency another ${r.oversprayLb.toFixed(3)} lb misses
+      it. The custom colour reclaims none of that: ${custom.powderLbPerPart.toFixed(3)} lb at
+      ${usdCents(custom.colour.pricePerLbCents)} a lb, ${usdCents(custom.powderCents)} a panel. The black
+      reclaims ${pctBps(black.colour.reclaimBps)} of it: ${black.powderLbPerPart.toFixed(3)} lb at
+      ${usdCents(black.colour.pricePerLbCents)}, ${usdCents(black.powderCents)} a panel.</li>
+      <li><strong>Masking</strong> on the ${machineName(e.mask.machine)} at ${rateOf(e.mask.machine)} an
+      hour: ${e.mask.caps} caps × ${e.mask.minutesPerCap} min = ${r.maskMinutes} min a panel, and
+      ${e.mask.caps} caps at ${usdCents(e.mask.capCents)} each, ${usdCents(r.capsCents)}.</li>
+      <li><strong>Hang and pretreat</strong> on the ${machineName(e.wash.machine)} at
+      ${rateOf(e.wash.machine)} an hour: ${e.wash.hangMinutesPerPart} min to hang a panel plus its share
+      of a ${e.wash.rackCycleMinutes} min rack of ${e.wash.partsPerRack}, ${r.washMinutes} min a panel;
+      ${e.wash.setupMinutes} min to check and heat the stages once for the job.</li>
+      <li><strong>Spray</strong> in the ${machineName(e.spray.machine)} at ${rateOf(e.spray.machine)} an
+      hour: ${r.areaFt2.toFixed(2)} sq ft at ${e.spray.sqFtPerMinute} sq ft a minute is
+      ${r.sprayMinutesExact.toFixed(3)} min, rounded up to ${r.sprayMinutes} min a panel. The custom
+      colour needs a ${custom.colour.colourChangeMinutes} min booth cleanout and gun purge first; the
+      black runs on the day the booth is already black, with no change.</li>
+      <li><strong>Cure</strong> in the ${machineName(e.cure.machine)} at ${rateOf(e.cure.machine)} an
+      hour: a ${e.cure.batchCycleMinutes} min batch of ${e.cure.partsPerBatch} panels is
+      ${r.cureMinutesExact} min a panel, rounded up to ${r.cureMinutes}; ${e.cure.warmUpMinutes} min to
+      bring the oven up for the job.</li>
+      <li><strong>Unrack, unmask, inspect and pack</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a panel, and a ${e.finish.firstPieceCheckMinutes} min first-piece
+      film thickness and adhesion check once per job.</li>
+      <li><strong>Recoats:</strong> ${pctBps(e.falloutBps)} of the panels started are expected to be
+      stripped and coated again, so ${small.quantity}, ${mid.quantity} and ${large.quantity} panels are
+      priced on ${small.starts}, ${mid.starts} and ${large.starts} starts.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on the powder and caps, none on labor
+      (the shop rates are taken to hold the margin already); a ${usdCents(e.minimumLineCents)} minimum
+      per line, which none of these quantities reaches.</li>
+    </ul>
+    ${table(custom, `${custom.colour.name}, at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.`)}
+    ${table(black, `The same panels in ${black.colour.name.toLowerCase()}: no colour change, overspray reclaimed.`)}
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>One price per square foot does not fit.</strong> The same panel comes out at
+      ${perFt2(small.unitPriceCents)} a sq ft at ${small.quantity} in the custom colour and
+      ${perFt2(bLarge.unitPriceCents)} at ${large.quantity} in black. A flat rate per square foot either
+      loses money on the small custom job or prices the long black run out of the work.</li>
+      <li><strong>The colour change is a setup, and small lots pay for it.</strong> The custom colour's
+      setups are ${usdCents(small.setupCents)} against ${usdCents(bSmall.setupCents)} for black. At
+      ${small.quantity} panels that and the powder put the custom price at
+      ${usdCents(small.unitPriceCents)} each against ${usdCents(bSmall.unitPriceCents)}; at
+      ${large.quantity} the gap is ${usdCents(large.unitPriceCents - bLarge.unitPriceCents)} a panel.</li>
+      <li><strong>Powder is the small part.</strong> Even unreclaimed, the custom powder is
+      ${usdCents(custom.powderCents)} a panel against ${usdCents(runPerPart)} of line time. A quote built
+      up from pounds of powder misses most of the cost.</li>
+      <li><strong>Watch the oven batches.</strong> ${mid.quantity} panels are three full batches of
+      ${e.cure.partsPerBatch}, but the recoat allowance makes ${oMid.starts} starts, and the last
+      ${oMid.lastBatchParts} need a ${oMid.batches}th batch. The oven then runs ${oMid.ovenMinutes} min
+      where the per-panel share charges ${oMid.chargedMinutes}: ${oMid.shortMinutes} min,
+      ${usdCents(oMid.shortCents)}, not recovered. At ${small.quantity} panels the one batch of
+      ${oSmall.starts} starts runs ${oSmall.ovenMinutes} min for ${oSmall.chargedMinutes} charged
+      (${usdCents(oSmall.shortCents)} short). Quote breaks that fill your batches, or put a part-batch
+      on the quote as its own setup.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>One rate per square foot for everything.</strong> It hides the colour change, the
+      masking and the oven batch, which are most of a small job.</li>
+      <li><strong>Counting only the powder that lands on the part.</strong> Without reclaim, what misses
+      the part is bought and thrown away; use your booth's measured transfer efficiency.</li>
+      <li><strong>Leaving out masking.</strong> Caps, plugs and tape are minutes per hole and a cost
+      per piece, and a part with forty holes is a different job from the same part with none.</li>
+      <li><strong>Assuming clean parts.</strong> Oil, rust, mill scale, laser oxide or an old coating to
+      strip are blasting or chemical time the drawing does not show. Ask, or inspect the parts before
+      you price.</li>
+      <li><strong>Forgetting recoats.</strong> Every stripped and recoated part runs the whole line
+      again.</li>
+      <li><strong>Pricing heavy parts at the oven share of light ones.</strong> A thick casting or plate
+      takes longer to reach cure temperature, which changes the batch time, not the area.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area or compute powder use: you work out the figures above
+    and type them in. Each quote line then carries the customer's parts as customer-supplied material
+    (no material charge, and never a line priced as if someone forgot the material), one operation per
+    station at that station's rate (masking, wash, spray, cure, unrack and pack), the colour change and
+    the oven warm-up as setups charged once per quantity break, the powder and caps as an extra per part,
+    and the recoat allowance as fallout, so the line time is priced on the starts. Every quantity break
+    then follows, every figure showing the rate it came from. The example above is priced to the cent
+    the app gives for the same inputs, both colours, checked by a test in its code. The oven batch check
+    is yours: the app charges each part its share. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>No account needed for the powder and batch arithmetic: the free
+    <a class="link" href="https://marisstella.app/powder-coating-job-price-calculator/">powder coating job
+    price calculator</a> prices one coating job from your powder, booth and oven in the browser. For
+    coating sent out to a vendor rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for the parts before they are coated,
+    <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal</a> and
+    <a class="link" href="${href(ctx, "/how-to-quote-welding")}">how to quote welding jobs</a>; for your
+    shop rate, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a coating specification requires, and the
+    speeds, efficiencies, prices, times and rates in it are made up. Check every quote before you send
+    it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next coating job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -7151,6 +7368,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-cnc-machining": quoteGuidePage,
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
+  "/how-to-quote-powder-coating": powderCoatingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-assembly": assemblyGuidePage,

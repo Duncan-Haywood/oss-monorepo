@@ -389,6 +389,8 @@ async function loadScheduleCInput(
           id: inventoryItem.id,
           acquiredDate: inventoryItem.acquiredDate,
           costCents: inventoryItem.costCents,
+          materialsCents: inventoryItem.materialsCents,
+          otherCostsCents: inventoryItem.otherCostsCents,
           status: inventoryItem.status,
           disposedDate: inventoryItem.disposedDate,
           returnSaleId: inventoryItem.returnSaleId,
@@ -420,7 +422,7 @@ async function loadScheduleCInput(
         .from(itemCostAddition)
         .where(eq(itemCostAddition.orgId, orgId)),
     ]);
-  // Every addition, whatever its date: an item's cost holds them all, and the builder takes out those after
+  // Every dated addition, whatever its date: an item's cost holds them all, and the builder takes out those after
   // the day it counts.
   const byItem = new Map<string, CostAddition[]>();
   for (const a of additions) {
@@ -442,11 +444,16 @@ async function loadScheduleCInput(
       .select({
         id: inventoryItem.id,
         costCents: inventoryItem.costCents,
-        addedCostCents: inventoryItem.addedCostCents,
+        materialsCents: inventoryItem.materialsCents,
+        otherCostsCents: inventoryItem.otherCostsCents,
       })
       .from(inventoryItem)
       .where(and(eq(inventoryItem.orgId, orgId), eq(inventoryItem.lotId, lot.id)));
-    const carried = lotItems.reduce((s, i) => s + i.costCents - i.addedCostCents, 0);
+    // What was put into an item after buying it is not part of the lot's cost.
+    const carried = lotItems.reduce(
+      (s, i) => s + i.costCents - i.materialsCents - i.otherCostsCents,
+      0,
+    );
     if (carried < lot.totalCostCents) {
       unallocatedLots.push({ acquiredDate: lot.acquiredDate, cents: lot.totalCostCents - carried });
     }
@@ -810,8 +817,9 @@ export async function reallocateLot(ctx: AppContext, orgId: string, lotId: strin
       costCents: inventoryItem.costCents,
       costIsManual: inventoryItem.costIsManual,
       estimatedValueCents: inventoryItem.estimatedValueCents,
-      addedCostCents: inventoryItem.addedCostCents,
       receiptPriceCents: inventoryItem.receiptPriceCents,
+      materialsCents: inventoryItem.materialsCents,
+      otherCostsCents: inventoryItem.otherCostsCents,
     })
     .from(inventoryItem)
     .where(and(eq(inventoryItem.orgId, orgId), eq(inventoryItem.lotId, lotId)))
@@ -821,7 +829,7 @@ export async function reallocateLot(ctx: AppContext, orgId: string, lotId: strin
     items.map((i) => ({
       id: i.id,
       // The lot shares only what the items cost to buy; what was put into one afterwards stays on it.
-      manualCostCents: i.costIsManual ? i.costCents - i.addedCostCents : null,
+      manualCostCents: i.costIsManual ? i.costCents - i.materialsCents - i.otherCostsCents : null,
       estimatedValueCents: i.estimatedValueCents,
       receiptPriceCents: i.receiptPriceCents,
     })),
@@ -829,7 +837,7 @@ export async function reallocateLot(ctx: AppContext, orgId: string, lotId: strin
   );
   for (const i of items) {
     const share = result.costs.get(i.id);
-    const cost = share === undefined ? undefined : share + i.addedCostCents;
+    const cost = share === undefined ? undefined : share + i.materialsCents + i.otherCostsCents;
     if (!i.costIsManual && cost !== undefined && cost !== i.costCents) {
       await ctx.db
         .update(inventoryItem)
