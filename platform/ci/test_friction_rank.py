@@ -32,6 +32,16 @@ def test_same_problem_clusters_and_counts_sessions(tmp_path):
     assert len(out) == 3  # other file never merges in
 
 
+def test_a_bridging_report_does_not_chain_two_problems(tmp_path):
+    # Single link put all three in one row (the bridge overlaps each side by 2/7);
+    # average link keeps the third out, since it shares nothing with the first.
+    write(tmp_path, "r1.json", "2026-11-01", [{"file": "t.py", "issue": "alpha beta gamma delta"}])
+    write(tmp_path, "r2.json", "2026-11-01", [{"file": "t.py", "issue": "alpha beta gamma epsilon zeta"}])
+    write(tmp_path, "r3.json", "2026-11-01", [{"file": "t.py", "issue": "epsilon zeta theta iota kappa"}])
+    out = fr.rank(fr.load(tmp_path), min_sessions=1)
+    assert sorted(c["sessions"] for c in out) == [1, 2]
+
+
 def test_window_none_entries_and_bad_records(tmp_path):
     write(tmp_path, "old.json", "2026-09-01", [{"file": "a.md", "issue": "old thing broke here"}])
     write(tmp_path, "new.json", "2026-11-02", [{"file": "a.md", "issue": "none significant"}])

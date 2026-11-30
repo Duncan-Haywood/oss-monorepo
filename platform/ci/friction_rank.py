@@ -102,8 +102,16 @@ one two all any can could would should may might must says said say only also wh
 which what who how why there their they them we i my me you your run runs step file
 files""".split())
 
-SIMILAR = 0.25  # Jaccard overlap with any member that puts an issue in a cluster
-PROBE = 40  # members compared per cluster (single link), to keep this fast
+# Mean Jaccard overlap with a cluster's recent members that puts an issue in it.
+# Average link, not single link: with "overlap 0.25 with ANY member" one report
+# that shares a few words with two problems chains them, and on 2026-11-29 the
+# top row was one roadmap_claim.py blob of 102 sessions (mean pairwise overlap
+# 0.17) mixing "every bet waits on demand" with real parser bugs, so no verdict
+# could settle it and every process run read it first. At mean >= 0.15 it splits
+# into rows of one problem each (38 demand-state, 23 "points at the Windows PC
+# item", 22 "growth topic already in Done", ...).
+SIMILAR = 0.15
+PROBE = 40  # most recent members compared per cluster, to keep this fast
 NO_FRICTION = re.compile(r"\s*(none|no friction|nothing)\b[^.;:]{0,20}([.;:]|$)", re.I)  # as promptctl.py
 # "add_repo + one clone worked first time, as documented; no friction": a
 # confirmation, not friction. Fourteen of these made cloud-session.md the top
@@ -200,7 +208,8 @@ def cluster(entries):
         for c in clusters:
             if c["file"] != f:
                 continue
-            s = max(jaccard(w, m) for m in c["members"][-PROBE:])
+            recent = c["members"][-PROBE:]
+            s = sum(jaccard(w, m) for m in recent) / len(recent)
             if s > score:
                 best, score = c, s
         if best is not None and score >= SIMILAR:
