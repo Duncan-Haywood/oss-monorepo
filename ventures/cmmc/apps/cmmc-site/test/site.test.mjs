@@ -23,6 +23,7 @@ import { SANITIZATION_FILE } from "../src/media-sanitization.mjs";
 import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
 import { PATCH_LOG_FILE } from "../src/patch-antivirus-log.mjs";
+import { PHYSICAL_FILE } from "../src/physical-access.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { RISK_FILE } from "../src/risk-assessment.mjs";
@@ -171,6 +172,7 @@ for (const [mode, launch] of MODES) {
       `/${ACCESS_LIST_FILE}`,
       `/${BOUNDARY_FILE}`,
       `/${PATCH_LOG_FILE}`,
+      `/${PHYSICAL_FILE}`,
       `/${MAINTENANCE_FILE}`,
       `/${AUDIT_LOG_FILE}`,
       `/${CM_FILE}`,
