@@ -8753,6 +8753,18 @@ export const ALTERNATIVES = [
       "Check on its own pages which platforms it reads and how it handles cost per item and per lot.",
   },
   {
+    name: "My Reseller Genie",
+    kind: "Bookkeeping app for resellers, with platform and bank connections on its higher plans",
+    price: "Entry plan around $10 a month; Basic, Premium and Ultimate plans",
+    source: {
+      label: "a Voolist guide",
+      url: "https://www.voolist.com/blog/best-tools-to-manage-poshmark-business",
+    },
+    fits: "Resellers who want eBay, Poshmark and Mercari sales to arrive through a connection (its Ultimate plan, per its FAQ).",
+    watch:
+      "Check on its own pages which plan connects which platform, and how it handles a bulk lot's cost and sourcing miles.",
+  },
+  {
     name: "A2X",
     kind: "Connector that posts marketplace payouts into an accounting ledger",
     price: "From $29 a month (eBay Mini, up to 200 orders); more than one channel from $89 a month",
@@ -8790,7 +8802,7 @@ function compare() {
   const path = "/compare";
   const title = "Bookkeeping software for resellers, compared";
   const description =
-    "Seller Ledger, A2X, Link My Books, QuickBooks Solopreneur and a spreadsheet next to Seller Books: what each is built for, its price, and who it fits.";
+    "Seller Ledger, My Reseller Genie, A2X, Link My Books, QuickBooks and a spreadsheet next to Seller Books: what each is for, its price, and who it fits.";
   const paid = TIERS.map((t) => `${t.name} $${t.monthly}`).join(", ");
   const ours = {
     price: `Free for 1 platform and ${FREE_INCLUDES.find((s) => /orders/.test(s)).replace(/^Up to /, "up to ")}; paid plans ${paid} a month${launch().paidOn ? "" : " (not on sale yet)"}`,
@@ -8861,7 +8873,7 @@ ${rows}
 ${differences.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${b}</td></tr>`).join("\n")}
     </tbody>
   </table></div>
-  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>. Coming from A2X? <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>. Coming from Link My Books? <a href="${href("/link-my-books-alternative")}">Link My Books and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>. Coming from A2X? <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>. Coming from Link My Books? <a href="${href("/link-my-books-alternative")}">Link My Books and ${esc(SITE_NAME)}, side by side</a>. Coming from My Reseller Genie? <a href="${href("/my-reseller-genie-alternative")}">My Reseller Genie and ${esc(SITE_NAME)}, side by side</a>.</p>
   <p>If you only sell a few things a month, start with the free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a>: its columns are the ones ${esc(SITE_NAME)} imports, so nothing is retyped if you move over.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -9253,6 +9265,178 @@ ${NOT_TAX_ADVICE}`;
       breadcrumbs([
         { name: "Compare", path: "/compare" },
         { name: "A2X alternative", path },
+      ]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// The My Reseller Genie alternative page. Every fact about My Reseller Genie is from a source named next to
+// it, read through search excerpts on MRG_CHECKED_ON (its own pages did not load from the session). The
+// excerpts disagreed on its dollar prices, so the page quotes only the third-party entry figure the pricing
+// doc already cites and sends the reader to its pricing page. Where a source is silent the page says
+// "check", never "it can't". test/my-reseller-genie-alternative.test.mjs holds the page to that.
+export const MRG_CHECKED_ON = "2026-11-30";
+export const MRG_SOURCES = {
+  faq: { label: "its FAQ", url: "https://www.myresellergenie.com/faqs" },
+  integrations: {
+    label: "its platform integrations page",
+    url: "https://www.myresellergenie.com/selling-platform-integrations",
+  },
+  guide: {
+    label: "a Voolist guide",
+    url: "https://www.voolist.com/blog/best-tools-to-manage-poshmark-business",
+  },
+};
+
+function myResellerGenieAlternative() {
+  const path = "/my-reseller-genie-alternative";
+  const title = "A My Reseller Genie alternative for resellers";
+  const description = `My Reseller Genie and ${SITE_NAME} side by side: how each gets your sales in, what each costs, and which fits a reseller who crosslists and buys in lots.`;
+  const src = MRG_SOURCES;
+  const a = (s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`;
+  const ourPlans = TIERS.map(
+    (t) =>
+      `${t.name} $${t.monthly} a month (about ${num(t.orders)} orders, ${t.platforms.toLowerCase()})`,
+  ).join(", ");
+  const notOnSale = launch().paidOn ? "" : " Paid plans are not on sale yet.";
+  const platformNames = PLATFORMS.map((p) => p.name);
+  const beyond = [
+    "Amazon",
+    "Shopify",
+    "TikTok Shop",
+    "Square",
+    "Venmo",
+    "Cash App",
+    "StockX",
+    "Reverb",
+  ].filter((n) => platformNames.includes(n));
+  const rows = [
+    [
+      "Plans",
+      `Three plans, Basic, Premium and Ultimate; Basic is described as fitting hobby sellers who need little accounting automation, per ${a(src.faq)}. An entry plan around $10 a month, per ${a(src.guide)}. The excerpts we read disagreed on today's prices, so check its pricing page.`,
+      `Free for ${FREE_INCLUDES[0]} and ${FREE_INCLUDES[1].replace(/^Up to /, "up to ")}, with every report. ${ourPlans}.${notOnSale} See <a href="${href("/pricing")}">pricing</a>.`,
+    ],
+    [
+      "How sales get in",
+      `A connection to the platforms: eBay, Poshmark and Mercari on the Ultimate plan, per ${a(src.faq)} and ${a(src.integrations)}; its top tier also connects Whatnot, Etsy, Depop and Vinted, per ${a(src.guide)}.`,
+      `You download each platform's own report and upload it, on every plan: ${esc(platformNames.join(", "))}, and any other marketplace by matching its columns. No live connection. See <a href="${href("/platforms")}">the platforms</a>.`,
+    ],
+    [
+      "Bank, card and PayPal",
+      `Bank, PayPal and credit card connections on the middle and top plans, per ${a(src.faq)}.`,
+      `No bank feed. You upload a PayPal, Venmo or Cash App activity file or a bank statement; expenses are sorted to Schedule C lines and each platform's deposits are checked against what the books say it paid. See <a href="${href("/reconcile-payouts")}">the deposit check</a>.`,
+    ],
+    [
+      "Cost of a bulk lot",
+      "Not covered by the sources we could read: check its own pages.",
+      `A lot's price (a bin, a storage unit, a pallet) split across its items evenly or by what each should sell for, and stock at cost on December 31. See <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>.`,
+    ],
+    [
+      "Sourcing miles",
+      "Not covered by the sources we could read: check its own pages.",
+      `A mileage log priced at the standard rate on line 9, with the vehicle questions of Schedule C Part IV. See <a href="${href("/mileage-deduction")}">the mileage deduction</a>.`,
+    ],
+    [
+      "What you hand your preparer",
+      "Not covered by the sources we could read: check its own pages.",
+      `A <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> with the lists behind each line, as CSV and PDF, or monthly journal entries for QuickBooks Online.`,
+    ],
+  ];
+  const fitsThem = [
+    "You want eBay, Poshmark and Mercari sales to arrive through a connection rather than by downloading a report each month.",
+    "You want bank, card and PayPal accounts connected in the same app.",
+    "Price matters most at your volume: its entry plan, as the guide lists it, starts lower than our paid plans.",
+  ];
+  const fitsUs = [
+    `You sell on platforms the sources we read do not name for it, such as ${beyond.join(", ")}, alongside the usual resale apps.`,
+    "You buy in lots (a bin, a storage unit, an estate sale) and want the lot's cost spread over what each item should sell for.",
+    "You drive to source and want the miles on Schedule C with the Part IV answers ready.",
+    "You want to try it free on one platform with every report, without a trial clock.",
+  ];
+  const faqs = [
+    {
+      q: "Is there a free alternative to My Reseller Genie?",
+      a: `A spreadsheet is free, and our free reseller inventory spreadsheet uses the same columns ${SITE_NAME} imports. ${SITE_NAME} itself is free for one platform and up to 25 orders a month, with every report, including the Schedule C worksheet.`,
+    },
+    {
+      q: `Does ${SITE_NAME} connect to eBay and Poshmark like My Reseller Genie?`,
+      a: `No. ${SITE_NAME} reads the report each platform lets you download (eBay's transaction report, Poshmark's sales report and so on), which carries the fees, shipping and refunds. It takes a minute a platform each month instead of none. If a live connection is what you want, My Reseller Genie's FAQ puts its eBay, Poshmark and Mercari integration on the Ultimate plan.`,
+    },
+    {
+      q: `Can I move from My Reseller Genie to ${SITE_NAME}?`,
+      a: `Start the year (or the month) in ${SITE_NAME} from each platform's own export, downloaded from the platform. Items still in stock go in with their cost through the sourcing-sheet import. Keep your My Reseller Genie reports for the months before you moved.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">My Reseller Genie is bookkeeping software for resellers. So is ${esc(SITE_NAME)}. The main difference is how your sales get in: a live connection there, each platform's own report here. Here is where each one fits, from what the sources below say about My Reseller Genie and what ${esc(SITE_NAME)} does.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><td></td><th scope="col">My Reseller Genie</th><th scope="col">${esc(SITE_NAME)}</th></tr></thead>
+    <tbody>
+${rows.map(([h, them, us]) => `      <tr><th scope="row">${esc(h)}</th><td>${them}</td><td>${us}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">My Reseller Genie's facts were read through search excerpts of the linked pages on ${esc(MRG_CHECKED_ON)} (its own site did not load for us), and one source is a third-party guide. Plans and integrations change: check My Reseller Genie's own pages before you choose. My Reseller Genie is its owner's trademark and does not endorse ${esc(SITE_NAME)}.</p>
+  <h2>My Reseller Genie may fit you if</h2>
+  ${list(fitsThem)}
+  <h2>${esc(SITE_NAME)} may fit you if</h2>
+  ${list(fitsUs)}
+  <p>Weighing more tools? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>, or <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "mrgalt" })}</div>`;
+  const strip = (s) =>
+    stripTags(s)
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&");
+  const text = `# ${title}
+
+My Reseller Genie is bookkeeping software for resellers. So is ${SITE_NAME}. The main difference is how your sales get in: a live connection there, each platform's own report here.
+
+${rows.map(([h, them, us]) => `## ${h}\n\n- My Reseller Genie: ${strip(them)}\n- ${SITE_NAME}: ${strip(us)}`).join("\n\n")}
+
+Sources (search excerpts read ${MRG_CHECKED_ON}): ${Object.values(src)
+    .map((s) => `${s.label}, ${s.url}`)
+    .join(
+      "; ",
+    )}. Check My Reseller Genie's own pages before you choose; it does not endorse ${SITE_NAME}.
+
+## My Reseller Genie may fit you if
+
+${mdList(fitsThem)}
+
+## ${SITE_NAME} may fit you if
+
+${mdList(fitsUs)}
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([
+        { name: "Compare", path: "/compare" },
+        { name: "My Reseller Genie alternative", path },
       ]),
       {
         "@context": "https://schema.org",
@@ -12562,6 +12746,7 @@ export function allPages() {
     sellerLedgerAlternative(),
     a2xAlternative(),
     linkMyBooksAlternative(),
+    myResellerGenieAlternative(),
     pricing(),
     faq(),
     earlyAccess(),

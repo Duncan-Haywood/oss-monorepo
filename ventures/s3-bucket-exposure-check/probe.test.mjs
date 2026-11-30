@@ -174,3 +174,8 @@ test('checkBucket fetches both the listing and the ACL', () =>
       assert.equal(raw.acl.status, 403);
     },
   ));
+
+test('bucketUrl uses path-style for a dotted name, which the wildcard certificate does not cover', () => {
+  assert.equal(bucketUrl('www.example.com'), 'https://s3.amazonaws.com/www.example.com/');
+  assert.equal(bucketUrl('www.example.com', { region: 'eu-west-1', query: '?acl' }), 'https://s3.eu-west-1.amazonaws.com/www.example.com/?acl');
+});

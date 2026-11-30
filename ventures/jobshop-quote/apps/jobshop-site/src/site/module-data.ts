@@ -95,6 +95,7 @@ export const MODULES: readonly ModuleData[] = [
       },
       { label: "How to quote heat treating", path: "/how-to-quote-heat-treating" },
       { label: "How to quote anodizing", path: "/how-to-quote-anodizing" },
+      { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -391,9 +392,11 @@ export const MODULES: readonly ModuleData[] = [
       "Every operation numbered 10, 20, 30 in the estimate's order with its work center, setup, cycle per part and run time",
       "Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box",
       "The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed",
+      "A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it",
     ],
     limits: [
-      "A traveler is a PDF to print: there is no saved work order number, status or barcode time tracking yet",
+      "A traveler is a PDF to print: there is no saved work order number or status, and no time clock per operation",
+      "A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone",
       "Won quotes only",
     ],
     guides: [
@@ -582,6 +585,7 @@ export const MODULES: readonly ModuleData[] = [
     guides: [
       { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
       { label: "How to quote surface grinding", path: "/how-to-quote-surface-grinding" },
+      { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
       {

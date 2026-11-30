@@ -3,7 +3,7 @@
 // the shop saved a due date for (so a win from last year nobody marked shipped does not book the
 // machines forever). Quantities follow the traveler: the one saved for the job, else the break the
 // customer accepted online, else the line's only break. Everything is scoped by orgId.
-import type { AddClosedDaysInput, ClosedDayDto, ShopJobInput } from "@shared/api";
+import type { AddClosedDaysInput, ClosedDayDto, JobOpsDoneInput, ShopJobInput } from "@shared/api";
 import { startsFor } from "@shared/costing";
 import { quoteLabel } from "@shared/quote-label";
 import {
@@ -327,6 +327,38 @@ export async function saveQuoteJob(
     .values({ quoteId, orgId, ...values })
     .onConflictDoUpdate({ target: quoteJobs.quoteId, set: { ...values, updatedAt: new Date() } });
   return getQuoteJob(ctx, orgId, quoteId);
+}
+
+/**
+ * PUT /quotes/:id/job/ops-done: set one part's operations done and keep everything else the job has
+ * saved (due date, quantities, shipped day, other parts), so a phone scanning the traveler on the
+ * floor never undoes an edit made in the office meanwhile. Same checks as saveQuoteJob.
+ */
+export async function setJobOpsDone(
+  ctx: AppContext,
+  orgId: string,
+  userId: string,
+  quoteId: string,
+  input: JobOpsDoneInput,
+) {
+  const [q, job] = await Promise.all([
+    getQuote(ctx, orgId, quoteId),
+    getQuoteJob(ctx, orgId, quoteId),
+  ]);
+  // Other parts keep their counts; one saved above its estimate's operations is read as all
+  // (getQuoteJob's rule), so it is kept as all rather than refused.
+  const opsDone: Record<string, number> = {};
+  for (const [lineId, n] of Object.entries(job.opsDone)) {
+    const line = q.lines.find((l) => l.id === lineId);
+    if (line) opsDone[lineId] = Math.min(n, line.inputs.operations.length);
+  }
+  opsDone[input.lineId] = input.opsDone;
+  return saveQuoteJob(ctx, orgId, userId, quoteId, {
+    dueOn: job.dueOn,
+    quantities: job.quantities,
+    shippedOn: job.shippedOn,
+    opsDone,
+  });
 }
 
 /** PUT /shop-load/machines/:machineId: the machine's hours a day (null clears it). */

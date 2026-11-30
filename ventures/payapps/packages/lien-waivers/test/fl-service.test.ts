@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   FL_MAIL_ON_MAILING,
+  FL_RETURN_REASON_LABELS,
+  FL_RETURN_REASONS,
   FL_SERVICE_METHOD_LABELS,
   flNoticeService,
   flServiceText,
@@ -108,4 +110,94 @@ test("bad dates are refused", () => {
     RangeError,
   );
   assert.throws(() => flNoticeService("soon", { method: "posting", on: "2026-03-01" }), RangeError);
+});
+
+test("§ 713.18(3): a mailed or carried notice returned undelivered is served the day it went", () => {
+  // Words of (3)(a)2. that the reasons stand for.
+  for (const w of ["“refused,”", "“moved, not forwardable,”", "“unclaimed,”"]) {
+    assert.ok(ALL.includes(w), w);
+  }
+  assert.ok(ALL.includes("is effective on the date of mailing or shipping"));
+  assert.ok(ALL.includes("not delivered or deliverable through no fault of the person serving"));
+  assert.deepEqual(
+    [...FL_RETURN_REASONS],
+    ["refused", "moved-not-forwardable", "unclaimed", "not-deliverable"],
+  );
+  assert.equal(FL_RETURN_REASON_LABELS["moved-not-forwardable"], "Moved, not forwardable");
+
+  // Mailed after the 40 days (mail-by 2026-04-10) but within the 45: without (3) it waits on a
+  // delivery that will never come; returned, it is served the day mailed.
+  const waiting = flNoticeService(FIRST, { method: "certified-mail", on: "2026-04-12" });
+  assert.equal(waiting.servedOn, null);
+  const back = flNoticeService(FIRST, {
+    method: "certified-mail",
+    on: "2026-04-12",
+    returned: "unclaimed",
+  });
+  assert.equal(back.basis, "returned");
+  assert.equal(back.servedOn, "2026-04-12");
+  assert.equal(back.onTime, true);
+  assert.match(
+    flServiceText(back),
+    /^Returned undelivered: served as of the day mailed or shipped, 2026-04-12, within the 45 days \(§ 713\.18\(3\)\), if it went to the last address in the notice of commencement/,
+  );
+
+  // Shipping counts too: a carrier's package that came back refused.
+  const shipped = flNoticeService(FIRST, {
+    method: "common-carrier",
+    on: "2026-04-01",
+    returned: "refused",
+  });
+  assert.equal(shipped.servedOn, "2026-04-01");
+  assert.equal(shipped.basis, "returned");
+
+  // Late is still late: returned or not, mailed after the 45 days fails (§ 713.06(2)(a)).
+  const late = flNoticeService(FIRST, {
+    method: "registered-mail",
+    on: "2026-04-16",
+    returned: "moved-not-forwardable",
+  });
+  assert.equal(late.onTime, false);
+  assert.match(
+    flServiceText(late),
+    /after the 45 days ended 2026-04-15 \(§ 713\.18\(3\)\).*complete defense/,
+  );
+
+  // Mailed within the 40 days, § 713.18(2) already serves it on mailing; that basis stands.
+  const early = flNoticeService(FIRST, {
+    method: "certified-mail",
+    on: "2026-04-01",
+    returned: "not-deliverable",
+  });
+  assert.equal(early.basis, "mailing");
+  assert.equal(early.servedOn, "2026-04-01");
+});
+
+test("§ 713.18(3) is refused where it cannot apply", () => {
+  for (const method of ["hand-delivery", "posting"] as const) {
+    assert.throws(
+      () => flNoticeService(FIRST, { method, on: "2026-04-01", returned: "refused" }),
+      /Only a mailed or carried notice/,
+    );
+  }
+  assert.throws(
+    () =>
+      flNoticeService(FIRST, {
+        method: "certified-mail",
+        on: "2026-04-12",
+        deliveredOn: "2026-04-14",
+        returned: "unclaimed",
+      }),
+    /no delivery date/,
+  );
+  assert.throws(
+    () =>
+      flNoticeService(FIRST, {
+        method: "certified-mail",
+        on: "2026-04-12",
+        // @ts-expect-error: not a reason the statute names
+        returned: "lost",
+      }),
+    RangeError,
+  );
 });

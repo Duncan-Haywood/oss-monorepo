@@ -861,11 +861,11 @@ def type_check(slugs):
 
 def biome_check(slugs, base_ref="origin/main"):
     """`biome ci` over the named ventures' changed files, as their own
-    workflows lint them (biome_changed.py). A local pass skipped it, so a
+    workflows lint them (venture_lint.py). A local pass skipped it, so a
     lint finding first went red in CI (three run records, 2026-11-29).
     Returns (ran, rc, out): rc 0 clean, 1 a finding, 2 Biome did not start."""
     import io
-    import biome_changed
+    import venture_lint
     found = subprocess.run(["git", "merge-base", base_ref, "HEAD"], cwd=ROOT,
                            capture_output=True, text=True)
     base = found.stdout.strip()
@@ -873,10 +873,10 @@ def biome_check(slugs, base_ref="origin/main"):
         return False, 0, ""
     paths = [p for p in (since_paths(base) or [])
              if any(p.startswith(f"ventures/{s}/") for s in slugs)]
-    if not paths or not biome_changed.groups(paths, biome_changed.lint_roots()):
+    if not paths or not venture_lint.groups(paths, venture_lint.lint_roots()):
         return False, 0, ""
     buf = io.StringIO()
-    rc = biome_changed.lint(paths, out=lambda line: print(line, file=buf))
+    rc = venture_lint.lint(paths, out=lambda line: print(line, file=buf))
     return True, rc, buf.getvalue()
 
 
@@ -980,7 +980,7 @@ def main(argv):
                     "which a named local run otherwise adds")
     ap.add_argument("--no-typecheck", action="store_true",
                     help="skip platform/pages/typecheck.mjs over the named ventures' // @ts-check "
-                    "files and `biome ci` over their changed files (biome_changed.py), which a "
+                    "files and `biome ci` over their changed files (venture_lint.py), which a "
                     "named local run otherwise adds (CI runs each as its own step)")
     ap.add_argument("--no-unwired", action="store_true",
                     help="skip the check_*.py scripts (and, with --since, the unit tests and "

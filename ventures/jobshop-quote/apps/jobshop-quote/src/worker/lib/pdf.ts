@@ -1,5 +1,5 @@
-// Minimal PDF 1.4 writer (no dependencies): Letter pages, Helvetica / Helvetica-Bold text, lines and
-// images (the shop's logo, lib/pdf-image.ts). Enough for a quote document. Text is WinAnsi; characters outside it are replaced with "?".
+// Minimal PDF 1.4 writer (no dependencies): Letter pages, Helvetica / Helvetica-Bold text, lines,
+// filled rectangles (QR codes) and images (the shop's logo, lib/pdf-image.ts). Enough for a quote document. Text is WinAnsi; characters outside it are replaced with "?".
 
 import { orientationMatrix, type PdfImage } from "./pdf-image";
 
@@ -29,7 +29,12 @@ export interface PdfImageOp {
   width: number;
   height: number;
 }
-export type PdfOp = PdfText | PdfLine | PdfImageOp;
+/** Filled black rectangles (a QR code's dark modules), each [x, y, width, height], (x, y) lower-left. */
+export interface PdfRects {
+  kind: "rects";
+  rects: [number, number, number, number][];
+}
+export type PdfOp = PdfText | PdfLine | PdfImageOp | PdfRects;
 
 export const PAGE_WIDTH = 612;
 export const PAGE_HEIGHT = 792;
@@ -116,6 +121,11 @@ function pageStream(ops: PdfOp[], orientations: number[]): string {
   for (const op of ops) {
     if (op.kind === "line") {
       parts.push(`${n(op.x1)} ${n(op.y1)} m ${n(op.x2)} ${n(op.y2)} l S`);
+    } else if (op.kind === "rects") {
+      if (op.rects.length > 0)
+        parts.push(
+          `${op.rects.map(([x, y, w, h]) => `${n(x)} ${n(y)} ${n(w)} ${n(h)} re`).join(" ")} f`,
+        );
     } else if (op.kind === "image") {
       parts.push(`q ${imageMatrix(op, orientations[op.index] ?? 1)} cm /Im${op.index} Do Q`);
     } else {

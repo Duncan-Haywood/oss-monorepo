@@ -210,6 +210,8 @@ export function buildReport(bucket, raw) {
     blockedCount: blocked.length,
     errors: errors.map((e) => e.error),
     incomplete: errors.length > 0,
-    ok: findings.length === 0,
+    // A failed request is not evidence of safety: "ok" needs every request
+    // classified (blocked or not-found) as well as no finding.
+    ok: findings.length === 0 && errors.length === 0,
   };
 }

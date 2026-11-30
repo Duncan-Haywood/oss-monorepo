@@ -63,6 +63,9 @@ day before.
    `module-exclusive.mjs ventures/<slug>/index.html` (or an `<entry>.mjs`)
    answer in seconds. A bet's Vite app (`ventures/<bet>`) is read from its
    built `dist/`: run its `vite build` first (payapps' app page: 113 kB gz).
+   `node platform/perf/route-closure.mjs <dist>/client/assets` then lists each lazy
+   route's full download (entry included) and which chunks it adds: a page
+   that imports another page for one helper shows up there.
    Weight is often not the lever, so measure the wait itself: a CPU profile
    of load and of the first action on a realistic large input (a tool whose
    first click runs every engine is compute-bound; count calls before

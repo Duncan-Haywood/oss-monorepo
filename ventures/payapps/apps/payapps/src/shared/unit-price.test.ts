@@ -44,6 +44,10 @@ describe("parsing and formatting", () => {
     expect(parseQuantity("1,2345")).toBeNull();
     expect(parseQuantity("")).toBeNull();
     expect(parseQuantity("-")).toBeNull();
+    // A one-thousandth correction keeps its sign; a quantity over the cap is refused.
+    expect(parseQuantity("-0.001")).toBe(-1);
+    expect(parseQuantity("1000000000")).toBe(1_000_000_000_000);
+    expect(parseQuantity("1000000000.001")).toBeNull();
   });
   it("reads unit prices with up to six decimals, never negative", () => {
     expect(parseUnitPrice("$145.50")).toBe(145_500_000);
@@ -51,6 +55,9 @@ describe("parsing and formatting", () => {
     expect(parseUnitPrice("1,250")).toBe(1_250_000_000);
     expect(parseUnitPrice("0.1234567")).toBeNull();
     expect(parseUnitPrice("-5")).toBeNull();
+    // Zero and a sub-cent price read as typed (the line form, not the parser, refuses zero).
+    expect(parseUnitPrice("0")).toBe(0);
+    expect(parseUnitPrice("0.000001")).toBe(1);
   });
   it("formats for people and for spreadsheet cells", () => {
     expect(formatQuantity(1_200_000)).toBe("1,200");

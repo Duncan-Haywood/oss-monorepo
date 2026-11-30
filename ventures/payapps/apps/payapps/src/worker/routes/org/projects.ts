@@ -835,12 +835,14 @@ const flNoticeData = (s: {
   method: FlNoticeSendDto["method"];
   sentOn: string;
   deliveredOn: string | null;
+  returnedAs: FlNoticeSendDto["returnedAs"];
   tracking: string | null;
 }): JobEventData => ({
   flRecipient: s.recipient,
   flMethod: s.method,
   date: s.sentOn,
   deliveredOn: s.deliveredOn,
+  flReturnedAs: s.returnedAs,
   tracking: s.tracking,
 });
 
@@ -870,18 +872,18 @@ routes.patch(
   validate("json", flNoticeDeliveredSchema),
   async (c) => {
     const projectId = c.req.param("projectId");
-    const { send, isSample, changed } = await setFlNoticeDelivered(
+    const { send, isSample, deliveredChanged, returnedChanged } = await setFlNoticeDelivered(
       c.var.ctx,
       c.var.tenant.orgId,
       projectId,
       c.req.param("sendId"),
-      c.req.valid("json").deliveredOn,
+      c.req.valid("json"),
     );
-    if (changed) {
-      await log(c, { id: projectId, isSample }, [
-        { action: "fl_notice_delivered_set", subjectId: send.id, data: flNoticeData(send) },
-      ]);
-    }
+    const events = [
+      ...(deliveredChanged ? (["fl_notice_delivered_set"] as const) : []),
+      ...(returnedChanged ? (["fl_notice_returned_set"] as const) : []),
+    ].map((action) => ({ action, subjectId: send.id, data: flNoticeData(send) }));
+    if (events.length) await log(c, { id: projectId, isSample }, events);
     return c.json(send);
   },
 );

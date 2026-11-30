@@ -20,11 +20,20 @@ import { isIsoDate } from "./validate.ts";
  *   "within 40 days after the date the lienor first furnishes" is served "as of the date of mailing",
  *   if the lienor keeps the mail log or the USPS tracking records (c)1-2 describe.
  *
+ * - § 713.18(3)(a): a document "is effective on the date of mailing or shipping" if it was sent to
+ *   the last address the notice of commencement (or an amendment) shows, failing one the building
+ *   permit application, or "the last known address of the person to be served", and it came back
+ *   "refused", "unclaimed" or "moved, not forwardable", or was otherwise not delivered through no
+ *   fault of the one serving it. Only a mailed or carried notice comes back,
+ *   so a hand delivery or a posting refuses it, and a returned notice has no delivery date. Where
+ *   § 713.18(2) already makes it served on mailing, that basis stands (the date is the same).
+ *
  * Otherwise a mailed or carried notice is served when it is delivered, so the record takes the
- * delivery date from the evidence of delivery. Not encoded: § 713.18(3) (a notice returned
- * "refused", "moved, not forwardable" or "unclaimed"), the "before the date of the owner’s
- * disbursement of the final payment" limit, which PayApps cannot see, and any move of a date off a
- * weekend or holiday (the sections read say nothing about one, so the earlier date stands).
+ * delivery date from the evidence of delivery. Not encoded: whether a returned notice really went to
+ * the address (3)(a)1 names (PayApps does not hold the notice of commencement, so the text states it
+ * as the condition), the "before the date of the owner’s disbursement of the final payment" limit,
+ * which PayApps cannot see, and any move of a date off a weekend or holiday (the sections read say
+ * nothing about one, so the earlier date stands).
  */
 
 export const FL_SERVICE_METHODS = [
@@ -53,6 +62,22 @@ export const FL_MAIL_ON_MAILING: readonly FlServiceMethod[] = [
   "global-express-guaranteed",
 ];
 
+/** How a mailed or carried notice came back undelivered, in § 713.18(3)(a)2.'s words. */
+export const FL_RETURN_REASONS = [
+  "refused",
+  "moved-not-forwardable",
+  "unclaimed",
+  "not-deliverable",
+] as const;
+export type FlReturnReason = (typeof FL_RETURN_REASONS)[number];
+
+export const FL_RETURN_REASON_LABELS: Readonly<Record<FlReturnReason, string>> = {
+  refused: "Refused",
+  "moved-not-forwardable": "Moved, not forwardable",
+  unclaimed: "Unclaimed",
+  "not-deliverable": "Otherwise not delivered or deliverable, through no fault of yours",
+};
+
 /** Who § 713.06(2)(a), (b) and (d) say gets the notice or a copy. */
 export const FL_NOTICE_RECIPIENTS = [
   "owner",
@@ -78,7 +103,7 @@ export const FL_NOTICE_RECIPIENT_LABELS: Readonly<Record<FlNoticeRecipient, stri
  */
 export const FL_REMINDER_RECIPIENTS: readonly FlNoticeRecipient[] = ["owner"];
 
-export type FlServedBasis = "mailing" | "delivery" | "posting";
+export type FlServedBasis = "mailing" | "returned" | "delivery" | "posting";
 
 export interface FlNoticeService {
   /** First day plus 45 days (§ 713.06(2)(a)). */
@@ -87,7 +112,10 @@ export interface FlNoticeService {
   mailBy: string;
   /** The day the notice counts as served, or null when a delivery date is needed and missing. */
   servedOn: string | null;
-  /** Why: mailed within 40 days (§ 713.18(2)), delivered (§ 713.18(1)(a)-(b)), or posted ((1)(c)). */
+  /**
+   * Why: mailed within 40 days (§ 713.18(2)), returned undelivered (§ 713.18(3)), delivered
+   * (§ 713.18(1)(a)-(b)), or posted ((1)(c)).
+   */
   basis: FlServedBasis;
   /** servedOn on or before serveBy; null when servedOn is unknown. */
   onTime: boolean | null;
@@ -99,6 +127,8 @@ export interface FlNoticeGiven {
   on: string;
   /** The delivery date from the evidence of delivery, for a mailed or carried notice. */
   deliveredOn?: string | null;
+  /** How it came back undelivered (§ 713.18(3)(a)2.), for a mailed or carried notice. */
+  returned?: FlReturnReason | null;
 }
 
 function assertDate(iso: string, what: string) {
@@ -114,6 +144,14 @@ export function flNoticeService(firstFurnishedOn: string, given: FlNoticeGiven):
     assertDate(delivered, "Date delivered");
     if (delivered < given.on) throw new RangeError("Delivered before it was sent");
   }
+  const returned = given.returned || null;
+  if (returned) {
+    if (!FL_RETURN_REASONS.includes(returned)) throw new RangeError(`Not a way back: ${returned}`);
+    if (given.method === "hand-delivery" || given.method === "posting") {
+      throw new RangeError("Only a mailed or carried notice comes back undelivered");
+    }
+    if (delivered) throw new RangeError("A notice returned undelivered has no delivery date");
+  }
   if (given.method === "hand-delivery" || given.method === "posting") {
     const servedOn = given.on;
     return {
@@ -126,6 +164,9 @@ export function flNoticeService(firstFurnishedOn: string, given: FlNoticeGiven):
   }
   if (FL_MAIL_ON_MAILING.includes(given.method) && given.on <= mailBy) {
     return { serveBy, mailBy, servedOn: given.on, basis: "mailing", onTime: true };
+  }
+  if (returned) {
+    return { serveBy, mailBy, servedOn: given.on, basis: "returned", onTime: given.on <= serveBy };
   }
   return {
     serveBy,
@@ -140,6 +181,13 @@ export function flNoticeService(firstFurnishedOn: string, given: FlNoticeGiven):
 export function flServiceText(s: FlNoticeService): string {
   if (s.basis === "mailing") {
     return `Served as of the day mailed, within the ${FL_NOTICE_MAIL_DAYS} days (§ 713.18(2)), if you keep the mail log or USPS tracking records.`;
+  }
+  if (s.basis === "returned" && s.servedOn) {
+    const where =
+      "if it went to the last address in the notice of commencement or an amendment (failing one, the building permit application, or the person's last known address)";
+    return s.onTime
+      ? `Returned undelivered: served as of the day mailed or shipped, ${s.servedOn}, within the ${FL_NOTICE_DAYS} days (§ 713.18(3)), ${where}. Keep the returned envelope.`
+      : `Returned undelivered: served as of the day mailed or shipped, ${s.servedOn}, after the ${FL_NOTICE_DAYS} days ended ${s.serveBy} (§ 713.18(3)): "the failure to serve the notice, or to timely serve it, is a complete defense to enforcement of a lien" (§ 713.06(2)(a)).`;
   }
   if (s.servedOn === null) {
     return `Mailed or sent after the ${FL_NOTICE_MAIL_DAYS} days or by carrier: served when delivered. Enter the delivery date from the evidence of delivery (§ 713.18(1)(b)).`;

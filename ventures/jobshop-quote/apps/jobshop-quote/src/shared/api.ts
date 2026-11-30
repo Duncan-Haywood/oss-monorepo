@@ -1231,6 +1231,18 @@ export const shopJobSchema = z
   .strict();
 export type ShopJobInput = z.infer<typeof shopJobSchema>;
 
+/**
+ * PUT /quotes/:id/job/ops-done: one part's operations done (the first N in the estimate's order),
+ * leaving the rest of the job as saved. The traveler's QR code page sends it.
+ */
+export const jobOpsDoneSchema = z
+  .object({
+    lineId: z.string().min(1).max(64),
+    opsDone: z.number().int().min(0).max(MAX_LINE_OPERATIONS),
+  })
+  .strict();
+export type JobOpsDoneInput = z.infer<typeof jobOpsDoneSchema>;
+
 /** PUT /shop-load/machines/:machineId: hours a day the machine runs, Monday to Friday; null clears. */
 export const machineHoursSchema = z
   .object({ hoursPerDay: z.number().min(0.5).max(24).nullable() })

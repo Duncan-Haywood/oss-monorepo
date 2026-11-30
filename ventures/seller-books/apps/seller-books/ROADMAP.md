@@ -20,6 +20,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   to the year of the return, not a rewrite of the year bought), and the lot's receipt cap when an item's own
   receipt moves onto a full lot.
 
+- My Reseller Genie alternative page (2026-11-30, my-reseller-genie-alternative): the site's
+  `/my-reseller-genie-alternative` sets My Reseller Genie (a named rival in the venture README) beside the app:
+  how sales get in (its platform connections, on its Ultimate plan per its FAQ; each platform's own report
+  here), bank and PayPal, lot cost, sourcing miles and the preparer's file, with "not covered by the sources we
+  could read" where they are silent. Facts from search excerpts read 2026-11-30 (its FAQ, its integrations page,
+  the Voolist guide `docs/PRICING.md` already cites); the excerpts disagreed on its dollar prices, so the page
+  quotes only the guide's "around $10" entry figure and sends the reader to its pricing page. Also a row in
+  `/compare` and a link from it. Site `test/my-reseller-genie-alternative.test.mjs`. No app change.
 - Sneaker reselling taxes page (2026-11-30, sneaker-reselling-taxes): the site's `/sneaker-reselling-taxes` works an
   invented sneaker reseller's 2026 to Schedule C: a release receipt ($330 of retail prices plus an invented 8% tax)
   split by retail price over a pair to flip and a pair to wear, the worn pair out of line 36 (Publication 334), two

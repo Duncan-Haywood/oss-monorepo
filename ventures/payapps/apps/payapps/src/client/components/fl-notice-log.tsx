@@ -3,7 +3,8 @@
 // serve-by and 40-day mail-by dates follow, and the cash page and weekly email remind until a notice
 // to the owner is recorded), and each notice or copy recorded per person with how and when it went.
 // A notice mailed after the 40 days, or sent by carrier, counts when delivered, so its delivery date
-// can be entered later from the evidence of delivery. Recording and deleting land in the job history.
+// can be entered later from the evidence of delivery, or, when it came back refused, unclaimed or
+// not forwardable, the way back, which makes it served on the day mailed (§ 713.18(3)). Recording and deleting land in the job history.
 // Each record keeps its own files (the mail log or USPS tracking records § 713.18(2)(c) asks for, the
 // evidence of delivery, a returned envelope), and each file lands in the job history. Crew plan and
 // up, like the notice itself.
@@ -63,10 +64,13 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
     },
   });
   const delivered = useMutation({
-    mutationFn: (v: { id: string; deliveredOn: string | null }) =>
+    mutationFn: (v: { id: string; deliveredOn?: string | null; returnedAs?: string | null }) =>
       api(`${base}/notices/fl/sends/${v.id}`, {
         method: "PATCH",
-        body: { deliveredOn: v.deliveredOn },
+        body: {
+          ...(v.deliveredOn !== undefined && { deliveredOn: v.deliveredOn }),
+          ...(v.returnedAs !== undefined && { returnedAs: v.returnedAs }),
+        },
       }),
     onSuccess: refresh,
   });
@@ -121,11 +125,13 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
       {log.sends.length > 0 && (
         <ul className="grid gap-2">
           {log.sends.map((s) => {
-            const needsDelivery = !(
-              s.method === "hand-delivery" ||
-              s.method === "posting" ||
-              (MAIL_ON_MAILING.has(s.method) && log.mailBy && s.sentOn <= log.mailBy)
-            );
+            const mailedOrCarried = !(s.method === "hand-delivery" || s.method === "posting");
+            const needsDelivery =
+              mailedOrCarried &&
+              !s.returnedAs &&
+              !(MAIL_ON_MAILING.has(s.method) && log.mailBy && s.sentOn <= log.mailBy);
+            // § 713.18(3): only a mailed or carried notice comes back, and never one with a delivery date.
+            const canReturn = mailedOrCarried && !s.deliveredOn;
             const draft = deliveredDraft[s.id] ?? s.deliveredOn ?? "";
             return (
               <li key={s.id} className="rounded border p-2">
@@ -134,6 +140,9 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
                 <p className="text-slate-600">
                   {label(s.method, log.methods)}, {s.sentOn}
                   {s.deliveredOn ? `, delivered ${s.deliveredOn}` : ""}
+                  {s.returnedAs
+                    ? `, returned: ${label(s.returnedAs, log.returnReasons).toLowerCase()}`
+                    : ""}
                   {s.tracking ? `, ${s.tracking}` : ""}.{s.timing ? ` ${s.timing}` : ""}
                 </p>
                 <div className="mt-1 flex flex-wrap items-end gap-3">
@@ -159,6 +168,28 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
                     >
                       Save delivery date
                     </button>
+                  )}
+                  {canReturn && (
+                    <label>
+                      <span className="block text-slate-600">
+                        Came back undelivered (§ 713.18(3))
+                      </span>
+                      <select
+                        className="input"
+                        value={s.returnedAs ?? ""}
+                        disabled={delivered.isPending}
+                        onChange={(e) =>
+                          delivered.mutate({ id: s.id, returnedAs: e.target.value || null })
+                        }
+                      >
+                        <option value="">Not returned</option>
+                        {log.returnReasons.map((r) => (
+                          <option key={r.id} value={r.id}>
+                            {r.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   )}
                   <button
                     type="button"
@@ -302,8 +333,11 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
       <p className="text-xs text-slate-600">
         Keep the mail log (the USPS mail number, the name and address, and the USPS date stamp) or
         the USPS tracking records: service on mailing depends on them (§ 713.18(2)(c)). Attach them
-        to the record above so they stay with the job. A notice returned refused, unclaimed or not
-        forwardable (§ 713.18(3)) is not worked out here.
+        to the record above so they stay with the job. A mailed or shipped notice that comes back
+        refused, unclaimed or moved, not forwardable, sent to the last address in the notice of
+        commencement (failing one, the building permit application or the last known address),
+        counts as served the day it went (§ 713.18(3)): mark it on the record and attach the
+        returned envelope.
       </p>
     </div>
   );

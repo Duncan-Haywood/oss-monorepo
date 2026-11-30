@@ -5,7 +5,7 @@
 // member reads. A request email per sub opens in the user's own email program. Also a one-line note
 // on the Projects page while a gap is open.
 
-import type { ProjectDto, SubCertificateDto, SubCertificateListDto } from "@shared/api/types";
+import type { ProjectDto, SubCertificateDto } from "@shared/api/types";
 import { dayWord } from "@shared/day-word";
 import { ROLE_RANK } from "@shared/enums";
 import {
@@ -22,14 +22,14 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { subCertificatesQuery } from "../components/compliance-alerts";
 import { ErrorText } from "../components/error";
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
 
-export const subCertificatesQuery = (orgId: string) => ({
-  queryKey: ["sub-certificates", orgId],
-  queryFn: () => api<SubCertificateListDto>(orgPath(orgId, "/sub-certificates")),
-});
+// The dashboard note and the shared query live with the other compliance alerts, so the org page
+// does not download this page; re-exported for the places that import them from here.
+export { SubInsuranceAlert, subCertificatesQuery } from "../components/compliance-alerts";
 
 interface Form {
   vendor: string;
@@ -508,27 +508,6 @@ export function SubInsurancePage() {
           <ErrorText error={create.error} />
         </section>
       )}
-    </div>
-  );
-}
-
-/** On the Projects page: a one-line note while a sub on an open job lacks a current certificate. */
-export function SubInsuranceAlert({ orgId }: { orgId: string }) {
-  const list = useQuery(subCertificatesQuery(orgId));
-  const gaps = list.data?.gaps ?? [];
-  if (gaps.length === 0) return null;
-  const subs = new Set(gaps.map((g) => vendorKey(g.vendor))).size;
-  const urgent = gaps.some((g) => g.problem !== "expiring");
-  return (
-    <div
-      role="status"
-      className={`mb-4 rounded border p-3 text-sm ${urgent ? "border-red-300 bg-red-50" : "border-amber-300 bg-amber-50"}`}
-    >
-      {subs} sub{subs === 1 ? "" : "s"} on open jobs without a current insurance certificate on
-      file.{" "}
-      <Link to="/orgs/$orgId/sub-insurance" params={{ orgId }} className="underline">
-        Subcontractors' insurance
-      </Link>
     </div>
   );
 }
