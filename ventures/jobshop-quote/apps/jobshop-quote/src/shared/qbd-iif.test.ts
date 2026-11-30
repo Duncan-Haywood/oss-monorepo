@@ -98,6 +98,9 @@ describe("invoiceIif", () => {
     expect(r[4]?.[12]).toBe("Parts:Machined");
     expect(() => invoiceIif({ ...base, customer: "A".repeat(42) })).toThrow(/at most 41/);
     expect(() => invoiceIif({ ...base, itemName: "I".repeat(32) })).toThrow(/at most 31/);
+    expect(() => invoiceIif({ ...base, incomeAccount: "S".repeat(32) })).toThrow(/at most 31/);
+    expect(() => invoiceIif({ ...base, arAccount: "R".repeat(32) })).toThrow(/at most 31/);
+    expect(invoiceIif({ ...base, incomeAccount: "S".repeat(31) })).toContain("S".repeat(31));
     expect(() => invoiceIif({ ...base, incomeAccount: " " })).toThrow(/empty/);
     expect(() => invoiceIif({ ...base, docNumber: "Q123456789-R2" })).toThrow(/at most 11/);
   });
@@ -146,6 +149,16 @@ describe("iifField", () => {
 describe("toWindows1252", () => {
   it("maps Latin-1 directly, the 0x80-0x9F specials by table, and anything else to ?", () => {
     expect([...toWindows1252("Aé€’—°中")]).toEqual([0x41, 0xe9, 0x80, 0x92, 0x97, 0xb0, 0x3f]);
+  });
+  it("agrees with the platform's own windows-1252 decoder on every byte 0x80-0xFF", () => {
+    const dec = new TextDecoder("windows-1252");
+    for (let b = 0x80; b <= 0xff; b++) {
+      const ch = dec.decode(new Uint8Array([b]));
+      // 0x81, 0x8D, 0x8F, 0x90 and 0x9D are unassigned: the decoder passes them through as C1
+      // controls, which no name or memo should carry, so they become "?".
+      const want = [0x81, 0x8d, 0x8f, 0x90, 0x9d].includes(b) ? 0x3f : b;
+      expect([...toWindows1252(ch)], `byte 0x${b.toString(16)} (${ch})`).toEqual([want]);
+    }
   });
 });
 
