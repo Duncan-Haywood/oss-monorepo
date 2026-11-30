@@ -443,6 +443,13 @@ walls and 9 x 150 ft rolls and was never over; `siding.mjs` now orders the large
 `how-much-house-wrap.html` shows the tables; `house-wrap-bench.test.mjs` pins them and checks the engine
 matches the bench on all 60 cases.
 
+`hip-rafter-bench.mjs` (2026-11-30, in `../residential-takeoff/apps/wall-framing-takeoff/`) tabulates the hip
+and valley factor (sqrt(2 + (pitch/12)^2)) and the jack common difference (spacing x slope factor) from
+3:12 to 12:12, and orders the jack rafters of the roof calculator's hip layout on the 16 roofs of the
+sheathing bench (4 houses x 4:12 to 10:12, 12 in overhang, 2x8 on 16 in): one board per jack bought 13.1
+to 30.4% over the jacks' length, `optimizeStock` pairing them from 8 to 24 ft boards 0.3 to 3.8% (785
+boards instead of 1,344). `hip-roof-rafters.html` shows the tables; `hip-rafter-bench.test.mjs` pins them
+and checks the factors against the layout's own lengths.
 `subfloor-bench.mjs` (2026-11-30) counts subfloor sheets course by course on eight generated floors (34 x 25
 to 60 x 32 ft), plain and with a 42 x 120 in stairwell, against floor area / 32 and area / 32 + 10%. It found
 the floor engine charging the subfloor the lumber's 1/8 in saw kerf, which bought an extra sheet for every
