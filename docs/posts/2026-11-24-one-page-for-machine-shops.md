@@ -1669,3 +1669,33 @@ the days for finishing and shipping are only the number you type. A test in
 the app's code puts two parts on one mill and checks that they take 2 and 1
 days alone, 3 together and 6 with 3 days added. The [shop load and lead time
 page](https://marisstella.app/jobshop/machine-shop-lead-time) describes it.
+
+## Update, 30 November 2026: quoting an assembly
+
+When a customer sends an assembly drawing with a bill of materials, the quote
+has three kinds of line in it: parts the shop makes, parts it buys, and the
+build itself. A new guide, [how to quote an
+assembly](https://marisstella.app/jobshop/how-to-quote-assembly), works
+through a made-up conveyor idler (two machined end brackets, one turned shaft,
+bought bearings, retaining rings and screws) at 5, 25 and 100 assemblies:
+
+- **Made parts are quoted at the quantity you make.** There are two brackets
+  in each assembly, so the bracket line is quoted at 10, 50 and 200. Count the
+  bracket once per assembly instead, and the 100-assembly order comes to
+  $5,137.00 instead of $7,009.00. That's $1,872.00 short, and the shop still
+  has to make every one of those parts.
+- **Line minimums add up.** At 5 assemblies, $124.60 of the $932.90 order is
+  the $250 line minimum topping up the shaft line and the assembly line. The
+  app applies its minimum to each line, so a shop whose minimum is meant per
+  order has to decide that before quoting a small assembly.
+- **Time the build step by step.** Two bearings pressed, two rings, four
+  screws torqued and marked, a spin check and handling come to 320 seconds,
+  or 5.34 minutes an assembly. The first build and the kitting, 65 minutes a
+  lot, are 40% of the assembly line's cost at 5 and 3% at 100.
+
+The price per assembly goes from $186.58 at 5 to $70.09 at 100. All the
+figures are made up, and the guide says so. A test in Job Shop Quote's code
+prices every line with the app's costing engine and checks every figure to the
+cent. The guide also says where the app stops: it has no bill of materials or
+parent line and doesn't time a build. Each made part is its own quote line,
+and the assembly is one more.

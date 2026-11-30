@@ -1066,6 +1066,7 @@ export async function sendPayApp(
         totalCents: invoice.totalCents,
         lineCount: invoice.lines.length,
         syncedBy: userId,
+        createdAt: ctx.now(),
       })
       .onConflictDoNothing();
     ctx.logger.info("quickbooks.invoice_sent", { orgId, payAppId, invoiceId: invoice.id });
@@ -1227,6 +1228,7 @@ export async function sendPayment(
     invoiceId: invoiceRow.invoiceId,
     amountCents: payment.amountCents,
     syncedBy: userId,
+    createdAt: ctx.now(),
   };
   if (opts.alreadyInQuickBooks) {
     await ctx.db
@@ -1359,6 +1361,7 @@ export async function sendShortCredit(
     realmId: conn.realmId,
     invoiceId: invoiceRow.invoiceId,
     syncedBy: userId,
+    createdAt: ctx.now(),
   };
   if (opts.alreadyInQuickBooks) {
     await ctx.db
@@ -1547,6 +1550,7 @@ export async function sendCertificateCredit(
     realmId: conn.realmId,
     invoiceId: invoiceRow.invoiceId,
     syncedBy: userId,
+    createdAt: ctx.now(),
   };
   if (opts.alreadyInQuickBooks) {
     await ctx.db
@@ -1858,7 +1862,13 @@ export async function sendInterestInvoice(
   const txnDate = late.settled?.on ?? today;
   const invoiceRow = await syncRow(ctx, orgId, app.id);
   const docNumber = qboInterestDocNumber(qboDocNumber(b.project, app.number));
-  const row = { payAppId: app.id, orgId, realmId: conn.realmId, syncedBy: userId };
+  const row = {
+    payAppId: app.id,
+    orgId,
+    realmId: conn.realmId,
+    syncedBy: userId,
+    createdAt: ctx.now(),
+  };
   const markBilled = async (note: string): Promise<InterestBilledMark | null> => {
     if (late.settled) return null;
     const change = await setInterestSettlement(ctx, orgId, projectId, app.id, {
