@@ -1184,7 +1184,9 @@ For your shop rate itself, see how
 to work out a machine shop hourly rate. Laser-cut and bent parts:
 how to quote sheet metal;
 machined parts: how to quote a CNC
-machining job; what goes on the quote you send: the
+machining job; powder coating the frames in house instead of sending them out:
+how to quote powder coating;
+what goes on the quote you send: the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -1192,6 +1194,199 @@ engineering or financial advice, does not say what a welding code requires, and 
 prices, times and rates in it are made up. Check every quote before you send it.
 
 ### Quote your next weldment this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote powder coating
+
+Source: https://marisstella.app/jobshop/how-to-quote-powder-coating
+
+Guide
+
+## How to quote powder coating
+
+A powder coating quote is mostly time on the line, not powder: masking, the wash,
+the booth, a share of the oven, and the colour change and warm-up that every job pays once. Here is
+the method, a worked example at 8, 48 and 200 panels in a
+custom colour and in the shop's standing black, and why one price per square foot does not fit
+every job.
+
+### The method in six steps
+
+- Read the drawing or the parts for what changes the price. The colour, gloss
+and texture, the film thickness or the powder maker's product it calls for, one coat or two
+(primer, base and clear), the pretreatment, every thread, hole and surface to mask, whether the
+parts arrive clean or with oil, rust, mill scale or old paint to strip, and how they can hang.
+A missing colour code or film thickness is a question to the customer, not a guess.
+
+- Work out the coated area. Both faces of a sheet part, every face of a frame,
+the outside and the reachable inside of a box. Square feet = square inches ÷ 144.
+
+- Turn the area into powder. One pound of a powder of specific gravity 1 covers
+192.2 sq ft at 1 mil, so a pound of your powder covers
+192.2 ÷ (specific gravity × mils). That is what lands on the part;
+divide by the transfer efficiency for what leaves the gun, and add back only the share of the
+overspray you reclaim and spray again. Specific gravity is on the powder's data sheet; transfer
+efficiency and reclaim are your own booth's figures.
+
+- Time each station. Masking per cap, plug or strip of tape; hanging per part
+plus the part's share of a rack through the wash; spray minutes from the area at the rate your
+sprayers coat it; the part's share of an oven batch (the batch's load, ramp, time at temperature
+and unload ÷ parts per batch); unracking, unmasking, inspection and packing. Each at that
+station's own rate.
+
+- Charge the once-per-job work once. The booth cleanout and gun purge for the
+colour, heating the oven and the wash, and the first-piece film thickness and adhesion check are
+setups: the same at 8 parts or 200.
+
+- Add an allowance for recoats, markup, and quote every quantity. Parts with
+runs, outgassing or thin film are stripped and coated again; plan the starts, not just the parts
+shipped. Then repeat the sum at each break, and check how the starts fill your racks and oven
+batches.
+
+### A worked example
+
+Customer-supplied 11 ga steel guard panels, 24 × 18 in
+with a 1 in flange on all four sides and 6 tapped holes, masked,
+washed, sprayed, cured, inspected and packed in house. Every number here is made up to show
+the arithmetic; they are not typical speeds, prices, rates or efficiencies for any powder,
+booth, oven, region or trade. Use your own.
+
+- Area: both faces of the 24 × 18 in face and
+the four flanges, 2 × (432 + 2 × (24 +
+18) × 1) = 1,032 sq in, or
+7.17 sq ft a panel (the sheet's cut edges are left out).
+
+- Powder: at specific gravity 1.6 and 3 mils a pound
+covers 192.2 ÷ (1.6 × 3) =
+40.04 sq ft, so 0.179 lb lands on each panel. At
+60% transfer efficiency another 0.119 lb misses
+it. The custom colour reclaims none of that: 0.298 lb at
+$14.00 a lb, $4.18 a panel. The black
+reclaims 50% of it: 0.239 lb at
+$8.00, $1.91 a panel.
+
+- Masking on the Bench at $60.00 an
+hour: 6 caps × 0.3 min = 1.8 min a panel, and
+6 caps at $0.07 each, $0.42.
+
+- Hang and pretreat on the Wash line at
+$70.00 an hour: 1.5 min to hang a panel plus its share
+of a 12 min rack of 8, 3 min a panel;
+20 min to check and heat the stages once for the job.
+
+- Spray in the Spray booth at $85.00 an
+hour: 7.17 sq ft at 2.5 sq ft a minute is
+2.867 min, rounded up to 2.87 min a panel. The custom
+colour needs a 45 min booth cleanout and gun purge first; the
+black runs on the day the booth is already black, with no change.
+
+- Cure in the Cure oven at $90.00 an
+hour: a 25 min batch of 16 panels is
+1.5625 min a panel, rounded up to 1.57; 30 min to
+bring the oven up for the job.
+
+- Unrack, unmask, inspect and pack at the Bench:
+2.5 min a panel, and a 15 min first-piece
+film thickness and adhesion check once per job.
+
+- Recoats: 3% of the panels started are expected to be
+stripped and coated again, so 8, 48 and 200 panels are
+priced on 9, 50 and 207 starts.
+
+- Markup: 20% on the powder and caps, none on labor
+(the shop rates are taken to hold the margin already); a $175.00 minimum
+per line, which none of these quantities reaches.
+
+Custom colour polyester (no reclaim), at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line8 panels48 panels200 panels
+
+Setup (wash, colour change, oven warm-up, first piece)$147.08$147.08$147.08Run time$127.99$711.04$2,943.72Powder and masking caps$36.80$220.80$920.00Cost$311.87$1,078.92$4,010.80Markup$7.36$44.16$184.00Price each$39.91$23.40$20.98Price per sq ft$5.57$3.27$2.93Line total$319.28$1,123.20$4,196.00
+
+The same panels in black polyester (reclaimed): no colour change, overspray reclaimed.
+Line8 panels48 panels200 panels
+
+Setup (wash, colour change, oven warm-up, first piece)$83.33$83.33$83.33Run time$127.99$711.04$2,943.72Powder and masking caps$18.64$111.84$466.00Cost$229.96$906.21$3,493.05Markup$3.73$22.37$93.20Price each$29.22$19.35$17.94Price per sq ft$4.08$2.70$2.50Line total$233.76$928.80$3,588.00
+
+What the tables show:
+
+- One price per square foot does not fit. The same panel comes out at
+$5.57 a sq ft at 8 in the custom colour and
+$2.50 at 200 in black. A flat rate per square foot either
+loses money on the small custom job or prices the long black run out of the work.
+
+- The colour change is a setup, and small lots pay for it. The custom colour's
+setups are $147.08 against $83.33 for black. At
+8 panels that and the powder put the custom price at
+$39.91 each against $29.22; at
+200 the gap is $3.04 a panel.
+
+- Powder is the small part. Even unreclaimed, the custom powder is
+$4.18 a panel against $14.22 of line time. A quote built
+up from pounds of powder misses most of the cost.
+
+- Watch the oven batches. 48 panels are three full batches of
+16, but the recoat allowance makes 50 starts, and the last
+2 need a 4th batch. The oven then runs 100 min
+where the per-panel share charges 78.5: 21.5 min,
+$32.25, not recovered. At 8 panels the one batch of
+9 starts runs 25 min for 14.13 charged
+($16.30 short). Quote breaks that fill your batches, or put a part-batch
+on the quote as its own setup.
+
+### Mistakes that lose money on jobs you win
+
+- One rate per square foot for everything. It hides the colour change, the
+masking and the oven batch, which are most of a small job.
+
+- Counting only the powder that lands on the part. Without reclaim, what misses
+the part is bought and thrown away; use your booth's measured transfer efficiency.
+
+- Leaving out masking. Caps, plugs and tape are minutes per hole and a cost
+per piece, and a part with forty holes is a different job from the same part with none.
+
+- Assuming clean parts. Oil, rust, mill scale, laser oxide or an old coating to
+strip are blasting or chemical time the drawing does not show. Ask, or inspect the parts before
+you price.
+
+- Forgetting recoats. Every stripped and recoated part runs the whole line
+again.
+
+- Pricing heavy parts at the oven share of light ones. A thick casting or plate
+takes longer to reach cure temperature, which changes the batch time, not the area.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area or compute powder use: you work out the figures above
+and type them in. Each quote line then carries the customer's parts as customer-supplied material
+(no material charge, and never a line priced as if someone forgot the material), one operation per
+station at that station's rate (masking, wash, spray, cure, unrack and pack), the colour change and
+the oven warm-up as setups charged once per quantity break, the powder and caps as an extra per part,
+and the recoat allowance as fallout, so the line time is priced on the starts. Every quantity break
+then follows, every figure showing the rate it came from. The example above is priced to the cent
+the app gives for the same inputs, both colours, checked by a test in its code. The oven batch check
+is yours: the app charges each part its share. You can
+see how a quote is built.
+
+No account needed for the powder and batch arithmetic: the free
+powder coating job
+price calculator prices one coating job from your powder, booth and oven in the browser. For
+coating sent out to a vendor rather than done in house, see
+how to quote outside
+processing; for the parts before they are coated,
+how to quote sheet metal and
+how to quote welding jobs; for your
+shop rate, how to work out a shop
+hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what a coating specification requires, and the
+speeds, efficiencies, prices, times and rates in it are made up. Check every quote before you send
+it.
+
+### Quote your next coating job this way
 
 The Early access plan is free and needs no card.
 
@@ -5731,6 +5926,7 @@ Start free
 - How to quote sheet metal and laser cut parts
 - How to quote laser cutting
 - How to quote welding and fabrication jobs
+- How to quote powder coating
 - How to quote tube bending
 - How to quote hardware insertion and kitting
 - How to quote waterjet cutting

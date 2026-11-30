@@ -156,6 +156,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-powder-coating",
+      label: "How to quote powder coating",
+      title: `How to quote powder coating jobs · ${SITE_NAME}`,
+      description:
+        "Quote in-house powder coating: area, powder from film and transfer efficiency, masking, wash, spray, oven batches, colour change and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-tube-bending",
       label: "How to quote tube bending",
       title: `How to quote tube bending · ${SITE_NAME}`,

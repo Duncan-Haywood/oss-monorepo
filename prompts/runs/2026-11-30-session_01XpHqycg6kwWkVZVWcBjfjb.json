@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqycg6kwWkVZVWcBjfjb",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T14:38:39Z",
+  "ended": "2026-11-30T14:49:01Z",
+  "wall_minutes": 10.61,
+  "tokens_in": 8351792,
+  "tokens_out": 41145,
+  "cost_usd": 3.8136,
+  "tool_calls": 63,
+  "task": "Bet #2 front door: How to quote powder coating guide on the Job Shop Quote site, engine-checked in two colours",
+  "projects": [
+    "jobshop-quote",
+    "powder-coating-job-price-calculator"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20707",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets reported every bet's Next list as waiting on demand and pointed to front-door pages; bets #1 and #3 already have 76 and 44 front-door PRs this week, so picking took several reads before settling on bet #2's least-covered process."
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "245 alerts queued, 245 claimed, 0 workable: the queue is fully claimed by other runs, so step 0 is a no-op for most runs right now."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "The 'Finish first' hint named PR #20669 (cmmc, quiet 2 h). I did not re-land it because its session may still be live at 2 h, and stalled_prs.py lists dozens of others that later runs can take.",
+      "did": "Shipped my own claimed slice instead.",
+      "result": "One PR shipped; #20669 left open for its owner."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (extended: 'quoting powder coating done in house')",
+    "ventures/jobshop-quote/apps/jobshop-site/README.md (page row)"
+  ],
+  "goal": "$10k MRR: search traffic from fabrication shops with powder lines into Job Shop Quote (bet #2)",
+  "notes": "Security queue had nothing to claim (exit 3); IDEAS empty; routed ventures/1. Every bet's ROADMAP Next waits on demand, so took a front-door guide for bet #2 (jobshop-quote, 0 live claims), claimed how-to-quote-powder-coating. The page is checked by jobshop-quote unit tests site-powder-coating-example + site-welding-example (4 passed), jobshop-site unit tests (17 files, 226 passed, catalogue drift test included), tsc clean in both apps, biome clean, and powder-coating-job-price-calculator node --test (30 passed). No new post: the existing machine-shop customer post is extended, per the consolidation direction.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cb435742-f28b-5a46-b959-12c3f642460b",
+    "transcripts": 1,
+    "first": "2026-11-30T14:38:39Z",
+    "last": "2026-11-30T14:49:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 117,
+        "output": 41145,
+        "thinking": 8837,
+        "cache_read": 8182452,
+        "cache_write_5m": 0,
+        "cache_write_1h": 169223,
+        "api_equivalent_usd": 3.8136,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 117,
+      "output": 41145,
+      "thinking": 8837,
+      "cache_read": 8182452,
+      "cache_write_5m": 0,
+      "cache_write_1h": 169223,
+      "api_equivalent_usd": 3.8136,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 63,
+    "tools": {
+      "Bash": 61,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.61,
+      "active_minutes": 10.61,
+      "model_minutes": 6.21,
+      "tool_minutes": 4.4,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "an estimator-writer drafting a costed guide with a checked example, tests and site wiring",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 131.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
