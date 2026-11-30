@@ -189,11 +189,20 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                 <td className="td max-sm:border-0 max-sm:p-0 sm:text-right">
                   {formatCents(w.amountCents)}
                 </td>
-                <td className="td whitespace-nowrap max-sm:border-0 max-sm:p-0">
+                <td
+                  className={
+                    o.enabled && w.status !== "sent"
+                      ? // On a phone the "Sent on" input sat on a second line indented by the
+                        // amount's width; here the cell takes its own line and the status and the
+                        // input share it from the row's left edge.
+                        "td whitespace-nowrap max-sm:flex max-sm:w-full max-sm:items-baseline max-sm:gap-x-3 max-sm:border-0 max-sm:p-0"
+                      : "td whitespace-nowrap max-sm:border-0 max-sm:p-0"
+                  }
+                >
                   {w.status === "sent" ? `Sent ${w.sentAt?.slice(0, 10)}` : "Draft"}
                   {o.enabled && w.status !== "sent" && (
                     // The day it went out, for "Mark sent": often with the application, days back.
-                    <label className="mt-1 block text-xs text-slate-600">
+                    <label className="text-xs text-slate-600 sm:mt-1 sm:block">
                       Sent on
                       <input
                         className="input ml-1 w-36 py-0.5 text-sm"
