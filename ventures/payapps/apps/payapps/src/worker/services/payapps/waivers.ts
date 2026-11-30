@@ -36,6 +36,7 @@ import type { WaiverKind } from "@shared/enums";
 import { type GaWaiverClock, gaWaiverClocks } from "@shared/ga-waiver-clock";
 import { addDays } from "@shared/lien-deadline";
 import { receivedCents as receivedOf } from "@shared/payments";
+import { propertyPlacePrefill } from "@shared/property-place";
 import {
   type WaiverFollowUpInput,
   type WaiverToSend,
@@ -233,6 +234,8 @@ export function prefillFor(
     retainageHeldCents: Math.max(0, computed.summary.totalRetainageCents),
     signedDate: today,
     ...maPrefill(b, app, computed.summary, claimant, Math.max(0, amount)),
+    // Georgia's, Mississippi's and Massachusetts' county and city blanks, from the job.
+    ...propertyPlacePrefill(p),
   };
   return Object.fromEntries(
     Object.entries(out).filter((e): e is [string, string | number] => e[1] != null && e[1] !== ""),
@@ -244,7 +247,8 @@ export function prefillFor(
  * arithmetic, lines 1-10. Lines 1-8 are this application's G702 summary: line 7, "Less Previous
  * Payments", is the G702's previous certificates, so line 8 stays line 6 less line 7 as the form
  * says (the user corrects it where the GC paid a different amount). Line 9 is the job's change
- * orders still pending today; line 10 and the county and town are left to the user.
+ * orders still pending today; line 10 is left to the user
+ * (the county and town come from the job, `propertyPlacePrefill`).
  */
 function maPrefill(
   b: ProjectBundle,

@@ -1,0 +1,36 @@
+// The county and the city or town a job's property is in (migration 0116). The state forms PayApps
+// fills ask them by hand on every waiver, notice and affidavit: Georgia's and Mississippi's
+// waivers head with "COUNTY OF ____" and ask the city and county the improvements are in,
+// Massachusetts' § 32(4) partial waiver prints "____ COUNTY" and the city or town, Arizona's
+// preliminary notice "____ County, Arizona", and the Texas lien affidavit the county whose clerk
+// it is filed with. Saved once on the job, they fill those blanks; the user can still change one.
+//
+// The forms print the word "County" themselves, so the name is kept without it: "Travis County"
+// is saved as "Travis". Louisiana's parishes are kept as typed (no Louisiana form asks a county).
+
+/** "Travis County" -> "Travis"; "  fulton county " -> "fulton"; "" stays "". */
+export function countyName(typed: string): string {
+  return typed
+    .trim()
+    .replace(/\s+county\.?$/i, "")
+    .trim();
+}
+
+/**
+ * The blanks a job's county and city fill, keyed by the field names the forms use
+ * (packages/lien-waivers). "county" is a form's heading county or the property's county: the
+ * place the waiver is signed or the affidavit filed, usually the property's, so the user changes
+ * it when it was signed elsewhere. Unset values are left out, so the form's own blank shows.
+ */
+export function propertyPlacePrefill(p: {
+  propertyCounty: string | null;
+  propertyCity: string | null;
+}): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (p.propertyCounty) {
+    out.county = p.propertyCounty;
+    out.propertyCounty = p.propertyCounty;
+  }
+  if (p.propertyCity) out.cityOrTown = p.propertyCity;
+  return out;
+}

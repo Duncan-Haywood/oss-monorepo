@@ -37,6 +37,7 @@ import type {
   NoticeOverviewDto,
 } from "@shared/api/types";
 import { formatCents } from "@shared/money";
+import { propertyPlacePrefill } from "@shared/property-place";
 import { and, asc, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { changeOrderItems, changeOrders, lienNoticeSends, projects } from "../../db/schema";
@@ -65,6 +66,8 @@ async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
       gcAddress: projects.gcAddress,
       originalContractSumCents: projects.originalContractSumCents,
       caFirstFurnishedOn: projects.caFirstFurnishedOn,
+      propertyCounty: projects.propertyCounty,
+      propertyCity: projects.propertyCity,
       isSample: projects.isSample,
     })
     .from(projects)
@@ -149,6 +152,8 @@ export async function noticeOverview(
   // The designee and the date first furnished come from the notice of commencement and the user.
   if (p.gcAddress) prefill.originalContractorAddress = p.gcAddress;
   prefill.propertyLocation = p.location || p.name;
+  // Arizona's "____ County, Arizona" and Michigan's recording county, from the job.
+  Object.assign(prefill, propertyPlacePrefill(p));
   prefill.estimate = formatCents(
     p.originalContractSumCents + (await approvedChangeCents(ctx, orgId, projectId)),
   );
