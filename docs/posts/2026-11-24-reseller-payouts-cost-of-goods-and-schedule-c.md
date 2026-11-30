@@ -482,6 +482,19 @@ short for 227 days, June's for 166 and September's for 74. That comes to
 $82.91, $62.85 and $28.38: $174.14 in all. Every further 30 days unpaid adds
 about $34.53. The app's tests check these figures.
 
+**The rate goes up to 8% on January 1, 2027** (added 2026-11-30). The IRS
+announced it on November 24 ([IR-2026-144](https://www.irs.gov/newsroom/interest-rates-increase-for-the-first-quarter-of-2027),
+Revenue Ruling 2026-25), and it covers the last stretch of the 2026 count,
+January 1 to April 15. Until today the app did not have that rate yet, so it
+used the last one it had, 7%, and said so in a note under the figure. It now
+uses 8%. For the same seller, if nothing is paid before April 15, 2027, the
+penalty comes to $389.66: $141.60 for April's date, $121.54 for June's,
+$87.07 for September's and $39.45 for January's. At 7% that would have been
+$367.45, so the new rate adds $22.21. A script now compares the app's rates
+with the IRS page and the IRS news releases, so the next change is caught
+when it is announced. Paying a missed date early stops its count before the
+higher rate starts.
+
 Once a due date has passed short, the Quarterly estimates page now shows the
 same count from your books and the payments you typed in. It shows the
 penalty so far, what each missed date contributes and what another 30 days

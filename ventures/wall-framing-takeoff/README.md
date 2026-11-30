@@ -404,6 +404,15 @@ underlayment rule (area x waste / rated roll) came within one roll; its ice shie
 36 in course. `roof.mjs` now lays ice shield in whole courses (`iceShieldWidth`, `iceShieldLap`,
 reports `iceShieldCourses` and `iceShieldLaid`, default waste 1.05) and is never under the laid count.
 `how-many-rolls-of-underlayment.html` shows the tables; `underlayment-bench.test.mjs` pins them.
+`siding-bench.mjs` (2026-11-30) lays lap siding (12 ft boards at a 7 in exposure, 7 sq ft a board) with
+`siding.mjs`'s own layout on 20 one-storey houses: 24 x 36 to 36 x 60 ft, 8 ft walls, a door and windows
+on a fixed bay pattern, level walls and a gable on both end walls at 4:12 to 10:12. Boards counted two
+ways: `siding.mjs`'s first-fit packing (offcuts reused; binning offcuts under 2 ft changed none) and every
+run from its own boards. Reused 5.0 to 12.4% over the net wall area (mean 7.8%), binned 34.8 to 46.7%.
+Net area + 10% was 1 or 2 boards short on all five 24 x 36 ft houses (the runs beside their openings
+leave 3 ft ends); gross area + 10% was never short and bought 11 to 33 boards more.
+`how-much-siding.html` shows the table; `siding-bench.test.mjs` pins every figure and checks the bench's
+runs against `siding.mjs`'s run feet.
 
 ## DXF floor plan import (2026-10-27)
 

@@ -11,7 +11,13 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   opened Sign in; both now open `/signup`, keeping `from=`, under the build's base path
   (`src/client/lib/signup-entry.ts`, applied by `src/client/entry.ts` before the router reads the
   address). Checked in a browser on the built client.
-
+- IRS underpayment rate for 2027 Q1 (2026-11-30, irs-rate-2027-q1): the Form 2210 penalty used 2026 Q4's 7% for
+  January 1 to April 15, 2027 (the "not on file" fallback) a week after IR-2026-144 set 8% (Rev. Rul. 2026-25,
+  read on irs.gov 2026-11-30). `src/shared/penalty-2210.ts` and ai-bookkeeper's `penalty2210.mjs` now carry it;
+  a 2026 shortfall of $2,000 a date left to April 15 is $389.66, $22.21 more than before
+  (`test/unit/penalty-2210.test.ts`). `python3 platform/ci/check_irs_underpayment_rates.py` compares both tables
+  with irs.gov/payments/quarterly-interest-rates and the newsroom's release titles (exit 1 on a missing or
+  different quarter; 2 when irs.gov cannot be read): run it each quarter, next for 2027 Q2 in late February.
 - Thrift flipping taxes page (2026-11-30, thrift-flipping-taxes): the site's `/thrift-flipping-taxes` works an
   invented thrift flipper's 2026 (a $46.20 haul receipt and a bins trip split by expected price, a flannel kept for
   personal use, a bag bought alone, four sourcing trips either side of July 1) to Schedule C. Site

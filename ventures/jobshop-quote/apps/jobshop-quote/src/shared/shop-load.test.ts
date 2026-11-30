@@ -302,3 +302,91 @@ describe("days the shop is closed", () => {
     expect(lt?.finishOn).toBe("2026-12-28");
   });
 });
+
+describe("operations done", () => {
+  // 8 h on the mill (60 + 100 x 4.2 min), then 8 h on the 16 h/day lathe (0 + 100 x 4.8 min).
+  const twoOps = (doneOps?: number): LoadJob["lines"][number] => ({
+    partNumber: "BRK-1",
+    starts: 100,
+    operations: [op("mill", 60, 4.2), op("lathe", 0, 4.8)],
+    doneOps,
+  });
+
+  it("plans only the operations not done, and the next one can start today", () => {
+    const full = shopLoad([job("J1", null, [twoOps()])], [mill, lathe], MON);
+    // Mill day 1 (0 to 1), then the lathe's 8 h is half a lathe day: 1 to 1.5, done on day 2.
+    expect(full.jobs[0]).toMatchObject({ hours: 16, workingDays: 2, opsDone: 0, opsTotal: 2 });
+    const milled = shopLoad([job("J1", null, [twoOps(1)])], [mill, lathe], MON);
+    expect(milled.jobs[0]).toMatchObject({
+      hours: 8,
+      workingDays: 1,
+      finishOn: MON,
+      opsDone: 1,
+      opsTotal: 2,
+      machineWorkDone: false,
+    });
+    // The mill is free: nothing of this job is booked on it.
+    expect(milled.machines.find((m) => m.id === "mill")).toMatchObject({ hours: 0, jobs: 0 });
+    expect(milled.machines.find((m) => m.id === "lathe")).toMatchObject({ hours: 8, jobs: 1 });
+  });
+
+  it("a job with every operation done takes no machine time and is not late", () => {
+    const load = shopLoad(
+      [job("DONE", "2026-11-01", [twoOps(2)]), job("NEXT", null, [twoOps()])],
+      [mill, lathe],
+      MON,
+    );
+    expect(load.jobs[0]).toMatchObject({
+      id: "DONE",
+      machineWorkDone: true,
+      finishOn: null,
+      workingDays: 0,
+      hours: 0,
+      late: false,
+      problems: [],
+    });
+    // The next job runs as if the finished one were not there.
+    expect(load.jobs[1]).toMatchObject({ id: "NEXT", workingDays: 2 });
+  });
+
+  it("a done count past the operations reads as all, a negative one as none", () => {
+    expect(shopLoad([job("J", null, [twoOps(9)])], [mill, lathe], MON).jobs[0]).toMatchObject({
+      machineWorkDone: true,
+      opsDone: 2,
+    });
+    expect(shopLoad([job("J", null, [twoOps(-1)])], [mill, lathe], MON).jobs[0]).toMatchObject({
+      hours: 16,
+      opsDone: 0,
+    });
+  });
+
+  it("a finished operation's blank cycle time or missing machine no longer blocks the plan", () => {
+    const line: LoadJob["lines"][number] = {
+      partNumber: "P",
+      starts: 10,
+      operations: [op("gone", 0, null), op("lathe", 0, 48)],
+      doneOps: 1,
+    };
+    const load = shopLoad([job("J", null, [line])], [lathe], MON);
+    // 10 x 48 min = 8 h on the 16 h lathe: half a day.
+    expect(load.jobs[0]).toMatchObject({ problems: [], hours: 8, workingDays: 1 });
+    // Not done, the same operation still stops the plan.
+    const blocked = shopLoad([job("J", null, [{ ...line, doneOps: 0 }])], [lathe], MON);
+    expect(blocked.jobs[0]?.problems).toEqual([
+      "P: a machine no longer on the rate card",
+      "P: an operation with no cycle time",
+    ]);
+  });
+
+  it("a new quote's lead time moves up once the backlog's operations are done", () => {
+    const inputs = {
+      ...emptyCostInputs(),
+      quantities: [100],
+      operations: [op("mill", 60, 4.2)],
+    };
+    const behind = (doneOps?: number) =>
+      leadTimes(inputs, "NEW", [job("J1", null, [twoOps(doneOps)])], [mill, lathe], MON)[0];
+    expect(behind()?.workingDays).toBe(2);
+    expect(behind(1)?.workingDays).toBe(1);
+  });
+});

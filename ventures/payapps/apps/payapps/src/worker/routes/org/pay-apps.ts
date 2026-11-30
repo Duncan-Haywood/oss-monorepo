@@ -98,6 +98,7 @@ import {
 import {
   autoSendPayment,
   payAppQuickBooks,
+  sendCertificateCredit,
   sendInterestInvoice,
   sendPayApp,
   sendPayment,
@@ -275,6 +276,28 @@ routes.post("/:payAppId/payments/:paymentId/quickbooks", editor, async (c) => {
     amountCents: pm?.amountCents,
     date: pm?.receivedOn,
   });
+  return c.json(out);
+});
+
+// The GC's cut on the certificate, as a QuickBooks credit memo applied to the invoice (the next
+// application bills it again); or marked as entered there by hand (`?already=1`).
+routes.post("/:payAppId/quickbooks/certificate-credit", editor, async (c) => {
+  const { orgId, projectId, payAppId } = ids(c);
+  const already = c.req.query("already") === "1";
+  const out = await sendCertificateCredit(
+    c.var.ctx,
+    orgId,
+    projectId,
+    payAppId,
+    c.var.tenant.userId,
+    { alreadyInQuickBooks: already },
+  );
+  await log(
+    c,
+    already ? "quickbooks_certificate_credit_marked" : "quickbooks_certificate_credit_sent",
+    await detail(c, payAppId),
+    { amountCents: out.certificateCredit?.sent?.amountCents },
+  );
   return c.json(out);
 });
 

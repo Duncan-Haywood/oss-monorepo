@@ -12,8 +12,11 @@
 //   the part's previous operation is done (a whole batch moves between operations; no overlap).
 //   Different parts of one job run independently. This is earliest-due-date list scheduling, a
 //   standard dispatching rule, not an optimum.
-// - Work already done on an open job is not known, so every open job counts in full until it is
-//   marked shipped. The load is therefore an upper bound for jobs already under way.
+// - Work done on an open job is what the shop records on its Job card: per part, how many of its
+//   operations are finished, in the estimate's order (the traveler's Op 10, 20, 30 signed off). A
+//   finished operation takes no machine time; the part's next one can start today. An operation
+//   under way counts in full until it is marked done, so a job part-way through an operation is
+//   still an upper bound. A job with nothing recorded counts in full until it is marked shipped.
 // - Finishing steps and outside services carry no time in the estimate and are left out; the page
 //   says to add their days.
 // - A new quote's lead time is the date its machine work would finish if it were won today and put
@@ -33,6 +36,8 @@ export interface LoadLine {
   /** Parts started (the quantity ordered plus the line's expected fallout). */
   starts: number;
   operations: ReadonlyArray<CostInputs["operations"][number]>;
+  /** Leading operations already done (0 to operations.length; more is read as all). */
+  doneOps?: number;
 }
 
 export interface LoadJob {
@@ -57,8 +62,13 @@ export interface PlannedJob {
   finishOn: string | null;
   /** Working days from the start of today to the end of that day (1 = done today). */
   workingDays: number | null;
-  /** Machine hours the job needs (setup plus run on the starts). */
+  /** Machine hours the job still needs (setup plus run on the starts, operations not done). */
   hours: number;
+  /** Operations recorded done, and the job's operations in all (every part). */
+  opsDone: number;
+  opsTotal: number;
+  /** Every operation is done: nothing left on the machines (finishOn is null, workingDays 0). */
+  machineWorkDone: boolean;
   /** True when finishOn is after dueOn. */
   late: boolean;
   /** Why it was not planned (empty when it was). */
@@ -177,7 +187,22 @@ export function operationMinutes(
   return op.setupMinutes + op.cycleMinutesPerPart * starts;
 }
 
-/** The problems that keep a set of lines off the plan: blank cycle times, machines with no hours. */
+/** How many of a line's leading operations are done, clamped to the operations it has. */
+export function doneCount(line: LoadLine): number {
+  const n = line.doneOps ?? 0;
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.floor(n), line.operations.length);
+}
+
+/** The operations still to run, in order. */
+export function remainingOps(line: LoadLine): LoadLine["operations"] {
+  return line.operations.slice(doneCount(line));
+}
+
+/**
+ * The problems that keep a set of lines off the plan: blank cycle times, machines with no hours.
+ * Only operations still to run are checked: a finished one needs no machine or cycle time.
+ */
 function lineProblems(
   lines: ReadonlyArray<LoadLine>,
   machines: Map<string, LoadMachine>,
@@ -185,7 +210,7 @@ function lineProblems(
   const out: string[] = [];
   for (const line of lines) {
     if (line.operations.length === 0) out.push(`${line.partNumber}: no machine operations`);
-    for (const op of line.operations) {
+    for (const op of remainingOps(line)) {
       const m = machines.get(op.machineId);
       if (!m) out.push(`${line.partNumber}: a machine no longer on the rate card`);
       else if (m.hoursPerDay === null) out.push(`${m.name}: set its hours per day`);
@@ -199,7 +224,7 @@ function lineProblems(
 function jobHours(lines: ReadonlyArray<LoadLine>): number {
   let min = 0;
   for (const line of lines)
-    for (const op of line.operations) min += operationMinutes(op, line.starts) ?? 0;
+    for (const op of remainingOps(line)) min += operationMinutes(op, line.starts) ?? 0;
   return min / 60;
 }
 
@@ -224,7 +249,7 @@ function place(
   let jobEnd = 0;
   for (const line of lines) {
     let prev = 0;
-    for (const op of line.operations) {
+    for (const op of remainingOps(line)) {
       const m = machines.get(op.machineId) as LoadMachine;
       const hours = (operationMinutes(op, line.starts) ?? 0) / 60;
       const start = Math.max(free.get(m.id) ?? 0, prev);
@@ -270,6 +295,9 @@ function schedule(
   for (const job of [...jobs].sort(jobOrder)) {
     const problems = [...(job.problems ?? []), ...lineProblems(job.lines, machines)];
     const hours = round2(jobHours(job.lines));
+    const opsTotal = job.lines.reduce((n, l) => n + l.operations.length, 0);
+    const opsDone = job.lines.reduce((n, l) => n + doneCount(l), 0);
+    const counts = { hours, opsDone, opsTotal };
     if (problems.length > 0) {
       planned.push({
         id: job.id,
@@ -278,15 +306,31 @@ function schedule(
         dueOn: job.dueOn,
         finishOn: null,
         workingDays: null,
-        hours,
+        ...counts,
+        machineWorkDone: false,
         late: false,
         problems,
       });
       continue;
     }
+    if (opsTotal > 0 && opsDone === opsTotal) {
+      planned.push({
+        id: job.id,
+        label: job.label,
+        customer: job.customer,
+        dueOn: job.dueOn,
+        finishOn: null,
+        workingDays: 0,
+        ...counts,
+        machineWorkDone: true,
+        late: false,
+        problems: [],
+      });
+      continue;
+    }
     const end = place(job.lines, machines, free, hoursOn);
     for (const line of job.lines)
-      for (const op of line.operations) {
+      for (const op of remainingOps(line)) {
         const set = jobsOn.get(op.machineId) ?? new Set<string>();
         set.add(job.id);
         jobsOn.set(op.machineId, set);
@@ -299,7 +343,8 @@ function schedule(
       dueOn: job.dueOn,
       finishOn: day,
       workingDays,
-      hours,
+      ...counts,
+      machineWorkDone: false,
       late: job.dueOn !== null && day > job.dueOn,
       problems: [],
     });

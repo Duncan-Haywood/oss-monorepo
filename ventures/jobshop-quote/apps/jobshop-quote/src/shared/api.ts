@@ -1189,7 +1189,13 @@ export interface BillingDto {
 
 // ---- Shop load and lead time (shared/shop-load.ts) ----
 
-/** PUT /quotes/:id/job: a won quote's due date, quantities ordered per line, and shipped day. */
+/** Most operations a quote line has (costing.ts caps the estimate at 30). */
+export const MAX_LINE_OPERATIONS = 30;
+
+/**
+ * PUT /quotes/:id/job: a won quote's due date, quantities ordered per line, shipped day, and per
+ * line the operations done (the first N in the estimate's order; 0 clears).
+ */
 export const shopJobSchema = z
   .object({
     dueOn: calendarDaySchema.nullable().default(null),
@@ -1198,6 +1204,10 @@ export const shopJobSchema = z
       .default({})
       .refine((r) => Object.keys(r).length <= 200, "too many lines"),
     shippedOn: calendarDaySchema.nullable().default(null),
+    opsDone: z
+      .record(z.string().min(1).max(64), z.number().int().min(0).max(MAX_LINE_OPERATIONS))
+      .default({})
+      .refine((r) => Object.keys(r).length <= 200, "too many lines"),
   })
   .strict();
 export type ShopJobInput = z.infer<typeof shopJobSchema>;

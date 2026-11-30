@@ -71,6 +71,21 @@ Longer boards mean fewer pieces, not less siding. The same house in **16 ft leng
 boards**, but that is 2,208 ft bought against 2,112 ft in 12 ft boards: fewer butt joints to cut and
 flash, more offcut left over. Type both lengths and price them before you choose.
 
+### Is 10% enough? The same count on 20 more houses
+
+One house can be lucky or unlucky, so on 2026-11-30 the same layout ran on 20 one-storey houses:
+24 x 36, 28 x 40, 32 x 48 and 36 x 60 ft, 8 ft walls, a door and windows on a fixed bay pattern,
+each with level walls and with gables at 4:12 to 10:12, 12 ft boards at a 7 in reveal. Before any
+waste the boards came to **5.0 to 12.4% over the net wall area, 7.8% on average**. Net area plus
+10% was **1 or 2 boards short on all five 24 x 36 ft houses** and had 3 to 11 to spare on the rest;
+gross area plus 10% (openings not deducted) was never short and bought 11 to 33 boards extra. The
+small house was the worst at every pitch because the runs beside its openings leave 3 ft ends of
+a 12 ft board that little else fits. The size of the house and the pitch mattered less than where
+the openings fell. A crew that throws its offcuts away needs 35 to 47% over the net area, which
+no allowance covers. The table and the method are on
+[how much siding a house takes, counted](https://marisstella.app/wall-framing-takeoff/how-much-siding.html)
+(`siding-bench.mjs`, pinned by `siding-bench.test.mjs`).
+
 ## The gable ends
 
 A gable triangle is half the wall length times the rise; the rise is half the wall length times

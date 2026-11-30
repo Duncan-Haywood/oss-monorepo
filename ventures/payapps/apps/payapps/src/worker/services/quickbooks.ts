@@ -20,6 +20,7 @@ import {
 import type {
   PayAppQuickBooksDto,
   QuickBooksAutoSendDto,
+  QuickBooksCertificateCreditDto,
   QuickBooksInterestInvoiceDto,
   QuickBooksInterestInvoicesDto,
   QuickBooksInvoiceLineDto,
@@ -34,7 +35,14 @@ import type {
 import { payDueOn, projectCash } from "@shared/cash-report";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import { formatCents } from "@shared/money";
-import { planQboCredit, QboCreditPlanError, qboCreditDocNumber } from "@shared/qbo-credit";
+import {
+  certificateCutCents,
+  planQboCertificateCredit,
+  planQboCredit,
+  QboCreditPlanError,
+  qboCertificateCreditDocNumber,
+  qboCreditDocNumber,
+} from "@shared/qbo-credit";
 import { planQboInterest, QboInterestPlanError, qboInterestDocNumber } from "@shared/qbo-interest";
 import { planQboInvoice, QboInvoicePlanError, qboDocNumber } from "@shared/qbo-invoice";
 import { and, asc, count, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
@@ -44,6 +52,7 @@ import {
   payAppPayments,
   payApps,
   projects,
+  qboCertificateCreditSyncs,
   qboConnections,
   qboCreditMemoSyncs,
   qboInterestInvoiceSyncs,
@@ -756,12 +765,13 @@ export async function payAppQuickBooks(
   projectId: string,
   payAppId: string,
 ): Promise<PayAppQuickBooksDto> {
-  const [status, p, sent, paymentSyncs, credit] = await Promise.all([
+  const [status, p, sent, paymentSyncs, credit, certCredit] = await Promise.all([
     quickbooksStatus(ctx, orgId),
     planFor(ctx, orgId, projectId, payAppId),
     syncRow(ctx, orgId, payAppId),
     paymentSyncRows(ctx, orgId, payAppId),
     creditRow(ctx, orgId, payAppId),
+    certificateCreditRow(ctx, orgId, payAppId),
   ]);
   const synced = new Map(paymentSyncs.map((r) => [r.paymentId, r]));
   const payments = p.payments.map((pm): QuickBooksPaymentDto => {
@@ -842,6 +852,53 @@ export async function payAppQuickBooks(
     previewProblem,
     payments,
     shortCredit: shortCreditDto(p.app, payments, credit),
+    certificateCredit: certificateCreditDto(p.app, sent?.totalCents ?? null, credit, certCredit),
+  };
+}
+
+async function certificateCreditRow(ctx: AppContext, orgId: string, payAppId: string) {
+  return ctx.db
+    .select()
+    .from(qboCertificateCreditSyncs)
+    .where(
+      and(
+        eq(qboCertificateCreditSyncs.orgId, orgId),
+        eq(qboCertificateCreditSyncs.payAppId, payAppId),
+      ),
+    )
+    .get();
+}
+
+/**
+ * The cut on the certificate, once the invoice is in QuickBooks. Hidden when there is no cut, and
+ * when the application is closed short and not credited this way: the balance closed short credit
+ * then carries the cut as its second line (`planQboCredit`), so one memo covers both.
+ */
+function certificateCreditDto(
+  app: Awaited<ReturnType<typeof planFor>>["app"],
+  invoiceTotalCents: number | null,
+  shortCredit: CreditRow | undefined,
+  row: Awaited<ReturnType<typeof certificateCreditRow>>,
+): QuickBooksCertificateCreditDto | null {
+  if (invoiceTotalCents === null) return null;
+  const cents = certificateCutCents(invoiceTotalCents, app.certifiedAmountCents);
+  if (!row) {
+    if (cents === 0 || shortCredit || app.shortClosedCents) return null;
+  }
+  return {
+    cents,
+    certifiedAmountCents: app.certifiedAmountCents ?? invoiceTotalCents,
+    invoiceTotalCents,
+    sent: row
+      ? {
+          creditMemoId: row.creditMemoId,
+          docNumber: row.docNumber,
+          byHand: row.creditMemoId === null,
+          applied: row.applied,
+          amountCents: row.amountCents,
+          sentAt: row.createdAt.toISOString(),
+        }
+      : null,
   };
 }
 
@@ -1187,9 +1244,14 @@ export async function sendPayment(
         `Invoice ${invoiceRow.docNumber} is no longer in QuickBooks. Enter this payment there by hand, then mark it as already in QuickBooks.`,
       );
     }
-    const credit = await creditRow(ctx, orgId, p.app.id);
+    const [credit, certCredit] = await Promise.all([
+      creditRow(ctx, orgId, p.app.id),
+      certificateCreditRow(ctx, orgId, p.app.id),
+    ]);
     const sentCents =
-      already.reduce((s, r) => s + r.amountCents, 0) + (credit?.applied ? credit.amountCents : 0);
+      already.reduce((s, r) => s + r.amountCents, 0) +
+      (credit?.applied ? credit.amountCents : 0) +
+      (certCredit?.applied ? certCredit.amountCents : 0);
     const expectedOpen = invoice.totalCents - sentCents;
     if (invoice.balanceCents !== expectedOpen) {
       throw new AppError(
@@ -1315,7 +1377,9 @@ export async function sendShortCredit(
       );
     }
     const paidCents = syncs.reduce((s, r) => s + r.amountCents, 0);
-    const expectedOpen = invoice.totalCents - paidCents;
+    const certCredit = await certificateCreditRow(ctx, orgId, app.id);
+    const expectedOpen =
+      invoice.totalCents - paidCents - (certCredit?.applied ? certCredit.amountCents : 0);
     const ids = await creditRequestIds(orgId, app.id);
     let memo = await books.findCreditMemoByDocNumber(docNumber);
     if (memo && memo.customerId !== invoice.customerId) {
@@ -1401,6 +1465,180 @@ export async function sendShortCredit(
       .values({ ...row, creditMemoId: memo.id, docNumber, amountCents: plan.totalCents, applied })
       .onConflictDoNothing();
     ctx.logger.info("quickbooks.credit_sent", {
+      orgId,
+      payAppId,
+      creditMemoId: memo.id,
+      applied,
+    });
+  } catch (e) {
+    rethrowQbo(e, "the credit memo");
+  }
+  return payAppQuickBooks(ctx, orgId, projectId, payAppId);
+}
+
+/** Idempotency keys for the certificate credit memo and for applying it, stable across retries. */
+async function certificateCreditRequestIds(orgId: string, payAppId: string) {
+  const memo = (await sha256Hex(`payapps-qbo-cert-credit:${orgId}:${payAppId}`)).slice(0, 32);
+  const apply = (await sha256Hex(`payapps-qbo-cert-credit-apply:${orgId}:${payAppId}`)).slice(
+    0,
+    32,
+  );
+  return { memo, apply };
+}
+
+/**
+ * Sends the GC's cut on an application's certificate (certified below the invoice's line 8) to
+ * QuickBooks as a credit memo to the GC, applied to that invoice, so the invoice shows only the
+ * certified amount open. The next application bills the cut again (its `certificate_gap` line);
+ * without this credit QuickBooks shows the cut open on both invoices.
+ *
+ * Payments need not all be in QuickBooks first: the check is against the payments PayApps has sent
+ * there (and any credit for a balance closed short), and the invoice must still have the cut open.
+ * A balance closed short already credited in QuickBooks carried the cut itself, so this is refused.
+ * Like `sendShortCredit`, it reads the invoice back to see whether QuickBooks applied the credit on
+ * its own, applies it otherwise, and on a retry finds the memo by its number (CG + the tail).
+ */
+export async function sendCertificateCredit(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  payAppId: string,
+  userId: string,
+  opts: SendPaymentOptions = {},
+): Promise<PayAppQuickBooksDto> {
+  await assertNotSample(ctx, orgId, projectId);
+  const qbo = gatewayOrThrow(ctx);
+  await assertQuickBooks(ctx, orgId);
+  const p = await planFor(ctx, orgId, projectId, payAppId);
+  const { app } = p;
+  const conn = await connectionRow(ctx, orgId);
+  if (!conn)
+    throw conflict("Connect QuickBooks first (an admin can do it on the QuickBooks page).");
+  const invoiceRow = await syncRow(ctx, orgId, app.id);
+  if (!invoiceRow) {
+    throw conflict(
+      "Send the application to QuickBooks first: the credit is applied to its invoice.",
+    );
+  }
+  if (invoiceRow.realmId !== conn.realmId) {
+    throw conflict(
+      `Invoice ${invoiceRow.docNumber} is in a different QuickBooks company from the one connected now. Enter this credit in that company by hand.`,
+    );
+  }
+  const cut = certificateCutCents(invoiceRow.totalCents, app.certifiedAmountCents);
+  if (cut === 0) {
+    throw conflict(
+      "The GC certified this application at or above what was billed: there is no cut to credit.",
+    );
+  }
+  if (await certificateCreditRow(ctx, orgId, app.id)) {
+    throw conflict("The cut on this certificate is already in QuickBooks as a credit.");
+  }
+  const shortCredit = await creditRow(ctx, orgId, app.id);
+  if (shortCredit || app.shortClosedCents) {
+    throw conflict(
+      "This application is closed short: send the balance closed short as a credit memo instead, which carries the cut on the certificate as its second line.",
+    );
+  }
+  const docNumber = qboCertificateCreditDocNumber(invoiceRow.docNumber);
+  const row = {
+    payAppId: app.id,
+    orgId,
+    realmId: conn.realmId,
+    invoiceId: invoiceRow.invoiceId,
+    syncedBy: userId,
+  };
+  if (opts.alreadyInQuickBooks) {
+    await ctx.db
+      .insert(qboCertificateCreditSyncs)
+      .values({ ...row, creditMemoId: null, docNumber: null, amountCents: cut })
+      .onConflictDoNothing();
+    ctx.logger.info("quickbooks.certificate_credit_marked", { orgId, payAppId });
+    return payAppQuickBooks(ctx, orgId, projectId, payAppId);
+  }
+  try {
+    const books: AccountingSync = qbo.books(tokenStore(ctx, qbo, orgId), conn.realmId);
+    const invoice = await books.getInvoice(invoiceRow.invoiceId);
+    if (!invoice) {
+      throw conflict(
+        `Invoice ${invoiceRow.docNumber} is no longer in QuickBooks. Enter the credit there by hand, then mark it as already in QuickBooks.`,
+      );
+    }
+    const syncs = await paymentSyncRows(ctx, orgId, app.id);
+    const expectedOpen = invoice.totalCents - syncs.reduce((s, r) => s + r.amountCents, 0);
+    const ids = await certificateCreditRequestIds(orgId, app.id);
+    let memo = await books.findCreditMemoByDocNumber(docNumber);
+    if (memo && memo.customerId !== invoice.customerId) {
+      throw conflict(
+        `QuickBooks already has a credit memo numbered ${docNumber} for another customer. Rename it in QuickBooks, then send again.`,
+      );
+    }
+    let open = invoice.balanceCents;
+    if (memo && open === expectedOpen - memo.totalCents) open = expectedOpen;
+    if (open !== expectedOpen) {
+      throw new AppError(
+        409,
+        "quickbooks_balance_mismatch",
+        `QuickBooks shows ${formatCents(invoice.balanceCents)} open on invoice ${invoiceRow.docNumber}; PayApps expected ${formatCents(expectedOpen)}. A payment or credit may already be entered there, or the invoice was changed. If the credit is there, mark it as already in QuickBooks; nothing was sent.`,
+      );
+    }
+    const plan = planQboCertificateCredit({
+      appNumber: app.number,
+      invoiceTotalCents: invoice.totalCents,
+      certifiedAmountCents: app.certifiedAmountCents,
+      openCents: open,
+    });
+    if (memo && memo.totalCents !== plan.totalCents) {
+      throw conflict(
+        `QuickBooks already has a credit memo numbered ${docNumber} for ${formatCents(memo.totalCents)}, not the ${formatCents(plan.totalCents)} PayApps would send. Check it in QuickBooks, then mark the credit as already there or rename that memo.`,
+      );
+    }
+    const txnDate = (app.certifiedAt ?? new Date()).toISOString().slice(0, 10);
+    if (!memo) {
+      const item = await workItem(books, conn, p.project);
+      const tracking = await sendTracking(books, conn.realmId, p.project);
+      memo = await books.createCreditMemo({
+        ...tracking.header,
+        customerId: invoice.customerId,
+        docNumber,
+        txnDate,
+        privateNote: `Cut on the certificate of pay application #${app.number}, ${p.project.name} (invoice ${invoiceRow.docNumber}): certified ${formatCents(app.certifiedAmountCents ?? 0)} of ${formatCents(invoice.totalCents)}, billed again on the next application. Sent from PayApps.`,
+        lines: plan.lines.map((l) => ({
+          itemId: item.id,
+          amountCents: l.amountCents,
+          description: l.description,
+          ...(tracking.lineClassId ? { classId: tracking.lineClassId } : {}),
+        })),
+        requestId: ids.memo,
+      });
+    }
+    const target = expectedOpen - plan.totalCents;
+    let after = await books.getInvoice(invoice.id);
+    let applied = after?.balanceCents === target;
+    if (!applied) {
+      const current = await books.getCreditMemo(memo.id);
+      if (
+        current &&
+        current.remainingCents >= plan.totalCents &&
+        after?.balanceCents === expectedOpen
+      ) {
+        await books.applyCreditMemo({
+          customerId: invoice.customerId,
+          invoiceId: invoice.id,
+          creditMemoId: memo.id,
+          amountCents: plan.totalCents,
+          txnDate,
+          requestId: ids.apply,
+        });
+        after = await books.getInvoice(invoice.id);
+        applied = after?.balanceCents === target;
+      }
+    }
+    await ctx.db
+      .insert(qboCertificateCreditSyncs)
+      .values({ ...row, creditMemoId: memo.id, docNumber, amountCents: plan.totalCents, applied })
+      .onConflictDoNothing();
+    ctx.logger.info("quickbooks.certificate_credit_sent", {
       orgId,
       payAppId,
       creditMemoId: memo.id,

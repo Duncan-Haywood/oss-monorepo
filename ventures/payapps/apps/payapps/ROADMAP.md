@@ -3448,18 +3448,32 @@ nothing to copy. No customers yet. Paid plans are dark
 - Done 2026-11-30 (g702-line-7-certified; quality audit 2026-11-30 defect 0): line 7 is now the sum
   of earlier certificates: the GC's certified amount where one is recorded, else that application's
   line 8 (so with no cut it is still the previous line 6). A cut is billed again on the next line 8,
-  once (`previousCertificateGapCents` on the summary; the pay-app page says so under the summary), and
+  once (`previousCertificateGapCents` on the summary; the pay-app page says so under the summary, and
+  since line-7-certified, 2026-11-30, so do the documents the GC receives: the PDF, the summary CSV and
+  the Excel workbook relabel line 7 "amounts certified" and carry the same note, `certificateGapNote`), and
   the QuickBooks invoice carries it on its own `certificate_gap` line to the contract income item, so
   the retainage line stays the change in line 5. A certificate counts in a later application only if
   it was recorded by the time that one was submitted (`certificateCounts`), so a late certificate never
-  changes a sent application; it reaches the next draft. Left: when a cut is billed again and the
-  earlier invoice is not closed short, QuickBooks still shows the cut open on the earlier invoice as
-  well; plan a "certified below billed" credit memo for it without a short close (if people ask).
+  changes a sent application; it reaches the next draft. Done 2026-11-30
+  (qbo-certificate-gap-credit-memo): when a cut is billed again and the earlier application is not
+  closed short, its QuickBooks panel offers "Credit the cut in QuickBooks": a `CG` credit memo for the
+  cut applied to the earlier invoice, so A/R there counts the cut once (on the invoice that bills it
+  now); a later short close credits only the short, and an application closed short leaves the cut to
+  its own credit's second line (`sendCertificateCredit`, `planQboCertificateCredit`, migration 0109,
+  docs/QUICKBOOKS.md "A cut on the certificate").
   Also left: a GC who marks up the continuation sheet line by line (their approved figures as column D)
   rather than cutting the total; the total-level carry gives the same line 8 (if people ask).
-- Open (quality audit 2026-11-30, low): a job moved in mid-way recomputes retainage at today's rate
-  instead of carrying the amount already held (`payapp-math.ts:600`); a mixed change order is classed
-  by its net (`:249`)
+- Done 2026-11-30 (launch-open-quality-audit-2026-11; quality audit 2026-11-30 defect 1): a job moved
+  in mid-way carries the old line 5a when it is below what the rate in force gives on the work carried
+  over (a lower rate on the early work, or a release nobody entered): the gap counts as released before
+  the move, spread over the lines in proportion to their retainage by largest remainder
+  (`openingCarry`), so the first application here no longer withholds it again and a later rate cut
+  never takes a line below zero. The warning stays (non-blocking) and says what was carried and where
+  to enter the real per-line releases. A higher old figure is not carried: the rate in force applies to
+  all work to date, and the warning says the difference is released, so check it with the GC.
+  Defect 2 (a mixed change order classed by its net) kept as is: a change order changes the contract
+  sum by one net amount (the G701 form states "increased" or "decreased by"), and the G702 summary
+  lists change orders, not their lines; additions less deductions give the same line 2 either way.
 
 ## Next (suite, by promise)
 

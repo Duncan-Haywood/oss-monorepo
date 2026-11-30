@@ -48,6 +48,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   what it does and the five requirement pages. Tests: `apps/cmmc-site/test/training-records.test.mjs` (LibreOffice
   recalculation), `test/unit/training-records-import.test.ts` (the app's importer on the published file). Next,
   if shops ask: the interval read from the file's Summary into the org's refresher setting on import.
+- Maintenance log template (2026-11-30, maintenance-log-template, marketing site): `/cmmc-maintenance-log-template`
+  and a free `cmmc-maintenance-log-template.xlsx` for MA.L2-3.7.1-3.7.6: a Maintenance log sheet (one row per
+  job, on site, remote or off site: who did it, access authorization and who supervised, approved tools,
+  diagnostic media scanned, MFA and closed session for remote jobs, sanitized first for off-site jobs) and a
+  People and tools sheet (technicians, providers, tools, remote access methods and techniques allowed, who
+  approved them, yearly review as our default), each with a worked-out Check, a Summary and a Read me mapping
+  the ten SP 800-171A objectives (from official-text.json). Linked from home and the six MA requirement pages;
+  3.7.3's how-it-was-wiped detail points to the media sanitization log. Kept as evidence, no import. Test:
+  `apps/cmmc-site/test/maintenance-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: a maintenance
+  log inside the app, its systems picked from the asset inventory.
 - Visitor log template (2026-11-29, visitor-log-template, marketing site): `/cmmc-visitor-log-template` and
   a free `cmmc-visitor-log-template.xlsx` for PE.L1-b.1.ix (NIST SP 800-171 3.10.3-3.10.5): a Visitor log
   sheet (escort, sign-out, visitor badge) and an Access devices sheet (keys, badges, codes by label, holder,

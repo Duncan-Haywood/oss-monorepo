@@ -250,6 +250,6 @@
       "origin": "maintenance"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20572"],
   "verdict": "Meets the bar. The pay-application engine is right: the site's worked example recomputed by hand (line 8 $43,605, line 9 $123,335), 452 random applications against an independent reference with 0 mismatches, retainage release and rate-cut cases that never re-pay released retainage, a QuickBooks invoice whose retainage line equals the change in line 5, and 8 lien deadlines matching the statutes. 2,600+ tests pass plus two browser e2e specs, and 7 of 7 seeded mutants in core money logic were caught. Claims (prices, example figures, 32 states + DC, not-AIA and no-customers disclaimers) are backed by files. The main gap a project accountant would hit is that line 7 uses the amount applied, not the amount certified, so a GC's cut is written off instead of re-billed; the rest are low. Served page not loaded (proxy); checked the local build."
 }

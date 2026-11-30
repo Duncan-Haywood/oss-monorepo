@@ -19,6 +19,9 @@ interface LoadDto {
     hours: number;
     late: boolean;
     problems: string[];
+    opsDone?: number;
+    opsTotal?: number;
+    machineWorkDone?: boolean;
   }[];
   machines: { id: string; hours: number; bookedDays: number; hoursPerDay: number | null }[];
 }
@@ -232,6 +235,61 @@ describe("shop load", () => {
     load = await json<LoadDto>(api(t.path("/shop-load"), { as: t.userId }));
     // 100 × 4.8 = 480 min = 8 h.
     expect(load.jobs[0]).toMatchObject({ hours: 8, problems: [] });
+  });
+
+  it("records operations done: shop load plans only the rest, and refuses a count past the part's", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    await setHours(t, r.mill, 8);
+    const lathe = await json<{ id: string }>(
+      api(t.path("/rate-card/machines"), {
+        method: "POST",
+        as: t.userId,
+        json: { name: "Okuma LB3000", kind: "lathe", hourlyRateCents: 8_500 },
+      }),
+      201,
+    );
+    await setHours(t, lathe.id, 8);
+    // Mill 60 + 100 x 4.2 = 8 h, then the lathe 100 x 2.4 = 4 h.
+    const q = await quote(t, "BRK-2", {
+      quantities: [100],
+      customerSuppliedMaterial: true,
+      material: null,
+      operations: [millOp(r.mill, 60, 4.2), millOp(lathe.id, 0, 2.4)],
+    });
+    await win(t, q.id);
+    const lineId = q.lines[0]?.id as string;
+    let load = await json<LoadDto>(api(t.path("/shop-load"), { as: t.userId }));
+    expect(load.jobs[0]).toMatchObject({ hours: 12, workingDays: 2, opsDone: 0, opsTotal: 2 });
+
+    const put = (body: unknown, as = t.userId) =>
+      api(t.path(`/quotes/${q.id}/job`), { method: "PUT", as, json: body });
+    expect((await put({ dueOn: "2026-12-18", opsDone: { [lineId]: 1 } })).status).toBe(200);
+    const saved = await json<{ opsDone: Record<string, number>; dueOn: string | null }>(
+      api(t.path(`/quotes/${q.id}/job`), { as: t.userId }),
+    );
+    expect(saved).toMatchObject({ dueOn: "2026-12-18", opsDone: { [lineId]: 1 } });
+    load = await json<LoadDto>(api(t.path("/shop-load"), { as: t.userId }));
+    expect(load.jobs[0]).toMatchObject({ hours: 4, workingDays: 1, opsDone: 1, problems: [] });
+    expect(load.machines.find((m) => m.id === r.mill)).toMatchObject({ hours: 0 });
+
+    // All done: off the machines, still open until shipped.
+    await put({ dueOn: "2026-12-18", opsDone: { [lineId]: 2 } });
+    load = await json<LoadDto>(api(t.path("/shop-load"), { as: t.userId }));
+    expect(load.jobs[0]).toMatchObject({ machineWorkDone: true, hours: 0, finishOn: null });
+    // 0 clears it and is not stored.
+    await put({ dueOn: "2026-12-18", opsDone: { [lineId]: 0 } });
+    expect(
+      (await json<{ opsDone: object }>(api(t.path(`/quotes/${q.id}/job`), { as: t.userId })))
+        .opsDone,
+    ).toEqual({});
+
+    // More operations than the part has, a fraction, a line not on the quote, a viewer.
+    expect((await put({ opsDone: { [lineId]: 3 } })).status).toBe(400);
+    expect((await put({ opsDone: { [lineId]: 1.5 } })).status).toBe(400);
+    expect((await put({ opsDone: { nope: 1 } })).status).toBe(400);
+    const viewer = await addMember(t.orgId, "viewer");
+    expect((await put({ opsDone: { [lineId]: 1 } }, viewer)).status).toBe(403);
   });
 
   it("refuses a job on a quote not won, bad input, the wrong roles and another shop", async () => {
