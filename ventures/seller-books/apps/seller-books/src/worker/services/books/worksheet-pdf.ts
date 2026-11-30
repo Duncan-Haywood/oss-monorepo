@@ -144,6 +144,20 @@ export function scheduleCPdf(input: WorksheetPdfInput): Uint8Array<ArrayBuffer> 
     section("Part V  Other expenses");
     for (const l of ws.otherExpenses) lineRow(l);
   }
+  if (ws.donations) {
+    y += 8;
+    section("Donations (Publication 526)");
+    for (const d of ws.donations.items) {
+      row({
+        line: "",
+        label: `${d.donatedDate}: ${d.sku ? `${d.title} (${d.sku})` : d.title}`,
+        amount: pdfAmount(d.costCents),
+        note: d.fromOpening
+          ? `From opening inventory. Value ${pdfAmount(d.valueCents)}; a charitable deduction is at most ${pdfAmount(d.deductibleCents)}, taken out of line 35 if claimed.`
+          : `Bought in ${ws.year}: no charitable deduction, its cost stays in line 42. Value ${pdfAmount(d.valueCents)}.`,
+      });
+    }
+  }
   if (ws.warnings.length > 0) {
     y += 8;
     section("Check these before you file");

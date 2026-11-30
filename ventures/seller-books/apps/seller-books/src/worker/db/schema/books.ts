@@ -168,6 +168,13 @@ export const inventoryItem = sqliteTable(
     status: text("status").notNull().default("in_stock"), // InventoryStatus
     /** Day it left inventory (sold, written off, taken for personal use). */
     disposedDate: text("disposed_date"),
+    /**
+     * Set on a written-off item that was donated to charity: what the seller says it was worth (fair market
+     * value) on the day it was given (`disposedDate`). Null for anything else. The worksheet lists donations
+     * from opening inventory with the smaller of this and the cost (IRS Publication 526), and never moves
+     * line 35 by itself (services/books/schedule-c.ts, "Donations").
+     */
+    donatedValueCents: cents("donated_value_cents"),
     /** The order that sold this item (status "sold"). One order can sell several items (quantity > 1). */
     soldBySaleId: text("sold_by_sale_id"),
     /**

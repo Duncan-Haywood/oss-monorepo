@@ -52,6 +52,21 @@ interface Worksheet {
     itemsOnHandCents: number;
   } | null;
   depreciation: Depreciation | null;
+  donations: {
+    items: {
+      title: string;
+      sku: string | null;
+      acquiredDate: string;
+      donatedDate: string;
+      costCents: number;
+      valueCents: number;
+      fromOpening: boolean;
+      deductibleCents: number;
+    }[];
+    costCents: number;
+    openingCostCents: number;
+    deductibleCents: number;
+  } | null;
 }
 
 type DepMethod = "bonus" | "section_179" | "no_bonus";
@@ -590,6 +605,42 @@ export function ScheduleCPage() {
                 </Link>{" "}
                 to the stock they sold.
               </p>
+            )}
+            {ws.donations && (
+              <div className="mt-3">
+                <h3 className="text-sm font-medium">Donated stock (IRS Publication 526)</h3>
+                <p className="text-xs text-slate-600">
+                  Each item's cost is in line 42 above. Stock from opening inventory can instead be
+                  a charitable deduction on Schedule A, of at most the smaller of its value and
+                  cost; if you claim it, that amount comes out of line 35. Bought and donated this
+                  year: no charitable deduction. Count each cost once.
+                </p>
+                <table className="mt-1 text-sm">
+                  <thead>
+                    <tr className="text-left">
+                      <th className="pr-4 font-normal">Donated</th>
+                      <th className="pr-4 font-normal">Item</th>
+                      <th className="pr-4 font-normal">Cost</th>
+                      <th className="pr-4 font-normal">Value</th>
+                      <th className="font-normal">Most to deduct</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ws.donations.items.map((d) => (
+                      <tr key={`${d.donatedDate}-${d.title}-${d.sku}-${d.acquiredDate}`}>
+                        <td className="pr-4">{d.donatedDate}</td>
+                        <td className="pr-4">
+                          {d.title}
+                          {d.sku && <span className="ml-1 text-xs text-slate-500">{d.sku}</span>}
+                        </td>
+                        <td className="pr-4">{usd(d.costCents)}</td>
+                        <td className="pr-4">{usd(d.valueCents)}</td>
+                        <td>{d.fromOpening ? usd(d.deductibleCents) : `none (bought ${year})`}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
             <FiledOpeningForm
               key={`${year}-${ws.openingInventory.filedCents}`}
