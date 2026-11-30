@@ -1,0 +1,2241 @@
+[
+  {
+    "id": "BR-AE-01",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BG-20",
+      "BG-21",
+      "BT-151",
+      "BT-95",
+      "BT-102",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Reverse charge (AE) needs exactly one VAT breakdown entry",
+      "meaning": "When a line, a document-level allowance or a document-level charge uses category AE (Reverse charge, for example reverse charge, where the buyer accounts for the VAT (in Germany § 13b UStG)), the VAT breakdown must hold exactly one entry with category AE. Missing the entry fails, and so does a second AE entry. In CII a AE breakdown entry with no AE line, allowance or charge fails this rule as well; in UBL that case is reported by the sum rule BR-AE-08 instead.",
+      "causes": [
+        "The lines say AE but the software built the VAT breakdown from a default category (often S), so the AE amount sits in the wrong entry.",
+        "Two AE entries were written, for example one per line or one per exemption text; each is then also compared with the whole AE total and fails BR-AE-08.",
+        "The category was changed on the lines and not in the breakdown, or the other way round."
+      ],
+      "fix": [
+        "Write one VAT breakdown entry with category AE and put the sum of all AE lines, plus AE charges, minus AE allowances, in its taxable amount.",
+        "Merge duplicate entries of the same category into one.",
+        "Use the same category code on the lines and in the breakdown. Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Kategorie AE braucht genau einen Eintrag in der USt-Aufschlüsselung",
+      "meaning": "Verwendet eine Position, ein Nachlass oder ein Zuschlag auf Belegebene die Kategorie AE (Umkehrung der Steuerschuldnerschaft (Reverse Charge), etwa Reverse Charge, bei dem der Käufer die Steuer schuldet (in Deutschland § 13b UStG)), muss die Umsatzsteuer-Aufschlüsselung genau einen Eintrag mit Kategorie AE enthalten. Fehlt er, schlägt die Regel fehl, ebenso bei einem zweiten AE-Eintrag. In CII scheitert auch ein AE-Eintrag ohne AE-Position, -Nachlass oder -Zuschlag an dieser Regel; in UBL meldet sich dieser Fall stattdessen über die Summenregel BR-AE-08.",
+      "causes": [
+        "Die Positionen sagen AE, die Software hat die Aufschlüsselung aber mit einer Standardkategorie (oft S) gebildet, sodass der AE-Betrag im falschen Eintrag steht.",
+        "Es wurden zwei AE-Einträge geschrieben, etwa einer je Position oder je Befreiungstext; jeder wird dann mit der ganzen AE-Summe verglichen und scheitert auch an BR-AE-08.",
+        "Die Kategorie wurde in den Positionen geändert, aber nicht in der Aufschlüsselung, oder umgekehrt."
+      ],
+      "fix": [
+        "Schreiben Sie genau einen Aufschlüsselungseintrag mit Kategorie AE; seine Bemessungsgrundlage ist die Summe aller AE-Positionen, zuzüglich AE-Zuschlägen, abzüglich AE-Nachlässen.",
+        "Fassen Sie doppelte Einträge derselben Kategorie zu einem zusammen.",
+        "Verwenden Sie in Positionen und Aufschlüsselung denselben Kategoriecode. Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "La catégorie AE exige exactement une entrée de ventilation de TVA",
+      "meaning": "Quand une ligne, une remise ou une charge au niveau du document utilise la catégorie AE (autoliquidation, par exemple l'autoliquidation, où l'acheteur acquitte la TVA (en Allemagne le § 13b UStG)), la ventilation de TVA doit contenir exactement une entrée de catégorie AE. L'absence de cette entrée échoue, une deuxième entrée AE aussi. En CII, une entrée AE sans ligne, remise ou charge AE échoue aussi à cette règle ; en UBL, ce cas est signalé par la règle de somme BR-AE-08.",
+      "causes": [
+        "Les lignes indiquent AE mais le logiciel a construit la ventilation avec une catégorie par défaut (souvent S), si bien que le montant AE est dans la mauvaise entrée.",
+        "Deux entrées AE ont été écrites, par exemple une par ligne ou par texte d'exonération ; chacune est alors comparée au total AE complet et échoue aussi à BR-AE-08.",
+        "La catégorie a été changée sur les lignes et pas dans la ventilation, ou l'inverse."
+      ],
+      "fix": [
+        "Écrivez une seule entrée de ventilation de catégorie AE, avec comme base imposable la somme des lignes AE, plus les charges AE, moins les remises AE.",
+        "Fusionnez les entrées en double d'une même catégorie.",
+        "Utilisez le même code de catégorie sur les lignes et dans la ventilation. Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Categorie AE vraagt precies één regel in de btw-uitsplitsing",
+      "meaning": "Gebruikt een factuurregel, een korting of een toeslag op documentniveau categorie AE (btw verlegd, bijvoorbeeld verlegging, waarbij de koper de btw voldoet (in Duitsland § 13b UStG)), dan moet de btw-uitsplitsing precies één regel met categorie AE bevatten. Ontbreekt die regel, dan faalt de controle; een tweede AE-regel ook. In CII faalt ook een AE-regel in de uitsplitsing zonder AE-factuurregel, -korting of -toeslag op deze regel; in UBL meldt de somregel BR-AE-08 dat geval.",
+      "causes": [
+        "De factuurregels zeggen AE, maar de software bouwde de uitsplitsing met een standaardcategorie (vaak S), zodat het AE-bedrag in de verkeerde regel staat.",
+        "Er zijn twee AE-regels geschreven, bijvoorbeeld één per factuurregel of per vrijstellingstekst; elk wordt dan vergeleken met het hele AE-totaal en faalt ook op BR-AE-08.",
+        "De categorie is op de factuurregels gewijzigd en niet in de uitsplitsing, of omgekeerd."
+      ],
+      "fix": [
+        "Schrijf één uitsplitsingsregel met categorie AE; het belastbare bedrag is de som van alle AE-factuurregels, plus AE-toeslagen, min AE-kortingen.",
+        "Voeg dubbele regels van dezelfde categorie samen.",
+        "Gebruik dezelfde categoriecode op de factuurregels en in de uitsplitsing. Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>AE</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-AE</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Reverse charge</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Reverse charge</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>AE</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-AE</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-AE-08",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-116",
+      "BT-131",
+      "BT-92",
+      "BT-99",
+      "BT-151",
+      "BT-95",
+      "BT-102"
+    ],
+    "en": {
+      "title": "Reverse charge (AE) taxable amount does not match the lines",
+      "meaning": "In the VAT breakdown entry with category AE, the taxable amount (BT-116) must equal the sum of the AE line net amounts (BT-131), plus AE document-level charges (BT-99), minus AE document-level allowances (BT-92). UBL compares exactly, so even 0.01 apart fails; CII rounds each sum to two decimals and lets a difference under 1.00 pass.",
+      "causes": [
+        "A AE line was given another category in the breakdown, or a line of another category was counted in the AE entry.",
+        "A document-level discount or charge on AE lines was left out of the taxable amount, or applied to it but given another category.",
+        "The AE amount was split over two breakdown entries; each is compared with the whole AE sum.",
+        "The taxable amount was computed from unrounded prices rather than the rounded line net amounts."
+      ],
+      "fix": [
+        "Add up the net amounts of every line with category AE, add the AE charges and subtract the AE allowances; write that as the taxable amount of the single AE entry.",
+        "Give allowances and charges the category of the lines they reduce or increase.",
+        "Then redo the invoice totals (BT-109, BT-112) so they still add up."
+      ]
+    },
+    "de": {
+      "title": "Bemessungsgrundlage der Kategorie AE passt nicht zu den Positionen",
+      "meaning": "Im Aufschlüsselungseintrag mit Kategorie AE muss die Bemessungsgrundlage (BT-116) gleich der Summe der Nettobeträge der AE-Positionen (BT-131) sein, zuzüglich AE-Zuschlägen (BT-99) und abzüglich AE-Nachlässen (BT-92) auf Belegebene. UBL vergleicht exakt, schon 0,01 Abweichung scheitert; CII rundet jede Summe auf zwei Nachkommastellen und lässt eine Abweichung unter 1,00 durch.",
+      "causes": [
+        "Eine AE-Position wurde in der Aufschlüsselung einer anderen Kategorie zugeordnet, oder eine Position anderer Kategorie wurde im AE-Eintrag mitgezählt.",
+        "Ein Nachlass oder Zuschlag auf Belegebene für AE-Positionen fehlt in der Bemessungsgrundlage oder trägt eine andere Kategorie.",
+        "Der AE-Betrag wurde auf zwei Aufschlüsselungseinträge verteilt; jeder wird mit der ganzen AE-Summe verglichen.",
+        "Die Bemessungsgrundlage wurde aus ungerundeten Preisen statt aus den gerundeten Positionsnettobeträgen berechnet."
+      ],
+      "fix": [
+        "Addieren Sie die Nettobeträge aller Positionen mit Kategorie AE, zählen Sie AE-Zuschläge hinzu, ziehen Sie AE-Nachlässe ab und schreiben Sie das als Bemessungsgrundlage des einen AE-Eintrags.",
+        "Geben Sie Nachlässen und Zuschlägen die Kategorie der Positionen, die sie mindern oder erhöhen.",
+        "Rechnen Sie danach die Rechnungssummen (BT-109, BT-112) neu."
+      ]
+    },
+    "fr": {
+      "title": "Base imposable de la catégorie AE incohérente avec les lignes",
+      "meaning": "Dans l'entrée de ventilation de catégorie AE, la base imposable (BT-116) doit être égale à la somme des montants nets des lignes AE (BT-131), plus les charges AE (BT-99), moins les remises AE (BT-92) au niveau du document. En UBL la comparaison est exacte, un écart de 0,01 échoue déjà ; en CII chaque somme est arrondie à deux décimales et un écart inférieur à 1,00 passe.",
+      "causes": [
+        "Une ligne AE a été rangée dans une autre catégorie de la ventilation, ou une ligne d'une autre catégorie a été comptée dans l'entrée AE.",
+        "Une remise ou charge au niveau du document sur des lignes AE manque dans la base, ou porte une autre catégorie.",
+        "Le montant AE a été réparti sur deux entrées ; chacune est comparée à la somme AE complète.",
+        "La base a été calculée à partir de prix non arrondis au lieu des montants nets de ligne arrondis."
+      ],
+      "fix": [
+        "Additionnez les montants nets de toutes les lignes de catégorie AE, ajoutez les charges AE, retranchez les remises AE et écrivez le résultat comme base de l'unique entrée AE.",
+        "Donnez aux remises et charges la catégorie des lignes qu'elles réduisent ou augmentent.",
+        "Recalculez ensuite les totaux de la facture (BT-109, BT-112)."
+      ]
+    },
+    "nl": {
+      "title": "Belastbaar bedrag van categorie AE klopt niet met de regels",
+      "meaning": "In de uitsplitsingsregel met categorie AE moet het belastbare bedrag (BT-116) gelijk zijn aan de som van de nettobedragen van de AE-factuurregels (BT-131), plus AE-toeslagen (BT-99) en min AE-kortingen (BT-92) op documentniveau. UBL vergelijkt exact, zodat al 0,01 verschil faalt; CII rondt elke som af op twee decimalen en laat een verschil onder 1,00 door.",
+      "causes": [
+        "Een AE-regel is in de uitsplitsing onder een andere categorie gezet, of een regel van een andere categorie is in de AE-regel meegeteld.",
+        "Een korting of toeslag op documentniveau voor AE-regels ontbreekt in het belastbare bedrag of heeft een andere categorie.",
+        "Het AE-bedrag is over twee uitsplitsingsregels verdeeld; elk wordt vergeleken met de hele AE-som.",
+        "Het belastbare bedrag is berekend uit niet-afgeronde prijzen in plaats van uit de afgeronde nettoregelbedragen."
+      ],
+      "fix": [
+        "Tel de nettobedragen van alle regels met categorie AE op, tel de AE-toeslagen erbij, trek de AE-kortingen af en schrijf dat als belastbaar bedrag van de ene AE-regel.",
+        "Geef kortingen en toeslagen de categorie van de regels die ze verlagen of verhogen.",
+        "Bereken daarna de factuurtotalen (BT-109, BT-112) opnieuw."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>AE</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-AE</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Reverse charge</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Reverse charge</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>AE</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-AE</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-AE-09",
+    "source": "en16931",
+    "terms": [
+      "BT-117",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Reverse charge (AE) VAT amount must be 0",
+      "meaning": "The VAT amount (BT-117) of the breakdown entry with category AE must be 0. When it is not, BR-CO-17 fails with it, and BR-CO-14 (the VAT total) or BR-CO-15 (the amount with VAT) as well, depending on whether the totals were raised to match.",
+      "causes": [
+        "The software calculated VAT at the standard rate and then set the category to AE without recalculating.",
+        "Several categories were merged into the AE entry, so standard-rated VAT ended up there.",
+        "A tax amount was written for information, for example the VAT the buyer owes under reverse charge, in the seller's breakdown."
+      ],
+      "fix": [
+        "Write 0.00 as the tax amount of the AE entry (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Take the amount out of the VAT total (BT-110) and the amount with VAT (BT-112) as well, and redo the amount due.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Steuerbetrag der Kategorie AE muss 0 sein",
+      "meaning": "Der Steuerbetrag (BT-117) des Aufschlüsselungseintrags mit Kategorie AE muss 0 sein. Ist er es nicht, scheitert zusätzlich BR-CO-17 und, je nachdem ob die Summen angepasst wurden, BR-CO-14 (Umsatzsteuergesamtbetrag) oder BR-CO-15 (Bruttobetrag).",
+      "causes": [
+        "Die Software hat die Steuer zum Normalsatz berechnet und dann die Kategorie auf AE gesetzt, ohne neu zu rechnen.",
+        "Mehrere Kategorien wurden im AE-Eintrag zusammengefasst, sodass Steuer zum Normalsatz dort gelandet ist.",
+        "Ein Steuerbetrag wurde zur Information eingetragen, etwa die Steuer, die der Käufer bei Reverse Charge schuldet."
+      ],
+      "fix": [
+        "Schreiben Sie 0.00 als Steuerbetrag des AE-Eintrags (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Nehmen Sie den Betrag auch aus dem Umsatzsteuergesamtbetrag (BT-110) und dem Bruttobetrag (BT-112) heraus und rechnen Sie den Zahlbetrag neu.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Le montant de TVA de la catégorie AE doit être 0",
+      "meaning": "Le montant de TVA (BT-117) de l'entrée de ventilation de catégorie AE doit être 0. Sinon BR-CO-17 échoue aussi, ainsi que BR-CO-14 (total de TVA) ou BR-CO-15 (montant TTC) selon que les totaux ont été ajustés ou non.",
+      "causes": [
+        "Le logiciel a calculé la TVA au taux normal puis a mis la catégorie AE sans recalculer.",
+        "Plusieurs catégories ont été fusionnées dans l'entrée AE, si bien que de la TVA au taux normal s'y trouve.",
+        "Un montant de TVA a été écrit pour information, par exemple la TVA due par l'acheteur en autoliquidation."
+      ],
+      "fix": [
+        "Écrivez 0.00 comme montant de TVA de l'entrée AE (cbc:TaxAmount dans cac:TaxSubtotal en UBL, ram:CalculatedAmount en CII).",
+        "Retirez aussi ce montant du total de TVA (BT-110) et du montant TTC (BT-112), puis recalculez le montant à payer.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Btw-bedrag van categorie AE moet 0 zijn",
+      "meaning": "Het btw-bedrag (BT-117) van de uitsplitsingsregel met categorie AE moet 0 zijn. Is het dat niet, dan faalt ook BR-CO-17, en BR-CO-14 (btw-totaal) of BR-CO-15 (bedrag inclusief btw), afhankelijk van of de totalen zijn aangepast.",
+      "causes": [
+        "De software berekende btw tegen het normale tarief en zette daarna de categorie op AE zonder opnieuw te rekenen.",
+        "Meerdere categorieën zijn in de AE-regel samengevoegd, zodat btw tegen het normale tarief daar terechtkwam.",
+        "Er is ter informatie een btw-bedrag ingevuld, bijvoorbeeld de btw die de koper bij verlegging verschuldigd is."
+      ],
+      "fix": [
+        "Schrijf 0.00 als btw-bedrag van de AE-regel (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Haal het bedrag ook uit het btw-totaal (BT-110) en het bedrag inclusief btw (BT-112) en bereken het te betalen bedrag opnieuw.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>AE</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-AE</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Reverse charge</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Reverse charge</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>AE</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-AE</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-E-02",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-31",
+      "BT-32",
+      "BT-63"
+    ],
+    "en": {
+      "title": "Exempt from VAT line (E) without the seller's tax identifier",
+      "meaning": "When a line uses category E (Exempt from VAT), the invoice must identify the seller for tax: the Seller VAT identifier (BT-31), the Seller tax registration identifier (BT-32, in Germany the Steuernummer) or the Seller tax representative VAT identifier (BT-63). A tax number alone passes this rule; in CII it needs schemeID FC (or VA for a VAT number), and the file then still needs a seller identifier or legal registration (BR-CO-26).",
+      "causes": [
+        "The seller's tax identifiers are missing from the seller party altogether.",
+        "A Kleinunternehmer without a VAT number left the Steuernummer out because the software only offers a VAT number field.",
+        "The number was written in a note, the seller identifier (BT-29) or the legal registration (BT-30), which this rule does not read."
+      ],
+      "fix": [
+        "Add the VAT number (BT-31) or, if the seller has none, the tax number (BT-32): in UBL as cac:PartyTaxScheme/cbc:CompanyID (VAT scheme for BT-31, another scheme such as FC for BT-32), in CII as ram:SpecifiedTaxRegistration/ram:ID with schemeID VA or FC.",
+        "If a tax representative handles the seller's VAT, give the representative's VAT number (BT-63) instead.",
+        "Without a VAT number, also give a seller identifier or legal registration number (BT-29 or BT-30) so BR-CO-26 passes."
+      ]
+    },
+    "de": {
+      "title": "Position mit Kategorie E ohne Steuerkennung des Verkäufers",
+      "meaning": "Verwendet eine Position die Kategorie E (von der Umsatzsteuer befreit), muss die Rechnung den Verkäufer steuerlich ausweisen: mit USt-IdNr. (BT-31), Steuernummer (BT-32) oder USt-IdNr. des Steuervertreters (BT-63). Die Steuernummer allein genügt dieser Regel; in CII braucht sie schemeID FC (eine USt-IdNr. VA), und die Datei braucht dann noch eine Verkäuferkennung oder Registernummer (BR-CO-26).",
+      "causes": [
+        "Die Steuerkennungen fehlen beim Verkäufer ganz.",
+        "Ein Kleinunternehmer ohne USt-IdNr. hat auch die Steuernummer weggelassen, weil die Software nur ein Feld für die USt-IdNr. anbietet.",
+        "Die Nummer steht in einer Bemerkung, in der Verkäuferkennung (BT-29) oder als Registernummer (BT-30); das liest die Regel nicht."
+      ],
+      "fix": [
+        "Ergänzen Sie die USt-IdNr. (BT-31) oder, wenn es keine gibt, die Steuernummer (BT-32): in UBL als cac:PartyTaxScheme/cbc:CompanyID (Schema VAT für BT-31, ein anderes wie FC für BT-32), in CII als ram:SpecifiedTaxRegistration/ram:ID mit schemeID VA oder FC.",
+        "Wickelt ein Steuervertreter die Umsatzsteuer ab, geben Sie stattdessen dessen USt-IdNr. (BT-63) an.",
+        "Ohne USt-IdNr. geben Sie zusätzlich eine Verkäuferkennung oder Registernummer (BT-29 oder BT-30) an, damit BR-CO-26 besteht."
+      ]
+    },
+    "fr": {
+      "title": "Ligne en catégorie E sans identifiant fiscal du vendeur",
+      "meaning": "Quand une ligne utilise la catégorie E (exonéré de TVA), la facture doit identifier fiscalement le vendeur : numéro de TVA (BT-31), identifiant fiscal (BT-32, en Allemagne la Steuernummer) ou numéro de TVA du représentant fiscal (BT-63). L'identifiant fiscal seul suffit à cette règle ; en CII il lui faut schemeID FC (VA pour un numéro de TVA), et le fichier doit alors encore porter un identifiant ou un numéro d'immatriculation du vendeur (BR-CO-26).",
+      "causes": [
+        "Les identifiants fiscaux du vendeur manquent complètement.",
+        "Une petite entreprise sans numéro de TVA a aussi omis son identifiant fiscal, car le logiciel ne propose qu'un champ de numéro de TVA.",
+        "Le numéro a été écrit dans une note, dans l'identifiant du vendeur (BT-29) ou comme numéro d'immatriculation (BT-30), que cette règle ne lit pas."
+      ],
+      "fix": [
+        "Ajoutez le numéro de TVA (BT-31) ou, à défaut, l'identifiant fiscal (BT-32) : en UBL en cac:PartyTaxScheme/cbc:CompanyID (schéma VAT pour BT-31, un autre comme FC pour BT-32), en CII en ram:SpecifiedTaxRegistration/ram:ID avec schemeID VA ou FC.",
+        "Si un représentant fiscal gère la TVA du vendeur, indiquez plutôt son numéro de TVA (BT-63).",
+        "Sans numéro de TVA, indiquez aussi un identifiant ou un numéro d'immatriculation du vendeur (BT-29 ou BT-30) pour passer BR-CO-26."
+      ]
+    },
+    "nl": {
+      "title": "Factuurregel met categorie E zonder fiscaal nummer van de verkoper",
+      "meaning": "Gebruikt een factuurregel categorie E (vrijgesteld van btw), dan moet de factuur de verkoper fiscaal identificeren: btw-nummer (BT-31), fiscaal registratienummer (BT-32, in Duitsland de Steuernummer) of btw-nummer van de fiscaal vertegenwoordiger (BT-63). Het fiscale nummer alleen volstaat voor deze regel; in CII heeft het schemeID FC nodig (VA voor een btw-nummer), en het bestand heeft dan nog een verkopersidentificatie of juridisch registratienummer nodig (BR-CO-26).",
+      "causes": [
+        "De fiscale nummers van de verkoper ontbreken helemaal.",
+        "Een kleine ondernemer zonder btw-nummer liet ook het fiscale nummer weg, omdat de software alleen een veld voor het btw-nummer heeft.",
+        "Het nummer staat in een opmerking, in de verkopersidentificatie (BT-29) of als registratienummer (BT-30); dat leest deze regel niet."
+      ],
+      "fix": [
+        "Voeg het btw-nummer (BT-31) toe of, als er geen is, het fiscale nummer (BT-32): in UBL als cac:PartyTaxScheme/cbc:CompanyID (schema VAT voor BT-31, een ander zoals FC voor BT-32), in CII als ram:SpecifiedTaxRegistration/ram:ID met schemeID VA of FC.",
+        "Regelt een fiscaal vertegenwoordiger de btw van de verkoper, geef dan diens btw-nummer (BT-63).",
+        "Zonder btw-nummer geeft u ook een verkopersidentificatie of juridisch registratienummer (BT-29 of BT-30), zodat BR-CO-26 slaagt."
+      ]
+    },
+    "ubl": "<cac:PartyTaxScheme>\n  <cbc:CompanyID>201/123/45678</cbc:CompanyID>\n  <cac:TaxScheme><cbc:ID>FC</cbc:ID></cac:TaxScheme>\n</cac:PartyTaxScheme>\n<cac:PartyLegalEntity>\n  <cbc:RegistrationName>Supplier GmbH</cbc:RegistrationName>\n  <cbc:CompanyID>HRB 12345</cbc:CompanyID>\n</cac:PartyLegalEntity>",
+    "cii": "<ram:SpecifiedLegalOrganization>\n  <ram:ID>HRB 12345</ram:ID>\n</ram:SpecifiedLegalOrganization>\n<ram:PostalTradeAddress><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>\n<ram:SpecifiedTaxRegistration>\n  <ram:ID schemeID=\"FC\">201/123/45678</ram:ID>\n</ram:SpecifiedTaxRegistration>"
+  },
+  {
+    "id": "BR-E-05",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-152"
+    ],
+    "en": {
+      "title": "Exempt from VAT line (E) must have a VAT rate of 0",
+      "meaning": "An invoice line with category E (Exempt from VAT) must give the VAT rate (BT-152) as 0. A line with no rate at all fails too, in both UBL and CII. If the breakdown entry carries the same wrong rate, BR-CO-17 fails as well, because its tax amount of 0 no longer equals base times rate.",
+      "causes": [
+        "The line kept the standard rate (for example 19) when the category was switched to E.",
+        "The software writes no rate for lines it treats as tax-free.",
+        "The product record stores the standard rate, and the line takes it from there instead of from the category."
+      ],
+      "fix": [
+        "Write the rate as 0 on every E line: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in the line's ram:ApplicableTradeTax (CII).",
+        "Give the E entry in the VAT breakdown a rate of 0 too.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Position mit Kategorie E muss den Steuersatz 0 haben",
+      "meaning": "Eine Rechnungsposition mit Kategorie E (von der Umsatzsteuer befreit) muss den Steuersatz (BT-152) als 0 angeben. Eine Position ganz ohne Steuersatz scheitert ebenfalls, in UBL wie in CII. Trägt der Aufschlüsselungseintrag denselben falschen Satz, scheitert zusätzlich BR-CO-17, weil der Steuerbetrag 0 nicht mehr Bemessungsgrundlage mal Satz ergibt.",
+      "causes": [
+        "Die Position hat den Normalsatz (etwa 19) behalten, als die Kategorie auf E umgestellt wurde.",
+        "Die Software schreibt bei steuerfreien Positionen gar keinen Satz.",
+        "Der Artikelstamm hinterlegt den Normalsatz, und die Position übernimmt ihn von dort statt aus der Kategorie."
+      ],
+      "fix": [
+        "Schreiben Sie in jeder E-Position den Satz 0: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in der ram:ApplicableTradeTax der Position (CII).",
+        "Geben Sie auch dem E-Eintrag der Aufschlüsselung den Satz 0.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ligne en catégorie E : le taux de TVA doit être 0",
+      "meaning": "Une ligne de catégorie E (exonéré de TVA) doit indiquer un taux de TVA (BT-152) de 0. Une ligne sans aucun taux échoue aussi, en UBL comme en CII. Si l'entrée de ventilation porte le même mauvais taux, BR-CO-17 échoue en plus, car le montant de TVA 0 n'est plus égal à base fois taux.",
+      "causes": [
+        "La ligne a gardé le taux normal (par exemple 20) quand la catégorie est passée à E.",
+        "Le logiciel n'écrit aucun taux pour les lignes qu'il considère hors taxe.",
+        "La fiche article enregistre le taux normal, et la ligne le reprend au lieu de suivre la catégorie."
+      ],
+      "fix": [
+        "Écrivez le taux 0 sur chaque ligne E : cbc:Percent dans cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent dans le ram:ApplicableTradeTax de la ligne (CII).",
+        "Donnez aussi le taux 0 à l'entrée E de la ventilation de TVA.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Factuurregel met categorie E moet btw-tarief 0 hebben",
+      "meaning": "Een factuurregel met categorie E (vrijgesteld van btw) moet het btw-tarief (BT-152) als 0 vermelden. Een regel zonder tarief faalt ook, in UBL en in CII. Staat hetzelfde verkeerde tarief in de uitsplitsing, dan faalt ook BR-CO-17, omdat het btw-bedrag 0 niet meer gelijk is aan grondslag maal tarief.",
+      "causes": [
+        "De regel hield het normale tarief (bijvoorbeeld 21) toen de categorie naar E werd gezet.",
+        "De software schrijft geen tarief voor regels die ze als btw-vrij behandelt.",
+        "De artikelfiche bewaart het normale tarief, en de regel neemt dat over in plaats van de categorie te volgen."
+      ],
+      "fix": [
+        "Schrijf tarief 0 op elke E-regel: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in de ram:ApplicableTradeTax van de regel (CII).",
+        "Geef de E-regel in de btw-uitsplitsing ook tarief 0.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:ClassifiedTaxCategory>\n  <cbc:ID>E</cbc:ID>\n  <cbc:Percent>0</cbc:Percent>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:ClassifiedTaxCategory>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:CategoryCode>E</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-E-08",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-116",
+      "BT-131",
+      "BT-92",
+      "BT-99",
+      "BT-151",
+      "BT-95",
+      "BT-102"
+    ],
+    "en": {
+      "title": "Exempt from VAT (E) taxable amount does not match the lines",
+      "meaning": "In the VAT breakdown entry with category E, the taxable amount (BT-116) must equal the sum of the E line net amounts (BT-131), plus E document-level charges (BT-99), minus E document-level allowances (BT-92). UBL compares exactly, so even 0.01 apart fails; CII rounds each sum to two decimals and lets a difference under 1.00 pass.",
+      "causes": [
+        "A E line was given another category in the breakdown, or a line of another category was counted in the E entry.",
+        "A document-level discount or charge on E lines was left out of the taxable amount, or applied to it but given another category.",
+        "The E amount was split over two breakdown entries; each is compared with the whole E sum.",
+        "The taxable amount was computed from unrounded prices rather than the rounded line net amounts."
+      ],
+      "fix": [
+        "Add up the net amounts of every line with category E, add the E charges and subtract the E allowances; write that as the taxable amount of the single E entry.",
+        "Give allowances and charges the category of the lines they reduce or increase.",
+        "Then redo the invoice totals (BT-109, BT-112) so they still add up."
+      ]
+    },
+    "de": {
+      "title": "Bemessungsgrundlage der Kategorie E passt nicht zu den Positionen",
+      "meaning": "Im Aufschlüsselungseintrag mit Kategorie E muss die Bemessungsgrundlage (BT-116) gleich der Summe der Nettobeträge der E-Positionen (BT-131) sein, zuzüglich E-Zuschlägen (BT-99) und abzüglich E-Nachlässen (BT-92) auf Belegebene. UBL vergleicht exakt, schon 0,01 Abweichung scheitert; CII rundet jede Summe auf zwei Nachkommastellen und lässt eine Abweichung unter 1,00 durch.",
+      "causes": [
+        "Eine E-Position wurde in der Aufschlüsselung einer anderen Kategorie zugeordnet, oder eine Position anderer Kategorie wurde im E-Eintrag mitgezählt.",
+        "Ein Nachlass oder Zuschlag auf Belegebene für E-Positionen fehlt in der Bemessungsgrundlage oder trägt eine andere Kategorie.",
+        "Der E-Betrag wurde auf zwei Aufschlüsselungseinträge verteilt; jeder wird mit der ganzen E-Summe verglichen.",
+        "Die Bemessungsgrundlage wurde aus ungerundeten Preisen statt aus den gerundeten Positionsnettobeträgen berechnet."
+      ],
+      "fix": [
+        "Addieren Sie die Nettobeträge aller Positionen mit Kategorie E, zählen Sie E-Zuschläge hinzu, ziehen Sie E-Nachlässe ab und schreiben Sie das als Bemessungsgrundlage des einen E-Eintrags.",
+        "Geben Sie Nachlässen und Zuschlägen die Kategorie der Positionen, die sie mindern oder erhöhen.",
+        "Rechnen Sie danach die Rechnungssummen (BT-109, BT-112) neu."
+      ]
+    },
+    "fr": {
+      "title": "Base imposable de la catégorie E incohérente avec les lignes",
+      "meaning": "Dans l'entrée de ventilation de catégorie E, la base imposable (BT-116) doit être égale à la somme des montants nets des lignes E (BT-131), plus les charges E (BT-99), moins les remises E (BT-92) au niveau du document. En UBL la comparaison est exacte, un écart de 0,01 échoue déjà ; en CII chaque somme est arrondie à deux décimales et un écart inférieur à 1,00 passe.",
+      "causes": [
+        "Une ligne E a été rangée dans une autre catégorie de la ventilation, ou une ligne d'une autre catégorie a été comptée dans l'entrée E.",
+        "Une remise ou charge au niveau du document sur des lignes E manque dans la base, ou porte une autre catégorie.",
+        "Le montant E a été réparti sur deux entrées ; chacune est comparée à la somme E complète.",
+        "La base a été calculée à partir de prix non arrondis au lieu des montants nets de ligne arrondis."
+      ],
+      "fix": [
+        "Additionnez les montants nets de toutes les lignes de catégorie E, ajoutez les charges E, retranchez les remises E et écrivez le résultat comme base de l'unique entrée E.",
+        "Donnez aux remises et charges la catégorie des lignes qu'elles réduisent ou augmentent.",
+        "Recalculez ensuite les totaux de la facture (BT-109, BT-112)."
+      ]
+    },
+    "nl": {
+      "title": "Belastbaar bedrag van categorie E klopt niet met de regels",
+      "meaning": "In de uitsplitsingsregel met categorie E moet het belastbare bedrag (BT-116) gelijk zijn aan de som van de nettobedragen van de E-factuurregels (BT-131), plus E-toeslagen (BT-99) en min E-kortingen (BT-92) op documentniveau. UBL vergelijkt exact, zodat al 0,01 verschil faalt; CII rondt elke som af op twee decimalen en laat een verschil onder 1,00 door.",
+      "causes": [
+        "Een E-regel is in de uitsplitsing onder een andere categorie gezet, of een regel van een andere categorie is in de E-regel meegeteld.",
+        "Een korting of toeslag op documentniveau voor E-regels ontbreekt in het belastbare bedrag of heeft een andere categorie.",
+        "Het E-bedrag is over twee uitsplitsingsregels verdeeld; elk wordt vergeleken met de hele E-som.",
+        "Het belastbare bedrag is berekend uit niet-afgeronde prijzen in plaats van uit de afgeronde nettoregelbedragen."
+      ],
+      "fix": [
+        "Tel de nettobedragen van alle regels met categorie E op, tel de E-toeslagen erbij, trek de E-kortingen af en schrijf dat als belastbaar bedrag van de ene E-regel.",
+        "Geef kortingen en toeslagen de categorie van de regels die ze verlagen of verhogen.",
+        "Bereken daarna de factuurtotalen (BT-109, BT-112) opnieuw."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>E</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReason>Exempt from VAT under [the provision your invoice cites]</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Exempt from VAT under [the provision your invoice cites]</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>E</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-E-09",
+    "source": "en16931",
+    "terms": [
+      "BT-117",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Exempt from VAT (E) VAT amount must be 0",
+      "meaning": "The VAT amount (BT-117) of the breakdown entry with category E must be 0. When it is not, BR-CO-17 fails with it, and BR-CO-14 (the VAT total) or BR-CO-15 (the amount with VAT) as well, depending on whether the totals were raised to match.",
+      "causes": [
+        "The software calculated VAT at the standard rate and then set the category to E without recalculating.",
+        "Several categories were merged into the E entry, so standard-rated VAT ended up there.",
+        "The taxable amount or the gross amount was written into the tax amount field by mistake."
+      ],
+      "fix": [
+        "Write 0.00 as the tax amount of the E entry (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Take the amount out of the VAT total (BT-110) and the amount with VAT (BT-112) as well, and redo the amount due.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Steuerbetrag der Kategorie E muss 0 sein",
+      "meaning": "Der Steuerbetrag (BT-117) des Aufschlüsselungseintrags mit Kategorie E muss 0 sein. Ist er es nicht, scheitert zusätzlich BR-CO-17 und, je nachdem ob die Summen angepasst wurden, BR-CO-14 (Umsatzsteuergesamtbetrag) oder BR-CO-15 (Bruttobetrag).",
+      "causes": [
+        "Die Software hat die Steuer zum Normalsatz berechnet und dann die Kategorie auf E gesetzt, ohne neu zu rechnen.",
+        "Mehrere Kategorien wurden im E-Eintrag zusammengefasst, sodass Steuer zum Normalsatz dort gelandet ist.",
+        "Versehentlich wurde die Bemessungsgrundlage oder der Bruttobetrag in das Feld für den Steuerbetrag geschrieben."
+      ],
+      "fix": [
+        "Schreiben Sie 0.00 als Steuerbetrag des E-Eintrags (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Nehmen Sie den Betrag auch aus dem Umsatzsteuergesamtbetrag (BT-110) und dem Bruttobetrag (BT-112) heraus und rechnen Sie den Zahlbetrag neu.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Le montant de TVA de la catégorie E doit être 0",
+      "meaning": "Le montant de TVA (BT-117) de l'entrée de ventilation de catégorie E doit être 0. Sinon BR-CO-17 échoue aussi, ainsi que BR-CO-14 (total de TVA) ou BR-CO-15 (montant TTC) selon que les totaux ont été ajustés ou non.",
+      "causes": [
+        "Le logiciel a calculé la TVA au taux normal puis a mis la catégorie E sans recalculer.",
+        "Plusieurs catégories ont été fusionnées dans l'entrée E, si bien que de la TVA au taux normal s'y trouve.",
+        "La base imposable ou le montant TTC a été écrit par erreur dans le champ du montant de TVA."
+      ],
+      "fix": [
+        "Écrivez 0.00 comme montant de TVA de l'entrée E (cbc:TaxAmount dans cac:TaxSubtotal en UBL, ram:CalculatedAmount en CII).",
+        "Retirez aussi ce montant du total de TVA (BT-110) et du montant TTC (BT-112), puis recalculez le montant à payer.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Btw-bedrag van categorie E moet 0 zijn",
+      "meaning": "Het btw-bedrag (BT-117) van de uitsplitsingsregel met categorie E moet 0 zijn. Is het dat niet, dan faalt ook BR-CO-17, en BR-CO-14 (btw-totaal) of BR-CO-15 (bedrag inclusief btw), afhankelijk van of de totalen zijn aangepast.",
+      "causes": [
+        "De software berekende btw tegen het normale tarief en zette daarna de categorie op E zonder opnieuw te rekenen.",
+        "Meerdere categorieën zijn in de E-regel samengevoegd, zodat btw tegen het normale tarief daar terechtkwam.",
+        "Het belastbare bedrag of het bedrag inclusief btw is per vergissing in het veld voor het btw-bedrag gezet."
+      ],
+      "fix": [
+        "Schrijf 0.00 als btw-bedrag van de E-regel (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Haal het bedrag ook uit het btw-totaal (BT-110) en het bedrag inclusief btw (BT-112) en bereken het te betalen bedrag opnieuw.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>E</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReason>Exempt from VAT under [the provision your invoice cites]</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Exempt from VAT under [the provision your invoice cites]</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>E</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-G-01",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BG-20",
+      "BG-21",
+      "BT-151",
+      "BT-95",
+      "BT-102",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Export outside the EU (G) needs exactly one VAT breakdown entry",
+      "meaning": "When a line, a document-level allowance or a document-level charge uses category G (Export outside the EU, for example goods exported to a buyer outside the EU), the VAT breakdown must hold exactly one entry with category G. Missing the entry fails, and so does a second G entry. In CII a G breakdown entry with no G line, allowance or charge fails this rule as well; in UBL that case is reported by the sum rule BR-G-08 instead.",
+      "causes": [
+        "The lines say G but the software built the VAT breakdown from a default category (often S), so the G amount sits in the wrong entry.",
+        "Two G entries were written, for example one per line or one per exemption text; each is then also compared with the whole G total and fails BR-G-08.",
+        "The category was changed on the lines and not in the breakdown, or the other way round."
+      ],
+      "fix": [
+        "Write one VAT breakdown entry with category G and put the sum of all G lines, plus G charges, minus G allowances, in its taxable amount.",
+        "Merge duplicate entries of the same category into one.",
+        "Use the same category code on the lines and in the breakdown. Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Kategorie G braucht genau einen Eintrag in der USt-Aufschlüsselung",
+      "meaning": "Verwendet eine Position, ein Nachlass oder ein Zuschlag auf Belegebene die Kategorie G (Ausfuhr aus der EU (Export), etwa Waren, die an einen Käufer außerhalb der EU ausgeführt werden), muss die Umsatzsteuer-Aufschlüsselung genau einen Eintrag mit Kategorie G enthalten. Fehlt er, schlägt die Regel fehl, ebenso bei einem zweiten G-Eintrag. In CII scheitert auch ein G-Eintrag ohne G-Position, -Nachlass oder -Zuschlag an dieser Regel; in UBL meldet sich dieser Fall stattdessen über die Summenregel BR-G-08.",
+      "causes": [
+        "Die Positionen sagen G, die Software hat die Aufschlüsselung aber mit einer Standardkategorie (oft S) gebildet, sodass der G-Betrag im falschen Eintrag steht.",
+        "Es wurden zwei G-Einträge geschrieben, etwa einer je Position oder je Befreiungstext; jeder wird dann mit der ganzen G-Summe verglichen und scheitert auch an BR-G-08.",
+        "Die Kategorie wurde in den Positionen geändert, aber nicht in der Aufschlüsselung, oder umgekehrt."
+      ],
+      "fix": [
+        "Schreiben Sie genau einen Aufschlüsselungseintrag mit Kategorie G; seine Bemessungsgrundlage ist die Summe aller G-Positionen, zuzüglich G-Zuschlägen, abzüglich G-Nachlässen.",
+        "Fassen Sie doppelte Einträge derselben Kategorie zu einem zusammen.",
+        "Verwenden Sie in Positionen und Aufschlüsselung denselben Kategoriecode. Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "La catégorie G exige exactement une entrée de ventilation de TVA",
+      "meaning": "Quand une ligne, une remise ou une charge au niveau du document utilise la catégorie G (exportation hors de l'UE, par exemple des biens exportés vers un acheteur hors de l'UE), la ventilation de TVA doit contenir exactement une entrée de catégorie G. L'absence de cette entrée échoue, une deuxième entrée G aussi. En CII, une entrée G sans ligne, remise ou charge G échoue aussi à cette règle ; en UBL, ce cas est signalé par la règle de somme BR-G-08.",
+      "causes": [
+        "Les lignes indiquent G mais le logiciel a construit la ventilation avec une catégorie par défaut (souvent S), si bien que le montant G est dans la mauvaise entrée.",
+        "Deux entrées G ont été écrites, par exemple une par ligne ou par texte d'exonération ; chacune est alors comparée au total G complet et échoue aussi à BR-G-08.",
+        "La catégorie a été changée sur les lignes et pas dans la ventilation, ou l'inverse."
+      ],
+      "fix": [
+        "Écrivez une seule entrée de ventilation de catégorie G, avec comme base imposable la somme des lignes G, plus les charges G, moins les remises G.",
+        "Fusionnez les entrées en double d'une même catégorie.",
+        "Utilisez le même code de catégorie sur les lignes et dans la ventilation. Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Categorie G vraagt precies één regel in de btw-uitsplitsing",
+      "meaning": "Gebruikt een factuurregel, een korting of een toeslag op documentniveau categorie G (uitvoer buiten de EU, bijvoorbeeld goederen die naar een koper buiten de EU worden uitgevoerd), dan moet de btw-uitsplitsing precies één regel met categorie G bevatten. Ontbreekt die regel, dan faalt de controle; een tweede G-regel ook. In CII faalt ook een G-regel in de uitsplitsing zonder G-factuurregel, -korting of -toeslag op deze regel; in UBL meldt de somregel BR-G-08 dat geval.",
+      "causes": [
+        "De factuurregels zeggen G, maar de software bouwde de uitsplitsing met een standaardcategorie (vaak S), zodat het G-bedrag in de verkeerde regel staat.",
+        "Er zijn twee G-regels geschreven, bijvoorbeeld één per factuurregel of per vrijstellingstekst; elk wordt dan vergeleken met het hele G-totaal en faalt ook op BR-G-08.",
+        "De categorie is op de factuurregels gewijzigd en niet in de uitsplitsing, of omgekeerd."
+      ],
+      "fix": [
+        "Schrijf één uitsplitsingsregel met categorie G; het belastbare bedrag is de som van alle G-factuurregels, plus G-toeslagen, min G-kortingen.",
+        "Voeg dubbele regels van dezelfde categorie samen.",
+        "Gebruik dezelfde categoriecode op de factuurregels en in de uitsplitsing. Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>G</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-G</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Export outside the EU</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Export outside the EU</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>G</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-G</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-G-02",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-31",
+      "BT-63"
+    ],
+    "en": {
+      "title": "Export line (G) without the seller's VAT number",
+      "meaning": "When a line uses category G (Export outside the EU), the invoice must carry the Seller VAT identifier (BT-31) or the Seller tax representative VAT identifier (BT-63). A national tax number (BT-32, in Germany the Steuernummer) is not enough here: in UBL the identifier must sit under the VAT tax scheme, in CII it must have schemeID VA.",
+      "causes": [
+        "The seller's tax identifiers are missing from the seller party altogether.",
+        "Only the Steuernummer (BT-32) is on the invoice; an exporter needs its VAT number (BT-31) here.",
+        "The number was written in a note, the seller identifier (BT-29) or the legal registration (BT-30), which this rule does not read."
+      ],
+      "fix": [
+        "Add the seller's VAT number as BT-31: in UBL in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID with cac:TaxScheme/cbc:ID VAT, in CII in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID with schemeID VA.",
+        "If a tax representative handles the seller's VAT, give the representative's VAT number (BT-63) instead.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Ausfuhrposition (G) ohne USt-IdNr. des Verkäufers",
+      "meaning": "Verwendet eine Position die Kategorie G (Ausfuhr aus der EU), muss die Rechnung die USt-IdNr. des Verkäufers (BT-31) oder die USt-IdNr. seines Steuervertreters (BT-63) enthalten. Die Steuernummer (BT-32) reicht hier nicht: In UBL muss die Kennung unter dem Steuerschema VAT stehen, in CII die schemeID VA tragen.",
+      "causes": [
+        "Die Steuerkennungen fehlen beim Verkäufer ganz.",
+        "Auf der Rechnung steht nur die Steuernummer (BT-32); für die Ausfuhr verlangt die Regel die USt-IdNr. (BT-31).",
+        "Die Nummer steht in einer Bemerkung, in der Verkäuferkennung (BT-29) oder als Registernummer (BT-30); das liest die Regel nicht."
+      ],
+      "fix": [
+        "Ergänzen Sie die USt-IdNr. des Verkäufers als BT-31: in UBL in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID mit cac:TaxScheme/cbc:ID VAT, in CII in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID mit schemeID VA.",
+        "Wickelt ein Steuervertreter die Umsatzsteuer ab, geben Sie stattdessen dessen USt-IdNr. (BT-63) an.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ligne à l'export (G) sans numéro de TVA du vendeur",
+      "meaning": "Quand une ligne utilise la catégorie G (exportation hors de l'UE), la facture doit contenir le numéro de TVA du vendeur (BT-31) ou celui de son représentant fiscal (BT-63). Un identifiant fiscal national (BT-32) ne suffit pas ici : en UBL, l'identifiant doit être sous le schéma fiscal VAT, en CII porter le schemeID VA.",
+      "causes": [
+        "Les identifiants fiscaux du vendeur manquent complètement.",
+        "Seul l'identifiant fiscal national (BT-32) figure sur la facture ; pour l'export la règle demande le numéro de TVA (BT-31).",
+        "Le numéro a été écrit dans une note, dans l'identifiant du vendeur (BT-29) ou comme numéro d'immatriculation (BT-30), que cette règle ne lit pas."
+      ],
+      "fix": [
+        "Ajoutez le numéro de TVA du vendeur en BT-31 : en UBL dans cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID avec cac:TaxScheme/cbc:ID VAT, en CII dans ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID avec schemeID VA.",
+        "Si un représentant fiscal gère la TVA du vendeur, indiquez plutôt son numéro de TVA (BT-63).",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Uitvoerregel (G) zonder btw-nummer van de verkoper",
+      "meaning": "Gebruikt een factuurregel categorie G (uitvoer buiten de EU), dan moet de factuur het btw-nummer van de verkoper (BT-31) of van zijn fiscaal vertegenwoordiger (BT-63) bevatten. Een nationaal fiscaal nummer (BT-32) volstaat hier niet: in UBL moet het nummer onder het belastingschema VAT staan, in CII schemeID VA hebben.",
+      "causes": [
+        "De fiscale nummers van de verkoper ontbreken helemaal.",
+        "Alleen het nationale fiscale nummer (BT-32) staat op de factuur; voor uitvoer vraagt de regel het btw-nummer (BT-31).",
+        "Het nummer staat in een opmerking, in de verkopersidentificatie (BT-29) of als registratienummer (BT-30); dat leest deze regel niet."
+      ],
+      "fix": [
+        "Voeg het btw-nummer van de verkoper toe als BT-31: in UBL in cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID met cac:TaxScheme/cbc:ID VAT, in CII in ram:SellerTradeParty/ram:SpecifiedTaxRegistration/ram:ID met schemeID VA.",
+        "Regelt een fiscaal vertegenwoordiger de btw van de verkoper, geef dan diens btw-nummer (BT-63).",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:PartyTaxScheme>\n  <cbc:CompanyID>DE136695976</cbc:CompanyID>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:PartyTaxScheme>",
+    "cii": "<ram:SpecifiedTaxRegistration>\n  <ram:ID schemeID=\"VA\">DE136695976</ram:ID>\n</ram:SpecifiedTaxRegistration>"
+  },
+  {
+    "id": "BR-G-05",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-152"
+    ],
+    "en": {
+      "title": "Export outside the EU line (G) must have a VAT rate of 0",
+      "meaning": "An invoice line with category G (Export outside the EU) must give the VAT rate (BT-152) as 0. A line with no rate at all fails too, in both UBL and CII. If the breakdown entry carries the same wrong rate, BR-CO-17 fails as well, because its tax amount of 0 no longer equals base times rate.",
+      "causes": [
+        "The line kept the standard rate (for example 19) when the category was switched to G.",
+        "The software writes no rate for lines it treats as tax-free.",
+        "The product record stores the standard rate, and the line takes it from there instead of from the category."
+      ],
+      "fix": [
+        "Write the rate as 0 on every G line: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in the line's ram:ApplicableTradeTax (CII).",
+        "Give the G entry in the VAT breakdown a rate of 0 too.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Position mit Kategorie G muss den Steuersatz 0 haben",
+      "meaning": "Eine Rechnungsposition mit Kategorie G (Ausfuhr aus der EU (Export)) muss den Steuersatz (BT-152) als 0 angeben. Eine Position ganz ohne Steuersatz scheitert ebenfalls, in UBL wie in CII. Trägt der Aufschlüsselungseintrag denselben falschen Satz, scheitert zusätzlich BR-CO-17, weil der Steuerbetrag 0 nicht mehr Bemessungsgrundlage mal Satz ergibt.",
+      "causes": [
+        "Die Position hat den Normalsatz (etwa 19) behalten, als die Kategorie auf G umgestellt wurde.",
+        "Die Software schreibt bei steuerfreien Positionen gar keinen Satz.",
+        "Der Artikelstamm hinterlegt den Normalsatz, und die Position übernimmt ihn von dort statt aus der Kategorie."
+      ],
+      "fix": [
+        "Schreiben Sie in jeder G-Position den Satz 0: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in der ram:ApplicableTradeTax der Position (CII).",
+        "Geben Sie auch dem G-Eintrag der Aufschlüsselung den Satz 0.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ligne en catégorie G : le taux de TVA doit être 0",
+      "meaning": "Une ligne de catégorie G (exportation hors de l'UE) doit indiquer un taux de TVA (BT-152) de 0. Une ligne sans aucun taux échoue aussi, en UBL comme en CII. Si l'entrée de ventilation porte le même mauvais taux, BR-CO-17 échoue en plus, car le montant de TVA 0 n'est plus égal à base fois taux.",
+      "causes": [
+        "La ligne a gardé le taux normal (par exemple 20) quand la catégorie est passée à G.",
+        "Le logiciel n'écrit aucun taux pour les lignes qu'il considère hors taxe.",
+        "La fiche article enregistre le taux normal, et la ligne le reprend au lieu de suivre la catégorie."
+      ],
+      "fix": [
+        "Écrivez le taux 0 sur chaque ligne G : cbc:Percent dans cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent dans le ram:ApplicableTradeTax de la ligne (CII).",
+        "Donnez aussi le taux 0 à l'entrée G de la ventilation de TVA.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Factuurregel met categorie G moet btw-tarief 0 hebben",
+      "meaning": "Een factuurregel met categorie G (uitvoer buiten de EU) moet het btw-tarief (BT-152) als 0 vermelden. Een regel zonder tarief faalt ook, in UBL en in CII. Staat hetzelfde verkeerde tarief in de uitsplitsing, dan faalt ook BR-CO-17, omdat het btw-bedrag 0 niet meer gelijk is aan grondslag maal tarief.",
+      "causes": [
+        "De regel hield het normale tarief (bijvoorbeeld 21) toen de categorie naar G werd gezet.",
+        "De software schrijft geen tarief voor regels die ze als btw-vrij behandelt.",
+        "De artikelfiche bewaart het normale tarief, en de regel neemt dat over in plaats van de categorie te volgen."
+      ],
+      "fix": [
+        "Schrijf tarief 0 op elke G-regel: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in de ram:ApplicableTradeTax van de regel (CII).",
+        "Geef de G-regel in de btw-uitsplitsing ook tarief 0.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:ClassifiedTaxCategory>\n  <cbc:ID>G</cbc:ID>\n  <cbc:Percent>0</cbc:Percent>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:ClassifiedTaxCategory>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:CategoryCode>G</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-G-08",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-116",
+      "BT-131",
+      "BT-92",
+      "BT-99",
+      "BT-151",
+      "BT-95",
+      "BT-102"
+    ],
+    "en": {
+      "title": "Export outside the EU (G) taxable amount does not match the lines",
+      "meaning": "In the VAT breakdown entry with category G, the taxable amount (BT-116) must equal the sum of the G line net amounts (BT-131), plus G document-level charges (BT-99), minus G document-level allowances (BT-92). UBL compares exactly, so even 0.01 apart fails; CII rounds each sum to two decimals and lets a difference under 1.00 pass.",
+      "causes": [
+        "A G line was given another category in the breakdown, or a line of another category was counted in the G entry.",
+        "A document-level discount or charge on G lines was left out of the taxable amount, or applied to it but given another category.",
+        "The G amount was split over two breakdown entries; each is compared with the whole G sum.",
+        "The taxable amount was computed from unrounded prices rather than the rounded line net amounts."
+      ],
+      "fix": [
+        "Add up the net amounts of every line with category G, add the G charges and subtract the G allowances; write that as the taxable amount of the single G entry.",
+        "Give allowances and charges the category of the lines they reduce or increase.",
+        "Then redo the invoice totals (BT-109, BT-112) so they still add up."
+      ]
+    },
+    "de": {
+      "title": "Bemessungsgrundlage der Kategorie G passt nicht zu den Positionen",
+      "meaning": "Im Aufschlüsselungseintrag mit Kategorie G muss die Bemessungsgrundlage (BT-116) gleich der Summe der Nettobeträge der G-Positionen (BT-131) sein, zuzüglich G-Zuschlägen (BT-99) und abzüglich G-Nachlässen (BT-92) auf Belegebene. UBL vergleicht exakt, schon 0,01 Abweichung scheitert; CII rundet jede Summe auf zwei Nachkommastellen und lässt eine Abweichung unter 1,00 durch.",
+      "causes": [
+        "Eine G-Position wurde in der Aufschlüsselung einer anderen Kategorie zugeordnet, oder eine Position anderer Kategorie wurde im G-Eintrag mitgezählt.",
+        "Ein Nachlass oder Zuschlag auf Belegebene für G-Positionen fehlt in der Bemessungsgrundlage oder trägt eine andere Kategorie.",
+        "Der G-Betrag wurde auf zwei Aufschlüsselungseinträge verteilt; jeder wird mit der ganzen G-Summe verglichen.",
+        "Die Bemessungsgrundlage wurde aus ungerundeten Preisen statt aus den gerundeten Positionsnettobeträgen berechnet."
+      ],
+      "fix": [
+        "Addieren Sie die Nettobeträge aller Positionen mit Kategorie G, zählen Sie G-Zuschläge hinzu, ziehen Sie G-Nachlässe ab und schreiben Sie das als Bemessungsgrundlage des einen G-Eintrags.",
+        "Geben Sie Nachlässen und Zuschlägen die Kategorie der Positionen, die sie mindern oder erhöhen.",
+        "Rechnen Sie danach die Rechnungssummen (BT-109, BT-112) neu."
+      ]
+    },
+    "fr": {
+      "title": "Base imposable de la catégorie G incohérente avec les lignes",
+      "meaning": "Dans l'entrée de ventilation de catégorie G, la base imposable (BT-116) doit être égale à la somme des montants nets des lignes G (BT-131), plus les charges G (BT-99), moins les remises G (BT-92) au niveau du document. En UBL la comparaison est exacte, un écart de 0,01 échoue déjà ; en CII chaque somme est arrondie à deux décimales et un écart inférieur à 1,00 passe.",
+      "causes": [
+        "Une ligne G a été rangée dans une autre catégorie de la ventilation, ou une ligne d'une autre catégorie a été comptée dans l'entrée G.",
+        "Une remise ou charge au niveau du document sur des lignes G manque dans la base, ou porte une autre catégorie.",
+        "Le montant G a été réparti sur deux entrées ; chacune est comparée à la somme G complète.",
+        "La base a été calculée à partir de prix non arrondis au lieu des montants nets de ligne arrondis."
+      ],
+      "fix": [
+        "Additionnez les montants nets de toutes les lignes de catégorie G, ajoutez les charges G, retranchez les remises G et écrivez le résultat comme base de l'unique entrée G.",
+        "Donnez aux remises et charges la catégorie des lignes qu'elles réduisent ou augmentent.",
+        "Recalculez ensuite les totaux de la facture (BT-109, BT-112)."
+      ]
+    },
+    "nl": {
+      "title": "Belastbaar bedrag van categorie G klopt niet met de regels",
+      "meaning": "In de uitsplitsingsregel met categorie G moet het belastbare bedrag (BT-116) gelijk zijn aan de som van de nettobedragen van de G-factuurregels (BT-131), plus G-toeslagen (BT-99) en min G-kortingen (BT-92) op documentniveau. UBL vergelijkt exact, zodat al 0,01 verschil faalt; CII rondt elke som af op twee decimalen en laat een verschil onder 1,00 door.",
+      "causes": [
+        "Een G-regel is in de uitsplitsing onder een andere categorie gezet, of een regel van een andere categorie is in de G-regel meegeteld.",
+        "Een korting of toeslag op documentniveau voor G-regels ontbreekt in het belastbare bedrag of heeft een andere categorie.",
+        "Het G-bedrag is over twee uitsplitsingsregels verdeeld; elk wordt vergeleken met de hele G-som.",
+        "Het belastbare bedrag is berekend uit niet-afgeronde prijzen in plaats van uit de afgeronde nettoregelbedragen."
+      ],
+      "fix": [
+        "Tel de nettobedragen van alle regels met categorie G op, tel de G-toeslagen erbij, trek de G-kortingen af en schrijf dat als belastbaar bedrag van de ene G-regel.",
+        "Geef kortingen en toeslagen de categorie van de regels die ze verlagen of verhogen.",
+        "Bereken daarna de factuurtotalen (BT-109, BT-112) opnieuw."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>G</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-G</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Export outside the EU</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Export outside the EU</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>G</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-G</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-G-09",
+    "source": "en16931",
+    "terms": [
+      "BT-117",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Export outside the EU (G) VAT amount must be 0",
+      "meaning": "The VAT amount (BT-117) of the breakdown entry with category G must be 0. When it is not, BR-CO-17 fails with it, and BR-CO-14 (the VAT total) or BR-CO-15 (the amount with VAT) as well, depending on whether the totals were raised to match.",
+      "causes": [
+        "The software calculated VAT at the standard rate and then set the category to G without recalculating.",
+        "Several categories were merged into the G entry, so standard-rated VAT ended up there.",
+        "The taxable amount or the gross amount was written into the tax amount field by mistake."
+      ],
+      "fix": [
+        "Write 0.00 as the tax amount of the G entry (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Take the amount out of the VAT total (BT-110) and the amount with VAT (BT-112) as well, and redo the amount due.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Steuerbetrag der Kategorie G muss 0 sein",
+      "meaning": "Der Steuerbetrag (BT-117) des Aufschlüsselungseintrags mit Kategorie G muss 0 sein. Ist er es nicht, scheitert zusätzlich BR-CO-17 und, je nachdem ob die Summen angepasst wurden, BR-CO-14 (Umsatzsteuergesamtbetrag) oder BR-CO-15 (Bruttobetrag).",
+      "causes": [
+        "Die Software hat die Steuer zum Normalsatz berechnet und dann die Kategorie auf G gesetzt, ohne neu zu rechnen.",
+        "Mehrere Kategorien wurden im G-Eintrag zusammengefasst, sodass Steuer zum Normalsatz dort gelandet ist.",
+        "Versehentlich wurde die Bemessungsgrundlage oder der Bruttobetrag in das Feld für den Steuerbetrag geschrieben."
+      ],
+      "fix": [
+        "Schreiben Sie 0.00 als Steuerbetrag des G-Eintrags (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Nehmen Sie den Betrag auch aus dem Umsatzsteuergesamtbetrag (BT-110) und dem Bruttobetrag (BT-112) heraus und rechnen Sie den Zahlbetrag neu.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Le montant de TVA de la catégorie G doit être 0",
+      "meaning": "Le montant de TVA (BT-117) de l'entrée de ventilation de catégorie G doit être 0. Sinon BR-CO-17 échoue aussi, ainsi que BR-CO-14 (total de TVA) ou BR-CO-15 (montant TTC) selon que les totaux ont été ajustés ou non.",
+      "causes": [
+        "Le logiciel a calculé la TVA au taux normal puis a mis la catégorie G sans recalculer.",
+        "Plusieurs catégories ont été fusionnées dans l'entrée G, si bien que de la TVA au taux normal s'y trouve.",
+        "La base imposable ou le montant TTC a été écrit par erreur dans le champ du montant de TVA."
+      ],
+      "fix": [
+        "Écrivez 0.00 comme montant de TVA de l'entrée G (cbc:TaxAmount dans cac:TaxSubtotal en UBL, ram:CalculatedAmount en CII).",
+        "Retirez aussi ce montant du total de TVA (BT-110) et du montant TTC (BT-112), puis recalculez le montant à payer.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Btw-bedrag van categorie G moet 0 zijn",
+      "meaning": "Het btw-bedrag (BT-117) van de uitsplitsingsregel met categorie G moet 0 zijn. Is het dat niet, dan faalt ook BR-CO-17, en BR-CO-14 (btw-totaal) of BR-CO-15 (bedrag inclusief btw), afhankelijk van of de totalen zijn aangepast.",
+      "causes": [
+        "De software berekende btw tegen het normale tarief en zette daarna de categorie op G zonder opnieuw te rekenen.",
+        "Meerdere categorieën zijn in de G-regel samengevoegd, zodat btw tegen het normale tarief daar terechtkwam.",
+        "Het belastbare bedrag of het bedrag inclusief btw is per vergissing in het veld voor het btw-bedrag gezet."
+      ],
+      "fix": [
+        "Schrijf 0.00 als btw-bedrag van de G-regel (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Haal het bedrag ook uit het btw-totaal (BT-110) en het bedrag inclusief btw (BT-112) en bereken het te betalen bedrag opnieuw.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>G</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-G</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Export outside the EU</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Export outside the EU</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>G</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-G</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-G-10",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-121",
+      "BT-120"
+    ],
+    "en": {
+      "title": "Export outside the EU (G) breakdown has no exemption reason",
+      "meaning": "The VAT breakdown entry with category G must carry an exemption reason code (BT-121, VATEX-EU-G) or an exemption reason text (BT-120, \"Export outside the EU\" or the same in another language). The check only tests that one of the two elements is there: an empty element passes it, so a rule passing here does not prove the reason is meaningful.",
+      "causes": [
+        "The software sets the category but leaves both reason fields empty.",
+        "The reason is printed in a note on the invoice or on the line instead of in the breakdown entry.",
+        "The reason was put on the line's category, where EN 16931 has no field for it."
+      ],
+      "fix": [
+        "Add the code VATEX-EU-G (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) and/or the text (cbc:TaxExemptionReason, ram:ExemptionReason) to the G entry of the breakdown.",
+        "Write a real text or code, not an empty element: the receiver and the tax office read it.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Aufschlüsselung mit Kategorie G ohne Befreiungsgrund",
+      "meaning": "Der Aufschlüsselungseintrag mit Kategorie G muss einen Befreiungsgrund-Code (BT-121, VATEX-EU-G) oder einen Befreiungsgrund-Text (BT-120, „Export outside the EU“ oder dasselbe auf Deutsch) enthalten. Die Prüfung kontrolliert nur, dass eines der beiden Elemente da ist: Auch ein leeres Element besteht sie, ein Bestehen beweist also nicht, dass der Grund aussagekräftig ist.",
+      "causes": [
+        "Die Software setzt die Kategorie, lässt aber beide Grundfelder leer.",
+        "Der Grund steht in einer Bemerkung auf der Rechnung oder an der Position statt im Aufschlüsselungseintrag.",
+        "Der Grund wurde an der Kategorie der Position angegeben, wo EN 16931 kein Feld dafür hat."
+      ],
+      "fix": [
+        "Ergänzen Sie im G-Eintrag der Aufschlüsselung den Code VATEX-EU-G (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) und/oder den Text (cbc:TaxExemptionReason, ram:ExemptionReason).",
+        "Schreiben Sie einen echten Text oder Code, kein leeres Element: Empfänger und Finanzamt lesen ihn.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ventilation en catégorie G sans motif d'exonération",
+      "meaning": "L'entrée de ventilation de catégorie G doit porter un code de motif d'exonération (BT-121, VATEX-EU-G) ou un texte de motif (BT-120, « Export outside the EU » ou son équivalent en français). Le contrôle vérifie seulement que l'un des deux éléments existe : un élément vide passe, donc réussir ce contrôle ne prouve pas que le motif a un sens.",
+      "causes": [
+        "Le logiciel applique la catégorie mais laisse vides les deux champs de motif.",
+        "Le motif figure dans une note de la facture ou sur la ligne plutôt que dans l'entrée de ventilation.",
+        "Le motif a été mis sur la catégorie de la ligne, où l'EN 16931 n'a pas de champ pour lui."
+      ],
+      "fix": [
+        "Ajoutez dans l'entrée G de la ventilation le code VATEX-EU-G (cbc:TaxExemptionReasonCode en UBL, ram:ExemptionReasonCode en CII) et/ou le texte (cbc:TaxExemptionReason, ram:ExemptionReason).",
+        "Écrivez un vrai texte ou code, pas un élément vide : le destinataire et l'administration le lisent.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Uitsplitsing met categorie G zonder vrijstellingsreden",
+      "meaning": "De uitsplitsingsregel met categorie G moet een code voor de vrijstellingsreden (BT-121, VATEX-EU-G) of een tekst (BT-120, \"Export outside the EU\" of hetzelfde in het Nederlands) bevatten. De controle test alleen of een van beide elementen er is: ook een leeg element slaagt, dus slagen bewijst niet dat de reden iets zegt.",
+      "causes": [
+        "De software zet de categorie, maar laat beide redenvelden leeg.",
+        "De reden staat in een opmerking op de factuur of op de factuurregel in plaats van in de uitsplitsing.",
+        "De reden is bij de categorie van de factuurregel gezet, waar EN 16931 er geen veld voor heeft."
+      ],
+      "fix": [
+        "Voeg in de G-regel van de uitsplitsing de code VATEX-EU-G (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) en/of de tekst (cbc:TaxExemptionReason, ram:ExemptionReason) toe.",
+        "Schrijf een echte tekst of code, geen leeg element: de ontvanger en de belastingdienst lezen hem.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>G</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-G</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Export outside the EU</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Export outside the EU</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>G</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-G</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-IC-01",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BG-20",
+      "BG-21",
+      "BT-151",
+      "BT-95",
+      "BT-102",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Intra-community supply (K) needs exactly one VAT breakdown entry",
+      "meaning": "When a line, a document-level allowance or a document-level charge uses category K (Intra-community supply, for example goods sent to a VAT-registered business in another EU country), the VAT breakdown must hold exactly one entry with category K. Missing the entry fails, and so does a second K entry. In CII a K breakdown entry with no K line, allowance or charge fails this rule as well; in UBL that case is reported by the sum rule BR-IC-08 instead.",
+      "causes": [
+        "The lines say K but the software built the VAT breakdown from a default category (often S), so the K amount sits in the wrong entry.",
+        "Two K entries were written, for example one per line or one per exemption text; each is then also compared with the whole K total and fails BR-IC-08.",
+        "The category was changed on the lines and not in the breakdown, or the other way round."
+      ],
+      "fix": [
+        "Write one VAT breakdown entry with category K and put the sum of all K lines, plus K charges, minus K allowances, in its taxable amount.",
+        "Merge duplicate entries of the same category into one.",
+        "Use the same category code on the lines and in the breakdown. Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Kategorie K braucht genau einen Eintrag in der USt-Aufschlüsselung",
+      "meaning": "Verwendet eine Position, ein Nachlass oder ein Zuschlag auf Belegebene die Kategorie K (innergemeinschaftliche Lieferung, etwa Waren an ein Unternehmen mit USt-IdNr. in einem anderen EU-Land), muss die Umsatzsteuer-Aufschlüsselung genau einen Eintrag mit Kategorie K enthalten. Fehlt er, schlägt die Regel fehl, ebenso bei einem zweiten K-Eintrag. In CII scheitert auch ein K-Eintrag ohne K-Position, -Nachlass oder -Zuschlag an dieser Regel; in UBL meldet sich dieser Fall stattdessen über die Summenregel BR-IC-08.",
+      "causes": [
+        "Die Positionen sagen K, die Software hat die Aufschlüsselung aber mit einer Standardkategorie (oft S) gebildet, sodass der K-Betrag im falschen Eintrag steht.",
+        "Es wurden zwei K-Einträge geschrieben, etwa einer je Position oder je Befreiungstext; jeder wird dann mit der ganzen K-Summe verglichen und scheitert auch an BR-IC-08.",
+        "Die Kategorie wurde in den Positionen geändert, aber nicht in der Aufschlüsselung, oder umgekehrt."
+      ],
+      "fix": [
+        "Schreiben Sie genau einen Aufschlüsselungseintrag mit Kategorie K; seine Bemessungsgrundlage ist die Summe aller K-Positionen, zuzüglich K-Zuschlägen, abzüglich K-Nachlässen.",
+        "Fassen Sie doppelte Einträge derselben Kategorie zu einem zusammen.",
+        "Verwenden Sie in Positionen und Aufschlüsselung denselben Kategoriecode. Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "La catégorie K exige exactement une entrée de ventilation de TVA",
+      "meaning": "Quand une ligne, une remise ou une charge au niveau du document utilise la catégorie K (livraison intracommunautaire, par exemple des biens livrés à une entreprise immatriculée à la TVA dans un autre pays de l'UE), la ventilation de TVA doit contenir exactement une entrée de catégorie K. L'absence de cette entrée échoue, une deuxième entrée K aussi. En CII, une entrée K sans ligne, remise ou charge K échoue aussi à cette règle ; en UBL, ce cas est signalé par la règle de somme BR-IC-08.",
+      "causes": [
+        "Les lignes indiquent K mais le logiciel a construit la ventilation avec une catégorie par défaut (souvent S), si bien que le montant K est dans la mauvaise entrée.",
+        "Deux entrées K ont été écrites, par exemple une par ligne ou par texte d'exonération ; chacune est alors comparée au total K complet et échoue aussi à BR-IC-08.",
+        "La catégorie a été changée sur les lignes et pas dans la ventilation, ou l'inverse."
+      ],
+      "fix": [
+        "Écrivez une seule entrée de ventilation de catégorie K, avec comme base imposable la somme des lignes K, plus les charges K, moins les remises K.",
+        "Fusionnez les entrées en double d'une même catégorie.",
+        "Utilisez le même code de catégorie sur les lignes et dans la ventilation. Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Categorie K vraagt precies één regel in de btw-uitsplitsing",
+      "meaning": "Gebruikt een factuurregel, een korting of een toeslag op documentniveau categorie K (intracommunautaire levering, bijvoorbeeld goederen geleverd aan een btw-plichtig bedrijf in een ander EU-land), dan moet de btw-uitsplitsing precies één regel met categorie K bevatten. Ontbreekt die regel, dan faalt de controle; een tweede K-regel ook. In CII faalt ook een K-regel in de uitsplitsing zonder K-factuurregel, -korting of -toeslag op deze regel; in UBL meldt de somregel BR-IC-08 dat geval.",
+      "causes": [
+        "De factuurregels zeggen K, maar de software bouwde de uitsplitsing met een standaardcategorie (vaak S), zodat het K-bedrag in de verkeerde regel staat.",
+        "Er zijn twee K-regels geschreven, bijvoorbeeld één per factuurregel of per vrijstellingstekst; elk wordt dan vergeleken met het hele K-totaal en faalt ook op BR-IC-08.",
+        "De categorie is op de factuurregels gewijzigd en niet in de uitsplitsing, of omgekeerd."
+      ],
+      "fix": [
+        "Schrijf één uitsplitsingsregel met categorie K; het belastbare bedrag is de som van alle K-factuurregels, plus K-toeslagen, min K-kortingen.",
+        "Voeg dubbele regels van dezelfde categorie samen.",
+        "Gebruik dezelfde categoriecode op de factuurregels en in de uitsplitsing. Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>K</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-IC</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Intra-community supply</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Intra-community supply</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>K</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-IC</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-IC-05",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-152"
+    ],
+    "en": {
+      "title": "Intra-community supply line (K) must have a VAT rate of 0",
+      "meaning": "An invoice line with category K (Intra-community supply) must give the VAT rate (BT-152) as 0. A line with no rate at all fails too, in both UBL and CII. If the breakdown entry carries the same wrong rate, BR-CO-17 fails as well, because its tax amount of 0 no longer equals base times rate.",
+      "causes": [
+        "The line kept the standard rate (for example 19) when the category was switched to K.",
+        "The software writes no rate for lines it treats as tax-free.",
+        "The product record stores the standard rate, and the line takes it from there instead of from the category."
+      ],
+      "fix": [
+        "Write the rate as 0 on every K line: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in the line's ram:ApplicableTradeTax (CII).",
+        "Give the K entry in the VAT breakdown a rate of 0 too.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Position mit Kategorie K muss den Steuersatz 0 haben",
+      "meaning": "Eine Rechnungsposition mit Kategorie K (innergemeinschaftliche Lieferung) muss den Steuersatz (BT-152) als 0 angeben. Eine Position ganz ohne Steuersatz scheitert ebenfalls, in UBL wie in CII. Trägt der Aufschlüsselungseintrag denselben falschen Satz, scheitert zusätzlich BR-CO-17, weil der Steuerbetrag 0 nicht mehr Bemessungsgrundlage mal Satz ergibt.",
+      "causes": [
+        "Die Position hat den Normalsatz (etwa 19) behalten, als die Kategorie auf K umgestellt wurde.",
+        "Die Software schreibt bei steuerfreien Positionen gar keinen Satz.",
+        "Der Artikelstamm hinterlegt den Normalsatz, und die Position übernimmt ihn von dort statt aus der Kategorie."
+      ],
+      "fix": [
+        "Schreiben Sie in jeder K-Position den Satz 0: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in der ram:ApplicableTradeTax der Position (CII).",
+        "Geben Sie auch dem K-Eintrag der Aufschlüsselung den Satz 0.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ligne en catégorie K : le taux de TVA doit être 0",
+      "meaning": "Une ligne de catégorie K (livraison intracommunautaire) doit indiquer un taux de TVA (BT-152) de 0. Une ligne sans aucun taux échoue aussi, en UBL comme en CII. Si l'entrée de ventilation porte le même mauvais taux, BR-CO-17 échoue en plus, car le montant de TVA 0 n'est plus égal à base fois taux.",
+      "causes": [
+        "La ligne a gardé le taux normal (par exemple 20) quand la catégorie est passée à K.",
+        "Le logiciel n'écrit aucun taux pour les lignes qu'il considère hors taxe.",
+        "La fiche article enregistre le taux normal, et la ligne le reprend au lieu de suivre la catégorie."
+      ],
+      "fix": [
+        "Écrivez le taux 0 sur chaque ligne K : cbc:Percent dans cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent dans le ram:ApplicableTradeTax de la ligne (CII).",
+        "Donnez aussi le taux 0 à l'entrée K de la ventilation de TVA.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Factuurregel met categorie K moet btw-tarief 0 hebben",
+      "meaning": "Een factuurregel met categorie K (intracommunautaire levering) moet het btw-tarief (BT-152) als 0 vermelden. Een regel zonder tarief faalt ook, in UBL en in CII. Staat hetzelfde verkeerde tarief in de uitsplitsing, dan faalt ook BR-CO-17, omdat het btw-bedrag 0 niet meer gelijk is aan grondslag maal tarief.",
+      "causes": [
+        "De regel hield het normale tarief (bijvoorbeeld 21) toen de categorie naar K werd gezet.",
+        "De software schrijft geen tarief voor regels die ze als btw-vrij behandelt.",
+        "De artikelfiche bewaart het normale tarief, en de regel neemt dat over in plaats van de categorie te volgen."
+      ],
+      "fix": [
+        "Schrijf tarief 0 op elke K-regel: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in de ram:ApplicableTradeTax van de regel (CII).",
+        "Geef de K-regel in de btw-uitsplitsing ook tarief 0.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:ClassifiedTaxCategory>\n  <cbc:ID>K</cbc:ID>\n  <cbc:Percent>0</cbc:Percent>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:ClassifiedTaxCategory>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:CategoryCode>K</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-IC-08",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-116",
+      "BT-131",
+      "BT-92",
+      "BT-99",
+      "BT-151",
+      "BT-95",
+      "BT-102"
+    ],
+    "en": {
+      "title": "Intra-community supply (K) taxable amount does not match the lines",
+      "meaning": "In the VAT breakdown entry with category K, the taxable amount (BT-116) must equal the sum of the K line net amounts (BT-131), plus K document-level charges (BT-99), minus K document-level allowances (BT-92). UBL compares exactly, so even 0.01 apart fails; CII rounds each sum to two decimals and lets a difference under 1.00 pass.",
+      "causes": [
+        "A K line was given another category in the breakdown, or a line of another category was counted in the K entry.",
+        "A document-level discount or charge on K lines was left out of the taxable amount, or applied to it but given another category.",
+        "The K amount was split over two breakdown entries; each is compared with the whole K sum.",
+        "The taxable amount was computed from unrounded prices rather than the rounded line net amounts."
+      ],
+      "fix": [
+        "Add up the net amounts of every line with category K, add the K charges and subtract the K allowances; write that as the taxable amount of the single K entry.",
+        "Give allowances and charges the category of the lines they reduce or increase.",
+        "Then redo the invoice totals (BT-109, BT-112) so they still add up."
+      ]
+    },
+    "de": {
+      "title": "Bemessungsgrundlage der Kategorie K passt nicht zu den Positionen",
+      "meaning": "Im Aufschlüsselungseintrag mit Kategorie K muss die Bemessungsgrundlage (BT-116) gleich der Summe der Nettobeträge der K-Positionen (BT-131) sein, zuzüglich K-Zuschlägen (BT-99) und abzüglich K-Nachlässen (BT-92) auf Belegebene. UBL vergleicht exakt, schon 0,01 Abweichung scheitert; CII rundet jede Summe auf zwei Nachkommastellen und lässt eine Abweichung unter 1,00 durch.",
+      "causes": [
+        "Eine K-Position wurde in der Aufschlüsselung einer anderen Kategorie zugeordnet, oder eine Position anderer Kategorie wurde im K-Eintrag mitgezählt.",
+        "Ein Nachlass oder Zuschlag auf Belegebene für K-Positionen fehlt in der Bemessungsgrundlage oder trägt eine andere Kategorie.",
+        "Der K-Betrag wurde auf zwei Aufschlüsselungseinträge verteilt; jeder wird mit der ganzen K-Summe verglichen.",
+        "Die Bemessungsgrundlage wurde aus ungerundeten Preisen statt aus den gerundeten Positionsnettobeträgen berechnet."
+      ],
+      "fix": [
+        "Addieren Sie die Nettobeträge aller Positionen mit Kategorie K, zählen Sie K-Zuschläge hinzu, ziehen Sie K-Nachlässe ab und schreiben Sie das als Bemessungsgrundlage des einen K-Eintrags.",
+        "Geben Sie Nachlässen und Zuschlägen die Kategorie der Positionen, die sie mindern oder erhöhen.",
+        "Rechnen Sie danach die Rechnungssummen (BT-109, BT-112) neu."
+      ]
+    },
+    "fr": {
+      "title": "Base imposable de la catégorie K incohérente avec les lignes",
+      "meaning": "Dans l'entrée de ventilation de catégorie K, la base imposable (BT-116) doit être égale à la somme des montants nets des lignes K (BT-131), plus les charges K (BT-99), moins les remises K (BT-92) au niveau du document. En UBL la comparaison est exacte, un écart de 0,01 échoue déjà ; en CII chaque somme est arrondie à deux décimales et un écart inférieur à 1,00 passe.",
+      "causes": [
+        "Une ligne K a été rangée dans une autre catégorie de la ventilation, ou une ligne d'une autre catégorie a été comptée dans l'entrée K.",
+        "Une remise ou charge au niveau du document sur des lignes K manque dans la base, ou porte une autre catégorie.",
+        "Le montant K a été réparti sur deux entrées ; chacune est comparée à la somme K complète.",
+        "La base a été calculée à partir de prix non arrondis au lieu des montants nets de ligne arrondis."
+      ],
+      "fix": [
+        "Additionnez les montants nets de toutes les lignes de catégorie K, ajoutez les charges K, retranchez les remises K et écrivez le résultat comme base de l'unique entrée K.",
+        "Donnez aux remises et charges la catégorie des lignes qu'elles réduisent ou augmentent.",
+        "Recalculez ensuite les totaux de la facture (BT-109, BT-112)."
+      ]
+    },
+    "nl": {
+      "title": "Belastbaar bedrag van categorie K klopt niet met de regels",
+      "meaning": "In de uitsplitsingsregel met categorie K moet het belastbare bedrag (BT-116) gelijk zijn aan de som van de nettobedragen van de K-factuurregels (BT-131), plus K-toeslagen (BT-99) en min K-kortingen (BT-92) op documentniveau. UBL vergelijkt exact, zodat al 0,01 verschil faalt; CII rondt elke som af op twee decimalen en laat een verschil onder 1,00 door.",
+      "causes": [
+        "Een K-regel is in de uitsplitsing onder een andere categorie gezet, of een regel van een andere categorie is in de K-regel meegeteld.",
+        "Een korting of toeslag op documentniveau voor K-regels ontbreekt in het belastbare bedrag of heeft een andere categorie.",
+        "Het K-bedrag is over twee uitsplitsingsregels verdeeld; elk wordt vergeleken met de hele K-som.",
+        "Het belastbare bedrag is berekend uit niet-afgeronde prijzen in plaats van uit de afgeronde nettoregelbedragen."
+      ],
+      "fix": [
+        "Tel de nettobedragen van alle regels met categorie K op, tel de K-toeslagen erbij, trek de K-kortingen af en schrijf dat als belastbaar bedrag van de ene K-regel.",
+        "Geef kortingen en toeslagen de categorie van de regels die ze verlagen of verhogen.",
+        "Bereken daarna de factuurtotalen (BT-109, BT-112) opnieuw."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>K</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-IC</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Intra-community supply</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Intra-community supply</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>K</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-IC</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-IC-09",
+    "source": "en16931",
+    "terms": [
+      "BT-117",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Intra-community supply (K) VAT amount must be 0",
+      "meaning": "The VAT amount (BT-117) of the breakdown entry with category K must be 0. When it is not, BR-CO-17 fails with it, and BR-CO-14 (the VAT total) or BR-CO-15 (the amount with VAT) as well, depending on whether the totals were raised to match.",
+      "causes": [
+        "The software calculated VAT at the standard rate and then set the category to K without recalculating.",
+        "Several categories were merged into the K entry, so standard-rated VAT ended up there.",
+        "The taxable amount or the gross amount was written into the tax amount field by mistake."
+      ],
+      "fix": [
+        "Write 0.00 as the tax amount of the K entry (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Take the amount out of the VAT total (BT-110) and the amount with VAT (BT-112) as well, and redo the amount due.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Steuerbetrag der Kategorie K muss 0 sein",
+      "meaning": "Der Steuerbetrag (BT-117) des Aufschlüsselungseintrags mit Kategorie K muss 0 sein. Ist er es nicht, scheitert zusätzlich BR-CO-17 und, je nachdem ob die Summen angepasst wurden, BR-CO-14 (Umsatzsteuergesamtbetrag) oder BR-CO-15 (Bruttobetrag).",
+      "causes": [
+        "Die Software hat die Steuer zum Normalsatz berechnet und dann die Kategorie auf K gesetzt, ohne neu zu rechnen.",
+        "Mehrere Kategorien wurden im K-Eintrag zusammengefasst, sodass Steuer zum Normalsatz dort gelandet ist.",
+        "Versehentlich wurde die Bemessungsgrundlage oder der Bruttobetrag in das Feld für den Steuerbetrag geschrieben."
+      ],
+      "fix": [
+        "Schreiben Sie 0.00 als Steuerbetrag des K-Eintrags (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Nehmen Sie den Betrag auch aus dem Umsatzsteuergesamtbetrag (BT-110) und dem Bruttobetrag (BT-112) heraus und rechnen Sie den Zahlbetrag neu.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Le montant de TVA de la catégorie K doit être 0",
+      "meaning": "Le montant de TVA (BT-117) de l'entrée de ventilation de catégorie K doit être 0. Sinon BR-CO-17 échoue aussi, ainsi que BR-CO-14 (total de TVA) ou BR-CO-15 (montant TTC) selon que les totaux ont été ajustés ou non.",
+      "causes": [
+        "Le logiciel a calculé la TVA au taux normal puis a mis la catégorie K sans recalculer.",
+        "Plusieurs catégories ont été fusionnées dans l'entrée K, si bien que de la TVA au taux normal s'y trouve.",
+        "La base imposable ou le montant TTC a été écrit par erreur dans le champ du montant de TVA."
+      ],
+      "fix": [
+        "Écrivez 0.00 comme montant de TVA de l'entrée K (cbc:TaxAmount dans cac:TaxSubtotal en UBL, ram:CalculatedAmount en CII).",
+        "Retirez aussi ce montant du total de TVA (BT-110) et du montant TTC (BT-112), puis recalculez le montant à payer.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Btw-bedrag van categorie K moet 0 zijn",
+      "meaning": "Het btw-bedrag (BT-117) van de uitsplitsingsregel met categorie K moet 0 zijn. Is het dat niet, dan faalt ook BR-CO-17, en BR-CO-14 (btw-totaal) of BR-CO-15 (bedrag inclusief btw), afhankelijk van of de totalen zijn aangepast.",
+      "causes": [
+        "De software berekende btw tegen het normale tarief en zette daarna de categorie op K zonder opnieuw te rekenen.",
+        "Meerdere categorieën zijn in de K-regel samengevoegd, zodat btw tegen het normale tarief daar terechtkwam.",
+        "Het belastbare bedrag of het bedrag inclusief btw is per vergissing in het veld voor het btw-bedrag gezet."
+      ],
+      "fix": [
+        "Schrijf 0.00 als btw-bedrag van de K-regel (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Haal het bedrag ook uit het btw-totaal (BT-110) en het bedrag inclusief btw (BT-112) en bereken het te betalen bedrag opnieuw.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>K</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-IC</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Intra-community supply</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Intra-community supply</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>K</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-IC</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-IC-10",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-121",
+      "BT-120"
+    ],
+    "en": {
+      "title": "Intra-community supply (K) breakdown has no exemption reason",
+      "meaning": "The VAT breakdown entry with category K must carry an exemption reason code (BT-121, VATEX-EU-IC) or an exemption reason text (BT-120, \"Intra-community supply\" or the same in another language). The check only tests that one of the two elements is there: an empty element passes it, so a rule passing here does not prove the reason is meaningful.",
+      "causes": [
+        "The software sets the category but leaves both reason fields empty.",
+        "The reason is printed in a note on the invoice or on the line instead of in the breakdown entry.",
+        "The reason was put on the line's category, where EN 16931 has no field for it."
+      ],
+      "fix": [
+        "Add the code VATEX-EU-IC (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) and/or the text (cbc:TaxExemptionReason, ram:ExemptionReason) to the K entry of the breakdown.",
+        "Write a real text or code, not an empty element: the receiver and the tax office read it.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Aufschlüsselung mit Kategorie K ohne Befreiungsgrund",
+      "meaning": "Der Aufschlüsselungseintrag mit Kategorie K muss einen Befreiungsgrund-Code (BT-121, VATEX-EU-IC) oder einen Befreiungsgrund-Text (BT-120, „Intra-community supply“ oder dasselbe auf Deutsch) enthalten. Die Prüfung kontrolliert nur, dass eines der beiden Elemente da ist: Auch ein leeres Element besteht sie, ein Bestehen beweist also nicht, dass der Grund aussagekräftig ist.",
+      "causes": [
+        "Die Software setzt die Kategorie, lässt aber beide Grundfelder leer.",
+        "Der Grund steht in einer Bemerkung auf der Rechnung oder an der Position statt im Aufschlüsselungseintrag.",
+        "Der Grund wurde an der Kategorie der Position angegeben, wo EN 16931 kein Feld dafür hat."
+      ],
+      "fix": [
+        "Ergänzen Sie im K-Eintrag der Aufschlüsselung den Code VATEX-EU-IC (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) und/oder den Text (cbc:TaxExemptionReason, ram:ExemptionReason).",
+        "Schreiben Sie einen echten Text oder Code, kein leeres Element: Empfänger und Finanzamt lesen ihn.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ventilation en catégorie K sans motif d'exonération",
+      "meaning": "L'entrée de ventilation de catégorie K doit porter un code de motif d'exonération (BT-121, VATEX-EU-IC) ou un texte de motif (BT-120, « Intra-community supply » ou son équivalent en français). Le contrôle vérifie seulement que l'un des deux éléments existe : un élément vide passe, donc réussir ce contrôle ne prouve pas que le motif a un sens.",
+      "causes": [
+        "Le logiciel applique la catégorie mais laisse vides les deux champs de motif.",
+        "Le motif figure dans une note de la facture ou sur la ligne plutôt que dans l'entrée de ventilation.",
+        "Le motif a été mis sur la catégorie de la ligne, où l'EN 16931 n'a pas de champ pour lui."
+      ],
+      "fix": [
+        "Ajoutez dans l'entrée K de la ventilation le code VATEX-EU-IC (cbc:TaxExemptionReasonCode en UBL, ram:ExemptionReasonCode en CII) et/ou le texte (cbc:TaxExemptionReason, ram:ExemptionReason).",
+        "Écrivez un vrai texte ou code, pas un élément vide : le destinataire et l'administration le lisent.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Uitsplitsing met categorie K zonder vrijstellingsreden",
+      "meaning": "De uitsplitsingsregel met categorie K moet een code voor de vrijstellingsreden (BT-121, VATEX-EU-IC) of een tekst (BT-120, \"Intra-community supply\" of hetzelfde in het Nederlands) bevatten. De controle test alleen of een van beide elementen er is: ook een leeg element slaagt, dus slagen bewijst niet dat de reden iets zegt.",
+      "causes": [
+        "De software zet de categorie, maar laat beide redenvelden leeg.",
+        "De reden staat in een opmerking op de factuur of op de factuurregel in plaats van in de uitsplitsing.",
+        "De reden is bij de categorie van de factuurregel gezet, waar EN 16931 er geen veld voor heeft."
+      ],
+      "fix": [
+        "Voeg in de K-regel van de uitsplitsing de code VATEX-EU-IC (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) en/of de tekst (cbc:TaxExemptionReason, ram:ExemptionReason) toe.",
+        "Schrijf een echte tekst of code, geen leeg element: de ontvanger en de belastingdienst lezen hem.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>K</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-IC</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Intra-community supply</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Intra-community supply</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>K</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-IC</ram:ExemptionReasonCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-O-01",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BG-20",
+      "BG-21",
+      "BT-151",
+      "BT-95",
+      "BT-102",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Not subject to VAT (O) needs exactly one VAT breakdown entry",
+      "meaning": "When a line, a document-level allowance or a document-level charge uses category O (Not subject to VAT, for example an invoice that falls outside the scope of VAT altogether), the VAT breakdown must hold exactly one entry with category O. Missing the entry fails, and so does a second O entry. In CII a breakdown entry O with no O line, allowance or charge fails as well; in UBL that mismatch is reported as BR-O-08 and BR-O-12 instead.",
+      "causes": [
+        "The lines say O but the software built the VAT breakdown from a default category (often S), so the O amount sits in the wrong entry.",
+        "Two O entries were written, for example one per line or one per exemption text; each is then also compared with the whole O total and fails BR-O-08.",
+        "The category was changed on the lines and not in the breakdown, or the other way round."
+      ],
+      "fix": [
+        "Write one VAT breakdown entry with category O and put the sum of all O lines, plus O charges, minus O allowances, in its taxable amount.",
+        "Merge duplicate entries of the same category into one.",
+        "Use the same category code on the lines and in the breakdown. Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Kategorie O braucht genau einen Eintrag in der USt-Aufschlüsselung",
+      "meaning": "Verwendet eine Position, ein Nachlass oder ein Zuschlag auf Belegebene die Kategorie O (nicht der Umsatzsteuer unterliegend, etwa eine Rechnung, die ganz außerhalb der Umsatzsteuer liegt (nicht steuerbar)), muss die Umsatzsteuer-Aufschlüsselung genau einen Eintrag mit Kategorie O enthalten. Fehlt er, schlägt die Regel fehl, ebenso bei einem zweiten O-Eintrag. In CII scheitert auch ein O-Eintrag in der Aufschlüsselung ohne O-Position, -Nachlass oder -Zuschlag; in UBL meldet sich derselbe Widerspruch als BR-O-08 und BR-O-12.",
+      "causes": [
+        "Die Positionen sagen O, die Software hat die Aufschlüsselung aber mit einer Standardkategorie (oft S) gebildet, sodass der O-Betrag im falschen Eintrag steht.",
+        "Es wurden zwei O-Einträge geschrieben, etwa einer je Position oder je Befreiungstext; jeder wird dann mit der ganzen O-Summe verglichen und scheitert auch an BR-O-08.",
+        "Die Kategorie wurde in den Positionen geändert, aber nicht in der Aufschlüsselung, oder umgekehrt."
+      ],
+      "fix": [
+        "Schreiben Sie genau einen Aufschlüsselungseintrag mit Kategorie O; seine Bemessungsgrundlage ist die Summe aller O-Positionen, zuzüglich O-Zuschlägen, abzüglich O-Nachlässen.",
+        "Fassen Sie doppelte Einträge derselben Kategorie zu einem zusammen.",
+        "Verwenden Sie in Positionen und Aufschlüsselung denselben Kategoriecode. Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "La catégorie O exige exactement une entrée de ventilation de TVA",
+      "meaning": "Quand une ligne, une remise ou une charge au niveau du document utilise la catégorie O (non soumis à la TVA, par exemple une facture entièrement hors du champ de la TVA), la ventilation de TVA doit contenir exactement une entrée de catégorie O. L'absence de cette entrée échoue, une deuxième entrée O aussi. En CII, une entrée O sans ligne, remise ou charge O échoue également ; en UBL, cette incohérence est signalée par BR-O-08 et BR-O-12.",
+      "causes": [
+        "Les lignes indiquent O mais le logiciel a construit la ventilation avec une catégorie par défaut (souvent S), si bien que le montant O est dans la mauvaise entrée.",
+        "Deux entrées O ont été écrites, par exemple une par ligne ou par texte d'exonération ; chacune est alors comparée au total O complet et échoue aussi à BR-O-08.",
+        "La catégorie a été changée sur les lignes et pas dans la ventilation, ou l'inverse."
+      ],
+      "fix": [
+        "Écrivez une seule entrée de ventilation de catégorie O, avec comme base imposable la somme des lignes O, plus les charges O, moins les remises O.",
+        "Fusionnez les entrées en double d'une même catégorie.",
+        "Utilisez le même code de catégorie sur les lignes et dans la ventilation. Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Categorie O vraagt precies één regel in de btw-uitsplitsing",
+      "meaning": "Gebruikt een factuurregel, een korting of een toeslag op documentniveau categorie O (niet onderworpen aan btw, bijvoorbeeld een factuur die helemaal buiten het toepassingsgebied van de btw valt), dan moet de btw-uitsplitsing precies één regel met categorie O bevatten. Ontbreekt die regel, dan faalt de controle; een tweede O-regel ook. In CII faalt ook een O-regel in de uitsplitsing zonder O-factuurregel, -korting of -toeslag; in UBL wordt die tegenstrijdigheid gemeld als BR-O-08 en BR-O-12.",
+      "causes": [
+        "De factuurregels zeggen O, maar de software bouwde de uitsplitsing met een standaardcategorie (vaak S), zodat het O-bedrag in de verkeerde regel staat.",
+        "Er zijn twee O-regels geschreven, bijvoorbeeld één per factuurregel of per vrijstellingstekst; elk wordt dan vergeleken met het hele O-totaal en faalt ook op BR-O-08.",
+        "De categorie is op de factuurregels gewijzigd en niet in de uitsplitsing, of omgekeerd."
+      ],
+      "fix": [
+        "Schrijf één uitsplitsingsregel met categorie O; het belastbare bedrag is de som van alle O-factuurregels, plus O-toeslagen, min O-kortingen.",
+        "Voeg dubbele regels van dezelfde categorie samen.",
+        "Gebruik dezelfde categoriecode op de factuurregels en in de uitsplitsing. Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>O</cbc:ID>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-O</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Not subject to VAT</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Not subject to VAT</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>O</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-O</ram:ExemptionReasonCode>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-O-02",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-31",
+      "BT-63",
+      "BT-48"
+    ],
+    "en": {
+      "title": "Not-subject-to-VAT line (O) with a VAT number on the invoice",
+      "meaning": "When a line uses category O (Not subject to VAT), the invoice must not carry the Seller VAT identifier (BT-31), the Seller tax representative VAT identifier (BT-63) or the Buyer VAT identifier (BT-48). The buyer's VAT number counts too: a correct seller side still fails when the customer record adds the buyer's number. A national tax number (BT-32) or legal registration (BT-30) is allowed.",
+      "causes": [
+        "The seller's VAT number is printed on every invoice by the template, including the O ones.",
+        "The customer record has a VAT number, which the software writes as BT-48 on every invoice to that buyer.",
+        "Category O was chosen where another one was meant, for example E for an exempt sale or AE for reverse charge, which do take VAT numbers."
+      ],
+      "fix": [
+        "Leave out BT-31, BT-63 and BT-48 on an invoice whose lines are O; identify the seller with a legal registration number (BT-30) or tax number (BT-32) instead, which BR-CO-26 accepts.",
+        "If the sale is in fact exempt, reverse-charged or an export, use that category (E, AE, K or G) instead of O; those rules want the VAT numbers.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Nicht steuerbare Position (O) mit USt-IdNr. auf der Rechnung",
+      "meaning": "Verwendet eine Position die Kategorie O (nicht der Umsatzsteuer unterliegend), darf die Rechnung weder die USt-IdNr. des Verkäufers (BT-31) noch die seines Steuervertreters (BT-63) noch die des Käufers (BT-48) enthalten. Auch die Nummer des Käufers zählt: Eine korrekte Verkäuferseite scheitert trotzdem, wenn der Kundenstamm die USt-IdNr. des Käufers einfügt. Steuernummer (BT-32) oder Registernummer (BT-30) sind erlaubt.",
+      "causes": [
+        "Die Vorlage druckt die USt-IdNr. des Verkäufers auf jede Rechnung, auch auf die mit O.",
+        "Im Kundenstamm steht eine USt-IdNr., die die Software auf jeder Rechnung an diesen Käufer als BT-48 schreibt.",
+        "Es wurde O gewählt, obwohl eine andere Kategorie gemeint war, etwa E für steuerfrei oder AE für Reverse Charge; diese verlangen USt-IdNr."
+      ],
+      "fix": [
+        "Lassen Sie BT-31, BT-63 und BT-48 auf einer Rechnung mit O-Positionen weg und weisen Sie den Verkäufer mit Registernummer (BT-30) oder Steuernummer (BT-32) aus; das akzeptiert BR-CO-26.",
+        "Ist der Umsatz tatsächlich steuerfrei, Reverse Charge oder eine Ausfuhr, verwenden Sie diese Kategorie (E, AE, K oder G) statt O; deren Regeln verlangen die USt-IdNr.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ligne non soumise à la TVA (O) avec un numéro de TVA sur la facture",
+      "meaning": "Quand une ligne utilise la catégorie O (non soumis à la TVA), la facture ne doit contenir ni le numéro de TVA du vendeur (BT-31), ni celui de son représentant fiscal (BT-63), ni celui de l'acheteur (BT-48). Le numéro de l'acheteur compte aussi : un côté vendeur correct échoue quand même si la fiche client ajoute le numéro de l'acheteur. Un identifiant fiscal national (BT-32) ou un numéro d'immatriculation (BT-30) est permis.",
+      "causes": [
+        "Le modèle imprime le numéro de TVA du vendeur sur toutes les factures, y compris celles en O.",
+        "La fiche client contient un numéro de TVA, que le logiciel écrit en BT-48 sur chaque facture à cet acheteur.",
+        "La catégorie O a été choisie au lieu d'une autre, par exemple E pour une exonération ou AE pour l'autoliquidation, qui exigent les numéros de TVA."
+      ],
+      "fix": [
+        "Retirez BT-31, BT-63 et BT-48 d'une facture dont les lignes sont en O ; identifiez le vendeur par son numéro d'immatriculation (BT-30) ou son identifiant fiscal (BT-32), que BR-CO-26 accepte.",
+        "Si la vente est en fait exonérée, autoliquidée ou exportée, utilisez cette catégorie (E, AE, K ou G) plutôt que O ; ces règles demandent les numéros de TVA.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Regel niet onderworpen aan btw (O) met een btw-nummer op de factuur",
+      "meaning": "Gebruikt een factuurregel categorie O (niet onderworpen aan btw), dan mag de factuur geen btw-nummer van de verkoper (BT-31), van zijn fiscaal vertegenwoordiger (BT-63) of van de koper (BT-48) bevatten. Ook het nummer van de koper telt: een correcte verkoperskant faalt toch als de klantenfiche het btw-nummer van de koper toevoegt. Een nationaal fiscaal nummer (BT-32) of registratienummer (BT-30) mag wel.",
+      "causes": [
+        "Het sjabloon zet het btw-nummer van de verkoper op elke factuur, ook op die met O.",
+        "De klantenfiche heeft een btw-nummer, dat de software als BT-48 op elke factuur aan die koper schrijft.",
+        "Categorie O is gekozen waar een andere bedoeld was, bijvoorbeeld E voor een vrijstelling of AE voor verlegging; die vragen juist btw-nummers."
+      ],
+      "fix": [
+        "Laat BT-31, BT-63 en BT-48 weg op een factuur met O-regels en identificeer de verkoper met een registratienummer (BT-30) of fiscaal nummer (BT-32); dat aanvaardt BR-CO-26.",
+        "Is de verkoop eigenlijk vrijgesteld, verlegd of uitgevoerd, gebruik dan die categorie (E, AE, K of G) in plaats van O; die regels vragen de btw-nummers.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:AccountingSupplierParty>\n  <cac:Party>\n    <cac:PartyName><cbc:Name>Supplier GmbH</cbc:Name></cac:PartyName>\n    <!-- no cac:PartyTaxScheme with the VAT scheme -->\n    <cac:PartyLegalEntity>\n      <cbc:RegistrationName>Supplier GmbH</cbc:RegistrationName>\n      <cbc:CompanyID>HRB 12345</cbc:CompanyID>\n    </cac:PartyLegalEntity>\n  </cac:Party>\n</cac:AccountingSupplierParty>",
+    "cii": "<ram:SellerTradeParty>\n  <ram:Name>Supplier GmbH</ram:Name>\n  <ram:SpecifiedLegalOrganization><ram:ID>HRB 12345</ram:ID></ram:SpecifiedLegalOrganization>\n  <ram:PostalTradeAddress><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>\n  <!-- no ram:SpecifiedTaxRegistration with schemeID VA -->\n</ram:SellerTradeParty>"
+  },
+  {
+    "id": "BR-O-05",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-152"
+    ],
+    "en": {
+      "title": "Not-subject-to-VAT line (O) must not have a VAT rate",
+      "meaning": "An invoice line with category O (Not subject to VAT) must not carry a VAT rate (BT-152) at all. Unlike categories E, Z, K, G and AE, where the rate must be 0, a rate of 0 here fails: the element has to be left out.",
+      "causes": [
+        "The software writes a rate of 0 on every tax-free line, which suits E or Z but not O.",
+        "A template built for another zero-tax category was reused for O.",
+        "The rate is taken from the product record, where it is stored as 0."
+      ],
+      "fix": [
+        "Remove cbc:Percent from the line's cac:ClassifiedTaxCategory (UBL) or ram:RateApplicablePercent from its ram:ApplicableTradeTax (CII).",
+        "Leave the rate out of the O breakdown entry as well.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Nicht steuerbare Position (O) darf keinen Steuersatz haben",
+      "meaning": "Eine Rechnungsposition mit Kategorie O (nicht der Umsatzsteuer unterliegend) darf überhaupt keinen Steuersatz (BT-152) tragen. Anders als bei E, Z, K, G und AE, wo der Satz 0 sein muss, scheitert hier schon ein Satz von 0: Das Element muss fehlen.",
+      "causes": [
+        "Die Software schreibt auf jede steuerfreie Position den Satz 0; das passt zu E oder Z, nicht zu O.",
+        "Eine Vorlage für eine andere Kategorie ohne Steuer wurde für O weiterverwendet.",
+        "Der Satz kommt aus dem Artikelstamm, wo er als 0 hinterlegt ist."
+      ],
+      "fix": [
+        "Entfernen Sie cbc:Percent aus cac:ClassifiedTaxCategory der Position (UBL) bzw. ram:RateApplicablePercent aus ihrer ram:ApplicableTradeTax (CII).",
+        "Lassen Sie den Satz auch im O-Eintrag der Aufschlüsselung weg.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ligne non soumise à la TVA (O) : pas de taux de TVA",
+      "meaning": "Une ligne de catégorie O (non soumis à la TVA) ne doit porter aucun taux de TVA (BT-152). Contrairement aux catégories E, Z, K, G et AE, où le taux doit être 0, un taux de 0 échoue ici : l'élément doit être absent.",
+      "causes": [
+        "Le logiciel écrit un taux de 0 sur toutes les lignes sans TVA, ce qui convient à E ou Z mais pas à O.",
+        "Un modèle prévu pour une autre catégorie sans TVA a été réutilisé pour O.",
+        "Le taux vient de la fiche article, où il est enregistré à 0."
+      ],
+      "fix": [
+        "Retirez cbc:Percent du cac:ClassifiedTaxCategory de la ligne (UBL) ou ram:RateApplicablePercent de son ram:ApplicableTradeTax (CII).",
+        "Omettez aussi le taux dans l'entrée O de la ventilation.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Regel niet onderworpen aan btw (O) mag geen btw-tarief hebben",
+      "meaning": "Een factuurregel met categorie O (niet onderworpen aan btw) mag helemaal geen btw-tarief (BT-152) hebben. Anders dan bij E, Z, K, G en AE, waar het tarief 0 moet zijn, faalt hier al een tarief van 0: het element moet ontbreken.",
+      "causes": [
+        "De software schrijft tarief 0 op elke btw-vrije regel; dat past bij E of Z, niet bij O.",
+        "Een sjabloon voor een andere categorie zonder btw is voor O hergebruikt.",
+        "Het tarief komt uit de artikelfiche, waar het als 0 is opgeslagen."
+      ],
+      "fix": [
+        "Verwijder cbc:Percent uit de cac:ClassifiedTaxCategory van de regel (UBL) of ram:RateApplicablePercent uit haar ram:ApplicableTradeTax (CII).",
+        "Laat het tarief ook weg in de O-regel van de uitsplitsing.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:ClassifiedTaxCategory>\n  <cbc:ID>O</cbc:ID>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:ClassifiedTaxCategory>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:CategoryCode>O</ram:CategoryCode>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-O-08",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-116",
+      "BT-131",
+      "BT-92",
+      "BT-99",
+      "BT-151",
+      "BT-95",
+      "BT-102"
+    ],
+    "en": {
+      "title": "Not subject to VAT (O) taxable amount does not match the lines",
+      "meaning": "In the VAT breakdown entry with category O, the taxable amount (BT-116) must equal the sum of the O line net amounts (BT-131), plus O document-level charges (BT-99), minus O document-level allowances (BT-92). Both syntaxes compare exactly for O: unlike the other zero-tax categories, CII allows no tolerance here, so 0.50 apart fails.",
+      "causes": [
+        "A O line was given another category in the breakdown, or a line of another category was counted in the O entry.",
+        "A document-level discount or charge on O lines was left out of the taxable amount, or applied to it but given another category.",
+        "The O amount was split over two breakdown entries; each is compared with the whole O sum.",
+        "The taxable amount was computed from unrounded prices rather than the rounded line net amounts."
+      ],
+      "fix": [
+        "Add up the net amounts of every line with category O, add the O charges and subtract the O allowances; write that as the taxable amount of the single O entry.",
+        "Give allowances and charges the category of the lines they reduce or increase.",
+        "Then redo the invoice totals (BT-109, BT-112) so they still add up."
+      ]
+    },
+    "de": {
+      "title": "Bemessungsgrundlage der Kategorie O passt nicht zu den Positionen",
+      "meaning": "Im Aufschlüsselungseintrag mit Kategorie O muss die Bemessungsgrundlage (BT-116) gleich der Summe der Nettobeträge der O-Positionen (BT-131) sein, zuzüglich O-Zuschlägen (BT-99) und abzüglich O-Nachlässen (BT-92) auf Belegebene. Bei O vergleichen beide Syntaxen exakt: Anders als bei den anderen Kategorien ohne Steuer gibt es in CII hier keine Toleranz, schon 0,50 Abweichung scheitert.",
+      "causes": [
+        "Eine O-Position wurde in der Aufschlüsselung einer anderen Kategorie zugeordnet, oder eine Position anderer Kategorie wurde im O-Eintrag mitgezählt.",
+        "Ein Nachlass oder Zuschlag auf Belegebene für O-Positionen fehlt in der Bemessungsgrundlage oder trägt eine andere Kategorie.",
+        "Der O-Betrag wurde auf zwei Aufschlüsselungseinträge verteilt; jeder wird mit der ganzen O-Summe verglichen.",
+        "Die Bemessungsgrundlage wurde aus ungerundeten Preisen statt aus den gerundeten Positionsnettobeträgen berechnet."
+      ],
+      "fix": [
+        "Addieren Sie die Nettobeträge aller Positionen mit Kategorie O, zählen Sie O-Zuschläge hinzu, ziehen Sie O-Nachlässe ab und schreiben Sie das als Bemessungsgrundlage des einen O-Eintrags.",
+        "Geben Sie Nachlässen und Zuschlägen die Kategorie der Positionen, die sie mindern oder erhöhen.",
+        "Rechnen Sie danach die Rechnungssummen (BT-109, BT-112) neu."
+      ]
+    },
+    "fr": {
+      "title": "Base imposable de la catégorie O incohérente avec les lignes",
+      "meaning": "Dans l'entrée de ventilation de catégorie O, la base imposable (BT-116) doit être égale à la somme des montants nets des lignes O (BT-131), plus les charges O (BT-99), moins les remises O (BT-92) au niveau du document. Pour O, les deux syntaxes comparent exactement : contrairement aux autres catégories sans TVA, CII n'admet ici aucune tolérance, un écart de 0,50 échoue.",
+      "causes": [
+        "Une ligne O a été rangée dans une autre catégorie de la ventilation, ou une ligne d'une autre catégorie a été comptée dans l'entrée O.",
+        "Une remise ou charge au niveau du document sur des lignes O manque dans la base, ou porte une autre catégorie.",
+        "Le montant O a été réparti sur deux entrées ; chacune est comparée à la somme O complète.",
+        "La base a été calculée à partir de prix non arrondis au lieu des montants nets de ligne arrondis."
+      ],
+      "fix": [
+        "Additionnez les montants nets de toutes les lignes de catégorie O, ajoutez les charges O, retranchez les remises O et écrivez le résultat comme base de l'unique entrée O.",
+        "Donnez aux remises et charges la catégorie des lignes qu'elles réduisent ou augmentent.",
+        "Recalculez ensuite les totaux de la facture (BT-109, BT-112)."
+      ]
+    },
+    "nl": {
+      "title": "Belastbaar bedrag van categorie O klopt niet met de regels",
+      "meaning": "In de uitsplitsingsregel met categorie O moet het belastbare bedrag (BT-116) gelijk zijn aan de som van de nettobedragen van de O-factuurregels (BT-131), plus O-toeslagen (BT-99) en min O-kortingen (BT-92) op documentniveau. Voor O vergelijken beide syntaxen exact: anders dan bij de andere categorieën zonder btw kent CII hier geen marge, zodat 0,50 verschil al faalt.",
+      "causes": [
+        "Een O-regel is in de uitsplitsing onder een andere categorie gezet, of een regel van een andere categorie is in de O-regel meegeteld.",
+        "Een korting of toeslag op documentniveau voor O-regels ontbreekt in het belastbare bedrag of heeft een andere categorie.",
+        "Het O-bedrag is over twee uitsplitsingsregels verdeeld; elk wordt vergeleken met de hele O-som.",
+        "Het belastbare bedrag is berekend uit niet-afgeronde prijzen in plaats van uit de afgeronde nettoregelbedragen."
+      ],
+      "fix": [
+        "Tel de nettobedragen van alle regels met categorie O op, tel de O-toeslagen erbij, trek de O-kortingen af en schrijf dat als belastbaar bedrag van de ene O-regel.",
+        "Geef kortingen en toeslagen de categorie van de regels die ze verlagen of verhogen.",
+        "Bereken daarna de factuurtotalen (BT-109, BT-112) opnieuw."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>O</cbc:ID>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-O</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Not subject to VAT</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Not subject to VAT</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>O</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-O</ram:ExemptionReasonCode>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-O-09",
+    "source": "en16931",
+    "terms": [
+      "BT-117",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Not subject to VAT (O) VAT amount must be 0",
+      "meaning": "The VAT amount (BT-117) of the breakdown entry with category O must be 0. When it is not, BR-CO-17 fails with it, and BR-CO-14 (the VAT total) or BR-CO-15 (the amount with VAT) as well, depending on whether the totals were raised to match.",
+      "causes": [
+        "The software calculated VAT at the standard rate and then set the category to O without recalculating.",
+        "Several categories were merged into the O entry, so standard-rated VAT ended up there.",
+        "The taxable amount or the gross amount was written into the tax amount field by mistake."
+      ],
+      "fix": [
+        "Write 0.00 as the tax amount of the O entry (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Take the amount out of the VAT total (BT-110) and the amount with VAT (BT-112) as well, and redo the amount due.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Steuerbetrag der Kategorie O muss 0 sein",
+      "meaning": "Der Steuerbetrag (BT-117) des Aufschlüsselungseintrags mit Kategorie O muss 0 sein. Ist er es nicht, scheitert zusätzlich BR-CO-17 und, je nachdem ob die Summen angepasst wurden, BR-CO-14 (Umsatzsteuergesamtbetrag) oder BR-CO-15 (Bruttobetrag).",
+      "causes": [
+        "Die Software hat die Steuer zum Normalsatz berechnet und dann die Kategorie auf O gesetzt, ohne neu zu rechnen.",
+        "Mehrere Kategorien wurden im O-Eintrag zusammengefasst, sodass Steuer zum Normalsatz dort gelandet ist.",
+        "Versehentlich wurde die Bemessungsgrundlage oder der Bruttobetrag in das Feld für den Steuerbetrag geschrieben."
+      ],
+      "fix": [
+        "Schreiben Sie 0.00 als Steuerbetrag des O-Eintrags (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Nehmen Sie den Betrag auch aus dem Umsatzsteuergesamtbetrag (BT-110) und dem Bruttobetrag (BT-112) heraus und rechnen Sie den Zahlbetrag neu.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Le montant de TVA de la catégorie O doit être 0",
+      "meaning": "Le montant de TVA (BT-117) de l'entrée de ventilation de catégorie O doit être 0. Sinon BR-CO-17 échoue aussi, ainsi que BR-CO-14 (total de TVA) ou BR-CO-15 (montant TTC) selon que les totaux ont été ajustés ou non.",
+      "causes": [
+        "Le logiciel a calculé la TVA au taux normal puis a mis la catégorie O sans recalculer.",
+        "Plusieurs catégories ont été fusionnées dans l'entrée O, si bien que de la TVA au taux normal s'y trouve.",
+        "La base imposable ou le montant TTC a été écrit par erreur dans le champ du montant de TVA."
+      ],
+      "fix": [
+        "Écrivez 0.00 comme montant de TVA de l'entrée O (cbc:TaxAmount dans cac:TaxSubtotal en UBL, ram:CalculatedAmount en CII).",
+        "Retirez aussi ce montant du total de TVA (BT-110) et du montant TTC (BT-112), puis recalculez le montant à payer.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Btw-bedrag van categorie O moet 0 zijn",
+      "meaning": "Het btw-bedrag (BT-117) van de uitsplitsingsregel met categorie O moet 0 zijn. Is het dat niet, dan faalt ook BR-CO-17, en BR-CO-14 (btw-totaal) of BR-CO-15 (bedrag inclusief btw), afhankelijk van of de totalen zijn aangepast.",
+      "causes": [
+        "De software berekende btw tegen het normale tarief en zette daarna de categorie op O zonder opnieuw te rekenen.",
+        "Meerdere categorieën zijn in de O-regel samengevoegd, zodat btw tegen het normale tarief daar terechtkwam.",
+        "Het belastbare bedrag of het bedrag inclusief btw is per vergissing in het veld voor het btw-bedrag gezet."
+      ],
+      "fix": [
+        "Schrijf 0.00 als btw-bedrag van de O-regel (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Haal het bedrag ook uit het btw-totaal (BT-110) en het bedrag inclusief btw (BT-112) en bereken het te betalen bedrag opnieuw.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>O</cbc:ID>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-O</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Not subject to VAT</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Not subject to VAT</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>O</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-O</ram:ExemptionReasonCode>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-O-10",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-121",
+      "BT-120"
+    ],
+    "en": {
+      "title": "Not subject to VAT (O) breakdown has no exemption reason",
+      "meaning": "The VAT breakdown entry with category O must carry an exemption reason code (BT-121, VATEX-EU-O) or an exemption reason text (BT-120, \"Not subject to VAT\" or the same in another language). The check only tests that one of the two elements is there: an empty element passes it, so a rule passing here does not prove the reason is meaningful.",
+      "causes": [
+        "The software sets the category but leaves both reason fields empty.",
+        "The reason is printed in a note on the invoice or on the line instead of in the breakdown entry.",
+        "The reason was put on the line's category, where EN 16931 has no field for it."
+      ],
+      "fix": [
+        "Add the code VATEX-EU-O (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) and/or the text (cbc:TaxExemptionReason, ram:ExemptionReason) to the O entry of the breakdown.",
+        "Write a real text or code, not an empty element: the receiver and the tax office read it.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Aufschlüsselung mit Kategorie O ohne Befreiungsgrund",
+      "meaning": "Der Aufschlüsselungseintrag mit Kategorie O muss einen Befreiungsgrund-Code (BT-121, VATEX-EU-O) oder einen Befreiungsgrund-Text (BT-120, „Not subject to VAT“ oder dasselbe auf Deutsch) enthalten. Die Prüfung kontrolliert nur, dass eines der beiden Elemente da ist: Auch ein leeres Element besteht sie, ein Bestehen beweist also nicht, dass der Grund aussagekräftig ist.",
+      "causes": [
+        "Die Software setzt die Kategorie, lässt aber beide Grundfelder leer.",
+        "Der Grund steht in einer Bemerkung auf der Rechnung oder an der Position statt im Aufschlüsselungseintrag.",
+        "Der Grund wurde an der Kategorie der Position angegeben, wo EN 16931 kein Feld dafür hat."
+      ],
+      "fix": [
+        "Ergänzen Sie im O-Eintrag der Aufschlüsselung den Code VATEX-EU-O (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) und/oder den Text (cbc:TaxExemptionReason, ram:ExemptionReason).",
+        "Schreiben Sie einen echten Text oder Code, kein leeres Element: Empfänger und Finanzamt lesen ihn.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ventilation en catégorie O sans motif d'exonération",
+      "meaning": "L'entrée de ventilation de catégorie O doit porter un code de motif d'exonération (BT-121, VATEX-EU-O) ou un texte de motif (BT-120, « Not subject to VAT » ou son équivalent en français). Le contrôle vérifie seulement que l'un des deux éléments existe : un élément vide passe, donc réussir ce contrôle ne prouve pas que le motif a un sens.",
+      "causes": [
+        "Le logiciel applique la catégorie mais laisse vides les deux champs de motif.",
+        "Le motif figure dans une note de la facture ou sur la ligne plutôt que dans l'entrée de ventilation.",
+        "Le motif a été mis sur la catégorie de la ligne, où l'EN 16931 n'a pas de champ pour lui."
+      ],
+      "fix": [
+        "Ajoutez dans l'entrée O de la ventilation le code VATEX-EU-O (cbc:TaxExemptionReasonCode en UBL, ram:ExemptionReasonCode en CII) et/ou le texte (cbc:TaxExemptionReason, ram:ExemptionReason).",
+        "Écrivez un vrai texte ou code, pas un élément vide : le destinataire et l'administration le lisent.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Uitsplitsing met categorie O zonder vrijstellingsreden",
+      "meaning": "De uitsplitsingsregel met categorie O moet een code voor de vrijstellingsreden (BT-121, VATEX-EU-O) of een tekst (BT-120, \"Not subject to VAT\" of hetzelfde in het Nederlands) bevatten. De controle test alleen of een van beide elementen er is: ook een leeg element slaagt, dus slagen bewijst niet dat de reden iets zegt.",
+      "causes": [
+        "De software zet de categorie, maar laat beide redenvelden leeg.",
+        "De reden staat in een opmerking op de factuur of op de factuurregel in plaats van in de uitsplitsing.",
+        "De reden is bij de categorie van de factuurregel gezet, waar EN 16931 er geen veld voor heeft."
+      ],
+      "fix": [
+        "Voeg in de O-regel van de uitsplitsing de code VATEX-EU-O (cbc:TaxExemptionReasonCode in UBL, ram:ExemptionReasonCode in CII) en/of de tekst (cbc:TaxExemptionReason, ram:ExemptionReason) toe.",
+        "Schrijf een echte tekst of code, geen leeg element: de ontvanger en de belastingdienst lezen hem.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>O</cbc:ID>\n    <cbc:TaxExemptionReasonCode>VATEX-EU-O</cbc:TaxExemptionReasonCode>\n    <cbc:TaxExemptionReason>Not subject to VAT</cbc:TaxExemptionReason>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Not subject to VAT</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>O</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-O</ram:ExemptionReasonCode>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-O-11",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Not-subject-to-VAT (O) invoice with other VAT breakdown entries",
+      "meaning": "An invoice whose VAT breakdown has an entry with category O (Not subject to VAT) must have no other breakdown entry: O cannot be mixed with S, E, Z or any other category on one invoice. In CII the check is wider and also fails when any line carries another category, so it fires together with BR-O-12 there.",
+      "causes": [
+        "Out-of-scope items (for example a fee passed on at cost) were added to an ordinary standard-rated invoice as an O line.",
+        "A zero-amount S or E entry was left in the breakdown next to the O entry.",
+        "The software adds a breakdown entry for every category it knows, even when no line uses it."
+      ],
+      "fix": [
+        "Put the O items on an invoice of their own, with a single O breakdown entry.",
+        "Remove breakdown entries that no line, allowance or charge uses.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Rechnung mit Kategorie O und weiteren Aufschlüsselungseinträgen",
+      "meaning": "Enthält die Umsatzsteuer-Aufschlüsselung einen Eintrag mit Kategorie O (nicht der Umsatzsteuer unterliegend), darf es keinen weiteren Eintrag geben: O lässt sich auf einer Rechnung nicht mit S, E, Z oder einer anderen Kategorie mischen. In CII ist die Prüfung weiter gefasst und scheitert auch, wenn eine Position eine andere Kategorie trägt; dort kommt sie zusammen mit BR-O-12.",
+      "causes": [
+        "Nicht steuerbare Posten (etwa ein durchlaufender Posten) wurden als O-Position auf eine normale Rechnung zum Normalsatz gesetzt.",
+        "Ein S- oder E-Eintrag mit Betrag null blieb neben dem O-Eintrag stehen.",
+        "Die Software legt für jede ihr bekannte Kategorie einen Eintrag an, auch wenn ihn keine Position nutzt."
+      ],
+      "fix": [
+        "Stellen Sie die O-Posten auf einer eigenen Rechnung mit genau einem O-Eintrag in Rechnung.",
+        "Entfernen Sie Aufschlüsselungseinträge, die keine Position, kein Nachlass und kein Zuschlag nutzt.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Facture non soumise à la TVA (O) avec d'autres entrées de ventilation",
+      "meaning": "Une facture dont la ventilation de TVA contient une entrée de catégorie O (non soumis à la TVA) ne doit pas en avoir d'autre : O ne se mélange pas avec S, E, Z ou une autre catégorie sur une même facture. En CII, le contrôle est plus large et échoue aussi dès qu'une ligne porte une autre catégorie ; il y apparaît avec BR-O-12.",
+      "causes": [
+        "Des éléments hors champ (par exemple des débours) ont été ajoutés en ligne O à une facture ordinaire au taux normal.",
+        "Une entrée S ou E à montant nul est restée à côté de l'entrée O.",
+        "Le logiciel crée une entrée pour chaque catégorie qu'il connaît, même si aucune ligne ne l'utilise."
+      ],
+      "fix": [
+        "Facturez les éléments O sur une facture séparée, avec une seule entrée O.",
+        "Supprimez les entrées de ventilation qu'aucune ligne, remise ou charge n'utilise.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Factuur niet onderworpen aan btw (O) met andere uitsplitsingsregels",
+      "meaning": "Heeft de btw-uitsplitsing een regel met categorie O (niet onderworpen aan btw), dan mag er geen andere uitsplitsingsregel zijn: O kan op één factuur niet met S, E, Z of een andere categorie gemengd worden. In CII is de controle ruimer en faalt ze ook als een factuurregel een andere categorie heeft; daar komt ze samen met BR-O-12.",
+      "causes": [
+        "Posten buiten de btw (bijvoorbeeld doorgerekende kosten) zijn als O-regel aan een gewone factuur met normaal tarief toegevoegd.",
+        "Een S- of E-regel met bedrag nul bleef naast de O-regel staan.",
+        "De software maakt een uitsplitsingsregel voor elke categorie die ze kent, ook als geen regel die gebruikt."
+      ],
+      "fix": [
+        "Factureer de O-posten op een aparte factuur met één O-regel in de uitsplitsing.",
+        "Verwijder uitsplitsingsregels die geen factuurregel, korting of toeslag gebruikt.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxTotal>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxSubtotal>\n    <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n    <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n    <cac:TaxCategory>\n      <cbc:ID>O</cbc:ID>\n      <cbc:TaxExemptionReasonCode>VATEX-EU-O</cbc:TaxExemptionReasonCode>\n      <cbc:TaxExemptionReason>Not subject to VAT</cbc:TaxExemptionReason>\n      <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n    </cac:TaxCategory>\n  </cac:TaxSubtotal>\n</cac:TaxTotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Not subject to VAT</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>O</ram:CategoryCode>\n  <ram:ExemptionReasonCode>VATEX-EU-O</ram:ExemptionReasonCode>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-O-12",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BG-25",
+      "BT-151"
+    ],
+    "en": {
+      "title": "Not-subject-to-VAT (O) invoice with lines of another category",
+      "meaning": "An invoice whose VAT breakdown has an entry with category O (Not subject to VAT) must not contain a line whose category (BT-151) is anything other than O. In UBL this fires with BR-O-08 when the line's amount is missing from the O entry; in CII it fires with BR-O-11, which runs the same test there.",
+      "causes": [
+        "The breakdown was set to O for the whole invoice while some lines kept S or E.",
+        "A line was added to an O invoice from a product record that carries a standard category.",
+        "Mixed supplies were put on one invoice, which EN 16931 does not allow together with O."
+      ],
+      "fix": [
+        "Give every line of an O invoice category O, with no rate.",
+        "Bill lines that are subject to VAT on a separate invoice.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Rechnung mit Kategorie O und Positionen anderer Kategorie",
+      "meaning": "Enthält die Umsatzsteuer-Aufschlüsselung einen Eintrag mit Kategorie O (nicht der Umsatzsteuer unterliegend), darf keine Position eine andere Kategorie (BT-151) als O tragen. In UBL kommt sie zusammen mit BR-O-08, wenn der Betrag der Position im O-Eintrag fehlt; in CII zusammen mit BR-O-11, das dort denselben Test ausführt.",
+      "causes": [
+        "Die Aufschlüsselung wurde für die ganze Rechnung auf O gesetzt, während einige Positionen S oder E behielten.",
+        "Eine Position kam aus einem Artikelstamm mit Standardkategorie auf die O-Rechnung.",
+        "Gemischte Umsätze stehen auf einer Rechnung, was EN 16931 zusammen mit O nicht zulässt."
+      ],
+      "fix": [
+        "Geben Sie jeder Position einer O-Rechnung die Kategorie O, ohne Steuersatz.",
+        "Stellen Sie steuerbare Positionen auf einer eigenen Rechnung in Rechnung.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Facture non soumise à la TVA (O) avec des lignes d'une autre catégorie",
+      "meaning": "Une facture dont la ventilation de TVA contient une entrée de catégorie O (non soumis à la TVA) ne doit contenir aucune ligne dont la catégorie (BT-151) n'est pas O. En UBL, elle échoue avec BR-O-08 quand le montant de la ligne manque dans l'entrée O ; en CII, avec BR-O-11, qui y exécute le même test.",
+      "causes": [
+        "La ventilation a été mise en O pour toute la facture alors que certaines lignes gardaient S ou E.",
+        "Une ligne est venue d'une fiche article portant une catégorie standard.",
+        "Des opérations mixtes figurent sur une même facture, ce que l'EN 16931 n'admet pas avec O."
+      ],
+      "fix": [
+        "Donnez à chaque ligne d'une facture O la catégorie O, sans taux.",
+        "Facturez à part les lignes soumises à la TVA.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Factuur niet onderworpen aan btw (O) met regels van een andere categorie",
+      "meaning": "Heeft de btw-uitsplitsing een regel met categorie O (niet onderworpen aan btw), dan mag geen factuurregel een andere categorie (BT-151) dan O hebben. In UBL faalt dit samen met BR-O-08 als het bedrag van de regel in de O-regel ontbreekt; in CII samen met BR-O-11, dat daar dezelfde test uitvoert.",
+      "causes": [
+        "De uitsplitsing is voor de hele factuur op O gezet, terwijl sommige regels S of E hielden.",
+        "Een regel kwam uit een artikelfiche met een standaardcategorie op de O-factuur.",
+        "Gemengde verrichtingen staan op één factuur, wat EN 16931 samen met O niet toelaat."
+      ],
+      "fix": [
+        "Geef elke regel van een O-factuur categorie O, zonder tarief.",
+        "Factureer regels met btw op een aparte factuur.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:ClassifiedTaxCategory>\n  <cbc:ID>O</cbc:ID>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:ClassifiedTaxCategory>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:CategoryCode>O</ram:CategoryCode>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-S-10",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-121",
+      "BT-120"
+    ],
+    "en": {
+      "title": "Standard-rated (S) breakdown must not have an exemption reason",
+      "meaning": "A VAT breakdown entry with category S (Standard rate) must carry neither an exemption reason code (BT-121) nor an exemption reason text (BT-120). Even an empty reason element fails, because the check only asks whether the element is there.",
+      "causes": [
+        "The category was changed from E, AE or K to S and the old exemption text stayed in the entry.",
+        "The software writes a fixed text such as \"VAT 19%\" into the reason field of every entry.",
+        "An empty reason element is written for every entry by the export."
+      ],
+      "fix": [
+        "Remove cbc:TaxExemptionReason and cbc:TaxExemptionReasonCode (UBL), or ram:ExemptionReason and ram:ExemptionReasonCode (CII), from every S entry.",
+        "Keep explanatory texts in an invoice note (BT-22) instead.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Aufschlüsselung zum Normalsatz (S) darf keinen Befreiungsgrund haben",
+      "meaning": "Ein Aufschlüsselungseintrag mit Kategorie S (Normalsatz) darf weder einen Befreiungsgrund-Code (BT-121) noch einen Befreiungsgrund-Text (BT-120) enthalten. Schon ein leeres Grund-Element scheitert, denn die Prüfung fragt nur, ob das Element vorhanden ist.",
+      "causes": [
+        "Die Kategorie wurde von E, AE oder K auf S geändert und der alte Befreiungstext blieb im Eintrag.",
+        "Die Software schreibt in jeden Eintrag einen festen Text wie „USt 19 %“ in das Grundfeld.",
+        "Der Export schreibt für jeden Eintrag ein leeres Grund-Element."
+      ],
+      "fix": [
+        "Entfernen Sie cbc:TaxExemptionReason und cbc:TaxExemptionReasonCode (UBL) bzw. ram:ExemptionReason und ram:ExemptionReasonCode (CII) aus jedem S-Eintrag.",
+        "Erklärende Texte gehören in eine Bemerkung zur Rechnung (BT-22).",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ventilation au taux normal (S) : pas de motif d'exonération",
+      "meaning": "Une entrée de ventilation de catégorie S (taux normal) ne doit porter ni code de motif d'exonération (BT-121) ni texte de motif (BT-120). Même un élément de motif vide échoue, car le contrôle demande seulement si l'élément est présent.",
+      "causes": [
+        "La catégorie est passée de E, AE ou K à S et l'ancien texte d'exonération est resté.",
+        "Le logiciel écrit un texte fixe comme « TVA 20 % » dans le champ de motif de chaque entrée.",
+        "L'export écrit un élément de motif vide pour chaque entrée."
+      ],
+      "fix": [
+        "Retirez cbc:TaxExemptionReason et cbc:TaxExemptionReasonCode (UBL), ou ram:ExemptionReason et ram:ExemptionReasonCode (CII), de chaque entrée S.",
+        "Mettez les textes explicatifs dans une note de facture (BT-22).",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Uitsplitsing met normaal tarief (S) mag geen vrijstellingsreden hebben",
+      "meaning": "Een uitsplitsingsregel met categorie S (normaal tarief) mag geen code (BT-121) en geen tekst (BT-120) voor een vrijstellingsreden bevatten. Zelfs een leeg redenelement faalt, want de controle vraagt alleen of het element er is.",
+      "causes": [
+        "De categorie is van E, AE of K naar S gewijzigd en de oude vrijstellingstekst bleef staan.",
+        "De software schrijft een vaste tekst zoals \"btw 21%\" in het redenveld van elke regel.",
+        "De export schrijft voor elke regel een leeg redenelement."
+      ],
+      "fix": [
+        "Verwijder cbc:TaxExemptionReason en cbc:TaxExemptionReasonCode (UBL), of ram:ExemptionReason en ram:ExemptionReasonCode (CII), uit elke S-regel.",
+        "Zet toelichtende tekst in een opmerking op de factuur (BT-22).",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">38.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>"
+  },
+  {
+    "id": "BR-Z-01",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BG-20",
+      "BG-21",
+      "BT-151",
+      "BT-95",
+      "BT-102",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Zero rated (Z) needs exactly one VAT breakdown entry",
+      "meaning": "When a line, a document-level allowance or a document-level charge uses category Z (Zero rated, for example goods or services that national law taxes at a rate of zero), the VAT breakdown must hold exactly one entry with category Z. Missing the entry fails, and so does a second Z entry. In CII a Z breakdown entry with no Z line, allowance or charge fails this rule as well; in UBL that case is reported by the sum rule BR-Z-08 instead.",
+      "causes": [
+        "The lines say Z but the software built the VAT breakdown from a default category (often S), so the Z amount sits in the wrong entry.",
+        "Two Z entries were written, for example one per line or one per exemption text; each is then also compared with the whole Z total and fails BR-Z-08.",
+        "The category was changed on the lines and not in the breakdown, or the other way round."
+      ],
+      "fix": [
+        "Write one VAT breakdown entry with category Z and put the sum of all Z lines, plus Z charges, minus Z allowances, in its taxable amount.",
+        "Merge duplicate entries of the same category into one.",
+        "Use the same category code on the lines and in the breakdown. Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Kategorie Z braucht genau einen Eintrag in der USt-Aufschlüsselung",
+      "meaning": "Verwendet eine Position, ein Nachlass oder ein Zuschlag auf Belegebene die Kategorie Z (Nullsatz, etwa Waren oder Leistungen, die das nationale Recht mit einem Steuersatz von null besteuert), muss die Umsatzsteuer-Aufschlüsselung genau einen Eintrag mit Kategorie Z enthalten. Fehlt er, schlägt die Regel fehl, ebenso bei einem zweiten Z-Eintrag. In CII scheitert auch ein Z-Eintrag ohne Z-Position, -Nachlass oder -Zuschlag an dieser Regel; in UBL meldet sich dieser Fall stattdessen über die Summenregel BR-Z-08.",
+      "causes": [
+        "Die Positionen sagen Z, die Software hat die Aufschlüsselung aber mit einer Standardkategorie (oft S) gebildet, sodass der Z-Betrag im falschen Eintrag steht.",
+        "Es wurden zwei Z-Einträge geschrieben, etwa einer je Position oder je Befreiungstext; jeder wird dann mit der ganzen Z-Summe verglichen und scheitert auch an BR-Z-08.",
+        "Die Kategorie wurde in den Positionen geändert, aber nicht in der Aufschlüsselung, oder umgekehrt."
+      ],
+      "fix": [
+        "Schreiben Sie genau einen Aufschlüsselungseintrag mit Kategorie Z; seine Bemessungsgrundlage ist die Summe aller Z-Positionen, zuzüglich Z-Zuschlägen, abzüglich Z-Nachlässen.",
+        "Fassen Sie doppelte Einträge derselben Kategorie zu einem zusammen.",
+        "Verwenden Sie in Positionen und Aufschlüsselung denselben Kategoriecode. Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "La catégorie Z exige exactement une entrée de ventilation de TVA",
+      "meaning": "Quand une ligne, une remise ou une charge au niveau du document utilise la catégorie Z (taux zéro, par exemple des biens ou services que la loi nationale taxe à un taux de zéro), la ventilation de TVA doit contenir exactement une entrée de catégorie Z. L'absence de cette entrée échoue, une deuxième entrée Z aussi. En CII, une entrée Z sans ligne, remise ou charge Z échoue aussi à cette règle ; en UBL, ce cas est signalé par la règle de somme BR-Z-08.",
+      "causes": [
+        "Les lignes indiquent Z mais le logiciel a construit la ventilation avec une catégorie par défaut (souvent S), si bien que le montant Z est dans la mauvaise entrée.",
+        "Deux entrées Z ont été écrites, par exemple une par ligne ou par texte d'exonération ; chacune est alors comparée au total Z complet et échoue aussi à BR-Z-08.",
+        "La catégorie a été changée sur les lignes et pas dans la ventilation, ou l'inverse."
+      ],
+      "fix": [
+        "Écrivez une seule entrée de ventilation de catégorie Z, avec comme base imposable la somme des lignes Z, plus les charges Z, moins les remises Z.",
+        "Fusionnez les entrées en double d'une même catégorie.",
+        "Utilisez le même code de catégorie sur les lignes et dans la ventilation. Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Categorie Z vraagt precies één regel in de btw-uitsplitsing",
+      "meaning": "Gebruikt een factuurregel, een korting of een toeslag op documentniveau categorie Z (nultarief, bijvoorbeeld goederen of diensten die de nationale wet tegen een tarief van nul belast), dan moet de btw-uitsplitsing precies één regel met categorie Z bevatten. Ontbreekt die regel, dan faalt de controle; een tweede Z-regel ook. In CII faalt ook een Z-regel in de uitsplitsing zonder Z-factuurregel, -korting of -toeslag op deze regel; in UBL meldt de somregel BR-Z-08 dat geval.",
+      "causes": [
+        "De factuurregels zeggen Z, maar de software bouwde de uitsplitsing met een standaardcategorie (vaak S), zodat het Z-bedrag in de verkeerde regel staat.",
+        "Er zijn twee Z-regels geschreven, bijvoorbeeld één per factuurregel of per vrijstellingstekst; elk wordt dan vergeleken met het hele Z-totaal en faalt ook op BR-Z-08.",
+        "De categorie is op de factuurregels gewijzigd en niet in de uitsplitsing, of omgekeerd."
+      ],
+      "fix": [
+        "Schrijf één uitsplitsingsregel met categorie Z; het belastbare bedrag is de som van alle Z-factuurregels, plus Z-toeslagen, min Z-kortingen.",
+        "Voeg dubbele regels van dezelfde categorie samen.",
+        "Gebruik dezelfde categoriecode op de factuurregels en in de uitsplitsing. Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>Z</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>Z</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-Z-02",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-31",
+      "BT-32",
+      "BT-63"
+    ],
+    "en": {
+      "title": "Zero rated line (Z) without the seller's tax identifier",
+      "meaning": "When a line uses category Z (Zero rated), the invoice must identify the seller for tax: the Seller VAT identifier (BT-31), the Seller tax registration identifier (BT-32, in Germany the Steuernummer) or the Seller tax representative VAT identifier (BT-63). A tax number alone passes this rule; in CII it needs schemeID FC (or VA for a VAT number), and the file then still needs a seller identifier or legal registration (BR-CO-26).",
+      "causes": [
+        "The seller's tax identifiers are missing from the seller party altogether.",
+        "The seller's numbers are kept for standard-rated invoices and dropped by a zero-rate template.",
+        "The number was written in a note, the seller identifier (BT-29) or the legal registration (BT-30), which this rule does not read."
+      ],
+      "fix": [
+        "Add the VAT number (BT-31) or, if the seller has none, the tax number (BT-32): in UBL as cac:PartyTaxScheme/cbc:CompanyID (VAT scheme for BT-31, another scheme such as FC for BT-32), in CII as ram:SpecifiedTaxRegistration/ram:ID with schemeID VA or FC.",
+        "If a tax representative handles the seller's VAT, give the representative's VAT number (BT-63) instead.",
+        "Without a VAT number, also give a seller identifier or legal registration number (BT-29 or BT-30) so BR-CO-26 passes."
+      ]
+    },
+    "de": {
+      "title": "Position mit Kategorie Z ohne Steuerkennung des Verkäufers",
+      "meaning": "Verwendet eine Position die Kategorie Z (Nullsatz), muss die Rechnung den Verkäufer steuerlich ausweisen: mit USt-IdNr. (BT-31), Steuernummer (BT-32) oder USt-IdNr. des Steuervertreters (BT-63). Die Steuernummer allein genügt dieser Regel; in CII braucht sie schemeID FC (eine USt-IdNr. VA), und die Datei braucht dann noch eine Verkäuferkennung oder Registernummer (BR-CO-26).",
+      "causes": [
+        "Die Steuerkennungen fehlen beim Verkäufer ganz.",
+        "Die Nummern des Verkäufers stehen in den Vorlagen zum Normalsatz, fehlen aber in der Vorlage für den Nullsatz.",
+        "Die Nummer steht in einer Bemerkung, in der Verkäuferkennung (BT-29) oder als Registernummer (BT-30); das liest die Regel nicht."
+      ],
+      "fix": [
+        "Ergänzen Sie die USt-IdNr. (BT-31) oder, wenn es keine gibt, die Steuernummer (BT-32): in UBL als cac:PartyTaxScheme/cbc:CompanyID (Schema VAT für BT-31, ein anderes wie FC für BT-32), in CII als ram:SpecifiedTaxRegistration/ram:ID mit schemeID VA oder FC.",
+        "Wickelt ein Steuervertreter die Umsatzsteuer ab, geben Sie stattdessen dessen USt-IdNr. (BT-63) an.",
+        "Ohne USt-IdNr. geben Sie zusätzlich eine Verkäuferkennung oder Registernummer (BT-29 oder BT-30) an, damit BR-CO-26 besteht."
+      ]
+    },
+    "fr": {
+      "title": "Ligne en catégorie Z sans identifiant fiscal du vendeur",
+      "meaning": "Quand une ligne utilise la catégorie Z (taux zéro), la facture doit identifier fiscalement le vendeur : numéro de TVA (BT-31), identifiant fiscal (BT-32, en Allemagne la Steuernummer) ou numéro de TVA du représentant fiscal (BT-63). L'identifiant fiscal seul suffit à cette règle ; en CII il lui faut schemeID FC (VA pour un numéro de TVA), et le fichier doit alors encore porter un identifiant ou un numéro d'immatriculation du vendeur (BR-CO-26).",
+      "causes": [
+        "Les identifiants fiscaux du vendeur manquent complètement.",
+        "Les numéros du vendeur figurent dans les modèles au taux normal mais pas dans celui au taux zéro.",
+        "Le numéro a été écrit dans une note, dans l'identifiant du vendeur (BT-29) ou comme numéro d'immatriculation (BT-30), que cette règle ne lit pas."
+      ],
+      "fix": [
+        "Ajoutez le numéro de TVA (BT-31) ou, à défaut, l'identifiant fiscal (BT-32) : en UBL en cac:PartyTaxScheme/cbc:CompanyID (schéma VAT pour BT-31, un autre comme FC pour BT-32), en CII en ram:SpecifiedTaxRegistration/ram:ID avec schemeID VA ou FC.",
+        "Si un représentant fiscal gère la TVA du vendeur, indiquez plutôt son numéro de TVA (BT-63).",
+        "Sans numéro de TVA, indiquez aussi un identifiant ou un numéro d'immatriculation du vendeur (BT-29 ou BT-30) pour passer BR-CO-26."
+      ]
+    },
+    "nl": {
+      "title": "Factuurregel met categorie Z zonder fiscaal nummer van de verkoper",
+      "meaning": "Gebruikt een factuurregel categorie Z (nultarief), dan moet de factuur de verkoper fiscaal identificeren: btw-nummer (BT-31), fiscaal registratienummer (BT-32, in Duitsland de Steuernummer) of btw-nummer van de fiscaal vertegenwoordiger (BT-63). Het fiscale nummer alleen volstaat voor deze regel; in CII heeft het schemeID FC nodig (VA voor een btw-nummer), en het bestand heeft dan nog een verkopersidentificatie of juridisch registratienummer nodig (BR-CO-26).",
+      "causes": [
+        "De fiscale nummers van de verkoper ontbreken helemaal.",
+        "De nummers van de verkoper staan in de sjablonen met normaal tarief, maar niet in het sjabloon voor het nultarief.",
+        "Het nummer staat in een opmerking, in de verkopersidentificatie (BT-29) of als registratienummer (BT-30); dat leest deze regel niet."
+      ],
+      "fix": [
+        "Voeg het btw-nummer (BT-31) toe of, als er geen is, het fiscale nummer (BT-32): in UBL als cac:PartyTaxScheme/cbc:CompanyID (schema VAT voor BT-31, een ander zoals FC voor BT-32), in CII als ram:SpecifiedTaxRegistration/ram:ID met schemeID VA of FC.",
+        "Regelt een fiscaal vertegenwoordiger de btw van de verkoper, geef dan diens btw-nummer (BT-63).",
+        "Zonder btw-nummer geeft u ook een verkopersidentificatie of juridisch registratienummer (BT-29 of BT-30), zodat BR-CO-26 slaagt."
+      ]
+    },
+    "ubl": "<cac:PartyTaxScheme>\n  <cbc:CompanyID>201/123/45678</cbc:CompanyID>\n  <cac:TaxScheme><cbc:ID>FC</cbc:ID></cac:TaxScheme>\n</cac:PartyTaxScheme>\n<cac:PartyLegalEntity>\n  <cbc:RegistrationName>Supplier GmbH</cbc:RegistrationName>\n  <cbc:CompanyID>HRB 12345</cbc:CompanyID>\n</cac:PartyLegalEntity>",
+    "cii": "<ram:SpecifiedLegalOrganization>\n  <ram:ID>HRB 12345</ram:ID>\n</ram:SpecifiedLegalOrganization>\n<ram:PostalTradeAddress><ram:CountryID>DE</ram:CountryID></ram:PostalTradeAddress>\n<ram:SpecifiedTaxRegistration>\n  <ram:ID schemeID=\"FC\">201/123/45678</ram:ID>\n</ram:SpecifiedTaxRegistration>"
+  },
+  {
+    "id": "BR-Z-05",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-151",
+      "BT-152"
+    ],
+    "en": {
+      "title": "Zero rated line (Z) must have a VAT rate of 0",
+      "meaning": "An invoice line with category Z (Zero rated) must give the VAT rate (BT-152) as 0. A line with no rate at all fails too, in both UBL and CII. If the breakdown entry carries the same wrong rate, BR-CO-17 fails as well, because its tax amount of 0 no longer equals base times rate.",
+      "causes": [
+        "The line kept the standard rate (for example 19) when the category was switched to Z.",
+        "The software writes no rate for lines it treats as tax-free.",
+        "The product record stores the standard rate, and the line takes it from there instead of from the category."
+      ],
+      "fix": [
+        "Write the rate as 0 on every Z line: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in the line's ram:ApplicableTradeTax (CII).",
+        "Give the Z entry in the VAT breakdown a rate of 0 too.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Position mit Kategorie Z muss den Steuersatz 0 haben",
+      "meaning": "Eine Rechnungsposition mit Kategorie Z (Nullsatz) muss den Steuersatz (BT-152) als 0 angeben. Eine Position ganz ohne Steuersatz scheitert ebenfalls, in UBL wie in CII. Trägt der Aufschlüsselungseintrag denselben falschen Satz, scheitert zusätzlich BR-CO-17, weil der Steuerbetrag 0 nicht mehr Bemessungsgrundlage mal Satz ergibt.",
+      "causes": [
+        "Die Position hat den Normalsatz (etwa 19) behalten, als die Kategorie auf Z umgestellt wurde.",
+        "Die Software schreibt bei steuerfreien Positionen gar keinen Satz.",
+        "Der Artikelstamm hinterlegt den Normalsatz, und die Position übernimmt ihn von dort statt aus der Kategorie."
+      ],
+      "fix": [
+        "Schreiben Sie in jeder Z-Position den Satz 0: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in der ram:ApplicableTradeTax der Position (CII).",
+        "Geben Sie auch dem Z-Eintrag der Aufschlüsselung den Satz 0.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Ligne en catégorie Z : le taux de TVA doit être 0",
+      "meaning": "Une ligne de catégorie Z (taux zéro) doit indiquer un taux de TVA (BT-152) de 0. Une ligne sans aucun taux échoue aussi, en UBL comme en CII. Si l'entrée de ventilation porte le même mauvais taux, BR-CO-17 échoue en plus, car le montant de TVA 0 n'est plus égal à base fois taux.",
+      "causes": [
+        "La ligne a gardé le taux normal (par exemple 20) quand la catégorie est passée à Z.",
+        "Le logiciel n'écrit aucun taux pour les lignes qu'il considère hors taxe.",
+        "La fiche article enregistre le taux normal, et la ligne le reprend au lieu de suivre la catégorie."
+      ],
+      "fix": [
+        "Écrivez le taux 0 sur chaque ligne Z : cbc:Percent dans cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent dans le ram:ApplicableTradeTax de la ligne (CII).",
+        "Donnez aussi le taux 0 à l'entrée Z de la ventilation de TVA.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Factuurregel met categorie Z moet btw-tarief 0 hebben",
+      "meaning": "Een factuurregel met categorie Z (nultarief) moet het btw-tarief (BT-152) als 0 vermelden. Een regel zonder tarief faalt ook, in UBL en in CII. Staat hetzelfde verkeerde tarief in de uitsplitsing, dan faalt ook BR-CO-17, omdat het btw-bedrag 0 niet meer gelijk is aan grondslag maal tarief.",
+      "causes": [
+        "De regel hield het normale tarief (bijvoorbeeld 21) toen de categorie naar Z werd gezet.",
+        "De software schrijft geen tarief voor regels die ze als btw-vrij behandelt.",
+        "De artikelfiche bewaart het normale tarief, en de regel neemt dat over in plaats van de categorie te volgen."
+      ],
+      "fix": [
+        "Schrijf tarief 0 op elke Z-regel: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in de ram:ApplicableTradeTax van de regel (CII).",
+        "Geef de Z-regel in de btw-uitsplitsing ook tarief 0.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:ClassifiedTaxCategory>\n  <cbc:ID>Z</cbc:ID>\n  <cbc:Percent>0</cbc:Percent>\n  <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n</cac:ClassifiedTaxCategory>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:CategoryCode>Z</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-Z-08",
+    "source": "en16931",
+    "terms": [
+      "BG-23",
+      "BT-118",
+      "BT-116",
+      "BT-131",
+      "BT-92",
+      "BT-99",
+      "BT-151",
+      "BT-95",
+      "BT-102"
+    ],
+    "en": {
+      "title": "Zero rated (Z) taxable amount does not match the lines",
+      "meaning": "In the VAT breakdown entry with category Z, the taxable amount (BT-116) must equal the sum of the Z line net amounts (BT-131), plus Z document-level charges (BT-99), minus Z document-level allowances (BT-92). UBL compares exactly, so even 0.01 apart fails; CII rounds each sum to two decimals and lets a difference under 1.00 pass.",
+      "causes": [
+        "A Z line was given another category in the breakdown, or a line of another category was counted in the Z entry.",
+        "A document-level discount or charge on Z lines was left out of the taxable amount, or applied to it but given another category.",
+        "The Z amount was split over two breakdown entries; each is compared with the whole Z sum.",
+        "The taxable amount was computed from unrounded prices rather than the rounded line net amounts."
+      ],
+      "fix": [
+        "Add up the net amounts of every line with category Z, add the Z charges and subtract the Z allowances; write that as the taxable amount of the single Z entry.",
+        "Give allowances and charges the category of the lines they reduce or increase.",
+        "Then redo the invoice totals (BT-109, BT-112) so they still add up."
+      ]
+    },
+    "de": {
+      "title": "Bemessungsgrundlage der Kategorie Z passt nicht zu den Positionen",
+      "meaning": "Im Aufschlüsselungseintrag mit Kategorie Z muss die Bemessungsgrundlage (BT-116) gleich der Summe der Nettobeträge der Z-Positionen (BT-131) sein, zuzüglich Z-Zuschlägen (BT-99) und abzüglich Z-Nachlässen (BT-92) auf Belegebene. UBL vergleicht exakt, schon 0,01 Abweichung scheitert; CII rundet jede Summe auf zwei Nachkommastellen und lässt eine Abweichung unter 1,00 durch.",
+      "causes": [
+        "Eine Z-Position wurde in der Aufschlüsselung einer anderen Kategorie zugeordnet, oder eine Position anderer Kategorie wurde im Z-Eintrag mitgezählt.",
+        "Ein Nachlass oder Zuschlag auf Belegebene für Z-Positionen fehlt in der Bemessungsgrundlage oder trägt eine andere Kategorie.",
+        "Der Z-Betrag wurde auf zwei Aufschlüsselungseinträge verteilt; jeder wird mit der ganzen Z-Summe verglichen.",
+        "Die Bemessungsgrundlage wurde aus ungerundeten Preisen statt aus den gerundeten Positionsnettobeträgen berechnet."
+      ],
+      "fix": [
+        "Addieren Sie die Nettobeträge aller Positionen mit Kategorie Z, zählen Sie Z-Zuschläge hinzu, ziehen Sie Z-Nachlässe ab und schreiben Sie das als Bemessungsgrundlage des einen Z-Eintrags.",
+        "Geben Sie Nachlässen und Zuschlägen die Kategorie der Positionen, die sie mindern oder erhöhen.",
+        "Rechnen Sie danach die Rechnungssummen (BT-109, BT-112) neu."
+      ]
+    },
+    "fr": {
+      "title": "Base imposable de la catégorie Z incohérente avec les lignes",
+      "meaning": "Dans l'entrée de ventilation de catégorie Z, la base imposable (BT-116) doit être égale à la somme des montants nets des lignes Z (BT-131), plus les charges Z (BT-99), moins les remises Z (BT-92) au niveau du document. En UBL la comparaison est exacte, un écart de 0,01 échoue déjà ; en CII chaque somme est arrondie à deux décimales et un écart inférieur à 1,00 passe.",
+      "causes": [
+        "Une ligne Z a été rangée dans une autre catégorie de la ventilation, ou une ligne d'une autre catégorie a été comptée dans l'entrée Z.",
+        "Une remise ou charge au niveau du document sur des lignes Z manque dans la base, ou porte une autre catégorie.",
+        "Le montant Z a été réparti sur deux entrées ; chacune est comparée à la somme Z complète.",
+        "La base a été calculée à partir de prix non arrondis au lieu des montants nets de ligne arrondis."
+      ],
+      "fix": [
+        "Additionnez les montants nets de toutes les lignes de catégorie Z, ajoutez les charges Z, retranchez les remises Z et écrivez le résultat comme base de l'unique entrée Z.",
+        "Donnez aux remises et charges la catégorie des lignes qu'elles réduisent ou augmentent.",
+        "Recalculez ensuite les totaux de la facture (BT-109, BT-112)."
+      ]
+    },
+    "nl": {
+      "title": "Belastbaar bedrag van categorie Z klopt niet met de regels",
+      "meaning": "In de uitsplitsingsregel met categorie Z moet het belastbare bedrag (BT-116) gelijk zijn aan de som van de nettobedragen van de Z-factuurregels (BT-131), plus Z-toeslagen (BT-99) en min Z-kortingen (BT-92) op documentniveau. UBL vergelijkt exact, zodat al 0,01 verschil faalt; CII rondt elke som af op twee decimalen en laat een verschil onder 1,00 door.",
+      "causes": [
+        "Een Z-regel is in de uitsplitsing onder een andere categorie gezet, of een regel van een andere categorie is in de Z-regel meegeteld.",
+        "Een korting of toeslag op documentniveau voor Z-regels ontbreekt in het belastbare bedrag of heeft een andere categorie.",
+        "Het Z-bedrag is over twee uitsplitsingsregels verdeeld; elk wordt vergeleken met de hele Z-som.",
+        "Het belastbare bedrag is berekend uit niet-afgeronde prijzen in plaats van uit de afgeronde nettoregelbedragen."
+      ],
+      "fix": [
+        "Tel de nettobedragen van alle regels met categorie Z op, tel de Z-toeslagen erbij, trek de Z-kortingen af en schrijf dat als belastbaar bedrag van de ene Z-regel.",
+        "Geef kortingen en toeslagen de categorie van de regels die ze verlagen of verhogen.",
+        "Bereken daarna de factuurtotalen (BT-109, BT-112) opnieuw."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>Z</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>Z</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-Z-09",
+    "source": "en16931",
+    "terms": [
+      "BT-117",
+      "BG-23",
+      "BT-118"
+    ],
+    "en": {
+      "title": "Zero rated (Z) VAT amount must be 0",
+      "meaning": "The VAT amount (BT-117) of the breakdown entry with category Z must be 0. When it is not, BR-CO-17 fails with it, and BR-CO-14 (the VAT total) or BR-CO-15 (the amount with VAT) as well, depending on whether the totals were raised to match.",
+      "causes": [
+        "The software calculated VAT at the standard rate and then set the category to Z without recalculating.",
+        "Several categories were merged into the Z entry, so standard-rated VAT ended up there.",
+        "The taxable amount or the gross amount was written into the tax amount field by mistake."
+      ],
+      "fix": [
+        "Write 0.00 as the tax amount of the Z entry (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Take the amount out of the VAT total (BT-110) and the amount with VAT (BT-112) as well, and redo the amount due.",
+        "Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."
+      ]
+    },
+    "de": {
+      "title": "Steuerbetrag der Kategorie Z muss 0 sein",
+      "meaning": "Der Steuerbetrag (BT-117) des Aufschlüsselungseintrags mit Kategorie Z muss 0 sein. Ist er es nicht, scheitert zusätzlich BR-CO-17 und, je nachdem ob die Summen angepasst wurden, BR-CO-14 (Umsatzsteuergesamtbetrag) oder BR-CO-15 (Bruttobetrag).",
+      "causes": [
+        "Die Software hat die Steuer zum Normalsatz berechnet und dann die Kategorie auf Z gesetzt, ohne neu zu rechnen.",
+        "Mehrere Kategorien wurden im Z-Eintrag zusammengefasst, sodass Steuer zum Normalsatz dort gelandet ist.",
+        "Versehentlich wurde die Bemessungsgrundlage oder der Bruttobetrag in das Feld für den Steuerbetrag geschrieben."
+      ],
+      "fix": [
+        "Schreiben Sie 0.00 als Steuerbetrag des Z-Eintrags (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Nehmen Sie den Betrag auch aus dem Umsatzsteuergesamtbetrag (BT-110) und dem Bruttobetrag (BT-112) heraus und rechnen Sie den Zahlbetrag neu.",
+        "Welche Umsatzsteuerkategorie zum Umsatz passt, ist eine steuerliche Frage für Sie und Ihre Steuerberatung; die Regel prüft nur, dass die Datei zur angegebenen Kategorie passt."
+      ]
+    },
+    "fr": {
+      "title": "Le montant de TVA de la catégorie Z doit être 0",
+      "meaning": "Le montant de TVA (BT-117) de l'entrée de ventilation de catégorie Z doit être 0. Sinon BR-CO-17 échoue aussi, ainsi que BR-CO-14 (total de TVA) ou BR-CO-15 (montant TTC) selon que les totaux ont été ajustés ou non.",
+      "causes": [
+        "Le logiciel a calculé la TVA au taux normal puis a mis la catégorie Z sans recalculer.",
+        "Plusieurs catégories ont été fusionnées dans l'entrée Z, si bien que de la TVA au taux normal s'y trouve.",
+        "La base imposable ou le montant TTC a été écrit par erreur dans le champ du montant de TVA."
+      ],
+      "fix": [
+        "Écrivez 0.00 comme montant de TVA de l'entrée Z (cbc:TaxAmount dans cac:TaxSubtotal en UBL, ram:CalculatedAmount en CII).",
+        "Retirez aussi ce montant du total de TVA (BT-110) et du montant TTC (BT-112), puis recalculez le montant à payer.",
+        "Le choix de la catégorie de TVA pour la vente est une question fiscale, à voir avec votre conseiller ; la règle vérifie seulement que le fichier est cohérent avec la catégorie qu'il indique."
+      ]
+    },
+    "nl": {
+      "title": "Btw-bedrag van categorie Z moet 0 zijn",
+      "meaning": "Het btw-bedrag (BT-117) van de uitsplitsingsregel met categorie Z moet 0 zijn. Is het dat niet, dan faalt ook BR-CO-17, en BR-CO-14 (btw-totaal) of BR-CO-15 (bedrag inclusief btw), afhankelijk van of de totalen zijn aangepast.",
+      "causes": [
+        "De software berekende btw tegen het normale tarief en zette daarna de categorie op Z zonder opnieuw te rekenen.",
+        "Meerdere categorieën zijn in de Z-regel samengevoegd, zodat btw tegen het normale tarief daar terechtkwam.",
+        "Het belastbare bedrag of het bedrag inclusief btw is per vergissing in het veld voor het btw-bedrag gezet."
+      ],
+      "fix": [
+        "Schrijf 0.00 als btw-bedrag van de Z-regel (cbc:TaxAmount in cac:TaxSubtotal in UBL, ram:CalculatedAmount in CII).",
+        "Haal het bedrag ook uit het btw-totaal (BT-110) en het bedrag inclusief btw (BT-112) en bereken het te betalen bedrag opnieuw.",
+        "Welke btw-categorie bij de verkoop past, is een fiscale vraag voor u en uw boekhouder of belastingadviseur; de regel controleert alleen dat het bestand klopt met de categorie die het vermeldt."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">200.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">0.00</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>Z</cbc:ID>\n    <cbc:Percent>0</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>Z</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  }
+]

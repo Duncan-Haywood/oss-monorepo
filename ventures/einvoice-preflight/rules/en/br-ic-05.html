@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-IC-05: Intra-community supply line (K) must have a VAT rate of 0</title>
+<meta name="description" content="BR-IC-05: An invoice line with category K (Intra-community supply) must give the VAT rate (BT-152) as 0. A line with no rate at all fails too, in both UBL and…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/br-ic-05">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-ic-05">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-ic-05">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-ic-05">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-ic-05">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-ic-05">
+<meta property="og:title" content="BR-IC-05: Intra-community supply line (K) must have a VAT rate of 0">
+<meta property="og:description" content="BR-IC-05: An invoice line with category K (Intra-community supply) must give the VAT rate (BT-152) as 0. A line with no rate at all fails too, in both UBL and…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does BR-IC-05 mean?","acceptedAnswer":{"@type":"Answer","text":"An invoice line with category K (Intra-community supply) must give the VAT rate (BT-152) as 0. A line with no rate at all fails too, in both UBL and CII. If the breakdown entry carries the same wrong rate, BR-CO-17 fails as well, because its tax amount of 0 no longer equals base times rate."}},{"@type":"Question","name":"How do I fix BR-IC-05?","acceptedAnswer":{"@type":"Answer","text":"Write the rate as 0 on every K line: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in the line's ram:ApplicableTradeTax (CII). Give the K entry in the VAT breakdown a rate of 0 too. Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-invoice rule explained · EN 16931</p>
+<h1>BR-IC-05: Intra-community supply line (K) must have a VAT rate of 0</h1>
+<nav class="langs" aria-label="Other languages"><a href="../de/br-ic-05.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-ic-05.html" hreflang="fr" lang="fr">Français</a><a href="../nl/br-ic-05.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">All rules</a></nav>
+</header>
+<section>
+<h2>Official message</h2>
+<blockquote lang="en">In an Invoice line (BG-25) where the Invoiced item VAT category code (BT-151) is &quot;Intracommunity supply&quot; the Invoiced item VAT rate (BT-152) shall be 0 (zero).</blockquote>
+<dl>
+<dt>Severity</dt><dd>Error (the invoice is rejected)</dd>
+<dt>Checked in</dt><dd>UBL, CII</dd>
+<dt>Business terms</dt><dd>BG-25, BT-151, BT-152</dd>
+</dl>
+</section>
+<section>
+<h2>What does BR-IC-05 mean?</h2>
+<p>An invoice line with category K (Intra-community supply) must give the VAT rate (BT-152) as 0. A line with no rate at all fails too, in both UBL and CII. If the breakdown entry carries the same wrong rate, BR-CO-17 fails as well, because its tax amount of 0 no longer equals base times rate.</p>
+<h2>Usual causes</h2>
+<ul>
+<li>The line kept the standard rate (for example 19) when the category was switched to K.</li>
+<li>The software writes no rate for lines it treats as tax-free.</li>
+<li>The product record stores the standard rate, and the line takes it from there instead of from the category.</li>
+</ul>
+</section>
+<section>
+<h2>How do I fix BR-IC-05?</h2>
+<ol>
+<li>Write the rate as 0 on every K line: cbc:Percent in cac:ClassifiedTaxCategory (UBL), ram:RateApplicablePercent in the line's ram:ApplicableTradeTax (CII).</li>
+<li>Give the K entry in the VAT breakdown a rate of 0 too.</li>
+<li>Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states.</li>
+</ol>
+<h2>Corrected XML (minimal example we wrote)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:ClassifiedTaxCategory&gt;</span><span class="ln" style="--i:2">  &lt;cbc:ID&gt;K<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:2">  &lt;cbc:Percent&gt;0<wbr>&lt;/cbc:Percent&gt;</span><span class="ln" style="--i:2">  &lt;cac:TaxScheme&gt;<wbr>&lt;cbc:ID&gt;VAT<wbr>&lt;/cbc:ID&gt;<wbr>&lt;/cac:TaxScheme&gt;</span><span class="ln" style="--i:0">&lt;/cac:ClassifiedTaxCategory&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:ApplicableTradeTax&gt;</span><span class="ln" style="--i:2">  &lt;ram:TypeCode&gt;VAT<wbr>&lt;/ram:TypeCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:CategoryCode&gt;K<wbr>&lt;/ram:CategoryCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:RateApplicablePercent&gt;0<wbr>&lt;/ram:RateApplicablePercent&gt;</span><span class="ln" style="--i:0">&lt;/ram:ApplicableTradeTax&gt;</span></code></pre>
+<p class="note">Example values only. Put the elements in place of, or beside, what your file has; element order matters in both syntaxes.</p>
+</section>
+<section>
+<h2>Check your file for free</h2>
+<p>The free checker runs the official EN 16931, XRechnung and Peppol rules in your browser. Your file is not uploaded.</p>
+<p><a class="button" href="../../index.html">Open the free checker</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In development — early access</span></p>
+<h2>Fix-and-explain for accountants and invoicing teams</h2>
+<p>A paid service that explains every failed rule in plain German, French, Dutch or English and proposes a corrected file is in development. <a href="https://example.invalid/industries/eu-e-invoicing/">Early access</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Rule id and official message from the CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), compiled from upstream commit 6e35e0a. The explanation, causes, fix and XML on this page are our own, not the rule publisher's. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Not tax or legal advice.</strong> This page explains what a validation rule checks and how to make a file pass it. It does not say which VAT treatment applies to your sale; ask a tax adviser. <strong>No warranty:</strong> provided free and as-is; check the result before you rely on it.</p>
+<p>Our code and explanations are FSL-1.1-MIT-licensed. Official rule messages are quoted under their publishers' licences (EUPL-1.2, Apache-2.0, MPL-2.0), named on each page.</p>
+</footer>
+</main></body></html>

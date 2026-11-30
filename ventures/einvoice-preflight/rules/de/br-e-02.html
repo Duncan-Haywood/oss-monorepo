@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-E-02: Position mit Kategorie E ohne Steuerkennung des Verkäufers</title>
+<meta name="description" content="BR-E-02: Verwendet eine Position die Kategorie E (von der Umsatzsteuer befreit), muss die Rechnung den Verkäufer steuerlich ausweisen: mit USt-IdNr. (BT-31),…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/br-e-02">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-e-02">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-e-02">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-e-02">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-e-02">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-e-02">
+<meta property="og:title" content="BR-E-02: Position mit Kategorie E ohne Steuerkennung des Verkäufers">
+<meta property="og:description" content="BR-E-02: Verwendet eine Position die Kategorie E (von der Umsatzsteuer befreit), muss die Rechnung den Verkäufer steuerlich ausweisen: mit USt-IdNr. (BT-31),…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was bedeutet BR-E-02?","acceptedAnswer":{"@type":"Answer","text":"Verwendet eine Position die Kategorie E (von der Umsatzsteuer befreit), muss die Rechnung den Verkäufer steuerlich ausweisen: mit USt-IdNr. (BT-31), Steuernummer (BT-32) oder USt-IdNr. des Steuervertreters (BT-63). Die Steuernummer allein genügt dieser Regel; in CII braucht sie schemeID FC (eine USt-IdNr. VA), und die Datei braucht dann noch eine Verkäuferkennung oder Registernummer (BR-CO-26)."}},{"@type":"Question","name":"Wie behebe ich BR-E-02?","acceptedAnswer":{"@type":"Answer","text":"Ergänzen Sie die USt-IdNr. (BT-31) oder, wenn es keine gibt, die Steuernummer (BT-32): in UBL als cac:PartyTaxScheme/cbc:CompanyID (Schema VAT für BT-31, ein anderes wie FC für BT-32), in CII als ram:SpecifiedTaxRegistration/ram:ID mit schemeID VA oder FC. Wickelt ein Steuervertreter die Umsatzsteuer ab, geben Sie stattdessen dessen USt-IdNr. (BT-63) an. Ohne USt-IdNr. geben Sie zusätzlich eine Verkäuferkennung oder Registernummer (BT-29 oder BT-30) an, damit BR-CO-26 besteht."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-Rechnungs-Prüfregel erklärt · EN 16931</p>
+<h1>BR-E-02: Position mit Kategorie E ohne Steuerkennung des Verkäufers</h1>
+<nav class="langs" aria-label="Andere Sprachen"><a href="../en/br-e-02.html" hreflang="en" lang="en">English</a><a href="../fr/br-e-02.html" hreflang="fr" lang="fr">Français</a><a href="../nl/br-e-02.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">Alle Regeln</a></nav>
+</header>
+<section>
+<h2>Offizielle Meldung</h2>
+<blockquote lang="en">An Invoice that contains an Invoice line (BG-25) where the Invoiced item VAT category code (BT-151) is &quot;Exempt from VAT&quot; shall contain the Seller VAT Identifier (BT-31), the Seller tax registration identifier (BT-32) and/or the Seller tax representative VAT identifier (BT-63).</blockquote>
+<dl>
+<dt>Schweregrad</dt><dd>Fehler (die Rechnung wird abgewiesen)</dd>
+<dt>Geprüft in</dt><dd>UBL, CII</dd>
+<dt>Geschäftsbegriffe</dt><dd>BG-25, BT-151, BT-31, BT-32, BT-63</dd>
+</dl>
+</section>
+<section>
+<h2>Was bedeutet BR-E-02?</h2>
+<p>Verwendet eine Position die Kategorie E (von der Umsatzsteuer befreit), muss die Rechnung den Verkäufer steuerlich ausweisen: mit USt-IdNr. (BT-31), Steuernummer (BT-32) oder USt-IdNr. des Steuervertreters (BT-63). Die Steuernummer allein genügt dieser Regel; in CII braucht sie schemeID FC (eine USt-IdNr. VA), und die Datei braucht dann noch eine Verkäuferkennung oder Registernummer (BR-CO-26).</p>
+<h2>Typische Ursachen</h2>
+<ul>
+<li>Die Steuerkennungen fehlen beim Verkäufer ganz.</li>
+<li>Ein Kleinunternehmer ohne USt-IdNr. hat auch die Steuernummer weggelassen, weil die Software nur ein Feld für die USt-IdNr. anbietet.</li>
+<li>Die Nummer steht in einer Bemerkung, in der Verkäuferkennung (BT-29) oder als Registernummer (BT-30); das liest die Regel nicht.</li>
+</ul>
+</section>
+<section>
+<h2>Wie behebe ich BR-E-02?</h2>
+<ol>
+<li>Ergänzen Sie die USt-IdNr. (BT-31) oder, wenn es keine gibt, die Steuernummer (BT-32): in UBL als cac:PartyTaxScheme/cbc:CompanyID (Schema VAT für BT-31, ein anderes wie FC für BT-32), in CII als ram:SpecifiedTaxRegistration/ram:ID mit schemeID VA oder FC.</li>
+<li>Wickelt ein Steuervertreter die Umsatzsteuer ab, geben Sie stattdessen dessen USt-IdNr. (BT-63) an.</li>
+<li>Ohne USt-IdNr. geben Sie zusätzlich eine Verkäuferkennung oder Registernummer (BT-29 oder BT-30) an, damit BR-CO-26 besteht.</li>
+</ol>
+<h2>Korrigiertes XML (minimales Beispiel von uns)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:PartyTaxScheme&gt;</span><span class="ln" style="--i:2">  &lt;cbc:CompanyID&gt;201/123/45678<wbr>&lt;/cbc:CompanyID&gt;</span><span class="ln" style="--i:2">  &lt;cac:TaxScheme&gt;<wbr>&lt;cbc:ID&gt;FC<wbr>&lt;/cbc:ID&gt;<wbr>&lt;/cac:TaxScheme&gt;</span><span class="ln" style="--i:0">&lt;/cac:PartyTaxScheme&gt;</span><span class="ln" style="--i:0">&lt;cac:PartyLegalEntity&gt;</span><span class="ln" style="--i:2">  &lt;cbc:RegistrationName&gt;Supplier GmbH<wbr>&lt;/cbc:RegistrationName&gt;</span><span class="ln" style="--i:2">  &lt;cbc:CompanyID&gt;HRB 12345<wbr>&lt;/cbc:CompanyID&gt;</span><span class="ln" style="--i:0">&lt;/cac:PartyLegalEntity&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:SpecifiedLegalOrganization&gt;</span><span class="ln" style="--i:2">  &lt;ram:ID&gt;HRB 12345<wbr>&lt;/ram:ID&gt;</span><span class="ln" style="--i:0">&lt;/ram:SpecifiedLegalOrganization&gt;</span><span class="ln" style="--i:0">&lt;ram:PostalTradeAddress&gt;<wbr>&lt;ram:CountryID&gt;DE<wbr>&lt;/ram:CountryID&gt;<wbr>&lt;/ram:PostalTradeAddress&gt;</span><span class="ln" style="--i:0">&lt;ram:SpecifiedTaxRegistration&gt;</span><span class="ln" style="--i:2">  &lt;ram:ID schemeID=&quot;FC&quot;&gt;201/123/45678<wbr>&lt;/ram:ID&gt;</span><span class="ln" style="--i:0">&lt;/ram:SpecifiedTaxRegistration&gt;</span></code></pre>
+<p class="note">Nur Beispielwerte. Ersetzen oder ergänzen Sie die Elemente in Ihrer Datei; die Reihenfolge der Elemente ist in beiden Syntaxen vorgeschrieben.</p>
+</section>
+<section>
+<h2>Datei kostenlos prüfen</h2>
+<p>Der kostenlose Prüfer führt die offiziellen Regeln für EN 16931, XRechnung und Peppol in Ihrem Browser aus. Ihre Datei wird nicht hochgeladen.</p>
+<p><a class="button" href="../../index.html">Zum kostenlosen Prüfer</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In Entwicklung — früher Zugang</span></p>
+<h2>Prüfen und erklären für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch, Französisch, Niederländisch oder Englisch erklärt und eine korrigierte Datei vorschlägt, ist in Entwicklung. <a href="https://example.invalid/industries/eu-e-invoicing/">Frühen Zugang anfragen</a></p>
+</section>
+<section>
+<h2>Quelle</h2>
+<p>Regel-ID und offizielle Meldung aus: CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), kompiliert aus dem Upstream-Commit 6e35e0a. Erklärung, Ursachen, Lösung und XML auf dieser Seite stammen von uns, nicht vom Herausgeber der Regel. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Keine Steuer- oder Rechtsberatung.</strong> Diese Seite erklärt, was eine Prüfregel kontrolliert und wie eine Datei sie besteht. Sie sagt nicht, welche umsatzsteuerliche Behandlung für Ihren Umsatz gilt; fragen Sie dazu Ihre Steuerberatung. <strong>Ohne Gewähr (no warranty):</strong> kostenlos und wie besehen; prüfen Sie das Ergebnis, bevor Sie sich darauf verlassen.</p>
+<p>Unser Code und unsere Erklärungen stehen unter der Lizenz FSL-1.1-MIT. Offizielle Regelmeldungen werden unter den Lizenzen ihrer Herausgeber zitiert (EUPL-1.2, Apache-2.0, MPL-2.0), die auf jeder Seite genannt sind.</p>
+</footer>
+</main></body></html>

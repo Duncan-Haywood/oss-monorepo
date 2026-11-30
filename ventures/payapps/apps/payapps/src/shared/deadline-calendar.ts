@@ -5,6 +5,7 @@
 // (the cash report's due dates and lien deadlines, the certificate and document expiry dates, the
 // RFI, submittal, punch and close-out due dates), so the calendar never disagrees with the page.
 
+import { isCalendarDate } from "./calendar-date";
 import type { CashReport } from "./cash-report";
 import type { CompanyCloseoutInput } from "./closeout";
 import { type CompanyDocumentInput, documentName } from "./company-documents";
@@ -60,7 +61,6 @@ export const ROUTINE_ALARM_DAYS = 1;
 
 const DAY_MS = 86_400_000;
 const dayNumber = (iso: string) => Math.round(Date.parse(`${iso}T00:00:00Z`) / DAY_MS);
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const jobName = (name: string, number: string | null | undefined) =>
   number ? `${name} (#${number})` : name;
@@ -236,9 +236,11 @@ export function deadlineEvents(
     });
   }
 
+  // A real calendar day, not just its shape: "2027-02-31" would be written as DTSTART 20270231,
+  // which strict calendar clients reject along with the rest of the feed.
   const t = dayNumber(today);
   return out
-    .filter((e) => ISO_DAY.test(e.on))
+    .filter((e) => isCalendarDate(e.on))
     .filter((e) => {
       const n = dayNumber(e.on);
       return n >= t - CALENDAR_PAST_DAYS && n <= t + CALENDAR_FUTURE_DAYS;
