@@ -18,6 +18,11 @@ settings page used the same locale format for "connected on" and "reconnect befo
 
 ## What changed
 
+PR #20744 (item 1 of the same note, merged while this one was in CI) also fixed the card's "Sent
+on" date, with a file-local `isoDay`, and re-captured the QuickBooks stills. On merging main this
+PR kept main's stills and replaced `isoDay` with the shared helper below, so what this PR adds is
+the helper, the settings page's dates and the test.
+
 - `apps/payapps/src/client/lib/local-today.ts`: `localDay(iso)`, a timestamp's day in the
   browser's own zone as YYYY-MM-DD (`en-CA`), next to the existing `localToday()`. Local, not
   `toISOString().slice(0, 10)`: an invoice sent at 9 pm in California is dated that evening.
@@ -26,8 +31,9 @@ settings page used the same locale format for "connected on" and "reconnect befo
 - `test/unit/short-credit-quickbooks.test.tsx`: asserts "Sent on 2026-11-01 as invoice
   PA24-117-01" (noon UTC, so the same day in every zone from UTC-11 to UTC+11); passes under
   `TZ=UTC`, `America/Los_Angeles` and `Asia/Tokyo`.
-- `test/stills/capture.stills.ts`: the expected "Sent on" text uses `en-CA` too; the two
-  QuickBooks-sent stills re-captured and `pnpm export:catalogue` re-run.
+- `test/stills/capture.stills.ts` and the QuickBooks-sent stills: main's copies (#20744 made the
+  same change); this branch's own re-capture before the merge showed "Sent on 2026-11-04" and
+  changed no other still.
 
 ## Measured
 
@@ -44,8 +50,7 @@ Checks: apps/payapps unit suite 193 files, 2015 passed (4 skipped) under `TZ=Ame
 ## Still weakest, next
 
 1. Carried: the QuickBooks phone still's payment row wraps ("2026-10-24 · / 10418" and "In /
-   QuickBooks"); visible again in this run's phone still. (Taken by open PR #20744 at the time of
-   writing.)
+   QuickBooks"). Done by PR #20744; drop it from the next list once its stills are checked.
 2. Carried: on a phone the waiver's "Sent on" date input sits under the status, indented by the
    amount's width; it could start at the row's left edge.
 3. Carried: a pending change order's actions (PDF, PDF + backup, Files, History, Email, Approve,

@@ -7,6 +7,11 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Front door: shipping costs (2026-11-30, reseller-shipping-costs): `/seller-books/shipping-costs` on the
+  marketing site, shipping in its four places (the buyer's shipping on line 1, labels on line 27a, mailers on line 22,
+  freight in on stock in Part III line 39), an invented year run through this app's `buildScheduleC` with the
+  freight as each item's dated "Hauling or freight in" addition (`apps/seller-books-site/test/shipping-costs.test.mjs`).
+  No app change.
 - Antique mall booth taxes page and the tax on a mapped return (2026-11-30, antique-mall-booth-taxes): the site's
   `/antique-mall-booth-taxes` works an invented dealer statement (`test/fixtures/antique-mall-statement.csv`: four
   sales, a dealer discount, a voided ticket, a return with its commission credited back) to lines 1, 2, 10 and 20b

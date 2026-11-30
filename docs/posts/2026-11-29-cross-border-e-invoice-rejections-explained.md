@@ -185,3 +185,33 @@ rules fire. What it turned up:
 
 Which category a sale belongs in is a question for the seller and their
 tax adviser; the pages say what the rules check once the file names one.
+
+## Update, 2026-11-30: invoices in another currency
+
+A German or French business that bills a Swiss, British or American
+customer in their currency is often asked to show the VAT in euros as well.
+EN 16931 has two fields for it: the VAT accounting currency (BT-6,
+`TaxCurrencyCode`) and the VAT total in that currency (BT-111, a second
+`TaxTotalAmount` or `cac:TaxTotal`). We wrote one XRechnung in US dollars
+eleven ways, right and wrong, and ran each through the official EN 16931
+and XRechnung rules (the German page
+[E-Rechnung in Fremdwährung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-fremdwaehrung.html)
+has the table; `fremdwaehrung-bench.mjs` makes it):
+
+- **BT-6 without BT-111 is refused** (`BR-53`, always with `BR-DEC-15`,
+  whose decimals check finds no amount in the tax currency). That is the
+  file you get when the software has EUR set as the tax currency but no
+  exchange rate. Our own checks did not see it before; **INV-071** now does.
+- **BT-111 without BT-6 passes every rule**, yet nothing in the file says
+  the euro figure is the VAT. The checker now warns (**INV-072**).
+- **The euro VAT in a free-text note passes**, because no rule reads notes.
+- **A wrong exchange rate passes.** We copied the dollar VAT across as
+  the euro figure; no validator can tell, ours included, because the rate
+  has no field.
+- **An unrounded euro VAT (41.773) is refused** (`BR-DEC-15`), and so is a
+  currency written `$`, `usd` or `eur` (`BR-CL-03`, `-04`, `-05`).
+
+Whether a given invoice must show the VAT in euros, and at which rate, is a
+question for the seller's tax adviser; the page measures how the file
+carries it. The paid edition explains INV-071 and INV-072 in English,
+German, French and Dutch.

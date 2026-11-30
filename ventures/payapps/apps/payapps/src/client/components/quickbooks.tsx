@@ -72,6 +72,7 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
       {d.sent ? (
         <>
           <p className="text-sm">
+            {/* The sent date in the YYYY-MM-DD form of the payment rows under it, on the reader's own day. */}
             Sent on {localDay(d.sent.sentAt)} as invoice {d.sent.docNumber} for{" "}
             {formatCents(d.sent.totalCents)}.
           </p>
@@ -180,15 +181,29 @@ function PaymentsInQuickBooks(props: {
       <table className="w-full text-sm">
         <tbody>
           {props.payments.map((p) => (
-            <tr key={p.paymentId}>
+            // On a phone the three cells did not fit in one line: the date broke at its " · " and
+            // "In QuickBooks" over two lines. Below `sm` the check number goes under the date and
+            // the short labels keep one line, so each cell wraps only where it means to.
+            <tr key={p.paymentId} className="align-baseline">
               <td className="td">
-                {p.receivedOn}
-                {p.reference ? ` · ${p.reference}` : ""}
+                <span className="whitespace-nowrap">{p.receivedOn}</span>
+                {p.reference ? (
+                  <span className="whitespace-nowrap max-sm:block max-sm:text-xs max-sm:text-slate-600">
+                    <span className="max-sm:hidden"> · </span>
+                    {p.reference}
+                  </span>
+                ) : null}
               </td>
-              <td className="td text-right tabular-nums">{formatCents(p.amountCents)}</td>
+              <td className="td whitespace-nowrap text-right tabular-nums">
+                {formatCents(p.amountCents)}
+              </td>
               <td className="td text-right">
                 {p.sent ? (
-                  <span className="text-slate-600">
+                  <span
+                    className={
+                      p.sent.byHand ? "text-slate-600" : "whitespace-nowrap text-slate-600"
+                    }
+                  >
                     {p.sent.byHand ? "Entered in QuickBooks by hand" : "In QuickBooks"}
                   </span>
                 ) : props.canSend ? (

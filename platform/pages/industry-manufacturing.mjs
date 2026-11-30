@@ -171,6 +171,7 @@ export const FREE_TOOLS = Object.freeze([
   Object.freeze({ slug: 'machine-shop-guides', name: 'SPRS score calculator and CMMC guides', why: 'Score your NIST SP 800-171 self-assessment the way SPRS does, and read what CMMC Level 1 and Level 2 ask of a small shop.', problem: 'cmmc' }),
   Object.freeze({ slug: 'assembly-line-balancer', name: 'Assembly line balancer', why: 'Fewest stations at a takt time, or the shortest cycle on a set number of stations, solved exactly.', problem: null }),
   Object.freeze({ slug: 'spc-control-charts', name: 'SPC control charts', why: 'X-bar R, I-MR and attribute charts with Nelson rules and Cp/Cpk, for the quality records an ISO 9001 or AS9100 audit asks for.', problem: 'iso' }),
+  Object.freeze({ slug: 'gage-rr', name: 'Gage R&R', why: 'Paste a gauge study (parts, operators, repeat readings) and see how much of the variation is the gauge and the person holding it, by the ANOVA method.', problem: 'iso' }),
 ]);
 
 // The free tool whose still leads the page, under the opening paragraph: a

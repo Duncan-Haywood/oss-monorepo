@@ -656,6 +656,14 @@ export function parseUblInvoice(source) {
       ...optionalMonetaryTotals(total),
     },
   };
+  // BT-6, the VAT accounting currency, and the currencies the VAT total is given in (INV-071/072).
+  const taxCurrencyNode = root.children.find((child) => child.name === "TaxCurrencyCode");
+  if (taxCurrencyNode) invoice.tax_currency = taxCurrencyNode.text.trim();
+  const taxAmountCurrencies = taxTotals.map((item) => {
+    const amount = item.children.find((child) => child.name === "TaxAmount");
+    return amount && amount.attrs && amount.attrs.currencyID ? String(amount.attrs.currencyID).trim() : "";
+  });
+  if (taxAmountCurrencies.length) invoice.tax_amount_currencies = taxAmountCurrencies;
   const payee = sideParty(root, "PayeeParty");
   if (payee) invoice.payee_party = payee;
   // BG-11 also carries BT-63, its VAT number (INV-022/023/064; read since 2026-11-17).

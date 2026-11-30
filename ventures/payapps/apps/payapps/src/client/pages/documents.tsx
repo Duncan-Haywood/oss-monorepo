@@ -31,7 +31,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
-import { DocumentEmailsPanel } from "../components/document-renewal-email";
+import { DocumentEmailsPanel, PendingRenewalsPanel } from "../components/document-renewal-email";
 import { ErrorText } from "../components/error";
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
@@ -509,8 +509,9 @@ export function DocumentsPage() {
             expiry date you type, here, on the projects page and on any pay application dated within
             that window. It reads only what you type: it does not check a license with the state
             board. Tick the jobs each one was sent to ("Sent to…"): a renewal then names every GC to
-            send it to, "Email GCs" drafts the email to each of them, and each pay application says
-            which documents its GC has. Insurance certificates are on the{" "}
+            send it to, "Email GCs" drafts the email to each of them ("Renewals to send" puts every
+            renewed document a GC still needs in one email), and each pay application says which
+            documents its GC has. Insurance certificates are on the{" "}
             <Link to="/orgs/$orgId/insurance" params={{ orgId }} className="underline">
               insurance page
             </Link>
@@ -524,6 +525,16 @@ export function DocumentsPage() {
               the date you last signed a W-9: they are what most GCs ask for before the first
               payment.
             </p>
+          )}
+          {list.data && active.length > 0 && (
+            <PendingRenewalsPanel
+              orgId={orgId}
+              all={items}
+              from={from}
+              today={list.data.today}
+              canEdit={canEdit}
+              onSaved={refresh}
+            />
           )}
           {active.length > 0 && table(active)}
           {archived.length > 0 && (
