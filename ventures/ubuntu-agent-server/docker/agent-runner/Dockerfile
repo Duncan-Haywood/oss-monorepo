@@ -71,12 +71,11 @@ USER agent
 ENV HOME=/home/agent
 ENV PATH="/home/agent/.npm-global/bin:/home/agent/.local/bin:/home/agent/bin:${PATH}"
 
-# Antigravity CLI — see roles/agent_runner/files/runners/antigravity.sh for
-# the same "lower confidence than the other three" caveat; that applies
-# doubly here since the install script's behavior inside a minimal
-# container (vs. the interactive host environment it presumably expects)
-# is unverified. Runs as `agent`, so it installs into agent's home.
-RUN curl -fsSL https://antigravity.google/cli/install.sh | bash || true
+# Antigravity CLI: not installed in this image. Its only install route is
+# `curl .../install.sh | bash` with nothing to pin or checksum, which this
+# repo does not run in a build. In Docker mode antigravity.sh exits with
+# "agy CLI not found"; use the host path (use_docker_sandbox: false) for it,
+# or add a pinned, checksummed install here.
 
 WORKDIR /workspace
 

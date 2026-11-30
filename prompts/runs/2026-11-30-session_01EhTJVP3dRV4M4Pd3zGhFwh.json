@@ -47,11 +47,17 @@
       "why": "A security fix rarely carries a post; no post written for a Dockerfile hardening change.",
       "did": "README section updated instead.",
       "result": "n/a"
+    },
+    {
+      "file": "ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile",
+      "why": "Gate flagged a pre-existing unpinned curl|bash; allowlisting it would accept remote code execution at build time.",
+      "did": "Dropped the Antigravity install from the sandbox image and documented the gap.",
+      "result": "Antigravity in Docker mode (off by default, never built) now fails clearly instead of running an unverified script."
     }
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1769 plus batch #1663, #1759-#1781 (all on ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile, unchanged since scanned commit 7ce5824aaffd). Fix: apt-get upgrade, docker build --pull, npm/corepack deleted after the CLI installs, non-root `agent` user with host uid/gid, --user/HOME in docker run, root chown container removed. First push also moved FROM to node:22-bookworm-slim; security-scan failed because trivy-image scans only the FROM ref and fingerprints by image name, so every slim finding read as new (libpam/zlib/zstd not yet rebuilt upstream, npm's bundled brace-expansion/pacote/sigstore/ip-address/picomatch). Reverted to node:22-bookworm so the gate compares like with like. The Trivy-Image alerts on main will persist until baseline.yaml accepts them (scanner cannot see apt upgrade or npm removal); that needs a follow-up PR because main's baseline decides. pytest tests/: 52 passed. Image not built: no Docker daemon in the container.",
+  "notes": "Claimed #1769 plus batch #1663, #1759-#1781 (all on ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile, unchanged since scanned commit 7ce5824aaffd). Fix: apt-get upgrade, docker build --pull, npm/corepack deleted after the CLI installs, non-root `agent` user with host uid/gid, --user/HOME in docker run, root chown container removed. First push also moved FROM to node:22-bookworm-slim; security-scan failed because trivy-image scans only the FROM ref and fingerprints by image name, so every slim finding read as new (libpam/zlib/zstd not yet rebuilt upstream, npm's bundled brace-expansion/pacote/sigstore/ip-address/picomatch). Reverted to node:22-bookworm so the gate compares like with like. The Trivy-Image alerts on main will persist until baseline.yaml accepts them (scanner cannot see apt upgrade or npm removal); that needs a follow-up PR because main's baseline decides. pytest tests/: 52 passed. Image not built: no Docker daemon in the container. Second CI: adversarial-gate blocked remote-exec on the Antigravity `curl install.sh | bash` line (pre-existing, re-flagged because the change moved it). Removed it from the image rather than allowlisting an unpinned remote script; README documents that Antigravity needs the host path in Docker mode.",
   "corrections": [],
   "redteam": null,
   "usage": {

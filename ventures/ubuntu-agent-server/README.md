@@ -384,8 +384,10 @@ instead of directly on the host — real isolation uniformly across all four
 tools, including the two above whose own sandbox story is weaker. **This is
 the least-tested part of the whole system** — the image has never actually
 been built or run, only reviewed by hand. Off by default; the direct-exec
-path is the one worth trusting first. Known rough edge if you turn it on:
-Antigravity's keyring-based credential storage may not survive being
+path is the one worth trusting first. The image does not include the
+Antigravity CLI (its only installer is an unpinned `curl | bash`), so
+Antigravity issues fail in Docker mode with "agy CLI not found". Another
+rough edge if you add it: Antigravity's keyring-based credential storage may not survive being
 mounted into a container at all (a flat-file credential mount, which is
 what's implemented, assumes the credentials aren't keyring-only) — if only
 that tool fails in Docker mode, that's the first thing to suspect.

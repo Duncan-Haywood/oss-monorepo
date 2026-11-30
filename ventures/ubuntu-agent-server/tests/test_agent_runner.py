@@ -491,6 +491,8 @@ def test_sandbox_image_does_not_run_as_root():
     assert any("apt-get upgrade" in ln for ln in lines)
     # npm's bundled deps carry the image's npm CVEs; it is removed after use
     assert any("rm -rf /usr/local/lib/node_modules/npm" in ln for ln in lines)
+    # nothing piped from the network into a shell during the build
+    assert not any("| bash" in ln or "| sh" in ln for ln in lines if not ln.startswith("#"))
 
 
 # --- build_prompt -----------------------------------------------------
