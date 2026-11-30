@@ -131,7 +131,9 @@ export function inspectReverseChargeParties(invoice) {
 // scope) or Z. No official rule compares the two, so the file passes (facture-btp-bench.mjs: an
 // autoliquidation written as E passed EN 16931 and BR-FR; reverse-charge-bench.mjs: the same
 // for § 13b under XRechnung). A warning, since which treatment applies is the seller's call.
-const REVERSE_CHARGE_WORDS = /autoliquidation|auto-liquidation|reverse[\s-]*charge|steuerschuldnerschaft|§\s*13\s*b|\b13b\s+UStG|btw\s+verlegd|verlegging|verlegd\b|inversione\s+contabile|inversi[oó]n\s+del\s+sujeto\s+pasivo|odwrotne\s+obci[aą][żz]enie|omv[äa]nd\s+skattskyldighet|omvendt\s+betalingspligt|VATEX-EU-AE/i;
+// "medecontractant"/"cocontractant" (2026-11-30): the pre-2023 Belgian wording, "Btw te voldoen
+// door de medecontractant", still in templates; under O it passed every rule (e-factuur-bouw-bench.mjs).
+const REVERSE_CHARGE_WORDS = /autoliquidation|auto-liquidation|reverse[\s-]*charge|steuerschuldnerschaft|§\s*13\s*b|\b13b\s+UStG|btw\s+verlegd|verlegging|verlegd\b|medecontractant|cocontractant|inversione\s+contabile|inversi[oó]n\s+del\s+sujeto\s+pasivo|odwrotne\s+obci[aą][żz]enie|omv[äa]nd\s+skattskyldighet|omvendt\s+betalingspligt|VATEX-EU-AE/i;
 
 // Red team 2026-11-30: wording that negates the phrase ("no reverse charge", "kein Reverse-Charge",
 // "pas d'autoliquidation", "reverse charge: not applicable") says the opposite, so a mention
