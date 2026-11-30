@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { addSovLines, box, createJob, PASSWORD } from "../e2e/helpers";
+import { STILLS_NOW, STILLS_TODAY } from "./clock";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "out");
@@ -153,6 +154,8 @@ const cardWith = (page: Page, text: string) =>
 
 test("stills of a made-up electrical job", async ({ page, browser }) => {
   test.setTimeout(180_000);
+  // The browser's "today" matches the server's (clock.ts): forms default to it and cap dates at it.
+  await page.clock.setSystemTime(new Date(STILLS_NOW));
   await page.setViewportSize({ width: 1280, height: 860 });
 
   await page.goto("/?signup");
@@ -198,6 +201,8 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   const payments = page.locator("section").filter({
     has: page.getByRole("heading", { name: "Payments received", level: 2 }),
   });
+  // The GC's check for #1 came in on Oct 24, before #2's period ended.
+  await payments.getByLabel("Received on").fill("2026-10-24");
   await payments.getByRole("textbox", { name: "Check # or reference" }).fill("10418");
   await payments.getByRole("button", { name: "Record payment" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /#1 paid/ })).toBeVisible();
@@ -287,6 +292,7 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
     storageState: await page.context().storageState(),
   });
   const p = await phone.newPage();
+  await p.clock.setSystemTime(new Date(STILLS_NOW));
   await p.goto(payAppUrl);
   await expect(p.getByRole("heading", { level: 1, name: /#2 draft/ })).toBeVisible();
   await shot(p, "pay-app-2-phone");
@@ -324,7 +330,8 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await waivers.getByRole("button", { name: "Save waiver" }).click();
   await expect(waivers.getByRole("cell", { name: /Conditional, progress/ })).toBeVisible();
   await waivers.getByRole("button", { name: "Mark sent" }).click();
-  await expect(waivers.getByRole("cell", { name: /^Sent / })).toBeVisible();
+  // The server's clock is the stills' (clock.ts), not the wall clock: a reused server would fail here.
+  await expect(waivers.getByRole("cell", { name: `Sent ${STILLS_TODAY}` })).toBeVisible();
   await waivers.getByRole("combobox").first().selectOption("unconditional-progress");
   await box(page, "Title *").fill("Project manager");
   await waivers.getByRole("button", { name: "Save waiver" }).click();

@@ -59,6 +59,8 @@ export interface Secrets {
   OWNER_NOTIFICATIONS?: string;
   /** "true" = offline demo: the signed fake billing provider, no network. Never in production. */
   FAKE_EXTERNALS?: string;
+  /** Offline demo only (with FAKE_EXTERNALS): an ISO instant the server's clock starts from (context.ts). */
+  FAKE_NOW?: string;
   /** Test-only: full DDL injected by vitest.worker.config.ts. */
   TEST_SCHEMA_SQL?: string;
 }
