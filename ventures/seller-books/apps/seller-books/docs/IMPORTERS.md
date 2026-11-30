@@ -488,6 +488,59 @@ export. **Before launch, run one real business-account export through it.**
   APP") on a bank statement is set against the Cash App sales, and the check notes it may be friends-and-family
   money cashed out.
 
+## Walmart Marketplace: reconciliation report (added 2026-11-30)
+
+Seller Center > Payments > Statements, **Download** (the guide says to choose a version from the dropdown; the
+recon report is the detailed one), or the Recon Report API's CSV (`/v3/report/reconreport/reconFile`). For
+resellers who also list on Walmart (online arbitrage, wholesale, WFS). Until then a Walmart seller had no way in:
+the column-mapped import reads one row as one sale, and this report is not laid out that way.
+
+**The layout is long: one row is one amount of one order line.** A sale with shipping is several rows sharing
+the order and line numbers, each with its own `Amount Type` and `Amount`. The importer groups the rows of one
+order line, transaction type and posted day back into one sale.
+
+**How sure we are: the names are Walmart's own; the signs are not documented.** Column names are the keys of
+Walmart's "Recon Report JSON" sample (developer.walmart.com/us-marketplace/docs/recon-report-json, read
+2026-11-30): `Period Start Date`, `Period End Date`, `Currency`, `Transaction Type`, `Transaction Description`,
+`Transaction Posted Timestamp`, `Transaction Key`, `Customer Order #`, `Customer Order line #`, `Purchase Order #`,
+`Purchase Order line #`, `Amount`, `Amount Type`, `Ship Qty`, `Partner Item Id`, `Partner GTIN`, `Partner Item
+Name`, `Product Tax Code`, `Ship to State`, `Ship to City`, `Ship to Zipcode`, `Contract Category`, `Product
+Type`, `Shipping Method`, `Fulfillment Type`. The Seller Center guide ("Payment statements and transactions",
+marketplacelearn.walmart.com, read 2026-11-30) spells some differently (`Walmart.com Order #`, `Walmart.com PO
+#`, `Walmart.com Order Line #`, `Partner Item ID`); those are accepted too. The guide lists the Amount Types
+(Product price, Shipping, Product tax, Shipping tax, Other tax (fees), Commission on product, Commission on
+shipping, Product tax withheld, Shipping tax withheld, Other tax (fees) withheld) and two transaction types, sale
+and refund; the API reference adds `ADJMNT` and the JSON sample a `PaymentSummary` row. **Neither page says how
+amounts are signed**, so on sale and refund rows the importer reads what an amount is from its Amount Type and
+the row's Transaction Type, and its size only (a test feeds the same file with every sign dropped and gets the
+same books). The one signed type is `Fee/Reimbursement` (negative a charge, positive a reimbursement), as
+Synder's help page on Walmart fees describes it. `test/fixtures/walmart-recon-report.csv` is written to these
+names with invented orders; it is not a real export. **Before launch, run one real export through it.**
+
+- **Required:** `Transaction Type`, `Amount Type`, `Amount`, `Transaction Posted Timestamp` (or `Transaction
+  Date Time`).
+- **Also read:** the order, PO and line numbers (to group rows), `Partner Item Name` (title), `Partner Item Id`
+  (SKU), `Ship Qty`, `Transaction Description`, `Currency` (USD only).
+- **Sale rows,** by Amount Type: `Product Price` → goods; `Shipping` → shipping the buyer paid; `Product Tax`,
+  `Shipping Tax`, `Other Tax (fees)` → sales tax (not income); the `... Withheld` types → the tax Walmart kept to
+  remit as the marketplace facilitator, so it nets out of the payout; `Commission on Product` and `Commission on
+  Shipping` → commission (Walmart's referral fee); any `WFS ...` type → fulfillment; `Fee/Reimbursement` → other,
+  by its sign. A sale whose tax is more than what was withheld gets a warning: Walmart collects the tax in the
+  states that tax online sales, so the seller should check before filing any of it.
+- **Refund rows:** a refund of goods and shipping (not the tax, which goes back through Walmart), with the
+  commission credited back as a negative fee.
+- **`ADJMNT` rows and rows with no order:** charges. WFS fees → fulfillment; `Fee/Reimbursement` → other, or
+  advertising if the description says so; a positive amount is a credit, and the import warns that a WFS
+  reimbursement for lost stock may belong on line 6, as for Amazon.
+- **Skipped, each with its reason:** `PaymentSummary` (the statement's total), any currency other than USD, any
+  transaction type or Amount Type not listed above (named, never guessed).
+- **Not read:** the summarized "Payments Report" layout (one row per order line with `Gross Sales Revenue`,
+  `Commission from Sale` and similar columns): a file of that shape is refused with the columns expected.
+- **Ids:** a hash of the transaction type, order, PO, line and posted day, so a re-import of the same statement
+  adds nothing.
+- **Sales tax:** Walmart counts as a marketplace that collects the tax (`src/shared/sales-tax.ts`), so its tax
+  is never on the seller's own sales tax report.
+
 ## Column-mapped CSV: Grailed, StockX, Vinted and any other marketplace (added 2026-11-27)
 
 Imports page > "Another platform: match the columns yourself". For a marketplace with no fixed importer

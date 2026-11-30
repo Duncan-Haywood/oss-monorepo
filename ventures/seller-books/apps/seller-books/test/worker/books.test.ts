@@ -8,6 +8,7 @@ import etsyStatementCsv from "../fixtures/etsy-statement.csv?raw";
 import poshCsv from "../fixtures/poshmark-my-sales-report.csv?raw";
 import shopifyOrdersCsv from "../fixtures/shopify-orders-export.csv?raw";
 import shopifyTxCsv from "../fixtures/shopify-payments-transactions.csv?raw";
+import walmartCsv from "../fixtures/walmart-recon-report.csv?raw";
 import { api, BASE, json, setupTenant } from "./helpers";
 
 type Summary = {
@@ -411,6 +412,31 @@ describe("Amazon: the Date Range Report", () => {
     expect(line("10")).toBe(975);
     // Part V: the selling plan (39.99) and the label bought through Amazon (6.10).
     expect(line("27a")).toBe(4609);
+  });
+});
+
+describe("Walmart: the reconciliation report", () => {
+  it("rebuilds sales from one row per amount and books them once, into the worksheet", async () => {
+    const { userId, orgId } = await setupTenant();
+    const first = await json<Summary>(
+      await upload(userId, orgId, "walmart_recon_report", walmartCsv, "recon.csv"),
+    );
+    expect(first).toMatchObject({ salesCreated: 3, chargesCreated: 2, rowsSkipped: 2 });
+    const again = await json<Summary>(
+      await upload(userId, orgId, "walmart_recon_report", walmartCsv),
+    );
+    expect(again).toMatchObject({ salesCreated: 0, chargesCreated: 0, duplicatesSkipped: 5 });
+
+    const ws = await json<{ lines: { line: string; amountCents: number | null }[] }>(
+      await api(`/api/orgs/${orgId}/reports/schedule-c?year=2026&mileageRate=70`, { as: userId }),
+    );
+    const line = (l: string) => ws.lines.find((x) => x.line === l)?.amountCents;
+    // Goods + shipping: (24.98 + 5.99) + 40.00. The tax Walmart withheld is not income.
+    expect(line("1")).toBe(7097);
+    expect(line("2")).toBe(2498);
+    // Commission 3.75 + 0.90 + 6.00, WFS 7.10, less 3.75 credited back on the return, WFS storage 4.25,
+    // less the 12.00 lost-stock reimbursement.
+    expect(line("10")).toBe(625);
   });
 });
 

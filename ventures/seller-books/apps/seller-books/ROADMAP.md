@@ -7,6 +7,18 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Walmart Marketplace import (2026-11-30, walmart-mapped-import): a fixed importer for Walmart's reconciliation
+  report (`importers/walmart.ts`, report key `walmart_recon_report`). The report is long, one row per amount
+  (Product Price, Shipping, Product Tax, Product Tax Withheld, Commission on Product, WFS fees...), so the column
+  mapping could not read it; the importer groups an order line's rows back into one sale, books returns with the
+  commission credited back, and `ADJMNT` rows (WFS storage, reimbursements) as charges. Walmart's pages name the
+  columns and amount types but not their signs, so sale and refund rows are read by type and size only (a test
+  drops every sign and gets the same books). Walmart counts as a marketplace that collects sales tax. The site
+  gains `/platforms/walmart`, and the Seller Ledger page's "you sell on Walmart" line is gone. Tests:
+  `test/unit/importers.test.ts` ("Walmart"), `test/worker/books.test.ts` (upload to the Schedule C lines, re-upload
+  adds nothing). Not done: a real export run through it (the fixture is written to Walmart's JSON sample's names,
+  invented orders), and the summarized "Payments Report" layout (one row per order line), which is refused.
+
 - "Returned to the store" on a lot item (2026-11-30, returned-to-store): the receipt split's Next item, in one
   step. `POST /api/orgs/:orgId/inventory/items/:id/return-to-store` with `refundCents` (tax included) and an
   optional `date` takes the item out, lowers its lot's total by the refund and splits the rest again, so the

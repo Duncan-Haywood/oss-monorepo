@@ -161,4 +161,13 @@ export const FEE_SOURCES: PlatformFeeSource[] = [
     rules: [],
     note: "The activity CSV has a Fee column per row, written as a negative amount with Net Amount = Amount + Fee (seen on published exports' Bitcoin rows, read 2026-11-28; no business-account payment with a fee was seen). Cash App's help articles render in the browser and could not be read from this environment, so no rate is recorded: the fee is read from the file.",
   },
+  {
+    platform: "walmart",
+    officialPages: [
+      "https://marketplacelearn.walmart.com/guides/Taxes%20&%20payments/Payments/Payment-statements-and-transactions",
+    ],
+    feesFromReport: ["commission", "fulfillment", "other"],
+    rules: [],
+    note: "The reconciliation report gives each order line's amounts as rows of their own, each with an Amount Type; the guide lists Commission on product and Commission on shipping among them (read 2026-11-30). WFS fees and Fee/Reimbursement rows are read as fulfillment and other fees. Commission rates depend on the item's Contract Category, so none is recorded: the fee is read from the file.",
+  },
 ];

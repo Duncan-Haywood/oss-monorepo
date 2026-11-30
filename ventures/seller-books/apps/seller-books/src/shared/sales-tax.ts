@@ -1,6 +1,6 @@
 // Who collected the sales tax on a sale, and so whether the seller still has to send it to the state.
 //
-// The marketplaces this app imports (eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Amazon, TikTok Shop)
+// The marketplaces this app imports (eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Amazon, TikTok Shop, Walmart)
 // collect and send the sales tax on the sales made through them, so their tax is never the seller's to
 // file (the platform pages in seller-books-site say so for each one). The tax on a sale the seller rang
 // up themselves is different: Square at a booth, a PayPal, Venmo or Cash App payment, a sale typed in as a direct sale, and

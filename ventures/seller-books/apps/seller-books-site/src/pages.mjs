@@ -9006,7 +9006,6 @@ function sellerLedgerAlternative() {
   ];
   const fitsThem = [
     "You want your bank and card accounts in the same app as your sales, so business spending comes in without typing or uploading.",
-    "You sell on Walmart, which its listing names and the platforms list here does not.",
     "Price matters most at your volume: its listed plans start lower than ours.",
   ];
   const fitsUs = [

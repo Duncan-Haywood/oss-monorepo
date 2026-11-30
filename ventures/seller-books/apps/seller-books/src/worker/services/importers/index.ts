@@ -13,6 +13,7 @@ import { parseShopifyOrders, parseShopifyPaymentsTransactions } from "./shopify"
 import { parseSquareTransactions } from "./square";
 import { parseTiktokShopStatement } from "./tiktok";
 import { parseVenmoStatement } from "./venmo";
+import { parseWalmartReconReport } from "./walmart";
 import { parseWhatnotOrdersReport } from "./whatnot";
 
 export type { ImportParseResult, ParsedCharge, ParsedFee, ParsedSale } from "./parse";
@@ -97,6 +98,11 @@ export const REPORTS = {
     label:
       "Cash App: activity, CSV (cash.app > Statements > Transactions CSV), sales paid by Cash App off the marketplaces",
     parse: parseCashAppReport,
+  },
+  walmart_recon_report: {
+    platform: "walmart",
+    label: "Walmart Marketplace: reconciliation report, CSV (Payments > Statements > Download)",
+    parse: parseWalmartReconReport,
   },
 } as const satisfies Record<
   string,

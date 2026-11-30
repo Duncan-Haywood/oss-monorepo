@@ -29,6 +29,7 @@ describe("fee sources", () => {
       paypal: /^https:\/\/www\.paypal\.com\//,
       venmo: /^https:\/\/help\.venmo\.com\//,
       cashapp: /^https:\/\/cash\.app\/help\//,
+      walmart: /^https:\/\/marketplacelearn\.walmart\.com\//,
     };
     for (const f of FEE_SOURCES) {
       expect(f.officialPages.length).toBeGreaterThan(0);
@@ -56,6 +57,7 @@ describe("fee sources", () => {
       "etsy",
       "amazon",
       "tiktok",
+      "walmart",
     ]) {
       const src = readFileSync(
         new URL(`../../src/worker/services/importers/${file}.ts`, import.meta.url),

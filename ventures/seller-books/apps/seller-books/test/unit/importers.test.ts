@@ -15,6 +15,7 @@ import {
 import { parseSquareTransactions } from "@worker/services/importers/square";
 import { parseTiktokShopStatement } from "@worker/services/importers/tiktok";
 import { parseVenmoStatement } from "@worker/services/importers/venmo";
+import { parseWalmartReconReport } from "@worker/services/importers/walmart";
 import { parseWhatnotOrdersReport } from "@worker/services/importers/whatnot";
 import { describe, expect, it } from "vitest";
 
@@ -963,5 +964,86 @@ describe("Cash App activity", () => {
     expect(() => parseCashAppReport("Date,Amount\n2026-01-01,5")).toThrow(ImportFormatError);
     // A Venmo statement is not mistaken for a Cash App file.
     expect(() => parseCashAppReport(fixture("venmo-statement.csv"))).toThrow(ImportFormatError);
+  });
+});
+
+describe("Walmart Marketplace reconciliation report (one row per amount)", () => {
+  const r = parseWalmartReconReport(fixture("walmart-recon-report.csv"));
+  const orders = r.sales.filter((s) => s.kind === "order");
+
+  it("puts each order line's amount rows back together as one sale", () => {
+    expect(r.platform).toBe("walmart");
+    expect(r.rowCount).toBe(19);
+    expect(orders.map((o) => [o.date, o.orderId, o.sku, o.quantity])).toEqual([
+      ["2026-03-03", "200000000000001", "LEGO-1021", 1],
+      ["2026-03-05", "200000000000002", "MUG-SET", 2],
+    ]);
+    const [own, wfs] = orders;
+    // Goods and buyer-paid shipping are income; the tax Walmart withheld to remit is not, and nets out.
+    expect(own).toMatchObject({ itemCents: 2498, shippingChargedCents: 599, salesTaxCents: 206 });
+    expect(own?.fees.map((f) => [f.kind, f.amountCents])).toEqual([
+      ["commission", 375],
+      ["commission", 90],
+    ]);
+    expect(own?.netCents).toBe(2498 + 599 - 375 - 90);
+    expect(wfs?.fees.map((f) => [f.kind, f.amountCents])).toEqual([
+      ["commission", 600],
+      ["fulfillment", 710],
+    ]);
+    expectReconciles(r.sales);
+    expect(r.warnings.some((w) => w.includes("more tax than Walmart withheld"))).toBe(false);
+  });
+
+  it("books a return as a refund of goods and shipping, with the commission credited back", () => {
+    const refund = r.sales.find((s) => s.kind === "refund");
+    expect(refund).toMatchObject({
+      date: "2026-03-09",
+      orderId: "200000000000001",
+      refundCents: 2498,
+    });
+    expect(refund?.fees).toEqual([
+      { kind: "commission", amountCents: -375, sourceColumn: "Amount (Commission on Product)" },
+    ]);
+    expect(refund?.netCents).toBe(-2498 + 375);
+  });
+
+  it("reads sizes, not signs, on sale and refund rows", () => {
+    // A report that writes every amount as positive gives the same books.
+    const unsigned = fixture("walmart-recon-report.csv").replace(/,-(\d)/g, ",$1");
+    const u = parseWalmartReconReport(unsigned);
+    expect(u.sales.map((s) => [s.kind, s.itemCents, s.refundCents, s.fees])).toEqual(
+      r.sales.map((s) => [s.kind, s.itemCents, s.refundCents, s.fees]),
+    );
+  });
+
+  it("turns adjustments into charges: WFS storage as fulfillment, a reimbursement as a credit", () => {
+    expect(r.charges.map((c) => [c.date, c.kind, c.amountCents])).toEqual([
+      ["2026-03-12", "fulfillment", 425],
+      ["2026-03-13", "other", -1200],
+    ]);
+    expect(r.warnings.some((w) => w.startsWith("1 reimbursements"))).toBe(true);
+    const again = parseWalmartReconReport(fixture("walmart-recon-report.csv"));
+    expect(again.charges.map((c) => c.externalId)).toEqual(r.charges.map((c) => c.externalId));
+    expect(again.sales.map((s) => s.externalId)).toEqual(r.sales.map((s) => s.externalId));
+  });
+
+  it("skips the payment summary and amount types it does not know, saying why", () => {
+    expect(r.skipped.map((s) => s.reason)).toEqual([
+      "PaymentSummary row (money movement, not income)",
+      'Amount type "Brand New Amount" is not one Seller Books reads yet',
+    ]);
+  });
+
+  it("warns when a sale's tax was not withheld, and refuses a file without the long-form columns", () => {
+    const kept = fixture("walmart-recon-report.csv")
+      .split("\n")
+      .filter((l) => !l.includes("TK-INVENTED-02") || !l.includes("Withheld"))
+      .join("\n");
+    expect(
+      parseWalmartReconReport(kept).warnings.some((w) => w.startsWith("1 sales show more tax")),
+    ).toBe(true);
+    expect(() => parseWalmartReconReport("Walmart.com Order #,Gross Sales Revenue\n1,2\n")).toThrow(
+      ImportFormatError,
+    );
   });
 });

@@ -34,7 +34,7 @@ import { launch } from "./launch.mjs";
 export const TAGLINE = "True profit and Schedule C books for resellers";
 
 const SUMMARY_BASE =
-  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
+  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App and Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
 
 /**
  * The Free plan, as apps/seller-books/src/shared/plans.ts sets it (test/site.test.mjs reads that file
@@ -283,6 +283,23 @@ export const PLATFORMS = [
     ],
     report:
       "the activity CSV (cash_app_report), from cash.app on the web, Statements, then the Transactions CSV",
+  },
+  {
+    slug: "walmart",
+    name: "Walmart",
+    what: "new and wholesale stock, retail and online arbitrage, shipped yourself or sent in to Walmart Fulfillment Services (WFS)",
+    fees: [
+      "Walmart's commission (referral fee) on each item, a share set by the item's category, and a commission on the shipping the buyer paid",
+      "WFS fulfillment fees, when Walmart ships the order",
+      "WFS storage and other account fees, billed as adjustments of their own",
+    ],
+    quirks: [
+      "Walmart's reconciliation report gives each order line as several rows, one per amount: the item price, the shipping, the tax, the tax Walmart withheld, each commission. Seller Books puts the rows of one order line back together into one sale, so the books show a sale, not a list of amounts.",
+      "Walmart collects and sends sales tax as the marketplace in the US states that tax online sales. The report shows the tax and then withholds it again on its own row, so it is never your income; the ledger keeps it out of gross receipts.",
+      "A return gives back the commission on the item, and Seller Books books what was credited. A WFS reimbursement for lost or damaged stock is booked as a credit and counted in a note, since a preparer may want it as other income and the items marked written off.",
+    ],
+    report:
+      "the reconciliation report (Payments > Statements > Download), the detailed recon version, as CSV",
   },
   // Grailed, StockX and Vinted import through the column-mapped CSV (apps/seller-books/docs/IMPORTERS.md,
   // "Column-mapped CSV"): none documents its export's columns, so the seller matches them once.
@@ -549,7 +566,7 @@ export const TIERS = [
     platforms: "Every platform",
     for: "Reselling is your main work and you crosslist",
     includes: [
-      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace by matching its columns",
+      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace by matching its columns",
       "About 600 orders a month (going over never locks anything)",
       "Monthly profit by platform",
       "Year-end inventory at cost",

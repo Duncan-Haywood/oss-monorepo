@@ -171,6 +171,7 @@ describe("pages", () => {
         "PayPal",
         "Venmo",
         "Cash App",
+        "Walmart",
         "Grailed",
         "StockX",
         "Vinted",
