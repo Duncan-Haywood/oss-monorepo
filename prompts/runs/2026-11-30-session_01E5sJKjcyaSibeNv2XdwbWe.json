@@ -28,13 +28,16 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 4,
   "outcome": "success",
   "errors": [
     {
       "what": "two assert lines in a Python heredoc replace did not apply (no error raised); caught by the suite and fixed with sed"
+    },
+    {
+      "what": "packages CI (biome ci) red on two over-long lines; I ran node tests and tsc locally but not biome. Fixed with biome format"
     }
   ],
   "integrity_issues": [],
