@@ -6,6 +6,7 @@
  *   node platform/pages/fold-candidates.mjs wall-framing-takeoff   # that product's fold groups
  *   node platform/pages/fold-candidates.mjs --bet payapps   # every product that is a front door to bet payapps
  *   node platform/pages/fold-candidates.mjs --json ...      # the same, as JSON
+ *   node platform/pages/fold-candidates.mjs --words 400 ... # thin means under 400 words (default 500)
  *
  * Why: the owner asked for consolidated posts (2026-11-24: "consolidating blog
  * posts to keep seo better"), and `folded_into:` (writing.mjs) retires a thin
@@ -21,6 +22,9 @@
  * longest live post of the product carrying that tag (extend it, then point the
  * others' `folded_into: writing/<its-slug>/` at it); with none, write one post
  * that gathers the theme and fold the rest into it.
+ * The target is the long post whose title shares the most topic words (or a
+ * second specific tag) with the group; when none does, the target is a new post
+ * and the longest tagged one is named as a fallback to read first.
  * The grouping is a start, not a verdict: read the posts, keep any with facts
  * nowhere else, and move those facts into the target before folding.
  *
@@ -50,6 +54,25 @@ export function betOf(root = ROOT) {
   return { map, rank };
 }
 
+// Words that carry no topic in a post title.
+const STOP = new Set(['that', 'this', 'with', 'from', 'into', 'what', 'when', 'which', 'your', 'have', 'every', 'each', 'does', 'only', 'more', 'than', 'they', 'them', 'their', 'there', 'about', 'after', 'before', 'without', 'now', 'needs', 'need', 'nobody', 'says', 'one', 'two', 'three', 'four', 'five', 'page', 'pages', 'post', 'posts', 'tool', 'tools', 'test', 'tests', 'check', 'checks', 'checked', 'counting', 'count', 'calculator', 'how', 'way', 'same', 'other', 'first', 'last', 'also', 'still', 'just', 'over', 'under', 'where', 'why', 'some', 'most', 'make', 'made', 'gets', 'shows', 'show']);
+
+/** A title's topic words: four letters or more, not stop words or the product's own name, crude singular. */
+export function topicWords(title, project = '') {
+  const own = new Set(project.split('-'));
+  return new Set(String(title).toLowerCase().split(/[^a-z]+/)
+    .map((w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w))
+    .filter((w) => w.length >= 4 && !STOP.has(w) && !own.has(w)));
+}
+
+/** How many of the group's posts share a topic word or a second specific tag with `host`. */
+export function topicMatch(host, list, project, generic = GENERIC) {
+  const hw = topicWords(host.title, project);
+  const ht = new Set(host.tags.filter((t) => t !== project && !generic.has(t)));
+  return list.filter((p) => [...topicWords(p.title, project)].some((w) => hw.has(w))
+    || p.tags.filter((t) => ht.has(t)).length >= 2).length;
+}
+
 /** Thin posts of one product grouped by shared tag, largest group first; a post sits in its largest group only. */
 export function foldGroups(posts, project, words = 500) {
   // A post filed under another topic (testing, a customer post) has no `project`
@@ -72,12 +95,23 @@ export function foldGroups(posts, project, words = 500) {
     const left = list.filter((p) => !placed.has(p.slug));
     if (left.length < 2) continue;
     left.forEach((p) => placed.add(p.slug));
-    const host = mine.filter((p) => p.tags.includes(tag) && p.words >= words).sort((a, b) => b.words - a.words)[0];
+    // The host is the long post that shares the most topic with the group, not just
+    // the longest one carrying the tag: a shared broad tag (`estimating`, `framing`)
+    // sent door and window schedule notes to a roof takeoff post and wall-framing
+    // notes to a stair post (fold runs, 2026-11-30 doc_friction). With no long post
+    // on the topic, the longest is offered as a fallback the reader must check.
+    const hosts = mine.filter((p) => p.tags.includes(tag) && p.words >= words)
+      .map((p) => ({ p, match: topicMatch(p, left, project) }))
+      .sort((a, b) => b.match - a.match || b.p.words - a.p.words);
+    const best = hosts[0];
+    const host = best && best.match > 0 ? best.p : null;
     groups.push({
       tag,
       // No long post on the theme: write one that gathers them, then fold the rest into it.
       target: host ? `writing/${host.slug}/` : `writing/<new ${project} ${tag} post>/`,
-      targetTitle: host ? host.title : 'none long enough yet: write the consolidated post first',
+      targetTitle: host ? `${host.title}; topic shared with ${best.match} of ${left.length}`
+        : best ? `none on this topic; the longest sharing only the tag is writing/${best.p.slug}/ (${best.p.title}): read it before folding there, else write the consolidated post first`
+          : 'none long enough yet: write the consolidated post first',
       posts: left.sort((a, b) => a.words - b.words).map(({ slug, source, words: w, title }) => ({ slug, source, words: w, title })),
     });
   }
@@ -104,6 +138,11 @@ export function summary(posts, bets, words = 500) {
 }
 
 function main(argv) {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    // The usage is the file's header; a run had to read the argv parsing to find it (2026-11-30).
+    const head = readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0];
+    return console.log(head.split('\n').slice(2).map((l) => l.replace(/^ \* ?/, '')).join('\n').trim());
+  }
   const json = argv.includes('--json');
   const wi = argv.indexOf('--words');
   const words = wi >= 0 ? Number(argv[wi + 1]) : 500;
