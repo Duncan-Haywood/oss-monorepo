@@ -95,6 +95,7 @@ export const MODULES: readonly ModuleData[] = [
       },
       { label: "How to quote heat treating", path: "/how-to-quote-heat-treating" },
       { label: "How to quote anodizing", path: "/how-to-quote-anodizing" },
+      { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -488,21 +489,23 @@ export const MODULES: readonly ModuleData[] = [
     label: "QuickBooks invoices from quotes",
     title: "Machine shop quotes to QuickBooks invoices",
     description:
-      "Turn a won quote into a QuickBooks Online invoice import file: each part at the break it was quoted at, the PO on the invoice, no retyping.",
+      "Turn a won quote into a QuickBooks Online import file or a QuickBooks Desktop IIF invoice: each part at its quoted break, the PO on it, no retyping.",
     h1: "Invoice a won quote in QuickBooks without retyping it",
     intro:
-      "The quote already says what the customer agreed to pay, so the bookkeeper should not key it in again. On a won quote, the app writes the invoice as a CSV in the shape QuickBooks Online's own invoice import takes.",
+      "The quote already says what the customer agreed to pay, so the bookkeeper should not key it in again. On a won quote, the app writes the invoice as a CSV in the shape QuickBooks Online's own invoice import takes, or as an IIF file for QuickBooks Desktop (Pro, Premier and Enterprise).",
     does: [
       "One row per part at the quantity it was quoted at and that quantity's unit price and amount, the stored price exactly",
       "The quantity the customer accepted online, the only break, or the one you pick; a multi-break line with none of these is refused, never priced between breaks",
       'The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Per our quote ..." as the message on the invoice',
       'The due date from "Net N" in your quote terms, else 30 days, changeable before download',
       "No costs, rates, markups or operations in the file: the same facts the customer's PDF prints",
+      "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads",
     ],
     limits: [
       "One won quote per file; there is no batch export of several quotes yet",
       "You upload the file in QuickBooks and match its columns there; the app does not know when it was imported",
       "QuickBooks Online does not take invoice imports in a company that has set up sales tax",
+      "QuickBooks Desktop adds any customer, item or account name its lists lack, so a misspelt name becomes a new entry: type them as your books have them",
       "The one-click send to a connected QuickBooks company is built but not switched on in the hosted app yet",
     ],
     guides: [
@@ -511,7 +514,7 @@ export const MODULES: readonly ModuleData[] = [
     ],
     faq: {
       q: "Does it work with QuickBooks Desktop?",
-      a: "The file is laid out for QuickBooks Online's invoice import. QuickBooks Desktop imports invoices differently, and the app does not write a Desktop file.",
+      a: 'Yes. The same won quote downloads as an IIF file, which QuickBooks Desktop imports under File, Utilities, Import, IIF Files. You give the customer, item and income account as your company file names them (blank means the quote\'s customer, "Machined parts" and "Sales"). Back up the company file before any IIF import: QuickBooks cannot undo one.',
     },
   },
   {
@@ -584,6 +587,7 @@ export const MODULES: readonly ModuleData[] = [
     guides: [
       { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
       { label: "How to quote surface grinding", path: "/how-to-quote-surface-grinding" },
+      { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
       {

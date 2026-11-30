@@ -94,6 +94,8 @@ it("saves the state and last day through the job's PATCH", async () => {
   expect(init.method).toBe("PATCH");
   expect(JSON.parse(String(init.body))).toEqual({
     lienState: "TX",
+    propertyCounty: null,
+    propertyCity: null,
     lienResidential: false,
     lastFurnishedOn: "2026-10-31",
     workCompletedOn: null,
@@ -353,4 +355,28 @@ it("shows a saved 'no' notice of contract, clears it to not known, and leaves it
   // A public job has no lien: not asked.
   show(project({ publicOwner: "state_local", lienState: "MA" }));
   expect(screen.queryByLabelText("Notice of contract filed or recorded")).toBeNull();
+});
+
+it("saves the property's county and city with the job, and shows saved ones", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({ propertyCounty: "Fulton", propertyCity: "Atlanta" }));
+  expect((screen.getByLabelText("County the property is in") as HTMLInputElement).value).toBe(
+    "Fulton",
+  );
+  fireEvent.change(screen.getByLabelText("County the property is in"), {
+    target: { value: " Travis County " },
+  });
+  fireEvent.change(screen.getByLabelText("City or town the property is in"), {
+    target: { value: "" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  // The server drops the trailing "County" (projectFields); a blank clears the city.
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    propertyCounty: "Travis County",
+    propertyCity: null,
+  });
 });

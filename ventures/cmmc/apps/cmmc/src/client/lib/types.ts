@@ -11,7 +11,13 @@ import type { LegalStatusDto } from "@shared/legal";
 export interface Me {
   user: { id: string; email: string; name: string };
   /** `sample`: the made-up sample workspace (src/shared/sample-workspace.ts). */
-  memberships: { id: string; name: string; role: MemberRole; sample?: boolean }[];
+  memberships: {
+    id: string;
+    name: string;
+    role: MemberRole;
+    sample?: boolean;
+    sampleLevel?: 1 | 2 | null;
+  }[];
   /** Whether this user accepted the current Terms, Privacy, Refund and Acceptable Use documents. */
   legal: LegalStatusDto;
 }

@@ -7,7 +7,13 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { Hono } from "hono";
 import { z } from "zod";
 import { rowsPerInsert } from "../../db/client";
-import { inventoryItem, inventoryLot, itemCostAddition, sale } from "../../db/schema";
+import {
+  inventoryItem,
+  inventoryLot,
+  itemCostAddition,
+  purchaseReceipt,
+  sale,
+} from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { validate } from "../../lib/validate";
@@ -565,6 +571,106 @@ routes.delete("/items/:id/added-cost/:aid", requireRole("editor"), async (c) => 
   ]);
   return c.json({ ok: true });
 });
+
+// "Returned to the store" (2026-11-30, returned-to-store): an item from a lot taken back for a refund, in one
+// step. The item leaves the books, the lot's total drops by the refund and the rest of the lot is split again,
+// so the store's money back comes off the year's purchases (IRS Publication 334: "Reduce your purchases by
+// any returns") and nothing of the returned item stays in closing inventory. A refund below the item's share
+// (a restocking fee, a coupon the store takes back) leaves the difference in the lot, carried by what is
+// left. The lot's notes keep a line naming what went back, when, and for how much; a receipt kept on the item
+// itself moves to the lot, so the proof of the purchase is not deleted with it. Refused: an item not in a
+// lot (delete it instead), one no longer in stock, one with costs added to it (take those back first, since
+// they were not bought from the store), a refund above the lot's total, a date before the lot was bought,
+// and a return in a later year than the lot: lowering the lot rewrites the year it was bought, which a
+// return in January for a December run should not do.
+routes.post(
+  "/items/:id/return-to-store",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      /** What the store gave back, sales tax included. */
+      refundCents: positiveCents,
+      /** The day it went back; today when left out. */
+      date: isoDate.optional(),
+    }),
+  ),
+  async (c) => {
+    const { orgId } = c.var.tenant;
+    const body = c.req.valid("json");
+    const db = c.var.ctx.db;
+    const item = await db
+      .select()
+      .from(inventoryItem)
+      .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+      .get();
+    if (!item) throw notFound("Item");
+    if (!item.lotId)
+      throw badRequest(
+        "Only an item in a lot is returned this way; delete an item bought on its own instead.",
+      );
+    if (item.status !== "in_stock")
+      throw badRequest("Only an item still in stock can go back to the store.");
+    if (item.materialsCents + item.otherCostsCents !== 0)
+      throw badRequest(
+        "This item has materials or other costs added to it; take those back first, since the store does not refund them.",
+      );
+    const lot = await db
+      .select()
+      .from(inventoryLot)
+      .where(and(eq(inventoryLot.id, item.lotId), eq(inventoryLot.orgId, orgId)))
+      .get();
+    if (!lot) throw notFound("Lot");
+    const date = body.date ?? new Date().toISOString().slice(0, 10);
+    if (date < lot.acquiredDate)
+      throw badRequest(
+        `The lot was bought on ${lot.acquiredDate}; a return cannot be before that.`,
+      );
+    if (date.slice(0, 4) !== lot.acquiredDate.slice(0, 4))
+      throw badRequest(
+        `The lot was bought in ${lot.acquiredDate.slice(0, 4)}. Lowering its total would change that year's purchases and closing inventory, so this step only takes a return in the same year; a return in a later year is the next year's (ask your preparer how to record it).`,
+      );
+    if (body.refundCents > lot.totalCostCents)
+      throw badRequest(
+        `The refund (${dollarsText(body.refundCents)}) is more than the lot's total (${dollarsText(lot.totalCostCents)}).`,
+      );
+    const line = `Returned to the store ${date}: ${item.title}${item.sku ? ` (${item.sku})` : ""}, ${dollarsText(body.refundCents)} back.`;
+    const notes = (lot.notes ? `${lot.notes}\n${line}` : line).slice(-2000);
+    const totalCostCents = lot.totalCostCents - body.refundCents;
+    await db.batch([
+      // A buyer's refund that brought this item back keeps pointing at another item of its order, if any.
+      db
+        .update(sale)
+        .set({
+          inventoryItemId: sql`(select ii.id from inventory_item ii where ii.org_id = ${orgId} and ii.sold_by_sale_id = "sale"."id" and ii.id <> ${item.id} order by ii.acquired_date, ii.id limit 1)`,
+        })
+        .where(and(eq(sale.orgId, orgId), eq(sale.inventoryItemId, item.id))),
+      db
+        .update(purchaseReceipt)
+        .set({ itemId: null, lotId: lot.id })
+        .where(and(eq(purchaseReceipt.orgId, orgId), eq(purchaseReceipt.itemId, item.id))),
+      db
+        .delete(inventoryItem)
+        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
+      db
+        .update(inventoryLot)
+        .set({ totalCostCents, notes })
+        .where(and(eq(inventoryLot.id, lot.id), eq(inventoryLot.orgId, orgId))),
+    ]);
+    const result = await reallocateLot(c.var.ctx, orgId, lot.id);
+    return c.json({
+      ok: true,
+      lotId: lot.id,
+      totalCostCents,
+      /** What the item carried before it went back, less the refund: left in the lot (a restocking fee). */
+      keptInLotCents: Math.max(0, item.costCents - body.refundCents),
+      itemCount: result.itemCount,
+      unallocatedCents: result.unallocatedCents,
+      warnings: result.warnings,
+      splitUsed: result.splitUsed,
+    });
+  },
+);
 
 routes.delete("/items/:id", requireRole("editor"), async (c) => {
   const { orgId } = c.var.tenant;

@@ -54,6 +54,8 @@ export function LienDeadlinePanel(props: {
 }) {
   const { path, project: p, onSaved } = props;
   const [state, setState] = useState(p.lienState ?? "");
+  const [county, setCounty] = useState(p.propertyCounty ?? "");
+  const [city, setCity] = useState(p.propertyCity ?? "");
   const [residential, setResidential] = useState(p.lienResidential);
   const [propertyType, setPropertyType] = useState<PropertyType | "">(p.propertyType ?? "");
   const [maNoc, setMaNoc] = useState(nocValue(p.maNoticeOfContract));
@@ -70,6 +72,8 @@ export function LienDeadlinePanel(props: {
   }, [p.publicOwner, p.millerTier]);
   useEffect(() => {
     setState(p.lienState ?? "");
+    setCounty(p.propertyCounty ?? "");
+    setCity(p.propertyCity ?? "");
     setResidential(p.lienResidential);
     setPropertyType(p.propertyType ?? "");
     setMaNoc(nocValue(p.maNoticeOfContract));
@@ -80,6 +84,8 @@ export function LienDeadlinePanel(props: {
     setKyFiled(p.kyLienFiledOn ?? "");
   }, [
     p.lienState,
+    p.propertyCounty,
+    p.propertyCity,
     p.lienResidential,
     p.propertyType,
     p.maNoticeOfContract,
@@ -111,6 +117,9 @@ export function LienDeadlinePanel(props: {
         method: "PATCH",
         body: {
           lienState: s || null,
+          // The county and city fill the waivers', notices' and affidavits' blanks (src/shared/property-place.ts).
+          propertyCounty: county.trim() || null,
+          propertyCity: city.trim() || null,
           lienResidential: residential,
           lastFurnishedOn: last || null,
           workCompletedOn: keepsCompletion ? completed || null : null,
@@ -413,6 +422,27 @@ export function LienDeadlinePanel(props: {
                 value={state}
                 onChange={(e) => setState(e.target.value.toUpperCase())}
                 aria-label="State the property is in (two letters)"
+              />
+            </label>
+            <label className="grid">
+              <span className="text-slate-600">County</span>
+              <input
+                className="input w-40"
+                maxLength={80}
+                value={county}
+                placeholder="e.g. Travis"
+                onChange={(e) => setCounty(e.target.value)}
+                aria-label="County the property is in"
+              />
+            </label>
+            <label className="grid">
+              <span className="text-slate-600">City or town</span>
+              <input
+                className="input w-40"
+                maxLength={80}
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                aria-label="City or town the property is in"
               />
             </label>
             <label className="grid">

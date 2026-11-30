@@ -3,6 +3,7 @@ import {
   CA_NOTICE_METHODS,
   CA_NOTICE_RECIPIENTS,
   FL_NOTICE_RECIPIENTS,
+  FL_RETURN_REASONS,
   FL_SERVICE_METHODS,
   TX_DELIVERY_METHODS,
   TX_NOTICE_RECIPIENTS,
@@ -56,6 +57,7 @@ import {
   MAX_PRICE_LIST_BATCH,
   MAX_PRICE_NOTE_LENGTH,
 } from "../price-list";
+import { countyName } from "../property-place";
 import { PROPERTY_TYPES } from "../property-type";
 import { MILLER_TIERS, PUBLIC_OWNERS } from "../public-jobs";
 import { PUNCH_SOURCES } from "../punch-list";
@@ -166,6 +168,23 @@ const projectFields = z.object({
   maNoticeOfContract: z.boolean().nullish(),
   /** The property type where a state's waiver form turns on it (Missouri); null: not said. */
   propertyType: z.enum(PROPERTY_TYPES).nullish(),
+  /**
+   * The county the property is in. Saved without a trailing "County" (the forms print the word
+   * themselves); a blank clears it.
+   */
+  propertyCounty: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((v) => countyName(v) || null)
+    .nullish(),
+  /** The city or town the property is in; a blank clears it. */
+  propertyCity: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((v) => v || null)
+    .nullish(),
   /** Lien deadline: the property's state (two letters; null clears it). */
   lienState: z
     .string()
@@ -943,10 +962,22 @@ export const flNoticeSendSchema = z.object({
   method: z.enum(FL_SERVICE_METHODS),
   sentOn: isoDate,
   deliveredOn: isoDate.nullish(),
+  /** How it came back undelivered (§ 713.18(3)); never with deliveredOn. */
+  returnedAs: z.enum(FL_RETURN_REASONS).nullish(),
   tracking: z.string().trim().max(100).nullish(),
 });
-/** PATCH /projects/:id/notices/fl/sends/:sendId: the delivery date, once the evidence is back. */
-export const flNoticeDeliveredSchema = z.object({ deliveredOn: isoDate.nullable() });
+/**
+ * PATCH /projects/:id/notices/fl/sends/:sendId: the delivery date once the evidence is back, or how
+ * the notice came back undelivered (§ 713.18(3)). Either or both; a key left out keeps its value.
+ */
+export const flNoticeDeliveredSchema = z
+  .object({
+    deliveredOn: isoDate.nullable().optional(),
+    returnedAs: z.enum(FL_RETURN_REASONS).nullable().optional(),
+  })
+  .refine((v) => v.deliveredOn !== undefined || v.returnedAs !== undefined, {
+    message: "Send deliveredOn or returnedAs",
+  });
 /** POST /projects/:id/notices/miller/sends: record a Miller Act 90-day notice as sent to the prime. */
 export const millerNoticeSendSchema = z.object({
   recipientNameAddress: z

@@ -8,8 +8,10 @@ import {
   CA_NOTICE_METHOD_LABELS,
   type CaNoticeMethod,
   type CaNoticeRecipient,
+  FL_RETURN_REASON_LABELS,
   FL_SERVICE_METHOD_LABELS,
   type FlNoticeRecipient,
+  type FlReturnReason,
   type FlServiceMethod,
   type TxDeliveryMethod,
   type TxNoticeKind,
@@ -46,6 +48,7 @@ export const JOB_EVENT_ACTIONS = [
   "fl_first_furnished_set",
   "fl_notice_recorded",
   "fl_notice_delivered_set",
+  "fl_notice_returned_set",
   "fl_notice_deleted",
   "fl_notice_file_added",
   "fl_notice_file_deleted",
@@ -128,6 +131,8 @@ export interface JobEventData {
   /** Florida Notice to Owner: who it went to and how (ids from packages/lien-waivers). */
   flRecipient?: FlNoticeRecipient;
   flMethod?: FlServiceMethod;
+  /** Florida: how a notice came back undelivered (§ 713.18(3)); null: not returned or cleared. */
+  flReturnedAs?: FlReturnReason | null;
   /** Miller Act 90-day notice: how it went (src/shared/miller-log.ts); amountCents is the claim. */
   millerMethod?: MillerServiceMethod;
   /** Texas notice of claim: which, for which month, to whom and how (ids from packages/lien-waivers). */
@@ -200,6 +205,8 @@ const JOB_FIELD_LABELS: Record<string, string> = {
   gaNocContractor: "contractor on the Georgia notice of commencement",
   maNoticeOfContract: "Massachusetts notice of contract filed",
   propertyType: "property type (which waiver form)",
+  propertyCounty: "property's county",
+  propertyCity: "property's city or town",
   lienState: "lien deadline state",
   lienResidential: "residential (lien deadline)",
   lastFurnishedOn: "last day furnished (lien deadline)",
@@ -314,9 +321,12 @@ const flNotice = (d: JobEventData) =>
 const flManner = (d: JobEventData) => {
   const how = d.flMethod ? ` by ${FL_SERVICE_METHOD_LABELS[d.flMethod].toLowerCase()}` : "";
   const delivered = d.deliveredOn ? `, delivered ${d.deliveredOn}` : "";
+  const returned = d.flReturnedAs ? `, returned ${flReturned(d.flReturnedAs)}` : "";
   const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
-  return `${how} on ${d.date ?? ""}${delivered}${tracking}`;
+  return `${how} on ${d.date ?? ""}${delivered}${returned}${tracking}`;
 };
+const flReturned = (r: FlReturnReason) =>
+  r === "not-deliverable" ? "undeliverable" : FL_RETURN_REASON_LABELS[r].toLowerCase();
 
 const MILLER_NOTICE = "Miller Act 90-day notice to the prime contractor";
 const millerManner = (d: JobEventData) => {
@@ -427,6 +437,10 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return d.deliveredOn
         ? `${flNotice(d)}: delivery date set to ${d.deliveredOn}`
         : `${flNotice(d)}: delivery date cleared`;
+    case "fl_notice_returned_set":
+      return d.flReturnedAs
+        ? `${flNotice(d)}: returned ${flReturned(d.flReturnedAs)} (§ 713.18(3)), served as of ${d.date ?? ""}`
+        : `${flNotice(d)}: no longer marked returned`;
     case "fl_notice_deleted":
       return `${flNotice(d)} sent${flManner(d)}: record deleted`;
     case "fl_notice_file_added":

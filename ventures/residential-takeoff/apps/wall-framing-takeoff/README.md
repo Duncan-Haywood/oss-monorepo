@@ -486,6 +486,20 @@ key columns) now goes straight in:
   budget's `prices`; a `key` column names any other price outright. A 7/16 OSB sheet with no use
   named is not guessed.
 - Every row is used or listed with its reason ("Delivery": no price name it is plainly for).
+- Part 2 (2026-11-30): siding and its trim are read by name too (siding, siding starter, house
+  wrap, flashing tape, drip cap, caulk, outside and inside corners, undersill trim, soffit panels
+  and vents, fascia, siding nails), as are roofing nails; a J-channel row fills the soffit and the
+  siding J-channel prices both unless it names one. Everything read by name is bought by the
+  piece, so a row priced per square, foot, pound or carton is listed as not read instead of taken
+  as a piece price, and an accessory that names a sheet ("drywall corner bead") is no longer read
+  as the sheet.
+- The material list (`--material-list --priced`) prices its roof, subfloor, siding and soffit rows
+  from the plan's `prices` (which the list fills), in the budget's order: the plan's price, then
+  the module's own typed one. Before, it priced only boards, wall sheathing and per-item siding
+  and soffit fields, and its total said nothing about the rest: on the example ranch with its
+  gable roof and the invented yard list in `materiallist-prices.test.mjs`, the roof rows are
+  $3,224 of a $7,478 order (43%) that the total used to leave out. Every row to buy that still
+  has no price is now named in `unpriced` and in the notes.
 
 **What it is worth, measured** (`node pricelist-bench.mjs`, invented price lists, not a yard's):
 the same board lengths, optimised once on length and priced afterwards, once on the prices.
@@ -508,6 +522,24 @@ apply, a takeoff on the repriced plan, the CLI, the bench's direction) and
 `eval-pricelist-click.mjs` (the page in Chromium). No real yard's price list has been run through
 it yet; the description reader was written from common formats, so expect rows it names as not
 read, and send a key column for those.
+
+**Which yard is cheaper** (2026-11-30, `yards.mjs`; CLI `--compare-yards=north.csv,south.csv`, up to
+8 lists, plus `--csv` or `--json`). Builders send the same house to two or three yards, and the
+yards price different products: the lowest grand total is often the yard that priced least. The
+plan is priced by each list in turn (so each yard's lumber order is optimised on its own board
+prices, as with `--price-list`), then:
+
+- only lines every yard priced are compared, lumber by size (the lengths each yard's order uses
+  differ, which is the point) and other lines by section and item, with a same-scope total per
+  yard and the gap to the cheapest;
+- a line some yards priced is listed with "not priced" for the others, never netted or filled
+  with another yard's price; lumber sizes no list priced (still at the placeholder) are named;
+- the split order sums the cheapest yard for each compared line. Delivery charges, minimum
+  orders and account discounts are not in a price list, so its saving is an upper bound.
+
+Tests: `yards.test.mjs` (hand sums, refusals, a 300-case seeded check that the split never costs
+more than the cheapest yard, and the CLI's lumber lines equal each list's own `--price-list`
+budget). Run on invented lists only; no page yet.
 
 ## Verification
 

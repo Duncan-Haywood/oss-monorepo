@@ -545,3 +545,95 @@ describe("Won quote as a QuickBooks import file", () => {
     expect(own.status).toBe(404);
   });
 });
+
+describe("Won quote as a QuickBooks Desktop IIF file", () => {
+  const iif = (t: Tenant, quoteId: string, body: unknown, as = t.userId) =>
+    api(t.path(`/quotes/${quoteId}/quickbooks.iif`), { method: "POST", as, json: body });
+
+  it("downloads a balanced IIF invoice in the shop's names, for any member, and records nothing", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [
+      { partNumber: "BRK-1001", inputs: one([50]) },
+      { partNumber: "SPC-220", inputs: one([10, 100]) },
+    ]);
+    const [brk, spc] = q.lines;
+    const spc100 = spc?.breaks?.find((b) => b.quantity === 100);
+    const brk50 = brk?.breaks?.[0];
+    if (!brk || !spc || !spc100 || !brk50) throw new Error("lines not priced");
+
+    expect((await iif(t, q.id, { choices: [], dueDays: 30 })).status).toBe(409);
+    await win(t, q.id);
+    const unpicked = await iif(t, q.id, { choices: [], dueDays: 30 });
+    expect(unpicked.status).toBe(400);
+    expect(await unpicked.text()).toContain("SPC-220");
+    // Longer than QuickBooks Desktop keeps: refused by the schema, never cut short.
+    expect(
+      (
+        await iif(t, q.id, {
+          choices: [{ lineId: spc.id, quantity: 100 }],
+          dueDays: 30,
+          customerName: "C".repeat(42),
+        })
+      ).status,
+    ).toBe(400);
+
+    const viewer = await addMember(t.orgId, "viewer");
+    const res = await iif(
+      t,
+      q.id,
+      {
+        choices: [{ lineId: spc.id, quantity: 100 }],
+        dueDays: 15,
+        customerName: "Example Robotics",
+        incomeAccount: "Sales:Machining",
+      },
+      viewer,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Disposition")).toContain(
+      `invoice-Q${q.quoteNumber}-quickbooks-desktop.iif`,
+    );
+    const rows = (await res.text())
+      .trimEnd()
+      .split("\r\n")
+      .map((r) => r.split("\t"));
+    expect(rows.map((r) => r[0])).toEqual([
+      "!TRNS",
+      "!SPL",
+      "!ENDTRNS",
+      "TRNS",
+      "SPL",
+      "SPL",
+      "ENDTRNS",
+    ]);
+    const dollars = (c: number) => (c / 100).toFixed(2);
+    expect(rows[3]?.[5]).toBe("Example Robotics");
+    expect(rows[3]?.[6]).toBe(dollars(brk50.totalCents + spc100.totalCents));
+    expect(rows[3]?.[8]).toBe(`Your PO PO-7781. Per our quote Q-${q.quoteNumber}.`);
+    expect(rows[4]?.slice(4, 13)).toEqual([
+      "Sales:Machining",
+      "Example Robotics",
+      `-${dollars(brk50.totalCents)}`,
+      `Q${q.quoteNumber}`,
+      "BRK-1001 Rev B, Motor bracket",
+      "N",
+      "-50",
+      dollars(brk50.unitPriceCents),
+      "Machined parts",
+    ]);
+    expect(rows[5]?.[10]).toBe("-100");
+
+    const after = await json<QuoteQuickBooksDto>(
+      api(t.path(`/quotes/${q.id}/quickbooks`), { as: t.userId }),
+    );
+    expect(after.invoice).toBeNull();
+  });
+
+  it("is per shop", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    const other = await setupTenant();
+    expect((await iif(other, q.id, { choices: [], dueDays: 30 })).status).toBe(404);
+  });
+});

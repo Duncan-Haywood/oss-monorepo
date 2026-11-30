@@ -1,0 +1,519 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKnM6CVd1yAKsJpggV7",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T21:18:58Z",
+  "ended": "2026-11-30T21:23:55Z",
+  "wall_minutes": 21.01,
+  "tokens_in": 5280532,
+  "tokens_out": 23119,
+  "cost_usd": 2.2366,
+  "tool_calls": 59,
+  "task": "redteam jobshop-quote shared (nest, allowance, material-bar-setup)",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20811",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "first campaign loop ran three targets under one `timeout 110`; the nest.ts campaign was killed mid-run (file restored clean by the tool, verified with git status) and had to be rerun in the background",
+      "impact": "~5 min"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "campaigns of fast suites (0.6 s/mutant) still took ~2-4 min each because one mutant (nest.ts loop bound) hangs until the per-mutant timeout; the probe time does not predict this, so the advice to run 'two or three campaigns if each takes under a minute' in the foreground overran the 120 s tool limit"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "no blog post: the fixes are internal pricing-engine guards with no new customer-facing capability to describe; a post would be thin",
+      "did": "wrote the defects up in the PR body and this record",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Purple step 0: 0 open defects (1 blocked help-keeper entry skipped). Targeted jobshop-quote (bet #2) because payapps (bet #1) had 40+ red-team campaigns in the last 4 days and jobshop-quote's shared/ engine files had few. Guard added (4b): MAX_PARTS_PER_STOCK is now one constant that both the inputs schema and the nest count read, so a nest count can no longer exceed what a line stores. Verification: vitest unit config 114 files / 1152 tests pass; tsc --noEmit clean; biome check clean; redteam rerun all gaps caught_after_fix true.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/allowance.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 62496994,
+        "commit": "f35f2624b",
+        "sites": 28,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+            "line": 39,
+            "col": 16,
+            "operator": "eq-flip",
+            "before": "if (allowance === null) return null;",
+            "after": "if (allowance !== null) return null;",
+            "line_text": "  if (allowance === null) return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+            "line": 42,
+            "col": 16,
+            "operator": "eq-flip",
+            "before": "if (threshold === null) return null;",
+            "after": "if (threshold !== null) return null;",
+            "line_text": "  if (threshold === null) return null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+            "line": 43,
+            "col": 15,
+            "operator": "max-to-min",
+            "before": "const left = Math.max(0, allowance - used);",
+            "after": "const left = Math.min(0, allowance - used);",
+            "line_text": "  const left = Math.max(0, allowance - used);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+            "line": 46,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "threshold === 100",
+            "after": "threshold === 101",
+            "line_text": "    threshold === 100",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+            "line": 82,
+            "col": 24,
+            "operator": "neq-flip",
+            "before": "if (banner?.threshold !== 100) return null;",
+            "after": "if (banner?.threshold === 100) return null;",
+            "line_text": "  if (banner?.threshold !== 100) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+            "line": 119,
+            "col": 15,
+            "operator": "max-to-min",
+            "before": "const left = Math.max(0, allowance - b.usage.rfqsThisMonth);",
+            "after": "const left = Math.min(0, allowance - b.usage.rfqsThisMonth);",
+            "line_text": "  const left = Math.max(0, allowance - b.usage.rfqsThisMonth);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+            "line": 120,
+            "col": 11,
+            "operator": "eq-flip",
+            "before": "if (left === 0) return null;",
+            "after": "if (left !== 0) return null;",
+            "line_text": "  if (left === 0) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/allowance.ts",
+            "line": 122,
+            "col": 16,
+            "operator": "le-to-lt",
+            "before": "if (pkg.units <= left) {",
+            "after": "if (pkg.units < left) {",
+            "line_text": "  if (pkg.units <= left) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/material-bar-setup.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 964875988,
+        "commit": "f35f2624b",
+        "sites": 39,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+            "line": 22,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "allowance: Math.max(0, m.cutAllowanceIn ?? 0),",
+            "after": "allowance: Math.max(1, m.cutAllowanceIn ?? 0),",
+            "line_text": "    allowance: Math.max(0, m.cutAllowanceIn ?? 0),",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+            "line": 24,
+            "col": 41,
+            "operator": "const-plus-one",
+            "before": "remnant: bar === null ? 0 : Math.max(0, m.barRemnantIn ?? 0),",
+            "after": "remnant: bar === null ? 0 : Math.max(1, m.barRemnantIn ?? 0),",
+            "line_text": "    remnant: bar === null ? 0 : Math.max(0, m.barRemnantIn ?? 0),",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+            "line": 24,
+            "col": 62,
+            "operator": "const-plus-one",
+            "before": "remnant: bar === null ? 0 : Math.max(0, m.barRemnantIn ?? 0),",
+            "after": "remnant: bar === null ? 0 : Math.max(0, m.barRemnantIn ?? 1),",
+            "line_text": "    remnant: bar === null ? 0 : Math.max(0, m.barRemnantIn ?? 0),",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "barSetupMoved/barSetupText with a bar and no remnant (null) vs 0: new assertions in material-bar-setup.test.ts"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+            "line": 26,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "scrapBps: bar === null ? m.scrapBps : 0,",
+            "after": "scrapBps: bar === null ? m.scrapBps : 1,",
+            "line_text": "    scrapBps: bar === null ? m.scrapBps : 0,",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "With a bar length, normal().scrapBps is only compared between two normalised setups (both sides get the same constant) and barSetupText never prints scrap on a bar row; a bar/no-bar pair already differs on .bar. No caller can see the constant."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+            "line": 55,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (s.bar === null) {",
+            "after": "if (s.bar !== null) {",
+            "line_text": "  if (s.bar === null) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+            "line": 56,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "const scrap = s.scrapBps > 0 ? ` plus ${num(s.scrapBps / 100)}% scrap` : \"\";",
+            "after": "const scrap = s.scrapBps > 1 ? ` plus ${num(s.scrapBps / 100)}% scrap` : \"\";",
+            "line_text": "    const scrap = s.scrapBps > 0 ? ` plus ${num(s.scrapBps / 100)}% scrap` : \"\";",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "barSetupText with scrapBps 1 (0.01%) must still say the scrap"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+            "line": 85,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "return now === next",
+            "after": "return now !== next",
+            "line_text": "  return now === next",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-bar-setup.ts",
+            "line": 100,
+            "col": 14,
+            "operator": "or-to-and",
+            "before": "if (!priced || !barSetupMoved(priced, current)) return null;",
+            "after": "if (!priced && !barSetupMoved(priced, current)) return null;",
+            "line_text": "  if (!priced || !barSetupMoved(priced, current)) return null;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/nest.test.ts test/unit/site-router-example.test.ts test/unit/site-sheet-metal-example.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 316161867,
+        "commit": "f35f2624b",
+        "sites": 96,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+            "line": 50,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "const MAX_SPLIT_STEPS = 400;",
+            "after": "const MAX_SPLIT_STEPS = 401;",
+            "line_text": "const MAX_SPLIT_STEPS = 400;",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Pins the runtime cap: 2x3 on 803x7 is 935 with the column split skipped at 401 columns (936 if searched)"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+            "line": 71,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "if (!(partWidthIn > 0 && partLengthIn > 0 && sheet.widthIn > 0 && sheet.lengthIn > 0))",
+            "after": "if (!(partWidthIn > 0 && partLengthIn > 1 && sheet.widthIn > 0 && sheet.lengthIn > 0))",
+            "line_text": "  if (!(partWidthIn > 0 && partLengthIn > 0 && sheet.widthIn > 0 && sheet.lengthIn > 0))",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+            "line": 78,
+            "col": 15,
+            "operator": "max-to-min",
+            "before": "const long = Math.max(mils(partWidthIn), mils(partLengthIn)) + g;",
+            "after": "const long = Math.min(mils(partWidthIn), mils(partLengthIn)) + g;",
+            "line_text": "  const long = Math.max(mils(partWidthIn), mils(partLengthIn)) + g;",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+            "line": 97,
+            "col": 20,
+            "operator": "or-to-and",
+            "before": "if (depth === 0 || w <= 0 || l <= 0) return top;",
+            "after": "if (depth === 0 && w <= 0 || l <= 0) return top;",
+            "line_text": "    if (depth === 0 || w <= 0 || l <= 0) return top;",
+            "caught": true,
+            "seconds": 300.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+            "line": 104,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "for (let i = 1; i < cols; i++) {",
+            "after": "for (let i = 2; i < cols; i++) {",
+            "line_text": "        for (let i = 1; i < cols; i++) {",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "2x3 on a 5x6 sheet needs a one-column turned block beside a plain column (5 parts); no test exercised a single-column block"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+            "line": 119,
+            "col": 51,
+            "operator": "const-plus-one",
+            "before": "const rest = best(w, l - j * pl, depth - 1);",
+            "after": "const rest = best(w, l - j * pl, depth - 2);",
+            "line_text": "          const rest = best(w, l - j * pl, depth - 1);",
+            "caught": true,
+            "seconds": 300.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+            "line": 120,
+            "col": 26,
+            "operator": "plus-to-minus",
+            "before": "if (block.count + rest.count > top.count) {",
+            "after": "if (block.count - rest.count > top.count) {",
+            "line_text": "          if (block.count + rest.count > top.count) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+            "line": 132,
+            "col": 34,
+            "operator": "times-to-div",
+            "before": "const sheetArea = sheet.widthIn * sheet.lengthIn;",
+            "after": "const sheetArea = sheet.widthIn / sheet.lengthIn;",
+            "line_text": "  const sheetArea = sheet.widthIn * sheet.lengthIn;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+        "issue": "nestYield returned partsPerSheet Infinity for a part side under 0.0005 in with gap 0 (rounds to 0 thousandths, pitch 0, floor(W/0)); partsPerSheetFromNest fed it to the quote line, so ceil(starts/Infinity)=0 sheets priced the material at its minimum charge (usually $0) and the basis said 'Infinity parts per piece'. Reproduced: nestYield(0.0004, 2, {48,96,0}).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20811"
+      },
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/nest.ts",
+        "issue": "partsPerSheetFromNest could return a nest count above 100,000 (0.1 in squares on a 60x144 sheet: 864,000), past costInputsSchema's partsPerStock max, so the draft line's inputs fail parseInputs (400) on the estimator's next save. Now null past MAX_PARTS_PER_STOCK (exported from costing.ts and used by the schema).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20811"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b183e383-839a-5cb0-b6fd-afd33e701805",
+    "transcripts": 1,
+    "first": "2026-11-30T21:18:58Z",
+    "last": "2026-11-30T21:39:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 57,
+        "input": 110,
+        "output": 23119,
+        "thinking": 5469,
+        "cache_read": 5188416,
+        "cache_write_5m": 0,
+        "cache_write_1h": 92006,
+        "api_equivalent_usd": 2.2366,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 57,
+      "input": 110,
+      "output": 23119,
+      "thinking": 5469,
+      "cache_read": 5188416,
+      "cache_write_5m": 0,
+      "cache_write_1h": 92006,
+      "api_equivalent_usd": 2.2366,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 59,
+    "tools": {
+      "Bash": 56,
+      "Edit": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 21.01,
+      "active_minutes": 21.01,
+      "model_minutes": 3.64,
+      "tool_minutes": 17.37,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: read three pricing modules, seed and triage mutants, write two fixes with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 134.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

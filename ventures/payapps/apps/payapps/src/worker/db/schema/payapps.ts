@@ -5,6 +5,7 @@ import {
   CA_NOTICE_METHODS,
   CA_NOTICE_RECIPIENTS,
   FL_NOTICE_RECIPIENTS,
+  FL_RETURN_REASONS,
   FL_SERVICE_METHODS,
   TX_DELIVERY_METHODS,
   TX_NOTICE_KINDS,
@@ -205,6 +206,14 @@ export const projects = sqliteTable(
      * form (Mo. Rev. Stat. § 429.016.27) or the general one (migration 0112).
      */
     propertyType: text("property_type", { enum: PROPERTY_TYPES }),
+    /**
+     * The county and the city or town the property is in, as the state's forms ask them: the county
+     * without the word "County" ("Travis"), since the forms print it ("COUNTY OF ____", "____ County,
+     * Arizona"). They fill the county and city blanks on lien waivers, notices and lien affidavits;
+     * null when not entered (migration 0116).
+     */
+    propertyCounty: text("property_county"),
+    propertyCity: text("property_city"),
     /**
      * Lien deadline (src/shared/lien-deadline.ts, migration 0086): the state the property is in (two
      * letters), whether the job is residential (states with a shorter clock for a home), the day this
@@ -674,7 +683,8 @@ export const lienNoticeSends = sqliteTable(
 /**
  * A Florida Notice to Owner (or a copy) the company recorded as served, one row per person
  * (§ 713.06(2)(a), (b), (d)), with how it went (§ 713.18(1)) and, for a notice not served on mailing,
- * the delivery date from the evidence of delivery (migration 0082).
+ * the delivery date from the evidence of delivery (migration 0082), or how it came back undelivered
+ * (§ 713.18(3), migration 0115).
  */
 export const flNoticeSends = sqliteTable(
   "fl_notice_sends",
@@ -691,6 +701,12 @@ export const flNoticeSends = sqliteTable(
     sentOn: text("sent_on").notNull(),
     /** ISO date delivered, from the evidence of delivery; null when not entered. */
     deliveredOn: text("delivered_on"),
+    /**
+     * How a mailed or carried notice came back undelivered (§ 713.18(3)(a)2.: refused, moved not
+     * forwardable, unclaimed, otherwise not deliverable); null when not returned. Never set with
+     * deliveredOn.
+     */
+    returnedAs: text("returned_as", { enum: FL_RETURN_REASONS }),
     /** The registered or certified mail number, or the carrier's tracking number. */
     tracking: text("tracking"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),

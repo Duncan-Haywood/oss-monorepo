@@ -235,7 +235,13 @@ export function usDate(day: string): string {
   return `${m[2]}/${m[3]}/${m[1]}`;
 }
 
-const cents = (c: number) => {
+/** "2026-11-28" plus 30 days -> "2026-12-28" (calendar days: no time zone in play). */
+export function addDays(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Whole cents as a plain decimal: 123450 -> "1234.50". Refuses fractions and negatives. */
+export const cents = (c: number) => {
   if (!Number.isInteger(c) || c < 0)
     throw new Error("an invoice amount must be whole, positive cents");
   return `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
@@ -245,7 +251,7 @@ const cents = (c: number) => {
  * A line's unit price as QuickBooks' Rate (never rounded: the stored price exactly): "12.34", or
  * "0.153" for a part priced to the tenth of a cent.
  */
-const rate = (l: { unitPriceCents: number; unitPriceMills?: number | null }) => {
+export const rate = (l: { unitPriceCents: number; unitPriceMills?: number | null }) => {
   if (l.unitPriceMills == null) return cents(l.unitPriceCents);
   const m = l.unitPriceMills;
   if (!Number.isInteger(m) || m < 0) throw new Error("a unit price must be whole, positive mills");
@@ -284,9 +290,7 @@ export function invoiceImportCsv(inv: InvoiceCsvInput): string {
   const customer = inv.customer.replace(/\s+/g, " ").trim().slice(0, 500);
   if (!customer) throw new Error("an invoice needs a customer");
   const invoiceDate = usDate(inv.invoiceDay);
-  const due = new Date(Date.parse(`${inv.invoiceDay}T00:00:00Z`) + inv.dueDays * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
+  const due = addDays(inv.invoiceDay, inv.dueDays);
   const rows = [INVOICE_CSV_HEADER.map(cell).join(",")];
   for (const l of inv.lines) {
     if (!breakTotalAddsUp(l)) {
