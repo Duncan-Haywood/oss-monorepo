@@ -1021,6 +1021,42 @@ class ClaimRaceTest(unittest.TestCase):
             self.assertIn("  Or a new product item: fewest live claims: bet #", out)
         self.assertEqual(picks, {"1", "2"})
 
+    def test_not_done_notes_come_from_done_entries_newest_first(self):
+        # 2026-11-29 to 30: with every Next item waiting on demand, runs found their work in the
+        # "Not done:" notes of Done entries after 10 to 25 minutes of reading.
+        roadmap = ("## Done\n\n"
+                   "- Lien deadlines (2026-11-20, lien-panel): due dates per state.\n"
+                   "  Not done: holidays, public jobs. Tests in test/x.\n"
+                   "- Sample job (2026-11-27): a first-run job. Not done: a checklist like X's.\n"
+                   "- Bond claims (2026-11-28): Still not done: Vermont (done below).\n"
+                   "## Next\n\n- Joint checks. Not done: everything\n")
+        notes = rc.not_done_notes(roadmap)
+        self.assertEqual([(n, note) for n, _, note in notes],
+                         [(5, "a checklist like X's"), (3, "holidays, public jobs")])
+        self.assertEqual(notes[1][1], "Lien deadlines")
+
+    def test_bets_overview_names_not_done_gaps_when_front_doors_are_crowded(self):
+        t = Path(self.tmp.name)
+        bets = t / "bets.md"
+        bets.write_text("| # | Bet | Where |\n|---|---|---|\n"
+                        "| 1 | **Pay apps** | `private-monorepo/apps/payapps` |\n")
+        (self.a / "apps" / "payapps" / "ROADMAP.md").write_text(
+            "## Done\n\n- Sample job (2026-11-27): first run. Not done: a getting-started checklist.\n"
+            "\n## Next\n\n- Unit-price billing if people ask\n")
+        pub = t / "public"
+        run(t, "init", "-q", "-b", "main", str(pub))
+        run(pub, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
+            "--allow-empty", "-m", "payapps (bet #1) front door: invoice template [invoice-template]")
+        with mock.patch.object(rc, "PUBLIC_ROOT", pub), mock.patch.object(rc, "open_pr_titles", lambda r: None):
+            _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
+            self.assertIn('Or a gap a past run left: "Not done:" notes in ROADMAP Done entries, by bet: '
+                          "#1 payapps 1.", out)
+            self.assertIn(":3 (Sample job): not done: a getting-started checklist", out)
+            self.assertNotIn("Front doors are crowded", out)
+            with mock.patch.object(rc, "CROWDED", 1):
+                _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
+            self.assertIn("Front doors are crowded (the least-worked bet has 1 front-door PRs", out)
+
     def test_stalled_bet_prs_lead_the_listing(self):
         # 2026-11-29: ten finished bet PRs sat open 4-19 h while --bets sent runs to new pages.
         tsv = ("20101\t2026-11-28T12:08:33Z\tfalse\twall-framing-takeoff (bet #6 front door): template\n"
