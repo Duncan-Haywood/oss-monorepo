@@ -4,65 +4,58 @@ topics: [product-build]
 date: 2026-11-30
 ---
 
-# Polish 2026-11-30: PayApps waivers take a "sent on" date, so the stills read Sep 30
+# Polish 2026-11-30: PayApps' lien waiver "Sent on" date starts at the row's left edge on a phone
 
-Track: polish/0. Item 1 of `docs/reports/polish-2026-11-30-payapps-phone-stills.md` (carried from
-`polish-2026-11-30-payapps-stills-clock.md` item 1; bet #1, `ventures/payapps`). Slug
-`payapps-waiver-sent-on`.
+Track: polish/0. Item 1 of `docs/reports/polish-2026-11-30-payapps-qbo-phone.md` (bet #1,
+`ventures/payapps`). Slug `payapps-waiver-sent-on`.
 
 ## What looked weak
 
-The lien waiver still read "Sent 2026-11-04" for the conditional waiver, which in the worked example
-went to the GC with application #1 on Sep 30. One fixed clock can't put both dates right. The real
-gap was in the product: "Mark sent" always stamped today. A sub that marks it sent a week late gets
-a wrong record and a late end date on Georgia's and Mississippi's waiver clocks, which count from the
-sent date (`src/shared/ga-waiver-clock.ts`).
+The lien waivers card at 390 px, on a draft waiver: the "Sent on" label and date input sat on a
+line of their own under "Draft", indented by the width of the amount ("$52,560.00") to its left,
+so the input floated in the middle of the row with nothing above or below it lined up. This is the
+`lien-waivers-phone` still the marketing site's lien waiver, features and home pages show.
 
 ## What changed
 
-- `src/shared/api/schemas.ts`: `updateWaiverSchema` takes an optional `sentOn` (YYYY-MM-DD) and
-  refuses it on a draft.
-- `src/worker/services/payapps/waivers.ts` `setWaiverStatus`: `sentOn` more than one day past UTC's
-  today is refused with a 400 (the one day covers users east of Greenwich). A past day is stored at
-  noon UTC. Today, or no date, keeps `ctx.now()` as before. The route passes it through.
-- `src/client/components/waivers.tsx`: a draft row shows "Draft" and, under it, a "Sent on" date
-  input. It defaults to the user's local today, with `max` set to today. "Mark sent" sends the date.
-  Mutation errors now show under the table (before, they were silent). The status cell no longer
-  wraps.
-- `test/worker/waivers.test.ts`: covers a backdated day kept as given, a far-future day refused
-  (400), and a date with `status: "draft"` refused (400).
-- `test/stills/capture.stills.ts`: the conditional waiver is marked sent on
-  `STILLS_PAY_APP_1_SENT` (2026-09-30, `clock.ts`). The wall-clock guard moved to the cash report:
-  the page must say "35 days" (Sep 30 to Nov 4), so a reused server on the wall clock still fails.
-- Stills: `lien-waivers-desktop` (796 x 823, was 793: the new date input row) and
-  `quickbooks-sent-desktop`. The re-capture also put the payment row on 2026-10-24, the check's date
-  in the story; main's copy read 2026-11-30. `pay-app-2-desktop` changed only by render noise and
-  was reverted. `pages.ts` height, alt text and caption updated. The lien-waiver module text says
-  "marked sent on the day it went out". `pnpm export:catalogue` re-run.
+- `apps/payapps/src/client/components/waivers.tsx`: below `sm`, when a waiver is a draft and the
+  "Sent on" input shows, its status cell takes its own full-width line and lays out as a row, so
+  "Draft", "Sent on" and the date input share one line from the row's left edge. A sent waiver's
+  row ("$52,560.00   Sent 2026-09-30") is unchanged, and at `sm` and up the input still sits under
+  the status in its column as before.
+- `apps/payapps-site`: phone still re-captured (`pnpm stills`), its height in `pages.ts` 347 -> 343,
+  `pnpm export:catalogue` re-run (three pages carry the still).
 
 ## Measured
 
+Stills run, Chromium, 390 x 844 at 2x, before (main) and after:
+
 | | before | after |
 |---|---|---|
-| conditional waiver date in the still | 2026-11-04 (capture day) | 2026-09-30 (sent with #1) |
-| QuickBooks still, payment date | 2026-11-30 | 2026-10-24 |
-| lines in the waiver status / actions cells (desktop) | 1 | 1 (the first try wrapped to 2; fixed by moving the input under "Draft") |
-| user can record a past sent date | no | yes |
+| "Sent on" left edge | indented by the amount's width (~93 CSS px) | the row's left edge |
+| draft waiver row, lines | 4 (kind, amount + status, indented date, actions) | 4 (kind, amount, status + date, actions) |
+| lien-waivers-phone still | 748 x 694 | 748 x 686 |
+| other stills changed | n/a | 0 |
 
-Checks: `pnpm stills` 1 passed (twice); apps/payapps `test:unit` 1,885 passed (4 skipped),
-`test/worker/waivers.test.ts` 23 passed, `tsc --noEmit` clean; payapps-site `test:unit` 57 passed,
-`typecheck` clean; biome clean on the changed files.
+Checks: `pnpm stills` 1 passed; e2e `03-phone-width` and `07-joint-check` passed; apps/payapps
+unit suite 2019 passed, 4 skipped; `tsc --noEmit` clean; biome clean on `waivers.tsx`;
+payapps-site `test:unit` 58 passed and `typecheck` clean.
 
 ## Still weakest, next
 
-1. Carried, partly done: the QuickBooks "Sent on" date still reads 11/30/2026 (wall clock) in
-   `quickbooks-sent-desktop` and `quickbooks-sent-phone`. The fake QuickBooks gateway's invoice
-   timestamp bypasses `ctx.now()`. Route it through the demo clock. (This run's re-capture moved
-   only the payment date.)
-2. Carried: the home page's screenshot section has no Crew-plan feature; the QuickBooks phone still
-   and the lien waiver card could pair there.
-3. Carried: the lien waiver still is the last card under 50% on a phone (311 px of 796, 39%); a
-   phone capture of the notice and the two waiver rows would read.
-4. Carried: the change order phone still's description column wraps to three lines.
-5. New: a sent waiver's date can only be corrected by "Mark draft" then marking it sent again; an
-   inline edit on the sent date would save a step. Low priority.
+1. Carried: a pending change order's actions (PDF, PDF + backup, Files, History, Email, Approve,
+   Date sent, Time, Reject, Delete) wrap to two or three lines on a phone; the stills only show an
+   approved one. A "More" menu for the five pending-only actions could keep one line.
+2. Carried: other `overflow-x-auto` cards in the job page (punch list, RFIs, cost-type budgets) have
+   no phone still, so the sideways check never sees them; a phone pass over the job page in
+   `03-phone-width.spec.ts` that measures every card would.
+3. Carried: an unsent payment row on a phone ("Send to QuickBooks" and "Already in QuickBooks") has
+   no still; the buttons wrap under each other in the right cell. A still of the unsent row, then
+   moving the actions to their own line below `sm`, would show whether it reads.
+4. Carried: other "on" dates in the app still use `toLocaleDateString()` with no locale
+   (`pages/team.tsx`, `pages/quickbooks.tsx`, `pages/billing.tsx`, the sworn statement's "updated"
+   column) while amounts, pay periods and payments print ISO. One shared `formatDay` would settle it.
+   The waiver's date input itself shows the browser's locale form (11/04/2026 in the still); that is
+   the native control and fine.
+5. Carried: a sent waiver's date can only be corrected by "Mark draft" then marking it sent again.
+   Low priority.
