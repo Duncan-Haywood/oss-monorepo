@@ -11,9 +11,11 @@ import { formatCents } from "@shared/money";
 import { SHORT_REASON_LABELS } from "@shared/payments";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Fragment } from "react";
 import { api } from "../lib/api";
 import { localDay } from "../lib/local-today";
 import { ErrorText } from "./error";
+import { JointShareInQuickBooks } from "./joint-share-quickbooks";
 
 export function QuickBooksPanel(props: { orgId: string; base: string }) {
   const { orgId, base } = props;
@@ -78,6 +80,7 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
           </p>
           {d.payments.length > 0 && (
             <PaymentsInQuickBooks
+              base={base}
               payments={d.payments}
               canSend={d.status.planIncludes && d.status.connection !== null}
               pending={sendPayment.isPending}
@@ -169,6 +172,7 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
 }
 
 function PaymentsInQuickBooks(props: {
+  base: string;
   payments: QuickBooksPaymentDto[];
   canSend: boolean;
   pending: boolean;
@@ -184,53 +188,62 @@ function PaymentsInQuickBooks(props: {
             // On a phone the three cells did not fit in one line: the date broke at its " · " and
             // "In QuickBooks" over two lines. Below `sm` the check number goes under the date and
             // the short labels keep one line, so each cell wraps only where it means to.
-            <tr key={p.paymentId} className="align-baseline">
-              <td className="td">
-                <span className="whitespace-nowrap">{p.receivedOn}</span>
-                {p.reference ? (
-                  <span className="whitespace-nowrap max-sm:block max-sm:text-xs max-sm:text-slate-600">
-                    <span className="max-sm:hidden"> · </span>
-                    {p.reference}
-                  </span>
-                ) : null}
-              </td>
-              <td className="td whitespace-nowrap text-right tabular-nums">
-                {formatCents(p.amountCents)}
-              </td>
-              <td className="td text-right">
-                {p.sent ? (
-                  <span
-                    className={
-                      p.sent.byHand ? "text-slate-600" : "whitespace-nowrap text-slate-600"
-                    }
-                  >
-                    {p.sent.byHand ? "Entered in QuickBooks by hand" : "In QuickBooks"}
-                  </span>
-                ) : props.canSend ? (
-                  <span className="flex flex-wrap justify-end gap-2">
-                    <button
-                      type="button"
-                      className="btn"
-                      disabled={props.pending}
-                      onClick={() => props.onSend(p.paymentId, false)}
+            <Fragment key={p.paymentId}>
+              <tr className="align-baseline">
+                <td className="td">
+                  <span className="whitespace-nowrap">{p.receivedOn}</span>
+                  {p.reference ? (
+                    <span className="whitespace-nowrap max-sm:block max-sm:text-xs max-sm:text-slate-600">
+                      <span className="max-sm:hidden"> · </span>
+                      {p.reference}
+                    </span>
+                  ) : null}
+                </td>
+                <td className="td whitespace-nowrap text-right tabular-nums">
+                  {formatCents(p.amountCents)}
+                </td>
+                <td className="td text-right">
+                  {p.sent ? (
+                    <span
+                      className={
+                        p.sent.byHand ? "text-slate-600" : "whitespace-nowrap text-slate-600"
+                      }
                     >
-                      Send to QuickBooks
-                    </button>
-                    <button
-                      type="button"
-                      className="text-sm underline"
-                      disabled={props.pending}
-                      title="You already entered this payment in QuickBooks: record that, send nothing"
-                      onClick={() => props.onSend(p.paymentId, true)}
-                    >
-                      Already in QuickBooks
-                    </button>
-                  </span>
-                ) : (
-                  <span className="text-slate-600">Not sent</span>
-                )}
-              </td>
-            </tr>
+                      {p.sent.byHand ? "Entered in QuickBooks by hand" : "In QuickBooks"}
+                    </span>
+                  ) : props.canSend ? (
+                    <span className="flex flex-wrap justify-end gap-2">
+                      <button
+                        type="button"
+                        className="btn"
+                        disabled={props.pending}
+                        onClick={() => props.onSend(p.paymentId, false)}
+                      >
+                        Send to QuickBooks
+                      </button>
+                      <button
+                        type="button"
+                        className="text-sm underline"
+                        disabled={props.pending}
+                        title="You already entered this payment in QuickBooks: record that, send nothing"
+                        onClick={() => props.onSend(p.paymentId, true)}
+                      >
+                        Already in QuickBooks
+                      </button>
+                    </span>
+                  ) : (
+                    <span className="text-slate-600">Not sent</span>
+                  )}
+                </td>
+              </tr>
+              {p.jointPayee && (
+                <tr>
+                  <td className="td pt-0" colSpan={3}>
+                    <JointShareInQuickBooks base={props.base} payment={p} canSend={props.canSend} />
+                  </td>
+                </tr>
+              )}
+            </Fragment>
           ))}
         </tbody>
       </table>

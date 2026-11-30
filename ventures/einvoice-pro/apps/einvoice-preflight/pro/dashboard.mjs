@@ -10,7 +10,8 @@
 
 /**
  * - `attention`: at least one invoice checked in the window still fails (no passing fix, and no
- *   passing re-check of the same file or of its fixed copy since).
+ *   passing re-check of the same file or of its fixed copy since), or a final invoice's deduction
+ *   needs checking (its latest job in the window is `check`, pro/progress.mjs; added 2026-11-30).
  * - `ok`: checked in the window, nothing open.
  * - `idle`: checked before, but not in the window.
  * - `never`: no check yet.
@@ -18,13 +19,15 @@
  *
  * @typedef {{ rule: string, files: number }} RuleCount
  * @typedef {{ file: string, sha256: string, checkedAt: string, rules: string[], blocking: number }} OpenFile
+ * @typedef {{ file: string, checkedAt: string, rules: string[], settles: string[] }} OpenJob
  * @typedef {{ id: string, name: string, country: string, vatId: string, reference: string,
  *   status: ClientStatus, lastCheckedAt: string | null, runs: number, files: number, passed: number,
  *   failed: number, fixedToPass: number, open: number, passRate: number | null, topRules: RuleCount[],
- *   openFiles: OpenFile[] }} ClientSummary
+ *   openFiles: OpenFile[], jobs: number, jobsToCheck: number, openJobs: OpenJob[] }} ClientSummary
  * @typedef {{ days: number, since: string, generatedAt: string,
  *   totals: { clients: number, attention: number, ok: number, idle: number, never: number, runs: number,
- *     files: number, passed: number, failed: number, fixedToPass: number, open: number, passRate: number | null },
+ *     files: number, passed: number, failed: number, fixedToPass: number, open: number, passRate: number | null,
+ *     jobs: number, jobsToCheck: number },
  *   topRules: RuleCount[], clients: ClientSummary[] }} Dashboard
  */
 
@@ -98,8 +101,17 @@ export function summarizeClient(client, runs, lastEver) {
   }
   open.sort((a, b) => (a.checkedAt < b.checkedAt ? 1 : a.checkedAt > b.checkedAt ? -1 : 0));
   const files = latest.size;
+  // Jobs, by the final invoice's file name: its latest reading in the window counts, so checking
+  // the corrected final invoice again (under the same name) with its progress invoices closes it.
+  /** @type {Map<string, { j: import("./progress.mjs").RunJob, at: string }>} */
+  const jobs = new Map();
+  for (const run of sorted) for (const j of run.jobs ?? []) jobs.set(j.file, { j, at: run.createdAt });
+  /** @type {OpenJob[]} */
+  const openJobs = [];
+  for (const { j, at } of jobs.values()) if (j.status === "check") openJobs.push({ file: j.file, checkedAt: at, rules: j.rules ?? [], settles: j.settles ?? [] });
+  openJobs.sort((a, b) => (a.checkedAt < b.checkedAt ? 1 : a.checkedAt > b.checkedAt ? -1 : 0));
   /** @type {ClientStatus} */
-  const status = !lastEver ? "never" : !runs.length ? "idle" : open.length ? "attention" : "ok";
+  const status = !lastEver ? "never" : !runs.length ? "idle" : open.length || openJobs.length ? "attention" : "ok";
   return {
     id: client.id,
     name: client.name,
@@ -117,6 +129,9 @@ export function summarizeClient(client, runs, lastEver) {
     passRate: rate(passed + fixedToPass, files),
     topRules: topOf(rules),
     openFiles: open.slice(0, OPEN_FILES),
+    jobs: jobs.size,
+    jobsToCheck: openJobs.length,
+    openJobs: openJobs.slice(0, OPEN_FILES),
   };
 }
 
@@ -131,7 +146,7 @@ export function buildDashboard({ clients, runsByClient, lastByClient, now, days 
   summaries.sort(
     (a, b) =>
       ORDER[a.status] - ORDER[b.status] ||
-      b.open - a.open ||
+      b.open + b.jobsToCheck - (a.open + a.jobsToCheck) ||
       // longest unchecked first among the idle ones
       (a.lastCheckedAt ?? "").localeCompare(b.lastCheckedAt ?? "") * (a.status === "idle" ? 1 : 0) ||
       a.name.localeCompare(b.name),
@@ -168,6 +183,8 @@ export function buildDashboard({ clients, runsByClient, lastByClient, now, days 
       fixedToPass,
       open: sum((s) => s.open),
       passRate: rate(passed + fixedToPass, files),
+      jobs: sum((s) => s.jobs),
+      jobsToCheck: sum((s) => s.jobsToCheck),
     },
     topRules: topOf(rules, 10),
     clients: summaries,
@@ -210,11 +227,11 @@ export function csvCell(v) {
 }
 
 const CSV_HEAD = {
-  en: ["Client", "Country", "VAT ID", "Reference", "Status", "Last checked", "Checks", "Invoices", "Passed", "Failed", "Fixed to pass", "Still failing", "Pass rate %", "Top rules"],
-  de: ["Mandant", "Land", "USt-IdNr.", "Referenz", "Status", "Zuletzt geprüft", "Prüfläufe", "Rechnungen", "Bestanden", "Fehlerhaft", "Durch Korrektur bestanden", "Noch fehlerhaft", "Quote bestanden %", "Häufigste Regeln"],
-  fr: ["Client", "Pays", "N° TVA", "Référence", "Statut", "Dernier contrôle", "Contrôles", "Factures", "Conformes", "Non conformes", "Conformes après correction", "Encore non conformes", "Taux de conformité %", "Règles les plus fréquentes"],
-  nl: ["Klant", "Land", "Btw-nummer", "Referentie", "Status", "Laatst gecontroleerd", "Controles", "Facturen", "Goedgekeurd", "Afgekeurd", "Goedgekeurd na correctie", "Nog afgekeurd", "Percentage goedgekeurd %", "Meest voorkomende regels"],
-  pl: ["Klient", "Kraj", "NIP / nr VAT", "Numer referencyjny", "Status", "Ostatnie sprawdzenie", "Sprawdzenia", "Faktury", "Poprawne", "Błędne", "Poprawne po korekcie", "Nadal błędne", "Odsetek poprawnych %", "Najczęstsze reguły"],
+  en: ["Client", "Country", "VAT ID", "Reference", "Status", "Last checked", "Checks", "Invoices", "Passed", "Failed", "Fixed to pass", "Still failing", "Pass rate %", "Top rules", "Final invoices to check"],
+  de: ["Mandant", "Land", "USt-IdNr.", "Referenz", "Status", "Zuletzt geprüft", "Prüfläufe", "Rechnungen", "Bestanden", "Fehlerhaft", "Durch Korrektur bestanden", "Noch fehlerhaft", "Quote bestanden %", "Häufigste Regeln", "Schlussrechnungen zu prüfen"],
+  fr: ["Client", "Pays", "N° TVA", "Référence", "Statut", "Dernier contrôle", "Contrôles", "Factures", "Conformes", "Non conformes", "Conformes après correction", "Encore non conformes", "Taux de conformité %", "Règles les plus fréquentes", "Factures finales à vérifier"],
+  nl: ["Klant", "Land", "Btw-nummer", "Referentie", "Status", "Laatst gecontroleerd", "Controles", "Facturen", "Goedgekeurd", "Afgekeurd", "Goedgekeurd na correctie", "Nog afgekeurd", "Percentage goedgekeurd %", "Meest voorkomende regels", "Eindfacturen te controleren"],
+  pl: ["Klient", "Kraj", "NIP / nr VAT", "Numer referencyjny", "Status", "Ostatnie sprawdzenie", "Sprawdzenia", "Faktury", "Poprawne", "Błędne", "Poprawne po korekcie", "Nadal błędne", "Odsetek poprawnych %", "Najczęstsze reguły", "Faktury końcowe do sprawdzenia"],
 };
 const CSV_STATUS = {
   en: { attention: "needs attention", ok: "ok", idle: "not checked lately", never: "never checked" },
@@ -243,6 +260,7 @@ export function dashboardCsv(d, lang) {
     c.open,
     c.passRate === null ? "" : Math.round(c.passRate * 1000) / 10,
     c.topRules.map((r) => `${r.rule} (${r.files})`).join(", "),
+    c.jobsToCheck,
   ]);
   return `\uFEFF${[head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
 }

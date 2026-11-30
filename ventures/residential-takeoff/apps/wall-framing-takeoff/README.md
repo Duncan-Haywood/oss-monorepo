@@ -500,6 +500,13 @@ key columns) now goes straight in:
   gable roof and the invented yard list in `materiallist-prices.test.mjs`, the roof rows are
   $3,224 of a $7,478 order (43%) that the total used to leave out. Every row to buy that still
   has no price is now named in `unpriced` and in the notes.
+- Hardened 2026-11-30 (red-team run, `pricelist.test.mjs`): a unit written with a slash or "per"
+  (`/SQ`, `$/sf`, `per LF`, `/MBF`) is the same unit, so a shingle price per square is refused
+  instead of being taken as a bundle price (3 bundles to a square: the budget would have tripled);
+  a price of 0 is listed as not read, since a free board would steer the order to it; a sized trim
+  row (`1x6x16 primed fascia`, `1x4x16 corner board`) fills its fascia or corner price instead of
+  adding a 1x6 to the framing lumber; `2x4 SPF stud 92-5/8` (a fraction length after other words)
+  is read; and a title line above a tab- or semicolon-separated header no longer hides the header.
 
 **What it is worth, measured** (`node pricelist-bench.mjs`, invented price lists, not a yard's):
 the same board lengths, optimised once on length and priced afterwards, once on the prices.

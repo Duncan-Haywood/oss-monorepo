@@ -1,7 +1,11 @@
 // Reads the getting-started checklist (src/shared/getting-started.ts) from the org's own records.
 
 import { CONTROLS } from "@shared/controls";
-import { type GettingStartedResponse, gettingStarted } from "@shared/getting-started";
+import {
+  type GettingStartedInput,
+  type GettingStartedResponse,
+  gettingStarted,
+} from "@shared/getting-started";
 import { and, count, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { affirmation, asset, evidence, invitation, member } from "../../db/schema";
@@ -13,6 +17,14 @@ export async function gettingStartedFor(
   ctx: AppContext,
   orgId: string,
 ): Promise<GettingStartedResponse> {
+  return gettingStarted(await gettingStartedInput(ctx, orgId));
+}
+
+/** The checklist's inputs, read from the org's records (the reminder emails need the counts too). */
+export async function gettingStartedInput(
+  ctx: AppContext,
+  orgId: string,
+): Promise<GettingStartedInput> {
   const [profile, { plan }, records] = await Promise.all([
     getProfile(ctx, orgId),
     orgPlan(ctx, orgId),
@@ -44,7 +56,7 @@ export async function gettingStartedFor(
   const assessed = records.filter(
     (r) => ids.has(r.controlId) && r.status !== "not_assessed",
   ).length;
-  return gettingStarted({
+  return {
     level,
     profile,
     assessed,
@@ -54,5 +66,5 @@ export async function gettingStartedFor(
     teammates: Math.max(0, members - 1) + invites,
     maxMembers: plan.maxMembers,
     affirmed: affirmed > 0,
-  });
+  };
 }

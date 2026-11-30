@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "91d246df-9dd7-430c-a2db-208c9e4ff0fd",
+  "id": "7367892c-fe17-4927-8476-4afb2558effd",
   "prevId": "6ec8af9e-be31-4a1e-934b-ed9d5f167b79",
   "tables": {
     "account": {
@@ -1954,13 +1954,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "regular_json": {
-          "name": "regular_json",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "integer",
@@ -2317,6 +2310,13 @@
         },
         "donated_value_cents": {
           "name": "donated_value_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "store_refund_cents": {
+          "name": "store_refund_cents",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,

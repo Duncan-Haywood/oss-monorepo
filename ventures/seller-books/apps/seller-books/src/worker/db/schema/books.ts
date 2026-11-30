@@ -193,6 +193,14 @@ export const inventoryItem = sqliteTable(
      * line 35 by itself (services/books/schedule-c.ts, "Donations").
      */
     donatedValueCents: cents("donated_value_cents"),
+    /**
+     * Set on a written-off item from a lot that went back to the store in a later year than the lot was
+     * bought (routes/org/inventory.ts, "return-later-year"): what the store gave back, tax included. The year
+     * bought stays as filed (the item was a purchase and sat in closing inventory); in the year of the return
+     * (`disposedDate`) the item leaves stock and the refund lowers that year's purchases, line 36 (IRS
+     * Publication 334, "Reduce your purchases by any returns"). Null for anything else.
+     */
+    storeRefundCents: cents("store_refund_cents"),
     /** The order that sold this item (status "sold"). One order can sell several items (quantity > 1). */
     soldBySaleId: text("sold_by_sale_id"),
     /**

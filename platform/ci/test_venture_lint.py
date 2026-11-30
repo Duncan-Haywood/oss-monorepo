@@ -103,9 +103,12 @@ class NothingToLint(unittest.TestCase):
 
 class All(unittest.TestCase):
     def test_all_lists_only_the_linted_roots(self):
-        paths = bc.venture_paths("payapps", bc.lint_roots())
+        # lint_roots() parses every workflow; read it once, not once per path
+        # (inside the generator it ran for each of payapps' ~1,400 files: 9 s).
+        roots = bc.lint_roots()
+        paths = bc.venture_paths("payapps", roots)
         self.assertTrue(paths)
-        self.assertTrue(all(bc.under(p, bc.lint_roots()) for p in paths))
+        self.assertTrue(all(bc.under(p, roots) for p in paths))
 
     def test_unlinted_venture_is_empty(self):
         self.assertEqual(bc.venture_paths("no-such-venture", bc.lint_roots()), [])

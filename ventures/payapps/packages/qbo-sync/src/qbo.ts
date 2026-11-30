@@ -11,6 +11,9 @@ import {
   type Account,
   type AccountInput,
   type AccountingSync,
+  type BillPayment,
+  type BillPaymentApplication,
+  type BillPaymentInput,
   type CreditApplicationInput,
   type CreditMemo,
   type CreditMemoInput,
@@ -23,6 +26,7 @@ import {
   type InvoiceLine,
   type Item,
   type ItemInput,
+  type OpenBill,
   type Payment,
   type PaymentApplication,
   type PaymentInput,
@@ -31,6 +35,8 @@ import {
   type TrackingCategory,
   type TrackingPrefs,
   type TransactionTracking,
+  type Vendor,
+  validateBillPaymentInput,
   validateCreditApplicationInput,
   validateCreditMemoInput,
   validateInvoiceInput,
@@ -135,6 +141,38 @@ export interface QboPayment {
   UnappliedAmt?: number;
   TxnDate?: string;
   PaymentRefNum?: string;
+  Line?: QboLine[];
+}
+
+export interface QboVendor {
+  Id: string;
+  DisplayName: string;
+  Active?: boolean;
+}
+
+export interface QboBill {
+  Id: string;
+  VendorRef: QboRef;
+  DocNumber?: string;
+  TxnDate?: string;
+  DueDate?: string;
+  TotalAmt?: number;
+  Balance?: number;
+}
+
+/**
+ * Field names from Intuit's v3 schema (`Finance.xsd` in Intuit's Java SDK, `BillPayment`,
+ * `BillPaymentCheck`, `BillPaymentTypeEnum`; the PHP SDK's `IPPBillPayment`; read 2026-11-30).
+ */
+export interface QboBillPayment {
+  Id: string;
+  SyncToken: string;
+  VendorRef: QboRef;
+  PayType?: string;
+  CheckPayment?: { BankAccountRef?: QboRef };
+  TotalAmt?: number;
+  TxnDate?: string;
+  DocNumber?: string;
   Line?: QboLine[];
 }
 
@@ -403,6 +441,49 @@ function toPayment(p: QboPayment): Payment {
   };
 }
 
+function toBillPayment(b: QboBillPayment): BillPayment {
+  const appliedTo: BillPaymentApplication[] = [];
+  for (const line of b.Line ?? []) {
+    for (const linked of line.LinkedTxn ?? []) {
+      if (linked.TxnType === "Bill") {
+        appliedTo.push({ billId: linked.TxnId, amountCents: amountToCents(line.Amount) });
+      }
+    }
+  }
+  return {
+    id: b.Id,
+    syncToken: b.SyncToken,
+    vendorId: b.VendorRef.value,
+    ...(b.CheckPayment?.BankAccountRef?.value
+      ? { bankAccountId: b.CheckPayment.BankAccountRef.value }
+      : {}),
+    totalCents: amountToCents(b.TotalAmt),
+    ...(b.TxnDate ? { txnDate: b.TxnDate } : {}),
+    ...(b.DocNumber ? { docNumber: b.DocNumber } : {}),
+    appliedTo,
+  };
+}
+
+function toOpenBill(b: QboBill): OpenBill {
+  return {
+    id: b.Id,
+    vendorId: b.VendorRef.value,
+    ...(b.DocNumber ? { docNumber: b.DocNumber } : {}),
+    ...(b.TxnDate ? { txnDate: b.TxnDate } : {}),
+    ...(b.DueDate ? { dueDate: b.DueDate } : {}),
+    totalCents: amountToCents(b.TotalAmt),
+    balanceCents: amountToCents(b.Balance),
+  };
+}
+
+/** Oldest first: by date, then by id so two bills on one day keep a stable order. */
+export function byBillDate(a: OpenBill, b: OpenBill): number {
+  return (
+    (a.txnDate ?? "").localeCompare(b.txnDate ?? "") ||
+    a.id.localeCompare(b.id, "en", { numeric: true })
+  );
+}
+
 function toCreditMemo(c: QboCreditMemo): CreditMemo {
   return {
     id: c.Id,
@@ -484,6 +565,26 @@ export function paymentToQbo(input: PaymentInput): Record<string, unknown> {
     Line: input.applyTo.map((a) => ({
       Amount: centsToAmount(a.amountCents),
       LinkedTxn: [{ TxnId: a.invoiceId, TxnType: "Invoice" }],
+    })),
+  };
+}
+
+/**
+ * A check to a vendor applied to its bills: `PayType` "Check" with the bank account in
+ * `CheckPayment.BankAccountRef`, one line per bill linking it as `TxnType` "Bill".
+ */
+export function billPaymentToQbo(input: BillPaymentInput): Record<string, unknown> {
+  return {
+    VendorRef: { value: input.vendorId },
+    PayType: "Check",
+    CheckPayment: { BankAccountRef: { value: input.bankAccountId } },
+    TotalAmt: centsToAmount(input.totalCents),
+    ...(input.txnDate ? { TxnDate: input.txnDate } : {}),
+    ...(input.docNumber ? { DocNumber: input.docNumber } : {}),
+    ...(input.privateNote ? { PrivateNote: input.privateNote } : {}),
+    Line: input.applyTo.map((a) => ({
+      Amount: centsToAmount(a.amountCents),
+      LinkedTxn: [{ TxnId: a.billId, TxnType: "Bill" }],
     })),
   };
 }
@@ -650,6 +751,54 @@ export class QuickBooksOnlineSync implements AccountingSync {
         input.requestId,
       ),
     );
+  }
+
+  async listVendors(): Promise<Vendor[]> {
+    const { rows } = await this.client.queryPages<QboVendor>("Vendor", "");
+    return rows
+      .filter((v) => v.Active !== false)
+      .map((v) => ({ id: v.Id, displayName: v.DisplayName }))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName));
+  }
+
+  async listOpenBills(vendorId: string): Promise<OpenBill[]> {
+    // Balance is filtered here rather than in the query: Intuit's schema marks Bill.Balance
+    // filterable for QuickBooks Desktop only.
+    const { rows } = await this.client.queryPages<QboBill>(
+      "Bill",
+      `VendorRef = '${escapeQueryValue(vendorId)}'`,
+    );
+    return rows
+      .map(toOpenBill)
+      .filter((b) => b.balanceCents > 0)
+      .sort(byBillDate);
+  }
+
+  async listBankAccounts(): Promise<Account[]> {
+    const { rows } = await this.client.queryPages<QboAccount & { Active?: boolean }>(
+      "Account",
+      "AccountType = 'Bank'",
+    );
+    return rows
+      .filter((a) => a.Active !== false)
+      .map(toAccount)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async payBills(input: BillPaymentInput): Promise<BillPayment> {
+    validateBillPaymentInput(input);
+    return toBillPayment(
+      await this.client.create<QboBillPayment>(
+        "BillPayment",
+        billPaymentToQbo(input),
+        input.requestId,
+      ),
+    );
+  }
+
+  async getBillPayment(id: string): Promise<BillPayment | null> {
+    const b = await this.one<QboBillPayment>("BillPayment", `Id = '${escapeQueryValue(id)}'`);
+    return b ? toBillPayment(b) : null;
   }
 
   async getTrackingPrefs(): Promise<TrackingPrefs> {

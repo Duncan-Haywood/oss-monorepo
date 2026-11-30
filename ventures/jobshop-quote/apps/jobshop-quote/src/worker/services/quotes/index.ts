@@ -79,6 +79,7 @@ import { quoteChanges } from "./changes";
 import { wonLinesForParts } from "./history";
 import { type PdfChanges, quoteFileLabel, quoteLabel, renderQuotePdf } from "./pdf";
 import { COVER_NOTE_SYSTEM, coverNotePrompt } from "./prompts";
+import { assignWorkOrder } from "./work-order";
 
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -113,6 +114,7 @@ function quoteDto(q: typeof quotes.$inferSelect): QuoteDto {
     lostReason: q.lostReason,
     poNumber: q.poNumber,
     wonAmountCents: q.wonAmountCents,
+    workOrderNumber: q.workOrderNumber,
     followUpOn: q.followUpOn,
     createdAt: q.createdAt.toISOString(),
   };
@@ -1013,7 +1015,13 @@ export async function sendQuote(ctx: AppContext, orgId: string, quoteId: string)
 }
 
 export type Outcome =
-  | { outcome: "won"; poNumber: string | null; wonAmountCents: number | null }
+  | {
+      outcome: "won";
+      poNumber: string | null;
+      wonAmountCents: number | null;
+      /** Typed work order number; null keeps the quote's or gives it the next one. */
+      workOrderNumber?: string | null;
+    }
   | { outcome: "lost"; reason: string | null }
   | { outcome: "expired" };
 
@@ -1026,6 +1034,8 @@ export async function recordOutcome(ctx: AppContext, orgId: string, quoteId: str
       `${quoteLabel(q.quoteNumber, q.revNumber)} was replaced by a later revision; record the outcome there`,
     );
   }
+  // The work order number first: a typed number another job has refuses the whole outcome.
+  if (o.outcome === "won") await assignWorkOrder(ctx, orgId, quoteId, o.workOrderNumber ?? null);
   const set =
     o.outcome === "won"
       ? {

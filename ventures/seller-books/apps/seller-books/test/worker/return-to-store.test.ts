@@ -2,7 +2,9 @@
 // back for a refund in one step. The item leaves, the lot's total drops by the refund, the rest of the lot is
 // split again, the lot's notes name the return, and a receipt kept on the item moves to the lot. A refund below
 // the item's share stays in the lot. The refusals: an item outside a lot, not in stock, with costs added, a
-// refund above the lot, a date before the lot, a return in a later year, a viewer.
+// refund above the lot, a date before the lot, a viewer. A return in a later year than the lot (2026-11-30,
+// return-later-year) keeps the lot and the year it was bought as they are: the item is written off that day
+// and its refund lowers that year's line 36.
 import { member } from "@worker/db/schema";
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
@@ -132,9 +134,6 @@ describe("returned to the store", () => {
     expect(
       await message(await giveBack(orgId, as, lego.id, { refundCents: 4289, date: "2026-03-01" })),
     ).toContain("cannot be before");
-    expect(
-      await message(await giveBack(orgId, as, lego.id, { refundCents: 4289, date: "2027-01-05" })),
-    ).toContain("same year");
 
     // Outside a lot: deleting it is the way.
     const loose = await api(`/api/orgs/${orgId}/inventory/items`, {
@@ -176,5 +175,100 @@ describe("returned to the store", () => {
       .where(and(eq(member.organizationId, orgId), eq(member.userId, as)));
     const viewer = await giveBack(orgId, as, game.id, { refundCents: 1608, date: "2026-03-20" });
     expect(viewer.status).toBe(403);
+  });
+});
+
+describe("returned to the store in a later year", () => {
+  type Line = { line: string; amountCents: number; note?: string };
+  const partIII = async (orgId: string, as: string, year: number) => {
+    const ws = await json<{ partIII: Line[] }>(
+      await api(`/api/orgs/${orgId}/reports/schedule-c?year=${year}&mileageRate=70`, { as }),
+    );
+    return Object.fromEntries(ws.partIII.map((l) => [l.line, l]));
+  };
+
+  it("leaves the year bought alone and takes the refund off the next year's purchases", async () => {
+    const { userId: as, orgId } = await setupTenant();
+    // A December haul: $90 split evenly over three items, $30 each.
+    const made = await api(`/api/orgs/${orgId}/inventory/lots`, {
+      method: "POST",
+      as,
+      json: {
+        name: "December haul",
+        acquiredDate: "2025-12-20",
+        vendor: "Outlet",
+        totalCostCents: 9000,
+        items: [{ title: "Lamp" }, { title: "Mixer" }, { title: "Rug" }],
+      },
+    });
+    expect(made.status).toBe(201);
+    const lotId = (await json<{ id: string }>(made)).id;
+    const lot = async () =>
+      json<
+        LotDetail & { items: (ItemRow & { status: string; storeRefundCents: number | null })[] }
+      >(await api(`/api/orgs/${orgId}/inventory/lots/${lotId}`, { as }));
+    const mixer = (await lot()).items.find((i) => i.title === "Mixer") as ItemRow;
+    expect(mixer.costCents).toBe(3000);
+    // Something bought in 2026 as well, so line 36 has purchases to lower.
+    const shelf = await api(`/api/orgs/${orgId}/inventory/items`, {
+      method: "POST",
+      as,
+      json: { title: "Shelf", costCents: 5000, acquiredDate: "2026-02-01" },
+    });
+    expect(shelf.status).toBe(201);
+
+    const before2025 = await partIII(orgId, as, 2025);
+
+    // Back on January 5 with a $2 restocking fee: $28 refunded.
+    const res = await giveBack(orgId, as, mixer.id, { refundCents: 2800, date: "2026-01-05" });
+    expect(res.status).toBe(200);
+    expect(await json(res)).toMatchObject({
+      ok: true,
+      laterYear: true,
+      totalCostCents: 9000,
+      notRefundedCents: 200,
+      purchasesLoweredInYear: 2026,
+    });
+
+    // The lot is not rewritten: same total, same split, the item kept, written off with its refund.
+    const after = await lot();
+    expect(after.totalCostCents).toBe(9000);
+    expect(after.items.map((i) => i.costCents)).toEqual([3000, 3000, 3000]);
+    expect(after.notes).toContain("Returned to the store 2026-01-05: Mixer, $28.00 back.");
+    const gone = after.items.find((i) => i.id === mixer.id);
+    expect(gone).toMatchObject({ status: "written_off", storeRefundCents: 2800 });
+
+    // 2025 as filed: $90 bought, $90 on hand at December 31.
+    const y2025 = await partIII(orgId, as, 2025);
+    expect(y2025["36"]?.amountCents).toBe(9000);
+    expect(y2025["41"]?.amountCents).toBe(9000);
+    expect(y2025).toEqual(before2025);
+
+    // 2026: $90 opening, $50 bought less the $28 refund, $60 + $50 on hand, so $2 (the fee) in line 42.
+    const y2026 = await partIII(orgId, as, 2026);
+    expect(y2026["35"]?.amountCents).toBe(9000);
+    expect(y2026["36"]?.amountCents).toBe(2200);
+    expect(y2026["36"]?.note).toContain("$28.00 the store gave back");
+    expect(y2026["41"]?.amountCents).toBe(11000);
+    expect(y2026["42"]?.amountCents).toBe(200);
+
+    // A returned item cannot also be donated; putting it back in stock undoes the return.
+    const donate = await api(`/api/orgs/${orgId}/inventory/items/${mixer.id}`, {
+      method: "PATCH",
+      as,
+      json: { donatedValueCents: 2000 },
+    });
+    expect(donate.status).toBe(400);
+    const back = await api(`/api/orgs/${orgId}/inventory/items/${mixer.id}`, {
+      method: "PATCH",
+      as,
+      json: { status: "in_stock" },
+    });
+    expect(back.status).toBe(200);
+    expect((await lot()).items.find((i) => i.id === mixer.id)).toMatchObject({
+      status: "in_stock",
+      storeRefundCents: null,
+    });
+    expect((await partIII(orgId, as, 2026))["36"]?.amountCents).toBe(5000);
   });
 });

@@ -280,10 +280,39 @@ export interface InvoiceCsvInput {
 
 /** One invoice as QuickBooks import rows (CRLF, no BOM: the route adds one for Excel). */
 export function invoiceImportCsv(inv: InvoiceCsvInput): string {
-  if (inv.lines.length === 0) throw new Error("an invoice needs a line");
-  if (inv.lines.length > QBO_IMPORT_MAX_ROWS) {
+  return invoicesImportCsv([inv]);
+}
+
+/** QuickBooks' invoice import takes at most 100 invoices a file. */
+export const QBO_IMPORT_MAX_INVOICES = 100;
+
+/**
+ * Several invoices in one QuickBooks import file: the header once, then each invoice's rows in
+ * order, every row repeating its own invoice's number, customer and dates (how Intuit's import
+ * tells invoices apart). Within QuickBooks' limits of 100 invoices and 1,000 rows, and no invoice
+ * number twice (the import would merge the two into one invoice).
+ */
+export function invoicesImportCsv(invs: readonly InvoiceCsvInput[]): string {
+  if (invs.length === 0) throw new Error("a file needs an invoice");
+  if (invs.length > QBO_IMPORT_MAX_INVOICES) {
+    throw new Error(`QuickBooks imports at most ${QBO_IMPORT_MAX_INVOICES} invoices a file`);
+  }
+  const lineCount = invs.reduce((n, inv) => n + inv.lines.length, 0);
+  if (lineCount > QBO_IMPORT_MAX_ROWS) {
     throw new Error(`QuickBooks imports at most ${QBO_IMPORT_MAX_ROWS} rows a file`);
   }
+  const seen = new Set<string>();
+  const rows = [INVOICE_CSV_HEADER.map(cell).join(",")];
+  for (const inv of invs) {
+    if (seen.has(inv.docNumber)) throw new Error(`invoice ${inv.docNumber} is in the file twice`);
+    seen.add(inv.docNumber);
+    rows.push(...invoiceRows(inv));
+  }
+  return `${rows.join("\r\n")}\r\n`;
+}
+
+function invoiceRows(inv: InvoiceCsvInput): string[] {
+  if (inv.lines.length === 0) throw new Error("an invoice needs a line");
   if (!Number.isInteger(inv.dueDays) || inv.dueDays < 0 || inv.dueDays > 365) {
     throw new Error("due days must be 0 to 365");
   }
@@ -291,7 +320,7 @@ export function invoiceImportCsv(inv: InvoiceCsvInput): string {
   if (!customer) throw new Error("an invoice needs a customer");
   const invoiceDate = usDate(inv.invoiceDay);
   const due = addDays(inv.invoiceDay, inv.dueDays);
-  const rows = [INVOICE_CSV_HEADER.map(cell).join(",")];
+  const rows: string[] = [];
   for (const l of inv.lines) {
     if (!breakTotalAddsUp(l)) {
       throw new Error("a line's amount is not its quantity times its rate");
@@ -313,5 +342,5 @@ export function invoiceImportCsv(inv: InvoiceCsvInput): string {
         .join(","),
     );
   }
-  return `${rows.join("\r\n")}\r\n`;
+  return rows;
 }

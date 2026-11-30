@@ -489,7 +489,7 @@ export function ProjectPage() {
         )}
         {/* On a phone the seven columns needed 571 px in a 356 px card, so the money and the
             Remove button sat off to the right. Below `sm` each line is a wrapped block: item,
-            description and current value, then pricing, retainage and Remove. */}
+            description and current value, then pricing, retainage and a remove button. */}
         <table className="w-full max-sm:block">
           <thead className="max-sm:hidden">
             <tr>
@@ -516,7 +516,7 @@ export function ProjectPage() {
             {p.sovLines.map((l) => (
               <tr
                 key={l.id}
-                className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-b max-sm:border-slate-100 max-sm:py-2"
+                className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 max-sm:gap-y-1 max-sm:border-b max-sm:border-slate-100 max-sm:py-2"
               >
                 <td className="td max-sm:border-0 max-sm:p-0 max-sm:font-medium">{l.itemNumber}</td>
                 <td className="td max-sm:min-w-0 max-sm:grow max-sm:basis-1/2 max-sm:border-0 max-sm:p-0">
@@ -554,12 +554,27 @@ export function ProjectPage() {
                   />
                 </td>
                 <td className="td text-right max-sm:order-1 max-sm:border-0 max-sm:p-0">
+                  {/* A "Remove" link sat alone on a third line per row on a phone; there it is a
+                      28 px icon button at the end of the pricing and retainage line. */}
                   <button
                     type="button"
-                    className="text-xs text-red-700 underline"
+                    className="text-xs text-red-700 underline max-sm:inline-flex max-sm:size-7 max-sm:items-center max-sm:justify-center max-sm:rounded max-sm:border max-sm:border-red-200 max-sm:no-underline"
+                    aria-label={`Remove item ${l.itemNumber}`}
+                    title="Remove this line"
                     onClick={() => removeLine.mutate(l.id)}
                   >
-                    Remove
+                    <span className="max-sm:hidden">Remove</span>
+                    <svg
+                      className="size-3.5 sm:hidden"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
+                      <path d="M4 4l8 8M12 4l-8 8" />
+                    </svg>
                   </button>
                 </td>
               </tr>
@@ -1249,7 +1264,7 @@ function LineRetainage(props: {
     <span className="inline-flex flex-col items-end">
       <span className="inline-flex items-center gap-1">
         <input
-          className="input w-16 text-right"
+          className="input w-16 max-sm:w-14 text-right"
           inputMode="decimal"
           aria-label={`Retainage % for item ${line.itemNumber}`}
           placeholder="job"

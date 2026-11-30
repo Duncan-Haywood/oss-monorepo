@@ -67,6 +67,8 @@ describe("bundled legal documents", () => {
     expect(p).toContain("The Service sends account email:");
     expect(p).toContain("a reminder 60 and 7 days before an affirmation");
     expect(p).toContain("one-click link to stop it");
+    // services/getting-started/reminders.ts: owners, two at most, with a stop link.
+    expect(p).toContain("at most two getting-started reminders");
     expect(p).toContain("sending account email");
     expect(p).not.toContain("does not send email today");
   });

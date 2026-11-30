@@ -103,6 +103,35 @@ function listName(kind: keyof typeof QBD_LIMITS, label: string, v: string): stri
 
 /** One invoice as a QuickBooks Desktop IIF file (CRLF lines, tab-separated). */
 export function invoiceIif(inv: InvoiceIifInput): string {
+  return invoicesIif([inv]);
+}
+
+/** The most invoices one batch file carries (the same cap as the Online import's file). */
+export const QBD_BATCH_MAX_INVOICES = 100;
+
+/**
+ * Several invoices in one IIF file: the !TRNS/!SPL/!ENDTRNS header once, then one
+ * TRNS ... SPL ... ENDTRNS block per invoice, each balanced on its own. No invoice number twice.
+ */
+export function invoicesIif(invs: readonly InvoiceIifInput[]): string {
+  if (invs.length === 0) throw new Error("a file needs an invoice");
+  if (invs.length > QBD_BATCH_MAX_INVOICES) {
+    throw new Error(`one file carries at most ${QBD_BATCH_MAX_INVOICES} invoices`);
+  }
+  const seen = new Set<string>();
+  const rows: string[][] = [TRNS_HEADER, SPL_HEADER, ["!ENDTRNS"]];
+  for (const inv of invs) {
+    const block = invoiceBlock(inv);
+    const doc = block[0]?.[7] ?? "";
+    if (seen.has(doc)) throw new Error(`invoice ${doc} is in the file twice`);
+    seen.add(doc);
+    rows.push(...block);
+  }
+  return `${rows.map((r) => r.join("\t")).join("\r\n")}\r\n`;
+}
+
+/** One invoice's TRNS, SPL and ENDTRNS rows. */
+function invoiceBlock(inv: InvoiceIifInput): string[][] {
   if (inv.lines.length === 0) throw new Error("an invoice needs a line");
   if (!Number.isInteger(inv.dueDays) || inv.dueDays < 0 || inv.dueDays > 365) {
     throw new Error("due days must be 0 to 365");
@@ -155,8 +184,7 @@ export function invoiceIif(inv: InvoiceIifInput): string {
     "N",
     due,
   ];
-  const rows = [TRNS_HEADER, SPL_HEADER, ["!ENDTRNS"], trns, ...spl, ["ENDTRNS"]];
-  return `${rows.map((r) => r.join("\t")).join("\r\n")}\r\n`;
+  return [trns, ...spl, ["ENDTRNS"]];
 }
 
 /** Windows-1252's bytes 0x80-0x9F, by the character each stands for. */

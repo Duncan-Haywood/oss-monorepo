@@ -46,6 +46,7 @@ import { badRequest, conflict, notFound } from "../../lib/errors";
 import { sha256Hex } from "../../lib/hash";
 import { newId, newToken } from "../../lib/ids";
 import { getSettings } from "../ratecard";
+import { assignWorkOrder } from "./work-order";
 
 const HOUR = 60 * 60 * 1000;
 /** base64url of 32 bytes is 43 characters; anything else is not one of ours. */
@@ -373,6 +374,19 @@ export async function respondToQuote(
   if (moved.length === 0) throw conflict("This quote has already been answered");
   await ctx.db.insert(quoteResponses).values(row);
   ctx.logger.info("quote.customer_responded", { orgId, quoteId, decision: row.decision });
+  if (row.decision === "accepted") {
+    // The won job's work order number; a failure is logged and never fails the customer's answer
+    // (the shop's next "Won" on the quote gives it one).
+    try {
+      await assignWorkOrder(ctx, orgId, quoteId, null);
+    } catch (e) {
+      ctx.logger.error("quote.work_order_failed", {
+        orgId,
+        quoteId,
+        error: String(e instanceof Error ? e.message : e).slice(0, 300),
+      });
+    }
+  }
 
   await notifyShop(ctx, orgId, quoteId, row);
   return customerView(ctx, link);
