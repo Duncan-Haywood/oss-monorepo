@@ -39,7 +39,7 @@ function roofingNails(squares, g, ridgeFeet = 0, eaveFeet = 0) {
   return { nails, nailLb, nailBoxes: Math.ceil(nailLb / g.nailBoxLb - 1e-9), ...(capNails || starterNails ? { capNails, starterNails } : {}) };
 }
 
-/** @typedef {{ id?: string, shape?: "gable" | "hip", hip?: string, wing?: Wing, wing2?: Wing, plateWidth?: number, maxNotchFraction?: number, width: number, length: number, pitch: number, overhang?: number, gableOverhang?: number, rafter?: string, spacing?: number, ridge?: string | null, ceilingJoist?: string, ceilingBearing?: number, collarTies?: boolean, valleyBacking?: boolean, collarDrop?: number, trusses?: { spacing?: number, price?: number }, sheet?: { length?: number, width?: number, price?: number, kerf?: number, edgeNailSpacing?: number, fieldNailSpacing?: number, clips?: boolean, clipPrice?: number, nailBox?: number }, roofing?: { capNailsPerFoot?: number, starterNailsPerFoot?: number, waste?: number, bundlesPerSquare?: number, underlaymentRoll?: number, ridgeBundleFeet?: number, starterBundleFeet?: number, dripEdgePiece?: number, nailsPerSquare?: number, nailsPerLb?: number, nailBoxLb?: number, iceShield?: number, iceShieldRoll?: number, iceShieldWaste?: number, iceShieldWidth?: number, iceShieldLap?: number, valleyFeet?: number, valleyRollFeet?: number, valleyWaste?: number, underlaymentNailsPerSquare?: number, underlaymentNailBox?: number, dripEdgeNailSpacing?: number, dripEdgeNailBox?: number } }} Roof */
+/** @typedef {{ id?: string, shape?: "gable" | "hip", hip?: string, wing?: Wing, wing2?: Wing, plateWidth?: number, maxNotchFraction?: number, width: number, length: number, pitch: number, overhang?: number, gableOverhang?: number, rafter?: string, spacing?: number, ridge?: string | null, ceilingJoist?: string, ceilingBearing?: number, collarTies?: boolean, valleyBacking?: boolean, collarDrop?: number, trusses?: { spacing?: number, price?: number }, sheet?: { length?: number, width?: number, price?: number, kerf?: number, edgeNailSpacing?: number, fieldNailSpacing?: number, clips?: boolean, clipPrice?: number, nailBox?: number }, roofing?: { capNailsPerFoot?: number, starterNailsPerFoot?: number, waste?: number, bundlesPerSquare?: number, underlaymentRoll?: number, ridgeBundleFeet?: number, starterBundleFeet?: number, dripEdgePiece?: number, dripEdgeLap?: number, nailsPerSquare?: number, nailsPerLb?: number, nailBoxLb?: number, iceShield?: number, iceShieldRoll?: number, iceShieldWaste?: number, iceShieldWidth?: number, iceShieldLap?: number, valleyFeet?: number, valleyRollFeet?: number, valleyWaste?: number, underlaymentNailsPerSquare?: number, underlaymentNailBox?: number, dripEdgeNailSpacing?: number, dripEdgeNailBox?: number } }} Roof */
 
 export function sampleRoof() {
   return { id: "Main roof", width: 336, length: 480, pitch: 4, overhang: 12, gableOverhang: 12, rafter: "2x8", spacing: 16, ridge: "2x10", ceilingJoist: "2x6", collarTies: true };
@@ -85,6 +85,8 @@ function roofingSettingErrors(r) {
   for (const k of ["underlaymentRoll", "ridgeBundleFeet", "starterBundleFeet", "dripEdgePiece", "iceShieldRoll", "valleyRollFeet"]) num(g, k, 1, 5000, "Roofing roll or piece length");
   for (const k of ["nailsPerSquare", "nailsPerLb"]) num(g, k, 1, 2000, "Roofing nail rate");
   num(g, "nailBoxLb", 1, 100, "Roofing nail box weight");
+  num(g, "dripEdgeLap", 0, 24, "Drip edge lap");
+  if (Number.isFinite(g.dripEdgeLap) && (Number.isFinite(g.dripEdgePiece) ? g.dripEdgePiece : 120) <= g.dripEdgeLap) e.push("Drip edge lap must be shorter than a drip edge piece.");
   num(g, "iceShieldWaste", 1, 2, "Ice shield waste factor");
   num(g, "valleyWaste", 1, 2, "Valley flashing waste factor");
   num(g, "iceShield", 0, 240, "Ice shield width");
@@ -262,7 +264,7 @@ function layoutHip(r, plan) {
   const trapezoid = (eave, ridge) => (eave + ridge) / 2 * slope;
   const area = (2 * trapezoid(L + 2 * overhang, L - W) + 2 * trapezoid(W + 2 * overhang, 0)) / 144; // sq ft; each plane's ridge edge is the span L-W (long) or a point (end)
   const sheetArea = (sheet.width * sheet.length) / 144;
-  const g = { waste: 1.15, bundlesPerSquare: 3, underlaymentRoll: 400, ridgeBundleFeet: 33, starterBundleFeet: 100, dripEdgePiece: 120, nailsPerSquare: 320, nailsPerLb: 150, nailBoxLb: 30, ...(r.roofing || {}) };
+  const g = { waste: 1.15, bundlesPerSquare: 3, underlaymentRoll: 400, ridgeBundleFeet: 33, starterBundleFeet: 100, dripEdgePiece: 120, dripEdgeLap: 2, nailsPerSquare: 320, nailsPerLb: 150, nailBoxLb: 30, ...(r.roofing || {}) };
   const squares = area / 100;
   const eaveFeet = (2 * L + 2 * W + 8 * overhang) / 12;
   const hipFeet = 4 * hipLen / 12;
@@ -270,7 +272,7 @@ function layoutHip(r, plan) {
   const roofing = {
     squares, shingleBundles: Math.ceil(squares * g.waste * g.bundlesPerSquare - 1e-9), ...roofingNails(squares, g, ridgeFeet, eaveFeet),
     underlaymentRolls: Math.ceil(area * g.waste / g.underlaymentRoll - 1e-9),
-    dripEdgePieces: Math.ceil(eaveFeet * 12 / g.dripEdgePiece - 1e-9),
+    dripEdgePieces: Math.ceil(eaveFeet * 12 / (g.dripEdgePiece - g.dripEdgeLap) - 1e-9),
     ridgeBundles: Math.ceil(ridgeFeet / g.ridgeBundleFeet - 1e-9),
     starterBundles: Math.ceil(eaveFeet / g.starterBundleFeet - 1e-9),
     ...iceShield(g, eaveFeet, overhang, k, 8),
@@ -477,7 +479,7 @@ function layoutRoofCore(r, plan) {
   const sheetArea = (sheet.width * sheet.length) / 144;
 
   // Roofing: squares of 100 sq ft; the waste factor, bundles per square, felt roll and trim coverage are inputs.
-  const g = { waste: 1.1, bundlesPerSquare: 3, underlaymentRoll: 400, ridgeBundleFeet: 33, starterBundleFeet: 100, dripEdgePiece: 120, nailsPerSquare: 320, nailsPerLb: 150, nailBoxLb: 30, ...(r.roofing || {}) };
+  const g = { waste: 1.1, bundlesPerSquare: 3, underlaymentRoll: 400, ridgeBundleFeet: 33, starterBundleFeet: 100, dripEdgePiece: 120, dripEdgeLap: 2, nailsPerSquare: 320, nailsPerLb: 150, nailBoxLb: 30, ...(r.roofing || {}) };
   const squares = area / 100;
   const eaveFeet = 2 * planeLength / 12;
   const rakeFeet = 4 * slope / 12;
@@ -485,7 +487,7 @@ function layoutRoofCore(r, plan) {
   const roofing = {
     squares, shingleBundles: Math.ceil(squares * g.waste * g.bundlesPerSquare - 1e-9), ...roofingNails(squares, g, ridgeFeet, eaveFeet),
     underlaymentRolls: Math.ceil(area * g.waste / g.underlaymentRoll - 1e-9),
-    dripEdgePieces: Math.ceil((eaveFeet + rakeFeet) * 12 / g.dripEdgePiece - 1e-9),
+    dripEdgePieces: Math.ceil((eaveFeet + rakeFeet) * 12 / (g.dripEdgePiece - g.dripEdgeLap) - 1e-9),
     ridgeBundles: Math.ceil(ridgeFeet / g.ridgeBundleFeet - 1e-9),
     starterBundles: Math.ceil(eaveFeet / g.starterBundleFeet - 1e-9),
     ...iceShield(g, eaveFeet, overhang, k),
@@ -639,7 +641,7 @@ function addWing(base, r, plan, w) {
   const roofing = {
     squares, shingleBundles: Math.ceil(squares * g.waste * g.bundlesPerSquare - 1e-9), ...roofingNails(squares, g, ridgeFeet, eaveFeet),
     underlaymentRolls: Math.ceil(area * g.waste / g.underlaymentRoll - 1e-9),
-    dripEdgePieces: Math.ceil((eaveFeet + rakeFeet) * 12 / g.dripEdgePiece - 1e-9),
+    dripEdgePieces: Math.ceil((eaveFeet + rakeFeet) * 12 / (g.dripEdgePiece - g.dripEdgeLap) - 1e-9),
     ridgeBundles: Math.ceil(ridgeFeet / g.ridgeBundleFeet - 1e-9),
     starterBundles: Math.ceil(eaveFeet / g.starterBundleFeet - 1e-9),
     ...iceShield(g, eaveFeet, overhang, k),
