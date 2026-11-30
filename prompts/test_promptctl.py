@@ -370,6 +370,15 @@ class ValidateTest(PromptTestCase):
         self.fx.edit_routing("research", weight=0)
         self.assertError("at least one non-review track needs a positive weight")
 
+    def test_a_record_quoting_a_scanner_flagged_literal_is_refused(self):
+        rec = _record()
+        rec["notes"] = "alert was a CSP source " + "ws" + "://cdn.test in a test"
+        self.fx.run("2026-10-12-a.json", rec)
+        self.assertError("full-repo security scan flags")
+        rec["notes"] = "alert was a plain-ws CSP source in a test"
+        self.fx.run("2026-10-12-a.json", rec)
+        self.assertFalse([e for e in promptctl.validate(self.fx.root) if "security scan" in e])
+
     def test_bad_records_are_named(self):
         self.fx.run("2026-10-12-a.json", _record(track="nope"))
         self.fx.run("2026-10-12-b.json", _record(version=9))
