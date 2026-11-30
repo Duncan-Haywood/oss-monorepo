@@ -1,0 +1,179 @@
+{
+  "date": "2026-11-30",
+  "subject": "ventures/vsme-report-builder",
+  "stratum": "venture",
+  "seed": "2026-11-30-f-fc4e",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 125, see run record",
+  "status": "audited",
+  "professional": "a sustainability consultant who prepares VSME Basic Module reports for EU SMEs for their bank and customer questionnaires; they check first that each Basic Module datapoint the standard says 'shall disclose' is asked for, that rates use the standard's formulas, and that a disclosure marked complete really is",
+  "scores": {
+    "correctness": 2,
+    "completeness": 2,
+    "verification": 3,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Own Python recompute (scratchpad vsme/recompute.py) of the EXAMPLE: energy 490 MWh, renewable share 9.2%, GHG 132 t, recycled 71.1%, pay gap 9.8%, training 5.0 h per man and 7.5 per woman: all equal analyse().derived. parseNum reads 1.234,5 / 1 234,5 / 1,234.5 / 0,5 / 12,500 correctly. Wrong against the standard: the accident rate is accidents x 1,000,000 / hours (calc.mjs:139, example 37.04), but EFRAG SR TEG paper 05-02, 'Revised VSME after public consultation (metrics only), clean version', 26 Sep 2024 (efrag.org), fetched this session paras 202-205 define it as accidents / hours x 200,000 (example 7.41); EFRAG's own worked example (3 accidents, 80,000 h) gives 7.5, the tool gives 37.5, five times too high.",
+    "completeness": "Checked against EFRAG SR TEG paper 05-02, 'Revised VSME after public consultation (metrics only), clean version', 26 Sep 2024 (efrag.org), fetched this session: B3 GHG intensity (total GHG / turnover in EUR, Appendix C, SFDR PAI 3) not computed though turnover is collected; B5 asks for number of sites only, the standard asks number and area (ha); B8 lacks employee turnover rate (para 44), country of contract (43c) and non-employee count (45); B10 lacks whether pay is above the applicable minimum wage (48a). The EXAMPLE shows 11 of 11 disclosures 'complete' with all of these absent. The README is candid that B2 and B4-B6 are shallow and the Comprehensive Module is out of scope.",
+    "verification": "`node --test '*.test.mjs'`: 18 pass, 0 fail. quality_mutate.py: accident multiplier 1e6 -> 2e5 caught (because the test locks in the 1e6 value, so it would also have blocked the correct fix); pay-gap denominator men -> women caught; completeness 'missing' rule caught; 3,000 hours-per-employee warning threshold -> 30,000 SURVIVED. 3 of 4 caught.",
+    "craft": "Read calc.mjs (205 lines), index.html wiring, both test files. One engine, blank-vs-zero handled carefully, text vs number fixed with a comment. Defects: a dead loop (calc.mjs:153, `for ... { void id; void d; }`) and an empty if block whose comment explains the micro-undertaking test is not computed (calc.mjs:131-134); parseNum reads '2,000' as 2000, ambiguous for a German user meaning 2.0 (calc.mjs:93).",
+    "claims": "No-warranty, not-advice and 'written from secondary summaries ... check the draft against it' appear on page, README, llms.txt and in the report header: honest. But 'a completeness check per disclosure' marks a disclosure 'complete' while standard datapoints are missing, and the report prints a per-million-hours rate under B9 that a bank comparing to VSME's 200,000-hour rate will misread (the line says 'our convention; confirm the standard's rate definition').",
+    "fitness": "Walked the job with the EXAMPLE: an office manager can fill one form and copy a Markdown draft with gaps and contradictions flagged in minutes. A bank questionnaire built on VSME/SFDR PAIs will ask for GHG intensity, the accident rate on 200,000 hours, turnover rate and minimum-wage compliance, which the draft lacks or gets wrong, so the draft needs a consultant's pass before it is sent.",
+    "domain": "Compared with EFRAG SR TEG paper 05-02, 'Revised VSME after public consultation (metrics only), clean version', 26 Sep 2024 (efrag.org), fetched this session: disclosure titles B1-B11, Scope 1 plus location-based Scope 2, energy split renewable/non-renewable, pay-gap formula (men - women) / men, collective bargaining %, training hours by gender and B11 convictions and fines all match. Departures: accident-rate base (1e6 vs 2e5), GHG intensity, B5 area, B8 turnover rate and country, B10 minimum wage. Note the source is EFRAG's September 2024 post-consultation text, the last public draft before the December 2024 standard; the primary December text itself was not fetched (EUR-Lex returned 202 with no body)."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "energy total, renewable share, GHG total",
+      "method": "independent Python recompute from EXAMPLE",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/c93b8474-4aa2-5dfb-bc11-977498bbd377/scratchpad/vsme/recompute.py",
+      "expected": "490 MWh, 9.2%, 132 t",
+      "observed": "490, 9.2, 132",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "recycled share, pay gap, training hours by gender",
+      "method": "independent recompute; pay gap per ESRS/VSME (men - women)/men",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/c93b8474-4aa2-5dfb-bc11-977498bbd377/scratchpad/vsme/recompute.py",
+      "expected": "71.1%, 9.8%, 5.0 h, 7.5 h",
+      "observed": "71.1, 9.8, 5, 7.5",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "accident rate on EFRAG's own worked example",
+      "method": "EFRAG SR TEG paper 05-02, 'Revised VSME after public consultation (metrics only), clean version', 26 Sep 2024 (efrag.org), fetched this session, para 205: 3 / 80,000 x 200,000",
+      "command": "node -e analyse({accidents:3,hoursWorked:80000}).derived",
+      "expected": "7.5",
+      "observed": "37.5 (per million hours)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "European and English number parsing",
+      "method": "by hand",
+      "command": "node -e parseNum('1.234,5'), ('1 234,5'), ('1,234.5'), ('0,5'), ('12,500')",
+      "expected": "1234.5 x3, 0.5, 12500",
+      "observed": "same",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "B3 GHG intensity",
+      "method": "EFRAG SR TEG paper 05-02, 'Revised VSME after public consultation (metrics only), clean version', 26 Sep 2024 (efrag.org), fetched this session, Appendix C: total GHG / turnover (EUR)",
+      "command": "grep -n -i intensity ventures/vsme-report-builder/calc.mjs",
+      "expected": "computed (EXAMPLE: 31.43 tCO2e per EUR million)",
+      "observed": "absent",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "B8 turnover rate, country of contract, non-employees; B10 minimum wage; B5 site area",
+      "method": "EFRAG SR TEG paper 05-02, 'Revised VSME after public consultation (metrics only), clean version', 26 Sep 2024 (efrag.org), fetched this session, paras 43-45, 48(a), Appendix C B5",
+      "command": "grep -n -E 'turnoverRate|minimum|country' ventures/vsme-report-builder/calc.mjs",
+      "expected": "fields present",
+      "observed": "absent; EXAMPLE still reports 11 of 11 complete",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "18 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "unverified-against-standard notice",
+      "method": "read page, README, llms.txt, report header",
+      "command": "grep -n 'secondary summaries' ventures/vsme-report-builder/index.html ventures/vsme-report-builder/README.md",
+      "expected": "stated",
+      "observed": "stated in all four",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'complete' status per disclosure",
+      "method": "EXAMPLE run vs the standard's shall-disclose list",
+      "command": "node -e analyse(EXAMPLE).counts",
+      "expected": "partial where datapoints are missing",
+      "observed": "complete 11, partial 0",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:139",
+      "change": "(v.accidents * 1e6) -> (v.accidents * 2e5)",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs"
+    },
+    {
+      "where": "calc.mjs:142",
+      "change": "pay gap denominator payMale -> payFemale",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs"
+    },
+    {
+      "where": "calc.mjs:138",
+      "change": "v.hoursWorked / v.empTotal > 3000 -> > 30000",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs"
+    },
+    {
+      "where": "calc.mjs:106",
+      "change": "miss.length === need.length ? \"missing\" -> miss.length > 1 ? \"missing\"",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "B9 accident rate uses 1,000,000 hours; EFRAG's VSME text uses 200,000 (paras 202-205), so the rate in the draft is five times the standard's (EFRAG example 7.5, tool 37.5)",
+      "where": "ventures/vsme-report-builder/calc.mjs:139",
+      "category": "domain-rule",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20782"
+    },
+    {
+      "severity": "medium",
+      "what": "B3 GHG intensity (total GHG / turnover), a datapoint banks read as SFDR PAI 3, is not computed although turnover is collected",
+      "where": "ventures/vsme-report-builder/calc.mjs:160",
+      "category": "scope-gap",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20782"
+    },
+    {
+      "severity": "medium",
+      "what": "Required Basic Module datapoints are not asked: B8 employee turnover rate, country of contract and non-employees; B10 above-minimum-wage; B5 area of sensitive sites. Disclosures still show 'complete' without them",
+      "where": "ventures/vsme-report-builder/calc.mjs:96",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Dead loop and an empty if block in analyse()",
+      "where": "ventures/vsme-report-builder/calc.mjs:153",
+      "category": "code-craft",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "The hours-per-employee sanity warning threshold is untested (mutant survived)",
+      "where": "ventures/vsme-report-builder/calc.mjs:138",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20782"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20782"],
+  "verdict": "Honest about its limits and arithmetically right where it follows the standard (energy, GHG total, pay gap, training, recycling all recompute exactly), but checked against EFRAG's own VSME text it departs where a bank will look: the accident rate is on a million hours instead of 200,000, five times the standard's figure, and GHG intensity, turnover rate, minimum-wage status and site area are missing while every disclosure reads 'complete'. Not at the bar on correctness, completeness, claims, fitness or domain."
+}

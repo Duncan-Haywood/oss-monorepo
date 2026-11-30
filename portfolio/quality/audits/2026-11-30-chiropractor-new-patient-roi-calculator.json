@@ -1,0 +1,187 @@
+{
+  "date": "2026-11-30",
+  "subject": "ventures/chiropractor-new-patient-roi-calculator",
+  "stratum": "venture",
+  "seed": "2026-11-30-f-fc4e",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 125, see run record",
+  "status": "audited",
+  "professional": "a chiropractic practice-management consultant who reviews clinic marketing spend; they check first that cost per new patient uses patients who actually showed, that patient value is collected (not billed) money net of delivery cost, that the ROI ceiling follows from the stated target, and that the worked example's numbers are the numbers the tool gives",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 3,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Own Python recompute (scratchpad chiro/recompute.py, written from the page's 'Load an example' inputs, not from calc.mjs) of the worked example: 48 new patients (100 x 0.6 x 0.8), CAC $62.50, blended margin $912.40 (cash 988, insurance 424, injury 1,800 weighted 50/35/15 with the $100 exam), ROI 1359.84%, max CAC at 300% target $228.10, max cost per lead $109.49, payback 1.315 visits, monthly margin $43,795.20, profit $40,795.20: all equal analyse() output. A one-segment hand case (10 leads, 50%/50%, 10 visits x ($50-$10), $1,000 spend) gives CAC $400 = analyse(). The ROI ceiling c <= m/(1+t) is the algebra of ROI=(m-c)/c >= t. Defect: a thousands separator in a comma line silently misparses ('Injury, 15, 20, $1,200, 25' -> collected $1, cost $200, not reported as bad).",
+    "completeness": "README/page features checked by node runs: segment parsing (commas, tabs, $ and %, bad lines reported), relative shares, exam extra, funnel, CAC, cost per lead, ROI, payback, ceilings, monthly profit, three findings (loses money, costs more than returns, below target), weakest-segment and low-show notes, example, clear, opt-out. All work. Gap: lines with more than five fields are accepted with extra fields dropped silently.",
+    "verification": "`node --test '*.test.mjs'`: 27 pass, 0 fail, 0.12 s. quality_mutate.py: maxCac * funnel -> / funnel caught; payback cac / marginPerVisit -> cac / blended.margin SURVIVED (test only asserts 0 < payback < 2); weakest-segment threshold 0.4 -> 0.5 SURVIVED; low-show threshold < 70 -> <= 70 SURVIVED. 1 of 4 caught.",
+    "craft": "Read calc.mjs (113 lines, pure, one engine shared by page and tests), index.html script, the three test files. Clean and small. Defects: comma-split parse with no field-count check (calc.mjs:20-24); payback spreads the one-off exam fee across all visits, so payback in visits is slightly late when an exam fee is entered (calc.mjs:82).",
+    "claims": "Disclaimer, no-warranty, privacy and 'what this does not cover' present (page.test.mjs asserts them); FAQ JSON-LD matches visible copy; served-copy shows no placeholder origins. Unbacked or overstated: title, meta, og and JSON-LD call the output 'patient lifetime value' while the model is one episode of care (the page itself excludes reactivations and maintenance plans); FAQ 'Many clinics aim to spend no more than a quarter to a third of it' and 'Below about 70 percent, reminders ... usually cost less' cite nothing.",
+    "fitness": "Walked the job: a clinic owner types spend, leads, booking and show rates and three patient types and gets CAC, value per patient type, ROI and a per-lead ceiling in a minute, enough to judge an agency renewal. Limits a practice owner hits: one blended funnel (no per-channel split), no case-acceptance step after the first visit (must be modelled as a low-visit segment, which the page does not suggest).",
+    "domain": "Compared with standard practice-management KPIs (new patients from leads x booking x show, patient visit average x collections per visit, CAC vs patient value): the structure matches and 'collected, not billed' is stated. Departures: case acceptance (report-of-findings to care plan) not a named funnel step; monthly profit treats each new patient's whole-episode margin as this month's, a steady-state reading the page does not state."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "new patients, CAC, cost per lead on the worked example",
+      "method": "independent Python recompute from the page's example inputs",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/c93b8474-4aa2-5dfb-bc11-977498bbd377/scratchpad/chiro/recompute.py",
+      "expected": "48, 62.50, 30.00",
+      "observed": "analyse(): 48, 62.5, 30",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "blended margin, ROI, ceilings and payback",
+      "method": "independent recompute; ROI=(m-c)/c, ceiling m/(1+t), per-lead ceiling x funnel",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/c93b8474-4aa2-5dfb-bc11-977498bbd377/scratchpad/chiro/recompute.py",
+      "expected": "912.40, 13.5984, 228.10, 109.49, 1.315",
+      "observed": "912.4, 13.5984, 228.1, 109.488, 1.3152",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "monthly margin and profit",
+      "method": "independent recompute: new patients x margin - spend",
+      "command": "python3 -I /tmp/claude-0/-home-user-oss-monorepo/c93b8474-4aa2-5dfb-bc11-977498bbd377/scratchpad/chiro/recompute.py",
+      "expected": "43,795.20 and 40,795.20",
+      "observed": "43795.2 and 40795.2",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "single-segment hand case",
+      "method": "by hand: 10 x 0.5 x 0.5 = 2.5 patients, $1,000/2.5",
+      "command": "node -e (analyse one segment A, 100, 10, 50, 10; spend 1000, leads 10, 50%, 50%)",
+      "expected": "CAC 400",
+      "observed": "400",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "thousands separator in a comma-separated segment line",
+      "method": "by hand: '$1,200' collected per visit",
+      "command": "node -e parseSegments('Injury, 15, 20, $1,200, 25')",
+      "expected": "collected 1200 and cost 25, or the line reported as bad",
+      "observed": "collected 1, cost 200, bad: []",
+      "result": "fail"
+    },
+    {
+      "dimension": "completeness",
+      "what": "extra fields on a line",
+      "method": "node run",
+      "command": "node -e parseSegments('Cash, 50, 24, 55, 18, extra')",
+      "expected": "line reported",
+      "observed": "accepted, 'extra' dropped silently",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "27 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'patient lifetime value' in title, meta and JSON-LD",
+      "method": "read index.html against calc.mjs segmentValue",
+      "command": "grep -n -i 'lifetime' index.html",
+      "expected": "a lifetime model (reactivation, retention) or 'value per episode'",
+      "observed": "one episode of care; page excludes reactivations",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer, limits, no network",
+      "method": "page.test.mjs and read",
+      "command": "node --test calc.test.mjs page.test.mjs",
+      "expected": "present",
+      "observed": "present",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "served llms.txt, sitemap, canonicals",
+      "method": "deploy rewrite",
+      "command": "node platform/pages/served-copy.mjs chiropractor-new-patient-roi-calculator",
+      "expected": "no placeholder origins",
+      "observed": "none left",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:80",
+      "change": "maxCac * funnel -> maxCac / funnel",
+      "caught": true,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs"
+    },
+    {
+      "where": "calc.mjs:83",
+      "change": "cac / marginPerVisit -> cac / blended.margin",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs"
+    },
+    {
+      "where": "calc.mjs:99",
+      "change": "< 0.4 * marginPerVisit -> < 0.5 * marginPerVisit",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs"
+    },
+    {
+      "where": "calc.mjs:103",
+      "change": "nn(showPct) < 70 -> nn(showPct) <= 70",
+      "caught": false,
+      "test_cmd": "node --test calc.test.mjs page.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "A thousands separator in a comma-separated segment line silently shifts fields: 'Injury, 15, 20, $1,200, 25' reads as collected $1 and cost $200 and is not reported as bad",
+      "where": "ventures/chiropractor-new-patient-roi-calculator/calc.mjs:20",
+      "category": "input-handling",
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20782"
+    },
+    {
+      "severity": "medium",
+      "what": "Payback-in-visits and both finding thresholds are untested: three of four seeded mutants survive; the payback test asserts only 0 < x < 2",
+      "where": "ventures/chiropractor-new-patient-roi-calculator/calc.test.mjs:43",
+      "category": "untested-core",
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20782"
+    },
+    {
+      "severity": "low",
+      "what": "Title, meta, og and JSON-LD say 'patient lifetime value'; the model is one episode of care and the page excludes reactivations and maintenance",
+      "where": "ventures/chiropractor-new-patient-roi-calculator/index.html:6",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "FAQ rules of thumb (spend a quarter to a third of margin; show rate below about 70%) cite no source",
+      "where": "ventures/chiropractor-new-patient-roi-calculator/index.html:105",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "No case-acceptance step after the first visit and no per-channel split; monthly profit is a steady-state reading not stated as one",
+      "where": "ventures/chiropractor-new-patient-roi-calculator/calc.mjs:75",
+      "category": "scope-gap",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20782"],
+  "verdict": "The arithmetic is right: every output of the worked example and a hand case matches an independent recompute to the cent, and the ROI ceiling is the correct algebra. It misses the bar on verification (one of four seeded mutants caught; payback is tested only as 'between 0 and 2') and claims ('lifetime value' for a one-episode model, two uncited rules of thumb). The worst defect a user would hit is silent: a '$1,200' typed in a comma line shifts the fields with no warning."
+}
