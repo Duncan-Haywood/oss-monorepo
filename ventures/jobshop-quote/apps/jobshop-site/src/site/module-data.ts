@@ -519,6 +519,7 @@ export const MODULES: readonly ModuleData[] = [
     does: [
       "Open jobs (won and not shipped) placed on the machines by due date, each operation in the estimate's order at setup plus cycle times the starts",
       "Each machine's hours a day, Monday to Friday, set by an admin",
+      "The days the shop is closed (holidays, a shutdown week), typed or started from the federal holiday list and then edited, skipped by every finish day and lead time; a promise that spans one names the days it skips",
       "Each job's finish day and \"after the due date\" when it is late; each machine's open hours and the day it is booked until",
       'On a draft quote, "Lead time from shop load" gives the day, the working days and "N weeks ARO" for every quantity break',
       "The whole quote as one order: every part at its largest break, run together so parts that share a machine wait for each other, plus the working days you type for finishing, outside services and shipping",
@@ -526,7 +527,7 @@ export const MODULES: readonly ModuleData[] = [
       "A won quote's Job card saves the due date, the quantity ordered and the shipped day",
     ],
     limits: [
-      "Holidays and work already done on a job are not counted, and the page says so; finishing, outside-service and shipping days count only as the number you type",
+      "Work already done on a job is not counted, and the page says so; finishing, outside-service and shipping days count only as the number you type",
       'A machine with no hours a day or a line with no cycle time is listed as "can\'t plan" with the reason',
     ],
     guides: [

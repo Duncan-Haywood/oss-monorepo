@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyCostInputs } from "./costing";
 import {
   addWorkingDays,
+  closedBetween,
   finishDay,
   firstWorkingDay,
   type LeadTime,
@@ -11,6 +12,7 @@ import {
   leadTimeText,
   orderLeadTime,
   shopLoad,
+  weeksAro,
 } from "./shop-load";
 
 // 2026-11-30 is a Monday.
@@ -154,7 +156,7 @@ describe("leadTimes", () => {
     });
     // 200 → 207 starts: 60 + 828 = 888 min = 14.8 h = 1.85 days → ends 3.85 → day 4, Thursday.
     expect(big).toMatchObject({ quantity: 200, finishOn: "2026-12-03", workingDays: 4 });
-    expect(leadTimeText(big as LeadTime)).toBe("1 week ARO");
+    expect(leadTimeText(big as LeadTime, MON)).toBe("1 week ARO");
     // The backlog's own plan is not moved by asking.
     expect(shopLoad([backlog], [mill], MON).machines[0]?.bookedDays).toBe(2);
   });
@@ -166,7 +168,7 @@ describe("leadTimes", () => {
       finishOn: null,
       problems: ["NEW-2: an operation with no cycle time"],
     });
-    expect(leadTimeText(lt as LeadTime)).toBeNull();
+    expect(leadTimeText(lt as LeadTime, MON)).toBeNull();
   });
 });
 
@@ -240,5 +242,63 @@ describe("orderLeadTime", () => {
     const a = part("A", [40], [op("mill", 0, 12)]);
     for (const bad of [-1, 1.5, 61, Number.NaN])
       expect(() => orderLeadTime([a], [], [mill], MON, bad)).toThrow(RangeError);
+  });
+});
+
+describe("days the shop is closed", () => {
+  // 2026: Thanksgiving Thu 11-26, the day after 11-27; Christmas Fri 12-25; New Year Fri 2027-01-01.
+  const winter = new Set(["2026-11-26", "2026-11-27", "2026-12-24", "2026-12-25", "2027-01-01"]);
+
+  it("skips them like a weekend when counting working days", () => {
+    expect(firstWorkingDay("2026-11-26", winter)).toBe(MON); // Thu holiday, Fri, weekend → Mon
+    expect(addWorkingDays("2026-12-21", 3, winter)).toBe("2026-12-28"); // Mon + 3 past Thu, Fri
+    expect(finishDay("2026-12-21", 4.5, winter)).toEqual({ day: "2026-12-29", workingDays: 5 });
+    // A weekend day in the list changes nothing.
+    expect(addWorkingDays(MON, 5, new Set(["2026-12-05"]))).toBe("2026-12-07");
+  });
+
+  it("lists the closed weekdays a promise spans", () => {
+    expect(closedBetween("2026-12-21", "2027-01-04", winter)).toEqual([
+      "2026-12-24",
+      "2026-12-25",
+      "2027-01-01",
+    ]);
+    expect(closedBetween(MON, "2026-12-04", winter)).toEqual([]);
+  });
+
+  it("weeks ARO equal working days over 5 when nothing is closed, from any start", () => {
+    for (const start of ["2026-11-30", "2026-12-02", "2026-12-04"])
+      for (let w = 1; w <= 40; w += 1)
+        expect(weeksAro(start, addWorkingDays(start, w - 1))).toBe(Math.ceil(w / 5));
+  });
+
+  it("moves a machine's booked day and a quote's ship date past the holidays", () => {
+    // Monday 2026-12-21: three mill days of backlog would be done Wednesday; with the 24th and 25th
+    // closed, the order behind it (one more day) runs Monday the 28th.
+    const today = "2026-12-21";
+    const backlog = job("B", "2027-01-15", [
+      { partNumber: "B", starts: 1, operations: [op("mill", 3 * 480, 0)] },
+    ]);
+    expect(shopLoad([backlog], [mill], today, winter).machines[0]?.bookedUntil).toBe("2026-12-23");
+    const a = {
+      partNumber: "A",
+      inputs: { ...emptyCostInputs([40]), operations: [op("mill", 0, 12)] },
+    };
+    const plain = orderLeadTime([a], [backlog], [mill], today, 5);
+    expect(plain).toMatchObject({ machineDoneOn: "2026-12-24", shipOn: "2026-12-31" });
+    expect(plain.closedDays).toEqual([]);
+    const closed = orderLeadTime([a], [backlog], [mill], today, 5, winter);
+    expect(closed).toMatchObject({
+      machineDoneOn: "2026-12-28",
+      machineDays: 4,
+      totalDays: 9,
+      shipOn: "2027-01-05",
+      text: "3 weeks ARO",
+      closedDays: ["2026-12-24", "2026-12-25", "2027-01-01"],
+    });
+    // Without the holidays the same 9 working days would read 2 weeks.
+    expect(plain.text).toBe("2 weeks ARO");
+    const [lt] = leadTimes(a.inputs, "A", [backlog], [mill], today, winter);
+    expect(lt?.finishOn).toBe("2026-12-28");
   });
 });

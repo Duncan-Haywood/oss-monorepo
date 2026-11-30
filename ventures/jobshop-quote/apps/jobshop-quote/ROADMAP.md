@@ -858,8 +858,8 @@ checks the pair. No customers yet.
   quantity break behind all open jobs and prints the day, the working days and "N weeks ARO". It
   never guesses: a machine with no hours a day, a blank cycle time, a machine gone from the rate
   card or a multi-break win with no quantity saved is listed as "can't plan" with the reason and
-  takes no capacity. Holidays, work already done on a job, finishing and outside services are not
-  counted, and the page says so. A won quote's "Job" card saves the due date, the quantity ordered
+  takes no capacity. Work already done on a job, finishing and outside services are not
+  counted, and the page says so (holidays: the shop's closed days since 2026-11-30, below). A won quote's "Job" card saves the due date, the quantity ordered
   per multi-break part and the shipped day (estimators); admins set each machine's hours a day
   (0.5 to 24) on the shop load page. Kept in two new tables (`machine_capacity`, `quote_jobs`) so
   the rate-card import, export and workbook are unchanged. Privacy policy 2026-11-27.2 names the
@@ -869,8 +869,25 @@ checks the pair. No customers yet.
   `GET|PUT /quotes/:id/job`; `test/worker/shop-load.test.ts` (booked days, lead time behind the
   backlog, shipped jobs leaving, the saved quantity, refusals, roles and another shop). Next, if
   shops ask: work done per operation (from the traveler's sign-offs or a barcode scan) so a job
-  under way counts only what is left, a shop holiday calendar, outside-service days per finishing
+  under way counts only what is left, a shop holiday calendar (done 2026-11-30, below), outside-service days per finishing
   op (the one-click lead time is done: next entry).
+- Shop holidays (2026-11-30, claim `shop-holidays`; migration 0051). Why: shop load counted every
+  weekday as a working day, so a quote sent in December promised the same "3 weeks ARO" whether or
+  not the shop shuts for Christmas and New Year, and the dates the floor saw were a week early. An
+  admin now lists the days the shop is closed on the Shop load page (typed with a name, or "Add that
+  year's federal holidays", the 11 of 5 U.S.C. § 6103(a) on their observed days, then delete the ones
+  the shop works; the list is a copy of payapps' `federal-holidays.ts`). Shop load, each break's
+  lead time and the whole-order lead time skip them like a weekend; "N weeks ARO" is now counted in
+  calendar weeks from the first working day to the ship day (the same answer as working days over 5
+  when nothing is closed, checked for 40 lengths from three start days), so a holiday inside the
+  span can add a week; the order card names the closed days it skipped. Up to 200 days per shop
+  (a request past it is refused as a whole; inserts go 20 rows a statement, under D1's 100 bound
+  values), a day already listed keeps its name, admins add and delete, everyone sees the list, scoped
+  by org. Model `src/shared/shop-load.ts` (`ClosedDays`, `closedBetween`, `weeksAro`), table
+  `shop_closed_days`, `POST /shop-load/closed-days`, `DELETE /shop-load/closed-days/:day`; tests in
+  `src/shared/shop-load.test.ts`, `src/shared/federal-holidays.test.ts`, `test/worker/shop-load.test.ts`.
+  Privacy policy names the list (shop data, not personal: no version bump). Next, if shops ask:
+  half days and a second shift per machine.
 - Whole-order lead time onto the quote (2026-11-29, claim `order-lead-time-to-quote`). Why: the
   card above planned each part alone behind the backlog, so a quote whose parts share a machine
   looked faster than it is, and the estimator still retyped the answer into the quote's lead time
