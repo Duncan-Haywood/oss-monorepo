@@ -33,6 +33,28 @@ class ScanPipText(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertEqual(findings[0]["line"], 5)
 
+    def test_flags_the_pip_conf_key_form(self):
+        # pip.conf / pip.ini spell it as a key, not a flag (quality audit 2026-11-30).
+        for text in (
+            "[global]\nindex-url = https://pypi.org/simple\nextra-index-url = https://pkgs.internal.example.com/simple/\n",
+            "[install]\nExtra_Index_URL=https://x\n",
+        ):
+            findings = check.scan_pip_text(text, filename="pip.conf")
+            self.assertEqual(len(findings), 1, text)
+
+    def test_flags_the_pip_environment_variable(self):
+        text = "    env:\n      PIP_EXTRA_INDEX_URL: https://pkgs.internal.example.com/simple/\n"
+        findings = check.scan_pip_text(text, filename=".github/workflows/ci.yml")
+        self.assertEqual([f["line"] for f in findings], [2])
+
+    def test_inline_comment_is_not_flagged(self):
+        self.assertEqual(check.scan_pip_text("requests==2.31.0  # no --extra-index-url here\n"), [])
+
+    def test_pip_conf_on_disk_is_reported_by_the_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "pip.conf").write_text("[global]\nextra-index-url = https://pkgs.internal.example.com/simple/\n")
+            self.assertEqual(check.main([tmp, "--fail-on-risk"]), 2)
+
     def test_multiple_occurrences_each_flagged(self):
         text = "--extra-index-url https://a.example.com/simple/\n--extra-index-url https://b.example.com/simple/\n"
         findings = check.scan_pip_text(text)

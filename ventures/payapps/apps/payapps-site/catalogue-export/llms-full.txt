@@ -2439,7 +2439,7 @@ Built · in testing
 
 # Certificates of insurance, tracked with your pay apps
 
-Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app.
+Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app. The certificates your own subs give you are tracked too: every subcontract on an open job is checked for a current general liability and workers' compensation certificate, and a request email is drafted for each sub that lacks one.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Finsurance)
 

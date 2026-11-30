@@ -56,6 +56,7 @@ import type {
   ScheduleSummary,
 } from "../schedule";
 import type { DelayLog } from "../schedule-delays";
+import type { SubCertificateGap } from "../sub-certificates";
 import type { SubmittalAction, SubmittalType } from "../submittals";
 import type {
   TmEquipmentLine,
@@ -1341,6 +1342,41 @@ export interface CompanyDocumentListDto {
   /** Active first, then archived; each group by expiry date (no date last). */
   items: CompanyDocumentDto[];
   /** The server's today (UTC, YYYY-MM-DD) the statuses were computed on. */
+  today: string;
+}
+
+/** One sub-subcontractor certificate (GET /api/orgs/:orgId/sub-certificates). */
+export interface SubCertificateDto {
+  id: string;
+  vendor: string;
+  email: string | null;
+  kind: InsuranceKind;
+  label: string | null;
+  carrier: string | null;
+  policyNumber: string | null;
+  /** The job it was issued for, or null for every job. */
+  projectId: string | null;
+  projectName: string | null;
+  effectiveOn: string | null;
+  expiresOn: string;
+  additionalInsured: boolean;
+  waiverOfSubrogation: boolean;
+  notes: string | null;
+  archived: boolean;
+  /** On the server's today (UTC). */
+  status: "current" | "expiring" | "expired";
+  daysLeft: number;
+  updatedAt: string;
+}
+
+export interface SubCertificateListDto {
+  /** Active first, then archived; each by vendor, then expiry date. */
+  items: SubCertificateDto[];
+  /** Open-job subcontracts without a current GL or workers' comp certificate on file. */
+  gaps: SubCertificateGap[];
+  /** Distinct subcontract vendor names on open jobs, for the form's suggestions. */
+  vendors: string[];
+  /** The server's today (UTC, YYYY-MM-DD). */
   today: string;
 }
 

@@ -515,11 +515,11 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "insurance-certificate-tracking",
     "Insurance certificates",
     "Certificate of insurance tracking for subcontractors · PayApps",
-    "Certificates of insurance with expiry warnings on the pay app, the GCs to send each renewal to, and the subcontract's requirements checked as met or a gap.",
+    "Certificates of insurance with expiry warnings on the pay app, renewals drafted for each GC, requirements checked, and your own subs' certificates tracked.",
     {
       h1: "Certificates of insurance, tracked with your pay apps",
       intro:
-        "Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app.",
+        "Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app. The certificates your own subs give you are tracked too: every subcontract on an open job is checked for a current general liability and workers' compensation certificate, and a request email is drafted for each sub that lacks one.",
       plan: EVERY_PLAN,
       guides: [
         {

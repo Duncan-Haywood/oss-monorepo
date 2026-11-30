@@ -1,0 +1,128 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKm7Hwc1D8xY1AZ6jrU",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T14:29:45Z",
+  "ended": "2026-11-30T14:33:40Z",
+  "wall_minutes": 4.05,
+  "tokens_in": 1976325,
+  "tokens_out": 14344,
+  "cost_usd": 1.2751,
+  "tool_calls": 24,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20703",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "Next up list for Little Lamps is empty and the claim-by-drafting-BIBLE-commit step assumes a proposal exists; with only subjects.txt candidates I claimed via roadmap_claim.py --slug instead, which worked."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "No new blog post: the creative track's deliverable is the story itself, and the audio cap rules out a podcast episode.",
+      "did": "Shipped the story plus four checked subjects.txt candidates.",
+      "result": "Tests green; story lands on the Stories page on next build."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/bridget-and-the-shell-from-santiago.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 245 alerts, all claimed (exit 3). Ideas inbox empty. Routed creative/0 by draw; creative_due drew little-lamps. Piece: bridget-and-the-shell-from-santiago (Saint Bridget of Sweden), text only (audio 581 MB of 400 MB cap). node --test in ventures/hearth-and-horizon: 22 pass, 0 fail.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e2b2b2b3-e1b9-5462-bec4-b6cde57797d7",
+    "transcripts": 1,
+    "first": "2026-11-30T14:29:45Z",
+    "last": "2026-11-30T14:33:48Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 24,
+        "input": 48,
+        "output": 14344,
+        "thinking": 4769,
+        "cache_read": 1900279,
+        "cache_write_5m": 0,
+        "cache_write_1h": 75998,
+        "api_equivalent_usd": 1.2751,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 24,
+      "input": 48,
+      "output": 14344,
+      "thinking": 4769,
+      "cache_read": 1900279,
+      "cache_write_5m": 0,
+      "cache_write_1h": 75998,
+      "api_equivalent_usd": 1.2751,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.962,
+    "tool_calls": 24,
+    "tools": {
+      "Bash": 23,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.05,
+      "active_minutes": 4.05,
+      "model_minutes": 2.44,
+      "tool_minutes": 1.6,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a children's writer researching and drafting a 1,350-word saint story with a sourced notes section",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 235.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
