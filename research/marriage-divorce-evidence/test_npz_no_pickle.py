@@ -1,18 +1,17 @@
-"""Cached .npz files are read without pickle (code-scanning alerts #1572, #1576, #1578,
-#1579, #1593, #1596: np.load(allow_pickle=True) runs arbitrary code from a crafted file).
-The writers turn object arrays (pandas string columns) into unicode so the readers can load
-them with numpy's default allow_pickle=False."""
+"""No script in this tree loads a .npz with pickle enabled (code-scanning rule
+pickles-in-numpy; alerts #1593 and #1596 in unified_model, #1572 to #1579 elsewhere):
+np.load(allow_pickle=True) runs arbitrary code from a crafted file. unified_model/validate.py
+turns object arrays (pandas string columns) into unicode so its readers can use numpy's
+default allow_pickle=False."""
 import ast
 import io
-import re
 import unittest
 from pathlib import Path
 
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
-WRITERS = {'reproducibility/unified_model/validate.py': '_plain_arrays',
-           'flexible_models/scripts/export_survival.py': '_plain_array'}
+WRITERS = {'reproducibility/unified_model/validate.py': '_plain_arrays'}
 
 
 def helper(path, name):
@@ -25,22 +24,27 @@ def helper(path, name):
 
 class NoPickleTests(unittest.TestCase):
     def test_no_reader_allows_pickle(self):
-        hits = [f'{p.relative_to(ROOT)}:{i}' for p in ROOT.rglob('*.py') if p.name != Path(__file__).name
-                for i, line in enumerate(p.read_text(errors='replace').splitlines(), 1)
-                if re.search(r'allow_pickle\s*=\s*True', line)]
+        hits = []
+        for p in ROOT.rglob('*.py'):
+            try:
+                tree = ast.parse(p.read_text(errors='replace'))
+            except SyntaxError:
+                continue
+            hits += [f'{p.relative_to(ROOT)}:{n.lineno}' for n in ast.walk(tree) if isinstance(n, ast.Call)
+                     for kw in n.keywords if kw.arg == 'allow_pickle'
+                     and not (isinstance(kw.value, ast.Constant) and kw.value.value is False)]
         self.assertEqual(hits, [])
 
     def test_writers_round_trip_without_pickle(self):
         strings = np.array(['nsfg:1', 'gss:2:a'], dtype=object)
         for path, name in WRITERS.items():
             f = helper(path, name)
-            out = f({'uid': strings, 'w': np.ones(2)}) if name == '_plain_arrays' else {'group': f(strings), 'w': np.ones(2)}
+            out = f({'uid': strings, 'w': np.ones(2)})
             buf = io.BytesIO()
             np.savez_compressed(buf, **out)
             buf.seek(0)
             z = np.load(buf)                      # allow_pickle=False: raises on an object array
-            key = 'uid' if 'uid' in out else 'group'
-            self.assertEqual(list(z[key]), ['nsfg:1', 'gss:2:a'], path)
+            self.assertEqual(list(z['uid']), ['nsfg:1', 'gss:2:a'], path)
             self.assertTrue(np.array_equal(z['w'], np.ones(2)), path)
 
     def test_object_array_alone_needs_pickle(self):

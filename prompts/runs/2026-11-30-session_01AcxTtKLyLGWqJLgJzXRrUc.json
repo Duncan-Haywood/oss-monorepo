@@ -39,6 +39,10 @@
     {
       "file": "platform/ci/security_next.py",
       "issue": "--claim batched 1572/1576/1578 but not 1593/1596 (same rule, sibling dir); fixed them anyway in this PR."
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "#1572 and #1578 were claimed by my --claim batch, yet other runs fixed and merged them (PR #20628, #20633) while this PR waited 30 min on CI; the merge conflicted and I took main's versions. The claim batch did not stop the parallel work."
     }
   ],
   "deviations": [
@@ -57,7 +61,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Local: python3 -m unittest test_npz_no_pickle (3 tests OK); py_compile OK on all 8 changed scripts; risk_review: nothing blocked.",
+  "notes": "After merging main: this PR fixes #1593 and #1596 (unified_model readers plus the validate.py writer) and adds an AST-based repo-tree check; #1572/#1576/#1578/#1579 landed on main via PR #20628/#20633 while this PR waited. Local: python3.13 -m unittest test_npz_no_pickle test_npz_caches (7 OK); py_compile OK; risk_review: nothing blocked. CI on the first push: all green except codeql (javascript-typescript), which was still running and doesn't cover this diff.",
   "corrections": [],
   "redteam": null,
   "usage": {

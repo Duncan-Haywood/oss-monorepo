@@ -340,7 +340,7 @@ def harmonize(m, iv):
 
 def main():
     t0 = time.time()
-    raw = pd.read_pickle(WORK / 'marriages.pkl')
+    raw = tm.build_marriages.build(WORK)  # from extract.csv; no pickle cache (pickles run code on load)
     m = tm.prepare(raw)
     m = pd.concat([m, new_features(m)], axis=1)
     m['intact12'] = np.where(m.family_at_12 == 'Unknown', 'Unknown', np.where(m.family_at_12 == 'Both biological parents', 'Yes', 'No'))

@@ -24,13 +24,6 @@ import flex  # noqa: E402
 from lenses import _common as c  # noqa: E402
 
 
-def _plain_array(v):
-    """An array safe to read with np.load(allow_pickle=False): an object array (a pandas
-    string column) becomes fixed-width unicode, so the .npz never holds a pickle."""
-    v = np.asarray(v)
-    return v.astype(str) if v.dtype == object else v
-
-
 def design(people, num, cat):
     cols, names = [], []
     for col in num:
@@ -84,7 +77,7 @@ def main():
         print('fold', f, flush=True)
     out = c.SCRATCH / 'flex_data' / f'surv_{L.name}.npz'
     np.savez_compressed(out, X=X, names=np.array(names), T=P['T'].to_numpy(float), D=P['D'].to_numpy(float),
-                        W=P['W'].to_numpy(float), fold=pfold, group=_plain_array(P['group'].to_numpy()),
+                        W=P['W'].to_numpy(float), fold=pfold, group=P['group'].to_numpy().astype(str),
                         S_baseline=curves['baseline'], S_lightgbm_tuned=curves['lightgbm_tuned'])
     print('wrote', out, X.shape)
 

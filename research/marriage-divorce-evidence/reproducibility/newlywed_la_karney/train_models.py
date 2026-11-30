@@ -247,6 +247,7 @@ def main():
     # interrupted run can resume. The CV is deterministic (fixed seeds), so a rerun reproduces them.
     cache = N.RAW / f'cv_cache_r{REPEATS}.npz'
     if cache.exists():
+        # Numeric arrays and a JSON string only: load without pickle so a planted cache cannot run code.
         z = np.load(cache)
         Hcv = {k: z[f'H_{k}'] for k in KEYS}
         const = z['const']

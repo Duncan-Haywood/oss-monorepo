@@ -177,8 +177,9 @@ class TriageTest(unittest.TestCase):
         for e in entries:
             self.assertIsInstance(e["number"], int)
             # CodeQL ids (py/foo-bar) or the full-repo scan's dotted semgrep
-            # registry ids (yaml.github-actions.security.x.x), which share the queue.
-            self.assertRegex(e["rule"], r"^(?:[a-z]+/[a-z-]+|[a-z0-9]+(?:\.[a-z0-9-]+)+)$")
+            # registry ids (yaml.github-actions.security.x.x, python.lang....-Popen1),
+            # which share the queue.
+            self.assertRegex(e["rule"], r"^(?:[a-z]+/[a-z-]+|[a-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)$")
             self.assertTrue((root / e["path"]).exists(), e["path"])
             self.assertGreater(len(e["reason"]), 40, e)
 

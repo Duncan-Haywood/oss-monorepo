@@ -25,16 +25,16 @@ MAX_ROWS = 10000
 def export(lens):
     import importlib
     import os
-    import pandas as pd
     from export_survival import design
     L = importlib.import_module(f'lenses.{lens}').load()
     X, names = design(L.df.reset_index(drop=True), L.num, L.cat)
     cache = Path(os.environ.get('FLEX_CACHE', SCRATCH / 'flex_cache'))
-    bench = pd.read_pickle(cache / f'{L.name}_main.pkl')
-    R = len(bench['preds'])
+    import flex
+    preds = flex.load_preds(cache / f'{L.name}_preds.npz')
+    R = len(preds)
     np.savez_compressed(SCRATCH / 'flex_data' / f'rows_{L.name}.npz', X=X, y=L.y, w=L.w, group=L.group,
-                        folds=np.stack(L.folds[:R]), baseline=np.stack([P['baseline'] for P in bench['preds']]),
-                        constant=np.stack([P['constant'] for P in bench['preds']]))
+                        folds=np.stack(L.folds[:R]), baseline=np.stack([P['baseline'] for P in preds]),
+                        constant=np.stack([P['constant'] for P in preds]))
     print('exported', X.shape, R)
 
 
