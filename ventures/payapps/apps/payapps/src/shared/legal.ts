@@ -11,7 +11,9 @@
 // "2026-11-29.4": the Privacy Policy covers daily reports and T&M tickets kept on the device while
 // typed or saved with no signal.
 // "2026-11-30.1": the Privacy Policy names which jobs' GCs each company document was sent to.
-export const POLICY_VERSION = "2026-11-30.1";
+// "2026-11-30.2": the Privacy Policy covers the insurance certificates a company collects from its
+// own subcontractors (the sub's name and email, and what was typed from each certificate).
+export const POLICY_VERSION = "2026-11-30.2";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

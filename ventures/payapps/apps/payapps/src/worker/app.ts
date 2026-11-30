@@ -42,6 +42,7 @@ import quickbooksRoutes from "./routes/org/quickbooks";
 import reportRoutes from "./routes/org/reports";
 import rfiRoutes from "./routes/org/rfis";
 import scheduleRoutes from "./routes/org/schedule";
+import subCertificateRoutes from "./routes/org/sub-certificates";
 import submittalRoutes from "./routes/org/submittals";
 import timesheetRoutes from "./routes/org/timesheets";
 import tmTicketRoutes from "./routes/org/tm-tickets";
@@ -107,6 +108,7 @@ export function createApp() {
   org.route("/calendar", orgCalendarRoutes);
   org.route("/insurance", insuranceRoutes);
   org.route("/documents", companyDocumentRoutes);
+  org.route("/sub-certificates", subCertificateRoutes);
   org.route("/estimates", estimateRoutes);
   org.route("/price-list", priceListRoutes);
   org.route("/timesheets", timesheetRoutes);
