@@ -30,7 +30,7 @@
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": 10,
+  "tests_added": 11,
   "outcome": "success",
   "errors": [
     "First live run died: a 50,000-row SODA page was cut off mid-body through the proxy (undici 'terminated'). Fixed with 5,000-row pages and retries.",
@@ -67,7 +67,7 @@
     "ventures/payapps/outbound/README.md"
   ],
   "goal": null,
-  "notes": "Security queue: 245 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1 by draw. Verification: node --test wa-prospects.test.mjs 10/10. A live run against data.wa.gov read 103,850 intents, kept 3,537 companies and wrote the CSV to scratch outside the repo. Top 300 fed to sales-agent --crm: 25 ranked, 18 shared inboxes dropped. Legal: RCW 42.56.070(8) quoted in the README; individuals dropped by default; the first send is the operator's call.",
+  "notes": "Security queue: 245 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1 by draw. Verification: node --test wa-prospects.test.mjs 11/11. A live run against data.wa.gov read 103,850 intents, kept 3,537 companies and wrote the CSV to scratch outside the repo. Top 300 fed to sales-agent --crm: 25 ranked, 18 shared inboxes dropped. Legal: RCW 42.56.070(8) quoted in the README; individuals dropped by default; the first send is the operator's call.",
   "corrections": [],
   "redteam": null,
   "usage": {

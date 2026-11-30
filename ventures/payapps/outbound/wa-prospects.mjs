@@ -40,6 +40,11 @@ const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i;
 // a trade that files an intent for every $1,500 job (saw cutting, trucking, ready-mix) invoices per ticket instead.
 export const WEIGHTS = { perJob: 1, jobCap: 10, payAppSized: 50000, perBig: 3, bigCap: 10, perGc: 2, gcCap: 5, recentDays: 90, recent: 4, lowerTier: 1, ticketJobs: 60, ticketShare: 0.1, ticket: -10 };
 
+// Calendar days back from a YYYY-MM-DD date, in UTC (no local midnight, so no DST day lost).
+export function daysBefore(ymd, n) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10);
+}
 const day = (s) => (s ? String(s).slice(0, 10) : "");
 const up = (s) => String(s || "").trim().toUpperCase();
 const csvCell = (v) => {
@@ -80,7 +85,7 @@ export function buildProspects(intents, licenses, opts = {}) {
   }
   const kept = [];
   const dropped = { individual: 0, inactive: 0, noRegistration: 0, noEmail: 0, suppressed: 0, fewJobs: 0 };
-  const recentCut = new Date(Date.parse(today) - WEIGHTS.recentDays * 86400000).toISOString().slice(0, 10);
+  const recentCut = daysBefore(today, WEIGHTS.recentDays);
   for (const { ubi, rows } of by.values()) {
     const jobs = new Set(rows.map((r) => r.project_id || r.intent_id));
     if (jobs.size < minJobs) { dropped.fewJobs++; continue; }
@@ -257,7 +262,7 @@ async function main() {
     if (repo) throw new Error(`refusing to write the list inside the git working tree at ${repo}: it holds business contacts; write it outside (e.g. ~/prospects/wa.csv)`);
   }
   const today = new Date().toISOString().slice(0, 10);
-  const since = new Date(Date.now() - o.days * 86400000).toISOString().slice(0, 10);
+  const since = daysBefore(today, o.days);
   const data = await fetchAll({ since, log: (m) => process.stderr.write(`${m}\n`) });
   const result = buildProspects(data.intents, data.licenses, { minJobs: o.minJobs, includeIndividuals: o.includeIndividuals, suppress: readSuppress(o.suppress), today });
   if (o.out) {

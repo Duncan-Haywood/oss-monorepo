@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildProspects, summarize, toCsv, csvRows, COLUMNS, firstEmail, emailDomain, bestLicense, insideRepo, parseArgs, fetchAll } from "./wa-prospects.mjs";
+import { buildProspects, summarize, toCsv, csvRows, COLUMNS, firstEmail, emailDomain, bestLicense, insideRepo, daysBefore, parseArgs, fetchAll } from "./wa-prospects.mjs";
 
 const PRIME = "900000001";
 const intent = (o) => ({ intent_id: String(Math.random()).slice(2, 9), prime_ubi_number: PRIME, prime_company_name: "PRIME BUILDERS INC", hiringcomapanyubi: PRIME, hiringcompanyname: "PRIME BUILDERS INC", agencyname: "EXAMPLE SCHOOL DISTRICT", application_received_date: "2026-10-01T00:00:00.000", companystate: "WA", ...o });
@@ -123,4 +123,10 @@ test("pay-app-sized subcontracts outrank many small tickets", () => {
   assert.equal(mech.median_subcontract, 60000);
   assert.equal(r.prospects[1].ticket_billing, "likely");
   assert.equal(summarize(r).likely_ticket_billing, 1);
+});
+
+test("calendar days back, across a month and a leap day", () => {
+  assert.equal(daysBefore("2026-11-30", 365), "2025-11-30");
+  assert.equal(daysBefore("2028-03-01", 1), "2028-02-29");
+  assert.equal(daysBefore("2026-03-09", 90), "2025-12-09");
 });
