@@ -72,8 +72,8 @@ ENV HOME=/home/agent
 ENV PATH="/home/agent/.npm-global/bin:/home/agent/.local/bin:/home/agent/bin:${PATH}"
 
 # Antigravity CLI: not installed in this image. Its only install route is
-# `curl .../install.sh | bash` with nothing to pin or checksum, which this
-# repo does not run in a build. In Docker mode antigravity.sh exits with
+# piping a remote install script into a shell, with nothing to pin or
+# checksum, which this repo does not run in a build. In Docker mode antigravity.sh exits with
 # "agy CLI not found"; use the host path (use_docker_sandbox: false) for it,
 # or add a pinned, checksummed install here.
 

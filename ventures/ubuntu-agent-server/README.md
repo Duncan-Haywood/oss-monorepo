@@ -385,7 +385,8 @@ tools, including the two above whose own sandbox story is weaker. **This is
 the least-tested part of the whole system** — the image has never actually
 been built or run, only reviewed by hand. Off by default; the direct-exec
 path is the one worth trusting first. The image does not include the
-Antigravity CLI (its only installer is an unpinned `curl | bash`), so
+Antigravity CLI (its only installer is a remote script piped into a shell, with no
+pinned version or checksum), so
 Antigravity issues fail in Docker mode with "agy CLI not found". Another
 rough edge if you add it: Antigravity's keyring-based credential storage may not survive being
 mounted into a container at all (a flat-file credential mount, which is
