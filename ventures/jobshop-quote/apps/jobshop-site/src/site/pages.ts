@@ -13,6 +13,13 @@ import {
   ROLES,
 } from "@shared/early-access";
 import { ANNUAL_DISCOUNT, EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/plans";
+import {
+  EXAMPLE as ANODIZE_EXAMPLE,
+  type AnodizeBreak,
+  type AnodizeFinishResult,
+  type LoadCheck as AnodizeLoadCheck,
+  priceAnodizingExample,
+} from "./anodizing-example";
 import { EXAMPLE as ASM_EXAMPLE, priceAssemblyExample } from "./assembly-example";
 import {
   averageMonthsHeld,
@@ -2427,6 +2434,222 @@ export function heatTreatingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next heat treating job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches anodizers and shops with their own anodize line make ("how to quote
+ * anodizing", "anodizing price per square foot", "anodizing cost calculator", "how many parts per
+ * anodize load"). Method plus one made-up 6061 housing: the anodized area from its size, the amps a
+ * part draws at the shop's current density, parts per load as the lesser of the rack spots and what the
+ * rectifier can drive, each part's share of a load through the line and the dye and seal tanks, power
+ * from amps × volts × minutes, the bath check, colour check and first-piece check as setups, priced in
+ * ./anodizing-example in clear and in black to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-anodizing-example.test.ts), then checked against the whole loads
+ * the line runs. No industry figures, specification values or chemical suppliers' prices are quoted.
+ */
+export function anodizingGuidePage(ctx: RenderContext): Html {
+  const e = ANODIZE_EXAMPLE;
+  const r = priceAnodizingExample(e);
+  const [clear, black] = r.finishes;
+  if (!clear || !black) throw new Error("the anodizing guide prices two finishes");
+  const [small, mid, large] = clear.breaks;
+  const [bSmall, bMid, bLarge] = black.breaks;
+  const [lSmall, lMid, lLarge] = r.loads;
+  if (!small || !mid || !large || !bSmall || !bMid || !bLarge || !lSmall || !lMid || !lLarge)
+    throw new Error("the anodizing guide example quotes three quantities");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const perFt2 = (cents: number) => usdCents(Math.round(cents / r.areaFt2));
+  const runPerPart = Math.round(large.runCents / large.starts);
+  const fullLoadsQty = Math.floor((2 * r.partsPerLoad * (10_000 - e.falloutBps)) / 10_000);
+  const lines: [string, (b: AnodizeBreak) => string][] = [
+    ["Setup (bath check, colour check, first piece)", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Plugs, power, chemistry and dye", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Price per sq ft", (b) => perFt2(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: AnodizeFinishResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} ${e.partName}s</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const loadRow = (l: AnodizeLoadCheck) =>
+    html`<tr><th scope="row">${l.quantity.toLocaleString("en-US")}</th><td>${l.starts}</td><td>${l.loads} (last ${l.lastLoadParts})</td><td>${l.lineMinutes}</td><td>${l.chargedMinutes}</td><td>${usdCents(l.shortCents)}</td></tr>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote anodizing</h1>
+    <p class="lead">An anodizing quote is set by the load, not the part: how many parts the racks and the
+    rectifier let into one trip down the line, each part's share of that trip, and the lot charge that
+    pays for a load you run half empty. Here is the method, a worked example at ${small.quantity},
+    ${mid.quantity} and ${large.quantity} parts in clear and in black, and why one price per square foot
+    does not fit every job.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing or the purchase order for what changes the price.</strong> The
+      anodize type and class and the specification it calls out, the colour, the coating thickness, the
+      alloy (castings and some alloys anodize differently from wrought 6061), every thread, bore and
+      surface to plug or mask, where a rack contact mark is allowed, sealing, and any certification the
+      customer's quality department wants. A missing type, colour or contact location is a question to
+      the customer, not a guess.</li>
+      <li><strong>Work out the anodized area.</strong> Every face the solution reaches, outside and the
+      reachable inside. Square feet = square inches ÷ 144.</li>
+      <li><strong>Find the parts per load.</strong> Each part draws its area × your current density in
+      amps, so the rectifier drives at most its amps ÷ amps per part, less headroom for the racks. The
+      load is the lesser of that and the spots on the racks. Hardcoat runs at a higher current density
+      than most decorative work, so the same rectifier takes fewer parts.</li>
+      <li><strong>Time each station.</strong> Plugging and masking per hole; racking per part; the
+      part's share of a load through clean, etch, desmut, anodize and the rinses (the load's minutes ÷
+      parts per load); its share of the dye and seal tanks; unracking, unplugging, inspection and
+      packing. Each at that station's own rate. Power is amps × volts × hours under current, which is
+      small, and the chemistry and dye follow the area.</li>
+      <li><strong>Charge the once-per-job work once.</strong> Checking the bath's temperature and
+      concentration, a dye colour check on a test coupon, and the first-piece coating thickness check
+      are setups: the same at ${small.quantity} parts or ${large.quantity}.</li>
+      <li><strong>Add an allowance for strip and redo, a lot charge, and quote every quantity.</strong>
+      A stripped part loses metal, so plan the starts, not just the parts shipped, and ask whether a
+      tight bore can be stripped at all. Then repeat the sum at each break and count the loads the
+      starts need.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied ${e.alloy} ${e.partName}s, ${e.block.lengthIn} × ${e.block.widthIn} ×
+    ${e.block.heightIn} in, every outside face anodized, with ${e.mask.plugs} tapped holes plugged.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical currents,
+    voltages, tank times, prices, rates or redo allowances for any alloy, specification, line, region or
+    trade. Use your own.</p>
+    <ul>
+      <li><strong>Area:</strong> 2 × (${e.block.lengthIn} × ${e.block.widthIn} + ${e.block.lengthIn} ×
+      ${e.block.heightIn} + ${e.block.widthIn} × ${e.block.heightIn}) = ${r.areaIn2} sq in, or
+      ${r.areaFt2.toFixed(4)} sq ft a part.</li>
+      <li><strong>Parts per load:</strong> at ${e.currentDensityAsf} amps per sq ft a part draws
+      ${r.ampsPerPart} A. The ${e.rectifierAmps} A the rectifier can give after rack headroom drives
+      ${r.partsByAmps} parts, against ${e.rackSpotsPerLoad} spots on the racks, so a load is
+      ${r.partsPerLoad}: ${r.loadLimit === "amps" ? "the rectifier, not the racks, sets it" : "the racks, not the rectifier, set it"}.</li>
+      <li><strong>Plug</strong> and <strong>rack</strong> at the ${machineName(e.mask.machine)} at
+      ${rateOf(e.mask.machine)} an hour: ${e.mask.plugs} plugs × ${e.mask.minutesPerPlug} min =
+      ${r.maskMinutes} min, and ${e.rack.minutesPerPart} min to rack a part; ${e.mask.plugs} plugs worn
+      out at ${usdCents(e.mask.plugCents)} each, ${usdCents(r.plugsCents)} a part.</li>
+      <li><strong>Clean, etch and anodize</strong> on the ${machineName(e.line.machine)} at
+      ${rateOf(e.line.machine)} an hour: a ${e.line.loadCycleMinutes} min load of ${r.partsPerLoad} is
+      ${r.lineMinutesExact.toFixed(4)} min a part, rounded up to ${r.lineMinutes}; ${e.line.bathCheckMinutes}
+      min to check the bath once for the job.</li>
+      <li><strong>Dye and seal</strong> in the ${machineName(e.seal.machine)} at ${rateOf(e.seal.machine)}
+      an hour: clear goes straight to a ${e.seal.loadCycleMinutes} min seal, ${clear.dyeSealMinutes} min a
+      part; black spends ${black.finish.dyeLoadMinutes} min in the dye first, ${black.dyeSealMinutes} min
+      a part, and a ${black.finish.dyeSetupMinutes} min colour check on a coupon before the first load.</li>
+      <li><strong>Unrack, unplug, inspect and pack</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a part, and a ${e.finish.firstPieceCheckMinutes} min first-piece
+      coating thickness check once per job.</li>
+      <li><strong>Power, chemistry and dye:</strong> ${r.ampsPerPart} A × ${e.tankVolts} V ×
+      ${e.line.anodizeMinutes} min under current is ${r.kwhPerPart.toFixed(4)} kWh, ${usdCents(r.powerCents)}
+      a part at ${usdCents(e.powerCentsPerKwh)} a kWh. Chemistry at ${usdCents(e.chemistryCentsPerFt2)} a
+      sq ft is ${usdCents(r.chemistryCents)} a part; the black dye at
+      ${usdCents(black.finish.dyeCentsPerFt2)} a sq ft another ${usdCents(black.dyeCents)}.</li>
+      <li><strong>Strip and redo:</strong> ${pctBps(e.falloutBps)} of the parts started are expected to
+      be stripped and anodized again, so ${small.quantity}, ${mid.quantity} and ${large.quantity} parts are
+      priced on ${small.starts}, ${mid.starts} and ${large.starts} starts.</li>
+      <li><strong>Markup and lot charge:</strong> ${pctBps(e.materialMarkupBps)} on plugs, power,
+      chemistry and dye, none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line as the lot charge.</li>
+    </ul>
+    ${table(clear, `${clear.finish.name}, at three quantities. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.`)}
+    ${table(black, `The same ${e.partName}s in ${black.finish.name.toLowerCase()}: a dye step, a colour check and the dye.`)}
+    <p>Then count the loads the starts need, against the line minutes the per-part share charges:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The ${machineName(e.line.machine).toLowerCase()} at each break: loads of ${r.partsPerLoad}, ${e.line.loadCycleMinutes} min each, at ${rateOf(e.line.machine)} an hour.</caption>
+        <thead><tr><th scope="col">Parts</th><th scope="col">Starts</th><th scope="col">Loads</th><th scope="col">Line minutes run</th><th scope="col">Minutes charged</th><th scope="col">Not recovered</th></tr></thead>
+        <tbody>${r.loads.map(loadRow)}</tbody>
+      </table>
+    </div>
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The lot charge pays for the empty load.</strong> ${small.quantity} parts are
+      ${lSmall.starts} starts in one load the line runs for ${lSmall.lineMinutes}
+      min, while the shares charge ${lSmall.chargedMinutes}: ${usdCents(lSmall.shortCents)} of line time
+      the parts do not pay for. The ${usdCents(e.minimumLineCents)} minimum adds
+      ${usdCents(small.minimumAdjustmentCents)} in clear and ${usdCents(bSmall.minimumAdjustmentCents)} in
+      black, so both come to ${usdCents(small.totalCents)}. Without it the small lot loses money; with it,
+      clear and black cost the customer the same.</li>
+      <li><strong>Strip-and-redo spills into a new load.</strong> ${mid.quantity} parts would be exactly
+      two loads of ${r.partsPerLoad}, but the ${pctBps(e.falloutBps)} allowance makes ${lMid.starts} starts
+      and the last ${lMid.lastLoadParts} need a third load: ${lMid.shortMinutes} min,
+      ${usdCents(lMid.shortCents)}, not recovered. At ${fullLoadsQty} parts the starts fill two loads.
+      Quote breaks that fill your loads, or put a part-load on the quote as its own charge.</li>
+      <li><strong>One price per square foot does not fit.</strong> The same ${e.partName} comes out at
+      ${perFt2(small.unitPriceCents)} a sq ft at ${small.quantity}, ${perFt2(mid.unitPriceCents)} at
+      ${mid.quantity} and ${perFt2(large.unitPriceCents)} at ${large.quantity} in clear. A flat rate
+      either loses the small job or prices the long run out of the work.</li>
+      <li><strong>Power is pennies; handling is the cost.</strong> Power is ${usdCents(r.powerCents)} a
+      part and chemistry ${usdCents(r.chemistryCents)}, against ${usdCents(runPerPart)} of station time
+      at ${large.quantity}. Plugging, racking and unracking are ${(r.maskMinutes + e.rack.minutesPerPart + e.finish.minutesPerPart).toFixed(2)}
+      min a part of bench time, more than the part's share of the line.</li>
+      <li><strong>Black costs its dye step, not just its dye.</strong> At ${large.quantity} parts black is
+      ${usdCents(bLarge.unitPriceCents - large.unitPriceCents)} a part more than clear; the dye itself is
+      ${usdCents(black.dyeCents)} of that.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing by area alone.</strong> It hides the plugs, the racking and the part-load,
+      which are most of a small job.</li>
+      <li><strong>Counting rack spots and forgetting the rectifier.</strong> A rack full of large parts
+      can ask for more amps than the rectifier gives; the load is then smaller than the rack.</li>
+      <li><strong>Quoting a redo as free.</strong> Each stripped part runs the whole line again and loses
+      metal; a bore at the bottom of its tolerance may not survive a second coat. Ask before you promise
+      one.</li>
+      <li><strong>No lot charge.</strong> A load of a dozen parts runs the same minutes as a full one.</li>
+      <li><strong>Leaving out the contact mark and the masking.</strong> Where the rack touches and what
+      must stay bare are the customer's call; ask, and time the masking per hole.</li>
+      <li><strong>Assuming the alloy.</strong> Castings and high-silicon or high-copper alloys can need
+      a different cycle or look different; read the material on the purchase order.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area, size a rectifier load or count loads: you work out the
+    area, the parts per load and each station's share, and type them in. Each quote line then carries
+    the customer's parts as customer-supplied material (no material charge), one operation per station
+    at that station's rate (bench, anodize line, dye and seal tanks), the bath check, the colour check
+    and the first-piece check as setups charged once per quantity break, plugs, power, chemistry and dye
+    as extras per part, the strip-and-redo allowance as fallout, so the station shares are priced on the
+    starts, and the line minimum as the lot charge. Every quantity break then follows, every figure
+    showing the rate it came from. Both tables are priced to the cent the app gives for the same inputs,
+    checked by a test in its code. The load count is yours: the app charges each part its share. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For anodizing sent out to a vendor with a lot minimum rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for the parts before they are anodized,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; for coating in your own powder line,
+    <a class="link" href="${href(ctx, "/how-to-quote-powder-coating")}">how to quote powder coating</a>;
+    for lot charges in general, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine
+    shop minimum charges</a>; for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how
+    to work out a shop hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what an anodize specification requires, and the
+    currents, voltages, tank times, prices and rates in it are made up. Check every quote before you
+    send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next anodizing job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -5630,7 +5853,8 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     metal</a>; for your shop rate, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to
     work out a machine shop hourly rate</a>; for heat treating in your own furnace, or
     as a heat treater: <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to quote heat
-    treating</a>; for what goes on the quote you send, the
+    treating</a>; for anodizing on your own line, or as an anodizer:
+    <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -7863,6 +8087,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-welding": weldingGuidePage,
   "/how-to-quote-powder-coating": powderCoatingGuidePage,
   "/how-to-quote-heat-treating": heatTreatingGuidePage,
+  "/how-to-quote-anodizing": anodizingGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,

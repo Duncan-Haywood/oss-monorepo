@@ -96,6 +96,12 @@ import {
 import { loadDailyReportDocument } from "../../services/payapps/daily-reports";
 import { loadChangeOrderRequest } from "../../services/payapps/documents";
 import {
+  addFlNoticeFile,
+  deleteFlNoticeFile,
+  getFlNoticeFile,
+  listFlNoticeFiles,
+} from "../../services/payapps/fl-notice-files";
+import {
   deleteFlNoticeSend,
   recordFlNoticeSend,
   setFlFirstFurnished,
@@ -893,6 +899,67 @@ routes.delete("/:projectId/notices/fl/sends/:sendId", editor, async (c) => {
   ]);
   return c.json({ ok: true });
 });
+
+// Files kept with a Florida Notice to Owner served: the mail log or USPS tracking records
+// (§ 713.18(2)(c)), the evidence of delivery, a returned envelope (§ 713.18(3)) (Crew and up to add
+// or remove; any member lists and downloads). Helpers shared with the other notice files are further
+// down.
+routes.get("/:projectId/notices/fl/sends/:sendId/attachments", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  return c.json(await listFlNoticeFiles(c.var.ctx, orgId, projectId, sendId));
+});
+
+routes.post("/:projectId/notices/fl/sends/:sendId/attachments", editor, async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const added = await addFlNoticeFile(
+    c.var.ctx,
+    orgId,
+    projectId,
+    sendId,
+    await noticeUpload(c),
+    c.var.tenant.userId,
+  );
+  const p = await detail(c, projectId);
+  await log(c, p, [
+    {
+      action: "fl_notice_file_added",
+      subjectId: sendId,
+      data: { ...flNoticeData(added.send), fileName: added.file.fileName },
+    },
+  ]);
+  return c.json(added.file, 201);
+});
+
+routes.get("/:projectId/notices/fl/sends/:sendId/attachments/:attachmentId", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const id = c.req.param("attachmentId");
+  const { row, body } = await getFlNoticeFile(c.var.ctx, orgId, projectId, sendId, id);
+  return noticeFileResponse(row, body);
+});
+
+routes.delete(
+  "/:projectId/notices/fl/sends/:sendId/attachments/:attachmentId",
+  editor,
+  async (c) => {
+    const { orgId, projectId, sendId } = noticeIds(c);
+    const { row, send } = await deleteFlNoticeFile(
+      c.var.ctx,
+      orgId,
+      projectId,
+      sendId,
+      c.req.param("attachmentId"),
+    );
+    const p = await detail(c, projectId);
+    await log(c, p, [
+      {
+        action: "fl_notice_file_deleted",
+        subjectId: sendId,
+        data: { ...flNoticeData(send), fileName: row.fileName },
+      },
+    ]);
+    return c.json({ ok: true });
+  },
+);
 
 // Texas notices of claim sent: residential or not (it turns on the reminder) and each notice
 // recorded per recipient and month (Crew and up; editors record).

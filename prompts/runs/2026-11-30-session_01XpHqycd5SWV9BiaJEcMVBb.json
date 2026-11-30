@@ -49,16 +49,16 @@
     {
       "file": "portfolio/quality/README.md",
       "why": "A colliding round landed first with the same flagship and the same fix",
-      "did": "took main's tennis files, moved this run's tennis audit to blind-pairs/2026-11-30-e/, renumbered the post to round 126",
+      "did": "took main's tennis files, moved this run's tennis audit to blind-pairs/2026-11-30-e/, renumbered the post to round 127",
       "result": "no double count in summary; a second blind-pair data point (6/7 identical)"
     }
   ],
   "writeups": [
-    "docs/posts/2026-11-30-quality-audit-round-126.md",
+    "docs/posts/2026-11-30-quality-audit-round-127.md",
     "portfolio/quality/blind-pairs/2026-11-30-e/README.md"
   ],
   "goal": null,
-  "notes": "Quality sample round 126 (drawn as 124; renumbered at merge), seed 2026-11-30-e-60ff. Subjects: ventures/open-tennis-robots (flagship), ventures/s3-bucket-exposure-check, ventures/fixed-bid-overrun-forecaster. Sampled share meeting the bar this round: 0 of 2 (flagship also no); cumulative 43 of 467 (Wilson 7%-12%). Fixes in PR #20766: forecaster tab-paste parser ($9,000 read as $9) and CPI=0 advice; S3 checker failed-requests-as-clean (exit 2 now), dotted names path-style (verified live: NoSuchBucket), README/page claim corrections; tennis robots sale wording fix dropped at merge because PR #20765 (round 124, same flagship, landed first) fixed the same defect; this run's tennis audit kept as a blind pair (6 of 7 dimensions identical, claims 2 vs 1). Spot-checks rerun by the session: forecaster EV/CPI/SPI/TCPI recompute, tab-paste parse, S3 live dotted-name run, tennis LICENSE vs sell/README. Tests: forecaster 29/29, s3 65/65, tennis node 35/35 (python 292 OK per auditor).",
+  "notes": "Quality sample round 127 (drawn as 124; renumbered twice at merge as rounds 124 and 126 landed from parallel runs), seed 2026-11-30-e-60ff. Subjects: ventures/open-tennis-robots (flagship), ventures/s3-bucket-exposure-check, ventures/fixed-bid-overrun-forecaster. Sampled share meeting the bar this round: 0 of 2 (flagship also no); cumulative 43 of 469 (Wilson 7%-12%). Fixes in PR #20766: forecaster tab-paste parser ($9,000 read as $9) and CPI=0 advice; S3 checker failed-requests-as-clean (exit 2 now), dotted names path-style (verified live: NoSuchBucket), README/page claim corrections; tennis robots sale wording fix dropped at merge because PR #20765 (round 124, same flagship, landed first) fixed the same defect; this run's tennis audit kept as a blind pair (6 of 7 dimensions identical, claims 2 vs 1). Spot-checks rerun by the session: forecaster EV/CPI/SPI/TCPI recompute, tab-paste parse, S3 live dotted-name run, tennis LICENSE vs sell/README. Tests: forecaster 29/29, s3 65/65, tennis node 35/35 (python 292 OK per auditor).",
   "corrections": [],
   "redteam": null,
   "usage": {

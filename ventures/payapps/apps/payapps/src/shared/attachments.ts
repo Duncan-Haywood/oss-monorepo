@@ -61,6 +61,18 @@ export const TX_NOTICE_CATEGORY_LABELS: Record<AttachmentCategory, string> = {
 };
 
 /**
+ * Files kept with a Florida Notice to Owner recorded as served (Fla. Stat. § 713.18): the mail log
+ * or USPS tracking records that let service count on mailing ((2)(c)), the evidence of delivery
+ * ((1)(b)), and an envelope returned refused, unclaimed or not forwardable ((3)(a)2.).
+ */
+export const FL_NOTICE_CATEGORY_LABELS: Record<AttachmentCategory, string> = {
+  backup: "Mail log or USPS tracking record (the mail number, name and address, USPS date stamp)",
+  photo: "Evidence of delivery (return receipt, USPS or carrier delivery record, signed receipt)",
+  signed: "Returned envelope (refused, unclaimed, moved not forwardable)",
+  other: "Other (the notice as served, a photo of it posted on the site)",
+};
+
+/**
  * Files kept with one of the company's insurance certificates: the certificate itself (usually an
  * ACORD 25 from the agent), the endorsements a subcontract asks for alongside it (additional insured,
  * waiver of subrogation, primary and non-contributory), and the policy's own pages. The kinds reuse

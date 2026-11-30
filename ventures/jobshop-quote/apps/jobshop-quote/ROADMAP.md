@@ -67,6 +67,15 @@ checks the pair. No customers yet.
   without typing a rate card first. The getting-started checklist (landed the same day) does not
   count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Cycle
   times for the sample's parts: done the same day (sample routings, above).
+- One-click stop link in the getting-started reminders (2026-11-30, every plan,
+  `reminder-email-stop-link`): each reminder carries the owner's own signed link, in the text (the
+  `/unsubscribe` page, a button, no sign-in) and as RFC 8058 `List-Unsubscribe` and
+  `List-Unsubscribe-Post` headers, so a mail app's Unsubscribe button turns it off. HMAC under
+  AUTH_SECRET, ported from PayApps (`src/worker/lib/unsubscribe-token.ts`,
+  `src/worker/routes/unsubscribe.ts`, `src/client/routes/unsubscribe.tsx`); it sets the same switch
+  as the quote log's. Why: Gmail and Yahoo's bulk-sender rules ask for one-click unsubscribe, a
+  reminder whose only off switch needs a sign-in is the kind of mail people mark as spam, and spam
+  reports cost the account mail (verify, reset, quotes) its deliverability. docs/EMAIL.md.
 - Getting-started reminder emails (2026-11-30, every plan, `getting-started-reminder-email`): the
   two emails PayApps sends, in this app's plain-text style, from the daily cron. A shop 3 to 30 days
   old with no real RFQ gets "Bring your first RFQ" once (paste it or forward it to the RFQ address,
@@ -76,9 +85,9 @@ checks the pair. No customers yet.
   before the send (migration 0055), so never twice. Rules and wording: docs/EMAIL.md,
   "Getting-started reminders"; `src/shared/onboarding-email.ts`,
   `src/worker/services/onboarding-reminders.ts`; tests beside them and
-  `test/worker/onboarding-reminders.test.ts`. Not done: a one-click stop link in the email (PayApps
-  has signed RFC 8058 links; here the switch needs a sign-in), and which step shops stall on, once
-  sign-ups are counted.
+  `test/worker/onboarding-reminders.test.ts`. The one-click stop link: done the same day
+  (`reminder-email-stop-link`, below). Not done: which step shops stall on, once sign-ups are
+  counted.
 - Getting-started checklist (2026-11-30, every plan, `getting-started-checklist`): the quote log, the
   page a shop opens on, now starts with "Getting started": set up the rate card (a machine and a
   material; finishes can wait), bring in a real RFQ, price it into a quote, send it (the four

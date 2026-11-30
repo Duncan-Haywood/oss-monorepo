@@ -67,6 +67,14 @@ function footer(base: string, orgId: string, last: boolean): string[] {
   ];
 }
 
+/**
+ * The line added under the footer for one recipient: their own signed stop link (no sign-in; the
+ * worker builds it, services/onboarding-reminders.ts). Left off when the app has no signing secret.
+ */
+export function stopLinkLine(pageUrl: string): string {
+  return `Or stop them with one click, no sign-in needed: ${pageUrl}`;
+}
+
 const step = (gs: GettingStarted, key: GettingStartedKey) => gs.steps.find((s) => s.key === key);
 
 /**

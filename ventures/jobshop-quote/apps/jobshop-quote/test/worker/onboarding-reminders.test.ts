@@ -4,8 +4,16 @@
 import { env } from "cloudflare:workers";
 import type { GettingStartedEmailsDto, QuoteDetailDto } from "@shared/api";
 import { createAppContext, testFakes } from "@worker/context";
-import { onboardingEmails, organization, quotes, user } from "@worker/db/schema";
+import {
+  member,
+  memberNotifications,
+  onboardingEmails,
+  organization,
+  quotes,
+  user,
+} from "@worker/db/schema";
 import type { Env } from "@worker/env";
+import { signUnsubscribe } from "@worker/lib/unsubscribe-token";
 import { requiresEmailVerification } from "@worker/services/auth/auth";
 import { remindGettingStarted } from "@worker/services/onboarding-reminders";
 import { and, eq } from "drizzle-orm";
@@ -168,5 +176,111 @@ describe("getting-started reminders", () => {
     expect(rows).toHaveLength(0);
     await run();
     expect(mailTo(t.userId)).toHaveLength(1);
+  });
+
+  describe("one-click stop link", () => {
+    const secret = (env as unknown as Env).AUTH_SECRET as string;
+    const stopPath = (raw: string) => {
+      const u = new URL(raw);
+      return `${u.pathname}${u.search}`;
+    };
+
+    it("puts the member's own signed link in the text and the RFC 8058 headers", async () => {
+      const t = await shopAged(4);
+      await run();
+      const [mail] = mailTo(t.userId);
+      expect(mail?.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
+      const header = mail?.headers?.["List-Unsubscribe"] ?? "";
+      expect(header).toMatch(/^<https?:\/\/.+\/api\/unsubscribe\/onboarding\?o=.+>$/);
+      const oneClick = new URL(header.slice(1, -1));
+      expect(oneClick.searchParams.get("o")).toBe(t.orgId);
+      expect(oneClick.searchParams.get("u")).toBe(t.userId);
+      expect(oneClick.searchParams.get("t")).toBe(
+        await signUnsubscribe(secret, t.orgId, t.userId, "onboarding"),
+      );
+      expect(mail?.text).toContain(
+        `/unsubscribe?list=onboarding&${oneClick.searchParams.toString()}`,
+      );
+    });
+
+    it("GET only reads; a mail app's one-click POST turns the member's switch off", async () => {
+      const t = await shopAged(4);
+      await run();
+      const header = mailTo(t.userId)[0]?.headers?.["List-Unsubscribe"] ?? "";
+      const path = stopPath(header.slice(1, -1));
+      const before = await json<{ shopName: string; subscribed: boolean }>(api(path));
+      expect(before).toEqual({ shopName: "Test Shop", subscribed: true });
+      // GET twice (mail scanners, link previews) changes nothing.
+      await json(api(path));
+      expect(
+        (
+          await json<GettingStartedEmailsDto>(
+            api(t.path("/notifications/getting-started"), { as: t.userId }),
+          )
+        ).gettingStarted,
+      ).toBe(true);
+      // RFC 8058: form body, no cookie, no Origin.
+      const after = await json<{ subscribed: boolean }>(
+        api(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: "List-Unsubscribe=One-Click",
+        }),
+      );
+      expect(after.subscribed).toBe(false);
+      const s = await json<GettingStartedEmailsDto>(
+        api(t.path("/notifications/getting-started"), { as: t.userId }),
+      );
+      expect(s.gettingStarted).toBe(false);
+      // The next reminder (first-send) is not mailed to them.
+      await seedRateCard(t);
+      await realRfq(t);
+      await run(new Date(NOW.getTime() + 2 * DAY));
+      expect(mailTo(t.userId)).toHaveLength(1);
+    });
+
+    it("answers 404 to a bad, swapped or partial link and changes nothing", async () => {
+      const a = await shopAged(4);
+      const b = await shopAged(4);
+      const ta = await signUnsubscribe(secret, a.orgId, a.userId, "onboarding");
+      const q = (o: string, u: string, tok: string) =>
+        `/api/unsubscribe/onboarding?${new URLSearchParams({ o, u, t: tok })}`;
+      for (const path of [
+        q(a.orgId, b.userId, ta),
+        q(b.orgId, a.userId, ta),
+        q(a.orgId, a.userId, `${ta.slice(0, -2)}AA`),
+        `/api/unsubscribe/onboarding?o=${a.orgId}&u=${a.userId}`,
+        "/api/unsubscribe/digest",
+      ]) {
+        expect((await api(path, { method: "POST" })).status).toBe(404);
+      }
+      const s = await json<GettingStartedEmailsDto>(
+        api(a.path("/notifications/getting-started"), { as: a.userId }),
+      );
+      expect(s.gettingStarted).toBe(true);
+      // A cross-site browser POST is still refused by the Origin check.
+      const cross = await api(q(a.orgId, a.userId, ta), {
+        method: "POST",
+        headers: { Origin: "https://evil.example" },
+      });
+      expect(cross.status).toBe(403);
+    });
+
+    it("does nothing for a member who has left the shop", async () => {
+      const t = await shopAged(4);
+      const est = await addMember(t.orgId, "estimator");
+      const tok = await signUnsubscribe(secret, t.orgId, est, "onboarding");
+      await testDb().delete(member).where(eq(member.userId, est));
+      const path = `/api/unsubscribe/onboarding?${new URLSearchParams({ o: t.orgId, u: est, t: tok })}`;
+      const r = await json<{ shopName: string | null; subscribed: boolean }>(
+        api(path, { method: "POST" }),
+      );
+      expect(r).toEqual({ shopName: null, subscribed: false });
+      const rows = await testDb()
+        .select()
+        .from(memberNotifications)
+        .where(eq(memberNotifications.userId, est));
+      expect(rows).toHaveLength(0);
+    });
   });
 });

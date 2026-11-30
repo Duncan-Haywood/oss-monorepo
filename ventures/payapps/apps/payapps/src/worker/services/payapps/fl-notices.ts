@@ -23,6 +23,7 @@ import type { AppContext } from "../../context";
 import { flNoticeSends, projects } from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
 import { assertLienWaivers } from "../billing";
+import { flNoticeFileCounts, purgeFlNoticeFiles } from "./fl-notice-files";
 
 type SendRow = typeof flNoticeSends.$inferSelect;
 
@@ -49,7 +50,11 @@ function service(firstFurnishedOn: string, r: Pick<SendRow, "method" | "sentOn" 
   }
 }
 
-export function flSendDto(r: SendRow, firstFurnishedOn: string | null): FlNoticeSendDto {
+export function flSendDto(
+  r: SendRow,
+  firstFurnishedOn: string | null,
+  fileCount = 0,
+): FlNoticeSendDto {
   const s = firstFurnishedOn ? service(firstFurnishedOn, r) : null;
   return {
     id: r.id,
@@ -63,6 +68,7 @@ export function flSendDto(r: SendRow, firstFurnishedOn: string | null): FlNotice
     basis: s?.basis ?? null,
     onTime: s?.onTime ?? null,
     timing: s ? flServiceText(s) : null,
+    fileCount,
   };
 }
 
@@ -78,7 +84,7 @@ export async function flNoticeLog(
   projectId: string,
   recipientPrefill: FlNoticeLogDto["recipientPrefill"],
 ): Promise<FlNoticeLogDto> {
-  const [p, rows] = await Promise.all([
+  const [p, rows, counts] = await Promise.all([
     loadProject(ctx, orgId, projectId),
     ctx.db
       .select()
@@ -86,6 +92,7 @@ export async function flNoticeLog(
       .where(and(eq(flNoticeSends.orgId, orgId), eq(flNoticeSends.projectId, projectId)))
       .orderBy(asc(flNoticeSends.sentOn), asc(flNoticeSends.createdAt))
       .all(),
+    flNoticeFileCounts(ctx, orgId, projectId),
   ]);
   const first = p.flFirstFurnishedOn;
   const dates = first ? flNoticeDates(first) : null;
@@ -93,7 +100,7 @@ export async function flNoticeLog(
     firstFurnishedOn: first,
     serveBy: dates?.serveBy ?? null,
     mailBy: dates?.mailBy ?? null,
-    sends: rows.map((r) => flSendDto(r, first)),
+    sends: rows.map((r) => flSendDto(r, first, counts.get(r.id) ?? 0)),
     missing: flMissingRecipients(rows),
     methods: FL_SERVICE_METHODS.map((id) => ({ id, label: FL_SERVICE_METHOD_LABELS[id] })),
     recipients: FL_NOTICE_RECIPIENTS.map((id) => ({ id, label: FL_NOTICE_RECIPIENT_LABELS[id] })),
@@ -190,13 +197,14 @@ export async function setFlNoticeDelivered(
     loadSend(ctx, orgId, projectId, sendId),
   ]);
   const next: SendRow = { ...r, deliveredOn };
+  const files = (await flNoticeFileCounts(ctx, orgId, projectId)).get(sendId) ?? 0;
   checkDates(next, p.flFirstFurnishedOn);
   await ctx.db
     .update(flNoticeSends)
     .set({ deliveredOn })
     .where(and(eq(flNoticeSends.id, sendId), eq(flNoticeSends.orgId, orgId)));
   return {
-    send: flSendDto(next, p.flFirstFurnishedOn),
+    send: flSendDto(next, p.flFirstFurnishedOn, files),
     isSample: p.isSample,
     changed: (r.deliveredOn ?? null) !== deliveredOn,
   };
@@ -213,6 +221,8 @@ export async function deleteFlNoticeSend(
     loadProject(ctx, orgId, projectId),
     loadSend(ctx, orgId, projectId, sendId),
   ]);
+  // The objects first: the rows cascade with the record, the objects would not.
+  await purgeFlNoticeFiles(ctx, orgId, sendId);
   await ctx.db
     .delete(flNoticeSends)
     .where(and(eq(flNoticeSends.id, sendId), eq(flNoticeSends.orgId, orgId)));

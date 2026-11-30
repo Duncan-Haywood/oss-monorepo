@@ -8,7 +8,7 @@ deterministic, and neither round PR was visible to the other when it drew):
   (round 124). Its file is the canonical audit in
   [`../../audits/2026-11-30-open-tennis-robots.json`](../../audits/2026-11-30-open-tennis-robots.json).
 - Session `01XpHqycd5SWV9BiaJEcMVBb` with seed `2026-11-30-e-60ff` landed
-  second, in PR #20766 (round 126). Its file is kept here, outside `audits/`,
+  second, in PR #20766 (round 127). Its file is kept here, outside `audits/`,
   so `summary` does not count the subject twice.
 
 Neither auditor read the other's file. They agree on six of seven

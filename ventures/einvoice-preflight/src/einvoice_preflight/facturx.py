@@ -264,8 +264,29 @@ def _prefer_invoice_attachment(
     return None
 
 
+# How far into a file the prolog may run. Official ZUGFeRD samples open with a licence comment of
+# several KB (FeRD's own 2.0 and 2.1 examples, corpus 2026-11-30), so a fixed 2-4 KB window from
+# the start never reached their root element and the CLI refused them; facturx.mjs drops comments
+# the same way (looksLikeInvoiceXml).
+_PROLOG_WINDOW = 262144
+_PROLOG_ITEM = re.compile(rb"\A(?:\s+|<\?.*?\?>|<!--.*?-->)", re.S)
+
+
+def xml_head(data: bytes, size: int = 4096) -> bytes:
+    """The first ``size`` bytes after a BOM, the XML declaration, processing instructions and comments."""
+    head = data[:_PROLOG_WINDOW]
+    if head.startswith(b"\xef\xbb\xbf"):
+        head = head[3:]
+    while True:
+        match = _PROLOG_ITEM.match(head)
+        if not match or not match.group(0):
+            break
+        head = head[match.end():]
+    return head[:size]
+
+
 def _looks_like_invoice_xml(data: bytes) -> bool:
-    head = data.lstrip()[:4096]
+    head = xml_head(data)
     return (
         b"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" in head
         or b"urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" in head

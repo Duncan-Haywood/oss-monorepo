@@ -897,6 +897,8 @@ export interface FlNoticeSendDto {
   onTime: boolean | null;
   /** One line on how it counts, from the package; null without a first day. */
   timing: string | null;
+  /** Files kept with it: the mail log, tracking or delivery proof (services/payapps/fl-notice-files.ts). */
+  fileCount: number;
 }
 
 export interface FlNoticeLogDto {

@@ -983,6 +983,15 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `src/shared/quality-objectives.ts`, `raiseObjectiveCorrectiveAction` in `services/quality-objectives`,
   `POST /quality-objectives/:id/corrective-action`; unit, component and worker tests.
 
+## Outbound
+
+- Part 1 (2026-11-30, dod-machine-shop-prospects): who to ask first. `ventures/sales-agent/sources/dod-small-shops.mjs`
+  reads USAspending.gov's award search for DoD contracts to small businesses under ten manufacturing NAICS codes
+  and ranks the recipients: 2,305 US companies in the year to 2026-11-30 (1,223 aircraft parts, 561 fabricated
+  metal, 160 machine shops), 963 with an award in the last 180 days. No email or website in the source, so a
+  person finds the contact. Figures, API caps worked around and next steps:
+  [../../outbound/README.md](../../outbound/README.md).
+
 ## Next
 
 - Management review, part 4 (part 1 done 2026-11-28; part 2, the next review's due date and open review
