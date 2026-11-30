@@ -21,8 +21,10 @@ nothing to copy. No customers yet. Paid plans are dark
   job history names it), and starts on § 32(4)'s form for a yes and the general form for a no, with the
   reason shown; the user can pick the other. Rules in `src/shared/ma-notice-of-contract.ts` (`pickMaForm`,
   pure, beside `pickForm`), unit test beside it, worker test `test/worker/ma-notice-of-contract.test.ts`
-  (yes, no, not known, other PATCH, bad value, history, tenant isolation). Not done: the question on the
-  job page itself.
+  (yes, no, not known, other PATCH, bad value, history, tenant isolation). The question on the job page
+  itself done 2026-11-30 (ma-notice-of-contract-on-job-page): the lien deadline panel's form asks it on a
+  private Massachusetts job, or once saved, and sends it in the PATCH only while shown, so a job carries
+  the answer before its first waiver (`test/unit/lien-deadline-panel.test.tsx`).
 - Property type on the job (2026-11-30, job-property-type; every plan to save it, Crew and up to print
   waivers): the Missouri waivers part 1 left the statutory residential form for the user to find. A job
   now records what kind of property it is: new residential construction, a repair, remodel or addition
