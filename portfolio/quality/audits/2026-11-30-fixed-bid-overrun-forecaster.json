@@ -1,0 +1,220 @@
+{
+  "date": "2026-11-30",
+  "subject": "ventures/fixed-bid-overrun-forecaster",
+  "stratum": "venture",
+  "seed": "2026-11-30-e-60ff",
+  "round": 124,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a project controls / cost engineer (AACE Certified Cost Professional or Earned Value Professional) who forecasts EAC on fixed-price construction and services contracts; first checks: EV = BAC x physical % complete, the PMBOK EAC variants, TCPI, and what the tool says when the indices are undefined",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 1,
+    "craft": 2,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran `node cli.mjs --price 80000 --budget 62000 --complete 45 --spent 55500 --planned 50 --json` and recomputed by hand with PMI PMBOK 6th ed. sec. 7.4.2.2 / ANSI EIA-748 formulas: EV 27,900, CPI 0.50270, SPI 0.9, EAC(BAC/CPI) 123,333.33, EAC(AC+BAC-EV) 89,600, EAC(AC+(BAC-EV)/(CPI*SPI)) 130,870.37, TCPI(BAC) 5.2462 all match. Stop-paying point (price*CPI/BAC = 64.86%) and trend incremental CPI (7,440/17,500 = 0.425) match. A CPI>1 case (100k/80k/50%/32k/planned 40) gives 64,000 = 80,000/1.25, correct. But three real edge failures: (1) 0% complete with spend (`--complete 0 --spent 5000`) prints 'cost performance (CPI) is 0' then 'If that efficiency continues, the job finishes at about $85,000 ... $15,000 margin', contradicting its own warning that no cost-based forecast is possible; (2) the status-history parser splits on commas inside tab-separated Excel cells, so '$9,000' becomes actual cost $9 and the row shows CPI 688.89 and a $79,910 margin; (3) the CLI turns `--spent \"\"` into 0 and prints a $34,100 finish with no warning. Core formulas right, real-input paths wrong: 2.",
+    "completeness": "Claimed features checked end to end: price/budget/% complete/spend form (CLI run), three EAC scenarios (pass), margin and planned margin (pass), stop-paying point (pass), extra revenue to hold plan = EAC - BAC (pass, 61,333), CPI/SPI (pass), status-history trend with first-loss and latest-interval CPI (pass on sampleSnapshots), CSV export via toCsv (pass), CLI exit 1 on a loss (pass, exit 1 on the worked example), disclaimer and opt-out (page.test.mjs). No stubs or TODOs. All claimed features exist and run: 3.",
+    "verification": "`node --test '*.test.mjs'` in the subject: 26 pass, 0 fail. Tests check EV/CPI/SPI and the three EACs against the formulas, but 3 of 4 seeded mutants in calc.mjs survived: TCPI denominator budget->price (line 53), status 'thin' threshold 0.5->0.2 (line 57), stop-paying point inverted (line 55). Only the one-off EAC mutant (line 34) was caught. No test for comma-formatted history input, CPI=0 advice, or CLI blank args: 1.",
+    "craft": "Read calc.mjs (124 lines), cli.mjs (18), index.html inline module, calc.test.mjs, page.test.mjs. Pure module, small and readable, escaping of user text in innerHTML via esc(). Defects: advice block gated on `cpi !== null` while status uses `!cpi`, so CPI 0 takes the advice path (calc.mjs:59); CLI get() coerces '' to 0 (cli.mjs:7); parseSnapshots splits on both comma and tab (calc.mjs:82) so a comma inside a TSV cell shifts columns; 'cost efficiency up to n/a' string when TCPI is undefined (calc.mjs:68); tcpiPrice and overBudget computed but never shown. 2.",
+    "claims": "Checked: formulas in README and page 'rules' card match calc.mjs (pass); 'nothing is uploaded' (page.test asserts no fetch/XHR/beacon; usage.mjs counted events disclosed with opt-out; pass); disclaimer and not-modelled list present (pass); served llms.txt has no stale origin (`node platform/pages/served-copy.mjs fixed-bid-overrun-forecaster`: none left; the github.io link in the source llms.txt is source-only). Fails: FAQ (index.html:114 and JSON-LD) says the one-off forecast is 'the optimistic case' and CPI*SPI 'the pessimistic case', false whenever CPI>1 or SPI>1 (run: CPI 1.25/SPI 1.25 gives one-off 72,000 highest and CPI*SPI 57,600 lowest; CPI 0.8/SPI 1.67 gives the 'both keep slipping' row at 80,000 below the CPI row at 100,000); 'Copy straight from Excel or Sheets' (index.html:89) is contradicted by the parser mangling formatted money. 2.",
+    "fitness": "Walked a fixed-fee job: five numbers in, a forecast, a margin and a stop-paying point out in under a minute; the CSV goes into a status report. A small agency or contractor could use it for a one-job health check. A cost engineer would miss SV/VAC and TCPI-to-EAC on screen, committed cost/accruals, and per-cost-code roll-up; a multi-job contractor has to retype each job. Pasting a formatted Excel history silently corrupts it. 2.",
+    "domain": "Compared against PMBOK 6th ed. sec. 7.4.2.2 (EAC variants, TCPI) and AACE RP 82R-13 / EIA-748 practice: the arithmetic of all three EACs and TCPI(BAC) is standard. Departures: scenarios are labelled and described as optimistic/pessimistic as if CPI,SPI<1 always; 'Cost and schedule both keep slipping' is shown even when SPI>1; CPI*SPI EAC uses cost-based SPI with no note that it converges to 1 late in a job (earned schedule, Lipke 2003); when AC>=BAC TCPI(BAC) is reported 'n/a' instead of 'cannot finish at budget, use TCPI to EAC/price'; VAC computed (as overBudget) but not shown. Sound core, rough edges a practitioner would flag in the first hour: 2."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "EV, CPI, SPI, three EACs and TCPI on the worked example",
+      "method": "hand recompute with PMI PMBOK Guide 6th ed. sec. 7.4.2.2 (EV=BAC*%c, CPI=EV/AC, SPI=EV/PV, EAC=BAC/CPI, AC+(BAC-EV), AC+(BAC-EV)/(CPI*SPI), TCPI=(BAC-EV)/(BAC-AC))",
+      "command": "node cli.mjs --price 80000 --budget 62000 --complete 45 --spent 55500 --planned 50 --json",
+      "expected": "EV 27,900; CPI 0.5027; SPI 0.900; EAC 123,333.33 / 89,600 / 130,870.37; TCPI 5.246",
+      "observed": "ev 27900, cpi 0.5027027, spi 0.9, eac 123333.33 / 89600 / 130870.37, tcpi 5.2461538",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "EAC when CPI>1 and SPI>1",
+      "method": "hand recompute, PMBOK EAC=BAC/CPI: EV 40,000, CPI 40,000/32,000=1.25, EAC 80,000/1.25=64,000; CPI*SPI EAC 32,000+40,000/(1.25*1.25)=57,600",
+      "command": "node cli.mjs --price 100000 --budget 80000 --complete 50 --spent 32000 --planned 40",
+      "expected": "64,000 and 57,600; margin 36,000",
+      "observed": "$64,000 and $57,600; margin $36,000",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "stop-paying point and latest-interval CPI in the status trend",
+      "method": "hand: % at which BAC*p/CPI = price, p = 80,000*0.50270/62,000 = 64.86%; interval EV (45-33)%*62,000 = 7,440 over AC 55,500-38,000 = 17,500, CPI 0.425",
+      "command": "node -e (calc.mjs trend(parseSnapshots(sampleSnapshots()), {price:80000,budget:62000}))",
+      "expected": "65%; $7,440 for $17,500, CPI 0.43",
+      "observed": "'about 65% complete'; 'Latest interval alone: $7,440 of budget earned for $17,500 spent (CPI 0.43)'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "0% complete with money spent",
+      "method": "PMBOK: CPI = 0/5,000 = 0, BAC/CPI undefined, so no efficiency-based forecast exists (the tool's own warning says so)",
+      "command": "node cli.mjs --price 100000 --budget 80000 --complete 0 --spent 5000",
+      "expected": "no 'if that efficiency continues' forecast; only the one-off case flagged as such",
+      "observed": "'cost performance (CPI) is 0' then 'If that efficiency continues, the job finishes at about $85,000 ... a $15,000 margin', plus the contradicting warning",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "status history pasted from Excel with currency-formatted cells (tab-separated)",
+      "method": "expected actual cost 9,000 as typed; CPI 6,200/9,000 = 0.689",
+      "command": "node -e parseSnapshots('period\\tpercent_complete\\tactual_cost\\nWeek 2\\t10\\t$9,000\\nWeek 4\\t22\\t$23,500') then trend",
+      "expected": "actual cost 9000, CPI 0.69",
+      "observed": "actualCost 9, plannedPercent 0, CPI 688.89, margin $79,910 (row 2 errors on planned 500)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "CLI blank --spent",
+      "method": "a blank required field should be an error, as the web form does (val() returns NaN)",
+      "command": "node cli.mjs --price 80000 --budget 62000 --complete 45 --spent \"\"",
+      "expected": "error 'Enter a number for actualCost'",
+      "observed": "finish $34,100, margin $45,900, exit 0",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "100% complete and comma/percent in CLI numbers",
+      "method": "at 100% EAC = AC; '80,000' and '45%' should be rejected or parsed, not mis-read",
+      "command": "node cli.mjs --price 100000 --budget 80000 --complete 100 --spent 85000 --planned 90; node cli.mjs --price 80,000 ...; --complete 45%",
+      "expected": "EAC 85,000 all scenarios; clear errors for malformed numbers",
+      "observed": "EAC $85,000 x3 (pass) but advice says 'bring cost efficiency up to n/a'; '80,000' -> 'Enter a number for price.', '45%' -> 'Enter a number for percentComplete.' exit 2",
+      "result": "partial"
+    },
+    {
+      "dimension": "claims",
+      "what": "FAQ: one-off forecast is the optimistic case, CPI*SPI the pessimistic case",
+      "method": "run CPI>1 and SPI>1 cases",
+      "command": "node cli.mjs --price 100000 --budget 80000 --complete 50 --spent 50000 --planned 30",
+      "expected": "claim holds in all cases or is qualified",
+      "observed": "'Cost and schedule both keep slipping' 80,000 is the lowest EAC (SPI 1.67); with CPI 1.25 the one-off 72,000 is the highest",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "'Copy straight from Excel or Sheets' for the status history",
+      "method": "paste TSV with formatted money",
+      "command": "see the Excel-paste correctness row",
+      "expected": "formatted money parses",
+      "observed": "comma inside a cell splits the column",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "formulas in README and page match the code; nothing uploaded; disclaimer",
+      "method": "read README Rules and index.html rules card against calc.mjs:22-55; page.test.mjs",
+      "command": "node --test '*.test.mjs'",
+      "expected": "match",
+      "observed": "match; page.test asserts no fetch/XHR/beacon and the disclaimer",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "served llms.txt and canonicals carry the live origin",
+      "method": "deploy rewrite",
+      "command": "node platform/pages/served-copy.mjs fixed-bid-overrun-forecaster",
+      "expected": "no placeholder or retired origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "26 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "CLI exits 1 on a forecast loss",
+      "method": "run worked example",
+      "command": "node cli.mjs --price 80000 --budget 62000 --complete 45 --spent 55500 --planned 50; echo $?",
+      "expected": "1",
+      "observed": "1",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:53",
+      "change": "const tcpi = budget - actualCost > 0 ? (budget - ev) / (budget - actualCost) -> const tcpi = budget - actualCost > 0 ? (budget - ev) / (price - actualCost)",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "calc.mjs:57",
+      "change": "likely.margin < planMargin * 0.5 -> likely.margin < planMargin * 0.2",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "calc.mjs:55",
+      "change": "Math.min(1, price * cpi / budget) -> Math.min(1, budget * cpi / price)",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "calc.mjs:34",
+      "change": "const eacBudgetRate = actualCost + (budget - ev); -> const eacBudgetRate = actualCost + (price - ev);",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Status-history parser splits on commas inside tab-separated cells: an Excel/Sheets paste with '$9,000' becomes actual cost $9 and planned 0, giving CPI 688.89 and a $79,910 margin, while the page says 'Copy straight from Excel or Sheets'.",
+      "where": "ventures/fixed-bid-overrun-forecaster/calc.mjs:82",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "At 0% complete with spend, CPI is 0 but the advice still says 'If that efficiency continues, the job finishes at about $85,000 ... $15,000 margin' (the one-off figure), contradicting the warning that no cost-based forecast is possible; advice is gated on cpi !== null while status uses !cpi.",
+      "where": "ventures/fixed-bid-overrun-forecaster/calc.mjs:59",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "FAQ (and FAQPage JSON-LD) says the one-off forecast is the optimistic case and CPI*SPI the pessimistic one; false whenever CPI>1 or SPI>1, and the 'Cost and schedule both keep slipping' label is shown when the schedule is ahead.",
+      "where": "ventures/fixed-bid-overrun-forecaster/index.html:114",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "3 of 4 seeded mutants survive: TCPI, the 'thin' status threshold and the stop-paying point have no value assertions.",
+      "where": "ventures/fixed-bid-overrun-forecaster/calc.test.mjs:30",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "CLI get() turns an empty argument into 0 (Number('')), so `--spent \"\"` silently forecasts a $34,100 finish with no warning; the web form treats blank as an error.",
+      "where": "ventures/fixed-bid-overrun-forecaster/cli.mjs:7",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "When AC >= BAC or at 100% complete, advice prints 'bring cost efficiency up to n/a' instead of saying budget can no longer be met (PMBOK: switch to TCPI against EAC); VAC and the computed tcpiPrice are never shown.",
+      "where": "ventures/fixed-bid-overrun-forecaster/calc.mjs:68",
+      "category": "domain-rule",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "The earned-value arithmetic is right: EV, CPI, SPI, all three PMBOK EAC variants, TCPI(BAC), the stop-paying point and the trend's interval CPI recompute exactly on the worked example and on a CPI>1 case. It does not meet the bar because real inputs break it: a status history pasted from Excel with formatted money ($9,000) silently becomes $9 of cost (the page invites exactly that paste), a 0%-complete job with spend gets a contradictory 'if that efficiency continues' forecast, the FAQ's optimistic/pessimistic framing is false when CPI or SPI exceed 1, and 3 of 4 seeded mutants in calc.mjs survive the 26 tests. A cost engineer would accept the formulas and reject the edges."
+}
