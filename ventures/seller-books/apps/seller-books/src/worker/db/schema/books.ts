@@ -162,7 +162,9 @@ export const inventoryItem = sqliteTable(
     /**
      * The part of `costCents` that is materials and supplies put into the piece after it was bought (paint,
      * stain, hardware, parts): Schedule C line 38 in the year it was bought, not line 36. Added with "Add to
-     * cost" (routes/org/inventory.ts, "added-cost"); 0 for most items. Only on items outside a lot.
+     * cost" (routes/org/inventory.ts, "added-cost"); 0 for most items. The dated part of it is in
+     * `itemCostAddition` rows, each on line 38 in the year of its own date; any rest (added before rows were
+     * kept) counts in the year the item was bought.
      */
     materialsCents: cents("materials_cents").notNull().default(0),
     /** The part of `costCents` that is other costs put into it (hauling it home, cartage in): line 39. */
@@ -320,6 +322,33 @@ export const purchaseReceipt = sqliteTable(
     index("purchase_receipt_org_idx").on(t.orgId),
     index("purchase_receipt_lot_idx").on(t.lotId),
     index("purchase_receipt_item_idx").on(t.itemId),
+  ],
+);
+
+/**
+ * One amount put into an item after it was bought (paint, stain, parts, fabric: "materials"; a hauler or freight
+ * bringing it in: "other"), dated, for Schedule C Part III: line 38 or 39 in the year of `date` (IRS Publication
+ * 334, "Cost of Goods Sold"). The item's `materialsCents` / `otherCostsCents` and `costCents` include it, so it
+ * leaves with the item. A negative amount takes back an earlier one typed by mistake.
+ */
+export const itemCostAddition = sqliteTable(
+  "item_cost_addition",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => inventoryItem.id, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    /** "materials" (line 38) or "other" (line 39: hauling, freight in). */
+    kind: text("kind").notNull(),
+    amountCents: cents("amount_cents").notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("item_cost_addition_org_date_idx").on(t.orgId, t.date),
+    index("item_cost_addition_item_idx").on(t.itemId),
   ],
 );
 

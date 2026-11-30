@@ -1659,7 +1659,11 @@ a piece's materials in its cost (the Inventory page's "Add to cost" button,
 for pieces bought on their own) and, since a later change the same day,
 keeps each addition apart as materials or another cost, so its worksheet
 fills line 36 ($232.00), line 38 ($153.25) and line 39 ($35.00) as the form
-asks, rather than one $420.25 line 36. The page,
+asks, rather than one $420.25 line 36. Each amount is dated, so paint bought
+in January for a dresser bought in December is next year's line 38, and the
+dresser sits in this year's closing inventory at what it cost to buy; it
+works on pieces from a lot too, where the paint stays on the piece it went
+into and the lot's split shares only what the lot cost. The page,
 [furniture flipping taxes](https://marisstella.app/seller-books/furniture-flipping-taxes),
 has every line, and a test runs the year through the app's own worksheet.
 

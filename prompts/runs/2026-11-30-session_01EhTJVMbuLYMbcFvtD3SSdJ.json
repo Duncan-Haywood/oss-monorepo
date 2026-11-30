@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVMbuLYMbcFvtD3SSdJ",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T13:56:47Z",
+  "ended": "2026-11-30T14:06:35Z",
+  "wall_minutes": 10.04,
+  "tokens_in": 12212473,
+  "tokens_out": 41674,
+  "cost_usd": 4.5682,
+  "tool_calls": 93,
+  "task": "seller-books (bet #5): dated added costs on Schedule C lines 38 and 39, lot items too (lines 38/39 part 3) [cogs-lines-38-39]",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20696",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [
+    "security-scan failed once installing gitleaks (sum.golang.org stream error); re-ran the failed job and it passed",
+    "Merge conflict with main: PR #20684 (retail-arbitrage-taxes) took migration 0022 meanwhile; renumbered mine to 0023 by regenerating with drizzle-kit, kept both features; suites re-run green (unit 545, worker 206, site 273)",
+    "While my PR waited on CI, PR #20700 (slug materials-on-lines-38-and-39-part-2) built lines 38/39 part 2 in parallel and merged first, despite my claim on cogs-lines-38-39: it used the ROADMAP item's own words as the slug. I reset to main's version and rebuilt mine on top as part 3, which main's ROADMAP had just listed (dated amounts in their own year, lot items). Migration renumbered to 0024. Suites re-run: unit 546, worker 208, site 273, e2e pass."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says every bet's Next list waits on demand and points at front-door pages, but bet #5 already has about 45 front-door PRs since 2026-11-23 and its /compare and alternatives pages cover the commercial searches. The real gap I found was a correctness one in the product (the furniture page itself said the worksheet put lines 36 to 39 on one line), and the 'waits on demand' tag hid it."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/test/e2e/helpers.ts",
+      "issue": "labelled() only matches labels with a span.label caption, so a new component with plain <label> text needs getByLabel instead. This is fine, but it isn't documented."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/migrations",
+      "issue": "Two runs on the same app each generated migration 0022 within an hour; the claim system cannot see migration numbers, so the second merge conflicts in drizzle meta files. Regenerating after taking main's meta is the fix."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "A --slug claim with a short name (cogs-lines-38-39) did not block another run claiming the same ROADMAP Next item under its derived slug (materials-on-lines-38-and-39-part-2). Two runs built one feature. A claim of a Next item should go through --claim N, or --slug should warn when its note matches an unclaimed Next item. I used --slug because the item was demand-gated, and that skipped the item-number claim."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
+      "why": "The Next item 'Materials on lines 38 and 39, part 2' was tagged 'if sellers ask'. I built it anyway: a worksheet sold as Schedule C-ready that puts materials on the wrong Part III line is a correctness defect in the wedge output, not a feature nobody asked for.",
+      "did": "Claimed it as cogs-lines-38-39 and shipped dated additions with lines 38/39, lot support, a UI panel, an export entry and tests.",
+      "result": "Duplicated by PR #20700 (part 2, undated, refused lots). Rebuilt as part 3 on top: dated amounts and lot items, which main's ROADMAP then listed as Next."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-reseller-payouts-cost-of-goods-and-schedule-c.md (furniture section updated)",
+    "ventures/seller-books/apps/seller-books-site/src/pages.mjs (/furniture-flipping-taxes now matches the app)"
+  ],
+  "goal": null,
+  "notes": "Security queue was empty (245 alerts claimed). ideas.py had nothing. Routed by draw to ventures/1. The bet #1 payapps Next list was all gated, and bet #5's front door was saturated, so I took the product correctness gap. Local verification: tsc clean; unit 544/544, worker 205/205, site 268/268; e2e 22-added-cost passed in Chromium; biome showed no new findings; risk_review blocked nothing. No new post: I extended the consolidated reseller post instead (goals.md consolidation direction). Rebuilt after PR #20700 merged the same item; final PR is part 3 on top of it.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cba14c27-21d7-579d-a257-de48a3537287",
+    "transcripts": 1,
+    "first": "2026-11-30T13:56:47Z",
+    "last": "2026-11-30T14:06:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 89,
+        "input": 169,
+        "output": 41674,
+        "thinking": 7203,
+        "cache_read": 12046722,
+        "cache_write_5m": 0,
+        "cache_write_1h": 165582,
+        "api_equivalent_usd": 4.5682,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 89,
+      "input": 169,
+      "output": 41674,
+      "thinking": 7203,
+      "cache_read": 12046722,
+      "cache_write_5m": 0,
+      "cache_write_1h": 165582,
+      "api_equivalent_usd": 4.5682,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 93,
+    "tools": {
+      "Bash": 92,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.04,
+      "active_minutes": 10.04,
+      "model_minutes": 6.19,
+      "tool_minutes": 3.85,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "schema + migration, API, worksheet logic across years and lots, UI panel, three test layers, doc updates: about a day and a half for a mid-level engineer new to the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 218.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
