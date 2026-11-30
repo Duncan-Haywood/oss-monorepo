@@ -20,7 +20,7 @@
   "baseline": "22.7 s per job, 2026-11-07; 48 s per job (43-53, 8 runs), 2026-11-30 before this change",
   "opened": "2026-11-07",
   "source": "docs/history/ci-perf-2026-11-07-pool-reading-cache-hit-confirmed.md",
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20676",
   "result": null,
   "history": [
     "2026-11-25: not landable as written. Since 2026-11-13 this job also runs unwired_checks.py (every check_*.py tree check, platform node suites, doc_index.py check) via run_venture_tests.py --since; a sparse tree would narrow what those checks see, which is weakening a check. Four stalled drafts (PRs 13748, 13868, 14240, 14251) predate that. A sparse layout needs the unwired checks moved to their own full-tree job first (docs/history/pages-test-perf-2026-11-25-test-card-cache-never-saved.md).",
