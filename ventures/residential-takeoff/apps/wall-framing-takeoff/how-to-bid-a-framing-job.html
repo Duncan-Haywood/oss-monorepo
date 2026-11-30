@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b26'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to bid a framing job: one house, from cost to bid price</title>
+  <meta name="description" content="A framing bid worked on one house: takeoff, materials, labor, tax, overhead and profit, markup vs. margin, price per sq ft and what a lumber rise does.">
+  <meta property="og:title" content="How to bid a framing job">
+  <meta property="og:description" content="One house priced line by line: $11,126.60 of cost becomes a $13,463.19 bid, and why 10% + 10% is a 9% margin.">
+  <link rel="canonical" href="./how-to-bid-a-framing-job.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Bid a framing job from a takeoff", "step": [{"@type": "HowToStep", "text": "Take off the quantities from the plans: walls, openings, floor area and the board order."}, {"@type": "HowToStep", "text": "Price every material line with your own supplier prices."}, {"@type": "HowToStep", "text": "Price the labor per foot of wall, per square foot of floor and per opening at your crew's rates."}, {"@type": "HowToStep", "text": "Add sales tax and a contingency on the materials, and lump-sum allowances for delivery and disposal."}, {"@type": "HowToStep", "text": "Add overhead on the cost, then profit on cost plus overhead, to reach the bid price."}, {"@type": "HowToStep", "text": "Check the bid per square foot and per foot of wall, and how far a price rise can go before the profit is gone."}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you bid a framing job?", "acceptedAnswer": {"@type": "Answer", "text": "Take off the quantities from the plans, price each line with your own supplier prices and labor rates, add sales tax and a contingency on the materials, add allowances such as delivery and a dumpster, then put overhead and profit on top of that cost. Check the result per square foot and per foot of wall against your past jobs before you send it."}}, {"@type": "Question", "name": "Is a 20% markup the same as a 20% margin?", "acceptedAnswer": {"@type": "Answer", "text": "No. On the worked house, 10% overhead then 10% profit is a 21% markup on cost, but profit is only 9.09% of the bid and overhead and profit together are 17.36%. Pricing cost times 1.2 to get a 20% margin bids $13,351.92; a true 20% of the bid needs $13,908.25, $556.33 more."}}, {"@type": "Question", "name": "What price per square foot should I bid for framing?", "acceptedAnswer": {"@type": "Answer", "text": "Work it out from your own takeoff rather than a regional average. With the example prices on this page, walls and one floor platform on an 884 sq ft house came to $15.23 per sq ft of floor framed and $61.20 per foot of wall at bid. That leaves out the roof, so it is not a whole-house figure; use your own prices and scope."}}, {"@type": "Question", "name": "How much can lumber go up before a fixed framing bid loses money?", "acceptedAnswer": {"@type": "Answer", "text": "On the worked bid, a 10% rise in lumber adds $534.56 to the price; if the bid is already fixed, the $1,223.93 of profit is gone after a 27.7% rise in lumber alone (overhead held in dollars), and after a 26.1% overrun on labor alone. A price-escalation clause or a short quote validity covers that risk."}}]}</script>
+  <style>
+    :root { font: 17px system-ui, sans-serif; color: #1f2328; background: #f3f1ec; }
+    body { max-width: 760px; margin: auto; padding: 24px 16px; }
+    a { color: #1d5c7a; }
+    h1 { font-size: clamp(1.6rem, 4.4vw, 2.3rem); line-height: 1.15; color: #33302a; }
+    h2 { font-size: 1.15rem; margin-top: 28px; color: #33302a; }
+    h3 { font-size: 1rem; margin: 18px 0 2px; color: #33302a; }
+    p, li { line-height: 1.6; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid #e3dfd3; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    .cta { display: inline-block; background: #1d5c7a; color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 700; text-decoration: none; }
+    footer { margin-top: 28px; border-top: 1px solid #dcd7cb; padding-top: 14px; font-size: .86rem; color: #555044; }
+    .scroll-note { font-size: .86rem; color: #555044; margin-top: 4px; }
+    table { display: block; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>How to bid a framing job: one house, from cost to bid price</h1>
+  <p>A framing bid is a takeoff with prices on it, then overhead and profit on top. This page prices one house line by line with the tool's budget engine (<code>bid-guide-bench.mjs</code> in its repository re-runs every figure; measured 2026-11-29), so you can see where the money goes and check your own method against it.</p>
+  <p><strong>Every price, labor rate and markup below is an example input chosen for round numbers, not a market price, a quote or a survey figure.</strong> The tool ships no prices: you type your yard's prices and your crew's rates, and a line with no price is listed as unpriced, never guessed.</p>
+  <p><a class="cta" href="index.html">Price your own takeoff</a></p>
+
+  <h2>1. Take off the quantities</h2>
+  <p>The house is <strong>Open House Plans 1</strong>, the generated CC0 plan the <a href="how-to-do-a-framing-takeoff.html">framing takeoff guide</a> works stud by stud: 220 ft of 2x4 wall with 8 doors and 10 windows, here on a 34 x 26 ft floor platform (2x10 joists at 16 in on center, a beam at 13 ft, one row of blocking, glued and fastened subfloor). Walls and floor are cut from one board order:</p>
+  <table>
+    <thead><tr><th>Quantity</th><th class="n">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Wall length</td><td class="n">220 ft</td></tr>
+      <tr><td>Floor area framed</td><td class="n">884 sq ft</td></tr>
+      <tr><td>Door and window openings</td><td class="n">18</td></tr>
+      <tr><td>Boards ordered (2x10, 2x4, 2x4 PT, precut studs)</td><td class="n">348</td></tr>
+      <tr><td>Subfloor sheets</td><td class="n">32</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Price the materials</h2>
+  <p>Lumber is priced from the order itself, so the line is what those exact boards cost, not an allowance. The example yard: 2x4 at $0.80 a foot, treated 2x4 at $1.10, 2x10 at $1.90, precut studs at $6.00 each.</p>
+  <table>
+    <thead><tr><th>Line</th><th class="n">Qty</th><th class="n">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>2x10 boards (5 lengths)</td><td class="n">69</td><td class="n">$1,858.20</td></tr>
+      <tr><td>2x4 boards and precut studs (6 lengths)</td><td class="n">270</td><td class="n">$1,910.00</td></tr>
+      <tr><td>2x4 PT boards (5 lengths)</td><td class="n">9</td><td class="n">$127.60</td></tr>
+      <tr><td>Subfloor sheets at $32</td><td class="n">32</td><td class="n">$1,024.00</td></tr>
+      <tr><td>Subfloor adhesive tubes at $6</td><td class="n">23</td><td class="n">$138.00</td></tr>
+      <tr><td>Subfloor fastener boxes at $45</td><td class="n">2</td><td class="n">$90.00</td></tr>
+      <tr><td>Materials</td><td class="n"></td><td class="n">$5,147.80</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3. Price the labor</h2>
+  <p>Labor is a rate times a quantity the takeoff already has. Use the rates your crew actually achieves, from your own past jobs.</p>
+  <table>
+    <thead><tr><th>Line</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Wall framing</td><td class="n">220 ft</td><td class="n">$9.00</td><td class="n">$1,980.00</td></tr>
+      <tr><td>Floor framing and subfloor</td><td class="n">884 sq ft</td><td class="n">$2.25</td><td class="n">$1,989.00</td></tr>
+      <tr><td>Door and window setting</td><td class="n">18</td><td class="n">$40.00</td><td class="n">$720.00</td></tr>
+      <tr><td>Labor</td><td class="n"></td><td class="n"></td><td class="n">$4,689.00</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Tax, contingency and allowances</h2>
+  <p>Sales tax and a contingency go on the materials only (8% and 5% here: $411.82 and $277.98). Lump sums the takeoff cannot count go in as allowances: $150 for lumber delivery and $450 for a dumpster. That gives a <strong>cost of $11,126.60</strong>; labor is 42.1% of it.</p>
+
+  <h2>5. Overhead and profit: markup is not margin</h2>
+  <p>Overhead (the office, insurance, trucks, estimating time) goes on the cost, and profit on cost plus overhead. At 10% and 10%:</p>
+  <table>
+    <thead><tr><th>Step</th><th class="n">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Cost</td><td class="n">$11,126.60</td></tr>
+      <tr><td>Overhead, 10% of cost</td><td class="n">$1,112.66</td></tr>
+      <tr><td>Profit, 10% of cost plus overhead</td><td class="n">$1,223.93</td></tr>
+      <tr><td><strong>Bid price</strong></td><td class="n"><strong>$13,463.19</strong></td></tr>
+    </tbody>
+  </table>
+  <p>That is a 21% markup on cost, but profit is only <strong>9.09% of the bid</strong>, and overhead and profit together are 17.36%. The common slip runs the other way: a builder who wants overhead and profit to be 20% of the price and multiplies cost by 1.2 bids $13,351.92; 20% of the price needs cost / 0.8, $13,908.25, so the slip gives away $556.33 on a job this size.</p>
+
+  <h2>6. Check it per square foot and per foot of wall</h2>
+  <p>Before sending it, divide the bid by the floor area and the wall length and compare with your past jobs:</p>
+  <ul>
+    <li><strong>$15.23 per sq ft</strong> of floor framed at bid ($12.59 at cost);</li>
+    <li><strong>$61.20 per foot of wall</strong> at bid ($50.58 at cost).</li>
+  </ul>
+  <p>Both are this scope only: walls and one floor platform, no roof, no sheathing on the walls, no second floor. A per-sq-ft framing price someone quotes for a whole house includes roof framing and usually wall sheathing, so it is not comparable. Use the ratio as a check on your own jobs, not as a price to copy.</p>
+
+  <h2>7. What moves the bid</h2>
+  <p>Each section moved alone by 10%, with tax, contingency, overhead and profit restacked (the <a href="price-sensitivity-calculator.html">price sensitivity calculator</a> does this for your own numbers):</p>
+  <table>
+    <thead><tr><th>Section +10%</th><th class="n">Bid rises</th><th class="n">At a fixed bid, profit gone after</th></tr></thead>
+    <tbody>
+      <tr><td>Labor</td><td class="n">$567.37 (4.21%)</td><td class="n">a 26.1% overrun</td></tr>
+      <tr><td>Lumber</td><td class="n">$534.56 (3.97%)</td><td class="n">a 27.7% rise</td></tr>
+      <tr><td>Floor sheets, glue and fasteners</td><td class="n">$171.79 (1.28%)</td><td class="n">an 86.2% rise</td></tr>
+    </tbody>
+  </table>
+  <p>Everything up 10% together moves the bid to $14,809.51. Lumber prices move between the bid and the delivery, so a quote that holds its price for 30 days, or a clause that passes a lumber change through, protects the profit more than a higher markup does.</p>
+
+  <h2>8. A design change, and a typo</h2>
+  <p>Re-run the takeoff for a change instead of guessing it. At 24 in on center (walls and joists, if your design and code allow it) the same house costs $856.84 less and bids $1,036.78 less, on materials only; the example labor rates are per foot and per sq ft, so they do not move, and a real crew's might. The <a href="change-order-calculator.html">change order calculator</a> prices a change line by line the same way.</p>
+  <p>A mistyped price name is the quiet way a bid goes wrong. Typing <code>laborWallFt</code> instead of <code>laborWallFoot</code> would drop $1,980 of wall labor and bid $11,067.39; the budget lists the name as one that changed nothing ("did you mean laborWallFoot?") and the wall framing line as unpriced, rather than counting it as zero.</p>
+
+  <h2>Doing it without the spreadsheet</h2>
+  <p>The free tool does all of this from the walls you type or import: the takeoff, the budget with your prices, the bid price, the per-foot checks, the sensitivity and a <a href="bid-leveling-calculator.html">bid leveling</a> view for your subs' prices. The <a href="../residential-takeoff/">paid edition, Residential Takeoff</a>, adds roofs, one supplier material list and a <a href="branded-bid-package-for-framers.html">branded bid package</a> on your letterhead; it is in early access and nothing is for sale yet.</p>
+
+  <h2>Common questions</h2>
+  <h3>How do you bid a framing job?</h3>
+  <p>Take off the quantities from the plans, price each line with your own supplier prices and labor rates, add sales tax and a contingency on the materials, add allowances such as delivery and a dumpster, then put overhead and profit on top of that cost. Check the result per square foot and per foot of wall against your past jobs before you send it.</p>
+  <h3>Is a 20% markup the same as a 20% margin?</h3>
+  <p>No. On the worked house, 10% overhead then 10% profit is a 21% markup on cost, but profit is only 9.09% of the bid and overhead and profit together are 17.36%. Pricing cost times 1.2 to get a 20% margin bids $13,351.92; a true 20% of the bid needs $13,908.25, $556.33 more.</p>
+  <h3>What price per square foot should I bid for framing?</h3>
+  <p>Work it out from your own takeoff rather than a regional average. With the example prices on this page, walls and one floor platform on an 884 sq ft house came to $15.23 per sq ft of floor framed and $61.20 per foot of wall at bid. That leaves out the roof, so it is not a whole-house figure; use your own prices and scope.</p>
+  <h3>How much can lumber go up before a fixed framing bid loses money?</h3>
+  <p>On the worked bid, a 10% rise in lumber adds $534.56 to the price; if the bid is already fixed, the $1,223.93 of profit is gone after a 27.7% rise in lumber alone (overhead held in dollars), and after a 26.1% overrun on labor alone. A price-escalation clause or a short quote validity covers that risk.</p>
+
+  <p><a class="cta" href="index.html">Price your own takeoff</a></p>
+  <p>Related: <a href="how-to-do-a-framing-takeoff.html">how to do a framing takeoff</a>, <a href="lumber-waste-factor.html">framing lumber waste factor</a>, <a href="price-sensitivity-calculator.html">bid price sensitivity</a>.</p>
+  <nav class="more-tools" aria-label="More building calculators"><h2>More free building calculators</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 28px"><div><h3 style="font-size:1rem;margin:16px 0 4px">Walls and framing</h3><ul style="margin:0;padding-left:1.1em"><li><a href="index.html">Wall framing takeoff</a></li><li><a href="how-many-studs-for-a-wall.html">How many studs for a wall</a></li><li><a href="how-to-do-a-framing-takeoff.html">How to do a framing takeoff</a></li><li><a href="framing-takeoff-template.html">Framing takeoff template (Excel)</a></li><li><a href="header-calculator.html">Header size checker</a></li><li><a href="opening-schedule-calculator.html">Door and window schedule</a></li><li><a href="sheathing-calculator.html">Wall sheathing calculator</a></li><li><a href="brace-calculator.html">Wall brace calculator</a></li><li><a href="panel-calculator.html">Wall panel calculator</a></li><li><a href="fireblock-calculator.html">Fireblocking calculator</a></li><li><a href="nail-calculator.html">Framing nail calculator</a></li><li><a href="stud-drilling-checker.html">Can I drill this hole in a stud?</a></li><li><a href="board-foot-calculator.html">Board foot calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Floors, stairs and roofs</h3><ul style="margin:0;padding-left:1.1em"><li><a href="floor-calculator.html">Floor joist and subfloor calculator</a></li><li><a href="stair-stringer-calculator.html">Stair stringer calculator</a></li><li><a href="roof-calculator.html">Roof calculator</a></li><li><a href="dormer-calculator.html">Dormer framing calculator</a></li><li><a href="deck-lumber-calculator.html">Deck lumber calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Foundation and concrete</h3><ul style="margin:0;padding-left:1.1em"><li><a href="foundation-calculator.html">Foundation calculator</a></li><li><a href="concrete-calculator.html">Concrete calculator</a></li><li><a href="cmu-calculator.html">Concrete block (CMU) wall calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Exterior and envelope</h3><ul style="margin:0;padding-left:1.1em"><li><a href="siding-calculator.html">Siding calculator</a></li><li><a href="stucco-calculator.html">Stucco calculator</a></li><li><a href="soffit-fascia-calculator.html">Soffit and fascia calculator</a></li><li><a href="gutter-calculator.html">Gutter calculator</a></li><li><a href="ventilation-calculator.html">Attic ventilation calculator</a></li><li><a href="insulation-calculator.html">Insulation calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Interior finishes</h3><ul style="margin:0;padding-left:1.1em"><li><a href="drywall-calculator.html">Drywall calculator</a></li><li><a href="paint-calculator.html">Paint calculator</a></li><li><a href="trim-calculator.html">Baseboard and casing calculator</a></li><li><a href="flooring-calculator.html">Flooring calculator</a></li><li><a href="walltile-calculator.html">Shower and wall tile calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Plumbing, electrical and HVAC</h3><ul style="margin:0;padding-left:1.1em"><li><a href="plumbing-calculator.html">Plumbing rough-in calculator</a></li><li><a href="water-supply-sizing-calculator.html">Water supply pipe sizing</a></li><li><a href="electrical-calculator.html">Electrical rough-in calculator</a></li><li><a href="hvac-calculator.html">HVAC duct rough-in calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Site and landscape</h3><ul style="margin:0;padding-left:1.1em"><li><a href="fence-calculator.html">Fence calculator</a></li><li><a href="retaining-wall-calculator.html">Retaining wall block calculator</a></li><li><a href="paver-calculator.html">Paver patio calculator</a></li><li><a href="mulch-topsoil-gravel-calculator.html">Mulch, topsoil and gravel calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Schedule, bids and costs</h3><ul style="margin:0;padding-left:1.1em"><li><a href="schedule-calculator.html">Construction schedule (critical path)</a></li><li><a href="order-by-date-calculator.html">Order-by date calculator</a></li><li><a href="bid-leveling-calculator.html">Bid leveling calculator</a></li><li><a href="change-order-calculator.html">Change order calculator</a></li><li><a href="price-sensitivity-calculator.html">Bid price sensitivity</a></li><li><a href="branded-bid-package-for-framers.html">Branded bid package for framers</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Measured against the alternatives</h3><ul style="margin:0;padding-left:1.1em"><li><a href="vs-stud-per-foot-rule.html">Takeoff vs. the stud-per-foot rule</a></li><li><a href="vs-ordering-lumber-by-hand.html">Takeoff vs. ordering lumber by hand</a></li><li><a href="lumber-waste-factor.html">Framing lumber waste factor, measured</a></li><li><a href="roof-sheathing-sheets.html">Roof sheathing sheets, counted</a></li><li><a href="wall-sheathing-sheets.html">Wall sheathing sheets, counted</a></li><li><a href="roof-sheathing-waste-factor.html">Roof sheathing waste factor, hip vs. gable</a></li><li><a href="how-many-bundles-of-shingles.html">Shingle bundles and waste, hip vs. gable</a></li><li><a href="how-much-siding.html">Siding boards and waste, counted</a></li><li><a href="how-many-rolls-of-underlayment.html">Underlayment and ice shield rolls, counted</a></li></ul></div></div></nav>
+  
+  <footer>
+    <p><strong>No warranty.</strong> This page and the tool it links to are provided free and as-is, without warranty of any kind, express or implied. They are not engineering, construction, building-code, legal or financial advice, and do not replace a qualified professional, your plans or your building department. Every price, labor rate and markup on this page is an example input chosen for round arithmetic, not a market price, a quote or a survey figure; header sizes, joist sizes and stud spacing are inputs and are not checked against any span table or code. <strong>You are responsible for reviewing and verifying the output before relying on it.</strong> To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
+    <p><strong>Independent.</strong> Not affiliated with any lumberyard, builder, code body or software company. Not tax, accounting or legal advice on how to price or contract a job. Open House Plans 1 is a generated CC0 plan, not a real permit set.</p>
+    <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice.</p>
+    <p>Free to use and source visible under an <a href="LICENSE" rel="noopener">all-rights-reserved notice</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional and never changes what the tool does.</p>
+  </footer>
+</body>
+</html>
