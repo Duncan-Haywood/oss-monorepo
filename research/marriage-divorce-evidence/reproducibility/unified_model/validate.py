@@ -23,7 +23,7 @@ import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import common, glm, mice  # noqa: E402
+import common, glm, mice, npzio  # noqa: E402
 from design import NB, BANDS, SURVEY_KEYS, Design, followup  # noqa: E402
 from harmonize import VARS, SURVEYS  # noqa: E402
 
@@ -248,7 +248,7 @@ def run_task(work, task):
             print(f'[{task}] single-survey {s} done {time.time() - t_start:.0f}s', flush=True)
     vd = Path(work) / 'val'
     vd.mkdir(exist_ok=True)
-    np.savez_compressed(vd / f'{task.replace(":", "_")}.npz', **out)
+    npzio.save_npz(vd / f'{task.replace(":", "_")}.npz', **out)
     # Held-out follow-up with imputed durations (GSS) from the first chain, for metrics.
     test_spells.to_parquet(vd / f'{task.replace(":", "_")}_spells.parquet')
     print(f'[{task}] saved in {time.time() - t_start:.0f}s', flush=True)

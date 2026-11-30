@@ -13,7 +13,7 @@ import numpy as np, pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path[:0] = [str(HERE), str(ROOT / 'app' / 'tools'), str(ROOT / 'reproducibility' / 'sipp_marital_history')]
-import common, glm, mice, score  # noqa: E402
+import common, glm, mice, npzio, score  # noqa: E402
 from design import NB, BANDS, BAND_LABELS, SURVEY_KEYS, SPLINE_TF, ONEHOT, LINEAR, BINARY, followup  # noqa: E402
 from harmonize import VARS, SURVEYS, UNION_TYPES  # noqa: E402
 import ood as ood_tool  # noqa: E402
@@ -218,7 +218,7 @@ def population_references(work, U):
     for k in range(5):
         p = vd / f'cv_{k}.npz'
         if p.exists():
-            z = np.load(p, allow_pickle=True)
+            z = npzio.load_npz(p)
             parts.append(pd.DataFrame(dict(uid=z['uid'], survey=z['survey'], weight=z['weight'])).assign(_k=k, _i=np.arange(len(z['uid']))))
             parts[-1]['R'] = list(z['pooled_glm'])
     if not parts:

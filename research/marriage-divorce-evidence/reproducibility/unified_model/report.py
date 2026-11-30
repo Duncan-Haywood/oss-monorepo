@@ -20,6 +20,7 @@ import numpy as np, pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import npzio  # noqa: E402
 from design import NB, BANDS, SURVEY_KEYS, followup  # noqa: E402
 from harmonize import SURVEYS  # noqa: E402
 
@@ -34,7 +35,7 @@ LABEL = dict(duration_only='Duration only (survey baseline)', single_glm='Single
 
 
 def load_task(vd, name):
-    z = np.load(vd / f'{name}.npz', allow_pickle=True)
+    z = npzio.load_npz(vd / f'{name}.npz')
     sp = pd.read_parquet(vd / f'{name}_spells.parquet')
     d = pd.DataFrame(dict(uid=z['uid'], survey=z['survey'], cluster=z['cluster'], weight=z['weight']))
     E, Y, iv = followup(d, sp)
