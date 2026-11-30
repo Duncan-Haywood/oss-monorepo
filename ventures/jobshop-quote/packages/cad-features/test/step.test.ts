@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { detectFormat, extractFeatures, extractStep, parseStep } from "../src/index.ts";
+import { isEnum, isRef, isTyped } from "../src/step-parse.ts";
 import { plate, rod, StepWriter } from "./helpers/step-writer.ts";
 
 const rel = (actual: number | null | undefined, expected: number, tol = 1e-6): void => {
@@ -260,5 +262,65 @@ describe("parseStep on hostile input", () => {
     const body = "#1=CARTESIAN_POINT('',(0.,0.,0.));\nENDSEC;\nEND-ISO-10303-21;\n";
     assert.equal(parseStep(`ISO-10303-21;\nDATA;\n${body}`).instances.size, 1);
     assert.equal(parseStep(`ISO-10303-21;\nDATA ('s1') \t;\n${body}`).instances.size, 1);
+  });
+});
+
+// A parser loop that stops advancing hangs the Worker on one uploaded file, and a synchronous loop
+// cannot be interrupted by a node:test timeout, so these cases parse in a child process with a
+// deadline (red team, 2026-11-30: a 30-byte file with an unterminated "..." or .ENUM rewound the
+// cursor to offset 0 and parsed the same statements forever).
+const PARSER_URL = new URL("../src/step-parse.ts", import.meta.url).href;
+function parseInChild(text: string): { size: number; errors: number; types: string[] } {
+  const code = `import { parseStep } from ${JSON.stringify(PARSER_URL)};
+let t = ""; process.stdin.setEncoding("utf8");
+process.stdin.on("data", (c) => (t += c));
+process.stdin.on("end", () => { const f = parseStep(t);
+  process.stdout.write(JSON.stringify({ size: f.instances.size, errors: f.errors,
+    types: [...f.instances.values()].map((i) => i.type) })); });`;
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+    input: text,
+    encoding: "utf8",
+    timeout: 5000,
+  });
+  assert.equal(r.error, undefined, `parseStep did not finish on ${JSON.stringify(text)}`);
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout);
+}
+
+describe("parseStep always moves forward", () => {
+  it("skips an unterminated binary or enumeration instead of rewinding to the file start", () => {
+    for (const bad of ['#1=A("0F);', "#1=A(.MILLI);"]) {
+      const f = parseInChild(`);DATA;\n${bad}\n#2=B(#1);\nENDSEC;`);
+      assert.equal(f.errors, 1, bad);
+      assert.deepEqual(f.types, ["B"], bad); // the next statement still reads
+    }
+    const f = parseInChild("ISO-10303-21;\nDATA;\n#1=A(.MILLI);\nENDSEC;");
+    assert.equal(f.size, 0);
+  });
+
+  it("skips a junk statement once and reads the instances around it", () => {
+    const f = parseInChild("ISO-10303-21;\nDATA;\n#1=A(1.);\nJUNK;\n#2=B(2.);\nENDSEC;");
+    assert.deepEqual(f.types, ["A", "B"]);
+    assert.equal(f.errors, 1);
+  });
+
+  it("reads a DATA section at the very start of the text", () => {
+    const f = parseStep("DATA;\n#1=A(1.);\nENDSEC;");
+    assert.equal(f.instances.size, 1);
+    assert.equal(f.errors, 0);
+  });
+
+  it("reads the value after a binary literal", () => {
+    const f = parseStep('ISO-10303-21;\nDATA;\n#1=A("0F",2.,#3);\nENDSEC;');
+    assert.deepEqual(f.instances.get(1)?.args, ["0F", 2, { ref: 3 }]);
+  });
+
+  it("type guards answer false for scalars and lists instead of throwing", () => {
+    for (const v of [5, "typed", null, [{ typed: "X", value: 1 }]] as const) {
+      assert.equal(isTyped(v as never), false, JSON.stringify(v));
+      assert.equal(isRef(v as never), false, JSON.stringify(v));
+      assert.equal(isEnum(v as never), false, JSON.stringify(v));
+    }
+    assert.equal(isTyped({ typed: "X", value: 1 }), true);
   });
 });
