@@ -2573,6 +2573,17 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/documents-note.test.tsx`. Why: a GC's prequalification packet asks for the license,
   W-9 and bonding letter up front and again when one lapses; knowing who holds the old copy turns the
   renewal from a search of sent mail into one list.
+- Company documents, part 5, renewals to send (2026-11-30, company-documents-part-5-batch-renewal-email,
+  every plan): a "Renewals to send" panel on the documents page, shown only while some GC that held an
+  older document has not been sent its renewal. One combined draft a GC naming every renewed document
+  it still needs (each with its facts as typed, "the copy you hold expired/expires" on the old date and
+  the GC's jobs waiting for it), so a contractor who renews a license, a bonding letter and a W-9
+  together sends each GC one email instead of three. A single document keeps the part 4 wording; a W-9
+  in the batch keeps the tax-form line and names no number. "Record as sent today" PUTs each named
+  document's holders with that GC's waiting jobs dated today, and the GC drops off the list. Logic
+  `pendingRenewalEmails` in `src/shared/document-renewal-email.ts`, panel `PendingRenewalsPanel` in
+  `src/client/components/document-renewal-email.tsx`. No new data, no new route. Tests:
+  `src/shared/document-renewal-email.test.ts`, `test/unit/pending-renewals.test.tsx`.
 - Company documents, part 4, renewal email (2026-11-30, company-documents-part-4-renewal-email, every
   plan): "Email GCs" on a license, W-9, bonding letter or any other company document that is active,
   not expired, and held by some job's GC (or renews an older document of the same kind and state or
@@ -3565,9 +3576,10 @@ nothing to copy. No customers yet. Paid plans are dark
   change order backup, done 2026-11-27, job-schedule-part-2-delays; the delay log's days as
   calendar days on the change order's time, done 2026-11-29, delay-days-co-time); next, if
   contractors ask: working days instead of report days, counted on the job's workweek and holidays
-- Company documents, part 5 (the renewal email to the GCs holding a document done 2026-11-30,
-  company-documents-part-4-renewal-email): the renewal emails across every expiring document at once
-  (one email a GC naming all its papers), if contractors renew several together
+- Company documents, part 6 (one email a GC naming every renewed document done 2026-11-30,
+  company-documents-part-5-batch-renewal-email): insurance certificates in the same combined email
+  (a renewed general liability certificate and a renewed license to the same GC at once), if
+  contractors renew them together
 - Lower-tier waivers, part 3 (part 2, the received file, the list across jobs and the party's email,
   done 2026-11-26): the vendor's email read from QuickBooks with its purchase orders, if people ask
 - Estimates, part 2 (the spreadsheet and takeoff import, alternates, the company price list with

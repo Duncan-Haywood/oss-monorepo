@@ -3,6 +3,7 @@ import {
   canEmailDocument,
   documentRenewalEmails,
   documentRenewed,
+  pendingRenewalEmails,
   type RenewalEmailDocument,
 } from "./document-renewal-email";
 import type { RenewalEmailJob } from "./insurance-renewal-email";
@@ -203,5 +204,126 @@ describe("documentRenewalEmails", () => {
     expect(e?.body).toContain("Surety: Granite Surety");
     expect(e?.body).toContain("No expiry date");
     expect(e?.subject).toBe("Bonding letter: Ortiz Electric");
+  });
+});
+
+describe("pendingRenewalEmails", () => {
+  const bond = doc({
+    id: "bond",
+    kind: "bonding_letter",
+    jurisdiction: null,
+    classification: null,
+    number: "$2M / $5M",
+    issuer: "Granite Surety",
+    effectiveOn: "2026-11-15",
+    expiresOn: "2027-11-15",
+  });
+  const oldBond = {
+    ...bond,
+    id: "bond-old",
+    archived: true,
+    effectiveOn: "2025-11-15",
+    expiresOn: "2026-11-15",
+    holders: [h("p1", "Elm St Clinic", "Peak GC")],
+  };
+
+  it("sends each GC one email naming every renewed document it still needs", () => {
+    const license = doc();
+    const all = [license, old, bond, oldBond];
+    const emails = pendingRenewalEmails(all, jobs, from, today);
+    expect(emails.map((e) => e.gcName)).toEqual(["Peak GC", "Sierra Builders"]);
+    const [peak, sierra] = emails;
+    expect(peak?.to).toBe("dana@peak.example");
+    expect(peak?.projectIds).toEqual(["p1", "p2"]);
+    expect(peak?.documents).toEqual([
+      { id: "bond", name: "Bonding letter", projectIds: ["p1"] },
+      { id: "new", name: "Contractor's license (CA)", projectIds: ["p1", "p2"] },
+    ]);
+    expect(peak?.subject).toBe(
+      "Renewed documents: Ortiz Electric (Bonding letter, Contractor's license (CA))",
+    );
+    expect(peak?.body).toBe(
+      [
+        "Hello Dana Ruiz,",
+        "",
+        "We have renewed 2 of the documents you hold for us. Please replace your copies with the ones below:",
+        "",
+        "Document: Bonding letter",
+        "Single / aggregate capacity: $2M / $5M",
+        "Surety: Granite Surety",
+        "Dated: 2026-11-15",
+        "Expires: 2027-11-15",
+        "The copy you hold expired 2026-11-15.",
+        "For:",
+        "- Elm St Clinic (#2041)",
+        "",
+        "Document: Contractor's license (CA)",
+        "Classification: C-10 Electrical",
+        "License number: 1048213",
+        "Issued by: CSLB",
+        "Dated: 2026-12-01",
+        "Expires: 2028-11-30",
+        "The copy you hold expired 2026-11-30.",
+        "For:",
+        "- Annex",
+        "- Elm St Clinic (#2041)",
+        "",
+        "If you need anything else for your subcontractor file, let me know.",
+        "",
+        "Thank you,",
+        "Sam Ortiz",
+        "Ortiz Electric",
+      ].join("\n"),
+    );
+    // One document for Sierra: the single-document subject and opening.
+    expect(sierra?.documents.map((d) => d.id)).toEqual(["new"]);
+    expect(sierra?.subject).toBe(
+      "Renewed Contractor's license (CA): Ortiz Electric, to 2028-11-30",
+    );
+    expect(sierra?.body).toContain("Our Contractor's license (CA) has been renewed.");
+    expect(sierra?.body.startsWith("Hello Sierra Builders project team,")).toBe(true);
+  });
+
+  it("leaves out the jobs already recorded on the renewal, and a GC with none left", () => {
+    const license = doc({ holders: [h("p3", "School", "Sierra Builders")] });
+    const partly = {
+      ...license,
+      holders: [...license.holders, h("p1", "Elm St Clinic", "Peak GC")],
+    };
+    const emails = pendingRenewalEmails([partly, old], jobs, from, today);
+    expect(emails.map((e) => e.gcName)).toEqual(["Peak GC"]);
+    expect(emails[0]?.documents[0]?.projectIds).toEqual(["p2"]);
+    const done = { ...partly, holders: [...partly.holders, h("p2", "Annex", "Peak GC")] };
+    expect(pendingRenewalEmails([done, old], jobs, from, today)).toEqual([]);
+  });
+
+  it("skips expired, archived and first-time documents, and words a W-9 without its number", () => {
+    // No predecessor: nothing is a renewal, so nothing is pending.
+    expect(pendingRenewalEmails([doc({ holders: old.holders })], jobs, from, today)).toEqual([]);
+    // The renewal itself expired: the contractor has to get a newer one first.
+    expect(pendingRenewalEmails([doc({ expiresOn: today }), old], jobs, from, today)).toEqual([]);
+    const w9 = doc({
+      id: "w9",
+      kind: "w9",
+      jurisdiction: null,
+      classification: null,
+      number: "should never print",
+      expiresOn: null,
+    });
+    const oldW9 = {
+      ...w9,
+      id: "w9-old",
+      archived: true,
+      holders: [h("p3", "School", "Sierra Builders")],
+    };
+    const [only] = pendingRenewalEmails([w9, oldW9], jobs, from, today);
+    expect(only?.subject).toBe("Updated W-9: Ortiz Electric");
+    expect(only?.body).not.toContain("should never print");
+    expect(only?.body).toContain("secure upload or your vendor portal");
+    const [both] = pendingRenewalEmails([w9, oldW9, doc(), old], jobs, from, today).filter(
+      (e) => e.gcName === "Sierra Builders",
+    );
+    expect(both?.documents.map((d) => d.id)).toEqual(["new", "w9"]);
+    expect(both?.body).toContain("secure upload or your vendor portal");
   });
 });

@@ -170,3 +170,124 @@ export function documentRenewalEmails(
     };
   });
 }
+
+/** One renewed document in a GC's combined draft, and the jobs of that GC still waiting for it. */
+export interface BatchRenewalDocument {
+  id: string;
+  name: string;
+  /** The GC's jobs that held the older document and are not yet recorded on this one. */
+  projectIds: string[];
+}
+
+/** One GC's combined draft: every renewed document it still needs, in one email. */
+export interface BatchRenewalEmail extends RenewalEmail {
+  documents: BatchRenewalDocument[];
+}
+
+/**
+ * The renewals still to send, one draft a GC (company documents, part 5). A document counts when it is
+ * active and not expired, it renews an older one (documentRenewed) and some job that held the older one
+ * is not yet recorded as holding it. Each GC gets one email naming every such document, each with its
+ * facts and the GC's jobs waiting for it, so a contractor who renews a license, a bonding letter and a
+ * W-9 together sends each GC one message. "Record as sent" then adds those jobs to each document's
+ * holders (holdersAfterSend), and the GC drops off the list. Ordered by GC name, documents by name.
+ */
+export function pendingRenewalEmails(
+  all: RenewalEmailDocument[],
+  jobs: RenewalEmailJob[],
+  from: { name: string; company: string },
+  today: string,
+): BatchRenewalEmail[] {
+  const company = from.company.trim() || "[your company]";
+  const signer = from.name.trim() || "[your name]";
+  // gc key -> its documents, each with the older copy and the holders still waiting.
+  const byGc = new Map<
+    string,
+    {
+      doc: RenewalEmailDocument;
+      previous: RenewalEmailDocument;
+      waiting: CertificateHolder[];
+    }[]
+  >();
+  for (const doc of all) {
+    if (!canEmailDocument(doc, all, today)) continue;
+    const previous = documentRenewed(doc, all);
+    if (!previous) continue;
+    const have = new Set(doc.holders.map((x) => x.projectId));
+    const waiting = previous.holders.filter((x) => !have.has(x.projectId));
+    for (const x of waiting) {
+      const key = x.gcName.trim().toLowerCase();
+      const list = byGc.get(key) ?? [];
+      let entry = list.find((e) => e.doc.id === doc.id);
+      if (!entry) {
+        entry = { doc, previous, waiting: [] };
+        list.push(entry);
+      }
+      entry.waiting.push(x);
+      byGc.set(key, list);
+    }
+  }
+
+  const out: BatchRenewalEmail[] = [];
+  for (const entries of byGc.values()) {
+    const g = gcRecipients(
+      entries.flatMap((e) => e.waiting),
+      jobs,
+    )[0];
+    if (!g) continue;
+    const sorted = [...entries].sort((a, b) =>
+      documentName(a.doc).localeCompare(documentName(b.doc)),
+    );
+    const blocks = sorted.flatMap((e) => {
+      const old = e.previous.expiresOn
+        ? [
+            `The copy you hold ${e.previous.expiresOn <= today ? "expired" : "expires"} ${e.previous.expiresOn}.`,
+          ]
+        : [];
+      const jobLines = gcRecipients(e.waiting, jobs)[0]?.jobLines ?? [];
+      return [...factLines(e.doc), ...old, "For:", ...jobLines, ""];
+    });
+    const names = sorted.map((e) => documentName(e.doc));
+    const only = sorted.length === 1 ? sorted[0] : undefined;
+    const w9 = sorted.some((e) => e.doc.kind === "w9");
+    const subject = only
+      ? only.doc.kind === "w9"
+        ? `Updated W-9: ${company}`
+        : `Renewed ${names[0]}: ${company}${only.doc.expiresOn ? `, to ${only.doc.expiresOn}` : ""}`
+      : `Renewed documents: ${company} (${names.join(", ")})`;
+    const opening = only
+      ? only.doc.kind === "w9"
+        ? "We have an updated W-9. Please replace the one you hold for us with the new form:"
+        : `Our ${names[0]} has been renewed. Please replace your copy with the renewed one:`
+      : `We have renewed ${sorted.length} of the documents you hold for us. Please replace your copies with the ones below:`;
+    const body = [
+      g.greeting,
+      "",
+      opening,
+      "",
+      ...blocks,
+      w9
+        ? "If you would rather receive tax forms another way (a secure upload or your vendor portal), let me know."
+        : "If you need anything else for your subcontractor file, let me know.",
+      "",
+      "Thank you,",
+      signer,
+      company,
+    ].join("\n");
+    out.push({
+      kind: "renewal",
+      gcName: g.gcName,
+      projectIds: g.projectIds,
+      to: g.to,
+      addresses: g.addresses,
+      subject,
+      body,
+      documents: sorted.map((e) => ({
+        id: e.doc.id,
+        name: documentName(e.doc),
+        projectIds: [...new Set(e.waiting.map((x) => x.projectId))],
+      })),
+    });
+  }
+  return out.sort((a, b) => a.gcName.localeCompare(b.gcName));
+}
