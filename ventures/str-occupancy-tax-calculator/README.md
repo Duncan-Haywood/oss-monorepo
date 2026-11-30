@@ -17,7 +17,7 @@ build step, no dependencies.
 - [`share.mjs`](share.mjs) — saves a stay to this browser and to a shareable link
 
 ```
-node --test          # 46 assertions across calc, pages, usage and share
+node --test          # tests across calc, pages, usage and share
 ```
 
 Open `index.html` in a browser to use it — there is no build step.
@@ -73,6 +73,14 @@ system of record.
 uploaded and never appear in a usage count — those are anonymous tallies of
 which features were used, stored locally, and switched off automatically for
 browsers sending Do Not Track or Global Privacy Control.
+
+## Known gaps
+
+From the [2026-11-30 quality audit](../../portfolio/quality/audits/2026-11-30-str-occupancy-tax-calculator.json):
+
+- **No long-stay exemption.** Many city occupancy taxes exempt stays of 30 days or more, and Florida exempts stays longer than six months (Fla. Stat. 212.03(4)); a 45-night stay is taxed in full with no caveat.
+- **One cleaning fee for every layer.** An authority that excludes the cleaning fee has to be worked out separately.
+- **The platform's guest service fee** is not discussed, and the Florida example leaves out the county discretionary sales surtax (Fla. Stat. 212.055).
 
 ## Nearby tools
 
