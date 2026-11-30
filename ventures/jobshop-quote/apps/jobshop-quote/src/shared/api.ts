@@ -495,6 +495,8 @@ export interface MachineDto {
   secondsPerTappedHole: number | null;
   peckDepthDiameters: number | null;
   secondsPerPeck: number | null;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
 }
 export interface MaterialDto {
@@ -517,6 +519,8 @@ export interface MaterialDto {
   barRemnantIn: number | null;
   scrapBps: number;
   minChargeCents: number;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
   /** ISO time the price it charges by last changed (shared/material-price.ts). */
   priceSetAt: string;
@@ -582,6 +586,8 @@ export interface FinishingOpDto {
   vendor: string | null;
   supplierCode: string | null;
   leadDays: number | null;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
 }
 export interface ShopSettingsDto {
