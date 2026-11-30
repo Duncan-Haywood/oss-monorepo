@@ -107,6 +107,22 @@ describe("QboClient basics", () => {
       (e: unknown) => e instanceof QboApiError && e.retryable,
     );
   });
+
+  // Red team 2026-11-30: only 429 was tested, so `status > 500` (a 500 read as final) escaped.
+  for (const [status, retryable] of [
+    [500, true],
+    [503, true],
+    [499, false],
+    [404, false],
+  ] as const) {
+    it(`reads ${status} as ${retryable ? "retryable" : "final"}`, async () => {
+      const { sync } = setup([{ status, json: {} }]);
+      await assert.rejects(
+        sync.getPayment("1"),
+        (e: unknown) => e instanceof QboApiError && e.status === status && e.retryable === retryable,
+      );
+    });
+  }
 });
 
 describe("customers", () => {
@@ -602,5 +618,46 @@ describe("list reads page", () => {
       }
     }
     assert.deepEqual(offenders, [], "use client.queryPages for a list");
+  });
+});
+
+describe("reading invoice lines", () => {
+  // Red team 2026-11-30: no test read an invoice line carrying UnitPrice, so flipping the
+  // `UnitPrice !== undefined` check (unit price dropped, or a 0 on every priced-less line) escaped.
+  it("maps Qty and UnitPrice to cents, and leaves them off a line without them", async () => {
+    const { sync } = setup([
+      {
+        json: {
+          QueryResponse: {
+            Invoice: [
+              {
+                Id: "1048",
+                SyncToken: "0",
+                CustomerRef: { value: "58" },
+                Line: [
+                  {
+                    Amount: 75,
+                    DetailType: "SalesItemLineDetail",
+                    SalesItemLineDetail: { ItemRef: { value: "12" }, Qty: 3, UnitPrice: 25.005 },
+                  },
+                  {
+                    Amount: 10,
+                    DetailType: "SalesItemLineDetail",
+                    SalesItemLineDetail: { ItemRef: { value: "13" } },
+                  },
+                ],
+                TotalAmt: 85,
+                Balance: 85,
+              },
+            ],
+          },
+        },
+      },
+    ]);
+    const inv = await sync.getInvoice("1048");
+    assert.deepEqual(inv?.lines, [
+      { itemId: "12", amountCents: 7_500, qty: 3, unitPriceCents: 2_501 },
+      { itemId: "13", amountCents: 1_000 },
+    ]);
   });
 });
