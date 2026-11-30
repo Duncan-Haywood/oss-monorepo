@@ -1,6 +1,7 @@
 """Tests for edition_drift.py: a temp repo with one free/paid pair."""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -109,6 +110,44 @@ class EditionDrift(unittest.TestCase):
         self.commit()
         with redirect_stdout(StringIO()):
             self.assertEqual(ed.main(["--diff", "base"], root=self.root), 0)
+
+    def head(self) -> str:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+
+    def write_reviewed(self, rows: list[dict]) -> None:
+        (self.root / ed.REVIEWED).write_text(json.dumps({"_about": "x", "tool": rows}))
+
+    def test_reviewed_commit_is_not_drift(self) -> None:
+        # A change judged by hand (equivalent in the paid copy) stops being offered as port work.
+        self.change_free()
+        self.commit()
+        sha = self.head()
+        self.write_reviewed([{"commit": sha[:9], "files": ["engine.mjs"], "verdict": "equivalent", "note": "same check, other words"}])
+        rep = ed.report(self.root, *ed.pairs(self.root)[0])
+        self.assertEqual(rep["files"], [])
+        self.assertEqual(rep["reviewed_sections"], 1)
+        self.assertEqual(list(rep["rule_ids_free_only"]), ["INV-002"])  # rule ids are still read from the tree
+
+    def test_review_covers_only_its_commit_and_files(self) -> None:
+        self.change_free()
+        self.commit()
+        first = self.head()
+        (self.free / "other.mjs").write_text("export const anotherLongEnoughLine = 'needs porting';\n")
+        (self.paid / "other.mjs").write_text("\n")
+        (self.free / "engine.mjs").write_text((self.free / "engine.mjs").read_text() + "export const laterLineAddedAfterReview = 1;\n")
+        self.commit()
+        self.write_reviewed([{"commit": first, "files": "*", "verdict": "free-only", "note": "page polish"}])
+        rep = ed.report(self.root, *ed.pairs(self.root)[0])
+        self.assertEqual(sorted((f["file"], f["lines_missing"]) for f in rep["files"]), [("engine.mjs", 1), ("other.mjs", 1)])
+
+    def test_malformed_review_raises(self) -> None:
+        for row in ({"commit": "zzz", "files": "*", "verdict": "ported", "note": "n"},
+                    {"commit": "abcdef1", "files": [], "verdict": "ported", "note": "n"},
+                    {"commit": "abcdef1", "files": "*", "verdict": "maybe", "note": "n"},
+                    {"commit": "abcdef1", "files": "*", "verdict": "ported", "note": " "}):
+            self.write_reviewed([row])
+            with self.assertRaises(ValueError):
+                ed.reviewed(self.root, "tool")
 
 
 if __name__ == "__main__":
