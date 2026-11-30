@@ -1,5 +1,5 @@
 ---
-title: "Framing takeoff for the awkward walls: stepped heights, shed-roof walls, close windows, doors at a corner and tall cavities"
+title: "Framing takeoff for awkward walls: stepped, shed-roof and mixed heights, close windows, corner doors"
 seo_title: "Framing takeoff for stepped, shed-roof and mixed-height walls"
 date: 2026-11-30
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, estimating, framing]
@@ -229,8 +229,8 @@ useful thing the tool is still missing.
 ## After the takeoff
 
 The takeoff ends at a board order, a cut list and shop drawings. For the whole house from a plan
-PDF or a model, see [wall takeoff from a plan PDF](../wall-takeoff-from-a-plan-pdf-lines-or-filled-walls/)
-and [framing takeoff from an IFC model](../framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/).
+PDF or a model, see [wall takeoff from a plan PDF](2026-11-28-wall-takeoff-from-a-plan-pdf-lines-or-filled-walls.md)
+and [framing takeoff from an IFC model](2026-11-30-framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong.md).
 If the job is then billed monthly against a schedule of values, [pay-app
 billing](https://payapps.marisstella.app/?signup&from=awkward-walls-post) carries it from there:
 AIA-style pay applications, retainage and change orders.
