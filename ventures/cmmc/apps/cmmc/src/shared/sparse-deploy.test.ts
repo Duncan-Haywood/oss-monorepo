@@ -19,12 +19,14 @@ function testFiles(dir: string): string[] {
   });
 }
 
-// A path literal that climbs out to a sibling venture, for example "../../../../../machine-shop-guides/".
+// A path literal that climbs five or more levels up to a sibling venture's folder.
 const OUTSIDE = /["'`](?:\.\.\/){5,}(?!cmmc\/)[\w-]+\//;
 
 describe("tests that read outside ventures/cmmc", () => {
   it("skip themselves when the deploy's sparse checkout leaves the file out", () => {
+    const self = fileURLToPath(import.meta.url);
     const offenders = testFiles(SRC).filter((f) => {
+      if (f === self) return false;
       const text = readFileSync(f, "utf8");
       return OUTSIDE.test(text) && !(/existsSync/.test(text) && /\.skipIf\(/.test(text));
     });

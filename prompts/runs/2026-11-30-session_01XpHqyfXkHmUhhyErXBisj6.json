@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First push of sparse-deploy.test.ts flagged itself (its comment quoted an example climbing path); I misread a truncated local `tail -4` that showed 'Tests 1 failed' as a pass. PR CI caught it; fixed by excluding the guard's own file, then re-verified the negative case against the original test from e6f3eeb0f."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -53,7 +55,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Deploy run 46508470159 failed: ENOENT ventures/machine-shop-guides/corrective-action-log-template.xlsx (sparse checkout). Sparse simulation: pnpm test:unit 83 files passed, 1 skipped; 842 tests passed. Typecheck and biome clean.",
+  "notes": "Deploy run 46508470159 failed: ENOENT ventures/machine-shop-guides/corrective-action-log-template.xlsx (sparse checkout). Sparse simulation: pnpm test:unit 83 files passed, 1 skipped; 842 tests passed. Typecheck and biome clean. After fix: pnpm test:unit 85 files, 847 tests passed (full checkout).",
   "corrections": [],
   "redteam": null,
   "usage": {
