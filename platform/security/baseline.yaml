@@ -811,7 +811,7 @@ accepted:
     rule: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
     path: ventures/csp-policy-check/csp.test.mjs
     fingerprint: b60ee5d3bfbabcdc
-    reason: "'ws://cdn.test' is a CSP source expression the test passes to urlMatchesExpression to check the spec's ws-to-wss upgrade rule (CSP3 6.7.2.8); the test opens no WebSocket and the expected URL is already wss (code-scanning alert #1612)"
+    reason: "the ws-scheme expression for host cdn.test (line 34; not quoted here, since the literal re-raised the alert on this file, #1804) is a CSP source expression the test passes to urlMatchesExpression to check the spec's ws-to-wss upgrade rule (CSP3 6.7.2.8); the test opens no WebSocket and the expected URL is already wss (code-scanning alert #1612)"
   - tool: trivy-image
     rule: CVE-2026-99362
     path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile

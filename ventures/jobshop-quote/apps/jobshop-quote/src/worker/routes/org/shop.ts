@@ -29,6 +29,7 @@ import { AppError, badRequest } from "../../lib/errors";
 import { MAX_LOGO_BYTES } from "../../lib/pdf-image";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
+import { shopGettingStarted } from "../../services/getting-started";
 import {
   disableInboundEmail,
   getInboundEmail,
@@ -90,6 +91,10 @@ export const orgRootRoutes = new Hono<AppEnv>()
     const card = await getRateCardDto(c.var.ctx, orgId);
     return c.json({ org, role, settings: card.settings });
   })
+  // The getting-started checklist on the quote log (shared/getting-started.ts); read-only.
+  .get("/getting-started", async (c) =>
+    c.json(await shopGettingStarted(c.var.ctx, c.var.tenant.orgId)),
+  )
   .patch(
     "/settings",
     requireRole("admin"),

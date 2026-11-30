@@ -2,6 +2,7 @@
 // empty rate card adds made-up rows in one step; the sample RFQ opened before it is matched to them;
 // an edit makes a row the shop's own; retiring takes only the rows still on a sample rate.
 import type { RateCardDto, RfqDetailDto } from "@shared/api";
+import type { GettingStarted } from "@shared/getting-started";
 import { describe, expect, it } from "vitest";
 import { addMember, api, json, seedRateCard, setupTenant } from "./helpers";
 
@@ -19,6 +20,9 @@ describe("sample rate card", () => {
       201,
     );
     expect(added).toMatchObject({ machines: 2, materials: 2, finishingOps: 2, rematched: 0 });
+    // Sample rows are not the shop's card: the checklist's rate-card step stays open.
+    const g = await json<GettingStarted>(api(t.path("/getting-started"), { as: t.userId }));
+    expect(g.steps.find((x) => x.key === "rate-card")?.done).toBe(false);
     const c = await card(t);
     expect(c.machines.map((m) => [m.name, m.isSample])).toEqual([
       ["3-axis mill", true],
@@ -86,6 +90,9 @@ describe("sample rate card", () => {
     // Retiring one row by hand keeps its flag (it is still a sample, just retired).
     await json(api(t.path(`/rate-card/machines/${lathe.id}`), { method: "DELETE", as: t.userId }));
     const mid = await card(t);
+    // The getting-started checklist counts the edited mill and the confirmed aluminum, not the rest.
+    const g = await json<GettingStarted>(api(t.path("/getting-started"), { as: t.userId }));
+    expect(g.steps.find((x) => x.key === "rate-card")?.done).toBe(true);
     expect(mid.machines.find((m) => m.id === mill.id)?.isSample).toBe(false);
     expect(mid.materials.find((m) => m.id === alu.id)?.isSample).toBe(false);
     expect(mid.machines.find((m) => m.id === lathe.id)).toMatchObject({

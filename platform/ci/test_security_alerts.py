@@ -182,6 +182,8 @@ class TriageTest(unittest.TestCase):
             self.assertRegex(e["rule"], r"^(?:[a-z]+/[a-z-]+|[a-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)$")
             self.assertTrue((root / e["path"]).exists(), e["path"])
             self.assertGreater(len(e["reason"]), 40, e)
+            # Quoting the flagged literal re-raises the alert on this file (#1805).
+            self.assertNotIn("ws:/" + "/", e["reason"], e)
 
 
 class MainTest(unittest.TestCase):
