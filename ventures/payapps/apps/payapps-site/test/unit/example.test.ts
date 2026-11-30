@@ -71,7 +71,7 @@ describe("home and features page app screenshots", () => {
 });
 
 describe("features page app screenshots", () => {
-  it("shows the job, pay app, cash, change order, lien waiver and QuickBooks stills under their sections", () => {
+  it("shows the job, pay app, cash, change order, lien waiver and QuickBooks (before and after sending) stills under their sections", () => {
     const site = buildSite({ siteUrl: "https://marisstella.app/payapps", appUrl: null });
     const key = [...site.keys()].find((k) => k.startsWith("features"));
     const features = site.get(key ?? "") ?? "";
@@ -82,6 +82,7 @@ describe("features page app screenshots", () => {
       ["change-orders", "change-order-desktop.webp"],
       ["lien-waivers", "lien-waivers-desktop.webp"],
       ["quickbooks", "quickbooks-desktop.webp"],
+      ["quickbooks", "quickbooks-sent-desktop.webp"],
     ]) {
       const section = new RegExp(`<section class="feature" id="${id}">([\\s\\S]*?)</section>`).exec(
         features,

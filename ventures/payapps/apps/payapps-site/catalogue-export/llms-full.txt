@@ -315,6 +315,9 @@ Send each pay app to QuickBooks Online as an invoice to the GC, with retainage o
 [](https://marisstella.app/payapps/shots/quickbooks-desktop.webp)
 Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.
 
+[](https://marisstella.app/payapps/shots/quickbooks-sent-desktop.webp)
+After the button: the invoice is in QuickBooks, and the GC's check 10418, recorded once in PayApps, is applied to it there, so the invoice's open balance in QuickBooks matches PayApps without typing the payment twice.
+
 [More on quickbooks online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 
 Built · in testing
@@ -1409,6 +1412,9 @@ Send each pay app to QuickBooks Online as an invoice to the GC, with retainage o
 
 [](https://marisstella.app/payapps/shots/quickbooks-desktop.webp)
 Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.
+
+[](https://marisstella.app/payapps/shots/quickbooks-sent-desktop.webp)
+After the button: the invoice is in QuickBooks, and the GC's check 10418, recorded once in PayApps, is applied to it there, so the invoice's open balance in QuickBooks matches PayApps without typing the payment twice.
 
 ## Plans
 

@@ -309,6 +309,22 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   // above show the same job on any plan.
   crewPlan(orgUrl.split("/").pop() ?? "");
 
+  // The GC's billing contact, added on the job page only now so the job still above is unchanged:
+  // QuickBooks puts it on the invoice as its billing email.
+  await page.goto(jobUrl);
+  await page
+    .locator("span")
+    .filter({ hasText: /^GC billing contact: not set/ })
+    .getByRole("button", { name: "add" })
+    .click();
+  const contact = page.locator("form").filter({ has: page.locator("#gc-billing-name") });
+  await contact.locator("#gc-billing-name").fill("Accounts Payable");
+  await contact.locator("#gc-billing-email").fill("ap@builders.example");
+  await contact.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(
+    page.getByText("GC billing contact: Accounts Payable <ap@builders.example>"),
+  ).toBeVisible();
+
   // QuickBooks: connect (offline, the "Intuit" consent is the server's own fake callback), then
   // application #1's invoice as it will go over.
   await page.goto(`${orgUrl}/quickbooks`);
@@ -318,7 +334,16 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await expect(page.getByRole("heading", { level: 1, name: /#1 paid/ })).toBeVisible();
   const qbo = cardWith(page, "QuickBooks Online");
   await expect(qbo.getByRole("button", { name: "Send to QuickBooks" })).toBeVisible();
+  await expect(qbo).toContainText("Billing email on the invoice: ap@builders.example");
   await cropShot(page, "quickbooks-desktop", qbo, qbo, true);
+
+  // The after: the invoice sent (to the fake gateway), then check 10418 applied to it in QuickBooks.
+  await qbo.getByRole("button", { name: "Send to QuickBooks" }).click();
+  await expect(qbo).toContainText(/as invoice PAE-2409-01 for \$52,560\.00/);
+  const paymentRow = qbo.getByRole("row").filter({ hasText: "10418" });
+  await paymentRow.getByRole("button", { name: "Send to QuickBooks" }).click();
+  await expect(paymentRow).toContainText("In QuickBooks");
+  await cropShot(page, "quickbooks-sent-desktop", qbo, qbo, true);
 
   // Lien waivers on #1: the conditional progress waiver went out with the application; now it is
   // paid, the unconditional one for the payment is saved and the card says it is still to send.
@@ -338,5 +363,6 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await expect(waivers.getByRole("cell", { name: /Unconditional, progress/ })).toBeVisible();
   await cropShot(page, "lien-waivers-desktop", waivers, waivers, true);
   await toSite(page, "quickbooks-desktop");
+  await toSite(page, "quickbooks-sent-desktop");
   await toSite(page, "lien-waivers-desktop");
 });
