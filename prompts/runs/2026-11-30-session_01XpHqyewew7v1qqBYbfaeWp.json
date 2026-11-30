@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First push failed the payapps packages lint: Biome formatting on 3 lines of the new oauth tests (no Biome installed locally). Fixed in the next commit after running `npx @biomejs/biome@2.6.8 check`."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
