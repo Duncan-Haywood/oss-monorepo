@@ -150,6 +150,10 @@ export interface ProjectDto {
   maNoticeOfContract: boolean | null;
   /** The property type where a state's waiver form turns on it (src/shared/property-type.ts), or null. */
   propertyType: PropertyType | null;
+  /** The county the property is in, without the word "County" ("Travis"), or null. */
+  propertyCounty: string | null;
+  /** The city or town the property is in, or null. */
+  propertyCity: string | null;
   /** Lien deadline inputs (src/shared/lien-deadline.ts): the property's state, or null. */
   lienState: string | null;
   lienResidential: boolean;

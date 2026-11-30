@@ -206,6 +206,14 @@ export const projects = sqliteTable(
      */
     propertyType: text("property_type", { enum: PROPERTY_TYPES }),
     /**
+     * The county and the city or town the property is in, as the state's forms ask them: the county
+     * without the word "County" ("Travis"), since the forms print it ("COUNTY OF ____", "____ County,
+     * Arizona"). They fill the county and city blanks on lien waivers, notices and lien affidavits;
+     * null when not entered (migration 0115).
+     */
+    propertyCounty: text("property_county"),
+    propertyCity: text("property_city"),
+    /**
      * Lien deadline (src/shared/lien-deadline.ts, migration 0086): the state the property is in (two
      * letters), whether the job is residential (states with a shorter clock for a home), the day this
      * company last furnished labor or materials, and, for California and Arizona, the completion of

@@ -200,6 +200,8 @@ const JOB_FIELD_LABELS: Record<string, string> = {
   gaNocContractor: "contractor on the Georgia notice of commencement",
   maNoticeOfContract: "Massachusetts notice of contract filed",
   propertyType: "property type (which waiver form)",
+  propertyCounty: "property's county",
+  propertyCity: "property's city or town",
   lienState: "lien deadline state",
   lienResidential: "residential (lien deadline)",
   lastFurnishedOn: "last day furnished (lien deadline)",
