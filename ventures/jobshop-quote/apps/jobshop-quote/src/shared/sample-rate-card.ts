@@ -8,6 +8,7 @@
 // the app says so on every row and on every quote line that uses one until the shop sets its own.
 // Any edit to a row (except retiring it) makes it the shop's own (services/ratecard).
 
+import type { Blank } from "./costing";
 import type { MachineKind } from "./enums";
 
 export interface SampleMachine {
@@ -114,4 +115,97 @@ export function sampleRateNote(
       ? names[0]
       : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
   return `This line uses sample rates for ${list}: ${SAMPLE_RATE_WORDS}. Set your own on the rate card, then Re-price.`;
+}
+
+// ---- Sample routings: the sample RFQ's parts priced with nothing typed ----
+//
+// The sample rate card gives the sample RFQ's parts a material and a finish, but a line still needs a
+// blank to weigh and an operation with a cycle time before it prices, so a visitor had to invent
+// both to see a priced quote. These are the blank and the operations a quote made from the sample
+// RFQ starts with. Like the rates, the sizes and times are made up for the sample (plausible round
+// numbers for a small bracket and a turned spacer, not a time study), and every operation's label
+// says "sample time" so it is never mistaken for the shop's own estimate.
+
+/** Appended to each sample operation's label. */
+export const SAMPLE_TIME_WORDS = "sample time";
+
+export interface SampleOperation {
+  kind: MachineKind;
+  label: string;
+  setupMinutes: number;
+  cycleMinutesPerPart: number;
+}
+
+export interface SampleRouting {
+  blank: Blank;
+  operations: readonly SampleOperation[];
+}
+
+/** Keyed by the sample RFQ's part numbers (shared/sample-rfq.ts). */
+export const SAMPLE_ROUTINGS: Readonly<Record<string, SampleRouting>> = {
+  // Valve mounting bracket from 6061 plate: a 4 x 2.5 x 0.5 in blank, two setups on the mill.
+  "SMP-1001": {
+    blank: { shape: "rect", lengthIn: 4, widthIn: 2.5, thicknessIn: 0.5 },
+    operations: [
+      {
+        kind: "mill_3axis",
+        label: "Op 10 profile, pockets and holes",
+        setupMinutes: 60,
+        cycleMinutesPerPart: 8,
+      },
+      {
+        kind: "mill_3axis",
+        label: "Op 20 flip, face to thickness",
+        setupMinutes: 30,
+        cycleMinutesPerPart: 3,
+      },
+    ],
+  },
+  // Spacer, 0.75 OD x 0.50 long, from 303 bar: 3/4 in bar, 0.125 in left for facing and cut-off.
+  "SMP-2002": {
+    blank: { shape: "round", diameterIn: 0.75, lengthIn: 0.625 },
+    operations: [
+      {
+        kind: "lathe",
+        label: "Op 10 turn, drill, part off",
+        setupMinutes: 45,
+        cycleMinutesPerPart: 1.5,
+      },
+    ],
+  },
+};
+
+/**
+ * The blank and operations a quote line made from the sample RFQ starts with, on the shop's active
+ * machines (a sample row of the right kind first, else any machine of that kind). An operation
+ * whose kind the shop has no machine for is left out. Null for a part number the sample does not
+ * have.
+ */
+export function sampleLineDefaults(
+  partNumber: string | null,
+  machines: readonly { id: string; kind: string; isSample: boolean }[],
+): {
+  blank: Blank;
+  operations: {
+    machineId: string;
+    label: string;
+    setupMinutes: number;
+    cycleMinutesPerPart: number;
+  }[];
+} | null {
+  const routing = partNumber ? SAMPLE_ROUTINGS[partNumber] : undefined;
+  if (!routing) return null;
+  const operations = [];
+  for (const op of routing.operations) {
+    const ofKind = machines.filter((m) => m.kind === op.kind);
+    const machine = ofKind.find((m) => m.isSample) ?? ofKind[0];
+    if (!machine) continue;
+    operations.push({
+      machineId: machine.id,
+      label: `${op.label} (${SAMPLE_TIME_WORDS})`,
+      setupMinutes: op.setupMinutes,
+      cycleMinutesPerPart: op.cycleMinutesPerPart,
+    });
+  }
+  return { blank: routing.blank, operations };
 }

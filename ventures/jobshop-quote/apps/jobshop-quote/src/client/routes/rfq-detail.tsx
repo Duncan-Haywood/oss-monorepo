@@ -959,8 +959,9 @@ function SampleBanner({
       <p className="mt-1">
         Its parts were read from the email below by rules, as a customer's would be. Pick a
         rate-card material for each, confirm them, then create the quote to see it priced from your
-        rate card and printed as a PDF. A quote made from it is never emailed or sent to QuickBooks,
-        and it uses none of your plan's RFQs.
+        rate card and printed as a PDF. Its lines start with a made-up blank and operations marked
+        "sample time", so nothing has to be typed to see a price. A quote made from it is never
+        emailed or sent to QuickBooks, and it uses none of your plan's RFQs.
       </p>
       {noMaterials && (
         <p className="mt-1" data-testid="sample-rfq-rate-card-hint">

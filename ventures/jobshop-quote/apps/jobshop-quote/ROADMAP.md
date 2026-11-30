@@ -16,6 +16,23 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Sample routings (2026-11-30, every plan, `sample-cycle-times`): the sample rate card's "Not done"
+  below. A quote made from the sample RFQ now starts each line with a made-up blank and operations
+  with setup and cycle times (`SAMPLE_ROUTINGS`, `sampleLineDefaults` in
+  `src/shared/sample-rate-card.ts`): the bracket a 4 x 2.5 x 0.5 in plate blank and two mill
+  setups (60 min + 8 min/part, 30 min + 3 min/part), the spacer a 0.75 in bar blank 0.625 in long
+  and one lathe operation (45 min + 1.5 min/part). Each operation's label ends "(sample time)"; the
+  times are plausible round numbers, not a time study, and the sample banner says so. Machines are
+  the shop's active ones of the right kind, a sample row first; a kind the shop lacks is left out,
+  and a blank or operations the line already has (CAD, a won repeat part) are kept. Only a quote
+  from the sample RFQ gets them (a real RFQ with the same part number does not), and such a quote
+  is already refused for email and QuickBooks. Tests: `src/shared/sample-rate-card.test.ts` (every
+  sample part prices on the sample card with nothing typed; machine choice) and
+  `test/worker/sample-rate-card.test.ts` (the quote from the sample RFQ has no issues and a headline
+  total; a real RFQ gets none). Why: with the sample card a visitor still had to invent a blank size
+  and cycle times before seeing any price, the step most likely to lose a shop trying the app.
+  Not done: an e2e step creating the sample quote in the browser.
+
 - Sample rate card (2026-11-30, every plan, `sample-rate-card`): the second half of onboarding for a
   shop with nothing set up. A rate card with no active machine and no active material offers admins "Add
   the sample rate card": a 3-axis mill and a CNC lathe, 6061-T6 aluminum plate and 303 stainless bar
@@ -36,8 +53,8 @@ checks the pair. No customers yet.
   rest, roles, tenancy) and e2e `test/e2e/27-sample-rate-card.spec.ts`. Why: the sample RFQ opened on
   an empty card left both parts waiting for materials, so a visitor still could not see a priced quote
   without typing a rate card first. The getting-started checklist (landed the same day) does not
-  count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Not
-  done: cycle times for the sample's parts (the estimator still types them), if sign-ups stall there.
+  count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Cycle
+  times for the sample's parts: done the same day (sample routings, above).
 - Getting-started checklist (2026-11-30, every plan, `getting-started-checklist`): the quote log, the
   page a shop opens on, now starts with "Getting started": set up the rate card (a machine and a
   material; finishes can wait), bring in a real RFQ, price it into a quote, send it (the four
