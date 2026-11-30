@@ -152,6 +152,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote welding and fabrication jobs", path: "/how-to-quote-welding" },
       { label: "How to quote powder coating", path: "/how-to-quote-powder-coating" },
       { label: "How to quote tube bending", path: "/how-to-quote-tube-bending" },
+      { label: "How to quote metal stamping", path: "/how-to-quote-metal-stamping" },
       {
         label: "How to quote hardware insertion and kitting",
         path: "/how-to-quote-hardware-insertion",

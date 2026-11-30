@@ -1546,6 +1546,13 @@ checks the pair. No customers yet.
     more than an em back from the last one's end now starts a new line, and one more than an em
     past it a new word, measured with the font's own widths, done 2026-11-29 (fai-surface-finish).
 
+18. Prices for parts that cost cents, if stampers or other high-volume shops ask: a price per 1,000
+   (or the price each to the tenth of a cent) on the quote line, the PDF and the acceptance page. The
+   engine rounds the price each up to the whole cent (`unitPriceCents = ceil(...)`), which on a part
+   priced at about 15 cents adds about 4% to the line; found by the metal stamping guide
+   (2026-11-30, how-to-quote-metal-stamping, `apps/jobshop-site/src/site/stamping-example.ts`), which
+   tells shops to quote the line total or a price per thousand meanwhile.
+
 ## Open questions for the owner
 
 - QuickBooks invoices are on every plan in early access; say if they should be a Shop plan feature.
