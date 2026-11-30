@@ -6010,7 +6010,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -9888,6 +9888,379 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /book-flipping-taxes: the searches book flippers make ("book flipping taxes", "do I pay taxes on selling books
+// on Amazon", "library book sale reselling taxes", "do I pay taxes on selling my textbooks"). What sets them
+// apart from other resellers: a bag-sale or by-the-box price covers dozens of near-identical books (an even
+// split, where a thrift haul is split by expected price), many books are sitting in Amazon's warehouses on
+// December 31, many never sell and go to recycling, and the scouting app is a fixed cost against cheap stock.
+// One new outside source: Publication 538's list of merchandise to include in inventory (read on irs.gov
+// 2026-11-30, the page answered this session), for the books at Amazon. The bag split is the storage-unit page's
+// rule (Treas. Reg. § 1.61-6(a)) and the kept book is Publication 334 as quoted on the unsold-inventory page.
+// Nothing from Amazon, eBay or a scouting app is quoted and no fee rate or app price is stated: the fees and
+// the subscription in the year are invented amounts. test/book-flipping-taxes.test.mjs runs the year through
+// the app's own allocateLotCost and buildScheduleC.
+export const BOOK_YEAR = 2026;
+export const BOOK_CHECKED_ON = "2026-11-30";
+export const PUB_538_POSSESSION_QUOTE =
+  "Purchased merchandise if title has passed to you, even if the merchandise is in transit or you do not have physical possession for another reason.";
+/** One invented book flipper's 2026, cut down: one library bag-sale bag, two books bought alone. */
+export const BOOK_EXAMPLE = {
+  bag: {
+    id: "bag",
+    title: "Library book sale, bag day: one bag",
+    date: "2026-03-07",
+    totalCents: 1000,
+    items: [
+      {
+        id: "orgo",
+        title: "Organic chemistry textbook",
+        sold: {
+          date: "2026-04-18",
+          cents: 6400,
+          where: "Amazon",
+          fees: { referral: 960, fba: 645 },
+          labelCents: 0,
+        },
+      },
+      {
+        id: "nursing",
+        title: "Nursing exam review guide",
+        sold: {
+          date: "2026-05-02",
+          cents: 3800,
+          where: "Amazon",
+          fees: { referral: 570, fba: 560 },
+          labelCents: 0,
+        },
+      },
+      {
+        id: "cookbook",
+        title: "Hardcover cookbook",
+        sold: {
+          date: "2026-03-29",
+          cents: 2200,
+          where: "eBay",
+          fees: { referral: 290 },
+          labelCents: 455,
+        },
+      },
+      {
+        id: "birds",
+        title: "Vintage field guide to birds",
+        sold: {
+          date: "2026-06-12",
+          cents: 1850,
+          where: "eBay",
+          fees: { referral: 245 },
+          labelCents: 455,
+        },
+      },
+      { id: "python", title: "Programming handbook", atAmazon: true },
+      { id: "mystery", title: "Large-print mystery", recycled: "2026-09-30" },
+      { id: "thriller", title: "Paperback thriller", recycled: "2026-09-30" },
+      { id: "garden", title: "Gardening book", kept: "2026-03-10" },
+    ],
+  },
+  singles: [
+    {
+      id: "signed",
+      title: "Signed first-edition novel, from an estate sale",
+      date: "2026-05-16",
+      costCents: 800,
+      sold: {
+        date: "2026-07-08",
+        cents: 9500,
+        where: "eBay",
+        fees: { referral: 1240 },
+        labelCents: 455,
+      },
+    },
+    {
+      id: "coding",
+      title: "Medical coding manual, from a thrift store",
+      date: "2026-08-15",
+      costCents: 299,
+      atAmazon: true,
+    },
+  ],
+  /** The scouting app, an invented $9.99 a month all year. */
+  scoutingMonthCents: 999,
+  suppliesCents: 1260,
+};
+
+const bookFees = (s) => Object.values(s.fees).reduce((a, c) => a + c, 0);
+
+/** Every book with its cost (the bag split evenly, or its own receipt) and what happened to it. */
+export function bookItems(ex = BOOK_EXAMPLE) {
+  const shares = splitLot(ex.bag.totalCents, ex.bag.items, "even");
+  const out = ex.bag.items.map((i) => ({
+    ...i,
+    lot: ex.bag.id,
+    acquiredDate: ex.bag.date,
+    costCents: shares.find((s) => s.id === i.id).cents,
+  }));
+  for (const s of ex.singles) out.push({ ...s, lot: null, acquiredDate: s.date });
+  return out;
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function bookYear(ex = BOOK_EXAMPLE) {
+  const items = bookItems(ex);
+  const sold = items.filter((i) => i.sold);
+  const sum = (list, f) => list.reduce((s, i) => s + f(i), 0);
+  const purchasesCents = sum(items, (i) => i.costCents);
+  const keptCents = sum(
+    items.filter((i) => i.kept),
+    (i) => i.costCents,
+  );
+  const recycledCents = sum(
+    items.filter((i) => i.recycled),
+    (i) => i.costCents,
+  );
+  const closingCents = sum(
+    items.filter((i) => i.atAmazon),
+    (i) => i.costCents,
+  );
+  const line36 = purchasesCents - keptCents;
+  const line42 = line36 - closingCents;
+  const line1 = sum(sold, (i) => i.sold.cents);
+  const line10 = sum(sold, (i) => bookFees(i.sold));
+  const postage = sum(sold, (i) => i.sold.labelCents);
+  const softwareCents = ex.scoutingMonthCents * 12;
+  const line27a = postage + softwareCents;
+  const line5 = line1 - line42;
+  const line28 = line10 + ex.suppliesCents + line27a;
+  return {
+    items,
+    purchasesCents,
+    keptCents,
+    recycledCents,
+    postageCents: postage,
+    softwareCents,
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      10: line10,
+      22: ex.suppliesCents,
+      "27a": line27a,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 40: line36, 41: closingCents, 42: line42 },
+  };
+}
+
+function bookFlippingTaxes() {
+  const path = "/book-flipping-taxes";
+  const title = "Book flipping taxes: bag sales, FBA, recycled books";
+  const description =
+    "Do book flippers pay tax? A library bag price split per book, FBA stock on Dec 31, recycled books, the scouting app, and a year worked to Schedule C.";
+  const ex = BOOK_EXAMPLE;
+  const y = bookYear(ex);
+  const item = (id) => y.items.find((i) => i.id === id);
+  const garden = item("garden");
+  const signed = item("signed");
+  const coding = item("coding");
+  const share = item("orgo").costCents;
+  const atAmazon = y.items.filter((i) => i.atAmazon);
+  const fate = (i) =>
+    i.sold
+      ? `sold on ${i.sold.where} ${rateDate(i.sold.date)}, ${dollars(i.sold.cents)}`
+      : i.kept
+        ? "kept to read"
+        : i.recycled
+          ? `recycled ${rateDate(i.recycled)}`
+          : "at Amazon's warehouse Dec 31";
+  const bagRows = y.items
+    .filter((i) => i.lot === ex.bag.id)
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td></tr>`,
+    )
+    .join("\n");
+  const singleRows = ex.singles
+    .map((s) => {
+      const i = item(s.id);
+      return `        <tr><th scope="row">${esc(i.title)}</th><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td></tr>`;
+    })
+    .join("\n");
+  const L = y.lines;
+  const P = y.partIII;
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const soldCount = y.items.filter((i) => i.sold).length;
+  const lineRows = rows([
+    ["1", `Gross receipts (the ${soldCount} sales)`, L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["10", "Commissions and fees (referral and FBA fees, eBay's fees)", L[10]],
+    ["22", "Supplies (mailers, tape, boxes)", L[22]],
+    [
+      "27a",
+      `Other expenses: Media Mail labels ${dollars(y.postageCents)}, the scouting app ${dollars(y.softwareCents)}`,
+      L["27a"],
+    ],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const partRows = rows([
+    ["35", "Inventory at the start of the year", P[35]],
+    [
+      "36",
+      `Purchases (${dollars(y.purchasesCents)}) less the book kept (${dollars(y.keptCents)})`,
+      P[36],
+    ],
+    [
+      "41",
+      `Inventory at the end of the year (the ${atAmazon.length} books at Amazon's warehouse)`,
+      P[41],
+    ],
+    ["42", "Cost of goods sold (the books sold and the two recycled)", P[42]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on book flipping?",
+      a: "On the profit, yes, when you buy books in order to resell them: that is a business (or, rarely, a hobby), and its profit goes on Schedule C whether or not a Form 1099-K arrives. Profit is what the books sold for, less what they cost you, Amazon's and eBay's fees, postage, the scouting app and the other costs of the business.",
+    },
+    {
+      q: "Do I pay taxes on selling my own textbooks back?",
+      a: "Usually not. A textbook you bought for a class and sell for less than you paid is a personal item sold at a loss: not income, and the loss is not deductible. Sold for more than you paid, the gain is a capital gain, not Schedule C. Books bought in order to resell them are the business this page is about.",
+    },
+    {
+      q: "How do I split a library sale bag across the books in it?",
+      a: `The bag's price is one lot, shared over the books in it. The rule for something bought for one price and sold in parts, Treas. Reg. § 1.61-6(a), is that its cost is “${REG_161_6_QUOTE}”. For a bag of used books that each might sell for a few dollars, an even split is a fair reading and the simplest; a book you expect far more for can carry a bigger share. The ${dollars(ex.bag.totalCents)} bag on this page gives each of its ${ex.bag.items.length} books ${dollars(share)}.`,
+    },
+    {
+      q: "Do books at an Amazon warehouse count as my inventory on December 31?",
+      a: `Yes, while they are yours. Publication 538 lists what to include in inventory, starting with “${PUB_538_POSSESSION_QUOTE}” Books you sent in for FBA and that have not sold are still yours, so their cost goes on line 41 and comes off as they sell next year. Here that is ${dollars(P[41])} for ${atAmazon.length} books.`,
+    },
+    {
+      q: "What about books that never sell and go to recycling?",
+      a: `They leave your stock, so they are not counted on line 41, and their cost ends up in cost of goods sold for the year. The two recycled books on this page add ${dollars(y.recycledCents)} to line 42. Write down the date and which books, so the count at year end matches. Donated stock follows its own rules: see unsold inventory.`,
+    },
+    {
+      q: "Is the scouting app deductible?",
+      a: `A subscription you pay for the business is a business expense. ${SITE_NAME} puts software and platform subscriptions on line 27a. The ${dollars(y.softwareCents)} here is an invented $9.99 a month for a full year, set against a cut-down list of books, which is why it looks large beside the sales.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Book flippers buy used books by the bag at library sales, by the box at estate sales and one at a time at thrift stores, scan them with an app, and sell the good ones on Amazon (often through FBA) and eBay. The tax side has four snags of its own: one bag price covers dozens of books, the stock is half in your house and half in Amazon's warehouses, many books never sell, and the scouting app costs money every month. This page works one invented year through all four.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying books to resell them is a business, and its profit is taxable whether or not a <a href="${href("/1099-k")}">Form 1099-K</a> arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, Amazon's and eBay's fees on line 10, and what the books cost through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>, but only as each one sells. Selling your own textbooks back after a class, for less than you paid, is not part of it: see <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>. How Amazon's own report lands on these lines: <a href="${href("/amazon-taxes")}">Amazon seller taxes</a>.</p>
+  <h2>One bag, many books</h2>
+  <p>A bag-sale price or a by-the-box price is one lot, shared over the books you list. The rule for something bought for one price and sold in parts, <a href="${REG_161_6_URL}">Treas. Reg. &sect; 1.61-6(a)</a>, is that its cost is &ldquo;${esc(REG_161_6_QUOTE)}&rdquo;. Used books that each might fetch a few dollars are close to identical as stock, so an even split is the simple, fair reading; a thrift haul of a jacket and a T-shirt is the other case, split by expected price on <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a>. Keep the sale's receipt or a note of the price, the date and the books it covered.</p>
+  <h2>Books at Amazon on December 31</h2>
+  <p>Books sent in for FBA are out of your house but still yours until they sell. <a href="${IRS_PUB_538}">Publication 538</a> lists what to include in inventory, starting with &ldquo;${esc(PUB_538_POSSESSION_QUOTE)}&rdquo; (read ${esc(BOOK_CHECKED_ON)}). So the year-end count covers your shelves and your FBA inventory, and those books' cost goes on line 41, not into this year's cost of goods. How to run that count: <a href="${href("/year-end-inventory-count")}">year-end inventory count</a>.</p>
+  <h2>Books that never sell</h2>
+  <p>A lot of every bag is never going to sell. A book you send to recycling is out of stock, so it is not on line 41, and its share of the bag ends up in cost of goods sold for the year. A book you keep to read is different: <a href="${IRS_PUB_334}">Publication 334</a>, &ldquo;${esc(PUB_334_PERSONAL_QUOTE)}&rdquo; Its share comes out of line 36 and is never deducted. Donated books have their own rules: <a href="${href("/unsold-inventory")}">unsold inventory</a>.</p>
+  <h2>The scouting app and postage</h2>
+  <p>The scouting app's subscription, the mailers and the Media Mail labels for books sold on eBay are costs of the business. Software and platform subscriptions go on line 27a, mailers and tape on line 22, and the labels on line 27a as postage; for FBA sales the fulfilment fee sits with Amazon's fees on line 10. <a href="${href("/reseller-tax-deductions")}">Reseller tax deductions by line</a> has the rest, and the drive to a library sale is on <a href="${href("/mileage-deduction")}">the mileage deduction</a> page.</p>
+  <h2>One book flipper's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026, cut down to one library-sale bag and two books bought alone. The bag is split evenly; the fees and the app's price are invented amounts, not any site's rate.</p>
+    <div class="table-scroll"><table>
+      <caption>${esc(ex.bag.title)}, ${esc(rateDate(ex.bag.date))}: ${dollars(ex.bag.totalCents)}</caption>
+      <thead><tr><th scope="col">Book</th><th scope="col">Its share</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${bagRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Books bought alone</caption>
+      <thead><tr><th scope="col">Book</th><th scope="col">Its cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${singleRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The ${atAmazon.length} books still at Amazon on December 31 carry ${dollars(P[41])} into 2027 (line 41), where they come off as they sell. The two recycled books' ${dollars(y.recycledCents)} is in line 42 with the books that sold. The gardening book's ${dollars(garden.costCents)} is out of line 36 and in nobody's deduction. The signed novel, bought alone for ${dollars(signed.costCents)}, simply costs what its receipt says, as does the ${esc(coding.title.split(",")[0].toLowerCase())} waiting at Amazon.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>Import Amazon's Date Range Report and eBay's transaction report and the referral, FBA and final value fees and the labels land on lines 10 and 27a by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the bag's price and one book per line (lines paste from a spreadsheet); &ldquo;evenly&rdquo; shares the cost to the cent. A book you sent in for FBA stays in stock until its sale is linked, so it counts on line 41 on December 31; mark a recycled book as written off and a kept one as personal use. The scouting app goes in as a software expense. The worksheet above is that app's arithmetic: <code>test/book-flipping-taxes.test.mjs</code> runs this year through it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from the IRS pages linked here and the eCFR text of Treas. Reg. 1.61-6, as quoted on this site's other pages; the year above is invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "books" })}</div>`;
+  const text = `# ${title}
+
+Book flipping: one bag price covers dozens of books, stock sits in Amazon's warehouses, many books never sell, and the scouting app costs money every month.
+
+## Is it taxable?
+
+Buying books to resell is a business: sales on Schedule C line 1, Amazon's and eBay's fees on line 10, the books' cost through cost of goods sold as each sells. Your own textbooks sold back at a loss are not income.
+
+## One bag, many books
+
+A bag-sale or by-the-box price is one lot. Treas. Reg. § 1.61-6(a) (${REG_161_6_URL}): the cost is "${REG_161_6_QUOTE}". Near-identical used books: an even split.
+
+## Books at Amazon on December 31
+
+Publication 538 (${IRS_PUB_538}, read ${BOOK_CHECKED_ON}), merchandise to include in inventory: "${PUB_538_POSSESSION_QUOTE}" Unsold FBA books are still yours: line 41.
+
+## Books that never sell
+
+Recycled: out of stock, so its cost is in cost of goods sold. Kept to read: Publication 334 (${IRS_PUB_334}): "${PUB_334_PERSONAL_QUOTE}"
+
+## One invented year (2026)
+
+- ${ex.bag.title}, ${ex.bag.date}, ${dollars(ex.bag.totalCents)}, split evenly: ${y.items
+    .filter((i) => i.lot === ex.bag.id)
+    .map((i) => `${i.title} (${dollars(i.costCents)}, ${fate(i)})`)
+    .join("; ")}.
+${mdList(ex.singles.map((s) => `${item(s.id).title}: ${dollars(item(s.id).costCents)}, ${fate(item(s.id))}.`))}
+- Scouting app: ${dollars(y.softwareCents)} for the year (invented). Supplies ${dollars(ex.suppliesCents)}.
+
+Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Fees are invented amounts, not any site's rate.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Book flipping taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /reseller-fees-compared: the search a reseller makes before choosing where to list ("ebay vs poshmark
 // fees", "which reselling app has the lowest fees"). No new outside source: every rate here is one this site
 // already quotes on a platform's own tax page, with the date it was read there (FEE_SOURCES names the page and
@@ -10498,6 +10871,7 @@ export function allPages() {
     unsoldInventory(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
+    bookFlippingTaxes(),
     resellerFeesCompared(),
     yearEndInventoryCount(),
     inventorySpreadsheet(),

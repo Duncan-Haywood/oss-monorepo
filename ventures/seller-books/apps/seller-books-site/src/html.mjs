@@ -178,6 +178,7 @@ ${stackTables(page.body)}
       <a href="${href("/unsold-inventory")}">Unsold inventory</a>
       <a href="${href("/ticket-resale-taxes")}">Ticket resale taxes</a>
       <a href="${href("/thrift-flipping-taxes")}">Thrift flipping taxes</a>
+      <a href="${href("/book-flipping-taxes")}">Book flipping taxes</a>
       <a href="${href("/reseller-fees-compared")}">Reseller fees compared</a>
       <a href="${href("/year-end-inventory-count")}">Year-end inventory count</a>
       <a href="${href("/reseller-inventory-spreadsheet")}">Inventory spreadsheet</a>
