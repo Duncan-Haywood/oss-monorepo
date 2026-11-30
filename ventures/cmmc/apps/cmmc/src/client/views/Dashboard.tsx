@@ -18,7 +18,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { ObjectiveConflictView, OrgInfo, ScoreResponse } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, STATUS_LABEL } from "../ui";
-import { DeadlineList } from "./Affirmations";
+import { DeadlineList } from "./DeadlineList";
 
 export function Dashboard({
   orgId,

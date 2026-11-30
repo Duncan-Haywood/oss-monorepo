@@ -16,7 +16,7 @@
 // nothing here writes them. A record-keeping aid, not legal advice. Pure; shared by Worker and SPA.
 
 import { daysBetween, isIsoDate } from "./affirmation";
-import { addMonths } from "./security-policies";
+import { addMonths } from "./calendar-date";
 
 export const IR_CONTROL_IDS = ["3.6.1", "3.6.2", "3.6.3"] as const;
 export const TEST_INTERVALS = [6, 12, 24] as const;

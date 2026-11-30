@@ -12,11 +12,11 @@
 // Shared by the Worker and the SPA; everything here is pure.
 
 import { addDays, daysBetween, isIsoDate } from "./affirmation";
+import { addMonths } from "./calendar-date";
 import type { AsFound } from "./calibration";
 import type { CaSource, FindingKind } from "./internal-audits";
 import { type NcrLike, ncrFacts } from "./nonconforming";
 import { objectiveFacts, type QualityObjectiveLike } from "./quality-objectives";
-import { addMonths } from "./security-policies";
 
 export const MANAGEMENT_REVIEW_CLAUSE_ID = "iso9001-9.3";
 export const REVIEW_INTERVAL_MONTHS = 12;

@@ -12,7 +12,7 @@
 // to ISO 9001 or AS9100.
 
 import { addDays, daysBetween, isIsoDate } from "./affirmation";
-import { addMonths } from "./security-policies";
+import { addMonths } from "./calendar-date";
 
 export const AUDIT_STATUSES = ["planned", "done", "cancelled"] as const;
 export type AuditStatus = (typeof AUDIT_STATUSES)[number];

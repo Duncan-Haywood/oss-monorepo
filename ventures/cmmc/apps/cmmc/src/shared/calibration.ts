@@ -13,7 +13,7 @@
 // aid; it does not make a quality system conform to ISO 9001 or AS9100.
 
 import { daysBetween, isIsoDate } from "./affirmation";
-import { addMonths } from "./security-policies";
+import { addMonths } from "./calendar-date";
 
 export const GAUGE_KINDS = [
   "caliper",

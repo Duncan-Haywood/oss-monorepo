@@ -6,11 +6,9 @@ import {
   AFFIRMATION_STATEMENT_RULE,
   type AffirmationDto,
   type AffirmationKind,
-  type AffirmationSchedule,
   type AffirmationsResponse,
   CMMC_STATUS_LABEL,
   type CmmcStatus,
-  type Deadline,
 } from "@shared/affirmation";
 import { type CalendarFeedStatus, webcalUrl } from "@shared/affirmation-ics";
 import type { AffirmationReminderSettings } from "@shared/affirmation-reminders";
@@ -19,36 +17,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo, ScoreResponse } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
-
-const TONE: Record<Deadline["state"], string> = {
-  overdue: "border-red-200 bg-red-50 text-red-900",
-  due_soon: "border-amber-200 bg-amber-50 text-amber-900",
-  ok: "border-stone-200 bg-white text-stone-800",
-};
-
-export function dueText(d: Deadline) {
-  if (d.daysLeft < 0) return `${-d.daysLeft} day${d.daysLeft === -1 ? "" : "s"} overdue`;
-  if (d.daysLeft === 0) return "due today";
-  return `in ${d.daysLeft} day${d.daysLeft === 1 ? "" : "s"}`;
-}
-
-export function DeadlineList({ schedule }: { schedule: AffirmationSchedule }) {
-  return (
-    <ul className="space-y-2">
-      {schedule.deadlines.map((d) => (
-        <li key={d.key} className={`rounded border p-2 text-sm ${TONE[d.state]}`}>
-          <div className="flex flex-wrap justify-between gap-2">
-            <span className="font-medium">{d.label}</span>
-            <span>
-              {d.due} · {dueText(d)}
-            </span>
-          </div>
-          <p className="mt-1 text-xs opacity-80">{d.basis}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { DeadlineList } from "./DeadlineList";
 
 /** Splits the profile's "Affirming official (name, title)" into the two fields, when it has a comma. */
 const splitOfficial = (s: string) => {
