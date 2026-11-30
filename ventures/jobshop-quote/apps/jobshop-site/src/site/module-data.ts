@@ -387,7 +387,8 @@ export const MODULES: readonly ModuleData[] = [
     intro:
       "The estimate already holds the routing, so the floor's copy should not be typed again. Once a quote is won, the app prints a traveler per part from the quote's own operations, with no prices on it.",
     does: [
-      "One sheet per part: customer, quote, PO and due date; quantity ordered and parts to start at the line's fallout",
+      "One sheet per part: customer, quote, PO, work order number and due date; quantity ordered and parts to start at the line's fallout",
+      "A work order number given when the quote is won: the next after your highest, from 1001, or the one you type from your own system; the packing slip and shop load carry it too",
       "The material, its stock description, the blank and the stock pieces or bars to pull, with a cut list for bar stock",
       "Every operation numbered 10, 20, 30 in the estimate's order with its work center, setup, cycle per part and run time",
       "Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box",
@@ -395,7 +396,7 @@ export const MODULES: readonly ModuleData[] = [
       "A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it",
     ],
     limits: [
-      "A traveler is a PDF to print: there is no saved work order number or status, and no time clock per operation",
+      "A traveler is a PDF to print: there is no job status beyond operations done, and no time clock per operation",
       "A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone",
       "Won quotes only",
     ],
@@ -500,9 +501,10 @@ export const MODULES: readonly ModuleData[] = [
       'The due date from "Net N" in your quote terms, else 30 days, changeable before download',
       "No costs, rates, markups or operations in the file: the same facts the customer's PDF prints",
       "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads",
+      "A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines",
     ],
     limits: [
-      "One won quote per file; there is no batch export of several quotes yet",
+      "A quote whose parts were quoted at several quantities, with none accepted online, needs its quantities picked on its own page before it can go in a several-quote file",
       "You upload the file in QuickBooks and match its columns there; the app does not know when it was imported",
       "QuickBooks Online does not take invoice imports in a company that has set up sales tax",
       "QuickBooks Desktop adds any customer, item or account name its lists lack, so a misspelt name becomes a new entry: type them as your books have them",

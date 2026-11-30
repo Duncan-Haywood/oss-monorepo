@@ -141,6 +141,8 @@ const T = {
     jobIncomplete: "Not all progress invoices in this batch",
     jobSettles: "Settles",
     jobNote: "Read across the files of this batch; it does not change any file's result.",
+    jobsToCheck: "Final invoices to check",
+    jobFinal: "Final invoice",
     tooLarge: "larger than 1 MB",
     empty: "empty file",
     files: "files",
@@ -287,6 +289,8 @@ const T = {
     jobIncomplete: "Nicht alle Abschlagsrechnungen in diesem Stapel",
     jobSettles: "Rechnet ab",
     jobNote: "Aus den Dateien dieses Stapels zusammen gelesen; das Ergebnis der einzelnen Dateien ändert sich nicht.",
+    jobsToCheck: "Schlussrechnungen zu prüfen",
+    jobFinal: "Schlussrechnung",
     tooLarge: "größer als 1 MB",
     empty: "leere Datei",
     files: "Dateien",
@@ -433,6 +437,8 @@ const T = {
     jobIncomplete: "Toutes les factures d'acompte ne sont pas dans ce lot",
     jobSettles: "Solde",
     jobNote: "Lu sur l'ensemble des fichiers de ce lot ; le résultat de chaque fichier ne change pas.",
+    jobsToCheck: "Factures finales à vérifier",
+    jobFinal: "Facture finale",
     tooLarge: "plus de 1 Mo",
     empty: "fichier vide",
     files: "fichiers",
@@ -580,6 +586,8 @@ const T = {
     jobIncomplete: "Nie wszystkie faktury zaliczkowe są w tej partii",
     jobSettles: "Rozlicza",
     jobNote: "Odczytane łącznie z plików tej partii; wynik poszczególnych plików się nie zmienia.",
+    jobsToCheck: "Faktury końcowe do sprawdzenia",
+    jobFinal: "Faktura końcowa",
     tooLarge: "większy niż 1 MB",
     empty: "pusty plik",
     files: "pliki",
@@ -726,6 +734,8 @@ const T = {
     jobIncomplete: "Niet alle voorschotfacturen zitten in deze batch",
     jobSettles: "Verrekent",
     jobNote: "Gelezen over de bestanden van deze batch; het resultaat van elk bestand verandert niet.",
+    jobsToCheck: "Eindfacturen te controleren",
+    jobFinal: "Eindfactuur",
     tooLarge: "groter dan 1 MB",
     empty: "leeg bestand",
     files: "bestanden",
@@ -1502,6 +1512,14 @@ function dashboardPanel() {
           h("td", { class: "num" }, pct(c.passRate)),
           h("td", { class: "num" }, open),
           h("td", { class: "small" }, c.topRules.map((/** @type {any} */ r) => `${r.rule} (${r.files})`).join(", ")),
+          // Final invoices whose deduction needs checking (pro/progress.mjs, kept in the history since 2026-11-30).
+          h(
+            "td",
+            { class: "num" },
+            c.openJobs?.length
+              ? h("details", {}, h("summary", {}, String(c.jobsToCheck)), h("ul", { class: "small" }, ...c.openJobs.map((/** @type {any} */ j) => h("li", {}, `${j.file}${j.rules.length ? ` · ${j.rules.join(", ")}` : ""}`))))
+              : String(c.jobsToCheck ?? 0),
+          ),
         );
       });
       const tt = d.totals;
@@ -1513,7 +1531,7 @@ function dashboardPanel() {
           h(
             "table",
             { class: "dash" },
-            h("thead", {}, h("tr", {}, ...[t("clientName"), "", t("lastChecked"), t("invoices"), t("passRate"), t("stillFailing"), t("topRules")].map((x) => h("th", { scope: "col" }, x)))),
+            h("thead", {}, h("tr", {}, ...[t("clientName"), "", t("lastChecked"), t("invoices"), t("passRate"), t("stillFailing"), t("topRules"), t("jobsToCheck")].map((x) => h("th", { scope: "col" }, x)))),
             h("tbody", {}, ...rows),
           ),
         ),
@@ -1755,6 +1773,16 @@ function runRow(run) {
     h("span", {}, when),
     h("span", { class: "small" }, ` · ${tt.files ?? 0} ${t("files")}: ${tt.passed ?? 0} ${t("passed")}, ${tt.failed ?? 0} ${t("failed")}, ${tt.fixable ?? 0} ${t("fixable")}`),
     h("ul", { class: "small" }, ...(run.files ?? []).map((/** @type {any} */ f) => h("li", {}, `${f.status === "pass" ? "✓" : "✗"} ${f.file}${f.origin === "convert" ? ` · ${ct("fromConvert")}` : ""}${f.rules?.length ? ` · ${f.rules.join(", ")}` : ""}`))),
+    // The batch's final invoices read against its progress invoices (Run.jobs, since 2026-11-30).
+    run.jobs?.length
+      ? h(
+          "ul",
+          { class: "small" },
+          ...run.jobs.map((/** @type {any} */ j) =>
+            h("li", {}, `${j.status === "ok" ? "✓" : "!"} ${t("jobFinal")} ${j.file}: ${j.status === "ok" ? t("jobOk") : j.status === "check" ? t("jobCheck") : t("jobIncomplete")}${j.settles?.length ? ` · ${t("jobSettles")}: ${j.settles.join(", ")}` : ""}${j.rules?.length ? ` · ${j.rules.join(", ")}` : ""}`),
+          ),
+        )
+      : null,
   );
 }
 

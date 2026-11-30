@@ -175,6 +175,10 @@ for (const [name, make] of Object.entries(BACKENDS)) {
       for (let i = 0; i < 5; i++) runs.push(await s.addRun(a.id, emptyRun(c1.id, { lang: i % 2 ? "fr" : "de" })));
       await s.addRun(a.id, emptyRun(c2.id));
       assert.deepEqual(await s.getRun(a.id, c1.id, runs[2].id), runs[2], "round-trips totals and files");
+      assert.equal("jobs" in (await s.getRun(a.id, c1.id, runs[2].id)), false, "a run with no jobs reads back without the field");
+      const jobs = [{ file: "SR-1.xml", status: "check", rules: ["PRO-JOB-001"], settles: ["AR-1.xml", "AR-2.xml"], missing: 1 }];
+      const withJobs = await s.addRun(a.id, emptyRun(c2.id, { jobs }));
+      assert.deepEqual((await s.getRun(a.id, c2.id, withJobs.id)).jobs, jobs, "round-trips the batch's jobs (pro/progress.mjs RunJob)");
       assert.equal(await s.getRun(b.id, c1.id, runs[2].id), null);
       assert.equal(await s.getRun(a.id, c2.id, runs[2].id), null, "run must belong to the client named");
 
@@ -194,7 +198,7 @@ for (const [name, make] of Object.entries(BACKENDS)) {
       assert.equal(await s.deleteClient(a.id, c1.id), true);
       assert.equal(await s.getClient(a.id, c1.id), null);
       assert.deepEqual((await s.listRuns(a.id, c1.id)).items, [], "history goes with the client");
-      assert.equal((await s.listRuns(a.id, c2.id)).items.length, 1, "other clients' history stays");
+      assert.equal((await s.listRuns(a.id, c2.id)).items.length, 2, "other clients' history stays");
       assert.equal(await s.deleteClient(a.id, c1.id), false);
     });
 

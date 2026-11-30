@@ -99,6 +99,11 @@ export interface ScInput {
     sku?: string | null;
     /** Set on a written-off item that was donated: its fair market value that day. */
     donatedValueCents?: number | null;
+    /**
+     * Set on a written-off item that went back to the store in a later year than it was bought: the refund.
+     * It lowers line 36 in the year of `disposedDate` (Publication 334, "Reduce your purchases by any returns").
+     */
+    storeRefundCents?: number | null;
   }[];
   /** Lot cost not carried by any item (counted as a purchase so it is not lost; flagged). */
   unallocatedLots: { acquiredDate: string; cents: number }[];
@@ -465,6 +470,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   let purchases = 0;
   let personalUse = 0;
   let restocked = 0;
+  let storeReturns = 0;
   let materials = 0;
   let otherCosts = 0;
   let closing = 0;
@@ -495,6 +501,14 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
         }
     if (it.status === "personal_use" && it.disposedDate && inYear(it.disposedDate))
       personalUse += it.costCents;
+    if (
+      it.status === "written_off" &&
+      it.storeRefundCents &&
+      it.disposedDate &&
+      inYear(it.disposedDate) &&
+      !inYear(it.acquiredDate)
+    )
+      storeReturns += it.storeRefundCents;
     if (onHandAt(it, end)) {
       const cost = costOnDate(it, end);
       closing += cost;
@@ -557,7 +571,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
       `${n === 1 ? "1 item" : `${n} items`} donated in ${y} came from stock on hand at December 31, ${prior} (cost ${usd(donations.openingCostCents)}, in cost of goods sold on this worksheet). If you itemize and claim ${n === 1 ? "it" : "them"} on Schedule A, Publication 526 limits the deduction to the smaller of value and cost (${usd(donations.deductibleCents)} in all) and says to remove that amount from opening inventory, line 35. This worksheet leaves line 35 as it is: count each item's cost once, in cost of goods sold or as a donation, never both. The worksheet's donations list names each one for your preparer.`,
     );
   }
-  const line36 = purchases - personalUse;
+  const line36 = purchases - personalUse - storeReturns;
   const line40 = opening + line36 + materials + otherCosts;
   const cogs = line40 - closing;
 
@@ -732,10 +746,13 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
       line: "36",
       label: "Purchases less cost of items withdrawn for personal use",
       amountCents: line36,
-      ...(personalUse || restocked
+      ...(personalUse || restocked || storeReturns
         ? {
             note: [
               personalUse ? `${usd(personalUse)} withdrawn for personal use` : "",
+              storeReturns
+                ? `Less ${usd(storeReturns)} the store gave back for stock bought before ${y} and returned this year (Publication 334: reduce your purchases by any returns)`
+                : "",
               restocked
                 ? `Leaves out ${usd(restocked)} of items that came back on refunds: they were bought before, so they are not purchases`
                 : "",

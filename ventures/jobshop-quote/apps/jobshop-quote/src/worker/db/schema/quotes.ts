@@ -83,6 +83,12 @@ export const quotes = sqliteTable(
     poNumber: text("po_number"),
     /** Won value as the customer awarded it (chosen quantity break(s)). */
     wonAmountCents: cents("won_amount_cents"),
+    /**
+     * The shop's work order number for a won quote (services/quotes/work-order.ts): typed, or the
+     * next number after the org's highest all-digit one (1001 for the first). Kept if the outcome
+     * is later corrected to lost, so a number printed on a traveler is never given to another job.
+     */
+    workOrderNumber: text("work_order_number"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -92,6 +98,8 @@ export const quotes = sqliteTable(
     // At most one revision of any quote, so revisions form a single chain.
     uniqueIndex("quotes_supersedes_uq").on(t.orgId, t.supersedesQuoteId),
     index("quotes_org_status_idx").on(t.orgId, t.status),
+    // One job per work order number in a shop (NULLs are distinct, so unassigned quotes are fine).
+    uniqueIndex("quotes_org_work_order_uq").on(t.orgId, t.workOrderNumber),
     index("quotes_status_follow_up_idx").on(t.status, t.followUpOn),
   ],
 );

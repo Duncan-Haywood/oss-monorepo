@@ -176,6 +176,13 @@
       "when": 1796052086742,
       "tag": "0024_item_cost_additions",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1796077303573,
+      "tag": "0025_item_store_refund",
+      "breakpoints": true
     }
   ]
 }

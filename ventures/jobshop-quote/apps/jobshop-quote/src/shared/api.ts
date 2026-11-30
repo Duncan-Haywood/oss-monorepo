@@ -29,6 +29,7 @@ import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
 import type { SinceRead } from "./since-read";
 import { canonicalTimeZone } from "./time-zone";
 import type { WinLossReport } from "./win-loss";
+import { workOrderInput } from "./work-order";
 
 const cents = z.number().int().min(0).max(1_000_000_000);
 const bps = z.number().int().min(0).max(100_000);
@@ -469,6 +470,8 @@ export const outcomeSchema = z.discriminatedUnion("outcome", [
     outcome: z.literal("won"),
     poNumber: shortText.nullable().default(null),
     wonAmountCents: cents.nullable().default(null),
+    /** The shop's work order number; blank keeps the quote's, or gives it the next one. */
+    workOrderNumber: workOrderInput,
   }),
   z.object({
     outcome: z.literal("lost"),
@@ -877,6 +880,8 @@ export interface QuoteDto {
   lostReason: string | null;
   poNumber: string | null;
   wonAmountCents: number | null;
+  /** The job's work order number, given when the quote was won (shared/work-order.ts). */
+  workOrderNumber: string | null;
   /** Quote follow-up: the shop day this sent quote is next due for a follow-up (null: none). */
   followUpOn: string | null;
   createdAt: string;
@@ -1111,6 +1116,53 @@ export const invoiceIifSchema = z
     incomeAccount: z.string().trim().max(31).optional(),
   })
   .strict();
+
+/**
+ * POST /quotes/quickbooks-batch.csv and .iif: several won quotes in one QuickBooks import file
+ * (docs/QUICKBOOKS.md, "Several won quotes in one file"). Each quote is billed at the quantities its
+ * customer accepted online, else its lines' only breaks; one due date for every invoice.
+ */
+export const invoiceBatchCsvSchema = z
+  .object({
+    quoteIds: z.array(z.string().min(1).max(64)).min(1).max(100),
+    dueDays: z.number().int().min(0).max(365),
+  })
+  .strict();
+
+export const invoiceBatchIifSchema = z
+  .object({
+    quoteIds: z.array(z.string().min(1).max(64)).min(1).max(100),
+    dueDays: z.number().int().min(0).max(365),
+    itemName: z.string().trim().max(31).optional(),
+    incomeAccount: z.string().trim().max(31).optional(),
+  })
+  .strict();
+
+export interface InvoiceBatchItemDto {
+  quoteId: string;
+  /** "Q-1001" or "Q-1001 Rev 2". */
+  label: string;
+  /** The invoice number in QuickBooks: "Q1001", "Q1001-R2". */
+  docNumber: string;
+  customerCompany: string;
+  poNumber: string | null;
+  decidedAt: string | null;
+  /** The invoice total, or null when it cannot be planned without a pick on the quote. */
+  totalCents: number | null;
+  lineCount: number;
+  /** Set when the quote was already sent through the QuickBooks connection. */
+  inQuickBooks: string | null;
+  /** Why the quote cannot go in a file (null: ready). */
+  problem: string | null;
+}
+
+/** GET /quotes/invoice-batch: recently won quotes, newest win first. */
+export interface InvoiceBatchDto {
+  items: InvoiceBatchItemDto[];
+  defaultDueDays: number;
+  maxInvoices: number;
+  maxRows: number;
+}
 
 export interface QuickBooksStatusDto {
   /** False until the owner sets the Intuit app's keys on this server (dark). */

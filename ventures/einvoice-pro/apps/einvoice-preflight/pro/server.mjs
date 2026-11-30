@@ -116,7 +116,7 @@ import { mailerFromEnv, message, normalizeEmail } from "./email.mjs";
 import { loadLegal } from "./legal.mjs";
 import { loadLlmFromEnv } from "./llm.mjs";
 import { draftFromPdf } from "./pdf-draft.mjs";
-import { reconcileJobs } from "./progress.mjs";
+import { reconcileJobs, runJobsOf } from "./progress.mjs";
 import { meterStatement, periodOf, PLANS } from "./plans.mjs";
 import { openSqliteStore } from "./sql-store.mjs";
 import { FileStore, MemoryStore } from "./store.mjs";
@@ -1019,6 +1019,10 @@ export function createProHandler(deps = {}) {
         });
         await markErrors(account, results.map((r, i) => [hashes[i], r]));
         const files = results.map(runFileOf);
+        // Final invoices against the progress invoices in the same batch (pro/progress.mjs): a
+        // cross-file reading, not metered, never changing a file's status. Only when one is there.
+        // The history keeps file names, statuses and rule ids of each job (RunJob), as for files.
+        const jobs = await jobsOf(inputs, results[0]?.lang);
         const run = await store.addRun(account.id, {
           clientId: client.id,
           lang: results[0]?.lang ?? "en",
@@ -1030,10 +1034,8 @@ export function createProHandler(deps = {}) {
             fixable: files.filter((f) => f.fixesApplied.length).length,
           },
           files,
+          ...(jobs.length ? { jobs: runJobsOf(jobs) } : {}),
         });
-        // Final invoices against the progress invoices in the same batch (pro/progress.mjs): a
-        // cross-file reading, not metered, never changing a file's status. Only when one is there.
-        const jobs = await jobsOf(inputs, results[0]?.lang);
         return { status: 201, body: { run, results, ...(jobs.length ? { jobs } : {}) }, headers: await usageHeaders(account, plan, charged) };
       }
     }

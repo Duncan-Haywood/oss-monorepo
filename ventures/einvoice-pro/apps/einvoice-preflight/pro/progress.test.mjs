@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { after, test } from "node:test";
 import { generateInvoice } from "../generate.mjs";
 import { inspectInvoiceSource } from "../report.mjs";
-import { reconcileJobs } from "./progress.mjs";
+import { reconcileJobs, runJobsOf } from "./progress.mjs";
 import { createProHandler } from "./server.mjs";
 import { MemoryStore } from "./store.mjs";
 
@@ -153,4 +153,73 @@ test("the batch endpoint returns the job; the files' own verdicts are unchanged"
 
   const plain = await (await fetch(`${base}/v1/clients/${client.id}/batches`, { method: "POST", headers: auth, body: JSON.stringify({ documents: docs.slice(0, 2) }) })).json();
   assert.equal(plain.jobs, undefined, "no final invoice, no jobs field");
+});
+
+// Dutch and Polish (added 2026-11-30, final-invoice-jobs-nl-pl-history): every rule has its own
+// text in both, with amounts in the language's number format, not the English fallback.
+test("every finding reads in Dutch and Polish, with local number formats", async () => {
+  const third = { number: "AR-2026-012", date: "2026-11-10", net: 5000, code: "875" };
+  const cases = [
+    [[invoice(AR1), invoice(AR2), invoice({ ...FINAL, refs: [AR1.number, AR2.number] })], "PRO-JOB-001", /trekt niets af.*41\.650,00 EUR/, /niczego nie odlicza.*41\s650,00 EUR/],
+    [[invoice(AR1), invoice(AR2), invoice({ ...FINAL, prepaid: 35000, refs: [AR1.number, AR2.number] })], "PRO-JOB-002", /nettobedrag.*6\.650,00 EUR te veel/, /kwotę netto.*o 6\s?650,00 EUR za dużo/],
+    [[invoice(AR1), invoice(AR2), invoice({ ...FINAL, prepaid: 23800, refs: [AR1.number, AR2.number] })], "PRO-JOB-003", /verschil -17\.850,00 EUR/, /różnica -17\s850,00 EUR/],
+    [[invoice(AR1), invoice(AR2), invoice({ ...FINAL, prepaid: PAID, refs: [AR1.number, AR2.number] })], "PRO-JOB-006", /^Eindfactuur SR-2026-014 trekt 41\.650,00 EUR af, wat in deze batch voor de voorschotfacturen AR-2026-009 en AR-2026-011 werd gevraagd\.$/, /^Faktura końcowa SR-2026-014 odlicza 41\s650,00 EUR, czyli tyle, ile zażądano w tej partii \(faktury zaliczkowe AR-2026-009 i AR-2026-011\)\.$/],
+  ];
+  for (const [files, rule, nl, pl] of cases) {
+    const [n] = await jobs(files, "nl");
+    const [p] = await jobs(files, "pl");
+    const fn = n.findings.find((f) => f.rule === rule);
+    const fp = p.findings.find((f) => f.rule === rule);
+    assert.match(fn.message, nl, rule);
+    assert.match(fp.message, pl, rule);
+  }
+  const [n] = await jobs([invoice(AR1), invoice(third), invoice({ ...FINAL, prepaid: 23800, refs: [AR1.number, AR2.number] })], "nl");
+  assert.match(n.findings.find((f) => f.rule === "PRO-JOB-004").message, /^Eindfactuur SR-2026-014 noemt AR-2026-011 \(BT-25\), die niet in deze batch zit/);
+  assert.match(n.findings.find((f) => f.rule === "PRO-JOB-005").message, /^Voorschotfactuur AR-2026-012 \(zelfde verkoper/);
+  const [p] = await jobs([invoice(AR1), invoice(third), invoice({ ...FINAL, prepaid: 23800, refs: [AR1.number, AR2.number] })], "pl");
+  assert.match(p.findings.find((f) => f.rule === "PRO-JOB-004").message, /^Faktura końcowa SR-2026-014 wskazuje fakturę AR-2026-011 \(BT-25\)/);
+  assert.match(p.findings.find((f) => f.rule === "PRO-JOB-005").message, /^Faktura zaliczkowa AR-2026-012 \(ten sam sprzedawca/);
+  for (const f of [...n.findings, ...p.findings]) assert.doesNotMatch(f.message, /Final invoice|Progress invoice|progress invoice/, "no English left");
+});
+
+test("runJobsOf keeps file names, status and rule ids, never invoice numbers or amounts", async () => {
+  const third = { number: "AR-2026-012", date: "2026-11-10", net: 5000, code: "875" };
+  const js = await jobs([invoice(AR1), invoice(third), invoice({ ...FINAL, prepaid: 23800, refs: [AR1.number, AR2.number] })]);
+  const [stored] = runJobsOf(js);
+  assert.deepEqual(stored, { file: "SR-2026-014.xml", status: "check", rules: ["PRO-JOB-004", "PRO-JOB-005", "PRO-JOB-006"].filter((r) => stored.rules.includes(r)), settles: ["AR-2026-009.xml"], missing: 1 });
+  assert.deepEqual([...stored.rules].sort(), ["PRO-JOB-004", "PRO-JOB-005", "PRO-JOB-006"]);
+  const text = JSON.stringify(stored);
+  assert.doesNotMatch(text, /AR-2026-011[^.]|23,?800|41,?650|EUR/, "the missing BT-25 is counted, not named; no amounts");
+});
+
+test("the batch's jobs land in the client's history, and a later corrected final invoice closes the dashboard's flag", async () => {
+  const server = createServer(createProHandler({ store: new MemoryStore(), env: { ADMIN_TOKEN: "t" } }));
+  servers.push(server);
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const acct = await (await fetch(`${base}/v1/admin/accounts`, { method: "POST", headers: { authorization: "Bearer t", "content-type": "application/json" }, body: JSON.stringify({ name: "Kanzlei Bau" }) })).json();
+  const auth = { authorization: `Bearer ${acct.apiKey}`, "content-type": "application/json" };
+  const client = await (await fetch(`${base}/v1/clients`, { method: "POST", headers: auth, body: JSON.stringify({ name: "Elektro Muster", country: "DE" }) })).json();
+  const send = async (final) => {
+    const docs = [invoice(AR1), invoice(AR2), final].map((f) => ({ name: f.name, content: f.source }));
+    const r = await fetch(`${base}/v1/clients/${client.id}/batches?lang=nl`, { method: "POST", headers: auth, body: JSON.stringify({ documents: docs }) });
+    assert.equal(r.status, 201);
+    return r.json();
+  };
+  const first = await send(invoice({ ...FINAL, refs: [AR1.number, AR2.number] }));
+  assert.match(first.jobs[0].findings[0].message, /^Eindfactuur/, "lang=nl reaches the job texts");
+  assert.deepEqual(first.run.jobs, [{ file: "SR-2026-014.xml", status: "check", rules: ["PRO-JOB-001"], settles: ["AR-2026-009.xml", "AR-2026-011.xml"], missing: 0 }]);
+  const hist = await (await fetch(`${base}/v1/clients/${client.id}/history`, { headers: auth })).json();
+  assert.deepEqual(hist.items[0].jobs, first.run.jobs, "kept in the history");
+
+  let dash = await (await fetch(`${base}/v1/dashboard`, { headers: auth })).json();
+  assert.equal(dash.clients[0].status, "attention", "a final invoice that deducts nothing needs attention even though every file passes");
+  assert.equal(dash.clients[0].jobsToCheck, 1);
+  assert.deepEqual(dash.clients[0].openJobs.map((j) => j.file), ["SR-2026-014.xml"]);
+  assert.equal(dash.totals.jobsToCheck, 1);
+
+  await send(invoice({ ...FINAL, prepaid: PAID, refs: [AR1.number, AR2.number] }));
+  dash = await (await fetch(`${base}/v1/dashboard`, { headers: auth })).json();
+  assert.equal(dash.clients[0].jobsToCheck, 0, "the corrected final invoice, checked again under its name, closes it");
+  assert.equal(dash.clients[0].jobs, 1);
 });

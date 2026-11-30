@@ -79,6 +79,7 @@ export async function shipmentPdf(
       customerCompany: q.customerCompany,
       customerContact: q.customerContact,
       poNumber: q.poNumber,
+      workOrderNumber: q.workOrderNumber,
       shipDate: query.ship ?? job.shippedOn ?? shopDay(ctx.now(), card.settings.timeZone),
       shipTo: query.shipTo,
       signer: query.signer ?? null,

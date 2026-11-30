@@ -14,6 +14,8 @@ export interface TravelerHeader {
   revNumber: number;
   customerCompany: string;
   poNumber: string | null;
+  /** The job's work order number (shared/work-order.ts), when the win gave it one. */
+  workOrderNumber?: string | null;
   dueDate: string | null;
   printedOn: string;
 }
@@ -112,6 +114,7 @@ export function renderTravelerPdf(
       `Customer: ${header.customerCompany}`,
       `Quote: ${label}`,
       ...(header.poNumber ? [`PO: ${header.poNumber}`] : []),
+      ...(header.workOrderNumber ? [`Work order: ${header.workOrderNumber}`] : []),
     ];
     const rightCol = [
       `Printed ${header.printedOn}`,

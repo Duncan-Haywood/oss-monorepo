@@ -11,6 +11,7 @@ import { GettingStartedCard, GettingStartedEmails } from "../components/getting-
 import { Badge, Card, Select, STATUS_TONE } from "../components/ui";
 import { api, money, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
+import { InvoiceBatchCard } from "./quickbooks";
 
 export function QuoteLogPage() {
   const orgId = useOrgId();
@@ -92,6 +93,9 @@ export function QuoteLogPage() {
                   <td>{q.customerCompany}</td>
                   <td>
                     <Badge tone={STATUS_TONE[q.status]}>{q.status}</Badge>
+                    {q.status === "won" && q.workOrderNumber && (
+                      <span className="ml-1 text-xs text-stone-600">WO {q.workOrderNumber}</span>
+                    )}
                     {q.lostReason && (
                       <span className="ml-1 text-xs text-stone-500">{q.lostReason}</span>
                     )}
@@ -108,6 +112,7 @@ export function QuoteLogPage() {
         <ExpiryEmails orgId={orgId} />
         <GettingStartedEmails orgId={orgId} />
       </Card>
+      <InvoiceBatchCard orgId={orgId} />
     </div>
   );
 }
