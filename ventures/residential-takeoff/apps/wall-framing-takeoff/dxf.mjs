@@ -428,9 +428,11 @@ function mergeCollinear(segs, angTol, offTol, gap) {
  * most overlap first, each run used once. `accept`, when given, is asked about
  * each centre line before its pair is taken: a pair it turns down leaves both
  * runs free for the next candidate (so a false pair cannot use up a real
- * wall's face), and `rejected` counts them.
+ * wall's face), and `rejected` counts them. `capOverhang` stops a face that
+ * runs on more than the wall's thickness past the other face's end (see
+ * `capOverhang`); the plan PDF reader sets it, the DXF import does not.
  * @param {Seg[]} segs
- * @param {{ minT: number, maxT: number, angTol: number, accept?: (centre: { a: Pt, b: Pt }) => boolean }} o
+ * @param {{ minT: number, maxT: number, angTol: number, capOverhang?: boolean, accept?: (centre: { a: Pt, b: Pt }) => boolean }} o
  * @returns {{ segs: Seg[], pairs: number, single: number, thickness: number, rejected: number }}
  */
 export function pairDoubleLines(segs, o) {
@@ -461,15 +463,45 @@ export function pairDoubleLines(segs, o) {
     if (used.has(c.i) || used.has(c.j)) continue;
     const A = runs[c.i], B = runs[c.j];
     const sameDir = A.dx * B.dx + A.dy * B.dy > 0;
-    const b0 = sameDir ? B.a : B.b, b1 = sameDir ? B.b : B.a;
-    const centre = { a: { x: (A.a.x + b0.x) / 2, y: (A.a.y + b0.y) / 2 }, b: { x: (A.b.x + b1.x) / 2, y: (A.b.y + b1.y) / 2 } };
-    if (o.accept && !o.accept(centre)) { rejected++; continue; }
+    let a0 = A.a, a1 = A.b, b0 = sameDir ? B.a : B.b, b1 = sameDir ? B.b : B.a;
+    const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+    // accept is asked about the whole pair, so the cap moves ends only and
+    // never changes which pairs are taken
+    if (o.accept && !o.accept({ a: mid(a0, b0), b: mid(a1, b1) })) { rejected++; continue; }
+    if (o.capOverhang) [a0, a1, b0, b1] = capOverhang(A, b0, b1, sameDir ? 1 : -1, B, c.d);
+    const centre = { a: mid(a0, b0), b: mid(a1, b1) };
     used.add(c.i); used.add(c.j);
     out.push({ layer: "centre", ...centre });
     pairs++; thick += c.d;
   }
   runs.forEach((r, k) => { if (!used.has(k)) out.push({ layer: "centre", a: r.a, b: r.b }); });
   return { segs: out, pairs, single: runs.length - 2 * pairs, thickness: pairs ? thick / pairs : 0, rejected };
+}
+
+/**
+ * Where one face of a pair runs on past the other's end by more than the
+ * wall's thickness (plus an inch), stop it the thickness past that end. At a
+ * mitred corner the outer face overhangs the inner by exactly the thickness,
+ * so the averaged ends still land on the corner's centre; anything longer is
+ * another line merged in line with the face (a patio or entry slab's edge
+ * carried on from an exterior wall, a dimension's witness line), not wall.
+ * Positions are along A, from A.a; B's ends `b0`..`b1` run the same way.
+ * @param {{ a: Pt, b: Pt, L: number, dx: number, dy: number }} A
+ * @param {Pt} b0 @param {Pt} b1 @param {1 | -1} sgn B's direction against A's
+ * @param {{ dx: number, dy: number }} B @param {number} d the pair's spacing
+ * @returns {[Pt, Pt, Pt, Pt]}
+ */
+function capOverhang(A, b0, b1, sgn, B, d) {
+  const t = (p) => (p.x - A.a.x) * A.dx + (p.y - A.a.y) * A.dy;
+  const ub = { x: sgn * B.dx, y: sgn * B.dy };
+  const tb0 = t(b0), tb1 = t(b1);
+  let s0 = 0, s1 = A.L, u0 = tb0, u1 = tb1;
+  const cap = d + 1;
+  if (u0 - s0 > cap) s0 = u0 - d; else if (s0 - u0 > cap) u0 = s0 - d;
+  if (s1 - u1 > cap) s1 = u1 + d; else if (u1 - s1 > cap) u1 = s1 + d;
+  const onA = (s) => ({ x: A.a.x + s * A.dx, y: A.a.y + s * A.dy });
+  const onB = (u) => ({ x: b0.x + (u - tb0) * ub.x, y: b0.y + (u - tb0) * ub.y });
+  return [onA(s0), onA(s1), onB(u0), onB(u1)];
 }
 
 /**

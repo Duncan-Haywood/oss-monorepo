@@ -95,7 +95,8 @@ marker, and garage shelving on page 43. The sketch is still a draft to check aga
 - ~~Run `faceCover` on the candidate pairs inside the pairing, before the greedy pick, so that a bad
   pair (the switch symbol on page 47) cannot use up a real wall's face.~~ Done 2026-11-29
   (pairing-face-check, below).
-- Slab edges carried on from an exterior wall: stop a merged face run where the other face ends.
+- ~~Slab edges carried on from an exterior wall: stop a merged face run where the other face ends.~~
+  Done on made-up sheets 2026-11-30 (slab-edge-face-stop, below); not re-benched.
 - A residential permit set, ideally a CC-licensed or public-domain house, when one is reachable, to
   count recall wall by wall against a hand-traced ground truth.
 
@@ -177,3 +178,33 @@ Tests: `planpdf-doors.test.mjs` (a doorway drawn as this sheet draws it, chord a
 the centre line, is a door; the leaf alone from either jamb, either way, and at an angle; a leaf in a
 gap that runs past the door to a stub; glass with a short, level or too-long line beside it is still
 a window).
+
+## Follow-up, 2026-11-30 (slab-edge-face-stop): a face stopped where the other face ends
+
+The slab edges in the first table ("patio and entry slab edges carried on from exterior walls", 3 per
+page) come from the face merge: `pairDoubleLines` first joins the runs on one line across gaps up to
+15 in, so a slab edge drawn in line with an exterior wall's outer face becomes part of that face. The
+pair's centre line averages the two faces' ends, so the wall ran on past the building's corner by half
+the slab edge's length (a 120 in edge: 57 in), more than `joinEnds` cuts back (24 in).
+
+**The change:** `pairDoubleLines` takes `capOverhang`. When one face runs on past the other's end by
+more than the pair's spacing plus an inch, it is stopped one spacing past that end, at each end and on
+either face. A mitred corner's outer face overhangs the inner by exactly the spacing, so mitred and butt
+corners come out as before, and the averaged end lands on the corner's centre. `findWalls` sets it; the
+DXF import does not, and pairs as before. The face check (`accept`) is still asked about the whole,
+uncapped pair: a first version asked it about the capped centre line, and on
+`planpdf-pairing.test.mjs`'s page that shortened the dashed pair just enough (29% to 31% drawn) to be
+taken, so the cap would have changed which pairs are found as well as where they end.
+
+**Measured:** made-up sheets only (`planpdf-slab.test.mjs`): a 20 x 15 ft building with 6 in walls
+and a 10 x 5 ft patio whose edge touches, or sits 8 in off, the bottom right corner gives the same four
+corner-to-corner walls as the building alone; both new findWalls tests fail with the cap off. The VA
+sheet was not re-benched: wbdg.org answered 403 through the session's proxy on 2026-11-30. Whether the
+3 slab finds per page go away, and whether any real wall is shortened, is unknown until
+`node planpdf-real-bench.mjs` is run again. `planpdf-pairing.test.mjs`'s wall, whose outer face runs
+40 in past the inner face's end, now starts 6 in past the inner face rather than 20 in.
+
+**Still open:** a wall that changes thickness with one face flush (one long face, two shorter faces at
+different spacings) pairs the long face once, so the thinner part is still missed; the stopped-off
+remainder of the face is not offered to the pairing again, because on `planpdf-pairing.test.mjs`'s page
+that remainder paired with the dashed run and passed the face check.
