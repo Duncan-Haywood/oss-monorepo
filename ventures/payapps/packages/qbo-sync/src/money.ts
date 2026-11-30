@@ -18,12 +18,21 @@ export function amountToCents(amount: number | string | undefined | null): Cents
   if (!Number.isFinite(n)) throw new RangeError(`not a finite amount: ${String(amount)}`);
   // The shortest decimal that round-trips to n is the amount as QBO wrote it.
   const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(String(n));
-  if (!m) return n < 0 ? -Math.round(-n * 100) : Math.round(n * 100); // exponent form: huge or tiny
-  const [, minus, whole, frac = ""] = m;
-  const digits = `${frac}000`;
-  let cents = Number(whole) * 100 + Number(digits.slice(0, 2));
-  if (Number(digits[2]) >= 5) cents += 1;
-  return minus && cents !== 0 ? -cents : cents;
+  let cents: number;
+  if (!m) {
+    cents = n < 0 ? -Math.round(-n * 100) : Math.round(n * 100); // exponent form: huge or tiny
+  } else {
+    const [, minus, whole, frac = ""] = m;
+    const digits = `${frac}000`;
+    cents = Number(whole) * 100 + Number(digits.slice(0, 2));
+    if (Number(digits[2]) >= 5) cents += 1;
+    if (minus) cents = -cents;
+  }
+  // Past 2**53 a double cannot hold every cent, so totals built on it would be off with no error
+  // (1e21 came back as 1e23 "cents"; red team, 2026-11-30). centsToAmount already refuses these.
+  if (!Number.isSafeInteger(cents))
+    throw new RangeError(`amount too large for exact cents: ${String(amount)}`);
+  return cents === 0 ? 0 : cents; // never -0 (a tiny negative such as -5e-7)
 }
 
 /** amount × rate (basis points), rounded half away from zero to whole cents. */
