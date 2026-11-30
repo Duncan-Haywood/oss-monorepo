@@ -18,10 +18,9 @@ hard limit: an unlanded branch is invisible and costs every later run, so
 leave a PR unopened or unmerged only for a reason you can name in the run
 record's `deviations`.
 
-**No `gh` or GraphQL in cloud sessions?** Use the GitHub MCP tools
-(`create_pull_request`, `merge_pull_request`, `pull_request_read`) for every
-step below. How to load them, and what an HTTP 500 from
-`create_pull_request` means, is in [`cloud-session.md`](cloud-session.md).
+**No `gh pr` or GraphQL in cloud sessions?** `gh api` (REST) works:
+`python3 platform/ci/land_pr.py open|body|checks|merge` does every step below
+([`cloud-session.md`](cloud-session.md), "GitHub").
 
 **Branching from `main`?** Run `python3 platform/ci/fetch_ref.py main` first: a
 clone's local `origin/main` can be hours old, and `git checkout -B <branch>
@@ -45,8 +44,8 @@ already current; check with `git rev-parse HEAD origin/main` after the fetch.
    `python3 platform/ci/ci_starvation.py --run <id>` says runners are starved,
    run the local checklist in `CLAUDE.md` ("Ship without review ceremony")
    instead and paste its results into the PR.
-5. **Merge it yourself.** Mark the draft ready (`update_pull_request` with `draft: false`;
-   `merge_pull_request` answers 405 on a draft) and squash-merge. A research
+5. **Merge it yourself.** Mark the draft ready (a merge answers 405 on a draft;
+   `land_pr.py merge` readies it first) and squash-merge. A research
    mirror PR is the one exception: it merges with a merge commit, not a
    squash (`prompt.md`). No need to wait for a human or for bot approvals.
    If the merge won't go:
