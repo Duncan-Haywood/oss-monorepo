@@ -306,6 +306,23 @@ test("TX notice log: recipients, § 53.003(b) methods and the timing of a record
   );
 });
 
+test("TX dates: a labor-and-materials record with no work month asks for one, not a retainage text", () => {
+  // Red team, 2026-11-30: a "labor-materials" record without its work month came back labelled
+  // "Retainage notice" with the § 53.057 deadline, a different notice with a different clock.
+  const t = txSendTiming({
+    kind: "labor-materials",
+    workMonth: null,
+    residential: false,
+    method: "certified-mail",
+    sentOn: "2027-01-10",
+  });
+  assert.equal(t.due, null);
+  assert.equal(t.onTime, null);
+  assert.doesNotMatch(t.text, /[Rr]etainage/);
+  assert.match(t.text, /§ 53\.056\(a-1\)/);
+  assert.match(t.text, /work month/);
+});
+
 test("TX dates: § 53.057 retainage notice, 30 days after the earlier end", () => {
   assert.ok(S53_057.includes("the 30th day after the date the claimant's contract is completed"));
   // Contract done 2026-09-10: 30 days is 2026-10-10, a Saturday, so Monday 12 October.
