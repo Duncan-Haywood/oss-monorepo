@@ -18,6 +18,8 @@ the owner's private repository, which is **in development** and not for sale
 yet: [early access](https://marisstella.app/industries/construction/). Why and
 how: `portfolio/monetization/LICENSING_TRANSITION.md`.
 
+**A fix to the checker or engine here goes to the paid edition too** (`ventures/residential-takeoff/apps/wall-framing-takeoff`, in the same PR): the paid copy is what a customer pays for, and fixes made only here left it behind (2026-11-30: the 2026-11-25 red-team stair fixes and the 2026-11-28 pipe-sizer key check, ported then). `python3 platform/ci/edition_drift.py --diff origin/main` names a changed file whose paid twin your branch did not touch; `--slug wall-framing-takeoff` lists everything still to port. Page-only changes (builders the paid edition does not serve) need no port.
+
 After using this, you can hand a lumberyard an order and a framing crew a cut
 list and layout marks for every wall, instead of an allowance of "one stud per
 foot plus 10%".

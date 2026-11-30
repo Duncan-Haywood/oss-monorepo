@@ -1425,6 +1425,32 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None) -> 
     return ranks
 
 
+def print_edition_drift(bets: list[tuple[int, str, str]]) -> None:
+    """Name the bets whose paid edition lacks changes its frozen free edition got.
+
+    Every Next item was gated while the paid einvoice checker lacked three rules and the paid
+    takeoff two red-team fixes that the free copies had (2026-11-30, edition_drift.py): porting
+    them is free, ungated work on the product a customer pays for.
+    """
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import edition_drift  # noqa: PLC0415
+        root = PUBLIC_ROOT  # the free/paid pairs are in this repository, whatever --repo says
+        by_slug = {slug: (free, paid) for slug, free, paid in edition_drift.pairs(root)}
+        for rank, _, app in bets:
+            if app not in by_slug:
+                continue
+            rep = edition_drift.report(root, app, *by_slug[app])
+            ids, files = rep["rule_ids_free_only"], rep["files"]
+            if ids or files:
+                print(f"Port first: bet #{rank} {app}: its paid edition ({rep['paid']}) lacks {len(ids)} rule "
+                      f"id(s) and changes to {len(files)} file(s) from the free edition "
+                      f"(`edition_drift.py --slug {app}`); a port is free, ungated work "
+                      f"(`roadmap_claim.py {app} --slug port-<file>`).")
+    except Exception as exc:  # a report, never a reason for --bets to fail
+        print(f"(edition_drift skipped: {exc})")
+
+
 def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, probe: bool = True,
                   tasks_yaml: Path | None = None) -> int:
     """One line per bet: free ungated items and live claims, then the first bet with work free.
@@ -1506,6 +1532,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         if open_now and start is None:
             start = (rank, app, open_now)
         growth[app] = (info, merged)
+    print_edition_drift(bets)
     if launch_start and (start is None or launch_start[0] <= start[0]):
         # The launch list comes before Next: it is what stands between the bet and revenue.
         rank, app, free_launch = launch_start
