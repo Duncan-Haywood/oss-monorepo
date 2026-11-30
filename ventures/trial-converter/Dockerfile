@@ -1,4 +1,8 @@
 FROM node:22-alpine
+# The server runs on node alone: drop the package managers the base image ships, and the
+# dependencies bundled with them (sigstore, brace-expansion, picomatch: trivy alerts #1749-#1758).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 WORKDIR /app
 COPY trial.mjs templates.mjs engine.mjs stripe.mjs admin.mjs server.mjs ./
 # The server imports only Node built-ins, so the package managers the base
