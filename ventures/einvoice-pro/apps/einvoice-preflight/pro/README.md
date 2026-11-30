@@ -528,6 +528,9 @@ address stops it whatever the setting says.
 - **What it says:** how many clients need attention and how many invoices are still failing, how
   many clients were not checked in the window or never, invoices checked, passed and passed after a
   fix, the five most frequent rule ids, and a link to `/app`. Weekly covers 7 days, monthly 30.
+  Since 2026-11-30 also how many final invoices deduct the earlier progress invoices wrong (the
+  dashboard's "Final invoices to check", `progress.mjs`) and their PRO-JOB rule ids; a client that
+  needs attention only for such a job no longer reads "with 0 invoice(s) still failing".
   Subject: "Kanzlei A: 1 von 3 Mandanten mit Handlungsbedarf" (or "no open errors").
 - **What it never says:** a client's name, VAT id or reference, a file name, invoice contents or
   amounts. Client records are the customer's personal data under the DPA, where the mail provider

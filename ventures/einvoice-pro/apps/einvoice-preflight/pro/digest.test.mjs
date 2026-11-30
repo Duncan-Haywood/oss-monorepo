@@ -68,6 +68,34 @@ test("the message: counts and rule ids in each language, never a client's name, 
   assert.equal(digestMessage(empty, { lang: "en", firm: "F", link: "L", frequency: "weekly" }), null, "no clients, no email");
 });
 
+test("final invoices to check: counted with their PRO-JOB ids, never a file name; attention without failing files says so", () => {
+  const now = new Date(NOW);
+  const at = new Date(NOW - 86_400_000).toISOString();
+  const clients = [{ id: "c0", accountId: "a", name: "Bau Geheim GmbH", country: "DE", vatId: "DE111111111", reference: "R", createdAt: at }];
+  const files = [{ file: "schluss-vertraulich.xml", sha256: "s9", bytes: 1, status: "pass", rules: [], blocking: 0, fixesApplied: [], fixedSha256: null, fixedStatus: null }];
+  const jobs = [
+    { file: "schluss-vertraulich.xml", status: "check", rules: ["PRO-JOB-002"], settles: ["abschlag-1.xml"], missing: 0 },
+    { file: "schluss-2-vertraulich.xml", status: "check", rules: ["PRO-JOB-001", "PRO-JOB-002"], settles: [], missing: 0 },
+    { file: "schluss-ok.xml", status: "ok", rules: ["PRO-JOB-006"], settles: [], missing: 0 },
+  ];
+  const run = { id: "r", accountId: "a", clientId: "c0", createdAt: at, lang: "de", profile: "", totals: { files: 1, passed: 1, failed: 0, fixable: 0 }, files, jobs };
+  const d = buildDashboard({ clients, runsByClient: new Map([["c0", [run]]]), lastByClient: new Map([["c0", at]]), now, days: 7 });
+  assert.equal(d.totals.jobsToCheck, 2);
+  assert.equal(d.totals.open, 0);
+  for (const [lang, word] of [["en", "Final invoices"], ["de", "Schlussrechnungen"], ["fr", "Factures finales"], ["nl", "Eindfacturen"], ["pl", "Faktury końcowe"]]) {
+    const m = /** @type {{ subject: string, text: string }} */ (digestMessage(d, { lang, firm: "F", link: "L", frequency: "weekly" }));
+    assert.ok(m.text.includes(`${word}`) && m.text.includes(": 2."), `${lang}: ${m.text}`);
+    assert.ok(m.text.includes("PRO-JOB-002, PRO-JOB-001"), `${lang}: ids, most frequent first`);
+    assert.ok(!m.text.includes("PRO-JOB-006"), "a job that deducts right is not listed");
+    assert.ok(!/\{\w+\}/.test(m.text), `${lang}: every placeholder filled`);
+    for (const secret of ["Bau Geheim", "vertraulich", "abschlag-1", "DE111111111"]) assert.ok(!m.text.includes(secret), `${lang} leaks ${secret}`);
+  }
+  const en = /** @type {{ subject: string, text: string }} */ (digestMessage(d, { lang: "en", firm: "F", link: "L", frequency: "weekly" }));
+  assert.match(en.subject, /1 of 1 clients need attention/);
+  assert.match(en.text, /Clients that need attention: 1\.\n/, "no \"0 invoice(s) still failing\"");
+  assert.ok(!en.text.includes("Every invoice checked in this period passed"));
+});
+
 async function serve({ mailer = new FakeMailer(), env = { APP_URL, ADMIN_TOKEN } } = {}) {
   const now = () => new Date(NOW);
   const store = new MemoryStore({ now });
