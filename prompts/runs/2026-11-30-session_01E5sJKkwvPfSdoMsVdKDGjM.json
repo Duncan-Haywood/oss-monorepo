@@ -30,13 +30,18 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "Ran redteam.py rerun and run_venture_tests.py at the same time; rerun mutates checks.mjs in place, so the venture run could have read a mutant. Re-ran checks.test.mjs alone afterwards: 33/33 pass."
+    "Ran redteam.py rerun and run_venture_tests.py at the same time; rerun mutates checks.mjs in place, so the venture run could have read a mutant. Re-ran checks.test.mjs alone afterwards: 33/33 pass.",
+    "First placed edition-parity.test.mjs in the paid edition's directory; its own CI sparse-checks out only ventures/einvoice-pro, so the import of the free edition failed (ERR_MODULE_NOT_FOUND). Moved it to platform/ci/einvoice-edition-parity.test.mjs, which unwired_checks.py runs on every PR with a full checkout."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "Claiming 'einvoice-preflight' printed that it lives at ventures/einvoice-pro/apps/einvoice-preflight, yet ventures/einvoice-preflight also exists as the free MIT edition with its own checks.mjs; nothing in the redteam prompt says a venture has two diverging copies that each need the fix."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Says a new platform/ci/test_* needs no workflow edit, but not that a venture's own <slug>-ci.yml uses a sparse checkout, so a test importing a sibling venture must live under platform/ci."
     }
   ],
   "deviations": [
@@ -49,7 +54,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: ventures/einvoice-pro/apps/einvoice-preflight/edition-parity.test.mjs compares core rules between the free and paid editions over 27 inputs; with the paid fix reverted it failed 3 currency cases. Catch rate 0.50 before, 1.00 of non-equivalent after.",
+  "notes": "Guard added: platform/ci/einvoice-edition-parity.test.mjs compares core rules between the free and paid editions over 27 inputs; with the paid fix reverted it failed 3 currency cases. Catch rate 0.50 before, 1.00 of non-equivalent after. Complements platform/ci/edition_drift.py, which reports rule ids and lines missing from the paid copy but not a behaviour difference on the same rule id.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -180,7 +185,7 @@
     "real_defects": [
       {
         "file": "ventures/einvoice-preflight/checks.mjs",
-        "issue": "INV-004 accepted a currency code that is not three ASCII letters ('E1R', '\u00c9UR', 'E R'): the case test passed any string with no lowercase letters. Same defect in src/einvoice_preflight/checks.py (str.isupper) and in the paid copy ventures/einvoice-pro/apps/einvoice-preflight/checks.mjs. Fixed with /^[A-Z]{3}$/ (BR-CL-04, ISO 4217 alpha-3).",
+        "issue": "INV-004 accepted a currency code that is not three ASCII letters ('E1R', 'ÉUR', 'E R'): the case test passed any string with no lowercase letters. Same defect in src/einvoice_preflight/checks.py (str.isupper) and in the paid copy ventures/einvoice-pro/apps/einvoice-preflight/checks.mjs. Fixed with /^[A-Z]{3}$/ (BR-CL-04, ISO 4217 alpha-3).",
         "patched": true
       }
     ]

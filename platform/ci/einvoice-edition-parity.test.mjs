@@ -3,13 +3,15 @@
 // accepting "E1R" in both copies: a core-check fix must land in each. This test
 // feeds both editions the same header and arithmetic defects and asserts they
 // report the same core rules, so a fix made in one copy alone fails CI.
+// It lives in platform/ci because each edition's own workflow checks out only
+// its directory; unwired_checks.py runs this suite on every pull request.
 // It compares only rules both editions define the same way; the paid edition's
 // own additions (XRechnung third-party payments, the German profile, the
 // pre-1900 year warning) are outside these inputs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkInvoice as paid } from "./checks.mjs";
-import { checkInvoice as free } from "../../../einvoice-preflight/checks.mjs";
+import { checkInvoice as paid } from "../../ventures/einvoice-pro/apps/einvoice-preflight/checks.mjs";
+import { checkInvoice as free } from "../../ventures/einvoice-preflight/checks.mjs";
 
 const VALID = {
   invoice_number: "INV-1",
