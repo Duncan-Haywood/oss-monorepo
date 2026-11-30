@@ -13,7 +13,7 @@ to fix it, a minimal corrected XML snippet, and links the free checker. A paid
 fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
-Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 81 of the
+Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 100 of the
 EN 16931 and Peppol BIS rules that guard the fields and sums invoices most often
 get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
 category or breakdown, the seller's VAT number, rates on S and AE lines, the
@@ -36,6 +36,24 @@ from the document root; CII's BR-03 counts only a date with `format="102"`; BR-1
 `cac:LegalMonetaryTotal`, so a file with no totals group at all draws BR-CO-15 and none of them; and
 each missing total also breaks its sum rule (BR-12 with BR-CO-10, BR-15 with BR-CO-16), a missing
 quantity BR-23 and a missing price BR-27.
+
+Allowances, charges, periods, payee and items (added 2026-11-30, `data/en16931-d.json`, all four
+languages): BR-31 to BR-33 and BR-36 to BR-38 (document-level allowance and charge: amount, VAT
+category, reason), BR-CO-11 and BR-CO-12 (their sums), BR-41 to BR-44 (line allowance and charge),
+BR-29 and BR-30 (invoice and line period end before start), BR-17 (payee name, not the seller), BR-48
+(VAT rate in each breakdown), BR-55 (preceding invoice number) and BR-64, BR-65 (item identifier and
+classification schemes). The last test in `rules.test.mjs` adds each piece to
+`../examples/ubl-invoice.xml` (made plain EN 16931) or `../examples/cii-invoice.xml` with the totals
+redone, takes one thing away and asserts exactly what fires, and that the snippets make the file clean.
+Writing them turned up what the messages do not say: BR-CO-05 to BR-CO-08 (reason code and text agree)
+have the test `true()` in validation-1.3.17, so they never fire (the test asserts that too); BR-33,
+BR-38, BR-42 and BR-44 always fire with BR-CO-21 to -24, which run the same test, and an empty reason
+element passes both; a discount entered only in the totals fails BR-CO-11 and BR-CO-13; a payee that
+names the seller, or has only an identifier, fails BR-17 and in UBL also UBL-SR-19 to -21; an empty
+preceding invoice number passes BR-55 in UBL and fails it in CII; an allowance code (95) on a charge is
+BR-CL-20; a scheme written as a word ("GTIN", "CPV") fails BR-CL-21 or BR-CL-13 instead of BR-64 or
+BR-65; and plain EN 16931 does not check that a line's net amount was reduced by its discount (Peppol's
+R120 does).
 
 France (added 2026-11-29, `data/br-fr.json`): 13 of FNFE-MPE's BR-FR rules, the ones the
 approved platforms apply since the 2026 reform, in English and French only (`SOURCES.brfr.required`):

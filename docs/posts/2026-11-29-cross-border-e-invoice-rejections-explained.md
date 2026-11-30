@@ -3,7 +3,7 @@ title: "E-invoice rejected for a missing VAT number, delivery country or wrong d
 seo_title: "BR-IC-12, BR-AE-02, BR-S-02, BR-CL-01: e-invoice errors explained"
 date: 2026-11-29
 tags: [for-customers, einvoice-preflight, e-invoicing, xrechnung, peppol, factur-x, accountants]
-description: "EN 16931 rules explained in four languages from the official tests: cross-border, reverse-charge and credit-note rules, and since 30 Nov the mandatory fields."
+description: "EN 16931 rules explained in four languages from the official tests: cross-border, reverse-charge and credit-note rules, the mandatory fields, discounts, freight and payee."
 ---
 
 When a portal, a Peppol access point or a customer's system refuses an
@@ -102,6 +102,44 @@ corrected snippet makes the file clean again. What that turned up:
 The same limits apply: the translations are unreviewed by native speakers,
 and the pages say how a file passes a rule, not which VAT treatment fits a
 sale.
+
+## Update, 2026-11-30: discounts, freight, periods and the payee
+
+Nineteen more pages in all four languages, for the rules invoices with a
+discount or a freight charge most often break: `BR-31` to `BR-33` (a
+discount on the whole invoice needs an amount, a VAT category and a
+reason), `BR-36` to `BR-38` (the same for a charge such as freight),
+`BR-CO-11` and `BR-CO-12` (the two sums), `BR-41` to `BR-44` (discounts and
+charges on one line), `BR-29` and `BR-30` (a period that ends before it
+starts), `BR-17` (the payee), `BR-48` (the VAT rate in each breakdown),
+`BR-55` (the number of the invoice a credit note corrects) and `BR-64`,
+`BR-65` (the scheme of an item's barcode number or classification code).
+That makes 100 EN 16931 and Peppol rules with a page. Again a test runs
+every claim through the official rules. What it turned up:
+
+- **Four rules that never fire.** `BR-CO-05` to `BR-CO-08` ask that a
+  discount's or charge's reason code and text mean the same thing. In the
+  official rules their test is `true()`: a discount coded 104 and labelled
+  "Discount" passes. Nothing checks that for you.
+- **The reason rules come in pairs, and an empty reason passes.** A
+  discount with no reason fails `BR-33` and `BR-CO-21`, which run the same
+  test; likewise `BR-38` with `BR-CO-22`, `BR-42` with `BR-CO-23` and
+  `BR-44` with `BR-CO-24`. Both only check that a reason element exists, so
+  an empty one passes.
+- **A discount entered only in the totals fails twice.** Lowering the net
+  total and writing 50.00 as the sum of allowances, with no allowance group
+  behind it, fails `BR-CO-11` and `BR-CO-13`. A discount with no amount or
+  no VAT category also breaks the VAT breakdown of its rate (`BR-S-08`).
+- **A payee who is the seller is refused.** `BR-17` fails a payee group
+  that names the seller itself, or gives only an identifier; in UBL it
+  brings `UBL-SR-19`, `-20` and `-21` with it. If the seller is paid, the
+  payee group is simply left out.
+- **UBL and CII differ on an empty invoice number.** A credit note whose
+  reference to the original invoice has an empty number passes `BR-55` in
+  UBL (the rule checks that the element exists) and fails it in CII.
+- **A line discount nobody subtracts.** Plain EN 16931 does not check that
+  a line's net amount was reduced by its discount; Peppol's
+  `PEPPOL-EN16931-R120` does.
 
 Try it: drop an invoice into the
 [checker](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/), tick "Also run the
