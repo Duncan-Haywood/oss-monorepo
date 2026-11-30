@@ -20,6 +20,7 @@ export const PLATFORMS = [
   "paypal",
   "venmo",
   "cashapp",
+  "walmart",
   // Imported only through the column-mapped CSV (importers/mapped.ts): none of these publishes its
   // export's column names (Reverb lists its orders export's fields, but not their exact header text, and Discogs documents its fee statement's columns but
   // not its orders export's; OfferUp documents no sales export at all), so
@@ -59,6 +60,7 @@ export const PLATFORM_LABELS: Record<SaleChannel, string> = {
   paypal: "PayPal",
   venmo: "Venmo",
   cashapp: "Cash App",
+  walmart: "Walmart",
   grailed: "Grailed",
   stockx: "StockX",
   vinted: "Vinted",

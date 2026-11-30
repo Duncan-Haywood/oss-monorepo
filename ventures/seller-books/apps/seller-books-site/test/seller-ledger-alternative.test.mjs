@@ -62,8 +62,9 @@ describe("the Seller Ledger alternative page", () => {
     assert.ok(html().includes("its listed plans start lower than ours"));
   });
 
-  test("the Walmart line holds: the listing names it and our platforms do not", () => {
-    assert.ok(!PLATFORMS.some((p) => /walmart/i.test(p.name)));
+  test("every platform here is named, Walmart included (imported since 2026-11-30)", () => {
+    assert.ok(PLATFORMS.some((p) => /walmart/i.test(p.name)));
+    assert.ok(!html().includes("You sell on Walmart"));
     for (const p of PLATFORMS) assert.ok(html().includes(p.name), p.name);
   });
 

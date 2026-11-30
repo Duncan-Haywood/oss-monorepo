@@ -1,7 +1,7 @@
 # Seller Books
 
 Profit and Schedule C books for resellers on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify,
-Amazon (FBA or shipped yourself), TikTok Shop, Square (a card reader or the Square app at a market or flea
+Amazon (FBA or shipped yourself), TikTok Shop, Walmart Marketplace (its reconciliation report), Square (a card reader or the Square app at a market or flea
 market, from its Transactions CSV), PayPal (sales paid by PayPal off the marketplaces, from its Activity
 download) Venmo (a local or Facebook Marketplace sale paid by Venmo, from its monthly statement CSV) and Cash App (the same, from its activity CSV); Grailed,
 StockX, Vinted, Reverb, Discogs and any other marketplace import from their own CSV with the seller matching its columns once

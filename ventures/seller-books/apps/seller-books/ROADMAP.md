@@ -7,6 +7,18 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Walmart Marketplace import (2026-11-30, walmart-mapped-import): a fixed importer for Walmart's reconciliation
+  report (`importers/walmart.ts`, report key `walmart_recon_report`). The report is long, one row per amount
+  (Product Price, Shipping, Product Tax, Product Tax Withheld, Commission on Product, WFS fees...), so the column
+  mapping could not read it; the importer groups an order line's rows back into one sale, books returns with the
+  commission credited back, and `ADJMNT` rows (WFS storage, reimbursements) as charges. Walmart's pages name the
+  columns and amount types but not their signs, so sale and refund rows are read by type and size only (a test
+  drops every sign and gets the same books). Walmart counts as a marketplace that collects sales tax. The site
+  gains `/platforms/walmart`, and the Seller Ledger page's "you sell on Walmart" line is gone. Tests:
+  `test/unit/importers.test.ts` ("Walmart"), `test/worker/books.test.ts` (upload to the Schedule C lines, re-upload
+  adds nothing). Not done: a real export run through it (the fixture is written to Walmart's JSON sample's names,
+  invented orders), and the summarized "Payments Report" layout (one row per order line), which is refused.
+
 - "Returned to the store" in a later year (2026-11-30, return-later-year): the first "Not done" of the entry
   below. A return dated in a later year than its lot no longer gets refused: the lot, its split and the year it
   was bought stay as they are (that year's purchases and closing inventory may already be filed), the item is
