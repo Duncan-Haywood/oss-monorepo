@@ -112,7 +112,7 @@ describe("documentXml", () => {
   it("escapes XML and drops control characters a paste can carry", () => {
     const xml = documentXml('R&D <lab> "x" \u0001\u000b end');
     expect(xml).toContain("R&amp;D &lt;lab&gt; &quot;x&quot;  end");
-    expect(xml).not.toMatch(/[\u0001\u000b]/);
+    expect(xml.includes("\u0001") || xml.includes("\u000b")).toBe(false);
     expect(balanced(xml)).toBe(true);
   });
 
