@@ -4,12 +4,15 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b26'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Bid leveling: compare subcontractor bids on the same scope</title>
-  <meta name="description" content="Free bid leveling tool: type the scope and each sub's bid. It prices what a bid left out, so the low number covers the same work. In your browser.">
+  <meta name="description" content="How to level subcontractor bids, worked on three framing bids, plus a free tool: it prices short counts and left-out scope so the low bid covers the same work.">
   <meta property="og:title" content="Bid leveling for subcontractor bids">
   <meta property="og:description" content="Same scope, same quantities: the lowest bid as written is often not the lowest once leveled.">
   <link rel="canonical" href="./bid-leveling-calculator.html">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is bid leveling?", "acceptedAnswer": {"@type": "Answer", "text": "Bid leveling puts subcontractor bids on the same scope. One bidder prices fewer sheets, another leaves an item out. Each gap is priced, so the bids can be compared as if each covered the same work."}}, {"@type": "Question", "name": "How does this tool price a missing item?", "acceptedAnswer": {"@type": "Answer", "text": "At the bidder's own unit price where it gave a short quantity, else at the scope line's price you typed, else at the median of the other bids (their unit prices, or their lump sums for the line when none gave a unit price). With none of those the item is listed as unleveled and never guessed."}}, {"@type": "Question", "name": "Does this tool know what lumber or labor costs?", "acceptedAnswer": {"@type": "Answer", "text": "No. It ships no prices. Every quantity and price is from your scope and your bids. The sample is made up and only shows the format."}}]}</script>
   <style>
+    .scroll-note { font-size: .86rem; color: #555044; margin-top: 4px; }
+    table { display: block; overflow-x: auto; }
+    h3 { font-size: 1rem; margin: 18px 0 2px; color: #33302a; }
     :root { font: 17px system-ui, sans-serif; color: #1f2328; background: #f3f1ec; }
     body { max-width: 760px; margin: auto; padding: 24px 16px; }
     a { color: #1d5c7a; }
@@ -40,6 +43,48 @@
     <li><strong>Short quantity.</strong> If a bid's quantity is below the scope's by more than the tolerance (5% unless you set <code>tolerance</code>), the shortfall is added at the bid's own unit price. A larger quantity is flagged and left in.</li>
     <li><strong>Left out.</strong> A missing line is added at the scope line's price, else the median of the other bids' unit prices, else the median of their lump sums for that line. With none of those it is listed as unleveled.</li>
   </ol>
+
+  <h2>Worked example: three framing bids on one house</h2>
+  <p>The house is the one the <a href="how-to-bid-a-framing-job.html">framing bid guide</a> prices: Open House Plans 1 (a generated CC0 plan), 220 ft of 2x4 wall with 18 doors and windows on a 34 x 26 ft 2x10 floor platform. The scope is the takeoff's eleven lines with their quantities and no prices, the way a builder sends a plan out to bid. <strong>The three bids are invented to show each kind of gap; they are not real subcontractors' prices or a market survey.</strong> <code>bid-leveling-guide-bench.mjs</code> in the tool's repository re-runs every figure (2026-11-30) and its test fails if one moves.</p>
+  <table>
+    <thead><tr><th>Bidder</th><th class="n">As bid</th><th class="n">Added by leveling</th><th class="n">Leveled</th></tr></thead>
+    <tbody>
+      <tr><td>Framer A (every line, unit prices)</td><td class="n">$10,920.10</td><td class="n">$0.00</td><td class="n">$10,920.10</td></tr>
+      <tr><td>Framer B (lowest, with gaps)</td><td class="n">$9,197.30</td><td class="n">$1,101.75</td><td class="n">$10,299.05</td></tr>
+      <tr><td>Framer C (lump sums, no delivery)</td><td class="n">$10,782.00</td><td class="n">$150.00</td><td class="n">$10,932.00</td></tr>
+    </tbody>
+  </table>
+  <p class="scroll-note">Two things change. B's lead over the next bid falls from $1,584.70 (over C, as written) to $621.05 (over A, leveled): 12% of B's number was scope it had not priced. And C, second as written, is third once leveled: its missing delivery line is worth more than the $138.10 it was under A.</p>
+
+  <h3>Framer B: two short counts and four left-out lines</h3>
+  <table>
+    <thead><tr><th>Line</th><th>What the bid did</th><th class="n">Added</th></tr></thead>
+    <tbody>
+      <tr><td>2x4 boards</td><td>240 of 270 boards, 11.1% short: the gap at B's own $7.00</td><td class="n">$210.00</td></tr>
+      <tr><td>Subfloor sheets</td><td>30 of 32 sheets, 6.3% short (over the 5% tolerance): at B's own $31.00</td><td class="n">$62.00</td></tr>
+      <tr><td>2x4 PT boards (sill plates)</td><td>left out: 9 boards at the other bids' median $14.50</td><td class="n">$130.50</td></tr>
+      <tr><td>Subfloor adhesive</td><td>left out: 23 tubes at the median $6.25</td><td class="n">$143.75</td></tr>
+      <tr><td>Subfloor fasteners</td><td>left out: 2 boxes at the median $46.50</td><td class="n">$93.00</td></tr>
+      <tr><td>Dumpster</td><td>left out: A and C priced it as a lump sum ($475 and $450), so their median</td><td class="n">$462.50</td></tr>
+    </tbody>
+  </table>
+  <p>A short count is priced at the bidder's own unit price, because that is what the bidder would have charged for the boards it forgot. A left-out line has no price from that bidder, so it takes the other bids' median: a reasonable stand-in, not what B would charge. Before you award, send B the list and ask for its own numbers.</p>
+
+  <h3>Framer C: what leveling cannot check</h3>
+  <p>C priced the 2x10s, the 2x4 PT boards and both labor lines as lump sums. A lump sum with no quantity cannot be checked for a short count, so leveling takes it as written. C did give a 2x4 count, 290 against the takeoff's 270 (7.4% over): flagged, and left in, because an extra 20 boards may be C's own waste allowance and is not the builder's to strike. C left out lumber delivery, which both other bids priced at a $150 lump sum, so $150.00 is added.</p>
+
+  <h2>How to level bids, step by step</h2>
+  <ol>
+    <li><strong>Send one scope with your quantities.</strong> A bid form that lists each line and its quantity, with a blank for the unit price, makes every bid comparable before it comes back. The <a href="index.html">framing takeoff</a> writes those lines from the plan.</li>
+    <li><strong>Ask for unit prices, not only lump sums.</strong> A unit price lets you check the count and re-price a change; a lump sum only tells you the total.</li>
+    <li><strong>Read the exclusions and qualifications.</strong> "Subfloor by others", "dumpster by GC" and "window setting not included" are scope gaps even when no line is missing from the numbers. Add each one as a missing line.</li>
+    <li><strong>Price each gap the same way for every bidder,</strong> as above, and write down where each price came from.</li>
+    <li><strong>Compare what is left, then call the outliers.</strong> A bid far below the rest after leveling usually means a scope misunderstanding, and it is cheaper to find before the contract than in a change order.</li>
+  </ol>
+
+  <h2>What leveling does not tell you</h2>
+  <p>It compares price for the same quantities. It does not see a bidder's licence, insurance, schedule, crew size, workmanship, payment terms, retainage, how long the price holds, or whether lumber price rises are passed through. Check those separately; the cheapest leveled bid is a starting point for the award, not the decision.</p>
+  <p>Once a bid is awarded, its lines become the schedule of values the sub bills against each month. The <a href="https://payapps.marisstella.app/?signup&amp;from=bid-leveling-calculator">pay-app billing tool</a> for subcontractors works from that schedule.</p>
 
   <h2>Questions</h2>
   <h3>What is bid leveling?</h3>
