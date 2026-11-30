@@ -533,7 +533,7 @@ export function assetInventoryPage({ cite, sourcesList, cta, paidOn }) {
     },
     {
       q: "Do CNC machines count as CMMC assets?",
-      a: "When a CNC controller or a DNC system can process, store or transmit CUI (it runs programs made from a CUI drawing), it is usually a Specialized Asset of the Operational Technology kind, since it cannot be fully secured. Table 3 asks you to list it in the asset inventory, the SSP and the network diagram and to show in the SSP how your risk-based practices manage it. A CMM is usually Test Equipment. That is our reading; the category is your decision.",
+      a: "When a CNC controller can process, store or transmit CUI (it runs programs made from a CUI drawing), it is usually a Specialized Asset of the Operational Technology kind, since it cannot be fully secured. A DNC system on an ordinary PC you can patch and harden is simpler to secure as a CUI Asset; a sealed DNC box reads as Operational Technology too. Table 3 asks you to list it in the asset inventory, the SSP and the network diagram and to show in the SSP how your risk-based practices manage it. A CMM is usually Test Equipment. That is our reading; the category is your decision.",
     },
     {
       q: "Does the asset inventory also cover requirement 3.4.1?",
@@ -587,7 +587,9 @@ ${CATEGORIES.map((c) => `<tr><td>${xml(c.label)}</td><td>${xml(c.rule)}</td><td>
 </tbody>
 </table>
 <p>Not sure where something goes? The free <a href="${GUIDES.url}cmmc-scoping-worksheet.html">CMMC scoping worksheet</a>
-asks the questions one asset at a time and sorts each into its category.</p>
+asks the questions one asset at a time and sorts each into its category. For the shop floor in particular (CAM,
+DNC, program sticks, controllers, the CMM and the prints at the machine), <a href="/cmmc-cnc-machines">CNC machines
+and CMMC</a> walks each station with the requirements that apply there.</p>
 <h2>An example</h2>
 <p>An invented shop's first rows, to show the shape; your categories are your own decision:</p>
 <table>
