@@ -64,6 +64,12 @@ in order:
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
    `optimizeStock` (0.3 to 3.8%) (`hip-rafter-bench.mjs`, pinned by its test). A plan's lumber order already pairs
    them: `takeoff(plan, roofCuts(...))` runs roof cuts through the same solver.
+   Rake wall studs: **front door 2026-11-30** (gable-end-studs). `rake-wall-studs.html` (both editions): the
+   step each gable stud grows by pitch, a 28 ft gable end at 6:12 stud by stud from `layoutWall`, and 16 gable
+   ends ordered: tallest board for all 24.5 to 69.3% over, one per stud 6.6 to 9.5%, paired 0.4 to 4.8% but
+   only with 18 to 24 ft boards (`rake-wall-bench.mjs`, pinned by its test). The takeoff's own order uses 8 to
+   16 ft boards, so a stud over 16 ft needs longer stock typed in; a platform-framed gable (a triangle on the
+   wall's top plate) is not laid out yet.
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
