@@ -3,18 +3,23 @@
 The cloud container's quirks, in one place: when one changes, fix it here and
 nowhere else.
 
-## GitHub: MCP tools, not `gh`
+## GitHub: `gh api`, not `gh pr`
 
-`gh`'s token is invalid, so use the GitHub MCP tools
-(`search_pull_requests`, `create_pull_request`, `merge_pull_request`,
-`pull_request_read`). They start **deferred**, so load them first:
-`ToolSearch` with `select:mcp__github__create_pull_request,mcp__github__merge_pull_request`.
+`gh auth status` fails and GraphQL (`gh pr`, `gh issue`) is refused, but `gh api`
+REST calls work. `python3 platform/ci/land_pr.py` wraps the finish line:
+`open --title ... --body-file f` (draft; returns the existing PR for the branch
+instead of a duplicate), `body`, `checks [--wait 900]` (check runs on the head;
+exit 0 green, 1 red, 3 pending) and `merge` (readies a draft through
+`pulls/<n>/ccr/ready_for_review`, then squash-merges). `--repo` reaches
+`private-monorepo`. Anything else: `gh api repos/<owner>/<repo>/...`. The GitHub
+MCP tools (`mcp__github__*`) work where a session offers them; 25 sessions on
+2026-11-30 found none (`friction_rank.py`), so do not hunt for them.
 
 - Each request re-reads the whole context: batch independent calls, cap output
   (`| tail -20`), read long docs by section
   ([token flow](../../docs/reports/2026-10-20-token-flow-for-agents.md)).
-- `create_pull_request` can return HTTP 500 and still create the PR. Search
-  for your branch before you retry.
+- A create that errors (HTTP 500) can still have made the PR: `land_pr.py open`
+  looks for the branch's PR first, so rerunning it is safe.
 - Check CI via check runs, not statuses (`verify-and-merge.md`, "Reading CI").
 - `github.io` returns 403 through the proxy: nothing here can observe the live site.
 

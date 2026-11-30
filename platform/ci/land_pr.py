@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Open, check and merge this branch's pull request through `gh api` (REST).
+
+Why: in cloud sessions `gh auth status` fails and `gh pr ...` (GraphQL) is
+refused, but `gh api` REST calls work, and the GitHub MCP tools the docs used
+to name are often not offered at all. 25 sessions on 2026-11-30 alone reported
+hunting for `create_pull_request` before finding `gh api` (friction_rank.py,
+cluster 1). This wraps the four calls every run makes, so the finish line is
+one command per step:
+
+    python3 platform/ci/land_pr.py open --title "..." --body-file body.md [--ready]
+    python3 platform/ci/land_pr.py body  [N] --body-file body.md   # update the body
+    python3 platform/ci/land_pr.py checks [N] [--wait 900]         # check runs on the head
+    python3 platform/ci/land_pr.py merge [N]                       # ready + squash-merge
+
+N defaults to the open PR whose head is the current branch. `open` first looks
+for that PR and returns it instead of creating a duplicate (a create that
+errored can still have made the PR). The repository comes from `origin`'s URL;
+pass `--repo owner/name` for another (e.g. private-monorepo).
+
+Exit codes: 0 done (checks: all finished green), 1 failed (checks: a red
+check run), 2 usage or API error, 3 checks still pending after --wait.
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+import time
+
+DEFAULT_REPO = "Duncan-Haywood/oss-monorepo"
+RED = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
+
+
+class ApiError(RuntimeError):
+    pass
+
+
+def gh(path, method="GET", fields=None, runner=subprocess.run):
+    """One `gh api` REST call; JSON in (stdin), JSON out. Raises ApiError."""
+    cmd = ["gh", "api", "-X", method, path]
+    stdin = None
+    if fields is not None:
+        cmd += ["--input", "-"]
+        stdin = json.dumps(fields)
+    proc = runner(cmd, input=stdin, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise ApiError(f"gh api {method} {path}: {(proc.stderr or proc.stdout).strip()[:500]}")
+    out = (proc.stdout or "").strip()
+    return json.loads(out) if out else {}
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True).stdout.strip()
+
+
+def repo_from_url(url):
+    m = re.search(r"github\.com[/:]([^/]+)/([^/]+?)(?:\.git)?/?$", url or "")
+    return f"{m.group(1)}/{m.group(2)}" if m else None
+
+
+def find_pr(repo, branch, api=gh):
+    owner = repo.split("/")[0]
+    prs = api(f"repos/{repo}/pulls?head={owner}:{branch}&state=open&per_page=10")
+    return prs[0] if prs else None
+
+
+def resolve(repo, number, api=gh):
+    if number:
+        return api(f"repos/{repo}/pulls/{number}")
+    branch = git("branch", "--show-current")
+    pr = find_pr(repo, branch, api)
+    if not pr:
+        raise ApiError(f"no open PR with head {branch!r} in {repo}; run `open` first")
+    return pr
+
+
+def summarize_checks(runs):
+    """(state, lines): state is 'red', 'pending' or 'green'."""
+    lines, red, pending = [], [], []
+    for r in runs:
+        if r.get("status") != "completed":
+            pending.append(r["name"])
+        elif r.get("conclusion") in RED:
+            red.append(r["name"])
+            lines.append(f"RED     {r['name']}  {r.get('details_url') or ''}")
+    if pending:
+        lines.append(f"pending {len(pending)}: " + ", ".join(sorted(pending)[:12]))
+    # No check runs yet (just pushed) is not green: CI has not started.
+    state = "red" if red else "pending" if pending or not runs else "green"
+    lines.append(f"{state}: {len(runs)} check run(s), {len(red)} red, {len(pending)} pending")
+    return state, lines
+
+
+def check_runs(repo, sha, api=gh):
+    runs, page = [], 1
+    while True:
+        got = api(f"repos/{repo}/commits/{sha}/check-runs?per_page=100&page={page}")
+        batch = got.get("check_runs", [])
+        runs += batch
+        if len(batch) < 100:
+            return runs
+        page += 1
+
+
+def read_body(path):
+    if not path:
+        return None
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def cmd_open(a, api=gh):
+    branch = git("branch", "--show-current")
+    pr = find_pr(a.repo, branch, api)
+    if pr:
+        print(f"exists: #{pr['number']} {pr['html_url']}")
+    else:
+        pr = api(f"repos/{a.repo}/pulls", "POST", {
+            "title": a.title, "head": branch, "base": a.base,
+            "body": read_body(a.body_file) or "", "draft": not a.ready,
+        })
+        print(f"opened: #{pr['number']} {pr['html_url']}")
+    return 0
+
+
+def cmd_body(a, api=gh):
+    pr = resolve(a.repo, a.number, api)
+    fields = {"body": read_body(a.body_file)}
+    if a.title:
+        fields["title"] = a.title
+    api(f"repos/{a.repo}/pulls/{pr['number']}", "PATCH", fields)
+    print(f"updated: #{pr['number']}")
+    return 0
+
+
+def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
+    deadline = clock() + (a.wait or 0)
+    while True:
+        pr = resolve(a.repo, a.number, api)
+        state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+        if state != "pending" or clock() >= deadline:
+            print(f"#{pr['number']} head {pr['head']['sha'][:9]}")
+            print("\n".join(lines))
+            return {"green": 0, "red": 1, "pending": 3}[state]
+        sleep(min(60, max(1, deadline - clock())))
+
+
+def cmd_merge(a, api=gh):
+    pr = resolve(a.repo, a.number, api)
+    n = pr["number"]
+    if pr.get("draft"):
+        api(f"repos/{a.repo}/pulls/{n}/ccr/ready_for_review", "POST", {})
+        print(f"ready: #{n}")
+    res = api(f"repos/{a.repo}/pulls/{n}/merge", "PUT",
+              {"merge_method": a.method, "sha": pr["head"]["sha"]})
+    print(f"merged: #{n} {res.get('sha', '')[:9]} {pr['html_url']}")
+    return 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--repo", default=None, help="owner/name (default: origin's)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    o = sub.add_parser("open")
+    o.add_argument("--title", required=True)
+    o.add_argument("--body-file")
+    o.add_argument("--base", default="main")
+    o.add_argument("--ready", action="store_true", help="open ready, not draft")
+    b = sub.add_parser("body")
+    b.add_argument("number", nargs="?", type=int)
+    b.add_argument("--body-file", required=True)
+    b.add_argument("--title")
+    c = sub.add_parser("checks")
+    c.add_argument("number", nargs="?", type=int)
+    c.add_argument("--wait", type=int, default=0, help="poll up to N seconds while pending")
+    m = sub.add_parser("merge")
+    m.add_argument("number", nargs="?", type=int)
+    m.add_argument("--method", default="squash", choices=["squash", "merge", "rebase"])
+    a = p.parse_args(argv)
+    a.repo = a.repo or repo_from_url(git("remote", "get-url", "origin")) or DEFAULT_REPO
+    try:
+        return {"open": cmd_open, "body": cmd_body, "checks": cmd_checks, "merge": cmd_merge}[a.cmd](a)
+    except ApiError as e:
+        print(f"land_pr: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
