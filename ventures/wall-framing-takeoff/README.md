@@ -450,6 +450,15 @@ sheathing bench (4 houses x 4:12 to 10:12, 12 in overhang, 2x8 on 16 in): one bo
 to 30.4% over the jacks' length, `optimizeStock` pairing them from 8 to 24 ft boards 0.3 to 3.8% (785
 boards instead of 1,344). `hip-roof-rafters.html` shows the tables; `hip-rafter-bench.test.mjs` pins them
 and checks the factors against the layout's own lengths.
+`subfloor-bench.mjs` (2026-11-30) counts subfloor sheets course by course on eight generated floors (34 x 25
+to 60 x 32 ft), plain and with a 42 x 120 in stairwell, against floor area / 32 and area / 32 + 10%. It found
+the floor engine charging the subfloor the lumber's 1/8 in saw kerf, which bought an extra sheet for every
+staggered course (its two 48 in half sheets came to 96-1/8 in) and a whole sheet per 24 in rip strip: 1 to 6
+sheets over on these floors. `floor.mjs` now uses no kerf on subfloor unless `sheet.kerf` is typed; area / 32
+is then exact on 5 of the 8 plain floors, the stairwell saves no sheets, and area / 32 + 10% buys 2 to 6 too
+many. `subfloor-sheets.html` shows the table; `subfloor-bench.test.mjs` pins it. The pages that quoted the
+old counts (the bid guide, how much lumber to frame a house, the floor calculator, the bid leveling example
+and the floor framing post) were re-run.
 
 ## DXF floor plan import (2026-10-27)
 

@@ -35,9 +35,9 @@ test("the ranch as drawn: boards, board feet, per square foot, shares and sheets
   assert.equal(pct(base.share.walls), "29.5%");
   assert.equal(pct(base.share.floor), "28.0%");
   assert.equal(pct(base.offcut), "2.9%");
-  assert.deepEqual(base.sheets, { wall: 36, floor: 38, roof: 44 });
+  assert.deepEqual(base.sheets, { wall: 36, floor: 35, roof: 44 });
   assert.equal(base.precutStuds, 180);
-  for (const s of ["459 boards", "5,773 board feet", "5.15 board feet per square foot", "118 sheets", "42.5%", "29.5%", "28.0%", "2.9%", "36 sheets of 4x9", "38 sheets of 4x8 subfloor", "44 sheets of 4x8", "180 precut studs"]) assert.ok(html.includes(s), s);
+  for (const s of ["459 boards", "5,773 board feet", "5.15 board feet per square foot", "115 sheets", "42.5%", "29.5%", "28.0%", "2.9%", "36 sheets of 4x9", "35 sheets of 4x8 subfloor", "44 sheets of 4x8", "180 precut studs"]) assert.ok(html.includes(s), s);
 });
 
 test("the size table matches the order", () => {

@@ -32,8 +32,8 @@ export const CASES = {
   stair: { ...BASE, openings: [{ x: ft(20), y: ft(16), width: 42, depth: ft(10) }], hangerNails: { single: 10, double: 16 } },
   wall: { ...BASE, doubleUnder: [ft(12, 3)] },
   cantilever: { ...BASE, cantilever: 24 },
-  cantileverK0: { ...BASE, cantilever: 24, sheet: { kerf: 0 } },
-  halvesK0: { ...BASE, sheet: { kerf: 0 } },
+  cantileverKerf: { ...BASE, cantilever: 24, sheet: { kerf: 0.125 } },
+  halvesKerf: { ...BASE, sheet: { kerf: 0.125 } },
   holes: { ...BASE, penetrations: [{ type: "hole", at: 40, size: 3 }, { type: "hole", at: 40, size: 3.5 }, { type: "notch", at: 54, size: 1.5, length: 3 }, { type: "notch", at: 20, size: 1.5, length: 3 }] },
   full: {
     ...BASE, openings: [{ x: ft(20), y: ft(16), width: 42, depth: ft(10) }], doubleUnder: [ft(12, 3)],

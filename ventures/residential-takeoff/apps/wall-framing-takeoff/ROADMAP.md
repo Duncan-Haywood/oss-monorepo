@@ -64,6 +64,13 @@ in order:
    and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
    `optimizeStock` (0.3 to 3.8%) (`hip-rafter-bench.mjs`, pinned by its test). A plan's lumber order already pairs
    them: `takeoff(plan, roofCuts(...))` runs roof cuts through the same solver.
+   Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
+   charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
+   sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
+   a 40 x 24 ft floor that is 30 sheets of area with no offcut). The subfloor kerf is now 0 unless typed;
+   the example ranch's subfloor is 35 sheets, not 38, and the bid guide's 29, not 32. Front door:
+   `subfloor-sheets.html` (`subfloor-bench.mjs`, pinned by its test). The roof's sample gave 44 sheets with
+   or without the kerf; other roof shapes are not checked.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
