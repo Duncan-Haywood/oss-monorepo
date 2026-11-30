@@ -137,6 +137,26 @@ class Verdicts(unittest.TestCase):
             self.assertGreater(len(str(e.get("reason", ""))), 40, e)
 
 
+class BaselineDuplicateKeys(unittest.TestCase):
+    """P117: a merge resolution that fuses two appended entries must fail loudly."""
+
+    def write(self, text):
+        d = tempfile.mkdtemp()
+        p = Path(d) / "baseline.yaml"
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def test_fused_entry_raises(self):
+        p = self.write("accepted:\n- tool: trivy-image\n  rule: CVE-1\n  path: a\n"
+                       "  tool: trivy-image\n  rule: CVE-2\n  path: b\n")
+        with self.assertRaisesRegex(Exception, "duplicate key 'tool'"):
+            scan.load_baseline(p)
+
+    def test_separate_entries_load(self):
+        p = self.write("accepted:\n- tool: trivy-image\n  rule: CVE-1\n- tool: trivy-image\n  rule: CVE-2\n")
+        self.assertEqual([e["rule"] for e in scan.load_baseline(p)], ["CVE-1", "CVE-2"])
+
+
 class Sarif(unittest.TestCase):
     """The full-repo reading goes to code scanning, then to the session queue."""
 
