@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVL284TCrrzFEc4K7zu",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:56:55Z",
+  "ended": "2026-11-30T13:16:44Z",
+  "wall_minutes": 20.07,
+  "tokens_in": 10153307,
+  "tokens_out": 43314,
+  "cost_usd": 4.2523,
+  "tool_calls": 72,
+  "task": "bet #3 front door: German ZUGFeRD-Fehler page measuring PDF-envelope mistakes; fix PDF-005",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20680",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 12,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "venture-preflight takes the venture slug; for einvoice the free edition slug (einvoice-preflight) is the right one, but the paid twin lives under ventures/einvoice-pro/apps/ and the prompt doesn't say which to pass when a change touches both."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "run_venture_tests.py printed its summary but wait_for.py never saw a DONE/EXIT marker because I started it with a bare & in Bash rather than run_in_background; the 'Long commands' hint covers this, worth repeating next to run_venture_tests."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "zugferd-bench.mjs",
+      "why": "Did not measure ZUGFeRD MINIMUM/BASIC WL rows although they are the most-searched ZUGFeRD problem: relabelling an EN 16931 XML is not a real MINIMUM file (the paid edition's profile XSD rejected it with 16 CII-001 errors), so a table row would have misled.",
+      "did": "Explained the omission on the page and in the post; pointed at the existing BMF-cited text.",
+      "result": "page claims stay backed by the bench"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-26-zugferd-minimum-basic-wl-not-an-e-invoice-in-germany.md (extended with a 2026-11-30 update)",
+    "ventures/einvoice-preflight/zugferd-fehler.html"
+  ],
+  "goal": "$10k MRR: demand for bet #3 (e-invoice fix-and-explain) via a search page German SMEs hit when a ZUGFeRD PDF is rejected",
+  "notes": "Security queue: 245 alerts, all claimed (exit 3). No ideas pending. Routed ventures/1 by draw; roadmap_claim --bets said no bet had a free ungated item and bet #3 had fewest front-door PRs; claimed claim/einvoice-preflight/zugferd-fehler. Bench found a real bug: PDF-005 never fired on embedded-file dicts with nested /Params (the tool's own writer and most others); fixed in both editions with a bounded regex. Verification: zugferd-fehler.test.mjs 10/10 with slimdom+fontoxpath installed (official rules ran); pdf-envelope.test.mjs 10/10 in both copies; run_venture_tests.py einvoice-preflight einvoice-pro: 2 suites, 0 failed (einvoice-preflight 3154 tests incl. Python, einvoice-pro 2915; its two TS billing steps not run here, untouched); site page checks ok; edition_drift: 0 undrifted. No outside hosts were reachable (egress probe), so every legal claim on the page reuses ones already cited in the repo (BMF FAQ read 2026-11-27/29). venture-preflight.mjs einvoice-preflight: preflight clean (exit 0).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a715635d-801f-5edf-9723-3e3be98bf363",
+    "transcripts": 1,
+    "first": "2026-11-30T12:56:55Z",
+    "last": "2026-11-30T13:16:59Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 70,
+        "input": 135,
+        "output": 43314,
+        "thinking": 9970,
+        "cache_read": 9979474,
+        "cache_write_5m": 0,
+        "cache_write_1h": 173698,
+        "api_equivalent_usd": 4.2523,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 70,
+      "input": 135,
+      "output": 43314,
+      "thinking": 9970,
+      "cache_read": 9979474,
+      "cache_write_5m": 0,
+      "cache_write_1h": 173698,
+      "api_equivalent_usd": 4.2523,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 72,
+    "tools": {
+      "Bash": 70,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 20.07,
+      "active_minutes": 20.07,
+      "model_minutes": 6.33,
+      "tool_minutes": 13.74,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior dev: bench of 13 PDF variants, regex fix + tests in two editions, German page and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 141.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
