@@ -67,3 +67,13 @@ test("a zero-rate row keeps the exact test", () => {
   assert.equal(withinRoundingTolerance(38.99, 38, 19), true);
   assert.equal(withinRoundingTolerance(39, 38, 19), false);
 });
+
+// Ported 2026-11-30 from the free edition: CEN compares absolute values, so a row tax with the
+// sign opposite the expected amount (a credit written into an invoice) would pass under one unit.
+// It stays blocking here.
+test("a row tax with the wrong sign is never within the tolerance", () => {
+  assert.equal(withinRoundingTolerance(-0.4, 0.4, 19), false);
+  assert.equal(withinRoundingTolerance(0.3, -0.3, 19), false);
+  assert.equal(withinRoundingTolerance(0.39, 0.4, 19), true);
+  assert.equal(withinRoundingTolerance(0, 0.4, 19), true, "zero against a small amount is a rounding gap, not a sign flip");
+});

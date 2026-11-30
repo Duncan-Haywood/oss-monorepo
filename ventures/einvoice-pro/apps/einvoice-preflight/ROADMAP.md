@@ -8,6 +8,20 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Port from the free edition, fourth pass (2026-11-30, port-breakdown-checks-2026-11-30): a UBL or
+  CII file that ends with an element still open (cut off in a download, mail transfer or save) is
+  refused with a plain message (`assertCompleteXml` in `ubl.mjs`, called by both readers; it used to
+  reach the reader as a half tree); an amount with a decimal comma (`350,00`, `1.234,56`) on the
+  official-rules route is an XML-VALUE-01 that names the comma and the point form instead of blaming a
+  space (`plain-schematron.mjs`); a breakdown row whose tax has the sign opposite taxable x rate is
+  never inside the BR-CO-17 margin, so it stays blocking (`breakdown.mjs`, the paid side's own BT-24
+  scoping kept); the mandate calendar refuses "31 Feb" and reads full month names; the
+  `whichapplies.mjs` CLI refuses a blank turnover. Tests appended to `cii.test.mjs`,
+  `plain-schematron.test.mjs`, `br-co-17-tolerance.test.mjs`, `mandate-calendar.test.mjs`,
+  `whichapplies.test.mjs`. Left on purpose: `national-sniff.mjs`, `abrasf.mjs` and `facturx.mjs`
+  (the paid copies already use the shared `xml-text.mjs` helpers, the newer form), the free
+  edition's `cenRules` scoping (the paid side scopes by BT-24, decided 2026-11-28), the zero-rate
+  margin (BR-Z/E/AE-09 want 0 exactly) and the free-only pages (`page-engine.mjs`, page builders).
 - Port from the free edition (2026-11-30, port-fr-units-rules): INV-069 (a line unit that is not a
   UN/ECE Rec 20/21 code, BR-CL-23; `units.mjs` and `unit-codes-data.mjs`, read by the UBL and CII
   parsers), FR-009 (SIRET where BR-FR-32 wants the SIREN), FR-010 (BR-FR-04's type code list) and
