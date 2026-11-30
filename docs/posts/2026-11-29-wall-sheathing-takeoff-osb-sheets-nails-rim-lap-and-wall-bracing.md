@@ -57,6 +57,11 @@ to floor. Type a **12 in rim lap** and the walls need 109-1/8 in, so the order b
 of 4x10** (1,440 sq ft), with a note to nail the lap to the rim. Walls on 9 ft precuts land on
 4x10 as well.
 
+A quick check you can do by hand for a box with no openings: 4 ft sheets standing up, one per
+4 ft of wall. A 40 x 24 ft house is 10 sheets on each long wall and 6 on each short one, 32 sheets
+of 4x9 (1,152 sq ft bought for 1,036 sq ft of 97-1/8 in wall). The calculator gives the same.
+(This paragraph comes from a 2026-11-07 note on the calculator, now folded in here.)
+
 ## Joints on studs, and the narrow panels that costs
 
 A 4 ft panel only ends on a stud if a stud is there. At 16 in on centre most are, but every
