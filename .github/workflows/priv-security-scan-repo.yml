@@ -25,9 +25,17 @@ name: Security scan (full repository)
 # 0 blocking for every tool (portfolio/work/tasks.yaml, scan-repo-baseline;
 # docs/reports/2026-11-27-full-repo-security-scan.md and
 # docs/reports/2026-11-28-full-repo-scan-osv-trivy-zizmor.md).
+#
+# Every six hours since 2026-11-30. Weekly left every fix unseen for a week: the
+# Monday 07:29 reading queued about 250 alerts, sessions claimed all of them by
+# 11:00 and merged dozens of fixes, but code scanning closes an alert only when
+# this workflow scans main again, so the queue kept listing the fixed ones
+# (and their claim branches kept the rest off-limits) until the next Monday.
+# A reading takes about 30 minutes on a free runner; the :29 start lands it
+# before priv-security-alert-queue.yml's :44 sync an hour later.
 on:
   schedule:
-    - cron: "29 7 * * 1"
+    - cron: "29 1,7,13,19 * * *"
   workflow_dispatch:
 
 permissions: {}
