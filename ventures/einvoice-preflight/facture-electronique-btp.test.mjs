@@ -185,3 +185,19 @@ test("linked from the French pages, the France mandate page, the error-code page
   }
   assert.match(read("what-does-this-e-invoice-error-code-mean.html"), /<code>INV-070<\/code>/);
 });
+
+// Red team 2026-11-30: an intra-EU supply coded K + VATEX-EU-IC whose reason text says
+// "reverse charge" is not a miscoding, in UBL or CII; a bare "reverse charge" under K still warns.
+test("INV-070 trusts VATEX-EU-IC in UBL and CII files", async () => {
+  const { preflightDocuments } = await import("./report.mjs");
+  for (const format of ["ubl", "cii"]) {
+    for (const [reason, code, want] of [["Intra-community supply - reverse charge", "VATEX-EU-IC", []], ["Reverse charge", "", ["INV-070 warning"]]]) {
+      const d = draft();
+      d.lines = d.lines.map((l) => ({ ...l, tax_category: "K", tax_percent: 0, tax_reason: reason, tax_reason_code: code }));
+      const g = generateInvoice(d, { format, profile: "france" });
+      assert.ok(g.ok, JSON.stringify(g.errors));
+      const rep = (await preflightDocuments([{ name: "x.xml", source: g.xml }], { profile: "france" })).reports[0];
+      assert.deepEqual(rep.errors.map((e) => `${e.rule} ${e.severity}`), want, `${format} ${reason}`);
+    }
+  }
+});
