@@ -44,6 +44,13 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   (`test/unit/penalty-2210.test.ts`). `python3 platform/ci/check_irs_underpayment_rates.py` compares both tables
   with irs.gov/payments/quarterly-interest-rates and the newsroom's release titles (exit 1 on a missing or
   different quarter; 2 when irs.gov cannot be read): run it each quarter, next for 2027 Q2 in late February.
+- Book flipping taxes page (2026-11-30, book-flipping-taxes): the site's `/book-flipping-taxes` works an invented
+  book flipper's 2026 (a $10 library bag-sale bag split evenly over eight books: four sold on Amazon FBA and eBay,
+  one still at Amazon's warehouse on December 31, two recycled, one kept to read; a signed novel and a thrift-store
+  manual bought alone; a scouting app as a software expense) to Schedule C. Site
+  `test/book-flipping-taxes.test.mjs` runs it through the app's `allocateLotCost` ("even") and `buildScheduleC`
+  (written_off, personal_use, in_stock). One new outside source: Publication 538's "Purchased merchandise if title
+  has passed to you ..." for FBA stock in closing inventory, read on irs.gov 2026-11-30. Fees and app price invented.
 - Thrift flipping taxes page (2026-11-30, thrift-flipping-taxes): the site's `/thrift-flipping-taxes` works an
   invented thrift flipper's 2026 (a $46.20 haul receipt and a bins trip split by expected price, a flannel kept for
   personal use, a bag bought alone, four sourcing trips either side of July 1) to Schedule C. Site
