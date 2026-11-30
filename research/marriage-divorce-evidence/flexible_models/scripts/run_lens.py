@@ -145,6 +145,7 @@ def stage_main(L, args):
     bench = flex.benchmark(L, models=models, repeats=args.repeats, opts=opts)
     CACHE.mkdir(parents=True, exist_ok=True)
     pd.to_pickle(bench, CACHE / f'{L.name}_main.pkl')
+    flex.save_preds(CACHE / f'{L.name}_preds.npz', bench)
     mk = flex.eval_mask(L)
     V = flex.restrict(L, mk)
     pv = [{k: (v if k == '__scores__' else v[mk]) for k, v in P.items()} for P in bench['preds']]
