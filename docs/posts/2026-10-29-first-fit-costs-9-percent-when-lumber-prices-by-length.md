@@ -1,4 +1,5 @@
 ---
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 title: "First-fit lumber ordering costs 9.5% extra when long boards cost more per foot"
 seo_title: "First-fit lumber ordering costs 9.5% extra"
 date: 2026-10-29

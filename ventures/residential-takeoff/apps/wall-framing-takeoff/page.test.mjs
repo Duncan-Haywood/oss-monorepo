@@ -1080,6 +1080,10 @@ test("the door and window schedule page: FAQ matches its data and the stated fig
   const b = layoutOpeningSchedule({ unitAllowance: 0.75 }, d);
   assert.deepEqual([b.rows[2].unitWidth, b.rows[2].unitHeight], [47.25, 59.25]);
   assert.equal(openingScheduleCsv(a).split("\n").length, 6);
+  // The code-screen FAQ's figures: two windows flagged near a door (14 and 22 in), every window an egress "check".
+  const notes = a.rows.flatMap((r) => r.locations.map((x) => x.note).filter(Boolean));
+  assert.deepEqual(notes, ["14 in from a door: check R308.4.2 safety glazing", "22 in from a door: check R308.4.2 safety glazing"]);
+  assert.ok(a.rows.filter((r) => r.kind === "window").every((r) => /^check:/.test(r.egress) && r.safetyGlazing == null && r.sillHeight <= 44));
 });
 
 test("the floor calculator page: FAQ matches its data and the stated figures are what the engine gives", async () => {
