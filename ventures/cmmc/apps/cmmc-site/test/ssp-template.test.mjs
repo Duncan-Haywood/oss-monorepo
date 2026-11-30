@@ -59,11 +59,10 @@ function assertWellFormed(name, text) {
     else stack.push(tag);
   }
   assert.deepEqual(stack, [], `${name}: unclosed ${stack.join(", ")}`);
-  assert.doesNotMatch(
-    body.replace(/<[^>]*>/g, ""),
-    /&(?!(amp|lt|gt|quot|apos);)/,
-    `${name}: raw &`,
-  );
+  // Check each text run between tags (split, not a tag-stripping replace).
+  for (const run of body.split(/<[^>]*>/)) {
+    assert.doesNotMatch(run, /&(?!(amp|lt|gt|quot|apos);)/, `${name}: raw &`);
+  }
 }
 
 const parts = unzip(buildSspDocx());
@@ -189,7 +188,8 @@ test("the page links the file, maps every 3.12.4 objective, and the build writes
       page,
       `page for ${SSP_PATH} in ${Object.keys(files).filter((k) => k.includes("ssp"))}`,
     );
-    assert.match(page, new RegExp(`href="[^"]*${SSP_FILE.replace(/\./g, "\\.")}" download`));
+    const fileRe = SSP_FILE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    assert.match(page, new RegExp(`href="[^"]*${fileRe}" download`));
     for (let i = 0; i < 8; i++) assert.ok(page.includes(objectiveRef(SSP_ID, i)), `objective ${i}`);
     assert.match(page, /not legal advice/);
     const req = files["ca-l2-3-12-4/index.html"] ?? files["ca-l2-3-12-4.html"];
