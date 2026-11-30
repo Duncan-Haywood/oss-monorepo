@@ -125,6 +125,7 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
       dueOn: quoteJobs.dueOn,
       quantities: quoteJobs.quantities,
       shippedOn: quoteJobs.shippedOn,
+      opsDone: quoteJobs.opsDone,
       hasJob: quoteJobs.quoteId,
     })
     .from(quotes)
@@ -194,6 +195,7 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
         partNumber: p.line.partNumber,
         starts: startsFor(p.quantity, p.line.inputs.falloutBps),
         operations: p.line.inputs.operations,
+        doneOps: q.opsDone?.[p.line.id] ?? 0,
       })),
       problems,
     };
@@ -281,10 +283,11 @@ export async function getQuoteJob(ctx: AppContext, orgId: string, quoteId: strin
     dueOn: row?.dueOn ?? null,
     quantities: row?.quantities ?? {},
     shippedOn: row?.shippedOn ?? null,
+    opsDone: row?.opsDone ?? {},
   };
 }
 
-/** PUT /quotes/:id/job: due date, quantities ordered and shipped day for a won quote. */
+/** PUT /quotes/:id/job: due date, quantities ordered, shipped day and operations done. */
 export async function saveQuoteJob(
   ctx: AppContext,
   orgId: string,
@@ -300,10 +303,23 @@ export async function saveQuoteJob(
     if (!isValidOrderQuantity(n))
       throw badRequest("Each quantity must be a whole number from 1 to 1,000,000");
   }
+  const opsDone: Record<string, number> = {};
+  for (const [lineId, n] of Object.entries(input.opsDone)) {
+    const line = q.lines.find((l) => l.id === lineId);
+    if (!line) throw badRequest("Operations done names a line not on this quote");
+    const total = line.inputs.operations.length;
+    if (!Number.isInteger(n) || n < 0 || n > total)
+      throw badRequest(
+        `${line.partNumber} has ${total} operation${total === 1 ? "" : "s"}: operations done must be 0 to ${total}`,
+      );
+    // 0 is the default: not stored, so the row lists only parts under way.
+    if (n > 0) opsDone[lineId] = n;
+  }
   const values = {
     dueOn: input.dueOn,
     quantities: input.quantities,
     shippedOn: input.shippedOn,
+    opsDone,
     updatedBy: userId,
   };
   await ctx.db

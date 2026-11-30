@@ -1,9 +1,9 @@
 ---
-title: "Quoting a machine shop lead time in December: count the days the shop is closed"
+title: "Quoting a machine shop lead time from shop load: closed days and work already done"
 seo_title: "Machine shop lead time over the holidays: weeks ARO from shop load"
 date: 2026-11-30
 tags: [for-customers, jobshop-quote, machine-shop-guides, cnc, quoting, lead-time]
-description: "A lead time counted in working days runs a week short when the shop shuts for Christmas. One order worked both ways, and what the app now does."
+description: "A lead time from shop load goes wrong two ways: holidays it does not skip and finished operations it still counts. Both worked on made-up orders."
 ---
 
 "3 weeks ARO" is the promise a job shop makes most often, and in December it is the one most often
@@ -64,9 +64,37 @@ From then on:
 - the whole-order lead time names the closed days it skipped, so the estimator sees why December
   reads a week longer, and one click puts that "N weeks ARO" on the quote and its PDF.
 
-What it still does not know: work already done on a job under way (every open job counts in full
-until it is marked shipped), half days, and second shifts. Finishing, outside services and shipping
-count only as the days the estimator types.
+## The other half: work already done
+
+Closed days make a backlog look shorter than it is. The opposite error is just as common: a job
+whose milling is finished still sits on the mill in the plan until the whole order ships, so the
+mill looks booked and every new quote is promised behind work that is already in the done rack.
+
+Another made-up case, also from the unit tests in `src/shared/shop-load.test.ts`:
+
+- One open job, 100 brackets: Op 10 on the mill (60 minutes setup plus 4.2 minutes a part, so 8
+  hours on an 8-hour mill), then Op 20 on a lathe that runs two shifts (100 × 4.8 minutes, 8 hours,
+  half of a 16-hour lathe day).
+- A new quote for 100 pieces of a mill-only part (another 8 hours of mill time).
+
+| | Nothing recorded | Op 10 signed off |
+|---|---|---|
+| Open job's hours left | 16 h | 8 h (the lathe only) |
+| Open job's machine work done | day 2 | day 1 |
+| Mill time booked by the open job | 8 h | none |
+| New quote's machine work done | day 2 | day 1 |
+
+So the won quote's Job card now records, per part, how far the traveler has got: "None yet",
+"Through Op 10", up to "All". Shop load plans only the operations left. A job with every operation
+done leaves the machines but stays on the list until it is marked shipped, and each lead time on a
+new quote moves up with it. Counting is by whole operation: one that is half run still counts in
+full until it is signed off, so the plan stays an upper bound rather than a guess.
+
+## What it still does not know
+
+Parts finished part-way through an operation, half days and second shifts beyond the hours a day
+typed per machine. Finishing, outside services and shipping count only as the days the estimator
+types.
 
 The free Early access plan includes the shop load and lead times:
 [start a shop](https://jobshop-quote.marisstella.app/sign-up?from=post/lead-time-holidays).

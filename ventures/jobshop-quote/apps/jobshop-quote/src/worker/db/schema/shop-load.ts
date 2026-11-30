@@ -37,6 +37,11 @@ export const quoteJobs = sqliteTable("quote_jobs", {
   quantities: json<Record<string, number>>("quantities").notNull().default({}),
   /** YYYY-MM-DD the job shipped; a shipped job leaves the shop load. */
   shippedOn: text("shipped_on"),
+  /**
+   * Per quote line id, how many of its operations are done, in the estimate's order (the
+   * traveler's Op 10, 20, 30 signed off). Shop load plans only the rest; lines not named: none.
+   */
+  opsDone: json<Record<string, number>>("ops_done").notNull().default({}),
   updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
   updatedAt: updatedAt(),
 });

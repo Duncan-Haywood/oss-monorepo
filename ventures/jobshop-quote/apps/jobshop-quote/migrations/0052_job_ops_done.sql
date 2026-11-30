@@ -1,0 +1,1 @@
+ALTER TABLE `quote_jobs` ADD `ops_done` text DEFAULT '{}' NOT NULL;
