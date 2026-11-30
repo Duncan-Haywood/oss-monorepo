@@ -1,7 +1,7 @@
 // Organizations, membership and the org profile (system description). Org/member rows are our own
 // tables; Better Auth only owns users and sessions.
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
-import { isSampleMetadata } from "@shared/sample-workspace";
+import { isSampleMetadata, sampleLevelOf } from "@shared/sample-workspace";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { member, organization, orgProfile, user } from "../../db/schema";
@@ -48,7 +48,11 @@ export async function listOrgsForUser(ctx: AppContext, userId: string) {
     .innerJoin(organization, eq(organization.id, member.organizationId))
     .where(eq(member.userId, userId))
     .all();
-  return rows.map(({ metadata, ...o }) => ({ ...o, sample: isSampleMetadata(metadata) }));
+  return rows.map(({ metadata, ...o }) => ({
+    ...o,
+    sample: isSampleMetadata(metadata),
+    sampleLevel: sampleLevelOf(metadata),
+  }));
 }
 
 export async function getOrg(ctx: AppContext, orgId: string) {

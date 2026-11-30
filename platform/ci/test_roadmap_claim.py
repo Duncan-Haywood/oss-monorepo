@@ -300,6 +300,7 @@ class ClaimRaceTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         t = Path(self.tmp.name)
         bare, self.a, self.b = t / "origin.git", t / "a", t / "b"
+        self.bare = bare
         run(t, "init", "-q", "--bare", "-b", "main", str(bare))
         run(t, "clone", "-q", str(bare), str(self.a))
         (self.a / "apps" / "payapps").mkdir(parents=True)
@@ -507,9 +508,9 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(code, 4, out)
         self.assertIn("NEAR (after the push)", out)
         self.assertIn("Released your claim", out)
-        ls = run(self.b, "ls-remote", "origin", "refs/heads/claim/payapps/*").stdout
-        self.assertNotIn("pages-shop-time-zone", ls)
-        self.assertIn("page-dates-shop-time-zone", ls)
+        listing = self.main(self.b)[1]
+        self.assertNotIn(" pages-shop-time-zone", listing)  # released: a tombstone, not a claim
+        self.assertIn("page-dates-shop-time-zone", listing)
         # The first claimant keeps its claim when it re-checks.
         self.assertIn("YOURS", self.main(self.a, "--claim", "2", "--slug", "page dates shop time zone")[1])
 
@@ -1200,6 +1201,23 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertEqual(self.main(self.a, "--release", slug)[0], 0)
         self.assertEqual(self.main(self.b, "--claim", "3")[0], 0)
 
+    def test_release_works_when_origin_refuses_branch_deletes(self):
+        # The cloud proxy drops branch deletes ("send-pack: unexpected disconnect"; eleven run
+        # records, 2026-11-25..29), so a release is a fast-forward to a tombstone commit.
+        hook = self.bare / "hooks" / "update"
+        hook.write_text('#!/bin/sh\ncase "$3" in 0000000000000000000000000000000000000000) '
+                        'echo "deletes refused" >&2; exit 1;; esac\nexit 0\n')
+        hook.chmod(0o755)
+        self.main(self.a, "--claim", "3")
+        slug = rc.slugify(rc.next_items(ROADMAP)[2][1])
+        code, out = self.main(self.a, "--release", slug)
+        self.assertEqual((code, out.strip()), (0, "released"))
+        self.assertIn(f"[free] {slug}", self.main(self.b)[1])
+        self.assertEqual(self.main(self.a, "--release", slug)[0], 2)  # nothing left to release
+        code, out = self.main(self.b, "--claim", "3")
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"{slug}--2", out)
+
 
 class RedDeployTest(unittest.TestCase):
     def test_a_bet_with_a_red_deploy_leads_the_listing(self):
@@ -1207,10 +1225,37 @@ class RedDeployTest(unittest.TestCase):
         buf = io.StringIO()
         red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 4, "2026-11-28T01:00:00Z")}
         with contextlib.redirect_stdout(buf):
-            ranks = rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red)
+            ranks = rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=None)
         self.assertEqual(ranks, [2])
+        self.assertNotIn("Open PR", buf.getvalue())
         self.assertIn("DEPLOY RED: bet #2 jobshop-quote: priv-jobshop-quote-deploy.yml failed 4 run(s)",
                       buf.getvalue())
+
+    def test_an_open_fix_pr_is_named_next_to_the_red_deploy(self):
+        bets = [(1, "Pay apps", "payapps"), (4, "CMMC", "cmmc")]
+        red = {"cmmc": ("priv-cmmc-deploy.yml", 3, "2026-11-30T19:00:00Z")}
+        rows = [{"number": 20797, "updated": 0, "draft": True, "title":
+                 "cmmc-deploy (bet #4): unblock production; CA log test skips [cmmc-deploy-ca-log-sparse]"},
+                {"number": 20800, "updated": 0, "draft": False, "title":
+                 "payapps (bet #1): deploy a lien form [lien-form]"},
+                {"number": 20801, "updated": 0, "draft": False, "title":
+                 "seller-books (bet #40): deploy on merge [x]"}]
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=rows), [4])
+        out = buf.getvalue()
+        self.assertIn("Open PR #20797 names this deploy", out)
+        self.assertNotIn("#20800", out)
+        self.assertNotIn("#20801", out)
+
+    def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
+        rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},
+                {"number": 2, "title": "process: deploy_health reads cmmc [x]"},
+                {"number": 3, "title": "deploys (bet #4): retry token check [y]"},
+                {"number": 4, "title": "cmmc-pro: deploy page [z]"}]
+        self.assertEqual(rc.deploy_fix_prs(4, "cmmc", "cmmc", rows), [2, 3, 4])
+        self.assertEqual(rc.deploy_fix_prs(4, "cmmc", "cmmc", None), [])
 
     def test_green_or_unreadable_prints_nothing(self):
         buf = io.StringIO()

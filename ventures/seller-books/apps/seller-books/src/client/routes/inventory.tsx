@@ -46,6 +46,8 @@ interface Item {
   receiptPriceCents: number | null;
   /** Set when a written-off item was donated: its value that day. */
   donatedValueCents: number | null;
+  /** Set when it went back to the store in a later year than it was bought: the refund. */
+  storeRefundCents?: number | null;
   lotId: string | null;
   /** Set on a copy a refund brought back into stock. */
   returnSaleId: string | null;
@@ -344,6 +346,50 @@ export function InventoryPage() {
     mutationFn: (id: string) => api(orgPath(orgId, `/inventory/items/${id}`), { method: "DELETE" }),
     onSuccess: () => qc.invalidateQueries(),
   });
+
+  // "Returned to the store": the item leaves and its lot's total drops by the refund (tax included), in one
+  // step; the rest of the lot is split again (POST .../return-to-store). A return in a later year than the
+  // lot leaves the lot alone: the item is written off that day and the refund lowers that year's purchases.
+  const returnToStore = useMutation({
+    mutationFn: (v: { id: string; refundCents: number; date: string }) =>
+      api<{
+        keptInLotCents: number;
+        totalCostCents: number;
+        laterYear?: boolean;
+        purchasesLoweredInYear?: number;
+      }>(orgPath(orgId, `/inventory/items/${v.id}/return-to-store`), {
+        method: "POST",
+        body: { refundCents: v.refundCents, date: v.date },
+      }),
+    onSuccess: (r, v) => {
+      qc.invalidateQueries();
+      if (r.laterYear)
+        alert(
+          `Recorded as a return in ${r.purchasesLoweredInYear}: the lot's year stays as it was, and ${usd(v.refundCents)} comes off ${r.purchasesLoweredInYear}'s purchases (Schedule C line 36).`,
+        );
+    },
+  });
+  const askReturn = (i: Item) => {
+    const date = prompt(`Day "${i.title}" went back to the store (YYYY-MM-DD)`, today());
+    if (!date) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      alert("Type the date as YYYY-MM-DD.");
+      return;
+    }
+    const typed = prompt(
+      `What the store gave back for "${i.title}", sales tax included (its share of the lot is ${usd(i.costCents)})`,
+      (i.costCents / 100).toFixed(2),
+    );
+    if (typed === null || !typed.trim()) return;
+    let refundCents: number;
+    try {
+      refundCents = dollarsToCents(typed);
+    } catch (e) {
+      alert((e as Error).message);
+      return;
+    }
+    returnToStore.mutate({ id: i.id, refundCents, date });
+  };
 
   const lotName = (id: string | null) => lots.data?.items.find((l) => l.id === id)?.name ?? "";
   const lotSplit = (id: string) => lots.data?.items.find((l) => l.id === id)?.splitBy;
@@ -645,7 +691,9 @@ export function InventoryPage() {
 
       <section className="card overflow-x-auto">
         <h2 className="mb-2 font-medium">Items</h2>
-        <ErrorText error={update.error ?? updateLot.error ?? removeItem.error} />
+        <ErrorText
+          error={update.error ?? updateLot.error ?? removeItem.error ?? returnToStore.error}
+        />
         <table className="table table-stack">
           <thead>
             <tr>
@@ -702,7 +750,16 @@ export function InventoryPage() {
                     </div>
                   </td>
                   <td data-label="Status">
-                    {i.donatedValueCents != null ? "donated" : i.status.replace("_", " ")}
+                    {i.storeRefundCents != null
+                      ? "returned to store"
+                      : i.donatedValueCents != null
+                        ? "donated"
+                        : i.status.replace("_", " ")}
+                    {i.storeRefundCents != null && (
+                      <span className="ml-1 text-xs text-stone-500">
+                        {usd(i.storeRefundCents)} back
+                      </span>
+                    )}
                     {i.donatedValueCents != null && (
                       <span className="ml-1 text-xs text-stone-500">
                         worth {usd(i.donatedValueCents)}
@@ -773,7 +830,22 @@ export function InventoryPage() {
                         </button>
                       </>
                     )}
-                    {(i.status === "in_stock" || i.status === "written_off") && (
+                    {canEdit &&
+                      i.lotId &&
+                      i.status === "in_stock" &&
+                      i.materialsCents === 0 &&
+                      i.otherCostsCents === 0 && (
+                        <button
+                          type="button"
+                          className="underline"
+                          title="Takes it out and lowers the lot's total by the refund"
+                          onClick={() => askReturn(i)}
+                        >
+                          Returned to the store
+                        </button>
+                      )}
+                    {(i.status === "in_stock" ||
+                      (i.status === "written_off" && i.storeRefundCents == null)) && (
                       <button type="button" className="underline" onClick={() => markDonated(i)}>
                         {i.donatedValueCents != null ? "Donation value" : "Donated"}
                       </button>

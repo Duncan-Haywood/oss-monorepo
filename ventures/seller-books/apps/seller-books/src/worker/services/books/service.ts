@@ -397,6 +397,7 @@ async function loadScheduleCInput(
           title: inventoryItem.title,
           sku: inventoryItem.sku,
           donatedValueCents: inventoryItem.donatedValueCents,
+          storeRefundCents: inventoryItem.storeRefundCents,
         })
         .from(inventoryItem)
         .where(and(eq(inventoryItem.orgId, orgId), lte(inventoryItem.acquiredDate, to))),

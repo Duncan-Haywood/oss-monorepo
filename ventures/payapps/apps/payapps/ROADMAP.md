@@ -12,6 +12,42 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Joint checks in QuickBooks: the supplier's share as a bill payment (2026-11-30, every plan with
+  QuickBooks, editors, joint-check-bill-payment). Before, the whole joint check went to the invoice and
+  the supplier's share showed nowhere in the books, so the supplier's bill stayed open and the bank
+  account read as if the company kept all of it. Under a joint-check payment in the pay app's
+  QuickBooks panel, once the check itself is in QuickBooks, "Send as a bill payment" offers the
+  vendor named like the supplier (`matchVendor`: case, punctuation and "Inc."/"LLC" ignored), its open
+  bills with the oldest covering the share ticked (`suggestBills`) and the company's bank accounts,
+  and writes one QuickBooks `BillPayment` by check: the share spread over the bills picked, oldest
+  first (`allocateJointShare`, `src/shared/joint-share.ts`), dated the day the check came in, with its
+  check number. Refused with nothing sent: the check not yet in QuickBooks, bills owing less than the
+  share (no vendor prepayment is left behind), a bill the older ones already cover, an unknown
+  vendor, bank or bill, a second send. "Already in QuickBooks" records one entered by hand. One row
+  in `qbo_joint_share_syncs` (migration 0117), a history line, and the delete-payment warning names
+  both. `packages/qbo-sync` gained `listVendors`, `listOpenBills`, `listBankAccounts`, `payBills` and
+  `getBillPayment` (QuickBooks adapter and fake), field names from Intuit's v3 schema (`Finance.xsd`
+  in Intuit's Java SDK, read 2026-11-30); docs/QUICKBOOKS.md, "Joint checks". Tests:
+  `packages/qbo-sync/test/bill-payment.test.ts`, `src/shared/joint-share.test.ts`,
+  `test/worker/quickbooks-joint-share.test.ts`. Not done: checked against a QuickBooks sandbox
+  company (no Intuit keys in the session); the share paid by credit card (`PayType` `CreditCard`) or
+  as a vendor credit, if contractors ask.
+- County and city or town on the job (2026-11-30, every plan, job-county-town). The lien deadline
+  panel asks the property's county and city or town beside its state, and every form that had
+  them typed by hand now starts filled: Georgia's and Mississippi's waivers (the heading's COUNTY
+  OF and the city and county the improvements are in) and the Georgia affidavit of nonpayment built
+  from them, Massachusetts' § 32(4) partial waiver ("____ COUNTY", city or town), Arizona's
+  preliminary twenty day notice ("____ County, Arizona"), Michigan's notice of furnishing
+  (recording county) and the Texas lien affidavit (the county whose clerk it is filed with). The
+  county is saved without the word "County" ("Travis County" -> "Travis"), since each form prints it;
+  a blank clears either. The heading county is where the paper is signed, usually the property's,
+  so the user changes it on the form when not. `projects.property_county`, `property_city`
+  (migration 0117), `src/shared/property-place.ts` (`countyName`, `propertyPlacePrefill`), job
+  history labels. Tests: `src/shared/property-place.test.ts`, `test/unit/lien-deadline-panel.test.tsx`
+  (saved and shown), `test/worker/property-place.test.ts` (PATCH, the GA waiver, AZ notice and TX
+  affidavit prefills, history, 400 on length, cross-tenant). Why: a sub on a Georgia job typed the
+  county three times per pay app (waiver heading, property county, affidavit). Not done: the county
+  on the new-job form (asked on the job page, where the state is).
 - Notice to Owner, Florida, part 3b: a notice returned undelivered (2026-11-30, Crew and up,
   fl-notice-returned-mail). § 713.18(3)(a) makes a document served "on the date of mailing or
   shipping" when it went to the last address in the notice of commencement (failing one, the building
@@ -25,7 +61,7 @@ nothing to copy. No customers yet. Paid plans are dark
   Rules in packages/lien-waivers `fl-service.ts` (`FL_RETURN_REASONS`, basis `returned`; § 713.18(2)'s
   basis stands when both apply; refused for a hand delivery or posting and beside a delivery date),
   quoted against the Senate's text in `sources/fl-713-06.txt` (`test/fl-service.test.ts`). Column
-  `fl_notice_sends.returned_as` (migration 0115); `returnedAs` on `POST .../notices/fl/sends` and on
+  `fl_notice_sends.returned_as` (migration 0117); `returnedAs` on `POST .../notices/fl/sends` and on
   the `PATCH` (either key alone; a key left out keeps its value); job history "returned unclaimed
   (§ 713.18(3)), served as of ..." and "no longer marked returned". Tests:
   `test/worker/fl-notice-returned.test.ts` (wait then served, cleared, history once, carrier, late,
@@ -43,7 +79,7 @@ nothing to copy. No customers yet. Paid plans are dark
   ("Attach mail log or proof" on the record, "Mail log and proof (2)" once it has some). Same rules as
   the California, Miller and Texas notice files: the extension allow-list, 10 files a notice, the
   company's one storage limit (`usedBytes` counts them), downloads as attachments with nosniff. Table
-  `fl_notice_files` (migration 0114), keys under `.../projects/{id}/fl-notices/{sendId}/`; deleting
+  `fl_notice_files` (migration 0117), keys under `.../projects/{id}/fl-notices/{sendId}/`; deleting
   the record deletes its objects first, deleting the job its whole prefix. Endpoints
   `GET/POST .../notices/fl/sends/:id/attachments` and `GET/DELETE .../attachments/:fileId`; each file
   added or removed lands in the job history with the notice's own description. The send DTO gains
@@ -230,9 +266,9 @@ nothing to copy. No customers yet. Paid plans are dark
   numbers in its note (Crew and up, as the list is). A share above the check, a share with no supplier
   or a supplier with no share is refused (`jointShareProblem`). Whether an endorsement without a
   written split waives the supplier's claim is state law: the free guide
-  (`pay-app-guides/joint-checks.html`) explains it, the app decides nothing about it. Not done: the
-  share sent to QuickBooks as a bill payment to the supplier (the whole check goes to the invoice, as
-  before); a joint check agreement per job, if contractors ask.
+  (`pay-app-guides/joint-checks.html`) explains it, the app decides nothing about it. The share sent
+  to QuickBooks as a bill payment is done (2026-11-30, next entry). Not done: a joint check agreement
+  per job, if contractors ask.
 
 - Legal pages (2026-11-25): Terms of Service, Privacy Policy, Refund Policy and Acceptable Use
   Policy as drafts in `docs/legal/*.md`, bundled by `docs/legal/sync-documents.mjs` (a unit test
@@ -1514,9 +1550,10 @@ nothing to copy. No customers yet. Paid plans are dark
   less retainage, previous certificates, current payment due), line 9 from the job's pending change
   orders, the application number and date, the property (job name and address), and the payment in
   words and figures; the words follow the figures as the user edits them, unless the user writes
-  their own (`typeValue` in `src/client/components/waivers.tsx`). County, town, disputed claims and
-  the lender are the user's. The signer dates the perjury line by hand. The notice-of-contract field
-  on the job came 2026-11-30 (waiver-form-preselect). Not done: county and town on the job.
+  their own (`typeValue` in `src/client/components/waivers.tsx`). Disputed claims and the lender are
+  the user's; the county and town come from the job since 2026-11-30 (job-county-town, entry at the
+  top). The signer dates the perjury line by hand. The notice-of-contract field on the job came
+  2026-11-30 (waiver-form-preselect).
 - Lien waivers: Georgia (2026-11-26, Crew and up). O.C.G.A. § 44-14-366 is published officially only
   through LexisNexis, so its text was rebuilt from the Acts that wrote it, SB 315 (2020, in force
   1 Jan 2021) and SB 143 (2021), as passed and published by the State: struck and underlined words told

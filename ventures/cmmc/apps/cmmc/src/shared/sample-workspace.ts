@@ -18,6 +18,16 @@ export const isSampleMetadata = (metadata: string | null | undefined): boolean =
   }
 };
 
+/** The Level 2 sample's marker: still `"sample":true`, so every check above and in SQL still matches. */
+export const SAMPLE_ORG_METADATA_LEVEL2 = '{"sample":true,"level":2}';
+
+/** Which sample a marker names: 1 (the original, no level stored), 2, or null for a real organization. */
+export const sampleLevelOf = (metadata: string | null | undefined): 1 | 2 | null => {
+  if (!isSampleMetadata(metadata)) return null;
+  const v = JSON.parse(metadata as string) as { level?: unknown };
+  return v.level === 2 ? 2 : 1;
+};
+
 export const SAMPLE_ORG_NAME = "Sample shop (made-up data)";
 
 export const SAMPLE_PROFILE = {

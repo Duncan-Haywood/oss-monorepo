@@ -117,6 +117,9 @@ export type Blank = z.infer<typeof blankSchema>;
 const cents = z.number().int().min(0).max(1_000_000_000);
 const minutes = z.number().min(0).max(100_000);
 
+/** The most parts one stock piece can yield on a line (the schema's cap; nest.ts stays under it). */
+export const MAX_PARTS_PER_STOCK = 100_000;
+
 export const costInputsSchema = z.object({
   quantities: z.array(z.number().int().min(1).max(MAX_QUANTITY)).min(1).max(MAX_QUANTITY_BREAKS),
   /**
@@ -128,7 +131,7 @@ export const costInputsSchema = z.object({
     .object({
       materialId: z.string().min(1),
       blank: blankSchema.nullable().default(null),
-      partsPerStock: z.number().int().min(1).max(100_000).nullable().default(null),
+      partsPerStock: z.number().int().min(1).max(MAX_PARTS_PER_STOCK).nullable().default(null),
     })
     .nullable(),
   operations: z

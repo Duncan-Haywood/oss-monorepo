@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVPV38vZywMbTJaaYGg",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T21:56:47Z",
+  "ended": "2026-11-30T22:19:23Z",
+  "wall_minutes": 27.13,
+  "tokens_in": 6356714,
+  "tokens_out": 24463,
+  "cost_usd": 2.5582,
+  "tool_calls": 68,
+  "task": "perf: Pages full build, changelog git log off the main thread [pages-merge-log-off-thread]",
+  "projects": [
+    "platform/pages"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20823",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [
+    "First profiled build ran under /usr/bin/time, which this container lacks (exit 127); reran without it.",
+    "A plain full-suite run started before choosing a target was killed (exit 144) when the target moved to the standalone build."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Claiming slug pages-build-perf-2026-11-30 succeeded although slug_dupe had just reported a perf claim branch and a merged PR (#20549) with that exact slug; --release then failed with 'remote end hung up' and git push --delete of the claim branch failed the same way, so a stray claim/process/pages-build-perf-2026-11-30 branch remains."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 4 / 'How to work' do not say a local Pages build is cold without PAGES_CARD_CACHE: the first profile spent 120 of 227 s idle drawing share cards, which CI never sees. Set PAGES_CARD_CACHE and warm it with one build before profiling."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "No new post in docs/posts: a 2.8 s build-time win is internal and would not interest a reader (goals.md, 'Write about the work' allows the agent doc alone).",
+      "did": "History doc docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md"
+  ],
+  "goal": null,
+  "notes": "Metric: warm full Pages build wall time (node platform/pages/build.mjs --out=DIR, PAGES_CARD_CACHE warmed by one prior build), interleaved on this container, before via git stash: before 65.4/68.8 s (mean 67.1), after 63.9/65.0/64.1 s (mean 64.3): -2.8 s (4%). Profile (node --cpu-prof, self time per function): spawnSync 3.9 s of 69.8 s, 2.85 s of it loadMerges<loadUpdates (2,500-merge git log). Output: diff -rq of full before/after builds differs only in version.json built_at. Site-builder suite (node --test '*.test.mjs' 'cloudflare/*.test.mjs', warm cards): 2,251 tests, exit 0. Pool reading at start: 682 jobs / 1,046.8 job-min; CodeQL 297, Security gate 186, Portfolio Pages 161 (site-builder step 55.8); checkout-heavy guards are priv-*. Security queue: none to take (1 claimed by another run).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "24eb5c22-150e-5d3e-8ab6-0c071a340603",
+    "transcripts": 1,
+    "first": "2026-11-30T21:56:47Z",
+    "last": "2026-11-30T22:23:55Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 123,
+        "output": 24463,
+        "thinking": 5986,
+        "cache_read": 6254400,
+        "cache_write_5m": 0,
+        "cache_write_1h": 102191,
+        "api_equivalent_usd": 2.5582,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 123,
+      "output": 24463,
+      "thinking": 5986,
+      "cache_read": 6254400,
+      "cache_write_5m": 0,
+      "cache_write_1h": 102191,
+      "api_equivalent_usd": 2.5582,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 67,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 27.13,
+      "active_minutes": 27.13,
+      "model_minutes": 4.81,
+      "tool_minutes": 22.32,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "profile a 70 s build, write the async change and test, interleaved benchmark and output diff",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 117.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

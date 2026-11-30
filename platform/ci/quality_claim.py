@@ -55,12 +55,11 @@ def claim(subject: str, note: str = "", release: bool = False, repo: str = ROOT,
         return 2
     claims = rc.parse_claims(ls.stdout, APP)
     if release:
-        if slug not in claims:
+        if slug not in rc.unreleased(claims, rc.claim_info(repo, APP, claims)):
             print(f"no claim on {subject}")
             return 2
         gen, sha = claims[slug]
-        ref = rc.ref_name(APP, slug, gen)
-        r = rc.git(repo, "push", "-q", f"--force-with-lease={ref}:{sha}", "origin", f":{ref}")
+        r = rc.release_ref(repo, rc.ref_name(APP, slug, gen), sha)
         print("released" if r.returncode == 0 else f"release failed: {r.stderr.strip()}")
         return 0 if r.returncode == 0 else 2
     now = time.time() if now is None else now

@@ -7,6 +7,30 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- "Returned to the store" in a later year (2026-11-30, return-later-year): the first "Not done" of the entry
+  below. A return dated in a later year than its lot no longer gets refused: the lot, its split and the year it
+  was bought stay as they are (that year's purchases and closing inventory may already be filed), the item is
+  written off on the day it went back with the refund kept on it (`inventory_item.store_refund_cents`,
+  migration 0025), and the worksheet takes the refund off line 36 in the year of the return, with a note naming
+  it (Publication 334, "Reduce your purchases by any returns"). The item's cost less the refund (a restocking
+  fee) ends up in that year's cost of goods sold. "Back in stock" undoes it; a returned item cannot also be
+  marked donated. The Inventory page shows "returned to store" with the refund. Tests:
+  `test/worker/return-to-store.test.ts` ("in a later year": 2025 unchanged, 2026 lines 35, 36, 41 and 42).
+  Not done: line 36 can go below zero in a year with fewer purchases than refunds; the worksheet shows it as is.
+
+- "Returned to the store" on a lot item (2026-11-30, returned-to-store): the receipt split's Next item, in one
+  step. `POST /api/orgs/:orgId/inventory/items/:id/return-to-store` with `refundCents` (tax included) and an
+  optional `date` takes the item out, lowers its lot's total by the refund and splits the rest again, so the
+  refund comes off the year's purchases (Publication 334, "Reduce your purchases by any returns") and nothing of
+  the item stays in closing inventory. A refund below the item's share (a restocking fee) stays in the lot; the
+  lot's notes get a line naming the return; a receipt on the item moves to the lot. Refused: an item outside a
+  lot, not in stock, with added costs, a refund above the lot, a date before the lot or in a later year (the
+  step rewrites the year bought). The Inventory page's "Returned to the store" button asks the day and the
+  refund, defaulting to the item's share. Tests: `test/worker/return-to-store.test.ts`,
+  `test/e2e/23-returned-to-store.spec.ts`. Not done: a return in a later year than the purchase (it belongs
+  to the year of the return, not a rewrite of the year bought), and the lot's receipt cap when an item's own
+  receipt moves onto a full lot.
+
 - My Reseller Genie alternative page (2026-11-30, my-reseller-genie-alternative): the site's
   `/my-reseller-genie-alternative` sets My Reseller Genie (a named rival in the venture README) beside the app:
   how sales get in (its platform connections, on its Ultimate plan per its FAQ; each platform's own report
@@ -206,9 +230,8 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Next
 
-- Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, and
-  "Returned to the store" on a lot item (removes it and lowers the lot's total by the refund in one step), if
-  sellers ask
+- Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, if
+  sellers ask ("Returned to the store" done 2026-11-30)
 - Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
   4562), with each trip tagged to its vehicle, if sellers ask
 - Sourcing-sheet lots, part 2: a lot whose items sit on rows with
