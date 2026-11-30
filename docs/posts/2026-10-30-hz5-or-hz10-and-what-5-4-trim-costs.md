@@ -3,6 +3,7 @@ title: "HZ5 or HZ10 Hardie, and what 5/4 trim costs on a shed"
 date: 2026-10-30
 tags: [shed-designer, siding, prices]
 description: "The shed designer now picks HardiePlank by climate and offers 5/4 trim. On a 10x10, HZ5 adds $271 and 5/4 HardieTrim another $106."
+folded_into: writing/lap-siding-on-a-small-shed/
 ---
 
 James Hardie sells the same 8-1/4" HardiePlank in two versions. HZ5 is for climates with freezing winters and HZ10 is for the rest. The [shed designer](https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/shed-designer/) used to price HZ10 everywhere and mention HZ5 only in a note. It now has a **Climate** setting. "Freezing winters" switches every fiber cement plank to HZ5. The setting changes nothing else, so a T1-11 or LP shed costs the same either way.

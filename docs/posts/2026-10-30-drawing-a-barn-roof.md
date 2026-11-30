@@ -3,6 +3,7 @@ title: "Drawing a barn roof: five places a shed tool assumed a gable"
 date: 2026-10-30
 tags: [shed-designer, drawings, gambrel]
 description: "Putting the gambrel roof on the page meant finding every drawing, check and siding course that quietly assumed one slope a side. There were five."
+folded_into: writing/the-barn-gusset-was-too-small/
 ---
 
 The [shed designer](https://duncan-haywood.github.io/oss-monorepo/shed-designer/) can now draw and build a gambrel (barn) roof from the page. Choose "Gambrel" under Shape, or start from the new 10x10 barn. Yesterday's work put the gambrel in the framing engine: trusses, checks and storage. Today's work found every place downstream that drew or measured a roof as two straight slopes meeting at a ridge.

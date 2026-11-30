@@ -3,6 +3,7 @@ title: "The shed designer now runs the bottom plate across the door"
 date: 2026-11-01
 tags: [shed-designer, construction, framing]
 description: "The shed designer frames each wall on one bottom plate straight across the door, then saws the doorway piece out once the wall is up and nailed down."
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 Until today the shed designer cut the bottom plate at every door before framing.

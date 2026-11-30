@@ -3,6 +3,7 @@ title: "How many nails hold a shed's rafter ties? It depends on the width"
 date: 2026-10-29
 tags: [shed-designer, framing, structure]
 description: "The shed designer said three 16d per rafter tie for every shed. The outward thrust says three for an 8 ft wide shed, four at 10 ft and five at 12 ft."
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 In a gable roof built on a ridge board, the ridge board holds nothing up. Each pair of rafters leans together, and its weight pushes the bottoms outward. A rafter tie across the pair at the wall plate stops that push, and the nails at each end of the tie, the heel joint, take all of it.
