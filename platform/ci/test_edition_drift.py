@@ -66,6 +66,17 @@ class EditionDrift(unittest.TestCase):
         self.assertEqual([f["file"] for f in rep["files"]], ["engine.mjs"])
         self.assertEqual(rep["files"][0]["lines_missing"], 2)  # comment not counted
 
+    def test_limit_zero_lists_every_file(self) -> None:
+        # The "... N more (--limit 0 for all)" hint must work: 0 once listed nothing.
+        self.change_free()
+        self.commit()
+        for limit, listed in (("0", True), ("1", True)):
+            buf = StringIO()
+            with redirect_stdout(buf):
+                ed.main(["--limit", limit], root=self.root)
+            self.assertEqual("engine.mjs:" in buf.getvalue(), listed, limit)
+            self.assertNotIn("more (--limit 0", buf.getvalue())
+
     def test_ported_change_is_not_drift(self) -> None:
         self.change_free()
         (self.paid / "engine.mjs").write_text((self.free / "engine.mjs").read_text())

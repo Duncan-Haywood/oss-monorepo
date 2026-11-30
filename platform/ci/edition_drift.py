@@ -186,7 +186,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     ap.add_argument("--slug", help="one free edition (a key of transition.py MOVED)")
     ap.add_argument("--diff", metavar="BASE", help="only this branch's changes against BASE (e.g. origin/main)")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--limit", type=int, default=15, help="files listed per pair (default 15)")
+    ap.add_argument("--limit", type=int, default=15, help="files listed per pair (default 15; 0 lists all)")
     a = ap.parse_args(argv)
     if a.diff:
         rows = diff_mode(root, a.diff, a.slug)
@@ -213,10 +213,11 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         print(f"  rule ids in the free edition only: {len(ids)}" + (": " + ", ".join(f"{i} ({f})" for i, f in ids.items()) if ids else ""))
         files = r["files"]
         print(f"  files changed in the free edition whose added lines the paid twin lacks: {len(files)}")
-        for f in files[: a.limit]:
+        shown = files if a.limit <= 0 else files[: a.limit]
+        for f in shown:
             print(f"    {f['file']}: {f['lines_missing']} line(s), e.g. {f['example']!r}")
-        if len(files) > a.limit:
-            print(f"    ... {len(files) - a.limit} more (--limit 0 for all)")
+        if len(files) > len(shown):
+            print(f"    ... {len(files) - len(shown)} more (--limit 0 for all)")
     print("Porting these into the paid edition is free, ungated bet work: read each free commit "
           "(`git log --since=%s -p -- <free>/<file>`), port what fits, and say what you left and why." % FREEZE_DATE)
     return 0
