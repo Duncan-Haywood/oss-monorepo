@@ -18,6 +18,7 @@ import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-read
 import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
 import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
 import { launchFromEnv, launchState, signinUrl, signupUrl } from "./launch.mjs";
+import { buildSanitizationWorkbook, SANITIZATION_FILE } from "./media-sanitization.mjs";
 import { buildNcrLogWorkbook, NCR_LOG_FILE } from "./ncr-log.mjs";
 import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
 import { publicPlans } from "./plans.mjs";
@@ -401,6 +402,7 @@ export function build({
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
+  files[SANITIZATION_FILE] = buildSanitizationWorkbook();
   files[RISK_FILE] = buildRiskWorkbook();
   files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
   files[TRAINING_FILE] = buildTrainingRecordsWorkbook();

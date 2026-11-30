@@ -12,6 +12,7 @@
 // catalogue copy rewrites "/cmmc/x" links to "./x").
 
 import { LEVEL1_PATH, level1Requirements } from "./level1-requirements.mjs";
+import { SANITIZATION_PATH, REQUIREMENT as SANITIZE_REQ } from "./media-sanitization.mjs";
 import { requirementEntries } from "./requirement-pages.mjs";
 import { SHORT_NAME } from "./site.mjs";
 import { VISITOR_LOG_PATH, REQUIREMENT as VISITOR_REQ } from "./visitor-log.mjs";
@@ -19,6 +20,7 @@ import { VISITOR_LOG_PATH, REQUIREMENT as VISITOR_REQ } from "./visitor-log.mjs"
 /** Free templates that hold a requirement's evidence, by Level 1 id. */
 const TEMPLATES = {
   [VISITOR_REQ]: `Start from the free <a href="${VISITOR_LOG_PATH}">visitor log and access device register</a> (.xlsx): escorts, sign-out and every key, badge and code, with a check on each row.`,
+  [SANITIZE_REQ]: `Start from the free <a href="${SANITIZATION_PATH}">media sanitization log and certificate of sanitization</a> (.xlsx): every drive, phone, card and box of paper wiped or destroyed, with the details NIST SP 800-88 Rev. 2 lists and a check on each row.`,
 };
 
 /** "AC.L1-b.1.i" -> "/ac-l1-b-1-i" (the same slug as the Level 1 page's anchor). */
