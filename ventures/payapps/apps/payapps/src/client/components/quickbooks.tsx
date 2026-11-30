@@ -12,11 +12,8 @@ import { SHORT_REASON_LABELS } from "@shared/payments";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api } from "../lib/api";
+import { localDay } from "../lib/local-today";
 import { ErrorText } from "./error";
-
-// The sent date in the same YYYY-MM-DD form as the payment rows under it (their `receivedOn`), on
-// the reader's own calendar day: `toLocaleDateString()` alone gave "11/4/2026" above "2026-10-24".
-const isoDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
 
 export function QuickBooksPanel(props: { orgId: string; base: string }) {
   const { orgId, base } = props;
@@ -75,7 +72,8 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
       {d.sent ? (
         <>
           <p className="text-sm">
-            Sent on {isoDay(d.sent.sentAt)} as invoice {d.sent.docNumber} for{" "}
+            {/* The sent date in the YYYY-MM-DD form of the payment rows under it, on the reader's own day. */}
+            Sent on {localDay(d.sent.sentAt)} as invoice {d.sent.docNumber} for{" "}
             {formatCents(d.sent.totalCents)}.
           </p>
           {d.payments.length > 0 && (
