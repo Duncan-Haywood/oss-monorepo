@@ -1663,6 +1663,24 @@ asks, rather than one $420.25 line 36. The page,
 [furniture flipping taxes](https://marisstella.app/seller-books/furniture-flipping-taxes),
 has every line, and a test runs the year through the app's own worksheet.
 
+## Antique mall booths: the check is not your sales (added 2026-11-30)
+
+In an antique mall the buyer pays the mall. It keeps a commission, often a
+card fee, takes the booth rent out of the monthly check and may file the
+sales tax itself, so the check is neither the income nor the profit. In an
+invented March statement for one booth, four pieces sold for $277.50 (a
+quilt rack tagged $95.00 sold at $85.50) and a $36.00 pair of candlesticks
+came back. Line 1 is $277.50, line 2 $36.00, line 10 $29.91 ($24.15 of
+commission after $3.60 credited back on the return, and $5.76 of card fees)
+and line 20b, the $95.00 rent, $116.59 before what the pieces cost: the
+same as the check, because this mall keeps the $19.43 of tax it files. The
+statement imports into Seller Books as "Another marketplace"; the app's
+suggested columns pick the sold price over the tag, and a test runs the
+same file through the importer. Building it turned up one fix: on a
+column-mapped file, the tax handed back on a return now lowers the tax the
+seller collected, as it already did for Square. The whole month:
+[antique mall booth taxes](https://marisstella.app/seller-books/antique-mall-booth-taxes).
+
 ## A free inventory spreadsheet, if you are not ready for books yet (added 2026-11-27)
 
 Most resellers start with a spreadsheet, and many sheets miss the two facts

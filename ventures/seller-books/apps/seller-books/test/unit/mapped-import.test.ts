@@ -598,3 +598,90 @@ describe("the /ticket-resale-taxes broker's sales", () => {
     expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
   });
 });
+
+// The worked month on the site's /antique-mall-booth-taxes page (seller-books-site/src/pages.mjs,
+// MALL_EXAMPLE) is this invented antique mall dealer statement: malls use many systems and none publishes a
+// layout, so it is imported as "Another marketplace" with the columns the dealer names. The commission and
+// the card fee are fees (line 10), the voided ticket is skipped and the return is a refund with its
+// commission credited back. A mall that files the sales tax under its own permit: leave "Sales Tax" out, and
+// no tax is the dealer's. A dealer who files it: keep it, and the tax handed back on the return lowers it.
+// seller-books-site/test/antique-mall-booth-taxes.test.mjs re-reads the file.
+describe("the /antique-mall-booth-taxes worked month", () => {
+  const text = readFileSync(
+    new URL("../fixtures/antique-mall-statement.csv", import.meta.url),
+    "utf8",
+  );
+  const s = suggestMapping(headerRow(text), "other");
+  const mapping: ColumnMapping = {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  };
+  const { salesTax: _tax, ...mallFiles } = mapping;
+
+  it("suggests the sold price (not the tag), both fees and the net", () => {
+    expect(s.fields).toEqual({
+      orderId: "Sale No",
+      date: "Date",
+      title: "Description",
+      itemPrice: "Sold Price",
+      salesTax: "Sales Tax",
+      net: "Dealer Net",
+      status: "Status",
+    });
+    expect(s.fees).toEqual([
+      { column: "Commission", kind: "commission" },
+      { column: "Card Fee", kind: "payment_processing" },
+    ]);
+  });
+
+  it("books four sales and a return, skipping the voided ticket", () => {
+    const r = parseMappedCsv(text, "other", mallFiles);
+    expect(
+      r.sales.map((x) => [
+        x.kind,
+        x.externalId,
+        x.itemCents,
+        x.refundCents,
+        x.salesTaxCents,
+        x.netCents,
+      ]),
+    ).toEqual([
+      ["order", "M-1041", 4800, 0, 0, 4176],
+      ["order", "M-1057", 8550, 0, 0, 7695],
+      ["order", "M-1078", 3600, 0, 0, 3132],
+      ["order", "M-1102", 10800, 0, 0, 9396],
+      ["refund", "M-1078R", 0, 3600, 0, -3240],
+    ]);
+    expect(r.sales.map((x) => x.fees.map((f) => [f.kind, f.amountCents]))).toEqual([
+      [
+        ["commission", 480],
+        ["payment_processing", 144],
+      ],
+      [["commission", 855]],
+      [
+        ["commission", 360],
+        ["payment_processing", 108],
+      ],
+      [
+        ["commission", 1080],
+        ["payment_processing", 324],
+      ],
+      [["commission", -360]],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Voided": not a sale' }]);
+  });
+
+  it("a dealer who files the tax keeps the column: collected on sales, handed back on the return", () => {
+    const r = parseMappedCsv(text, "other", mapping);
+    expect(r.sales.map((x) => [x.kind, x.salesTaxCents, x.refundCents])).toEqual([
+      ["order", 336, 0],
+      ["order", 599, 0],
+      ["order", 252, 0],
+      ["order", 756, 0],
+      ["refund", 252, 3600],
+    ]);
+  });
+});

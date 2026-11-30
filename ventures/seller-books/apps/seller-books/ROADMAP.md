@@ -7,6 +7,15 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Antique mall booth taxes page and the tax on a mapped return (2026-11-30, antique-mall-booth-taxes): the site's
+  `/antique-mall-booth-taxes` works an invented dealer statement (`test/fixtures/antique-mall-statement.csv`: four
+  sales, a dealer discount, a voided ticket, a return with its commission credited back) to lines 1, 2, 10 and 20b
+  and the mall's check, with the sales tax the mall files kept out. `test/unit/mapped-import.test.ts` runs the file
+  through the column-mapped import as "Another marketplace" with the suggested mapping (sold price, not the tag;
+  commission and card fee as fees), both with the tax column left off (the mall files it) and kept (the dealer
+  files it). Fix found on the way: a mapped refund row's tax column was dropped; it is now stored as the tax handed
+  back (`importers/mapped.ts`), as the Square importer does, so it lowers the seller's sales tax. No new outside
+  source; the mall's rates are invented and the page names no real mall. Site `test/antique-mall-booth-taxes.test.mjs`.
 - Materials on lines 38 and 39, part 2 (2026-11-30, materials-on-lines-38-and-39-part-2): "Add to cost" asks
   whether an amount is materials (line 38) or another cost such as hauling (line 39) and keeps each apart inside
   the item's cost (migration 0023, `materials_cents`, `other_costs_cents`; `POST .../inventory/items/:id/added-cost`,
