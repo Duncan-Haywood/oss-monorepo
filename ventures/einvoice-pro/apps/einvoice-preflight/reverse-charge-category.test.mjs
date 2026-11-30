@@ -35,8 +35,10 @@ test("INV-070 is explained in English, German and French", () => {
   for (const lang of ["en", "de", "fr"]) assert.equal(entry[lang]?.length, 2, lang);
 });
 
-test("French trade units: ens, u, fft and m.l. read as codes; ml refused with both choices", () => {
-  for (const [abbr, code] of [["ens", "SET"], ["u", "C62"], ["fft", "LS"], ["m.l.", "MTR"], ["h", "HUR"]]) assert.equal(suggestUnitCode(abbr), code, abbr);
+test("French and Dutch trade units: ens, fft, m.l., uur and st read as codes; ml and u refused with both choices", () => {
+  for (const [abbr, code] of [["ens", "SET"], ["fft", "LS"], ["m.l.", "MTR"], ["h", "HUR"], ["uur", "HUR"], ["st", "C62"]]) assert.equal(suggestUnitCode(abbr), code, abbr);
+  // "u" is a unité in French and an uur in Dutch (e-factuur-bouw-medecontractant.html, 2026-11-30).
+  assert.equal(suggestUnitCode("u"), "");
   const d = draft("AE");
   d.lines[0].unit = "ml";
   const g = generateInvoice(d, { format: "ubl" });
