@@ -277,9 +277,13 @@ describe("token endpoint and refresh-expiry edges (red-team 2026-11-30)", () => 
   it("rejects a 200 answer that lacks either token", async () => {
     for (const json of [{ refresh_token: "r" }, { access_token: "a" }]) {
       await assert.rejects(
-        refreshTokens(cfg, { realmId: "1", refreshToken: "r" }, {
-          fetch: scriptedFetch([{ json }]).fetch,
-        }),
+        refreshTokens(
+          cfg,
+          { realmId: "1", refreshToken: "r" },
+          {
+            fetch: scriptedFetch([{ json }]).fetch,
+          },
+        ),
         IntuitOAuthError,
       );
     }
@@ -304,9 +308,14 @@ describe("token endpoint and refresh-expiry edges (red-team 2026-11-30)", () => 
         realmId: "9130",
         fetch: http.fetch,
         now: () => NOW,
-        store: memoryStore({ ...stored, accessTokenExpiresAt: NOW - 1, refreshTokenExpiresAt: NOW }),
+        store: memoryStore({
+          ...stored,
+          accessTokenExpiresAt: NOW - 1,
+          refreshTokenExpiresAt: NOW,
+        }),
       }).getAccessToken(),
-      (e: unknown) => e instanceof IntuitOAuthError && e.status === 401 && /reconnect/.test(e.message),
+      (e: unknown) =>
+        e instanceof IntuitOAuthError && e.status === 401 && /reconnect/.test(e.message),
     );
     assert.equal(http.requests.length, 0);
   });
