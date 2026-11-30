@@ -30,11 +30,39 @@ import math
 import os
 import sys
 import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from shootflow import dng_opcodes as do  # noqa: E402
+
+
+class ForbiddenDTD(ValueError):
+    """A lens file declared a DOCTYPE or an entity; lensfun's database never does."""
+
+
+def _refuse(*_args):
+    raise ForbiddenDTD("DTD or entity declaration refused")
+
+
+def load_xml(path: str) -> ET.Element:
+    """Parse a lensfun XML file, refusing DTDs and entities before anything is expanded.
+
+    ElementTree expands internal entities, so a "billion laughs" file passed as the database directory could
+    exhaust memory. An expat pass with the declaration handlers set to raise stops at the first DOCTYPE or entity
+    declaration; only then is the same text handed to ElementTree. Standard library only.
+    """
+
+    with open(path, "rb") as f:
+        data = f.read()
+    p = expat.ParserCreate()
+    p.StartDoctypeDeclHandler = _refuse
+    p.EntityDeclHandler = _refuse
+    p.UnparsedEntityDeclHandler = _refuse
+    p.ExternalEntityRefHandler = _refuse
+    p.Parse(data, True)
+    return ET.fromstring(data)
 
 
 def aspect_of(lens) -> float:
@@ -52,7 +80,7 @@ def aspect_of(lens) -> float:
 
 def entries(xml_dir: str):
     for path in sorted(glob.glob(os.path.join(xml_dir, "*.xml"))):
-        root = ET.parse(path).getroot()
+        root = load_xml(path)
         for lens in root.iter("lens"):
             model = (lens.findtext("model") or "?").strip()
             kind = (lens.findtext("type") or "rectilinear").strip()
