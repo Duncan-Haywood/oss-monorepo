@@ -7,6 +7,8 @@
 //                    listed as "used for": studs, plates, headers, rafters...)
 //   Members          the pieces those boards are cut into, by kind (a check on the order)
 //   Wall sheathing   sheets from sheathing.mjs (when sheathing was asked for)
+//   Subfloor         sheets from floor.mjs (when the plan has `floor`), with its adhesive tubes,
+//                    fastener boxes and joist hangers when it counted them
 //   Roof             sheets, squares, shingle bundles, underlayment, drip edge, ridge cap,
 //                    starter, flashing and the ridge, hip, valley, eave and rake lengths
 //                    from roof.mjs; or, from an outline the framing model cannot frame,
@@ -33,7 +35,7 @@ import { formatLength, optimizeStock } from "./engine.mjs";
 const KIND_ORDER = ["stud", "precut stud", "king", "jack", "cripple", "header", "sill", "plate", "bottom plate", "top plate", "cap plate", "blocking"];
 
 /**
- * @param {any} r takeoff result (engine.mjs `takeoff`), with `sheathing`, `roof`, `roofOutline` (and `roofSheathing`, its courses), `siding`, `eaves`, `dormer` and `drywall` attached as the CLI does
+ * @param {any} r takeoff result (engine.mjs `takeoff`), with `sheathing`, `floor`, `roof`, `roofOutline` (and `roofSheathing`, its courses), `siding`, `eaves`, `dormer` and `drywall` attached as the CLI does
  * @param {{ priced?: boolean, job?: string, stock?: { size: string, length: number, price: number, label?: string }[], kerf?: number }} [o] `stock` (the plan's board list) buys the dormer's pieces; without it they are listed as cut lengths
  * @returns {{ ok: boolean, errors: string[], job: string, rows: Row[], totals: { boards: number, sheets: number, squares: number | null, cost: number | null }, notes: string[] }}
  */
@@ -88,6 +90,20 @@ export function materialList(r, o = {}) {
       sheets += s.qty;
       if (Number.isFinite(s.cost)) cost += s.cost;
     }
+  }
+
+  // Subfloor: the floor module's sheet count (joists, rims and blocking are already in the lumber order),
+  // with the adhesive, fasteners and hangers it counted when the plan asked for them
+  const fl = r.floor;
+  if (fl && fl.ok !== false && fl.sheets && fl.sheets.count > 0) {
+    const sh = fl.sheets.sheet || { width: 48, length: 96 };
+    const size = sh.width === 48 && sh.length === 96 ? "4x8" : `${sh.width}x${sh.length} in`;
+    const name = fl.id ? `${String(fl.id).slice(0, 60)}: ` : "";
+    rows.push({ section: "Subfloor", item: `subfloor sheets ${size}`, size, length: "", qty: fl.sheets.count, unit: "sheets", note: `${name}${fl.sheets.area.toFixed(0)} sq ft covered, ${(100 * fl.sheets.waste).toFixed(1)}% offcut; joists, rim and blocking are in the lumber order above` });
+    sheets += fl.sheets.count;
+    if (fl.adhesive && fl.adhesive.tubes > 0) rows.push({ section: "Subfloor", item: "subfloor adhesive", size: "", length: "", qty: fl.adhesive.tubes, unit: "tubes", note: `${fl.adhesive.tubeOz} oz, ${fl.adhesive.bead} in bead on ${fl.adhesive.feet.toFixed(0)} ft of joists and rims` });
+    if (fl.fasteners && fl.fasteners.boxes > 0) rows.push({ section: "Subfloor", item: "subfloor fasteners", size: "", length: "", qty: fl.fasteners.boxes, unit: "boxes", note: `${fl.fasteners.count} fasteners, ${fl.fasteners.boxCount} a box` });
+    if (fl.hangers && fl.hangers.count > 0) rows.push({ section: "Subfloor", item: `joist hangers ${fl.hangers.size}`, size: fl.hangers.size, length: "", qty: fl.hangers.count, unit: "pcs", note: `${fl.hangers.singles} single, ${fl.hangers.doubles} double; model and load rating are the engineer's call` });
   }
 
   // Roof
