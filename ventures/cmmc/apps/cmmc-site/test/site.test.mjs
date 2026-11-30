@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
+import { ACCESS_LIST_FILE } from "../src/access-list.mjs";
 import { SHEET_FILE } from "../src/assessment-sheet.mjs";
 import { ASSET_FILE } from "../src/asset-inventory.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
@@ -162,6 +163,7 @@ for (const [mode, launch] of MODES) {
       `/${TRAINING_FILE}`,
       `/${ASSET_FILE}`,
       `/${VISITOR_LOG_FILE}`,
+      `/${ACCESS_LIST_FILE}`,
       `/${MAINTENANCE_FILE}`,
       `/${CM_FILE}`,
       `/${SANITIZATION_FILE}`,
