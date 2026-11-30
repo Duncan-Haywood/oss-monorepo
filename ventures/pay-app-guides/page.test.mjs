@@ -30,7 +30,7 @@ test("every page carries the no-warranty clause, sponsor link, opt-out and hones
 });
 
 test("no page sends anything anywhere or loads remote scripts", () => {
-  for (const name of [...PAGES, "calc.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
+  for (const name of [...PAGES, "calc.mjs", "demoqs.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
     const src = page(name);
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, name);
     assert.doesNotMatch(src, /<script[^>]+src=["']https?:/, name);
@@ -346,7 +346,7 @@ const FAQ_PAGES = [
   "how-to-write-an-rfi.html", "index.html", "joint-checks.html", "lien-waiver-forms-by-state.html",
   "lien-waiver-log.html", "lien-waiver-form.html", "miller-act-payment-bond-claims.html", "state-payment-bond-claims.html",
   "overbilling-underbilling.html", "paid-short.html", "pay-app-cash-forecast.html",
-  "pay-application-checker.html", "pay-application-software-compared.html", "coconstruct-alternatives.html", "levelset-alternatives.html", "knowify-alternatives.html", "siteline-alternatives.html", "procore-alternatives.html", "subcontractor-prequalification.html",
+  "pay-application-checker.html", "pay-application-software-compared.html", "coconstruct-alternatives.html", "levelset-alternatives.html", "knowify-alternatives.html", "buildertrend-alternatives.html", "siteline-alternatives.html", "procore-alternatives.html", "subcontractor-prequalification.html",
   "pay-if-paid-clauses.html", "prompt-payment-laws.html", "retainage-explained.html",
   "retainage-in-quickbooks.html", "retainage-release.html", "retainage-tracker.html",
   "schedule-of-values-template.html", "construction-invoice-template.html", "change-order-template.html", "wip-schedule-template.html", "stored-materials-billing.html",

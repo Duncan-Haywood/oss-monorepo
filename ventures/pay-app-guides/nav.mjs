@@ -42,6 +42,7 @@ export const GROUPS = [
     ["coconstruct-alternatives.html", "CoConstruct closing: your options"],
     ["levelset-alternatives.html", "Levelset alternative: service or software"],
     ["knowify-alternatives.html", "Knowify alternative: billing-only for subs"],
+    ["buildertrend-alternatives.html", "Buildertrend alternative: subs who bill GCs"],
     ["siteline-alternatives.html", "Siteline alternative: count your pay app volume"],
     ["procore-alternatives.html", "Procore alternative for subs: Procore Pay fees"],
   ]],

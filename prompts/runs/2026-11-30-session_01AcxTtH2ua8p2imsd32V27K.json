@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtH2ua8p2imsd32V27K",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T03:06:54Z",
+  "ended": "2026-11-30T03:15:43Z",
+  "wall_minutes": 9.02,
+  "tokens_in": 9325511,
+  "tokens_out": 32048,
+  "cost_usd": 3.716,
+  "tool_calls": 77,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20556",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "run_venture_tests.py pay-app-guides: 2 soffice xlsx recalculation tests failed when run in parallel (change-order-template, invoice-template); both pass alone (13/13). Unrelated to this change."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets crashed its edition_drift step on a non-UTF-8 byte ('utf-8' codec can't decode byte 0xf3) and printed a skip line; harmless but noisy."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Every bet had zero free, ungated Next items (53 of 70 wait on demand), so the router pushed toward front-door pages; bet #3's German/French front door was already saturated (Kleinunternehmer, Storno, Pflicht, Fehler etc. all exist), costing time to discover."
+    },
+    {
+      "file": "ventures/pay-app-guides/page.test.mjs",
+      "issue": "Title limit is 60 chars and meta description 160; a 61-char title failed with the whole page dumped as 'actual', which hides the reason."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Router suggested bet #3 front-door pages (fewest PRs), but its DE/FR search pages are already covered and the product is blocked on the owner's Impressum; took bet #1 (higher rank, live product) instead with an uncovered competitor search (Buildertrend alternatives).",
+      "did": "Built the Buildertrend alternative page for PayApps' front door.",
+      "result": "Page landed with sourced claims and a tested demo-question tool."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-pay-applications-the-monthly-paperwork-subcontractors-pay-to-escape.md (extended with a Buildertrend paragraph)"
+  ],
+  "goal": null,
+  "notes": "Buildertrend facts read from buildertrend.com/pricing and /financial-tools/construction-invoice-software on 2026-11-30 via curl (raw HTML, text extracted). Third-party claims on Buildertrend AIA support conflict (Siteline says no, a review site says yes), so the page states only what Buildertrend's own pages say. Tests: demoqs/page/cta 50/50; venture suite 532/534 (soffice parallel flake); platform/pages industry-construction, writing-style, post-table-phone 24/24.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c9b0fe35-4b53-5f51-b398-efed1b09b278",
+    "transcripts": 1,
+    "first": "2026-11-30T03:06:54Z",
+    "last": "2026-11-30T03:15:55Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 75,
+        "input": 144,
+        "output": 32048,
+        "thinking": 5749,
+        "cache_read": 9170311,
+        "cache_write_5m": 0,
+        "cache_write_1h": 155056,
+        "api_equivalent_usd": 3.716,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 75,
+      "input": 144,
+      "output": 32048,
+      "thinking": 5749,
+      "cache_read": 9170311,
+      "cache_write_5m": 0,
+      "cache_write_1h": 155056,
+      "api_equivalent_usd": 3.716,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 77,
+    "tools": {
+      "Bash": 68,
+      "ToolSearch": 2,
+      "WebSearch": 2,
+      "Write": 2,
+      "WebFetch": 1,
+      "Read": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.02,
+      "active_minutes": 9.02,
+      "model_minutes": 5.89,
+      "tool_minutes": 3.12,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "researching a competitor's pages, writing a sourced comparison page with a small tested tool, linking it across a site",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 134.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

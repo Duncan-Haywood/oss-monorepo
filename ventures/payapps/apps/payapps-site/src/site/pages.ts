@@ -158,13 +158,23 @@ const SHOT_CHANGE_ORDER: WideShot = {
 };
 
 const SHOT_QUICKBOOKS: WideShot = {
-  phone: { file: "quickbooks-phone.webp", width: 374, height: 370 },
+  phone: { file: "quickbooks-phone.webp", width: 374, height: 390 },
   file: "quickbooks-desktop.webp",
-  alt: "The QuickBooks Online card on pay application #1 for Harbor Clinic Fit-out, with QuickBooks connected: invoice PAE-2409-01 to Example Builders, work billed with the item Contract Billing. Lines: 1 rough-in, floors 1–2, $33,600.00; 2 switchgear and panels, $24,800.00; retainage held, pay application #1, minus $5,840.00; total (line 8) $52,560.00. A note says the invoice has no billing email until the GC's billing contact is added on the job page, and a Send to QuickBooks button.",
+  alt: "The QuickBooks Online card on pay application #1 for Harbor Clinic Fit-out, with QuickBooks connected: invoice PAE-2409-01 to Example Builders, work billed with the item Contract Billing. Lines: 1 rough-in, floors 1–2, $33,600.00; 2 switchgear and panels, $24,800.00; retainage held, pay application #1, minus $5,840.00; total (line 8) $52,560.00. A note says the billing email on the invoice is ap@builders.example, the job's GC billing contact, so Send in QuickBooks emails it there, and a Send to QuickBooks button.",
   caption:
     "Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.",
   width: 700,
   height: 318,
+};
+
+const SHOT_QUICKBOOKS_SENT: WideShot = {
+  phone: { file: "quickbooks-sent-phone.webp", width: 374, height: 203 },
+  file: "quickbooks-sent-desktop.webp",
+  alt: "The same QuickBooks Online card after pressing Send: sent as invoice PAE-2409-01 for $52,560.00, with the date it was sent. Under Payments received, the GC's check 10418 for $52,560.00 is marked In QuickBooks, applied to that invoice.",
+  caption:
+    "After the button: the invoice is in QuickBooks, and the GC's check 10418, recorded once in PayApps, is applied to it there, so the invoice's open balance in QuickBooks matches PayApps without typing the payment twice.",
+  width: 700,
+  height: 171,
 };
 
 const SHOT_LIEN_WAIVERS: WideShot = {
@@ -175,6 +185,12 @@ const SHOT_LIEN_WAIVERS: WideShot = {
   width: 796,
   height: 793,
 };
+
+/** A feature's still or stills, in order. */
+function featureShots(ctx: SiteContext, f: Feature): Html[] {
+  if (!f.shot) return [];
+  return (Array.isArray(f.shot) ? f.shot : [f.shot]).map((s) => wideShot(ctx, s));
+}
 
 function wideShot(ctx: SiteContext, s: WideShot): Html {
   const src = href(ctx, `/shots/${s.file}`);
@@ -323,8 +339,8 @@ interface Feature {
   status: FeatureStatus;
   body: string;
   bullets: readonly string[];
-  /** A still of this part of the app, shown under the bullets. */
-  shot?: WideShot;
+  /** A still of this part of the app, shown under the bullets; several show in order (before, after). */
+  shot?: WideShot | readonly WideShot[];
 }
 
 export const STATUS_LABEL: Record<FeatureStatus, string> = {
@@ -477,7 +493,7 @@ export const FEATURES: readonly Feature[] = [
   },
   {
     id: "quickbooks",
-    shot: SHOT_QUICKBOOKS,
+    shot: [SHOT_QUICKBOOKS, SHOT_QUICKBOOKS_SENT],
     title: "QuickBooks Online",
     status: "built",
     body: "Send each pay app to QuickBooks Online as an invoice to the GC, with retainage on its own line to a retainage receivable account, so receivables match what you billed. Crew plan and up.",
@@ -720,7 +736,7 @@ function features(ctx: SiteContext): BuiltPage {
     <h2>${f.title}</h2>
     <p>${f.body}</p>
     <ul>${f.bullets.map((b) => html`<li>${b}</li>`)}</ul>
-    ${f.shot ? wideShot(ctx, f.shot) : ""}
+    ${featureShots(ctx, f)}
     ${moduleLink(ctx, f.id)}
   </section>`,
   )}
@@ -783,7 +799,7 @@ export function modulePage(ctx: SiteContext, m: ModulePage): BuiltPage {
     <h2>What it does</h2>
     <p>${f.body}</p>
     <ul>${f.bullets.map((b) => html`<li>${b}</li>`)}</ul>
-    ${f.shot ? wideShot(ctx, f.shot) : ""}
+    ${featureShots(ctx, f)}
   </section>
   <section class="feature">
     <h2>Plans</h2>

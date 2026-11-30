@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { addSovLines, box, createJob, PASSWORD } from "../e2e/helpers";
+import { STILLS_NOW, STILLS_TODAY } from "./clock";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "out");
@@ -185,6 +186,8 @@ const cardWith = (page: Page, text: string) =>
 
 test("stills of a made-up electrical job", async ({ page, browser }) => {
   test.setTimeout(180_000);
+  // The browser's "today" matches the server's (clock.ts): forms default to it and cap dates at it.
+  await page.clock.setSystemTime(new Date(STILLS_NOW));
   await page.setViewportSize({ width: 1280, height: 860 });
 
   await page.goto("/?signup");
@@ -230,6 +233,8 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   const payments = page.locator("section").filter({
     has: page.getByRole("heading", { name: "Payments received", level: 2 }),
   });
+  // The GC's check for #1 came in on Oct 24, before #2's period ended.
+  await payments.getByLabel("Received on").fill("2026-10-24");
   await payments.getByRole("textbox", { name: "Check # or reference" }).fill("10418");
   await payments.getByRole("button", { name: "Record payment" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /#1 paid/ })).toBeVisible();
@@ -319,6 +324,7 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
     storageState: await page.context().storageState(),
   });
   const p = await phone.newPage();
+  await p.clock.setSystemTime(new Date(STILLS_NOW));
   await p.goto(payAppUrl);
   await expect(p.getByRole("heading", { level: 1, name: /#2 draft/ })).toBeVisible();
   await shot(p, "pay-app-2-phone");
@@ -335,6 +341,22 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   // above show the same job on any plan.
   crewPlan(orgUrl.split("/").pop() ?? "");
 
+  // The GC's billing contact, added on the job page only now so the job still above is unchanged:
+  // QuickBooks puts it on the invoice as its billing email.
+  await page.goto(jobUrl);
+  await page
+    .locator("span")
+    .filter({ hasText: /^GC billing contact: not set/ })
+    .getByRole("button", { name: "add" })
+    .click();
+  const contact = page.locator("form").filter({ has: page.locator("#gc-billing-name") });
+  await contact.locator("#gc-billing-name").fill("Accounts Payable");
+  await contact.locator("#gc-billing-email").fill("ap@builders.example");
+  await contact.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(
+    page.getByText("GC billing contact: Accounts Payable <ap@builders.example>"),
+  ).toBeVisible();
+
   // QuickBooks: connect (offline, the "Intuit" consent is the server's own fake callback), then
   // application #1's invoice as it will go over.
   await page.goto(`${orgUrl}/quickbooks`);
@@ -344,7 +366,43 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await expect(page.getByRole("heading", { level: 1, name: /#1 paid/ })).toBeVisible();
   const qbo = cardWith(page, "QuickBooks Online");
   await expect(qbo.getByRole("button", { name: "Send to QuickBooks" })).toBeVisible();
+  await expect(qbo).toContainText("Billing email on the invoice: ap@builders.example");
   await cropShot(page, "quickbooks-desktop", qbo, qbo, true);
+
+  // The change order log and the QuickBooks card as the app lays them out on a phone, for the site's
+  // phone layout, where the laptop stills of them shrink below half size. Same session; the
+  // QuickBooks card is taken before and after the send, like the laptop pair.
+  const phone2 = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    storageState: await page.context().storageState(),
+  });
+  const q = await phone2.newPage();
+  await q.clock.setSystemTime(new Date(STILLS_NOW));
+  await q.goto(jobUrl);
+  const coPhone = cardWith(q, "Change orders");
+  await expect(coPhone.getByRole("cell", { name: "$9,500.00", exact: true })).toBeVisible();
+  // Cut at the log's last row: the empty "add" form below it says nothing about the product.
+  await phoneCardShot(q, "change-order-phone", coPhone, coPhone.locator("table").first());
+  await q.goto(payApp1Url);
+  const qboPhone = cardWith(q, "QuickBooks Online");
+  await expect(qboPhone.getByRole("button", { name: "Send to QuickBooks" })).toBeVisible();
+  await phoneCardShot(q, "quickbooks-phone", qboPhone);
+
+  // The after: the invoice sent (to the fake gateway), then check 10418 applied to it in QuickBooks.
+  await qbo.getByRole("button", { name: "Send to QuickBooks" }).click();
+  await expect(qbo).toContainText(/as invoice PAE-2409-01 for \$52,560\.00/);
+  const paymentRow = qbo.getByRole("row").filter({ hasText: "10418" });
+  await paymentRow.getByRole("button", { name: "Send to QuickBooks" }).click();
+  await expect(paymentRow).toContainText("In QuickBooks");
+  await cropShot(page, "quickbooks-sent-desktop", qbo, qbo, true);
+  await q.reload();
+  await expect(qboPhone.getByRole("row").filter({ hasText: "10418" })).toContainText(
+    "In QuickBooks",
+  );
+  await phoneCardShot(q, "quickbooks-sent-phone", qboPhone);
 
   // Lien waivers on #1: the conditional progress waiver went out with the application; now it is
   // paid, the unconditional one for the payment is saved and the card says it is still to send.
@@ -356,35 +414,18 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await waivers.getByRole("button", { name: "Save waiver" }).click();
   await expect(waivers.getByRole("cell", { name: /Conditional, progress/ })).toBeVisible();
   await waivers.getByRole("button", { name: "Mark sent" }).click();
-  await expect(waivers.getByRole("cell", { name: /^Sent / })).toBeVisible();
+  // The server's clock is the stills' (clock.ts), not the wall clock: a reused server would fail here.
+  await expect(waivers.getByRole("cell", { name: `Sent ${STILLS_TODAY}` })).toBeVisible();
   await waivers.getByRole("combobox").first().selectOption("unconditional-progress");
   await box(page, "Title *").fill("Project manager");
   await waivers.getByRole("button", { name: "Save waiver" }).click();
   await expect(waivers.getByRole("cell", { name: /Unconditional, progress/ })).toBeVisible();
   await cropShot(page, "lien-waivers-desktop", waivers, waivers, true);
   await toSite(page, "quickbooks-desktop");
+  await toSite(page, "quickbooks-sent-desktop");
   await toSite(page, "lien-waivers-desktop");
-
-  // The change order log and the QuickBooks card as the app lays them out on a phone, for the site's
-  // phone layout, where the laptop stills of them shrink below half size.
-  const phone2 = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2,
-    isMobile: true,
-    hasTouch: true,
-    storageState: await page.context().storageState(),
-  });
-  const q = await phone2.newPage();
-  await q.goto(jobUrl);
-  const coPhone = cardWith(q, "Change orders");
-  await expect(coPhone.getByRole("cell", { name: "$9,500.00", exact: true })).toBeVisible();
-  // Cut at the log's last row: the empty "add" form below it says nothing about the product.
-  await phoneCardShot(q, "change-order-phone", coPhone, coPhone.locator("table").first());
-  await q.goto(payApp1Url);
-  const qboPhone = cardWith(q, "QuickBooks Online");
-  await expect(qboPhone.getByRole("button", { name: "Send to QuickBooks" })).toBeVisible();
-  await phoneCardShot(q, "quickbooks-phone", qboPhone);
   await toSite(q, "change-order-phone");
   await toSite(q, "quickbooks-phone");
+  await toSite(q, "quickbooks-sent-phone");
   await phone2.close();
 });
