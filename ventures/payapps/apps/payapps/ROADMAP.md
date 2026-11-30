@@ -12,7 +12,6 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
-<<<<<<< HEAD
 - Joint checks in QuickBooks: the supplier's share as a bill payment (2026-11-30, every plan with
   QuickBooks, editors, joint-check-bill-payment). Before, the whole joint check went to the invoice and
   the supplier's share showed nowhere in the books, so the supplier's bill stayed open and the bank
@@ -33,7 +32,6 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/worker/quickbooks-joint-share.test.ts`. Not done: checked against a QuickBooks sandbox
   company (no Intuit keys in the session); the share paid by credit card (`PayType` `CreditCard`) or
   as a vendor credit, if contractors ask.
-=======
 - Notice to Owner, Florida, part 3a: files per record (2026-11-30, Crew and up, fl-notice-files). Each
   Florida Notice to Owner in "Notices served (Florida)" keeps its own files: the mail log or USPS
   tracking records that § 713.18(2)(c) makes the condition of service on mailing, the evidence of
@@ -55,7 +53,6 @@ nothing to copy. No customers yet. Paid plans are dark
   date for a notice returned refused or unclaimed at the notice of commencement's address), and the
   company's tier so the contractor's copy joins the reminder.
 
->>>>>>> origin/main
 - Massachusetts notice of contract on the job (2026-11-30, waiver-form-preselect; every plan to save it,
   Crew and up to print waivers): the Massachusetts counterpart of the property type above. Section 32(4)'s
   partial waiver is the form for a sub who filed or recorded a notice of contract (c. 254 § 2), and the
