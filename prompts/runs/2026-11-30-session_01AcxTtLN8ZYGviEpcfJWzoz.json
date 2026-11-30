@@ -1,0 +1,509 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtLN8ZYGviEpcfJWzoz",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:07:23Z",
+  "ended": "2026-11-30T12:10:14Z",
+  "wall_minutes": 8.14,
+  "tokens_in": 4036626,
+  "tokens_out": 20963,
+  "cost_usd": 1.9007,
+  "tool_calls": 47,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20665",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says to use the GitHub MCP tools (create_pull_request, merge_pull_request) in cloud sessions; none were loadable via ToolSearch here, and gh api REST worked instead."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "redteam.py campaign prints only the cumulative tally per campaign, so the per-campaign escape list had to be read out of the record by hand; a one-line escape summary would save a step."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post written: the fix is a parser edge case in an existing feature, with nothing new to tell customers; the PR body and this record carry the finding.",
+      "did": "Wrote no post",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue empty (245 claimed); no ideas pending; routed to redteam by draw. Targets picked from jobshop-quote (bet, for-profit) FAI files changed in the last 4 days and never mutated before. Campaigns: fai-balloons 5/8, fai-forms 2/8, fai-parts 7/8 caught. 8 gaps closed by new tests (rerun: all caught), 2 equivalent. Real defect: hard anodize misnamed Anodize -> duplicate outside-service row; patched. Guard (4b): the fix itself is generic (any process word that narrows its spec's family, e.g. Hard anodize over Anodize), and the new balloon test checks every digit glyph against its cell and circle for all ten digits, so a future glyph edit fails CI. Verification: unit suite 1104 passed, worker fai-forms 4 passed, tsc and biome clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/fai-balloons.test.ts src/shared/drawing-zones.test.ts src/shared/fai-click-balloons.test.ts src/shared/fai-saved-grids.test.ts src/shared/fai-text-leaders.test.ts src/shared/fai-zone-balloons.test.ts test/unit/post-fai-ballooning.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 751446392,
+        "commit": "fb5edc9d8",
+        "sites": 661,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+            "line": 163,
+            "col": 20,
+            "operator": "plus-to-minus",
+            "before": ".slice(i, i + 6)",
+            "after": ".slice(i, i - 6)",
+            "line_text": "        .slice(i, i + 6)",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+            "line": 409,
+            "col": 14,
+            "operator": "max-to-min",
+            "before": "const hiy = Math.max(by0, by1) - r - 1;",
+            "after": "const hiy = Math.min(by0, by1) - r - 1;",
+            "line_text": "  const hiy = Math.max(by0, by1) - r - 1;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+            "line": 532,
+            "col": 67,
+            "operator": "minus-to-plus",
+            "before": "for (const o of mine) score = Math.min(score, Math.hypot(o.x - x, o.y - y) - o.r - r);",
+            "after": "for (const o of mine) score = Math.min(score, Math.hypot(o.x + x, o.y - y) - o.r - r);",
+            "line_text": "      for (const o of mine) score = Math.min(score, Math.hypot(o.x - x, o.y - y) - o.r - r);",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+            "line": 597,
+            "col": 17,
+            "operator": "lt-to-le",
+            "before": "const fx = lox < hix ? clamp(x, lox, hix) : x;",
+            "after": "const fx = lox <= hix ? clamp(x, lox, hix) : x;",
+            "line_text": "  const fx = lox < hix ? clamp(x, lox, hix) : x;",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "lox < hix vs <=: differs only when the page is exactly 2r+2 pt wide (a ~23 pt page for a one-digit balloon), where both leave the balloon on the only centre line that fits; no drawing sheet is that size. Not covered by a test."
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+            "line": 619,
+            "col": 53,
+            "operator": "min-to-max",
+            "before": "const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));",
+            "after": "const clamp = (v: number, lo: number, hi: number) => Math.max(hi, Math.max(lo, v));",
+            "line_text": "const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+            "line": 650,
+            "col": 10,
+            "operator": "const-plus-one",
+            "before": "[0, 1],",
+            "after": "[0, 2],",
+            "line_text": "      [0, 1],",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "glyph \"2\" first point moved out of its 0.6x1 cell; new balloonStream test checks every digit stroke stays in its cell"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+            "line": 762,
+            "col": 70,
+            "operator": "const-plus-one",
+            "before": "const h = Math.min(r, (1.5 * r) / (0.6 + 0.75 * (p.label.length - 1)));",
+            "after": "const h = Math.min(r, (1.5 * r) / (0.6 + 0.75 * (p.label.length - 2)));",
+            "line_text": "    const h = Math.min(r, (1.5 * r) / (0.6 + 0.75 * (p.label.length - 1)));",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "digit height for 3+ digit labels too tall, digits spill past the circle; new test checks every stroke point lies inside r"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-balloons.ts",
+            "line": 850,
+            "col": 52,
+            "operator": "const-plus-one",
+            "before": "const size = Number(/\\/Size\\s+(\\d+)/.exec(dict)?.[1] ?? 0);",
+            "after": "const size = Number(/\\/Size\\s+(\\d+)/.exec(dict)?.[2] ?? 0);",
+            "line_text": "  const size = Number(/\\/Size\\s+(\\d+)/.exec(dict)?.[1] ?? 0);",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/fai-forms.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 877307348,
+        "commit": "fb5edc9d8",
+        "sites": 183,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+            "line": 128,
+            "col": 33,
+            "operator": "const-plus-one",
+            "before": ".replace(/^AMS[\\s-]?(?=[A-Z]{1,3}-)/, \"AMS-\")",
+            "after": ".replace(/^AMS[\\s-]?(?=[A-Z]{2,3}-)/, \"AMS-\")",
+            "line_text": "    .replace(/^AMS[\\s-]?(?=[A-Z]{1,3}-)/, \"AMS-\")",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "normSpec(\"ams h-6875\") left as \"AMS H-6875\", so its Heat treat family never matched; added to normSpec test"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+            "line": 200,
+            "col": 28,
+            "operator": "const-plus-one",
+            "before": "[/^(?:AMS-)?QQ-N-290|^AMS 2403/, \"Nickel plate\"],",
+            "after": "[/^(?:AMS-)?QQ-N-290|^AMS 2404/, \"Nickel plate\"],",
+            "line_text": "  [/^(?:AMS-)?QQ-N-290|^AMS 2403/, \"Nickel plate\"],",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "AMS 2403 -> Nickel plate untested; new readForm2 test names each family"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+            "line": 204,
+            "col": 44,
+            "operator": "const-plus-one",
+            "before": "[/^AMS 2430|^AMS 2432|^AMS-S-13165|^MIL-S-13165/, \"Shot peen\"],",
+            "after": "[/^AMS 2430|^AMS 2432|^AMS-S-13165|^MIL-S-13166/, \"Shot peen\"],",
+            "line_text": "  [/^AMS 2430|^AMS 2432|^AMS-S-13165|^MIL-S-13165/, \"Shot peen\"],",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "MIL-S-13165 -> Shot peen untested; new readForm2 test names each family"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+            "line": 205,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "[/^AMS 2759|^AMS-H-6875|^MIL-H-6875|^AMS 2770|^AMS-H-6088|^AMS 2774/, \"Heat treat\"],",
+            "after": "[/^AMS 2759|^AMS-H-6876|^MIL-H-6875|^AMS 2770|^AMS-H-6088|^AMS 2774/, \"Heat treat\"],",
+            "line_text": "  [/^AMS 2759|^AMS-H-6875|^MIL-H-6875|^AMS 2770|^AMS-H-6088|^AMS 2774/, \"Heat treat\"],",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "AMS-H-6875 -> Heat treat untested; new readForm2 test names each family"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+            "line": 288,
+            "col": 45,
+            "operator": "neq-flip",
+            "before": "!(n === \"Plate\" && names.some((x) => x !== \"Plate\" && x.endsWith(\" plate\"))),",
+            "after": "!(n === \"Plate\" && names.some((x) => x === \"Plate\" && x.endsWith(\" plate\"))),",
+            "line_text": "      !(n === \"Plate\" && names.some((x) => x !== \"Plate\" && x.endsWith(\" plate\"))),",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "spec-less \"FINISH: ZINC PLATE\" listed a second, general Plate row; new test"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+            "line": 328,
+            "col": 15,
+            "operator": "and-to-or",
+            "before": "if (number && revision) break;",
+            "after": "if (number || revision) break;",
+            "line_text": "    if (number && revision) break;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+            "line": 613,
+            "col": 35,
+            "operator": "const-plus-one",
+            "before": "for (const raw of services.slice(0, MAX_OUTSIDE)) {",
+            "after": "for (const raw of services.slice(1, MAX_OUTSIDE)) {",
+            "line_text": "  for (const raw of services.slice(0, MAX_OUTSIDE)) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+            "line": 802,
+            "col": 54,
+            "operator": "eq-flip",
+            "before": "const mats = characteristics.filter((c) => c.kind === \"material\").length;",
+            "after": "const mats = characteristics.filter((c) => c.kind !== \"material\").length;",
+            "line_text": "    const mats = characteristics.filter((c) => c.kind === \"material\").length;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Form 3 material count line in the CSV never checked; formsCsv test now asserts it"
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/fai-parts.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 764446318,
+        "commit": "fb5edc9d8",
+        "sites": 20,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+            "line": 16,
+            "col": 24,
+            "operator": "gt-to-ge",
+            "before": "parts && parts.length > 1 ? Math.min(parts.length, MAX_PARTS) : 1;",
+            "after": "parts && parts.length >= 1 ? Math.min(parts.length, MAX_PARTS) : 1;",
+            "line_text": "  parts && parts.length > 1 ? Math.min(parts.length, MAX_PARTS) : 1;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "parts.length >= 1 vs > 1: with one part Math.min(1, MAX_PARTS) is 1, same as the fallback; identical for every input"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+            "line": 16,
+            "col": 66,
+            "operator": "const-plus-one",
+            "before": "parts && parts.length > 1 ? Math.min(parts.length, MAX_PARTS) : 1;",
+            "after": "parts && parts.length > 1 ? Math.min(parts.length, MAX_PARTS) : 2;",
+            "line_text": "  parts && parts.length > 1 ? Math.min(parts.length, MAX_PARTS) : 1;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+            "line": 23,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "return (i === 0 ? entry?.result : entry?.more?.[i - 1]) ?? \"\";",
+            "after": "return (i !== 0 ? entry?.result : entry?.more?.[i - 1]) ?? \"\";",
+            "line_text": "  return (i === 0 ? entry?.result : entry?.more?.[i - 1]) ?? \"\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+            "line": 23,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "return (i === 0 ? entry?.result : entry?.more?.[i - 1]) ?? \"\";",
+            "after": "return (i === 1 ? entry?.result : entry?.more?.[i - 1]) ?? \"\";",
+            "line_text": "  return (i === 0 ? entry?.result : entry?.more?.[i - 1]) ?? \"\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+            "line": 23,
+            "col": 52,
+            "operator": "minus-to-plus",
+            "before": "return (i === 0 ? entry?.result : entry?.more?.[i - 1]) ?? \"\";",
+            "after": "return (i === 0 ? entry?.result : entry?.more?.[i + 1]) ?? \"\";",
+            "line_text": "  return (i === 0 ? entry?.result : entry?.more?.[i - 1]) ?? \"\";",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+            "line": 53,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "accepted: 0,",
+            "after": "accepted: 1,",
+            "line_text": "    accepted: 0,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+            "line": 54,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "rejected: 0,",
+            "after": "rejected: 1,",
+            "line_text": "    rejected: 0,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-parts.ts",
+            "line": 62,
+            "col": 17,
+            "operator": "eq-flip",
+            "before": "else if (v === \"reject\") p.rejected++;",
+            "after": "else if (v !== \"reject\") p.rejected++;",
+            "line_text": "      else if (v === \"reject\") p.rejected++;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/fai-forms.ts",
+        "issue": "A drawing line 'FINISH: HARD ANODIZE PER MIL-A-8625 TYPE III' drafted the Form 2 row as plain 'Anodize' (the spec family beat the more specific word), so the quote's 'Hard anodize' outside service failed to match it and was added as a second, spec-less row flagged 'not read from the drawing's text', with the vendor's supplier code on the wrong row. Fixed: a line word that narrows the spec's family wins.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0fdfc5ab-6915-5712-a511-182332831bba",
+    "transcripts": 1,
+    "first": "2026-11-30T12:07:23Z",
+    "last": "2026-11-30T12:15:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 89,
+        "output": 20963,
+        "thinking": 5937,
+        "cache_read": 3950159,
+        "cache_write_5m": 0,
+        "cache_write_1h": 86378,
+        "api_equivalent_usd": 1.9007,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 89,
+      "output": 20963,
+      "thinking": 5937,
+      "cache_read": 3950159,
+      "cache_write_5m": 0,
+      "cache_write_1h": 86378,
+      "api_equivalent_usd": 1.9007,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 46,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.14,
+      "active_minutes": 8.14,
+      "model_minutes": 4.25,
+      "tool_minutes": 3.89,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: mutation triage, bug repro, fix and tests for a parser",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 157.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
