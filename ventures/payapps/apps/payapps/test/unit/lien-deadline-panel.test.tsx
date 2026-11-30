@@ -292,7 +292,7 @@ it("keeps a saved property type changeable in another state, and never asks it o
     .spyOn(globalThis, "fetch")
     .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
   show(project({ lienState: "KS", propertyType: "existing_residential" } as never));
-  const select = screen.getByLabelText("What kind of property") as HTMLSelectElement;
+  const select = screen.getByLabelText("What kind of property") as unknown as HTMLSelectElement;
   expect(select.value).toBe("existing_residential");
   fireEvent.change(select, { target: { value: "" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
