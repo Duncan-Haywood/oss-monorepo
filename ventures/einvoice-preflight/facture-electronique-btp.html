@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facture électronique BTP : autoliquidation, unités, mesuré</title>
+<meta name="description" content="Facture électronique d'un sous-traitant BTP : autoliquidation (AE), unités h, ml, ens, retenue de garantie. Ce que les règles BR-FR rejettent, mesuré.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/facture-electronique-btp.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Facture électronique BTP : autoliquidation, unités, mesuré">
+<meta property="og:description" content="Facture électronique d'un sous-traitant BTP : autoliquidation (AE), unités h, ml, ens, retenue de garantie. Ce que les règles BR-FR rejettent, mesuré.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/facture-electronique-btp.html">
+<meta property="og:locale" content="fr_FR">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Quelle catégorie de TVA pour une facture en autoliquidation dans le BTP ?", "acceptedAnswer": {"@type": "Answer", "text": "La catégorie AE (autoliquidation) à 0 %, sur chaque ligne concernée et dans le récapitulatif de TVA, avec un motif en texte (BT-120) ou le code VATEX-EU-AE (BT-121). Les règles officielles demandent l'un des deux (BR-AE-10) et refusent tout autre taux que 0 % (BR-AE-05). Si votre opération relève de l'autoliquidation, voyez-le avec votre expert-comptable."}}, {"@type": "Question", "name": "Faut-il le numéro de TVA de l'entreprise principale ?", "acceptedAnswer": {"@type": "Answer", "text": "Pour les règles officielles, son numéro de TVA (BT-48) ou, à défaut, son identifiant légal, le SIREN (BT-47). Dans notre mesure, une facture AE avec le seul SIREN du client est passée ; sans l'un ni l'autre, elle a été rejetée (BR-AE-02)."}}, {"@type": "Question", "name": "Le validateur voit-il une autoliquidation mal codée ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas toujours. Une facture qui facture 20 % de TVA au lieu d'autoliquider passe toutes les règles officielles, comme une facture marquée exonérée (E) avec la mention « Autoliquidation ». Rien dans le fichier ne dit que l'opération relève de l'autoliquidation. Depuis le 30 novembre 2026, cet outil avertit quand la mention parle d'autoliquidation sans catégorie AE (INV-070)."}}, {"@type": "Question", "name": "Puis-je écrire « h », « ml » ou « ens » comme unité ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas dans le champ unité du fichier. Les règles n'y acceptent que les codes UN/ECE (BR-CL-23) : HUR pour l'heure, MTR pour le mètre, MTK pour le mètre carré, LS pour un forfait, SET pour un ensemble, C62 pour une pièce. Dans notre mesure, « h », « ml », « ens » et « forfait » ont tous été rejetés. Le libellé de la ligne peut garder ce que votre client a l'habitude de lire."}}, {"@type": "Question", "name": "Comment faire apparaître la retenue de garantie ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas comme une remise : saisie en remise, elle diminue le montant hors taxe de la facture, et aucune règle ne le voit (notre mesure). La retenue de garantie garantit l'exécution des travaux ; ce n'est pas un rabais sur le prix. Comment la présenter sur la facture et dans le montant à payer, voyez-le avec votre expert-comptable et votre contrat de sous-traitance."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="verifier-facture-electronique.html">Vérifier une facture électronique</a> · <a href="creer-facture-electronique.html">Créer une facture électronique</a> · <a href="br-fr-error-codes.html">Codes d'erreur BR-FR</a></p>
+<header>
+<h1>Facture électronique dans le BTP : autoliquidation, unités et retenue de garantie</h1>
+<p class="lede">Un électricien, un plaquiste, un plombier sous-traitant facture l'entreprise principale en autoliquidation, compte en heures, en mètres linéaires et en ensembles, et retient 5 % de garantie. Avec la réforme, cette facture part en facture électronique, à partir de septembre 2026 pour les grandes entreprises et de septembre 2027 pour les PME et les micro-entreprises. Nous avons écrit une facture de sous-traitance type, puis changé une habitude à la fois : ce que les règles officielles rejettent, ce que seul cet outil voit, et ce qui passe sans que personne le voie.</p>
+<p><a class="cta" href="./?profil=france#drop">Vérifier une facture BTP</a> <a class="cta alt" href="creer-facture-electronique.html">Créer une facture en autoliquidation</a></p>
+<p class="fine">Gratuit, sans compte ; le fichier ne quitte pas votre ordinateur. Calendrier et sources : <a href="france-e-invoice-mandate.html" hreflang="en">France e-invoicing mandate</a>.</p>
+</header>
+<section>
+<h2>Ce qu'une facture de sous-traitance en autoliquidation porte dans le fichier</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Sur papier</th><th scope="col">Dans la facture électronique</th><th scope="col">Règle</th></tr></thead>
+<tbody>
+<tr><td>« Autoliquidation », pas de TVA</td><td>catégorie <code>AE</code>, taux 0 %, sur chaque ligne et dans le récapitulatif de TVA</td><td><a href="rules/fr/br-ae-05.html">BR-AE-05</a></td></tr>
+<tr><td>la mention</td><td>motif en texte (BT-120) et code <code>VATEX-EU-AE</code> (BT-121) ; les règles demandent l'un des deux</td><td><a href="rules/fr/br-ae-10.html">BR-AE-10</a></td></tr>
+<tr><td>l'entreprise principale</td><td>son n° de TVA (BT-48) ou son SIREN (BT-47)</td><td><a href="rules/fr/br-ae-02.html">BR-AE-02</a></td></tr>
+<tr><td>h, heures</td><td><code>HUR</code></td><td rowspan="5"><a href="rules/fr/br-cl-23.html">BR-CL-23</a></td></tr>
+<tr><td>ml, mètres linéaires</td><td><code>MTR</code> (et non <code>MLT</code>, le millilitre)</td></tr>
+<tr><td>m², m2</td><td><code>MTK</code></td></tr>
+<tr><td>ens, ensemble</td><td><code>SET</code></td></tr>
+<tr><td>forfait, fft</td><td><code>LS</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Les codes d'unité viennent des recommandations UN/ECE 20 et 21 ; la liste que l'outil applique est celle de la règle officielle BR-CL-23. Le cadre de facturation (BT-23) d'une facture qui mêle main-d'œuvre et fournitures est <code>M1</code> : <a href="nouvelles-mentions-obligatoires-facture-2026.html">nouvelles mentions obligatoires</a>.</p>
+</section>
+<section>
+<h2>Mesuré : ce que les règles voient</h2>
+<p>Notre exemple est inventé : une entreprise d'électricité de Bordeaux, sous-traitante sur un chantier, facture l'entreprise principale pour 32 heures d'installation, 46 mètres de chemins de câbles et un ensemble de fournitures, 3 328,00 euros HT, sans TVA (autoliquidation, l'hypothèse de l'exemple « Sous-traitance BTP » du créateur). Le créateur de cet outil a écrit la facture en UBL avec le profil France ; dans chaque variante, une seule habitude change. Chaque fichier a été vérifié avec les règles officielles (le Schematron EN 16931 du CEN et les règles BR-FR de FNFE-MPE) et avec les contrôles propres à cet outil. Pour les unités, le fichier porte l'abréviation telle qu'un logiciel à champ libre l'envoie ; la colonne du créateur dit ce qu'il fait de la même saisie.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Fichier</th><th scope="col">créateur</th><th scope="col">règles officielles</th><th scope="col">cet outil</th></tr></thead>
+<tbody>
+<tr><td>juste : AE, 0 %, mention « Autoliquidation » et code VATEX-EU-AE, n° de TVA des deux parties</td><td>écrit le fichier</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>mention seulement en code (VATEX-EU-AE), sans texte</td><td>refuse (mention en texte manquante)</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>mention seulement en texte, sans code</td><td>écrit le fichier</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>AE sans aucune mention (ni texte ni code)</td><td>refuse (mention en texte manquante)</td><td>rejetée : <a href="rules/fr/br-ae-10.html">BR-AE-10</a></td><td>erreur INV-035</td></tr>
+<tr><td>entreprise principale sans n° de TVA, avec son SIREN</td><td>écrit le fichier</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>entreprise principale sans n° de TVA ni SIREN</td><td>refuse (identifiant du client)</td><td>rejetée : <a href="rules/fr/br-ae-02.html">BR-AE-02</a></td><td>erreur INV-068, FR-004</td></tr>
+<tr><td>TVA à 20 % facturée quand même (catégorie S)</td><td>écrit le fichier</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>AE avec 20 % au lieu de 0 %</td><td>refuse (taux)</td><td>rejetée : <a href="rules/fr/br-ae-05.html">BR-AE-05</a>, <a href="rules/fr/br-co-17.html">BR-CO-17</a></td><td>erreur INV-018, INV-038</td></tr>
+<tr><td>exonérée (E) au lieu de AE, mention « Autoliquidation »</td><td>écrit le fichier</td><td>aucun message</td><td>avertissement INV-070</td></tr>
+<tr><td>heures écrites « h » au lieu de HUR</td><td>écrit le code HUR</td><td>rejetée : <a href="rules/fr/br-cl-23.html">BR-CL-23</a></td><td>erreur INV-069, propose HUR</td></tr>
+<tr><td>mètres linéaires écrits « ml » au lieu de MTR</td><td>refuse, demande MTR ou MLT</td><td>rejetée : <a href="rules/fr/br-cl-23.html">BR-CL-23</a></td><td>erreur INV-069, propose MTR ou MLT</td></tr>
+<tr><td>fournitures écrites « ens » (ensemble) au lieu d'un code</td><td>écrit le code SET</td><td>rejetée : <a href="rules/fr/br-cl-23.html">BR-CL-23</a></td><td>erreur INV-069, propose SET</td></tr>
+<tr><td>fournitures écrites « forfait » au lieu de LS</td><td>écrit le code LS</td><td>rejetée : <a href="rules/fr/br-cl-23.html">BR-CL-23</a></td><td>erreur INV-069, propose LS</td></tr>
+<tr><td>retenue de garantie de 5 % saisie comme remise sur la facture</td><td>écrit le fichier</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>sans référence au chantier ni au contrat</td><td>écrit le fichier</td><td>aucun message</td><td>aucun message</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Mesuré le 30 novembre 2026 avec <code>facture-btp-bench.mjs</code> dans le code source de cet outil ; chaque case est liée au résultat du script. « Aucun message » veut dire que le fichier passe les règles, pas que le traitement de TVA est le bon pour votre opération, ni qu'une plateforme agréée l'acceptera.</p>
+<p><strong>Ce qui est rejeté :</strong> toute unité qui n'est pas un code. « h », « ml », « ens » et « forfait » échouent tous sur BR-CL-23, alors que le reste de la facture est juste. Rejetées aussi : une facture AE sans aucune mention (BR-AE-10), sans n° de TVA ni SIREN du client (BR-AE-02), ou avec un taux autre que 0 % (BR-AE-05).</p>
+<p><strong>Ce qui passe sans être vu :</strong> rien dans le fichier ne dit qu'un chantier relève de l'autoliquidation. Une facture qui facture 20 % de TVA passe toutes les règles officielles ; une facture marquée exonérée (E) avec la mention « Autoliquidation » aussi. Une retenue de garantie saisie comme remise diminue le montant HT de 166,40 euros, et aucune règle ne le voit. Une facture sans référence au chantier ni au contrat de sous-traitance passe aussi : aucune règle ne demande ces références, mais l'entreprise principale en a besoin pour rapprocher la facture.</p>
+<p><strong>Ce que la mesure a changé dans notre outil, le 30 novembre 2026 :</strong> le contrôle INV-070 avertit quand la mention parle d'autoliquidation (ou de reverse charge, ou de § 13b UStG) sans aucune ligne en catégorie AE ; aucune règle officielle ne compare les deux. Le créateur lit désormais « ens », « u », « fft » et « m.l. » comme les codes SET, C62, LS et MTR, et pour « ml », qui est un millilitre ailleurs qu'au bâtiment, il demande MTR ou MLT au lieu de deviner. Le contrôle INV-069 propose le même choix.</p>
+</section>
+<section>
+<h2>Avant d'envoyer</h2>
+<ul>
+<li><strong>Catégorie AE à 0 %</strong> sur chaque ligne en autoliquidation, avec la mention en texte et le code VATEX-EU-AE ; jamais E ni O à la place.</li>
+<li><strong>Le n° de TVA de l'entreprise principale,</strong> ou au moins son SIREN.</li>
+<li><strong>Les unités en code</strong> dans votre logiciel de facturation (tableau plus haut) ; le libellé de la ligne peut rester « 32 h » ou « 46 ml ».</li>
+<li><strong>La retenue de garantie</strong> pas en remise ; sa présentation, voyez-la avec votre expert-comptable et votre contrat.</li>
+<li><strong>Le chantier et le contrat de sous-traitance</strong> en référence (BT-13 ou BT-10), pour que l'entreprise principale rapproche la facture.</li>
+<li><strong>Les situations de travaux :</strong> les codes allemands 875 à 877 sont rejetés en France ; acompte et solde : <a href="facture-acompte-electronique.html">facture d'acompte électronique</a>.</li>
+<li><strong>Une erreur,</strong> un avoir : <a href="avoir-facture-electronique.html">avoir en facture électronique</a> ; un code de rejet : <a href="br-fr-error-codes.html">codes d'erreur BR-FR</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Pour les entreprises du BTP, les experts-comptables et les équipes de facturation</h2>
+<p>Un service payant, qui explique chaque règle enfreinte en français clair, propose un fichier corrigé et vérifie les factures de nombreux clients à la fois, est en développement. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et calendrier</a>.</p>
+</section>
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Quelle catégorie de TVA pour une facture en autoliquidation dans le BTP ?</h3>
+<p>La catégorie AE (autoliquidation) à 0 %, sur chaque ligne concernée et dans le récapitulatif de TVA, avec un motif en texte (BT-120) ou le code VATEX-EU-AE (BT-121). Les règles officielles demandent l'un des deux (BR-AE-10) et refusent tout autre taux que 0 % (BR-AE-05). Si votre opération relève de l'autoliquidation, voyez-le avec votre expert-comptable.</p>
+<h3>Faut-il le numéro de TVA de l'entreprise principale ?</h3>
+<p>Pour les règles officielles, son numéro de TVA (BT-48) ou, à défaut, son identifiant légal, le SIREN (BT-47). Dans notre mesure, une facture AE avec le seul SIREN du client est passée ; sans l'un ni l'autre, elle a été rejetée (BR-AE-02).</p>
+<h3>Le validateur voit-il une autoliquidation mal codée ?</h3>
+<p>Pas toujours. Une facture qui facture 20 % de TVA au lieu d'autoliquider passe toutes les règles officielles, comme une facture marquée exonérée (E) avec la mention « Autoliquidation ». Rien dans le fichier ne dit que l'opération relève de l'autoliquidation. Depuis le 30 novembre 2026, cet outil avertit quand la mention parle d'autoliquidation sans catégorie AE (INV-070).</p>
+<h3>Puis-je écrire « h », « ml » ou « ens » comme unité ?</h3>
+<p>Pas dans le champ unité du fichier. Les règles n'y acceptent que les codes UN/ECE (BR-CL-23) : HUR pour l'heure, MTR pour le mètre, MTK pour le mètre carré, LS pour un forfait, SET pour un ensemble, C62 pour une pièce. Dans notre mesure, « h », « ml », « ens » et « forfait » ont tous été rejetés. Le libellé de la ligne peut garder ce que votre client a l'habitude de lire.</p>
+<h3>Comment faire apparaître la retenue de garantie ?</h3>
+<p>Pas comme une remise : saisie en remise, elle diminue le montant hors taxe de la facture, et aucune règle ne le voit (notre mesure). La retenue de garantie garantit l'exécution des travaux ; ce n'est pas un rabais sur le prix. Comment la présenter sur la facture et dans le montant à payer, voyez-le avec votre expert-comptable et votre contrat de sous-traitance.</p>
+</section>
+<footer>
+<p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice). <strong>Vérifiez le résultat vous-même avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs déclinent toute responsabilité pour les dommages liés à son utilisation.</p>
+<p><strong>Rien ne quitte votre navigateur.</strong> Tous les contrôles s'exécutent localement. Cette page ne charge aucun script et ne compte rien. Les dates et les obligations peuvent changer ; seuls les textes publiés par la DGFiP font foi. Cette page ne dit pas si votre opération relève de l'autoliquidation.</p>
+<p class="support">Free to use and source available. Gratuit et au code ouvert : le <a href="LICENSE" rel="noopener">code est sous licence FSL-1.1-MIT</a> ; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+</main>
+</body></html>

@@ -124,3 +124,41 @@ export function inspectReverseChargeParties(invoice) {
   }
   return findings;
 }
+
+// INV-070 (2026-11-30): a reverse-charge mention under another VAT category. A reason that says
+// "Autoliquidation", "Reverse charge", "§ 13b UStG" or the code VATEX-EU-AE, on an invoice with
+// no category AE anywhere, puts the right words on the wrong category: E (exempt), O (outside
+// scope) or Z. No official rule compares the two, so the file passes (facture-btp-bench.mjs: an
+// autoliquidation written as E passed EN 16931 and BR-FR; reverse-charge-bench.mjs: the same
+// for § 13b under XRechnung). A warning, since which treatment applies is the seller's call.
+const REVERSE_CHARGE_WORDS = /autoliquidation|auto-liquidation|reverse[\s-]*charge|steuerschuldnerschaft|§\s*13\s*b|\b13b\s+UStG|btw\s+verlegd|verlegging|verlegd\b|inversione\s+contabile|inversi[oó]n\s+del\s+sujeto\s+pasivo|odwrotne\s+obci[aą][żz]enie|omv[äa]nd\s+skattskyldighet|omvendt\s+betalingspligt|VATEX-EU-AE/i;
+
+const mentionsReverseCharge = (...values) => values.some((v) => typeof v === "string" && REVERSE_CHARGE_WORDS.test(v));
+
+export function inspectReverseChargeCategory(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const lines = Array.isArray(invoice.lines) ? invoice.lines : [];
+  const breakdown = Array.isArray(invoice.tax_breakdown) ? invoice.tax_breakdown : [];
+  const rows = [...lines, ...breakdown].filter((row) => row && typeof row === "object" && !Array.isArray(row));
+  if (rows.some((row) => normalizeTaxCategory(row.tax_category) === "AE")) return [];
+  const categories = [...new Set(rows.map((row) => normalizeTaxCategory(row.tax_category)).filter(Boolean))];
+  let path = "";
+  lines.forEach((line, index) => {
+    if (path || !line || typeof line !== "object") return;
+    if (mentionsReverseCharge(line.tax_reason, line.tax_reason_code)) path = `/lines/${index}/tax_category`;
+  });
+  breakdown.forEach((row, index) => {
+    if (path || !row || typeof row !== "object") return;
+    if (mentionsReverseCharge(row.exemption_reason, row.tax_reason, row.tax_reason_code)) path = `/tax_breakdown/${index}/tax_category`;
+  });
+  if (!path && mentionsReverseCharge(invoice.tax_exemption_reason, invoice.tax_exemption_reason_code)) path = "/tax_exemption_reason";
+  if (!path) return [];
+  const shown = categories.length ? categories.join(", ") : "none";
+  return [{
+    rule: "INV-070",
+    message: `The tax exemption reason says reverse charge (autoliquidation, § 13b UStG, VATEX-EU-AE), but no line or VAT breakdown row has category AE (categories here: ${shown}). The official rules do not compare the two, so the file passes with the wrong category.`,
+    fix: "If the buyer owes the VAT (reverse charge), set the category to AE at 0 % on those lines and in the VAT breakdown, with the reason and the code VATEX-EU-AE. If the supply is exempt or outside scope instead, change the reason so it says why.",
+    path,
+    severity: "warning",
+  }];
+}

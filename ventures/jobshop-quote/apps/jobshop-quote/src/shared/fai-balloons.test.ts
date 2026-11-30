@@ -205,6 +205,47 @@ describe("balloonStream", () => {
     expect((s.match(/ c B/g) ?? []).length).toBe(1);
     expect(s).toContain("S Q");
   });
+
+  // The digit strokes, as [x, y] points in the balloon's own frame (after its `cm`).
+  const strokePoints = (s: string) =>
+    s
+      .split("\n")
+      .filter((l) => / l$/.test(l) && !/ c /.test(l) && !/ w /.test(l))
+      .map((l) =>
+        [...l.matchAll(/(-?[\d.]+) (-?[\d.]+) [ml]/g)].map(
+          (m) => [Number(m[1]), Number(m[2])] as const,
+        ),
+      );
+
+  it("draws every digit inside its own cell, and every label inside its circle", () => {
+    const r = 10;
+    for (const label of ["0123456789", "7", "42", "123", "1234"]) {
+      const s = balloonStream([{ label, page: 0, x: 0, y: 0, r, zone: null }], 0);
+      const polys = strokePoints(s);
+      expect(polys.length).toBeGreaterThanOrEqual(label.length);
+      const h = Math.min(r, (1.5 * r) / (0.6 + 0.75 * (label.length - 1)));
+      for (const pts of polys) {
+        for (const [x, y] of pts) {
+          expect(Math.abs(y)).toBeLessThanOrEqual(h / 2 + 0.001);
+          if (label.length <= 4) expect(Math.hypot(x, y)).toBeLessThan(r);
+        }
+      }
+    }
+    // Each digit stays in a 0.6 x 1 cell of the height, cells 0.75 apart.
+    const label = "0123456789";
+    const h = (1.5 * r) / (0.6 + 0.75 * 9);
+    const x0 = -(0.6 * h + 0.75 * h * 9) / 2;
+    const s = balloonStream([{ label, page: 0, x: 0, y: 0, r, zone: null }], 0);
+    for (const pts of strokePoints(s)) {
+      const cell = Math.floor(((pts[0]?.[0] ?? 0) - x0 + 0.001) / (0.75 * h));
+      for (const [x, y] of pts) {
+        expect(x).toBeGreaterThanOrEqual(x0 + cell * 0.75 * h - 0.001);
+        expect(x).toBeLessThanOrEqual(x0 + cell * 0.75 * h + 0.6 * h + 0.001);
+        expect(y).toBeGreaterThanOrEqual(-h / 2 - 0.001);
+        expect(y).toBeLessThanOrEqual(h / 2 + 0.001);
+      }
+    }
+  });
 });
 
 // What the inspector said on the first article screen: rows the draft missed get a balloon where

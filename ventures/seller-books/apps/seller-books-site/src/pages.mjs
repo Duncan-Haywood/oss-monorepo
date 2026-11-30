@@ -6010,7 +6010,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -10430,6 +10430,362 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /furniture-flipping-taxes: the searches furniture flippers make ("furniture flipping taxes", "can I deduct
+// paint for flipping furniture", "is furniture flipping taxable"). What sets them apart from other resellers:
+// money goes into a piece after it is bought (stain, new pulls, fabric and foam, a hauler to bring it home), so
+// the question is where those costs land, and a piece refinished but unsold on December 31 carries them into
+// next year. Sources, read 2026-11-30: IRS Publication 334 (2025 returns), chapter 6, on Schedule C lines 37,
+// 38, 39 and 41 and on treating inventory as non-incidental materials and supplies; the mileage rates and
+// Publication 463 as already quoted on the mileage page; the de minimis rule as on the equipment page. Nothing
+// from a marketplace is quoted and the one fee in the year is an invented amount.
+// test/furniture-flipping-taxes.test.mjs runs the year through the app's own priceMileage and buildScheduleC.
+export const PUB_334_MATERIALS_QUOTE =
+  "Materials and supplies, such as hardware and chemicals, used in manufacturing goods are charged to cost of goods sold.";
+export const PUB_334_NOT_USED_QUOTE =
+  "Those that are not used in the manufacturing process are treated as deferred charges. You deduct them as a business expense when you use them.";
+export const PUB_334_FREIGHT_IN_QUOTE =
+  "Freight-in, express-in, and cartage-in on raw materials, supplies you use in production, and merchandise you purchase for sale are all part of cost of goods sold.";
+export const PUB_334_LABOR_QUOTE =
+  "Small merchandisers (wholesalers, retailers, etc.) usually do not have labor costs that can properly be charged to cost of goods sold.";
+/** Line 37's own wording on the form, as Publication 334 reproduces it. */
+export const LINE_37_FORM_TEXT = "Cost of labor. Do not include any amounts paid to yourself";
+export const PUB_334_CLOSING_QUOTE =
+  "including, as appropriate, the allocable parts of the cost of raw materials and supplies, direct labor, and overhead expenses";
+export const PUB_334_NIMS_QUOTE =
+  "you deduct the amounts paid or incurred to acquire or produce the inventoriable items treated as non-incidental materials and supplies in the year in which they are first used or consumed in your operations";
+export const FURNITURE_SOURCES_READ_ON = "2026-11-30";
+export const FURNITURE_YEAR = 2026;
+/** One invented furniture flipper's 2026: six pieces bought one at a time, four sold locally and one online. */
+export const FURNITURE_EXAMPLE = {
+  pieces: [
+    {
+      id: "dresser",
+      title: "Oak dresser",
+      date: "2026-02-07",
+      paidCents: 6000,
+      materialsCents: 3840,
+      materials: "stain, polyurethane, six brass pulls",
+      haulingCents: 3500,
+      sold: { date: "2026-03-22", cents: 32500, feeCents: 0, how: "local pickup, cash" },
+    },
+    {
+      id: "nightstands",
+      title: "Pair of nightstands",
+      date: "2026-04-18",
+      paidCents: 4000,
+      materialsCents: 2275,
+      materials: "primer, paint, four knobs",
+      haulingCents: 0,
+      sold: { date: "2026-05-16", cents: 21000, feeCents: 0, how: "local pickup, cash" },
+    },
+    {
+      id: "chairs",
+      title: "Four dining chairs",
+      date: "2026-07-25",
+      paidCents: 8000,
+      materialsCents: 6420,
+      materials: "upholstery fabric, foam, staples",
+      haulingCents: 0,
+      sold: { date: "2026-08-30", cents: 36000, feeCents: 0, how: "local pickup, cash" },
+    },
+    {
+      id: "side",
+      title: "Side table",
+      date: "2026-09-12",
+      paidCents: 1200,
+      materialsCents: 930,
+      materials: "chalk paint, wax",
+      haulingCents: 0,
+      sold: {
+        date: "2026-10-11",
+        cents: 9500,
+        feeCents: 975,
+        how: "online marketplace, local pickup",
+      },
+    },
+    {
+      id: "coffee",
+      title: "Coffee table",
+      date: "2026-11-01",
+      paidCents: 2500,
+      materialsCents: 1860,
+      materials: "stain, polyurethane",
+      haulingCents: 0,
+    },
+    {
+      id: "rocker",
+      title: "Rocking chair",
+      date: "2026-11-01",
+      paidCents: 1500,
+      materialsCents: 0,
+      materials: "",
+      haulingCents: 0,
+    },
+  ],
+  trips: [
+    {
+      date: "2026-02-07",
+      miles: 14.2,
+      purpose: "To see and pay for the dresser (a hauler brought it home)",
+    },
+    { date: "2026-04-18", miles: 8.6, purpose: "Picking up the nightstands" },
+    { date: "2026-07-25", miles: 21.3, purpose: "Picking up the chairs" },
+    { date: "2026-09-12", miles: 6.4, purpose: "The side table, then the hardware store" },
+    {
+      date: "2026-11-01",
+      miles: 11.8,
+      purpose: "Picking up the coffee table and the rocking chair",
+    },
+  ],
+  /** Sandpaper, brushes, tack cloth, drop cloths: used across every piece, not traced to one. */
+  suppliesCents: 4680,
+  /** A random orbital sander, kept and used: equipment, under the de minimis limit. */
+  sander: { date: "2026-02-10", cents: 12900 },
+};
+
+/** A piece's whole cost: what was paid, the materials that went into it and the hauling to bring it home. */
+export const pieceCost = (p) => p.paidCents + p.materialsCents + p.haulingCents;
+
+/**
+ * The year on the form's own lines: purchases on 36, materials on 38, hauling (cartage-in) on 39. The app keeps
+ * all three in each piece's cost, so its worksheet shows lines 36 to 39 as one line 36; lines 40 to 42 agree.
+ */
+export function furnitureYear(ex = FURNITURE_EXAMPLE) {
+  const sold = ex.pieces.filter((p) => p.sold);
+  const sum = (list, f) => list.reduce((s, p) => s + f(p), 0);
+  const line36 = sum(ex.pieces, (p) => p.paidCents);
+  const line38 = sum(ex.pieces, (p) => p.materialsCents);
+  const line39 = sum(ex.pieces, (p) => p.haulingCents);
+  const line40 = line36 + line38 + line39;
+  const line41 = sum(
+    ex.pieces.filter((p) => !p.sold),
+    pieceCost,
+  );
+  const line42 = line40 - line41;
+  const line1 = sum(sold, (p) => p.sold.cents);
+  const line10 = sum(sold, (p) => p.sold.feeCents);
+  const mileage = thriftMileage(ex.trips);
+  const line5 = line1 - line42;
+  const line28 = mileage.cents + line10 + ex.suppliesCents + ex.sander.cents;
+  return {
+    mileage,
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      9: mileage.cents,
+      10: line10,
+      22: ex.suppliesCents,
+      "27a": ex.sander.cents,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 38: line38, 39: line39, 40: line40, 41: line41, 42: line42 },
+    /** The same year as the app's worksheet shows it: everything a piece cost on line 36. */
+    appPartIII: { 35: 0, 36: line40, 40: line40, 41: line41, 42: line42 },
+  };
+}
+
+function furnitureFlippingTaxes() {
+  const path = "/furniture-flipping-taxes";
+  const title = "Furniture flipping taxes: paint, hauling, profit";
+  const description =
+    "Is furniture flipping taxable, and where do paint, pulls and hauling go? A refinisher's year worked to Schedule C, with a piece unsold at year end.";
+  const ex = FURNITURE_EXAMPLE;
+  const y = furnitureYear(ex);
+  const m = y.mileage;
+  const [h1, h2] = m.byRate;
+  const L = y.lines;
+  const P = y.partIII;
+  const piece = (id) => ex.pieces.find((p) => p.id === id);
+  const dresser = piece("dresser");
+  const coffee = piece("coffee");
+  const unsold = ex.pieces.filter((p) => !p.sold);
+  const materialsAll = ex.pieces.reduce((s, p) => s + p.materialsCents, 0);
+  const materialsUnsold = unsold.reduce((s, p) => s + p.materialsCents, 0);
+  const fate = (p) =>
+    p.sold
+      ? `sold ${rateDate(p.sold.date)}, ${dollars(p.sold.cents)} (${p.sold.how})`
+      : "in stock Dec 31";
+  const pieceRows = ex.pieces
+    .map(
+      (p) =>
+        `        <tr><th scope="row">${esc(p.title)}</th><td>${dollars(p.paidCents)}</td><td>${p.materialsCents ? `${dollars(p.materialsCents)} <span class="muted">(${esc(p.materials)})</span>` : "&mdash;"}</td><td>${p.haulingCents ? dollars(p.haulingCents) : "&mdash;"}</td><td>${dollars(pieceCost(p))}</td><td>${esc(fate(p))}</td></tr>`,
+    )
+    .join("\n");
+  const tripRows = ex.trips
+    .map(
+      (t) =>
+        `        <tr><th scope="row">${esc(rateDate(t.date))}</th><td>${esc(t.purpose)}</td><td>${t.miles.toFixed(1)}</td><td>${MILEAGE_RATES.find((r) => t.date >= r.from && t.date <= r.to).cents}¢</td></tr>`,
+    )
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const partRows = rows([
+    ["35", "Inventory at the start of the year (the first year)", P[35]],
+    ["36", "Purchases: what the six pieces cost to buy", P[36]],
+    ["38", "Materials and supplies: what went into the pieces", P[38]],
+    ["39", "Other costs: the hauler who brought the dresser home", P[39]],
+    ["40", "Add lines 35 through 39", P[40]],
+    ["41", "Inventory at the end of the year (two pieces unsold)", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const lineRows = rows([
+    ["1", "Gross receipts (the four sales)", L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["9", "Car and truck expenses (the five trips)", L[9]],
+    ["10", "Commissions and fees (the one online sale)", L[10]],
+    ["22", "Supplies (sandpaper, brushes, tack cloth, drop cloths)", L[22]],
+    ["27a", "Other expenses (the sander, under the de minimis limit)", L["27a"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const faqs = [
+    {
+      q: "Is furniture flipping taxable?",
+      a: "The profit is, when you buy pieces in order to fix them up and sell them: that is a business (or, rarely, a hobby), and its profit goes on Schedule C whether you were paid in cash at the curb or through an app, and whether or not a Form 1099-K arrives. Your own furniture sold for less than you paid is different: not income, and the loss is not deductible.",
+    },
+    {
+      q: "Can I deduct the paint and hardware I use to flip furniture?",
+      a: `Yes, but usually not as a separate expense the day you buy them. What goes into a piece (stain, paint, new pulls, fabric and foam) is part of that piece's cost, and comes off through cost of goods sold when the piece sells. Publication 334, on Schedule C line 38: “${PUB_334_MATERIALS_QUOTE}” Things used across every piece and not traced to one, like sandpaper and brushes, are supplies, deducted as you use them. In the year on this page, ${dollars(materialsAll)} of materials went into pieces and ${dollars(materialsUnsold)} of it was still in a piece on December 31.`,
+    },
+    {
+      q: "What about the cost of hauling a piece home?",
+      a: `Paying someone to bring a piece home is part of what the piece cost. Publication 334, on line 39: “${PUB_334_FREIGHT_IN_QUOTE}” The ${dollars(dresser.haulingCents)} for the dresser's hauler is in its cost. Driving it home in your own car is different: those are business miles, on line 9.`,
+    },
+    {
+      q: "Can I deduct my time spent refinishing?",
+      a: `No. Your own work is what the profit pays you for. Line 37 of the form says: “${LINE_37_FORM_TEXT}.” Publication 334 adds: “${PUB_334_LABOR_QUOTE}”`,
+    },
+    {
+      q: "I refinished a piece that hasn't sold yet. When do I deduct the paint?",
+      a: `When the piece sells. Its whole cost, materials included, is closing inventory on line 41; Publication 334 describes that line as the value of what is on hand “${PUB_334_CLOSING_QUOTE}”. The coffee table on this page carries ${dollars(pieceCost(coffee))} into ${FURNITURE_YEAR + 1}, its ${dollars(coffee.materialsCents)} of stain and finish included.`,
+    },
+    {
+      q: "Is there a simpler way for a small seller?",
+      a: `Possibly. A small business taxpayer may treat inventory as non-incidental materials and supplies, and Publication 334 says that under that method “${PUB_334_NIMS_QUOTE}”. Which method you use is an accounting method, and changing it has rules of its own; it is a question for your tax preparer. The year on this page uses ordinary inventory.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Furniture flipping is buying a tired dresser for $60, giving it a weekend and some stain, and selling it for five times that. On the tax side, the question is where the stain, the new pulls and the hauler go. Most of it is part of the piece's cost, so it comes off when the piece sells, not the day you buy the paint. This page works one invented year to Schedule C.</p>
+  <h2>Is it taxable?</h2>
+  <p>Buying pieces to fix up and resell is a business, and its profit is taxable whether you were paid in cash at a pickup, by app, or through a marketplace, and whether or not a <a href="${href("/1099-k")}">Form 1099-K</a> arrives. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, and what each piece cost comes off through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> as it sells. Selling your own furniture is not part of it: see <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a>. Most furniture sells locally, often through <a href="${href("/facebook-marketplace-taxes")}">Facebook Marketplace</a>, so many sales leave no form behind; they still count.</p>
+  <h2>Paint, pulls and fabric are part of the piece</h2>
+  <p>Schedule C Part III has its own line for what goes into the goods you sell. <a href="${IRS_PUB_334}">Publication 334</a>, on line 38: &ldquo;${esc(PUB_334_MATERIALS_QUOTE)}&rdquo; The publication writes this for manufacturing; refinishing a piece is the nearest fit, so the stain on a dresser and the fabric on a set of chairs go into that piece's cost. What you use across every piece and cannot trace to one, sandpaper, brushes, tack cloth, drop cloths, is supplies: &ldquo;${esc(PUB_334_NOT_USED_QUOTE)}&rdquo; That puts them on line 22. Tools you keep, like a sander, are equipment: under the de minimis limit they can be deducted at once, as <a href="${href("/home-office-and-equipment")}">home office and equipment</a> explains. Where a cost falls between the two is a call for you and your preparer; the difference is when it is deducted, not whether.</p>
+  <h2>Hauling and miles</h2>
+  <p>A hauler, a delivery fee or a rented truck to bring a piece home is part of its cost too. Publication 334, on line 39: &ldquo;${esc(PUB_334_FREIGHT_IN_QUOTE)}&rdquo; Driving pieces home in your own car is business mileage instead, and so is the trip to the hardware store for a piece's materials; whether a particular drive counts follows <a href="${IRS_PUB_463}">Publication 463</a>. In 2026 a mile is ${h1.cents} cents until June 30 and ${h2.cents} cents from July 1 (<a href="${IRS_MILEAGE}">IRS standard mileage rates</a>, read ${esc(MILEAGE_RATES_CHECKED_ON)}). More on the log: <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>.</p>
+  <h2>Your own time is not a cost</h2>
+  <p>A weekend of sanding is what the profit pays you for, not a deduction. The form's line 37 reads &ldquo;${esc(LINE_37_FORM_TEXT)}&rdquo;, and Publication 334 adds: &ldquo;${esc(PUB_334_LABOR_QUOTE)}&rdquo;</p>
+  <h2>The piece that hasn't sold by December 31</h2>
+  <p>Because the materials are part of a piece, a piece refinished in November and still unsold at New Year carries them with it. Its whole cost, purchase, materials and hauling, is closing inventory on line 41, and comes off in the year it sells. Publication 334 describes line 41 as the closing inventory &ldquo;${esc(PUB_334_CLOSING_QUOTE)}&rdquo;. A year-end count, item by item, is how you know which pieces those are: see <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a>.</p>
+  <h2>One furniture flipper's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: six pieces bought one at a time, four sold locally for cash and one through an online marketplace whose fee is an invented amount, not any site's rate.</p>
+    <div class="table-scroll"><table>
+      <caption>The pieces</caption>
+      <thead><tr><th scope="col">Piece</th><th scope="col">Paid</th><th scope="col">Materials</th><th scope="col">Hauling</th><th scope="col">Its cost</th><th scope="col">This year</th></tr></thead>
+      <tbody>
+${pieceRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Trips in your own car</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Where and why</th><th scope="col">Miles</th><th scope="col">Rate</th></tr></thead>
+      <tbody>
+${tripRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Of the ${dollars(materialsAll)} spent on materials, ${dollars(materialsAll - materialsUnsold)} went into pieces that sold and is in this year's cost of goods; the coffee table's ${dollars(coffee.materialsCents)} waits in line 41 with the rest of its cost. Had every can of stain been deducted as supplies the day it was bought, this year's profit would be ${dollars(materialsUnsold)} lower and next year's ${dollars(materialsUnsold)} higher: the same total, in a different year. The ${m.miles.toFixed(1)} miles are worth ${dollars(L[9])}: ${h1.miles.toFixed(1)} before July 1 at ${h1.cents}¢ and ${h2.miles.toFixed(1)} after at ${h2.cents}¢.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, add each piece bought on its own with what you paid. When you buy its stain or new pulls, or pay a hauler, &ldquo;Add to cost&rdquo; on that piece adds the amount to its cost, so the materials go wherever the piece goes: into cost of goods when its sale is linked, into closing inventory while it waits. Shared supplies and the sander are expenses (Supplies, Equipment), and trips go in the mileage log, priced at the rate on each trip's day. Cash sales are typed in; a marketplace's own sales report brings its fees to line 10. One difference from the table above: ${esc(SITE_NAME)} keeps a piece's materials and hauling in its cost, so its worksheet shows lines 36 to 39 together as line 36 (${dollars(y.appPartIII[36])}); lines 40 to 42 and the profit are the same, and your preparer can split them onto lines 38 and 39 when filing. <code>test/furniture-flipping-taxes.test.mjs</code> runs this year through the app's own worksheet.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from IRS Publication 334 (for 2025 returns), chapter 6, read ${esc(FURNITURE_SOURCES_READ_ON)}, and the IRS pages linked here; the year above is invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "furniture" })}</div>`;
+  const text = `# ${title}
+
+Furniture flipping: money goes into a piece after it is bought (stain, pulls, fabric, a hauler), and most of it is part of the piece's cost, deducted when the piece sells.
+
+## Is it taxable?
+
+Buying pieces to fix up and resell is a business: sales on Schedule C line 1, each piece's cost through cost of goods sold as it sells. Cash pickups count. Your own furniture sold at a loss is not income.
+
+## Materials
+
+Publication 334 (${IRS_PUB_334}), line 38: "${PUB_334_MATERIALS_QUOTE}" Shared supplies not traced to one piece: "${PUB_334_NOT_USED_QUOTE}" (line 22). Tools you keep are equipment.
+
+## Hauling, miles and your time
+
+Line 39: "${PUB_334_FREIGHT_IN_QUOTE}" Your own car: business miles on line 9; 2026 is ${h1.cents}¢ to June 30, ${h2.cents}¢ from July 1 (${IRS_MILEAGE}, read ${MILEAGE_RATES_CHECKED_ON}). Line 37: "${LINE_37_FORM_TEXT}." Publication 334: "${PUB_334_LABOR_QUOTE}"
+
+## Unsold at year end
+
+The piece's whole cost, materials included, is closing inventory on line 41 ("${PUB_334_CLOSING_QUOTE}").
+
+## One invented year (2026)
+
+${mdList(
+  ex.pieces.map(
+    (p) =>
+      `${p.title}: paid ${dollars(p.paidCents)}${p.materialsCents ? `, materials ${dollars(p.materialsCents)} (${p.materials})` : ""}${p.haulingCents ? `, hauling ${dollars(p.haulingCents)}` : ""}; cost ${dollars(pieceCost(p))}; ${fate(p)}.`,
+  ),
+)}
+- Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
+- Supplies ${dollars(ex.suppliesCents)} (line 22); sander ${dollars(ex.sander.cents)} (line 27a, de minimis).
+
+Part III: line 36 ${dollars(P[36])}, line 38 ${dollars(P[38])}, line 39 ${dollars(P[39])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. ${SITE_NAME}'s worksheet shows lines 36 to 39 as one line 36 (${dollars(y.appPartIII[36])}); lines 40 to 42 agree. The fee is an invented amount.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Furniture flipping taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 function notFound() {
   return {
     path: "/404",
@@ -10498,6 +10854,7 @@ export function allPages() {
     unsoldInventory(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
+    furnitureFlippingTaxes(),
     resellerFeesCompared(),
     yearEndInventoryCount(),
     inventorySpreadsheet(),

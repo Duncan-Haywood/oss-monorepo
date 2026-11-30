@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { draftCharacteristics } from "./fai-characteristics";
 import {
   draftForms,
   type Form2Row,
@@ -33,6 +34,8 @@ describe("normSpec", () => {
     expect(normSpec("AMS-QQ-P-416")).toBe("AMS-QQ-P-416");
     expect(normSpec("astm-b209")).toBe("ASTM B209");
     expect(normSpec("mil-prf-8625")).toBe("MIL-PRF-8625");
+    // A one-letter family after AMS gets the hyphen too, so its process family still matches.
+    expect(normSpec("ams h-6875")).toBe("AMS-H-6875");
   });
 });
 
@@ -108,6 +111,44 @@ describe("readForm2", () => {
     ]);
   });
 
+  it("names each family on the list, the single-letter AMS and MIL forms included", () => {
+    const r = readForm2(
+      "4. PER AMS 2403\n5. PER MIL-S-13165\n6. PER AMS H-6875\n7. PER AMS-H-6875",
+    ).rows;
+    expect(r.map((x) => [x.name, x.spec])).toEqual([
+      ["Nickel plate", "AMS 2403"],
+      ["Shot peen", "MIL-S-13165"],
+      ["Heat treat", "AMS-H-6875"],
+    ]);
+  });
+
+  it("keeps the line's more specific process word over its spec's general family", () => {
+    // MIL-A-8625 covers every anodize type; "HARD ANODIZE" on the line says which (red team
+    // 2026-11-30: the row read "Anodize", so a quote's "Hard anodize" vendor step became a second,
+    // spec-less row flagged as not on the drawing).
+    const r = readForm2("FINISH: HARD ANODIZE PER MIL-A-8625 TYPE III CLASS 1").rows;
+    expect(r.map((x) => [x.name, x.spec, x.code])).toEqual([
+      ["Hard anodize", "MIL-A-8625", "Type III, Class 1"],
+    ]);
+    const d = draftForms({
+      text: "FINISH: HARD ANODIZE PER MIL-A-8625 TYPE III",
+      fileName: "x.pdf",
+      outsideServices: ["Hard anodize - Acme"],
+    });
+    expect(d.form2.map((x) => [x.name, x.spec, x.outsideService])).toEqual([
+      ["Hard anodize", "MIL-A-8625", "Hard anodize - Acme"],
+    ]);
+    // A different process word on the line does not override the spec's family.
+    expect(readForm2("NOTE 4: HEAT TREAT, THEN PASSIVATE PER AMS 2700").rows[0]?.name).toBe(
+      "Passivate",
+    );
+  });
+
+  it("drops the general Plate when a specific plating names the same line", () => {
+    expect(readForm2("FINISH: ZINC PLATE").rows.map((x) => x.name)).toEqual(["Zinc plate"]);
+    expect(readForm2("FINISH: PLATE").rows.map((x) => x.name)).toEqual(["Plate"]);
+  });
+
   it("does not list a process word outside a call-up line", () => {
     expect(readForm2("TITLE: PLATE, MOUNTING").rows).toEqual([]);
   });
@@ -170,6 +211,13 @@ describe("draftForms", () => {
     const csv = formsCsv(d, "BRK-1001.pdf");
     const rows = csv.trimEnd().split("\r\n");
     expect(rows[0]).toBe("AS9102 Forms 1 and 2 draft");
+    const chars = draftCharacteristics(DRAWING).characteristics;
+    const mats = chars.filter((c) => c.kind === "material").length;
+    expect(mats).toBeGreaterThan(0);
+    expect(mats).toBeLessThan(chars.length);
+    expect(formsCsv(d, "x.pdf", chars)).toContain(
+      `Form 3,${chars.length} characteristics listed (${mats} material or process lines among them)`,
+    );
     expect(rows).toContain("Part Name,'=cmd,RFQ part description");
     expect(rows).toContain("Drawing standards (not Form 2 rows),ASME Y14.5-2009");
     const head = rows.indexOf(

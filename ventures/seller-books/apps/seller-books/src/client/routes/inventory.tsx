@@ -276,6 +276,29 @@ export function InventoryPage() {
     }
     update.mutate({ id: i.id, body: { estimatedValueCents: cents } });
   };
+  // Materials, parts or hauling put into a piece after it was bought (stain, new pulls, fabric, a hauler): added
+  // to its cost, so they go wherever the piece goes, into cost of goods when it sells and closing inventory while
+  // it waits (Publication 334, Schedule C lines 38 and 39). Only for an item bought on its own: a typed cost on a
+  // lot item would take the amount out of the other items' shares of the lot.
+  const addToCost = (i: Item) => {
+    const typed = prompt(
+      `Add to the cost of "${i.title}" (now ${usd(i.costCents)}): materials, parts or hauling put into it, e.g. 38.40`,
+      "",
+    );
+    if (typed === null || !typed.trim()) return;
+    let cents: number;
+    try {
+      cents = dollarsToCents(typed);
+    } catch (e) {
+      alert((e as Error).message);
+      return;
+    }
+    if (cents <= 0) {
+      alert("Type an amount above zero.");
+      return;
+    }
+    update.mutate({ id: i.id, body: { costCents: i.costCents + cents } });
+  };
   // A donation is a write-off with a value: asked for the day given and what the item was worth then
   // (Publication 526 needs both for stock from opening inventory). Blank value on a donated item undoes it.
   const markDonated = (i: Item) => {
@@ -643,6 +666,11 @@ export function InventoryPage() {
                     {i.lotId && (
                       <button type="button" className="underline" onClick={() => setExpected(i)}>
                         Expected price
+                      </button>
+                    )}
+                    {!i.lotId && canEdit && (
+                      <button type="button" className="underline" onClick={() => addToCost(i)}>
+                        Add to cost
                       </button>
                     )}
                     {i.status === "in_stock" && (
