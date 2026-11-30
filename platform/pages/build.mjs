@@ -11428,7 +11428,15 @@ const SCROLL_A11Y_SCRIPT = `
  * A classic script, as both were inline. It sits at the end of the body, after
  * the markup it reads, and neither half needs to run before the venture's own
  * module: the counter records a page view and the scroll pass waits for
- * `DOMContentLoaded` or measures immediately, whichever comes first.
+ * `DOMContentLoaded` or measures immediately, whichever comes first. *
+ * Deferred on every page, tool pages included. Until 2026-11-30 the tool-page
+ * footer (`injectChrome`) loaded it parser-blocking while the hub, category,
+ * compare and guide pages already deferred it: on a throttled phone the
+ * parser stopped at the end of the body for the fetch, so first paint and the
+ * venture's own modules waited on it. Deferred, the median of 9 interleaved
+ * loads of /pay-app-guides/ (4x CPU, 150 ms, 1.6 Mbit/s) moved FCP 568 -> 516
+ * ms, LCP 684 -> 616 ms, DOMContentLoaded 968 -> 922 ms and blocking 50 -> 2 ms
+ * (docs/history/pf-site-defer-perf-2026-11-30.md).
  */
 export const CHROME_MODULE_FILE = 'pf-site.js';
 
@@ -12430,7 +12438,7 @@ ${noSla}${isEntry && baseUrl && hasCiChannels(slug) ? renderCiInstall(slug, base
     <p class="pf-support">${sponsorsNote()}</p>
   </div>
 </aside>
-<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(slug)}"></script>`;
+<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(slug)}" defer></script>`;
 
   // A link now, not a `<style>` body: one file at the site root, fetched once
   // and served from cache for every other tool on the site. See

@@ -2426,6 +2426,15 @@ test('wrapping a page twice does not stack two navigation bars', () => {
   assert.equal(once.match(/<aside class="pf-chrome pf-chrome-foot"/g).length, 1);
 });
 
+test('a tool page loads the shared chrome script deferred, as every other page does', () => {
+  // Parser-blocking here cost first paint 52 ms and blocking time 48 ms on a
+  // throttled phone (docs/history/pf-site-defer-perf-2026-11-30.md).
+  const page = '<html><head></head><body><h1>Tool</h1></body></html>';
+  const out = injectChrome(page, { slug: 'x', toRoot: '../', total: 2, related: [] });
+  const tags = [...out.matchAll(/<script\b[^>]*\bsrc="[^"]*\bpf-site\.js"[^>]*>/g)].map((m) => m[0]);
+  assert.deepEqual(tags, [`<script src="../${CHROME_MODULE_FILE}" data-pf-slug="x" defer>`]);
+});
+
 test('the header fits itself inline, before the page below it is laid out', () => {
   // pf-site.js runs at the end of the body; the inline copy straight after the
   // nav lets the first paint be the full-width one (VENTURE_CHROME_EARLY_JS).
