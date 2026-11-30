@@ -271,6 +271,14 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   either end, two entries on one line, no closing break) and leaves Skonto in words to a human.
   `skonto.test.mjs` here; `ventures/einvoice-preflight/skonto-bench.mjs` measures 16 forms in UBL and CII.
 
+- § 14 UStG items the official rules pass (2026-11-30, e-rechnung-pflichtangaben): of 17 mandatory-item
+  gaps taken out of one valid XRechnung, the official rules let three through (no delivery date, only an
+  information note BR-DE-TMP-32; no seller street; no buyer street) and refused a Steuernummer-only seller
+  (BR-CO-26) that the built-in rules missed. Both copies now report `XR-014` and `XR-016` (warnings) and
+  `XR-015` (error, BR-CO-26), explained in EN/DE/FR/NL; BR-CO-26 and XR-015 sort as "unbeachtlich" in the
+  BMF classifier, since the tax number meets § 14 Abs. 4 Nr. 2. `ventures/einvoice-preflight/pflichtangaben-bench.mjs`
+  measures it; `e-rechnung-pflichtangaben.html` is the German front-door page.
+
 ## Must do before a public launch
 
 - Owner: the licence decision on the third-party rule sets in `plain/` (EUPL-1.2, MPL-2.0,

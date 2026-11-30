@@ -7,9 +7,9 @@ import { inspectXrechnungProfile } from "./profile.mjs";
 import { explainFindings } from "./pro/explain.mjs";
 
 const invoice = (ref) => ({
-  buyer_reference: ref,
-  supplier: { vat_id: "DE136695976", city: "Berlin", postal_code: "10115", contact: { name: "E", phone: "+49 30 1", email: "billing@muster.example" } },
-  customer: { city: "Hamburg", postal_code: "20095" },
+  buyer_reference: ref, delivery_date: "2026-10-14",
+  supplier: { vat_id: "DE136695976", street: "Hauptstrasse 1", city: "Berlin", postal_code: "10115", contact: { name: "E", phone: "+49 30 1", email: "billing@muster.example" } },
+  customer: { street: "Marktplatz 2", city: "Hamburg", postal_code: "20095" },
   payment: { means: "58", iban: "DE89370400440532013000" },
 });
 

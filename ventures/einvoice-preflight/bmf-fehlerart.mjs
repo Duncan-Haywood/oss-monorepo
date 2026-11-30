@@ -61,6 +61,10 @@ export const RULE_TERMS = {
   "XR-007": ["BT-3"], // type code (BR-DE-17)
   "XR-008": ["BT-24"], // specification identifier (BR-DE-21)
   "XR-009": ["BT-31", "BT-32"], // neither VAT ID nor tax number (BR-DE-16)
+  "XR-015": ["BT-29", "BT-30"], // tax number only, no seller identifier (BR-CO-26)
+  // BR-CO-26 asks for BT-29, BT-30 or BT-31. When it fires next to a tax number, § 14 Abs. 4 Nr. 2
+  // is met; with neither number BR-DE-16 / XR-009 name the item (pflichtangaben-bench.mjs).
+  "BR-CO-26": ["BT-29", "BT-30"],
   "BR-DE-15": ["BT-10"],
   "BR-DE-16": ["BT-31", "BT-32"],
 };

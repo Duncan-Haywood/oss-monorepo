@@ -21,7 +21,7 @@ const EXPECTED = [
   [["lines[0].tax_reason", "lines[1].tax_reason"], ["INV-035"], ["BR-AE-10"]],
   [["buyer.vat_id"], ["INV-068"], ["BR-AE-02"]],
   [[], [], []],
-  [["seller.company_id"], [], ["BR-CO-26"]],
+  [["seller.company_id"], ["XR-015"], ["BR-CO-26"]],
   [[], [], []],
   [[], [], []],
   [["lines[0].tax_percent", "lines[1].tax_percent"], ["INV-018", "INV-038"], ["BR-AE-05", "BR-CO-17"]],
@@ -43,6 +43,7 @@ const BUILTIN_CELL = {
   "INV-035": "Fehler INV-035 (Befreiungsgrund fehlt)",
   "INV-068": "Fehler INV-068 (Kennung des Kunden fehlt)",
   "INV-018,INV-038": "Fehler INV-018, INV-038 (Steuerbetrag passt nicht)",
+  "XR-015": "Fehler XR-015 (Verkäuferkennung fehlt)",
 };
 const OFFICIAL_CELL = {
   "": "keine Meldung",

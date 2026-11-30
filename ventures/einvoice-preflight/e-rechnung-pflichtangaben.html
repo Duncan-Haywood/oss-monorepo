@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung Pflichtangaben: § 14 UStG in der XRechnung</title>
+<meta name="description" content="Pflichtangaben nach § 14 Abs. 4 UStG und ihre Felder in XRechnung und ZUGFeRD. 17 Fälle gemessen: drei Lücken bestehen jede offizielle Prüfung.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-pflichtangaben.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung Pflichtangaben: § 14 UStG in der XRechnung">
+<meta property="og:description" content="Pflichtangaben nach § 14 Abs. 4 UStG und ihre Felder in XRechnung und ZUGFeRD. 17 Fälle gemessen: drei Lücken bestehen jede offizielle Prüfung.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-pflichtangaben.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Welche Pflichtangaben muss eine E-Rechnung enthalten?", "acceptedAnswer": {"@type": "Answer", "text": "Dieselben wie jede Rechnung nach § 14 Abs. 4 UStG: vollständiger Name und Anschrift von Verkäufer und Käufer, Steuernummer oder USt-IdNr. des Verkäufers, Ausstellungsdatum, fortlaufende Rechnungsnummer, Menge und Art der Leistung, Zeitpunkt der Leistung, Entgelt nach Steuersätzen samt vereinbarter Minderungen, Steuersatz und Steuerbetrag oder ein Hinweis auf die Steuerbefreiung, in den Fällen des § 14b Abs. 1 Satz 5 ein Hinweis auf die Aufbewahrungspflicht und bei einer Gutschrift das Wort „Gutschrift“. Die E-Rechnung trägt sie in festen Feldern der EN 16931, etwa BT-1 für die Rechnungsnummer und BT-72 für das Leistungsdatum."}}, {"@type": "Question", "name": "Prüft ein E-Rechnungs-Validator alle Pflichtangaben?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. In unserer Messung kamen drei Lücken durch jede offizielle Prüfung (EN 16931 und XRechnung der KoSIT): ein fehlendes Leistungsdatum (nur ein Hinweis BR-DE-TMP-32, keine Abweisung) und die fehlende Straße des Verkäufers oder des Käufers. Ein falscher Steuersatz, der richtig durchgerechnet ist, fällt keiner Regel auf. Dieses Werkzeug warnt bei den drei Lücken (XR-014, XR-016); den falschen Steuersatz sieht es auch nicht."}}, {"@type": "Question", "name": "Reicht die Steuernummer statt der USt-IdNr. in der E-Rechnung?", "acceptedAnswer": {"@type": "Answer", "text": "Für § 14 Abs. 4 Satz 1 Nr. 2 UStG ja, für die EN 16931 allein nicht: Die offizielle Regel BR-CO-26 verlangt eine USt-IdNr. (BT-31), eine Verkäuferkennung (BT-29) oder eine Registernummer (BT-30), und die Steuernummer (BT-32) zählt nicht dazu. In unserer Messung wies BR-CO-26 die Datei mit nur der Steuernummer ab. Geben Sie zusätzlich die Handelsregisternummer oder die Lieferantennummer beim Kunden an."}}, {"@type": "Question", "name": "Muss das Leistungsdatum in der XRechnung stehen?", "acceptedAnswer": {"@type": "Answer", "text": "Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung (§ 14 Abs. 4 Satz 1 Nr. 6 UStG). In der XRechnung gehört er in BT-72 (Lieferdatum), BG-14 (Abrechnungszeitraum) oder in jeder Position BG-26. Die XRechnung-Regeln der KoSIT melden das Fehlen nur als Hinweis (BR-DE-TMP-32), die Datei besteht also. Dieses Werkzeug warnt (XR-014). Ein Text wie „Leistungsdatum entspricht Rechnungsdatum“ ist in der Praxis üblich; ob er im Einzelfall genügt, klären Sie mit Ihrer Steuerberatung."}}, {"@type": "Question", "name": "Gelten für Kleinbetragsrechnungen bis 250 Euro weniger Pflichtangaben?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, § 33 UStDV verlangt bei Rechnungen bis 250 Euro brutto weniger Angaben, und solche Kleinbetragsrechnungen dürfen auch künftig eine sonstige Rechnung sein, also Papier oder mit Zustimmung ein PDF (außer bei Leistungen nach §§ 3c, 6a und 13b UStG). Wer sie trotzdem als XRechnung schickt, muss die Pflichtfelder der EN 16931 füllen, denn die Regeln unterscheiden nicht nach dem Betrag."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-steuerberater.html">E-Rechnung für Steuerberater</a></p>
+<header>
+<h1>Pflichtangaben der E-Rechnung: was der Prüfer sieht und was nicht</h1>
+<p class="lede">Die Pflichtangaben einer Rechnung stehen in § 14 Abs. 4 UStG, und für die E-Rechnung gelten dieselben. Neu ist nur, wo sie stehen: in festen Feldern der EN 16931. Wir haben aus einer fehlerfreien XRechnung jede Pflichtangabe einzeln entfernt oder verändert, 17 Fälle, und jede Datei durch die offiziellen Regeln geprüft. Drei fehlende Angaben kommen durch jede offizielle Prüfung: das fehlende Leistungsdatum und die fehlende Straße von Verkäufer oder Käufer. Dieses Werkzeug warnt seit heute bei allen dreien.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">E-Rechnung auf Pflichtangaben prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Die Pflichtangaben und ihre Felder</h2>
+<p>Links der Wortlaut des § 14 Abs. 4 Satz 1 UStG in Kurzform, rechts die Felder der EN 16931, in die die Angabe in XRechnung und ZUGFeRD gehört. Die Zuordnung ist unsere Lesart, keine amtliche.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">§ 14 Abs. 4 Satz 1</th><th scope="col">Pflichtangabe</th><th scope="col">Feld in der E-Rechnung</th></tr></thead>
+<tbody>
+<tr><td>Nr. 1</td><td>vollständiger Name und vollständige Anschrift von Verkäufer und Käufer</td><td>BT-27, BT-35 bis BT-40 (Verkäufer); BT-44, BT-50 bis BT-55 (Käufer)</td></tr>
+<tr><td>Nr. 2</td><td>Steuernummer oder USt-IdNr. des Verkäufers</td><td>BT-32 (Steuernummer) oder BT-31 (USt-IdNr.)</td></tr>
+<tr><td>Nr. 3</td><td>Ausstellungsdatum</td><td>BT-2</td></tr>
+<tr><td>Nr. 4</td><td>fortlaufende, einmalig vergebene Rechnungsnummer</td><td>BT-1</td></tr>
+<tr><td>Nr. 5</td><td>Menge und Art der Lieferung, Umfang und Art der Leistung</td><td>BT-129 (Menge), BT-130 (Einheit), BT-153 (Bezeichnung)</td></tr>
+<tr><td>Nr. 6</td><td>Zeitpunkt der Lieferung oder Leistung</td><td>BT-72, BG-14 oder BG-26 in jeder Position</td></tr>
+<tr><td>Nr. 7</td><td>Entgelt nach Steuersätzen und Befreiungen, jede vereinbarte Minderung</td><td>BT-116 je Steuersatz; Skonto in BT-20 (<a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a>)</td></tr>
+<tr><td>Nr. 8</td><td>Steuersatz und Steuerbetrag oder Hinweis auf die Steuerbefreiung</td><td>BT-119, BT-117; Befreiungsgrund BT-120, BT-121</td></tr>
+<tr><td>Nr. 9</td><td>Hinweis auf die Aufbewahrungspflicht des Kunden (§ 14b Abs. 1 Satz 5)</td><td>Freitext, BT-22</td></tr>
+<tr><td>Nr. 10</td><td>bei einer Gutschrift das Wort „Gutschrift“</td><td>Freitext und Rechnungsart BT-3 (<a href="gutschrift-e-rechnung.html">Gutschrift als E-Rechnung</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">Dazu kommen Angaben aus § 14a UStG für Sonderfälle, etwa „Steuerschuldnerschaft des Leistungsempfängers“ bei Bauleistungen (<a href="e-rechnung-reverse-charge-13b.html">§ 13b UStG als E-Rechnung</a>), und der Hinweis auf die Steuerbefreiung bei Kleinunternehmern (<a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>). Die XRechnung verlangt außerdem Felder, die kein Gesetz verlangt, etwa die Käuferreferenz BT-10 und den Kontakt des Verkäufers.</p>
+</section>
+<section>
+<h2>Gemessen: welche fehlende Pflichtangabe abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung (CII) erzeugt. Aus ihr wurde jeweils eine Angabe entfernt oder verändert. Jede Datei lief durch die zusätzlichen Prüfungen dieses Werkzeugs und durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT). Die Spalte „offizielle Regeln“ nennt nur, was über die Prüfungen dieses Werkzeugs hinaus gemeldet wurde.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">§ 14</th><th scope="col">Lücke</th><th scope="col">dieses Werkzeug</th><th scope="col">offizielle Regeln</th></tr></thead>
+<tbody>
+<tr><td>–</td><td>vollständig (alle Angaben vorhanden)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Nr. 1</td><td>Name des Verkäufers fehlt</td><td>abgewiesen: INV-006</td><td>abgewiesen: <a href="rules/de/br-06.html">BR-06</a></td></tr>
+<tr><td>Nr. 1</td><td>Straße des Verkäufers fehlt</td><td>Warnung XR-016</td><td>keine Meldung</td></tr>
+<tr><td>Nr. 1</td><td>Ort des Verkäufers fehlt</td><td>abgewiesen: XR-005</td><td>abgewiesen: <a href="rules/de/br-de-3.html">BR-DE-3</a></td></tr>
+<tr><td>Nr. 1</td><td>Name des Käufers fehlt</td><td>abgewiesen: INV-006</td><td>abgewiesen: <a href="rules/de/br-07.html">BR-07</a></td></tr>
+<tr><td>Nr. 1</td><td>Straße des Käufers fehlt</td><td>Warnung XR-016</td><td>keine Meldung</td></tr>
+<tr><td>Nr. 2</td><td>USt-IdNr. fehlt, keine Steuernummer</td><td>abgewiesen: XR-009</td><td>abgewiesen: <a href="rules/de/br-co-26.html">BR-CO-26</a>, <a href="rules/de/br-de-16.html">BR-DE-16</a>, <a href="rules/de/br-s-02.html">BR-S-02</a></td></tr>
+<tr><td>Nr. 2</td><td>Steuernummer statt USt-IdNr.</td><td>abgewiesen: XR-015</td><td>abgewiesen: <a href="rules/de/br-co-26.html">BR-CO-26</a></td></tr>
+<tr><td>Nr. 3</td><td>Ausstellungsdatum fehlt</td><td>abgewiesen: INV-003</td><td>abgewiesen: <a href="rules/de/br-03.html">BR-03</a></td></tr>
+<tr><td>Nr. 4</td><td>Rechnungsnummer leer</td><td>abgewiesen: INV-002</td><td>abgewiesen: <a href="rules/de/br-02.html">BR-02</a></td></tr>
+<tr><td>Nr. 5</td><td>Bezeichnung einer Leistung fehlt</td><td>abgewiesen: INV-008</td><td>abgewiesen: <a href="rules/de/br-25.html">BR-25</a></td></tr>
+<tr><td>Nr. 5</td><td>Menge einer Position fehlt</td><td>abgewiesen: INV-009, INV-014</td><td>abgewiesen: <a href="rules/de/br-22.html">BR-22</a>, <a href="rules/de/br-23.html">BR-23</a></td></tr>
+<tr><td>Nr. 6</td><td>Leistungsdatum fehlt</td><td>Warnung XR-014</td><td>nur Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td></tr>
+<tr><td>Nr. 6</td><td>Leistungsdatum fehlt, Hinweis im Text</td><td>keine Meldung</td><td>nur Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td></tr>
+<tr><td>Nr. 7</td><td>Nettobetrag zum Steuersatz fehlt</td><td>abgewiesen: INV-038</td><td>abgewiesen: BR-45, <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-s-08.html">BR-S-08</a>, <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
+<tr><td>Nr. 8</td><td>Steuersatz in der Aufschlüsselung fehlt</td><td>abgewiesen: INV-038</td><td>abgewiesen: <a href="rules/de/br-48.html">BR-48</a>, <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-de-14.html">BR-DE-14</a>, <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
+<tr><td>Nr. 8</td><td>Steuerbetrag passt nicht zum Satz</td><td>abgewiesen: INV-018, INV-038</td><td>abgewiesen: <a href="rules/de/br-co-17.html">BR-CO-17</a>, <a href="rules/de/br-s-09.html">BR-S-09</a></td></tr>
+<tr><td>Nr. 8</td><td>falscher Steuersatz (19 statt 7 %), richtig gerechnet</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 30. November 2026 mit <code>pflichtangaben-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie eine ordnungsgemäße Rechnung ist. „Nur Hinweis“ heißt: Die Regel hat die Stufe „information“, die Datei gilt trotzdem als gültig.</p>
+<p><strong>Was abgewiesen wird:</strong> fast alles, was ein Feld leer lässt, das die EN 16931 als Pflichtfeld führt: Namen, Ort, Ausstellungsdatum, Rechnungsnummer, Bezeichnung und Menge, Nettobetrag und Steuersatz je Satz, ein Steuerbetrag, der nicht zum Satz passt.</p>
+<p><strong>Was keine offizielle Regel abweist:</strong> das fehlende Leistungsdatum (die KoSIT-Regel BR-DE-TMP-32 meldet es nur als Hinweis) und die fehlende Straße. Die EN 16931 verlangt in der Anschrift nur Ort, Postleitzahl (in der XRechnung) und Land; die Straße (BT-35, BT-50) ist ein freiwilliges Feld. Beides verlangt aber § 14 Abs. 4 UStG. Dieses Werkzeug warnt seit dieser Messung: XR-014 bei fehlendem Leistungsdatum, XR-016 bei fehlender Straße oder Postfachzeile.</p>
+<p><strong>Was die offizielle Regel strenger sieht als das Gesetz:</strong> nur die Steuernummer, keine USt-IdNr. Das Gesetz lässt beides zu, die EN 16931 zählt die Steuernummer aber nicht als Kennung des Verkäufers (BR-CO-26). Vor dieser Messung meldeten die zusätzlichen Prüfungen dieses Werkzeugs das nicht, nur die offizielle Regel; jetzt weist auch XR-015 die Datei ab und nennt die Abhilfe: Handelsregisternummer (BT-30) oder Lieferantennummer beim Kunden (BT-29) ergänzen.</p>
+<p><strong>Was niemand sieht:</strong> den Inhalt. Ein Buch zu 19 statt 7 Prozent, richtig durchgerechnet, besteht jede Regel. Ob eine Rechnungsnummer wirklich einmalig ist oder eine Anschrift stimmt, prüft keine Regel. Das Schreiben des BMF vom 15. Oktober 2025 nennt solche Inhaltsfehler ausdrücklich; wie ein Steuerberater die Fehler nach dessen Arten sortiert, steht unter <a href="e-rechnung-steuerberater.html">E-Rechnung für Steuerberater</a>.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Leistungsdatum immer mitgeben:</strong> als Lieferdatum (BT-72) oder als Zeitraum (BG-14). Viele Rechnungsprogramme füllen das Feld nur, wenn es in der Vorlage vorgesehen ist.</li>
+<li><strong>Straße in die erste Adresszeile:</strong> Steht sie in einer Zusatzzeile oder fehlt sie im Kundenstamm, kommt die Datei ohne Straße an.</li>
+<li><strong>Nur Steuernummer? Registernummer dazu:</strong> Kleinunternehmer und Freiberufler ohne USt-IdNr. geben zusätzlich die Handelsregisternummer oder die Lieferantennummer an, die der Kunde vergeben hat.</li>
+<li><strong>Steuersatz je Position prüfen:</strong> Kein Prüfer merkt, wenn ein Artikel im Stamm mit dem falschen Satz hinterlegt ist.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, die betroffene Pflichtangabe nennt und die Dateien eines Mandanten nach den Fehlerarten des BMF sortiert, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Welche Pflichtangaben muss eine E-Rechnung enthalten?</h3>
+<p>Dieselben wie jede Rechnung nach § 14 Abs. 4 UStG: vollständiger Name und Anschrift von Verkäufer und Käufer, Steuernummer oder USt-IdNr. des Verkäufers, Ausstellungsdatum, fortlaufende Rechnungsnummer, Menge und Art der Leistung, Zeitpunkt der Leistung, Entgelt nach Steuersätzen samt vereinbarter Minderungen, Steuersatz und Steuerbetrag oder ein Hinweis auf die Steuerbefreiung, in den Fällen des § 14b Abs. 1 Satz 5 ein Hinweis auf die Aufbewahrungspflicht und bei einer Gutschrift das Wort „Gutschrift“. Die E-Rechnung trägt sie in festen Feldern der EN 16931, etwa BT-1 für die Rechnungsnummer und BT-72 für das Leistungsdatum.</p>
+<h3>Prüft ein E-Rechnungs-Validator alle Pflichtangaben?</h3>
+<p>Nein. In unserer Messung kamen drei Lücken durch jede offizielle Prüfung (EN 16931 und XRechnung der KoSIT): ein fehlendes Leistungsdatum (nur ein Hinweis BR-DE-TMP-32, keine Abweisung) und die fehlende Straße des Verkäufers oder des Käufers. Ein falscher Steuersatz, der richtig durchgerechnet ist, fällt keiner Regel auf. Dieses Werkzeug warnt bei den drei Lücken (XR-014, XR-016); den falschen Steuersatz sieht es auch nicht.</p>
+<h3>Reicht die Steuernummer statt der USt-IdNr. in der E-Rechnung?</h3>
+<p>Für § 14 Abs. 4 Satz 1 Nr. 2 UStG ja, für die EN 16931 allein nicht: Die offizielle Regel BR-CO-26 verlangt eine USt-IdNr. (BT-31), eine Verkäuferkennung (BT-29) oder eine Registernummer (BT-30), und die Steuernummer (BT-32) zählt nicht dazu. In unserer Messung wies BR-CO-26 die Datei mit nur der Steuernummer ab. Geben Sie zusätzlich die Handelsregisternummer oder die Lieferantennummer beim Kunden an.</p>
+<h3>Muss das Leistungsdatum in der XRechnung stehen?</h3>
+<p>Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung (§ 14 Abs. 4 Satz 1 Nr. 6 UStG). In der XRechnung gehört er in BT-72 (Lieferdatum), BG-14 (Abrechnungszeitraum) oder in jeder Position BG-26. Die XRechnung-Regeln der KoSIT melden das Fehlen nur als Hinweis (BR-DE-TMP-32), die Datei besteht also. Dieses Werkzeug warnt (XR-014). Ein Text wie „Leistungsdatum entspricht Rechnungsdatum“ ist in der Praxis üblich; ob er im Einzelfall genügt, klären Sie mit Ihrer Steuerberatung.</p>
+<h3>Gelten für Kleinbetragsrechnungen bis 250 Euro weniger Pflichtangaben?</h3>
+<p>Ja, § 33 UStDV verlangt bei Rechnungen bis 250 Euro brutto weniger Angaben, und solche Kleinbetragsrechnungen dürfen auch künftig eine sonstige Rechnung sein, also Papier oder mit Zustimmung ein PDF (außer bei Leistungen nach §§ 3c, 6a und 13b UStG). Wer sie trotzdem als XRechnung schickt, muss die Pflichtfelder der EN 16931 füllen, denn die Regeln unterscheiden nicht nach dem Betrag.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
