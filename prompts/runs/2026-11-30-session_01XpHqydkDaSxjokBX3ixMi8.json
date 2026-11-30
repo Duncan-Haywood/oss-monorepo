@@ -1,0 +1,308 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqydkDaSxjokBX3ixMi8",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T18:40:14Z",
+  "ended": "2026-11-30T18:41:56Z",
+  "wall_minutes": 6.41,
+  "tokens_in": 4412243,
+  "tokens_out": 18700,
+  "cost_usd": 1.8658,
+  "tool_calls": 57,
+  "task": "redteam: payapps lien-deadline.ts mutation campaign + real-bug hunt in its sibling public-jobs.ts",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20768",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "A one-off python script meant to rename a parameter and insert code in public-jobs.ts grew convoluted and did only half the change",
+      "fix": "finished with a plain Edit and checked git diff"
+    },
+    {
+      "what": "Releasing the first slug claim failed (remote hung up)",
+      "fix": "left it; the claim branch names an unused slug"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Nothing in step 1 checks whether another red-team run has already targeted the same file today. #20682 had red-teamed lien-deadline.ts hours earlier, and I only found out from slug_dupe after building. A `--fresh` that covers the last day, or a note to run slug_dupe on the target name, would have caught it."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "It lists ordinary ventures/payapps source and test files as \"Sensitive files (review these hardest)\". That dilutes the label meant for control-plane files."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post and no agent doc. This was a narrow read-side bug fix plus two boundary tests, and the PR and this record carry the full story. A post on it would be the thin kind the 2026-11-24 consolidation direction asks to avoid.",
+      "did": "none",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b: no new lint for the whole class (date math on stored dates without a calendar check). The class is now closed at write time by the isoDate schema refine, and the remaining read-side callers were checked: lienDeadline already guards; caNoticeDueOn and flNoticeDates are validated with the same function on write. A repo-wide lint would have nothing left to flag.",
+      "did": "regression test over invalid dates for stateBondClaim only",
+      "result": "guard catches the defect (red before the fix, green after)"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Target ventures/payapps/apps/payapps/src/shared/lien-deadline.ts (bet #1). 10 mutants, 8 caught; the 2 escapees were gaps and are now caught (rerun: caught_after_fix true for both). Real defect: stateBondClaim threw RangeError on a shape-valid non-calendar stored date (2026-13-01), which took down the cash page for any org with such a state/local public job, and rolled 2026-02-30 over to 2 March. Fixed the way lienDeadline already does it. Verification: vitest unit 194 files / 2022 tests pass; tsc --noEmit clean; biome check clean; run_venture_tests.py payapps EXIT 0 (node --test, biome ci, site page checks, unwired checks 89/89); pnpm test:worker 113 files / 715 tests pass.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/lien-deadline.test.ts src/shared/deadline-calendar.test.ts src/shared/lien-deadline-parity.test.ts src/shared/miller-log.test.ts src/shared/public-jobs.test.ts src/shared/state-bond.test.ts test/unit/lien-deadline-panel.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 351844507,
+        "commit": "3271e7146",
+        "sites": 185,
+        "baseline_seconds": 1.3,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 261,
+            "col": 67,
+            "operator": "const-plus-one",
+            "before": "commercial: { type: \"completion\", completionDays: 90, nocDays: 40, latestOfOwn: true },",
+            "after": "commercial: { type: \"completion\", completionDays: 90, nocDays: 41, latestOfOwn: true },",
+            "line_text": "    commercial: { type: \"completion\", completionDays: 90, nocDays: 40, latestOfOwn: true },",
+            "caught": true,
+            "seconds": 1.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 429,
+            "col": 49,
+            "operator": "const-plus-one",
+            "before": "commercial: { type: \"days_after_last\", days: 90 },",
+            "after": "commercial: { type: \"days_after_last\", days: 91 },",
+            "line_text": "    commercial: { type: \"days_after_last\", days: 90 },",
+            "caught": true,
+            "seconds": 1.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 456,
+            "col": 49,
+            "operator": "const-plus-one",
+            "before": "commercial: { type: \"days_after_last\", days: 120 },",
+            "after": "commercial: { type: \"days_after_last\", days: 121 },",
+            "line_text": "    commercial: { type: \"days_after_last\", days: 120 },",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 478,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "completionDays: 120,",
+            "after": "completionDays: 121,",
+            "line_text": "      completionDays: 120,",
+            "caught": true,
+            "seconds": 1.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 503,
+            "col": 60,
+            "operator": "const-plus-one",
+            "before": "return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);",
+            "after": "return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 11);",
+            "line_text": "  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 676,
+            "col": 24,
+            "operator": "eq-flip",
+            "before": "if (input.publicOwner === \"state_local\") {",
+            "after": "if (input.publicOwner !== \"state_local\") {",
+            "line_text": "  if (input.publicOwner === \"state_local\") {",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 724,
+            "col": 16,
+            "operator": "and-to-or",
+            "before": "if (byNoc && byNoc < byCompletion) {",
+            "after": "if (byNoc || byNoc < byCompletion) {",
+            "line_text": "      if (byNoc && byNoc < byCompletion) {",
+            "caught": true,
+            "seconds": 1.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 832,
+            "col": 13,
+            "operator": "lt-to-le",
+            "before": "if (left < 0) {",
+            "after": "if (left <= 0) {",
+            "line_text": "    if (left < 0) {",
+            "caught": false,
+            "seconds": 1.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test checked the federal (Miller Act) line on the due date itself; added \"on the Miller Act date itself says today, not passed\" in public-jobs.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 868,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "owed.retainageHeldCents > 0 && owed.outstandingCents > 0",
+            "after": "owed.retainageHeldCents > 1 && owed.outstandingCents > 0",
+            "line_text": "    owed.retainageHeldCents > 0 && owed.outstandingCents > 0",
+            "caught": false,
+            "seconds": 1.3,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "stateBondText: no case had 1 cent of retainage beside other money owed; added it to the retainage test in state-bond.test.ts."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 891,
+            "col": 26,
+            "operator": "gt-to-ge",
+            "before": "if (!next || left(next) > LIEN_REMIND_DAYS) return null;",
+            "after": "if (!next || left(next) >= LIEN_REMIND_DAYS) return null;",
+            "line_text": "  if (!next || left(next) > LIEN_REMIND_DAYS) return null;",
+            "caught": true,
+            "seconds": 1.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/public-jobs.ts",
+        "issue": "stateBondClaim did not read non-calendar stored dates as not entered (lienDeadline does): a row saved before 2026-11-27's API check with 2026-13-01 as last-furnished, acceptance, recorded-notice or KY lien-filed date threw RangeError: Invalid time value on the cash page and the job panel for a state/local public job, and 2026-02-30 rolled over to 2 March. Reproduced with a vitest probe across VA, CA, KY, TX, NY.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5dae13b3-7b26-5975-8368-674cdbd1a96a",
+    "transcripts": 1,
+    "first": "2026-11-30T18:40:14Z",
+    "last": "2026-11-30T18:46:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 53,
+        "input": 102,
+        "output": 18700,
+        "thinking": 2765,
+        "cache_read": 4334070,
+        "cache_write_5m": 0,
+        "cache_write_1h": 78071,
+        "api_equivalent_usd": 1.8658,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 53,
+      "input": 102,
+      "output": 18700,
+      "thinking": 2765,
+      "cache_read": 4334070,
+      "cache_write_5m": 0,
+      "cache_write_1h": 78071,
+      "api_equivalent_usd": 1.8658,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 57,
+    "tools": {
+      "Bash": 56,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.41,
+      "active_minutes": 6.41,
+      "model_minutes": 2.99,
+      "tool_minutes": 3.42,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "mutation campaign, triage, reproduce and fix a date crash with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 160.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
