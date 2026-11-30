@@ -41,6 +41,60 @@ function mod97Ok(compact) {
   return remainder === 1;
 }
 
+// Belgian structured communication (gestructureerde mededeling / communication structurée,
+// OGM/VCS): twelve digits written +++123/4567/89002+++ (or between ***), the last two the first
+// ten modulo 97, with 97 for a remainder of 0. Belgian banking apps and bookkeeping software use
+// it to match a transfer to its invoice, so wrong check digits mean a refused or unmatched
+// payment. Only the written-out forms are read
+// (between +++ or ***, or 3/4/5 digits with slashes): a bare run of twelve digits can be any
+// reference, so it is left alone.
+const OGM_DELIMITED = /^(?:\+{3}|\*{3})([\d\s/]*)(?:\+{3}|\*{3})$/;
+const OGM_SLASHED = /^\d{3}\/\d{4}\/\d{5}$/;
+
+/** The check digits a Belgian structured communication's first ten digits need ("01".."97"). */
+export function belgianStructuredCheck(firstTen) {
+  if (!/^\d{10}$/.test(firstTen)) return null;
+  const rest = Number(BigInt(firstTen) % 97n);
+  return String(rest === 0 ? 97 : rest).padStart(2, "0");
+}
+
+/** "ok", "checksum" or "length" for a written-out Belgian structured communication; null otherwise. */
+export function classifyBelgianStructured(value) {
+  if (typeof value !== "string") return null;
+  const v = value.trim();
+  let digits = null;
+  const delimited = OGM_DELIMITED.exec(v);
+  if (delimited) digits = delimited[1].replace(/\D/g, "");
+  else if (OGM_SLASHED.test(v)) digits = v.replace(/\D/g, "");
+  if (digits === null) return null;
+  if (digits.length !== 12) return "length";
+  return belgianStructuredCheck(digits.slice(0, 10)) === digits.slice(10) ? "ok" : "checksum";
+}
+
+function checkBelgianStructured(value, path) {
+  const kind = classifyBelgianStructured(value);
+  if (kind === null) return null;
+  if (kind === "length") {
+    return [finding(
+      "INV-031",
+      "Payment reference is written as a Belgian structured communication (+++…+++) but does not hold twelve digits.",
+      "Write twelve digits as +++123/4567/89002+++ (ten digits, then the two check digits), or use an unstructured note without the +++ signs.",
+      path,
+    )];
+  }
+  if (kind === "checksum") {
+    const digits = value.replace(/\D/g, "");
+    const want = belgianStructuredCheck(digits.slice(0, 10));
+    return [finding(
+      "INV-031",
+      `Payment reference fails the Belgian structured communication check digits: the first ten digits need ${want}, not ${digits.slice(10)}.`,
+      "Correct the reference in your invoicing software (often a typo or a reference typed by hand). The last two digits are the first ten modulo 97, 97 when that is 0. This is a checksum typo check, not a bank lookup.",
+      path,
+    )];
+  }
+  return [];
+}
+
 function checkExplicit(value, path) {
   if (typeof value !== "string" || !value.trim()) {
     return [finding(
@@ -68,6 +122,8 @@ function checkExplicit(value, path) {
       path,
     )];
   }
+  const belgian = checkBelgianStructured(stripped, path);
+  if (belgian) return belgian;
   if (!compact.startsWith("RF")) return [];
   const kind = classifyRf(compact);
   if (kind === "unknown") {

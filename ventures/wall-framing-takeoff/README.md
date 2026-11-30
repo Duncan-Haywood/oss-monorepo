@@ -450,6 +450,14 @@ sheathing bench (4 houses x 4:12 to 10:12, 12 in overhang, 2x8 on 16 in): one bo
 to 30.4% over the jacks' length, `optimizeStock` pairing them from 8 to 24 ft boards 0.3 to 3.8% (785
 boards instead of 1,344). `hip-roof-rafters.html` shows the tables; `hip-rafter-bench.test.mjs` pins them
 and checks the factors against the layout's own lengths.
+`rake-wall-bench.mjs` (2026-11-30, in `../residential-takeoff/apps/wall-framing-takeoff/`) lays out 16 gable end
+(rake) walls with the engine's gable layout (24 to 36 ft, 4:12 to 10:12, 2x4 on 16 in, 8 ft eaves, no openings)
+and orders their studs three ways over 8 to 24 ft boards priced by the foot: every stud at the tallest stud's
+board bought 24.5 to 69.3% over the studs' length, one board per stud 6.6 to 9.5%, `optimizeStock` pairing a
+short stud with a tall one 0.4 to 4.8% (265 boards instead of 376). The saving needs 18 to 24 ft boards: with
+boards to 16 ft pairing was 0.8% less than one per stud. `rake-wall-studs.html` shows the step per stud by
+pitch, the 28 ft wall at 6:12 stud by stud and the table; `rake-wall-bench.test.mjs` pins them and checks the
+step against the layout and the paid engine against the free one.
 `subfloor-bench.mjs` (2026-11-30) counts subfloor sheets course by course on eight generated floors (34 x 25
 to 60 x 32 ft), plain and with a 42 x 120 in stairwell, against floor area / 32 and area / 32 + 10%. It found
 the floor engine charging the subfloor the lumber's 1/8 in saw kerf, which bought an extra sheet for every

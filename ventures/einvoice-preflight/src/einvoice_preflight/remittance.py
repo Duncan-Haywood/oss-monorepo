@@ -9,6 +9,7 @@ the reference.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from .iban import looks_like_complete_iban
@@ -51,6 +52,62 @@ def inspect_payment_remittance(invoice: dict[str, Any]) -> list[dict[str, str]]:
     return _check_explicit(remittance, "/payment/remittance")
 
 
+# Belgian structured communication (OGM/VCS): twelve digits written +++123/4567/89002+++ (or
+# between ***), the last two the first ten modulo 97, 97 for a remainder of 0. Only the
+# written-out forms are read; a bare run of twelve digits can be any reference. Mirrors
+# remittance.mjs.
+_OGM_DELIMITED = re.compile(r"^(?:\+{3}|\*{3})([\d\s/]*)(?:\+{3}|\*{3})$")
+_OGM_SLASHED = re.compile(r"^\d{3}/\d{4}/\d{5}$")
+
+
+def belgian_structured_check(first_ten: str) -> str | None:
+    """The check digits ("01".."97") a Belgian structured communication's first ten digits need."""
+    if not re.fullmatch(r"\d{10}", first_ten or ""):
+        return None
+    rest = int(first_ten) % 97
+    return f"{97 if rest == 0 else rest:02d}"
+
+
+def classify_belgian_structured(value: Any) -> str | None:
+    """"ok", "checksum" or "length" for a written-out Belgian structured communication; None otherwise."""
+    if not isinstance(value, str):
+        return None
+    v = value.strip()
+    match = _OGM_DELIMITED.match(v)
+    if match:
+        digits = re.sub(r"\D", "", match.group(1))
+    elif _OGM_SLASHED.match(v):
+        digits = re.sub(r"\D", "", v)
+    else:
+        return None
+    if len(digits) != 12:
+        return "length"
+    return "ok" if belgian_structured_check(digits[:10]) == digits[10:] else "checksum"
+
+
+def _check_belgian_structured(value: str, path: str) -> list[dict[str, str]] | None:
+    kind = classify_belgian_structured(value)
+    if kind is None:
+        return None
+    if kind == "length":
+        return [_finding(
+            "INV-031",
+            "Payment reference is written as a Belgian structured communication (+++…+++) but does not hold twelve digits.",
+            "Write twelve digits as +++123/4567/89002+++ (ten digits, then the two check digits), or use an unstructured note without the +++ signs.",
+            path,
+        )]
+    if kind == "checksum":
+        digits = re.sub(r"\D", "", value)
+        want = belgian_structured_check(digits[:10])
+        return [_finding(
+            "INV-031",
+            f"Payment reference fails the Belgian structured communication check digits: the first ten digits need {want}, not {digits[10:]}.",
+            "Correct the reference in your invoicing software (often a typo or a reference typed by hand). The last two digits are the first ten modulo 97, 97 when that is 0. This is a checksum typo check, not a bank lookup.",
+            path,
+        )]
+    return []
+
+
 def _check_explicit(value: Any, path: str) -> list[dict[str, str]]:
     if not isinstance(value, str) or not value.strip():
         return [_finding(
@@ -75,6 +132,9 @@ def _check_explicit(value: Any, path: str) -> list[dict[str, str]]:
             "Provide the remittance as text, or omit payment.remittance.",
             path,
         )]
+    belgian = _check_belgian_structured(stripped, path)
+    if belgian is not None:
+        return belgian
     if not compact.startswith("RF"):
         return []
     kind = _classify_rf(compact)

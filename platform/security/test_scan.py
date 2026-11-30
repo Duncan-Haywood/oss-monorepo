@@ -135,6 +135,9 @@ class Verdicts(unittest.TestCase):
             self.assertNotIn(e.get("rule"), (None, "", "*"), e)
             self.assertNotIn(str(e.get("path", "")).strip("*/"), ("", "."), e)
             self.assertGreater(len(str(e.get("reason", ""))), 40, e)
+            # A reason that quotes the flagged literal raises the alert again on
+            # this file (an insecure-websocket URL: code-scanning #1804).
+            self.assertNotIn("ws:/" + "/", str(e.get("reason", "")), e)
 
 
 class BaselineDuplicateKeys(unittest.TestCase):

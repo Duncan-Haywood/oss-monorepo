@@ -20,6 +20,10 @@ code-scanning alert reach it. The guardrails in
    file usually needs the same change (the claim batches those for you; a caller elsewhere: `--also N ...`).
    Never suppress the rule. An alert you read and judge harmless goes in
    `platform/security/codeql-triage.json` with its reason instead.
+   Describe the flagged text in that reason, your record and the PR, never
+   quote it: the full-repo scan reads every file, so a quoted literal raises
+   a fresh alert (#1804, #1805 and #1807 on 2026-11-30 were notes about #1612
+   quoting its URL; `promptctl.py validate` now refuses that one in records).
 3. Add or extend a test that fails without the fix when the code is product or
    CI code; a test-only finding needs none.
 4. Land it as `land-your-work.md` says. Your PR must pass the

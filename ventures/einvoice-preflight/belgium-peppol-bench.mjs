@@ -85,11 +85,11 @@ async function check(xml) {
   };
 }
 
-/** For each mistake: the findings on the Peppol BIS UBL file. */
-export async function mistakeTable() {
+/** For each mistake: the findings on the Peppol BIS UBL file. Other pages pass their own draft and mistakes. */
+export async function mistakeTable(mistakes = MISTAKES, makeDraft = draft) {
   const rows = [];
-  for (const [label, apply] of MISTAKES) {
-    const d = draft();
+  for (const [label, apply] of mistakes) {
+    const d = makeDraft();
     apply(d);
     const out = generateInvoice(d, { format: "ubl", profile: "peppol" });
     if (!out.ok) {
