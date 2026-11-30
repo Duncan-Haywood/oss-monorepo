@@ -509,12 +509,14 @@ tests/                              unit tests for agent_runner.py's pure logic 
   called Betterleaks has emerged) and no specific version could be
   confidently verified as current. Worth revisiting which secret scanner
   this should be in a few months.
-- The Docker sandboxing path (`use_docker_sandbox`) has a real fix baked in
-  for a bug that would otherwise bite: containers run as root, so files
-  written into the bind-mounted workspace would be root-owned on the host,
-  breaking the git operations that run afterward as `agent_user` — a
-  throwaway `docker run ... chown` fixes ownership back after each
-  container run.
+- The Docker sandboxing path (`use_docker_sandbox`) runs containers as an
+  unprivileged `agent` user, not root: the image is built with
+  agent_user's uid/gid (`--build-arg AGENT_UID/AGENT_GID`) and
+  `docker run` passes `--user <uid>:<gid>`, so files written into the
+  bind-mounted workspace stay owned by agent_user on the host and the git
+  operations that run afterward work without a root `chown`. The image
+  builds from `node:22-bookworm-slim` with `apt-get upgrade` and `--pull`,
+  so each `make provision` picks up Debian's security fixes.
 - **None of `agent_runner.py`, the runner scripts, or the Docker image have
   executed against a real repo yet** — no box to run them on. Logic has
   been traced by hand, not exercised. Treat `dry_run: true` as
