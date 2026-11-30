@@ -1,6 +1,7 @@
 // Organizations, membership and the org profile (system description). Org/member rows are our own
 // tables; Better Auth only owns users and sessions.
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
+import { isSampleMetadata } from "@shared/sample-workspace";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { member, organization, orgProfile, user } from "../../db/schema";
@@ -36,22 +37,29 @@ export async function createOrg(
 }
 
 export async function listOrgsForUser(ctx: AppContext, userId: string) {
-  return ctx.db
-    .select({ id: organization.id, name: organization.name, role: member.role })
+  const rows = await ctx.db
+    .select({
+      id: organization.id,
+      name: organization.name,
+      role: member.role,
+      metadata: organization.metadata,
+    })
     .from(member)
     .innerJoin(organization, eq(organization.id, member.organizationId))
     .where(eq(member.userId, userId))
     .all();
+  return rows.map(({ metadata, ...o }) => ({ ...o, sample: isSampleMetadata(metadata) }));
 }
 
 export async function getOrg(ctx: AppContext, orgId: string) {
-  const org = await ctx.db
-    .select({ id: organization.id, name: organization.name })
+  const row = await ctx.db
+    .select({ id: organization.id, name: organization.name, metadata: organization.metadata })
     .from(organization)
     .where(eq(organization.id, orgId))
     .get();
-  if (!org) throw notFound("Organization");
+  if (!row) throw notFound("Organization");
   const profile = await getProfile(ctx, orgId);
+  const org = { id: row.id, name: row.name, sample: isSampleMetadata(row.metadata) };
   return { org, profile };
 }
 
