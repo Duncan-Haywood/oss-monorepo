@@ -47,6 +47,8 @@ const log = (sends: FlNoticeSendDto[]): FlNoticeLogDto => ({
   ],
   recipients: [{ id: "owner", label: "Owner" }],
   recipientPrefill: {},
+  tier: null,
+  tiers: [{ id: "subcontractor", label: "A subcontractor" }],
 });
 
 const show = (l: FlNoticeLogDto) =>

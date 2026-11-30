@@ -10,9 +10,11 @@ import {
   type CaNoticeRecipient,
   FL_RETURN_REASON_LABELS,
   FL_SERVICE_METHOD_LABELS,
+  FL_TIER_LABELS,
   type FlNoticeRecipient,
   type FlReturnReason,
   type FlServiceMethod,
+  type FlTier,
   type TxDeliveryMethod,
   type TxNoticeKind,
   type TxNoticeRecipient,
@@ -46,6 +48,7 @@ export const JOB_EVENT_ACTIONS = [
   "ca_notice_file_added",
   "ca_notice_file_deleted",
   "fl_first_furnished_set",
+  "fl_tier_set",
   "fl_notice_recorded",
   "fl_notice_delivered_set",
   "fl_notice_returned_set",
@@ -133,6 +136,8 @@ export interface JobEventData {
   flMethod?: FlServiceMethod;
   /** Florida: how a notice came back undelivered (§ 713.18(3)); null: not returned or cleared. */
   flReturnedAs?: FlReturnReason | null;
+  /** Florida: who the company contracted with on the job (§ 713.06(2)(a)); null: cleared. */
+  flTier?: FlTier | null;
   /** Miller Act 90-day notice: how it went (src/shared/miller-log.ts); amountCents is the claim. */
   millerMethod?: MillerServiceMethod;
   /** Texas notice of claim: which, for which month, to whom and how (ids from packages/lien-waivers). */
@@ -429,6 +434,10 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return d.date
         ? `Day first furnished work (Florida § 713.06(2)(a)) set to ${d.date}`
         : "Day first furnished work (Florida § 713.06(2)(a)) cleared";
+    case "fl_tier_set":
+      return d.flTier
+        ? `Hired by (Florida Notice to Owner) set to: ${FL_TIER_LABELS[d.flTier]}`
+        : "Hired by (Florida Notice to Owner) cleared";
     case "fl_notice_recorded":
       return `${flNotice(d)} recorded as served${flManner(d)}`;
     case "fl_notice_delivered_set":

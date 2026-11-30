@@ -9,15 +9,18 @@
 import {
   FL_NOTICE_RECIPIENT_LABELS,
   FL_NOTICE_RECIPIENTS,
-  FL_REMINDER_RECIPIENTS,
   FL_RETURN_REASON_LABELS,
   FL_RETURN_REASONS,
   FL_SERVICE_METHOD_LABELS,
   FL_SERVICE_METHODS,
+  FL_TIER_LABELS,
+  FL_TIERS,
   type FlNoticeRecipient,
   type FlReturnReason,
+  type FlTier,
   flNoticeDates,
   flNoticeService,
+  flReminderRecipients,
   flServiceText,
 } from "@lien-waivers";
 import type { FlNoticeSendBody } from "@shared/api/schemas";
@@ -33,7 +36,11 @@ type SendRow = typeof flNoticeSends.$inferSelect;
 
 async function loadProject(ctx: AppContext, orgId: string, projectId: string) {
   const p = await ctx.db
-    .select({ flFirstFurnishedOn: projects.flFirstFurnishedOn, isSample: projects.isSample })
+    .select({
+      flFirstFurnishedOn: projects.flFirstFurnishedOn,
+      flTier: projects.flTier,
+      isSample: projects.isSample,
+    })
     .from(projects)
     .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
     .get();
@@ -80,10 +87,16 @@ export function flSendDto(
   };
 }
 
-/** The recipients the reminder waits on with no notice recorded (the owner, § 713.06(2)(a)). */
-export function flMissingRecipients(sends: readonly { recipient: FlNoticeRecipient }[]) {
+/**
+ * The recipients the reminder waits on with no notice recorded: the owner, and the contractor's
+ * copy when the job's tier is a subcontractor or below (§ 713.06(2)(a)).
+ */
+export function flMissingRecipients(
+  sends: readonly { recipient: FlNoticeRecipient }[],
+  tier: FlTier | null = null,
+) {
   const have = new Set(sends.map((s) => s.recipient));
-  return FL_REMINDER_RECIPIENTS.filter((r) => !have.has(r));
+  return flReminderRecipients(tier).filter((r) => !have.has(r));
 }
 
 export async function flNoticeLog(
@@ -109,7 +122,9 @@ export async function flNoticeLog(
     serveBy: dates?.serveBy ?? null,
     mailBy: dates?.mailBy ?? null,
     sends: rows.map((r) => flSendDto(r, first, counts.get(r.id) ?? 0)),
-    missing: flMissingRecipients(rows),
+    missing: flMissingRecipients(rows, p.flTier ?? null),
+    tier: p.flTier ?? null,
+    tiers: FL_TIERS.map((id) => ({ id, label: FL_TIER_LABELS[id] })),
     methods: FL_SERVICE_METHODS.map((id) => ({ id, label: FL_SERVICE_METHOD_LABELS[id] })),
     returnReasons: FL_RETURN_REASONS.map((id) => ({ id, label: FL_RETURN_REASON_LABELS[id] })),
     recipients: FL_NOTICE_RECIPIENTS.map((id) => ({ id, label: FL_NOTICE_RECIPIENT_LABELS[id] })),
@@ -142,6 +157,22 @@ export async function setFlFirstFurnished(
     changed: (p.flFirstFurnishedOn ?? null) !== firstFurnishedOn,
     isSample: p.isSample,
   };
+}
+
+/** Set or clear who the company contracted with on the job (decides the contractor's copy). */
+export async function setFlTier(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  tier: FlTier | null,
+) {
+  await assertLienWaivers(ctx, orgId);
+  const p = await loadProject(ctx, orgId, projectId);
+  await ctx.db
+    .update(projects)
+    .set({ flTier: tier })
+    .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)));
+  return { tier, changed: (p.flTier ?? null) !== tier, isSample: p.isSample };
 }
 
 /** A placeholder first day for checking a record's own dates when the job has none yet. */

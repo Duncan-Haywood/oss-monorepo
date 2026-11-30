@@ -12,6 +12,29 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Notice to Owner, Florida, part 3c: who hired you, so the contractor's copy joins the reminder
+  (2026-11-30, Crew and up, fl-notice-company-tier). § 713.06(2)(a): "A sub-subcontractor or a
+  materialman to a subcontractor must serve a copy of the notice on the contractor as a prerequisite
+  to perfecting a lien", and a materialman to a sub-subcontractor "shall serve the notice to owner on
+  the subcontractor if the materialman knows the name and address of the subcontractor". The
+  reminder could only wait on the owner, since PayApps did not know the tier, so a second-tier sub
+  who served the owner saw the reminder clear while the copy that also conditions the lien was
+  never sent. Now "Who hired you on this job" sits under the first-furnished date (the contractor,
+  a subcontractor, a sub-subcontractor; per job, since a company's tier changes from job to job,
+  hence not a company setting as the note below proposed). From a subcontractor down the log's
+  `missing`, the cash page and the weekly email wait on the owner and the contractor's copy, worded
+  for both, either or the late case ("change who hired you" when the copy is all that is missing);
+  hired by the contractor names no copy; a supplier to a sub-subcontractor is told about the
+  subcontractor's notice, which never holds the reminder open (it turns on what the supplier knows);
+  nothing saved keeps the old owner-only reminder with the copy named as conditional. Rule
+  `flReminderRecipients` and `FL_TIERS` in packages/lien-waivers `fl-service.ts` (the three
+  sentences checked word for word against `sources/fl-713-06.txt`); column `projects.fl_tier`
+  (migration 0116); `PUT .../notices/fl/tier` (editors; job history "Hired by (Florida Notice to
+  Owner) set to ..." or "cleared", once per change). Tests: `test/worker/fl-notice-tier.test.ts`
+  (plan gate, the wordings per tier, recording the copy ends it, deleting the owner's brings it
+  back, late wording, history count, bad input, viewer 403, other org 404) and
+  `packages/lien-waivers/test/fl-service.test.ts`. The customer post's "In PayApps" section says so.
+
 - Notice to Owner, Florida, part 3b: a notice returned undelivered (2026-11-30, Crew and up,
   fl-notice-returned-mail). § 713.18(3)(a) makes a document served "on the date of mailing or
   shipping" when it went to the last address in the notice of commencement (failing one, the building
@@ -52,8 +75,8 @@ nothing to copy. No customers yet. Paid plans are dark
   viewer and plan gates, tenant isolation). Why: Florida has the second most specialty-trade
   establishments (44,445, bets.md), and a lien claimant proves service of the notice, often a year
   later in a foreclosure, with exactly these papers; the log said to keep them but had nowhere to put
-  them. § 713.18(3)'s returned-mail rule done 2026-11-30 (fl-notice-returned-mail, above). Not done:
-  the company's tier so the contractor's copy joins the reminder.
+  them. § 713.18(3)'s returned-mail rule done 2026-11-30 (fl-notice-returned-mail, above); the
+  tier, so the contractor's copy joins the reminder, done 2026-11-30 (fl-notice-company-tier, above).
 
 - Massachusetts notice of contract on the job (2026-11-30, waiver-form-preselect; every plan to save it,
   Crew and up to print waivers): the Massachusetts counterpart of the property type above. Section 32(4)'s

@@ -97,11 +97,42 @@ export const FL_NOTICE_RECIPIENT_LABELS: Readonly<Record<FlNoticeRecipient, stri
 };
 
 /**
- * The recipient the reminder waits on. The owner always (§ 713.06(2)(a)); the contractor's copy is
- * owed only by a sub-subcontractor or a supplier to a subcontractor, which PayApps cannot know, so
- * the reminder says so rather than hold itself open for a copy a direct sub does not owe.
+ * The recipient the reminder waits on when the job does not say who the company contracted with.
+ * The owner always (§ 713.06(2)(a)); the contractor's copy is owed only by a sub-subcontractor or a
+ * supplier to a subcontractor, so without the tier the reminder names that copy rather than hold
+ * itself open for one a direct sub does not owe.
  */
 export const FL_REMINDER_RECIPIENTS: readonly FlNoticeRecipient[] = ["owner"];
+
+/**
+ * Who the company contracted with on a Florida job, which decides who gets the notice or a copy
+ * under § 713.06(2)(a): "contractor" (a subcontractor or a supplier hired by the contractor: the
+ * owner only), "subcontractor" (a sub-subcontractor or a materialman to a subcontractor: a copy on
+ * the contractor too), "sub-subcontractor" (a materialman to a sub-subcontractor: a copy on the
+ * contractor, and the notice on the subcontractor if the materialman knows its name and address).
+ */
+export const FL_TIERS = ["contractor", "subcontractor", "sub-subcontractor"] as const;
+export type FlTier = (typeof FL_TIERS)[number];
+
+export const FL_TIER_LABELS: Readonly<Record<FlTier, string>> = {
+  contractor: "The contractor (you are a subcontractor, or a supplier to the contractor)",
+  subcontractor: "A subcontractor (you are a sub-subcontractor, or a supplier to a subcontractor)",
+  "sub-subcontractor": "A sub-subcontractor (you supply materials to a sub-subcontractor)",
+};
+
+/**
+ * The recipients the reminder waits on for a tier (§ 713.06(2)(a)): the owner always; the
+ * contractor's copy from the second tier down, a "prerequisite to perfecting a lien". The
+ * subcontractor's copy from a supplier to a sub-subcontractor is owed only "if the materialman knows
+ * the name and address of the subcontractor", which PayApps cannot know, so it never holds the
+ * reminder open (the reminder names it). No tier saved: the owner only.
+ */
+export function flReminderRecipients(
+  tier: FlTier | null | undefined,
+): readonly FlNoticeRecipient[] {
+  if (tier === "subcontractor" || tier === "sub-subcontractor") return ["owner", "contractor"];
+  return FL_REMINDER_RECIPIENTS;
+}
 
 export type FlServedBasis = "mailing" | "returned" | "delivery" | "posting";
 

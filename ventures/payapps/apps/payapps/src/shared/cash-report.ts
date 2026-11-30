@@ -213,10 +213,16 @@ export interface CashReportProjectInput {
   caNotice?: { dueOn: string; missing: string[] } | null;
   /**
    * Florida Notice to Owner reminder (services/payapps/fl-notices.ts): the § 713.06(2)(a) 45-day
-   * serve-by date and the § 713.18(2) 40-day mail-by date. Absent when no first-furnished date is
-   * entered or a notice to the owner is recorded.
+   * serve-by date and the § 713.18(2) 40-day mail-by date, who the reminder still waits on (the
+   * owner, and the contractor's copy from a subcontractor down) and the saved tier. Absent when no
+   * first-furnished date is entered or everyone it waits on has a notice recorded.
    */
-  flNotice?: { serveBy: string; mailBy: string } | null;
+  flNotice?: {
+    serveBy: string;
+    mailBy: string;
+    missing?: readonly ("owner" | "contractor")[];
+    tier?: "contractor" | "subcontractor" | "sub-subcontractor" | null;
+  } | null;
   /**
    * The last day to record a lien on the job (src/shared/lien-deadline.ts), from its saved state and
    * dates or its billing. Absent when the job has no state set or PayApps does not carry the state.
@@ -634,23 +640,52 @@ export function caNoticeText(
  * enforcement of a lien", so the late wording says what is lost instead of urging a notice.
  */
 export function flNoticeText(
-  n: { serveBy: string; mailBy: string } | null | undefined,
+  n:
+    | {
+        serveBy: string;
+        mailBy: string;
+        missing?: readonly ("owner" | "contractor")[];
+        tier?: "contractor" | "subcontractor" | "sub-subcontractor" | null;
+      }
+    | null
+    | undefined,
   asOf: string,
 ): string | null {
   if (!n) return null;
+  const missing = n.missing ?? ["owner"];
+  if (missing.length === 0) return null;
   const inDays = (to: string) => {
     const days = daysBetween(asOf, to);
     return days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
   };
-  const copy =
-    " (with a copy to the contractor if you are a sub-subcontractor or a supplier to a subcontractor)";
+  // Who has no notice recorded. With the tier saved (on the job's notice panel), the contractor's
+  // copy is named only when it is owed (§ 713.06(2)(a)); without it, the reminder says who owes it.
+  const tier = n.tier ?? null;
+  const who =
+    missing.length === 2
+      ? "the owner and the contractor (a copy)"
+      : missing[0] === "owner"
+        ? "the owner"
+        : "the contractor (a copy)";
+  const aside =
+    tier === null
+      ? missing.includes("owner")
+        ? " (with a copy to the contractor if you are a sub-subcontractor or a supplier to a subcontractor)"
+        : ""
+      : tier === "sub-subcontractor"
+        ? " (and the notice on the subcontractor, if you know its name and address)"
+        : "";
+  const what = missing.includes("owner") ? "one" : "the contractor's copy";
   if (asOf <= n.mailBy) {
-    return `Florida Notice to Owner: none recorded yet for the owner${copy}. Mail it by certified or registered mail ${inDays(n.mailBy)}, by ${n.mailBy}, and it counts as served that day (Fla. Stat. § 713.18(2)); it must be served by ${n.serveBy} (45 days, § 713.06(2)(a)).`;
+    return `Florida Notice to Owner: none recorded yet for ${who}${aside}. Mail it by certified or registered mail ${inDays(n.mailBy)}, by ${n.mailBy}, and it counts as served that day (Fla. Stat. § 713.18(2)); it must be served by ${n.serveBy} (45 days, § 713.06(2)(a)).`;
   }
   if (asOf <= n.serveBy) {
-    return `Florida Notice to Owner must be served ${inDays(n.serveBy)}, by ${n.serveBy} (45 days after you first furnished work, Fla. Stat. § 713.06(2)(a)), and none is recorded for the owner${copy}. Past the 40 days, mail counts only when delivered, so hand delivery or a carrier with proof of delivery is safer now.`;
+    return `Florida Notice to Owner must be served ${inDays(n.serveBy)}, by ${n.serveBy} (45 days after you first furnished work, Fla. Stat. § 713.06(2)(a)), and none is recorded for ${who}${aside}. Past the 40 days, mail counts only when delivered, so hand delivery or a carrier with proof of delivery is safer now.`;
   }
-  return `Florida Notice to Owner was due ${n.serveBy} and none is recorded for the owner. A late notice is "a complete defense to enforcement of a lien" (Fla. Stat. § 713.06(2)(a)): if you served one, record it on the job; if you do not owe one (you hired on with the owner directly), clear the first-furnished date.`;
+  const notOwed = missing.includes("owner")
+    ? "if you do not owe one (you hired on with the owner directly), clear the first-furnished date"
+    : "if you were hired by the contractor itself, change who hired you on the job's notice panel";
+  return `Florida Notice to Owner was due ${n.serveBy} and none is recorded for ${who}. A late notice is "a complete defense to enforcement of a lien" (Fla. Stat. § 713.06(2)(a)): if you served ${what}, record it on the job; ${notOwed}.`;
 }
 
 /**

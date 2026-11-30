@@ -62,7 +62,9 @@ export function toCashInput(
 ): CashReportProjectInput {
   const p = b.project;
   const missing = p.caFirstFurnishedOn ? missingRecipients(noticeSends.get(p.id) ?? []) : [];
-  const flMissing = p.flFirstFurnishedOn ? flMissingRecipients(flSends.get(p.id) ?? []) : [];
+  const flMissing = p.flFirstFurnishedOn
+    ? flMissingRecipients(flSends.get(p.id) ?? [], p.flTier ?? null)
+    : [];
   const approvedChanges = b.changeOrders
     .filter((co) => co.status === "approved")
     .reduce((s, co) => s + co.items.reduce((t, i) => t + i.amountCents, 0), 0);
@@ -91,7 +93,13 @@ export function toCashInput(
           }
         : null,
     flNotice:
-      p.flFirstFurnishedOn && flMissing.length > 0 ? flNoticeDates(p.flFirstFurnishedOn) : null,
+      p.flFirstFurnishedOn && flMissing.length > 0
+        ? {
+            ...flNoticeDates(p.flFirstFurnishedOn),
+            missing: flMissing.filter((r) => r === "owner" || r === "contractor"),
+            tier: p.flTier ?? null,
+          }
+        : null,
     lienDeadline: lienOf(projectLienDeadline(b)),
     stateBond:
       p.publicOwner === "state_local" && p.lienState

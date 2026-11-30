@@ -6,7 +6,10 @@ import {
   FL_RETURN_REASON_LABELS,
   FL_RETURN_REASONS,
   FL_SERVICE_METHOD_LABELS,
+  FL_TIER_LABELS,
+  FL_TIERS,
   flNoticeService,
+  flReminderRecipients,
   flServiceText,
 } from "../src/index.ts";
 
@@ -200,4 +203,38 @@ test("§ 713.18(3) is refused where it cannot apply", () => {
       }),
     RangeError,
   );
+});
+
+test("the tier decides whose copy the reminder waits on, as § 713.06(2)(a) says", () => {
+  // The three sentences the tiers follow, word for word.
+  assert.ok(
+    ALL.includes(
+      "A sub-subcontractor or a materialman to a subcontractor must serve a copy of the notice on the contractor as a prerequisite to perfecting a lien",
+    ),
+  );
+  assert.ok(
+    ALL.includes(
+      "A materialman to a sub-subcontractor must serve a copy of the notice to owner on the contractor as a prerequisite to perfecting a lien",
+    ),
+  );
+  assert.ok(
+    ALL.includes(
+      "A materialman to a sub-subcontractor shall serve the notice to owner on the subcontractor if the materialman knows the name and address of the subcontractor",
+    ),
+  );
+  assert.deepEqual([...flReminderRecipients(null)], ["owner"]);
+  assert.deepEqual([...flReminderRecipients(undefined)], ["owner"]);
+  assert.deepEqual([...flReminderRecipients("contractor")], ["owner"]);
+  assert.deepEqual([...flReminderRecipients("subcontractor")], ["owner", "contractor"]);
+  // The subcontractor's copy turns on what the supplier knows, so it never holds the reminder open.
+  assert.deepEqual([...flReminderRecipients("sub-subcontractor")], ["owner", "contractor"]);
+  for (const t of FL_TIERS) assert.ok(FL_TIER_LABELS[t].length > 10, t);
+});
+
+test("the quotes in flReminderRecipients' comment are in the statute's text", () => {
+  const at = SRC.indexOf("export function flReminderRecipients");
+  const doc = SRC.slice(SRC.lastIndexOf("/**", at), at).replace(/\n \* /g, " ");
+  const quoted = [...doc.matchAll(/"([^"]{12,})"/g)].map((m) => m[1]);
+  assert.equal(quoted.length, 2);
+  for (const q of quoted) assert.ok(ALL.includes(q), `not in the snapshot: ${q}`);
 });

@@ -5,6 +5,7 @@ import {
   FL_NOTICE_RECIPIENTS,
   FL_RETURN_REASONS,
   FL_SERVICE_METHODS,
+  FL_TIERS,
   TX_DELIVERY_METHODS,
   TX_NOTICE_RECIPIENTS,
 } from "@lien-waivers";
@@ -937,6 +938,8 @@ export const caNoticeSendSchema = z.object({
 });
 /** PUT /projects/:id/notices/fl/first-furnished: the § 713.06(2)(a) start date (null clears it). */
 export const flFirstFurnishedSchema = z.object({ firstFurnishedOn: isoDate.nullable() });
+/** PUT /projects/:id/notices/fl/tier: who the company contracted with on the job (null clears it). */
+export const flTierSchema = z.object({ tier: z.enum(FL_TIERS).nullable() });
 /** POST /projects/:id/notices/fl/sends: record a Florida Notice to Owner (or a copy) as served. */
 export const flNoticeSendSchema = z.object({
   recipient: z.enum(FL_NOTICE_RECIPIENTS),

@@ -13,6 +13,7 @@ import {
   flFirstFurnishedSchema,
   flNoticeDeliveredSchema,
   flNoticeSendSchema,
+  flTierSchema,
   millerNoticeDeliveredSchema,
   millerNoticePdfSchema,
   millerNoticeSendSchema,
@@ -106,6 +107,7 @@ import {
   recordFlNoticeSend,
   setFlFirstFurnished,
   setFlNoticeDelivered,
+  setFlTier,
 } from "../../services/payapps/fl-notices";
 import { jobHistoryCsv, listJobEvents, recordJobEvents } from "../../services/payapps/job-history";
 import {
@@ -829,6 +831,17 @@ routes.put(
     return c.json({ firstFurnishedOn: r.firstFurnishedOn });
   },
 );
+
+routes.put("/:projectId/notices/fl/tier", editor, validate("json", flTierSchema), async (c) => {
+  const projectId = c.req.param("projectId");
+  const r = await setFlTier(c.var.ctx, c.var.tenant.orgId, projectId, c.req.valid("json").tier);
+  if (r.changed) {
+    await log(c, { id: projectId, isSample: r.isSample }, [
+      { action: "fl_tier_set", data: { flTier: r.tier } },
+    ]);
+  }
+  return c.json({ tier: r.tier });
+});
 
 const flNoticeData = (s: {
   recipient: FlNoticeSendDto["recipient"];

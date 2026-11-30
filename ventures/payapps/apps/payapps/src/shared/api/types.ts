@@ -6,6 +6,7 @@ import type {
   FlReturnReason,
   FlServedBasis,
   FlServiceMethod,
+  FlTier,
   TxDeliveryMethod,
   TxNoticeKind,
   TxNoticeRecipient,
@@ -911,8 +912,14 @@ export interface FlNoticeLogDto {
   /** First day plus 40 calendar days (§ 713.18(2)(b)), or null. */
   mailBy: string | null;
   sends: FlNoticeSendDto[];
-  /** Recipients the reminder waits on (the owner) with no notice recorded yet. */
+  /**
+   * Recipients the reminder waits on with no notice recorded yet: the owner, and the contractor
+   * when the saved tier is a subcontractor or below (§ 713.06(2)(a)).
+   */
   missing: FlNoticeRecipient[];
+  /** Who the company contracted with on the job, or null when not saved. */
+  tier: FlTier | null;
+  tiers: { id: FlTier; label: string }[];
   methods: { id: FlServiceMethod; label: string }[];
   /** The ways back § 713.18(3)(a)2. names, for a mailed or carried notice. */
   returnReasons: { id: FlReturnReason; label: string }[];

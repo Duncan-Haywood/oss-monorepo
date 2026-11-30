@@ -7,6 +7,7 @@ import {
   FL_NOTICE_RECIPIENTS,
   FL_RETURN_REASONS,
   FL_SERVICE_METHODS,
+  FL_TIERS,
   TX_DELIVERY_METHODS,
   TX_NOTICE_KINDS,
   TX_NOTICE_RECIPIENTS,
@@ -153,6 +154,12 @@ export const projects = sqliteTable(
      * reminder; null when not entered (migration 0082).
      */
     flFirstFurnishedOn: text("fl_first_furnished_on"),
+    /**
+     * Florida Notice to Owner: who this company contracted with on the job (packages/lien-waivers
+     * `FL_TIERS`). From a subcontractor down, the contractor's copy joins the reminder
+     * (§ 713.06(2)(a)); null when not saved, and the reminder waits on the owner only (migration 0116).
+     */
+    flTier: text("fl_tier", { enum: FL_TIERS }),
     /**
      * Texas notices of claim (Tex. Prop. Code § 53.056): whether the job is a residential
      * construction project (§ 53.001(10), second month) or not (third month). Setting it turns on
