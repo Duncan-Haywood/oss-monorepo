@@ -10921,7 +10921,7 @@ export const pieceCost = (p) => p.paidCents + p.materialsCents + p.haulingCents;
 
 /**
  * The year on the form's own lines: purchases on 36, materials on 38, hauling (cartage-in) on 39. The app keeps
- * all three in each piece's cost, so its worksheet shows lines 36 to 39 as one line 36; lines 40 to 42 agree.
+ * all three in each piece's cost and the added parts apart ("Add to cost"), so its worksheet gives the same lines.
  */
 export function furnitureYear(ex = FURNITURE_EXAMPLE) {
   const sold = ex.pieces.filter((p) => p.sold);
@@ -10954,8 +10954,6 @@ export function furnitureYear(ex = FURNITURE_EXAMPLE) {
       31: line5 - line28,
     },
     partIII: { 35: 0, 36: line36, 38: line38, 39: line39, 40: line40, 41: line41, 42: line42 },
-    /** The same year as the app's worksheet shows it: everything a piece cost on line 36. */
-    appPartIII: { 35: 0, 36: line40, 40: line40, 41: line41, 42: line42 },
   };
 }
 
@@ -11092,7 +11090,7 @@ ${lineRows}
   </div>
   <p>Of the ${dollars(materialsAll)} spent on materials, ${dollars(materialsAll - materialsUnsold)} went into pieces that sold and is in this year's cost of goods; the coffee table's ${dollars(coffee.materialsCents)} waits in line 41 with the rest of its cost. Had every can of stain been deducted as supplies the day it was bought, this year's profit would be ${dollars(materialsUnsold)} lower and next year's ${dollars(materialsUnsold)} higher: the same total, in a different year. The ${m.miles.toFixed(1)} miles are worth ${dollars(L[9])}: ${h1.miles.toFixed(1)} before July 1 at ${h1.cents}¢ and ${h2.miles.toFixed(1)} after at ${h2.cents}¢.</p>
   <h2>The year in ${esc(SITE_NAME)}</h2>
-  <p>On the Inventory page, add each piece bought on its own with what you paid. When you buy its stain or new pulls, or pay a hauler, &ldquo;Add to cost&rdquo; on that piece adds the amount to its cost, so the materials go wherever the piece goes: into cost of goods when its sale is linked, into closing inventory while it waits. Shared supplies and the sander are expenses (Supplies, Equipment), and trips go in the mileage log, priced at the rate on each trip's day. Cash sales are typed in; a marketplace's own sales report brings its fees to line 10. One difference from the table above: ${esc(SITE_NAME)} keeps a piece's materials and hauling in its cost, so its worksheet shows lines 36 to 39 together as line 36 (${dollars(y.appPartIII[36])}); lines 40 to 42 and the profit are the same, and your preparer can split them onto lines 38 and 39 when filing. <code>test/furniture-flipping-taxes.test.mjs</code> runs this year through the app's own worksheet.</p>
+  <p>On the Inventory page, add each piece bought on its own with what you paid. When you buy its stain or new pulls, or pay a hauler, &ldquo;Add to cost&rdquo; on that piece adds the amount to its cost, as materials or as another cost, so the materials go wherever the piece goes: into cost of goods when its sale is linked, into closing inventory while it waits. Shared supplies and the sander are expenses (Supplies, Equipment), and trips go in the mileage log, priced at the rate on each trip's day. Cash sales are typed in; a marketplace's own sales report brings its fees to line 10. The worksheet keeps what each piece was bought for on line 36 and puts the materials and hauling added to pieces bought in the year on lines 38 (${dollars(y.partIII[38])}) and 39 (${dollars(y.partIII[39])}), as in the table above. <code>test/furniture-flipping-taxes.test.mjs</code> runs this year through the app's own worksheet.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   <p class="muted">The rules quoted are from IRS Publication 334 (for 2025 returns), chapter 6, read ${esc(FURNITURE_SOURCES_READ_ON)}, and the IRS pages linked here; the year above is invented.</p>
@@ -11130,7 +11128,7 @@ ${mdList(
 - Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
 - Supplies ${dollars(ex.suppliesCents)} (line 22); sander ${dollars(ex.sander.cents)} (line 27a, de minimis).
 
-Part III: line 36 ${dollars(P[36])}, line 38 ${dollars(P[38])}, line 39 ${dollars(P[39])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. ${SITE_NAME}'s worksheet shows lines 36 to 39 as one line 36 (${dollars(y.appPartIII[36])}); lines 40 to 42 agree. The fee is an invented amount.
+Part III: line 36 ${dollars(P[36])}, line 38 ${dollars(P[38])}, line 39 ${dollars(P[39])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. ${SITE_NAME}'s worksheet gives the same Part III, with "Add to cost" keeping materials (line 38) and hauling (line 39) apart from the purchase price. The fee is an invented amount.
 
 ## Questions
 

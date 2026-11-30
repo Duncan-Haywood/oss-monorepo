@@ -160,6 +160,14 @@ export const inventoryItem = sqliteTable(
     acquiredDate: text("acquired_date").notNull(),
     costCents: cents("cost_cents").notNull(),
     /**
+     * The part of `costCents` that is materials and supplies put into the piece after it was bought (paint,
+     * stain, hardware, parts): Schedule C line 38 in the year it was bought, not line 36. Added with "Add to
+     * cost" (routes/org/inventory.ts, "added-cost"); 0 for most items. Only on items outside a lot.
+     */
+    materialsCents: cents("materials_cents").notNull().default(0),
+    /** The part of `costCents` that is other costs put into it (hauling it home, cartage in): line 39. */
+    otherCostsCents: cents("other_costs_cents").notNull().default(0),
+    /**
      * Where it was bought (a thrift store, a garage sale, a supplier), as the seller typed it. Null for an
      * item in a lot means the lot's vendor; the stock report groups profit by it (services/books/stock.ts).
      */

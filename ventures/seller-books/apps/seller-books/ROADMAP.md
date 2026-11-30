@@ -7,6 +7,16 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Materials on lines 38 and 39, part 2 (2026-11-30, materials-on-lines-38-and-39-part-2): "Add to cost" asks
+  whether an amount is materials (line 38) or another cost such as hauling (line 39) and keeps each apart inside
+  the item's cost (migration 0023, `materials_cents`, `other_costs_cents`; `POST .../inventory/items/:id/added-cost`,
+  a negative amount taking back a mistake). The worksheet, its CSV, PDF and year-end package fill Part III lines
+  38 and 39 in the year the item was bought, and line 36 keeps only the purchase price; a typed cost below what
+  was added is refused. The site's `/furniture-flipping-taxes` now shows the app giving the form's own Part III
+  (its test runs the pieces through `buildScheduleC` with the parts apart). Tests: `test/worker/added-cost.test.ts`.
+  Built before a seller asked (the item was gated "if sellers ask"): the furniture page sends refinishers to a
+  worksheet that otherwise disagreed with the form's lines.
+
 - Retail arbitrage taxes page and the receipt split (2026-11-30, retail-arbitrage-taxes): a lot's cost can be
   split "by each item's price on the receipt" (`services/books/lots.ts`, "receipt"; `receipt_price_cents`,
   migration 0022), so a store receipt's sales tax and coupons are shared over its items by shelf price and none
@@ -149,9 +159,9 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 - Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, and
   "Returned to the store" on a lot item (removes it and lowers the lot's total by the refund in one step), if
   sellers ask
-- Materials on lines 38 and 39, part 2: keep a piece's added materials and hauling apart from what it cost to
-  buy, so the worksheet fills Part III lines 38 and 39 instead of one line 36, and "Add to cost" works on a lot
-  item without taking from the other items' shares, if sellers ask
+- Materials on lines 38 and 39, part 3 (part 2, lines 38 and 39 apart, done 2026-11-30): "Add to cost" on a lot
+  item without taking from the other items' shares, and materials bought in a later year than the piece counted
+  in that year, if sellers ask
 - Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
   4562), with each trip tagged to its vehicle, if sellers ask
 - Sourcing-sheet lots, part 2: a lot whose items sit on rows with

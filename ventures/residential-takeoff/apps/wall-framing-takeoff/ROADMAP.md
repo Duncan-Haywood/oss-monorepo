@@ -55,6 +55,10 @@ in order:
    page's material-list download; before this the list left the floor's 38 sheets off on the
    example ranch. Front door: `how-much-lumber-to-frame-a-house.html` (both editions), the
    example ranch framed whole (`whole-house-bench.mjs`, pinned by its test).
+   House wrap rolled out course by course: **done 2026-11-30** (house-wrap). `siding.mjs` (both editions)
+   orders the larger of the area rule and `layWrap`'s laid count, which the area rule ran a roll under on
+   7 of 20 bench houses (8 ft walls, 9 x 150 ft rolls). Front door: `how-much-house-wrap.html`
+   (`house-wrap-bench.mjs`, pinned by its test).
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
