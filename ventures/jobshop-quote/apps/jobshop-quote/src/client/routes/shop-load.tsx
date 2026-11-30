@@ -13,7 +13,7 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Badge, Button, Card, ErrorText, Field, Input } from "../components/ui";
+import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
 import { api, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId } from "./layout";
 
@@ -33,6 +33,7 @@ interface JobDto {
   dueOn: string | null;
   quantities: Record<string, number>;
   shippedOn: string | null;
+  opsDone: Record<string, number>;
 }
 
 const hrs = (h: number) => `${Number(h.toFixed(1))} h`;
@@ -211,9 +212,10 @@ export function ShopLoadPage() {
           Open jobs are won quotes not marked shipped (won in the last {r?.openWonDays ?? 90} days,
           or with a due date saved). They go on the machines by due date, each part's operations in
           the estimate's order, at each machine's hours a day, Monday to Friday, skipping the days
-          the shop is closed. It is an estimate, not a schedule: work already done on a job,
-          finishing and outside services are not counted, so add their days. Mark a job shipped on
-          its quote page.
+          the shop is closed. It is an estimate, not a schedule: finishing and outside services are
+          not counted, so add their days. Record the operations done on a job's quote page (its Job
+          card) and only what is left is planned; an operation under way counts in full until it is
+          marked done. Mark a job shipped there too.
         </p>
       </Card>
       {r && (
@@ -292,7 +294,11 @@ export function ShopLoadPage() {
                       </td>
                       <td className="py-1 pr-3">{j.dueOn ?? "not set"}</td>
                       <td className="py-1 pr-3">
-                        {j.finishOn ? (
+                        {j.machineWorkDone ? (
+                          <span className="text-emerald-800">
+                            All {j.opsTotal} operations done: mark it shipped when it ships
+                          </span>
+                        ) : j.finishOn ? (
                           <>
                             {j.finishOn} {j.late && <Badge tone="red">after the due date</Badge>}
                           </>
@@ -302,7 +308,15 @@ export function ShopLoadPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-1 pr-3">{hrs(j.hours)}</td>
+                      <td className="py-1 pr-3">
+                        {hrs(j.hours)}
+                        {j.opsDone > 0 && !j.machineWorkDone && (
+                          <span className="text-stone-500">
+                            {" "}
+                            left · {j.opsDone} of {j.opsTotal} ops done
+                          </span>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -449,7 +463,10 @@ export function LeadTimeCard({
   );
 }
 
-/** On a won quote: the job's due date, quantities ordered and shipped day (shop load reads them). */
+/**
+ * On a won quote: the job's due date, quantities ordered, operations done and shipped day (shop
+ * load reads them).
+ */
 export function JobCard({ quote }: { quote: QuoteDetailDto }) {
   const orgId = useOrgId();
   const role = useOrg(orgId).data?.role;
@@ -478,6 +495,7 @@ function JobForm({
   const [qty, setQty] = useState<Record<string, string>>(
     Object.fromEntries(Object.entries(job.quantities).map(([k, v]) => [k, String(v)])),
   );
+  const [done, setDone] = useState<Record<string, number>>(job.opsDone);
   const save = useMutation({
     mutationFn: () =>
       api<JobDto>(orgApi(orgId, `/quotes/${quote.id}/job`), {
@@ -490,6 +508,7 @@ function JobForm({
               .filter(([, v]) => v.trim() !== "")
               .map(([k, v]) => [k, Number(v)]),
           ),
+          opsDone: Object.fromEntries(Object.entries(done).filter(([, n]) => n > 0)),
         },
       }),
     onSuccess: () => {
@@ -498,11 +517,12 @@ function JobForm({
     },
   });
   const multi = quote.lines.filter((l) => l.inputs.quantities.length > 1);
+  const withOps = quote.lines.filter((l) => l.inputs.operations.length > 0);
   return (
     <Card title="Job">
       <div className="flex flex-col gap-2 text-sm">
         <p className="text-stone-600">
-          Shop load counts this job until it is marked shipped.
+          Shop load counts this job's operations not yet done until it is marked shipped.
           {multi.length > 0 &&
             " A part quoted at several quantities needs the quantity ordered (unless the customer picked one online)."}
         </p>
@@ -535,6 +555,35 @@ function JobForm({
             />
           </Field>
         ))}
+        {withOps.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-stone-600">
+              Operations done, as the traveler signs them off: shop load plans only the rest.
+            </p>
+            {withOps.map((l) => {
+              const ops = l.inputs.operations;
+              const n = Math.min(done[l.id] ?? 0, ops.length);
+              return (
+                <Field key={l.id} label={`${l.partNumber}: operations done`}>
+                  <Select
+                    className="w-auto"
+                    value={n}
+                    onChange={(e) => setDone({ ...done, [l.id]: Number(e.target.value) })}
+                    disabled={!editable}
+                  >
+                    <option value={0}>None yet</option>
+                    {ops.map((op, i) => (
+                      <option key={`${l.id}-${i}`} value={i + 1}>
+                        {i + 1 === ops.length ? "All, " : "Through "}Op {(i + 1) * 10}
+                        {op.label ? ` (${op.label})` : ""}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              );
+            })}
+          </div>
+        )}
         {editable && (
           <div>
             <Button onClick={() => save.mutate()} disabled={save.isPending}>

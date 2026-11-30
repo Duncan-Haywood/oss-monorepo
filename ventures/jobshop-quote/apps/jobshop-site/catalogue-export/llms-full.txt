@@ -6202,10 +6202,11 @@ Start free
 - The whole quote as one order: every part at its largest break, run together so parts that share a machine wait for each other, plus the working days you type for finishing, outside services and shipping
 - One click puts that "N weeks ARO" in the quote's lead time field, the one the PDF and the customer's page print
 - A won quote's Job card saves the due date, the quantity ordered and the shipped day
+- Operations done, recorded per part as the traveler's Op 10, 20, 30 are signed off: shop load plans only the rest, so a job half through frees its machines and the next quote's lead time moves up
 
 ### What it does not do yet
 
-- Work already done on a job is not counted, and the page says so; finishing, outside-service and shipping days count only as the number you type
+- An operation under way counts in full until it is marked done (whole operations, not parts finished); finishing, outside-service and shipping days count only as the number you type
 - A machine with no hours a day or a line with no cycle time is listed as "can't plan" with the reason
 
 ### Free guides on this
@@ -6223,7 +6224,7 @@ Every plan, including the free Early access plan (up to 40 RFQs a month, 3 peopl
 
 ### Is this a full scheduling system?
 
-No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. It does not track work done on the floor or move jobs around for you.
+No. It is a finite-capacity estimate from your quotes' own routings, good enough to quote a date. You record which operations are done on the job's card; it does not clock time on the floor or move jobs around for you.
 
 ### Is Job Shop Quote new?
 

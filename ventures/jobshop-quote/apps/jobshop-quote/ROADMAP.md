@@ -868,8 +868,8 @@ checks the pair. No customers yet.
   `GET /shop-load`, `PUT /shop-load/machines/:id`, `GET /quotes/:id/lead-time`,
   `GET|PUT /quotes/:id/job`; `test/worker/shop-load.test.ts` (booked days, lead time behind the
   backlog, shipped jobs leaving, the saved quantity, refusals, roles and another shop). Next, if
-  shops ask: work done per operation (from the traveler's sign-offs or a barcode scan) so a job
-  under way counts only what is left, a shop holiday calendar (done 2026-11-30, below), outside-service days per finishing
+  shops ask: work done per operation (from the traveler's sign-offs: done 2026-11-30, below; a
+  barcode scan still open) so a job under way counts only what is left, a shop holiday calendar (done 2026-11-30, below), outside-service days per finishing
   op (the one-click lead time is done: next entry).
 - Shop holidays (2026-11-30, claim `shop-holidays`; migration 0051). Why: shop load counted every
   weekday as a working day, so a quote sent in December promised the same "3 weeks ARO" whether or
@@ -888,6 +888,26 @@ checks the pair. No customers yet.
   `src/shared/shop-load.test.ts`, `src/shared/federal-holidays.test.ts`, `test/worker/shop-load.test.ts`.
   Privacy policy names the list (shop data, not personal: no version bump). Next, if shops ask:
   half days and a second shift per machine.
+- Operations done on a job (2026-11-30, claim `won-quote-job-traveler-ops-done`; migration 0052;
+  bets.md growth path "won quote to job traveler"). Why: shop load counted every open job in full
+  until it shipped, so a job whose milling was finished still booked the mill, the floor's dates ran
+  late and every new quote's lead time was quoted behind work already done. The won quote's Job card
+  now records, per part, how many of its operations are done in the estimate's order ("Through Op
+  20 (Deburr)", "All, Op 30"), as the traveler's sign-off lines are initialled. Shop load plans only
+  the rest: a finished operation takes no machine time, the next one can start today, the job shows
+  "N of M ops done" and the hours left, and a job with every operation done leaves the machines
+  ("mark it shipped when it ships") while staying open; each break's and the whole order's lead
+  time move up with it. A finished operation's blank cycle time or deleted machine no longer keeps
+  the job off the plan. Whole operations only: one under way counts in full until marked done, and
+  the page says so. Kept as `quote_jobs.ops_done` (per line id; 0 is not stored), saved through the
+  same `PUT /quotes/:id/job` (estimators; a count past the part's operations, a fraction or a line
+  not on the quote is a 400, never clamped); a count read back for a line whose estimate has fewer
+  operations is read as all. Privacy policy 2026-11-30.1 names it. `doneCount`, `remainingOps` in
+  `src/shared/shop-load.ts`; tests in `src/shared/shop-load.test.ts` (hand-worked hours and days)
+  and `test/worker/shop-load.test.ts` (D1 round trip, refusals, roles). The site's
+  `/machine-shop-lead-time` page says it. Next, if shops ask: parts finished within an operation
+  (so half a run counts half), and a barcode per operation on the traveler to record it from the
+  floor.
 - Whole-order lead time onto the quote (2026-11-29, claim `order-lead-time-to-quote`). Why: the
   card above planned each part alone behind the backlog, so a quote whose parts share a machine
   looked faster than it is, and the estimator still retyped the answer into the quote's lead time
