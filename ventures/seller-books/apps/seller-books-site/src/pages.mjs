@@ -2689,7 +2689,7 @@ ${exRows}
   <h2>Sales tax</h2>
   <p>The sales tax a StockX buyer pays at checkout is collected by StockX, as a marketplace facilitator, in the states that require it (a <a href="${STOCKX_SALES_TAX_SECONDARY}">secondary summary</a>; StockX's help centre had no current article listing the states on ${esc(STOCKX_CHECKED_ON)}). It is the buyer's tax, already handled, so ${esc(SITE_NAME)} keeps it out of your sales and your income. More in <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
-  <p>StockX Pro's Export History gives the past two years of sales as a CSV (<a href="${STOCKX_EXPORT_URL}">StockX's announcement</a>). StockX does not publish that file's columns, so ${esc(SITE_NAME)} does not guess them: you choose the file once, say which column is the date, the price, each fee and the payout, and the choice is saved for the next file. Each sale lands with its own fees, and a re-imported file adds nothing twice. Record what each pair cost, link it to its sale, and cost of goods follows. Sell on eBay or Grailed too? They go in the same books (see the <a href="${href("/platforms/stockx")}">StockX page</a> and the others).</p>
+  <p>StockX Pro's Export History gives the past two years of sales as a CSV (<a href="${STOCKX_EXPORT_URL}">StockX's announcement</a>). StockX does not publish that file's columns, so ${esc(SITE_NAME)} does not guess them: you choose the file once, say which column is the date, the price, each fee and the payout, and the choice is saved for the next file. Each sale lands with its own fees, and a re-imported file adds nothing twice. Record what each pair cost, link it to its sale, and cost of goods follows. Sell on eBay or Grailed too? They go in the same books (see the <a href="${href("/platforms/stockx")}">StockX page</a> and the others). A whole sneaker year, with a release receipt split over a pair to flip and a pair to wear, eBay and a cash sale beside StockX, is on <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a>.</p>
   <p class="muted">StockX's articles were read on ${esc(STOCKX_CHECKED_ON)}; fees, levels and thresholds change, so check its help centre and the IRS before you file.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -6249,7 +6249,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -11848,6 +11848,354 @@ function guidePages() {
 }
 
 /** Every page, in sitemap order. */
+// /sneaker-reselling-taxes: the searches sneaker resellers make ("sneaker reselling taxes", "do I pay taxes on
+// reselling shoes", "is a pair I wore and sold taxable"). What sets them apart: a sneakerhead is often a collector
+// and a reseller at once, a release checkout often puts a pair to flip and a pair to wear on one receipt with
+// sales tax, StockX takes its fees before the payout, and some pairs go to a local buyer for cash. No new outside
+// source: StockX's Level 1 fees are the StockX page's (read 2026-11-28), sales tax in cost and the pair kept are
+// Publication 334 as quoted on the retail arbitrage page, the collection rules are the IRS pages the personal-items
+// page cites, and the miles are priced at the app's IRS rates (MILEAGE_RATES). No eBay sneaker fee rate is stated:
+// the eBay fee in the year is an invented amount. test/sneaker-reselling-taxes.test.mjs runs the year through the
+// app's own allocateLotCost ("receipt" split), priceMileage and buildScheduleC.
+export const SNEAKER_YEAR = 2026;
+/**
+ * One invented sneaker reseller's 2026: a release receipt with a pair to flip and a pair to wear, three pairs bought
+ * on their own, sales on StockX (Level 1), eBay and to a local buyer for cash, one pair unsold on December 31. Sales
+ * tax is an invented 8%; the eBay fee and label are invented amounts.
+ */
+export const SNEAKER_EXAMPLE = {
+  receipts: [
+    {
+      id: "release",
+      title: "Release day, two pairs on one receipt",
+      date: "2026-03-07",
+      totalCents: 35640,
+      note: "$330.00 of retail prices plus $26.40 sales tax",
+      items: [
+        {
+          id: "retro",
+          title: "Retro high-top, size 10, to flip",
+          priceCents: 21000,
+          sold: { date: "2026-03-21", cents: 39500, via: "stockx", labelCents: 0 },
+        },
+        { id: "runner", title: "Runner, size 10, to wear", priceCents: 12000, kept: "2026-03-07" },
+      ],
+    },
+  ],
+  singles: [
+    {
+      id: "online",
+      title: "Online release, with tax and shipping",
+      date: "2026-05-16",
+      costCents: 21520,
+      note: "$190.00 + $15.20 tax + $10.00 shipping",
+      sold: { date: "2026-06-02", cents: 34000, via: "stockx", labelCents: 0 },
+    },
+    {
+      id: "deadstock",
+      title: "Deadstock pair bought from another seller",
+      date: "2026-08-09",
+      costCents: 25000,
+      note: "$250.00 cash, no tax",
+      sold: { date: "2026-09-12", cents: 33000, via: "ebay", feeCents: 2640, labelCents: 1499 },
+    },
+    {
+      id: "outlet",
+      title: "Outlet pair",
+      date: "2026-09-26",
+      costCents: 10260,
+      note: "$95.00 + $7.60 tax",
+      sold: { date: "2026-10-04", cents: 16000, via: "cash", feeCents: 0, labelCents: 0 },
+    },
+    {
+      id: "holiday",
+      title: "Holiday release, unsold Dec 31",
+      date: "2026-11-27",
+      costCents: 19440,
+      note: "$180.00 + $14.40 tax",
+    },
+  ],
+  trips: [
+    { date: "2026-03-07", miles: 14.2, purpose: "The store's release, the two-pair receipt" },
+    { date: "2026-09-26", miles: 21.5, purpose: "The outlet mall" },
+    { date: "2026-10-04", miles: 6.5, purpose: "Meeting the local buyer" },
+  ],
+  /** Shipping boxes, tape and tissue. */
+  suppliesCents: 4275,
+  /** A pair from the seller's own closet: bought in 2023, worn, sold for less. Not on Schedule C. */
+  worn: { paidCents: 16000, soldCents: 9000 },
+};
+
+/** A sale's fee: StockX's Level 1 transaction and processing fees, or the invented amount on the report. */
+export function sneakerFeeCents(sold) {
+  if (sold.via === "stockx") {
+    const f = stockxFees(sold.cents);
+    return f.transaction + f.processing;
+  }
+  return sold.feeCents;
+}
+
+/** Every pair with its cost (a receipt's share by retail price, or its own) and what happened to it. */
+export function sneakerItems(ex = SNEAKER_EXAMPLE) {
+  const out = [];
+  for (const r of ex.receipts) {
+    const shares = splitLot(
+      r.totalCents,
+      r.items.map((i) => ({ id: i.id, expectedCents: i.priceCents })),
+      "value",
+    );
+    for (const i of r.items) {
+      out.push({
+        ...i,
+        lot: r.id,
+        acquiredDate: r.date,
+        costCents: shares.find((s) => s.id === i.id).cents,
+      });
+    }
+  }
+  for (const s of ex.singles) out.push({ ...s, lot: null, acquiredDate: s.date });
+  return out.map((i) => (i.sold ? { ...i, feeCents: sneakerFeeCents(i.sold) } : i));
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function sneakerYear(ex = SNEAKER_EXAMPLE) {
+  const items = sneakerItems(ex);
+  const sold = items.filter((i) => i.sold);
+  const purchasesCents = items.reduce((s, i) => s + i.costCents, 0);
+  const keptCents = items.filter((i) => i.kept).reduce((s, i) => s + i.costCents, 0);
+  const closingCents = items.filter((i) => !i.sold && !i.kept).reduce((s, i) => s + i.costCents, 0);
+  const line36 = purchasesCents - keptCents;
+  const line42 = line36 - closingCents;
+  const line1 = sold.reduce((s, i) => s + i.sold.cents, 0);
+  const line10 = sold.reduce((s, i) => s + i.feeCents, 0);
+  const postage = sold.reduce((s, i) => s + i.sold.labelCents, 0);
+  const mileage = thriftMileage(ex.trips);
+  const line5 = line1 - line42;
+  const line28 = mileage.cents + line10 + ex.suppliesCents + postage;
+  const stockx = sold.filter((i) => i.sold.via === "stockx");
+  return {
+    items,
+    mileage,
+    purchasesCents,
+    keptCents,
+    stockxPayoutCents: stockx.reduce((s, i) => s + i.sold.cents - i.feeCents, 0),
+    stockxSalesCents: stockx.reduce((s, i) => s + i.sold.cents, 0),
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      9: mileage.cents,
+      10: line10,
+      22: ex.suppliesCents,
+      "27a": postage,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 40: line36, 41: closingCents, 42: line42 },
+  };
+}
+
+function sneakerResellingTaxes() {
+  const path = "/sneaker-reselling-taxes";
+  const title = "Sneaker reselling taxes: pairs you flip, pairs you wear";
+  const description =
+    "Do sneaker resellers pay tax? A release receipt with tax, StockX fees, a pair kept to wear, a cash sale and a worn pair sold at a loss, worked to Schedule C.";
+  const ex = SNEAKER_EXAMPLE;
+  const y = sneakerYear(ex);
+  const m = y.mileage;
+  const [h1, h2] = m.byRate;
+  const L = y.lines;
+  const P = y.partIII;
+  const item = (id) => y.items.find((i) => i.id === id);
+  const retro = item("retro");
+  const runner = item("runner");
+  const holiday = item("holiday");
+  const release = ex.receipts[0];
+  const retroFees = stockxFees(retro.sold.cents);
+  const via = { stockx: "on StockX", ebay: "on eBay", cash: "to a local buyer for cash" };
+  const fate = (i) =>
+    i.sold
+      ? `sold ${via[i.sold.via]} ${rateDate(i.sold.date)}, ${dollars(i.sold.cents)}`
+      : i.kept
+        ? `kept to wear ${rateDate(i.kept)}`
+        : "in stock Dec 31";
+  const pairRows = y.items
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${esc(i.note ?? `${dollars(i.priceCents)} retail, its share of the receipt`)}</td><td>${dollars(i.costCents)}</td><td>${esc(fate(i))}</td><td>${i.sold ? dollars(i.feeCents) : "&mdash;"}</td></tr>`,
+    )
+    .join("\n");
+  const tripRows = ex.trips
+    .map(
+      (t) =>
+        `        <tr><th scope="row">${esc(rateDate(t.date))}</th><td>${esc(t.purpose)}</td><td>${t.miles.toFixed(1)}</td><td>${MILEAGE_RATES.find((r) => t.date >= r.from && t.date <= r.to).cents}¢</td></tr>`,
+    )
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const partRows = rows([
+    ["35", "Inventory at the start of the year (the first year)", P[35]],
+    ["36", "Purchases, tax and shipping included, less the pair kept to wear", P[36]],
+    ["40", "Add lines 35 through 39", P[40]],
+    ["41", "Inventory at the end of the year (the holiday pair)", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const lineRows = rows([
+    ["1", "Gross receipts (the four sale prices)", L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["9", "Car and truck expenses (the three trips)", L[9]],
+    ["10", "Commissions and fees (StockX's and eBay's)", L[10]],
+    ["22", "Supplies (shipping boxes, tape, tissue)", L[22]],
+    ["27a", "Other expenses (the eBay label)", L["27a"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const worn = ex.worn;
+  const faqs = [
+    {
+      q: "Do I pay taxes on reselling sneakers?",
+      a: "On the profit from pairs you bought to resell, yes. Buying pairs to flip is a business, and its profit goes on Schedule C whether or not StockX, eBay or anyone else sends you a Form 1099-K, and whether the buyer paid through a marketplace or in cash. What you report is the sale prices, less what the pairs cost, less the fees, postage, supplies and miles that made the sales.",
+    },
+    {
+      q: "I sold a pair I wore for less than I paid. Is that income?",
+      a: `No. A pair from your own closet sold for less than you paid is a personal item sold at a loss: it is not income, and the loss is not deductible. Nothing goes on Schedule C. If a 1099-K counted the sale, the 2025 Form 1040 instructions say to enter that part in the entry space at the top of Schedule 1. A pair you kept and sell for more than you paid is a capital gain, on Form 8949 and Schedule D.`,
+    },
+    {
+      q: "Is the sales tax on a release purchase deductible?",
+      a: `As part of the pair's cost, yes. Publication 334: “${PUB_334_SALES_TAX_QUOTE}” It comes off when the pair sells, through cost of goods sold. On this page the release receipt's ${dollars(release.totalCents)} is shared over its two pairs by retail price, so each carries its own part of the tax.`,
+    },
+    {
+      q: "I bought one pair to flip and one to wear on the same receipt. What do I do?",
+      a: `Split the receipt over the two pairs, then take the pair you wear out of purchases. Publication 334: “${PUB_334_WITHDRAWN_QUOTE}” On this page the runner kept to wear is ${dollars(runner.costCents)} of the receipt, tax included, and it is not in line 36.`,
+    },
+    {
+      q: "StockX pays me less than the sale price. Which do I report?",
+      a: `Report the sale prices on line 1 and StockX's fees on line 10; the two routes meet at the same net, but do not take the fees off twice. The two StockX sales on this page are ${dollars(y.stockxSalesCents)} of sale prices and ${dollars(y.stockxPayoutCents)} of payouts at the Level 1 rates; the difference is the fees.`,
+    },
+    {
+      q: "Do I report a cash sale to a local buyer?",
+      a: "Yes. A sale paid in cash, by Zelle or by any other route with no form behind it is income the same as a marketplace sale. Type it into the books with its date and price, and link it to the pair so its cost comes off.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A sneakerhead is often two people for tax purposes: a collector wearing and sometimes selling pairs they kept, and a reseller buying pairs to flip. The pairs bought to flip are a business, with their profit on Schedule C; the pairs you wear are not. A release checkout often mixes the two on one receipt with sales tax on top, StockX pays out after its fees, and some pairs go to a local buyer for cash. This page works one invented year to Schedule C.</p>
+  <h2>Your closet, or stock</h2>
+  <ul>
+    <li><strong>Pairs you wore or collected, sold for less than you paid:</strong> not income, and the loss is not deductible. Nothing goes on Schedule C. If a <a href="${href("/1099-k")}">Form 1099-K</a> counted the sale, the 2025 <a href="${IRS_1040_INSTRUCTIONS}">Form 1040 instructions</a> say to enter that part in the entry space at the top of Schedule 1. An invented example: a pair bought for ${dollars(worn.paidCents)} in 2023, worn, and sold for ${dollars(worn.soldCents)}: ${dollars(worn.paidCents - worn.soldCents)} less than it cost, and no tax either way.</li>
+    <li><strong>Pairs you kept, sold for more than you paid:</strong> a capital gain, on Form 8949 and Schedule D; long-term if you held the pair more than a year. The IRS's <a href="${IRS_1099K_IN_ERROR}">guidance on 1099-Ks</a> counts the selling fees in your basis, and a loss on another personal item does not reduce a gain.</li>
+    <li><strong>Pairs bought to resell:</strong> a business, or a <a href="${IRS_HOBBY}">hobby</a> if it is not run for profit. A business reports the sale prices on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, the fees on line 10, and each pair's cost through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> as it sells.</li>
+  </ul>
+  <p>Decide which a pair is when you buy it, and write it down: a pair bought to flip and then worn leaves the stock, and the IRS's factors for telling a business from selling off your own things are on <a href="${href("/personal-items-or-business")}">personal items or a business</a>.</p>
+  <h2>Sales tax and shipping are part of each pair's cost</h2>
+  <p>A pair's cost is what you paid to get it: the price, the sales tax and the shipping. <a href="${IRS_PUB_334}">Publication 334</a>: &ldquo;${esc(PUB_334_SALES_TAX_QUOTE)}&rdquo; A receipt with two pairs on it has one tax figure at the bottom, so share the receipt's total over the pairs by their retail prices, and each carries its own part of the tax. More on receipts with tax and coupons: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a>.</p>
+  <h2>The pair you wear comes out</h2>
+  <p>A pair bought with stock and kept to wear is out of purchases: &ldquo;${esc(PUB_334_WITHDRAWN_QUOTE)}&rdquo; Its cost is not deducted. A pair still unsold on December 31 is closing inventory on line 41, deducted the year it sells; see <a href="${href("/unsold-inventory")}">unsold inventory</a>.</p>
+  <h2>StockX's fees</h2>
+  <p>StockX takes a transaction fee and a payment processing fee from each Verified Marketplace sale before the payout. At Level 1, by StockX's own fees article as read on ${esc(STOCKX_CHECKED_ON)}, they are ${STOCKX_LEVEL1.transactionBp / 100}% and ${STOCKX_LEVEL1.processingBp / 100}%, with a $5.00 minimum seller fee; the rate falls as your Seller Level rises. The ${esc(retro.title.toLowerCase())} below sold for ${dollars(retro.sold.cents)}: a ${dollars(retroFees.transaction)} transaction fee and a ${dollars(retroFees.processing)} processing fee, a ${dollars(retroFees.payout)} payout. Report the ${dollars(retro.sold.cents)} on line 1 and the fees on line 10. The rates, the 1099-K and StockX's export are on <a href="${href("/stockx-taxes")}">StockX taxes</a>. eBay's fees come from its own Transaction report (<a href="${href("/ebay-taxes")}">eBay taxes</a>); this page states no eBay rate for sneakers, and the eBay fee below is an invented amount.</p>
+  <h2>Miles</h2>
+  <p>Driving to a release, an outlet or a meet-up with a buyer is business mileage when the trip is for the reselling; whether a particular drive counts follows <a href="${IRS_PUB_463}">Publication 463</a>. In 2026 a mile is ${h1.cents} cents until June 30 and ${h2.cents} cents from July 1 (<a href="${IRS_MILEAGE}">IRS standard mileage rates</a>, read ${esc(MILEAGE_RATES_CHECKED_ON)}). More: <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>.</p>
+  <h2>One sneaker reseller's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: sales tax at an invented 8%, StockX's fees at the Level 1 rates its article lists, the eBay fee and label invented amounts.</p>
+    <div class="table-scroll"><table>
+      <caption>Each pair: what was paid, its cost and what happened to it</caption>
+      <thead><tr><th scope="col">Pair</th><th scope="col">Paid</th><th scope="col">Its cost</th><th scope="col">This year</th><th scope="col">Fees</th></tr></thead>
+      <tbody>
+${pairRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Trips in your own car</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Where and why</th><th scope="col">Miles</th><th scope="col">Rate</th></tr></thead>
+      <tbody>
+${tripRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The release receipt was ${dollars(release.totalCents)} for two pairs, ${esc(release.note)}. Shared by retail price, the pair to flip costs ${dollars(retro.costCents)} and the runner ${dollars(runner.costCents)}; the runner went straight on the seller's feet, so it is out of line 36 and its cost is never deducted. The holiday pair waits in closing inventory at ${dollars(holiday.costCents)}, tax included, and comes off the year it sells. The worn pair sold from the closet for ${dollars(worn.soldCents)} is not in any of these lines. The ${m.miles.toFixed(1)} miles are worth ${dollars(L[9])}: ${h1.miles.toFixed(1)} before July 1 at ${h1.cents}¢ and ${h2.miles.toFixed(1)} after at ${h2.cents}¢.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>Import StockX's sales history (its columns matched once, then saved) and eBay's Transaction report, and each sale lands with its own fees on line 10. Type the cash sale in as a direct sale. On the Inventory page, add the release receipt as a lot with &ldquo;Split the cost by each item's price on the receipt&rdquo;, one pair per line with its retail price, and mark the pair you wear &ldquo;personal use&rdquo; with the day: line 36 leaves it out. Add each pair bought on its own with its cost, tax and shipping in, and link each pair to its sale so its cost moves to cost of goods sold. Log trips as you drive. <code>test/sneaker-reselling-taxes.test.mjs</code> runs this year through the app's own split and worksheet.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from IRS Publication 334 (for 2025 returns), read ${esc(ARBITRAGE_SOURCES_READ_ON)}, StockX's fees article, read ${esc(STOCKX_CHECKED_ON)}, and the IRS pages linked here; the year above, its tax rate, the eBay fee and the worn pair are invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "sneakers" })}</div>`;
+  const text = `# ${title}
+
+Sneakerheads are often collectors and resellers at once. Pairs bought to flip are a business (Schedule C); pairs worn or collected are not.
+
+## Your closet, or stock
+
+- Pairs you wore or collected, sold for less than you paid: not income, loss not deductible; a 1099-K's share of them goes in the entry space at the top of Schedule 1 (2025 Form 1040 instructions, ${IRS_1040_INSTRUCTIONS}). Invented: bought ${dollars(worn.paidCents)}, worn, sold ${dollars(worn.soldCents)}: no tax.
+- Pairs kept and sold for more: a capital gain (Form 8949, Schedule D), long-term after a year (${IRS_1099K_IN_ERROR}).
+- Pairs bought to resell: Schedule C, sale prices on line 1, fees on line 10, each pair's cost through cost of goods sold.
+
+## Sales tax, shipping, and the pair you wear
+
+Publication 334 (${IRS_PUB_334}): "${PUB_334_SALES_TAX_QUOTE}" Share a receipt's total over its pairs by retail price. A pair kept to wear: "${PUB_334_WITHDRAWN_QUOTE}"
+
+## StockX's fees
+
+Level 1 (StockX's fees article, read ${STOCKX_CHECKED_ON}): ${STOCKX_LEVEL1.transactionBp / 100}% transaction, ${STOCKX_LEVEL1.processingBp / 100}% processing, $5.00 minimum. Sale ${dollars(retro.sold.cents)}: fees ${dollars(retroFees.transaction)} + ${dollars(retroFees.processing)}, payout ${dollars(retroFees.payout)}. Sale price on line 1, fees on line 10. No eBay sneaker rate is stated here; the eBay fee below is invented.
+
+## One sneaker reseller's year (invented 2026; 8% sales tax invented)
+
+${mdList(y.items.map((i) => `${i.title}: ${i.note ?? `${dollars(i.priceCents)} retail, its share of the receipt`}; cost ${dollars(i.costCents)}; ${fate(i)}${i.sold ? `; fees ${dollars(i.feeCents)}` : ""}.`))}
+
+Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi (${t.purpose})`).join("; ")}.
+
+Part III: line 36 ${dollars(P[36])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}.
+Schedule C: line 1 ${dollars(L[1])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Sneaker reselling taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /shipping-costs: the searches resellers make about shipping ("are shipping costs tax deductible for resellers",
 // "where do shipping labels go on Schedule C", "is shipping the buyer paid income", "ebay shipping labels
 // taxes"). Shipping runs two ways and lands on different lines: what the buyer paid for shipping is a sale (line
@@ -12197,6 +12545,7 @@ export function allPages() {
     bookFlippingTaxes(),
     furnitureFlippingTaxes(),
     retailArbitrageTaxes(),
+    sneakerResellingTaxes(),
     shippingCosts(),
     resellerFeesCompared(),
     yearEndInventoryCount(),
