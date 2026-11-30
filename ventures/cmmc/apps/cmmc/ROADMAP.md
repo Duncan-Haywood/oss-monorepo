@@ -119,6 +119,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   3.7.3's how-it-was-wiped detail points to the media sanitization log. Kept as evidence, no import. Test:
   `apps/cmmc-site/test/maintenance-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: a maintenance
   log inside the app, its systems picked from the asset inventory.
+- Identification and authentication template (2026-11-30, authentication-policy-template, marketing site):
+  `/cmmc-identification-authentication-template` and a free `cmmc-identification-authentication-template.xlsx`
+  for IA.L2-3.5.3 to IA.L2-3.5.11: a Settings sheet with the values SP 800-171A asks to be defined or specified
+  (identifier reuse period, inactivity period, minimum length and complexity, change of characters, generations
+  remembered, MFA methods; all labelled our defaults, with who approved them), an Accounts sheet (privileged,
+  local and network sign-in, MFA on each, replay resistance, status, last sign-in checked against the inactivity
+  period) and a Systems sheet (password settings checked against Settings, temporary passwords, stored and sent
+  protected, hidden as typed, identifiers not reused, idle accounts disabled; single sign-on rows name the system
+  they sign in through), each with a worked-out Check, a Summary and a Read me mapping the 19 SP 800-171A
+  objectives (from official-text.json). Linked from home and the nine IA Level 2 requirement pages; 3.5.1/3.5.2
+  stay in the user access list. Kept as evidence, no import. Test: `apps/cmmc-site/test/authentication.test.mjs`
+  (LibreOffice recalculation, default and stricter Settings). Next, if shops ask: the accounts list inside the
+  app, read from a Microsoft 365 or Google Workspace sign-in report export.
 - Physical access list template (2026-11-30, physical-access-list-template, marketing site):
   `/cmmc-physical-access-list-template` and a free `cmmc-physical-access-list-template.xlsx` for PE.L1-b.1.viii
   (NIST SP 800-171 3.10.1), the last Level 1 requirement with no template, plus two columns marked Level 2 for 3.10.2:
