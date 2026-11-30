@@ -28,13 +28,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 12,
   "outcome": "success",
   "errors": [
     "Security queue: 21 alerts all claimed, nothing to take.",
-    "First pick (jobshop-quote reminder-email stop link) was claimed by another run 2 minutes before my claim; switched."
+    "First pick (jobshop-quote reminder-email stop link) was claimed by another run 2 minutes before my claim; switched.",
+    "CI changed-ventures red once: check_main_guard_last.py caught a test class appended after the __main__ guard in test_de_profile.py; moved the guard, fixed."
   ],
   "integrity_issues": [],
   "doc_friction": [
