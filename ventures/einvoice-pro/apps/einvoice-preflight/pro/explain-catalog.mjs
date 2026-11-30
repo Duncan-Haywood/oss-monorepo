@@ -363,6 +363,11 @@ export const TEMPLATES = {
     fr: ["Cette facture est en autoliquidation (catégorie AE ; en Allemagne § 13b UStG, par exemple des travaux de construction pour une autre entreprise du bâtiment), mais elle n'indique ni numéro de TVA ni identifiant légal (immatriculation) de l'acheteur, ou ni numéro de TVA ni numéro fiscal du vendeur. Les règles officielles EN 16931 (BR-AE-02 à BR-AE-04) la rejettent : c'est l'acheteur qui doit la TVA, la facture doit donc l'identifier fiscalement.", "Demandez à votre client son numéro de TVA intracommunautaire et indiquez-le comme numéro de TVA de l'acheteur (BT-48), ou indiquez son numéro d'immatriculation comme identifiant légal (BT-47). Pour le vendeur, indiquez votre numéro de TVA ou votre numéro fiscal."],
   },
 
+  "INV-069": {
+    en: ["The unit of measure[ on line {n}] is not a UN/ECE Recommendation 20/21 code. The official EN 16931 rules (BR-CL-23) accept only those codes, so an abbreviation from a paper invoice such as Std, m2, lfm or pauschal is rejected.", "Write the UN/ECE code instead: C62 for a piece, HUR for an hour, MTK for a square metre, MTR for a metre, LS for a lump sum."],
+    de: ["Die Mengeneinheit[ in Position {n}] ist kein Code nach UN/ECE-Empfehlung 20/21. Die offiziellen Regeln der EN 16931 (BR-CL-23) lassen nur diese Codes zu; eine Abkürzung von der Papierrechnung wie Std, m2, lfm oder pauschal wird abgewiesen.", "Tragen Sie stattdessen den UN/ECE-Code ein: C62 für Stück, HUR für Stunde, MTK für Quadratmeter, MTR für Meter, LS für pauschal."],
+    fr: ["L'unité de mesure[ de la ligne {n}] n'est pas un code de la recommandation 20/21 de la CEE-ONU. Les règles officielles EN 16931 (BR-CL-23) n'acceptent que ces codes : une abréviation de facture papier comme h, m2, ml ou forfait est rejetée.", "Indiquez le code CEE-ONU à la place : C62 pour une pièce, HUR pour une heure, MTK pour un mètre carré, MTR pour un mètre, LS pour un forfait."],
+  },
   // --- UBL 2.1 schema (ubl-xsd.mjs), checked before any business rule ---
   "UBL-XSD-01": {
     en: ["The file has an element the UBL 2.1 schema does not allow at this place, or one element too many. Validators check the schema first and refuse the file outright.", "Remove the element named in the detail, or move it to the block where UBL defines it."],
@@ -534,6 +539,16 @@ export const TEMPLATES = {
     en: ["The category of the operation (goods, services or both) is not stated; the reform makes it mandatory.", "Add a note stating whether the invoice covers goods, services or both."],
     de: ["Die Art des Umsatzes (Lieferung, Leistung oder beides) ist nicht angegeben; die Reform macht sie zur Pflicht.", "Ergänzen Sie einen Hinweis, ob Lieferungen, Leistungen oder beides abgerechnet werden."],
     fr: ["La catégorie de l'opération (biens, services ou mixte) n'est pas indiquée ; la réforme la rend obligatoire.", "Ajoutez une mention précisant s'il s'agit de livraisons de biens, de prestations de services ou des deux."],
+  },
+  "FR-009": {
+    en: ["The [{party}'s ]legal registration ID (scheme 0002) is a 14-digit SIRET. The French platform rules (BR-FR-32) accept only the 9-digit SIREN there, so the invoice is rejected.", "Give the SIREN, the SIRET's first 9 digits. The establishment's SIRET can go in the party's identifier instead."],
+    de: ["Die rechtliche Registrierung des [{party}s ](Schema 0002) ist eine 14-stellige SIRET. Die französischen Plattformregeln (BR-FR-32) lassen dort nur die 9-stellige SIREN zu; die Rechnung wird abgewiesen.", "Geben Sie die SIREN an, die ersten 9 Ziffern der SIRET. Die SIRET des Betriebs kann stattdessen als Kennung der Partei stehen."],
+    fr: ["L'identifiant légal [du {party} ](schéma 0002) est un SIRET à 14 chiffres. Les règles des plateformes (BR-FR-32) n'y acceptent que le SIREN à 9 chiffres : la facture est rejetée.", "Indiquez le SIREN, soit les 9 premiers chiffres du SIRET. Le SIRET de l'établissement peut figurer dans l'identifiant de la partie."],
+  },
+  "FR-010": {
+    en: ["The document type code (BT-3) is not one of the codes France accepts; the French platform rules (BR-FR-04) reject it. 326 (partial invoice) and the construction codes 875 to 877 are among those refused.", "Use 380 for an invoice, 381 for a credit note, 386 for a deposit invoice or 384 for a corrected invoice. A final invoice after deposits is 380, deducting what was paid."],
+    de: ["Der Rechnungstyp (BT-3) gehört nicht zu den Codes, die Frankreich annimmt; die französischen Plattformregeln (BR-FR-04) weisen ihn ab. Auch 326 (Teilrechnung) und die Baucodes 875 bis 877 gehören dazu.", "Verwenden Sie 380 für eine Rechnung, 381 für eine Gutschrift, 386 für eine Anzahlungsrechnung oder 384 für eine korrigierte Rechnung. Eine Schlussrechnung nach Anzahlungen ist 380 und zieht das Gezahlte ab."],
+    fr: ["Le code type du document (BT-3) ne fait pas partie de ceux que la France accepte ; les règles des plateformes (BR-FR-04) le rejettent. 326 (facture partielle) et les codes du bâtiment 875 à 877 sont refusés.", "Utilisez 380 pour une facture, 381 pour un avoir, 386 pour une facture d'acompte ou 384 pour une facture rectificative. La facture finale après acomptes est une 380 qui déduit les sommes versées."],
   },
   "FR-011": {
     en: ["The credit note names the invoice it corrects without that invoice's date; the French platform rules (BR-FR-CO-05) reject it.", "Add the corrected invoice's issue date next to its number (BT-26)."],

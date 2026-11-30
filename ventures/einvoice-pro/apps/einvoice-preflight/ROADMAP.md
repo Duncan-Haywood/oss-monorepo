@@ -204,6 +204,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   either end, two entries on one line, no closing break) and leaves Skonto in words to a human.
   `skonto.test.mjs` here; `ventures/einvoice-preflight/skonto-bench.mjs` measures 16 forms in UBL and CII.
 
+- Free-edition rules ported (2026-11-30, einvoice-edition-drift-fr009-fr010-inv069; listed by
+  `platform/ci/edition_drift.py`): `FR-009` (a 14-digit SIRET as the legal id where BR-FR-32 wants the
+  SIREN), `FR-010` (a type code outside BR-FR-04's 16, such as 326 or 875-877, with the deposit-invoice
+  fix), `INV-069` (a unit outside BR-CL-23's 2,162 UN/ECE codes, `units.mjs` and its generated
+  `unit-codes-data.mjs`, with the code named for paper abbreviations like Std, m², lfm, pauschal; the UBL
+  and CII readers now carry BT-130/BT-150 as written), the billing mode (BT-23) accepted in place of
+  FR-008's category note, and in the creator any BR-CL-23 code plus the BR-DE-8/9 buyer-address warning.
+  Explained from templates in EN/DE/FR/NL. Before this a paid customer's French or trade invoice could pass
+  the workspace's built-in checks and be refused by the platform. Left for later: the free edition's other
+  drift (truncated-XML guard `assertCompleteXml`, the creator's other changes, breakdown and
+  plain-schematron edits); `edition_drift.py --slug einvoice-preflight` lists them.
+  `free-edition-port-fr-units.test.mjs`.
+
 ## Must do before a public launch
 
 - Owner: the licence decision on the third-party rule sets in `plain/` (EUPL-1.2, MPL-2.0,

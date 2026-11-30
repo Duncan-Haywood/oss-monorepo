@@ -91,3 +91,20 @@ these fail. Each needs reading before porting, because the paid side may have di
 A one-off copy won't stop new drift. The lasting fix is one shared checker that both editions
 import, or a check that fails when a shared file changes on one side only. That is worth a process
 item if a third run finds this.
+
+## 2026-11-30: third pass (einvoice-edition-drift-fr009-fr010-inv069)
+
+`platform/ci/edition_drift.py` (landed 2026-11-30, PR #20535) now lists the drift, so this happened
+again and was found by the tool, not by hand. It named three rule ids only in the free edition:
+FR-009, FR-010, INV-069. All three are blocking: the official platform rules refuse the invoice, and
+the paid workspace's built-in checks said nothing. Ported with their explanation templates (EN, DE,
+FR, NL), the UBL/CII unit readers, the billing-mode exemption for FR-008, the creator's full BR-CL-23
+unit list and BR-DE-8/9 warning, and the INV-069 row on the paid reference page
+(`free-edition-port-fr-units.test.mjs`). Two catches worth knowing: `pro/explain.test.mjs` fails until
+every emitted id has a template, and `rule-reference-page.test.mjs` fails until it has a row on
+`what-does-this-e-invoice-error-code-mean.html`. Run the whole root suite, not only the new file.
+
+Still drifted (run `edition_drift.py --slug einvoice-preflight --limit 0`): `assertCompleteXml`
+(truncated XML) in the UBL/CII readers, the creator's other changes in `generate.mjs`, and edits to
+`breakdown.mjs`, `page-engine.mjs` and `plain-schematron.mjs`. A future run should read each free
+commit since 2026-11-24 for those files.
