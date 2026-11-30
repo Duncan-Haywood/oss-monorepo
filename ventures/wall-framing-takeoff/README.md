@@ -411,6 +411,12 @@ drip edge piece short on 12 of 16 hips and 3 of 16 gables; `roof.mjs` now divide
 lap (`roofing.dripEdgeLap`, default 2 in), which matches the laid count on all 32. Cap and eave starter
 matched feet / bundle coverage on all 32; starter up the rakes too adds one bundle on every gable.
 `how-much-drip-edge-starter-and-ridge-cap.html` shows the tables; `roof-edge-bench.test.mjs` pins them.
+`roof-estimate-guide-bench.mjs` (2026-11-30) prices one roof replacement for
+`how-to-estimate-a-roofing-job.html`: a 28 x 40 ft house, 6:12 hip, 12 in overhang, ice shield 24 in
+inside the wall, quantities from `layoutRoof` and the shingle layout from `shingle-bench.mjs`, then
+example prices (not market prices) for materials, tax, tear-off and install per square, carried decking,
+allowances, overhead and profit. `roof-estimate-guide-bench.test.mjs` pins every figure the page and the
+roof takeoff post's "Pricing a roof replacement" section quote.
 `siding-bench.mjs` (2026-11-30) lays lap siding (12 ft boards at a 7 in exposure, 7 sq ft a board) with
 `siding.mjs`'s own layout on 20 one-storey houses: 24 x 36 to 36 x 60 ft, 8 ft walls, a door and windows
 on a fixed bay pattern, level walls and a gable on both end walls at 4:12 to 10:12. Boards counted two
