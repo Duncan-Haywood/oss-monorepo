@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-takeoff-for-awkward-walls/
 title: "A 9 ft first floor beside 8 ft walls: per-wall stud length in the framing takeoff"
 seo_title: "Framing takeoff with mixed wall heights (9 ft and 8 ft studs)"
 date: 2026-11-05
