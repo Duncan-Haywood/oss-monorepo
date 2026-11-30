@@ -13,6 +13,17 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Document master list template (2026-11-30, document-master-list-template, marketing site):
+  `/document-master-list-template` and a free `document-master-list-template.xlsx` for ISO 9001 clause 7.5, the
+  quality side's first record an auditor asks for and the one ISO import with no free template until now: a Master
+  list sheet (400 rows) whose headers are the master list import's own (`src/shared/documents-import.ts`
+  HEADER_HINTS), the app's type, status and 12/24/36-month interval words in its drop-downs, the next review worked
+  out as the import does (the later of approval and last review plus the interval, month ends clamped), and an
+  Auditor's check per row (obsolete, not released, external not recorded, released with no approver, review overdue
+  or due within 60 days) that the import never reads; a Summary and a Read me. `apps/cmmc-site/src/document-master-list.mjs`;
+  `test/document-master-list.test.mjs` recalculates twelve cases in LibreOffice, `test/unit/document-master-list-import.test.ts`
+  here imports it with the app's reader. Linked from home and What it does. Next, if shops ask: the same for internal audits.
+
 - Sign-up spellings (2026-11-30, signup-aliases): `/?signup` (PayApps' spelling) opened Sign in; it now
   opens Create account like `/signup` (`?signup=0`, `false` or `no` excepted), and `/SignUp` in any case
   does too (`src/client/lib/auth-mode.ts`). Checked in a browser on the built client.
