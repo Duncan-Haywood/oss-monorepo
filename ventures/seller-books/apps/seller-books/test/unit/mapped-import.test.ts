@@ -551,3 +551,50 @@ describe("a fee the buyer paid is not suggested as the seller's", () => {
     ]);
   });
 });
+
+// The broker's year on the site's /ticket-resale-taxes page (seller-books-site/src/pages.mjs, BROKER_EXAMPLE)
+// is this invented sheet of ticket sales: no ticket site's export is built in, so it comes in as "Another
+// marketplace" with its columns matched. The seller fee is a commission (line 10), nothing is taken as sales tax, and
+// the cancelled show is skipped. seller-books-site/test/ticket-resale-taxes.test.mjs re-reads the file.
+describe("the /ticket-resale-taxes broker's sales", () => {
+  const text = readFileSync(
+    new URL("../fixtures/ticket-resale-sales.csv", import.meta.url),
+    "utf8",
+  );
+  const s = suggestMapping(headerRow(text));
+  const r = parseMappedCsv(text, "other", {
+    ...s.fields,
+    date: s.fields.date ?? "",
+    itemPrice: s.fields.itemPrice ?? "",
+    fees: s.fees,
+    priceIncludes: s.priceIncludes,
+  });
+
+  it("suggests every column, with the seller fee as a commission (line 10)", () => {
+    expect(s.fields).toEqual({
+      orderId: "Order ID",
+      date: "Sold Date",
+      title: "Item",
+      status: "Status",
+      itemPrice: "Sale Price",
+      net: "Payout",
+    });
+    expect(s.fees).toEqual([{ column: "Seller Fee", kind: "commission" }]);
+    expect(s.priceIncludes).toEqual([]);
+  });
+
+  it("books three sales and skips the cancelled show", () => {
+    expect(r.platform).toBe("other");
+    expect(r.sales.map((x) => [x.externalId, x.itemCents, x.salesTaxCents, x.netCents])).toEqual([
+      ["T-701", 36000, 0, 30600],
+      ["T-702", 28000, 0, 23800],
+      ["T-704", 90000, 0, 76500],
+    ]);
+    expect(r.sales.map((x) => x.fees.map((f) => [f.kind, f.amountCents]))).toEqual([
+      [["commission", 5400]],
+      [["commission", 4200]],
+      [["commission", 13500]],
+    ]);
+    expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
+  });
+});
