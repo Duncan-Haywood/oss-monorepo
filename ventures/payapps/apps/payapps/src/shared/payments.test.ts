@@ -49,6 +49,13 @@ describe("paymentPosition", () => {
       closedShortCents: 0,
     });
   });
+  it("a single cent in is already partial", () => {
+    expect(paymentPosition("submitted", 100, [pay(1)])).toMatchObject({
+      paidCents: 1,
+      remainingCents: 99,
+      partial: true,
+    });
+  });
   it("nothing in: all owed, not partial", () => {
     expect(paymentPosition("submitted", 1_000_000, [])).toMatchObject({
       paidCents: 0,

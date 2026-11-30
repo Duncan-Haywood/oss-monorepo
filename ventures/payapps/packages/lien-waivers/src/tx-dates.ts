@@ -312,11 +312,18 @@ export function txSendTiming(input: {
         : `Late: sent ${input.sentOn}, after ${due.due}, 5 days after the affidavit was filed on ${filedOn} (§ 53.055).`,
     };
   }
-  if (input.kind === "retainage" || !input.workMonth) {
+  if (input.kind === "retainage") {
     return {
       due: null,
       onTime: null,
       text: "Retainage notice: due 30 days after your contract (or, if sooner, the original contract) ends, § 53.057(a-1).",
+    };
+  }
+  if (!input.workMonth) {
+    return {
+      due: null,
+      onTime: null,
+      text: "Notice of claim for unpaid labor or materials: due the 15th day of the third month after the work month (the second, residential), § 53.056(a-1); record the work month.",
     };
   }
   const due = txMonthlyNoticeDue(input.workMonth, input.residential);

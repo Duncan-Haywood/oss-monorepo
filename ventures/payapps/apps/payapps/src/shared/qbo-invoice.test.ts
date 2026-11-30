@@ -152,6 +152,49 @@ describe("planQboInvoice", () => {
     expect(plan.retainageCheckCents).toBe(0);
   });
 
+  it("bills a line the previous application did not have from zero (added by a change order)", () => {
+    const [a1, a2] = apps;
+    if (!a1 || !a2) throw new Error("no app");
+    const prevWithoutL1 = { ...a1, lines: a1.lines.filter((l) => l.sovLineId !== "L1") };
+    const plan = planQboInvoice(a2, prevWithoutL1);
+    const l1 = a2.lines.find((l) => l.sovLineId === "L1");
+    expect(plan.lines.find((l) => l.sovLineId === "L1")?.amountCents).toBe(
+      l1?.completedAndStoredCents,
+    );
+    expect(sum(plan.lines)).toBe(plan.totalCents);
+  });
+
+  it("plans a $0 line 8 that still carries work (the retainage line nets it out)", () => {
+    const [a1] = apps;
+    if (!a1) throw new Error("no app");
+    const zeroDue = { ...a1, summary: { ...a1.summary, currentPaymentDueCents: 0 } };
+    const plan = planQboInvoice(zeroDue, null);
+    expect(plan.totalCents).toBe(0);
+    expect(sum(plan.lines)).toBe(0);
+    expect(plan.lines.some((l) => l.kind === "work")).toBe(true);
+  });
+
+  it("clips a long line description to QuickBooks' 4,000 characters", () => {
+    const [a1] = apps;
+    if (!a1) throw new Error("no app");
+    const long = {
+      ...a1,
+      lines: a1.lines.map((l) =>
+        l.sovLineId === "L1" ? { ...l, description: "x".repeat(4001) } : l,
+      ),
+    };
+    const d = planQboInvoice(long, null).lines.find((l) => l.sovLineId === "L1")?.description;
+    expect(d?.length).toBe(4000);
+    expect(d?.endsWith("…")).toBe(true);
+    const fits = {
+      ...a1,
+      lines: a1.lines.map((l) =>
+        l.sovLineId === "L1" ? { ...l, itemNumber: "", description: "y".repeat(4000) } : l,
+      ),
+    };
+    expect(planQboInvoice(fits, null).lines[0]?.description).toBe("y".repeat(4000));
+  });
+
   it("refuses a negative line 8 and an application that bills nothing", () => {
     const zero = computeApplications(
       { originalContractSumCents: 10_000_000 },
