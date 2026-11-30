@@ -159,6 +159,8 @@
      "triaged": "2026-11-27"},
     {"number": 1543, "rule": "js/incomplete-multi-character-sanitization", "path": "ventures/machine-shop-guides/coc.test.mjs",
      "reason": "Test-only text comparison. dropTags() repeats the tag-stripping replace until the string stops changing, so no '<script' can survive (the test at line 17 asserts '<<x>script>alert(1)' leaves no '<'), and its output is only compared with FAR clause strings, never rendered as HTML.",
-     "triaged": "2026-11-29"}
+     "triaged": "2026-11-29"},
+    {"number": 1566, "rule": "generic.secrets.security.detected-jwt-token.detected-jwt-token", "path": "portfolio/quality/audits/2026-11-13-jwt-security-check.json", "reason": "Line 43 quotes the public RFC 7519 section 3.1 example JWS (iss joe) as the input a quality audit fed the JWT checker; a spec example, no credential. Accepted in platform/security/baseline.yaml by fingerprint.", "triaged": "2026-11-30"},
+    {"number": 1567, "rule": "generic.secrets.security.detected-jwt-token.detected-jwt-token", "path": "portfolio/quality/audits/2026-11-13-jwt-security-check.json", "reason": "Line 52 quotes the public RFC 7519 section 6.1 unsecured JWT (alg none) as the input a quality audit fed the JWT checker; a spec example, no credential. Accepted in platform/security/baseline.yaml by fingerprint.", "triaged": "2026-11-30"}
   ]
 }
