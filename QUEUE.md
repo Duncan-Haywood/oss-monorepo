@@ -7,29 +7,9 @@ do not edit by hand. Take the first one whose claim branch
 
 Triaged already: alerts in `platform/security/codeql-triage.json` are listed apart, at the end; `docs/reports/*security-queue*.md` on main has earlier runs' notes. A false positive you find goes in the JSON file with its reason (only the owner can dismiss alerts).
 
-Scanned commit: `af3fdaee14b9` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat af3fdaee14b9 origin/main -- <path>` before fixing (each alert file says how).
+Scanned commit: `51b0ec3216dc` (the commit most open alerts were last seen on). Fixes merged after it are still listed until CodeQL finishes on a newer main: `git diff --stat 51b0ec3216dc origin/main -- <path>` before fixing (each alert file says how).
 
 - [high] #1758 `CVE-2026-48815` in `ventures/trial-converter/Dockerfile:1`: alerts/1758.md
-- [high] #1804 `javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket` in `platform/security/baseline.yaml:814`: alerts/1804.md
-- [high] #1805 `javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket` in `platform/security/codeql-triage.json:171`: alerts/1805.md
-- [high] #1806 `generic.secrets.security.detected-google-oauth-access-token.detected-google-oauth-access-token` in `prompts/runs/2026-11-30-session_01E5sJKjtp5cszagVXDVkZMG.json:56`: alerts/1806.md
-- [high] #1807 `javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket` in `prompts/runs/2026-11-30-session_01XpHqyfyqw5rTUkvgh9jsN4.json:60`: alerts/1807.md
-- [high] #1808 `CVE-2025-6020` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1808.md
-- [high] #1809 `CVE-2025-6020` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1809.md
-- [high] #1810 `CVE-2025-6020` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1810.md
-- [high] #1811 `CVE-2025-6020` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1811.md
-- [high] #1812 `CVE-2026-124851` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1812.md
-- [high] #1813 `CVE-2026-85091` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1813.md
-- [high] #1814 `CVE-2026-102276` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1814.md
-- [high] #1815 `CVE-2026-102278` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1815.md
-- [high] #1816 `CVE-2026-13149` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1816.md
-- [high] #1817 `CVE-2026-14257` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1817.md
-- [high] #1818 `CVE-2026-69152` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1818.md
-- [high] #1819 `CVE-2026-69192` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1819.md
-- [high] #1820 `CVE-2026-9496` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1820.md
-- [high] #1821 `CVE-2026-9496` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1821.md
-- [high] #1822 `CVE-2026-33671` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1822.md
-- [high] #1823 `CVE-2026-48815` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1823.md
 
 ## Triaged, awaiting dismissal
 
@@ -38,7 +18,7 @@ for a session. The owner dismisses each on its alert page.
 
 - [high] #7 `py/clear-text-storage-sensitive-data` in `platform/security/risk_review.py:577`: alerts/7.md
 - [high] #12 `py/clear-text-logging-sensitive-data` in `platform/ci/secrets_inventory.py:261`: alerts/12.md
-- [high] #34 `py/clear-text-logging-sensitive-data` in `ventures/einvoice-preflight/src/einvoice_preflight/cli.py:875`: alerts/34.md
+- [high] #34 `py/clear-text-logging-sensitive-data` in `ventures/einvoice-preflight/src/einvoice_preflight/cli.py:887`: alerts/34.md
 - [high] #38 `py/clear-text-logging-sensitive-data` in `portfolio/monetization/monetization.py:325`: alerts/38.md
 - [high] #39 `py/clear-text-logging-sensitive-data` in `portfolio/monetization/monetization.py:333`: alerts/39.md
 - [high] #42 `py/clear-text-logging-sensitive-data` in `platform/security/risk_review.py:571`: alerts/42.md
