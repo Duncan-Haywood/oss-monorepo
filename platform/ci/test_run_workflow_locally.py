@@ -692,6 +692,17 @@ class Execute(unittest.TestCase):
         would report a false failure on working code."""
         self.assertEqual(self.run_one("set -euo pipefail; true").status, "ok")
 
+    def test_step_script_reaches_bash_as_argv_not_a_shell_string(self):
+        """Code-scanning #1563: the script is passed as `bash -c <script>`,
+        never through Python's `shell=True` path."""
+        step = runner.Step("j", "n", "true", ".")
+        with mock.patch.object(runner.subprocess, "run", wraps=subprocess.run) as run:
+            runner.execute(step, timeout=60)
+        args, kwargs = run.call_args
+        self.assertEqual(args[0], [runner.SHELL, "-c", "true"])
+        self.assertFalse(kwargs.get("shell", False))
+        self.assertEqual(step.status, "ok")
+
     def test_bash_only_syntax_does_not_read_as_a_repository_failure(self):
         self.assertEqual(self.run_one("[[ 1 == 1 ]]").status, "ok")
 
