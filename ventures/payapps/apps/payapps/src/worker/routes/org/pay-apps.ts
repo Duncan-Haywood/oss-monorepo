@@ -15,6 +15,7 @@ import {
   ownerPaidManySchema,
   ownerPaidSchema,
   payAppLinesSchema,
+  quickbooksJointShareSchema,
   recordPaymentSchema,
   retainageReleaseSchema,
   unrecordedPaymentSchema,
@@ -97,9 +98,11 @@ import {
 } from "../../services/payapps/waivers";
 import {
   autoSendPayment,
+  jointShareOptions,
   payAppQuickBooks,
   sendCertificateCredit,
   sendInterestInvoice,
+  sendJointShare,
   sendPayApp,
   sendPayment,
   sendShortCredit,
@@ -278,6 +281,56 @@ routes.post("/:payAppId/payments/:paymentId/quickbooks", editor, async (c) => {
   });
   return c.json(out);
 });
+
+// A joint check's supplier share (docs/QUICKBOOKS.md, "Joint checks"): the vendors, the supplier's
+// open bills (`?vendorId=` for another vendor than the matched one) and bank accounts for the form.
+routes.get("/:payAppId/payments/:paymentId/quickbooks/joint-share", editor, async (c) => {
+  const { orgId, projectId, payAppId } = ids(c);
+  const vendorId = c.req.query("vendorId") || undefined;
+  if (vendorId !== undefined && !/^[0-9A-Za-z-]{1,40}$/.test(vendorId)) {
+    throw badRequest("Not a QuickBooks vendor id.");
+  }
+  return c.json(
+    await jointShareOptions(
+      c.var.ctx,
+      orgId,
+      projectId,
+      payAppId,
+      c.req.param("paymentId"),
+      vendorId,
+    ),
+  );
+});
+
+// The share sent as a bill payment to the supplier, or marked as already entered there by hand.
+routes.post(
+  "/:payAppId/payments/:paymentId/quickbooks/joint-share",
+  editor,
+  validate("json", quickbooksJointShareSchema),
+  async (c) => {
+    const { orgId, projectId, payAppId } = ids(c);
+    const paymentId = c.req.param("paymentId");
+    const body = c.req.valid("json");
+    const out = await sendJointShare(
+      c.var.ctx,
+      orgId,
+      projectId,
+      payAppId,
+      paymentId,
+      c.var.tenant.userId,
+      body,
+    );
+    const pm = out.payments.find((p) => p.paymentId === paymentId);
+    const d = await detail(c, payAppId);
+    const marked = "alreadyInQuickBooks" in body;
+    await log(c, marked ? "quickbooks_joint_share_marked" : "quickbooks_joint_share_sent", d, {
+      amountCents: pm?.jointPayeeCents ?? undefined,
+      date: pm?.receivedOn,
+      note: (marked ? pm?.jointPayee : pm?.jointShare?.vendorName) ?? undefined,
+    });
+    return c.json(out);
+  },
+);
 
 // The GC's cut on the certificate, as a QuickBooks credit memo applied to the invoice (the next
 // application bills it again); or marked as entered there by hand (`?already=1`).

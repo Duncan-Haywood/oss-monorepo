@@ -237,6 +237,61 @@ export interface TrackingPrefs {
   homeCurrency?: string;
 }
 
+/** A vendor (a supplier or a sub-subcontractor), active. */
+export interface Vendor {
+  id: string;
+  displayName: string;
+}
+
+/** A vendor's bill with money still owed on it (QuickBooks `Bill` with `Balance` above zero). */
+export interface OpenBill {
+  id: string;
+  vendorId: string;
+  docNumber?: string;
+  txnDate?: IsoDate;
+  dueDate?: IsoDate;
+  totalCents: Cents;
+  /** What is still owed on the bill. */
+  balanceCents: Cents;
+}
+
+export interface BillPaymentApplication {
+  billId: string;
+  amountCents: Cents;
+}
+
+/**
+ * A bill payment by check (QuickBooks `BillPayment` with `PayType` "Check"): money paid to a
+ * vendor out of a bank account, applied to the vendor's bills. Every cent is applied: the port
+ * never leaves a vendor prepayment unapplied.
+ */
+export interface BillPaymentInput {
+  vendorId: string;
+  /** The bank account the check is drawn on (an account of type "Bank"). */
+  bankAccountId: string;
+  totalCents: Cents;
+  txnDate?: IsoDate;
+  /** The check number, at most 21 characters (QuickBooks `DocNumber`). */
+  docNumber?: string;
+  /** At most 4,000 characters (QuickBooks `PrivateNote`). */
+  privateNote?: string;
+  /** Must sum to `totalCents`, one entry per bill. */
+  applyTo: BillPaymentApplication[];
+  /** Idempotency key, sent as `requestid` (see `PaymentInput.requestId`). */
+  requestId?: string;
+}
+
+export interface BillPayment {
+  id: string;
+  syncToken: string;
+  vendorId: string;
+  bankAccountId?: string;
+  totalCents: Cents;
+  txnDate?: IsoDate;
+  docNumber?: string;
+  appliedTo: BillPaymentApplication[];
+}
+
 /** The account and item used by the retainage pattern (see retainage.ts and the README). */
 export interface RetainageSetup {
   account: Account;
@@ -299,6 +354,15 @@ export interface AccountingSync {
 
   /** Ensure the retainage-receivable account and the retainage item exist. Idempotent. */
   ensureRetainageSetup(options?: RetainageSetupOptions): Promise<RetainageSetup>;
+  /** The company's active vendors, sorted by display name; at most 10,000. */
+  listVendors(): Promise<Vendor[]>;
+  /** One vendor's bills with a balance still owed, oldest first. */
+  listOpenBills(vendorId: string): Promise<OpenBill[]>;
+  /** The company's active bank accounts (AccountType "Bank"), sorted by name. */
+  listBankAccounts(): Promise<Account[]>;
+  /** Pay a vendor's bills by check out of a bank account (a QuickBooks `BillPayment`). */
+  payBills(input: BillPaymentInput): Promise<BillPayment>;
+  getBillPayment(id: string): Promise<BillPayment | null>;
 }
 
 /** Thrown for invalid input before anything is sent to the accounting system. */
@@ -440,6 +504,61 @@ export function validateCreditApplicationInput(input: CreditApplicationInput): v
   }
   if (input.txnDate !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(input.txnDate)) {
     throw new AccountingValidationError("txnDate must be YYYY-MM-DD");
+  }
+  if (input.requestId !== undefined && !REQUEST_ID.test(input.requestId)) {
+    throw new AccountingValidationError("requestId must be 1-50 letters, digits or hyphens");
+  }
+}
+
+/** QuickBooks Online's longest `DocNumber`. */
+export const DOC_NUMBER_MAX = 21;
+/** QuickBooks Online's longest `PrivateNote` (memo). */
+export const PRIVATE_NOTE_MAX = 4000;
+
+export function validateBillPaymentInput(input: BillPaymentInput): void {
+  for (const [field, value] of [
+    ["vendorId", input.vendorId],
+    ["bankAccountId", input.bankAccountId],
+  ] as const) {
+    if (!REF_ID.test(value ?? ""))
+      throw new AccountingValidationError(`${field} must be a QuickBooks id`);
+  }
+  if (!Number.isSafeInteger(input.totalCents) || input.totalCents <= 0) {
+    throw new AccountingValidationError("totalCents must be a positive integer");
+  }
+  if (input.applyTo.length === 0) {
+    throw new AccountingValidationError("a bill payment must be applied to at least one bill");
+  }
+  const seen = new Set<string>();
+  let applied = 0;
+  for (const a of input.applyTo) {
+    if (!REF_ID.test(a.billId ?? ""))
+      throw new AccountingValidationError("billId must be a QuickBooks id");
+    if (seen.has(a.billId)) throw new AccountingValidationError(`bill ${a.billId} is listed twice`);
+    seen.add(a.billId);
+    if (!Number.isSafeInteger(a.amountCents) || a.amountCents <= 0) {
+      throw new AccountingValidationError("each applied amount must be a positive integer");
+    }
+    applied += a.amountCents;
+  }
+  if (applied !== input.totalCents) {
+    throw new AccountingValidationError(
+      `the amounts applied to bills (${applied} cents) must equal the payment (${input.totalCents} cents)`,
+    );
+  }
+  if (input.txnDate !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(input.txnDate)) {
+    throw new AccountingValidationError("txnDate must be YYYY-MM-DD");
+  }
+  if (
+    input.docNumber !== undefined &&
+    (input.docNumber.length === 0 || input.docNumber.length > DOC_NUMBER_MAX)
+  ) {
+    throw new AccountingValidationError(`docNumber must be 1-${DOC_NUMBER_MAX} characters`);
+  }
+  if (input.privateNote !== undefined && input.privateNote.length > PRIVATE_NOTE_MAX) {
+    throw new AccountingValidationError(
+      `privateNote must be at most ${PRIVATE_NOTE_MAX} characters`,
+    );
   }
   if (input.requestId !== undefined && !REQUEST_ID.test(input.requestId)) {
     throw new AccountingValidationError("requestId must be 1-50 letters, digits or hyphens");

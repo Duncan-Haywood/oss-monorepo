@@ -9,12 +9,13 @@ import {
   type QualityAttention,
 } from "@shared/internal-audits";
 import type { ReviewActionDue, ReviewAttention } from "@shared/management-review";
+import type { GettingStartedEmailSettings } from "@shared/onboarding-email";
 import { TRAINING_DUE_SOON_DAYS, TRAINING_INFO, type TrainingAttention } from "@shared/personnel";
 import type { QualityChecklistResponse } from "@shared/quality";
 import type { ReviewState } from "@shared/security-policies";
 import { SUPPLIER_DUE_SOON_DAYS, type SupplierAttention } from "@shared/suppliers";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
 import { api } from "../lib/api";
 import type { ObjectiveConflictView, OrgInfo, ScoreResponse } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, STATUS_LABEL } from "../ui";
@@ -138,7 +139,12 @@ export function Dashboard({
           Check the wording against NIST SP 800-171 Rev. 2 / SP 800-171A before you rely on it.
         </p>
       )}
-      <GettingStartedCard orgId={orgId} data={started.data} onOpen={onOpenTab} />
+      <GettingStartedCard
+        orgId={orgId}
+        data={started.data}
+        onOpen={onOpenTab}
+        emailSetting={<GettingStartedEmailSetting orgId={orgId} />}
+      />
       <ErrorText error={score.error} />
       <ObjectiveConflicts
         conflicts={
@@ -1062,10 +1068,13 @@ export function GettingStartedCard({
   orgId,
   data,
   onOpen,
+  emailSetting,
 }: {
   orgId: string;
   data: GettingStartedResponse | undefined;
   onOpen: (tab: GettingStartedTab) => void;
+  /** The owner's switch for the getting-started reminder emails, shown under the list. */
+  emailSetting?: ReactNode;
 }) {
   const [hidden, setHidden] = useState(() => readHidden(orgId));
   if (!data || hidden || data.done >= data.total) return null;
@@ -1115,7 +1124,48 @@ export function GettingStartedCard({
           </li>
         ))}
       </ol>
+      {emailSetting && <div className="mt-3 border-t border-stone-100 pt-3">{emailSetting}</div>}
     </Card>
+  );
+}
+
+/**
+ * The owner's own switch for the two getting-started reminder emails
+ * (services/getting-started/reminders.ts). Nothing for other members: only owners get them.
+ */
+export function GettingStartedEmailSetting({ orgId }: { orgId: string }) {
+  const qc = useQueryClient();
+  const key = ["getting-started-emails", orgId];
+  const path = `/api/orgs/${orgId}/getting-started/emails`;
+  const settings = useQuery({
+    queryKey: key,
+    queryFn: () => api<GettingStartedEmailSettings>(path),
+  });
+  const save = useMutation({
+    mutationFn: (on: boolean) =>
+      api<GettingStartedEmailSettings>(path, { method: "PUT", json: { on } }),
+    onSuccess: (data) => qc.setQueryData(key, data),
+  });
+  const s = settings.data;
+  if (!s?.eligible) return null;
+  return (
+    <div className="space-y-1 text-sm text-stone-700">
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={s.on}
+          disabled={save.isPending}
+          onChange={(e) => save.mutate(e.target.checked)}
+        />
+        Email me up to two getting-started reminders while this list is open
+      </label>
+      {!s.delivers && (
+        <p className="text-xs text-stone-500">
+          This deployment is not sending email yet, so nothing goes out until it is set up.
+        </p>
+      )}
+      <ErrorText error={save.error} />
+    </div>
   );
 }
 

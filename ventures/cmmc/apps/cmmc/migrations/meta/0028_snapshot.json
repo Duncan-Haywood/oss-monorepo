@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "33b83f64-79d2-4101-abbe-e07fe39fc03b",
+  "id": "7e0557be-f236-4765-b3ff-dc97201fa044",
   "prevId": "c8251c46-585c-4711-9e21-02ead2a6aa72",
   "tables": {
     "account": {
@@ -3906,6 +3906,14 @@
           "autoincrement": false,
           "default": true
         },
+        "getting_started": {
+          "name": "getting_started",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "integer",
@@ -4192,6 +4200,59 @@
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "onboarding_email_sent": {
+      "name": "onboarding_email_sent",
+      "columns": {
+        "org_id": {
+          "name": "org_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "onboarding_email_sent_org_id_organization_id_fk": {
+          "name": "onboarding_email_sent_org_id_organization_id_fk",
+          "tableFrom": "onboarding_email_sent",
+          "tableTo": "organization",
+          "columnsFrom": [
+            "org_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "onboarding_email_sent_org_id_kind_pk": {
+          "columns": [
+            "org_id",
+            "kind"
+          ],
+          "name": "onboarding_email_sent_org_id_kind_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
@@ -5739,44 +5800,6 @@
           "name": "file_blobs_key_chunk_pk"
         }
       },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "sample_opening": {
-      "name": "sample_opening",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "opened_at": {
-          "name": "opened_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "sample_opening_user_id_user_id_fk": {
-          "name": "sample_opening_user_id_user_id_fk",
-          "tableFrom": "sample_opening",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
     }

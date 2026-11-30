@@ -19,7 +19,13 @@ import {
 } from "@shared/payments";
 import { and, eq, inArray } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { payAppPayments, payApps, qboCreditMemoSyncs, qboPaymentSyncs } from "../../db/schema";
+import {
+  payAppPayments,
+  payApps,
+  qboCreditMemoSyncs,
+  qboJointShareSyncs,
+  qboPaymentSyncs,
+} from "../../db/schema";
 import { AppError, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { findPayApp, loadBundle, paymentsOf } from "./bundle";
@@ -138,10 +144,17 @@ export async function deletePayment(
       .where(and(eq(qboPaymentSyncs.orgId, orgId), eq(qboPaymentSyncs.paymentId, row.id)))
       .get();
     if (inQbo) {
+      const share = await ctx.db
+        .select({ id: qboJointShareSyncs.qboBillPaymentId })
+        .from(qboJointShareSyncs)
+        .where(and(eq(qboJointShareSyncs.orgId, orgId), eq(qboJointShareSyncs.paymentId, row.id)))
+        .get();
       throw new AppError(
         409,
         "payment_in_quickbooks",
-        "This payment is in QuickBooks. Deleting it here does not delete it there: delete it in QuickBooks too, then confirm.",
+        share
+          ? "This payment is in QuickBooks, and so is the supplier's share as a bill payment. Deleting it here does not delete either there: delete both in QuickBooks too, then confirm."
+          : "This payment is in QuickBooks. Deleting it here does not delete it there: delete it in QuickBooks too, then confirm.",
       );
     }
   }

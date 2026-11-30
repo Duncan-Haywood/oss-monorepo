@@ -7,7 +7,10 @@ import {
   invoiceImportCsv,
   invoiceLineDescription,
   invoiceMemo,
+  invoicesImportCsv,
   planQuoteInvoice,
+  QBO_IMPORT_MAX_INVOICES,
+  QBO_IMPORT_MAX_ROWS,
   qboDocNumber,
   usDate,
 } from "./qbo-invoice";
@@ -275,5 +278,62 @@ describe("dueDaysFromTerms", () => {
   });
   it("formats US dates", () => {
     expect(usDate("2027-01-05")).toBe("01/05/2027");
+  });
+});
+
+describe("invoicesImportCsv (several invoices in one import file)", () => {
+  const one = {
+    docNumber: "Q1001",
+    customer: "Acme",
+    invoiceDay: "2026-11-30",
+    dueDays: 30,
+    memo: "Per our quote Q-1001.",
+    itemName: "Machined parts",
+    lines: [{ description: "X", quantity: 2, unitPriceCents: 500, totalCents: 1000 }],
+  };
+  const two = {
+    ...one,
+    docNumber: "Q1002",
+    customer: "Northwind Fab",
+    dueDays: 15,
+    memo: "Your PO 88. Per our quote Q-1002.",
+    lines: [
+      { description: "Y", quantity: 1, unitPriceCents: 4200, totalCents: 4200 },
+      { description: "Z", quantity: 10, unitPriceCents: 150, totalCents: 1500 },
+    ],
+  };
+
+  it("writes the header once, then each invoice's rows with its own number, customer and dates", () => {
+    expect(invoicesImportCsv([one, two]).split("\r\n")).toEqual([
+      INVOICE_CSV_HEADER.join(","),
+      "Q1001,Acme,11/30/2026,12/30/2026,Machined parts,X,2,5.00,10.00,Per our quote Q-1001.",
+      "Q1002,Northwind Fab,11/30/2026,12/15/2026,Machined parts,Y,1,42.00,42.00,Your PO 88. Per our quote Q-1002.",
+      "Q1002,Northwind Fab,11/30/2026,12/15/2026,Machined parts,Z,10,1.50,15.00,Your PO 88. Per our quote Q-1002.",
+      "",
+    ]);
+    // One invoice is the single-invoice file.
+    expect(invoicesImportCsv([one])).toBe(invoiceImportCsv(one));
+  });
+
+  it("refuses an empty file, a number twice, and QuickBooks' 100-invoice and 1,000-row limits", () => {
+    expect(() => invoicesImportCsv([])).toThrow(/needs an invoice/);
+    expect(() => invoicesImportCsv([one, { ...one, customer: "Other" }])).toThrow(
+      /Q1001 is in the file twice/,
+    );
+    const many = Array.from({ length: QBO_IMPORT_MAX_INVOICES + 1 }, (_, i) => ({
+      ...one,
+      docNumber: `Q${3000 + i}`,
+    }));
+    expect(() => invoicesImportCsv(many)).toThrow(/at most 100 invoices/);
+    expect(() => invoicesImportCsv(many.slice(0, QBO_IMPORT_MAX_INVOICES))).not.toThrow();
+    const line = one.lines[0];
+    if (!line) throw new Error("no line");
+    const wide = Array.from({ length: 11 }, (_, i) => ({
+      ...one,
+      docNumber: `Q${4000 + i}`,
+      lines: Array.from({ length: 91 }, () => line),
+    }));
+    expect(wide.reduce((n, w) => n + w.lines.length, 0)).toBeGreaterThan(QBO_IMPORT_MAX_ROWS);
+    expect(() => invoicesImportCsv(wide)).toThrow(/at most 1000 rows/);
   });
 });

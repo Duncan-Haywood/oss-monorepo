@@ -94,6 +94,25 @@ test("the first-pay-app path fits a phone", async ({ page }) => {
   await expect(cos).toContainText("$8,000.00");
   await expectNoSidewaysScroll(page, "job page with rows");
   await expectCardsFit(page, ["sov", "rfis", "punch-list", "change-orders"]);
+  // Each schedule line takes two lines on a phone: the remove button shares the pricing and
+  // retainage line (a "Remove" link once sat alone on a third, 95 px a row).
+  const offLine = await page.evaluate(() =>
+    [...document.querySelectorAll("#sov tbody tr")].flatMap((tr) => {
+      const ret = tr.querySelector('input[aria-label^="Retainage %"]');
+      if (!ret) return [];
+      const rm = [...tr.querySelectorAll("button")].find((b) =>
+        /^Remove/.test(b.getAttribute("aria-label") ?? b.textContent ?? ""),
+      );
+      if (!rm) return [`no remove button by ${ret.getAttribute("aria-label")}`];
+      const a = rm.getBoundingClientRect();
+      const b = ret.getBoundingClientRect();
+      const mid = a.top + a.height / 2;
+      return mid >= b.top && mid <= b.bottom
+        ? []
+        : [rm.getAttribute("aria-label") ?? rm.textContent];
+    }),
+  );
+  expect(offLine, "remove buttons off the retainage line").toEqual([]);
   await page.getByRole("button", { name: "New pay application" }).click();
   await page.waitForURL(/\/pay-apps\/[^/]+$/);
   await expectNoSidewaysScroll(page, "pay application");

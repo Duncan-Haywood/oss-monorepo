@@ -20,13 +20,28 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   `gettingStartedSteps()` from grouped counts with the plan resolved by the new pure `planFor()`, and the profile's
   text tested for "filled" inside SQL so it never leaves the database; and `sampleWorkspace`, counted by account:
   opened (all, in the window), still open, a real organization after, before or not at all, and real-org accounts
-  that never opened it. The opening is kept in a new `sample_opening` table (migration 0028, backfilled from the
+  that never opened it. The opening is kept in a new `sample_opening` table (migration 0029, backfilled from the
   samples that exist), because removing a sample deletes its organization and audit rows. Code
   `services/admin/activation.ts`; test `test/worker/admin-activation.test.ts` (three orgs at three stages, a sample
   left out, a wrong-level affirmation, no tenant text in the body, an opening that survives removal and reopening).
   Not done: showing both in the operator console, which is not in this repository; the opening is per account
   (the first sample of either level), so Level 1 and Level 2 openings are not told apart, and "opened before
   upgrading" (the Level 2 sample's note) needs the paid plans on to mean anything.
+
+- Getting-started reminder emails (2026-11-30, cmmc-getting-started-emails): the getting-started checklist's other
+  "Next, if sign-ups stall", the two emails Job Shop Quote and PayApps send. From the daily cron after the
+  affirmation reminders: "Start the Level n self-assessment" once, 3 to 30 days after an organization is created,
+  while nothing is assessed (the Controls tab or "Import spreadsheet"); "Next for <org>: <step>" once, 7 to 60 days
+  after, when something is assessed and the checklist is open, listing what is done and linking the next step's tab.
+  Owners only, on by default, a switch under the dashboard checklist (`GET|PUT .../getting-started/emails`,
+  `member_notifications.getting_started`), a signed one-click stop link signed for its own list
+  (`/api/unsubscribe/getting-started`, the `/unsubscribe` page reads `list=getting-started`). Claimed in
+  `onboarding_email_sent` before the send (migration 0028), released when no owner was reached; samples never get
+  one. Privacy Policy says so (POLICY_VERSION 2026-11-30.1). `src/shared/onboarding-email.ts`,
+  `services/getting-started/reminders.ts`; tests `src/shared/onboarding-email.test.ts`,
+  `test/worker/getting-started-reminders.test.ts`; rules in docs/EMAIL.md. Not done: counting which step shops
+  stall on, once sign-ups are counted (the counting is in the owner's metrics, done the same day,
+  sample-workspace-funnel, above).
 
 - Level 2 sample workspace (2026-11-30, cmmc-level2-sample, every plan; closes the sample workspace's first "not
   done"): "Open the Level 2 sample" beside "Open the sample shop" (`POST /api/me/sample-workspace` with
