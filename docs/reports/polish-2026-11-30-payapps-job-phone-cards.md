@@ -56,8 +56,8 @@ punch list and close-out modules in `<div id="rfis">` (and so on) while each mod
 
 ## Measured
 
-Checks: `pnpm typecheck` clean; biome clean on the changed files; e2e `03-phone-width` passes;
-unit and full e2e results in the run record's notes.
+Checks: `pnpm typecheck` clean; biome clean on the changed files; apps/payapps unit suite 195
+files, 2026 passed (4 skipped); full e2e suite 8 passed, including the extended `03-phone-width`.
 
 ## Still weakest, next
 
