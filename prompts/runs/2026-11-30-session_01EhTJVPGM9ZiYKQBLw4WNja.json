@@ -41,6 +41,10 @@
     {
       "file": "platform/security/tools.yaml",
       "issue": "semgrep-registry needs network; no offline copy of the registry rule to check a fix against before pushing."
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "claimed #1625 (worker.py:98) in this batch while #1626 in the same file went to another run, so two PRs edited worker.counts and conflicted; same-file alerts should batch to one run."
     }
   ],
   "deviations": [
@@ -53,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Alerts #1617-#1625 in ventures/ig-media-pipeline: table-name f-strings replaced by statements prebuilt from TABLES via store.sql(); sequences uses json_each. Local: full ig-media-pipeline suite 758 passed, 23 skipped (538 s); new tests/test_store.py fails to import without the fix. risk_review.py: nothing blocked.",
+  "notes": "Alerts #1617-#1625 in ventures/ig-media-pipeline: table-name f-strings replaced by statements prebuilt from TABLES via store.sql(); sequences uses json_each. Local: full ig-media-pipeline suite 758 passed, 23 skipped (538 s); new tests/test_store.py fails to import without the fix. risk_review.py: nothing blocked. Merge with main: PR #20644 (alert #1626, another run) had rewritten worker.counts the same day; took main's worker.py and dropped this PR's worker change (#1625 is covered by that fix). Rerun of store/outputs/worker/sequences tests after the merge: 49 passed.",
   "corrections": [],
   "redteam": null,
   "usage": {
