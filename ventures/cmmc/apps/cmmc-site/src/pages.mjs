@@ -19,6 +19,7 @@ import { appLegalUrl, launchState, signinUrl, signupUrl } from "./launch.mjs";
 import { level1RequirementPages } from "./level1-requirement-pages.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
 import { level2RequirementsPage } from "./level2-requirements.mjs";
+import { MAINTENANCE_PATH, maintenanceLogPage } from "./maintenance-log.mjs";
 import { SANITIZATION_PATH, sanitizationPage } from "./media-sanitization.mjs";
 import { ncrLogPage } from "./ncr-log.mjs";
 import { publicPlans } from "./plans.mjs";
@@ -266,7 +267,7 @@ ${open ? shotsSection() : ""}
   <p>Shops of roughly 5 to 100 people that machine or fabricate parts for defense or aerospace primes, have no full-time
   security staff, and need to post a Level 1 or Level 2 self-assessment. DoD estimates ${cite("venable-size", "229,818 small entities")}
   among the 337,968 contractors the CMMC rule affects.</p>
-  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the physical access one, and the free <a href="${SANITIZATION_PATH}">media sanitization log</a> for wiping and destroying drives). Handling CUI? Keep the people side of Level 2 in the free <a href="${TRAINING_PATH}">training records template</a> and the systems in the free <a href="${ASSET_PATH}">asset inventory template</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing the system security plan? Start from the free <a href="${SSP_PATH}">SSP template</a> (Word). Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Assessing risk and scanning for vulnerabilities? Use the free <a href="${RISK_PATH}">risk assessment template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
+  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the physical access one, and the free <a href="${SANITIZATION_PATH}">media sanitization log</a> for wiping and destroying drives). Handling CUI? Keep the people side of Level 2 in the free <a href="${TRAINING_PATH}">training records template</a> and the systems in the free <a href="${ASSET_PATH}">asset inventory template</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing the system security plan? Start from the free <a href="${SSP_PATH}">SSP template</a> (Word). Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Assessing risk and scanning for vulnerabilities? Use the free <a href="${RISK_PATH}">risk assessment template</a>. Logging repairs and remote sessions by the IT provider? Use the free <a href="${MAINTENANCE_PATH}">maintenance log template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 </section>
 <section>
   <h2>What it is not</h2>
@@ -505,6 +506,7 @@ ${cta}`,
     ncrLogPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     supplierListPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     visitorLogPage({ cite, statusBox, sourcesList, cta }),
+    maintenanceLogPage({ cite, statusBox, sourcesList, cta }),
     sanitizationPage({ cite, statusBox, sourcesList, cta }),
     incidentPlanPage({ cite, statusBox, sourcesList, cta }),
     riskAssessmentPage({ cite, statusBox, sourcesList, cta }),
