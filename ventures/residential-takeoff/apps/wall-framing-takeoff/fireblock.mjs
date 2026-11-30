@@ -58,6 +58,29 @@ export function layoutFireblock(d, result) {
   for (const w of result.walls || []) {
     let top = 0;
     for (const m of w.members || []) top = Math.max(top, m.y + m.h);
+    const size = w.stud || "2x4";
+    const list = bySize.get(size) || [];
+    let lengthIn = 0, pieces = 0;
+    if ((w.members || []).some((m) => m.sloped)) {
+      // A gable or shed-roof wall: its studs grow along the slope, so the wall's top says
+      // nothing about one bay. Each bay between neighbouring studs, kings and corners (not
+      // jacks or cripples, which stop at an opening) takes the rows its taller side needs,
+      // measured as that stud plus the two top plates, as a flat wall's height is.
+      const verts = (w.members || []).filter((m) => m.orient === "v" && m.kind !== "jack" && m.kind !== "cripple").sort((a, b) => a.x - b.x);
+      let rows = 0, rowsMin = Infinity, bays = 0;
+      for (let i = 1; i < verts.length; i++) {
+        const a = verts[i - 1], b = verts[i];
+        const g = b.x - (a.x + a.w);
+        if (!(g > 0.25)) continue;
+        const r = d.rows ?? Math.max(0, Math.ceil((Math.max(a.y + a.h, b.y + b.h) + 3) / interval - 1e-9) - 1);
+        if (!r) continue;
+        for (let k = 0; k < r; k++) { list.push(g); lengthIn += g; pieces++; }
+        rows = Math.max(rows, r); rowsMin = Math.min(rowsMin, r); bays++;
+      }
+      bySize.set(size, list);
+      walls.push({ id: w.id, size, rows, rowsMin: bays ? rowsMin : 0, bays, pieces, lengthIn, sloped: true });
+      continue;
+    }
     const rows = d.rows ?? Math.max(0, Math.ceil(top / interval - 1e-9) - 1);
     // full-height vertical members, left to right; a bay is the clear gap between neighbours
     const verts = (w.members || []).filter((m) => m.orient === "v" && m.h >= 0.9 * (top - 3)).sort((a, b) => a.x - b.x);
@@ -66,9 +89,6 @@ export function layoutFireblock(d, result) {
       const g = verts[i].x - (verts[i - 1].x + verts[i - 1].w);
       if (g > 0.25) gaps.push(g);
     }
-    const size = w.stud || "2x4";
-    const list = bySize.get(size) || [];
-    let lengthIn = 0, pieces = 0;
     for (let r = 0; r < rows; r++) for (const g of gaps) { list.push(g); lengthIn += g; pieces++; }
     bySize.set(size, list);
     walls.push({ id: w.id, size, rows, bays: gaps.length, pieces, lengthIn });
@@ -102,7 +122,11 @@ export function fireblockText(f) {
     l.push(`  No wall is taller than ${f.intervalFt} ft, so the plates already close every cavity: no blocking rows.`);
   } else {
     l.push(`  Cavity limit ${f.intervalFt} ft: ${f.rowsTotal} block rows, ${f.pieces} blocks cut to the bay width.`);
-    for (const w of f.walls) if (w.rows) l.push(`    ${w.id}: ${w.rows} row${w.rows > 1 ? "s" : ""} x ${w.bays} bays = ${w.pieces} blocks`);
+    for (const w of f.walls) {
+      if (!w.rows) continue;
+      if (w.sloped && w.rowsMin !== w.rows) l.push(`    ${w.id}: ${w.rowsMin} to ${w.rows} rows over ${w.bays} bays (sloped top: each bay's rows from its taller stud) = ${w.pieces} blocks`);
+      else l.push(`    ${w.id}: ${w.rows} row${w.rows > 1 ? "s" : ""} x ${w.bays} bays = ${w.pieces} blocks${w.sloped ? " (sloped top: only the bays tall enough to need it)" : ""}`);
+    }
     for (const s of f.sizes) l.push(`  ${s.size}: ${s.lengthFt.toFixed(1)} ft in blocks -> ${s.boardsPacked} ${f.boardFt}-ft boards packed, buy ${s.boards} (${(100 * f.waste).toFixed(0)}% waste)${s.tooLong ? `; ${s.tooLong} blocks are longer than a board` : ""}`);
     if (f.cost != null) l.push(`  Cost: ${f.cost.toFixed(2)}.`);
   }

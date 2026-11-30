@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-takeoff-for-awkward-walls/
 title: "Framing a shed-roof wall: one slope, no peak"
 date: 2026-11-04
 description: "The wall framing takeoff now frames a single-slope wall: studs that rise with the roof, plates cut along one slope, and a check against hand arithmetic."

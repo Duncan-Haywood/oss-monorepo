@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-takeoff-for-awkward-walls/
 title: "Framing a wall that steps in height"
 seo_title: "Stepped wall framing takeoff: studs, plates and the step stud"
 date: 2026-11-05
