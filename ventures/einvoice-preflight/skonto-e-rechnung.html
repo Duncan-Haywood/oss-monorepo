@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skonto in der E-Rechnung: #SKONTO# in XRechnung</title>
+<meta name="description" content="Skonto in XRechnung richtig schreiben: #SKONTO#TAGE=10#PROZENT=2.00#. 16 Schreibweisen gemessen: neun weist BR-DE-18 ab, zwei rutschen durch.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/skonto-e-rechnung.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Skonto in der E-Rechnung: #SKONTO# in XRechnung">
+<meta property="og:description" content="Skonto in XRechnung richtig schreiben: #SKONTO#TAGE=10#PROZENT=2.00#. 16 Schreibweisen gemessen: neun weist BR-DE-18 ab, zwei rutschen durch.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/skonto-e-rechnung.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie schreibe ich Skonto in eine XRechnung?", "acceptedAnswer": {"@type": "Answer", "text": "In die Zahlungsbedingungen (BT-20), als eigene Zeile in genau dieser Form: #SKONTO#TAGE=10#PROZENT=2.00#, gefolgt von einem Zeilenumbruch. Großbuchstaben, Punkt statt Komma, genau zwei Nachkommastellen, keine Leerzeichen, kein Prozentzeichen. Gilt das Skonto nur auf einen Teil des Betrags, kommt #BASISBETRAG=300.00# dazu."}}, {"@type": "Question", "name": "Was bedeutet der Fehler BR-DE-18?", "acceptedAnswer": {"@type": "Answer", "text": "Eine Zeile in den Zahlungsbedingungen beginnt mit # und hat nicht die Form, die die XRechnung-Regeln der KoSIT für Skonto vorschreiben, oder nach der letzten Skontozeile fehlt der Zeilenumbruch. In unserer Messung lösten das ein Dezimalkomma, Kleinbuchstaben, 2.0 oder 2 statt 2.00, ein Prozentzeichen, ein Leerzeichen, ein fehlendes schließendes # und zwei Staffeln in einer Zeile aus."}}, {"@type": "Question", "name": "Wie gebe ich zwei Skontostufen an, etwa 3 Prozent in 10 Tagen und 2 Prozent in 20 Tagen?", "acceptedAnswer": {"@type": "Answer", "text": "Als zwei Zeilen, jede mit ihrem eigenen Zeilenumbruch: #SKONTO#TAGE=10#PROZENT=3.00# und darunter #SKONTO#TAGE=20#PROZENT=2.00#. Beide Stufen hintereinander in einer Zeile wurden in unserer Messung mit BR-DE-18 abgewiesen."}}, {"@type": "Question", "name": "Reicht es, Skonto in Worten in die Zahlungsbedingungen zu schreiben?", "acceptedAnswer": {"@type": "Answer", "text": "Die offiziellen Regeln weisen es nicht ab: „2 % Skonto bei Zahlung innerhalb von 10 Tagen“ bestand in unserer Messung jede offizielle Prüfung, weil BR-DE-18 nur Zeilen prüft, die mit # beginnen. Die XRechnung schreibt aber vor, dass Skonto in der Form mit # übermittelt wird („müssen wie folgt … übermittelt werden“, BR-DE-18), damit es maschinell lesbar ist. Dieses Werkzeug warnt deshalb (XR-013) und nennt die Zeile, die Sie ergänzen sollten."}}, {"@type": "Question", "name": "Darf vor der Skontozeile noch normaler Text stehen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. „Zahlbar innerhalb 30 Tagen“ in der ersten Zeile und #SKONTO#TAGE=10#PROZENT=2.00# in der zweiten bestand in unserer Messung alle Regeln. Wichtig ist, dass die Skontozeile eine eigene Zeile ist und mit einem Zeilenumbruch endet."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a></p>
+<header>
+<h1>Skonto in der E-Rechnung: so schreiben Sie es in die XRechnung</h1>
+<p class="lede">Auf der Papierrechnung steht „2 % Skonto bei Zahlung innerhalb von 10 Tagen“, und jeder versteht es. In der XRechnung gehört Skonto in eine Zeile mit fester Form: <code>#SKONTO#TAGE=10#PROZENT=2.00#</code>. Wir haben 16 Schreibweisen gemessen, in UBL und in CII: Neun weist die offizielle Regel BR-DE-18 ab, darunter ein Dezimalkomma und „2.0“ statt „2.00“. Zwei kommen durch alle offiziellen Prüfungen, obwohl die XRechnung sie so nicht vorsieht.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Rechnung mit Skonto prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>Die Form, die die XRechnung vorschreibt</h2>
+<p>Skonto steht in den Zahlungsbedingungen (BT-20, in UBL <code>cac:PaymentTerms/cbc:Note</code>, in CII <code>ram:SpecifiedTradePaymentTerms/ram:Description</code>), jede Stufe als eigene Zeile:</p>
+<pre>#SKONTO#TAGE=10#PROZENT=2.00#
+#SKONTO#TAGE=20#PROZENT=1.00#BASISBETRAG=300.00#
+</pre>
+<ul>
+<li><strong>Großbuchstaben:</strong> SKONTO, TAGE, PROZENT, BASISBETRAG.</li>
+<li><strong>Prozent mit Punkt und genau zwei Nachkommastellen:</strong> <code>2.00</code>, nicht <code>2,00</code>, <code>2.0</code>, <code>2</code> oder <code>2.00%</code>.</li>
+<li><strong>Jede Zeile beginnt und endet mit #</strong>, die Teile sind mit # getrennt, ohne Leerzeichen.</li>
+<li><strong>Nach der letzten Skontozeile ein Zeilenumbruch.</strong> Fehlt er, ist die Datei abgewiesen, obwohl man ihn nicht sieht.</li>
+<li><strong>BASISBETRAG</strong> nur, wenn das Skonto nicht auf den ganzen fälligen Betrag (BT-115) gilt, ebenfalls mit Punkt und zwei Nachkommastellen.</li>
+</ul>
+<p class="fine">Quelle: der Wortlaut der Regel <a href="rules/de/br-de-18.html">BR-DE-18</a> in den XRechnung-Prüfregeln der KoSIT, wie sie dieses Werkzeug mitliefert: „Prozentzahlen sind ohne Vorzeichen sowie mit Punkt getrennt von zwei Nachkommastellen anzugeben. […] Am Ende einer vollständigen Skontoangabe muss ein XML-konformer Zeilenumbruch folgen. Alle Angaben zur Gewährung von Skonto müssen in Großbuchstaben gemacht werden.“ BR-DE-18 gehört zu den XRechnung-Regeln; eine Datei, die sich als reine EN 16931 oder als ZUGFeRD-Profil ausweist, prüfen diese Regeln nicht.</p>
+</section>
+<section>
+<h2>Gemessen: welche Schreibweise abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung erzeugt. In die Zahlungsbedingungen kam jeweils eine Schreibweise, Zeichen für Zeichen (↵ steht für den Zeilenumbruch). Jede Datei lief durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT) und durch die zusätzlichen Prüfungen dieses Werkzeugs. Die Spalte „Ersteller“ zeigt, was herauskommt, wenn man dieselbe Schreibweise in das Feld Zahlungsbedingungen des Erstellers tippt. UBL und CII ergaben in jeder Zeile dasselbe Ergebnis.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Schreibweise</th><th scope="col">in BT-20</th><th scope="col">offizielle Regeln</th><th scope="col">dieses Werkzeug</th><th scope="col">Ersteller</th></tr></thead>
+<tbody>
+<tr><td>richtig</td><td><code>#SKONTO#TAGE=10#PROZENT=2.00#↵</code></td><td>keine Meldung</td><td>keine Meldung</td><td>besteht</td></tr>
+<tr><td>richtig, mit Basisbetrag</td><td><code>#SKONTO#TAGE=10#PROZENT=2.00#BASISBETRAG=300.00#↵</code></td><td>keine Meldung</td><td>keine Meldung</td><td>besteht</td></tr>
+<tr><td>richtig, zwei Staffeln</td><td><code>#SKONTO#TAGE=10#PROZENT=3.00#↵#SKONTO#TAGE=20#PROZENT=2.00#↵</code></td><td>keine Meldung</td><td>keine Meldung</td><td>besteht</td></tr>
+<tr><td>richtig, unter einem Text</td><td><code>Zahlbar innerhalb 30 Tagen↵#SKONTO#TAGE=10#PROZENT=2.00#↵</code></td><td>keine Meldung</td><td>keine Meldung</td><td>besteht</td></tr>
+<tr><td>richtig, Windows-Zeilenende</td><td><code>#SKONTO#TAGE=10#PROZENT=2.00#␍↵</code></td><td>keine Meldung</td><td>keine Meldung</td><td>besteht</td></tr>
+<tr><td>kein Zeilenumbruch am Ende</td><td><code>#SKONTO#TAGE=10#PROZENT=2.00#</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>besteht (ergänzt den Umbruch)</td></tr>
+<tr><td>Dezimalkomma (2,00)</td><td><code>#SKONTO#TAGE=10#PROZENT=2,00#↵</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>abgewiesen: BR-DE-18</td></tr>
+<tr><td>Kleinbuchstaben</td><td><code>#skonto#tage=10#prozent=2.00#↵</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>abgewiesen: BR-DE-18</td></tr>
+<tr><td>eine Nachkommastelle (2.0)</td><td><code>#SKONTO#TAGE=10#PROZENT=2.0#↵</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>abgewiesen: BR-DE-18</td></tr>
+<tr><td>ohne Nachkommastellen (2)</td><td><code>#SKONTO#TAGE=10#PROZENT=2#↵</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>abgewiesen: BR-DE-18</td></tr>
+<tr><td>mit Prozentzeichen</td><td><code>#SKONTO#TAGE=10#PROZENT=2.00%#↵</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>abgewiesen: BR-DE-18</td></tr>
+<tr><td>Leerzeichen</td><td><code>#SKONTO# TAGE=10 #PROZENT=2.00#↵</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>abgewiesen: BR-DE-18</td></tr>
+<tr><td>zwei Staffeln in einer Zeile</td><td><code>#SKONTO#TAGE=10#PROZENT=3.00##SKONTO#TAGE=20#PROZENT=2.00#↵</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>abgewiesen: BR-DE-18</td></tr>
+<tr><td>schließendes # fehlt</td><td><code>#SKONTO#TAGE=10#PROZENT=2.00↵</code></td><td>abgewiesen: <a href="rules/de/br-de-18.html">BR-DE-18</a></td><td>keine Meldung</td><td>abgewiesen: BR-DE-18</td></tr>
+<tr><td>führendes # fehlt</td><td><code>SKONTO#TAGE=10#PROZENT=2.00#↵</code></td><td>keine Meldung</td><td>Warnung XR-013 (Zeile wird nicht gelesen)</td><td>besteht, mit Warnung XR-013</td></tr>
+<tr><td>nur in Worten</td><td><code>2 % Skonto bei Zahlung innerhalb von 10 Tagen</code></td><td>keine Meldung</td><td>Warnung XR-013 (Zeile wird nicht gelesen)</td><td>besteht, mit Warnung XR-013</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 30. November 2026 mit <code>skonto-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass das Skonto so gilt oder vom Kunden so gezogen wird.</p>
+<p><strong>Was abgewiesen wird:</strong> jede Zeile, die mit # beginnt und nicht genau der Form folgt. Die häufigsten Ursachen sind Gewohnheiten aus der Papierrechnung: das deutsche Dezimalkomma, „2 %“ statt „2.00“ und ein Leerzeichen zur besseren Lesbarkeit. Auch zwei Stufen in einer Zeile werden abgewiesen; jede Stufe braucht ihre eigene Zeile.</p>
+<p><strong>Was keine offizielle Regel sieht:</strong> Skonto nur in Worten und eine Zeile, der das erste # fehlt. BR-DE-18 prüft nur Zeilen, die mit # beginnen; beide Dateien bestehen deshalb jede offizielle Prüfung. Die XRechnung schreibt aber vor, dass Skonto in der Form mit # übermittelt wird („müssen wie folgt … übermittelt werden“, BR-DE-18), damit es maschinell lesbar ist. Dieses Werkzeug warnt in beiden Fällen (XR-013) und nennt die Zeile, die Sie ergänzen sollten.</p>
+<p><strong>Was dieses Werkzeug selbst nicht meldet:</strong> die neun Fehlschreibungen in der Spalte „dieses Werkzeug“. Sie findet nur die offizielle Regel BR-DE-18, die bei der Prüfung im Browser mitläuft. Der Ersteller ergänzt den fehlenden Zeilenumbruch selbst, übernimmt aber die übrigen Fehlschreibungen so, wie sie getippt wurden.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Vorlage im Rechnungsprogramm prüfen:</strong> Steht dort „2,00“ oder „2%“, ist jede Rechnung mit Skonto abgewiesen. Einmal korrigiert, ist der Fehler für alle folgenden Rechnungen weg.</li>
+<li><strong>Text und Skonto trennen:</strong> „Zahlbar innerhalb 30 Tagen“ darf in der ersten Zeile stehen, die Skontozeile folgt als eigene Zeile.</li>
+<li><strong>Den Basisbetrag nur bei Teilbeträgen:</strong> etwa wenn das Skonto nicht auf Fracht oder auf einen Einbehalt gilt. Sonst gilt es auf den fälligen Betrag.</li>
+<li><strong>Die Frist steht in TAGE:</strong> ob sie zu dem passt, was Sie mit dem Kunden vereinbart haben, prüft keine Regel.</li>
+<li><strong>Rabatt ist kein Skonto:</strong> Ein Preisnachlass, der sofort gilt, gehört als Nachlass auf die Position oder die Rechnung, nicht in die Zahlungsbedingungen.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine falsch geschriebene Skontozeile in die richtige Form bringt und die Datei danach erneut prüft, ist in Entwicklung; Skonto in Worten bleibt dort einem Menschen überlassen. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Wie schreibe ich Skonto in eine XRechnung?</h3>
+<p>In die Zahlungsbedingungen (BT-20), als eigene Zeile in genau dieser Form: #SKONTO#TAGE=10#PROZENT=2.00#, gefolgt von einem Zeilenumbruch. Großbuchstaben, Punkt statt Komma, genau zwei Nachkommastellen, keine Leerzeichen, kein Prozentzeichen. Gilt das Skonto nur auf einen Teil des Betrags, kommt #BASISBETRAG=300.00# dazu.</p>
+<h3>Was bedeutet der Fehler BR-DE-18?</h3>
+<p>Eine Zeile in den Zahlungsbedingungen beginnt mit # und hat nicht die Form, die die XRechnung-Regeln der KoSIT für Skonto vorschreiben, oder nach der letzten Skontozeile fehlt der Zeilenumbruch. In unserer Messung lösten das ein Dezimalkomma, Kleinbuchstaben, 2.0 oder 2 statt 2.00, ein Prozentzeichen, ein Leerzeichen, ein fehlendes schließendes # und zwei Staffeln in einer Zeile aus.</p>
+<h3>Wie gebe ich zwei Skontostufen an, etwa 3 Prozent in 10 Tagen und 2 Prozent in 20 Tagen?</h3>
+<p>Als zwei Zeilen, jede mit ihrem eigenen Zeilenumbruch: #SKONTO#TAGE=10#PROZENT=3.00# und darunter #SKONTO#TAGE=20#PROZENT=2.00#. Beide Stufen hintereinander in einer Zeile wurden in unserer Messung mit BR-DE-18 abgewiesen.</p>
+<h3>Reicht es, Skonto in Worten in die Zahlungsbedingungen zu schreiben?</h3>
+<p>Die offiziellen Regeln weisen es nicht ab: „2 % Skonto bei Zahlung innerhalb von 10 Tagen“ bestand in unserer Messung jede offizielle Prüfung, weil BR-DE-18 nur Zeilen prüft, die mit # beginnen. Die XRechnung schreibt aber vor, dass Skonto in der Form mit # übermittelt wird („müssen wie folgt … übermittelt werden“, BR-DE-18), damit es maschinell lesbar ist. Dieses Werkzeug warnt deshalb (XR-013) und nennt die Zeile, die Sie ergänzen sollten.</p>
+<h3>Darf vor der Skontozeile noch normaler Text stehen?</h3>
+<p>Ja. „Zahlbar innerhalb 30 Tagen“ in der ersten Zeile und #SKONTO#TAGE=10#PROZENT=2.00# in der zweiten bestand in unserer Messung alle Regeln. Wichtig ist, dass die Skontozeile eine eigene Zeile ist und mit einem Zeilenumbruch endet.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
