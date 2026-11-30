@@ -2,7 +2,8 @@
 // machine's booked days, and on a quote the lead time its machine work would take behind them.
 // The model and its limits are in src/shared/shop-load.ts; the page states them.
 
-import type { QuoteDetailDto } from "@shared/api";
+import type { ClosedDayDto, QuoteDetailDto } from "@shared/api";
+import { federalHolidays } from "@shared/federal-holidays";
 import {
   type LeadTime,
   MAX_EXTRA_DAYS,
@@ -16,7 +17,12 @@ import { Badge, Button, Card, ErrorText, Field, Input } from "../components/ui";
 import { api, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId } from "./layout";
 
-type LoadDto = ShopLoad & { today: string; openWonDays: number };
+type LoadDto = ShopLoad & {
+  today: string;
+  openWonDays: number;
+  closedDays: ClosedDayDto[];
+  maxClosedDays: number;
+};
 interface LeadDto {
   today: string;
   openJobs: number;
@@ -68,6 +74,126 @@ function HoursCell({
   );
 }
 
+/** The days the shop is closed: listed for everyone, added and deleted by admins. */
+function ClosedDaysCard({
+  orgId,
+  today,
+  days: list,
+  max,
+  admin,
+}: {
+  orgId: string;
+  today: string;
+  days: ClosedDayDto[];
+  max: number;
+  admin: boolean;
+}) {
+  const [day, setDay] = useState("");
+  const [name, setName] = useState("");
+  const thisYear = Number(today.slice(0, 4));
+  const [year, setYear] = useState(String(thisYear));
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["shop-load", orgId] });
+  const add = useMutation({
+    mutationFn: (days: ClosedDayDto[]) =>
+      api(orgApi(orgId, "/shop-load/closed-days"), { method: "POST", body: { days } }),
+    onSuccess: () => {
+      setDay("");
+      setName("");
+      void refresh();
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (d: string) =>
+      api(orgApi(orgId, `/shop-load/closed-days/${encodeURIComponent(d)}`), { method: "DELETE" }),
+    onSuccess: () => void refresh(),
+  });
+  const upcoming = list.filter((d) => d.day >= today);
+  const past = list.length - upcoming.length;
+  return (
+    <Card title={`Days the shop is closed (${upcoming.length} ahead)`}>
+      <div className="flex flex-col gap-2 text-sm">
+        <p className="text-stone-600">
+          Weekdays the floor does not run (holidays, a shutdown week). Shop load and every lead time
+          skip them like a weekend, so a promise that spans Christmas says so.
+          {past > 0 && ` ${past} past day${past === 1 ? "" : "s"} kept; delete them to make room.`}
+        </p>
+        {upcoming.length === 0 ? (
+          <p className="text-stone-600">None listed: every weekday counts as a working day.</p>
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {upcoming.map((d) => (
+              <li key={d.day} className="flex items-center gap-2">
+                <span className="w-24 tabular-nums">{d.day}</span>
+                <span className="text-stone-700">{d.name}</span>
+                {admin && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => remove.mutate(d.day)}
+                    disabled={remove.isPending}
+                    aria-label={`Delete ${d.day}`}
+                  >
+                    Delete
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {admin && (
+          <>
+            <div className="flex flex-wrap items-end gap-2">
+              <Field label="Day">
+                <Input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+              </Field>
+              <Field label="What it is">
+                <Input
+                  value={name}
+                  maxLength={80}
+                  placeholder="Day after Thanksgiving"
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </Field>
+              <Button
+                onClick={() => add.mutate([{ day, name: name.trim() || "Closed" }])}
+                disabled={add.isPending || day === "" || list.length >= max}
+              >
+                Add
+              </Button>
+            </div>
+            <div className="flex flex-wrap items-end gap-2">
+              <Field label="Year">
+                <Input
+                  className="w-24"
+                  inputMode="numeric"
+                  value={year}
+                  onChange={(e) => setYear(e.target.value)}
+                />
+              </Field>
+              <Button
+                variant="secondary"
+                disabled={add.isPending || !/^20\d\d$/.test(year)}
+                onClick={() =>
+                  add.mutate(
+                    federalHolidays(Number(year))
+                      .filter((h) => h.on >= today)
+                      .map((h) => ({ day: h.on, name: h.name })),
+                  )
+                }
+              >
+                Add that year's federal holidays
+              </Button>
+              <span className="text-stone-500">
+                Then delete the ones the shop works. Days already listed keep their name.
+              </span>
+            </div>
+          </>
+        )}
+        <ErrorText error={add.error ?? remove.error} />
+      </div>
+    </Card>
+  );
+}
+
 export function ShopLoadPage() {
   const orgId = useOrgId();
   const role = useOrg(orgId).data?.role;
@@ -84,11 +210,21 @@ export function ShopLoadPage() {
         <p className="text-sm text-stone-700">
           Open jobs are won quotes not marked shipped (won in the last {r?.openWonDays ?? 90} days,
           or with a due date saved). They go on the machines by due date, each part's operations in
-          the estimate's order, at each machine's hours a day, Monday to Friday. It is an estimate,
-          not a schedule: holidays, work already done on a job, finishing and outside services are
-          not counted, so add their days. Mark a job shipped on its quote page.
+          the estimate's order, at each machine's hours a day, Monday to Friday, skipping the days
+          the shop is closed. It is an estimate, not a schedule: work already done on a job,
+          finishing and outside services are not counted, so add their days. Mark a job shipped on
+          its quote page.
         </p>
       </Card>
+      {r && (
+        <ClosedDaysCard
+          orgId={orgId}
+          today={r.today}
+          days={r.closedDays}
+          max={r.maxClosedDays}
+          admin={canAdmin(role)}
+        />
+      )}
       {r && (
         <Card title="Machines">
           <div className="overflow-x-auto">
@@ -280,6 +416,14 @@ export function LeadTimeCard({
                       ? `), ships about ${order.shipOn} (${days(order.totalDays ?? 0)})`
                       : ")"}
                     : <strong>{order.text}</strong>
+                    {order.closedDays.length > 0 && (
+                      <span className="text-stone-600">
+                        {" "}
+                        (skips {order.closedDays.length} day
+                        {order.closedDays.length === 1 ? "" : "s"} the shop is closed:{" "}
+                        {order.closedDays.join(", ")})
+                      </span>
+                    )}
                   </span>
                   {editable && extraOk && (
                     <Button

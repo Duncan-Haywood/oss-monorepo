@@ -413,3 +413,24 @@ test("the CLI's material list carries the plan's dormer", () => {
   assert.equal(out.code, 0, out.out);
   assert.match(out.out, /\nDormer,2x6 /);
 });
+
+test("vinyl accessories (2026-11-30): J-channel, undersill trim and inside corner posts are Siding rows and budget lines", async () => {
+  const { layoutSiding } = await import("./siding.mjs");
+  const { budget } = await import("./budget.mjs");
+  const p = samplePlan();
+  const sd = layoutSiding({ jChannel: true, jChannelPrice: 8, undersillTrim: true, undersillPrice: 7, insideCorners: 2, insideCornerPrice: 25 }, p);
+  assert.equal(sd.ok, true, String(sd.errors));
+  const rs = { ...r, siding: sd };
+  const rows = Object.fromEntries(materialList(rs, { priced: true }).rows.filter((x) => x.section === "Siding").map((x) => [x.item, x]));
+  assert.equal(rows["J-channel (openings and rakes)"].qty, sd.jChannel.pieces);
+  assert.equal(rows["J-channel (openings and rakes)"].length, "12.5 ft");
+  assert.equal(rows["J-channel (openings and rakes)"].cost, sd.jChannel.pieces * 8);
+  assert.equal(rows["undersill trim"].qty, sd.undersill.pieces);
+  assert.equal(rows["inside corner posts"].qty, 3); // 2 posts, 10% waste rounded up, as the corner boards are
+  const b = budget(rs, { sidingJChannel: 10 });
+  const j = b.lines.find((l) => l.item === "J-channel round openings and rakes");
+  assert.equal(j.unitPrice, 10); // a typed budget price wins over the siding's own
+  assert.equal(j.priceKey, "sidingJChannel");
+  assert.equal(b.lines.find((l) => l.item === "Inside corner posts").unitPrice, 25);
+  assert.equal(b.lines.find((l) => l.item === "Undersill trim pieces").qty, sd.undersill.pieces);
+});

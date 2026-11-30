@@ -52,7 +52,9 @@ jobs:
           # Every tracked file except formats git never writes conflict markers into
           # (P048: the MP3s alone are half the tree's bytes). The script fails if any
           # other tracked file is missing, so this cannot narrow what it checks.
-          filter: blob:none
+          # No `filter: blob:none`: the pattern keeps 99% of files, and a blob-less
+          # checkout then fetches them one batch at ~0.7 ms a file, slower than a
+          # plain depth-1 fetch (48 s median vs 43 s for full checkouts, P086).
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*

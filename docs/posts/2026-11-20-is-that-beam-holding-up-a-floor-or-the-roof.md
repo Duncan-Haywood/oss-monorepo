@@ -4,6 +4,7 @@ seo_title: "IFC beams into Uniformat floor or roof construction, free"
 date: 2026-11-20
 tags: [ifc-quantity-takeoff, ventures]
 description: "Our free IFC takeoff now sorts beams and columns into floor, roof or foundation structure by what sits on them: 1,168 placed on 17 public models."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 An elemental estimate prices floor structure and roof structure as separate

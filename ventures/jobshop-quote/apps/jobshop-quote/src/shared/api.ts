@@ -1206,3 +1206,27 @@ export type ShopJobInput = z.infer<typeof shopJobSchema>;
 export const machineHoursSchema = z
   .object({ hoursPerDay: z.number().min(0.5).max(24).nullable() })
   .strict();
+
+/** POST /shop-load/closed-days: days the shop is closed (typed, or the federal list it then edits). */
+export const addClosedDaysSchema = z
+  .object({
+    days: z
+      .array(
+        z
+          .object({
+            day: calendarDaySchema,
+            name: z.string().trim().min(1, "Name the day").max(80),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(50),
+  })
+  .strict();
+export type AddClosedDaysInput = z.infer<typeof addClosedDaysSchema>;
+
+/** A day the shop is closed, as GET /shop-load lists it. */
+export interface ClosedDayDto {
+  day: string;
+  name: string;
+}

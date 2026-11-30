@@ -4,6 +4,7 @@ seo_title: "Half-round walls: two ends on one plane"
 date: 2026-11-23
 tags: [ifc-quantity-takeoff, ventures]
 description: "Two 180-degree tunnel walls read 5.58 m2 too much outer face. The cause was not CSG cutters but geometry: both ends share one plane through the centre."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/) measures

@@ -1,11 +1,19 @@
 // Shop load and lead time. Mounted under /api/orgs/:orgId behind requireOrg("viewer"): any member
 // reads the load and a quote's lead time; estimators save a won quote's job; admins set a
-// machine's hours a day (it is rate-card data).
-import { machineHoursSchema, shopJobSchema } from "@shared/api";
+// machine's hours a day and the days the shop is closed.
+import {
+  addClosedDaysSchema,
+  calendarDaySchema,
+  machineHoursSchema,
+  shopJobSchema,
+} from "@shared/api";
 import { Hono } from "hono";
+import { badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
 import {
+  addClosedDays,
+  deleteClosedDay,
   getQuoteJob,
   getQuoteLeadTime,
   getShopLoad,
@@ -30,7 +38,15 @@ export const shopLoadRoutes = new Hono<AppEnv>()
           c.req.valid("json").hoursPerDay,
         ),
       ),
-  );
+  )
+  .post("/closed-days", requireRole("admin"), validate("json", addClosedDaysSchema), async (c) =>
+    c.json(await addClosedDays(c.var.ctx, c.var.tenant.orgId, c.req.valid("json"))),
+  )
+  .delete("/closed-days/:day", requireRole("admin"), async (c) => {
+    const day = c.req.param("day");
+    if (!calendarDaySchema.safeParse(day).success) throw badRequest("use YYYY-MM-DD");
+    return c.json(await deleteClosedDay(c.var.ctx, c.var.tenant.orgId, day));
+  });
 
 /** Mounted under /quotes, beside the quote routes. */
 export const quoteJobRoutes = new Hono<AppEnv>()

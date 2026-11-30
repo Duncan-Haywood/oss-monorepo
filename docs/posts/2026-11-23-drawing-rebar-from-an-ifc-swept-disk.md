@@ -4,6 +4,7 @@ seo_title: "Drawing IFC rebar (IfcSweptDiskSolid) as a 3D tube"
 date: 2026-11-23
 tags: [ifc-quantity-takeoff, ventures]
 description: "Bars in IFC are swept disks with no faces, so the takeoff's 3D view drew none. Now 788 of 788 bar elements are drawn, and boxes match IfcOpenShell."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/) reads

@@ -3,6 +3,7 @@ title: "A 1% steel volume error that was the section, not the boolean"
 date: 2026-11-24
 tags: [ifc-quantity-takeoff, ifc, bim, steel, geometry, ventures]
 description: "Two notched steel angles read 1% heavy in an IFC takeoff. The cut was fine: the L section's toe radii were never drawn. Now within 0.02% of IfcOpenShell."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 The [IFC quantity takeoff](https://marisstella.app/ifc-quantity-takeoff/)

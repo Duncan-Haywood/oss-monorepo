@@ -3,7 +3,7 @@
 // and quote rows rather than in them, so the rate-card import, export and workbook (which carry
 // every machine column) and the frozen quote rows are untouched.
 import { primaryKey, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { json, updatedAt } from "./_columns";
+import { createdAt, json, updatedAt } from "./_columns";
 import { organization, user } from "./auth";
 import { quotes } from "./quotes";
 import { machines } from "./shop";
@@ -40,3 +40,19 @@ export const quoteJobs = sqliteTable("quote_jobs", {
   updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
   updatedAt: updatedAt(),
 });
+
+/** Weekdays the shop is closed (holidays, a shutdown week): skipped by the shop load's day count. */
+export const shopClosedDays = sqliteTable(
+  "shop_closed_days",
+  {
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** YYYY-MM-DD. */
+    day: text("day").notNull(),
+    /** What it is ("Christmas Day", "Shutdown"). */
+    name: text("name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.day] })],
+);

@@ -3,9 +3,9 @@
 // new quote from the shop's own backlog instead of from memory.
 //
 // The model, kept small on purpose and printed on the page:
-// - Time is counted in working days, Monday to Friday, from the start of the shop's today. Holidays,
-//   overtime and second shifts are not known; a machine's capacity is the hours a day the shop typed
-//   for it on the rate card. A machine without one is not planned: a job that needs it is listed as
+// - Time is counted in working days, Monday to Friday, from the start of the shop's today, skipping
+//   the days the shop lists as closed (its holidays, a shutdown week). Overtime and second shifts are
+//   not known; a machine's capacity is the hours a day the shop typed for it on the shop load page. A machine without one is not planned: a job that needs it is listed as
 //   "can't plan" with the reason, never given a guessed capacity.
 // - Jobs go in by due date (earliest first; no due date last), then by the day they were won. Each
 //   part's operations run in the estimate's order: an operation starts when its machine is free and
@@ -80,7 +80,7 @@ export interface MachineLoad {
 }
 
 export interface ShopLoad {
-  /** The day counting starts from (today, or the next weekday when today is a weekend). */
+  /** The day counting starts from (today, or the next working day when the shop is closed today). */
   startOn: string;
   jobs: PlannedJob[];
   machines: MachineLoad[];
@@ -107,22 +107,33 @@ function fmtDay(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
-const isWeekend = (d: Date) => d.getUTCDay() === 0 || d.getUTCDay() === 6;
+/** Weekdays the shop is closed (YYYY-MM-DD): its holidays and shutdowns. Weekends always are. */
+export type ClosedDays = ReadonlySet<string>;
+export const NO_CLOSED_DAYS: ClosedDays = new Set<string>();
+/** Most closed days a shop lists (a few years of holidays plus a shutdown week or two). */
+export const MAX_CLOSED_DAYS = 200;
 
-/** Today when it is a weekday, else the following Monday. */
-export function firstWorkingDay(today: string): string {
+const isWeekend = (d: Date) => d.getUTCDay() === 0 || d.getUTCDay() === 6;
+const isOff = (d: Date, closed: ClosedDays) => isWeekend(d) || closed.has(fmtDay(d));
+
+/** Today when the shop works it, else the next day it does. */
+export function firstWorkingDay(today: string, closed: ClosedDays = NO_CLOSED_DAYS): string {
   const d = parseDay(today);
-  while (isWeekend(d)) d.setUTCDate(d.getUTCDate() + 1);
+  while (isOff(d, closed)) d.setUTCDate(d.getUTCDate() + 1);
   return fmtDay(d);
 }
 
-/** The working day `index` working days after `start` (index 0 is start itself, a weekday). */
-export function addWorkingDays(start: string, index: number): string {
+/** The working day `index` working days after `start` (index 0 is start itself, a working day). */
+export function addWorkingDays(
+  start: string,
+  index: number,
+  closed: ClosedDays = NO_CLOSED_DAYS,
+): string {
   const d = parseDay(start);
   let left = index;
   while (left > 0) {
     d.setUTCDate(d.getUTCDate() + 1);
-    if (!isWeekend(d)) left -= 1;
+    if (!isOff(d, closed)) left -= 1;
   }
   return fmtDay(d);
 }
@@ -131,10 +142,31 @@ export function addWorkingDays(start: string, index: number): string {
  * The day work ending at `end` working days after the start of `start` finishes on. Work that ends
  * exactly at the close of day k finishes on day k (1.0 → the start day), not the next morning.
  */
-export function finishDay(start: string, end: number): { day: string; workingDays: number } {
+export function finishDay(
+  start: string,
+  end: number,
+  closed: ClosedDays = NO_CLOSED_DAYS,
+): { day: string; workingDays: number } {
   const days = Math.max(1, Math.ceil(end - EPS));
-  return { day: addWorkingDays(start, days - 1), workingDays: days };
+  return { day: addWorkingDays(start, days - 1, closed), workingDays: days };
 }
+
+/** The closed weekdays from `from` to `to`, both included, in date order. */
+export function closedBetween(from: string, to: string, closed: ClosedDays): string[] {
+  return [...closed].filter((d) => d >= from && d <= to && !isWeekend(parseDay(d))).sort();
+}
+
+/**
+ * Calendar weeks from the start of `startOn` to the end of `endOn` ("N weeks ARO"). With no closed
+ * days this is the working days over 5, rounded up; a holiday in between can add a week, as it
+ * does on the calendar the customer reads the promise against.
+ */
+export function weeksAro(startOn: string, endOn: string): number {
+  const span = (parseDay(endOn).getTime() - parseDay(startOn).getTime()) / 86_400_000 + 1;
+  return Math.max(1, Math.ceil(span / 7));
+}
+
+const weeksText = (weeks: number) => `${weeks} week${weeks === 1 ? "" : "s"} ARO`;
 
 /** Machine minutes for one operation on `starts` parts; null when the cycle time is blank. */
 export function operationMinutes(
@@ -218,6 +250,7 @@ function machineMap(machines: ReadonlyArray<LoadMachine>): Map<string, LoadMachi
 
 interface Scheduled {
   load: ShopLoad;
+  closed: ClosedDays;
   free: Map<string, number>;
   machines: Map<string, LoadMachine>;
 }
@@ -226,8 +259,9 @@ function schedule(
   jobs: ReadonlyArray<LoadJob>,
   machineRows: ReadonlyArray<LoadMachine>,
   today: string,
+  closed: ClosedDays,
 ): Scheduled {
-  const startOn = firstWorkingDay(today);
+  const startOn = firstWorkingDay(today, closed);
   const machines = machineMap(machineRows);
   const free = new Map<string, number>();
   const hoursOn = new Map<string, number>();
@@ -257,7 +291,7 @@ function schedule(
         set.add(job.id);
         jobsOn.set(op.machineId, set);
       }
-    const { day, workingDays } = finishDay(startOn, end);
+    const { day, workingDays } = finishDay(startOn, end, closed);
     planned.push({
       id: job.id,
       label: job.label,
@@ -280,11 +314,11 @@ function schedule(
         hoursPerDay: m.hoursPerDay,
         hours: round2(hoursOn.get(m.id) ?? 0),
         bookedDays: round2(end),
-        bookedUntil: end > EPS ? finishDay(startOn, end).day : null,
+        bookedUntil: end > EPS ? finishDay(startOn, end, closed).day : null,
         jobs: jobsOn.get(m.id)?.size ?? 0,
       };
     });
-  return { load: { startOn, jobs: planned, machines: machineLoads }, free, machines };
+  return { load: { startOn, jobs: planned, machines: machineLoads }, closed, free, machines };
 }
 
 /** The open jobs on the machines, in due-date order, with each machine's booked days. */
@@ -292,8 +326,9 @@ export function shopLoad(
   jobs: ReadonlyArray<LoadJob>,
   machines: ReadonlyArray<LoadMachine>,
   today: string,
+  closed: ClosedDays = NO_CLOSED_DAYS,
 ): ShopLoad {
-  return schedule(jobs, machines, today).load;
+  return schedule(jobs, machines, today, closed).load;
 }
 
 /**
@@ -306,8 +341,9 @@ export function leadTimes(
   jobs: ReadonlyArray<LoadJob>,
   machineRows: ReadonlyArray<LoadMachine>,
   today: string,
+  closed: ClosedDays = NO_CLOSED_DAYS,
 ): LeadTime[] {
-  const base = schedule(jobs, machineRows, today);
+  const base = schedule(jobs, machineRows, today, closed);
   return inputs.quantities.map((quantity) => {
     const line: LoadLine = {
       partNumber,
@@ -319,16 +355,15 @@ export function leadTimes(
     if (problems.length > 0)
       return { quantity, hours, finishOn: null, workingDays: null, problems };
     const end = place([line], base.machines, new Map(base.free));
-    const { day, workingDays } = finishDay(base.load.startOn, end);
+    const { day, workingDays } = finishDay(base.load.startOn, end, closed);
     return { quantity, hours, finishOn: day, workingDays, problems: [] };
   });
 }
 
-/** "about 12 working days (ship by 2026-12-14)" style text an estimator can paste as a lead time. */
-export function leadTimeText(lt: LeadTime): string | null {
-  if (lt.workingDays === null) return null;
-  const weeks = Math.ceil(lt.workingDays / 5);
-  return `${weeks} week${weeks === 1 ? "" : "s"} ARO`;
+/** "3 weeks ARO": the calendar weeks from `startOn` (the plan's first day) to the break's finish. */
+export function leadTimeText(lt: LeadTime, startOn: string): string | null {
+  if (lt.finishOn === null) return null;
+  return weeksText(weeksAro(startOn, lt.finishOn));
 }
 
 /** Most extra working days an estimator may add for finishing, outside services and shipping. */
@@ -353,6 +388,8 @@ export interface OrderLeadTime {
   shipOn: string | null;
   /** "N weeks ARO" for the quote's lead time field; null when it can't be planned. */
   text: string | null;
+  /** The shop's closed weekdays from today to `shipOn`, skipped by the count. */
+  closedDays: string[];
   problems: string[];
 }
 
@@ -369,10 +406,11 @@ export function orderLeadTime(
   machineRows: ReadonlyArray<LoadMachine>,
   today: string,
   extraDays: number,
+  closed: ClosedDays = NO_CLOSED_DAYS,
 ): OrderLeadTime {
   if (!Number.isInteger(extraDays) || extraDays < 0 || extraDays > MAX_EXTRA_DAYS)
     throw new RangeError(`extra days must be a whole number from 0 to ${MAX_EXTRA_DAYS}`);
-  const base = schedule(jobs, machineRows, today);
+  const base = schedule(jobs, machineRows, today, closed);
   const quantities: OrderLeadTime["quantities"] = [];
   const lines: LoadLine[] = [];
   const problems: string[] = [];
@@ -401,12 +439,13 @@ export function orderLeadTime(
     totalDays: null,
     shipOn: null,
     text: null,
+    closedDays: [],
   };
   if (problems.length > 0) return { ...none, problems: [...new Set(problems)] };
   const end = place(lines, base.machines, new Map(base.free));
-  const { day, workingDays } = finishDay(base.load.startOn, end);
+  const { day, workingDays } = finishDay(base.load.startOn, end, closed);
   const totalDays = workingDays + extraDays;
-  const weeks = Math.ceil(totalDays / 5);
+  const shipOn = addWorkingDays(day, extraDays, closed);
   return {
     quantities,
     hours,
@@ -414,8 +453,9 @@ export function orderLeadTime(
     machineDays: workingDays,
     extraDays,
     totalDays,
-    shipOn: addWorkingDays(day, extraDays),
-    text: `${weeks} week${weeks === 1 ? "" : "s"} ARO`,
+    shipOn,
+    text: weeksText(weeksAro(base.load.startOn, shipOn)),
+    closedDays: closedBetween(today, shipOn, closed),
     problems: [],
   };
 }

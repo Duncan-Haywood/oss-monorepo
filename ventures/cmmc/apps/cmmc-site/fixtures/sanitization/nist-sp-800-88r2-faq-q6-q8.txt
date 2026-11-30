@@ -1,0 +1,30 @@
+Frequently Asked Questions for NIST SP 800-88r2 (published July 16, 2026), https://csrc.nist.gov/files/pubs/sp/800/88/r2/final/docs/sp800-88r2-faq.pdf
+Read 2026-11-30 (pdftotext -layout). A work of the US government. Q6 and Q8:
+
+Q6: Does the “clear” method still require a multi-pass overwrite pattern as the old DoD 7-
+pass standard did?
+A: No. Revision 2 clarifies that multi-pass overwriting is unnecessary. For modern storage
+technologies, such legacy practices achieve very little confidentiality protection and can
+significantly degrade the lifespan of flash-based media. Under the clear method, logical
+techniques apply standard read/write commands to overwrite user-addressable spaces,
+typically in a single pass, or to utilize manufacturer factory resets if rewriting is not supported.
+
+
+Q7: What is the difference between sanitization verification and validation?
+A: Revision 2 introduces sanitization assurance as a dual-phase process:
+    •   Verification: The operational step of inspecting the immediate outcome of a sanitization
+        technique to ensure that it has completed successfully without technical errors or
+        anomalies
+    •   Validation: A higher-level decision-making process in which an organization reviews
+        verification data against the sensitivity of the data to formally approve the execution as
+        effective, ensuring that any residual confidentiality risk is accepted
+
+
+Q8: Is degaussing still considered an approved “destroy” method for media?
+A: No. Revision 2 clarifies that degaussing currently operates as a physical purge technique for
+legacy magnetic media, but it does not constitute a true destroy method. While degaussing
+high-coercivity modern drives often disrupts internal servo tracks and renders the drive
+permanently inoperable, it can fail to sanitize the target data if applied to flash/hybrid
+components or if the degausser's magnetic field is mismatched to the media's coercivity.
+
+

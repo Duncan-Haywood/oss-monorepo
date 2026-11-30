@@ -593,6 +593,15 @@ def validate_backlog_item(root: Path, path: Path, item: Any) -> list[str]:
         errors.append(f"{where}: a done item names the pull request that did it ('pr', or \"this\" while its PR is unopened)")
     if item["status"] == "dropped" and not item.get("result"):
         errors.append(f"{where}: a dropped item says why in 'result'")
+    # Six rows (P063, P064, P067, P068, P069, P086) sat as owner work for up to 16
+    # days only because .github/ was CODEOWNERS-held; since 2026-11-24 agents merge
+    # those edits through risk-review and adversarial-gate, and the backlog told
+    # every process run "no agent-owned item can be worked now" (2026-11-30).
+    if (item["owner"] == "owner" and item["status"] in ("open", "in_progress")
+            and "codeowners" in f"{item.get('problem', '')} {item.get('change', '')}".lower()):
+        errors.append(f"{where}: owner 'owner' because of CODEOWNERS is stale: since 2026-11-24 "
+                      "agents land control-plane edits through risk-review and adversarial-gate "
+                      "(.github/CODEOWNERS header); set owner 'agent', or name the owner-only step")
     return errors
 
 

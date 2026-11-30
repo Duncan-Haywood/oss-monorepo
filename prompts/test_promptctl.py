@@ -690,6 +690,8 @@ class BacklogTest(PromptTestCase):
             ("P001-a.json", _item("P001", evidence=[]), "evidence must be"),
             ("P001-a.json", _item("P001", status="done"), "names the pull request"),
             ("P001-a.json", _item("P001", status="dropped"), "says why"),
+            ("P001-a.json", _item("P001", owner="owner", change="Edit .github/ (CODEOWNERS)."),
+             "because of CODEOWNERS is stale"),
         ]
         for name, item, message in cases:
             self.put(name, item)

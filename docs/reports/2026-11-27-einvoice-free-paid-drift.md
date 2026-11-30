@@ -91,3 +91,25 @@ these fail. Each needs reading before porting, because the paid side may have di
 A one-off copy won't stop new drift. The lasting fix is one shared checker that both editions
 import, or a check that fails when a shared file changes on one side only. That is worth a process
 item if a third run finds this.
+
+## 2026-11-30: third pass (port-fr-units-rules, PR #20539; einvoice-edition-drift-fr009-fr010-inv069)
+
+`platform/ci/edition_drift.py` (PR #20535) now lists the drift, and two runs read it within minutes
+of each other: FR-009, FR-010 and INV-069 were only in the free edition, all three blocking (the
+platforms refuse the invoice while the paid workspace's built-in checks passed it). PR #20539 ported
+the checks under the slug `port-fr-units-rules`; this run claimed a different slug for the same
+list, built the same port, and found the overlap only at merge time. What this run kept is the part
+#20539 left: the creator (`generate.mjs`) reading units through `units.mjs` and the BR-DE-8/9
+buyer-address warning (`creator-units.test.mjs`).
+
+Lesson: when a tool hands every run the same list, claim slugs collide only when they are spelled
+the same. Before building from `edition_drift.py`, run `slug_dupe.py` with the rule ids themselves
+(e.g. `INV-069`), not only a slug.
+
+Two traps for the next port: `pro/explain.test.mjs` fails until every emitted id has a template, and
+`rule-reference-page.test.mjs` fails until the id has a row on
+`what-does-this-e-invoice-error-code-mean.html`. Run the whole root suite, not just the new file.
+
+Still drifted (`edition_drift.py --slug einvoice-preflight --limit 0`): `assertCompleteXml` (truncated
+XML) in the UBL/CII readers, and edits to `breakdown.mjs`, `page-engine.mjs` and
+`plain-schematron.mjs`. Read each free commit since 2026-11-24 for those files.
