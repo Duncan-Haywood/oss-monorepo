@@ -46,7 +46,7 @@ export const NL_TEXTS = {
   "INV-028": ["Het vooruitbetaalde bedrag is ongeldig of hoger dan het factuurtotaal.", "Vul het al betaalde bedrag in, hoogstens het bruto totaal."],
   "INV-029": ["Het te betalen bedrag is niet het bruto totaal min het al betaalde bedrag.", "Zet het te betalen bedrag[ op {value}] of corrigeer het vooruitbetaalde bedrag."],
   "INV-030": ["De factuur vermeldt een IBAN maar geen betalingskenmerk, zodat de betaling moeilijk te koppelen is.", "Voeg een betalingskenmerk toe (meestal het factuurnummer) dat de betaler kan vermelden."],
-  "INV-031": ["Het betalingskenmerk is leeg, te lang voor een overschrijving of geen geldige gestructureerde referentie.", "Gebruik een korte referentie van hoogstens 140 tekens, of een geldige RF-schuldeisersreferentie."],
+  "INV-031": ["Het betalingskenmerk is leeg, te lang voor een overschrijving of geen geldige gestructureerde referentie.", "Gebruik een korte referentie van hoogstens 140 tekens, een geldige RF-schuldeisersreferentie, of een gestructureerde mededeling +++123/4567/89002+++ waarvan de laatste twee cijfers de eerste tien modulo 97 zijn (97 bij 0)."],
   "INV-032": ["De documenttypecode is geen bekende code voor een factuur, creditnota of debetnota.", "Gebruik 380 voor een factuur of 381 voor een creditnota, tenzij uw netwerk een andere code voorschrijft."],
   "INV-033": ["Een creditnota of debetnota moet de factuur vermelden die ze corrigeert.", "Voeg het nummer (en liefst de datum) van de oorspronkelijke factuur toe."],
   "INV-034": ["Deze creditnota verwijst naar zichzelf als de factuur die ze corrigeert.", "Verwijs naar het nummer van de oorspronkelijke factuur, niet naar het eigen nummer van de creditnota."],

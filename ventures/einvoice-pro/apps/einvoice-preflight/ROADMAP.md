@@ -14,6 +14,13 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   names differing only in case, a CII document without TypeCode 916), in both copies; the readers keep
   `attachments` (BG-24 only). Explanations in en/de/fr and nl. Measured on the free edition's `anhang-bench.mjs`
   for `e-rechnung-anhang.html`. Not done: the repair pass does not convert or rename attachments.
+- Belgian structured communication (2026-11-30, peppol-belgique): INV-031 now checks a payment reference
+  written `+++123/4567/89002+++` (or between `***`, or 3/4/5 digits with slashes) for twelve digits and the
+  mod-97 check digits (97 for 0), in both JS copies and the Python package; INV-031's explanation names the
+  Belgian form in en/de/fr/nl. Measured on the free edition's `peppol-belgique-bench.mjs` for the French
+  page `facture-peppol-belgique.html`: the official Peppol 3.0.22 and 3.1.0 rules pass both typos silently.
+  Not done: a bare twelve-digit BT-83 is not read as a structured communication (it can be any reference);
+  the repair pass does not recompute the check digits (the right reference is the seller's, not ours).
 - Invoices in another currency (2026-11-30, e-rechnung-fremdwaehrung): INV-071 (BT-6 without a VAT total in
   that currency, EN 16931 BR-53; or a BT-6 that is not an uppercase ISO 4217 code, BR-CL-05) and the INV-072
   warning (a second VAT total with no BT-6), in both copies; the readers keep `tax_currency` and

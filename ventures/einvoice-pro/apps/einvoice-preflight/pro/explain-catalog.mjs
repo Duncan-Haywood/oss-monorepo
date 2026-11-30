@@ -178,9 +178,9 @@ export const TEMPLATES = {
     fr: ["La facture indique un IBAN mais aucune référence de paiement ; le virement sera difficile à rapprocher.", "Ajoutez une référence de paiement (souvent le numéro de facture)."],
   },
   "INV-031": {
-    en: ["The payment reference is empty, too long for a bank transfer, or not a valid structured reference.", "Use a short reference of at most 140 characters, or a valid RF creditor reference."],
-    de: ["Der Verwendungszweck ist leer, für eine Überweisung zu lang oder keine gültige strukturierte Referenz.", "Verwenden Sie höchstens 140 Zeichen oder eine gültige RF-Gläubigerreferenz."],
-    fr: ["La référence de paiement est vide, trop longue pour un virement ou n'est pas une référence structurée valable.", "Utilisez au plus 140 caractères ou une référence créancier RF valable."],
+    en: ["The payment reference is empty, too long for a bank transfer, or not a valid structured reference.", "Use a short reference of at most 140 characters, a valid RF creditor reference, or a Belgian structured communication +++123/4567/89002+++ whose last two digits are the first ten modulo 97 (97 for 0)."],
+    de: ["Der Verwendungszweck ist leer, für eine Überweisung zu lang oder keine gültige strukturierte Referenz.", "Verwenden Sie höchstens 140 Zeichen, eine gültige RF-Gläubigerreferenz oder eine belgische strukturierte Mitteilung +++123/4567/89002+++, deren letzte zwei Ziffern die ersten zehn modulo 97 sind (97 statt 0)."],
+    fr: ["La référence de paiement est vide, trop longue pour un virement ou n'est pas une référence structurée valable.", "Utilisez au plus 140 caractères, une référence créancier RF valable, ou une communication structurée belge +++123/4567/89002+++ dont les deux derniers chiffres sont les dix premiers modulo 97 (97 pour 0)."],
   },
   "INV-032": {
     en: ["The document type code is not a known invoice, credit note or debit note code.", "Use 380 for an invoice or 381 for a credit note, unless your network names another code."],

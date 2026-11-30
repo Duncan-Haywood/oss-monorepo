@@ -7,6 +7,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { FollowUpQueueCard } from "../components/follow-up";
+import { GettingStartedCard } from "../components/getting-started";
 import { Badge, Card, Select, STATUS_TONE } from "../components/ui";
 import { api, money, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
@@ -28,6 +29,7 @@ export function QuoteLogPage() {
   const s = stats.data;
   return (
     <div className="flex flex-col gap-4">
+      <GettingStartedCard orgId={orgId} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Open (sent)" value={String(s?.byStatus.sent ?? "—")} />
         <Stat

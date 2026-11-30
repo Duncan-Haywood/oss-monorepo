@@ -216,6 +216,31 @@ question for the seller's tax adviser; the page measures how the file
 carries it. The paid edition explains INV-071 and INV-072 in English,
 German, French and Dutch.
 
+## Update, 2026-11-30: the Belgian structured communication
+
+Belgian invoices carry the payment reference as a *communication
+structurée* / *gestructureerde mededeling*: twelve digits written
+`+++123/4567/89002+++`, the last two the first ten modulo 97 (97 when that
+is 0). In a Peppol BIS file it sits in the payment reference (BT-83,
+`cbc:PaymentID`). We had the creator write a Peppol invoice between two
+Walloon companies with one mistake at a time
+(`peppol-belgique-bench.mjs`, ten files) and ran each through the
+official rules. A structured communication with two digits swapped
+(`+++123/4567/89020+++`) and one with eleven digits both passed Peppol BIS
+3.0.22 and 3.1.0 without a message, like a mistyped IBAN does: the file
+is delivered and the mistake only shows when the transfer cannot be matched
+to the invoice. The built-in check now reads the written-out forms
+(between `+++` or `***`, or 3/4/5 digits with slashes), checks the length
+and the check digits, and reports INV-031 with the digits the first ten
+need; a bare run of twelve digits is left alone, since it can be any
+reference. The rest of the table (the enterprise number as Peppol address,
+the VAT number, the buyer reference) matches the Dutch page's.
+
+The measurement and the Belgian dates, in French:
+[Facture Peppol en Belgique : la vérifier avant l'envoi](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/facture-peppol-belgique.html).
+The paid edition's INV-031 explanation now names the Belgian form in
+English, German, French and Dutch.
+
 ## Update, 2026-11-30: attachments (time sheets, measurement sheets, delivery notes)
 
 A tradesperson's paper invoice often carried the time sheet or the

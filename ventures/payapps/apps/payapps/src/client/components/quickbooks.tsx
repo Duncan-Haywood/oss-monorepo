@@ -14,6 +14,10 @@ import { Link } from "@tanstack/react-router";
 import { api } from "../lib/api";
 import { ErrorText } from "./error";
 
+// The sent date in the same YYYY-MM-DD form as the payment rows under it (their `receivedOn`), on
+// the reader's own calendar day: `toLocaleDateString()` alone gave "11/4/2026" above "2026-10-24".
+const isoDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA");
+
 export function QuickBooksPanel(props: { orgId: string; base: string }) {
   const { orgId, base } = props;
   const qc = useQueryClient();
@@ -71,7 +75,7 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
       {d.sent ? (
         <>
           <p className="text-sm">
-            Sent on {new Date(d.sent.sentAt).toLocaleDateString()} as invoice {d.sent.docNumber} for{" "}
+            Sent on {isoDay(d.sent.sentAt)} as invoice {d.sent.docNumber} for{" "}
             {formatCents(d.sent.totalCents)}.
           </p>
           {d.payments.length > 0 && (
@@ -179,15 +183,29 @@ function PaymentsInQuickBooks(props: {
       <table className="w-full text-sm">
         <tbody>
           {props.payments.map((p) => (
-            <tr key={p.paymentId}>
+            // On a phone the three cells did not fit in one line: the date broke at its " · " and
+            // "In QuickBooks" over two lines. Below `sm` the check number goes under the date and
+            // the short labels keep one line, so each cell wraps only where it means to.
+            <tr key={p.paymentId} className="align-baseline">
               <td className="td">
-                {p.receivedOn}
-                {p.reference ? ` · ${p.reference}` : ""}
+                <span className="whitespace-nowrap">{p.receivedOn}</span>
+                {p.reference ? (
+                  <span className="whitespace-nowrap max-sm:block max-sm:text-xs max-sm:text-slate-600">
+                    <span className="max-sm:hidden"> · </span>
+                    {p.reference}
+                  </span>
+                ) : null}
               </td>
-              <td className="td text-right tabular-nums">{formatCents(p.amountCents)}</td>
+              <td className="td whitespace-nowrap text-right tabular-nums">
+                {formatCents(p.amountCents)}
+              </td>
               <td className="td text-right">
                 {p.sent ? (
-                  <span className="text-slate-600">
+                  <span
+                    className={
+                      p.sent.byHand ? "text-slate-600" : "whitespace-nowrap text-slate-600"
+                    }
+                  >
                     {p.sent.byHand ? "Entered in QuickBooks by hand" : "In QuickBooks"}
                   </span>
                 ) : props.canSend ? (
