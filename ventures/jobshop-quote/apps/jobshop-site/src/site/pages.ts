@@ -14,6 +14,12 @@ import {
 } from "@shared/early-access";
 import { ANNUAL_DISCOUNT, EARLY_ACCESS_PLAN, formatUsd, PLANS } from "@shared/plans";
 import {
+  averageMonthsHeld,
+  BLANKET,
+  breakEvenCarryingBps,
+  compareBlanket,
+} from "./blanket-example";
+import {
   absorbedFalloutBps,
   EXAMPLE as CAST_EXAMPLE,
   priceCastingsExample,
@@ -5579,7 +5585,8 @@ export function quantityBreaksGuidePage(ctx: RenderContext): Html {
       ${qty(r.lotChargeEndsAt)}: a break at ${qty(r.lotChargeEndsAt - 1)} still pays the whole lot charge,
       one at ${qty(ib.upper.quantity)} spreads it as far as it goes.</li>
       <li><strong>Stop where the price stops falling.</strong> Once a break is within a few percent of the
-      floor, a larger one tells the buyer little; a separate quote for a blanket order is clearer.</li>
+      floor, a larger one tells the buyer little; a separate quote for a
+      <a class="link" href="${href(ctx, "/how-to-quote-a-blanket-order")}">blanket order</a> is clearer.</li>
     </ol>
 
     <h2>Orders that fall between two breaks</h2>
@@ -5610,7 +5617,9 @@ export function quantityBreaksGuidePage(ctx: RenderContext): Html {
     ${qty(last.b.quantity)}, ${usdCents(last.b.totalCents)}. The ${usdCents(releasesTotal - last.b.totalCents)}
     difference is the setups and smaller spreads you would give away by quoting the yearly quantity's
     price for release-sized runs. Price the run you will actually make, or quote the yearly price on the
-    condition that the shop runs the whole quantity at once and holds the stock.</p>
+    condition that the shop runs the whole quantity at once and holds the stock. The
+    <a class="link" href="${href(ctx, "/how-to-quote-a-blanket-order")}">blanket order guide</a> prices
+    both, with what holding the stock costs and the terms that go with it.</p>
 
     <h2>Mistakes that lose money</h2>
     <ul>
@@ -5810,6 +5819,199 @@ export function rushGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next rush with every cost on it", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches shops make when a buyer asks for a year's parts taken in releases
+ * ("how to quote a blanket order", "blanket purchase order pricing", "blanket order machine shop",
+ * "annual usage quote releases"). The CNC guide's made-up bracket priced three ways (each release its
+ * own run, the year run once and held, and the yearly price charged for release-sized runs), in
+ * ./blanket-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-blanket-example.test.ts), with the carrying rate where running
+ * once starts to pay and the terms a blanket quote needs.
+ */
+export function blanketGuidePage(ctx: RenderContext): Html {
+  const b = BLANKET;
+  const c = compareBlanket(b);
+  const be = breakEvenCarryingBps(b);
+  const q = c.releaseQuantity;
+  const months = averageMonthsHeld(b);
+  const pctBps = (bps: number) =>
+    `${(bps / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
+  const qty = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "part" : "parts"}`;
+  const rows: [string, string, string, string][] = [
+    ["Runs (setups) in the year", `${b.releases}`, "1", `${b.releases}`],
+    [
+      "Setups for the year",
+      usdCents(c.setupsPerReleaseYearCents),
+      usdCents(c.setupsHoldYearCents),
+      `${usdCents(c.setupsHoldYearCents)} priced, ${usdCents(c.setupsPerReleaseYearCents)} paid`,
+    ],
+    [
+      "Packing and shipping",
+      usdCents(c.release.extrasCents * b.releases),
+      usdCents(b.shipPerReleaseCents * b.releases),
+      `left off, ${usdCents(b.shipPerReleaseCents * b.releases)} paid`,
+    ],
+    ["Money tied up in held stock", "none", usdCents(c.holding.carryingCents), "none"],
+    ["Storage while held", "none", usdCents(c.holding.storageCents), "none"],
+    [
+      "Price each",
+      usdCents(c.release.unitPriceCents),
+      usdCents(c.hold.unitPriceCents),
+      usdCents(c.mistake.unitPriceCents),
+    ],
+    [
+      "The year's total",
+      usdCents(c.perReleaseYearCents),
+      usdCents(c.holdYearCents),
+      usdCents(c.mistakeYearCents),
+    ],
+  ];
+  const cheaper =
+    c.holdSavesCents > 0
+      ? html`Here running once is cheaper by ${usdCents(c.holdSavesCents)} for the year.`
+      : html`Here running every release is cheaper by ${usdCents(-c.holdSavesCents)} for the year: the
+      bracket spends most of its cost at the spindle, so the ${b.releases - 1} setups running once saves
+      (${usdCents(c.setupsPerReleaseYearCents - c.setupsHoldYearCents)}) are less than holding the year's
+      parts costs.`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote a blanket order in a machine shop</h1>
+    <p class="lead">A buyer wants a price on ${qty(b.annualParts)} a year, taken ${q} at a time. That is
+    not one order of ${b.annualParts.toLocaleString("en-US")}: it is ${b.releases} runs, or one run and a
+    year of stock on your shelf. Here is how to price each, a worked example, where running once starts to
+    pay, and the terms a blanket quote needs so a cancelled forecast does not leave you holding the
+    parts.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>What a blanket order is</h2>
+    <p>A blanket purchase order (also an annual agreement or a scheduled order) fixes a price each for a
+    quantity the buyer expects to take over a period, usually a year, and ships it in releases: a set
+    quantity on set dates, or a release the buyer calls off when they need parts. The buyer gets a
+    volume price and parts on time without holding stock. The shop gets a forecast. Who carries the
+    setups, the stock and the risk depends on how you price it and what the terms say.</p>
+
+    <h2>Three ways to price it</h2>
+    <ol>
+      <li><strong>Each release as its own run.</strong> Quote the release quantity, ${qty(q)}, as you
+      would any lot: one setup, the material and the outside finish for that lot, packing and the
+      carrier. The price each is the release's price. Nothing is held, and a cancelled forecast costs
+      you nothing you have not been paid for.</li>
+      <li><strong>Run the year once and hold it.</strong> One setup and one material buy for
+      ${qty(b.annualParts)}, then ship from the shelf. The setup is spread over the whole year, but the
+      finished parts sit waiting: the money in them is tied up (what it would cost to borrow it, or
+      what it would earn elsewhere), they take shelf space, and if the buyer stops taking them, they
+      are yours.</li>
+      <li><strong>The mistake: the yearly price for release-sized runs.</strong> Quoting the price each
+      of one run of ${b.annualParts.toLocaleString("en-US")}, with no holding cost, and then running
+      ${qty(q)} at a time when the releases come in. The setups, the vendor's lot minimums and the
+      packing of ${b.releases} runs are in the cost but not in the price.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>The ${QUOTE_EXAMPLE.partName} from the <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">CNC
+    quoting guide</a>: ${qty(b.annualParts)} a year in ${b.releases} monthly releases of ${q}.
+    <strong>Every number is made up to show the arithmetic</strong>; none is a typical carrying rate,
+    storage charge or freight price. Use your own.</p>
+    <ul>
+      <li><strong>The part:</strong> the CNC guide's bracket, same rate card, routing, anodize and
+      ${pctBps(QUOTE_EXAMPLE.falloutBps)} fallout, so each run starts a few more parts than it ships.</li>
+      <li><strong>Packing and the carrier:</strong> ${usdCents(b.shipPerReleaseCents)} a release, an
+      extra per lot on the quote (it takes the material markup, as purchased items do).</li>
+      <li><strong>Money tied up in stock:</strong> ${pctBps(b.carryingBpsPerMonth)} a month of the run's
+      cost before markup (${usdCents(c.holding.stockCostCents)}). With one release shipped each month the
+      average part waits ${months.toLocaleString("en-US")} months: the first waits none, the last
+      ${b.releases - 1}. ${usdCents(c.holding.stockCostCents)} × ${pctBps(b.carryingBpsPerMonth)} ×
+      ${months.toLocaleString("en-US")} = ${usdCents(c.holding.carryingCents)}.</li>
+      <li><strong>Storage:</strong> ${usdCents(b.storagePerMonthCents)} a month for the
+      ${b.releases - 1} months stock is on the shelf, ${usdCents(c.holding.storageCents)}.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The made-up bracket, ${qty(b.annualParts)} in ${b.releases} releases of ${q}, priced three ways. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">For the year</th><th scope="col">Each release its own run</th><th scope="col">Run once, hold, ship</th><th scope="col">Yearly price, release runs</th></tr></thead>
+        <tbody>
+          ${rows.map(
+            ([label, a, h, m]) =>
+              html`<tr><th scope="row">${label}</th><td>${a}</td><td>${h}</td><td>${m}</td></tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p>What the table shows:</p>
+    <ul>
+      <li><strong>The mistake loses money.</strong> The yearly price, ${usdCents(c.mistake.unitPriceCents)}
+      each, brings in ${usdCents(c.mistakeYearCents)}. Running ${b.releases} releases costs the shop
+      ${usdCents(c.perReleaseCostCents)} before any markup, so the year ${
+        c.mistakeMarginCents < 0
+          ? html`comes in ${usdCents(-c.mistakeMarginCents)} under cost`
+          : html`leaves only ${usdCents(c.mistakeMarginCents)} over cost`
+      }.</li>
+      <li><strong>Running once is not always cheaper.</strong> ${cheaper}</li>
+      <li><strong>The carrying rate decides it.</strong> ${
+        be === null
+          ? html`On this part running once is dearer even with money at no cost.`
+          : html`On this part running once is no dearer than ${b.releases} runs up to
+      ${pctBps(be)} a month; above that, release runs win. A part with a long setup and a short cycle
+      (a fixture, a five-sided part, a two-minute cycle) moves that line far up; a part that lives at the
+      spindle moves it down.`
+      }</li>
+      <li><strong>Holding is a risk, not only a cost.</strong> If the buyer stops after release
+      ${b.cancelAfterRelease}, ${qty(c.strandedParts)} are on your shelf, ${usdCents(c.strandedCostCents)}
+      of cost before markup, made to one customer's drawing. The terms below decide who pays for
+      them.</li>
+    </ul>
+
+    <h2>Terms a blanket quote needs</h2>
+    <ul>
+      <li><strong>The release schedule and quantity.</strong> Dates and quantities, or a minimum release
+      quantity and the notice a call-off needs. Price the smallest release you agree to, not the
+      average.</li>
+      <li><strong>What the price assumes.</strong> "Priced as ${b.releases} releases of ${q}" or "priced
+      as one run of ${b.annualParts.toLocaleString("en-US")} held for release". A smaller release than
+      the quote assumed is a new price.</li>
+      <li><strong>Finished goods and raw material liability.</strong> If you run ahead or buy material
+      for the year, the buyer agrees to pay for finished parts and material bought for the order when
+      they cancel, change the revision or stop releasing. Without it, the stranded stock above is
+      yours.</li>
+      <li><strong>How much you may run ahead.</strong> A cap on finished stock held (for example, two
+      releases ahead), so the liability stays a size both sides agreed.</li>
+      <li><strong>The end of the term.</strong> What happens to an unreleased balance at the end of the
+      year: shipped and invoiced, re-priced, or cancelled with the liability above.</li>
+      <li><strong>Material prices.</strong> A year is long for a metal price. Fix it by buying the
+      material up front, or write when the price may be reviewed and on what figure.</li>
+      <li><strong>Revisions.</strong> A new drawing revision ends the price for parts not yet made, and
+      parts already made to the old one fall under the liability term.</li>
+    </ul>
+    <p>Whichever terms you choose, write them on the quote so the purchase order accepts them before
+    the first part is run. The <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine
+    shop quote template</a> lists the other terms worth deciding once.</p>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} has no blanket-order switch: a blanket is priced as lines you can see. Quote the
+    release quantity as a break, with packing and the carrier as an extra per lot; that is the price for
+    "each release its own run". To offer running once, add a line at the year's quantity with the
+    shipping of every release, the carrying cost and the storage typed in as extras per lot. Both lines
+    show where each cent came from, and the customer picks one. The example above is priced to the cent
+    the app gives for the same inputs, checked by a test in its code. Write the release schedule and the
+    liability terms in the quote's notes, which print on the PDF and the customer's page. When the part
+    comes back next year, <a class="link" href="${href(ctx, "/repeat-part-quoting")}">repeat-part
+    quoting</a> finds the last quote to start from.</p>
+    <p>The rest of the price: <a class="link" href="${href(ctx, "/quantity-price-breaks")}">quantity price
+    breaks</a>, <a class="link" href="${href(ctx, "/how-to-quote-tooling-and-nre")}">how to quote tooling
+    and NRE</a> (spreading a fixture over a forecast), <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how
+    to quote outside processing</a> (the vendor's lot minimum on every release), and
+    <a class="link" href="${href(ctx, "/machining-material-cost")}">material cost</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax, legal or
+    financial advice; the terms above are points to decide, not contract wording, so have a lawyer read
+    yours. The rates, prices and times in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Price every release from your own rates", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -6782,6 +6984,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/machining-material-cost": materialCostGuidePage,
   "/rfq-review-checklist": rfqChecklistPage,
   "/how-to-price-a-rush-job": rushGuidePage,
+  "/how-to-quote-a-blanket-order": blanketGuidePage,
   "/machine-shop-minimum-charge": minimumChargeGuidePage,
   "/how-to-quote-first-article-inspection": faiGuidePage,
   "/machining-tolerances": toleranceGuidePage,
