@@ -223,6 +223,38 @@ it to the application's invoice (`sendShortCredit` in `services/quickbooks.ts`, 
 - Not yet run against an Intuit sandbox: the credit memo and the zero-payment application
   (`packages/qbo-sync/README.md`, "Not yet verified").
 
+### A cut on the certificate (credit memo)
+
+When the GC certifies less than an application's line 8 and the application is not closed short,
+the cut is billed again on the next application's line 8 (its `certificate_gap` invoice line; see
+"What gets written"). Without a credit, QuickBooks then shows the cut open twice, on the earlier
+invoice and on the next one, so the A/R aging there is high by the cut. On the earlier application's
+QuickBooks panel, **Credit the cut in QuickBooks** (editors;
+`POST .../pay-apps/:payAppId/quickbooks/certificate-credit`) writes one credit memo to the GC for
+the cut and applies it to that invoice, leaving the certified amount open
+(`sendCertificateCredit` in `services/quickbooks.ts`, planned by `planQboCertificateCredit` in
+`src/shared/qbo-credit.ts`). `qbo_certificate_credit_syncs` keeps one row per pay application
+(migration 0109).
+
+- **When.** The invoice is in QuickBooks and the certified amount is below its total. Payments need
+  not all be there: the invoice's open balance must equal its total less the payments PayApps sent,
+  and at least the cut must be open; anything else is 409 `quickbooks_balance_mismatch`, nothing
+  sent, and **Already in QuickBooks** (`?already=1`) records a credit entered by hand.
+- **Closed short instead.** An application closed short does not show this card: its balance
+  closed short credit carries the cut as its second line, so one memo covers both. Sent the other
+  way round (the cut credited, then the application closed short), the short credit sees the cut
+  already credited and credits only the amount closed short.
+- **What is written.** Number `CG` + the invoice number's tail (`PA24-117-03` becomes
+  `CG24-117-03`), dated the day the certificate was recorded, on the item the job's work lines use,
+  one line "Certified by the GC at ..., below the ... billed (pay application #n); the difference is
+  billed again on the next application". Applying, QuickBooks' own automatic application, retries
+  and idempotency keys work as for the balance closed short.
+- **Later payments** on the application expect the invoice's open balance less this credit.
+- **A corrected certificate** after the credit was sent: the panel shows the credited amount and
+  says to correct the memo in QuickBooks by hand; PayApps never edits or voids anything there.
+- History: `quickbooks_certificate_credit_sent` and `quickbooks_certificate_credit_marked`.
+- Not yet run against an Intuit sandbox (as for the other credit memos).
+
 ### Sent as soon as recorded (opt-in)
 
 An admin can turn on **Send each payment to QuickBooks as soon as it is recorded** on the QuickBooks

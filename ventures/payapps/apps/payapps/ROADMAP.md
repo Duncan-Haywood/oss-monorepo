@@ -3449,9 +3449,13 @@ nothing to copy. No customers yet. Paid plans are dark
   the QuickBooks invoice carries it on its own `certificate_gap` line to the contract income item, so
   the retainage line stays the change in line 5. A certificate counts in a later application only if
   it was recorded by the time that one was submitted (`certificateCounts`), so a late certificate never
-  changes a sent application; it reaches the next draft. Left: when a cut is billed again and the
-  earlier invoice is not closed short, QuickBooks still shows the cut open on the earlier invoice as
-  well; plan a "certified below billed" credit memo for it without a short close (if people ask).
+  changes a sent application; it reaches the next draft. Done 2026-11-30
+  (qbo-certificate-gap-credit-memo): when a cut is billed again and the earlier application is not
+  closed short, its QuickBooks panel offers "Credit the cut in QuickBooks": a `CG` credit memo for the
+  cut applied to the earlier invoice, so A/R there counts the cut once (on the invoice that bills it
+  now); a later short close credits only the short, and an application closed short leaves the cut to
+  its own credit's second line (`sendCertificateCredit`, `planQboCertificateCredit`, migration 0109,
+  docs/QUICKBOOKS.md "A cut on the certificate").
   Also left: a GC who marks up the continuation sheet line by line (their approved figures as column D)
   rather than cutting the total; the total-level carry gives the same line 8 (if people ask).
 - Done 2026-11-30 (launch-open-quality-audit-2026-11; quality audit 2026-11-30 defect 1): a job moved

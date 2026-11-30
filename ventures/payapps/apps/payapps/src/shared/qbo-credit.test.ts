@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { planQboCredit, QboCreditPlanError, qboCreditDocNumber } from "./qbo-credit";
+import {
+  certificateCutCents,
+  planQboCertificateCredit,
+  planQboCredit,
+  QboCreditPlanError,
+  qboCertificateCreditDocNumber,
+  qboCreditDocNumber,
+} from "./qbo-credit";
 
 const base = {
   appNumber: 3,
@@ -56,5 +63,44 @@ describe("qboCreditDocNumber", () => {
     expect(qboCreditDocNumber("PA24-117-03")).toBe("CR24-117-03");
     expect(qboCreditDocNumber("PA1234567890123456-01")).toHaveLength(21);
     expect(qboCreditDocNumber("X".repeat(21))).toHaveLength(21);
+  });
+});
+
+describe("planQboCertificateCredit", () => {
+  const cert = {
+    appNumber: 3,
+    invoiceTotalCents: 4_500_000,
+    certifiedAmountCents: 4_000_000,
+    openCents: 4_500_000,
+  };
+
+  it("credits the cut alone, saying it is billed again", () => {
+    const plan = planQboCertificateCredit(cert);
+    expect(plan.totalCents).toBe(500_000);
+    expect(plan.lines).toHaveLength(1);
+    expect(plan.lines[0]?.kind).toBe("certified_below_billed");
+    expect(plan.lines[0]?.description).toMatch(/billed again on the next application/);
+    // Part paid already: still the cut.
+    expect(planQboCertificateCredit({ ...cert, openCents: 1_500_000 }).totalCents).toBe(500_000);
+  });
+
+  it("refuses with no cut, a certificate above line 8, or less than the cut open", () => {
+    expect(() => planQboCertificateCredit({ ...cert, certifiedAmountCents: null })).toThrow(
+      QboCreditPlanError,
+    );
+    expect(() => planQboCertificateCredit({ ...cert, certifiedAmountCents: 4_600_000 })).toThrow(
+      QboCreditPlanError,
+    );
+    expect(() => planQboCertificateCredit({ ...cert, openCents: 400_000 })).toThrow(
+      /less than the \$5,000\.00 the GC cut/,
+    );
+  });
+
+  it("numbers the memo CG + the invoice's tail and measures the cut", () => {
+    expect(qboCertificateCreditDocNumber("PA24-117-03")).toBe("CG24-117-03");
+    expect(qboCertificateCreditDocNumber("1047")).toBe("CG1047");
+    expect(certificateCutCents(4_500_000, 4_000_000)).toBe(500_000);
+    expect(certificateCutCents(4_500_000, 4_700_000)).toBe(0);
+    expect(certificateCutCents(4_500_000, null)).toBe(0);
   });
 });

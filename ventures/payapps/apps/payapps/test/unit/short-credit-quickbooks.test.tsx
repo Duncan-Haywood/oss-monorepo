@@ -54,6 +54,7 @@ const dto = (shortCredit: QuickBooksShortCreditDto | null): PayAppQuickBooksDto 
   previewProblem: null,
   payments: [],
   shortCredit,
+  certificateCredit: null,
 });
 
 async function mount(first: PayAppQuickBooksDto) {
@@ -116,4 +117,38 @@ it("waits for the payments, and flags a credit QuickBooks applied elsewhere", as
     ),
   );
   await waitFor(() => expect(screen.getByText(/applied it to\s+another invoice/)).toBeTruthy());
+});
+
+it("offers to credit the GC's cut on the certificate, and says when it was corrected since", async () => {
+  const cut = {
+    cents: 500_000,
+    certifiedAmountCents: 4_000_000,
+    invoiceTotalCents: 4_500_000,
+    sent: null,
+  };
+  await mount({ ...dto(null), certificateCredit: cut });
+  expect(
+    screen.getByText(/The GC certified \$40,000\.00 of the \$45,000\.00 invoiced/),
+  ).toBeTruthy();
+  expect(screen.getByText(/open on this invoice and on the next/)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Credit the cut in QuickBooks" })).toBeTruthy();
+  cleanup();
+  await mount({
+    ...dto(null),
+    certificateCredit: {
+      ...cut,
+      cents: 300_000,
+      sent: {
+        creditMemoId: "2302",
+        docNumber: "CG24-117-01",
+        byHand: false,
+        applied: true,
+        amountCents: 500_000,
+        sentAt: "2026-11-20T00:00:00.000Z",
+      },
+    },
+  });
+  expect(screen.getByText(/credit memo CG24-117-01, applied to this invoice/)).toBeTruthy();
+  expect(screen.getByText(/the certified amount has\s+changed since/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Credit the cut in QuickBooks" })).toBeNull();
 });
