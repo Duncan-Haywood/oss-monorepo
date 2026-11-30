@@ -119,6 +119,7 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
       id: quotes.id,
       quoteNumber: quotes.quoteNumber,
       revNumber: quotes.revNumber,
+      workOrderNumber: quotes.workOrderNumber,
       customer: quotes.customerCompany,
       decidedAt: quotes.decidedAt,
       updatedAt: quotes.updatedAt,
@@ -187,7 +188,10 @@ async function loadOpenJobs(ctx: AppContext, orgId: string, timeZone: string | n
     if (qLines.length === 0) problems.push("No parts on this quote");
     return {
       id: q.id,
-      label: quoteLabel(q.quoteNumber, q.revNumber),
+      // The floor knows a job by its work order number; the quote stays beside it.
+      label: q.workOrderNumber
+        ? `WO ${q.workOrderNumber} · ${quoteLabel(q.quoteNumber, q.revNumber)}`
+        : quoteLabel(q.quoteNumber, q.revNumber),
       customer: q.customer,
       dueOn: q.dueOn ?? null,
       wonOn: shopDay(q.decidedAt ?? q.updatedAt, timeZone),
