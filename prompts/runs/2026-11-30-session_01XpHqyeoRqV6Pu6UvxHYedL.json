@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "changed-ventures went red on the first push: check_csv_formula_guard and test_inherited_keys found baseline lines my fixes had made stale. I deleted the two lines. The GitHub API rate limit also delayed the CI polling about 10 min."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "'Port first' suggested the slug port-zatca-stamp after the first phantom file. The slug names the wrong work once the drift is read correctly."
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "issue": "A guard fix in a venture leaves a stale line in platform/ci/*_baseline.txt, and only CI's changed-ventures job catches it. run_venture_tests.py --changed and the venture's own suites do not."
     }
   ],
   "deviations": [
