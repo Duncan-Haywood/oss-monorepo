@@ -14,6 +14,8 @@ export interface ShipmentHeader {
   customerCompany: string;
   customerContact: string | null;
   poNumber: string | null;
+  /** The job's work order number (shared/work-order.ts), when the win gave it one. */
+  workOrderNumber?: string | null;
   shipDate: string;
   shipTo: string[];
   signer: string | null;
@@ -61,6 +63,7 @@ export function renderShipmentPdf(
       `Customer: ${header.customerCompany}`,
       ...(header.poNumber ? [`PO: ${header.poNumber}`] : ["PO: ________________"]),
       `Quote: ${label}`,
+      ...(header.workOrderNumber ? [`Work order: ${header.workOrderNumber}`] : []),
     ];
     const rightCol = [`Ship date: ${header.shipDate}`, ...(continued ? ["(continued)"] : [])];
     for (let i = 0; i < Math.max(left.length, rightCol.length); i++) {

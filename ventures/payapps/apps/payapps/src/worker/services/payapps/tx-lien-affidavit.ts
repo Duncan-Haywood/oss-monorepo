@@ -48,6 +48,7 @@ export async function txLienAffidavitDraft(
         txProjectKind: projects.txProjectKind,
         txOriginalEndedOn: projects.txOriginalEndedOn,
         txOriginalEndedHow: projects.txOriginalEndedHow,
+        propertyCounty: projects.propertyCounty,
       })
       .from(projects)
       .where(and(eq(projects.id, projectId), eq(projects.orgId, orgId)))
@@ -86,6 +87,8 @@ export async function txLienAffidavitDraft(
     prefill.originalContractEnded = `${p.txOriginalEndedHow} on ${p.txOriginalEndedOn}`;
   }
   if (p.ownerName) prefill.owner = p.ownerName;
+  // Filed with this county's clerk (§ 53.052(e)), from the job.
+  if (p.propertyCounty) prefill.county = p.propertyCounty;
   if (gc) {
     prefill.employedBy = gc;
     prefill.originalContractor = gc;

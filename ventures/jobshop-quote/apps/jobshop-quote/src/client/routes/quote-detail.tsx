@@ -1625,12 +1625,16 @@ function Outcome({
 }) {
   const shopDayOf = useShopDay(orgId);
   const [po, setPo] = useState(quote.poNumber ?? "");
+  const [wo, setWo] = useState(quote.workOrderNumber ?? "");
   const [amount, setAmount] = useState(fromCents(quote.wonAmountCents ?? quote.headlineTotalCents));
   const [reason, setReason] = useState(quote.lostReason ?? "");
   const record = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
       api<QuoteDetailDto>(orgApi(orgId, `/quotes/${quote.id}/outcome`), { method: "POST", body }),
-    onSuccess: onSaved,
+    onSuccess: (q) => {
+      setWo(q.workOrderNumber ?? "");
+      onSaved(q);
+    },
   });
   return (
     <Card title="Outcome">
@@ -1638,6 +1642,12 @@ function Outcome({
         Sent {shopDayOf(quote.sentAt)} · PDF SHA-256{" "}
         <code className="text-xs">{quote.sentPdfSha256?.slice(0, 16)}…</code>
       </p>
+      {quote.status === "won" && quote.workOrderNumber && (
+        <p className="mb-2 text-sm text-stone-800" data-testid="work-order">
+          Work order <strong>{quote.workOrderNumber}</strong>: printed on the traveler and packing
+          slip, and shown on shop load.
+        </p>
+      )}
       {canEdit && (
         <div className="flex flex-wrap items-end gap-2">
           <Field label="PO number">
@@ -1646,12 +1656,21 @@ function Outcome({
           <Field label={`Won amount ${cur()}`}>
             <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </Field>
+          <Field label="Work order">
+            <Input
+              value={wo}
+              maxLength={32}
+              placeholder="next number"
+              onChange={(e) => setWo(e.target.value)}
+            />
+          </Field>
           <Button
             onClick={() =>
               record.mutate({
                 outcome: "won",
                 poNumber: po || null,
                 wonAmountCents: toCents(amount),
+                workOrderNumber: wo.trim() || null,
               })
             }
           >

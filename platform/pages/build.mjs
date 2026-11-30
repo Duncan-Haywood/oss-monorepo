@@ -36,7 +36,7 @@ import { promisify } from 'node:util';
 import { decodeEntities } from './entities.mjs';
 import { REFS as CHANNEL_REFS, SOURCE_HOSTS, SOURCE_LABELS, sourceOf } from '../counter/counter.mjs';
 import { FUNNEL_ATTRS, FUNNEL_TOKEN_RE } from '../counter/core.mjs';
-import { buildEngineeringPage, ENGINEERING_PATH, REPO_URL } from './engineering.mjs';
+import { buildEngineeringPage, ENGINEERING_PATH, loadMergesAsync, REPO_URL } from './engineering.mjs';
 import { buildManufacturingPage } from './industry-manufacturing.mjs';
 import { buildConstructionPage, CONSTRUCTION_PATH } from './industry-construction.mjs';
 import { buildPayappsSite } from './payapps-site.mjs';
@@ -58,7 +58,7 @@ import { buildStories, STORIES_PATH, STORY_VENTURES } from './stories.mjs';
 import { buildProducts, productSitemapPaths, PRODUCT_CARD_CSS, renderProductGrid, PRODUCTS_PATH, INDUSTRIES_PATH, industryPath } from './products.mjs';
 import { PRODUCT_LINES, softwareLines, hardwareLines, INDUSTRIES as BUSINESS_INDUSTRIES, buildFirstHref, usableSentence } from './business.mjs';
 import { buildLab } from './lab.mjs';
-import { buildUpdates, CHANGELOG_PATH, UPDATES_PATH } from './updates.mjs';
+import { buildUpdates, CHANGELOG_MERGES, CHANGELOG_PATH, UPDATES_PATH } from './updates.mjs';
 import { buildQueue, clip, QUEUE_PATH } from './queue.mjs';
 import { AUDIENCES, MIN_AUDIENCE_TOOLS, audienceGroups, audienceMatches, audiencePageId, audiencesFor } from './audiences.mjs';
 import {
@@ -13712,6 +13712,12 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   const researchBuild = buildResearchPage(outDir, base);
   pending.research = researchBuild;
   researchBuild.catch(() => {});
+  // The changelog's git log (2,500 merges, ~3 s), started now in a child
+  // process and awaited by buildUpdates, so git walks the history while the
+  // build does the rest instead of blocking the main thread
+  // (docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md).
+  // It never rejects: a failed log resolves to null, as loadMerges returns.
+  const changelogMerges = loadMergesAsync(REPO_ROOT, CHANGELOG_MERGES);
 
   // Listed before the generators run, and anything they rewrite is kept:
   // only what was already on disk, and not the build's own output, is skipped.
@@ -14193,6 +14199,7 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     researchSlugs: new Set(researchSlugs),
     titles: new Map(surfaces.map((s) => [s.slug, s.title])),
     socialCard: `${base}${SOCIAL_CARD_FILE}`,
+    merges: changelogMerges,
   });
 
   // The engineering status page: what the agent fleet shipped, is working on,

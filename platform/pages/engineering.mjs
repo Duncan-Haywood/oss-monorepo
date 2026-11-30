@@ -30,7 +30,7 @@
  * and it is not something a search for a calculator should land on.
  */
 import { promises as fs, existsSync, readFileSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_URL, sponsorsNote, withSiteHeader } from './site-nav.mjs';
@@ -77,17 +77,43 @@ export function loadRuns(root) {
  */
 export const MERGE_LIMIT = 600;
 
+function mergeLogArgs(limit) {
+  return ['log', '--first-parent', '-m', `-n${limit}`, '--name-only', '--format=%x1e%H%x1f%cI%x1f%s%x1f%b%x1f'];
+}
+
+const MERGE_LOG_OPTIONS = { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 };
+
 export function loadMerges(root, limit = MERGE_LIMIT) {
   let out;
   try {
-    out = execFileSync(
-      'git',
-      ['log', '--first-parent', '-m', `-n${limit}`, '--name-only', '--format=%x1e%H%x1f%cI%x1f%s%x1f%b%x1f'],
-      { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
-    );
+    out = execFileSync('git', mergeLogArgs(limit), { cwd: root, ...MERGE_LOG_OPTIONS, stdio: ['ignore', 'pipe', 'ignore'] });
   } catch {
     return null;
   }
+  return parseMergeLog(out);
+}
+
+/**
+ * `loadMerges` without blocking: the same `git log` in a child process, so a
+ * caller can start it early and do other work while git walks the history.
+ * Resolves to exactly what `loadMerges(root, limit)` returns, `null` included;
+ * it never rejects.
+ *
+ * Measured 2026-11-30 (docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md):
+ * the updates page's 2,500-merge log was 2.9 s of `spawnSync` on the build's
+ * main thread, the largest single synchronous wait in a warm full build.
+ */
+export function loadMergesAsync(root, limit = MERGE_LIMIT) {
+  return new Promise((resolve) => {
+    const child = execFile('git', mergeLogArgs(limit), { cwd: root, ...MERGE_LOG_OPTIONS }, (error, out) => {
+      resolve(error ? null : parseMergeLog(out));
+    });
+    child.stdin?.end();
+  });
+}
+
+/** The `git log` text `mergeLogArgs` asks for, as merges newest first. */
+export function parseMergeLog(out) {
   const merges = [];
   for (const chunk of out.split('\x1e')) {
     if (!chunk.trim()) continue;
