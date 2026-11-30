@@ -13,6 +13,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Getting-started reminder emails (2026-11-30, cmmc-getting-started-emails): the getting-started checklist's other
+  "Next, if sign-ups stall", the two emails Job Shop Quote and PayApps send. From the daily cron after the
+  affirmation reminders: "Start the Level n self-assessment" once, 3 to 30 days after an organization is created,
+  while nothing is assessed (the Controls tab or "Import spreadsheet"); "Next for <org>: <step>" once, 7 to 60 days
+  after, when something is assessed and the checklist is open, listing what is done and linking the next step's tab.
+  Owners only, on by default, a switch under the dashboard checklist (`GET|PUT .../getting-started/emails`,
+  `member_notifications.getting_started`), a signed one-click stop link signed for its own list
+  (`/api/unsubscribe/getting-started`, the `/unsubscribe` page reads `list=getting-started`). Claimed in
+  `onboarding_email_sent` before the send (migration 0028), released when no owner was reached; samples never get
+  one. Privacy Policy says so (POLICY_VERSION 2026-11-30.1). `src/shared/onboarding-email.ts`,
+  `services/getting-started/reminders.ts`; tests `src/shared/onboarding-email.test.ts`,
+  `test/worker/getting-started-reminders.test.ts`; rules in docs/EMAIL.md. Not done: counting which step shops
+  stall on, once sign-ups are counted.
+
 - Sample workspace (2026-11-30, cmmc-sample-workspace): the getting-started checklist's "Next, if sign-ups stall".
   "Open the sample shop" on the Create-your-organization card (`POST /api/me/sample-workspace`; it sits under
   `/api/me` because every `/api/orgs/<x>` path is an organization id behind requireOrg) opens a separate

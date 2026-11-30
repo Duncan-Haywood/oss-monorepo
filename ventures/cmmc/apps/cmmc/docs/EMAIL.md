@@ -56,6 +56,47 @@ midnight in every US time zone):
   (`src/worker/lib/unsubscribe-token.ts`, from apps/payapps); a bad one is a 404. Without an
   `AUTH_SECRET` of 32+ characters there is no link and the text points to the page instead.
 
+## Getting-started reminders (2026-11-30, `cmmc-getting-started-emails`)
+
+`src/worker/services/getting-started/reminders.ts` (words in `src/shared/onboarding-email.ts`), run by
+the same daily cron right after the affirmation reminders. Ported from Job Shop Quote's and PayApps'
+getting-started emails.
+
+- **What and when:** two plain-text emails, each at most once per organization, both written from the
+  dashboard's getting-started checklist (`src/shared/getting-started.ts`), so an email never calls a
+  step done that the page does not.
+  - **Start** (`start`): the organization was created 3 to 30 days ago and not one requirement of its
+    level is assessed. How to begin: the Controls tab, or "Import spreadsheet" for a shop that already
+    tracks the controls in Excel; the system profile step too when it is still open.
+  - **Next step** (`next-step`): created 7 to 60 days ago, at least one requirement assessed, the
+    checklist not finished. What is done, then the next open step with its tab link (the unfinished
+    assessment first, since everything else leans on it).
+- **Once only:** a row in `onboarding_email_sent` (primary key org + kind, migration 0028) is inserted
+  before the send, so overlapping runs never mail twice. An organization checked and not due is not
+  claimed and is checked again the next day while inside its window; a send that reached nobody deletes
+  the row so a later run can try. Up to 300 organizations per kind per run, oldest first. Sample
+  workspaces (`organization.metadata` `{"sample":true}`) never get one.
+- **To whom:** the organization's owners only, with a confirmed address where sign-in needs one and a
+  safe address (`isSafeEmailAddress`). On by default; each owner turns it off for themselves under the
+  dashboard checklist (`GET|PUT /api/orgs/:orgId/getting-started/emails`,
+  `member_notifications.getting_started`; the GET says `eligible: false` to non-owners, who see no
+  switch).
+- **One-click stop link:** each email carries the owner's own signed link under the footer
+  (`/unsubscribe?list=getting-started&o=&u=&t=`) and as RFC 8058 headers pointing at
+  `POST /api/unsubscribe/getting-started?o=&u=&t=`. The token is signed for its own list
+  (`getting_started` in `lib/unsubscribe-token.ts`), so it never stops the affirmation reminders and
+  an affirmation link never stops these. A member who has left the organization reads as off; a POST
+  for them is a no-op. Without an `AUTH_SECRET` of 32+ characters the emails go without the link.
+- **What it names:** the organization's name (one line, 80 characters), counts of requirements, the
+  checklist's own step titles and tab links. Nothing from evidence, notes or statements. The footer
+  says the app is not a certification and submits nothing to SPRS.
+- **Failures:** logged with org and user ids (addresses replaced by `[address]`); the cron never stops
+  on one.
+
+Tests: `src/shared/onboarding-email.test.ts` (wording, when each is null),
+`test/worker/getting-started-reminders.test.ts` (windows, once only, owners only, samples skipped, the
+switch, a failed send released, the stop link and its list separation, tenant isolation).
+
 ## Abuse limits
 
 - Per user, durable in D1 (`verification` rows named `throttle:<kind>:<userId>`): 3 confirmation
