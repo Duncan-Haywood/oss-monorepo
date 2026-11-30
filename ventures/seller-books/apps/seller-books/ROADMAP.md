@@ -7,6 +7,15 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Line 36 below zero, said plainly (2026-11-30, negative-line-36-returns): the "Not done" of the next entry. In a
+  year whose refunds for stock bought earlier are more than its purchases, the worksheet still shows line 36 as
+  the arithmetic gives it (so line 42 stays right: the returned items' cost leaves inventory and the refund comes
+  off it), and now warns that the line is below zero, by how much, that tax software may refuse a negative
+  purchases line, and to ask the preparer where the excess goes before filing. Not decided here which line the
+  excess belongs on: Publication 334 says only to reduce purchases by returns. Test:
+  `test/worker/return-to-store.test.ts` ("more than its purchases": $10 bought, $28 refunded, line 36 -$18,
+  line 42 $2).
+
 - "Returned to the store" in a later year (2026-11-30, return-later-year): the first "Not done" of the entry
   below. A return dated in a later year than its lot no longer gets refused: the lot, its split and the year it
   was bought stay as they are (that year's purchases and closing inventory may already be filed), the item is
