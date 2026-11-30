@@ -119,4 +119,22 @@ describe("the property's county and city on the job", () => {
     expect([403, 404]).toContain(theirs.status);
     expect((await call<ProjectDetailDto>(job, { as })).propertyCounty).toBe("Fulton");
   });
+
+  it("are saved when the job is created with them (the new-job form)", async () => {
+    const p = await call<ProjectDto>(`/api/orgs/${orgId}/projects`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: {
+        name: "Peachtree Clinic",
+        gcName: "Example Builders",
+        originalContractSumCents: 1_000_000,
+        lienState: "GA",
+        propertyCounty: "DeKalb County",
+        propertyCity: "Decatur",
+      },
+    });
+    const d = await call<ProjectDetailDto>(`/api/orgs/${orgId}/projects/${p.id}`, { as });
+    expect(d).toMatchObject({ lienState: "GA", propertyCounty: "DeKalb", propertyCity: "Decatur" });
+  });
 });
