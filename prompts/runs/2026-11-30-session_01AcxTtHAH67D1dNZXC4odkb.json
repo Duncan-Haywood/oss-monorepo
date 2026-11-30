@@ -1,0 +1,124 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtHAH67D1dNZXC4odkb",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T11:06:59Z",
+  "ended": "2026-11-30T11:09:15Z",
+  "wall_minutes": 2.42,
+  "tokens_in": 1013360,
+  "tokens_out": 6001,
+  "cost_usd": 0.645,
+  "tool_calls": 16,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20647",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "issue": "No shared safe-XML helper for photo-editing; the stdlib-only pattern lives in ventures/ids-model-check/eval/safe_xml.py and had to be found by grep. A repo-level helper (or a pointer in the alert file's fix notes for this rule) would save time."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Plain python3 skipped the numpy-gated test (OK, skipped=2) while python3.13 had numpy; checking 'fails without the fix' needs the pyenv.py interpreter, easy to miss."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post: a security fix rarely carries one (prompts/security/prompt-0.md).",
+      "did": "Shipped the fix and test only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Alert #1641 fixed with an expat DTD/entity-refusing pre-pass in tools/lensfun_warp_fit.py; new test fails without the fix (errors=1) and passes with it. Sibling #1640 (lens_profiles.py) was claimed by another run first, left alone. risk_review: nothing triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c2820655-430c-5b44-9044-364a69e9640c",
+    "transcripts": 1,
+    "first": "2026-11-30T11:06:59Z",
+    "last": "2026-11-30T11:09:24Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 16,
+        "input": 32,
+        "output": 6001,
+        "thinking": 483,
+        "cache_read": 972018,
+        "cache_write_5m": 0,
+        "cache_write_1h": 41310,
+        "api_equivalent_usd": 0.645,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 16,
+      "input": 32,
+      "output": 6001,
+      "thinking": 483,
+      "cache_read": 972018,
+      "cache_write_5m": 0,
+      "cache_write_1h": 41310,
+      "api_equivalent_usd": 0.645,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.959,
+    "tool_calls": 16,
+    "tools": {
+      "Bash": 16
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.42,
+      "active_minutes": 2.42,
+      "model_minutes": 1.23,
+      "tool_minutes": 1.2,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
