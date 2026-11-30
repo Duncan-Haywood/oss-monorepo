@@ -25,13 +25,8 @@ const appSrc = new URL("../../seller-books/src/", import.meta.url);
 registerHooks({
   resolve(spec, ctx, next) {
     let s = spec;
-    if (s.startsWith("@shared/"))
-      s = new URL(`shared/${s.slice(8)}`, appSrc).href;
-    if (
-      (s.startsWith(".") || s.startsWith("file:")) &&
-      !/\.[cm]?[jt]s$/.test(s) &&
-      ctx.parentURL
-    ) {
+    if (s.startsWith("@shared/")) s = new URL(`shared/${s.slice(8)}`, appSrc).href;
+    if ((s.startsWith(".") || s.startsWith("file:")) && !/\.[cm]?[jt]s$/.test(s) && ctx.parentURL) {
       const u = new URL(s, ctx.parentURL);
       if (existsSync(`${fileURLToPath(u)}.ts`)) s = `${u.href}.ts`;
     }
@@ -55,9 +50,7 @@ after(() => rmSync(out, { recursive: true, force: true }));
 
 describe("the sneaker reselling taxes page", () => {
   test("the release receipt's split is what the app's receipt split gives", async () => {
-    const { allocateLotCost } = await import(
-      new URL("worker/services/books/lots.ts", appSrc).href
-    );
+    const { allocateLotCost } = await import(new URL("worker/services/books/lots.ts", appSrc).href);
     const y = sneakerYear();
     for (const r of SNEAKER_EXAMPLE.receipts) {
       const a = allocateLotCost(
@@ -72,18 +65,12 @@ describe("the sneaker reselling taxes page", () => {
       assert.equal(a.splitUsed, "receipt");
       assert.equal(a.unallocatedCents, 0);
       for (const i of r.items)
-        assert.equal(
-          y.items.find((x) => x.id === i.id).costCents,
-          a.costs.get(i.id),
-          i.id,
-        );
+        assert.equal(y.items.find((x) => x.id === i.id).costCents, a.costs.get(i.id), i.id);
     }
   });
 
   test("StockX's fees are the Level 1 rates and the minimum never binds", () => {
-    for (const i of sneakerYear().items.filter(
-      (x) => x.sold?.via === "stockx",
-    )) {
+    for (const i of sneakerYear().items.filter((x) => x.sold?.via === "stockx")) {
       const f = stockxFees(i.sold.cents);
       assert.ok(
         Math.round((i.sold.cents * STOCKX_LEVEL1.transactionBp) / 10000) >
@@ -117,9 +104,7 @@ describe("the sneaker reselling taxes page", () => {
         shippingChargedCents: 0,
         refundCents: 0,
         shippingLabelCents: i.sold.labelCents,
-        fees: i.feeCents
-          ? [{ kind: "marketplace_fee", amountCents: i.feeCents }]
-          : [],
+        fees: i.feeCents ? [{ kind: "marketplace_fee", amountCents: i.feeCents }] : [],
         cogsCents: i.costCents,
       })),
       charges: [],
@@ -145,15 +130,10 @@ describe("the sneaker reselling taxes page", () => {
       })),
     });
     const lines = Object.fromEntries(
-      ws.lines
-        .filter((l) => l.amountCents != null)
-        .map((l) => [l.line, l.amountCents]),
+      ws.lines.filter((l) => l.amountCents != null).map((l) => [l.line, l.amountCents]),
     );
-    for (const [n, c] of Object.entries(y.lines))
-      assert.equal(lines[n], c, `line ${n}`);
-    const partIII = Object.fromEntries(
-      ws.partIII.map((l) => [l.line, l.amountCents]),
-    );
+    for (const [n, c] of Object.entries(y.lines)) assert.equal(lines[n], c, `line ${n}`);
+    const partIII = Object.fromEntries(ws.partIII.map((l) => [l.line, l.amountCents]));
     for (const [n, c] of Object.entries(y.partIII))
       assert.equal(partIII[n], c, `Part III line ${n}`);
     assert.deepEqual(ws.unlinkedSales, null);
@@ -184,19 +164,14 @@ describe("the sneaker reselling taxes page", () => {
     // the receipt's 8% tax is wholly inside its two pairs' costs
     const r = SNEAKER_EXAMPLE.receipts[0];
     assert.equal(
-      y.items
-        .filter((i) => i.lot === r.id)
-        .reduce((s, i) => s + i.costCents, 0),
+      y.items.filter((i) => i.lot === r.id).reduce((s, i) => s + i.costCents, 0),
       r.totalCents,
     );
   });
 
   test("the page shows the figures, the quoted rules, the disclaimer and the call to action", () => {
     const h = html();
-    assert.match(
-      h,
-      /<h1>Sneaker reselling taxes: pairs you flip, pairs you wear<\/h1>/,
-    );
+    assert.match(h, /<h1>Sneaker reselling taxes: pairs you flip, pairs you wear<\/h1>/);
     for (const f of [
       "$356.40",
       "$226.80",
@@ -212,9 +187,7 @@ describe("the sneaker reselling taxes page", () => {
       "76",
     ])
       assert.ok(h.includes(f), f);
-    assert.ok(
-      !h.includes("$-") && !h.includes("NaN") && !h.includes("undefined"),
-    );
+    assert.ok(!h.includes("$-") && !h.includes("NaN") && !h.includes("undefined"));
     assert.ok(h.includes(PUB_334_SALES_TAX_QUOTE));
     assert.ok(h.includes(PUB_334_WITHDRAWN_QUOTE.slice(0, 40)));
     assert.ok(h.includes("invented"));
