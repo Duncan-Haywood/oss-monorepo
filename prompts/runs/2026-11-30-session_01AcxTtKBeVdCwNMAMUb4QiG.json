@@ -48,7 +48,7 @@
       "file": "CLAUDE.md",
       "why": "My fix depends on PR #20628 (it moved the readers off the pickle); branching from main alone would break cure_competing/tabpfn readers.",
       "did": "Built this branch on #20628's head; it lands with or after it",
-      "result": "test 4 passed"
+      "result": "PR #20628 merged mid-run; merged main in, diff narrowed to run_lens.py + test"
     }
   ],
   "writeups": [],
