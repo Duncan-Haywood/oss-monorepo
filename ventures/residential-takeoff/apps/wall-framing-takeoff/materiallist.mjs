@@ -277,8 +277,9 @@ export function materialList(r, o = {}) {
     const area = (/** @type {string} */ item, /** @type {number} */ qty, /** @type {string} */ note) => { if (Number.isFinite(qty) && qty > 0) rows.push({ section: "Dormer", item, size: "", length: "", qty, unit: "sq ft", note }); };
     area("dormer roof area", dm.areas?.roofSqFt, "both slopes (one on a shed), no overhang, before waste: sheathing and roofing on top of the main roof's");
     area("dormer wall area", dm.areas?.wallSqFt, dm.shape === "shed" ? "front wall and two cheeks, before waste" : "front wall, gable triangle and two cheeks, before waste");
+    if (dm.flashing?.stepPieces > 0) rows.push({ section: "Dormer", item: "step flashing", size: "", length: "", qty: dm.flashing.stepPieces, unit: "pcs", note: `two cheek walls, ${dm.flashing.cheekSlopeLength} in each along the main roof: one per course at a ${dm.flashing.exposure} in exposure; apron and counterflashing not counted` });
     if (dm.opening) rows.push({ section: "Dormer", item: "main-roof opening", size: "", length: "", qty: dm.opening.area, unit: "sq ft", note: `${dm.opening.cutMainRafters} main rafter(s) cut; its headers and trimmers are in the boards above` });
-    notes.push(`Dormer boards are the ${shape}'s own order, cut from the plan's stock list${unbought.length ? `; ${unbought.join(", ")} had no board long enough and is listed as cut lengths only` : ""}. The main roof's squares and sheets are not reduced for the opening, overhangs and flashing are not counted, and member sizes are the ones typed, not span-checked.`);
+    notes.push(`Dormer boards are the ${shape}'s own order, cut from the plan's stock list${unbought.length ? `; ${unbought.join(", ")} had no board long enough and is listed as cut lengths only` : ""}. The main roof's squares and sheets are not reduced for the opening, overhangs and apron flashing are not counted, and member sizes are the ones typed, not span-checked.`);
   }
   if (Array.isArray(r.skippedWalls) && r.skippedWalls.length) {
     // a wall the plan checks refused is not on this list; say so where the list is read, the CSV included
