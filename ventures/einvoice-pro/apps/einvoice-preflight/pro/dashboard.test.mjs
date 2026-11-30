@@ -79,7 +79,7 @@ test("status: never, idle, ok, attention; attention first, then idle oldest firs
   assert.equal(d.since, "2026-10-27T00:00:00.000Z");
   assert.deepEqual(
     { ...d.totals },
-    { clients: 5, attention: 1, ok: 1, idle: 2, never: 1, runs: 2, files: 2, passed: 1, failed: 1, fixedToPass: 0, open: 1, passRate: 0.5 },
+    { clients: 5, attention: 1, ok: 1, idle: 2, never: 1, runs: 2, files: 2, passed: 1, failed: 1, fixedToPass: 0, open: 1, passRate: 0.5, jobs: 0, jobsToCheck: 0 },
   );
   assert.deepEqual(d.topRules, [{ rule: "BR-01", files: 1 }]);
 });
@@ -120,7 +120,7 @@ test("CSV: formula cells neutralised, quotes escaped, BOM, localised headers", (
   assert.ok(csv.startsWith("\uFEFFMandant,Land,"));
   const [, row] = csv.slice(1).trim().split("\r\n");
   assert.ok(row.startsWith(`"'=cmd|`), row);
-  assert.match(row, /,Handlungsbedarf,2026-11-20,1,2,1,1,0,1,50,BR-01 \(1\)$/);
+  assert.match(row, /,Handlungsbedarf,2026-11-20,1,2,1,1,0,1,50,BR-01 \(1\),0$/);
   assert.ok(dashboardCsv(d, "fr").includes("Taux de conformité %"));
 });
 
@@ -199,4 +199,27 @@ test("GET /v1/dashboard: needs a key, lists only the caller's clients, costs no 
   assert.equal(lines.length, 3);
   assert.ok(lines[0].startsWith("Client,Pays,"));
   assert.ok(lines[1].startsWith("Bäckerei Schmidt,DE,"));
+});
+
+// Jobs kept in the history (pro/progress.mjs RunJob, added 2026-11-30).
+test("a final invoice to check puts the client under attention; its latest reading by file name counts; the CSV has the column", () => {
+  const job = (status) => ({ file: "SR-1.xml", status, rules: status === "check" ? ["PRO-JOB-001"] : ["PRO-JOB-006"], settles: ["AR-1.xml"], missing: 0 });
+  const r1 = { ...run("r1", "2026-11-01T00:00:00Z", [file("x", "pass")]), jobs: [job("check")] };
+  const s1 = summarizeClient(client("c", "A"), [r1], r1.createdAt);
+  assert.equal(s1.status, "attention");
+  assert.equal(s1.open, 0);
+  assert.equal(s1.jobsToCheck, 1);
+  assert.deepEqual(s1.openJobs, [{ file: "SR-1.xml", checkedAt: r1.createdAt, rules: ["PRO-JOB-001"], settles: ["AR-1.xml"] }]);
+  const r2 = { ...run("r2", "2026-11-02T00:00:00Z", [file("y", "pass")]), jobs: [job("ok")] };
+  const s2 = summarizeClient(client("c", "A"), [r2, r1], r2.createdAt);
+  assert.equal(s2.status, "ok");
+  assert.equal(s2.jobs, 1);
+  assert.equal(s2.jobsToCheck, 0);
+  const d = buildDashboard({ clients: [client("c", "A")], runsByClient: new Map([["c", [r1]]]), lastByClient: new Map([["c", r1.createdAt]]), now: new Date("2026-11-03T00:00:00Z"), days: 30 });
+  assert.equal(d.totals.jobsToCheck, 1);
+  for (const [lang, head] of [["en", "Final invoices to check"], ["de", "Schlussrechnungen zu prüfen"], ["fr", "Factures finales à vérifier"], ["nl", "Eindfacturen te controleren"], ["pl", "Faktury końcowe do sprawdzenia"]]) {
+    const [h, row] = dashboardCsv(d, lang).replace(/^﻿/, "").split("\r\n");
+    assert.ok(h.endsWith(head), lang);
+    assert.ok(row.endsWith(",1"), lang);
+  }
 });

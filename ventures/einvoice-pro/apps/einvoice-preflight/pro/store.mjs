@@ -35,7 +35,8 @@ import path from "node:path";
  * @typedef {{ file: string, sha256: string, bytes: number, status: string, rules: string[], blocking: number,
  *   fixesApplied: string[], fixedSha256: string | null, fixedStatus: string | null }} RunFile
  * @typedef {{ id: string, accountId: string, clientId: string, createdAt: string, lang: string, profile: string,
- *   totals: { files: number, passed: number, failed: number, fixable: number }, files: RunFile[] }} Run
+ *   totals: { files: number, passed: number, failed: number, fixable: number }, files: RunFile[],
+ *   jobs?: import("./progress.mjs").RunJob[] }} Run
  * @typedef {{ accountId: string, period: string, documents: number, llmExplanations: number, errorDocuments: number }} Usage
  *   `errorDocuments`: of `documents`, the invoices a check found errors in that month (the metered
  *   API plan's "explained" unit, plans.mjs meterStatement). Counted for every plan, capped by none.

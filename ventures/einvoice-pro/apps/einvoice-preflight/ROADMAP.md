@@ -8,6 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Final invoices in the history, the dashboard, Dutch and Polish (2026-11-30, final-invoice-jobs-nl-pl-history):
+  the "Open" of the 2026-11-29 final-invoice entry. `PRO-JOB-001`..`006` in Dutch ("eindfactuur",
+  "voorschotfactuur") and Polish ("faktura końcowa", "faktura zaliczkowa", the list kept in the
+  nominative), amounts in nl-NL / pl-PL format; each batch run now stores its jobs (`RunJob`: file
+  names, status, rule ids, a missing BT-25 counted not named; a `runs.jobs` column added on start in
+  the SQL stores); the workspace history lists them; the dashboard puts a client whose final invoice
+  deducts wrong under "needs attention" even when every file passes, with a "Final invoices to check"
+  column in the table and the CSV (five languages), closed by re-checking the corrected file under its
+  name. 6 new tests (`pro/progress.test.mjs`, `pro/dashboard.test.mjs`, `pro/store-contract.test.mjs`
+  round-trip on all four stores). Not done: the summary email does not count jobs; native reads of
+  the Dutch and Polish texts (Next 5, 7).
+
 - Attachment repair (2026-11-30, attachment-repair): closes the Attachments entry's "Not done". `repair-attachments.mjs`
   fixes what the file itself determines, on attachments INV-073/074 flagged: the MIME code from the content's
   signature (PDF, PNG, JPEG) or a code only written wrong (`application/PDF`, `image/jpg`), base64 written as a
@@ -541,8 +553,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   (deducts nothing, net instead of gross, another amount, named but not uploaded, uploaded but not
   named, matches as BT-113 or minus lines), DE/FR/EN, a card per job in the workspace, never blocking
   (`pro/progress.mjs`, `pro/progress.test.mjs`, pro/README.md "Final invoices and progress
-  invoices"). Open: keep jobs in the run history and the dashboard; NL/PL text; the free tool's
-  `abschlagsrechnung-e-rechnung.html` pointing at it once the workspace is deployed.
+  invoices"). Open: the free tool's `abschlagsrechnung-e-rechnung.html` pointing at it once the
+  workspace is deployed (jobs in the history and dashboard, and NL/PL text, done 2026-11-30, below).
 
 - Creator document types, France profile, BT-8 and deliver-to address (2026-11-30, port-creator-doc-types):
   the free edition's creator work of 2026-11-28/29 ported into `generate.mjs` and `facturx-pdf.mjs`, so
@@ -555,7 +567,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   second street line, BG-15; the XRechnung BR-DE-10/11 fallback to the buyer's address kept). Reverse charge
   (AE) now also takes the buyer's legal registration (BR-AE-02). The paid-only creator features (HR-CIUS,
   line allowances, BR-CL-23 units) are unchanged. Tests: `generate-doc-types.test.mjs` (17),
-  `generate-france.test.mjs` (11, ported). Not done: the fields on `create.html` (the free edition moved its
+  `generate-france.test.mjs` (11, ported). Not done (closed: the fields landed on `create.html` in PR #20565, creator-form-part-2): the fields on `create.html` (the free edition moved its
   form into `create-form.mjs`; Next item below).
 
 ## Next (by what stands between the bet and a paying accountant)
