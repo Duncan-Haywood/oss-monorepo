@@ -59,6 +59,7 @@ test("the classifier: format beats everything, unknown fields are never called u
   assert.equal(classify({ findings: [{ rule: "BR-DE-15", message: "" }, { rule: "BR-DE-8", message: 'Das Element "Buyer city" (BT-52)' }] }).kind, "pflichtangabe");
   // Warnings are not blocking and do not move a file.
   assert.equal(classify({ findings: [{ rule: "BR-02", message: "(BT-1)", severity: "warning" }] }).kind, "ok");
+  assert.equal(classify({ findings: [{ rule: "constructor", message: "" }] }).kind, "unklar");
   assert.deepEqual(termsOf({ rule: "BR-CO-10", message: "Sum of Invoice line net amount (BT-106) = Σ (BT-131)." }), ["BT-106", "BT-131"]);
 });
 

@@ -70,7 +70,7 @@ const FORMAT_RULES = /^(XML-VALUE-|INV-READ$)/;
 /** The business terms a finding is about: its rule's entry above, else every BT-n / BG-n in the
  * message, else none. */
 export function termsOf(finding) {
-  if (RULE_TERMS[finding.rule]) return RULE_TERMS[finding.rule];
+  if (Object.hasOwn(RULE_TERMS, finding.rule)) return RULE_TERMS[finding.rule];
   return [...new Set(String(finding.message || "").match(/\bB[TG]-\d+\b/g) || [])];
 }
 
@@ -123,6 +123,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const bytes = readFileSync(f);
     const source = f.toLowerCase().endsWith(".pdf") ? new Uint8Array(bytes) : bytes.toString("utf8");
     const r = await classifyFile(basename(f), source, { schematron: true });
-    console.log(`${basename(f)} | ${KIND_DE[r.kind]}${r.reason ? ` (${r.reason})` : ""} | ${r.rules.join(", ") || "-"}`);
+    console.log(`${basename(f)} | ${Object.hasOwn(KIND_DE, r.kind) ? KIND_DE[r.kind] : r.kind}${r.reason ? ` (${r.reason})` : ""} | ${r.rules.join(", ") || "-"}`);
   }
 }
