@@ -271,3 +271,15 @@ test("an issue date before 1900 is flagged as a likely two-digit-year typo", () 
   ok.issue_date = "1999-12-31";
   assert.deepEqual(checkInvoice(ok), []);
 });
+
+// Red team 2026-11-30 (same defect as the free edition's checks.mjs).
+test("currency (BT-5) must be three ASCII letters, as ISO 4217 alpha-3 is", () => {
+  for (const code of ["E1R", "ÉUR", "E R", "€UR"]) {
+    const invoice = clone(VALID);
+    invoice.currency = code;
+    assert.ok(checkInvoice(invoice).some((e) => e.rule === "INV-004"), code);
+  }
+  const invoice = clone(VALID);
+  invoice.currency = "HUF";
+  assert.ok(!checkInvoice(invoice).some((e) => e.rule === "INV-004"));
+});
