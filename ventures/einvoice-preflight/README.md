@@ -16,6 +16,8 @@ repository and not for sale yet:
 [early access](https://marisstella.app/industries/eu-e-invoicing/). Why and how:
 `portfolio/monetization/LICENSING_TRANSITION.md`.
 
+**A fix to the checker or engine here goes to the paid edition too** (`ventures/einvoice-pro/apps/einvoice-preflight`, in the same PR): the paid copy is what a customer pays for, and fixes made only here left it behind (2026-11-30: INV-069, FR-009 and FR-010 were in the free checker only). `python3 platform/ci/edition_drift.py --diff origin/main` names a changed file whose paid twin your branch did not touch; `--slug einvoice-preflight` lists everything still to port. Page-only changes (builders the paid edition does not serve) need no port.
+
 This free local CLI also checks a small, transparent JSON, UBL XML,
 UN/CEFACT CII (XRechnung CII / Factur-X), or Factur-X / ZUGFeRD PDF invoice
 for missing fields and arithmetic mistakes, then prints rule IDs and

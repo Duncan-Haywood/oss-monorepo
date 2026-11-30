@@ -1131,5 +1131,27 @@ class RedDeployTest(unittest.TestCase):
         self.assertEqual(rc.bet_venture("payapps", rc.DEFAULT_REPO), "payapps")
 
 
+class EditionDriftLine(unittest.TestCase):
+    def test_port_first_named_for_a_bet_with_drift(self):
+        rep = {"paid": "ventures/s/apps/tool", "rule_ids_free_only": {"INV-002": "x.mjs"}, "files": [{"file": "x.mjs"}]}
+        import edition_drift
+        with mock.patch.object(edition_drift, "pairs", return_value=[("tool", Path("f"), Path("p"))]), \
+                mock.patch.object(edition_drift, "report", return_value=rep):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc.print_edition_drift([(3, "Tool", "tool"), (4, "Other", "other")])
+        self.assertIn("Port first: bet #3 tool", out.getvalue())
+        self.assertIn("1 rule id(s) and changes to 1 file(s)", out.getvalue())
+        self.assertNotIn("other", out.getvalue())
+
+    def test_failure_never_breaks_bets(self):
+        import edition_drift
+        with mock.patch.object(edition_drift, "pairs", side_effect=OSError("boom")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc.print_edition_drift([(3, "Tool", "tool")])
+        self.assertIn("edition_drift skipped", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
