@@ -312,6 +312,16 @@ class ChecksTest(unittest.TestCase):
                 self.assertEqual(main([directory, "--format", "remediation-csv"]), 2)
             self.assertIn("INV-READ,1,Invoice could not be read.", output.getvalue())
 
+    def test_cli_csv_defuses_a_file_name_a_spreadsheet_would_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "=HYPERLINK(1).json").write_text(json.dumps(VALID))
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                main([str(Path(directory) / "=HYPERLINK(1).json"), "--format", "csv"])
+            row = output.getvalue().splitlines()[1]
+            self.assertTrue(row.startswith("'"), row)
+            self.assertIn("=HYPERLINK(1).json", row)
+
     def test_cli_reports_output_write_failure_without_partial_file(self):
         with tempfile.TemporaryDirectory() as directory:
             invoice_path = Path(directory) / "invoice.json"

@@ -692,6 +692,27 @@ export function parseUblInvoice(source) {
   Object.assign(invoice, commercialReferences(root));
   const specification = textOf(root, "CustomizationID", false);
   if (specification) invoice.specification_id = specification;
+  // BG-24, the supporting documents (INV-073/074, attachments.mjs). DocumentTypeCode 130 is the
+  // invoiced object identifier (BT-18), not a supporting document.
+  const attachments = root.children
+    .filter((child) => child.name === "AdditionalDocumentReference")
+    .filter((doc) => textOf(doc, "DocumentTypeCode", false) !== "130")
+    .map((doc) => {
+      const attachment = doc.children.find((child) => child.name === "Attachment");
+      const file = attachment ? attachment.children.find((child) => child.name === "EmbeddedDocumentBinaryObject") : null;
+      const attrs = (file && file.attrs) || {};
+      const idNode = doc.children.find((child) => child.name === "ID");
+      return {
+        syntax: "ubl",
+        id: idNode ? idNode.text.trim() : "",
+        uri: attachment ? nestedText(attachment, "ExternalReference", "URI") : "",
+        embedded: Boolean(file),
+        mime: attrs.mimeCode ?? null,
+        filename: attrs.filename ?? null,
+        content: file ? file.text : "",
+      };
+    });
+  if (attachments.length) invoice.attachments = attachments;
   const businessProcess = textOf(root, "ProfileID", false);
   if (businessProcess) invoice.profile_id = businessProcess;
   const adjustments = headerAdjustments(root);

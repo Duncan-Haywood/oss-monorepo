@@ -1,6 +1,6 @@
 # Job Shop Quote: full text
 
-Job Shop Quote is a hosted web app for CNC machine shops and metal fabrication job shops, open for sign-up at https://jobshop-quote.marisstella.app/sign-up. A shop sets up its rate card (machine and setup rates, material priced by weight, piece or length, outside processing, markups, minimums and quantity breaks), adds an RFQ's parts and files, and gets each line priced only from those rates, with setup and cycle times from its routings and from STEP and DXF measurements that the estimator can correct. It builds the quote PDF, emails it when the estimator sends it, gives the customer a link to accept or decline, reminds about follow-ups and expiring quotes, prints job travelers and keeps a won/lost log. An estimator at the shop reviews and sends every quote; the product never sends quotes itself. A new shop can open a sample RFQ (an invented customer asking for two parts, already read into lines) to see the path before using a real one. The Early access plan is free (up to 40 RFQs a month, 3 people, no card). Built but not switched on in the hosted app yet: reading RFQ emails and PDF drawings with AI, RFQs forwarded by email, paid plans, the QuickBooks Online connection. It has no customers yet. It is not set up for CUI or export-controlled (ITAR/EAR) drawings.
+Job Shop Quote is a hosted web app for CNC machine shops and metal fabrication job shops, open for sign-up at https://jobshop-quote.marisstella.app/sign-up. A shop sets up its rate card (machine and setup rates, material priced by weight, piece or length, outside processing, markups, minimums and quantity breaks), adds an RFQ's parts and files, and gets each line priced only from those rates, with setup and cycle times from its routings and from STEP and DXF measurements that the estimator can correct. It builds the quote PDF, emails it when the estimator sends it, gives the customer a link to accept or decline, reminds about follow-ups and expiring quotes, prints job travelers and keeps a won/lost log. An estimator at the shop reviews and sends every quote; the product never sends quotes itself. A new shop can open a sample RFQ (an invented customer asking for two parts, already read into lines) and a sample rate card (made-up rates, marked as such until the shop sets its own) to see the path before using a real one. The Early access plan is free (up to 40 RFQs a month, 3 people, no card). Built but not switched on in the hosted app yet: reading RFQ emails and PDF drawings with AI, RFQs forwarded by email, paid plans, the QuickBooks Online connection. It has no customers yet. It is not set up for CUI or export-controlled (ITAR/EAR) drawings.
 
 ## Home
 
@@ -1017,7 +1017,9 @@ No account needed to try the arithmetic: the free
 DXF nesting tool nests your parts in the
 browser and prices the nest from your rates. Flat laser parts with no bends, and oxygen against
 nitrogen: how to quote laser
-cutting. For machined parts, see
+cutting. The same flat part made in a progressive die from coil:
+how to quote metal stamping.
+For machined parts, see
 how to quote a CNC machining job;
 for welded assemblies, how to quote
 welding and fabrication jobs; for what goes on the quote you send, the
@@ -1576,6 +1578,210 @@ steel requires, and the soak times, loads, prices, times and rates in it are mad
 quote before you send it.
 
 ### Quote your next heat treating job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote metal stamping
+
+Source: https://marisstella.app/jobshop/how-to-quote-metal-stamping
+
+Guide
+
+## How to quote metal stamping
+
+A stamped part costs pennies, so a stamping quote is decided by things a machining
+quote barely notices: how the part sits on the strip, the steel the skeleton throws away, the die set
+spread over the run, how the die gets paid for, and even how the price each is rounded. Here is the
+method, a worked example at 1,000, 10,000 and 50,000
+brackets, and what happens to the die when the customer stops ordering.
+
+### The method in six steps
+
+- Read the print for what changes the price. The material, thickness and
+temper, the flat size, every hole, form and coined or extruded feature, burr direction and height,
+flatness, the finish, the annual usage and release sizes, and whether the customer will pay for
+the die or expects it in the piece price. An annual usage with no release size is a question to
+the customer, not a guess.
+
+- Lay out the strip. The pitch is the part's length along the strip plus the
+web left between parts; the strip width is the part across the strip plus a carrier on each edge
+to move it through the stations. Pitch × width × thickness is the steel each part uses, whatever
+the part itself weighs. Try the part both ways round, and nested two-up if its shape allows.
+
+- Price the steel by the strip, not the part. Coil is bought by the pound;
+each part costs its pitch × width of it, plus an allowance for coil ends and threading. The
+skeleton is steel you bought and sell back as scrap for a fraction of the price.
+
+- Time the press from strokes a minute. One part a stroke on a one-out die, so
+minutes a part is 1 ÷ the strokes a minute you really average, coil changes and stops included,
+not the press's top speed.
+
+- Charge the die set once a run. Setting the die, threading the coil and getting
+the first piece approved are the same at 1,000 parts or 50,000; so are
+the set-ups of the secondary operations and the plater's lot charge.
+
+- Decide who pays for the die, then check the rounding. A die quoted on its own
+is paid on approval; a die spread over the forecast is paid only if the forecast comes true. And at
+a few cents a part, quote the price per thousand (or to the tenth of a cent) and check what the
+rounding of the price each does to the line.
+
+### A worked example
+
+A 0.060 in cold-rolled steel bracket, 2 in ×
+3 in flat with 4.6 sq in left after its holes and notches, blanked
+and pierced in a one-out progressive die from coil, tumbled to remove the burr and zinc plated
+outside. Every number here is made up to show the arithmetic; they are not typical
+strokes a minute, webs, steel, plating or die prices, or rates for any press, region or trade. Use
+your own.
+
+First the strip, both ways round, with a 0.125 in web between parts and a
+0.1875 in carrier on each edge, coil at $0.55 a
+pound and steel at 0.284 lb a cubic inch:
+
+The same bracket laid out two ways. Steel per 1,000 parts is before
+the coil-end allowance.
+LayoutShort side along the stripLong side along the strip
+
+Pitch (along + web)2.125 in3.125 inStrip width (across + 2 carriers)3.375 in2.375 inSteel a part (pitch × width)7.1719 sq in7.4219 sq inWeight a part0.1222 lb0.1265 lbYield (net part ÷ steel)64%62%Skeleton a part0.0438 lb0.0481 lbSteel per 1,000 parts$67.21$69.56
+
+The short side along the strip uses less steel: $2.35 less per 1,000
+parts, or $282.00 over a
+120,000-part program, decided before the die is built. Either way about a third of
+the steel is skeleton: 43.8 lb per 1,000 brackets, worth
+$3.51 at a made-up 8¢ a pound against
+$67.21 of steel bought. A scrap credit is small; the layout is
+where the money is.
+
+Then the quote, using the short-side layout:
+
+- Steel: a 2.125 × 3.375 × 0.06
+in blank of coil at $0.55 a pound, 2%
+for coil ends and threading, and a $75.00 minimum steel charge for a
+short run.
+
+- Press at $95.00 an hour:
+90 min to set the die, thread the coil and get the first piece approved, once;
+then 50 strokes a minute averaged, one bracket a stroke, so
+0.02 min a bracket.
+
+- Tumble at $40.00 an hour:
+10 min to load the media, 0.01 min a bracket.
+
+- Zinc plate at the plater: $0.03 a bracket with a
+$125.00 lot charge, marked up 10%.
+
+- Setup strips: 0.5% of the starts thrown away while the die
+settles, so the three quantities start 1,006, 10,051 and
+50,252.
+
+- Markup: 15% on steel, none on labor (the shop rates
+are taken to hold the margin already); the die is left out for now.
+
+The bracket at three quantities, die not included. Each component is
+rounded to the cent, then summed; the price each is rounded up to the cent, as the app does.
+Line1,000 brackets10,000 brackets50,000 brackets
+
+Parts started (setup strips as fallout)1,00610,05150,252Coil steel$75.00$689.09$3,445.23Setup (die set, coil, first piece; tumbler)$149.17$149.17$149.17Run time (press and tumbler)$38.57$385.29$1,926.32Zinc plate (outside)$125.00$301.53$1,507.56Cost$387.74$1,525.08$7,028.28Markup$23.75$133.51$667.54Priced cost per 1,000$411.49$165.86$153.92Price each (rounded up to the cent)$0.42$0.17$0.16Line total$420.00$1,700.00$8,000.00Of which the rounding up$8.51$41.41$304.18
+
+What the table shows:
+
+- Short runs are set-up and minimums. At 1,000 the steel is the
+$75.00 minimum and the plater's lot charge is
+$125.00: steel is only 19% of the cost.
+At 50,000 steel is 49%, the press run
+27%, and the die set has almost vanished.
+
+- Price per thousand, not per piece. The priced cost at 50,000 is
+$153.92 per 1,000, 15.392¢ a
+bracket. Rounded up to $0.16 each, the line is
+$304.18 higher, 4% of it, which
+can lose a job priced by the thousand. At 1,000 the rounding is
+$8.51.
+
+- The break from 10,000 to 50,000 is small.
+$0.17 against $0.16: once the die set is
+spread over ten thousand parts, more parts mostly buy more steel, press time and plating at the
+same rate.
+
+### Who pays for the die
+
+The progressive die costs a made-up $24,000.00. Quoted on its own, as tooling,
+the customer pays it on approval and owns it (see
+how to quote tooling and
+NRE). Spread over a forecast of 120,000 parts it is
+$0.20 a bracket on top of the price:
+
+The same bracket with the die spread over the forecast as an extra
+per part. The app marks extras up at the material rate, so $0.20 goes on
+at $0.23.
+Line1,000 brackets10,000 brackets50,000 brackets
+
+Price each, die not included$0.42$0.17$0.16
+Price each, die spread$0.65$0.40$0.39
+Line total, die spread$650.00$4,000.00$19,500.00
+
+- The die can cost more than the part. At 50,000 the die adds
+$0.23 to a $0.16
+bracket. A buyer comparing piece prices sees a price more than double the shop that quoted the die
+on its own, for the same work.
+
+- A dropped program leaves the shop holding the die. If the customer buys
+40,000 brackets and moves on, 40,000 × $0.20 pays
+back $8,000.00, and $16,000.00 of the die is never paid.
+Spread the die only with a written commitment for the quantity, a payback on cancellation, or a
+forecast you would bet the die on.
+
+### Mistakes that lose money on jobs you win
+
+- Steel priced from the part's weight. The part weighs
+64% of the steel it uses here; the rest is skeleton you bought.
+
+- Strokes a minute from the press's nameplate. Coil changes, misfeeds and
+stops pull the average down; time it from your own runs.
+
+- Forgetting die maintenance. Sharpening, spare punches and repairs between
+runs are a cost of the job; carry them in the die-set time, the press rate or a per-thousand
+allowance.
+
+- Plating by the piece with no lot charge. At short runs the plater's minimum is
+the price; check it at every break.
+
+- Spreading the die over a forecast nobody signed. See above.
+
+- Rounding a penny part to the penny. Quote per thousand or to the tenth of a
+cent, and say which on the quote.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not lay out a strip or know a press's speed: you work out the pitch and strip
+width, and type them in as the part's rectangular blank (pitch × strip width × thickness) on a coil
+steel priced by the pound or the hundredweight, with the coil-end allowance as the material's scrap
+and the short-run minimum as its minimum charge. The press gets two operations, the die set as a
+setup with no cycle and the run at 1 ÷ strokes a minute (the cycle box takes as many decimals as
+you type: 50 strokes a minute is 0.02 min a part); the tumbler and the plater follow, setup strips go in as
+fallout, and a die spread over a forecast is an extra per part. Every quantity break then follows,
+every figure showing the rate it came from. The example's tables are priced to the cent the app
+gives for the same inputs, checked by a test in its code. Two limits to know: the app prices each
+part to the whole cent, rounded up, so for parts priced in cents quote the line total or a price per
+thousand alongside it; and the layout, the scrap credit and the die's payback are yours. You can
+see how a quote is built.
+
+For flat parts cut on a laser and bent on a brake instead of stamped, see
+how to quote sheet metal; for the
+die as a one-time charge, how to
+quote tooling and NRE; for releases against a yearly quantity,
+how to quote a blanket order;
+for plating and other vendors' work, how
+to quote outside processing; for setting the breaks,
+quantity price breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering, legal or financial advice, does not say how to design a die or a strip, and the speeds,
+webs, prices, times and rates in it are made up. Check every quote before you send it.
+
+### Quote your next stamping job this way
 
 The Early access plan is free and needs no card.
 
@@ -5720,7 +5926,9 @@ folded into the lot, delete its operations and extras from the copy.
 The rest of the price: how to
 quote a CNC machining job, quantity
 price breaks, machine shop
-minimum charges, and what goes on the quote you send, the
+minimum charges, a stamping die spread over a forecast and what a dropped program leaves unpaid:
+how to quote metal stamping;
+and what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax, legal or
@@ -6120,6 +6328,7 @@ Start free
 - How to quote welding and fabrication jobs
 - How to quote powder coating
 - How to quote tube bending
+- How to quote metal stamping
 - How to quote hardware insertion and kitting
 - How to quote waterjet cutting
 - How to quote plasma cutting

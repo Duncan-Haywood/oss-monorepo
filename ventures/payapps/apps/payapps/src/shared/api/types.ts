@@ -146,6 +146,8 @@ export interface ProjectDto {
   gaNocFiled: boolean | null;
   /** Georgia: the contractor's name and address as the notice of commencement shows them, or null. */
   gaNocContractor: string | null;
+  /** Massachusetts: a notice of contract was filed or recorded (true), was not (false), or not known. */
+  maNoticeOfContract: boolean | null;
   /** The property type where a state's waiver form turns on it (src/shared/property-type.ts), or null. */
   propertyType: PropertyType | null;
   /** Lien deadline inputs (src/shared/lien-deadline.ts): the property's state, or null. */
@@ -969,6 +971,8 @@ export interface WaiverOverviewDto {
   gaNoc: { filed: boolean | null; contractor: string | null };
   /** The job's property type, which starts Missouri's unconditional final waiver on its form. */
   propertyType: PropertyType | null;
+  /** The job's Massachusetts notice of contract, which starts a conditional progress waiver on § 32(4)'s form. */
+  maNoticeOfContract: boolean | null;
 }
 
 /** QuickBooks Online for one company (docs/QUICKBOOKS.md). */

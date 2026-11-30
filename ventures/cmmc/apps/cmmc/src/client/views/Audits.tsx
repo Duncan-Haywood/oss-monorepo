@@ -18,6 +18,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { Member, OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { CaImport } from "./CaImport";
 
 export interface FindingItem {
   id: string;
@@ -151,6 +152,8 @@ export function AuditsView({
   const [caForm, setCaForm] = useState(EMPTY_CA);
   const [verifying, setVerifying] = useState<CaItem | null>(null);
   const [showClosed, setShowClosed] = useState(false);
+  const [importingCa, setImportingCa] = useState(false);
+  const canImport = info.role !== "viewer";
   const data = list.data;
 
   const addAudit = useMutation({
@@ -448,14 +451,31 @@ export function AuditsView({
         </Card>
       )}
 
+      {importingCa && data && (
+        <CaImport
+          orgId={orgId}
+          today={data.today}
+          canAdd={info.plan.quality}
+          onUpgrade={isAdmin ? onUpgrade : undefined}
+          onImported={refresh}
+          onClose={() => setImportingCa(false)}
+        />
+      )}
       <Card
         title="Corrective-action log (ISO 9001 10.2)"
         actions={
-          data && data.correctiveActions.length > 0 ? (
-            <a className={btnGhostCls} href={`/api/orgs/${orgId}/corrective-actions/export.csv`}>
-              Download log (CSV)
-            </a>
-          ) : null
+          <div className="flex flex-wrap gap-2">
+            {canImport && !importingCa && (
+              <button type="button" className={btnGhostCls} onClick={() => setImportingCa(true)}>
+                Import a corrective-action log
+              </button>
+            )}
+            {data && data.correctiveActions.length > 0 ? (
+              <a className={btnGhostCls} href={`/api/orgs/${orgId}/corrective-actions/export.csv`}>
+                Download log (CSV)
+              </a>
+            ) : null}
+          </div>
         }
       >
         <p className="mb-3 text-sm text-stone-700">

@@ -7,6 +7,7 @@ import { amountInWords } from "@lien-waivers/words";
 import type { WaiverDto, WaiverFormDto, WaiverOverviewDto } from "@shared/api/types";
 import type { WaiverKind } from "@shared/enums";
 import { gaClockNeedsAction, gaClockText } from "@shared/ga-waiver-clock";
+import { asksNoticeOfContract, pickMaForm } from "@shared/ma-notice-of-contract";
 import { formatCents, parseDollarsToCents } from "@shared/money";
 import {
   asksPropertyType,
@@ -93,7 +94,11 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
   );
   const [formChoice, setFormChoice] = useState<string | null>(null);
   const pick = useMemo(
-    () => (o ? pickForm(o.state, chosenKind, o.propertyType, choices) : null),
+    () =>
+      o
+        ? (pickForm(o.state, chosenKind, o.propertyType, choices) ??
+          pickMaForm(o.state, chosenKind, o.maNoticeOfContract, choices))
+        : null,
     [o, chosenKind, choices],
   );
   const form =
@@ -104,6 +109,18 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
   const saveType = useMutation({
     mutationFn: (propertyType: PropertyType | null) =>
       api(base.replace(/\/pay-apps\/[^/]+$/, ""), { method: "PATCH", body: { propertyType } }),
+    onSuccess: async () => {
+      setFormChoice(null);
+      await qc.invalidateQueries({ queryKey: ["waivers"] });
+      await qc.invalidateQueries({ queryKey: ["project"] });
+    },
+  });
+  const saveNoc = useMutation({
+    mutationFn: (maNoticeOfContract: boolean | null) =>
+      api(base.replace(/\/pay-apps\/[^/]+$/, ""), {
+        method: "PATCH",
+        body: { maNoticeOfContract },
+      }),
     onSuccess: async () => {
       setFormChoice(null);
       await qc.invalidateQueries({ queryKey: ["waivers"] });
@@ -373,10 +390,31 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                   </select>
                 </label>
               )}
+              {asksNoticeOfContract(o.state, chosenKind) && (
+                <label className="mt-1 grid gap-1">
+                  <span className="text-slate-600">
+                    Did you file or record a notice of contract for this job (c. 254 § 2)? Saved on
+                    the job, so later waivers start on the right form
+                  </span>
+                  <select
+                    className="input"
+                    value={o.maNoticeOfContract === null ? "" : o.maNoticeOfContract ? "yes" : "no"}
+                    disabled={saveNoc.isPending}
+                    onChange={(e) =>
+                      saveNoc.mutate(e.target.value === "" ? null : e.target.value === "yes")
+                    }
+                  >
+                    <option value="">Not said</option>
+                    <option value="yes">Yes, a notice of contract is on record</option>
+                    <option value="no">No notice of contract</option>
+                  </select>
+                </label>
+              )}
               {pick && form?.id === pick.formId && (
                 <p className="text-xs text-slate-600">{pick.reason}</p>
               )}
               {saveType.error && <ErrorText error={saveType.error} />}
+              {saveNoc.error && <ErrorText error={saveNoc.error} />}
             </fieldset>
           )}
           {form && (

@@ -12,6 +12,17 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Massachusetts notice of contract on the job (2026-11-30, waiver-form-preselect; every plan to save it,
+  Crew and up to print waivers): the Massachusetts counterpart of the property type above. Section 32(4)'s
+  partial waiver is the form for a sub who filed or recorded a notice of contract (c. 254 § 2), and the
+  user had to know to switch to it on every progress waiver. On a Massachusetts conditional progress
+  waiver, "Which form" now asks once (Not said / Yes / No), saves it on the job
+  (`projects.ma_notice_of_contract`, migration 0113; `PATCH .../projects/:id` with `maNoticeOfContract`;
+  job history names it), and starts on § 32(4)'s form for a yes and the general form for a no, with the
+  reason shown; the user can pick the other. Rules in `src/shared/ma-notice-of-contract.ts` (`pickMaForm`,
+  pure, beside `pickForm`), unit test beside it, worker test `test/worker/ma-notice-of-contract.test.ts`
+  (yes, no, not known, other PATCH, bad value, history, tenant isolation). Not done: the question on the
+  job page itself.
 - Property type on the job (2026-11-30, job-property-type; every plan to save it, Crew and up to print
   waivers): the Missouri waivers part 1 left the statutory residential form for the user to find. A job
   now records what kind of property it is: new residential construction, a repair, remodel or addition
@@ -22,7 +33,11 @@ nothing to copy. No customers yet. Paid plans are dark
   form; not said keeps the general form first, as before. The user can still pick the other one. Rules
   in `src/shared/property-type.ts` (`pickForm`, pure; `lienResidential` is not reused, since the lien
   deadline's "residential" counts a home remodel and Missouri's form does not). Unit test beside it;
-  worker test in `test/worker/waivers.test.ts`. Not done: the field on the job page itself, and
+  worker test in `test/worker/waivers.test.ts`. Part 2 (2026-11-30, job-property-type-on-job-page): the
+  job page asks it too, in the lien deadline panel's form ("What kind of property"), on a private job
+  in a state whose waiver form turns on it (`PROPERTY_TYPE_STATES`) or once saved, so it can be set
+  before the first waiver and changed or cleared later; sent in the job's PATCH only while shown, so
+  saving another state's dates never clears it (`test/unit/lien-deadline-panel.test.tsx`). Not done:
   other states whose rules turn on the property type (residential lien deadlines read
   `lienResidential`).
 - Outbound, part 2 (2026-11-30, wa-public-works-trades): the trade each prospect works. The list reads the
@@ -1455,8 +1470,8 @@ nothing to copy. No customers yet. Paid plans are dark
   orders, the application number and date, the property (job name and address), and the payment in
   words and figures; the words follow the figures as the user edits them, unless the user writes
   their own (`typeValue` in `src/client/components/waivers.tsx`). County, town, disputed claims and
-  the lender are the user's. The signer dates the perjury line by hand. Not done: a field on the job
-  saying a notice of contract was recorded, to preselect the form; county and town on the job.
+  the lender are the user's. The signer dates the perjury line by hand. The notice-of-contract field
+  on the job came 2026-11-30 (waiver-form-preselect). Not done: county and town on the job.
 - Lien waivers: Georgia (2026-11-26, Crew and up). O.C.G.A. § 44-14-366 is published officially only
   through LexisNexis, so its text was rebuilt from the Acts that wrote it, SB 315 (2020, in force
   1 Jan 2021) and SB 143 (2021), as passed and published by the State: struck and underlined words told

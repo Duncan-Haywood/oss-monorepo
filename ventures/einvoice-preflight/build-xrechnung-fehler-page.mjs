@@ -145,7 +145,7 @@ export const MEASURED = [
   ["kein Liefer- oder Leistungsdatum, kein Zeitraum", "BR-DE-TMP-32 (information)", "XR-014 (warning)"],
   ["Rechnungsart 383 (Belastungsanzeige)", "BR-DE-17 (warning)", "INV-033, XR-007"],
   ["korrigierte Rechnung (384) ohne Bezug auf die alte", "BR-DE-26 (warning)", "keine"],
-  ["zwei Anhänge mit demselben Dateinamen", "BR-DE-22", "keine"],
+  ["zwei Anhänge mit demselben Dateinamen", "BR-DE-22", "INV-073"],
   ["Rechnungsdatum deutsch geschrieben (15.10.2026)", "BR-TMP-6 (warning)", "INV-003"],
 ];
 
@@ -230,7 +230,7 @@ ${list.map((r) => `<tr id="r-${r.code}"><td><strong>${rulePage(r.code) ? `<a hre
 <tbody>
 ${measured}
 </tbody></table></div>
-<p class="note">Gemessen am 29. November 2026 mit <code>xrechnung-fehler-bench.mjs</code>; der Test der Seite wiederholt die Messung. Geprüft wurden nur die Schematron-Regeln, nicht das XML-Schema: ein Schema-Prüfer lehnt das Datum 15.10.2026 in UBL zusätzlich ab. Auffällig: eine Telefonnummer „k. A.“, eine E-Mail ohne @, eine ungültige IBAN und die veraltete Version 2.3 kommen mit einer Warnung durch; vier Fehler (Skonto-Format, doppelte Anhangsnamen, „k. A.“ und die 384 ohne Bezug) finden nur die offiziellen Regeln, nicht die zusätzlichen Prüfungen; beim fehlenden Leistungsdatum warnen die zusätzlichen Prüfungen seit 30. November 2026 (XR-014, <a href="e-rechnung-pflichtangaben.html">Pflichtangaben der E-Rechnung</a>). Der Prüfer führt deshalb beide aus. Welche Skonto-Schreibweisen BR-DE-18 abweist, gemessen: <a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a>.</p>
+<p class="note">Gemessen am 29. November 2026 mit <code>xrechnung-fehler-bench.mjs</code>; der Test der Seite wiederholt die Messung. Geprüft wurden nur die Schematron-Regeln, nicht das XML-Schema: ein Schema-Prüfer lehnt das Datum 15.10.2026 in UBL zusätzlich ab. Auffällig: eine Telefonnummer „k. A.“, eine E-Mail ohne @, eine ungültige IBAN und die veraltete Version 2.3 kommen mit einer Warnung durch; drei Fehler (Skonto-Format, „k. A.“ und die 384 ohne Bezug) finden nur die offiziellen Regeln, nicht die zusätzlichen Prüfungen; doppelte Anhangsnamen weisen die zusätzlichen Prüfungen seit 30. November 2026 selbst ab (INV-073, <a href="e-rechnung-anhang.html">Anhänge in der E-Rechnung</a>); beim fehlenden Leistungsdatum warnen die zusätzlichen Prüfungen seit 30. November 2026 (XR-014, <a href="e-rechnung-pflichtangaben.html">Pflichtangaben der E-Rechnung</a>). Der Prüfer führt deshalb beide aus. Welche Skonto-Schreibweisen BR-DE-18 abweist, gemessen: <a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a>.</p>
 </section>
 ${body}
 <section>

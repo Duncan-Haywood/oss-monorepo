@@ -77,6 +77,7 @@ import {
   getMaterialPriceImpact,
   previewMaterialPriceImpact,
 } from "../../services/ratecard/price-impact";
+import { addSampleRateCard, retireSampleRateCard } from "../../services/ratecard/sample";
 import type { AppEnv } from "../../types";
 
 export const orgRootRoutes = new Hono<AppEnv>()
@@ -174,6 +175,14 @@ export const rateCardRoutes = new Hono<AppEnv>()
     c.json(
       await importRateCard(c.var.ctx, c.var.tenant.orgId, c.req.valid("json"), c.var.tenant.userId),
     ),
+  )
+  // The sample rate card for a shop with none yet, and retiring what is left of it
+  // (services/ratecard/sample.ts).
+  .post("/sample", admin, async (c) =>
+    c.json(await addSampleRateCard(c.var.ctx, c.var.tenant.orgId, c.var.tenant.userId), 201),
+  )
+  .delete("/sample", admin, async (c) =>
+    c.json(await retireSampleRateCard(c.var.ctx, c.var.tenant.orgId)),
   )
   .post("/machines", admin, validate("json", machineInputSchema), async (c) =>
     c.json(await createMachine(c.var.ctx, c.var.tenant.orgId, c.req.valid("json")), 201),

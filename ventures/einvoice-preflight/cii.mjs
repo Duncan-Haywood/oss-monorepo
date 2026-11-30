@@ -467,6 +467,26 @@ export function parseCiiInvoice(source) {
   if (buyerRef) invoice.buyer_reference = buyerRef;
   const specification = nestedText(firstChild(root, "ExchangedDocumentContext"), "GuidelineSpecifiedDocumentContextParameter", "ID");
   if (specification) invoice.specification_id = specification;
+  // BG-24, the supporting documents (INV-073/074, attachments.mjs). TypeCode 50 is the tender
+  // reference (BT-17) and 130 the invoiced object (BT-18), not supporting documents.
+  const supporting = agreement ? agreement.children.filter((child) => child.name === "AdditionalReferencedDocument") : [];
+  const attachments = supporting
+    .filter((doc) => !["50", "130"].includes(nestedText(doc, "TypeCode")))
+    .map((doc) => {
+      const file = firstChild(doc, "AttachmentBinaryObject");
+      const attrs = (file && file.attrs) || {};
+      return {
+        syntax: "cii",
+        id: nestedText(doc, "IssuerAssignedID"),
+        type_code: nestedText(doc, "TypeCode"),
+        uri: nestedText(doc, "URIID"),
+        embedded: Boolean(file),
+        mime: attrs.mimeCode ?? null,
+        filename: attrs.filename ?? null,
+        content: file ? file.text : "",
+      };
+    });
+  if (attachments.length) invoice.attachments = attachments;
   const businessProcess = nestedText(firstChild(root, "ExchangedDocumentContext"), "BusinessProcessSpecifiedDocumentContextParameter", "ID");
   if (businessProcess) invoice.profile_id = businessProcess;
   const orderRef = nestedText(agreement, "BuyerOrderReferencedDocument", "IssuerAssignedID");
