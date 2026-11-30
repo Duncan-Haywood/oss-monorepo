@@ -346,7 +346,12 @@ export function layoutFloor(f, plan) {
   const rows = Math.max(0, Math.floor(f.blockingRows || 0));
   for (let r = 0; r < rows; r++) for (const b of bays) blocks.push({ row: r, length: Math.round(b * 16) / 16, size: f.joist });
   // Subfloor: courses of 4 ft across the joists; joints on joist centres.
-  const sheet = { ...SHEET, price: 1, kerf: plan.kerf ?? 0.125, ...(f.sheet || {}) };
+  // No saw kerf between subfloor pieces unless `sheet.kerf` is typed (2026-11-30, subfloor-sheets): the
+  // lumber kerf (plan.kerf, 1/8 in) made the two 48 in half sheets that start and end every staggered course
+  // 96-1/8 in together, so each took its own sheet, and a 24 in rip strip took a whole sheet too. A 40 x 24 ft
+  // floor, 30 sheets of area with a zero-waste stagger, counted 33. Sheets are laid with a gap of about 1/8 in
+  // at ends and edges anyway, so a half sheet 1/16 in short is the gap, not a missing piece.
+  const sheet = { ...SHEET, price: 1, ...(f.sheet || {}), kerf: f.sheet?.kerf ?? 0 };
   /** @type {{y: number, width: number, pieces?: any[]}[]} */
   const courses = [];
   const nFull = Math.floor((total + EPS) / sheet.width);

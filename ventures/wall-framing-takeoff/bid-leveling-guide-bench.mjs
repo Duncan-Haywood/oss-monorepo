@@ -24,20 +24,20 @@ export function bids() {
   return [
     { bidder: "Framer A", lines: [
       { item: "2x10 boards (5 lengths)", qty: 69, unitPrice: 27.5 }, { item: "2x4 boards (6 lengths)", qty: 270, unitPrice: 7.2 },
-      { item: "2x4 PT boards (5 lengths)", qty: 9, unitPrice: 14.5 }, { item: "Subfloor sheets", qty: 32, unitPrice: 33 },
+      { item: "2x4 PT boards (5 lengths)", qty: 9, unitPrice: 14.5 }, { item: "Subfloor sheets", qty: 29, unitPrice: 33 },
       { item: "Subfloor adhesive tubes", qty: 23, unitPrice: 6.5 }, { item: "Subfloor fastener boxes", qty: 2, unitPrice: 48 },
       { item: "Wall framing", qty: 220, unitPrice: 9.5 }, { item: "Floor framing and subfloor", qty: 884, unitPrice: 2.4 },
       { item: "Door and window setting", qty: 18, unitPrice: 45 }, { item: "Lumber delivery", amount: 150 }, { item: "Dumpster", amount: 475 },
     ] },
     { bidder: "Framer B", lines: [
       { item: "2x10 boards (5 lengths)", qty: 69, unitPrice: 26.5 }, { item: "2x4 boards (6 lengths)", qty: 240, unitPrice: 7 },
-      { item: "Subfloor sheets", qty: 30, unitPrice: 31 },
+      { item: "Subfloor sheets", qty: 27, unitPrice: 31 },
       { item: "Wall framing", qty: 220, unitPrice: 9 }, { item: "Floor framing and subfloor", qty: 884, unitPrice: 2.2 },
       { item: "Door and window setting", qty: 18, unitPrice: 38 }, { item: "Lumber delivery", amount: 150 },
     ] },
     { bidder: "Framer C", lines: [
       { item: "2x10 boards (5 lengths)", amount: 1900 }, { item: "2x4 boards (6 lengths)", qty: 290, amount: 2030 },
-      { item: "2x4 PT boards (5 lengths)", amount: 130 }, { item: "Subfloor sheets", qty: 32, unitPrice: 34 },
+      { item: "2x4 PT boards (5 lengths)", amount: 130 }, { item: "Subfloor sheets", qty: 29, unitPrice: 34 },
       { item: "Subfloor adhesive tubes", qty: 23, unitPrice: 6 }, { item: "Subfloor fastener boxes", qty: 2, unitPrice: 45 },
       { item: "Wall framing", amount: 2200 }, { item: "Floor framing and subfloor", amount: 2000 },
       { item: "Door and window setting", qty: 18, unitPrice: 42 }, { item: "Dumpster", amount: 450 },

@@ -15,7 +15,7 @@ structural design, and no real floor order has yet been compared with it.*
 
 The quick floor estimate is two lines. Joists: the floor's length in inches divided by the spacing,
 plus one. Sheets: the floor area over 32 sq ft, plus 10%. On the plain floor below the joist line
-is exactly right and the sheet line is one sheet high. Then the floor gets a stairwell, a wall
+is exactly right and the sheet line is four sheets high. Then the floor gets a stairwell, a wall
 that runs along the joists and a 2 ft overhang, and the two lines have nothing to say about the
 trimmers, headers, hangers, tail joists, ripped course, glue or nails that the job now needs.
 
@@ -32,7 +32,7 @@ here.)
 A **40 x 28 ft** first floor: 2x10 joists at **16 in on centre**, running the 28 ft way, with a rim
 board front and back, a beam (or bearing wall) at **14 ft** so the joists can be bought as 14
 footers, and one row of blocking. The yard sells 2x10 in 8, 10, 12, 14 and 16 ft; 4 x 8 ft
-subfloor sheets; a 1/8 in saw kerf.
+subfloor sheets; a 1/8 in saw kerf on the lumber.
 
 ## Joists, rims and blocking
 
@@ -59,14 +59,16 @@ engineer or your span table says.
 The floor is exactly seven 4 ft courses deep, and 40 ft is exactly five 8 ft sheets, so the area
 says **35 sheets** and the rule of thumb (1,120 / 32 + 10%) says **39 sheets**.
 
-The takeoff says **38 sheets**. Every other course starts with a half sheet so the end joints
-stagger, and each staggered course then needs a half sheet at the far end too. Two halves would
-come from one sheet if the saw took nothing, but a 1/8 in kerf makes them 47-15/16 in, a sixteenth
-short of the joist centre each must land on, so the takeoff buys a fresh sheet for one of them:
-one extra sheet in each of the three staggered courses, a **7.9% offcut**. Type a kerf of 0 if your
-crew will accept a joint a sixteenth off centre (most will; the sheets are often gapped at the ends
-anyway) and the count falls to the area's **35 sheets**. The rule's 10% pad was 4 sheets over
-either answer.
+The takeoff says **35 sheets**, no offcut. Every other course starts with a half sheet so the end
+joints stagger, and each staggered course then needs a half sheet at the far end too; the two
+halves come from one sheet. Until 2026-11-30 the takeoff charged the subfloor the lumber's 1/8 in
+saw kerf, which made the two halves 47-15/16 in, a sixteenth short of the joist centre each must
+land on, so it bought a fresh sheet for one of them: **38 sheets**, one extra in each of the three
+staggered courses, a 7.9% offcut. Sheets are laid with a gap of about 1/8 in at their ends anyway,
+so the sixteenth is the gap, not a missing piece, and the kerf on subfloor is now 0 unless you type
+one (`sheet.kerf`). The rule's 10% pad was 4 sheets over the count. The same count on eight floors,
+plain and with a stairwell, against area / 32 and area / 32 + 10%, is on
+[how many sheets of plywood for a subfloor](https://marisstella.app/wall-framing-takeoff/subfloor-sheets.html).
 
 ## A stairwell
 
@@ -86,7 +88,7 @@ trimmers at 20 ft and 24 ft) and then:
   double are typed here as an example) and you get **104 hanger nails**;
 - the subfloor is cut round the hole: the two courses the opening runs right through are shortened
   to end on the trimmers, and the course it only bites into keeps a full sheet with a notch to cut.
-  The area falls to **1,081 sq ft**; the sheets stay at 38.
+  The area falls to **1,081 sq ft**; the sheets stay at 35.
 
 The lumber rises to **74 boards**. Neither rule line moves at all. The takeoff can also check the
 headers and trimmers on your loads and stresses (bending, shear, deflection, the reaction each
@@ -100,8 +102,9 @@ across the joists or over a bay needs blocking or a beam, which it does not size
 
 Run the joists **2 ft past the back support** and the floor is 30 ft deep. The rear joists become
 15' 10-1/2" pieces bought as 16 footers (36 of the 16s now), and the subfloor gains an eighth course
-only 24 in wide. Two 24 in strips do not quite come out of one 48 in sheet with a saw kerf, so the
-takeoff rips 6 sheets for 6 strips: **44 sheets**, against the rule's 42 and 38 with a kerf of 0.
+only 24 in wide. Two 24 in strips come out of one 48 in sheet, so the takeoff rips 3 sheets for the
+6 strips: **38 sheets**, against the rule's 42. With a typed 1/8 in kerf the two strips do not quite
+fit one sheet, and it rips 6 sheets for 6 strips: **44 sheets**.
 
 The overhang note compares the overhang with the joist piece behind the back support. Past a beam
 at 14 ft that piece is 14 ft long, so 2 ft out is 0.14 of it, well inside the "backspan at least
@@ -165,7 +168,7 @@ one supplier material list. Since 2026-11-30 the floor is on it too: a "Subfloor
 sheets (and their size when you typed another), the glue tubes and fastener boxes when the floor
 counts them, and the joist hangers, counted once in the list's sheet total (the joists, rims and
 blocking were already in its lumber order). Before that the list left the subfloor off, so a
-supplier quoting from it would have missed 38 sheets on the plain floor above.
+supplier quoting from it would have missed 35 sheets on the plain floor above.
 
 ## The floor in the whole house
 

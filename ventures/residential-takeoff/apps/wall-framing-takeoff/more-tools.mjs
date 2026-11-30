@@ -89,6 +89,7 @@ export const GROUPS = [
     ["lumber-waste-factor.html", "Framing lumber waste factor, measured"],
     ["roof-sheathing-sheets.html", "Roof sheathing sheets, counted"],
     ["wall-sheathing-sheets.html", "Wall sheathing sheets, counted"],
+    ["subfloor-sheets.html", "Subfloor sheets, counted"],
     ["roof-sheathing-waste-factor.html", "Roof sheathing waste factor, hip vs. gable"],
     ["how-many-bundles-of-shingles.html", "Shingle bundles and waste, hip vs. gable"],
     ["how-much-siding.html", "Siding boards and waste, counted"],
