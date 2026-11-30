@@ -183,7 +183,9 @@ describe("a won quote as a QuickBooks invoice", () => {
     const books = await booksOf(t);
     const invoice = [...books.invoices.values()].find((i) => i.docNumber === `Q${q.quoteNumber}`);
     expect(invoice?.totalCents).toBe(sent.invoice?.totalCents);
-    expect(invoice?.customerMemo).toBe(`Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`);
+    expect(invoice?.customerMemo).toBe(
+      `Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`,
+    );
     expect(invoice?.lines).toEqual([
       expect.objectContaining({
         description: "BRK-1001 Rev B, Motor bracket",
@@ -609,7 +611,9 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
     const dollars = (c: number) => (c / 100).toFixed(2);
     expect(rows[3]?.[5]).toBe("Example Robotics");
     expect(rows[3]?.[6]).toBe(dollars(brk50.totalCents + spc100.totalCents));
-    expect(rows[3]?.[8]).toBe(`Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`);
+    expect(rows[3]?.[8]).toBe(
+      `Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`,
+    );
     expect(rows[4]?.slice(4, 13)).toEqual([
       "Sales:Machining",
       "Example Robotics",
