@@ -4,6 +4,7 @@
 import {
   addClosedDaysSchema,
   calendarDaySchema,
+  jobOpsDoneSchema,
   machineHoursSchema,
   shopJobSchema,
 } from "@shared/api";
@@ -19,6 +20,7 @@ import {
   getShopLoad,
   parseExtraDays,
   saveQuoteJob,
+  setJobOpsDone,
   setMachineHours,
 } from "../../services/quotes/shop-load";
 import type { AppEnv } from "../../types";
@@ -68,4 +70,22 @@ export const quoteJobRoutes = new Hono<AppEnv>()
     return c.json(
       await saveQuoteJob(c.var.ctx, t.orgId, t.userId, c.req.param("quoteId"), c.req.valid("json")),
     );
-  });
+  })
+  // One part's operations done, from the traveler's QR code page; the rest of the job is kept.
+  .put(
+    "/:quoteId/job/ops-done",
+    requireRole("estimator"),
+    validate("json", jobOpsDoneSchema),
+    async (c) => {
+      const t = c.var.tenant;
+      return c.json(
+        await setJobOpsDone(
+          c.var.ctx,
+          t.orgId,
+          t.userId,
+          c.req.param("quoteId"),
+          c.req.valid("json"),
+        ),
+      );
+    },
+  );
