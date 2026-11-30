@@ -26,8 +26,31 @@ describe("token box", () => {
     await expect(openJson(KEY, "qbo-tokens-v1", "org_a", "plain")).rejects.toThrow(TokenBoxError);
   });
 
-  it("refuses a short key", async () => {
+  it("refuses a short key and accepts one of exactly 32 characters", async () => {
     await expect(sealJson("short", "p", "o", {})).rejects.toThrow(/32 characters/);
+    await expect(sealJson("k".repeat(31), "p", "o", {})).rejects.toThrow(/32 characters/);
+    const k32 = "k".repeat(32);
+    expect(await openJson(k32, "p", "o", await sealJson(k32, "p", "o", { ok: 1 }))).toEqual({
+      ok: 1,
+    });
+  });
+
+  it("writes the documented format: v1, a 96-bit IV, ciphertext plus a 16-byte tag", async () => {
+    const sealed = await sealJson(KEY, "p", "o", "x");
+    const parts = sealed.split(".");
+    expect(parts).toHaveLength(3);
+    expect(parts[0]).toBe("v1");
+    expect(parts[1]).toMatch(/^[A-Za-z0-9_-]{16}$/); // 12 bytes, unpadded base64url
+    // JSON '"x"' is 3 bytes, plus the 16-byte GCM tag: 19 bytes, 26 characters unpadded.
+    expect(parts[2]).toMatch(/^[A-Za-z0-9_-]{26}$/);
+  });
+
+  it("refuses a sealed value with extra segments or a wrong-length IV", async () => {
+    const sealed = await sealJson(KEY, "p", "o", { x: 1 });
+    await expect(openJson(KEY, "p", "o", `${sealed}.junk`)).rejects.toThrow(TokenBoxError);
+    const [v, iv, ct] = sealed.split(".");
+    await expect(openJson(KEY, "p", "o", `${v}.${iv}AAAA.${ct}`)).rejects.toThrow(TokenBoxError);
+    await expect(openJson(KEY, "p", "o", `${v}.${iv}.${ct}=`)).rejects.toThrow(TokenBoxError);
   });
 
   it("hashes with SHA-256", async () => {
