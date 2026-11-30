@@ -391,6 +391,11 @@
       const inputSection = drop.closest("section");
       const warm = () => loadEngine().catch(() => { engineLoad = null; });
       for (const type of ["pointerdown", "focusin", "dragenter", "keydown"]) inputSection.addEventListener(type, warm, { once: true, passive: true });
+      // The official-Schematron bridge loads apart from the engine: start it when
+      // a box that needs it is ticked.
+      for (const id of ["official", "peppolNext"]) document.getElementById(id).addEventListener("change", (e) => {
+        if (e.target.checked) loadEngine().then((m) => m.warmOfficial()).catch(() => {});
+      });
     }
 
     function setDropped(fileList) {
@@ -620,7 +625,8 @@
       log.innerHTML = "";
       inputError.textContent = "";
       const text = paste.value;
-      const { repairInvoice, repairUbl, repairCii, repairFacturX, looksLikeCii } = await loadEngine();
+      const { repairsReady, repairInvoice, repairUbl, repairCii, repairFacturX, looksLikeCii } = await loadEngine();
+      await repairsReady();
       const pdfFile = !text.trim() && dropped.length === 1 && /\.pdf$/i.test(dropped[0].name) ? dropped[0] : null;
       if (pdfFile) {
         let x;
@@ -644,7 +650,7 @@
       const isXml = text.trimStart().startsWith("<");
       let out;
       try {
-        out = isXml ? (looksLikeCii(text) ? repairCii(text) : repairUbl(text)) : repairInvoice(JSON.parse(text));
+        out = isXml ? (looksLikeCii(text) ? await repairCii(text) : await repairUbl(text)) : await repairInvoice(JSON.parse(text));
       } catch (e) {
         inputError.textContent = isXml ? `Repair could not read this XML as a UBL or CII invoice: ${e.message}` : "Repair works on a pasted JSON invoice or one UBL or CII XML file. Paste one first.";
         return;

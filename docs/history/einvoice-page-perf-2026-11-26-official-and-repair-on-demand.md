@@ -75,3 +75,28 @@ rule files after that.
 3. **`auditpack.mjs` (3 kB)**: only the audit-pack button uses it; too small
    to be worth a round trip.
 4. The test suite (11 s wall) is not worth a pass.
+
+## Ported to the paid edition, 2026-11-30
+
+`edition_drift.py --slug einvoice-preflight` still listed `page-engine.mjs` as
+the largest gap between the free page and the paid edition
+(`ventures/einvoice-pro/apps/einvoice-preflight`, bet #3): the paid copy kept
+the static imports of `official.mjs` and the four repair modules, so every
+"Check" on the paid page fetched code it never ran. The same change now
+applies there: `official-note.mjs` (copied as is), the lazy wrappers in
+`page-engine.mjs`, the warm-on-tick listener and the awaited repair calls in
+`index.html`, and `page-engine-split.test.mjs`.
+
+Checked in Chromium against the paid tree: "Load a broken example" then
+"Check" requests `official-note.mjs` and no official or repair module;
+"Repair" then loads `repair.mjs`, `repair-ubl.mjs`, `repair-cii.mjs` and
+`repair-facturx.mjs` and shows "Repaired 1 value(s) in the box above", with
+no page errors. `run_venture_tests.py einvoice-pro`: 2,907 tests, 0 failed.
+
+The national-checker split (PR #19100) needed no port: the paid `report.mjs`
+already `import()`s Mexico's and Brazil's checkers after its own sniff. The
+other 23 files the drift report lists (breakdown and checks fixes, page
+builders, parser loop guards) are left for runs that claim them;
+`port-breakdown-checks-2026-11-30` already holds `breakdown.mjs` and
+`checks.mjs`. `edition_drift.py --limit 0` now lists every file, as its own
+hint said; before, it listed none.
