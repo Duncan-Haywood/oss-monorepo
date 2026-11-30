@@ -101,10 +101,6 @@ class GermanProfileTest(unittest.TestCase):
         self.assertEqual(code, 0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class LongPrologTest(unittest.TestCase):
     """FeRD's own ZUGFeRD 2.0/2.1 samples open with a licence comment of several KB (2026-11-30)."""
 
@@ -135,3 +131,7 @@ class LongPrologTest(unittest.TestCase):
         xml = cii().replace("?>\n", "?>\n" + self.COMMENT, 1).encode()
         self.assertTrue(_looks_like_invoice_xml(xml))
         self.assertTrue(xml_head(b"\xef\xbb\xbf" + xml).startswith(b"<rsm:CrossIndustryInvoice"))
+
+
+if __name__ == "__main__":
+    unittest.main()
