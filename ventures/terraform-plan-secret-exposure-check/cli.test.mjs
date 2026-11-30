@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { run } from "./cli.mjs";
 
+// Fake AWS key IDs, assembled at run time so the fixtures are not key-shaped literals in the tree.
+const AKIA = "AKIA";
+const FAKE_KEY = `${AKIA}ABCDEFGHIJKLMNOP`;
+
 const CLEAN_PLAN = JSON.stringify({
   format_version: "1.2",
   resource_changes: [
@@ -18,7 +22,7 @@ const LEAKY_PLAN = JSON.stringify({
   resource_changes: [
     {
       address: "aws_ssm_parameter.example",
-      change: { after: { value: "AKIAABCDEFGHIJKLMNOP" }, after_sensitive: {} },
+      change: { after: { value: FAKE_KEY }, after_sensitive: {} },
     },
   ],
   output_changes: {},
@@ -54,7 +58,7 @@ test("check on a leaky plan exits 1 and redacts the value", async () => {
   const { exitCode, output } = await run(["check", "plan.json"], { readFile: fakeReadFile({ "plan.json": LEAKY_PLAN }) });
   assert.equal(exitCode, 1);
   assert.match(output, /aws-access-key-id/);
-  assert.doesNotMatch(output, /AKIAABCDEFGHIJKLMNOP/);
+  assert.doesNotMatch(output, new RegExp(FAKE_KEY));
   assert.match(output, /sensitive = true/);
 });
 
