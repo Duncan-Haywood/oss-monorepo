@@ -1,8 +1,13 @@
 // /api/orgs/:orgId/documents — the company's licenses, W-9, bonding letter and other compliance
 // documents (services/company-documents.ts) and the files kept with each
-// (services/company-document-files.ts). Every member reads them; editors (who prepare pay
+// (services/company-document-files.ts), and the jobs whose GC holds each
+// (services/company-document-holders.ts). Every member reads them; editors (who prepare pay
 // applications) add, change, archive and delete.
-import { companyDocumentSchema, updateCompanyDocumentSchema } from "@shared/api/schemas";
+import {
+  companyDocumentSchema,
+  documentHoldersSchema,
+  updateCompanyDocumentSchema,
+} from "@shared/api/schemas";
 import { ATTACHMENT_CATEGORIES, type AttachmentCategory } from "@shared/attachments";
 import { W9_FILE_CONSENT_FIELD } from "@shared/company-documents";
 import { Hono } from "hono";
@@ -15,6 +20,7 @@ import {
   getDocumentFile,
   listDocumentFiles,
 } from "../../services/company-document-files";
+import { setDocumentHolders } from "../../services/company-document-holders";
 import {
   createCompanyDocument,
   deleteCompanyDocument,
@@ -48,6 +54,19 @@ routes.patch("/:id", editor, validate("json", updateCompanyDocumentSchema), asyn
 routes.delete("/:id", editor, async (c) => {
   await deleteCompanyDocument(c.var.ctx, c.var.tenant.orgId, c.req.param("id"));
   return c.json({ ok: true });
+});
+
+// Which jobs' GCs have been sent the document: the whole list replaced in one batch (editors).
+routes.put("/:id/holders", editor, validate("json", documentHoldersSchema), async (c) => {
+  const { orgId, userId } = c.var.tenant;
+  const holders = await setDocumentHolders(
+    c.var.ctx,
+    orgId,
+    c.req.param("id"),
+    userId,
+    c.req.valid("json").holders,
+  );
+  return c.json({ holders });
 });
 
 // The files kept with one document: every member lists and downloads, editors add and delete.

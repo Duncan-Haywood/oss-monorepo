@@ -152,12 +152,15 @@ export function deadlineEvents(
 
   for (const doc of inputs.documents) {
     if (doc.archived || !doc.expiresOn) continue;
+    const held = doc.holderGcs?.length
+      ? ` Held by ${doc.holderGcs.join(", ")}: send each the renewed copy.`
+      : "";
     out.push({
       uid: uid("document", doc.id),
       kind: "document_expires",
       on: doc.expiresOn,
       summary: `Expires: ${documentName(doc)}`,
-      description: `${documentName(doc)}${doc.number ? ` ${doc.number}` : ""}${doc.issuer ? `, issued by ${doc.issuer}` : ""}, expires.`,
+      description: `${documentName(doc)}${doc.number ? ` ${doc.number}` : ""}${doc.issuer ? `, issued by ${doc.issuer}` : ""}, expires.${held}`,
       url: `${org}/documents`,
       alarmDays: 30,
     });
