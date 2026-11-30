@@ -252,6 +252,10 @@ export function OpeningBalance(props: {
               value={form.retainageHeldCents ?? 0}
               onChange={(c) => setForm({ ...form, retainageHeldCents: c || null })}
             />
+            <span className="block text-xs text-slate-500">
+              The first application here carries this as held. Left blank, it holds this
+              application's rate on the work carried over.
+            </span>
           </div>
         </div>
         <label className="flex items-start gap-2 text-sm">

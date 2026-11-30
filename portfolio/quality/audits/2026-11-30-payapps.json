@@ -226,7 +226,8 @@
       "what": "Mid-job start: the first application here recomputes retainage on all opening work at the current rate (less entered releases) instead of carrying the held line 5a; any difference flows into that month's line 8, flagged only by a non-blocking opening_retainage_differs warning.",
       "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:600",
       "category": "scope-gap",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "PENDING"
     },
     {
       "severity": "low",

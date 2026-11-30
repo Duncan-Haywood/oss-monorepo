@@ -3452,9 +3452,21 @@ nothing to copy. No customers yet. Paid plans are dark
   well; plan a "certified below billed" credit memo for it without a short close (if people ask).
   Also left: a GC who marks up the continuation sheet line by line (their approved figures as column D)
   rather than cutting the total; the total-level carry gives the same line 8 (if people ask).
-- Open (quality audit 2026-11-30, low): a job moved in mid-way recomputes retainage at today's rate
-  instead of carrying the amount already held (`payapp-math.ts:600`); a mixed change order is classed
-  by its net (`:249`)
+- Done 2026-11-30 (opening-retainage-carried; quality audit 2026-11-30 defect 1): a job moved in mid-way
+  carries the retainage its last application elsewhere held (the opening balance's line 5a) instead of
+  holding today's rate on all the work carried over, so a rate that was different before the move (10%
+  then, 5% now) or a release not entered per line no longer flows into the first application's line 8.
+  The gap between line 5a and the recomputed figure is spread over the lines in proportion to what each
+  still holds (largest remainder): a release before the move when less was held, retainage held beyond
+  the rate when more was held, which stays held (even at 0%) until a release on an application here
+  lets it go. `openingRetainageCarry` in `src/shared/payapp-math.ts`; the non-blocking
+  `opening_retainage_differs` warning now says what was carried and how to put it on particular lines,
+  or to release the difference if the GC's lower rate reaches earlier work too. With line 5a left blank
+  nothing changes (today's rate on the work carried over). `allocateProRata` moved from
+  `retainage-release.ts` into `payapp-math.ts` (re-exported) so both use one splitter.
+- Open (quality audit 2026-11-30, low): a mixed change order is classed by its net in the change order
+  summary (`payapp-math.ts:249`); the G701 convention of one net amount per change order may be what
+  GCs expect, so check before changing it
 
 ## Next (suite, by promise)
 
