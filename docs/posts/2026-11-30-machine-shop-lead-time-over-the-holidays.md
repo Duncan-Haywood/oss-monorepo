@@ -1,9 +1,9 @@
 ---
 title: "Quoting a machine shop lead time in December: count the days the shop is closed"
-seo_title: "Machine shop lead time over the holidays: weeks ARO from your shop load"
+seo_title: "Machine shop lead time over the holidays: weeks ARO from shop load"
 date: 2026-11-30
 tags: [for-customers, jobshop-quote, machine-shop-guides, cnc, quoting, lead-time]
-description: "A lead time counted in working days runs a week short when the shop shuts for Christmas. One worked order, with and without the closed days, and what Job Shop Quote now does."
+description: "A lead time counted in working days runs a week short when the shop shuts for Christmas. One order worked both ways, and what the app now does."
 ---
 
 "3 weeks ARO" is the promise a job shop makes most often, and in December it is the one most often
