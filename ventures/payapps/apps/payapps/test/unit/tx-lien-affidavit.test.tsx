@@ -48,7 +48,14 @@ const draft: TxLienAffidavitDto = {
   ownerNoticeCount: 1,
 };
 
-afterEach(() => vi.unstubAllGlobals());
+// Unit test files share a worker and its window (isolate: false). The download's real anchor
+// click navigated that window to "blob:x", and every later file that reads window.location
+// (the unsubscribe page) failed: the 2026-11-30 deploy went red. So the click is stubbed, as the
+// other download tests do, and the URL statics are spied and restored, never assigned.
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 function setup(retainage = false, dto: TxLienAffidavitDto = draft) {
   const fetchMock = vi.fn(async (url: string) =>
@@ -60,10 +67,9 @@ function setup(retainage = false, dto: TxLienAffidavitDto = draft) {
       : new Response(JSON.stringify(dto), { status: 200 }),
   );
   vi.stubGlobal("fetch", fetchMock);
-  vi.stubGlobal(
-    "URL",
-    Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL() {} }),
-  );
+  vi.spyOn(URL, "createObjectURL").mockImplementation(() => "blob:x");
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   render(
     <QueryClientProvider client={new QueryClient()}>
       <TxLienAffidavitDraft base="/api/orgs/o/projects/p" savedKey="0" retainage={retainage} />
