@@ -294,7 +294,7 @@ describe("parseStep always moves forward", () => {
       assert.equal(f.errors, 1, bad);
       assert.deepEqual(f.types, ["B"], bad); // the next statement still reads
     }
-    const f = parseInChild('ISO-10303-21;\nDATA;\n#1=A(.MILLI);\nENDSEC;');
+    const f = parseInChild("ISO-10303-21;\nDATA;\n#1=A(.MILLI);\nENDSEC;");
     assert.equal(f.size, 0);
   });
 

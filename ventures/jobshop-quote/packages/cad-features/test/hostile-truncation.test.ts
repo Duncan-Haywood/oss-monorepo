@@ -16,9 +16,15 @@ const INSERTS = ["", '"', ".", "'", "(", "/*", ";"];
 const CUTS = 40;
 
 const fixtures: { name: string; text: string }[] = [
-  { name: "red_cube.step", text: readFileSync(new URL("public/cadquery-red_cube_blue_cylinder.step", FX), "utf8") },
+  {
+    name: "red_cube.step",
+    text: readFileSync(new URL("public/cadquery-red_cube_blue_cylinder.step", FX), "utf8"),
+  },
   { name: "genshi.dxf", text: readFileSync(new URL("public/cadquery-genshi.dxf", FX), "utf8") },
-  { name: "block-faces.igs", text: gunzipSync(readFileSync(new URL("occt/block-faces.igs.gz", FX))).toString("latin1") },
+  {
+    name: "block-faces.igs",
+    text: gunzipSync(readFileSync(new URL("occt/block-faces.igs.gz", FX))).toString("latin1"),
+  },
   {
     name: "cube.stl",
     text: `solid c\n${Array.from({ length: 12 }, (_, k) => `facet normal 0 0 1\nouter loop\nvertex ${k} 0 0\nvertex 0 ${k + 1} 0\nvertex 0 0 ${k + 2}\nendloop\nendfacet\n`).join("")}endsolid c\n`,
@@ -39,7 +45,8 @@ describe("extractFeatures on cut-off and corrupted uploads", () => {
         }
       }
       // Also the head alone at each cut, as a truncated upload arrives.
-      for (let k = 1; k <= CUTS; k++) cases.push(fx.text.slice(0, Math.floor((fx.text.length * k) / (CUTS + 1))));
+      for (let k = 1; k <= CUTS; k++)
+        cases.push(fx.text.slice(0, Math.floor((fx.text.length * k) / (CUTS + 1))));
       const code = `import { extractFeatures } from ${JSON.stringify(INDEX_URL)};
 let t = ""; process.stdin.setEncoding("utf8");
 process.stdin.on("data", (c) => (t += c));
@@ -59,7 +66,11 @@ process.stdin.on("end", () => {
         timeout: 60_000,
         maxBuffer: 1 << 20,
       });
-      assert.equal(r.error, undefined, `${fx.name}: an extraction did not finish (hung or > 60 s in total)`);
+      assert.equal(
+        r.error,
+        undefined,
+        `${fx.name}: an extraction did not finish (hung or > 60 s in total)`,
+      );
       assert.equal(r.status, 0, r.stderr);
       assert.ok(Number(r.stdout) < 2000, `${fx.name}: slowest case took ${r.stdout} ms`);
     });
