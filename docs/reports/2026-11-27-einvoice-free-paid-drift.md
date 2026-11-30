@@ -113,3 +113,25 @@ Two traps for the next port: `pro/explain.test.mjs` fails until every emitted id
 Still drifted (`edition_drift.py --slug einvoice-preflight --limit 0`): `assertCompleteXml` (truncated
 XML) in the UBL/CII readers, and edits to `breakdown.mjs`, `page-engine.mjs` and
 `plain-schematron.mjs`. Read each free commit since 2026-11-24 for those files.
+
+## 2026-11-30: fourth pass (port-breakdown-checks-2026-11-30)
+
+Ported, with tests appended to the paid test file of the same name: `assertCompleteXml` (a cut-off
+UBL or CII file is refused with a plain message, in both readers; the paid copy finds a cut start tag
+with `lastIndexOf` instead of the free side's `/<[^>]*$/`, which backtracks once per `<` on a long
+file with no `>`), the decimal-comma XML-VALUE-01 message on the official-rules route, a sign check
+on the paid side's BR-CO-17 margin (a row tax with the opposite sign stays blocking; the paid BT-24
+scoping is unchanged), the mandate calendar's month names and impossible-day guard, and the
+`whichapplies.mjs` CLI's blank-turnover refusal. Paid suites after: checker 2,453 pass, 17 skipped
+(the same 17 that need `build-schematron.mjs`), 0 fail; `pro/` and `worker/` 346 of 346.
+
+Left on purpose: `national-sniff.mjs`, `abrasf.mjs`, `facturx.mjs`, `fa3.mjs`, `nfse.mjs` and
+`facturae.mjs`, where the paid copies already use the shared `xml-text.mjs` helpers
+(`declaresNamespace`, `stripXmlNoise`), so the free lines are the older form; `checks.mjs`'s
+`statedBreakdownTax` (the paid `breakdownTotalAgrees` covers the same BR-CO-14 case); the zero-rate
+margin (the paid side keeps 0 exact, as BR-Z/E/AE-09 do); the licence lines on page footers (the
+editions' licences differ by design); the page builders and `page-engine.mjs`.
+
+Next worth porting: `generate.mjs` (149 lines, the creator's AE exemption-reason and other draft
+warnings) and `facturx-pdf.mjs`'s France entry. Note `edition_drift.py --limit 0` prints no files
+(it reads 0 as "none", not "all"); use `--limit 100`.

@@ -93,3 +93,21 @@ test("an EXTENDED SpecifiedLogisticsServiceCharge counts as a header charge", ()
   const without = source.replace(charge, "");
   assert.ok(checkInvoice(parseCiiInvoice(without)).length > 0, "dropping the charge must break the totals");
 });
+
+// Ported 2026-11-30 from the free edition (e-rechnung-empfangen.test.mjs, 2026-11-29): a file
+// cut off in a download or mail transfer is refused with a plain message instead of reaching the
+// reader as a half tree ("Cannot read properties of null").
+test("a cut-off UBL or CII file is refused with a plain message; the tree itself stays lenient", async () => {
+  const { parseUblInvoice, parseXmlTree } = await import("./ubl.mjs");
+  const cii = readFileSync(new URL("./examples/cii-invoice.xml", import.meta.url), "utf8");
+  const ubl = readFileSync(new URL("./examples/ubl-invoice.xml", import.meta.url), "utf8");
+  const cut = cii.slice(0, Math.floor(cii.length * 0.6));
+  assert.throws(() => parseCiiInvoice(cut.slice(0, cut.lastIndexOf(">") + 1)), /ends before the XML is complete \(<\w+> is never closed\)/);
+  assert.throws(() => parseCiiInvoice(`${cii.trimEnd()}<ram:Not`), /ends before the XML is complete:/);
+  assert.throws(() => parseUblInvoice(ubl.slice(0, Math.floor(ubl.length / 2))), /ends before the XML is complete/);
+  assert.ok(parseXmlTree(cut).incomplete);
+  assert.equal(parseXmlTree(cii).incomplete, undefined);
+  assert.equal(parseXmlTree(ubl).incomplete, undefined);
+  assert.doesNotThrow(() => parseCiiInvoice(cii));
+  assert.doesNotThrow(() => parseUblInvoice(ubl));
+});
