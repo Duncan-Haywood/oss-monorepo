@@ -3,8 +3,6 @@
 // Pure functions, shared by the Worker (the CSV) and the SPA (the page). Dates are YYYY-MM-DD and
 // every date and number is one the user typed: nothing here assumes a review period or a lead time.
 
-import { dayWord } from "./day-word";
-
 export const SUBMITTAL_TYPES = [
   "shop_drawings",
   "product_data",
@@ -413,6 +411,10 @@ export function submittalsToChase(
       a.number - b.number,
   );
 }
+
+// Kept local, not imported from ./day-word: ventures/pay-app-guides loads this file with node's own
+// TypeScript loader, which cannot resolve an extensionless import.
+const dayWord = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 
 /**
  * "Clinic TI (#2207), 23 31 13 #4 Ductwork shop drawings: back from the GC by 2026-11-16, 7 days

@@ -27,12 +27,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 3,
   "outcome": "success",
   "errors": [
-    "Ran redteam.py rerun while the full payapps unit suite was running in the background; rerun mutates cash-report.ts in place, so the two overlapped for about a second. The suite still passed and the file was restored byte for byte, but the two should not run together."
+    "Ran redteam.py rerun while the full payapps unit suite was running in the background; rerun mutates cash-report.ts in place, so the two overlapped for about a second. The suite still passed and the file was restored byte for byte, but the two should not run together.",
+    "CI lint failed on unsorted imports in insurance.tsx and documents.tsx (biome --write was run on the first batch of files only); fixed.",
+    "CI changed-ventures failed: ventures/pay-app-guides loads payapps src/shared/submittals.ts with node's own TypeScript loader, so the new extensionless import of ./day-word could not resolve. Restored the local dayWord in submittals.ts with a comment saying why."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -43,6 +45,10 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "Flags 'personal data, tracking or forms' on a file whose only match is the word 'email' in a code comment."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/shared/",
+      "issue": "Nothing in payapps says that six shared .ts files (submittals, lien-deadline, plans, public-jobs, federal-holidays, company-documents) are loaded directly by node from ventures/pay-app-guides and must not gain extensionless imports; only the changed-ventures CI job found it."
     }
   ],
   "deviations": [
@@ -55,7 +61,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: payapps cash-report.ts, ga-waiver-clock.ts, cash-digest.ts (bet #1, recently changed money/deadline code). 24 mutants, 22 caught; 1 gap fixed (caught_after_fix true), 1 equivalent. Real defects: 3 classes of '1 days' wording in customer and GC-facing text, patched with shared dayWord(). Guard added: src/shared/day-word.test.ts scans all of payapps src for bare day-count templates; it failed on insurance.tsx with that fix reverted. Verification: pnpm typecheck exit 0; pnpm test:unit 187 files / 1888 passed, 4 skipped; pnpm test:worker 111 files / 703 passed; biome check clean.",
+  "notes": "Targets: payapps cash-report.ts, ga-waiver-clock.ts, cash-digest.ts (bet #1, recently changed money/deadline code). 24 mutants, 22 caught; 1 gap fixed (caught_after_fix true), 1 equivalent. Real defects: 3 classes of '1 days' wording in customer and GC-facing text, patched with shared dayWord(). Guard added: src/shared/day-word.test.ts scans all of payapps src for bare day-count templates; it failed on insurance.tsx with that fix reverted. Verification: pnpm typecheck exit 0; pnpm test:unit 187 files / 1888 passed, 4 skipped; pnpm test:worker 111 files / 703 passed; biome check clean. After CI: pay-app-guides node --test 534 pass / 0 fail; payapps biome ci clean (29 pre-existing warnings); typecheck ok.",
   "corrections": [],
   "redteam": {
     "campaigns": [
