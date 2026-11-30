@@ -392,6 +392,15 @@ describe("pay terms: due dates, past due and the 30-day forecast", () => {
     );
   });
 
+  it("names no other late applications when only one is past due", () => {
+    // #1 due 03-17 is a day late on 03-18; #2 is not due until 04-14.
+    const r = projectCash(sent(["2026-01-31", "2026-02-28"]), "2026-03-18");
+    expect(r.outstanding.filter((o) => o.daysPastDue > 0).map((o) => o.number)).toEqual([1]);
+    const text = r.actions.join(" ");
+    expect(text).toMatch(/#1 was due on 2026-03-17 \(45 days\) and is 1 day late: follow up/);
+    expect(text).not.toContain("more past due");
+  });
+
   it("counts from the period end when the subcontract says so", () => {
     // Period ends 01-31, the application is dated 02-05: 30 days from the period end is 03-02,
     // from the application date 03-07.

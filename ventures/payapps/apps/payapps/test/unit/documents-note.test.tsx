@@ -111,6 +111,7 @@ it("words each status", () => {
   expect(documentStatusText({ status: "no_expiry", daysLeft: null })).toBe("No expiry date");
   expect(documentStatusText({ status: "expired", daysLeft: 0 })).toBe("Expires today");
   expect(documentStatusText({ status: "expired", daysLeft: -4 })).toBe("Expired 4 days ago");
+  expect(documentStatusText({ status: "expired", daysLeft: -1 })).toBe("Expired 1 day ago");
   expect(documentStatusText({ status: "expiring", daysLeft: 1 })).toBe("Expires in 1 day");
 });
 

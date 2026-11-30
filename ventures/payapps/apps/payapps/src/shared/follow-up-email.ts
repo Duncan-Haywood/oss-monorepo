@@ -25,6 +25,7 @@
 
 import type { OutstandingApp, PaidLateApp } from "./cash-report";
 import { OWNER_PAYMENT_FOLLOW_UP_DAYS, ownerPaymentUnknown, termsPhrase } from "./cash-report";
+import { dayWord } from "./day-word";
 import type { PayTermsBasis } from "./enums";
 import { type LateInterestTerms, rateLabel } from "./late-interest";
 import { formatCents } from "./money";
@@ -99,7 +100,7 @@ export function interestLine(job: FollowUpJob, app: OutstandingApp): string {
   const cents = app.interestCents ?? 0;
   if (!terms || cents <= 0 || app.daysPastDue <= 0) return "";
   const source = terms.source?.trim() || "our subcontract";
-  return `Under ${source}, a late payment carries interest at ${rateLabel(terms)}: ${formatCents(cents)} has accrued on this application so far (${app.daysPastDue} days past due).`;
+  return `Under ${source}, a late payment carries interest at ${rateLabel(terms)}: ${formatCents(cents)} has accrued on this application so far (${dayWord(app.daysPastDue)} past due).`;
 }
 
 const jobLabel = (job: FollowUpJob) => (job.number ? `${job.name} (job ${job.number})` : job.name);
@@ -209,7 +210,7 @@ export function paidLateInterestEmail(
       ? ` (${termsPhrase(job.payTermsDays, job.payTermsBasis, terms(job))})`
       : "";
   const lines = [
-    `Thank you for the payment of our pay application #${app.number} on ${label} (dated ${app.applicationDate}, for work through ${app.periodTo}). It was due on ${app.dueOn} under our subcontract's pay terms${termsText}, and the last of the ${formatCents(app.paidCents)} came in on ${app.paidOn}, ${app.daysLate} days later.`,
+    `Thank you for the payment of our pay application #${app.number} on ${label} (dated ${app.applicationDate}, for work through ${app.periodTo}). It was due on ${app.dueOn} under our subcontract's pay terms${termsText}, and the last of the ${formatCents(app.paidCents)} came in on ${app.paidOn}, ${dayWord(app.daysLate)} later.`,
     `Under ${source}, a late payment carries interest at ${rate}. On the balance unpaid each day from ${app.dueOn} to ${app.paidOn} that comes to ${interest}.`,
     `Could you include the ${interest} with the next payment on this job, or let me know if you would rather we invoice it separately? If you count the dates differently, tell me which and I will check them against our records.`,
   ];

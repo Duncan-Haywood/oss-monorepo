@@ -6,6 +6,7 @@
 // prequalification form, and (part 2) the files kept with each document, which a draft pay
 // application offers as backup. A W-9's files need the person to say PayApps may keep the tax ID
 // the signed form shows (W9_FILE_CONSENT_FIELD).
+
 import type { CompanyDocumentDto, CompanyDocumentListDto } from "@shared/api/types";
 import {
   COMPANY_DOCUMENT_EXPIRING_DAYS,
@@ -18,6 +19,7 @@ import {
   prequalificationSummary,
   W9_FILE_CONSENT_FIELD,
 } from "@shared/company-documents";
+import { dayWord } from "@shared/day-word";
 import { ROLE_RANK } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
@@ -85,7 +87,7 @@ const fromDto = (d: CompanyDocumentDto): Form => ({
 export function documentStatusText(d: Pick<CompanyDocumentDto, "status" | "daysLeft">): string {
   const n = d.daysLeft ?? 0;
   if (d.status === "no_expiry") return "No expiry date";
-  if (d.status === "expired") return n === 0 ? "Expires today" : `Expired ${-n} days ago`;
+  if (d.status === "expired") return n === 0 ? "Expires today" : `Expired ${dayWord(-n)} ago`;
   if (d.status === "expiring") return `Expires in ${n} day${n === 1 ? "" : "s"}`;
   return "Current";
 }
