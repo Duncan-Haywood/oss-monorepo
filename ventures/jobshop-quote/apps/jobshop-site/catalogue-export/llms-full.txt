@@ -1382,6 +1382,181 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote an assembly
+
+Source: https://marisstella.app/jobshop/how-to-quote-assembly
+
+Guide
+
+## How to quote an assembly
+
+A customer sends an assembly drawing and a bill of materials: parts you make, parts
+you buy, and a build. Quote it part by part and add a guess for the build, and the loss is in the
+gaps: made parts priced at the wrong quantity, bought parts with nothing for the ones dropped, the
+first build at the speed of the hundredth. Here is the method, a worked example at
+5, 25 and 100 assemblies, and the mistakes that lose
+money on jobs you win.
+
+### The method in six steps
+
+- Split the bill of materials. Each line is a part you make, a part you buy, or
+a part the customer supplies. Check the quantity per assembly on every line, the revision of each
+drawing, and any part that is "or equivalent", a brand you cannot buy, or a long lead time.
+
+- Quote each made part at the quantity you will make. That is its quantity per
+assembly times the assemblies, plus any spares the customer asks for, priced the way you would
+price the part on its own: material, setups, run time, outside finish, minimums.
+
+- Price the bought parts the way you buy them. Each at what it costs you today,
+times the quantity per assembly, plus a loss allowance measured on your own builds for what is
+dropped, damaged or rejected. A part sold only by the box or with an order minimum is a lot charge,
+as in the hardware guide.
+
+- Add up the build from timed steps. List the steps on the work instruction,
+count how often each happens per assembly, and time each one on your bench: pressing a bearing,
+fitting a ring, a screw with threadlocker, torque and a mark, a functional check, handling. The sum
+is the build time per assembly.
+
+- Charge the work around the build once per lot. Pulling and counting the kit
+against the bill of materials, the first unit built slowly against the drawing while the work
+instruction is written, and the inspection and packing per assembly.
+
+- Add markup, quote every quantity and roll it up. Each line has its own setups
+and minimums, so the price per assembly at each break is the sum of every line's price each times
+its quantity per assembly, not one line's price.
+
+### A worked example
+
+A conveyor idler: two end brackets and one shaft, made in the shop, with bought
+bearings, retaining rings and screws, built, checked and boxed. Every number here is made up
+to show the arithmetic; they are not typical prices, times or rates for any part, supplier,
+region or shop. Use your own.
+
+- End bracket, 2 per assembly: 6061-T6 aluminum, precut blank,
+3 × 4 × 0.75 in precut blank at $3.40; mill, op 1 on the 3-axis mill at $110.00 an hour, 40 min setup and 4.5 min a part; mill, op 2 on the 3-axis mill at $110.00 an hour, 25 min setup and 2 min a part; deburr on the bench at $60.00 an hour, 0 min setup and 1 min a part;
+clear anodize (outside vendor) at $1.50 a part, minimum
+$125.00 a lot. Quoted at 10, 50, 200.
+- Shaft, 1 per assembly: 1045 steel, precut bar,
+0.75 in round × 7 in precut at $2.10; turn, groove and chamfer on the CNC lathe at $95.00 an hour, 35 min setup and 3.2 min a part;
+black oxide (outside vendor) at $0.60 a part, minimum
+$95.00 a lot. Quoted at 5, 25, 100.
+
+- Bought parts per assembly: 2 × flanged ball bearing, 0.75 in bore at $4.20, 2 × external retaining ring, 0.75 in at $0.18, 4 × socket head cap screw, 1/4-20 × 3/4 at $0.22, 4 × flat washer, 1/4 in at $0.04: $9.80; with a 2% loss allowance,
+$10.00. Plus a box, foam and label at $1.85.
+
+- Build at the assembly bench, $60.00 an hour:
+
+- Press a bearing into a bracket: 2 × 45 s = 90 s
+- Slide the shaft through, fit a retaining ring: 2 × 20 s = 40 s
+- Screw, threadlocker, torque and mark: 4 × 25 s = 100 s
+- Spin by hand, check end play: 1 × 60 s = 60 s
+- Pick up and set down the assembly: 1 × 30 s = 30 s
+
+320 s, so 5.34 min an assembly (rounded up to the
+hundredth), and 45 min once per lot for the first unit and its work
+instruction.
+
+- Kit the lot: 20 min once per lot to pull and count, and
+0.5 min an assembly to stage. Final inspection and pack:
+1.5 min an assembly.
+
+- Markup: 20% on material and bought parts,
+15% on the outside finishes, none on labor (the shop rates are taken
+to hold the margin already); a $250.00 minimum per line.
+
+5 assemblies: every line of the quote.
+LinePer assemblyQuantityPrice eachOf which minimumLine total
+
+End bracket210$43.29$0.00$432.90Shaft15$50.00$47.40$250.00Idler assembly, assemble15$50.00$77.20$250.00
+Per assembly$186.58$124.60$932.90
+
+25 assemblies: every line of the quote.
+LinePer assemblyQuantityPrice eachOf which minimumLine total
+
+End bracket250$22.26$0.00$1,113.00Shaft125$14.18$0.00$354.50Idler assembly, assemble125$24.16$0.00$604.00
+Per assembly$82.86$0.00$2,071.50
+
+100 assemblies: every line of the quote.
+LinePer assemblyQuantityPrice eachOf which minimumLine total
+
+End bracket2200$19.32$0.00$3,864.00Shaft1100$9.24$0.00$924.00Idler assembly, assemble1100$22.21$0.00$2,221.00
+Per assembly$70.09$0.00$7,009.00
+
+What the tables show:
+
+- The price per assembly falls from $186.58 to
+$82.86 to $70.09. Each line carries
+its own setups and finish minimums, so a small order pays for every one of them.
+
+- Line minimums add up. At 5 assemblies, $124.60
+of the $932.90 order is the $250.00 line minimum topping up
+lines that cost less than it. Job Shop Quote applies the minimum to each line; if your minimum is
+meant per order, decide that before quoting a small assembly, and say which on the quote.
+
+- Quantity per assembly is where the money goes missing. Quote each made part
+once per assembly at the assembly quantity, as if there were one end bracket, and
+the 100-assembly order comes to $5,137.00 instead of
+$7,009.00: $1,872.00 short, for parts the shop still has to make.
+
+- On the assembly line, the bought parts outweigh the build. At
+100, each assembly carries $11.85 of bought parts and packaging before
+markup against $5.34 of build time. The kit and the first build,
+$65.00 a lot, are 40%
+of the assembly line's cost at 5 and 3%
+at 100.
+
+### Mistakes that lose money on jobs you win
+
+- Made parts at the assembly quantity. Two brackets an assembly is twice the
+parts, and the quantity breaks on that line move with it.
+
+- Bought parts at catalog price, no allowance. Bearings dropped on the floor and
+screws that strip are bought again; the quote should cover what the build consumes.
+
+- One build time for the whole lot. The first unit, built against the drawing
+while the instruction is written, takes far longer than the hundredth. Charge it once per lot.
+
+- Leaving out the kit, the test and the box. Counting parts against the bill of
+materials, a functional check, a label and a box are labor and material per assembly.
+
+- Not asking about customer-supplied parts. A part the customer ships you needs
+a receiving count, storage and a rule for what happens when one is short or damaged; write it on the
+quote.
+
+- Ignoring lead time. The assembly ships when the last bought part arrives and the
+last finish comes back. Quote the lead time from the slowest line, not the build.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote has no bill of materials or parent line, and does not time a build: you work out the
+quantities, the bought parts and the build time above and type them in. Each made part is then its own
+quote line at its quantity per assembly times the assemblies, with its material, operations and outside
+finish from your rate card. The assembly is one more line with no material of its own (the app's
+"Customer-supplied" choice, since its parts come from the other lines and the extras), the bought parts
+and the box as extras per assembly, and the kitting, build and inspection as operations at the bench rate,
+with the first build as the build's setup. Every quantity break then follows on every line, each figure
+showing the rate it came from, and a line missing a time or a material is blocked rather than priced as
+if it were free. The example above is priced to the cent the app gives for the same inputs, checked by a
+test in its code. You can see how a quote is
+built.
+
+For the made parts, see how to
+quote a machining job and how to
+quote a turned part; for the finishes, how
+to quote outside processing; for small orders, minimum
+charges; for the breaks, quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the prices, times, allowances and rates in it are made up. Check
+every quote before you send it.
+
+### Quote your next assembly this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote hardware insertion and kitting
 
 Source: https://marisstella.app/jobshop/how-to-quote-hardware-insertion
@@ -5325,6 +5500,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote sinker EDM
 - How to quote outside processing (heat treat, plating)
 - How to set quantity price breaks
+- How to quote an assembly
 - How to quote tooling, fixtures and NRE
 - How to quote machining castings and customer-supplied material
 - How to work out a machine shop hourly rate

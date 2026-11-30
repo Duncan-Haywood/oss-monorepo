@@ -94,6 +94,7 @@ export const MODULES: readonly ModuleData[] = [
         path: "/how-to-quote-outside-processing",
       },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
+      { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote tooling, fixtures and NRE", path: "/how-to-quote-tooling-and-nre" },
       {
         label: "How to quote machining castings and customer-supplied material",
