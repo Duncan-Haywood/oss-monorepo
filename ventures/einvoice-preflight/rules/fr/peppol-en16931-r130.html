@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEPPOL-EN16931-R130: Unité de la quantité de base du prix différente…</title>
+<meta name="description" content="PEPPOL-EN16931-R130: Si la quantité de base du prix (BT-149) porte un code d'unité (BT-150), ce doit être le même code d'unité que celui de la quantité…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/fr/peppol-en16931-r130">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/peppol-en16931-r130">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/peppol-en16931-r130">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/peppol-en16931-r130">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/peppol-en16931-r130">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/peppol-en16931-r130">
+<meta property="og:title" content="PEPPOL-EN16931-R130: Unité de la quantité de base du prix différente…">
+<meta property="og:description" content="PEPPOL-EN16931-R130: Si la quantité de base du prix (BT-149) porte un code d'unité (BT-150), ce doit être le même code d'unité que celui de la quantité…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Que signifie PEPPOL-EN16931-R130 ?","acceptedAnswer":{"@type":"Answer","text":"Si la quantité de base du prix (BT-149) porte un code d'unité (BT-150), ce doit être le même code d'unité que celui de la quantité facturée (BT-130) de la ligne. Un prix pour 100 pièces (C62) sur une ligne facturée en heures (HUR) est rejeté. Une quantité de base sans code d'unité passe. En CII, la règle vérifie la quantité de base du prix brut comme celle du prix net."}},{"@type":"Question","name":"Comment corriger PEPPOL-EN16931-R130 ?","acceptedAnswer":{"@type":"Answer","text":"Donnez à la quantité de base l'unité de la ligne : cbc:BaseQuantity unitCode en UBL, ram:BasisQuantity unitCode en CII, égal au unitCode de cbc:InvoicedQuantity (UBL) ou ram:BilledQuantity (CII). Si les unités diffèrent vraiment, convertissez le prix dans l'unité de la ligne, ou facturez la ligne dans l'unité du prix. Si la quantité de base est 1, vous pouvez l'omettre."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">Règle de facture électronique expliquée · Peppol BIS</p>
+<h1>PEPPOL-EN16931-R130: Unité de la quantité de base du prix différente de la quantité facturée</h1>
+<nav class="langs" aria-label="Autres langues"><a href="../en/peppol-en16931-r130.html" hreflang="en" lang="en">English</a><a href="../de/peppol-en16931-r130.html" hreflang="de" lang="de">Deutsch</a><a href="../nl/peppol-en16931-r130.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">Toutes les règles</a></nav>
+</header>
+<section>
+<h2>Message officiel</h2>
+<blockquote lang="en">Unit code of price base quantity MUST be same as invoiced quantity.</blockquote>
+<dl>
+<dt>Gravité</dt><dd>Erreur (la facture est rejetée)</dd>
+<dt>Vérifiée en</dt><dd>UBL, CII</dd>
+<dt>Termes métier</dt><dd>BT-130, BT-149, BT-150</dd>
+</dl>
+</section>
+<section>
+<h2>Que signifie PEPPOL-EN16931-R130 ?</h2>
+<p>Si la quantité de base du prix (BT-149) porte un code d'unité (BT-150), ce doit être le même code d'unité que celui de la quantité facturée (BT-130) de la ligne. Un prix pour 100 pièces (C62) sur une ligne facturée en heures (HUR) est rejeté. Une quantité de base sans code d'unité passe. En CII, la règle vérifie la quantité de base du prix brut comme celle du prix net.</p>
+<h2>Causes fréquentes</h2>
+<ul>
+<li>La liste de prix utilise une autre unité que la ligne de commande, par exemple un prix au kilogramme sur une ligne à la pièce.</li>
+<li>Le logiciel écrit une unité fixe (souvent C62, unité) sur chaque quantité de base, quelle que soit l'unité de la ligne.</li>
+<li>L'unité de la ligne a été changée à la main, mais pas celle du prix.</li>
+</ul>
+</section>
+<section>
+<h2>Comment corriger PEPPOL-EN16931-R130 ?</h2>
+<ol>
+<li>Donnez à la quantité de base l'unité de la ligne : cbc:BaseQuantity unitCode en UBL, ram:BasisQuantity unitCode en CII, égal au unitCode de cbc:InvoicedQuantity (UBL) ou ram:BilledQuantity (CII).</li>
+<li>Si les unités diffèrent vraiment, convertissez le prix dans l'unité de la ligne, ou facturez la ligne dans l'unité du prix.</li>
+<li>Si la quantité de base est 1, vous pouvez l'omettre.</li>
+</ol>
+<h2>XML corrigé (exemple minimal rédigé par nous)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cbc:InvoicedQuantity unitCode=&quot;HUR&quot;&gt;2<wbr>&lt;/cbc:InvoicedQuantity&gt;</span><span class="ln" style="--i:0">&lt;!-- and in the same line's price: --&gt;</span><span class="ln" style="--i:0">&lt;cac:Price&gt;</span><span class="ln" style="--i:2">  &lt;cbc:PriceAmount currencyID=&quot;EUR&quot;&gt;100.00<wbr>&lt;/cbc:PriceAmount&gt;</span><span class="ln" style="--i:2">  &lt;cbc:BaseQuantity unitCode=&quot;HUR&quot;&gt;1<wbr>&lt;/cbc:BaseQuantity&gt;</span><span class="ln" style="--i:0">&lt;/cac:Price&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:NetPriceProductTradePrice&gt;</span><span class="ln" style="--i:2">  &lt;ram:ChargeAmount&gt;25.00<wbr>&lt;/ram:ChargeAmount&gt;</span><span class="ln" style="--i:2">  &lt;ram:BasisQuantity unitCode=&quot;HUR&quot;&gt;1<wbr>&lt;/ram:BasisQuantity&gt;</span><span class="ln" style="--i:0">&lt;/ram:NetPriceProductTradePrice&gt;</span><span class="ln" style="--i:0">&lt;!-- the line's ram:BilledQuantity is in HUR too --&gt;</span></code></pre>
+<p class="note">Valeurs d'exemple uniquement. Remplacez ou complétez les éléments de votre fichier ; l'ordre des éléments est imposé dans les deux syntaxes.</p>
+</section>
+<section>
+<h2>Vérifier votre fichier gratuitement</h2>
+<p>Le vérificateur gratuit exécute les règles officielles EN 16931, XRechnung et Peppol dans votre navigateur. Votre fichier n'est pas envoyé.</p>
+<p><a class="button" href="../../index.html">Ouvrir le vérificateur gratuit</a></p>
+</section>
+<section class="cta">
+<p><span class="state">En développement — accès anticipé</span></p>
+<h2>Corriger et expliquer, pour les experts-comptables et les équipes de facturation</h2>
+<p>Un service payant qui explique chaque règle en échec en français, en allemand, en néerlandais ou en anglais clair et propose un fichier corrigé est en cours de développement. <a href="https://example.invalid/industries/eu-e-invoicing/">Accès anticipé</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Identifiant et message officiel de la règle : OpenPeppol BIS Billing 3 rules, 3.0.22 (MPL-2.0), compilés depuis le commit amont 38d693d. L'explication, les causes, la correction et le XML de cette page sont les nôtres, pas ceux de l'éditeur de la règle. <a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
+</section>
+<footer>
+<p><strong>Ni conseil fiscal ni conseil juridique.</strong> Cette page explique ce que vérifie une règle de validation et comment faire passer un fichier. Elle ne dit pas quel régime de TVA s'applique à votre vente ; demandez à votre expert-comptable. <strong>Sans garantie (no warranty) :</strong> gratuit et fourni en l'état ; vérifiez le résultat avant de vous y fier.</p>
+<p>Notre code et nos explications sont sous licence FSL-1.1-MIT. Les messages officiels des règles sont cités sous la licence de leur éditeur (EUPL-1.2, Apache-2.0, MPL-2.0), indiquée sur chaque page.</p>
+</footer>
+</main></body></html>

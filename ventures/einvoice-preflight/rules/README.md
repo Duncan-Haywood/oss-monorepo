@@ -13,7 +13,7 @@ to fix it, a minimal corrected XML snippet, and links the free checker. A paid
 fix-and-explain service is linked as in development (early access) at
 `/industries/eu-e-invoicing/`.
 
-Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 50 of the
+Covered: every BR-DE rule in the KoSIT XRechnung Schematron, and 60 of the
 EN 16931 and Peppol BIS rules that guard the fields and sums invoices most often
 get wrong (15 added on 2026-11-29 in `data/en16931-b.json`: a missing line, VAT
 category or breakdown, the seller's VAT number, rates on S and AE lines, the
@@ -37,6 +37,19 @@ things the message does not say: BR-FR-21 passes a buyer address that is the SIR
 the SIREN) and passes when the buyer's SIREN is absent (`starts-with` an empty string; BR-FR-11
 fires instead), and an already-paid framework (S2) that exempts a past due date from BR-FR-CO-07
 brings in BR-FR-CO-09 (prepaid amount equal to the total, nothing left to pay).
+
+Peppol batch 2 (added 2026-11-30, `data/peppol-b.json`, all four languages): PEPPOL-EN16931-R002
+(notes), -R040, -R041, -R042 (allowance and charge percentage and base), -R044 (price charge), -R061
+(direct debit mandate), -R110, -R111 (line periods), -R130 (price base quantity unit) and
+PEPPOL-COMMON-R043 (Belgian enterprise number, scheme 0208), chosen for Belgian senders on Peppol since
+1 January 2026. The last test in `rules.test.mjs` makes `../examples/ubl-invoice.xml` a Belgian Peppol
+invoice (and `../examples/cii-invoice.xml` a Peppol CII one), puts each mistake in and asserts what
+fires and what passes. Writing them turned up what the messages do not say: in CII, R002 has no German
+exception and refuses even one note that carries a subject code; R040 allows 0.02 of difference and a
+percentage written as a fraction (0.1) fails it; R044 refuses `False` with a capital; R061 looks for
+the CII mandate in the payment terms, not the payment means; R110 and R111 run only when the invoice
+period has that start or end date. Two Dutch examples elsewhere (`cvd-co.json`, `en16931-b.json`) gave
+`BE0123456789`, which fails the mod-97 sum, and now give `BE0123456749`.
 
 XRechnung BR-TMP and extension rules (added 2026-11-29, `data/br-tmp-dex.json`, English, German and
 French): every BR-TMP rule (BR-TMP-2 to -7 and -CVD-01; they run on every XRechnung, not only an

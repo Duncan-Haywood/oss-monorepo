@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-invoice validation errors explained: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="What 112 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
+<meta name="description" content="What 122 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-invoice validation errors explained: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="What 112 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
+<meta property="og:description" content="What 122 XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) and Peppol (PEPPOL-EN16931) e-invoice errors mean and how to fix them, with corrected XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do these rule ids come from?","acceptedAnswer":{"@type":"Answer","text":"From the official validation artefacts: the KoSIT XRechnung Schematron for BR-DE rules, the CEN/TC 434 EN 16931 validation artefacts for BR- rules, and OpenPeppol's BIS Billing 3 rules for PEPPOL- rules. Each page names the release and links it."}},{"@type":"Question","name":"Is a warning a rejection?","acceptedAnswer":{"@type":"Answer","text":"No. A rule with severity warning or information does not reject the invoice on its own in the official rule sets, but a receiving platform may be stricter. An error (fatal) rejects it."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>E-invoice validation errors, explained</h1>
-<p>112 validation rules that reject or flag e-invoices, each with what it means, the usual causes, how to fix it and a corrected XML snippet. Rule ids and messages come from the official rule sets cited on each page.</p>
+<p>122 validation rules that reject or flag e-invoices, each with what it means, the usual causes, how to fix it and a corrected XML snippet. Rule ids and messages come from the official rule sets cited on each page.</p>
 <nav class="langs" aria-label="Other languages"><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -123,19 +123,29 @@
 <h2>Peppol BIS Billing 3</h2>
 <p class="note"><a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
 <ul class="rules">
+<li><a href="peppol-common-r043.html"><strong>PEPPOL-COMMON-R043</strong></a>: Belgian enterprise number (scheme 0208) is not in the right format</li>
 <li><a href="peppol-en16931-p0112.html"><strong>PEPPOL-EN16931-P0112</strong></a>: Invoice type code 326, 384 or 389 used outside the allowed countries</li>
 <li><a href="peppol-en16931-r001.html"><strong>PEPPOL-EN16931-R001</strong></a>: Business process (profile ID) is missing</li>
+<li><a href="peppol-en16931-r002.html"><strong>PEPPOL-EN16931-R002</strong></a>: More than one invoice note on the document</li>
 <li><a href="peppol-en16931-r003.html"><strong>PEPPOL-EN16931-R003</strong></a>: Neither a buyer reference nor a purchase order reference is given</li>
 <li><a href="peppol-en16931-r004.html"><strong>PEPPOL-EN16931-R004</strong></a>: Specification identifier is not the Peppol BIS Billing 3.0 one</li>
 <li><a href="peppol-en16931-r007.html"><strong>PEPPOL-EN16931-R007</strong></a>: Business process identifier is not an approved value</li>
 <li><a href="peppol-en16931-r008.html"><strong>PEPPOL-EN16931-R008</strong></a>: The document contains an empty element</li>
 <li><a href="peppol-en16931-r010.html"><strong>PEPPOL-EN16931-R010</strong></a>: Buyer electronic address is missing</li>
 <li><a href="peppol-en16931-r020.html"><strong>PEPPOL-EN16931-R020</strong></a>: Seller electronic address is missing</li>
+<li><a href="peppol-en16931-r040.html"><strong>PEPPOL-EN16931-R040</strong></a>: Allowance or charge amount is not base times percentage</li>
+<li><a href="peppol-en16931-r041.html"><strong>PEPPOL-EN16931-R041</strong></a>: Allowance or charge has a percentage but no base amount</li>
+<li><a href="peppol-en16931-r042.html"><strong>PEPPOL-EN16931-R042</strong></a>: Allowance or charge has a base amount but no percentage</li>
+<li><a href="peppol-en16931-r044.html"><strong>PEPPOL-EN16931-R044</strong></a>: A charge on the item price is not allowed</li>
 <li><a href="peppol-en16931-r046.html"><strong>PEPPOL-EN16931-R046</strong></a>: Item net price does not equal gross price minus price discount</li>
 <li><a href="peppol-en16931-r051.html"><strong>PEPPOL-EN16931-R051</strong></a>: An amount uses a different currency from the invoice currency</li>
 <li><a href="peppol-en16931-r053.html"><strong>PEPPOL-EN16931-R053</strong></a>: There must be exactly one VAT total with VAT breakdown</li>
+<li><a href="peppol-en16931-r061.html"><strong>PEPPOL-EN16931-R061</strong></a>: Direct debit invoice without a mandate reference</li>
+<li><a href="peppol-en16931-r110.html"><strong>PEPPOL-EN16931-R110</strong></a>: Line period starts before the invoice period</li>
+<li><a href="peppol-en16931-r111.html"><strong>PEPPOL-EN16931-R111</strong></a>: Line period ends after the invoice period</li>
 <li><a href="peppol-en16931-r120.html"><strong>PEPPOL-EN16931-R120</strong></a>: Line net amount does not match quantity, price and line allowances or charges</li>
 <li><a href="peppol-en16931-r121.html"><strong>PEPPOL-EN16931-R121</strong></a>: Price base quantity is zero or negative</li>
+<li><a href="peppol-en16931-r130.html"><strong>PEPPOL-EN16931-R130</strong></a>: Price base quantity unit differs from the invoiced quantity unit</li>
 </ul>
 </section>
 <section>

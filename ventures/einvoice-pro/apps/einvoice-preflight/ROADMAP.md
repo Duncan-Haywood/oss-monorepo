@@ -405,6 +405,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   rules do not know the extension). Candidate paid-tier explanation: say which of a conflicting pair
   the recipient's validator is likely to run. Open: BR-DEX-02 to -08 and -10 to -14.
 
+- Peppol rule pages, batch 2 (2026-11-30, peppol-rule-pages-b): ten pages in EN/DE/FR/NL in the free
+  front door's `rules/` (`data/peppol-b.json`) for Belgian Peppol senders: PEPPOL-EN16931-R002, -R040,
+  -R041, -R042, -R044, -R061, -R110, -R111, -R130 and PEPPOL-COMMON-R043. Each claim is asserted on a
+  Belgian Peppol UBL and a Peppol CII invoice under the official 3.0.22 rules (`rules/rules.test.mjs`,
+  last test). Measured, not in the messages: CII's R002 has no German exception and refuses one note with
+  a subject code; R040's 0.02 slack and a 0.1 percentage failing; R044 refusing `False`; R061 reading the
+  CII mandate from the payment terms. Two Dutch example VAT numbers (`BE0123456789`, a failing mod-97 sum)
+  corrected. Candidate paid-tier fix: rewrite a 0.1 percentage to 10 and merge multiple notes into one
+  (both safe and mechanical). Open: PEPPOL-EN16931-R005, -R054, -R055, -R080, -R100, -R101 and the
+  country rules (DK-R, SE-R, NL-R).
+
 - Free-edition checker fixes ported (2026-11-28, einvoice-pro-free-fixes): strict ISO dates in one
   `parseIsoDate`, one cent-rounding helper with the 10^13-unit fix, credit-note gross read as the CLI
   reads it, a negative invoice's sign on the header base, Verifactu chain findings matched by the whole

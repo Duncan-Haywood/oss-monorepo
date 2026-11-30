@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="nl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEPPOL-COMMON-R043: Belgisch ondernemingsnummer (schema 0208) heeft…</title>
+<meta name="description" content="PEPPOL-COMMON-R043: Overal waar een identificatie het schema 0208 draagt, het Belgische ondernemingsnummer (KBO/BCE), controleert Peppol het: als elektronisch…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/peppol-common-r043">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/peppol-common-r043">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/peppol-common-r043">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/peppol-common-r043">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/peppol-common-r043">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/peppol-common-r043">
+<meta property="og:title" content="PEPPOL-COMMON-R043: Belgisch ondernemingsnummer (schema 0208) heeft…">
+<meta property="og:description" content="PEPPOL-COMMON-R043: Overal waar een identificatie het schema 0208 draagt, het Belgische ondernemingsnummer (KBO/BCE), controleert Peppol het: als elektronisch…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Wat betekent PEPPOL-COMMON-R043?","acceptedAnswer":{"@type":"Answer","text":"Overal waar een identificatie het schema 0208 draagt, het Belgische ondernemingsnummer (KBO/BCE), controleert Peppol het: als elektronisch adres (BT-34, BT-49), partij-identificatie (BT-29, BT-46) of registratie-identificatie (BT-30, BT-47). Het moet precies 10 cijfers zijn, zonder punten, spaties of BE-voorvoegsel, en de laatste twee cijfers moeten gelijk zijn aan 97 min de eerste acht cijfers modulo 97. 0123456749 slaagt; 0123.456.749, BE0123456749, 123456749 en 0123456789 falen."}},{"@type":"Question","name":"Hoe los ik PEPPOL-COMMON-R043 op?","acceptedAnswer":{"@type":"Answer","text":"Schrijf het ondernemingsnummer als alleen 10 cijfers, bijvoorbeeld \u003ccbc:EndpointID schemeID=\"0208\">0123456749\u003c/cbc:EndpointID>, en bewaar het als tekst zodat de voorloopnul blijft staan. Zoek het nummer op in de Kruispuntbank van Ondernemingen in plaats van het over te typen. Gebruik voor het Belgische btw-nummer (met BE) als identificatie het schema 9925, niet 0208."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-factuurregel uitgelegd · Peppol BIS</p>
+<h1>PEPPOL-COMMON-R043: Belgisch ondernemingsnummer (schema 0208) heeft niet het juiste formaat</h1>
+<nav class="langs" aria-label="Andere talen"><a href="../en/peppol-common-r043.html" hreflang="en" lang="en">English</a><a href="../de/peppol-common-r043.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/peppol-common-r043.html" hreflang="fr" lang="fr">Français</a><a href="index.html">Alle regels</a></nav>
+</header>
+<section>
+<h2>Officiële melding</h2>
+<blockquote lang="en">Belgian enterprise number MUST be stated in the correct format.</blockquote>
+<dl>
+<dt>Ernst</dt><dd>Fout (de factuur wordt geweigerd)</dd>
+<dt>Gecontroleerd in</dt><dd>UBL, CII</dd>
+<dt>Bedrijfstermen</dt><dd>BT-29, BT-30, BT-34, BT-46, BT-47, BT-49</dd>
+</dl>
+</section>
+<section>
+<h2>Wat betekent PEPPOL-COMMON-R043?</h2>
+<p>Overal waar een identificatie het schema 0208 draagt, het Belgische ondernemingsnummer (KBO/BCE), controleert Peppol het: als elektronisch adres (BT-34, BT-49), partij-identificatie (BT-29, BT-46) of registratie-identificatie (BT-30, BT-47). Het moet precies 10 cijfers zijn, zonder punten, spaties of BE-voorvoegsel, en de laatste twee cijfers moeten gelijk zijn aan 97 min de eerste acht cijfers modulo 97. 0123456749 slaagt; 0123.456.749, BE0123456749, 123456749 en 0123456789 falen.</p>
+<h2>Gebruikelijke oorzaken</h2>
+<ul>
+<li>Het nummer is overgenomen zoals het gedrukt staat, met punten (0123.456.749) of met het BE-voorvoegsel van het btw-nummer.</li>
+<li>Een rekenblad of getalveld heeft de voorloopnul weggelaten, zodat er 9 cijfers overblijven.</li>
+<li>Een tikfout: één verkeerd cijfer laat de controlecijfers falen.</li>
+</ul>
+</section>
+<section>
+<h2>Hoe los ik PEPPOL-COMMON-R043 op?</h2>
+<ol>
+<li>Schrijf het ondernemingsnummer als alleen 10 cijfers, bijvoorbeeld &lt;cbc:EndpointID schemeID=&quot;0208&quot;&gt;0123456749&lt;/cbc:EndpointID&gt;, en bewaar het als tekst zodat de voorloopnul blijft staan.</li>
+<li>Zoek het nummer op in de Kruispuntbank van Ondernemingen in plaats van het over te typen.</li>
+<li>Gebruik voor het Belgische btw-nummer (met BE) als identificatie het schema 9925, niet 0208.</li>
+</ol>
+<h2>Gecorrigeerde XML (minimaal voorbeeld van ons)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cbc:EndpointID schemeID=&quot;0208&quot;&gt;0123456749<wbr>&lt;/cbc:EndpointID&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:URIUniversalCommunication&gt;</span><span class="ln" style="--i:2">  &lt;ram:URIID schemeID=&quot;0208&quot;&gt;0123456749<wbr>&lt;/ram:URIID&gt;</span><span class="ln" style="--i:0">&lt;/ram:URIUniversalCommunication&gt;</span></code></pre>
+<p class="note">Alleen voorbeeldwaarden. Vervang of vul de elementen in uw bestand aan; de volgorde van de elementen ligt in beide syntaxen vast.</p>
+</section>
+<section>
+<h2>Controleer uw bestand gratis</h2>
+<p>De gratis controle voert de officiële regels voor EN 16931, XRechnung en Peppol uit in uw browser. Uw bestand wordt niet geüpload.</p>
+<p><a class="button" href="../../index.html">Open de gratis controle</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In ontwikkeling — vroege toegang</span></p>
+<h2>Controleren en uitleggen, voor boekhouders en factuurteams</h2>
+<p>Een betaalde dienst die elke geschonden regel in gewoon Nederlands, Duits, Frans of Engels uitlegt en een gecorrigeerd bestand voorstelt, is in ontwikkeling. <a href="https://example.invalid/industries/eu-e-invoicing/">Vroege toegang</a></p>
+</section>
+<section>
+<h2>Bron</h2>
+<p>Regel-ID en officiële melding uit: OpenPeppol BIS Billing 3 rules, 3.0.22 (MPL-2.0), gecompileerd uit upstream-commit 38d693d. De uitleg, oorzaken, oplossing en XML op deze pagina zijn van ons, niet van de uitgever van de regel. <a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
+</section>
+<footer>
+<p><strong>Geen fiscaal of juridisch advies.</strong> Deze pagina legt uit wat een validatieregel controleert en hoe een bestand die regel doorstaat. Ze zegt niet welke btw-behandeling op uw verkoop van toepassing is; vraag dat aan uw boekhouder of belastingadviseur. <strong>Zonder garantie (no warranty):</strong> gratis en zoals het is; controleer het resultaat voordat u erop vertrouwt.</p>
+<p>Onze code en uitleg vallen onder de licentie FSL-1.1-MIT. Officiële regelmeldingen worden geciteerd onder de licentie van hun uitgever (EUPL-1.2, Apache-2.0, MPL-2.0), die op elke pagina wordt genoemd.</p>
+</footer>
+</main></body></html>
