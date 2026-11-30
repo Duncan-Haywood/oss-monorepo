@@ -141,7 +141,7 @@ export function analyse(input) {
   if (v.hoursWorked !== null && v.empTotal !== null && v.empTotal > 0 && v.hoursWorked / v.empTotal > 3000) flag("warn", "B9", "More than 3,000 hours per employee: check the hours or the count basis.");
   // EFRAG VSME guidance on B9 (post-consultation text, SR TEG paper 05-02, 26 Sep 2024, paras 202-205): accidents / hours
   // worked x 200,000, i.e. per 100 full-time workers at 2,000 h a year; EFRAG's example, 3 accidents in 80,000 h, is 7.5.
-  // Until 2026-11-30 this used 1,000,000 hours (the ESRS S1 base), five times the VSME figure (quality round 125).
+  // Until 2026-11-30 this used 1,000,000 hours (the ESRS S1 base), five times the VSME figure (quality round 126).
   const accidentRate = v.accidents !== null && v.hoursWorked > 0 ? (v.accidents * 200000) / v.hoursWorked : null;
 
   // B10

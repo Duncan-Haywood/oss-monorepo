@@ -1,14 +1,15 @@
 // The getting-started checklist above the quote log (src/shared/getting-started.ts). Shown until the
 // required steps are done; "Hide" keeps it out of the way in this browser only.
+import type { GettingStartedEmailsDto } from "@shared/api";
 import type {
   GettingStarted,
   GettingStartedStep,
   GettingStartedTarget,
 } from "@shared/getting-started";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { api, orgApi } from "../lib/api";
+import { api, orgApi, queryClient } from "../lib/api";
 import { Card } from "./ui";
 
 const hideKey = (orgId: string) => `jobshop.getting-started.hidden.${orgId}`;
@@ -162,4 +163,44 @@ function StepLink({
         </Link>
       );
   }
+}
+
+/**
+ * The owner's own getting-started reminders (services/onboarding-reminders.ts): at most two emails
+ * while the shop has no RFQ or no quote sent. Only owners are sent them, so only owners see it, and
+ * only while the checklist is open. It sits under the quote log, not in the card, so hiding the card
+ * does not hide the switch.
+ */
+export function GettingStartedEmails({ orgId }: { orgId: string }) {
+  const gs = useQuery({
+    queryKey: ["getting-started", orgId],
+    queryFn: () => api<GettingStarted>(orgApi(orgId, "/getting-started")),
+    staleTime: 0,
+  });
+  const key = ["getting-started-emails", orgId];
+  const q = useQuery({
+    queryKey: key,
+    queryFn: () => api<GettingStartedEmailsDto>(orgApi(orgId, "/notifications/getting-started")),
+  });
+  const save = useMutation({
+    mutationFn: (gettingStarted: boolean) =>
+      api<GettingStartedEmailsDto>(orgApi(orgId, "/notifications/getting-started"), {
+        method: "PUT",
+        body: { gettingStarted },
+      }),
+    onSuccess: (dto) => queryClient.setQueryData(key, dto),
+  });
+  if (!q.data?.sentToRole || !gs.data || gs.data.complete) return null;
+  return (
+    <label className="mt-3 flex items-center gap-2 border-t border-stone-100 pt-3 text-sm text-stone-700">
+      <input
+        type="checkbox"
+        checked={q.data.gettingStarted}
+        disabled={save.isPending}
+        onChange={(e) => save.mutate(e.target.checked)}
+      />
+      Email me a reminder of the next step if the shop has no RFQ in after 3 days, or no quote sent
+      after 5 (two emails at most)
+    </label>
+  );
 }

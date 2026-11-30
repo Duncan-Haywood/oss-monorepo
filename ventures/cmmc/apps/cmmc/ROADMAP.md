@@ -13,6 +13,36 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Sample workspace (2026-11-30, cmmc-sample-workspace): the getting-started checklist's "Next, if sign-ups stall".
+  "Open the sample shop" on the Create-your-organization card (`POST /api/me/sample-workspace`; it sits under
+  `/api/me` because every `/api/orgs/<x>` path is an organization id behind requireOrg) opens a separate
+  organization for a made-up 18-person CNC shop at Level 1: the system profile filled, all 15 requirements
+  recorded (11 implemented with a statement, 2 partial, 1 not implemented, 1 not assessed, each gap with a
+  next-step note), so the dashboard, getting-started card and SSP have something to show. Data in
+  `src/shared/sample-workspace.ts`, written in one batch (`src/worker/services/orgs/sample.ts`). Marked only by
+  `organization.metadata = {"sample":true}` (no migration). One per account; refused a checkout and new
+  members; left out of the operator's org counts, active orgs and account lists (`notSampleOrg()` in
+  `services/admin/metrics.ts`); its SSP says "SAMPLE DATA" under the title. A banner above every tab says what
+  it is, with "Create your own organization" and, for its owner, "Remove the sample" (`DELETE /api/orgs/:orgId`,
+  owner only, refuses any organization that is not a sample, deletes uploaded files first, then the
+  organization and its rows by cascade). Tests: `src/shared/sample-workspace.test.ts`,
+  `test/worker/sample-workspace.test.ts`. Not done: a Level 2 sample (the free plan cannot record Level 2, so a
+  Level 2 sample would be read only), and counting how many sign-ups open the sample before their own.
+
+- Corrective-action log import (2026-11-30, corrective-action-log-import): onboarding for a shop that already keeps a
+  CAR or CAPA spreadsheet. "Import a corrective-action log" on the Audits tab reads it (.xlsx sheet in the browser,
+  or CSV, the log's own export included) into the clause 10.2 log, like the NCR, gauge and document imports: preview
+  on every plan, apply on Level 2 + Quality, one `corrective_action.import` audit entry. A row needs the date raised
+  and the nonconformity; the shop's CAR numbers are kept, rows without one get CA-nnnn after them, numbers already
+  in the log are left alone (the export reads back as no change). Stages follow the form's rules: an action done
+  only with a root cause, a check or closing only on top of an action done and dated no earlier, never in the
+  future; "Closed" in a status cell alone is noted, not read. A closed row with no "what was checked" says so in
+  its notes in words rather than inventing a check. The owner is linked only when a name or email is exactly one
+  member's. `src/shared/ca-import.ts`, `services/internal-audits/import.ts`, `src/client/views/CaImport.tsx`; tests
+  `src/shared/ca-import.test.ts`, `test/worker/ca-import.test.ts`. Not done: a free CAPA log template on the
+  marketing site whose headers the import reads (the machine-shop-guides corrective action report template covers
+  one report, not the log), and checking the header words against real CAPA logs once shops send theirs.
+
 - Getting-started checklist (2026-11-30, cmmc-getting-started): onboarding for a shop that has just signed up. The
   dashboard opens with "Getting started: n of m done", each step ticked from the shop's own records, never by hand:
   the system profile (legal name, system name and description filled), every requirement of the level assessed

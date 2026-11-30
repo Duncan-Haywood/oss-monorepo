@@ -12,7 +12,7 @@ export const pct = (x) => (x === null || !Number.isFinite(x) ? "n/a" : (x * 100)
 // the episode, collected per visit, cost per visit. Comma or tab separated.
 // Bad lines are reported rather than silently dropped. A line with a tab is split on tabs only, so a spreadsheet
 // paste may carry thousands separators ("1,200"); a comma line with more than five fields is reported, because
-// "$1,200" there would otherwise shift the fields (collected $1, cost $200) without a word (quality round 125).
+// "$1,200" there would otherwise shift the fields (collected $1, cost $200) without a word (quality round 126).
 export function parseSegments(text) {
   const rows = [];
   const bad = [];

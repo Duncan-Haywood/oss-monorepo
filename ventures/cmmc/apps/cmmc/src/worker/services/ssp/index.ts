@@ -1,5 +1,6 @@
 import type { CmmcLevel } from "@shared/controls";
 import { irSspLines } from "@shared/incident-response";
+import { isSampleMetadata } from "@shared/sample-workspace";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { evidence, keptArtifact, organization } from "../../db/schema";
@@ -17,7 +18,7 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
   const [org, profile, records, files, poam, users, assets, providers, diagram, policies] =
     await Promise.all([
       ctx.db
-        .select({ name: organization.name })
+        .select({ name: organization.name, metadata: organization.metadata })
         .from(organization)
         .where(eq(organization.id, orgId))
         .get(),
@@ -61,6 +62,7 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
   for (const i of people?.check.issues ?? []) gaps[i.controlId] = (gaps[i.controlId] ?? 0) + 1;
   return renderSsp({
     orgName: org?.name ?? "",
+    sample: isSampleMetadata(org?.metadata),
     level,
     generatedAt: ctx.now(),
     profile,

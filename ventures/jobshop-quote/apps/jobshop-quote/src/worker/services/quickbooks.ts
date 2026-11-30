@@ -495,6 +495,7 @@ export async function sendQuoteInvoice(
     description: l.description,
     quantity: l.quantity,
     unitPriceCents: l.unitPriceCents,
+    ...(l.unitPriceMills != null ? { unitPriceMills: l.unitPriceMills } : {}),
     totalCents: l.totalCents,
   }));
 
@@ -528,7 +529,9 @@ export async function sendQuoteInvoice(
           itemId: item.id,
           description: l.description,
           qty: l.quantity,
-          unitPriceCents: l.unitPriceCents,
+          // A rate to the tenth of a cent is not whole cents: send the quantity and the amount, and
+          // QuickBooks shows the rate as amount ÷ quantity (the same price each, exactly).
+          ...(l.unitPriceMills == null ? { unitPriceCents: l.unitPriceCents } : {}),
           amountCents: l.totalCents,
         })),
       });

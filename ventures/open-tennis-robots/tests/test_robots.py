@@ -1002,5 +1002,18 @@ class FirmwareTest(unittest.TestCase):
                 self.assertTrue(hw.flags() & protocol.FLAG_ELEV_FAULT)
                 state["adc"] = 30000
 
+
+class LauncherRpmLimitTest(unittest.TestCase):
+    """Quality round 124: relaxing the planner's rpm limit by 20% left every test green."""
+
+    def test_rpm_limit_is_enforced_at_the_limit(self):
+        from tennisbots.launcher import WheelLauncher
+        w = WheelLauncher()
+        top, bottom = w.wheel_rpm(46, 0)
+        self.assertLess(max(top, bottom), w.max_rpm)
+        with self.assertRaisesRegex(ValueError, "rpm limit"):
+            w.wheel_rpm(50, 0)  # about 7,490 rpm, over 7,000
+
+
 if __name__ == "__main__":
     unittest.main()

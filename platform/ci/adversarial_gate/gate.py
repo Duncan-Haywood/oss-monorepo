@@ -1329,6 +1329,11 @@ def _tools_weakened(base: str | None, head: str | None) -> list[str]:
     out += [f"scanner `{k}` no longer required" for k, v in b.items() if k in h and v.get("required") and not h[k].get("required")]
     out += [f"scanner `{k}` blocks at a higher severity now" for k, v in b.items()
             if k in h and _sev_rank(h[k].get("block_at", "high")) > _sev_rank(v.get("block_at", "high"))]
+    # `paths` picks the changed files a scanner sees on a PR; dropping a glob hides
+    # those files from it as surely as removing the scanner.
+    out += [f"scanner `{k}` no longer scans {', '.join(sorted(set(v['paths']) - set(h[k].get('paths') or [])))} on PRs"
+            for k, v in b.items() if k in h and isinstance(v.get("paths"), list)
+            and set(v["paths"]) - set(h[k].get("paths") or [])]
     return out
 
 

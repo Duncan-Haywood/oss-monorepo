@@ -4,7 +4,7 @@
   "stratum": "venture",
   "seed": "2026-11-30-f-fc4e",
   "drawn_by": "sample",
-  "auditor": "agent session (Claude), quality round 125, see run record",
+  "auditor": "agent session (Claude), quality round 126, see run record",
   "status": "audited",
   "professional": "a chiropractic practice-management consultant who reviews clinic marketing spend; they check first that cost per new patient uses patients who actually showed, that patient value is collected (not billed) money net of delivery cost, that the ROI ceiling follows from the stated target, and that the worked example's numbers are the numbers the tool gives",
   "scores": {

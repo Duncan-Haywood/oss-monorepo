@@ -1,11 +1,14 @@
 # Build and sell Open Tennis Robots
 
-**Yes, you may sell these.** Everything in this project (hardware designs,
-firmware, software, docs) is under the FSL-1.1-MIT licence. You can build the
-feeder or the collector, put your own brand on it, and sell it as a kit or
-assembled, with no royalty and no permission needed. The licence asks only
-that you keep the copyright and licence notice with the software and
-designs (a page in the manual is fine). It comes with no warranty, and you
+**Selling waits for MIT, or for permission.** Everything in this project
+(hardware designs, firmware, software, docs) is under the FSL-1.1-MIT licence
+([`LICENSE`](../LICENSE)). You may build the feeder or the collector, change it
+and use it yourself. Selling it as a kit or an assembled machine is a
+Competing Use under that licence until each version turns MIT, two years after
+its release; before then, ask the licensor for permission. Once a version is
+MIT, you may brand and sell it, keeping the copyright and licence notice with
+the software and designs (a page in the manual is fine). The rest of this
+guide, and the listing tool, are for that point. It comes with no warranty, and you
 are the manufacturer of whatever you ship.
 
 If you build and sell one, open an issue: we will link sellers from the

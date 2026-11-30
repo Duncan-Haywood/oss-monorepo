@@ -16,6 +16,23 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Sample routings (2026-11-30, every plan, `sample-cycle-times`): the sample rate card's "Not done"
+  below. A quote made from the sample RFQ now starts each line with a made-up blank and operations
+  with setup and cycle times (`SAMPLE_ROUTINGS`, `sampleLineDefaults` in
+  `src/shared/sample-rate-card.ts`): the bracket a 4 x 2.5 x 0.5 in plate blank and two mill
+  setups (60 min + 8 min/part, 30 min + 3 min/part), the spacer a 0.75 in bar blank 0.625 in long
+  and one lathe operation (45 min + 1.5 min/part). Each operation's label ends "(sample time)"; the
+  times are plausible round numbers, not a time study, and the sample banner says so. Machines are
+  the shop's active ones of the right kind, a sample row first; a kind the shop lacks is left out,
+  and a blank or operations the line already has (CAD, a won repeat part) are kept. Only a quote
+  from the sample RFQ gets them (a real RFQ with the same part number does not), and such a quote
+  is already refused for email and QuickBooks. Tests: `src/shared/sample-rate-card.test.ts` (every
+  sample part prices on the sample card with nothing typed; machine choice) and
+  `test/worker/sample-rate-card.test.ts` (the quote from the sample RFQ has no issues and a headline
+  total; a real RFQ gets none). Why: with the sample card a visitor still had to invent a blank size
+  and cycle times before seeing any price, the step most likely to lose a shop trying the app.
+  Not done: an e2e step creating the sample quote in the browser.
+
 - Sample rate card (2026-11-30, every plan, `sample-rate-card`): the second half of onboarding for a
   shop with nothing set up. A rate card with no active machine and no active material offers admins "Add
   the sample rate card": a 3-axis mill and a CNC lathe, 6061-T6 aluminum plate and 303 stainless bar
@@ -36,8 +53,20 @@ checks the pair. No customers yet.
   rest, roles, tenancy) and e2e `test/e2e/27-sample-rate-card.spec.ts`. Why: the sample RFQ opened on
   an empty card left both parts waiting for materials, so a visitor still could not see a priced quote
   without typing a rate card first. The getting-started checklist (landed the same day) does not
-  count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Not
-  done: cycle times for the sample's parts (the estimator still types them), if sign-ups stall there.
+  count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Cycle
+  times for the sample's parts: done the same day (sample routings, above).
+- Getting-started reminder emails (2026-11-30, every plan, `getting-started-reminder-email`): the
+  two emails PayApps sends, in this app's plain-text style, from the daily cron. A shop 3 to 30 days
+  old with no real RFQ gets "Bring your first RFQ" once (paste it or forward it to the RFQ address,
+  the rate card's missing rows first, the sample RFQ); a shop 5 to 60 days old with an RFQ in and no
+  quote sent gets the next checklist step with its link once. Owners only, on by default, a switch
+  at the foot of the quote log while the checklist is open. Each claimed in `onboarding_emails`
+  before the send (migration 0055), so never twice. Rules and wording: docs/EMAIL.md,
+  "Getting-started reminders"; `src/shared/onboarding-email.ts`,
+  `src/worker/services/onboarding-reminders.ts`; tests beside them and
+  `test/worker/onboarding-reminders.test.ts`. Not done: a one-click stop link in the email (PayApps
+  has signed RFC 8058 links; here the switch needs a sign-in), and which step shops stall on, once
+  sign-ups are counted.
 - Getting-started checklist (2026-11-30, every plan, `getting-started-checklist`): the quote log, the
   page a shop opens on, now starts with "Getting started": set up the rate card (a machine and a
   material; finishes can wait), bring in a real RFQ, price it into a quote, send it (the four
@@ -54,8 +83,7 @@ checks the pair. No customers yet.
   hand quote counts, tenancy, a viewer reads it) and e2e `test/e2e/26-getting-started.spec.ts`. Why:
   the sample RFQ (above) let a new shop look around, but nothing told it what to do after that, and
   a quote priced from an empty rate card has nothing to price with. Same shape as PayApps' checklist
-  (2026-11-25). Not done: the getting-started reminder emails PayApps sends (once real sign-ups show
-  where shops stop). (The sample rate card landed the same day, above.)
+  (2026-11-25). The getting-started reminder emails PayApps sends landed the same day (above). (The sample rate card landed the same day, above.)
 - Sample RFQ (2026-11-30, every plan, `sample-rfq`): onboarding for a shop with nothing to quote yet. An
   empty RFQ list offers "Try a sample RFQ" (estimators and up): an invented customer (Sample Fluid Power
   Co., `sam.rivera@example.com`, a reserved domain) asking for two parts with quantity breaks, material,
@@ -1329,6 +1357,23 @@ checks the pair. No customers yet.
   intake, so a marked emailed RFQ is flagged in the list and the notification; a scan of OCR'd scans
   (today only the converter's text layer is read).
 
+- **Prices for parts that cost cents (2026-11-30, ROADMAP Next #18).** A break priced under $1 each
+  at a quantity divisible by 10 is priced to the tenth of a cent (`unitPriceMills` on the break,
+  `shared/costing.ts`), so the total is exactly quantity × price each and rounding adds under a tenth
+  of a cent a part instead of up to a cent (on the stamping guide's 15.392-cent bracket at 50,000:
+  $4.18 on the line, where whole cents added $304.18, about 4%). Other breaks, and breaks saved before,
+  stay in whole cents; `unitPriceCents` is still set (rounded up) for whole-cent readers. The price
+  each prints as "$0.154" with "$154.00 per 1,000" beside it on the quote screen (tooltip), the PDF (a
+  note under the table), the customer's acceptance page, the accepted-quote email, the cover-note facts
+  and the QuickBooks preview. QuickBooks: the import CSV carries a three-decimal rate; the API sends
+  quantity and amount without a unit price for such a line (QuickBooks shows amount ÷ quantity), since
+  `packages/qbo-sync` takes whole-cent rates. `breakTotalAddsUp` replaces the two "total = unit ×
+  quantity" checks. Tests: `src/shared/costing.test.ts` (hand-checked 11.875-cent part: $0.119, $119.00
+  a 1,000, an odd quantity left in cents), `currency.test.ts`, `qbo-invoice.test.ts`; the stamping
+  guide's mirror (`apps/jobshop-site/src/site/rush-example.ts`) follows the engine and its page now
+  shows both roundings. Next, if shops ask: a shop setting to keep whole cents, or a price per 1,000 as
+  the line's own unit.
+
 ## Next
 
 3. **launch** (first deploy done 2026-11-27, run 46013246899; the run on
@@ -1545,13 +1590,6 @@ checks the pair. No customers yet.
     because the reader glued two callouts printed on one baseline ("A B CRa 63"); a string drawn
     more than an em back from the last one's end now starts a new line, and one more than an em
     past it a new word, measured with the font's own widths, done 2026-11-29 (fai-surface-finish).
-
-18. Prices for parts that cost cents, if stampers or other high-volume shops ask: a price per 1,000
-   (or the price each to the tenth of a cent) on the quote line, the PDF and the acceptance page. The
-   engine rounds the price each up to the whole cent (`unitPriceCents = ceil(...)`), which on a part
-   priced at about 15 cents adds about 4% to the line; found by the metal stamping guide
-   (2026-11-30, how-to-quote-metal-stamping, `apps/jobshop-site/src/site/stamping-example.ts`), which
-   tells shops to quote the line total or a price per thousand meanwhile.
 
 ## Open questions for the owner
 

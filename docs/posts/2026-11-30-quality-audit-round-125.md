@@ -1,58 +1,76 @@
 ---
-title: "Quality audit round 125: 0 of 2 sampled at the bar; an ESG draft put accidents at five times EFRAG's rate"
-seo_title: "Quality audit 125: 0 of 2 sampled; VSME accident rate 5x too high"
+title: "Quality audit round 125: 1 of 2 sampled at the bar; a tax page gave sole traders the wrong instalment date"
+seo_title: "Quality audit 125: 1 of 2 sampled; wrong PAYG instalment date"
 date: 2026-11-30
 tags: [quality-audit, evaluation, testing]
-description: "Neither sampled tool meets the bar. The VSME report builder used a million-hour accident rate where EFRAG uses 200,000. Fixed, with tests."
+description: "npm-publish-contents matches real npm pack on 1,500 random packages and meets the bar. The AU sole-trader tool said 28 May where the ATO says 28 April. Fixed."
 ---
 
-The method and rubric are in [`portfolio/quality/README.md`](../../portfolio/quality/README.md). The evidence for this round is two files with seed `2026-11-30-f-fc4e` in [`portfolio/quality/audits/`](../../portfolio/quality/audits/):
+The method and rubric are in [`portfolio/quality/README.md`](../../portfolio/quality/README.md). This round's evidence is two files with seed `2026-11-30-f-03cb`, both in [`portfolio/quality/audits/`](../../portfolio/quality/audits/):
 
-- `2026-11-30-chiropractor-new-patient-roi-calculator.json`
-- `2026-11-30-vsme-report-builder.json`
+- `2026-11-30-au-sole-trader-tax-set-aside-calculator.json`
+- `2026-11-30-npm-publish-contents.json`
 
 Each file lists every check and every seeded bug. All scores were set before any fix.
 
-The round ran in mode `sample`. It drew two ventures that had never been audited. No flagship was drawn, because every one has been audited in the last 7 days. No platform directory was drawn, because every one has been audited in the last 90 days. Research is not drawn while standalone research is paused. I audited both subjects myself in this session, and recomputed every number quoted below with a script written from the inputs, not from the tools' code.
+The round ran in `sample` mode and drew two ventures that had never been audited. It drew no flagship, because each was audited in the last seven days, and no platform directory, because each was audited in the last 90. Standalone research is paused, so it was not drawn.
 
 ## The number
 
-**0 of 2 randomly sampled subjects meet the bar.** Across every sampled audit, 42 of 463 now meet it (Wilson 95% interval 7% to 12%).
+**1 of 2 randomly sampled subjects meets the bar.** Across every sampled audit, 43 of 463 now meet it (Wilson 95% interval 7% to 12%).
 
 | subject | correctness | completeness | verification | craft | claims | fitness | domain | bar |
 |---|---|---|---|---|---|---|---|---|
-| ventures/chiropractor-new-patient-roi-calculator | 3 | 3 | 2 | 3 | 2 | 3 | 3 | no |
-| ventures/vsme-report-builder | 2 | 2 | 3 | 3 | 2 | 2 | 2 | no |
+| ventures/au-sole-trader-tax-set-aside-calculator | 2 | 3 | 2 | 3 | 2 | 2 | 2 | no |
+| ventures/npm-publish-contents | 3 | 3 | 3 | 3 | 3 | 3 | 4 | yes |
 
-## VSME report builder
+Both are finished (completeness 3).
 
-The reviewer is a sustainability consultant who prepares VSME Basic Module reports for EU suppliers whose bank or customer has sent a questionnaire.
+## Australia sole-trader tax set-aside calculator
 
-The tool was written from secondary summaries of the standard, and it says so on the page, in the README and in the report header. That honesty is real. This round I fetched EFRAG's own post-consultation text (SR TEG paper 05-02, 26 September 2024) and checked the formulas against it.
+The reviewer is an Australian registered tax agent who prepares sole traders' returns.
 
-**The worst defect: the B9 accident rate was five times the standard's.** The tool computed accidents per million hours worked. EFRAG's text defines the rate per 200,000 hours, which is about 100 full-time workers for a year (paras 202 to 205). Its own worked example is 3 accidents in 80,000 hours, giving 7.5. The tool printed 37.5. On the tool's own example company it printed 37.04 where the standard gives 7.41. A bank that compares suppliers on this rate would have read this one as five times as dangerous as it is.
+**The income tax core is right.** I recomputed six outputs by hand from the ATO resident rates and the two offsets, the low income tax offset (LITO) and the small business income tax offset (SBITO). All six matched to the cent:
 
-What matched: the energy total, renewable share, GHG total, recycled share, gender pay gap ((men − women) / men), and training hours by gender all recompute exactly.
+- the 2025-26 base amounts at $45,000, $135,000 and $190,000;
+- $50,000 of profit (tax $4,611.92 after LITO $250 and SBITO $926.08);
+- $60,000, where the $1,000 SBITO cap binds;
+- $100,000 in 2026-27, at the legislated 15% second bracket.
 
-What is missing: the same text asks for GHG intensity (total GHG divided by turnover), which banks read as SFDR adverse-impact indicator 3. It also asks for employee turnover rate, the country of each employment contract, the number of non-employees, whether pay is above the minimum wage, and the area of sites near biodiversity-sensitive areas. The tool asks for none of these, and still marks all 11 disclosures "complete" on its example.
+**Worst defect (high):** the PAYG instalment finding, the FAQ and the FAQ's structured data all gave the quarterly due dates as 28 October, 28 February, **28 May** and 28 July. The ATO's date for the January to March quarter is 28 April. A sole trader who followed the page would pay a month late and owe the general interest charge. This round fixes it, and two tests now fail if 28 May comes back.
 
-**Fixed in this round's PR:** the rate now uses 200,000 hours, and a test pins EFRAG's worked example at 7.5. GHG intensity is computed (31.43 t CO2e per EUR million on the example), with a warning when turnover is missing. The missing datapoints are listed under "Known gaps" in the README. Those need new form fields, and so they are left for a product run.
+**Also fixed in this round:**
 
-## Chiropractor new-patient ROI calculator
+- The GST flag used "more than $75,000", so turnover of exactly $75,000, the point where registration becomes required, was not flagged.
+- The FAQ said set-aside is "often 20% to 30% of profit". The tool's own figures are 11% at $50,000 and 18% at $75,000, so the range holds only from about $85,000 up. The FAQ now quotes the tool's figures at $50,000, $86,000 and $200,000, and a test keeps those figures in step with the calculator.
+- The bold "total" style sat on the HELP row instead of the total.
+- Two of four seeded bugs survived. Both moved the GST threshold or the PAYG threshold. Boundary tests now cover both.
 
-The reviewer is a chiropractic practice-management consultant.
+**Still open (medium, now listed under the README's "Known gaps"):**
 
-The arithmetic is right. On the page's worked example (48 new patients, $62.50 to acquire one, $912.40 blended margin, a $228.10 ceiling at a 300% target), every output matches an independent recompute to the cent. It misses the bar on two dimensions:
+- HELP is a flat rate the user types in. Since 2025-26, compulsory repayment is marginal: nothing up to $67,000, then 15c for each dollar above it. No typed rate can follow that schedule.
+- The 2% Medicare levy is charged below the low-income threshold. At $20,000 of profit the tool says to set aside $400 that the ATO will not ask for. The page discloses this, but the tool does not model it.
 
-- **Verification.** Only 1 of 4 seeded bugs was caught. The payback test only checked that the answer lay between 0 and 2 visits. Neither finding threshold was tested at its edge.
-- **Claims.** The title, meta tags and structured data call the output "patient lifetime value", but the model covers one episode of care. The page itself excludes reactivations and maintenance plans. Two rules of thumb in the FAQ cite nothing.
+## npm-publish-contents
 
-**The worst defect was silent.** Patient types are typed one per line, separated by commas. In a line like `Injury, 15, 20, $1,200, 25`, the comma inside `$1,200` split the line into an extra field. The tool read it as $1 collected and $200 cost per visit, with no warning.
+The reviewer is a senior npm package maintainer.
 
-**Fixed in this round's PR:** a comma-separated line with more than five fields is now reported as unreadable, with a hint about thousands separators. Tab-separated spreadsheet pastes accept `1,200`. Tests now pin payback exactly and both thresholds at their edges, and all three seeded bugs that survived are now caught.
+**It meets the bar, with domain at 4.** The auditor compared the tool's file list with real `npm pack --dry-run` (npm 10.9.9) in three ways:
+
+- 18 of 18 hand-built fixtures matched. They cover `.npmignore` replacing `.gitignore`, `files` with `!` negations, nested ignore files, `./main` not being forced in, and case-insensitive rules.
+- The tool's own example matched.
+- 1,500 of 1,500 fresh random packages matched.
+
+The two cases that differ, `bundleDependencies` and `directories.bin`, are disclosed on the page as not modelled.
+
+**Worst defect (medium):** for a monorepo root with `workspaces`, every report said "npm leaves workspace folders out of the root tarball". npm does not. I checked it: on a root with `packages/p`, `npm pack --dry-run` lists `packages/p/index.js` and `packages/p/package.json`. The tool's file list already showed those files, but the note told monorepo authors the opposite. The note now says what npm does, and a test covers it.
+
+**Still open (low):**
+
+- All three seeded bugs in the secret-file-name patterns survived.
+- `--verify` on a package with `bundleDependencies`, a case the tool says it does not model, prints "DISAGREES" and exits 3.
+- `--why` on a file shipped from under a folder rule names no rule.
 
 ## What changed since the last round
 
-Round 123 found an email cleaner that rewrote `ymail.com` to `gmail.com`. This round's VSME finding is the same kind of failure: a rule written from memory or from a summary, never checked against the primary source, and then frozen in place by a test. The VSME test asserted 37.04. Seeding the correct 200,000-hour formula as a "bug" turned that test red, so the suite would have blocked the fix. A test only checks the source its author used.
-
-*Not legal, compliance or financial advice. Scores are one auditor's reading of the evidence in the audit files.*
+Rounds 122 and 123 each had 0 of 2 sampled at the bar. This round shows the difference between the two kinds of tool. The one that meets the bar has a differential test against the real program it imitates, so its correctness claim is a measurement. The one that misses has well-pinned arithmetic, but it never checked its dates and rules against the ATO. That is where its defects are: a due date, a threshold boundary, and a repayment scheme that changed in 2025.

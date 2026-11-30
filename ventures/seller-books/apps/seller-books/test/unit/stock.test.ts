@@ -239,6 +239,30 @@ describe("buildStockReport", () => {
     });
     expect(r4.lots[0]).toMatchObject({ recoveredPercent: null, paybackCents: 0, items: 0 });
   });
+
+  it("places sales, write-offs and later sales on the right side of the as-of day", () => {
+    // Red team 2026-11-30: four boundary mutants (> vs >=, && vs ||) escaped the suite above.
+    const r5 = buildStockReport({
+      asOf: "2026-04-01",
+      from: "2026-03-01",
+      to: "2026-04-01",
+      items: [
+        // Sold on the as-of day itself: gone that day, its sale counts.
+        item({ id: "same", lotId: "L", status: "sold", disposedDate: "2026-04-01" }),
+        // Sold after the as-of day: still in stock on it, not sold yet.
+        item({ id: "later", lotId: "L", status: "sold", disposedDate: "2026-05-01" }),
+        // Written off before the as-of day: removed, never sold.
+        item({ id: "wo", lotId: "L", status: "written_off", disposedDate: "2026-02-01" }),
+      ],
+      sales: [
+        order({ itemId: "same", date: "2026-04-01", itemCents: 3000 }),
+        order({ itemId: "later", date: "2026-05-01", itemCents: 9000 }),
+      ],
+      lots: [{ id: "L", name: "Lot", acquiredDate: "2026-01-01", totalCostCents: 3000 }],
+    });
+    expect(r5.inStock.items).toBe(1);
+    expect(r5.lots[0]).toMatchObject({ sold: 1, inStock: 1, removed: 1, proceedsCents: 3000 });
+  });
 });
 
 describe("profit by source", () => {

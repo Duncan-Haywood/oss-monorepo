@@ -6,6 +6,7 @@ import type { Me, OrgInfo } from "./lib/types";
 import { btnCls, btnGhostCls, Card, Disclaimer, ErrorText, Field, inputCls } from "./ui";
 import { AccountPageView, accountPageFromPath, ResendVerification } from "./views/Account";
 import { AcceptLegal, LegalFooter, LegalLinks, LegalPage, legalKeyFromPath } from "./views/Legal";
+import { SampleBanner, SampleOffer } from "./views/Sample";
 import { isUnsubscribePath, UnsubscribePage } from "./views/Unsubscribe";
 
 // The signed-in views load on demand: a visitor on the sign-in or sign-up screen downloads only that
@@ -260,14 +261,25 @@ function AuthScreen() {
   );
 }
 
-function CreateOrg() {
+function CreateOrg({
+  offerSample = true,
+  onCreated,
+}: {
+  /** False once the account has the sample workspace (one per account). */
+  offerSample?: boolean;
+  /** Opens the new organization (the sample banner's "Create your own organization"). */
+  onCreated?: (orgId: string) => void;
+}) {
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [level, setLevel] = useState<1 | 2>(2);
   const create = useMutation({
     mutationFn: () =>
       api<{ orgId: string }>("/api/orgs", { method: "POST", json: { name, targetLevel: level } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
+    onSuccess: async (res) => {
+      await qc.invalidateQueries({ queryKey: ["me"] });
+      onCreated?.(res.orgId);
+    },
   });
   return (
     <Card title="Create your organization">
@@ -304,6 +316,7 @@ function CreateOrg() {
           Create
         </button>
       </form>
+      {offerSample && <SampleOffer onOpened={onCreated} />}
     </Card>
   );
 }
@@ -312,6 +325,9 @@ function Workspace({ me }: { me: Me }) {
   const qc = useQueryClient();
   const [orgId, setOrgId] = useState<string | null>(me.memberships[0]?.id ?? null);
   const [tab, setTab] = useState<Tab>(initialTab);
+  // The sample banner's "Create your own organization" opens the form above the sample.
+  const [creatingOrg, setCreatingOrg] = useState(false);
+  const hasSample = me.memberships.some((m) => m.sample);
   // A new account, or anyone after the documents change, accepts them before the workspace opens.
   const accepted = !!me.legal.acceptedAt;
   useEffect(() => {
@@ -374,8 +390,29 @@ function Workspace({ me }: { me: Me }) {
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
         {!accepted && <AcceptLegal legal={me.legal} />}
-        {accepted && !orgId && <CreateOrg />}
+        {accepted && !orgId && <CreateOrg offerSample={!hasSample} />}
         {accepted && org.error && <ErrorText error={org.error} />}
+        {accepted && orgId && org.data?.org.sample && (
+          <SampleBanner
+            orgId={orgId}
+            isOwner={org.data.role === "owner"}
+            onCreate={() => setCreatingOrg(true)}
+            onRemoved={() => {
+              setOrgId(me.memberships.find((m) => !m.sample && m.id !== orgId)?.id ?? null);
+              setTab("dashboard");
+            }}
+          />
+        )}
+        {accepted && orgId && creatingOrg && (
+          <CreateOrg
+            offerSample={false}
+            onCreated={(id) => {
+              setCreatingOrg(false);
+              setOrgId(id);
+              setTab("dashboard");
+            }}
+          />
+        )}
         {accepted && orgId && org.data && (
           <Suspense fallback={<p className="text-sm text-stone-600">Loading…</p>}>
             {tab === "dashboard" && (

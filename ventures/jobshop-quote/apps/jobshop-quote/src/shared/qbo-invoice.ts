@@ -12,6 +12,7 @@
 // - Nothing internal reaches the invoice: part number, revision, description, quantity and price
 //   only, the same facts the customer PDF prints.
 
+import { breakTotalAddsUp } from "./costing";
 import { quoteLabel } from "./quote-label";
 
 export interface InvoiceableLine {
@@ -19,7 +20,14 @@ export interface InvoiceableLine {
   partNumber: string;
   revision: string | null;
   description: string | null;
-  breaks: { quantity: number; unitPriceCents: number; totalCents: number }[] | null;
+  breaks:
+    | {
+        quantity: number;
+        unitPriceCents: number;
+        unitPriceMills?: number | null;
+        totalCents: number;
+      }[]
+    | null;
 }
 
 export interface InvoiceChoice {
@@ -34,6 +42,8 @@ export interface PlannedInvoiceLine {
   description: string;
   quantity: number;
   unitPriceCents: number;
+  /** Set when the quote priced the part to the tenth of a cent: the rate is then this, not cents. */
+  unitPriceMills?: number;
   totalCents: number;
   /** Where the quantity came from, for the preview. */
   source: "picked" | "accepted" | "only-break";
@@ -132,7 +142,7 @@ export function planQuoteInvoice(
         error: `${line.partNumber} was not quoted at a quantity of ${quantity}; pick one of the quoted quantities, or revise the quote`,
       };
     }
-    if (b.totalCents !== b.unitPriceCents * b.quantity) {
+    if (!breakTotalAddsUp(b)) {
       // The costing engine stores total = unit × quantity; anything else is not a price we made.
       return {
         ok: false,
@@ -145,6 +155,7 @@ export function planQuoteInvoice(
       description: invoiceLineDescription(line),
       quantity: b.quantity,
       unitPriceCents: b.unitPriceCents,
+      ...(b.unitPriceMills != null ? { unitPriceMills: b.unitPriceMills } : {}),
       totalCents: b.totalCents,
       source,
     });
@@ -230,8 +241,16 @@ const cents = (c: number) => {
   return `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
 };
 
-/** A unit price in cents as QuickBooks' Rate (never rounded: the stored price exactly). */
-const rate = (c: number) => cents(c);
+/**
+ * A line's unit price as QuickBooks' Rate (never rounded: the stored price exactly): "12.34", or
+ * "0.153" for a part priced to the tenth of a cent.
+ */
+const rate = (l: { unitPriceCents: number; unitPriceMills?: number | null }) => {
+  if (l.unitPriceMills == null) return cents(l.unitPriceCents);
+  const m = l.unitPriceMills;
+  if (!Number.isInteger(m) || m < 0) throw new Error("a unit price must be whole, positive mills");
+  return `${Math.floor(m / 1000)}.${String(m % 1000).padStart(3, "0")}`;
+};
 
 /** A CSV cell: quoted when needed, and a leading = + - @ made inert for spreadsheets. */
 function cell(v: string): string {
@@ -249,7 +268,7 @@ export interface InvoiceCsvInput {
   itemName: string;
   lines: readonly Pick<
     PlannedInvoiceLine,
-    "description" | "quantity" | "unitPriceCents" | "totalCents"
+    "description" | "quantity" | "unitPriceCents" | "unitPriceMills" | "totalCents"
   >[];
 }
 
@@ -270,7 +289,7 @@ export function invoiceImportCsv(inv: InvoiceCsvInput): string {
     .slice(0, 10);
   const rows = [INVOICE_CSV_HEADER.map(cell).join(",")];
   for (const l of inv.lines) {
-    if (l.totalCents !== l.unitPriceCents * l.quantity) {
+    if (!breakTotalAddsUp(l)) {
       throw new Error("a line's amount is not its quantity times its rate");
     }
     rows.push(
@@ -282,7 +301,7 @@ export function invoiceImportCsv(inv: InvoiceCsvInput): string {
         inv.itemName,
         l.description,
         String(l.quantity),
-        rate(l.unitPriceCents),
+        rate(l),
         cents(l.totalCents),
         inv.memo,
       ]

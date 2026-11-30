@@ -1,6 +1,6 @@
 # Job Shop Quote: full text
 
-Job Shop Quote is a hosted web app for CNC machine shops and metal fabrication job shops, open for sign-up at https://jobshop-quote.marisstella.app/sign-up. A shop sets up its rate card (machine and setup rates, material priced by weight, piece or length, outside processing, markups, minimums and quantity breaks), adds an RFQ's parts and files, and gets each line priced only from those rates, with setup and cycle times from its routings and from STEP and DXF measurements that the estimator can correct. It builds the quote PDF, emails it when the estimator sends it, gives the customer a link to accept or decline, reminds about follow-ups and expiring quotes, prints job travelers and keeps a won/lost log. An estimator at the shop reviews and sends every quote; the product never sends quotes itself. A new shop can open a sample RFQ (an invented customer asking for two parts, already read into lines) and a sample rate card (made-up rates, marked as such until the shop sets its own) to see the path before using a real one. The Early access plan is free (up to 40 RFQs a month, 3 people, no card). Built but not switched on in the hosted app yet: reading RFQ emails and PDF drawings with AI, RFQs forwarded by email, paid plans, the QuickBooks Online connection. It has no customers yet. It is not set up for CUI or export-controlled (ITAR/EAR) drawings.
+Job Shop Quote is a hosted web app for CNC machine shops and metal fabrication job shops, open for sign-up at https://jobshop-quote.marisstella.app/sign-up. A shop sets up its rate card (machine and setup rates, material priced by weight, piece or length, outside processing, markups, minimums and quantity breaks), adds an RFQ's parts and files, and gets each line priced only from those rates, with setup and cycle times from its routings and from STEP and DXF measurements that the estimator can correct. It builds the quote PDF, emails it when the estimator sends it, gives the customer a link to accept or decline, reminds about follow-ups and expiring quotes, prints job travelers and keeps a won/lost log. An estimator at the shop reviews and sends every quote; the product never sends quotes itself. A new shop can open a sample RFQ (an invented customer asking for two parts, already read into lines) and a sample rate card (made-up rates, marked as such until the shop sets its own), whose quote starts with made-up blanks and cycle times so it prices with nothing typed, to see the path before using a real one. The Early access plan is free (up to 40 RFQs a month, 3 people, no card). Built but not switched on in the hosted app yet: reading RFQ emails and PDF drawings with AI, RFQs forwarded by email, paid plans, the QuickBooks Online connection. It has no customers yet. It is not set up for CUI or export-controlled (ITAR/EAR) drawings.
 
 ## Home
 
@@ -1683,7 +1683,7 @@ The bracket at three quantities, die not included. Each component is
 rounded to the cent, then summed; the price each is rounded up to the cent, as the app does.
 Line1,000 brackets10,000 brackets50,000 brackets
 
-Parts started (setup strips as fallout)1,00610,05150,252Coil steel$75.00$689.09$3,445.23Setup (die set, coil, first piece; tumbler)$149.17$149.17$149.17Run time (press and tumbler)$38.57$385.29$1,926.32Zinc plate (outside)$125.00$301.53$1,507.56Cost$387.74$1,525.08$7,028.28Markup$23.75$133.51$667.54Priced cost per 1,000$411.49$165.86$153.92Price each (rounded up to the cent)$0.42$0.17$0.16Line total$420.00$1,700.00$8,000.00Of which the rounding up$8.51$41.41$304.18
+Parts started (setup strips as fallout)1,00610,05150,252Coil steel$75.00$689.09$3,445.23Setup (die set, coil, first piece; tumbler)$149.17$149.17$149.17Run time (press and tumbler)$38.57$385.29$1,926.32Zinc plate (outside)$125.00$301.53$1,507.56Cost$387.74$1,525.08$7,028.28Markup$23.75$133.51$667.54Priced cost per 1,000$411.49$165.86$153.92Price each (rounded up to the tenth of a cent)$0.412$0.166$0.154Line total$412.00$1,660.00$7,700.00Of which the rounding up$0.51$1.41$4.18
 
 What the table shows:
 
@@ -1695,13 +1695,14 @@ At 50,000 steel is 49%, the press run
 
 - Price per thousand, not per piece. The priced cost at 50,000 is
 $153.92 per 1,000, 15.392¢ a
-bracket. Rounded up to $0.16 each, the line is
-$304.18 higher, 4% of it, which
-can lose a job priced by the thousand. At 1,000 the rounding is
-$8.51.
+bracket. Rounded up to the tenth of a cent, $0.154 each, the line is
+$4.18 higher. Rounded up to the whole cent, $0.16
+each, it would be $304.18 higher,
+4% of it, which can lose a job
+priced by the thousand.
 
 - The break from 10,000 to 50,000 is small.
-$0.17 against $0.16: once the die set is
+$0.166 against $0.154: once the die set is
 spread over ten thousand parts, more parts mostly buy more steel, press time and plating at the
 same rate.
 
@@ -1718,12 +1719,12 @@ per part. The app marks extras up at the material rate, so $0.20 goes on
 at $0.23.
 Line1,000 brackets10,000 brackets50,000 brackets
 
-Price each, die not included$0.42$0.17$0.16
-Price each, die spread$0.65$0.40$0.39
-Line total, die spread$650.00$4,000.00$19,500.00
+Price each, die not included$0.412$0.166$0.154
+Price each, die spread$0.642$0.396$0.384
+Line total, die spread$642.00$3,960.00$19,200.00
 
 - The die can cost more than the part. At 50,000 the die adds
-$0.23 to a $0.16
+$0.230 to a $0.154
 bracket. A buyer comparing piece prices sees a price more than double the shop that quoted the die
 on its own, for the same work.
 
@@ -1763,9 +1764,11 @@ setup with no cycle and the run at 1 ÷ strokes a minute (the cycle box takes as
 you type: 50 strokes a minute is 0.02 min a part); the tumbler and the plater follow, setup strips go in as
 fallout, and a die spread over a forecast is an extra per part. Every quantity break then follows,
 every figure showing the rate it came from. The example's tables are priced to the cent the app
-gives for the same inputs, checked by a test in its code. Two limits to know: the app prices each
-part to the whole cent, rounded up, so for parts priced in cents quote the line total or a price per
-thousand alongside it; and the layout, the scrap credit and the die's payback are yours. You can
+gives for the same inputs, checked by a test in its code. A part under a dollar is priced to the
+tenth of a cent, and the quote, the PDF and the customer's acceptance page show its price per 1,000
+beside it (at a quantity in tens; an odd quantity such as 1,005 stays in whole cents, so the total
+is exactly the quantity times the price each). The layout, the scrap credit and the die's payback
+are yours. You can
 see how a quote is built.
 
 For flat parts cut on a laser and bent on a brake instead of stamped, see

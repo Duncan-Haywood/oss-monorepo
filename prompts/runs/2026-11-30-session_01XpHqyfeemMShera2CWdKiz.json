@@ -50,10 +50,10 @@
     }
   ],
   "writeups": [
-    "docs/posts/2026-11-30-quality-audit-round-125.md"
+    "docs/posts/2026-11-30-quality-audit-round-126.md"
   ],
   "goal": null,
-  "notes": "Mode sample. Seed 2026-11-30-f-fc4e, round 125. Subjects: ventures/chiropractor-new-patient-roi-calculator (venture), ventures/vsme-report-builder (venture); no flagship (all audited in last 7 days), no platform (all within 90 days). Share meeting the bar: 0 of 2 this round; 42 of 463 sampled overall (Wilson 95% 7% to 12%). Fix PR: #20782 (this PR): VSME B9 accident rate 1e6 -> 200,000 hours per EFRAG SR TEG paper 05-02 (26 Sep 2024) paras 202-205, GHG intensity added; chiro comma-line thousands-separator misparse reported as bad, payback and threshold tests (3 surviving mutants now caught). Tests: vsme 21 pass, chiro 29 pass. check_posts ok; quality_audit validate 0 problems; risk_review nothing blocked.",
+  "notes": "Mode sample. Seed 2026-11-30-f-fc4e, round 126. Subjects: ventures/chiropractor-new-patient-roi-calculator (venture), ventures/vsme-report-builder (venture); no flagship (all audited in last 7 days), no platform (all within 90 days). Share meeting the bar: 0 of 2 this round; 42 of 463 sampled overall (Wilson 95% 7% to 12%). Fix PR: #20782 (this PR): VSME B9 accident rate 1e6 -> 200,000 hours per EFRAG SR TEG paper 05-02 (26 Sep 2024) paras 202-205, GHG intensity added; chiro comma-line thousands-separator misparse reported as bad, payback and threshold tests (3 surviving mutants now caught). Tests: vsme 21 pass, chiro 29 pass. check_posts ok; quality_audit validate 0 problems; risk_review nothing blocked.",
   "corrections": [],
   "redteam": null,
   "usage": {

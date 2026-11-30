@@ -5,6 +5,7 @@ import { unauthorized } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
 import { billingSummary, startCheckout, startPortal } from "../../services/billing";
+import { refuseOnSample } from "../../services/orgs/sample";
 import type { AppEnv } from "../../types";
 
 const checkoutSchema = z.object({
@@ -26,6 +27,7 @@ routes.get("/", async (c) => c.json(await billingSummary(c.var.ctx, c.var.tenant
 routes.post("/checkout", requireRole("admin"), validate("json", checkoutSchema), async (c) => {
   const user = c.var.user;
   if (!user) throw unauthorized();
+  await refuseOnSample(c.var.ctx, c.var.tenant.orgId, "buy a plan");
   return c.json(await startCheckout(c.var.ctx, c.var.tenant, user.email, c.req.valid("json")));
 });
 

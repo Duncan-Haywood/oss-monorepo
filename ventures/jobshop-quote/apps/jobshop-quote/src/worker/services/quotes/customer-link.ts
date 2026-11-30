@@ -16,7 +16,7 @@
 //   markups, basis lines or internal notes about the RFQ.
 // - Logs carry ids, never names, addresses or PO numbers.
 
-import { formatMoney } from "@shared/currency";
+import { formatMoney, formatUnitPrice } from "@shared/currency";
 import {
   type CreatedCustomerLinkDto,
   type CustomerLinksDto,
@@ -260,6 +260,7 @@ async function customerView(
       breaks: (l.breaks ?? []).map((b) => ({
         quantity: b.quantity,
         unitPriceCents: b.unitPriceCents,
+        ...(b.unitPriceMills != null ? { unitPriceMills: b.unitPriceMills } : {}),
         totalCents: b.totalCents,
       })),
     })),
@@ -452,7 +453,7 @@ export function responseEmail(f: {
     lines.push("Ordered:");
     for (const c of r.choices ?? []) {
       lines.push(
-        `- ${clean(c.partNumber, 120)}: ${c.quantity} at ${formatMoney(c.unitPriceCents, f.currency)} = ${formatMoney(c.totalCents, f.currency)}`,
+        `- ${clean(c.partNumber, 120)}: ${c.quantity} at ${formatUnitPrice(c, f.currency)} = ${formatMoney(c.totalCents, f.currency)}`,
       );
     }
     if (r.amountCents != null) lines.push(`Total: ${formatMoney(r.amountCents, f.currency)}`);

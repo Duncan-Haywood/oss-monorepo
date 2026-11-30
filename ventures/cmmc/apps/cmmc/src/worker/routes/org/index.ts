@@ -293,6 +293,7 @@ import {
   updateCorrectiveAction,
   verifyCorrectiveAction,
 } from "../../services/internal-audits";
+import { applyCaImport, previewCaImport } from "../../services/internal-audits/import";
 import {
   createReview,
   deleteReview,
@@ -321,6 +322,7 @@ import {
   updateMemberRole,
   updateProfile,
 } from "../../services/orgs";
+import { refuseOnSample, removeSampleOrg } from "../../services/orgs/sample";
 import {
   createPerson,
   deletePerson,
@@ -414,6 +416,12 @@ routes.get("/", async (c) => {
   });
 });
 
+/** Removes the sample workspace (owner only); a real organization is refused. */
+routes.delete("/", requireRole("owner"), async (c) => {
+  await removeSampleOrg(c.var.ctx, c.var.tenant.orgId);
+  return c.json({ ok: true });
+});
+
 routes.patch(
   "/profile",
   requireRole("admin"),
@@ -450,6 +458,7 @@ routes.post(
   validate("json", z.object({ email: z.string().email().max(320), role: z.enum(MEMBER_ROLES) })),
   async (c) => {
     const t = c.var.tenant;
+    await refuseOnSample(c.var.ctx, t.orgId, "take colleagues");
     await assertSeat(c.var.ctx, t.orgId);
     const requireVerifiedEmail = emailVerificationRequired(c.env, c.req.raw);
     return c.json(
@@ -2080,6 +2089,27 @@ routes.get("/corrective-actions/export.csv", async (c) => {
     },
   });
 });
+// Import an existing corrective-action (CAPA) log (CSV, or an .xlsx sheet sent as CSV by the browser):
+// `apply: false` previews (any editor, any plan), `apply: true` adds the actions whose number is not
+// yet in the log, under the quality plan. `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/corrective-actions/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewCaImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applyCaImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
 routes.post("/corrective-actions", requireRole("editor"), validate("json", caBody), async (c) => {
   const t = tid(c);
   return c.json(

@@ -40,7 +40,7 @@ test("funnel: new patients, CAC and cost per lead", () => {
   assert.equal(result.costPerLead, 30);
 });
 
-// Quality round 125 (portfolio/quality/audits/2026-11-30-chiropractor-new-patient-roi-calculator.json): "$1,200" in a
+// Quality round 126 (portfolio/quality/audits/2026-11-30-chiropractor-new-patient-roi-calculator.json): "$1,200" in a
 // comma line read as collected $1 and cost $200 with no warning.
 test("a thousands separator never shifts fields silently", () => {
   const comma = parseSegments("Injury, 15, 20, $1,200, 25");

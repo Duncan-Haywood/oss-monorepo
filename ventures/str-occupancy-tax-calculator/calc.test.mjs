@@ -125,3 +125,12 @@ test('exported row shape matches what the page and share module expect', () => {
     'flatFeePerNight', 'flatFeePlatformCollectsPercent',
   ]);
 });
+
+test('a flat per-night fee the platform collects is not left for the host', () => {
+  const r = calculateTax({
+    nightlyRate: 100, nights: 3, flatFeePerNight: 5, flatFeePlatformCollectsPercent: 100, rows: [],
+  });
+  assert.equal(r.flatFee.amount, 15);
+  assert.equal(r.platformCollected, 15);
+  assert.equal(r.hostMustRemit, 0);
+});

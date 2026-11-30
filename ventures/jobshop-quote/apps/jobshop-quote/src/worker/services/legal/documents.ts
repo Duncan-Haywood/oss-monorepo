@@ -117,7 +117,7 @@ This policy explains what information Job Shop Quote (operated by Maris Stella L
 
 ## Why we use it
 
-- To provide the Service: read RFQs, price quotes from your rate card, produce quote PDFs, send the quote emails your estimators send, remind each estimator by email of their own quotes that are about to expire or are due for a follow-up (each member can turn these off), email the members who ask for it when an RFQ arrives at the shop's address (a notice with the subject, the sender and a link, never the message or its files), and email the shop's owners and admins once when the month's RFQ count reaches 80% and 100% of the plan's allowance.
+- To provide the Service: read RFQs, price quotes from your rate card, produce quote PDFs, send the quote emails your estimators send, remind each estimator by email of their own quotes that are about to expire or are due for a follow-up (each member can turn these off), email the members who ask for it when an RFQ arrives at the shop's address (a notice with the subject, the sender and a link, never the message or its files), email the shop's owners and admins once when the month's RFQ count reaches 80% and 100% of the plan's allowance, and email a new shop's owners at most two getting-started reminders (no RFQ after 3 days, no quote sent after 5; each owner can turn these off).
 - To send account emails: confirming your address and resetting your password. We do not send marketing email from the app.
 - To secure the Service, prevent abuse, and keep AI spending within each plan's limits.
 - To bill you and apply plan limits.

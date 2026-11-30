@@ -197,6 +197,7 @@ export const PROBLEMS = [
       ['pay-app-guides/pay-if-paid-clauses.html', 'Pay-if-paid clause reader', 'Paste the payment clause from a subcontract and see whether it reads as pay-if-paid or pay-when-paid, quoting the words that decided it.'],
       ['pay-app-guides/prompt-payment-laws.html', 'Prompt payment laws', 'Deadlines after the GC is paid, by state, each linked to the statute, with a late-payment interest calculator.'],
       ['pay-app-guides/paid-short.html', 'Paid short? Reconcile the check', 'Split the gap between the pay app and the check into the certification cut, backcharges and the unexplained rest, and send the right waiver.'],
+      ['pay-app-guides/construction-backcharges.html', 'Backcharges: check, answer, dispute', 'What to ask for on each backcharge, and a written reply that accepts, disputes or asks for backup item by item.'],
       ['pay-app-guides/joint-checks.html', 'Joint check splitter', 'Split a check payable to you and your supplier, see what an endorsing supplier risks, and write the split letter and waivers.'],
       ['pay-app-guides/california-preliminary-notice.html', 'California 20-day preliminary notice', 'Working a private California job? Who gets the notice, the last day by delivery method, what a late one covers, and a printable draft.'],
       ['pay-app-guides/arizona-preliminary-notice.html', 'Arizona 20-day preliminary notice', 'Sub or supplier on a private Arizona job? Who gets the notice, the 20-day date, what a late one covers, proof of mailing, and the statutory form to print.'],

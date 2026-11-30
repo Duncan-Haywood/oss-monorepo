@@ -75,7 +75,7 @@ test("the year prints without a thousands separator", () => {
 });
 
 // EFRAG VSME post-consultation text (SR TEG paper 05-02, 26 Sep 2024), para 205: 3 accidents in 80,000 hours -> 7.5.
-// The tool printed 37.5 (per million hours) until quality round 125 (portfolio/quality/audits/2026-11-30-vsme-report-builder.json).
+// The tool printed 37.5 (per million hours) until quality round 126 (portfolio/quality/audits/2026-11-30-vsme-report-builder.json).
 test("accident rate follows EFRAG's worked example (per 200,000 hours)", () => {
   assert.equal(analyse({ accidents: 3, hoursWorked: 80000 }).derived.accidentRatePer200kH, 7.5);
   assert.match(reportMarkdown({ accidents: 3, hoursWorked: 80000 }), /rate of recordable accidents: 7\.5 \(per 200,000 hours/);
