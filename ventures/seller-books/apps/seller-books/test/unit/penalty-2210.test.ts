@@ -95,11 +95,18 @@ describe("Form 2210, the IRS examples", () => {
     expect(r.penalty).toBe(0);
   });
 
-  it("2026 rates are 6% in Q2 and 7% after; 2027 Q1 is not out yet and says so", () => {
+  it("2026 rates are 6% in Q2, 7% after and 8% from January 2027, with nothing missing", () => {
+    // 2027 Q1: IR-2026-144, Nov. 24, 2026 ("8% for underpayments"), read 2026-11-30.
     const { periods, warnings } = ratePeriods(2026);
-    expect(periods.map((p) => p.rate)).toEqual([0.06, 0.07, 0.07, 0.07]);
-    expect(warnings).toHaveLength(1);
-    expect(warnings[0]).toMatch(/2027 Q1; 7% \(the last one on file, 2026 Q4\)/);
+    expect(periods.map((p) => p.rate)).toEqual([0.06, 0.07, 0.07, 0.08]);
+    expect(warnings).toEqual([]);
+  });
+
+  it("a quarter not out yet takes the last one on file and says so", () => {
+    const { periods, warnings } = ratePeriods(2027);
+    expect(periods.map((p) => p.rate)).toEqual([0.08, 0.08, 0.08, 0.08]);
+    expect(warnings).toHaveLength(4);
+    expect(warnings[0]).toMatch(/2027 Q2; 8% \(the last one on file, 2027 Q1\)/);
   });
 });
 
@@ -217,5 +224,18 @@ describe("the worked case in the customer post (docs/posts/2026-11-24-reseller-p
     expect(now.penalty).toBe(17414);
     const later = form2210Penalty(2026, required, { through: "2026-12-28" });
     expect(later.penalty - now.penalty).toBe(3453);
+  });
+
+  it("left unpaid to April 15, 2027: $389.66 at 2027's 8%, $22.21 more than the 7% fallback gave", () => {
+    // IR-2026-144: 8% for underpayments from January 1, 2027. Until 2026-11-30 the table had no 2027 Q1
+    // and used 2026 Q4's 7%. By hand: $6,000 x 105/365 x 1% + $2,000 x 90/365 x 1% = $22.19 (+ rounding).
+    const required = [D(2000), D(2000), D(2000), D(2000)];
+    const full = form2210Penalty(2026, required);
+    expect(full.worksheet.map((c) => c.penalty)).toEqual([14160, 12154, 8707, 3945]);
+    expect(full.penalty).toBe(38966);
+    expect(full.warnings).toEqual([]);
+    expect(full.penalty - form2210Penalty(2026, required, { rates: { "2027-1": 0.07 } }).penalty).toBe(
+      2221,
+    );
   });
 });
