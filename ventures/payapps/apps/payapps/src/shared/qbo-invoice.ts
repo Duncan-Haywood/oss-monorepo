@@ -4,7 +4,9 @@
 //   one line per schedule-of-values line, for what this application adds to column G (work this
 //   period plus the change in materials stored), posted to the contract income item;
 //   one retainage line, posted to the Retainage item (Retainage Receivable): negative when
-//   retainage is held this period, positive when it is released.
+//   retainage is held this period, positive when it is released;
+//   when an earlier certificate cut what was applied for, one line billing that amount again,
+//   posted to the contract income item (line 7 counts the certificate, so line 8 carries the cut).
 //
 // The retainage line is the difference between line 8 and the work lines, so the invoice total is
 // always the application's own line 8, never a figure recomputed from a rate. With consistent
@@ -12,7 +14,11 @@
 // so a mismatch is visible rather than silently booked.
 import type { ComputedApplication } from "./payapp-math";
 
-export type QboInvoiceLineKind = "work" | "retainage_held" | "retainage_released";
+export type QboInvoiceLineKind =
+  | "work"
+  | "certificate_gap"
+  | "retainage_held"
+  | "retainage_released";
 
 export interface QboInvoiceLinePlan {
   kind: QboInvoiceLineKind;
@@ -87,7 +93,21 @@ export function planQboInvoice(
       amountCents: delta,
     });
   }
-  const retainage = total - work;
+  // Work an earlier certificate cut, billed again (line 6 before less line 7), so the retainage
+  // line below stays the change in line 5.
+  const gap = current.summary.previousCertificateGapCents;
+  if (gap !== 0) {
+    lines.push({
+      kind: "certificate_gap",
+      sovLineId: null,
+      description:
+        gap > 0
+          ? `Certified below the amount applied for on earlier applications, billed again (pay application #${current.number})`
+          : `Certified above the amount applied for on earlier applications (pay application #${current.number})`,
+      amountCents: gap,
+    });
+  }
+  const retainage = total - work - gap;
   if (retainage !== 0) {
     const held = retainage < 0;
     lines.push({

@@ -192,6 +192,10 @@ function toPeriodInput(app: PayAppRow, lines: ProjectBundle["lines"]): PeriodInp
     retainagePctBps: app.retainagePctBps,
     storedRetainagePctBps: app.storedRetainagePctBps,
     lines: entries,
+    // The GC's certificate feeds the next application's line 7 (less previous certificates).
+    certifiedCents: app.certifiedAmountCents,
+    certifiedAt: app.certifiedAt ? app.certifiedAt.toISOString() : null,
+    submittedAt: app.submittedAt ? app.submittedAt.toISOString() : null,
   };
 }
 

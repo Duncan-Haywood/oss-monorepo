@@ -472,6 +472,14 @@ export function PayAppPage() {
             Lines 5a and 5b: held at their own retainage rate instead: {lineRatesNote(s.lineRates)}.
           </p>
         )}
+        {s.previousCertificateGapCents !== 0 && (
+          <p className="mt-2 text-sm text-slate-600">
+            Line 7 counts what the GC certified on earlier applications, which was{" "}
+            {formatCents(Math.abs(s.previousCertificateGapCents))}{" "}
+            {s.previousCertificateGapCents > 0 ? "less" : "more"} than was applied for, so line 8{" "}
+            {s.previousCertificateGapCents > 0 ? "bills that amount again" : "is lower by it"}.
+          </p>
+        )}
         {a.certifiedAmountCents !== null && (
           <p className="mt-2 text-sm">Certified by GC: {formatCents(a.certifiedAmountCents)}</p>
         )}
