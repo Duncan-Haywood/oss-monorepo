@@ -162,6 +162,8 @@
      "triaged": "2026-11-29"},
     {"number": 1561, "rule": "yaml.github-actions.security.pull-request-target-code-checkout.pull-request-target-code-checkout", "path": ".github/workflows/priv-risk-review.yml",
      "reason": "The flagged checkout pins ref to github.event.pull_request.base.sha, the target branch's commit, not the PR head; the PR is fetched as git objects and diffed by main's risk_review.py, never checked out or executed (persist-credentials false, contents: read, no secrets). The ref line is a risk_review.py WORKFLOW_ANCHOR. Accepted in platform/security/baseline.yaml.",
-     "triaged": "2026-11-30"}
+     "triaged": "2026-11-30"},
+    {"number": 1566, "rule": "generic.secrets.security.detected-jwt-token.detected-jwt-token", "path": "portfolio/quality/audits/2026-11-13-jwt-security-check.json", "reason": "Line 43 quotes the public RFC 7519 section 3.1 example JWS (iss joe) as the input a quality audit fed the JWT checker; a spec example, no credential. Accepted in platform/security/baseline.yaml by fingerprint.", "triaged": "2026-11-30"},
+    {"number": 1567, "rule": "generic.secrets.security.detected-jwt-token.detected-jwt-token", "path": "portfolio/quality/audits/2026-11-13-jwt-security-check.json", "reason": "Line 52 quotes the public RFC 7519 section 6.1 unsecured JWT (alg none) as the input a quality audit fed the JWT checker; a spec example, no credential. Accepted in platform/security/baseline.yaml by fingerprint.", "triaged": "2026-11-30"}
   ]
 }

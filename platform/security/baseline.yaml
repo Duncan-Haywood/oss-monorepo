@@ -202,6 +202,18 @@ accepted:
     fingerprint: cb4e4ac825522b1a
     reason: "the example JWS/unsecured JWT from RFC 7515 and RFC 7519 (iss joe), quoted in a quality audit of the JWT checker"
     added: 2026-11-28
+  - tool: semgrep-registry
+    rule: generic.secrets.security.detected-jwt-token.detected-jwt-token
+    path: portfolio/quality/audits/2026-11-13-jwt-security-check.json
+    fingerprint: 26bc115856cf9811
+    reason: "the RFC 7519 section 3.1 example JWS (iss joe, HMAC key from RFC 7515 A.1), a published spec example quoted as test input in a quality audit of the JWT checker; it grants access to nothing (code-scanning alerts #1566/#1567, same lines gitleaks already accepts above)"
+    added: 2026-11-30
+  - tool: semgrep-registry
+    rule: generic.secrets.security.detected-jwt-token.detected-jwt-token
+    path: portfolio/quality/audits/2026-11-13-jwt-security-check.json
+    fingerprint: cb4e4ac825522b1a
+    reason: "the RFC 7519 section 6.1 unsecured JWT (alg none, iss joe, empty signature), a published spec example quoted as test input in a quality audit of the JWT checker; it grants access to nothing (code-scanning alerts #1566/#1567, same lines gitleaks already accepts above)"
+    added: 2026-11-30
   - tool: gitleaks
     rule: jwt
     path: portfolio/research/free-listing-demand/results-cross-registry-2026-08-19.json
