@@ -11,7 +11,7 @@ import type {
 import { formatUnitPrice } from "@shared/currency";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Badge, Button, Card, ErrorText, Field, Select } from "../components/ui";
+import { Badge, Button, Card, ErrorText, Field, Input, Select } from "../components/ui";
 import { ApiError, api, money, moneyCurrency, orgApi, queryClient } from "../lib/api";
 
 const statusKey = (orgId: string) => ["quickbooks", orgId];
@@ -196,16 +196,28 @@ function InvoiceItemPicker({ orgId }: { orgId: string }) {
 
 const DUE_DAY_CHOICES = [0, 7, 10, 15, 30, 45, 60, 90];
 
-/** POSTs for the import file and saves it; a refusal comes back as the API's own message. */
-async function downloadInvoiceCsv(
+type ImportBody = {
+  choices: { lineId: string; quantity: number }[];
+  dueDays: number;
+  customerName?: string;
+  itemName?: string;
+  incomeAccount?: string;
+};
+
+/**
+ * POSTs for an import file (the Online CSV or the Desktop IIF) and saves it; a refusal comes back
+ * as the API's own message.
+ */
+async function downloadInvoiceFile(
   orgId: string,
   quoteId: string,
-  body: { choices: { lineId: string; quantity: number }[]; dueDays: number },
+  kind: "csv" | "iif",
+  body: ImportBody,
 ) {
-  const res = await fetch(orgApi(orgId, `/quotes/${quoteId}/quickbooks.csv`), {
+  const res = await fetch(orgApi(orgId, `/quotes/${quoteId}/quickbooks.${kind}`), {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json", Accept: "text/csv, application/json" },
+    headers: { "Content-Type": "application/json", Accept: "*/*" },
     body: JSON.stringify(body),
   });
   if (!res.ok) {
@@ -220,7 +232,7 @@ async function downloadInvoiceCsv(
   }
   const name =
     /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ??
-    "invoice-quickbooks.csv";
+    `invoice-quickbooks.${kind}`;
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;
@@ -257,9 +269,12 @@ export function QuoteQuickBooksCard({
     onSuccess: (d) => queryClient.setQueryData(quoteKey(orgId, quote.id), d),
   });
   const download = useMutation({
-    mutationFn: (body: { choices: { lineId: string; quantity: number }[]; dueDays: number }) =>
-      downloadInvoiceCsv(orgId, quote.id, body),
+    mutationFn: (body: ImportBody) => downloadInvoiceFile(orgId, quote.id, "csv", body),
   });
+  const desktop = useMutation({
+    mutationFn: (body: ImportBody) => downloadInvoiceFile(orgId, quote.id, "iif", body),
+  });
+  const [names, setNames] = useState({ customerName: "", itemName: "", incomeAccount: "" });
   const d = info.data;
   if (!d) return null;
   if (d.invoice) {
@@ -390,6 +405,62 @@ export function QuoteQuickBooksCard({
             recorded here: download it again any time.
           </p>
           <ErrorText error={download.error} />
+          <div className="mt-2 flex flex-col gap-2 border-t border-stone-200 pt-3">
+            <p className="font-medium">QuickBooks Desktop</p>
+            <Field
+              label="Customer, as in your QuickBooks"
+              hint="QuickBooks Desktop matches the name exactly and adds a new customer if it has none by that name. Up to 41 characters; Customer:Job works."
+            >
+              <Input
+                value={names.customerName}
+                maxLength={41}
+                placeholder={quote.customerCompany.slice(0, 41)}
+                onChange={(e) => setNames({ ...names, customerName: e.target.value })}
+              />
+            </Field>
+            <Field label="Item" hint="Your item for machined parts; blank is “Machined parts”.">
+              <Input
+                value={names.itemName}
+                maxLength={31}
+                placeholder="Machined parts"
+                onChange={(e) => setNames({ ...names, itemName: e.target.value })}
+              />
+            </Field>
+            <Field label="Income account" hint="Where the sales post; blank is “Sales”.">
+              <Input
+                value={names.incomeAccount}
+                maxLength={31}
+                placeholder="Sales"
+                onChange={(e) => setNames({ ...names, incomeAccount: e.target.value })}
+              />
+            </Field>
+            <div>
+              <Button
+                variant="secondary"
+                disabled={desktop.isPending || !ready}
+                onClick={() =>
+                  desktop.mutate({
+                    choices,
+                    dueDays: due,
+                    ...Object.fromEntries(
+                      Object.entries(names)
+                        .map(([k, v]) => [k, v.trim()])
+                        .filter(([, v]) => v !== ""),
+                    ),
+                  })
+                }
+              >
+                Download for QuickBooks Desktop (.iif)
+              </Button>
+            </div>
+            <p className="text-stone-600">
+              In QuickBooks Desktop: back up the company file, then File, Utilities, Import, IIF
+              Files, and choose this file. Any customer, item or account name your lists lack is
+              added as new, so type the names exactly as your books have them. Same invoice number,
+              due date and parts as above; nothing is recorded here.
+            </p>
+            <ErrorText error={desktop.error} />
+          </div>
         </div>
       </details>
     </Card>

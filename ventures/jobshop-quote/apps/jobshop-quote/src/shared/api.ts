@@ -1097,6 +1097,21 @@ export const invoiceCsvSchema = z
   })
   .strict();
 
+/**
+ * POST /quotes/:id/quickbooks.iif: the same invoice for QuickBooks Desktop. The names are the ones
+ * the shop's QuickBooks lists use (Desktop adds any name it lacks as a new list entry); blank means
+ * the quote's customer company, "Machined parts" and "Sales".
+ */
+export const invoiceIifSchema = z
+  .object({
+    choices: sendQuoteInvoiceSchema.shape.choices,
+    dueDays: z.number().int().min(0).max(365),
+    customerName: z.string().trim().max(41).optional(),
+    itemName: z.string().trim().max(31).optional(),
+    incomeAccount: z.string().trim().max(31).optional(),
+  })
+  .strict();
+
 export interface QuickBooksStatusDto {
   /** False until the owner sets the Intuit app's keys on this server (dark). */
   available: boolean;

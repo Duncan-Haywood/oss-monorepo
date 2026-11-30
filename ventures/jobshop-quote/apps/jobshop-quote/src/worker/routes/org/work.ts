@@ -8,6 +8,7 @@ import {
   fileUnitsSchema,
   followUpSettingsSchema,
   invoiceCsvSchema,
+  invoiceIifSchema,
   logFollowUpSchema,
   outcomeSchema,
   quoteLinePatchSchema,
@@ -28,7 +29,12 @@ import { z } from "zod";
 import { AppError, badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
-import { quoteInvoiceCsv, quoteQuickBooks, sendQuoteInvoice } from "../../services/quickbooks";
+import {
+  quoteInvoiceCsv,
+  quoteInvoiceIif,
+  quoteQuickBooks,
+  sendQuoteInvoice,
+} from "../../services/quickbooks";
 import {
   addLine,
   createQuote,
@@ -588,6 +594,23 @@ export const quoteRoutes = new Hono<AppEnv>()
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": contentDisposition(`invoice-${docNumber}-quickbooks.csv`),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  })
+  // The same invoice as a QuickBooks Desktop IIF file (Windows-1252, as Desktop reads it).
+  .post("/:quoteId/quickbooks.iif", validate("json", invoiceIifSchema), async (c) => {
+    const { bytes, docNumber } = await quoteInvoiceIif(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("quoteId"),
+      c.req.valid("json"),
+    );
+    return new Response(bytes, {
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": contentDisposition(`invoice-${docNumber}-quickbooks-desktop.iif`),
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
       },
