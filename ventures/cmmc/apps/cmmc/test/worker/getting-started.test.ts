@@ -92,7 +92,7 @@ describe("GET /getting-started", () => {
     const r = await checklist(t);
     expect(r.level).toBe(1);
     expect(r.steps.map((s) => s.key)).toEqual(["profile", "assess", "evidence", "affirm"]);
-    expect(r.steps[1].detail).toContain("0 of 15 assessed");
+    expect(r.steps[1]?.detail).toContain("0 of 15 assessed");
     expect(doneKeys(r)).toEqual([]);
   });
 

@@ -219,7 +219,6 @@ import {
   updateControl,
 } from "../../services/controls";
 import { applyImport, previewImport } from "../../services/controls/import";
-import { gettingStartedFor } from "../../services/getting-started";
 import {
   controlledCopyFiles,
   createDocument,
@@ -249,6 +248,7 @@ import {
   listEvidence,
   uploadEvidence,
 } from "../../services/evidence";
+import { gettingStartedFor } from "../../services/getting-started";
 import {
   approvePlan,
   createTest as createIrTest,

@@ -1,5 +1,6 @@
 import { type AffirmationsResponse, addDays } from "@shared/affirmation";
 import type { CalibrationCheck, GaugeDue } from "@shared/calibration";
+import type { GettingStartedResponse, GettingStartedTab } from "@shared/getting-started";
 import { type IrAttention, irSummaryLine } from "@shared/incident-response";
 import { fmtDuration, type IncidentAttention } from "@shared/incidents";
 import {
@@ -12,7 +13,6 @@ import { TRAINING_DUE_SOON_DAYS, TRAINING_INFO, type TrainingAttention } from "@
 import type { QualityChecklistResponse } from "@shared/quality";
 import type { ReviewState } from "@shared/security-policies";
 import { SUPPLIER_DUE_SOON_DAYS, type SupplierAttention } from "@shared/suppliers";
-import type { GettingStartedResponse, GettingStartedTab } from "@shared/getting-started";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";
