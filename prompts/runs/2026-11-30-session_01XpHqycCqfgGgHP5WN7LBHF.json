@@ -29,12 +29,18 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "cmmc-site CI job failed on biome format and import order for the new files (I had not run biome locally); fixed with `biome check --write apps/cmmc-site` in ventures/cmmc."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "--bets printed 'Port first: ... port-zatca-stamp' as free ungated work, but another run had claimed it 0 minutes earlier; the claim attempt was the only way to find out (cost one round trip, no harm)."
+    },
+    {
+      "file": "ventures/cmmc/apps/cmmc-site/README.md",
+      "issue": "Does not say the site's CI runs `pnpm exec biome ci apps/cmmc-site` from ventures/cmmc; run_venture_tests.py cmmc passes without it, so a lint failure only shows in CI."
     }
   ],
   "deviations": [],
