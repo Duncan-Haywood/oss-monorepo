@@ -13,6 +13,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   parsers), FR-009 (SIRET where BR-FR-32 wants the SIREN), FR-010 (BR-FR-04's type code list) and
   the BT-23 billing mode for FR-008, each with en/de/fr/nl explanations in `pro/`;
   `port-fr-units.test.mjs`. Not ported: the free creator's trade-unit form changes and the pages.
+- The creator's half of that port (2026-11-30, einvoice-edition-drift-fr009-fr010-inv069): `generate.mjs`
+  reads units through `units.mjs`, so any of BR-CL-23's 2,162 codes is written as typed and a trade word
+  wins over a code ("m" a metre); an XRechnung draft with no buyer city or post code now warns before it
+  fails BR-DE-8/9 (every such file in the free edition's handwerker bench failed both).
+  `creator-units.test.mjs`. Still drifted: `assertCompleteXml` and the breakdown, page-engine and
+  plain-schematron edits (`platform/ci/edition_drift.py --slug einvoice-preflight --limit 0`).
 - Import of oss-monorepo `ventures/einvoice-preflight` at `8e9e26d5e5e8` (2026-11-24, PR #26,
   merged 2026-11-26), with the licence review in `PROVENANCE.md`.
 - Paid layer `pro/` (PR #26): DE/FR/EN explanation templates for every built-in rule id,
