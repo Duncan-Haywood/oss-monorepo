@@ -6821,6 +6821,37 @@ const IRS_PUB_587 = "https://www.irs.gov/publications/p587";
 const IRS_TANGIBLE_PROPERTY =
   "https://www.irs.gov/businesses/small-businesses-self-employed/tangible-property-final-regulations";
 const IRS_FORM_4562 = "https://www.irs.gov/forms-pubs/about-form-4562";
+// Form 8829 (2026, "Created 4/15/26") and its Instructions (2025), read from irs.gov's PDFs on 2026-11-30.
+const IRS_FORM_8829 = "https://www.irs.gov/forms-pubs/about-form-8829";
+const FORM_8829_CHECKED_ON = "2026-11-30";
+
+/**
+ * An invented home for the regular method (Form 8829): a 200 sq ft stock room in a 2,000 sq ft owned home,
+ * all year, standard deduction. test/home-office-8829.test.mjs runs these figures through the app's own
+ * form8829 (apps/seller-books src/worker/services/books/form-8829.ts) and checks every result below.
+ */
+export const FORM_8829_EXAMPLE = {
+  officeSqft: 200,
+  homeSqft: 2000,
+  mortgageInterestCents: 1_200_000,
+  realEstateTaxesCents: 400_000,
+  insuranceCents: 120_000,
+  utilitiesCents: 360_000,
+  repairsCents: 80_000,
+  basisCents: 30_000_000,
+  landCents: 6_000_000,
+  firstUsed: "2022-03",
+  year: 2026,
+  profitCents: 2_000_000,
+  thinProfitCents: 100_000,
+  // Results
+  operatingCents: 216_000,
+  depreciationCents: 61_536,
+  line30Cents: 277_536,
+  simplifiedCents: 100_000,
+  thinLine30Cents: 100_000,
+  thinCarryCents: 177_536,
+};
 
 /** An invented reseller: a spare room of stock from April, and the same year with a thin profit. */
 export const HOME_OFFICE_EXAMPLE = { sqft: 150, months: 9, thinProfitCents: 40_000 };
@@ -6908,7 +6939,7 @@ function homeOfficeAndEquipment() {
     },
     {
       q: `Does ${SITE_NAME} do the regular method or Form 4562?`,
-      a: `Form 4562, yes; the regular home office method, no. For each piece of equipment over ${limit}, ${SITE_NAME} works out line 13: bonus depreciation by default (100% for equipment bought after January 19, 2025), or section 179 or no bonus if you choose, over 5 or 7 years by the IRS MACRS tables, at the business-use share you enter, carried into the later years. Section 179 is held to the shop's profit. Line 30 is the simplified method only; your tax preparer handles Form 8829, and checks the Form 4562 figures, which are a worksheet, not a filing.`,
+      a: `Both. For each piece of equipment over ${limit}, ${SITE_NAME} works out line 13: bonus depreciation by default (100% for equipment bought after January 19, 2025), or section 179 or no bonus if you choose, over 5 or 7 years by the IRS MACRS tables, at the business-use share you enter, carried into the later years. Section 179 is held to the shop's profit. Line 30 is by the simplified method or by Form 8829, your choice each year: Form 8829 takes the business share of the home's costs and its depreciation, holds them to line 29 and carries the rest to next year, and the worksheet shows the simplified figure beside it. Both are worksheets for you or your preparer to check, not filings.`,
     },
   ];
   const equipmentRows = EQUIPMENT_EXAMPLE.map(
@@ -6936,6 +6967,23 @@ function homeOfficeAndEquipment() {
     </table>
   </div>
   <p class="muted">Rates and rules from the IRS pages linked here, read through search excerpts ${esc(HOME_OFFICE_CHECKED_ON)}. You choose the simplified or the regular method each year; check the current instructions before you file.</p>
+  <h2>The regular method: Form 8829</h2>
+  <p><a href="${IRS_FORM_8829}">Form 8829</a> uses what the home actually costs. The business percentage is the space you use over the whole home (line 7). That share of the indirect costs (mortgage interest and real estate taxes, insurance, rent, utilities, repairs to the whole home) counts, plus all of a repair to the business space alone, plus depreciation if you own the home: the building's basis (land left out) times the business percentage times 2.564% a year for a home first used for business after 1993, less in the first year by the month you started. Everything except an itemizer's mortgage interest and taxes is held to line 29, and what does not fit carries to next year (Part IV), unlike the simplified method. If you take the standard deduction, the business share of mortgage interest and taxes goes on lines 16 and 17 with the operating costs.</p>
+  <div class="worked">
+    <p class="muted">An invented example: a ${num(FORM_8829_EXAMPLE.officeSqft)} square foot stock room in a ${num(FORM_8829_EXAMPLE.homeSqft)} square foot owned home, all year, standard deduction.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row">Business percentage</th><td>${((FORM_8829_EXAMPLE.officeSqft / FORM_8829_EXAMPLE.homeSqft) * 100).toFixed(2)}%</td></tr>
+        <tr><th scope="row">Mortgage interest ${dollars(FORM_8829_EXAMPLE.mortgageInterestCents)}, taxes ${dollars(FORM_8829_EXAMPLE.realEstateTaxesCents)}, insurance ${dollars(FORM_8829_EXAMPLE.insuranceCents)}, utilities ${dollars(FORM_8829_EXAMPLE.utilitiesCents)}, repairs ${dollars(FORM_8829_EXAMPLE.repairsCents)}: the business share</th><td>${dollars(FORM_8829_EXAMPLE.operatingCents)}</td></tr>
+        <tr><th scope="row">Depreciation: ${dollars(FORM_8829_EXAMPLE.basisCents)} home less ${dollars(FORM_8829_EXAMPLE.landCents)} land, times the business percentage, times 2.564%</th><td>${dollars(FORM_8829_EXAMPLE.depreciationCents)}</td></tr>
+        <tr class="total"><th scope="row">Line 30 by Form 8829, with ${dollars(FORM_8829_EXAMPLE.profitCents)} of profit on line 29</th><td>${dollars(FORM_8829_EXAMPLE.line30Cents)}</td></tr>
+        <tr><th scope="row">The simplified method for the same room</th><td>${dollars(FORM_8829_EXAMPLE.simplifiedCents)}</td></tr>
+        <tr><th scope="row">Line 30 by Form 8829 with ${dollars(FORM_8829_EXAMPLE.thinProfitCents)} of profit</th><td>${dollars(FORM_8829_EXAMPLE.thinLine30Cents)}</td></tr>
+        <tr><th scope="row">Carried to next year instead of lost</th><td>${dollars(FORM_8829_EXAMPLE.thinCarryCents)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Line arithmetic from the 2026 Form 8829 and the line 41 table in its instructions, read ${esc(FORM_8829_CHECKED_ON)}. Depreciation you take (or could have taken) on the home is taxed when you sell it, so the bigger number is not always the better choice; that is for you or your preparer.</p>
   <h2>Equipment: a camera, a label printer, shelving</h2>
   <p>What you buy to keep and use is not a supply and not inventory. Under the de minimis safe harbor in the <a href="${IRS_TANGIBLE_PROPERTY}">tangible property regulations</a>, a business without an applicable financial statement (an audited one, for example; most small sellers have none) can deduct an item costing ${limit} or less per item or invoice in the year it is bought. It is elected every year with a statement titled "${esc(DE_MINIMIS_ELECTION_TITLE)}" attached to the timely filed original return, and the business should already treat such purchases as expenses in its own books. Anything over the limit is depreciated, or expensed by election, on <a href="${IRS_FORM_4562}">Form 4562</a>, which feeds line 13.</p>
   <div class="worked">
@@ -6954,7 +7002,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
     </tbody>
   </table></div>
   <h2>Home office and equipment in ${esc(SITE_NAME)}</h2>
-  <p>Save the space once for the year: its square feet, the whole home's, and the months you used it. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> works out line 30 by the simplified method, holds it to line 29 and says so when it does, and the <a href="${href("/quarterly-estimated-tax")}">quarterly estimates</a> take it by the months to each period's end. Equipment has its own expense category: ${limit} or less an item lands on line 27a with a reminder of the election statement, anything over it is named for Form 4562 and left out of the totals with a warning, and a large office or supplies expense that may really be equipment is flagged. The regular method (Form 8829) and the depreciation itself are not built; your tax preparer does those.</p>
+  <p>Save the space once for the year: its square feet, the whole home's, and the months you used it. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> works out line 30 by the simplified method, holds it to line 29 and says so when it does, and the <a href="${href("/quarterly-estimated-tax")}">quarterly estimates</a> take it by the months to each period's end. Equipment has its own expense category: ${limit} or less an item lands on line 27a with a reminder of the election statement, anything over it is named for Form 4562 and left out of the totals with a warning, and a large office or supplies expense that may really be equipment is flagged. Or choose Form 8829 and enter the home's costs for the year: the worksheet fills the form line by line, puts line 36 on line 30, shows what the simplified method would give for the same space, and names what carries to next year.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -6974,6 +7022,12 @@ $5 a square foot, at most 300 square feet in any month (${dollars(h.yearCap)} fo
 
 An invented example: ${HOME_OFFICE_EXAMPLE.sqft} square feet from April (${HOME_OFFICE_EXAMPLE.months} months) averages ${h.averageSqft} square feet, so line 30 is ${dollars(h.full)}. With ${dollars(HOME_OFFICE_EXAMPLE.thinProfitCents)} of profit on line 29 it is ${dollars(h.limited)}, and ${dollars(h.lost)} is lost.
 
+## The regular method: Form 8829
+
+Form 8829 (${IRS_FORM_8829}) takes the business percentage (business space over the whole home) of the home's mortgage interest, taxes, insurance, rent, utilities and repairs, all of a repair to the business space alone, and depreciation for an owned home (2.564% a year of the building's business basis after the first year). All but an itemizer's mortgage interest and taxes is held to line 29; the rest carries to next year. Read ${FORM_8829_CHECKED_ON}.
+
+An invented example: ${FORM_8829_EXAMPLE.officeSqft} of ${FORM_8829_EXAMPLE.homeSqft} square feet, standard deduction, ${dollars(FORM_8829_EXAMPLE.profitCents)} profit: costs ${dollars(FORM_8829_EXAMPLE.operatingCents)} plus depreciation ${dollars(FORM_8829_EXAMPLE.depreciationCents)} = line 30 of ${dollars(FORM_8829_EXAMPLE.line30Cents)}, against ${dollars(FORM_8829_EXAMPLE.simplifiedCents)} by the simplified method. With ${dollars(FORM_8829_EXAMPLE.thinProfitCents)} of profit, line 30 is ${dollars(FORM_8829_EXAMPLE.thinLine30Cents)} and ${dollars(FORM_8829_EXAMPLE.thinCarryCents)} carries to next year.
+
 ## Equipment
 
 Under the de minimis safe harbor (${IRS_TANGIBLE_PROPERTY}), a business without an applicable financial statement can deduct equipment costing ${limit} or less per item or invoice in the year bought, elected each year with the statement "${DE_MINIMIS_ELECTION_TITLE}". Over that: Form 4562 (${IRS_FORM_4562}), line 13.
@@ -6986,7 +7040,7 @@ ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
 ## Home office and equipment in ${SITE_NAME}
 
-Line 30 by the simplified method from the space saved for the year, held to line 29; quarterly estimates take it by months. Equipment at or under ${limit} on line 27a with the election reminder; over it, line 13 worked out for Form 4562 (bonus by default, section 179 or no bonus by choice, 5- or 7-year MACRS, business-use share), carried into later years. The regular home office method (Form 8829) is not built.
+Line 30 by the simplified method from the space saved for the year, held to line 29; quarterly estimates take it by months. Equipment at or under ${limit} on line 27a with the election reminder; over it, line 13 worked out for Form 4562 (bonus by default, section 179 or no bonus by choice, 5- or 7-year MACRS, business-use share), carried into later years. Or line 30 by Form 8829 from the home's costs, line by line, with the simplified figure beside it and the carryovers named.
 
 ## Questions
 

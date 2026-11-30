@@ -513,7 +513,7 @@ export const SCHEDULE_C_LINES = [
   {
     line: "30",
     label: "Business use of home",
-    from: "The simplified method: $5 a square foot of the space you use, up to 300 square feet, for the months you used it, never more than your profit. Storing inventory at home can count even if the space is not used only for the business, when home is the business's only fixed location; your tax preparer decides whether yours qualifies",
+    from: "The simplified method ($5 a square foot of the space you use, up to 300 square feet, for the months you used it, never more than your profit) or Form 8829 (the business share of the home's actual costs and depreciation, with what your profit cannot take carried to next year), your choice. Storing inventory at home can count even if the space is not used only for the business, when home is the business's only fixed location; your tax preparer decides whether yours qualifies",
   },
 ];
 
