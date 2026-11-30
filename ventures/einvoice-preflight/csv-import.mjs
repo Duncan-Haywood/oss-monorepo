@@ -81,7 +81,7 @@ export function detectDelimiter(textIn) {
 
 /** RFC 4180 CSV into rows of strings: quoted fields, "" inside quotes, CRLF or LF, a leading BOM. */
 export function parseCsv(textIn, delimiter = detectDelimiter(textIn)) {
-  const src = String(textIn ?? "").replace(/^﻿/, "");
+  const src = String(textIn ?? "").replace(/^\uFEFF/, "");
   const rows = [];
   let row = [], field = "", quoted = false;
   for (let i = 0; i < src.length; i++) {
@@ -172,7 +172,7 @@ const DOC_TYPES = { gutschrift: "credit_note", rechnungskorrektur: "credit_note"
  */
 export function importCsv(textIn, { seller = {}, payment = {}, terms = "", currency = "EUR", defaultCountry = "DE" } = {}) {
   const errors = [], notes = [];
-  const delimiter = detectDelimiter(String(textIn ?? "").replace(/^﻿/, ""));
+  const delimiter = detectDelimiter(String(textIn ?? "").replace(/^\uFEFF/, ""));
   const rows = parseCsv(textIn, delimiter);
   if (rows.length < 2) return { invoices: [], errors: ["Die Datei hat keine Zeilen unter der Kopfzeile."], notes, columns: [] };
   const { map, unknown, missing } = mapHeaders(rows[0]);

@@ -16,7 +16,7 @@ test("CSV parsing: quotes, doubled quotes, CRLF, BOM, the separator from the hea
   assert.equal(detectDelimiter('a;b;"c;d"\n1;2;3'), ";");
   assert.equal(detectDelimiter("a,b,c\n"), ",");
   assert.equal(detectDelimiter("a\tb\tc"), "\t");
-  assert.deepEqual(parseCsv('﻿a;b\r\n"x;1";"say ""hi"""\r\n\r\n'), [["a", "b"], ["x;1", 'say "hi"']]);
+  assert.deepEqual(parseCsv('\uFEFFa;b\r\n"x;1";"say ""hi"""\r\n\r\n'), [["a", "b"], ["x;1", 'say "hi"']]);
   assert.deepEqual(parseCsv('a,b\n"multi\nline",2'), [["a", "b"], ["multi\nline", "2"]]);
 });
 
