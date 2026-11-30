@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtKLyLGWqJLgJzXRrUc",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T10:07:00Z",
+  "ended": "2026-11-30T10:09:18Z",
+  "wall_minutes": 2.44,
+  "tokens_in": 1149323,
+  "tokens_out": 8281,
+  "cost_usd": 0.8202,
+  "tool_calls": 17,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20632",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says to use GitHub MCP create_pull_request/merge_pull_request; no such tools were loadable this session (ToolSearch found none). gh api REST worked instead."
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "--claim batched 1572/1576/1578 but not 1593/1596 (same rule, sibling dir); fixed them anyway in this PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "Security fix carries no post, as the track allows.",
+      "did": "No write-up",
+      "result": "n/a"
+    },
+    {
+      "file": "platform/ci/security_next.py",
+      "why": "Alerts #1593 and #1596 are the same rule in a sibling directory and were unclaimed.",
+      "did": "Fixed all six alerts in one PR",
+      "result": "One change and one test cover the whole rule."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Local: python3 -m unittest test_npz_no_pickle (3 tests OK); py_compile OK on all 8 changed scripts; risk_review: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "97375eeb-4451-5c72-91f8-f0c179541faa",
+    "transcripts": 1,
+    "first": "2026-11-30T10:07:00Z",
+    "last": "2026-11-30T10:09:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 17,
+        "input": 35,
+        "output": 8281,
+        "thinking": 1978,
+        "cache_read": 1094852,
+        "cache_write_5m": 0,
+        "cache_write_1h": 54436,
+        "api_equivalent_usd": 0.8202,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 17,
+      "input": 35,
+      "output": 8281,
+      "thinking": 1978,
+      "cache_read": 1094852,
+      "cache_write_5m": 0,
+      "cache_write_1h": 54436,
+      "api_equivalent_usd": 0.8202,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.953,
+    "tool_calls": 17,
+    "tools": {
+      "Bash": 16,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.44,
+      "active_minutes": 2.44,
+      "model_minutes": 1.62,
+      "tool_minutes": 0.82,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
