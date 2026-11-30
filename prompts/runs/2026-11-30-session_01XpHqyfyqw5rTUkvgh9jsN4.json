@@ -41,6 +41,10 @@
     {
       "file": "alerts/1612.md (security-alerts branch)",
       "issue": "The false-positive path asks for a baseline fingerprint but doesn't say how to compute it; I had to read scan.py line_hash (sha256 of the whitespace-normalised line, first 16 hex)."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Pushing the run record and then calling ready_for_review straight away made the pull_request_target Security gate and Risk review runs for the head commit cancel each other (concurrency). risk-review could be rerun, but Security gate answered 'This workflow run cannot be retried' (403), which left security-scan/adversarial-gate missing and the PR blocked until the next push. Mark the PR ready before the last push, or wait for the gate runs first."
     }
   ],
   "deviations": [
