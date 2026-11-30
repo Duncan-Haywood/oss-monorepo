@@ -1,0 +1,643 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKjcyaSibeNv2XdwbWe",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T01:17:53Z",
+  "ended": "2026-11-30T01:19:25Z",
+  "wall_minutes": 4.97,
+  "tokens_in": 3038221,
+  "tokens_out": 15864,
+  "cost_usd": 1.4796,
+  "tool_calls": 38,
+  "task": "redteam: jobshop-quote/payapps qbo-sync money and client",
+  "projects": [
+    "jobshop-quote",
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20536",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "two assert lines in a Python heredoc replace did not apply (no error raised); caught by the suite and fixed with sed"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "step 1 reports a tally per campaign that reads like a whole-record total; the record-wide numbers came from reading the campaigns by hand"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "step 4b asks for a guard that runs without an agent. Both gaps were one-off test holes (a test whose name promised 5xx but only checked 429), with no lint-shaped class to catch",
+      "did": "added targeted tests in the existing suites, mirrored them into payapps, and relied on the existing check_shared_package_drift guard to keep both copies in step",
+      "result": "gaps caught after the fix"
+    },
+    {
+      "file": "prompt.md",
+      "why": "no post: a red-team fix to an internal accounting helper has no customer-facing story",
+      "did": "the PR body and this record carry the write-up",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "4 campaigns, 32 mutants, 28 caught (87.5%). 2 escapes are equivalent (money.ts exponent branch) and 2 are gaps in qbo.ts, both now caught. Real defect: amountToCents returned unsafe-integer cents and -0, now patched in both copies of the package. Verification: jobshop-quote qbo-sync 109/0, payapps qbo-sync 110/0, tsc clean, shared-package drift clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+        "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test test/**/*.test.ts  (in ventures/jobshop-quote/packages/qbo-sync)",
+        "seed": 215250879,
+        "commit": "0a344d596",
+        "sites": 42,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+            "line": 16,
+            "col": 13,
+            "operator": "eq-flip",
+            "before": "if (amount === undefined || amount === null || amount === \"\") return 0;",
+            "after": "if (amount !== undefined || amount === null || amount === \"\") return 0;",
+            "line_text": "  if (amount === undefined || amount === null || amount === \"\") return 0;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+            "line": 16,
+            "col": 71,
+            "operator": "const-plus-one",
+            "before": "if (amount === undefined || amount === null || amount === \"\") return 0;",
+            "after": "if (amount === undefined || amount === null || amount === \"\") return 1;",
+            "line_text": "  if (amount === undefined || amount === null || amount === \"\") return 0;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+            "line": 21,
+            "col": 19,
+            "operator": "lt-to-le",
+            "before": "if (!m) return n < 0 ? -Math.round(-n * 100) : Math.round(n * 100); // exponent form: huge or tiny",
+            "after": "if (!m) return n <= 0 ? -Math.round(-n * 100) : Math.round(n * 100); // exponent form: huge or tiny",
+            "line_text": "  if (!m) return n < 0 ? -Math.round(-n * 100) : Math.round(n * 100); // exponent form: huge or tiny",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Exponent-form branch: String(n) is exponent form only for |n| >= 1e21 or |n| < 1e-6. n <= 0 differs only at n == 0, and String(0) is \"0\", which the regex path takes."
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+            "line": 21,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "if (!m) return n < 0 ? -Math.round(-n * 100) : Math.round(n * 100); // exponent form: huge or tiny",
+            "after": "if (!m) return n < 1 ? -Math.round(-n * 100) : Math.round(n * 100); // exponent form: huge or tiny",
+            "line_text": "  if (!m) return n < 0 ? -Math.round(-n * 100) : Math.round(n * 100); // exponent form: huge or tiny",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Exponent-form branch: String(n) is exponent form only for |n| >= 1e21 or |n| < 1e-6. n < 1 differs only for tiny positives (< 1e-6), where -Math.round(-n*100) and Math.round(n*100) are both 0 (+0 after the negation)."
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+            "line": 24,
+            "col": 28,
+            "operator": "times-to-div",
+            "before": "let cents = Number(whole) * 100 + Number(digits.slice(0, 2));",
+            "after": "let cents = Number(whole) / 100 + Number(digits.slice(0, 2));",
+            "line_text": "  let cents = Number(whole) * 100 + Number(digits.slice(0, 2));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+            "line": 24,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "let cents = Number(whole) * 100 + Number(digits.slice(0, 2));",
+            "after": "let cents = Number(whole) * 101 + Number(digits.slice(0, 2));",
+            "line_text": "  let cents = Number(whole) * 100 + Number(digits.slice(0, 2));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+            "line": 24,
+            "col": 59,
+            "operator": "const-plus-one",
+            "before": "let cents = Number(whole) * 100 + Number(digits.slice(0, 2));",
+            "after": "let cents = Number(whole) * 100 + Number(digits.slice(0, 3));",
+            "line_text": "  let cents = Number(whole) * 100 + Number(digits.slice(0, 2));",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+            "line": 26,
+            "col": 15,
+            "operator": "and-to-or",
+            "before": "return minus && cents !== 0 ? -cents : cents;",
+            "after": "return minus || cents !== 0 ? -cents : cents;",
+            "line_text": "  return minus && cents !== 0 ? -cents : cents;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+        "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test test/**/*.test.ts  (in ventures/jobshop-quote/packages/qbo-sync)",
+        "seed": 434375132,
+        "commit": "0a344d596",
+        "sites": 46,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+            "line": 65,
+            "col": 44,
+            "operator": "lt-to-le",
+            "before": "if (!Number.isInteger(rateBps) || rateBps < 0 || rateBps > 10_000) {",
+            "after": "if (!Number.isInteger(rateBps) || rateBps <= 0 || rateBps > 10_000) {",
+            "line_text": "  if (!Number.isInteger(rateBps) || rateBps < 0 || rateBps > 10_000) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+            "line": 65,
+            "col": 46,
+            "operator": "const-plus-one",
+            "before": "if (!Number.isInteger(rateBps) || rateBps < 0 || rateBps > 10_000) {",
+            "after": "if (!Number.isInteger(rateBps) || rateBps < 1 || rateBps > 10_000) {",
+            "line_text": "  if (!Number.isInteger(rateBps) || rateBps < 0 || rateBps > 10_000) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+            "line": 84,
+            "col": 36,
+            "operator": "lt-to-le",
+            "before": "if (!Number.isInteger(app) || app < 1) {",
+            "after": "if (!Number.isInteger(app) || app <= 1) {",
+            "line_text": "  if (!Number.isInteger(app) || app < 1) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+            "line": 84,
+            "col": 38,
+            "operator": "const-plus-one",
+            "before": "if (!Number.isInteger(app) || app < 1) {",
+            "after": "if (!Number.isInteger(app) || app < 2) {",
+            "line_text": "  if (!Number.isInteger(app) || app < 1) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+            "line": 95,
+            "col": 17,
+            "operator": "neq-flip",
+            "before": "if (heldBefore !== undefined) {",
+            "after": "if (heldBefore === undefined) {",
+            "line_text": "  if (heldBefore !== undefined) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+            "line": 97,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "if (heldBefore < 0)",
+            "after": "if (heldBefore < 1)",
+            "line_text": "    if (heldBefore < 0)",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+            "line": 120,
+            "col": 77,
+            "operator": "minus-to-plus",
+            "before": "for (const [rate, amount] of [...heldByRate.entries()].sort((a, b) => b[0] - a[0])) {",
+            "after": "for (const [rate, amount] of [...heldByRate.entries()].sort((a, b) => b[0] + a[0])) {",
+            "line_text": "  for (const [rate, amount] of [...heldByRate.entries()].sort((a, b) => b[0] - a[0])) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/retainage.ts",
+            "line": 158,
+            "col": 34,
+            "operator": "eq-flip",
+            "before": "const balanceAfter = heldBefore === undefined ? null : heldBefore + held - released;",
+            "after": "const balanceAfter = heldBefore !== undefined ? null : heldBefore + held - released;",
+            "line_text": "  const balanceAfter = heldBefore === undefined ? null : heldBefore + held - released;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+        "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test test/**/*.test.ts  (in ventures/jobshop-quote/packages/qbo-sync)",
+        "seed": 904038527,
+        "commit": "0a344d596",
+        "sites": 104,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+            "line": 262,
+            "col": 27,
+            "operator": "eq-flip",
+            "before": "const negative = txnType === \"VendorCredit\" || (txnType === \"Purchase\" && txn.Credit === true);",
+            "after": "const negative = txnType !== \"VendorCredit\" || (txnType === \"Purchase\" && txn.Credit === true);",
+            "line_text": "  const negative = txnType === \"VendorCredit\" || (txnType === \"Purchase\" && txn.Credit === true);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+            "line": 262,
+            "col": 73,
+            "operator": "and-to-or",
+            "before": "const negative = txnType === \"VendorCredit\" || (txnType === \"Purchase\" && txn.Credit === true);",
+            "after": "const negative = txnType === \"VendorCredit\" || (txnType === \"Purchase\" || txn.Credit === true);",
+            "line_text": "  const negative = txnType === \"VendorCredit\" || (txnType === \"Purchase\" && txn.Credit === true);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+            "line": 376,
+            "col": 41,
+            "operator": "eq-flip",
+            "before": "manuallyClosed: txn.ManuallyClosed === true,",
+            "after": "manuallyClosed: txn.ManuallyClosed !== true,",
+            "line_text": "      manuallyClosed: txn.ManuallyClosed === true,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+            "line": 388,
+            "col": 28,
+            "operator": "or-to-and",
+            "before": "if (!ISO.test(q.fromDate) || !ISO.test(q.toDate)) {",
+            "after": "if (!ISO.test(q.fromDate) && !ISO.test(q.toDate)) {",
+            "line_text": "  if (!ISO.test(q.fromDate) || !ISO.test(q.toDate)) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+            "line": 440,
+            "col": 22,
+            "operator": "gt-to-ge",
+            "before": "if (naming.length > 0) {",
+            "after": "if (naming.length >= 0) {",
+            "line_text": "    if (naming.length > 0) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+            "line": 440,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "if (naming.length > 0) {",
+            "after": "if (naming.length > 1) {",
+            "line_text": "    if (naming.length > 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+            "line": 679,
+            "col": 72,
+            "operator": "and-to-or",
+            "before": "const inWindow = (d: string | undefined) => (d ?? \"\") >= q.fromDate && (d ?? \"\") <= q.toDate;",
+            "after": "const inWindow = (d: string | undefined) => (d ?? \"\") >= q.fromDate || (d ?? \"\") <= q.toDate;",
+            "line_text": "    const inWindow = (d: string | undefined) => (d ?? \"\") >= q.fromDate && (d ?? \"\") <= q.toDate;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/costs.ts",
+            "line": 694,
+            "col": 53,
+            "operator": "and-to-or",
+            "before": ".filter((t) => (t.TxnDate ?? \"\") >= q.fromDate && (t.TxnDate ?? \"\") <= q.toDate)",
+            "after": ".filter((t) => (t.TxnDate ?? \"\") >= q.fromDate || (t.TxnDate ?? \"\") <= q.toDate)",
+            "line_text": "      .filter((t) => (t.TxnDate ?? \"\") >= q.fromDate && (t.TxnDate ?? \"\") <= q.toDate)",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+        "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test test/**/*.test.ts  (in ventures/jobshop-quote/packages/qbo-sync)",
+        "seed": 114239324,
+        "commit": "0a344d596",
+        "sites": 57,
+        "baseline_seconds": 0.6,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+            "line": 185,
+            "col": 46,
+            "operator": "ge-to-gt",
+            "before": "return this.status === 429 || this.status >= 500;",
+            "after": "return this.status === 429 || this.status > 500;",
+            "line_text": "    return this.status === 429 || this.status >= 500;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test/qbo.test.ts: 500/503 retryable, 499/404 final."
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+            "line": 194,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "export const QUERY_PAGE_SIZE = 1000;",
+            "after": "export const QUERY_PAGE_SIZE = 1001;",
+            "line_text": "export const QUERY_PAGE_SIZE = 1000;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+            "line": 339,
+            "col": 20,
+            "operator": "neq-flip",
+            "before": "...(d.UnitPrice !== undefined ? { unitPriceCents: amountToCents(d.UnitPrice) } : {}),",
+            "after": "...(d.UnitPrice === undefined ? { unitPriceCents: amountToCents(d.UnitPrice) } : {}),",
+            "line_text": "    ...(d.UnitPrice !== undefined ? { unitPriceCents: amountToCents(d.UnitPrice) } : {}),",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test/qbo.test.ts: reading invoice lines with and without UnitPrice."
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+            "line": 362,
+            "col": 51,
+            "operator": "or-to-and",
+            "before": "locationLabel: a.DepartmentTerminology?.trim() || null,",
+            "after": "locationLabel: a.DepartmentTerminology?.trim() && null,",
+            "line_text": "    locationLabel: a.DepartmentTerminology?.trim() || null,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+            "line": 389,
+            "col": 25,
+            "operator": "eq-flip",
+            "before": "if (linked.TxnType === \"Invoice\") {",
+            "after": "if (linked.TxnType !== \"Invoice\") {",
+            "line_text": "      if (linked.TxnType === \"Invoice\") {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+            "line": 527,
+            "col": 39,
+            "operator": "and-to-or",
+            "before": "(input.companyName !== undefined && input.companyName !== existing.companyName) ||",
+            "after": "(input.companyName !== undefined || input.companyName !== existing.companyName) ||",
+            "line_text": "      (input.companyName !== undefined && input.companyName !== existing.companyName) ||",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+            "line": 528,
+            "col": 19,
+            "operator": "neq-flip",
+            "before": "(input.email !== undefined && input.email !== existing.email);",
+            "after": "(input.email === undefined && input.email !== existing.email);",
+            "line_text": "      (input.email !== undefined && input.email !== existing.email);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/packages/qbo-sync/src/qbo.ts",
+            "line": 674,
+            "col": 25,
+            "operator": "neq-flip",
+            "before": "return r && r.Active !== false ? toTrackingCategory(r) : null;",
+            "after": "return r && r.Active === false ? toTrackingCategory(r) : null;",
+            "line_text": "    return r && r.Active !== false ? toTrackingCategory(r) : null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/packages/qbo-sync/src/money.ts",
+        "issue": "amountToCents returned inexact cents past 2**53 (1e21 -> 1e23) with no error, and -0 for tiny negatives; centsToAmount and the retainage checks refuse unsafe cents",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20536"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "aa354d80-adae-5c2d-b579-9a7b2b5dafb9",
+    "transcripts": 1,
+    "first": "2026-11-30T01:17:53Z",
+    "last": "2026-11-30T01:22:52Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 38,
+        "input": 76,
+        "output": 15864,
+        "thinking": 4601,
+        "cache_read": 2967070,
+        "cache_write_5m": 0,
+        "cache_write_1h": 71075,
+        "api_equivalent_usd": 1.4796,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 38,
+      "input": 76,
+      "output": 15864,
+      "thinking": 4601,
+      "cache_read": 2967070,
+      "cache_write_5m": 0,
+      "cache_write_1h": 71075,
+      "api_equivalent_usd": 1.4796,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 38,
+    "tools": {
+      "Bash": 36,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.97,
+      "active_minutes": 4.97,
+      "model_minutes": 3.16,
+      "tool_minutes": 1.82,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "mutation triage, 4 tests and a money-parsing fix across two package copies",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 135.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
