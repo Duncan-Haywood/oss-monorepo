@@ -267,3 +267,15 @@ test("internationalised domains get a punycode form", () => {
   assert.match(of(validate(src), "non-ascii")[0].detail, /xn--bcher-kva\.de/);
   assert.match(repair(src).text, /info@xn--bcher-kva\.de/);
 });
+
+test("real domains near a big provider are not called typos (audit 2026-11-30)", () => {
+  for (const d of ["ymail.com", "email.com"]) assert.equal(suggestDomain(d), null, d);
+  const r = repair("Email\nann@ymail.com\n", { fixTypos: true });
+  assert.match(r.text, /ann@ymail\.com/);
+});
+
+test("likely-duplicate check does not depend on row order (audit 2026-11-30)", () => {
+  for (const csv of ["Email\nj.o.e@gmail.com\njoe@gmail.com\n", "Email\njoe@gmail.com\nj.o.e@gmail.com\n"]) {
+    assert.equal(validate(csv).findings.filter((f) => f.code === "alias-dup").length, 1, csv);
+  }
+});
