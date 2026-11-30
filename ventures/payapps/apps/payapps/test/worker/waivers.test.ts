@@ -551,6 +551,29 @@ describe("lien waivers", () => {
     await call(`${waivers}/${g.id}`, { method: "DELETE", as });
   });
 
+  it("Missouri: the job's property type is saved on the job and returned with the waivers", async () => {
+    const before = await call<WaiverOverviewDto>(`${waivers}?state=MO`, { as });
+    expect(before.propertyType).toBeNull();
+    const saved = await call<ProjectDetailDto>(base, {
+      method: "PATCH",
+      as,
+      json: { propertyType: "new_residential" },
+    });
+    expect(saved.propertyType).toBe("new_residential");
+    const after = await call<WaiverOverviewDto>(`${waivers}?state=MO`, { as });
+    expect(after.propertyType).toBe("new_residential");
+    // Only the three types (or null) are accepted.
+    await call(base, { method: "PATCH", as, expect: 400, json: { propertyType: "condo" } });
+    const history = await call<{ items: { summary: string }[] }>(`${base}/history`, { as });
+    expect(JSON.stringify(history)).toContain("property type");
+    const cleared = await call<ProjectDetailDto>(base, {
+      method: "PATCH",
+      as,
+      json: { propertyType: null },
+    });
+    expect(cleared.propertyType).toBeNull();
+  });
+
   it("Massachusetts: the general forms, plus the § 32(4) partial waiver with the G702's lines", async () => {
     const o = await call<WaiverOverviewDto>(`${waivers}?state=MA`, { as });
     expect(o.forms.every((f) => f.source === "generic" && f.printable)).toBe(true);

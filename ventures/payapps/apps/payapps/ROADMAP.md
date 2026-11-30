@@ -12,6 +12,19 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Property type on the job (2026-11-30, job-property-type; every plan to save it, Crew and up to print
+  waivers): the Missouri waivers part 1 left the statutory residential form for the user to find. A job
+  now records what kind of property it is: new residential construction, a repair, remodel or addition
+  to an existing home, or other work (`projects.property_type`, migration 0112; `PATCH .../projects/:id`
+  with `propertyType`; job history names the change). It is asked once, where it matters: under "Which
+  form" on a Missouri unconditional final waiver. New residential construction starts that waiver on
+  the § 429.016.27 form and says why; a remodel (§ 429.013) or other work starts it on the general
+  form; not said keeps the general form first, as before. The user can still pick the other one. Rules
+  in `src/shared/property-type.ts` (`pickForm`, pure; `lienResidential` is not reused, since the lien
+  deadline's "residential" counts a home remodel and Missouri's form does not). Unit test beside it;
+  worker test in `test/worker/waivers.test.ts`. Not done: the field on the job page itself, and
+  other states whose rules turn on the property type (residential lien deadlines read
+  `lienResidential`).
 - Outbound, part 2 (2026-11-30, wa-public-works-trades): the trade each prospect works. The list reads the
   journey-level trades filed on each intent (data.wa.gov `h95x-vpyj`, grouped per intent and trade over the
   window's ids) and names each company's main trade, its top three with jobs and workers, and the trade in a
@@ -957,7 +970,8 @@ nothing to copy. No customers yet. Paid plans are dark
   unconditional final one ("Which form", with when it applies). PayApps never picks it from the job,
   since it does not know the property type. The waiver keeps the chosen form's id (`formId` on
   `POST .../waivers`, checked against the state and kind); `alternativeForms`, `allForms` and
-  `formById` in `packages/lien-waivers`. Not done: a property-type field on the job to preselect it.
+  `formById` in `packages/lien-waivers`. The property-type field that preselects it landed 2026-11-30
+  ("Property type on the job", above).
 
 - Lien waivers: Wyoming (2026-11-25, Crew and up). Wyo. Stat. § 29-10-101(b), read in the Wyoming
   Legislature's Title 29 PDF (snapshot `packages/lien-waivers/sources/wy-29-10-101.txt`), gives one
