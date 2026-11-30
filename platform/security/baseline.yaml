@@ -807,3 +807,73 @@ accepted:
     path: platform/ci/quality_mutate.py
     reason: "The rule warns that Popen's errors= argument needs Python 3.6+. The same call already passes text=True, which needs 3.7, and the file uses f-strings (3.6); it is a repo tool that sessions run on a current Python 3, so errors=\"replace\" can never meet an older interpreter. Removing it would let one undecodable byte in a test's output crash the mutation run, which is what it prevents. Code-scanning alert #1562."
     added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-99362
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "linux-libc-dev 6.1.192-2 in the node:22-bookworm base image; trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 6.1.192-3 before anything runs. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), and runs no network service. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-96889
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "librsvg 2.54.7+dfsg-1~deb12u1 in the node:22-bookworm base image; trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 2.54.7+dfsg-1~deb12u2 before anything runs. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), and runs no network service. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2025-6020
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "linux-pam 1.5.2-6+deb12u2 in the node:22-bookworm base image; trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1.5.2-6+deb12u3 before anything runs. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), and runs no network service. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-124851
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "zstd 1.5.4+dfsg2-5 in the node:22-bookworm base image; trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1.5.4+dfsg2-5+deb12u1 before anything runs. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), and runs no network service. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-85091
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "zlib 1:1.2.13.dfsg-1 in the node:22-bookworm base image; trivy-image scans only the FROM ref, but the Dockerfile runs apt-get upgrade (and the Ansible build passes --pull), which installs Debian's fixed 1:1.2.13.dfsg-1+deb12u1 before anything runs. The image runs as an unprivileged user, is off by default (use_docker_sandbox: false), and runs no network service. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-102276
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-102278
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-13149
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-14257
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-69152
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-69192
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "ip-address 10.1.0 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-9496
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "pacote 19.0.2 and 20.0.1 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-33671
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "picomatch 4.0.3 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-48815
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    reason: "sigstore 3.1.0 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
+    added: 2026-11-30
