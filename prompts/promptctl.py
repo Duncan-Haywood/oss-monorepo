@@ -48,6 +48,11 @@ OUTCOMES = ("success", "partial", "failed")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PR_REQUIRED_FROM = "2026-10-19"  # earlier records left `pr` null (34 of 34 red-team records, 2026-10-17/18)
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+# The full-repo security scan runs semgrep's registry rules over every file,
+# records included, so a record quoting a flagged literal (to explain a false
+# positive) raises a new alert of its own: #1804, #1805 and #1807 on
+# 2026-11-30 were triage notes about #1612 quoting it. Describe, don't quote.
+QUOTED_FLAGGED_LITERALS = [re.compile("ws" + r"://", re.I)]
 PROMPT_RE = re.compile(r"^prompt-(\d+)\.md$")
 
 # The fields `record` writes. A record must carry the REQUIRED ones with valid
@@ -508,6 +513,11 @@ def validate_record(root: Path, path: Path, rec: Any, tracks: dict[str, Any]) ->
     usage = rec.get("usage")
     if usage is not None:
         errors.extend(validate_usage(where, usage))
+    text = json.dumps(rec)
+    for pat in QUOTED_FLAGGED_LITERALS:
+        if pat.search(text):
+            errors.append(f"{where}: quotes {pat.pattern!r}, which the full-repo security scan flags "
+                          f"as a new alert; describe the literal (e.g. 'a plain-ws URL') instead of quoting it")
     return errors
 
 

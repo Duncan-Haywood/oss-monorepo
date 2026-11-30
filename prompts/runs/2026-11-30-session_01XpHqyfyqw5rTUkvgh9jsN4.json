@@ -57,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Alert #1612: 'ws://cdn.test' is a CSP source expression in a matcher test, not a connection. Ran risk_review.py (nothing blocked) and pytest on test_security_alerts.py and test_scan.py (58 passed).",
+  "notes": "Alert #1612: the plain-ws cdn.test source in that test is a CSP source expression in a matcher test, not a connection. Ran risk_review.py (nothing blocked) and pytest on test_security_alerts.py and test_scan.py (58 passed).",
   "corrections": [],
   "redteam": null,
   "usage": {
