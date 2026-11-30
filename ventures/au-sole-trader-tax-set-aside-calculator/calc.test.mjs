@@ -105,3 +105,23 @@ test("only 2026-27 carries the legislated 15% rate note", () => {
   assert.ok(has(run({ year: "2026-27" })));
   assert.ok(!has(run({ year: "2025-26" })));
 });
+
+test("PAYG instalment dates are the ATO quarterly dates (28 April, not 28 May)", () => {
+  const f = run({}).findings.find((x) => /PAYG instalments/.test(x.title));
+  assert.match(f.title, /28 October, 28 February, 28 April, 28 July/);
+  assert.doesNotMatch(f.title, /28 May/);
+});
+test("GST flag starts at exactly $75,000 turnover (register when it reaches the threshold)", () => {
+  const gst = (r) => r.findings.some((f) => /\$75,000 GST/.test(f.title));
+  assert.ok(gst(run({ revenue: "75000", expenses: "0" })));
+  assert.ok(!gst(run({ revenue: "74999", expenses: "0" })));
+});
+test("PAYG flag turns on just above $1,000 of tax plus Medicare and off below it", () => {
+  const payg = (r) => r.findings.some((f) => /PAYG instalments/.test(f.title));
+  assert.ok(!payg(run({ revenue: "25000", expenses: "0" }))); // tax 213.92 + Medicare 500
+  assert.ok(payg(run({ revenue: "30000", expenses: "0" }))); // tax 885.92 + Medicare 600
+});
+test("FAQ set-aside shares match the calculator", () => {
+  const pct = (n) => Math.round(run({ revenue: String(n), expenses: "0" }).setAsideOfNet);
+  assert.deepEqual([pct(50000), pct(86000), pct(200000)], [11, 20, 30]);
+});
