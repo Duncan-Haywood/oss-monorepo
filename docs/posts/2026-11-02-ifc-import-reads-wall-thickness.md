@@ -4,6 +4,7 @@ seo_title: "IFC wall thickness import for a stud framing takeoff"
 date: 2026-11-02
 tags: [wall-framing-takeoff, ifc, construction]
 description: "The framing takeoff's IFC reader now reports wall thickness from the body profile and flags walls that look like 2x6 framing. Hand-written files only so far."
+folded_into: writing/framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/
 ---
 
 An architect's IFC file knows how thick each wall is. The framing takeoff's IFC reader used to ignore it, so a house drawn with 2x6 exterior walls was framed 2x4 without a word.

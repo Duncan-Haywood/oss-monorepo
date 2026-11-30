@@ -3,6 +3,7 @@ title: "Reading window height and sill from a real IFC file"
 date: 2026-10-28
 description: "The wall-framing takeoff's IFC reader ignored opening heights. A real buildingSMART sample showed the cost: a 500 mm sill framed as 34.5 in."
 tags: [wall-framing-takeoff, ifc, construction]
+folded_into: writing/framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/
 ---
 
 The wall-framing takeoff reads IFC floor plans, but until now it had only seen
