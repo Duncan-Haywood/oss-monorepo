@@ -275,9 +275,11 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       err(`${path}.tax_percent`, "Croatia's standard-rate labels are HR:PDV25, HR:PDV13 and HR:PDV5 (HR-BR-CL-1): use 25, 13 or 5.");
     }
     if (NEEDS_REASON.has(category) && !reason) {
-      // German law asks for the words on the invoice itself (§ 14a Abs. 5 UStG for AE).
+      // EN 16931 accepts a VATEX code alone (BR-AE-10 and the like), but the creator wants the
+      // text: German law asks for the words on the invoice itself (§ 14a Abs. 5 UStG for AE).
+      // Ported from the free edition 2026-11-30 (8d54377f7).
       err(`${path}.tax_reason`, category === "AE"
-        ? `Category AE needs an exemption reason as text: in Germany § 14a (5) UStG asks for "Steuerschuldnerschaft des Leistungsempfängers" on the invoice.`
+        ? `Category AE needs an exemption reason as text, even with a VATEX code: in Germany § 14a (5) UStG asks for "Steuerschuldnerschaft des Leistungsempfängers" on the invoice.`
         : `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
     }
     if (percent === null) return null;
