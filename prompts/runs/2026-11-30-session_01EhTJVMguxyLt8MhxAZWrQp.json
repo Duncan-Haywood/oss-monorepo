@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVMguxyLt8MhxAZWrQp",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T05:56:06Z",
+  "ended": "2026-11-30T06:07:16Z",
+  "wall_minutes": 11.35,
+  "tokens_in": 3427815,
+  "tokens_out": 43372,
+  "cost_usd": 2.416,
+  "tool_calls": 35,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20584",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "platform/ci/run_venture_tests.py: check_irs_underpayment_rates.py fails because irs.gov is 403 through the proxy; unrelated to this change"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "says claim with roadmap_claim.py <app> --slug, outside an app use the track; without --repo it demands a private-monorepo clone (exit 2). '--repo /home/user/oss-monorepo creative --slug ...' worked."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "Next up for Hearth & Horizon was empty, so a proposal had to be written from overlap.mjs --unused first; worked as documented."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "audio is 581 MB of the 400 MB cap",
+      "did": "landed text and pages only, no audio",
+      "result": "story published text only, as the cap requires"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no blog post; the story itself is the published piece on the creative shelf",
+      "did": "no separate post or agent doc",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/the-chain-on-the-chapel-wall.md"
+  ],
+  "goal": null,
+  "notes": "Project: Hearth & Horizon. Piece: the-chain-on-the-chapel-wall (catenary vault vs funicular for vault plus earth fill; Burkina Faso 2051). Numbers from a thrust-line model (joints normal to centre line, min max-eccentricity search) validated against the classical semicircle minimum thickness t/R=0.1075; all story figures recomputed and listed in the closing note. Weekdays and Easter 2050/2051 checked in code. node --test in ventures/hearth-and-horizon: 22 pass, 0 fail.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "77b30a65-0403-579d-a51e-f7b5d43adca9",
+    "transcripts": 1,
+    "first": "2026-11-30T05:56:06Z",
+    "last": "2026-11-30T06:07:27Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 67,
+        "output": 43372,
+        "thinking": 19460,
+        "cache_read": 3317143,
+        "cache_write_5m": 0,
+        "cache_write_1h": 110605,
+        "api_equivalent_usd": 2.416,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 67,
+      "output": 43372,
+      "thinking": 19460,
+      "cache_read": 3317143,
+      "cache_write_5m": 0,
+      "cache_write_1h": 110605,
+      "api_equivalent_usd": 2.416,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 32,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.35,
+      "active_minutes": 11.35,
+      "model_minutes": 8.48,
+      "tool_minutes": 2.87,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "a writer with engineering help: arch model and checks ~4h, 5,000-word story and edit ~6h",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 413.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
