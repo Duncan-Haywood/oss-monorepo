@@ -249,6 +249,19 @@ class CampaignTest(unittest.TestCase):
         self.assertEqual(sorted(out.getvalue().split("\n")[:2]),
                          ["a.py\t1.5s", "b.py\t1.5s"])
 
+    def test_targets_accepts_target_as_under(self):
+        from unittest import mock
+        import contextlib, io
+        seen = {}
+        def fake(under=None):
+            seen["under"] = under
+            return []
+        with mock.patch.object(redteam, "list_targets", side_effect=fake), \
+                mock.patch.object(redteam, "uninstalled_apps", return_value={}), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            redteam.main(["targets", "--target", "prompts/redteam.py", "--probe", "9"])
+        self.assertEqual(seen["under"], "prompts/redteam.py")
+
     def test_random_draw_skips_a_slow_suite(self):
         import contextlib, io
         pool = [Path("/r/slow.py"), Path("/r/fast.py")]

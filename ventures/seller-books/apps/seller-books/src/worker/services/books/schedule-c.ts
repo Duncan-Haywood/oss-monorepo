@@ -4,8 +4,10 @@
 // expenses", ad fees under "Advertising") is a convention the preparer may change.
 //
 // Cost of goods sold uses Part III with the seller's own inventory records (specific identification, at
-// cost): 35 opening inventory + 36 purchases (less items withdrawn for personal use) − 41 closing
-// inventory = 42 COGS. Line 35 is last year's line 41: when the seller has entered the figure from the
+// cost): 35 opening inventory + 36 purchases (less items withdrawn for personal use) + 38 materials and
+// supplies + 39 other costs − 41 closing inventory = 42 COGS. Lines 38 and 39 are what the seller put into
+// items after buying them (Add to cost), each amount in the year it is dated; line 37 (cost of labor) is not
+// built: a one-person shop's own time is not a cost (Publication 334). Line 35 is last year's line 41: when the seller has entered the figure from the
 // return they filed, that figure is line 35 and the books' own count on December 31 is shown beside it, with
 // a warning when they differ (a return's opening inventory has to match the prior closing inventory, and
 // the gap would otherwise pass unnoticed into line 42).
@@ -74,10 +76,16 @@ export interface ScInput {
     costCents: number;
     /**
      * Parts of `costCents` added after the purchase ("Add to cost"): materials and supplies (line 38) and other
-     * costs such as hauling (line 39). Counted on those lines in the year the item was bought; omitted = 0.
+     * costs such as hauling (line 39); omitted = 0. The dated part of each is in `additions`, counted in the year
+     * of each date; the rest (added before amounts were dated) counts in the year the item was bought.
      */
     materialsCents?: number;
     otherCostsCents?: number;
+    /**
+     * Each amount added, dated (it is already in `costCents` and in the totals above). An item on hand on a day
+     * before an addition's date is counted without it. Omitted = none.
+     */
+    additions?: CostAddition[];
     status: string;
     disposedDate: string | null;
     /**
@@ -120,6 +128,19 @@ export interface ScInput {
    * blank and those purchases are named, as before the Form 4562 helper.
    */
   equipmentAssets?: DepAsset[];
+}
+
+export interface CostAddition {
+  date: string;
+  kind: "materials" | "other";
+  amountCents: number;
+}
+
+/** An item's cost on `date`: its cost less any dated addition after that day. */
+export function costOnDate(it: { costCents: number; additions?: CostAddition[] }, date: string) {
+  let c = it.costCents;
+  for (const a of it.additions ?? []) if (a.date > date) c -= a.amountCents;
+  return c;
 }
 
 export interface HomeOfficeInput {
@@ -450,24 +471,36 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   let suspectItems = 0;
   let suspectCents = 0;
   for (const it of input.items) {
-    if (onHandAt(it, `${input.year - 1}-12-31`)) opening += it.costCents;
+    if (onHandAt(it, `${input.year - 1}-12-31`))
+      opening += costOnDate(it, `${input.year - 1}-12-31`);
+    const dated = { materials: 0, other: 0 };
+    for (const a of it.additions ?? []) dated[a.kind] += a.amountCents;
+    // Totals omitted = the dated amounts are all there is.
+    const m = it.materialsCents ?? dated.materials;
+    const o = it.otherCostsCents ?? dated.other;
     if (inYear(it.acquiredDate)) {
       if (it.returnSaleId) restocked += it.costCents;
       else {
-        const m = it.materialsCents ?? 0;
-        const o = it.otherCostsCents ?? 0;
         purchases += it.costCents - m - o;
-        materials += m;
-        otherCosts += o;
+        // What was added before amounts were dated counts in the year the item was bought.
+        materials += m - dated.materials;
+        otherCosts += o - dated.other;
       }
     }
+    if (!it.returnSaleId)
+      for (const a of it.additions ?? [])
+        if (inYear(a.date)) {
+          if (a.kind === "materials") materials += a.amountCents;
+          else otherCosts += a.amountCents;
+        }
     if (it.status === "personal_use" && it.disposedDate && inYear(it.disposedDate))
       personalUse += it.costCents;
     if (onHandAt(it, end)) {
-      closing += it.costCents;
+      const cost = costOnDate(it, end);
+      closing += cost;
       if (unlinkedOrders > 0 && it.acquiredDate <= lastUnlinked) {
         suspectItems++;
-        suspectCents += it.costCents;
+        suspectCents += cost;
       }
     }
     if (it.status !== "in_stock" && !it.disposedDate) {
@@ -718,7 +751,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
             line: "38",
             label: "Materials and supplies",
             amountCents: materials,
-            note: "Added to the cost of items bought this year (paint, parts, hardware); in their cost until they sell",
+            note: "Put into items after they were bought (paint, parts, hardware), in the year spent; in their cost until they sell",
           },
         ]
       : []),
@@ -728,7 +761,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
             line: "39",
             label: "Other costs",
             amountCents: otherCosts,
-            note: "Hauling and other costs added to items bought this year; in their cost until they sell",
+            note: "Hauling and other costs put into items, in the year spent; in their cost until they sell",
           },
         ]
       : []),

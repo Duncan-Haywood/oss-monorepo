@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtLWqgtmeFr6jo97fZr",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T15:07:14Z",
+  "ended": "2026-11-30T15:26:24Z",
+  "wall_minutes": 19.56,
+  "tokens_in": 19273206,
+  "tokens_out": 69900,
+  "cost_usd": 6.9295,
+  "tool_calls": 121,
+  "task": "explore: German front-door page 'Pflichtangaben der E-Rechnung' for bet #3, with a measured bench and the checker gaps it found",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20716",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 12,
+  "outcome": "success",
+  "errors": [
+    "My first patch to profile.mjs in the paid copy hit a 3-way conflict with the third-party-payment block (XR-010/011) the free copy lacks; the resolution dropped a closing brace (SyntaxError), caught by importing the module, fixed before commit.",
+    "First XR-014 version counted a period on any line; BR-DE-TMP-32 asks for every line. Aligned before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/einvoice-preflight/llms.txt",
+      "issue": "Says the free edition is 'frozen 2026-11-24: fixes and page polish only', yet bets.md and roadmap_claim.py --bets send front-door runs to add pages and checks there every day (several merged today); unclear whether a new warning rule counts as a fix."
+    },
+    {
+      "file": "ventures/einvoice-pro/apps/einvoice-preflight",
+      "issue": "Two diverged copies of profile.mjs/cii.mjs/ubl.mjs (free and paid); nothing says which is the source or gives a sync step, so every checker change is ported by hand (git apply --3way --directory=... -p3 worked)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/einvoice-preflight/llms.txt",
+      "why": "Added three XRechnung-profile rules to the frozen free edition: XR-015 is a fix (built-in rules missed what official BR-CO-26 refuses), XR-014/016 are warnings for \u00a7 14 items no official rule refuses; the same code ships in the paid copy, where it is the product.",
+      "did": "Changed both copies identically.",
+      "result": "Both suites green; pages quoting the old built-in column updated and re-bound by their tests."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No docs/posts entry: the new German page is the customer-facing write-up aimed at the search 'E-Rechnung Pflichtangaben'; README section and ROADMAP Done entry carry what the next run needs.",
+      "did": "Page + README + ROADMAP, no post.",
+      "result": null
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-pflichtangaben.html",
+    "ventures/einvoice-preflight/README.md",
+    "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md"
+  ],
+  "goal": "bet #3 front door (search traffic toward the paid e-invoice fix-and-explain service) and the paid copy's rule coverage",
+  "notes": "Idea: the 'Pflichtangaben' search, answered by measuring which \u00a7 14 UStG items a validator misses. Bench: 17 cases from one valid XRechnung (CII). Official rules pass no-delivery-date (BR-DE-TMP-32 information only), no seller street, no buyer street; refuse Steuernummer-only (BR-CO-26), which built-in missed. New XR-014 (warning), XR-015 (error), XR-016 (warning) in both copies, EN/DE/FR/NL explanations in the paid catalog. Verification: run_venture_tests.py einvoice-preflight einvoice-pro -> einvoice-preflight ok (3,204 tests incl. Python steps, official rules installed via npm i --no-save slimdom fontoxpath); einvoice-pro PART (2,922 node tests ok; billing and admin-metrics TS steps not run here, untouched); site page checks ok. Next: a paid safe fix for XR-014 (delivery date = issue date after the user confirms).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1c708cc2-bb3c-511b-80e1-ba5a93d54d36",
+    "transcripts": 1,
+    "first": "2026-11-30T15:07:14Z",
+    "last": "2026-11-30T15:27:03Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 119,
+        "input": 225,
+        "output": 71557,
+        "thinking": 14670,
+        "cache_read": 19303667,
+        "cache_write_5m": 0,
+        "cache_write_1h": 216881,
+        "api_equivalent_usd": 7.0278,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 119,
+      "input": 225,
+      "output": 71557,
+      "thinking": 14670,
+      "cache_read": 19303667,
+      "cache_write_5m": 0,
+      "cache_write_1h": 216881,
+      "api_equivalent_usd": 7.0278,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.989,
+    "tool_calls": 122,
+    "tools": {
+      "Bash": 120,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 19.82,
+      "active_minutes": 19.82,
+      "model_minutes": 13.61,
+      "tool_minutes": 6.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "bench + page + three checker rules in two copies with tests, by a senior JS dev who knows EN 16931",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 142.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

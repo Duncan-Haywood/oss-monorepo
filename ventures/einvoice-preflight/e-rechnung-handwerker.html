@@ -63,14 +63,14 @@
 <tr><td>Ansprechpartner ohne Telefon</td><td>erstellt, mit Hinweis</td><td>abgewiesen: <a href="rules/de/br-de-6.html">BR-DE-6</a>, dazu Warnung BR-DE-27</td><td>Fehler XR-004</td></tr>
 <tr><td>Ansprechpartner ohne E-Mail</td><td>erstellt, mit Hinweis</td><td>abgewiesen: <a href="rules/de/br-de-7.html">BR-DE-7</a>, dazu Warnung BR-DE-28</td><td>Fehler XR-004</td></tr>
 <tr><td>Kunde nur mit Namen, ohne Anschrift</td><td>erstellt, mit Hinweis</td><td>abgewiesen: <a href="rules/de/br-de-8.html">BR-DE-8</a>, <a href="rules/de/br-de-9.html">BR-DE-9</a></td><td>Fehler XR-006</td></tr>
-<tr><td>ohne Leistungsdatum</td><td>erstellt, mit Hinweis</td><td>nur ein Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td><td>keine Meldung</td></tr>
+<tr><td>ohne Leistungsdatum</td><td>erstellt, mit Hinweis</td><td>nur ein Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a></td><td>Warnung XR-014</td></tr>
 <tr><td>Anfahrt als Zuschlag auf die ganze Rechnung statt als Position</td><td>erstellt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
 </tbody>
 </table>
 </div>
 <p class="note">Gemessen am 29. November 2026 mit <code>handwerker-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie umsatzsteuerlich richtig ist.</p>
 <p><strong>Was abgewiesen wird:</strong> jede Einheit, die kein Code ist. „Std“, „m2“, „qm“, „lfm“ und „psch“ scheitern alle an BR-CL-23, obwohl der Rest der Rechnung stimmt. Bis zu dieser Messung meldeten die eigenen Prüfungen dieses Werkzeugs das nicht; seit 29. November 2026 tun sie es (INV-069) und nennen den passenden Code. Ebenso abgewiesen: eine leere Käuferreferenz (BT-10), ein Ansprechpartner ohne Telefon oder E-Mail und ein Kunde ohne Ort und Postleitzahl. Der Ersteller warnt bei allen vieren vor dem Herunterladen; vor dieser Messung fehlte die Warnung für die Anschrift des Kunden.</p>
-<p><strong>Was durchrutscht:</strong> eine Pauschale als Stück (C62) besteht jede Prüfung, ebenso die Anfahrt als Zuschlag auf die ganze Rechnung statt als eigene Position; beides ist zulässig. Eine Rechnung ohne Leistungsdatum wird nicht abgewiesen, die XRechnung-Regeln geben nur einen Hinweis. Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung trotzdem (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).</p>
+<p><strong>Was durchrutscht:</strong> eine Pauschale als Stück (C62) besteht jede Prüfung, ebenso die Anfahrt als Zuschlag auf die ganze Rechnung statt als eigene Position; beides ist zulässig. Eine Rechnung ohne Leistungsdatum wird nicht abgewiesen, die XRechnung-Regeln geben nur einen Hinweis. Das Umsatzsteuergesetz verlangt den Zeitpunkt der Leistung trotzdem (§ 14 Abs. 4 Satz 1 Nr. 6 UStG); dieses Werkzeug warnt deshalb seit 30. November 2026 (XR-014). Welche Pflichtangaben die Regeln sonst durchlassen: <a href="e-rechnung-pflichtangaben.html">Pflichtangaben der E-Rechnung</a>.</p>
 </section>
 <section>
 <h2>Woran Sie vor dem Versand denken sollten</h2>

@@ -44,3 +44,19 @@ test("French trade units: ens, u, fft and m.l. read as codes; ml refused with bo
   assert.match(g.errors[0].message, /MTR if it is a linear metre.*MLT if it is a millilitre/);
   assert.match(inspectUnitCodes({ lines: [{ unit_code: "ml" }] })[0].fix, /MTR .* MLT/);
 });
+
+// Ported from the free edition's red-team fix (2026-11-30, PR #20689): an intra-EU supply coded
+// K + VATEX-EU-IC whose reason text says "reverse charge" is not a miscoding, in UBL or CII (cii.mjs
+// now carries ExemptionReasonCode); a bare "reverse charge" under K still warns.
+test("INV-070 trusts VATEX-EU-IC in UBL and CII files", async () => {
+  for (const format of ["ubl", "cii"]) {
+    for (const [reason, code, want] of [["Intra-community supply - reverse charge", "VATEX-EU-IC", []], ["Reverse charge", "", ["INV-070 warning"]]]) {
+      const d = draft("K");
+      d.lines = d.lines.map((l) => ({ ...l, tax_reason: reason, tax_reason_code: code }));
+      const g = generateInvoice(d, { format });
+      assert.ok(g.ok, JSON.stringify(g.errors));
+      const rep = (await preflightDocuments([{ name: "x.xml", source: g.xml }], {})).reports[0];
+      assert.deepEqual(rep.errors.map((e) => `${e.rule} ${e.severity}`), want, `${format} ${reason}`);
+    }
+  }
+});

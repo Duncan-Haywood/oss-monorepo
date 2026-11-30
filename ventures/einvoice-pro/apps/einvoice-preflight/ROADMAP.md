@@ -8,6 +8,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- INV-070 negation and VATEX-EU-IC fix ported from the free edition (2026-11-30, port-tax; free PR #20689):
+  "no reverse charge", "kein Reverse-Charge", "pas d'autoliquidation" or "reverse charge: not applicable"
+  under E or O no longer warns, and a K line coded VATEX-EU-IC is not told to recode as AE; `cii.mjs` now
+  reads `ExemptionReasonCode` like `ubl.mjs`, so CII files get the same answer. Tests in `tax.test.mjs`
+  and `reverse-charge-category.test.mjs` (UBL and CII), plus the red team's mutant guards.
 - BMF kind of error on German results (2026-11-30, e-rechnung-steuerberater): `checkInvoice` returns
   `bmf: { kind, items }` on every XRechnung-profile result: format (a sonstige Rechnung, Rn. 6a),
   pflichtangabe with the § 14 Abs. 4 Satz 1 UStG numbers touched, unbeachtlich (Rn. 35a), unklar or ok,
@@ -270,6 +275,14 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   `skonto-form` safe fix rewrites slips of writing (decimal comma, lower case, spaces, a missing "#" at
   either end, two entries on one line, no closing break) and leaves Skonto in words to a human.
   `skonto.test.mjs` here; `ventures/einvoice-preflight/skonto-bench.mjs` measures 16 forms in UBL and CII.
+
+- § 14 UStG items the official rules pass (2026-11-30, e-rechnung-pflichtangaben): of 17 mandatory-item
+  gaps taken out of one valid XRechnung, the official rules let three through (no delivery date, only an
+  information note BR-DE-TMP-32; no seller street; no buyer street) and refused a Steuernummer-only seller
+  (BR-CO-26) that the built-in rules missed. Both copies now report `XR-014` and `XR-016` (warnings) and
+  `XR-015` (error, BR-CO-26), explained in EN/DE/FR/NL; BR-CO-26 and XR-015 sort as "unbeachtlich" in the
+  BMF classifier, since the tax number meets § 14 Abs. 4 Nr. 2. `ventures/einvoice-preflight/pflichtangaben-bench.mjs`
+  measures it; `e-rechnung-pflichtangaben.html` is the German front-door page.
 
 ## Must do before a public launch
 

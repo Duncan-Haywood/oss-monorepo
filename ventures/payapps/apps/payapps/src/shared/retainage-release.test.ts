@@ -124,6 +124,17 @@ describe("planRetainageRelease", () => {
     expect(p.lines.map((l) => [l.sovLineId, l.releaseCents])).toEqual([["C", 1]]);
   });
 
+  it("refuses a dollar amount of zero, below zero or not a whole number of cents", () => {
+    for (const cents of [0, -1, 12.5, Number.NaN]) {
+      const p = planRetainageRelease(lines, { kind: "all" }, { kind: "amount", cents });
+      expect(
+        p.issues.map((i) => i.code),
+        String(cents),
+      ).toEqual(["invalid_amount"]);
+      expect(p.releaseCents).toBe(0);
+    }
+  });
+
   it("says when nothing is complete, nothing is held, or a line is unknown", () => {
     const none = [cl("L3", 1_000_000, 0, 0)];
     expect(

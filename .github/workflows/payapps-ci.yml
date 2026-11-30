@@ -14,6 +14,7 @@ on:
       - "ventures/payapps/**"
       - "ventures/mechanics-lien-deadline-calculator/calc.mjs"
       - "ventures/pay-app-guides/calc.mjs"
+      - "ventures/pay-app-guides/retainage-explained.html"
       - ".github/workflows/payapps-ci.yml"
   push:
     branches: [main]
@@ -21,6 +22,7 @@ on:
       - "ventures/payapps/**"
       - "ventures/mechanics-lien-deadline-calculator/calc.mjs"
       - "ventures/pay-app-guides/calc.mjs"
+      - "ventures/pay-app-guides/retainage-explained.html"
       - ".github/workflows/payapps-ci.yml"
   workflow_dispatch:
 
@@ -48,7 +50,8 @@ jobs:
           filter: blob:none
           # The lien calculator is checked out for src/shared/lien-deadline-parity.test.ts, which
           # holds the app's lien clock to the free tool it was ported from; pay-app-guides for
-          # src/shared/late-interest-parity.test.ts (the prompt-payment presets and formula).
+          # src/shared/late-interest-parity.test.ts (the prompt-payment presets and formula) and
+          # src/shared/retainage-cap-parity.test.ts (the guide's retainage table).
           sparse-checkout: |
             .github
             ventures/payapps

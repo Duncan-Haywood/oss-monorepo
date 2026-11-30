@@ -13,6 +13,7 @@ import {
   importMapping,
   inventoryItem,
   inventoryLot,
+  itemCostAddition,
   leftOutMerchant,
   member,
   mileageTrip,
@@ -37,6 +38,7 @@ export const TABLE_KEYS = [
   "platformCharges",
   "inventoryLots",
   "inventoryItems",
+  "itemCostAdditions",
   "mileageTrips",
   "expenses",
   "expenseReceipts",
@@ -99,6 +101,11 @@ export async function exportShop(ctx: AppContext, orgId: string): Promise<ShopEx
       .select()
       .from(inventoryItem)
       .where(eq(inventoryItem.orgId, orgId))
+      .all(),
+    itemCostAdditions: await db
+      .select()
+      .from(itemCostAddition)
+      .where(eq(itemCostAddition.orgId, orgId))
       .all(),
     mileageTrips: await db.select().from(mileageTrip).where(eq(mileageTrip.orgId, orgId)).all(),
     expenses: await db.select().from(expense).where(eq(expense.orgId, orgId)).all(),

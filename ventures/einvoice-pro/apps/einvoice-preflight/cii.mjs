@@ -154,6 +154,8 @@ function partyFrom(tradeParty) {
     name: nestedText(tradeParty, "Name"),
   };
   if (vatId) mapped.vat_id = vatId;
+  // BT-29 / BT-46 with or without a scheme: one of the seller identifiers BR-CO-26 accepts (XR-015).
+  if (nestedText(tradeParty, "ID") || nestedText(tradeParty, "GlobalID")) mapped.has_party_id = true;
   const address = firstChild(tradeParty, "PostalTradeAddress");
   if (address) {
     const street = nestedText(address, "LineOne");
@@ -300,6 +302,7 @@ function vatBreakdown(settlement) {
       tax_amount: textOf(tax, "CalculatedAmount"),
       tax_category: textOf(tax, "CategoryCode"),
       exemption_reason: firstNonEmpty(textOf(tax, "ExemptionReason"), textOf(tax, "ExemptionReasonCode")),
+      exemption_reason_code: textOf(tax, "ExemptionReasonCode"),
     };
     if (row.tax_percent || row.taxable_amount || row.tax_amount || row.tax_category || row.exemption_reason) {
       rows.push(row);
@@ -378,11 +381,15 @@ export function parseCiiInvoice(source) {
   const typeCode = textOf(header, "TypeCode");
   const breakdown = vatBreakdown(settlement);
   const headerReason = breakdown.find((row) => row.exemption_reason)?.exemption_reason || "";
+  // The VATEX code too (as ubl.mjs reads it), so INV-070 can tell an intra-EU K supply coded
+  // VATEX-EU-IC from a reverse charge miscoded as E (red team 2026-11-30).
+  const headerReasonCode = breakdown.find((row) => row.exemption_reason_code)?.exemption_reason_code || "";
 
   const lines = descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem")
     .map((line) => {
       const mapped = parseLine(line);
       if (headerReason && !mapped.tax_reason) mapped.tax_reason = headerReason;
+      if (headerReasonCode && !mapped.tax_reason_code) mapped.tax_reason_code = headerReasonCode;
       return mapped;
     });
 
@@ -426,6 +433,21 @@ export function parseCiiInvoice(source) {
   // contexts match them as they do the seller's (added 2026-11-17).
   const deliverTo = sideParty(firstChild(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ShipToTradeParty"));
   if (deliverTo) invoice.delivery_party = deliverTo;
+  // The time of supply (§ 14 Abs. 4 Satz 1 Nr. 6 UStG): BT-72, the billing period BG-14 and any
+  // line period BG-26, read for XR-014 (e-rechnung-pflichtangaben, 2026-11-30).
+  const deliveryDate = nestedText(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ActualDeliverySupplyChainEvent", "OccurrenceDateTime", "DateTimeString");
+  if (deliveryDate) invoice.delivery_date = isoDate(deliveryDate) || deliveryDate;
+  const billing = firstChild(settlement, "BillingSpecifiedPeriod");
+  if (billing) {
+    const start = nestedText(billing, "StartDateTime", "DateTimeString");
+    const end = nestedText(billing, "EndDateTime", "DateTimeString");
+    if (start || end) invoice.period = { ...(start ? { start: isoDate(start) || start } : {}), ...(end ? { end: isoDate(end) || end } : {}) };
+  }
+  // line_periods: every line carries BG-26, as BR-DE-TMP-32 asks when BT-72 and BG-14 are absent.
+  const lineNodes = descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem");
+  if (lineNodes.length && lineNodes.every((line) => firstChild(firstChild(line, "SpecifiedLineTradeSettlement"), "BillingSpecifiedPeriod"))) {
+    invoice.line_periods = true;
+  }
   const due = isoDate(nestedText(settlement, "SpecifiedTradePaymentTerms", "DueDateDateTime", "DateTimeString")
     || nestedText(settlement, "DueDateDateTime", "DateTimeString"));
   if (due) invoice.due_date = due;
@@ -455,6 +477,7 @@ export function parseCiiInvoice(source) {
   const orderRef = nestedText(agreement, "BuyerOrderReferencedDocument", "IssuerAssignedID");
   if (orderRef) invoice.order_reference = orderRef;
   if (headerReason) invoice.tax_exemption_reason = headerReason;
+  if (headerReasonCode) invoice.tax_exemption_reason_code = headerReasonCode;
   if (totals.prepaid !== "") invoice.totals.prepaid = totals.prepaid;
   if (totals.payable !== "") { invoice.totals.payable = totals.payable; invoice.totals.due = totals.payable; }
   if (totals.rounding !== "") invoice.totals.rounding = totals.rounding;
