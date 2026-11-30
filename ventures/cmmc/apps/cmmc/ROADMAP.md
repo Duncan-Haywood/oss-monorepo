@@ -99,6 +99,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   3.7.3's how-it-was-wiped detail points to the media sanitization log. Kept as evidence, no import. Test:
   `apps/cmmc-site/test/maintenance-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: a maintenance
   log inside the app, its systems picked from the asset inventory.
+- Physical access list template (2026-11-30, physical-access-list-template, marketing site):
+  `/cmmc-physical-access-list-template` and a free `cmmc-physical-access-list-template.xlsx` for PE.L1-b.1.viii
+  (NIST SP 800-171 3.10.1), the last Level 1 requirement with no template, plus two columns marked Level 2 for 3.10.2:
+  an Areas sheet (what is there, contract information there or not, how entry is limited, who approves, how it is
+  watched, power/network/cooling protected, last walk-through) and a People allowed sheet (areas by name or All, key
+  or badge, who authorized and when, still needed, removed on, last reviewed), each with a worked-out Check (an area
+  holding contract information that is not limited, has no approver or that nobody still allowed may enter; someone
+  who no longer needs access but is not removed; yearly review as our default), a Summary and a Read me mapping the
+  eight SP 800-171A objectives. Every Level 1 requirement now has a free template. Linked from home, PE.L1-b.1.viii
+  and the 3.10.1 and 3.10.2 pages; kept as evidence, no import. Test: `apps/cmmc-site/test/physical-access.test.mjs`
+  (LibreOffice recalculation). Next, if shops ask: the areas and people inside the app, people picked from the user
+  access list.
 - Visitor log template (2026-11-29, visitor-log-template, marketing site): `/cmmc-visitor-log-template` and
   a free `cmmc-visitor-log-template.xlsx` for PE.L1-b.1.ix (NIST SP 800-171 3.10.3-3.10.5): a Visitor log
   sheet (escort, sign-out, visitor badge) and an Access devices sheet (keys, badges, codes by label, holder,
