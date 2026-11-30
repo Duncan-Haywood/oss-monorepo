@@ -162,6 +162,44 @@ describe("invoiceImportCsv (QuickBooks Online's invoice import)", () => {
     );
   });
 
+  it("carries a price each to the tenth of a cent as a three-decimal rate, and refuses one that does not add up", () => {
+    const clip: InvoiceableLine = {
+      id: "c",
+      partNumber: "CLIP-1",
+      revision: null,
+      description: null,
+      breaks: [{ quantity: 10_000, unitPriceCents: 16, unitPriceMills: 153, totalCents: 153_000 }],
+    };
+    const plan = planQuoteInvoice([clip], [], null);
+    if (!plan.ok) throw new Error(plan.error);
+    expect(plan.lines[0]).toMatchObject({ unitPriceMills: 153, totalCents: 153_000 });
+    const csv = invoiceImportCsv({
+      docNumber: "Q8",
+      customer: "Acme",
+      invoiceDay: "2026-12-01",
+      dueDays: 30,
+      memo: "Per our quote Q-8.",
+      itemName: "Stampings",
+      lines: plan.lines,
+    });
+    expect(csv.split("\r\n")[1]).toBe(
+      "Q8,Acme,12/01/2026,12/31/2026,Stampings,CLIP-1,10000,0.153,1530.00,Per our quote Q-8.",
+    );
+    const off = planQuoteInvoice(
+      [
+        {
+          ...clip,
+          breaks: [
+            { quantity: 10_000, unitPriceCents: 16, unitPriceMills: 153, totalCents: 160_000 },
+          ],
+        },
+      ],
+      [],
+      null,
+    );
+    expect(off.ok).toBe(false);
+  });
+
   it("makes a formula-looking cell inert, and refuses what QuickBooks would not take", () => {
     const base = {
       docNumber: "Q8",
