@@ -1,7 +1,7 @@
 // The sample rate card (shared/sample-rate-card.ts, services/ratecard/sample.ts): a shop with an
 // empty rate card adds made-up rows in one step; the sample RFQ opened before it is matched to them;
 // an edit makes a row the shop's own; retiring takes only the rows still on a sample rate.
-import type { RateCardDto, RfqDetailDto } from "@shared/api";
+import type { QuoteDetailDto, RateCardDto, RfqDetailDto } from "@shared/api";
 import type { GettingStarted } from "@shared/getting-started";
 import { describe, expect, it } from "vitest";
 import { addMember, api, json, seedRateCard, setupTenant } from "./helpers";
@@ -126,5 +126,69 @@ describe("sample rate card", () => {
     expect((await card(t)).machines).toHaveLength(0);
     await json(api(t.path("/rate-card/sample"), { method: "DELETE", as: t.userId }));
     expect((await card(other)).machines.every((m) => m.active)).toBe(true);
+  });
+
+  it("a quote from the sample RFQ prices with nothing typed: sample blanks and cycle times", async () => {
+    const t = await setupTenant();
+    await json(addSample(t), 201);
+    const rfq = await json<RfqDetailDto>(
+      api(t.path("/rfqs/sample"), { method: "POST", as: t.userId }),
+      201,
+    );
+    for (const p of rfq.parts) {
+      await json(
+        api(t.path(`/rfqs/${rfq.id}/parts/${p.id}`), {
+          method: "PATCH",
+          as: t.userId,
+          json: { confirmed: true },
+        }),
+      );
+    }
+    const c = await card(t);
+    const mill = c.machines.find((m) => m.name === "3-axis mill");
+    const lathe = c.machines.find((m) => m.name === "CNC lathe");
+    const q = await json<QuoteDetailDto>(
+      api(t.path("/quotes"), { method: "POST", as: t.userId, json: { rfqId: rfq.id } }),
+      201,
+    );
+    const [bracket, spacer] = q.lines;
+    expect(bracket?.inputs.material?.blank).toMatchObject({ shape: "rect", thicknessIn: 0.5 });
+    expect(bracket?.inputs.operations.map((o) => o.machineId)).toEqual([mill?.id, mill?.id]);
+    expect(spacer?.inputs.operations.map((o) => o.machineId)).toEqual([lathe?.id]);
+    for (const line of q.lines) {
+      expect(line.issues).toEqual([]);
+      expect(line.breaks?.length).toBeGreaterThan(0);
+      for (const o of line.inputs.operations) {
+        expect(o.cycleMinutesPerPart).toBeGreaterThan(0);
+        expect(o.label).toContain("sample time");
+      }
+    }
+    expect(q.headlineTotalCents).toBeGreaterThan(0);
+  });
+
+  it("a real RFQ's quote gets no sample operations", async () => {
+    const t = await setupTenant();
+    await json(addSample(t), 201);
+    const rfq = await json<RfqDetailDto>(
+      api(t.path("/rfqs"), {
+        method: "POST",
+        as: t.userId,
+        json: { bodyText: "Please quote." },
+      }),
+      201,
+    );
+    await json<RfqDetailDto>(
+      api(t.path(`/rfqs/${rfq.id}/parts`), {
+        method: "POST",
+        as: t.userId,
+        json: { partNumber: "SMP-1001", revision: null, quantities: [10], confirmed: true },
+      }),
+      201,
+    );
+    const q = await json<QuoteDetailDto>(
+      api(t.path("/quotes"), { method: "POST", as: t.userId, json: { rfqId: rfq.id } }),
+      201,
+    );
+    expect(q.lines[0]?.inputs.operations).toEqual([]);
   });
 });

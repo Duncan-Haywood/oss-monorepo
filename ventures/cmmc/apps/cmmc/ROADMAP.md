@@ -13,6 +13,20 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Corrective-action log import (2026-11-30, corrective-action-log-import): onboarding for a shop that already keeps a
+  CAR or CAPA spreadsheet. "Import a corrective-action log" on the Audits tab reads it (.xlsx sheet in the browser,
+  or CSV, the log's own export included) into the clause 10.2 log, like the NCR, gauge and document imports: preview
+  on every plan, apply on Level 2 + Quality, one `corrective_action.import` audit entry. A row needs the date raised
+  and the nonconformity; the shop's CAR numbers are kept, rows without one get CA-nnnn after them, numbers already
+  in the log are left alone (the export reads back as no change). Stages follow the form's rules: an action done
+  only with a root cause, a check or closing only on top of an action done and dated no earlier, never in the
+  future; "Closed" in a status cell alone is noted, not read. A closed row with no "what was checked" says so in
+  its notes in words rather than inventing a check. The owner is linked only when a name or email is exactly one
+  member's. `src/shared/ca-import.ts`, `services/internal-audits/import.ts`, `src/client/views/CaImport.tsx`; tests
+  `src/shared/ca-import.test.ts`, `test/worker/ca-import.test.ts`. Not done: a free CAPA log template on the
+  marketing site whose headers the import reads (the machine-shop-guides corrective action report template covers
+  one report, not the log), and checking the header words against real CAPA logs once shops send theirs.
+
 - Getting-started checklist (2026-11-30, cmmc-getting-started): onboarding for a shop that has just signed up. The
   dashboard opens with "Getting started: n of m done", each step ticked from the shop's own records, never by hand:
   the system profile (legal name, system name and description filled), every requirement of the level assessed

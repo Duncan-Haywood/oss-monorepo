@@ -36,6 +36,16 @@ const DAY_MS = 86_400_000;
 const addDays = (iso        , days        ) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 const businessDayOnOrBefore = (iso        ) => actByOnOrBefore(iso).on;
+/**
+ * calendar-date.ts's isCalendarDate, copied: this file's only import is the holidays, so the free
+ * bond pages (ventures/pay-app-guides/bond-states.mjs) can bundle it as is. state-bond.test.ts
+ * checks the two agree.
+ */
+export const isCalendarDay = (d         )              => {
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < "1900") return false;
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
+};
 
 export const PUBLIC_OWNERS = ["federal", "state_local"]         ;
                                                          
@@ -2315,7 +2325,7 @@ function stateBondSteps(state        , d          )                  {
  */
 export function stateBondClaim(
   state                           ,
-  input   
+  raw   
                             
                                    
                               
@@ -2332,6 +2342,18 @@ export function stateBondClaim(
                                 
    ,
 )                        {
+  // A stored date that is not a calendar day (the API checked only the shape before 2026-11-27) is
+  // read as not entered, as lienDeadline does: 2026-13-01 threw in the date math and took the cash
+  // page down, and 2026-02-30 rolled over to 2 March, a day nobody entered.
+  const date = (d                           ) => (isCalendarDay(d) ? d : null);
+  const input = {
+    ...raw,
+    lastFurnishedOn: date(raw.lastFurnishedOn),
+    acceptedOn: date(raw.acceptedOn),
+    completionRecordedOn: date(raw.completionRecordedOn),
+    today: date(raw.today),
+    lienFiledOn: date(raw.lienFiledOn),
+  };
   const s = state?.trim().toUpperCase();
   if (!s) return null;
   const rule = STATE_BOND_RULES[s];

@@ -16,6 +16,23 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Sample routings (2026-11-30, every plan, `sample-cycle-times`): the sample rate card's "Not done"
+  below. A quote made from the sample RFQ now starts each line with a made-up blank and operations
+  with setup and cycle times (`SAMPLE_ROUTINGS`, `sampleLineDefaults` in
+  `src/shared/sample-rate-card.ts`): the bracket a 4 x 2.5 x 0.5 in plate blank and two mill
+  setups (60 min + 8 min/part, 30 min + 3 min/part), the spacer a 0.75 in bar blank 0.625 in long
+  and one lathe operation (45 min + 1.5 min/part). Each operation's label ends "(sample time)"; the
+  times are plausible round numbers, not a time study, and the sample banner says so. Machines are
+  the shop's active ones of the right kind, a sample row first; a kind the shop lacks is left out,
+  and a blank or operations the line already has (CAD, a won repeat part) are kept. Only a quote
+  from the sample RFQ gets them (a real RFQ with the same part number does not), and such a quote
+  is already refused for email and QuickBooks. Tests: `src/shared/sample-rate-card.test.ts` (every
+  sample part prices on the sample card with nothing typed; machine choice) and
+  `test/worker/sample-rate-card.test.ts` (the quote from the sample RFQ has no issues and a headline
+  total; a real RFQ gets none). Why: with the sample card a visitor still had to invent a blank size
+  and cycle times before seeing any price, the step most likely to lose a shop trying the app.
+  Not done: an e2e step creating the sample quote in the browser.
+
 - Sample rate card (2026-11-30, every plan, `sample-rate-card`): the second half of onboarding for a
   shop with nothing set up. A rate card with no active machine and no active material offers admins "Add
   the sample rate card": a 3-axis mill and a CNC lathe, 6061-T6 aluminum plate and 303 stainless bar
@@ -36,8 +53,8 @@ checks the pair. No customers yet.
   rest, roles, tenancy) and e2e `test/e2e/27-sample-rate-card.spec.ts`. Why: the sample RFQ opened on
   an empty card left both parts waiting for materials, so a visitor still could not see a priced quote
   without typing a rate card first. The getting-started checklist (landed the same day) does not
-  count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Not
-  done: cycle times for the sample's parts (the estimator still types them), if sign-ups stall there.
+  count rows still on a sample rate toward "Set up your rate card" (`services/getting-started.ts`). Cycle
+  times for the sample's parts: done the same day (sample routings, above).
 - Getting-started reminder emails (2026-11-30, every plan, `getting-started-reminder-email`): the
   two emails PayApps sends, in this app's plain-text style, from the daily cron. A shop 3 to 30 days
   old with no real RFQ gets "Bring your first RFQ" once (paste it or forward it to the RFQ address,
@@ -1556,6 +1573,13 @@ checks the pair. No customers yet.
     because the reader glued two callouts printed on one baseline ("A B CRa 63"); a string drawn
     more than an em back from the last one's end now starts a new line, and one more than an em
     past it a new word, measured with the font's own widths, done 2026-11-29 (fai-surface-finish).
+
+18. Prices for parts that cost cents, if stampers or other high-volume shops ask: a price per 1,000
+   (or the price each to the tenth of a cent) on the quote line, the PDF and the acceptance page. The
+   engine rounds the price each up to the whole cent (`unitPriceCents = ceil(...)`), which on a part
+   priced at about 15 cents adds about 4% to the line; found by the metal stamping guide
+   (2026-11-30, how-to-quote-metal-stamping, `apps/jobshop-site/src/site/stamping-example.ts`), which
+   tells shops to quote the line total or a price per thousand meanwhile.
 
 ## Open questions for the owner
 
