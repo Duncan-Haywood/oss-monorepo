@@ -56,6 +56,7 @@ import {
   DOC_STATUSES,
   masterListCsv,
 } from "@shared/document-control";
+import { DOCX_MIME, markdownToDocx } from "@shared/docx";
 import { MEMBER_ROLES, OBJECTIVE_RESULTS, POAM_STATUSES, SCOPE_DISCLAIMER } from "@shared/enums";
 import {
   defaultExternalAuthorities,
@@ -1457,6 +1458,24 @@ routes.get("/ssp/download", validate("query", levelQuery), async (c) => {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "Content-Disposition": `attachment; filename="ssp-level-${level}.md"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+
+// The same SSP as a Word document: what primes and assessors ask for (src/shared/docx.ts).
+routes.get("/ssp/download.docx", validate("query", levelQuery), async (c) => {
+  const level = await levelOf(c, c.req.valid("query").level);
+  const md = await buildSsp(c.var.ctx, c.var.tenant.orgId, level);
+  const title = /^# (.+)$/m.exec(md)?.[1]?.replace(/\\(.)/g, "$1") ?? "System Security Plan";
+  const docx = markdownToDocx(md, {
+    title,
+    footerNote: `CMMC Level ${level} · generated ${c.var.ctx.now().toISOString().slice(0, 10)}`,
+  });
+  return new Response(docx as BodyInit, {
+    headers: {
+      "Content-Type": DOCX_MIME,
+      "Content-Disposition": `attachment; filename="ssp-level-${level}.docx"`,
       "Cache-Control": "private, no-store",
     },
   });

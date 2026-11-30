@@ -13,9 +13,14 @@ export function SspView({ orgId, info }: { orgId: string; info: OrgInfo }) {
     <Card
       title="System Security Plan"
       actions={
-        <a className={btnGhostCls} href={`/api/orgs/${orgId}/ssp/download?level=${level}`}>
-          Download Markdown
-        </a>
+        <div className="flex gap-2">
+          <a className={btnGhostCls} href={`/api/orgs/${orgId}/ssp/download.docx?level=${level}`}>
+            Download Word
+          </a>
+          <a className={btnGhostCls} href={`/api/orgs/${orgId}/ssp/download?level=${level}`}>
+            Markdown
+          </a>
+        </div>
       }
     >
       <p className="mb-3 text-sm text-stone-600">
