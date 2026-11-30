@@ -24,6 +24,7 @@ import { buildMaintenanceWorkbook, MAINTENANCE_FILE } from "./maintenance-log.mj
 import { buildSanitizationWorkbook, SANITIZATION_FILE } from "./media-sanitization.mjs";
 import { buildNcrLogWorkbook, NCR_LOG_FILE } from "./ncr-log.mjs";
 import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
+import { buildPatchLogWorkbook, PATCH_LOG_FILE } from "./patch-antivirus-log.mjs";
 import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
@@ -406,6 +407,7 @@ export function build({
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
   files[ACCESS_LIST_FILE] = buildAccessListWorkbook();
+  files[PATCH_LOG_FILE] = buildPatchLogWorkbook();
   files[MAINTENANCE_FILE] = buildMaintenanceWorkbook();
   files[CM_FILE] = buildConfigWorkbook();
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();

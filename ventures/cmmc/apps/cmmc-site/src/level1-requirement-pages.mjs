@@ -14,6 +14,7 @@
 import { ACCESS_LIST_PATH, REQUIREMENTS as ACCESS_REQS } from "./access-list.mjs";
 import { LEVEL1_PATH, level1Requirements } from "./level1-requirements.mjs";
 import { SANITIZATION_PATH, REQUIREMENT as SANITIZE_REQ } from "./media-sanitization.mjs";
+import { PATCH_LOG_PATH, REQUIREMENTS as PATCH_REQS } from "./patch-antivirus-log.mjs";
 import { requirementEntries } from "./requirement-pages.mjs";
 import { SHORT_NAME } from "./site.mjs";
 import { VISITOR_LOG_PATH, REQUIREMENT as VISITOR_REQ } from "./visitor-log.mjs";
@@ -25,6 +26,12 @@ const TEMPLATES = {
     ACCESS_REQS.map((id) => [
       id,
       `Start from the free <a href="${ACCESS_LIST_PATH}">user access list</a> (.xlsx): every login, service account and device that can connect, the roles that limit what each may do, and a check on each row.`,
+    ]),
+  ),
+  ...Object.fromEntries(
+    PATCH_REQS.map((id) => [
+      id,
+      `Start from the free <a href="${PATCH_LOG_PATH}">patch and antivirus log</a> (.xlsx): your time frames, each flaw with its fix-by date, and every device's protection, updates and scans, with a check on each row.`,
     ]),
   ),
   [SANITIZE_REQ]: `Start from the free <a href="${SANITIZATION_PATH}">media sanitization log and certificate of sanitization</a> (.xlsx): every drive, phone, card and box of paper wiped or destroyed, with the details NIST SP 800-88 Rev. 2 lists and a check on each row.`,
