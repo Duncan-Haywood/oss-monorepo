@@ -82,7 +82,8 @@ test("the creator refuses what the page says it refuses", () => {
 test("the built-in checks give what the page says", () => {
   rows.forEach((r, i) => {
     assert.deepEqual([...r.result.builtin.blocking].sort(), EXPECTED[i][1], r.label);
-    assert.deepEqual(r.result.builtin.other, [], r.label);
+    // INV-070 (2026-11-30): a § 13b reason under E or O, with no AE anywhere, is a warning.
+    assert.deepEqual(r.result.builtin.other, i === 11 || i === 12 ? ["INV-070 (warning)"] : [], r.label);
   });
 });
 
@@ -96,7 +97,7 @@ test("the official rules, when installed, give what the page says", { skip: rows
 test("each table row on the page is the measured result", () => {
   rows.forEach((r, i) => {
     const creator = CREATOR_CELL[key(EXPECTED[i][0])];
-    const builtin = BUILTIN_CELL[key(EXPECTED[i][1])];
+    const builtin = i === 11 || i === 12 ? "Warnung INV-070 (Kategorie AE erwartet)" : BUILTIN_CELL[key(EXPECTED[i][1])];
     const official = OFFICIAL_CELL[key(EXPECTED[i][2])];
     assert.ok(creator && builtin && official, `${r.label}: no page wording`);
     assert.ok(html.includes(`<tr><td>${r.label}</td><td>${creator}</td><td>${official}</td><td>${builtin}</td></tr>`), r.label);
