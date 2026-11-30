@@ -219,6 +219,7 @@ import {
   updateControl,
 } from "../../services/controls";
 import { applyImport, previewImport } from "../../services/controls/import";
+import { gettingStartedFor } from "../../services/getting-started";
 import {
   controlledCopyFiles,
   createDocument,
@@ -1438,6 +1439,12 @@ routes.delete("/policies/:family", requireRole("admin"), async (c) => {
   await deletePolicy(c.var.ctx, t.orgId, t.userId, requireFamily(c.req.param("family")));
   return c.json({ ok: true });
 });
+
+// ---- getting started ----
+// The dashboard checklist, each step read from the org's records (src/shared/getting-started.ts).
+routes.get("/getting-started", async (c) =>
+  c.json(await gettingStartedFor(c.var.ctx, c.var.tenant.orgId)),
+);
 
 // ---- score + SSP ----
 routes.get("/score", validate("query", levelQuery), async (c) => {

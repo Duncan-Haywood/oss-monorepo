@@ -13,6 +13,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Getting-started checklist (2026-11-30, cmmc-getting-started): onboarding for a shop that has just signed up. The
+  dashboard opens with "Getting started: n of m done", each step ticked from the shop's own records, never by hand:
+  the system profile (legal name, system name and description filled), every requirement of the level assessed
+  ("3 of 15 assessed"), a first evidence file, the asset inventory (Level 2), a colleague added or invited (plans
+  with more than one seat, so the free plan is not nudged toward a seat it does not have) and the SPRS affirmation
+  recorded at that level. Each open step has "Open", which goes to the tab it is done on. A plan that cannot record
+  Level 2 gets the Level 1 list, so every step shown can be done on it. The card is gone once every step is done,
+  and "Hide" removes it in that browser (localStorage, wrapped so blocked storage only hides it for the visit).
+  `GET /api/orgs/:orgId/getting-started` (every member; counts only), `src/shared/getting-started.ts`, unit tests in
+  `src/shared/getting-started.test.ts` and `src/client/views/Dashboard.test.tsx`, the route in
+  `test/worker/getting-started.test.ts` (each step from its record, the free plan's list, tenant isolation). Why:
+  a new shop landed on a dashboard of cards with no word on where to start; PayApps, Job Shop Quote and
+  Seller Books all have a first-run path. Next, if sign-ups stall: a sample workspace like PayApps' sample job, and
+  the getting-started emails PayApps sends.
+
 - SSP as a Word document (2026-11-30, ssp-docx): the SSP tab's "Download Word" (`GET .../ssp/download.docx?level=`)
   gives `ssp-level-<n>.docx`, the format primes and assessors take, beside the Markdown download that was the only
   one. Written from the same Markdown with no library (`src/shared/docx.ts`, stored ZIP from `src/shared/zip-write.ts`,

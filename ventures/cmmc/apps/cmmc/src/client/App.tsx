@@ -393,6 +393,7 @@ function Workspace({ me }: { me: Me }) {
                 onOpenAudits={() => setTab("audits")}
                 onOpenGauges={() => setTab("gauges")}
                 onOpenReviews={() => setTab("reviews")}
+                onOpenTab={(t) => setTab(t)}
               />
             )}
             {tab === "controls" && (

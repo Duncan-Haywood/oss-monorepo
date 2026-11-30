@@ -12,7 +12,9 @@ import { TRAINING_DUE_SOON_DAYS, TRAINING_INFO, type TrainingAttention } from "@
 import type { QualityChecklistResponse } from "@shared/quality";
 import type { ReviewState } from "@shared/security-policies";
 import { SUPPLIER_DUE_SOON_DAYS, type SupplierAttention } from "@shared/suppliers";
+import type { GettingStartedResponse, GettingStartedTab } from "@shared/getting-started";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { api } from "../lib/api";
 import type { ObjectiveConflictView, OrgInfo, ScoreResponse } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, STATUS_LABEL } from "../ui";
@@ -32,6 +34,7 @@ export function Dashboard({
   onOpenAudits,
   onOpenGauges,
   onOpenReviews,
+  onOpenTab,
 }: {
   orgId: string;
   info: OrgInfo;
@@ -46,8 +49,14 @@ export function Dashboard({
   onOpenAudits: () => void;
   onOpenGauges: () => void;
   onOpenReviews: () => void;
+  /** Opens the tab a getting-started step is done on. */
+  onOpenTab: (tab: GettingStartedTab) => void;
 }) {
   const level = info.profile.targetLevel === 1 ? 1 : 2;
+  const started = useQuery({
+    queryKey: ["getting-started", orgId],
+    queryFn: () => api<GettingStartedResponse>(`/api/orgs/${orgId}/getting-started`),
+  });
   const score = useQuery({
     queryKey: ["score", orgId, level],
     queryFn: () => api<ScoreResponse>(`/api/orgs/${orgId}/score?level=${level}`),
@@ -129,6 +138,7 @@ export function Dashboard({
           Check the wording against NIST SP 800-171 Rev. 2 / SP 800-171A before you rely on it.
         </p>
       )}
+      <GettingStartedCard orgId={orgId} data={started.data} onOpen={onOpenTab} />
       <ErrorText error={score.error} />
       <ObjectiveConflicts
         conflicts={
@@ -1035,6 +1045,80 @@ export function ManagementReviewCard({
  * 32 CFR 170.24(b)(2): a requirement is NOT MET when any applicable objective is not satisfied, so a
  * requirement recorded as implemented with an objective marked "Not met" is scored as not met.
  */
+const hiddenKey = (orgId: string) => `cmmc.gettingStarted.hidden.${orgId}`;
+function readHidden(orgId: string): boolean {
+  try {
+    return window.localStorage.getItem(hiddenKey(orgId)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The first things a new shop does, each ticked from its own records. Gone once every step is done,
+ * or when the person hides it (remembered in this browser only).
+ */
+export function GettingStartedCard({
+  orgId,
+  data,
+  onOpen,
+}: {
+  orgId: string;
+  data: GettingStartedResponse | undefined;
+  onOpen: (tab: GettingStartedTab) => void;
+}) {
+  const [hidden, setHidden] = useState(() => readHidden(orgId));
+  if (!data || hidden || data.done >= data.total) return null;
+  const hide = () => {
+    try {
+      window.localStorage.setItem(hiddenKey(orgId), "1");
+    } catch {
+      // Storage blocked: hide for this visit only.
+    }
+    setHidden(true);
+  };
+  return (
+    <Card
+      title={`Getting started: ${data.done} of ${data.total} done`}
+      actions={
+        <button type="button" className={btnGhostCls} onClick={hide}>
+          Hide
+        </button>
+      }
+    >
+      <ol className="space-y-2">
+        {data.steps.map((step) => (
+          <li key={step.key} className="flex items-start gap-3 text-sm">
+            <span
+              aria-hidden="true"
+              className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${step.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-stone-300 text-stone-400"}`}
+            >
+              {step.done ? "✓" : ""}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={step.done ? "text-stone-500 line-through" : "font-medium"}>
+                {step.title}
+              </span>
+              <span className="sr-only">{step.done ? " (done)" : " (to do)"}</span>
+              {!step.done && <span className="block text-stone-600">{step.detail}</span>}
+            </span>
+            {!step.done && (
+              <button
+                type="button"
+                className={btnGhostCls}
+                onClick={() => onOpen(step.tab)}
+                aria-label={`Open: ${step.title}`}
+              >
+                Open
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
 function ObjectiveConflicts({ conflicts }: { conflicts: readonly ObjectiveConflictView[] }) {
   if (conflicts.length === 0) return null;
   return (
