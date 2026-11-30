@@ -14,6 +14,12 @@ import {
   lienDateFields,
 } from "@shared/lien-deadline";
 import {
+  PROPERTY_TYPE_LABEL,
+  PROPERTY_TYPE_STATES,
+  PROPERTY_TYPES,
+  type PropertyType,
+} from "@shared/property-type";
+import {
   MILLER_TIER_LABELS,
   MILLER_TIERS,
   type MillerTier,
@@ -49,6 +55,7 @@ export function LienDeadlinePanel(props: {
   const { path, project: p, onSaved } = props;
   const [state, setState] = useState(p.lienState ?? "");
   const [residential, setResidential] = useState(p.lienResidential);
+  const [propertyType, setPropertyType] = useState<PropertyType | "">(p.propertyType ?? "");
   const [last, setLast] = useState(p.lastFurnishedOn ?? "");
   const [completed, setCompleted] = useState(p.workCompletedOn ?? "");
   const [noc, setNoc] = useState(p.noticeOfCompletionOn ?? "");
@@ -63,6 +70,7 @@ export function LienDeadlinePanel(props: {
   useEffect(() => {
     setState(p.lienState ?? "");
     setResidential(p.lienResidential);
+    setPropertyType(p.propertyType ?? "");
     setLast(p.lastFurnishedOn ?? "");
     setCompleted(p.workCompletedOn ?? "");
     setNoc(p.noticeOfCompletionOn ?? "");
@@ -71,6 +79,7 @@ export function LienDeadlinePanel(props: {
   }, [
     p.lienState,
     p.lienResidential,
+    p.propertyType,
     p.lastFurnishedOn,
     p.workCompletedOn,
     p.noticeOfCompletionOn,
@@ -78,6 +87,11 @@ export function LienDeadlinePanel(props: {
     p.kyLienFiledOn,
   ]);
 
+  // The property type (src/shared/property-type.ts) decides a state's waiver form where the law turns
+  // on it (Missouri's residential unconditional final waiver). Asked here for a private job in such a
+  // state, or once saved (so it can be changed or cleared); the waiver's "Which form" asks it too.
+  const asksType =
+    !owner && (PROPERTY_TYPE_STATES.includes(state.trim().toUpperCase()) || !!p.propertyType);
   const save = useMutation({
     mutationFn: () => {
       const s = state.trim().toUpperCase();
@@ -103,6 +117,8 @@ export function LienDeadlinePanel(props: {
           kyLienFiledOn: owner === "state_local" && s === "KY" ? kyFiled || null : null,
           publicOwner: owner || null,
           millerTier: owner ? tier || null : null,
+          // Sent only while the field is shown, so saving another state's dates never clears it.
+          ...(asksType ? { propertyType: propertyType || null } : {}),
         },
       });
     },
@@ -411,6 +427,29 @@ export function LienDeadlinePanel(props: {
               </label>
             )}
           </div>
+          {asksType && (
+            <label className="grid max-w-xl">
+              <span className="text-slate-600">
+                What kind of property (picks the lien waiver form where the state's law turns on it,
+                as Missouri's residential form does)
+              </span>
+              <select
+                className="input"
+                value={propertyType}
+                onChange={(e) =>
+                  setPropertyType(PROPERTY_TYPES.find((t) => t === e.target.value) ?? "")
+                }
+                aria-label="What kind of property"
+              >
+                <option value="">Not said</option>
+                {PROPERTY_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {PROPERTY_TYPE_LABEL[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {owner === "state_local" && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="grid">
