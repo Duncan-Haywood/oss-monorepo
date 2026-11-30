@@ -148,3 +148,13 @@ test('a finding never carries anything but key NAMES -- no object content field 
   const finding = report.findings.find((f) => f.id === 'public-list');
   assert.deepEqual(Object.keys(finding).sort(), ['detail', 'id', 'sampleKeys', 'severity', 'title']);
 });
+
+test('a failed request with no finding is not ok (quality audit 2026-11-30)', () => {
+  const report = buildReport('demo', {
+    listing: { ok: false, status: 503, text: null, error: 'HTTP 503' },
+    acl: { ok: false, status: 503, text: null, error: 'HTTP 503' },
+  });
+  assert.equal(report.findings.length, 0);
+  assert.equal(report.incomplete, true);
+  assert.equal(report.ok, false);
+});

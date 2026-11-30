@@ -189,6 +189,9 @@
       els.verdict.textContent = `Bucket "${report.bucket}" does not exist (NoSuchBucket) -- check for a typo.`;
     } else if (report.findings.length > 0) {
       els.verdict.textContent = `${report.findings.length} finding(s) confirm this bucket is exposed.`;
+    } else if (report.incomplete) {
+      els.verdict.className = 'verdict bad';
+      els.verdict.textContent = `Inconclusive -- ${report.errors.length} request(s) failed, so this is not a clean result. Try again.`;
     } else {
       els.verdict.textContent = 'No exposure found -- both requests were cleanly denied.';
     }
