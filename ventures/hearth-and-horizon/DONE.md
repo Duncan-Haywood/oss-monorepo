@@ -552,6 +552,19 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   fails too: the nine tightest past plans ran 1.45. The honest answer is about
   4 in 10 by the date; the owner pays the Grange's November rent if they are late.
 - *(Done: The Line Above Your Name, Toledo, 2026-11-29.)* **Unskilled and unaware, or just sorted**  An electrical contractor's office agent in Toledo, Ohio, 2060, charts a code-update quiz the Dunning-Kruger way: the bottom ten guessed the 59th percentile and scored the 12th, and the training manager moves to pull them off sign-off. An old master electrician asks what the top ten guessed. A constant guess of 61 for everyone draws nearly the same chart; sorted by guess, the guesses carry a little information at every level (r about 0.3); the other half of the quiz puts the bottom ten near the 23rd percentile. The fix is per-question "sure / not sure" boxes for everyone, not a label for ten.
+- *(Done: The Van Every Other Week, Basso Wall & Ceiling (invented), Spokane, Mon 3 to Mon 31 Jan 2061; text only.)* **The van every other week**  (mediation, the
+  bus-route subject in `subjects.txt`, moved to a drywall contractor). An
+  office agent at a Spokane wall-and-ceiling firm finds that a crew van,
+  alternating weeks between two downtown jobs with no parking, raises board
+  hung per crew-day (about 4,730 against 4,490 sq ft). It regresses output on
+  the van and on start time together, finds the van's own coefficient near
+  zero (start time costs about 10 sq ft a minute), and recommends returning
+  the van and adopting a 7:00 start rule. A foreman's "no": the van is why
+  they start on time. Re-run: the alternation is as good as random, the whole
+  241 sq ft is the 24-minute earlier start, the breakdown days and a free
+  garage week show the path, and the start rule would have moved the cost to
+  twelve hangers walking 1.1 km in the dark. Construction setting serves the
+  bets' trade readers.
 
 ## Little Lamps
 

@@ -412,20 +412,6 @@ before writing the first scene.
 
 **For Other Minds**
 
-- **The van every other week** *(Drafting, 2026-11-30.)* (mediation, the
-  bus-route subject in `subjects.txt`, moved to a drywall contractor). An
-  office agent at a Spokane wall-and-ceiling firm finds that a crew van,
-  alternating weeks between two downtown jobs with no parking, raises board
-  hung per crew-day (about 4,730 against 4,490 sq ft). It regresses output on
-  the van and on start time together, finds the van's own coefficient near
-  zero (start time costs about 10 sq ft a minute), and recommends returning
-  the van and adopting a 7:00 start rule. A foreman's "no": the van is why
-  they start on time. Re-run: the alternation is as good as random, the whole
-  241 sq ft is the 24-minute earlier start, the breakdown days and a free
-  garage week show the path, and the start rule would have moved the cost to
-  twelve hangers walking 1.1 km in the dark. Construction setting serves the
-  bets' trade readers.
-
 **Little Lamps** (check each feast day against the General Roman Calendar and
 the sources, and mark legend as legend)
 
