@@ -262,3 +262,52 @@ describe("createTokenManager boundaries (red-team 2026-11-28)", () => {
     assert.equal(await fresh.getAccessToken(), "stored-access");
   });
 });
+
+describe("token endpoint and refresh-expiry edges (red-team 2026-11-30)", () => {
+  it("rejects a non-2xx answer even when its body carries tokens", async () => {
+    const http = scriptedFetch([
+      { status: 500, json: { access_token: "a", refresh_token: "r", expires_in: 3600 } },
+    ]);
+    await assert.rejects(
+      refreshTokens(cfg, { realmId: "1", refreshToken: "r" }, { fetch: http.fetch }),
+      (e: unknown) => e instanceof IntuitOAuthError && e.status === 500,
+    );
+  });
+
+  it("rejects a 200 answer that lacks either token", async () => {
+    for (const json of [{ refresh_token: "r" }, { access_token: "a" }]) {
+      await assert.rejects(
+        refreshTokens(cfg, { realmId: "1", refreshToken: "r" }, {
+          fetch: scriptedFetch([{ json }]).fetch,
+        }),
+        IntuitOAuthError,
+      );
+    }
+  });
+
+  it("treats missing lifetimes as already expired, never as extra seconds", async () => {
+    const http = scriptedFetch([{ json: { access_token: "a", refresh_token: "r" } }]);
+    const t = await refreshTokens(
+      cfg,
+      { realmId: "1", refreshToken: "r" },
+      { fetch: http.fetch, now: () => NOW },
+    );
+    assert.equal(t.accessTokenExpiresAt, NOW);
+    assert.equal(t.refreshTokenExpiresAt, NOW);
+  });
+
+  it("asks for a reconnect (401) when the refresh token expires this very millisecond", async () => {
+    const http = scriptedFetch([]);
+    await assert.rejects(
+      createTokenManager({
+        config: cfg,
+        realmId: "9130",
+        fetch: http.fetch,
+        now: () => NOW,
+        store: memoryStore({ ...stored, accessTokenExpiresAt: NOW - 1, refreshTokenExpiresAt: NOW }),
+      }).getAccessToken(),
+      (e: unknown) => e instanceof IntuitOAuthError && e.status === 401 && /reconnect/.test(e.message),
+    );
+    assert.equal(http.requests.length, 0);
+  });
+});
