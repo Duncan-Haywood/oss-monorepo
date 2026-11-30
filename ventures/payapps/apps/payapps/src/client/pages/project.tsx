@@ -16,7 +16,7 @@ import {
 } from "@shared/unit-price";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useRef, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
 import { BillingCutoff } from "../components/billing-cutoff";
 import { ChangeOrderEmailDraft } from "../components/change-order-email";
@@ -30,7 +30,6 @@ import { JobInsuranceRequirements } from "../components/insurance-requirements";
 import { JobSchedule } from "../components/job-schedule";
 import { LateInterestSetting } from "../components/late-interest";
 import { meQuery } from "../components/layout";
-import { LienDeadlinePanel } from "../components/lien-deadline";
 import { LienNoticesPanel } from "../components/lien-notices";
 import { NotaryBlockSwitch } from "../components/notary-block";
 import { OpeningBalance } from "../components/opening-balance";
@@ -43,6 +42,14 @@ import { DelayBackup } from "../components/schedule-delays";
 import { SovImport } from "../components/sov-import";
 import { TrimblePaySov } from "../components/trimble-pay-sov";
 import { api, projectPath } from "../lib/api";
+
+// The lien deadline panel carries every state's lien, bond and retainage rules
+// (shared/public-jobs.ts and shared/lien-deadline.ts, about 29 kB gz), near the
+// foot of the page. Loading it after the page renders keeps those rules off the
+// job page's first download (docs/history/payapps-project-page-lien-panel-perf-2026-11-30.md).
+const LienDeadlinePanel = lazy(() =>
+  import("../components/lien-deadline").then((m) => ({ default: m.LienDeadlinePanel })),
+);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -1043,14 +1050,24 @@ export function ProjectPage() {
         projectId={projectId}
         contractSumCents={p.originalContractSumCents}
       />
-      <LienDeadlinePanel
-        path={projectPath(orgId, projectId)}
-        project={p}
-        onSaved={async () => {
-          await qc.invalidateQueries({ queryKey: key });
-          await qc.invalidateQueries({ queryKey: ["cash", orgId] });
-        }}
-      />
+      <Suspense
+        fallback={
+          <details className="card max-w-3xl" aria-busy="true">
+            <summary className="cursor-pointer font-semibold">
+              Lien and bond deadlines (loading)
+            </summary>
+          </details>
+        }
+      >
+        <LienDeadlinePanel
+          path={projectPath(orgId, projectId)}
+          project={p}
+          onSaved={async () => {
+            await qc.invalidateQueries({ queryKey: key });
+            await qc.invalidateQueries({ queryKey: ["cash", orgId] });
+          }}
+        />
+      </Suspense>
       <LienNoticesPanel orgId={orgId} base={projectPath(orgId, projectId)} />
 
       <HistoryPanel
