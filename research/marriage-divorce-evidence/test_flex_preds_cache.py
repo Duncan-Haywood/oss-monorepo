@@ -1,4 +1,4 @@
-"""The flexible-models preds cache is a plain .npz read without pickle (code-scanning #1572-#1576)."""
+"""The flexible-models preds cache is a plain .npz read without pickle (code-scanning #1572-#1577)."""
 import sys
 import tempfile
 import unittest
@@ -39,6 +39,13 @@ class PredsCacheTests(unittest.TestCase):
             s = (SCRIPTS / f).read_text()
             self.assertNotIn('allow_pickle=True', s, f)
             self.assertNotIn('read_pickle', s, f)
+
+    def test_benchmark_cache_is_not_pickled(self):
+        # code-scanning #1575: run_lens.py wrote <lens>_main.pkl that nothing reads any more.
+        s = (SCRIPTS / 'run_lens.py').read_text()
+        self.assertNotIn('to_pickle', s)
+        self.assertNotIn('_main.pkl', s)
+        self.assertIn('flex.save_preds(', s)
 
 
 if __name__ == '__main__':
