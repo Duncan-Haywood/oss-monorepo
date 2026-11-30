@@ -24,6 +24,9 @@ const KIND_LABEL: Record<WaiverKind, string> = {
 
 type Values = Record<string, string>;
 
+/** The user's own today, YYYY-MM-DD ("en-CA" formats dates that way). */
+const localToday = () => new Date().toLocaleDateString("en-CA");
+
 const toText = (field: WaiverFormDto["fields"][number], v: string | number | undefined) =>
   v === undefined ? "" : field.type === "money" ? (Number(v) / 100).toFixed(2) : String(v);
 
@@ -129,11 +132,16 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
     },
     onSuccess: refresh,
   });
+  // The day each draft waiver went out, when it is not today (it often went with the application).
+  const [sentOn, setSentOn] = useState<Record<string, string>>({});
   const markSent = useMutation({
     mutationFn: (w: WaiverDto) =>
       api<WaiverDto>(`${base}/waivers/${w.id}`, {
         method: "PATCH",
-        body: { status: w.status === "sent" ? "draft" : "sent" },
+        body:
+          w.status === "sent"
+            ? { status: "draft" }
+            : { status: "sent", ...(sentOn[w.id] ? { sentOn: sentOn[w.id] } : {}) },
       }),
     onSuccess: refresh,
   });
@@ -173,8 +181,22 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                   {w.state} · {KIND_LABEL[w.kind]}
                 </td>
                 <td className="td text-right">{formatCents(w.amountCents)}</td>
-                <td className="td">
+                <td className="td whitespace-nowrap">
                   {w.status === "sent" ? `Sent ${w.sentAt?.slice(0, 10)}` : "Draft"}
+                  {o.enabled && w.status !== "sent" && (
+                    // The day it went out, for "Mark sent": often with the application, days back.
+                    <label className="mt-1 block text-xs text-slate-600">
+                      Sent on
+                      <input
+                        className="input ml-1 w-36 py-0.5 text-sm"
+                        type="date"
+                        aria-label={`Day the ${KIND_LABEL[w.kind].toLowerCase()} waiver was sent`}
+                        max={localToday()}
+                        value={sentOn[w.id] ?? localToday()}
+                        onChange={(e) => setSentOn((s) => ({ ...s, [w.id]: e.target.value }))}
+                      />
+                    </label>
+                  )}
                 </td>
                 <td className="td space-x-2 text-right">
                   {w.printable ? (
@@ -198,6 +220,7 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
           </tbody>
         </table>
       )}
+      {markSent.error && <ErrorText error={markSent.error} />}
       {o?.items
         .filter((w) => w.gaClock)
         .map((w) =>

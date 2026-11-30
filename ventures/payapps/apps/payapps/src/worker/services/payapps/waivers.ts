@@ -34,6 +34,7 @@ import type {
 } from "@shared/api/types";
 import type { WaiverKind } from "@shared/enums";
 import { type GaWaiverClock, gaWaiverClocks } from "@shared/ga-waiver-clock";
+import { addDays } from "@shared/lien-deadline";
 import { receivedCents as receivedOf } from "@shared/payments";
 import {
   type WaiverFollowUpInput,
@@ -487,12 +488,26 @@ export async function setWaiverStatus(
   payAppId: string,
   id: string,
   status: WaiverRow["status"],
+  sentOn?: string,
 ) {
   await assertLienWaivers(ctx, orgId);
   await getWaiver(ctx, orgId, payAppId, id);
+  const now = ctx.now();
+  const today = now.toISOString().slice(0, 10);
+  // A day's grace past UTC's today: the user's own today runs ahead of it east of Greenwich.
+  if (sentOn && sentOn > addDays(today, 1)) {
+    throw badRequest("The date sent cannot be in the future");
+  }
+  // A backdated waiver is stored at noon UTC, so its day reads the same everywhere it is sliced.
+  const sentAt =
+    status !== "sent"
+      ? null
+      : !sentOn || sentOn === today
+        ? now
+        : new Date(`${sentOn}T12:00:00.000Z`);
   await ctx.db
     .update(lienWaivers)
-    .set({ status, sentAt: status === "sent" ? ctx.now() : null })
+    .set({ status, sentAt })
     .where(and(eq(lienWaivers.orgId, orgId), eq(lienWaivers.id, id)));
   return waiverDto(await getWaiver(ctx, orgId, payAppId, id));
 }

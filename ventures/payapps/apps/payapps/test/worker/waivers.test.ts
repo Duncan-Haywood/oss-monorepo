@@ -637,6 +637,25 @@ describe("lien waivers", () => {
     });
     expect(sent.status).toBe("sent");
     expect(sent.sentAt).not.toBeNull();
+    // Marked sent days after it went out: the day the user gives is kept.
+    const backdated = await call<WaiverDto>(`${waivers}/${azId}`, {
+      method: "PATCH",
+      as,
+      json: { status: "sent", sentOn: "2024-09-30" },
+    });
+    expect(backdated.sentAt).toBe("2024-09-30T12:00:00.000Z");
+    const farFuture = await api(`${waivers}/${azId}`, {
+      method: "PATCH",
+      as,
+      json: { status: "sent", sentOn: "2999-01-01" },
+    });
+    expect(farFuture.status).toBe(400);
+    const draftWithDate = await api(`${waivers}/${azId}`, {
+      method: "PATCH",
+      as,
+      json: { status: "draft", sentOn: "2024-09-30" },
+    });
+    expect(draftWithDate.status).toBe(400);
     const o = await call<WaiverOverviewDto>(waivers, { as });
     expect(o.items.length).toBe(2);
     // The last waiver created on this job was California's.

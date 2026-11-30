@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { addSovLines, box, createJob, PASSWORD } from "../e2e/helpers";
-import { STILLS_NOW, STILLS_TODAY } from "./clock";
+import { STILLS_NOW, STILLS_PAY_APP_1_SENT } from "./clock";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "out");
@@ -305,6 +305,9 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   const orgUrl = jobUrl.replace(/\/projects\/.*$/, "");
   await page.goto(`${orgUrl}/cash`);
   await expect(page.getByRole("heading", { level: 1, name: "Cash and retainage" })).toBeVisible();
+  // The server's clock is the stills' (clock.ts), not the wall clock: Sep 30 to Nov 4 is 35 days, and
+  // a reused server (E2E_REUSE_SERVER, E2E_BASE_URL) on the wall clock fails here.
+  await expect(page.locator("main")).toContainText("35 days");
   await cropShot(
     page,
     "cash-desktop",
@@ -413,9 +416,12 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await box(page, "Title *").fill("Project manager");
   await waivers.getByRole("button", { name: "Save waiver" }).click();
   await expect(waivers.getByRole("cell", { name: /Conditional, progress/ })).toBeVisible();
+  // It went out with application #1 on Sep 30 and is marked sent now, so the day is set by hand.
+  await waivers
+    .getByLabel("Day the conditional, progress waiver was sent")
+    .fill(STILLS_PAY_APP_1_SENT);
   await waivers.getByRole("button", { name: "Mark sent" }).click();
-  // The server's clock is the stills' (clock.ts), not the wall clock: a reused server would fail here.
-  await expect(waivers.getByRole("cell", { name: `Sent ${STILLS_TODAY}` })).toBeVisible();
+  await expect(waivers.getByRole("cell", { name: `Sent ${STILLS_PAY_APP_1_SENT}` })).toBeVisible();
   await waivers.getByRole("combobox").first().selectOption("unconditional-progress");
   await box(page, "Title *").fill("Project manager");
   await waivers.getByRole("button", { name: "Save waiver" }).click();
