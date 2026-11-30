@@ -12,6 +12,13 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Outbound, part 1 (2026-11-30, wa-public-works-prospects): who to ask first. `ventures/sales-agent/sources/wa-public-works.mjs`
+  reads L&I's public-works intent filings (data.wa.gov `t9je-9qwa`) and the contractor registrations (`m8qx-ubtq`)
+  and ranks the Washington subcontractors on public jobs: 6,969 filed in the year to 2026-11-30, 3,537 kept (two or
+  more jobs, active, a business, an email on file), 2,135 with a subcontract of $50,000+. The CSV feeds the sales
+  agent's `--crm` research step (drafts into an approval queue; `outbound/offer.example.json` names the PWIA XML and
+  the free job). Written only outside the repository; nothing is sent. Next: trades from the wages filed, other
+  states' filings, and the `from=outbound/wa-public-works` tag once a send is switched on ([outbound/README.md](../../outbound/README.md)).
 - Sign-up spellings (2026-11-30, signup-aliases): `/signup` and `/sign-up` (the other products' spellings,
   which a visitor may carry over) showed "Not Found"; they now open "Create an account" at `/?signup`, keeping
   `from=` so the sign-up is still counted to the page that sent it (`src/client/lib/signup-entry.ts`,

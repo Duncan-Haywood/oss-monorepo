@@ -36,6 +36,7 @@ relative paths inside are the same as there.
 | `packages/qbo-sync` | QuickBooks Online sync port |
 | `packages/admin-metrics` | the owner-console metrics contract |
 | `scripts/` | the no-source-maps check |
+| `outbound/` | who to ask: Washington public-works subcontractors from L&I's open data (list source in `ventures/sales-agent/sources/`), the offer for the sales agent's drafts ([README](outbound/README.md)) |
 | `docs/legal/OPERATOR.md` | operator and launch authority |
 
 ## Run it
