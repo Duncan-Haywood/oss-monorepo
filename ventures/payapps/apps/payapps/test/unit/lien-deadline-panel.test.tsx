@@ -264,3 +264,42 @@ it("saves California's 'none recorded' mark, and counts 90 days once the recordi
     noNoticeOfCompletion: true,
   });
 });
+
+it("asks the property type on a private Missouri job and saves it with the job's dates", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({}));
+  // Not asked until the state is one whose waiver form turns on it.
+  expect(screen.queryByLabelText("What kind of property")).toBeNull();
+  fireEvent.change(screen.getByLabelText("State the property is in (two letters)"), {
+    target: { value: "mo" },
+  });
+  fireEvent.change(screen.getByLabelText("What kind of property"), {
+    target: { value: "new_residential" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    lienState: "MO",
+    propertyType: "new_residential",
+  });
+});
+
+it("keeps a saved property type changeable in another state, and never asks it on a public job", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({ lienState: "KS", propertyType: "existing_residential" } as never));
+  const select = screen.getByLabelText("What kind of property") as HTMLSelectElement;
+  expect(select.value).toBe("existing_residential");
+  fireEvent.change(select, { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({ propertyType: null });
+  cleanup();
+  show(project({ publicOwner: "state_local", lienState: "MO" }));
+  expect(screen.queryByLabelText("What kind of property")).toBeNull();
+});

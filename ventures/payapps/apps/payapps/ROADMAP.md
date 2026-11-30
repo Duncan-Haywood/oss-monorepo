@@ -22,7 +22,11 @@ nothing to copy. No customers yet. Paid plans are dark
   form; not said keeps the general form first, as before. The user can still pick the other one. Rules
   in `src/shared/property-type.ts` (`pickForm`, pure; `lienResidential` is not reused, since the lien
   deadline's "residential" counts a home remodel and Missouri's form does not). Unit test beside it;
-  worker test in `test/worker/waivers.test.ts`. Not done: the field on the job page itself, and
+  worker test in `test/worker/waivers.test.ts`. Part 2 (2026-11-30, job-property-type-on-job-page): the
+  job page asks it too, in the lien deadline panel's form ("What kind of property"), on a private job
+  in a state whose waiver form turns on it (`PROPERTY_TYPE_STATES`) or once saved, so it can be set
+  before the first waiver and changed or cleared later; sent in the job's PATCH only while shown, so
+  saving another state's dates never clears it (`test/unit/lien-deadline-panel.test.tsx`). Not done:
   other states whose rules turn on the property type (residential lien deadlines read
   `lienResidential`).
 - Outbound, part 2 (2026-11-30, wa-public-works-trades): the trade each prospect works. The list reads the
