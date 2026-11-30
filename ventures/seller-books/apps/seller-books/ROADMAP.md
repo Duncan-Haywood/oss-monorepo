@@ -16,6 +16,19 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   files it). Fix found on the way: a mapped refund row's tax column was dropped; it is now stored as the tax handed
   back (`importers/mapped.ts`), as the Square importer does, so it lowers the seller's sales tax. No new outside
   source; the mall's rates are invented and the page names no real mall. Site `test/antique-mall-booth-taxes.test.mjs`.
+- Materials on lines 38 and 39, part 3 (2026-11-30, cogs-lines-38-39): each amount added is now a dated row
+  (migration 0024, `item_cost_addition`; `materials_cents` and `other_costs_cents` stay the totals). The worksheet
+  puts a dated amount on line 38 or 39 in the year of its date, so pulls bought in January for a chest bought in
+  December are next year's line 38, and the chest is in this year's closing inventory at its purchase price
+  (`costOnDate`); amounts added before the rows existed still count in the year the item was bought. "Add to cost"
+  works on lot items: the lot's split shares only the buying cost and the addition stays on the item it went into;
+  the lot's "unallocated" figure leaves additions out. `POST .../added-cost` takes an optional `date` (defaults to
+  the day bought) and `note`; `GET .../added-cost` lists the rows and `DELETE .../added-cost/:aid` removes one;
+  only an item in stock takes or loses an amount. The Inventory page's two prompts became a panel that lists, adds
+  and removes them with a date; the shop export carries the table. Tests: `test/unit/cost-additions.test.ts`,
+  `test/worker/added-cost.test.ts` (dated and lot cases added), `test/e2e/22-added-cost.spec.ts`. Built in
+  parallel with part 2 by another run under a different slug; rebuilt on top of it after it merged.
+
 - Materials on lines 38 and 39, part 2 (2026-11-30, materials-on-lines-38-and-39-part-2): "Add to cost" asks
   whether an amount is materials (line 38) or another cost such as hauling (line 39) and keeps each apart inside
   the item's cost (migration 0023, `materials_cents`, `other_costs_cents`; `POST .../inventory/items/:id/added-cost`,
@@ -168,9 +181,6 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 - Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, and
   "Returned to the store" on a lot item (removes it and lowers the lot's total by the refund in one step), if
   sellers ask
-- Materials on lines 38 and 39, part 3 (part 2, lines 38 and 39 apart, done 2026-11-30): "Add to cost" on a lot
-  item without taking from the other items' shares, and materials bought in a later year than the piece counted
-  in that year, if sellers ask
 - Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
   4562), with each trip tagged to its vehicle, if sellers ask
 - Sourcing-sheet lots, part 2: a lot whose items sit on rows with

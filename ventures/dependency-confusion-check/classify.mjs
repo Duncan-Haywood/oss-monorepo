@@ -14,13 +14,14 @@ export const RISK_CLASSIFICATIONS = new Set([PIP_EXTRA_INDEX_URL, NPM_UNSCOPED_P
 
 const PUBLIC_NPM_REGISTRIES = new Set(["registry.npmjs.org", "registry.yarnpkg.com", "npm.pkg.github.com"]);
 
-const EXTRA_INDEX_URL_RE = /--extra-index-url(?:[=\s]+(\S+))?/;
+// The flag, the pip.conf / pip.ini key and the environment variable (see check.py).
+const EXTRA_INDEX_URL_RE = /--extra-index-url|^\s*extra[-_]index[-_]url\s*[=:]|\bPIP_EXTRA_INDEX_URL\b/i;
 const NPM_REGISTRY_RE = /^\s*registry\s*=\s*(\S+)/m;
 
 const PIP_REMEDIATION =
   "--extra-index-url tells pip to consider a second index in addition to the primary one, " +
   "and pip installs whichever index reports the higher version for a given package name -- " +
-  "pip's own documentation names this as a substitution risk. A public package published " +
+  "pip's own documentation says there is no priority between the indexes. A public package published " +
   "under your internal package's name, at a higher version, would win. Use --index-url with " +
   "a single trusted index that proxies or mirrors the packages you need (most private-index " +
   "servers support this), or pin exact versions with --require-hashes so an unexpected " +
@@ -43,7 +44,7 @@ export function scanPipText(text, filename = "<pip-config>") {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (line.trimStart().startsWith("#")) continue;
-    if (!EXTRA_INDEX_URL_RE.test(line)) continue;
+    if (!EXTRA_INDEX_URL_RE.test(line.split(/\s#/)[0])) continue;
     findings.push({
       file: filename,
       line: i + 1,

@@ -87,6 +87,9 @@ export const XRECHNUNG_RULES = {
   "XR-009": "Seller has no VAT identifier or tax number (BR-DE-16).",
   "XR-012": "Buyer reference is a Leitweg-ID written in a non-standard form (warning).",
   "XR-013": "Skonto in the payment terms (BT-20) is written in a form no buyer system reads (warning).",
+  "XR-014": "No time of supply: no delivery date (BT-72), invoicing period (BG-14) or period on every line (BG-26) (warning).",
+  "XR-015": "Seller has a tax number but no VAT ID, seller identifier or legal registration (BR-CO-26).",
+  "XR-016": "Seller or buyer address has no street or PO box line (BT-35, BT-50) (warning).",
 };
 
 /** A buyer reference that is a valid Leitweg-ID once a label is dropped or its separators
@@ -193,6 +196,18 @@ const LEITWEG_FORM = {
   ],
 };
 
+/** Whether the invoice says when the supply took place: BT-72, BG-14, a period (BG-26) on every
+ *  line (the three BR-DE-TMP-32 accepts), or a note naming the Leistungsdatum or -zeitraum. */
+export function timeOfSupplyGiven(invoice) {
+  if (str(invoice.delivery_date)) return true;
+  const period = isObject(invoice.period) ? invoice.period : {};
+  if (str(period.start) || str(period.end)) return true;
+  if (invoice.line_periods) return true;
+  if (Array.isArray(invoice.lines) && invoice.lines.length && invoice.lines.every((l) => isObject(l) && isObject(l.period) && (str(l.period.start) || str(l.period.end)))) return true;
+  const notes = Array.isArray(invoice.notes) ? invoice.notes : [];
+  return notes.some((n) => /leistungs(?:datum|zeitraum|zeitpunkt)|liefer(?:datum|zeitpunkt)/i.test(String(n ?? "")));
+}
+
 export function inspectXrechnungProfile(invoice) {
   if (!isObject(invoice)) return [];
   const findings = [];
@@ -297,6 +312,36 @@ export function inspectXrechnungProfile(invoice) {
     ));
   }
 
+  // BR-CO-26: a tax number (BT-32) alone does not identify the seller in EN 16931, though § 14
+  // Abs. 4 Satz 1 Nr. 2 UStG accepts it. The official rules refuse the file; before 2026-11-30 the
+  // built-in rules let it through (pflichtangaben-bench.mjs). XR-009 covers the file with neither.
+  if (str(supplier.tax_number) && !str(supplier.vat_id) && !supplier.has_party_id
+    && !(isObject(supplier.legal_id) ? str(supplier.legal_id.id) : str(supplier.legal_id)) && !str(supplier.company_id)) {
+    findings.push(finding(
+      "XR-015",
+      "Seller has a tax number (BT-32) but no VAT ID (BT-31), seller identifier (BT-29) or legal registration (BT-30); EN 16931 refuses the file (BR-CO-26). German law accepts the tax number on the invoice, the e-invoice standard does not count it as an identifier.",
+      "Add the seller's legal registration (BT-30, e.g. the Handelsregister number) or a seller identifier (BT-29, e.g. the supplier number the buyer gave you), keeping the tax number.",
+      "/supplier",
+    ));
+  }
+
+  // § 14 Abs. 4 Satz 1 Nr. 1 UStG asks for the full address of both parties; EN 16931 and XRechnung
+  // ask only for city, post code and country (BR-DE-3, -4, -8, -9), so a file with no street passes
+  // every official rule (pflichtangaben-bench.mjs). A PO box line is enough for the address.
+  for (const [role, party] of [["Seller", supplier], ["Buyer", customer]]) {
+    if ((str(party.city) || str(party.postal_code)) && !str(party.street)) {
+      findings.push({
+        ...finding(
+          "XR-016",
+          `${role} address has no street or PO box line (${role === "Seller" ? "BT-35" : "BT-50"}). The official rules let it pass; German law asks for the full address of both parties (§ 14 Abs. 4 Satz 1 Nr. 1 UStG).`,
+          `Add the ${role.toLowerCase()}'s street and house number, or a PO box, in the first address line.`,
+          `/${role === "Seller" ? "supplier" : "customer"}/street`,
+        ),
+        severity: "warning",
+      });
+    }
+  }
+
   const payTerms = payment ? str(payment.terms_note) || str(payment.terms) : "";
   const skonto = skontoTermsIssue(payTerms);
   if (skonto) {
@@ -311,6 +356,24 @@ export function inspectXrechnungProfile(invoice) {
           ? `Start the line with "#": ${example}, then a line break.`
           : `Add the machine-readable line ${example} on its own line, ended by a line break; your own wording may stay above it.${skonto.line ? "" : " Put in your own days and percentage."}`,
         "/payment/terms_note",
+      ),
+      severity: "warning",
+    });
+  }
+
+  // § 14 Abs. 4 Satz 1 Nr. 6 UStG asks for the time of supply. EN 16931 makes BT-72, BG-14 and
+  // BG-26 optional and XRechnung 3.0 asks for them only at "information" level (BR-DE-TMP-32), so a
+  // file with none of them passes every official rule and the preflight's blocking count shows
+  // nothing (e-rechnung-pflichtangaben.html, pflichtangaben-bench.mjs). A warning, not an error: a
+  // note can state it ("Leistungsdatum entspricht Rechnungsdatum"), and a
+  // prepayment invoice (386) bills money received, not a supply.
+  if (!timeOfSupplyGiven(invoice) && str(invoice.document_code) !== "386") {
+    findings.push({
+      ...finding(
+        "XR-014",
+        "No time of supply: the file has no delivery date (BT-72), no invoicing period (BG-14) and no period on every line (BG-26). The official rules pass it with an information note (BR-DE-TMP-32); German law asks for the time of supply on the invoice (§ 14 Abs. 4 Satz 1 Nr. 6 UStG).",
+        "Add the delivery date (BT-72) or the invoicing period (BG-14). If the supply was on the issue date, a note such as \"Leistungsdatum entspricht Rechnungsdatum\" is the usual way to say so.",
+        "/delivery_date",
       ),
       severity: "warning",
     });

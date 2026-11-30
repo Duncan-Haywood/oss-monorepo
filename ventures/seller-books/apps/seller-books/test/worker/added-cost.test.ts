@@ -1,4 +1,4 @@
-// "Add to cost" on the Inventory page: materials or hauling put into a piece bought on its own raise its cost, so
+// "Add to cost" on the Inventory page: materials or hauling put into an item (its own or a lot's) raise its cost, so
 // they sit in closing inventory while it waits and leave it with the piece. Each kind is also kept apart, so the
 // Schedule C worksheet fills Part III line 38 (materials and supplies) and line 39 (other costs) instead of
 // folding them into line 36. The furniture flipping page on the site (/furniture-flipping-taxes) describes this.
@@ -114,7 +114,63 @@ describe("adding materials and other costs to a piece", () => {
     expect(part["38"]).toBe(500);
   });
 
-  it("refuses an item in a lot", async () => {
+  it("counts a dated amount in its own year, and can remove it", async () => {
+    const { userId: as, orgId } = await setupTenant();
+    const base = `/api/orgs/${orgId}`;
+    // A chest bought December 1, 2026; new pulls on January 10, 2027.
+    const chest = await json<Item>(
+      await api(`${base}/inventory/items`, {
+        method: "POST",
+        as,
+        json: { title: "Chest", acquiredDate: "2026-12-01", costCents: 2500 },
+      }),
+    );
+    const url = `${base}/inventory/items/${chest.id}/added-cost`;
+    const before = await api(url, {
+      method: "POST",
+      as,
+      json: { kind: "materials", amountCents: 100, date: "2026-11-30" },
+    });
+    expect(before.status).toBe(400);
+    const pulls = await api(url, {
+      method: "POST",
+      as,
+      json: { kind: "materials", amountCents: 1000, date: "2027-01-10", note: "pulls" },
+    });
+    expect(await json<Item>(pulls)).toMatchObject({ costCents: 3500, materialsCents: 1000 });
+
+    const y2026 = await partIII(base, as, 2026);
+    expect(y2026.part).toMatchObject({ "36": 2500, "41": 2500, "42": 0 });
+    expect(y2026.lines).not.toContain("38");
+    const y2027 = await partIII(base, as, 2027);
+    expect(y2027.part).toMatchObject({ "35": 2500, "38": 1000, "41": 3500 });
+
+    const list = await json<{
+      items: { id: string; date: string; note: string | null }[];
+      boughtCents: number;
+      undatedCents: number;
+    }>(await api(url, { as }));
+    expect(list).toMatchObject({ boughtCents: 2500, undatedCents: 0 });
+    expect(list.items.map((a) => [a.date, a.note])).toEqual([["2027-01-10", "pulls"]]);
+    const del = await api(`${url}/${list.items[0]?.id}`, { method: "DELETE", as });
+    expect(del.status).toBe(200);
+    expect((await partIII(base, as, 2027)).lines).not.toContain("38");
+
+    // Once it has left inventory nothing more can be added.
+    await api(`${base}/inventory/items/${chest.id}`, {
+      method: "PATCH",
+      as,
+      json: { status: "written_off", disposedDate: "2027-02-01" },
+    });
+    const late = await api(url, {
+      method: "POST",
+      as,
+      json: { kind: "materials", amountCents: 500, date: "2027-02-02" },
+    });
+    expect(late.status).toBe(400);
+  });
+
+  it("takes added cost on a lot item without moving the lot's split", async () => {
     const { userId: as, orgId } = await setupTenant();
     const base = `/api/orgs/${orgId}`;
     const lot = await json<{ id: string }>(
@@ -123,22 +179,45 @@ describe("adding materials and other costs to a piece", () => {
         as,
         json: {
           name: "Estate sale",
-          acquiredDate: "2026-05-02",
-          totalCostCents: 6000,
-          items: [{ title: "Lamp" }, { title: "Mirror" }],
+          acquiredDate: "2026-06-01",
+          totalCostCents: 4000,
+          items: [{ title: "Dresser" }, { title: "Nightstand" }],
         },
       }),
     );
-    const items = await json<{ items: (Item & { lotId: string | null })[] }>(
-      await api(`${base}/inventory/items`, { as }),
-    );
-    const lamp = items.items.find((i) => i.lotId === lot.id);
-    expect(lamp).toBeTruthy();
-    const res = await api(`${base}/inventory/items/${lamp?.id}/added-cost`, {
+    const lotItems = async () =>
+      (
+        await json<{ items: (Item & { title: string; costIsManual: boolean })[] }>(
+          await api(`${base}/inventory/lots/${lot.id}`, { as }),
+        )
+      ).items;
+    const dresser = (await lotItems()).find((i) => i.title === "Dresser");
+    expect(dresser?.costCents).toBe(2000);
+    const r = await api(`${base}/inventory/items/${dresser?.id}/added-cost`, {
       method: "POST",
       as,
-      json: { kind: "materials", amountCents: 500 },
+      json: { kind: "materials", amountCents: 1000, date: "2026-06-10" },
     });
-    expect(res.status).toBe(400);
+    expect(r.status).toBe(200);
+    expect(await json<Item & { costIsManual: boolean }>(r)).toMatchObject({
+      costCents: 3000,
+      costIsManual: false,
+    });
+
+    // A new item in the lot re-splits the $40 three ways; the dresser keeps its $10 on top of its share.
+    await api(`${base}/inventory/items`, {
+      method: "POST",
+      as,
+      json: { title: "Mirror", lotId: lot.id },
+    });
+    const costs = Object.fromEntries((await lotItems()).map((i) => [i.title, i.costCents]));
+    expect(costs).toEqual({ Dresser: 1334 + 1000, Nightstand: 1333, Mirror: 1333 });
+
+    const lots = await json<{ items: { id: string; unallocatedCents: number }[] }>(
+      await api(`${base}/inventory/lots`, { as }),
+    );
+    expect(lots.items.find((l) => l.id === lot.id)?.unallocatedCents).toBe(0);
+    const { part } = await partIII(base, as);
+    expect(part).toMatchObject({ "36": 4000, "38": 1000, "41": 5000, "42": 0 });
   });
 });

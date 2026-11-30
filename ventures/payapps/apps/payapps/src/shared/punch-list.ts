@@ -6,9 +6,9 @@
 // Nothing is estimated: every date is one the contractor entered, and "overdue" only means the due
 // date they entered has passed.
 
-import { daysBetween } from "./cash-report";
 import { pmGreeting } from "./change-order-email";
 import { formatCents } from "./money";
+import { daysBetween } from "./pay-dates";
 
 /** Who listed the item at the walk-through (or that it is the contractor's own). */
 export const PUNCH_SOURCES = ["gc", "architect", "owner", "inspector", "own"] as const;

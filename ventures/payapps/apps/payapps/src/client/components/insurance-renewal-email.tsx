@@ -76,16 +76,25 @@ export function RenewalEmailsPanel({
   );
 }
 
-function GcDraft({
+/**
+ * One GC's draft: To, subject and message to edit, Copy and "Open in my email", then "Record as sent
+ * today" once used. Also the company documents' drafts (document-renewal-email.tsx); `what` names the
+ * paper in the record line.
+ */
+export function GcDraft({
   email,
   canEdit,
   pending,
   onMarkSent,
+  what = "the certificate",
+  toPlaceholder = "the GC's address for insurance certificates",
 }: {
   email: RenewalEmail;
   canEdit: boolean;
   pending: boolean;
   onMarkSent: () => void;
+  what?: string;
+  toPlaceholder?: string;
 }) {
   const [to, setTo] = useState(email.to ?? "");
   const [subject, setSubject] = useState(email.subject);
@@ -111,7 +120,7 @@ function GcDraft({
         <input
           className="input mt-1 w-full"
           type="email"
-          placeholder="the GC's address for insurance certificates"
+          placeholder={toPlaceholder}
           value={to}
           onChange={(ev) => setTo(ev.target.value)}
         />
@@ -155,8 +164,8 @@ function GcDraft({
       </div>
       {used && canEdit && (
         <p className="text-xs text-slate-600">
-          Once you have sent it, record it so {email.gcName}'s pay applications show the certificate
-          as on file:{" "}
+          Once you have sent it, record it so {email.gcName}'s pay applications show {what} as on
+          file:{" "}
           <button type="button" className="underline" disabled={pending} onClick={onMarkSent}>
             Record as sent today
           </button>

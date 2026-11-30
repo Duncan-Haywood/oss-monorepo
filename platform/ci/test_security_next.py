@@ -242,6 +242,18 @@ class BatchTest(unittest.TestCase):
         self.assertEqual(claimed, [1489])
         self.assertNotIn("Batch", out)
 
+    def test_also_claims_a_caller_elsewhere(self):
+        code, claimed, out = self._main(["--claim", "--also", "1493", "1490"])
+        self.assertEqual(code, 0)
+        self.assertEqual(claimed, [1489, 1490, 1491, 1493])  # 1490 already in the batch
+        self.assertIn("--also: claimed #1493", out)
+
+    def test_also_alone_claims_only_those(self):
+        code, claimed, out = self._main(["--also", "1492", "9999"], taken={1492})
+        self.assertEqual((code, claimed), (3, []))
+        self.assertIn("another run holds #1492", out)
+        self.assertIn("not workable (claimed, triaged, fixed or not queued): #9999", out)
+
 
 
 class FixedSinceScanTest(unittest.TestCase):

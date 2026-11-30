@@ -24,12 +24,14 @@ import {
   W9_FILE_CONSENT_FIELD,
 } from "@shared/company-documents";
 import { dayWord } from "@shared/day-word";
+import { canEmailDocument } from "@shared/document-renewal-email";
 import { ROLE_RANK } from "@shared/enums";
 import { holdersByGc, joinNames } from "@shared/insurance";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
+import { DocumentEmailsPanel } from "../components/document-renewal-email";
 import { ErrorText } from "../components/error";
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
@@ -305,6 +307,8 @@ export function DocumentsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [filesOpen, setFilesOpen] = useState<string | null>(null);
   const [holdersOpen, setHoldersOpen] = useState<string | null>(null);
+  const [emailOpen, setEmailOpen] = useState<string | null>(null);
+  const from = { name: me.data?.user.name ?? "", company: membership?.orgName ?? "" };
   const [formKey, setFormKey] = useState(0);
 
   const create = useMutation({
@@ -393,6 +397,16 @@ export function DocumentsPage() {
               >
                 {d.holders.length ? `Jobs (${d.holders.length})` : canEdit ? "Sent to…" : "No jobs"}
               </button>
+              {list.data && canEmailDocument(d, items, list.data.today) && (
+                <button
+                  type="button"
+                  className="underline"
+                  aria-expanded={emailOpen === d.id}
+                  onClick={() => setEmailOpen(emailOpen === d.id ? null : d.id)}
+                >
+                  Email GCs
+                </button>
+              )}
               {canEdit && (
                 <>
                   <button type="button" className="underline" onClick={() => setEditing(d.id)}>
@@ -444,6 +458,21 @@ export function DocumentsPage() {
             </td>
           </tr>
         )}
+        {emailOpen === d.id && list.data && (
+          <tr>
+            <td className="td" colSpan={4}>
+              <DocumentEmailsPanel
+                orgId={orgId}
+                doc={d}
+                all={items}
+                from={from}
+                today={list.data.today}
+                canEdit={canEdit}
+                onSaved={refresh}
+              />
+            </td>
+          </tr>
+        )}
       </Fragment>
     );
 
@@ -480,8 +509,8 @@ export function DocumentsPage() {
             expiry date you type, here, on the projects page and on any pay application dated within
             that window. It reads only what you type: it does not check a license with the state
             board. Tick the jobs each one was sent to ("Sent to…"): a renewal then names every GC to
-            send it to, and each pay application says which documents its GC has. Insurance
-            certificates are on the{" "}
+            send it to, "Email GCs" drafts the email to each of them, and each pay application says
+            which documents its GC has. Insurance certificates are on the{" "}
             <Link to="/orgs/$orgId/insurance" params={{ orgId }} className="underline">
               insurance page
             </Link>
@@ -710,8 +739,8 @@ export function DocumentHoldersLine({
       <div className="text-xs font-medium text-amber-900">
         Send the renewal to {names}
         {renewal
-          ? ` (the ${renewal.name}${renewal.expiresOn ? ` to ${renewal.expiresOn}` : ""} is on file: archive this one and tick the same jobs on it)`
-          : " (add the renewed document when it comes, then archive this one)"}
+          ? ` ("Email GCs" on the ${renewal.name}${renewal.expiresOn ? ` to ${renewal.expiresOn}` : ""} drafts it; then archive this one)`
+          : " (add the renewed document when it comes to draft the email)"}
       </div>
     );
   }

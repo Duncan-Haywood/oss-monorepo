@@ -13,6 +13,11 @@
     {"commit": "e2f185f0c22383ba0d87ac4cfdad68844acd8b8d", "files": ["build-br-fr-codes-page.mjs"], "verdict": "free-only", "note": "Front-door page polish (allowed-code lists folded into <details>)."},
     {"commit": "bbc3450f63d235edc0120083ab67c7afb8f18aba", "files": ["build-br-fr-codes-page.mjs"], "verdict": "free-only", "note": "Front-door page polish (stacked prose table cells)."},
     {"commit": "9d92e164a0c1bc0e8bb6ffb30af8d33e8d4e7103", "files": ["auditpack.mjs", "build-peppol-readiness-page.mjs", "build-sdi-codes-page.mjs"], "verdict": "free-only", "note": "Phone table styling (class=\"stack\") for the free site's pages."},
-    {"commit": "3e316e115b5fe59fc8efd41da01cf1dd9af516c1", "files": ["build-br-fr-codes-page.mjs", "build-sdi-codes-page.mjs", "deadlines-page.mjs", "whichapplies.mjs"], "verdict": "free-only", "note": "FSL-1.1-MIT licence footer of the free edition; the paid edition is all rights reserved."}
+    {"commit": "3e316e115b5fe59fc8efd41da01cf1dd9af516c1", "files": ["build-br-fr-codes-page.mjs", "build-sdi-codes-page.mjs", "deadlines-page.mjs", "whichapplies.mjs"], "verdict": "free-only", "note": "FSL-1.1-MIT licence footer of the free edition; the paid edition is all rights reserved."},
+    {"commit": "57b99f99efc7abe74869608055cf718cae82c1f9", "files": ["tax.mjs", "cii.mjs", "tax.test.mjs", "breakdown.test.mjs", "xmlvalues.test.mjs", "facture-electronique-btp.test.mjs"], "verdict": "ported", "note": "INV-070 negation and VATEX-EU-IC fix plus the CII ExemptionReasonCode read, ported with the red-team tests (2026-11-30, port-tax); the BTP page's UBL/CII test went into reverse-charge-category.test.mjs."}
+  ],
+  "wall-framing-takeoff": [
+    {"commit": "bfe22944007ed0b841fff84c3b6dad243de0d34f", "files": ["siding.mjs"], "verdict": "equivalent", "note": "The paid siding.mjs already carries every key of the free textNumberErrors list and Siding typedef, plus its own gables, rakeHeel, J-channel, undersill and inside-corner keys; only the line text differs (port-siding, 2026-11-30)."},
+    {"commit": "f9ad3133f4f2680b5f774a0d00d1f446be62fe66", "files": ["siding.mjs"], "verdict": "equivalent", "note": "The paid siding.mjs already carries every key of the free textNumberErrors list and Siding typedef, plus its own gables, rakeHeel, J-channel, undersill and inside-corner keys; only the line text differs (port-siding, 2026-11-30)."}
   ]
 }

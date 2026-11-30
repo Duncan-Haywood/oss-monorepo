@@ -14,7 +14,8 @@ const read = (f) => fs.readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
 const html = read("e-rechnung-handwerker.html");
 const rows = await caseTable();
 
-// [creator cell, built-in blocking, official blocking, official non-blocking].
+// [creator cell, built-in blocking, official blocking, official non-blocking, built-in cell, official
+// cell, built-in non-blocking (default none)].
 const BR_CL_23 = 'abgewiesen: <a href="rules/de/br-cl-23.html">BR-CL-23</a>';
 const EXPECTED = [
   ["erstellt", [], [], [], "keine Meldung", "keine Meldung"],
@@ -28,7 +29,7 @@ const EXPECTED = [
   ["erstellt, mit Hinweis", ["XR-004"], ["BR-DE-6"], ["BR-DE-27 (warning)"], "Fehler XR-004", 'abgewiesen: <a href="rules/de/br-de-6.html">BR-DE-6</a>, dazu Warnung BR-DE-27'],
   ["erstellt, mit Hinweis", ["XR-004"], ["BR-DE-7"], ["BR-DE-28 (warning)"], "Fehler XR-004", 'abgewiesen: <a href="rules/de/br-de-7.html">BR-DE-7</a>, dazu Warnung BR-DE-28'],
   ["erstellt, mit Hinweis", ["XR-006"], ["BR-DE-8", "BR-DE-9"], [], "Fehler XR-006", 'abgewiesen: <a href="rules/de/br-de-8.html">BR-DE-8</a>, <a href="rules/de/br-de-9.html">BR-DE-9</a>'],
-  ["erstellt, mit Hinweis", [], [], ["BR-DE-TMP-32 (information)"], "keine Meldung", 'nur ein Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a>'],
+  ["erstellt, mit Hinweis", [], [], ["BR-DE-TMP-32 (information)"], "Warnung XR-014", 'nur ein Hinweis: <a href="rules/de/br-de-tmp-32.html">BR-DE-TMP-32</a>', ["XR-014 (warning)"]],
   ["erstellt", [], [], [], "keine Meldung", "keine Meldung"],
 ];
 
@@ -65,7 +66,7 @@ test("the creator warns where the page says it warns", () => {
 test("the built-in checks give what the page says, and INV-069 names the code", () => {
   rows.forEach((r, i) => {
     assert.deepEqual([...r.result.builtin.blocking].sort(), EXPECTED[i][1], r.label);
-    assert.deepEqual(r.result.builtin.other, [], r.label);
+    assert.deepEqual(r.result.builtin.other, EXPECTED[i][6] || [], r.label);
   });
 });
 

@@ -1,8 +1,8 @@
 // Projects of one company + new project form.
 import type { ProjectDto } from "@shared/api/types";
-import { parseOuterLimitDays, parsePayTermsDays } from "@shared/cash-report";
 import type { PayTermsBasis } from "@shared/enums";
 import { formatBps, formatCents, parseDollarsToCents, parsePercentToBps } from "@shared/money";
+import { parseOuterLimitDays, parsePayTermsDays } from "@shared/pay-dates";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -15,6 +15,7 @@ import { SubmittalsToChaseAlert } from "../components/submittals-to-chase";
 import { api, orgPath } from "../lib/api";
 import { DocumentsAlert } from "./documents";
 import { InsuranceAlert } from "./insurance";
+import { SubInsuranceAlert } from "./sub-insurance";
 
 const empty = {
   name: "",
@@ -118,6 +119,7 @@ export function OrgPage() {
       <GettingStartedPanel orgId={orgId} />
       <InsuranceAlert orgId={orgId} />
       <DocumentsAlert orgId={orgId} />
+      <SubInsuranceAlert orgId={orgId} />
       <OverdueRfisAlert orgId={orgId} />
       <SubmittalsToChaseAlert orgId={orgId} />
       <LowerTierToChaseAlert orgId={orgId} />
@@ -147,6 +149,9 @@ export function OrgPage() {
               </Link>
               <Link to="/orgs/$orgId/documents" params={{ orgId }} className="underline">
                 Licenses
+              </Link>
+              <Link to="/orgs/$orgId/sub-insurance" params={{ orgId }} className="underline">
+                Subs' insurance
               </Link>
               <Link to="/orgs/$orgId/team" params={{ orgId }} className="underline">
                 People

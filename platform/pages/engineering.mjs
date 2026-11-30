@@ -184,7 +184,14 @@ function loadResearch(root) {
   return { themes, logs };
 }
 
-export function loadAll(root = DEFAULT_ROOT) {
+/**
+ * `merges`, when given, is a newest-first `loadMerges` list from the same
+ * checkout (`null` for no history); it is cut to MERGE_LIMIT, which is what
+ * `git log -n` would have returned. build.mjs hands in the updates page's
+ * 2,500 so the build runs one log instead of two (~0.9 s each build,
+ * docs/history/pages-build-perf-2026-11-30-one-merge-log.md).
+ */
+export function loadAll(root = DEFAULT_ROOT, { merges } = {}) {
   const git = (...args) => {
     try {
       return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -197,7 +204,7 @@ export function loadAll(root = DEFAULT_ROOT) {
     shallow: git('rev-parse', '--is-shallow-repository') !== 'false',
     runs: loadRuns(root),
     github: readJson(path.join(root, 'prompts', 'derived', 'github.json')) ?? {},
-    merges: loadMerges(root),
+    merges: merges === undefined ? loadMerges(root) : merges && merges.slice(0, MERGE_LIMIT),
     decisions: loadDecisions(root),
     backlog: loadBacklog(root),
     launched: readJson(path.join(root, 'platform', 'pages', 'launched.json'))?.launched ?? {},
@@ -775,9 +782,9 @@ ${mergeRows}
 `, { toRoot: '../', crumbs: [{ label: 'Engineering status' }] });
 }
 
-export async function buildEngineeringPage(outDir, baseUrl = '', { root = DEFAULT_ROOT, today } = {}) {
+export async function buildEngineeringPage(outDir, baseUrl = '', { root = DEFAULT_ROOT, today, merges } = {}) {
   const day = today ?? new Date().toISOString().slice(0, 10);
-  const model = summarise(loadAll(root), day);
+  const model = summarise(loadAll(root, { merges }), day);
   const dir = path.join(outDir, ENGINEERING_PATH);
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(path.join(dir, 'index.html'), renderEngineeringPage(model, { baseUrl }));

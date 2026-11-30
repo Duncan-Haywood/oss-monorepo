@@ -281,6 +281,8 @@ function party(node) {
   const mapped = { id: partyIdentifier(partyNode), name };
   const vatId = partyVatId(partyNode);
   if (vatId) mapped.vat_id = vatId;
+  // BT-29 / BT-46: one of the seller identifiers BR-CO-26 accepts (XR-015).
+  if (nestedText(partyNode, "PartyIdentification", "ID")) mapped.has_party_id = true;
   const addressNode = descendants(partyNode, "PostalAddress")[0];
   if (addressNode) {
     const street = textOf(addressNode, "StreetName", false);
@@ -672,6 +674,13 @@ export function parseUblInvoice(source) {
   if (breakdown.length) invoice.tax_breakdown = breakdown;
   const period = invoicePeriod(root);
   if (period) invoice.period = period;
+  // BT-72 and line periods BG-26: the time of supply, read for XR-014 (2026-11-30).
+  const delivery = root.children.find((child) => child.name === "Delivery");
+  const deliveryDate = delivery ? textOf(delivery, "ActualDeliveryDate", false) : "";
+  if (deliveryDate) invoice.delivery_date = deliveryDate;
+  // line_periods: every line carries BG-26, as BR-DE-TMP-32 asks when BT-72 and BG-14 are absent.
+  const lineNodes = root.children.filter((child) => child.name === "InvoiceLine" || child.name === "CreditNoteLine");
+  if (lineNodes.length && lineNodes.every((line) => line.children.some((c) => c.name === "InvoicePeriod"))) invoice.line_periods = true;
   Object.assign(invoice, commercialReferences(root));
   const specification = textOf(root, "CustomizationID", false);
   if (specification) invoice.specification_id = specification;

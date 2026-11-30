@@ -4,6 +4,7 @@ import { parseLotLines, receiptDifference, receiptLines } from "@shared/lot-line
 import { centsToField } from "@shared/receipt-read";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
+import { AddedCost } from "../components/added-cost";
 import { PurchaseReceipts, uploadReceipt } from "../components/expense-receipts";
 import { ReceiptPhotoReader } from "../components/receipt-photo-reader";
 import { SheetImport } from "../components/sheet-import";
@@ -46,6 +47,8 @@ interface Item {
   /** Set when a written-off item was donated: its value that day. */
   donatedValueCents: number | null;
   lotId: string | null;
+  /** Set on a copy a refund brought back into stock. */
+  returnSaleId: string | null;
   status: string;
   disposedDate: string | null;
   receiptCount: number;
@@ -156,6 +159,7 @@ export function InventoryPage() {
   const role = useMe().data?.memberships.find((m) => m.orgId === orgId)?.role;
   const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
   const [openReceipts, setOpenReceipts] = useState<string | null>(null);
+  const [openAdded, setOpenAdded] = useState<string | null>(null);
   const receiptsButton = (id: string, n: number, covered = 0) => (
     <button
       type="button"
@@ -264,11 +268,6 @@ export function InventoryPage() {
       api(orgPath(orgId, `/inventory/items/${id}`), { method: "PATCH", body }),
     onSuccess: () => qc.invalidateQueries(),
   });
-  const addedCost = useMutation({
-    mutationFn: ({ id, body }: { id: string; body: { kind: string; amountCents: number } }) =>
-      api(orgPath(orgId, `/inventory/items/${id}/added-cost`), { method: "POST", body }),
-    onSuccess: () => qc.invalidateQueries(),
-  });
   const updateLot = useMutation({
     mutationFn: ({ id, body }: { id: string; body: Record<string, unknown> }) =>
       api<{ warnings: string[] }>(orgPath(orgId, `/inventory/lots/${id}`), {
@@ -307,43 +306,6 @@ export function InventoryPage() {
       return;
     }
     update.mutate({ id: i.id, body: { receiptPriceCents: cents } });
-  };
-  // Materials, parts or hauling put into a piece after it was bought (stain, new pulls, fabric, a hauler): added
-  // to its cost, so they go wherever the piece goes, into cost of goods when it sells and closing inventory while
-  // it waits (Publication 334, Schedule C lines 38 and 39). Only for an item bought on its own: a typed cost on a
-  // lot item would take the amount out of the other items' shares of the lot.
-  const addToCost = (i: Item) => {
-    const typed = prompt(
-      `Add to the cost of "${i.title}" (now ${usd(i.costCents)}): materials, parts or hauling put into it, e.g. 38.40`,
-      "",
-    );
-    if (typed === null || !typed.trim()) return;
-    let cents: number;
-    try {
-      const t = typed.trim();
-      cents = t.startsWith("-") ? -dollarsToCents(t.slice(1)) : dollarsToCents(t);
-    } catch (e) {
-      alert((e as Error).message);
-      return;
-    }
-    if (cents === 0) {
-      alert("Type an amount other than zero (a minus sign takes back an amount added by mistake).");
-      return;
-    }
-    const kind = prompt(
-      "Was it materials or another cost? Type M for materials and supplies (paint, stain, parts, hardware: Schedule C line 38) or O for other costs such as hauling it home (line 39).",
-      "M",
-    );
-    if (kind === null) return;
-    const k = kind.trim().toUpperCase();
-    if (k !== "M" && k !== "O") {
-      alert("Type M or O.");
-      return;
-    }
-    addedCost.mutate({
-      id: i.id,
-      body: { kind: k === "M" ? "materials" : "other", amountCents: cents },
-    });
   };
   // A donation is a write-off with a value: asked for the day given and what the item was worth then
   // (Publication 526 needs both for stock from opening inventory). Blank value on a donated item undoes it.
@@ -683,7 +645,7 @@ export function InventoryPage() {
 
       <section className="card overflow-x-auto">
         <h2 className="mb-2 font-medium">Items</h2>
-        <ErrorText error={update.error ?? addedCost.error ?? updateLot.error ?? removeItem.error} />
+        <ErrorText error={update.error ?? updateLot.error ?? removeItem.error} />
         <table className="table table-stack">
           <thead>
             <tr>
@@ -769,9 +731,18 @@ export function InventoryPage() {
                         </button>
                       )
                     )}
-                    {!i.lotId && canEdit && (
-                      <button type="button" className="underline" onClick={() => addToCost(i)}>
-                        Add to cost
+                    {(i.materialsCents > 0 ||
+                      i.otherCostsCents > 0 ||
+                      (canEdit && i.status === "in_stock")) && (
+                      <button
+                        type="button"
+                        className="underline"
+                        aria-expanded={openAdded === i.id}
+                        onClick={() => setOpenAdded(openAdded === i.id ? null : i.id)}
+                      >
+                        {i.materialsCents > 0 || i.otherCostsCents > 0
+                          ? "Added cost"
+                          : "Add to cost"}
                       </button>
                     )}
                     {i.status === "in_stock" && (
@@ -825,6 +796,18 @@ export function InventoryPage() {
                     </button>
                   </td>
                 </tr>
+                {openAdded === i.id && (
+                  <tr>
+                    <td colSpan={6}>
+                      <AddedCost
+                        orgId={orgId}
+                        itemId={i.id}
+                        inStock={i.status === "in_stock" && !i.returnSaleId}
+                        canEdit={canEdit}
+                      />
+                    </td>
+                  </tr>
+                )}
                 {openReceipts === i.id && (
                   <tr>
                     <td colSpan={6}>

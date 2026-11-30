@@ -88,3 +88,18 @@ test("a no-break space inside a name or VAT number is not INV-065", () => {
 test("a JSON invoice with no xml_values draws none, and a bad row is skipped", () => {
   assert.deepEqual(inv065({ xml_values: [null, 3, { value: 1 }] }), []);
 });
+
+// Red team 2026-11-30: every month's last day, both sides of it, so a wrong
+// entry in the month-length table (May 32, October 32) fails here.
+test("CASTABLE knows each month's length", () => {
+  const len = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  len.forEach((days, i) => {
+    const mm = String(i + 1).padStart(2, "0");
+    assert.equal(CASTABLE.test(`2023-${mm}-${days}`), true, `2023-${mm}-${days}`);
+    assert.equal(CASTABLE.test(`2023-${mm}-${days + 1}`), false, `2023-${mm}-${days + 1}`);
+    assert.equal(CASTABLE.test(`2023-${mm}-${days + 1}T10:00:00Z`), false);
+  });
+  assert.equal(CASTABLE.test("2024-02-29"), true);
+  assert.equal(CASTABLE.test("2023-13-01"), false);
+  assert.equal(CASTABLE.test("2023-00-01"), false);
+});

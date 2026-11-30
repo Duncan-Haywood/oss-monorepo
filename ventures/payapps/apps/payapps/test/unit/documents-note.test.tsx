@@ -288,7 +288,7 @@ it("names the GCs holding a document, and who needs the renewal once it is expir
     expect(screen.getByText("Held by Peak GC and Sierra Builders")).toBeTruthy();
     expect(
       screen.getByText(
-        "Send the renewal to Peak GC and Sierra Builders (the Contractor's license (CA) to 2029-01-31 is on file: archive this one and tick the same jobs on it)",
+        'Send the renewal to Peak GC and Sierra Builders ("Email GCs" on the Contractor\'s license (CA) to 2029-01-31 drafts it; then archive this one)',
       ),
     ).toBeTruthy();
   });
