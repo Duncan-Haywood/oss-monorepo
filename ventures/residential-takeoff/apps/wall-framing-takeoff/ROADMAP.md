@@ -185,7 +185,14 @@ in order:
      click check). Vented soffit panels under an outline roof: **done 2026-11-26**
      (vented-soffit-panels-under-an-outline-roof-the: `layoutVentilation` reads `outlineRoof`'s
      footprint, every ridge less its end gaps and the whole eave line; a rectangle equals the framed
-     hip roof, a Z outline by hand; CLI `--ventilation` and the `ventedPanelNfa` split under it).
+     hip roof, a Z outline by hand; CLI `--ventilation` and the `ventedPanelNfa` split under it). Vinyl siding accessories: **done 2026-11-30**
+     (siding-lists-vinyl-accessories: `jChannel` round every window (head, sill, two jambs) and door (head, two
+     jambs) and up both sloped edges of every gable triangle, spliced where a rake edge is longer than a piece;
+     `undersillTrim` under each window (lap only); `insideCorners` posts full height, caulked both edges when caulk
+     is on; Siding rows on the material list, budget prices `sidingJChannel`, `undersillTrim`, `insideCornerPost`,
+     page fields and CLI keys; by hand in `siding.test.mjs`, the 40 x 28 ft guide house 224 ft of J-channel, 21
+     pieces; `eval-material-list-click.mjs`). Next, if people ask: inside corners read from the plan's wall joints
+     instead of typed.
 7. **Proof before price.** Compare one exported list against a framer's or yard's real
    order on a real plan set the owner can share; until then the material list states what it
    counts and claims nothing about how close it is to a yard's order.

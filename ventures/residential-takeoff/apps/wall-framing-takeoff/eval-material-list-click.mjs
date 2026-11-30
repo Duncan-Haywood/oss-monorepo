@@ -1,5 +1,5 @@
 // Clicks index.html in a real browser: the supplier material list button downloads one CSV with the walls, the wall
-// sheathing and the roof of the example house. `node eval-material-list-click.mjs`; skips with exit 0 when Playwright or a Chromium is missing.
+// sheathing, the roof and the siding (with its vinyl accessories) of the example house. `node eval-material-list-click.mjs`; skips with exit 0 when Playwright or a Chromium is missing.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
@@ -36,6 +36,10 @@ await page.click("#example");
 await page.check("#sheath");
 await page.check("#rfOn");
 await page.check("#eaOn");
+await page.check("#sdOn");
+await page.selectOption("#sdJChannel", "true");
+await page.selectOption("#sdUndersill", "true");
+await page.fill("#sdInsideCorners", "2");
 await page.click("#run");
 const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#mlCsv")]);
 check(dl.suggestedFilename() === "material-list.csv", `file name ${dl.suggestedFilename()}`);
@@ -45,6 +49,9 @@ for (const s of ["Framing lumber", "Members cut from those boards", "Wall sheath
 check(csv.some((l) => l.startsWith("Roof,roof area,")), "roof squares on the list");
 check(csv.some((l) => /^Soffit and fascia,soffit panels,,\d+(\.\d+)? ft,\d+,pcs,/.test(l)), "soffit panels on the list");
 check(csv.some((l) => l.startsWith("Soffit and fascia,fascia boards,")), "fascia boards on the list");
+check(csv.some((l) => /^Siding,J-channel \(openings and rakes\),,12\.5 ft,\d+,pcs,/.test(l)), "J-channel on the list (2026-11-30)");
+check(csv.some((l) => /^Siding,undersill trim,,12\.5 ft,\d+,pcs,/.test(l)), "undersill trim on the list");
+check(csv.some((l) => /^Siding,inside corner posts,,10 ft,\d+,pcs,"?2 inside corner/.test(l)), "inside corner posts on the list");
 check(errors.length === 0, `no page errors ${errors.join("; ")}`);
 await browser.close();
 server.close();

@@ -164,7 +164,9 @@ roof module's figure. No price unless `--priced` (the default 1-per-foot stock p
 placeholder). When the plan has `siding` (page: "Also count exterior lap siding"), a
 **Siding** section (2026-11-26) lists the siding boards with their length, battens, starter
 strip, corner boards, house wrap rolls, opening trim boards, head flashing, flashing tape,
-caulk tubes, nail boxes and the net wall area in sq ft, each the siding module's own count
+caulk tubes, nail boxes, the net wall area in sq ft and, when turned on (2026-11-30), vinyl
+J-channel round openings and up the gable rakes (`jChannel`), undersill trim (`undersillTrim`) and
+inside corner posts (`insideCorners`), each the siding module's own count
 (waste included as typed), priced with `--priced` only from the siding prices you typed. The
 contractor suite's estimate import (`apps/payapps`, "Import from a spreadsheet") reads the
 section as a "Siding" bid item. When the plan has `eaves` and a framed roof (page: the soffit and

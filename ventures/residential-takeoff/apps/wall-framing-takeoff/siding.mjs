@@ -37,6 +37,17 @@
 // `rakeHeel` tall the whole wall long under its triangle: the courses, columns, battens and wrap reach the band's
 // top, the triangle starts there, and an opening may rise into it. Level walls, corner boards and caulk keep the
 // wall height, and the wall sheathing and framing are not changed.
+// Vinyl accessories (2026-11-30, all off by default so earlier totals do not move):
+// - J-channel (`jChannel: true`, `jChannelStock` default 150 in, a 12 ft 6 in piece, `jChannelExtend` inches past
+//   each jamb at the head and sill, default 1, `jChannelPrice`): round every exterior window a head and a sill
+//   (width + 2 x extend) and two jambs (height); round a door a head and two jambs; and on every gable wall the two
+//   sloped edges of its triangle, where the siding ends under the rake. Packed into stock by first fit decreasing
+//   with the same waste; a rake edge longer than a piece is spliced. The soffit's own J-channel along the wall top
+//   is counted by eaves.mjs, not here.
+// - Undersill trim (`undersillTrim: true`, lap only, `undersillStock` default 150, `undersillPrice`): one run under
+//   each exterior window, width + 2 x `jChannelExtend`, to lock the cut course below the sill.
+// - Inside corner posts (`insideCorners` whole number, default 0, `insideCornerStock` default 120, `insideCornerPrice`):
+//   one post per inside corner, full wall height, packed into stock; when `caulk` is on, both edges are caulked.
 // Not counted: soffit and fascia, paint, and the starter strip's rip. Nails only when `nails` is true.
 // Wall height defaults to the plan's stud length plus the plates, as the
 // drywall hang height does.
@@ -44,13 +55,13 @@ import { THICK } from "./engine.mjs";
 import { packPieces } from "./trim.mjs";
 
 import { textNumberErrors } from "./numfields.mjs";
-/** @typedef {{ exposure?: number, stock?: number, waste?: number, wrapRollSqFt?: number, wrapLap?: number, corners?: number, cornerStock?: number, height?: number, boardPrice?: number, wrapPrice?: number, cornerPrice?: number, style?: "lap" | "vertical", boardWidth?: number, battens?: boolean, battenStock?: number, battenPrice?: number, openingTrim?: boolean, trimWidth?: number, trimStock?: number, trimPrice?: number, nails?: boolean, nailSpacing?: number, nailRows?: number, nailsPerLb?: number, nailBoxLb?: number, nailBoxPrice?: number, starter?: boolean, starterPrice?: number, headFlashing?: boolean, flashingStock?: number, flashingExtend?: number, flashingPrice?: number, openingTape?: boolean, tapeRollFeet?: number, tapePrice?: number, caulk?: boolean, caulkTubeOz?: number, caulkBead?: number, caulkPrice?: number, gables?: "roof", rakeHeel?: number }} Siding */
+/** @typedef {{ exposure?: number, stock?: number, waste?: number, wrapRollSqFt?: number, wrapLap?: number, corners?: number, cornerStock?: number, height?: number, boardPrice?: number, wrapPrice?: number, cornerPrice?: number, style?: "lap" | "vertical", boardWidth?: number, battens?: boolean, battenStock?: number, battenPrice?: number, openingTrim?: boolean, trimWidth?: number, trimStock?: number, trimPrice?: number, nails?: boolean, nailSpacing?: number, nailRows?: number, nailsPerLb?: number, nailBoxLb?: number, nailBoxPrice?: number, starter?: boolean, starterPrice?: number, headFlashing?: boolean, flashingStock?: number, flashingExtend?: number, flashingPrice?: number, openingTape?: boolean, tapeRollFeet?: number, tapePrice?: number, caulk?: boolean, caulkTubeOz?: number, caulkBead?: number, caulkPrice?: number, gables?: "roof", rakeHeel?: number, jChannel?: boolean, jChannelStock?: number, jChannelExtend?: number, jChannelPrice?: number, undersillTrim?: boolean, undersillStock?: number, undersillPrice?: number, insideCorners?: number, insideCornerStock?: number, insideCornerPrice?: number }} Siding */
 
 /** @param {Siding} d */
 export function validateSiding(d) {
   const e = [];
   if (d == null || typeof d !== "object" || Array.isArray(d)) return ["Siding settings are an object."];
-  e.push(...textNumberErrors(d, ['battenPrice', 'battenStock', 'boardPrice', 'boardWidth', 'caulkBead', 'caulkPrice', 'caulkTubeOz', 'cornerPrice', 'cornerStock', 'corners', 'exposure', 'flashingExtend', 'flashingPrice', 'flashingStock', 'height', 'rakeHeel', 'starterPrice', 'stock', 'tapePrice', 'tapeRollFeet', 'trimPrice', 'trimStock', 'trimWidth', 'waste', 'wrapLap', 'wrapPrice', 'wrapRollSqFt']));
+  e.push(...textNumberErrors(d, ['battenPrice', 'battenStock', 'boardPrice', 'boardWidth', 'caulkBead', 'caulkPrice', 'caulkTubeOz', 'cornerPrice', 'cornerStock', 'corners', 'exposure', 'flashingExtend', 'flashingPrice', 'flashingStock', 'height', 'insideCornerPrice', 'insideCornerStock', 'insideCorners', 'jChannelExtend', 'jChannelPrice', 'jChannelStock', 'rakeHeel', 'starterPrice', 'stock', 'tapePrice', 'tapeRollFeet', 'trimPrice', 'trimStock', 'trimWidth', 'undersillPrice', 'undersillStock', 'waste', 'wrapLap', 'wrapPrice', 'wrapRollSqFt']));
   if (e.length) return e;
   if (d.exposure != null && !(d.exposure >= 2 && d.exposure <= 16)) e.push("Siding exposure must be between 2 and 16 inches.");
   if (d.stock != null && !(d.stock >= 48 && d.stock <= 240)) e.push("Siding board length must be between 48 and 240 inches.");
@@ -82,6 +93,15 @@ export function validateSiding(d) {
   if (d.gables != null && d.gables !== "roof") e.push("Siding gables are \"roof\" (gable triangles from the framed roof) or left out.");
   if (d.height != null && !(d.height >= 72 && d.height <= 192)) e.push("Siding height must be between 6 and 16 ft.");
   if (d.rakeHeel != null && !(d.rakeHeel >= 0 && d.rakeHeel <= 36)) e.push("The band under the rake (`rakeHeel`) must be between 0 and 36 inches above the top plate.");
+  if (d.jChannel != null && typeof d.jChannel !== "boolean") e.push("J-channel must be true or false.");
+  if (d.jChannelStock != null && !(d.jChannelStock >= 48 && d.jChannelStock <= 240)) e.push("J-channel piece length must be between 48 and 240 inches.");
+  if (d.jChannelExtend != null && !(d.jChannelExtend >= 0 && d.jChannelExtend <= 6)) e.push("J-channel past each jamb must be between 0 and 6 inches.");
+  if (d.undersillTrim != null && typeof d.undersillTrim !== "boolean") e.push("Undersill trim must be true or false.");
+  if (d.undersillTrim && d.style === "vertical") e.push("Undersill trim locks the cut lap course under a window; vertical boards need none.");
+  if (d.undersillStock != null && !(d.undersillStock >= 48 && d.undersillStock <= 240)) e.push("Undersill trim piece length must be between 48 and 240 inches.");
+  if (d.insideCorners != null && !(Number.isInteger(d.insideCorners) && d.insideCorners >= 0 && d.insideCorners <= 40)) e.push("Inside corners must be a whole number from 0 to 40.");
+  if (d.insideCornerStock != null && !(d.insideCornerStock >= 48 && d.insideCornerStock <= 240)) e.push("Inside corner post length must be between 48 and 240 inches.");
+  for (const k of /** @type {const} */ (["jChannelPrice", "undersillPrice", "insideCornerPrice"])) if (d[k] != null && !(d[k] >= 0)) e.push(`\`${k}\` must be zero or more.`);
   return e;
 }
 
@@ -175,6 +195,11 @@ export function layoutSiding(d, plan) {
   const flashStock = d.flashingStock ?? 120, flashExt = d.flashingExtend ?? 2;
   let tapeIn = 0, tapeOpenings = 0, caulkIn = 0;
   let trimDoors = 0, trimWindows = 0;
+  const jStock = d.jChannelStock ?? 150, jExt = d.jChannelExtend ?? 1;
+  /** @type {number[]} */ const jPieces = [];
+  let jOpenings = 0, jRakeIn = 0;
+  const usStock = d.undersillStock ?? 150;
+  /** @type {number[]} */ const usPieces = [];
   let areaIn = 0, openIn = 0, wallsDone = 0, courses = 0;
   for (const w of walls) {
     if (w.sheathed === false) continue;
@@ -197,6 +222,18 @@ export function layoutSiding(d, plan) {
       else { trimWindows++; trimPieces.push(o.width + 2 * tw, o.width + 2 * tw, o.height, o.height); }
     }
     const g = gableOf(w, wh);
+    if (d.jChannel) {
+      for (const o of w.openings || []) {
+        jOpenings++;
+        jPieces.push(o.width + 2 * jExt, o.height, o.height);
+        if (o.kind !== "door") jPieces.push(o.width + 2 * jExt);
+      }
+      if (g) { // the two sloped edges of the triangle, under the rake
+        const px = /** @type {any} */ (w.gable).peak ?? w.length / 2;
+        for (const run of [px, w.length - px]) if (run > 1e-9) { const e = Math.hypot(run, g.rise); jPieces.push(e); jRakeIn += e; }
+      }
+    }
+    if (d.undersillTrim) for (const o of w.openings || []) if (o.kind !== "door") usPieces.push(o.width + 2 * jExt);
     areaIn += w.length * wh + (g ? 0.5 * w.length * g.rise : 0);
     for (const o of ops) openIn += Math.max(0, o.x1 - o.x0) * Math.max(0, o.y1 - o.y0);
     if (vertical) {
@@ -265,7 +302,14 @@ export function layoutSiding(d, plan) {
   const flashBoards = fp ? Math.ceil(fp.boards * (1 + waste) - 1e-9) : 0;
   const tapeRolls = d.openingTape ? Math.ceil(tapeIn / 12 / (d.tapeRollFeet ?? 75) * (1 + waste) - 1e-9) : 0;
   const caulkLegIn = d.caulkBead ?? 0.25, caulkOz = d.caulkTubeOz ?? 10.1;
-  const caulkTotalIn = caulkIn + 2 * height * corners;
+  const insideCorners = d.insideCorners ?? 0, icStock = d.insideCornerStock ?? 120;
+  const icp = insideCorners > 0 ? packPieces(Array.from({ length: insideCorners }, () => height), icStock) : null;
+  const insideCornerPosts = icp ? Math.ceil(icp.boards * (1 + waste) - 1e-9) : 0;
+  const jp = d.jChannel ? packPieces(jPieces, jStock) : null;
+  const jChannelPieces = jp ? Math.ceil(jp.boards * (1 + waste) - 1e-9) : 0;
+  const usp = d.undersillTrim ? packPieces(usPieces, usStock) : null;
+  const undersillPieces = usp ? Math.ceil(usp.boards * (1 + waste) - 1e-9) : 0;
+  const caulkTotalIn = caulkIn + 2 * height * corners + 2 * height * insideCorners;
   const caulkFtPerTube = caulkOz * 1.8047 / (caulkLegIn * caulkLegIn / 2) / 12;
   const caulkTubes = d.caulk ? Math.ceil(caulkTotalIn / 12 / caulkFtPerTube * (1 + waste) - 1e-9) : 0;
   const nailSpacing = d.nailSpacing ?? 16, nailRows = d.nailRows ?? (vertical ? 2 : 1), nailsPerLb = d.nailsPerLb ?? 200, nailBoxLb = d.nailBoxLb ?? 5;
@@ -283,7 +327,10 @@ export function layoutSiding(d, plan) {
     caulk: d.caulk ? { feet: caulkTotalIn / 12, bead: caulkLegIn, tubeOz: caulkOz, feetPerTube: caulkFtPerTube, tubes: caulkTubes, price: d.caulkPrice ?? null } : null,
     nails: d.nails ? { count: nailCount, lb: nailLb, spacing: nailSpacing, rows: nailRows, perLb: nailsPerLb, boxLb: nailBoxLb, boxes: nailBoxes, price: d.nailBoxPrice ?? null } : null,
     starter: sp ? { walls: starterPieces.length, feet: sp.usedIn / 12, stock, boards: starterBoards, price: d.starterPrice ?? null } : null,
-    cost: d.boardPrice != null || (sp && d.starterPrice != null) || d.wrapPrice != null || d.cornerPrice != null || (tp && d.trimPrice != null) || (fp && d.flashingPrice != null) || (bp && d.battenPrice != null) || (d.openingTape && d.tapePrice != null) || (d.caulk && d.caulkPrice != null) ? money(d.boardPrice, boards) + money(d.wrapPrice, wrapRolls) + money(d.cornerPrice, cornerBoards) + money(d.trimPrice, trimBoards) + money(d.battenPrice, battenBoards) + money(d.starterPrice, starterBoards) + money(d.flashingPrice, flashBoards) + money(d.tapePrice, tapeRolls) + money(d.caulkPrice, caulkTubes) : null,
+    jChannel: jp ? { openings: jOpenings, rakeFeet: jRakeIn / 12, feet: jp.usedIn / 12, stock: jStock, extend: jExt, splices: jp.splices, pieces: jChannelPieces, price: d.jChannelPrice ?? null } : null,
+    undersill: usp ? { windows: usPieces.length, feet: usp.usedIn / 12, stock: usStock, pieces: undersillPieces, price: d.undersillPrice ?? null } : null,
+    insideCorners: icp ? { corners: insideCorners, stock: icStock, posts: insideCornerPosts, price: d.insideCornerPrice ?? null } : null,
+    cost: (jp && d.jChannelPrice != null) || (usp && d.undersillPrice != null) || (icp && d.insideCornerPrice != null) || d.boardPrice != null || (sp && d.starterPrice != null) || d.wrapPrice != null || d.cornerPrice != null || (tp && d.trimPrice != null) || (fp && d.flashingPrice != null) || (bp && d.battenPrice != null) || (d.openingTape && d.tapePrice != null) || (d.caulk && d.caulkPrice != null) ? money(d.boardPrice, boards) + money(d.wrapPrice, wrapRolls) + money(d.cornerPrice, cornerBoards) + money(d.trimPrice, trimBoards) + money(d.battenPrice, battenBoards) + money(d.starterPrice, starterBoards) + money(d.flashingPrice, flashBoards) + money(d.tapePrice, tapeRolls) + money(d.caulkPrice, caulkTubes) + money(jp ? d.jChannelPrice : undefined, jChannelPieces) + money(usp ? d.undersillPrice : undefined, undersillPieces) + money(icp ? d.insideCornerPrice : undefined, insideCornerPosts) : null,
     boardPrice: d.boardPrice ?? null, wrapPrice: d.wrapPrice ?? null, cornerPrice: d.cornerPrice ?? null,
   };
 }
@@ -299,6 +346,9 @@ export function sidingText(s) {
   for (const n of s.gableNotes || []) l.push(`  ${n}`);
   l.push(`  House wrap: ${s.netSqFt.toFixed(0)} sq ft of wall net of ${s.openingSqFt.toFixed(0)} sq ft of openings, ${s.wrapSqFt.toFixed(0)} with laps -> ${s.wrapRolls} roll(s) of ${s.wrapRollSqFt} sq ft${s.wrapPrice != null ? `, ${(s.wrapRolls * s.wrapPrice).toFixed(2)} at ${s.wrapPrice} each` : ""}`);
   l.push(`  Corner boards: ${s.corners} outside corners x 2 = ${s.cornerBoards} boards of ${s.cornerStock / 12} ft${s.cornerPrice != null ? `, ${(s.cornerBoards * s.cornerPrice).toFixed(2)} at ${s.cornerPrice} each` : ""}`);
+  if (s.insideCorners) l.push(`  Inside corner posts: ${s.insideCorners.corners} inside corner(s), one post each, ${s.height / 12} ft high in ${s.insideCorners.stock / 12} ft pieces -> ${s.insideCorners.posts} post(s) (waste added)${s.insideCorners.price != null ? `, ${(s.insideCorners.posts * s.insideCorners.price).toFixed(2)} at ${s.insideCorners.price} each` : ""}`);
+  if (s.jChannel) l.push(`  J-channel: round ${s.jChannel.openings} opening(s) (windows head, sill and 2 jambs; doors head and 2 jambs; heads and sills ${s.jChannel.extend} in past each jamb)${s.jChannel.rakeFeet > 0 ? ` and ${s.jChannel.rakeFeet.toFixed(1)} ft up the gable rakes` : ""}, ${s.jChannel.feet.toFixed(0)} ft packed into ${(s.jChannel.stock / 12).toFixed(2).replace(/\.?0+$/, "")} ft pieces -> ${s.jChannel.pieces} pieces (waste added)${s.jChannel.price != null ? `, ${(s.jChannel.pieces * s.jChannel.price).toFixed(2)} at ${s.jChannel.price} each` : ""}; the soffit's J-channel is with the soffit and fascia`);
+  if (s.undersill) l.push(`  Undersill trim: under ${s.undersill.windows} window(s), ${s.undersill.feet.toFixed(0)} ft packed into ${(s.undersill.stock / 12).toFixed(2).replace(/\.?0+$/, "")} ft pieces -> ${s.undersill.pieces} pieces (waste added)${s.undersill.price != null ? `, ${(s.undersill.pieces * s.undersill.price).toFixed(2)} at ${s.undersill.price} each` : ""}`);
   if (s.flashing) l.push(`  Head flashing: ${s.flashing.openings} opening(s), ${s.flashing.feet.toFixed(0)} ft packed into ${s.flashing.stock / 12} ft pieces -> ${s.flashing.pieces} pieces (waste added)${s.flashing.price != null ? `, ${(s.flashing.pieces * s.flashing.price).toFixed(2)} at ${s.flashing.price} each` : ""}`);
   if (s.starter) l.push(`  Starter strip: ${s.starter.feet.toFixed(0)} ft along the base of ${s.starter.walls} wall(s) packed into ${s.starter.stock / 12} ft boards -> ${s.starter.boards} boards (waste added)${s.starter.price != null ? `, ${(s.starter.boards * s.starter.price).toFixed(2)} at ${s.starter.price} each` : ""}`);
   if (s.trim) l.push(`  Opening trim: ${s.trim.doors} door(s) x (head + 2 jambs), ${s.trim.windows} window(s) x (head + sill + 2 jambs), ${s.trim.width} in boards, ${s.trim.feet.toFixed(0)} ft packed into ${s.trim.stock / 12} ft boards -> ${s.trim.boards} boards (waste added)${s.trim.price != null ? `, ${(s.trim.boards * s.trim.price).toFixed(2)} at ${s.trim.price} each` : ""}`);
