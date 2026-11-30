@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sales agent list source (PayApps outbound, part 1): a prospect list of Washington subcontractors working public jobs, built from the
+// Sales agent list source (PayApps outbound, parts 1 and 2): a prospect list of Washington subcontractors working public jobs, built from the
 // state's own open data. Every subcontractor on a Washington public works job files a "Statement of Intent to
 // Pay Prevailing Wages" with Labor & Industries before it is paid, and L&I publishes those filings on
 // data.wa.gov (dataset t9je-9qwa, "L&I Intent Project Details", with the filer's business email and phone as
@@ -7,8 +7,10 @@
 // retainage held (RCW 60.28), and Washington wants their certified payroll filed online.
 //
 // What this does, and what it never does:
-// - It reads two official open-data APIs (Socrata SODA) and joins them: the intents, and the contractor
-//   registrations (m8qx-ubtq) for the trade, the entity type and whether the registration is active.
+// - It reads three official open-data APIs (Socrata SODA) and joins them: the intents, the contractor
+//   registrations (m8qx-ubtq) for the entity type and whether the registration is active, and the
+//   journey-level trades and wages filed on each intent (h95x-vpyj) for the trade the company actually
+//   works on public jobs (the registration's trade is "General" for most; part 2, 2026-11-30).
 // - It ranks companies by how much public subcontract work they filed in the window and how many different
 //   GCs hired them (more GCs, more pay-app formats and portals to keep up with). The weights are a judgment,
 //   written below, not a measured conversion rate.
@@ -32,6 +34,102 @@ import { pathToFileURL } from "node:url";
 export const HOST = "https://data.wa.gov";
 export const INTENTS = "t9je-9qwa";
 export const LICENSES = "m8qx-ubtq";
+export const TRADES = "h95x-vpyj";
+
+// L&I's prevailing-wage trade names, as filed, to the words a first line would use ("works in construction -
+// electrical"). A trade not listed is lowercased as filed. Residential variants share their trade's words.
+export const TRADE_WORDS = {
+  "power equipment operators": "sitework and heavy equipment",
+  "power equipment operators- underground sewer & water": "underground utilities",
+  "laborers": "general labor and sitework",
+  "laborers - underground sewer & water": "underground utilities",
+  "truck drivers": "trucking and hauling",
+  "truck drivers - ready mix": "ready-mix concrete",
+  "electricians - inside": "electrical",
+  "residential electricians": "electrical",
+  "electricians - powerline construction": "powerline construction",
+  "electronic technicians": "low voltage and electronic systems",
+  "telecommunication technicians": "telecommunications",
+  "telephone line construction - outside": "outside telecom lines",
+  "carpenters": "carpentry",
+  "residential carpenters": "carpentry",
+  "plumbers & pipefitters": "plumbing and pipefitting",
+  "residential plumbers & pipefitters": "plumbing and pipefitting",
+  "sheet metal workers": "sheet metal and HVAC ductwork",
+  "residential sheet metal workers": "sheet metal and HVAC ductwork",
+  "refrigeration & air conditioning mechanics": "HVAC and refrigeration",
+  "residential refrigeration & air conditioning mechanics": "HVAC and refrigeration",
+  "heating equipment mechanics": "heating equipment",
+  "cement masons": "concrete finishing",
+  "residential cement masons": "concrete finishing",
+  "fence erectors": "fencing",
+  "landscape construction": "landscaping",
+  "landscape maintenance": "landscape maintenance",
+  "flaggers": "traffic control",
+  "traffic control stripers": "striping and traffic control",
+  "painters": "painting",
+  "residential painters": "painting",
+  "roofers": "roofing",
+  "surveyors": "surveying",
+  "ironworkers": "steel erection and ironwork",
+  "sprinkler fitters (fire protection)": "fire sprinklers",
+  "soft floor layers": "flooring",
+  "residential soft floor layers": "flooring",
+  "glaziers": "glazing",
+  "residential glaziers": "glazing",
+  "heat & frost insulators and asbestos workers": "mechanical insulation",
+  "insulation applicators": "insulation",
+  "residential insulation applicators": "insulation",
+  "asbestos abatement workers": "abatement",
+  "drywall applicator": "drywall",
+  "residential drywall applicators": "drywall",
+  "drywall tapers": "drywall",
+  "residential drywall tapers": "drywall",
+  "metal fabrication (in shop)": "metal fabrication",
+  "elevator constructors": "elevators",
+  "brick mason": "masonry",
+  "stone masons": "masonry",
+  "hod carriers & mason tenders": "masonry",
+  "tile setters": "tile",
+  "tile, marble & terrazzo finishers": "tile and terrazzo",
+  "well drillers & irrigation pump installers": "well drilling",
+  "playground & park equipment installers": "playground and park equipment",
+  "pile driver": "pile driving",
+  "building service employees": "building services",
+};
+export const normTrade = (t) => String(t || "").replace(/\s+/g, " ").trim();
+export const tradeWords = (t) => TRADE_WORDS[normTrade(t).toLowerCase()] || normTrade(t).toLowerCase();
+
+// Rows of h95x-vpyj (one per intent, trade and classification; or grouped per intent and trade) to a map of
+// intent_id -> Map(trade -> workers).
+export function tradesByIntent(rows) {
+  const m = new Map();
+  for (const r of rows) {
+    const id = String(r.intent_id || "").trim();
+    const t = normTrade(r.trade_name);
+    if (!id || !t) continue;
+    if (!m.has(id)) m.set(id, new Map());
+    const w = Number(r.workers ?? r.work_qty_num);
+    m.get(id).set(t, (m.get(id).get(t) || 0) + (Number.isFinite(w) && w > 0 ? w : 0));
+  }
+  return m;
+}
+
+// One company's filed trades: jobs (distinct projects) per trade, then workers, most first.
+export function companyTrades(rows, byIntent) {
+  const per = new Map();
+  for (const r of rows) {
+    const trades = byIntent.get(String(r.intent_id || "").trim());
+    if (!trades) continue;
+    for (const [t, w] of trades) {
+      if (!per.has(t)) per.set(t, { trade: t, jobs: new Set(), workers: 0 });
+      const e = per.get(t);
+      e.jobs.add(r.project_id || r.intent_id);
+      e.workers += w;
+    }
+  }
+  return [...per.values()].map((e) => ({ trade: e.trade, jobs: e.jobs.size, workers: e.workers })).sort((a, b) => b.jobs - a.jobs || b.workers - a.workers || a.trade.localeCompare(b.trade));
+}
 const FREE_MAIL = /@(gmail|yahoo|hotmail|outlook|icloud|aol|msn|comcast|live|me|frontier|centurylink|q|att|sbcglobal|earthlink|proton(mail)?)\.[a-z.]+$/i;
 const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i;
 
@@ -69,7 +167,8 @@ export function bestLicense(rows) {
 
 // intents: rows of t9je-9qwa; licenses: rows of m8qx-ubtq; opts.today: YYYY-MM-DD (for the recency bonus).
 export function buildProspects(intents, licenses, opts = {}) {
-  const { minJobs = 2, includeIndividuals = false, suppress = new Set(), today = new Date().toISOString().slice(0, 10) } = opts;
+  const { minJobs = 2, includeIndividuals = false, suppress = new Set(), today = new Date().toISOString().slice(0, 10), trades = [] } = opts;
+  const byIntent = trades instanceof Map ? trades : tradesByIntent(trades);
   const lic = new Map();
   for (const l of licenses) {
     const k = String(l.ubi || "").trim();
@@ -121,7 +220,10 @@ export function buildProspects(intents, licenses, opts = {}) {
     why.push(`hired by ${gcs.size} GC${gcs.size === 1 ? "" : "s"}`);
     if (last >= recentCut) { score += WEIGHTS.recent; why.push(`filed within ${WEIGHTS.recentDays} days`); }
     if (lowerTier) { score += WEIGHTS.lowerTier; why.push(`${lowerTier} as a lower tier`); }
-    const trade = [l.specialtycode1desc, l.specialtycode2desc].filter((x) => x && up(x) !== "UNUSED").join(" / ");
+    const registered = [l.specialtycode1desc, l.specialtycode2desc].filter((x) => x && up(x) !== "UNUSED").join(" / ");
+    const filed = companyTrades(rows, byIntent);
+    const main = filed[0] || null;
+    if (main) why.push(`${main.trade} on ${main.jobs} of ${jobs.size} jobs`);
     kept.push({
       ubi,
       company: String(latest.companyname || l.businessname || "").trim(),
@@ -131,7 +233,10 @@ export function buildProspects(intents, licenses, opts = {}) {
       phone: String(latest.phone || l.phonenumber || "").trim(),
       city: String(latest.companycity || l.city || "").trim(),
       state: String(latest.companystate || l.state || "WA").trim(),
-      trade,
+      trade: main ? tradeWords(main.trade) : registered,
+      main_trade: main ? main.trade : "",
+      filed_trades: filed.slice(0, 3).map((t) => `${t.trade} (${t.jobs} job${t.jobs === 1 ? "" : "s"}, ${t.workers} worker${t.workers === 1 ? "" : "s"})`).join("; "),
+      registered_trade: registered,
       entity: String(l.businesstypecodedesc || "").trim(),
       jobs: jobs.size,
       pay_app_sized: big,
@@ -144,7 +249,7 @@ export function buildProspects(intents, licenses, opts = {}) {
       latest_gc: String(latest.hiringcompanyname || latest.prime_company_name || "").trim(),
       score,
       why: why.join("; "),
-      source: `${HOST}/resource/${INTENTS} intent ${latest.intent_id || ""}; ${HOST}/resource/${LICENSES} ubi ${ubi}`,
+      source: `${HOST}/resource/${INTENTS} intent ${latest.intent_id || ""}; ${HOST}/resource/${LICENSES} ubi ${ubi}${main ? `; ${HOST}/resource/${TRADES} by intent_id` : ""}`,
     });
   }
   // Equal scores: the smaller filer first (the product is for small subs; the score caps hide size).
@@ -154,7 +259,7 @@ export function buildProspects(intents, licenses, opts = {}) {
 }
 
 // The columns research.mjs reads first (its header aliases), then this list's own evidence.
-export const COLUMNS = ["rank", "Company name", "Email", "Industry", "Country/Region", "Website", "Phone", "City", "State", "public_jobs", "pay_app_sized", "median_subcontract", "ticket_billing", "gcs", "agencies", "last_filed", "latest_job", "latest_gc", "entity", "free_mail", "score", "why", "source"];
+export const COLUMNS = ["rank", "Company name", "Email", "Industry", "Country/Region", "Website", "Phone", "City", "State", "public_jobs", "main_trade", "filed_trades", "registered_trade", "pay_app_sized", "median_subcontract", "ticket_billing", "gcs", "agencies", "last_filed", "latest_job", "latest_gc", "entity", "free_mail", "score", "why", "source"];
 export const csvRows = (prospects) => prospects.map((p) => ({ ...p, "Company name": p.company, Email: p.email, Industry: p.trade ? `Construction - ${p.trade}` : "Construction", "Country/Region": "US", Website: p.website, Phone: p.phone, City: p.city, State: p.state, public_jobs: p.jobs }));
 
 // Counts only: safe to print in a log or paste into a committed report. No name, email, phone or UBI.
@@ -170,7 +275,10 @@ export function summarize({ prospects, dropped, subs }) {
     kept: prospects.length,
     dropped,
     company_domain_email: prospects.filter((p) => p.website).length,
-    by_trade: count((p) => (p.trade || "(none)").split(" / ")[0]).slice(0, 15),
+    by_registered_trade: count((p) => (p.registered_trade || "(none)").split(" / ")[0]).slice(0, 15),
+    with_filed_trade: prospects.filter((p) => p.main_trade).length,
+    by_filed_trade: count((p) => p.main_trade || "(none filed)").slice(0, 20),
+    by_trade_words: count((p) => (p.main_trade ? tradeWords(p.main_trade) : "(none filed)")).slice(0, 20),
     by_jobs: count((p) => bucket(p.jobs, [[2, 2, "2"], [3, 5, "3-5"], [6, 10, "6-10"], [11, 25, "11-25"], [26, 1e9, "26+"]])),
     by_pay_app_sized: count((p) => bucket(p.pay_app_sized, [[0, 0, "0"], [1, 1, "1"], [2, 4, "2-4"], [5, 1e9, "5+"]])),
     likely_ticket_billing: prospects.filter((p) => p.ticket_billing).length,
@@ -214,6 +322,20 @@ async function soda(dataset, params, fetchImpl = fetch) {
 const INTENT_FIELDS = "intent_id,project_id,ubi,companyname,email,phone,companycity,companystate,prime_ubi_number,prime_company_name,hiringcomapanyubi,hiringcompanyname,cntrct_amt,agencyname,contractname,application_received_date";
 const LICENSE_FIELDS = "ubi,businessname,businesstypecode,businesstypecodedesc,specialtycode1desc,specialtycode2desc,statuscode,licenseexpirationdate,phonenumber,city,state";
 
+// The trades filed on every intent from minId to maxId, grouped per intent and trade by the API (about 150,000
+// detail rows for a year, about 30 pages grouped). Intent ids rise with filing, so the window's ids are a range.
+export async function fetchTrades({ minId, maxId, fetchImpl = fetch, log = () => {} }) {
+  const out = [];
+  const page = 5000;
+  for (let offset = 0; ; offset += page) {
+    const rows = await soda(TRADES, { $select: "intent_id,trade_name,sum(work_qty_num) as workers", $where: `intent_id >= ${minId} AND intent_id <= ${maxId}`, $group: "intent_id,trade_name", $order: "intent_id,trade_name", $limit: String(page), $offset: String(offset) }, fetchImpl);
+    out.push(...rows);
+    log(`trades: ${out.length}`);
+    if (rows.length < page) break;
+  }
+  return out;
+}
+
 export async function fetchAll({ since, fetchImpl = fetch, log = () => {} }) {
   const intents = [];
   const page = 5000; // larger pages get cut off by some proxies mid-body
@@ -230,7 +352,14 @@ export async function fetchAll({ since, fetchImpl = fetch, log = () => {} }) {
     licenses.push(...(await soda(LICENSES, { $select: LICENSE_FIELDS, $where: `ubi in(${batch.map((u) => `'${u}'`).join(",")})`, $limit: "5000" }, fetchImpl)));
     log(`registrations: ${Math.min(i + 150, ubis.length)}/${ubis.length} companies`);
   }
-  return { intents, licenses };
+  const ids = intents.map((r) => Number(r.intent_id)).filter((n) => Number.isInteger(n) && n > 0);
+  let trades = [];
+  if (ids.length) {
+    let minId = ids[0], maxId = ids[0];
+    for (const n of ids) { if (n < minId) minId = n; if (n > maxId) maxId = n; }
+    trades = await fetchTrades({ minId, maxId, fetchImpl, log });
+  }
+  return { intents, licenses, trades };
 }
 
 export function parseArgs(argv) {
@@ -265,13 +394,13 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
   const since = daysBefore(today, o.days);
   const data = await fetchAll({ since, log: (m) => process.stderr.write(`${m}\n`) });
-  const result = buildProspects(data.intents, data.licenses, { minJobs: o.minJobs, includeIndividuals: o.includeIndividuals, suppress: readSuppress(o.suppress), today });
+  const result = buildProspects(data.intents, data.licenses, { minJobs: o.minJobs, includeIndividuals: o.includeIndividuals, suppress: readSuppress(o.suppress), today, trades: data.trades });
   if (o.out) {
     writeFileSync(o.out, toCsv(csvRows(result.prospects), COLUMNS));
     process.stderr.write(`wrote ${result.prospects.length} companies to ${o.out}\n`);
   }
   const s = summarize(result);
-  process.stdout.write(`${JSON.stringify({ window: { since, until: today, days: o.days, min_jobs: o.minJobs }, intents_read: data.intents.length, ...s }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ window: { since, until: today, days: o.days, min_jobs: o.minJobs }, intents_read: data.intents.length, trade_rows_read: data.trades.length, ...s }, null, 2)}\n`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { process.stderr.write(`wa-public-works: ${e.message}\n`); process.exit(1); });
