@@ -26,7 +26,6 @@
 // date). A date on a weekend or an observed federal holiday moves back to the business day before,
 // the same safe side the lien deadline takes. Pure functions, no I/O.
 
-import { isCalendarDate } from "./calendar-date";
 import { actByOnOrBefore } from "./federal-holidays";
 
 // Small date helpers kept here (not imported from lien-deadline.ts, which imports this file).
@@ -34,6 +33,16 @@ const DAY_MS = 86_400_000;
 const addDays = (iso: string, days: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 const businessDayOnOrBefore = (iso: string) => actByOnOrBefore(iso).on;
+/**
+ * calendar-date.ts's isCalendarDate, copied: this file's only import is the holidays, so the free
+ * bond pages (ventures/pay-app-guides/bond-states.mjs) can bundle it as is. state-bond.test.ts
+ * checks the two agree.
+ */
+export const isCalendarDay = (d: unknown): d is string => {
+  if (typeof d !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d) || d < "1900") return false;
+  const t = Date.parse(`${d}T00:00:00Z`);
+  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d;
+};
 
 export const PUBLIC_OWNERS = ["federal", "state_local"] as const;
 export type PublicOwner = (typeof PUBLIC_OWNERS)[number];
@@ -2333,7 +2342,7 @@ export function stateBondClaim(
   // A stored date that is not a calendar day (the API checked only the shape before 2026-11-27) is
   // read as not entered, as lienDeadline does: 2026-13-01 threw in the date math and took the cash
   // page down, and 2026-02-30 rolled over to 2 March, a day nobody entered.
-  const date = (d: string | null | undefined) => (isCalendarDate(d) ? d : null);
+  const date = (d: string | null | undefined) => (isCalendarDay(d) ? d : null);
   const input = {
     ...raw,
     lastFurnishedOn: date(raw.lastFurnishedOn),
