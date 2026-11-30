@@ -3,15 +3,15 @@
  "source": "Cloudflare GraphQL Analytics API (httpRequests1dGroups, httpRequestsAdaptiveGroups, workersInvocationsAdaptive, rumPageloadEventsAdaptiveGroups) via platform/counter/pull-cloudflare.mjs",
  "zone": "marisstella.app",
  "last_pull": {
-  "on": "2026-11-29",
+  "on": "2026-11-30",
   "window": [
-   "2026-11-15",
-   "2026-11-28"
+   "2026-11-16",
+   "2026-11-29"
   ],
   "days_pulled": 14,
   "errors": [
    "httpRequests1dGroups: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58",
-   "httpRequestsAdaptiveGroups 2026-11-15: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58"
+   "httpRequestsAdaptiveGroups 2026-11-16: GraphQL answered 200: Actor 'com.cloudflare.api.token.8ebdd7e2ac70757f89604198d2541b59' does not have permission 'com.cloudflare.api.account.zone.analytics.read' for zone d80eab23317aeac52c143f3e2fc92e58"
   ]
  },
  "days": {
@@ -646,45 +646,32 @@
     }
    },
    "rum": {
-    "page_views": 152,
-    "visits": 127,
+    "page_views": 180,
+    "visits": 160,
     "hosts": {
      "marisstella.app": {
-      "page_views": 152,
-      "visits": 127,
+      "page_views": 180,
+      "visits": 160,
       "pages": {
-       "/writing/the-idle-time-was-a-missing-cache/": 28,
-       "/quick-pick-survey/rank": 17,
-       "/writing/ai-bookkeeper-monarch-rocket-money/": 10,
-       "/dxf-nesting/": 9,
-       "/quick-pick-survey/pick-the-best-photo": 7,
-       "/secret-santa-draw/": 6,
-       "/open-house-plans/": 4,
-       "/writing/": 3,
-       "/writing/benin-facture-normalisee-e-mecef/": 3,
-       "/research/": 2,
-       "/updates/": 2,
-       "/": 1,
-       "/1099-vendor-csv-checker/": 1,
-       "/amazon-fba-calculator/": 1,
-       "/ask/": 1,
-       "/aws-bill-change-explainer/": 1,
-       "/bail-bond-agency-exposure-calculator/": 1,
-       "/basement-waterproofing-bid-calculator/vs-oblyss.html": 1,
-       "/beef-cattle-ration-optimizer/": 1,
-       "/beef-cattle-ration-optimizer/how-to-formulate-a-low-cost-cattle-ration.html": 1,
-       "/changelog/": 1,
-       "/clothing-design-studio/pattern": 1,
-       "/concrete-bid-calculator/vs-a-flat-price-per-square-foot.html": 1,
-       "/container-load-planner/": 1,
-       "/contingency-table-tests/": 1
+       "/writing/the-idle-time-was-a-missing-cache/": 50,
+       "/quick-pick-survey/pick-the-best-photo": 20,
+       "/contingency-table-tests/": 10,
+       "/dxf-nesting/": 10,
+       "/grease-trap-pumping-price-calculator/": 10,
+       "/invoice-aging-late-payer-analyzer/": 10,
+       "/open-house-plans/": 10,
+       "/project-estimate-calibrator/": 10,
+       "/research/eda-verify/": 10,
+       "/sed-contra/": 10,
+       "/updates/": 10,
+       "/writing/": 10,
+       "/writing/ai-bookkeeper-monarch-rocket-money/": 10
       },
       "sources": {
-       "bing": 1,
-       "direct": 86,
-       "github": 34,
-       "internal": 25,
-       "other": 6
+       "direct": 120,
+       "github": 30,
+       "internal": 20,
+       "other": 10
       }
      }
     },
@@ -1235,6 +1222,106 @@
       "sources": {
        "direct": 1,
        "internal": 1
+      }
+     }
+    },
+    "truncated": false,
+    "bot_filter": true
+   }
+  },
+  "2026-11-29": {
+   "workers": {
+    "marisstella-mail": {
+     "requests": 1,
+     "errors": 0
+    },
+    "cmmc-workspace": {
+     "requests": 907,
+     "errors": 0
+    },
+    "monorepo-projects-site": {
+     "requests": 18706,
+     "errors": 0
+    },
+    "seller-books": {
+     "requests": 50,
+     "errors": 0
+    },
+    "jobshop-quote": {
+     "requests": 73,
+     "errors": 0
+    },
+    "payapps": {
+     "requests": 168,
+     "errors": 0
+    },
+    "grant-autopilot-demo": {
+     "requests": 24,
+     "errors": 0
+    },
+    "monorepo-projects-site-shard": {
+     "requests": 1841,
+     "errors": 0
+    },
+    "grant-autopilot": {
+     "requests": 442,
+     "errors": 0
+    },
+    "monorepo-projects-edge": {
+     "requests": 18091,
+     "errors": 0
+    }
+   },
+   "rum": {
+    "page_views": 135,
+    "visits": 126,
+    "hosts": {
+     "marisstella.app": {
+      "page_views": 134,
+      "visits": 125,
+      "pages": {
+       "/hearth-and-horizon/ten-percent": 11,
+       "/cmmc/cmmc-timeline": 9,
+       "/einvoice-preflight/": 9,
+       "/open-tennis-robots/": 9,
+       "/writing/": 9,
+       "/secret-santa-draw/": 6,
+       "/clothing-design-studio/drape": 4,
+       "/shed-designer/": 4,
+       "/writing/the-idle-time-was-a-missing-cache/": 4,
+       "/contingency-table-tests/": 2,
+       "/custom-development/": 2,
+       "/matrix-profile-explorer/": 2,
+       "/open-floor-robots/": 2,
+       "/open-robot-mower/": 2,
+       "/products/": 2,
+       "/quick-pick-survey/pick-the-best-photo": 2,
+       "/species-diversity/": 2,
+       "/writing/a-voice-first-vr-room-for-coding-agents/": 2,
+       "/3pl-quote-normalizer/inbound": 1,
+       "/about/": 1,
+       "/airbnb-payout-to-journal/": 1,
+       "/amazon-fba-calculator/": 1,
+       "/automatic-driveway-gate-bid-calculator/vs-a-flat-4500-special.html": 1,
+       "/card-grading-submission-picker/": 1,
+       "/card-surcharge-vs-cash-discount-calculator/": 1
+      },
+      "sources": {
+       "bing": 2,
+       "direct": 100,
+       "github": 21,
+       "google": 2,
+       "internal": 9
+      }
+     },
+     "payapps.marisstella.app": {
+      "page_views": 1,
+      "visits": 1,
+      "pages": {
+       "/": 1
+      },
+      "sources": {
+       "direct": 1
       }
      }
     },

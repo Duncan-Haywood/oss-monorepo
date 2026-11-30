@@ -1,9 +1,9 @@
 {
- "generated_for": "2026-11-29",
- "data_through": "2026-11-29",
+ "generated_for": "2026-11-30",
+ "data_through": "2026-11-30",
  "latest_day": {
-  "day": "2026-11-29",
-  "page_loads": 9
+  "day": "2026-11-30",
+  "page_loads": 6
  },
  "weeks": [
   {
@@ -65,12 +65,23 @@
    "week": "2026-W48",
    "monday": "2026-11-23",
    "days": 7,
-   "page_loads": 511,
-   "tool_loads": 475,
-   "tools": 79,
+   "page_loads": 587,
+   "tool_loads": 548,
+   "tools": 87,
    "top_tool": "secret-santa-draw",
    "feedback": 0,
-   "crawler_beacons": 121544
+   "crawler_beacons": 121982
+  },
+  {
+   "week": "2026-W49",
+   "monday": "2026-11-30",
+   "days": 1,
+   "page_loads": 6,
+   "tool_loads": 6,
+   "tools": 5,
+   "top_tool": "einvoice-preflight",
+   "feedback": 0,
+   "crawler_beacons": 16324
   }
  ]
 }
