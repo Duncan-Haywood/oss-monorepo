@@ -411,6 +411,24 @@ Same answers was tested, not assumed: old and new code gave byte-identical
 results on 305 files. Notes:
 [`docs/history/cad-features-step-perf-2026-11-29.md`](/docs/history/cad-features-step-perf-2026-11-29.md).
 
+## 2026-11-30: three hashes and a curve, written for the browser
+
+The e-invoice checker verifies Saudi (ZATCA) signatures, Hungarian invoice
+hashes and Polish character rules in the visitor's browser, with no library,
+so its SHA-256, SHA3-512 and secp256k1 code is hand-written JavaScript. An
+earlier pass looked only at per-file times, saw 300 small test files, and
+called the suite flat. Profiling the slowest files showed three hot loops.
+SHA3 held each 64-bit lane as a BigInt. Moving it to two 32-bit integers made
+it 14 times faster, 1.3 s down to 0.1 s per MB. SHA-256 copied its state with
+array destructuring per block; plain local variables made it 3 times faster.
+The signature check now uses cheaper point formulas, which made it 1.6 times
+faster. And a Polish rule compared every character of a file of up to 3 MB
+against 18 ranges. One regular expression now proves most files clean first.
+The three test files went from 3.4 s to 1.8 s. Same answers was checked:
+every hash against node:crypto, 4,800 fuzzed Polish files, and ZATCA's 45
+signed samples, with findings identical before and after. Notes:
+[`docs/history/einvoice-pro-tests-perf-2026-11-30.md`](/docs/history/einvoice-pro-tests-perf-2026-11-30.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
