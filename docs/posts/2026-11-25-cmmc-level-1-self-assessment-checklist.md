@@ -140,3 +140,21 @@ With today's [physical access list](https://marisstella.app/cmmc/cmmc-physical-a
 
 **One Level 2 extra, labelled as such.** NIST SP 800-171 3.10.2, protecting and monitoring the facility and its "support infrastructure", is not in the FAR clause, so Level 1 does not ask for it. Two columns cover it for shops heading to Level 2: how each area is watched, and whether the power, network wiring and cooling its systems depend on are protected. Both are marked Level 2 in the file and on the page. Our reading of the usual gap is the shop floor. Customer drawings printed at the machine are contract information in a space anyone in the building can walk into, so the shop either limits entry to the floor or keeps the drawings off it, and the sheet asks which.
 
+
+## Update, 30 November 2026: a sample shop to look around before typing your own
+
+A blank workspace with fifteen requirements is a hard place to start, so the
+[workspace](https://cmmc.marisstella.app/signup?from=docs/posts/cmmc-level-1) now offers a sample.
+Under "Create your organization" there is **Open the sample shop**. It opens a separate workspace for a
+made-up 18-person CNC job shop that makes brackets for two defense primes and keeps its contract
+information in Microsoft 365 and its job-tracking software. All fifteen Level 1 requirements are filled
+in the way a real first pass tends to look: eleven implemented with a "how we meet it" line, two
+partly done, one not done, and one not looked at yet. The two partial ones are personal phones opening
+customer drawings, and a visitor notebook nobody keeps. The one not done is old hard drives in a drawer,
+which needs a shredding certificate (the [sanitization log](https://marisstella.app/cmmc/cmmc-media-sanitization-log-template) is for that).
+Each gap carries a note with the next step.
+
+The sample is there to show what a finished record and its SSP look like, not to be copied. Its SSP
+says under the title that the data is made up, and its company name ends in "(sample)". It is one
+per account, it cannot buy a plan or add colleagues, and "Remove the sample" deletes it and anything
+added to it. Your own organization is created from the same banner and stays separate.

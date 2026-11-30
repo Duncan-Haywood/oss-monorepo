@@ -321,6 +321,7 @@ import {
   updateMemberRole,
   updateProfile,
 } from "../../services/orgs";
+import { refuseOnSample, removeSampleOrg } from "../../services/orgs/sample";
 import {
   createPerson,
   deletePerson,
@@ -414,6 +415,12 @@ routes.get("/", async (c) => {
   });
 });
 
+/** Removes the sample workspace (owner only); a real organization is refused. */
+routes.delete("/", requireRole("owner"), async (c) => {
+  await removeSampleOrg(c.var.ctx, c.var.tenant.orgId);
+  return c.json({ ok: true });
+});
+
 routes.patch(
   "/profile",
   requireRole("admin"),
@@ -450,6 +457,7 @@ routes.post(
   validate("json", z.object({ email: z.string().email().max(320), role: z.enum(MEMBER_ROLES) })),
   async (c) => {
     const t = c.var.tenant;
+    await refuseOnSample(c.var.ctx, t.orgId, "take colleagues");
     await assertSeat(c.var.ctx, t.orgId);
     const requireVerifiedEmail = emailVerificationRequired(c.env, c.req.raw);
     return c.json(

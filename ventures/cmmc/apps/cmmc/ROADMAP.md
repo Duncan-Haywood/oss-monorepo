@@ -13,6 +13,22 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Sample workspace (2026-11-30, cmmc-sample-workspace): the getting-started checklist's "Next, if sign-ups stall".
+  "Open the sample shop" on the Create-your-organization card (`POST /api/me/sample-workspace`; it sits under
+  `/api/me` because every `/api/orgs/<x>` path is an organization id behind requireOrg) opens a separate
+  organization for a made-up 18-person CNC shop at Level 1: the system profile filled, all 15 requirements
+  recorded (11 implemented with a statement, 2 partial, 1 not implemented, 1 not assessed, each gap with a
+  next-step note), so the dashboard, getting-started card and SSP have something to show. Data in
+  `src/shared/sample-workspace.ts`, written in one batch (`src/worker/services/orgs/sample.ts`). Marked only by
+  `organization.metadata = {"sample":true}` (no migration). One per account; refused a checkout and new
+  members; left out of the operator's org counts, active orgs and account lists (`notSampleOrg()` in
+  `services/admin/metrics.ts`); its SSP says "SAMPLE DATA" under the title. A banner above every tab says what
+  it is, with "Create your own organization" and, for its owner, "Remove the sample" (`DELETE /api/orgs/:orgId`,
+  owner only, refuses any organization that is not a sample, deletes uploaded files first, then the
+  organization and its rows by cascade). Tests: `src/shared/sample-workspace.test.ts`,
+  `test/worker/sample-workspace.test.ts`. Not done: a Level 2 sample (the free plan cannot record Level 2, so a
+  Level 2 sample would be read only), and counting how many sign-ups open the sample before their own.
+
 - Getting-started checklist (2026-11-30, cmmc-getting-started): onboarding for a shop that has just signed up. The
   dashboard opens with "Getting started: n of m done", each step ticked from the shop's own records, never by hand:
   the system profile (legal name, system name and description filled), every requirement of the level assessed

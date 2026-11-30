@@ -83,6 +83,8 @@ export interface SspProvider {
 
 export interface SspInput {
   orgName: string;
+  /** The sample workspace: the plan says under its title that the data is made up. */
+  sample?: boolean;
   level: CmmcLevel;
   generatedAt: Date;
   profile: {
@@ -202,6 +204,12 @@ export function renderSsp(input: SspInput): string {
   out.push("");
   out.push(`> ${SCOPE_DISCLAIMER}`);
   out.push("");
+  if (input.sample) {
+    out.push(
+      "> SAMPLE DATA: this plan was generated from the CMMC Workspace sample shop. The company, people and answers are made up; do not submit it.",
+    );
+    out.push("");
+  }
   out.push(`- Organization: ${p.legalName.trim() || input.orgName}`);
   if (p.cageCode.trim()) out.push(`- CAGE code: ${p.cageCode.trim()}`);
   out.push(`- CMMC level prepared for: Level ${level}`);
