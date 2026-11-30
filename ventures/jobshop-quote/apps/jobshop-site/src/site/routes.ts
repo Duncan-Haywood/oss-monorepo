@@ -166,6 +166,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-heat-treating",
+      label: "How to quote heat treating",
+      title: `How to quote heat treating jobs · ${SITE_NAME}`,
+      description:
+        "Quote heat treating: part weight, parts per furnace load, soak from the thickest section, a share of each load, lot charges, re-treats and a load check.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-tube-bending",
       label: "How to quote tube bending",
       title: `How to quote tube bending · ${SITE_NAME}`,

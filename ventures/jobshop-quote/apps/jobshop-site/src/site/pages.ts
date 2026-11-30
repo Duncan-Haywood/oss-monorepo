@@ -43,6 +43,12 @@ import {
   THICKNESS_CALLOUT,
 } from "./grinding-example";
 import { EXAMPLE as HW_EXAMPLE, priceHardwareExample } from "./hardware-example";
+import {
+  EXAMPLE as HEAT_EXAMPLE,
+  type HeatBreak,
+  type LoadCheck,
+  priceHeatTreatingExample,
+} from "./heat-treating-example";
 import { type Html, html } from "./html";
 import {
   dxfMeasures as dxfLaserMeasures,
@@ -99,7 +105,7 @@ import {
   pricePowderCoatingExample,
 } from "./powder-coating-example";
 import { BREAK_QUANTITIES, EXAMPLE as BREAKS_EXAMPLE, quantityBreaks } from "./quantity-breaks";
-import { priceExample, EXAMPLE as QUOTE_EXAMPLE, usdCents } from "./quote-example";
+import { priceExample, EXAMPLE as QUOTE_EXAMPLE, startsFor, usdCents } from "./quote-example";
 import { CSV_COLUMNS, CSV_FILE, exampleQuote, TERMS_CHECKLIST } from "./quote-template";
 import { RFQ_CHECKS, RFQ_CSV_COLUMNS, RFQ_CSV_FILE, RFQ_SECTIONS } from "./rfq-checklist";
 import {
@@ -2188,6 +2194,232 @@ export function powderCoatingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next coating job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches heat treaters and shops with their own furnace make ("how to quote heat
+ * treating", "heat treating price per pound", "heat treat lot charge", "furnace load cost"). Method plus
+ * one made-up 4140 shaft: its weight from its size, parts per load from the furnace's weight limit and
+ * the basket spots, the soak from the thickest section, each part's share of a hardening and a temper
+ * load, the recipe and the first-piece hardness check as setups, priced in ./heat-treating-example to
+ * the cent the app's costing engine gives (apps/jobshop-quote/test/unit/site-heat-treating-example.test.ts),
+ * then checked against the whole loads the furnaces actually run. No recipes, industry prices or
+ * furnace makers' figures are quoted.
+ */
+export function heatTreatingGuidePage(ctx: RenderContext): Html {
+  const e = HEAT_EXAMPLE;
+  const r = priceHeatTreatingExample(e);
+  const [small, mid, large] = r.breaks;
+  const [lSmall, lMid, lLarge] = r.loads;
+  if (!small || !mid || !large || !lSmall || !lMid || !lLarge)
+    throw new Error("the heat treating guide example quotes three quantities");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => (e.machines[i]?.name ?? "").toLowerCase();
+  const lb = (x: number) => x.toFixed(2);
+  // The most shafts whose starts, re-treats included, still fit one hardening load.
+  let oneLoadQty = r.harden.partsPerLoad;
+  while (oneLoadQty > 1 && startsFor(oneLoadQty, e.falloutBps) > r.harden.partsPerLoad)
+    oneLoadQty--;
+  const perLb = (cents: number) => usdCents(Math.round(cents / r.weightLb));
+  const money = (cents: number) => (cents < 0 ? `−${usdCents(-cents)}` : usdCents(cents));
+  const lines: [string, (b: HeatBreak) => string][] = [
+    ["Setup (recipe, temper furnace, first piece and cert)", (b) => usdCents(b.setupCents)],
+    ["Run time (bench and furnace shares)", (b) => usdCents(b.runCents)],
+    ["Rust preventive and bag", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge top-up (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Price per pound", (b) => perLb(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const loadLines: [string, (l: LoadCheck) => string][] = [
+    ["Parts started", (l) => String(l.starts)],
+    [
+      "Hardening loads (minutes run / charged)",
+      (l) => `${l.hardenLoads} (${l.runMinutesHarden} / ${l.chargedMinutesHarden})`,
+    ],
+    [
+      "Temper loads (minutes run / charged)",
+      (l) => `${l.temperLoads} (${l.runMinutesTemper} / ${l.chargedMinutesTemper})`,
+    ],
+    ["Furnace time run but not charged", (l) => usdCents(l.shortCents)],
+    ["Cost with whole loads", (l) => usdCents(l.byLoadCostCents)],
+    ["Quoted line total less that cost", (l) => money(l.marginOverLoadsCents)],
+  ];
+  const head = html`<thead><tr><th scope="col">Line</th>${r.breaks.map((b) => html`<th scope="col">${b.quantity.toLocaleString("en-US")} shafts</th>`)}</tr></thead>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote heat treating</h1>
+    <p class="lead">A furnace runs a whole load whether it holds one part or sixty, so a heat treating
+    quote is a share of a load, a lot charge for the jobs too small to fill one, and a check that the
+    quantities you quote fill the loads you will run. Here is the method, a worked example at
+    ${small.quantity}, ${mid.quantity} and ${large.quantity} shafts, and why the middle quantity is the
+    one that loses money.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing or the purchase order for what changes the price.</strong> The
+      material and its condition, the process (harden and temper, anneal, normalize, stress relieve,
+      carburize, nitride), the hardness range and where it is measured, a case depth, the specification
+      it calls for, surfaces to protect, how much distortion is allowed, straightening, and the
+      certificate the customer wants. A hardness range with no scale, or a spec with no revision, is a
+      question to the customer, not a guess.</li>
+      <li><strong>Weigh the part.</strong> From the model, or volume × density: carbon and alloy steel is
+      about ${STEEL_LB_PER_IN3} lb a cubic inch. Weight sets how many parts a load can take; it does not
+      set the price on its own.</li>
+      <li><strong>Work out parts per load.</strong> The lesser of the furnace's rated load ÷ the part's
+      weight and the spots your baskets or fixtures give with the parts standing apart, so the heat and
+      the quench reach every face. Light parts fill the spots first; heavy parts hit the weight limit
+      first.</li>
+      <li><strong>Time one load.</strong> Loading and unloading, the heat-up, the soak at temperature
+      (from the thickest section, at your own minutes per inch for that steel and process), the quench,
+      then the temper or the next step in its own furnace. Each part's share is the load's minutes ÷
+      parts per load, at that furnace's rate.</li>
+      <li><strong>Charge the once-per-job work once.</strong> Setting the recipe and conditioning the
+      atmosphere, the temper furnace's set-up, and the first-piece hardness check and the certificate
+      are setups: the same at ${small.quantity} parts or ${large.quantity}.</li>
+      <li><strong>Add a re-treat allowance and a lot charge, then check the loads.</strong> Parts that
+      miss the hardness range go through again; plan the starts, not just the parts shipped. Set a lot
+      charge for jobs too small to fill a load, and at every quantity count the loads the starts
+      really need.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied ${e.steel} ${e.partName}s, ${e.shaft.diameterIn} in diameter × ${e.shaft.lengthIn}
+    in, hardened and quenched in an atmosphere furnace, tempered, hardness-checked every part, cleaned,
+    oiled and bagged, with a certificate. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not a recipe for ${e.steel}, nor typical soak times, loads, prices or
+    rates for any furnace, steel, region or trade. Use your own.</p>
+    <ul>
+      <li><strong>Weight:</strong> π × (${e.shaft.diameterIn} ÷ 2)² × ${e.shaft.lengthIn} =
+      ${r.volumeIn3.toFixed(2)} cu in × ${STEEL_LB_PER_IN3} = ${lb(r.weightLb)} lb a shaft.</li>
+      <li><strong>Hardening load</strong> in the ${machineName(e.harden.machine)} at
+      ${rateOf(e.harden.machine)} an hour: ${e.harden.maxLoadLb} lb ÷ ${lb(r.weightLb)} lb is
+      ${r.harden.partsByWeight} shafts by weight, but the baskets stand ${e.harden.spotsPerLoad}, so a load
+      is ${r.harden.partsPerLoad}. One load is ${e.harden.loadUnloadMinutes} min to load and unload,
+      ${e.harden.heatUpMinutes} min to heat up, a ${r.harden.soakMinutes} min soak
+      (${e.harden.soakMinutesPerInch} min an inch × ${e.shaft.diameterIn} in) and a
+      ${e.harden.quenchMinutes} min quench: ${r.harden.cycleMinutes} min, or ${r.harden.shareMinutes} min a
+      shaft. ${e.harden.setupMinutes} min to set the recipe and condition the atmosphere, once.</li>
+      <li><strong>Temper</strong> in the ${machineName(e.temper.machine)} at ${rateOf(e.temper.machine)} an
+      hour: ${r.temper.partsPerLoad} shafts a load (the spots again; ${r.temper.partsByWeight} by weight),
+      ${e.temper.loadUnloadMinutes} + ${e.temper.heatUpMinutes} + ${e.temper.holdMinutes} min =
+      ${r.temper.cycleMinutes} min a load, ${r.temper.shareMinutes} min a shaft;
+      ${e.temper.setupMinutes} min to set it up.</li>
+      <li><strong>Bench</strong> at ${rateOf(e.basket.machine)} an hour: ${e.basket.minutesPerPart} min to
+      stand each shaft in a basket; ${e.finish.minutesPerPart} min to hardness-check, clean, oil and bag
+      it; ${e.finish.firstPieceAndCertMinutes} min for the first-piece check and the certificate,
+      once. Rust preventive and a bag, ${usdCents(e.bagCents)} a shaft.</li>
+      <li><strong>Re-treats:</strong> ${pctBps(e.falloutBps)} of the starts are expected to miss the
+      range and go through again, so ${small.quantity}, ${mid.quantity} and ${large.quantity} shafts are
+      priced on ${small.starts}, ${mid.starts} and ${large.starts} starts.</li>
+      <li><strong>Markup and lot charge:</strong> ${pctBps(e.materialMarkupBps)} on the bags, none on
+      labor (the shop rates are taken to hold the margin already); a ${usdCents(e.minimumLineCents)}
+      minimum per line as the lot charge.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The shafts priced by each part's share of a load, at three quantities.
+        Each component is rounded to the cent, then summed; the price each is rounded up to the
+        cent.</caption>
+        ${head}
+        <tbody>
+          ${lines.map(([label, cell]) => html`<tr><th scope="row">${label}</th>${r.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`)}
+        </tbody>
+      </table>
+    </div>
+    <p>Now count the loads the furnaces really run for those starts, and price the furnace time as
+    whole loads, with the same setups, bench time and bags:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The load check. Minutes run are whole loads × the load's cycle;
+        minutes charged are the starts × each shaft's share.</caption>
+        ${head}
+        <tbody>
+          ${loadLines.map(([label, cell]) => html`<tr><th scope="row">${label}</th>${r.loads.map((l) => html`<td>${cell(l)}</td>`)}</tr>`)}
+        </tbody>
+      </table>
+    </div>
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The lot charge has to cover a load, not a guess.</strong> ${small.quantity} shafts
+      are ${small.starts} starts in one hardening load and one temper load. Priced by share they come to
+      ${usdCents(small.costCents + small.markupCents)}, and the ${usdCents(e.minimumLineCents)} lot charge
+      lifts the line to ${usdCents(small.totalCents)}, but running that one load costs
+      ${usdCents(lSmall.byLoadCostCents)}: ${money(lSmall.marginOverLoadsCents)}. A lot charge of at least
+      the cost of one load (here ${usdCents(lSmall.byLoadCostCents)} for ${small.starts} shafts, and
+      ${usdCents(r.oneFullLoadCents)} for a full load of ${r.harden.partsPerLoad}) is the floor.</li>
+      <li><strong>The re-treat allowance can cost a whole load.</strong> ${mid.quantity} shafts would
+      fill one hardening load exactly, but ${mid.starts} starts need ${lMid.hardenLoads}: the last
+      ${mid.starts - r.harden.partsPerLoad} run a ${r.harden.cycleMinutes} min cycle on their own. The
+      furnaces run ${lMid.runMinutesHarden + lMid.runMinutesTemper} min where the shares charge
+      ${lMid.chargedMinutesHarden + lMid.chargedMinutesTemper}, and the line is
+      ${money(lMid.marginOverLoadsCents)} against the whole-load cost. Offer ${oneLoadQty}, the most
+      whose ${startsFor(oneLoadQty, e.falloutBps)} starts fit one load, or price the second load.</li>
+      <li><strong>Breaks that fill loads quote right.</strong> ${large.quantity} shafts are
+      ${large.starts} starts: exactly ${lLarge.hardenLoads} hardening loads and ${lLarge.temperLoads}
+      temper loads, so the shares charge every minute the furnaces run and the line is within
+      ${money(lLarge.marginOverLoadsCents)} of the whole-load cost.</li>
+      <li><strong>A price per pound is an output, not an input.</strong> The same shaft comes out at
+      ${perLb(small.unitPriceCents)}, ${perLb(mid.unitPriceCents)} and ${perLb(large.unitPriceCents)} a
+      pound at the three quantities. One rate per pound charges for weight; the furnace charges for
+      loads and minutes.</li>
+      <li><strong>Heavy parts flip the limit.</strong> A ${e.heavyShaft.diameterIn} in × ${e.heavyShaft.lengthIn}
+      in shaft weighs ${lb(r.heavyWeightLb)} lb, so the same furnace takes ${r.heavyHarden.partsPerLoad}
+      a load (by weight, not spots), and its ${r.heavyHarden.soakMinutes} min soak makes a
+      ${r.heavyHarden.cycleMinutes} min cycle: ${r.heavyHarden.shareMinutes} min a shaft against
+      ${r.harden.shareMinutes} min for the light one, about ${(r.heavyHarden.shareMinutes / r.harden.shareMinutes).toFixed(1)}
+      times the furnace time for ${(r.heavyWeightLb / r.weightLb).toFixed(1)} times the weight.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>A lot charge below the cost of a load.</strong> Small lots run the whole cycle; the
+      lot charge is what pays for it.</li>
+      <li><strong>Re-treats spilling into a new load.</strong> Count the starts, not the parts shipped,
+      when you count loads.</li>
+      <li><strong>Soak from the average section.</strong> The thickest section sets the soak; a thin
+      flange on a thick hub is timed by the hub.</li>
+      <li><strong>Forgetting the temper, the straightening and the cert.</strong> Each is its own time:
+      a second furnace, a press, and the paperwork the customer's quality department reads.</li>
+      <li><strong>Mixing jobs in one load without checking the recipe.</strong> Sharing a load cuts the
+      cost only when the steel, temperature, soak and quench agree.</li>
+      <li><strong>Assuming clean parts.</strong> Oil, chips and coolant left on the parts are cleaning
+      time before the furnace; ask, or inspect the parts before you price.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not model a furnace or count loads: you work out the weight, the parts per load
+    and the cycle, and type each part's share in. Each quote line then carries the customer's parts as
+    customer-supplied material (no material charge), one operation per station at that station's rate
+    (bench, hardening furnace, temper furnace, inspection), the recipe, the temper set-up and the
+    first-piece check as setups charged once per quantity break, the rust preventive and bag as an
+    extra per part, the re-treat allowance as fallout, so the furnace shares are priced on the starts,
+    and the line minimum as the lot charge. Every quantity break then follows, every figure showing the
+    rate it came from. The example's first table is priced to the cent the app gives for the same
+    inputs, checked by a test in its code. The load check is yours: the app charges each part its
+    share. You can <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For heat treat sent out to a vendor who charges by the pound with a lot minimum, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for the parts before they are treated,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote turned parts</a> and
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; for lot charges in general, <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine
+    shop minimum charges</a>; for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how
+    to work out a shop hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering, metallurgical or financial advice, does not say what a heat-treat specification or a
+    steel requires, and the soak times, loads, prices, times and rates in it are made up. Check every
+    quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next heat treating job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -5139,7 +5371,9 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     to quote a CNC machining job</a>, <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how
     to quote turned parts</a> and <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">sheet
     metal</a>; for your shop rate, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to
-    work out a machine shop hourly rate</a>; for what goes on the quote you send, the
+    work out a machine shop hourly rate</a>; for heat treating in your own furnace, or
+    as a heat treater: <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to quote heat
+    treating</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -7369,6 +7603,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-sheet-metal": sheetMetalGuidePage,
   "/how-to-quote-welding": weldingGuidePage,
   "/how-to-quote-powder-coating": powderCoatingGuidePage,
+  "/how-to-quote-heat-treating": heatTreatingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-hardware-insertion": hardwareGuidePage,
   "/how-to-quote-assembly": assemblyGuidePage,

@@ -1729,3 +1729,33 @@ its share of the oven, so the batch check is the estimator's. The free
 [powder coating job price
 calculator](https://marisstella.app/powder-coating-job-price-calculator/) now
 links to it.
+
+## Update, 30 November 2026: quoting heat treating by the load
+
+Heat treaters, and machine shops with their own furnace, get asked for a
+price per pound, but a furnace runs a whole load whether it holds one part or
+sixty. A new guide, [how to quote heat
+treating](https://marisstella.app/jobshop/how-to-quote-heat-treating), works a
+made-up 4140 shaft (1.5 in × 10 in, 5.02 lb, the customer's own parts) through
+a hardening furnace and a temper furnace at 25, 60 and 235 shafts, priced by
+each shaft's share of a load and then checked against the whole loads the
+furnaces really run:
+
+- **The lot charge has to cover a load.** 25 shafts are 26 starts in one
+  load. The $450 lot charge lifts the line from $316.69 to $450.00, but
+  running that load costs $640.77, so the job loses $190.77.
+- **A re-treat allowance can cost a whole load.** 60 shafts fill one
+  hardening load of 60 exactly, but a 2% re-treat allowance makes 62 starts,
+  and the last 2 run a 180-minute cycle on their own: the line is $403.47
+  short. Offering 58 keeps the starts in one load.
+- **Breaks that fill loads quote right.** 235 shafts are 240 starts, exactly
+  four hardening loads and two temper loads, and the line lands within $0.18
+  of the whole-load cost.
+- **Price per pound is an output.** The same shaft comes out at $3.59, $2.11
+  and $1.87 a pound at the three quantities.
+
+Every rate, soak time and load limit in it is made up, and the guide says it
+is not a recipe for 4140. A test in Job Shop Quote's code prices the three
+breaks with the app's costing engine and checks every figure to the cent. The
+guide also says where the app stops: it doesn't model a furnace or count
+loads, so the load check is the estimator's.

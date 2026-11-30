@@ -1392,6 +1392,195 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote heat treating
+
+Source: https://marisstella.app/jobshop/how-to-quote-heat-treating
+
+Guide
+
+## How to quote heat treating
+
+A furnace runs a whole load whether it holds one part or sixty, so a heat treating
+quote is a share of a load, a lot charge for the jobs too small to fill one, and a check that the
+quantities you quote fill the loads you will run. Here is the method, a worked example at
+25, 60 and 235 shafts, and why the middle quantity is the
+one that loses money.
+
+### The method in six steps
+
+- Read the drawing or the purchase order for what changes the price. The
+material and its condition, the process (harden and temper, anneal, normalize, stress relieve,
+carburize, nitride), the hardness range and where it is measured, a case depth, the specification
+it calls for, surfaces to protect, how much distortion is allowed, straightening, and the
+certificate the customer wants. A hardness range with no scale, or a spec with no revision, is a
+question to the customer, not a guess.
+
+- Weigh the part. From the model, or volume × density: carbon and alloy steel is
+about 0.284 lb a cubic inch. Weight sets how many parts a load can take; it does not
+set the price on its own.
+
+- Work out parts per load. The lesser of the furnace's rated load ÷ the part's
+weight and the spots your baskets or fixtures give with the parts standing apart, so the heat and
+the quench reach every face. Light parts fill the spots first; heavy parts hit the weight limit
+first.
+
+- Time one load. Loading and unloading, the heat-up, the soak at temperature
+(from the thickest section, at your own minutes per inch for that steel and process), the quench,
+then the temper or the next step in its own furnace. Each part's share is the load's minutes ÷
+parts per load, at that furnace's rate.
+
+- Charge the once-per-job work once. Setting the recipe and conditioning the
+atmosphere, the temper furnace's set-up, and the first-piece hardness check and the certificate
+are setups: the same at 25 parts or 235.
+
+- Add a re-treat allowance and a lot charge, then check the loads. Parts that
+miss the hardness range go through again; plan the starts, not just the parts shipped. Set a lot
+charge for jobs too small to fill a load, and at every quantity count the loads the starts
+really need.
+
+### A worked example
+
+Customer-supplied 4140 shafts, 1.5 in diameter × 10
+in, hardened and quenched in an atmosphere furnace, tempered, hardness-checked every part, cleaned,
+oiled and bagged, with a certificate. Every number here is made up to show the
+arithmetic; they are not a recipe for 4140, nor typical soak times, loads, prices or
+rates for any furnace, steel, region or trade. Use your own.
+
+- Weight: π × (1.5 ÷ 2)² × 10 =
+17.67 cu in × 0.284 = 5.02 lb a shaft.
+
+- Hardening load in the hardening furnace at
+$110.00 an hour: 400 lb ÷ 5.02 lb is
+79 shafts by weight, but the baskets stand 60, so a load
+is 60. One load is 20 min to load and unload,
+60 min to heat up, a 90 min soak
+(60 min an inch × 1.5 in) and a
+10 min quench: 180 min, or 3 min a
+shaft. 30 min to set the recipe and condition the atmosphere, once.
+
+- Temper in the temper furnace at $70.00 an
+hour: 120 shafts a load (the spots again; 159 by weight),
+15 + 35 + 100 min =
+150 min a load, 1.25 min a shaft;
+10 min to set it up.
+
+- Bench at $60.00 an hour: 0.4 min to
+stand each shaft in a basket; 1.2 min to hardness-check, clean, oil and bag
+it; 20 min for the first-piece check and the certificate,
+once. Rust preventive and a bag, $0.25 a shaft.
+
+- Re-treats: 2% of the starts are expected to miss the
+range and go through again, so 25, 60 and 235 shafts are
+priced on 26, 62 and 240 starts.
+
+- Markup and lot charge: 20% on the bags, none on
+labor (the shop rates are taken to hold the margin already); a $450.00
+minimum per line as the lot charge.
+
+The shafts priced by each part's share of a load, at three quantities.
+Each component is rounded to the cent, then summed; the price each is rounded up to the
+cent.
+Line25 shafts60 shafts235 shafts
+
+Setup (recipe, temper furnace, first piece and cert)$86.67$86.67$86.67Run time (bench and furnace shares)$222.52$530.62$2,054.00Rust preventive and bag$6.25$15.00$58.75Cost$315.44$632.29$2,199.42Markup$1.25$3.00$11.75Lot charge top-up (line minimum)$133.31$0.00$0.00Price each$18.00$10.59$9.41Price per pound$3.59$2.11$1.87Line total$450.00$635.40$2,211.35
+
+Now count the loads the furnaces really run for those starts, and price the furnace time as
+whole loads, with the same setups, bench time and bags:
+
+The load check. Minutes run are whole loads × the load's cycle;
+minutes charged are the starts × each shaft's share.
+Line25 shafts60 shafts235 shafts
+
+Parts started2662240Hardening loads (minutes run / charged)1 (180 / 78)2 (360 / 186)4 (720 / 720)Temper loads (minutes run / charged)1 (150 / 32.5)1 (150 / 77.5)2 (300 / 300)Furnace time run but not charged$324.08$403.58$0.00Cost with whole loads$640.77$1,038.87$2,211.17Quoted line total less that cost−$190.77−$403.47$0.18
+
+What the tables show:
+
+- The lot charge has to cover a load, not a guess. 25 shafts
+are 26 starts in one hardening load and one temper load. Priced by share they come to
+$316.69, and the $450.00 lot charge
+lifts the line to $450.00, but running that one load costs
+$640.77: −$190.77. A lot charge of at least
+the cost of one load (here $640.77 for 26 shafts, and
+$705.67 for a full load of 60) is the floor.
+
+- The re-treat allowance can cost a whole load. 60 shafts would
+fill one hardening load exactly, but 62 starts need 2: the last
+2 run a 180 min cycle on their own. The
+furnaces run 510 min where the shares charge
+263.5, and the line is
+−$403.47 against the whole-load cost. Offer 58, the most
+whose 60 starts fit one load, or price the second load.
+
+- Breaks that fill loads quote right. 235 shafts are
+240 starts: exactly 4 hardening loads and 2
+temper loads, so the shares charge every minute the furnaces run and the line is within
+$0.18 of the whole-load cost.
+
+- A price per pound is an output, not an input. The same shaft comes out at
+$3.59, $2.11 and $1.87 a
+pound at the three quantities. One rate per pound charges for weight; the furnace charges for
+loads and minutes.
+
+- Heavy parts flip the limit. A 3 in × 12
+in shaft weighs 24.09 lb, so the same furnace takes 16
+a load (by weight, not spots), and its 180 min soak makes a
+270 min cycle: 16.88 min a shaft against
+3 min for the light one, about 5.6
+times the furnace time for 4.8 times the weight.
+
+### Mistakes that lose money on jobs you win
+
+- A lot charge below the cost of a load. Small lots run the whole cycle; the
+lot charge is what pays for it.
+
+- Re-treats spilling into a new load. Count the starts, not the parts shipped,
+when you count loads.
+
+- Soak from the average section. The thickest section sets the soak; a thin
+flange on a thick hub is timed by the hub.
+
+- Forgetting the temper, the straightening and the cert. Each is its own time:
+a second furnace, a press, and the paperwork the customer's quality department reads.
+
+- Mixing jobs in one load without checking the recipe. Sharing a load cuts the
+cost only when the steel, temperature, soak and quench agree.
+
+- Assuming clean parts. Oil, chips and coolant left on the parts are cleaning
+time before the furnace; ask, or inspect the parts before you price.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not model a furnace or count loads: you work out the weight, the parts per load
+and the cycle, and type each part's share in. Each quote line then carries the customer's parts as
+customer-supplied material (no material charge), one operation per station at that station's rate
+(bench, hardening furnace, temper furnace, inspection), the recipe, the temper set-up and the
+first-piece check as setups charged once per quantity break, the rust preventive and bag as an
+extra per part, the re-treat allowance as fallout, so the furnace shares are priced on the starts,
+and the line minimum as the lot charge. Every quantity break then follows, every figure showing the
+rate it came from. The example's first table is priced to the cent the app gives for the same
+inputs, checked by a test in its code. The load check is yours: the app charges each part its
+share. You can see how a quote is built.
+
+For heat treat sent out to a vendor who charges by the pound with a lot minimum, see
+how to quote outside
+processing; for the parts before they are treated,
+how to quote turned parts and
+how to quote a CNC machining
+job; for lot charges in general, machine
+shop minimum charges; for your rates, how
+to work out a shop hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering, metallurgical or financial advice, does not say what a heat-treat specification or a
+steel requires, and the soak times, loads, prices, times and rates in it are made up. Check every
+quote before you send it.
+
+### Quote your next heat treating job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote tube bending
 
 Source: https://marisstella.app/jobshop/how-to-quote-tube-bending
@@ -3999,7 +4188,9 @@ For the rest of the quote, see how
 to quote a CNC machining job, how
 to quote turned parts and sheet
 metal; for your shop rate, how to
-work out a machine shop hourly rate; for what goes on the quote you send, the
+work out a machine shop hourly rate; for heat treating in your own furnace, or
+as a heat treater: how to quote heat
+treating; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -5844,6 +6035,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote wire EDM work
 - How to quote sinker EDM
 - How to quote outside processing (heat treat, plating)
+- How to quote heat treating
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
