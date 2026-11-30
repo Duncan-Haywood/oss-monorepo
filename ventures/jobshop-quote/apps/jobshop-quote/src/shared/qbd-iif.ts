@@ -85,7 +85,7 @@ export function iifField(v: string): string {
     .replace(/[\t\r\n]+/g, " ")
     .replace(/"/g, "''")
     .trim();
-  return /^[=+\-@]/.test(flat) && !/^-?\d+(\.\d+)?$/.test(flat) ? `'${flat}` : flat;
+  return /^[=+\-@\t\r]/.test(flat) && !/^-?\d+(\.\d+)?$/.test(flat) ? `'${flat}` : flat;
 }
 
 /** A list name checked against QuickBooks Desktop's limit, never shortened (it would be a new name). */

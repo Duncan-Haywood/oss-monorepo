@@ -31,7 +31,8 @@
   "outcome": "success",
   "errors": [
     "Typecheck: Uint8Array<ArrayBufferLike> not accepted as a Response body; returned Uint8Array<ArrayBuffer>.",
-    "Site unit test caught a 167-character meta description (limit 160); shortened."
+    "Site unit test caught a 167-character meta description (limit 160); shortened.",
+    "changed-ventures CI: check_csv_formula_guard.py wanted \\t \\r in the IIF field's leading-character class (already flattened first); added them."
   ],
   "integrity_issues": [],
   "doc_friction": [
