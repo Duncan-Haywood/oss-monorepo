@@ -140,6 +140,32 @@ export const qboCreditMemoSyncs = sqliteTable(
 );
 
 /**
+ * The cut a GC made on an application's certificate (certified below the invoice's line 8, not
+ * closed short) sent to QuickBooks as a credit memo applied to that application's invoice, numbered
+ * "CG" + the invoice's tail (src/shared/qbo-credit.ts, planQboCertificateCredit). The cut is billed
+ * again on the next application, so without it QuickBooks shows the cut open twice. One row per pay
+ * app; `credit_memo_id` and `doc_number` are null when an editor marked it as entered by hand.
+ */
+export const qboCertificateCreditSyncs = sqliteTable(
+  "qbo_certificate_credit_syncs",
+  {
+    payAppId: text("pay_app_id")
+      .primaryKey()
+      .references(() => payApps.id, { onDelete: "cascade" }),
+    orgId: orgId(),
+    realmId: text("realm_id").notNull(),
+    invoiceId: text("invoice_id").notNull(),
+    creditMemoId: text("credit_memo_id"),
+    docNumber: text("doc_number"),
+    amountCents: cents("amount_cents").notNull(),
+    applied: integer("applied", { mode: "boolean" }).notNull().default(true),
+    syncedBy: text("synced_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("qbo_certificate_credit_syncs_org_idx").on(t.orgId)],
+);
+
+/**
  * The interest a late payment earned (src/shared/cash-report.ts, paidLateApps) sent to QuickBooks
  * as its own invoice to the GC, numbered "LI" + the application's invoice tail
  * (src/shared/qbo-interest.ts). One row per pay app. `invoice_id` and `doc_number` are null when an

@@ -31,6 +31,8 @@ export const PAY_APP_EVENT_ACTIONS = [
   "quickbooks_payment_marked",
   "quickbooks_credit_sent",
   "quickbooks_credit_marked",
+  "quickbooks_certificate_credit_sent",
+  "quickbooks_certificate_credit_marked",
   "quickbooks_interest_sent",
   "quickbooks_interest_marked",
   "waiver_created",
@@ -183,6 +185,10 @@ export function describePayAppEvent(
     }
     case "quickbooks_credit_marked":
       return `Balance of ${money(d.amountCents)} closed short marked as already credited in QuickBooks`;
+    case "quickbooks_certificate_credit_sent":
+      return `GC's cut of ${money(d.amountCents)} on the certificate sent to QuickBooks as a credit memo (billed again on the next application)`;
+    case "quickbooks_certificate_credit_marked":
+      return `GC's cut of ${money(d.amountCents)} on the certificate marked as already credited in QuickBooks`;
     case "quickbooks_interest_sent":
       return `Late-payment interest of ${money(d.amountCents)} on ${app.toLowerCase()} sent to QuickBooks as invoice ${d.note ?? ""}`;
     case "quickbooks_interest_marked":
