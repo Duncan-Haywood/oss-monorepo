@@ -11,8 +11,6 @@
 
 import { allocateProRata, applyBps, BPS_DENOMINATOR, type ContinuationLine } from "./payapp-math";
 
-export { allocateProRata };
-
 /** Which lines the release applies to. */
 export type ReleaseScope =
   /** Every line holding retainage. */
@@ -76,6 +74,8 @@ export function lineIsComplete(line: ContinuationLine): boolean {
     line.fromPreviousCents + line.thisPeriodCents >= line.scheduledValueCents
   );
 }
+
+export { allocateProRata };
 
 export function planRetainageRelease(
   lines: readonly ContinuationLine[],
