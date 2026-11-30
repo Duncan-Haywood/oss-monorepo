@@ -362,3 +362,54 @@ test("the not-counted line drops the flashing the takeoff did count", () => {
   assert.match(last({ openingTape: true }), /trim, head flashing, nails/);
   assert.doesNotMatch(last({ headFlashing: true, openingTape: true }), /flashing/);
 });
+
+test("vinyl J-channel round openings and up the gable rakes, packed by hand (2026-11-30)", () => {
+  // 36 x 48 window: head 38, sill 38, jambs 48 + 48; 36 x 80 door: head 38, jambs 80 + 80 (1 in past each jamb)
+  // first fit decreasing in 150 in pieces: [80 48] [80 48] [38 38 38] = 3 pieces, 370 in
+  const p = plan([{ id: "A", length: 240, openings: [{ kind: "window", offset: 20, width: 36, height: 48 }, { kind: "door", offset: 100, width: 36, height: 80 }] }]);
+  const off = layoutSiding({ waste: 0 }, p);
+  assert.equal(off.jChannel, null); // off by default: earlier totals do not move
+  assert.equal(off.undersill, null);
+  assert.equal(off.insideCorners, null);
+  const s = layoutSiding({ waste: 0, jChannel: true, jChannelPrice: 9 }, p);
+  assert.equal(s.jChannel.openings, 2);
+  assert.ok(Math.abs(s.jChannel.feet - 370 / 12) < 1e-9);
+  assert.equal(s.jChannel.pieces, 3);
+  assert.equal(s.jChannel.rakeFeet, 0);
+  assert.equal(s.cost, 27);
+  assert.equal(s.boards, off.boards); // the siding itself is not changed
+  assert.ok(sidingText(s).some((x) => x.includes("J-channel: round 2 opening(s)") && x.includes("12.5 ft pieces -> 3 pieces")));
+  // a 24 ft gable wall at 6:12, peak in the middle: rise 72 in, each rake edge hypot(144, 72) = 160.997 in, longer
+  // than a 150 in piece, so each is spliced: [150] [150] [11 11] = 3 pieces, 2 splices
+  const g = layoutSiding({ waste: 0, jChannel: true }, plan([{ id: "G", length: 288, gable: { pitch: 6 } }]));
+  assert.ok(Math.abs(g.jChannel.rakeFeet - (2 * Math.hypot(144, 72)) / 12) < 1e-9);
+  assert.equal(g.jChannel.pieces, 3);
+  assert.equal(g.jChannel.splices, 2);
+  assert.ok(sidingText(g).some((x) => x.includes("26.8 ft up the gable rakes")));
+  assert.equal(layoutSiding({ jChannel: "yes" }, p).ok, false);
+  assert.equal(layoutSiding({ jChannel: true, jChannelStock: 20 }, p).ok, false);
+  assert.equal(layoutSiding({ jChannel: true, jChannelExtend: 8 }, p).ok, false);
+  assert.equal(layoutSiding({ jChannel: true, jChannelPrice: -1 }, p).ok, false);
+});
+
+test("undersill trim under windows only, and inside corner posts with their caulk, by hand (2026-11-30)", () => {
+  const p = plan([{ id: "A", length: 240, openings: [{ kind: "window", offset: 20, width: 36, height: 48 }, { kind: "window", offset: 80, width: 60, height: 48 }, { kind: "door", offset: 160, width: 36, height: 80 }] }]);
+  // windows only: 38 + 62 = 100 in, one 150 in piece; the door gets none
+  const u = layoutSiding({ waste: 0, undersillTrim: true, undersillPrice: 7 }, p);
+  assert.equal(u.undersill.windows, 2);
+  assert.ok(Math.abs(u.undersill.feet - 100 / 12) < 1e-9);
+  assert.equal(u.undersill.pieces, 1);
+  assert.equal(u.cost, 7);
+  assert.ok(sidingText(u).some((x) => x.includes("Undersill trim: under 2 window(s)")));
+  assert.equal(layoutSiding({ undersillTrim: true, style: "vertical" }, p).ok, false);
+  // two inside corners on an 8 ft wall: a 96 in post each, two do not share a 120 in piece: 2 posts
+  const i = layoutSiding({ waste: 0, insideCorners: 2, insideCornerPrice: 30, caulk: true }, p);
+  assert.equal(i.insideCorners.posts, 2);
+  assert.equal(i.cost, 60);
+  const noIc = layoutSiding({ waste: 0, caulk: true }, p);
+  assert.ok(Math.abs(i.caulk.feet - noIc.caulk.feet - (2 * 2 * 96) / 12) < 1e-9); // both edges of each post
+  assert.ok(sidingText(i).some((x) => x.includes("Inside corner posts: 2 inside corner(s), one post each, 8 ft high")));
+  assert.equal(layoutSiding({ insideCorners: 1.5 }, p).ok, false);
+  assert.equal(layoutSiding({ insideCorners: 2, insideCornerStock: 300 }, p).ok, false);
+  assert.equal(layoutSiding({ insideCorners: 0 }, p).insideCorners, null);
+});
