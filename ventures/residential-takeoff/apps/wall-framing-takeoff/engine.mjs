@@ -41,7 +41,7 @@ export const PRECUT = { "8ft": 92.625, "9ft": 104.625, "10ft": 116.625 };
  *   headerHeight?: number, header?: string, headerPlies?: number, jacks?: number,
  *   kings?: number, sillPlies?: number, label?: string }} Opening
  * @typedef {{ id: string, length: number, stud?: "2x4"|"2x6", treatedPlate?: boolean,
- *   bearing?: boolean, corner?: boolean, tees?: number[], tee?: { wall: string, at: number, end?: "start"|"end" }, openings?: Opening[], sheathed?: boolean, freeEnds?: 0|1|2, gable?: { pitch: number, peak?: number }, studLength?: number }} Wall
+ *   bearing?: boolean, corner?: boolean, tees?: number[], tee?: { wall: string, at: number, end?: "start"|"end" }, openings?: Opening[], sheathed?: boolean, freeEnds?: 0|1|2, gable?: { pitch: number, peak?: number, framing?: "balloon"|"platform" }, studLength?: number }} Wall
  * @typedef {{ size: string, length: number, price: number, label?: string }} Stock
  * @typedef {{ studSpacing: number, studLength: number, kerf: number, topPlateLap: number,
  *   cornerExtraStuds: number, teeExtraStuds: number, defaultHeaderHeight: number,
@@ -265,6 +265,7 @@ export function validatePlan(plan) {
       const g = wall.gable;
       if (!(g.pitch > 0 && g.pitch <= 24)) errors.push(`${name}: a gable pitch is the rise per 12 inches of run, more than 0 and at most 24.`);
       if (g.peak !== undefined && !(g.peak >= 2 * THICK + EPS && (g.peak <= wall.length - 2 * THICK - EPS || Math.abs(g.peak - wall.length) < EPS))) errors.push(`${name}: a gable peak is the distance from the wall start, clear of both end studs (or equal to the wall length for a single slope).`);
+      if (g.framing !== undefined && g.framing !== "balloon" && g.framing !== "platform") errors.push(`${name}: a gable's framing is "balloon" (studs run up to the sloped plate) or "platform" (a level wall with a gable triangle on its top plates).`);
     }
     const ops = [...(wall.openings || [])].sort((a, b) => a.offset - b.offset);
     let prevEnd = -Infinity;
@@ -288,7 +289,7 @@ export function validatePlan(plan) {
       const g = openingGeometry(plan, wall, op);
       if (!Object.hasOwn(DEPTH, op.header)) errors.push(`${on}: header must be one of ${Object.keys(DEPTH).join(", ")}.`);
       else if (!sizes.has(op.header)) errors.push(`${on}: no ${op.header} boards in the lumber list.`);
-      if (wall.gable && g.topCripple < -EPS) {
+      if (wall.gable && wall.gable.framing !== "platform" && g.topCripple < -EPS) {
         // On a gable wall the header may rise into the triangle: it must clear the sloped plate at the end where the roof is lowest.
         const rise = gableRiseAt(wall);
         const hs = op.offset - THICK * (op.jacks ?? 1);
@@ -666,6 +667,7 @@ export function layoutWall(plan, wall) {
  * @param {Wall} wall
  */
 function layoutGable(plan, wall) {
+  if (wall.gable.framing === "platform") return layoutPlatformGable(plan, wall);
   const L = wall.length;
   const stud = wall.stud || "2x4";
   const s = plan.studSpacing;
@@ -830,6 +832,102 @@ function layoutGable(plan, wall) {
   return { id: wall.id, length: L, height: base + maxRise + 2 * Math.max(vtL, vtR), stud, members, notes, layout, lapped: false, gable: { pitch: wall.gable.pitch, peak: mid, peakRise: maxRise, eave: base, ...(mid !== L / 2 ? { farPitch: slopeR * 12 } : {}) }, joints: { bottom: bottomJoints, top: topJoints, cap: capJoints } };
 }
 
+/**
+ * A platform-framed gable end (2026-11-30, platform-gable): the wall is framed level to the eave line with
+ * its usual top and cap plates (`layoutWall` without the gable), and a separate gable triangle stands on
+ * the cap plate: a flat gable bottom plate, gable studs on the wall's own layout (stacked over the studs
+ * below) and one sloped gable top plate under the rake. The roof line is the same as the balloon-framed
+ * wall's (top of the sloped plates at the eave line plus two plate thicknesses measured plumb), so the
+ * sheathing, siding and panel weights that read `gable` need no change. Gable studs are the long point of
+ * the angled cut; a stud shorter than MIN_GABLE_STUD near the eaves is left out (the rake plate rests on
+ * the bottom plate there) and a stud under the peak is added when no layout stud reaches it. Openings stay
+ * below the level top plates; a header that would rise into the triangle is refused by validatePlan.
+ * @param {Plan} plan
+ * @param {Wall} wall
+ */
+function layoutPlatformGable(plan, wall) {
+  const { gable, ...levelWall } = wall;
+  const lower = layoutWall(plan, levelWall);
+  const L = wall.length;
+  const stud = wall.stud || "2x4";
+  const mid = gable.peak ?? L / 2;
+  const slopeL = gable.pitch / 12;
+  const slopeR = L - mid < EPS ? 0 : (slopeL * mid) / (L - mid);
+  const secL = Math.sqrt(1 + slopeL * slopeL);
+  const secR = Math.sqrt(1 + slopeR * slopeR);
+  const vtL = THICK * secL;
+  const vtR = THICK * secR;
+  const rise = (x) => (x <= mid ? slopeL * x : slopeR * (L - x));
+  const vtAt = (x) => (x <= mid ? vtL : vtR);
+  const base = THICK + plan.studLength; // underside of the level top plate at the eaves, as in a balloon gable
+  const plateTop = lower.height; // top of the level wall's cap plate
+  const gableFloor = plateTop + THICK; // top of the gable bottom plate
+  // Underside of the sloped gable top plate: the balloon wall's roof line less one plate measured plumb.
+  const underside = (x) => base + rise(x) + 2 * vtAt(x) - vtAt(x);
+  const maxRise = rise(mid);
+  const members = lower.members.slice();
+  const notes = [...lower.notes, `platform-framed gable: the wall is framed level to the eave line with its top and cap plates, and a gable triangle stands on them (a gable bottom plate, gable studs stacked over the wall's layout, one sloped gable top plate, cut level where it lands on the gable bottom plate). Gable stud lengths are the long point of the angled cut; studs under ${formatInches(MIN_GABLE_STUD)} near the eaves are left out, and the gable bottom plate's ends are trimmed to the roof slope by hand.`];
+  const add = (m) => members.push(m);
+  const studLen = (x) => {
+    const top = Math.max(underside(x), underside(x + THICK), x < mid && x + THICK > mid ? underside(mid) : 0);
+    return top - gableFloor;
+  };
+  const xs = [];
+  for (const x of lower.layout) if (x + THICK <= L + EPS && studLen(x) >= MIN_GABLE_STUD - EPS) xs.push(x);
+  const overlaps = (x, a) => x < a + THICK - EPS && x + THICK > a + EPS;
+  if (mid > EPS && mid < L - EPS && !xs.some((x) => x <= mid + EPS && x + THICK >= mid - EPS)) {
+    // a stud under the peak, nudged off any layout stud it would overlap
+    let px = Math.min(Math.max(mid - THICK / 2, 0), L - THICK);
+    const clash = xs.find((x) => overlaps(px, x));
+    if (clash !== undefined) px = clash < px ? clash + THICK : clash - THICK;
+    if (px >= -EPS && px + THICK <= L + EPS && studLen(px) >= MIN_GABLE_STUD - EPS) xs.push(px);
+  }
+  xs.sort((a, b) => a - b);
+  for (const x of xs) {
+    const len = studLen(x);
+    add({ kind: "stud", x, y: gableFloor, w: THICK, h: len, size: stud, length: len, orient: "v", label: "gable stud" });
+  }
+  const centres = [...new Set(xs.map((x) => Math.round((x + THICK / 2) * 16) / 16))].sort((a, b) => a - b);
+  const stockFor = (size) => (plan.stock || []).filter((st) => st.size === size && st.length > 0 && !st.label);
+  const gableJoints = { bottom: [], top: [] };
+  const bj = splitPlate(0, L, centres, stockFor(stud), []);
+  if (!bj) notes.push("Gable bottom plate: no way to splice it over gable studs with the boards listed; shown as one piece.");
+  gableJoints.bottom = bj || [];
+  let p = 0;
+  for (const j of [...gableJoints.bottom, L]) {
+    add({ kind: "plate", x: p, y: plateTop, w: j - p, h: THICK, size: stud, length: j - p, orient: "h", label: "gable bottom plate" });
+    p = j;
+  }
+  // Each slope's plate starts where its underside lands on the gable bottom plate, not at the wall end.
+  const landL = slopeL > EPS ? Math.min(mid, Math.max(0, (gableFloor - base - vtL) / slopeL)) : 0;
+  const landR = slopeR > EPS ? Math.max(mid, Math.min(L, L - (gableFloor - base - vtR) / slopeR)) : L;
+  for (const [a, b, sec, vt] of [[landL, mid, secL, vtL], [mid, landR, secR, vtR]]) {
+    if (b - a < EPS) continue;
+    const flat = stockFor(stud).map((st) => ({ ...st, length: st.length / sec }));
+    const j = splitPlate(a, b, centres.filter((c) => c > a + EPS && c < b - EPS), flat, []);
+    if (!j) notes.push("Gable top plate: no way to splice it over gable studs with the boards listed; shown as one piece per slope.");
+    gableJoints.top.push(...(j || []));
+    let q = a;
+    for (const jj of [...(j || []), b]) {
+      const lo = Math.min(rise(q), rise(jj));
+      const hi = Math.max(rise(q), rise(jj));
+      add({ kind: "plate", x: q, y: base + lo + vt, w: jj - q, h: hi - lo + vt, size: stud, length: (jj - q) * sec, orient: "h", label: "gable top plate", sloped: true });
+      q = jj;
+    }
+  }
+  return {
+    ...lower,
+    height: base + maxRise + 2 * Math.max(vtL, vtR),
+    members,
+    notes,
+    gable: { pitch: gable.pitch, peak: mid, peakRise: maxRise, eave: base, framing: "platform", ...(mid !== L / 2 ? { farPitch: slopeR * 12 } : {}) },
+    gableJoints,
+  };
+}
+
+/** Gable studs shorter than this (long point) are left out of a platform-framed gable triangle. */
+const MIN_GABLE_STUD = 3;
+
 function wall_studMin(w) {
   return Math.min(...w.members.filter((m) => m.orient === "v").map((m) => m.h));
 }
@@ -993,7 +1091,7 @@ export function cutList(walls) {
   for (const w of walls) {
     for (const m of w.members) {
       const len = Math.round(m.length * 16) / 16;
-      const kind = m.kind === "plate" ? m.label : m.kind;
+      const kind = m.kind === "plate" || m.label === "gable stud" ? m.label : m.kind;
       const key = `${m.size}|${len}|${kind}`;
       const row = map.get(key) || { size: m.size, length: len, kind, qty: 0, walls: new Set() };
       row.qty++;

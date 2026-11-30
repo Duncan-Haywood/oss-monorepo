@@ -69,7 +69,7 @@ in order:
    ends ordered: tallest board for all 24.5 to 69.3% over, one per stud 6.6 to 9.5%, paired 0.4 to 4.8% but
    only with 18 to 24 ft boards (`rake-wall-bench.mjs`, pinned by its test). The takeoff's own order uses 8 to
    16 ft boards, so a stud over 16 ft needs longer stock typed in; a platform-framed gable (a triangle on the
-   wall's top plate) is not laid out yet.
+   wall's top plate) is laid out since 2026-11-30 (platform-gable, below).
    Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
    charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
    sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
@@ -605,6 +605,19 @@ Ticked items are on `main`.
   was MIT, which the page now says).
 
 - Step flashing (2026-11-30, step-flashing): `stepflash.mjs` counts one piece per shingle course a wall crosses along the slope; the gable and shed dormer results carry the two cheeks' count (`flashing.stepPieces`, optional `shingleExposure`), on the card text, the CLI and the supplier material list's Dormer section. `step-flashing-bench.mjs` counts 20 sidewalls, 12 dormers and 15 chimneys against three shortcuts (plan length / exposure short on all 47, by 1 to 14), quoted on `how-much-step-flashing.html` (both editions). Next, if roofers ask: sidewalls and chimneys typed on the main roof (`roofing.stepWalls`) so the roof card counts them too, with apron and kickout pieces.
+
+- Platform-framed gable ends (2026-11-30, platform-gable): a gable wall with `gable.framing: "platform"` (page:
+  "Gable walls" in the settings, "Platform") is framed level to the eave line with its top and cap plates
+  (`layoutWall` without the gable), and a triangle stands on the cap plate: a gable bottom plate spliced over
+  the gable studs, gable studs stacked on the wall's own layout (long point of the angled cut, none under 3 in,
+  one added under the peak), and one sloped gable top plate per slope, cut level where it lands on the bottom
+  plate. The roof line and wall height match the balloon gable, so sheathing, siding and panel weights read the
+  same `gable`; the sheathing nailer over an opening runs to the level top plate. A header rising into the
+  triangle is refused for platform framing. Cut list rows "gable stud", "gable bottom plate", "gable top
+  plate". The 28 ft 6:12 gable end: 28 pieces from 28 boards balloon, 53 from 34 platform, no stud over the
+  precut (`rake-wall-studs.html`). Tests: `platform-gable.test.mjs`. Paid edition only; the frozen free edition
+  is unchanged. Not done: a window or vent inside the triangle, the CLI's help text naming the key, and a check of the triangle's stud lengths against a framer's own
+  gable cut list.
 
 ## Known gaps (quality audit 2026-11-19)
 

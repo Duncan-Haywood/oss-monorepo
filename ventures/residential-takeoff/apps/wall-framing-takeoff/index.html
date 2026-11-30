@@ -97,6 +97,7 @@
       <div><label for="headerHeight">Default header height (top of rough opening)</label><input id="headerHeight" value="82-1/2"></div>
       <div><label for="lap">Cap plate joint offset from top plate joints</label><input id="lap" value="24"></div>
       <div><label for="kerf">Saw kerf</label><input id="kerf" value="1/8"></div>
+      <div><label for="gableFraming">Gable walls (any wall with a gable pitch)</label><select id="gableFraming"><option value="">Balloon: studs run up to the sloped plate</option><option value="platform">Platform: a level wall, then a gable triangle on its top plates</option></select></div>
       <div><label for="panelMax">Longest shop panel for the drawings (blank: whole walls)</label><input id="panelMax" placeholder="e.g. 12 ft"></div>
       <div><label for="panelSheets"><input id="panelSheets" type="checkbox"> One sheet per shop panel in the HTML drawings (needs a longest panel)</label></div>
       <div><label for="sheathPsf">Sheathing weight on shop panels (lb per sq ft, blank: not weighed)</label><input id="sheathPsf" type="number" min="0" max="10" step="0.1" placeholder="e.g. 1.5 for 1/2 in OSB"></div>
@@ -738,7 +739,7 @@
       if (!t) return {};
       const pitch = Number(t);
       if (!(pitch > 0 && pitch <= 24)) { bad.push(`Wall ${w.id}, gable pitch: write the rise per 12 in of run, more than 0 and at most 24 (6 means 6:12).`); return {}; }
-      return { gable: { pitch, ...(String(w.peak || "").trim() ? { peak: L(w.peak, `wall ${w.id}, gable peak`) } : {}) } };
+      return { gable: { pitch, ...(String(w.peak || "").trim() ? { peak: L(w.peak, `wall ${w.id}, gable peak`) } : {}), ...($("#gableFraming").value === "platform" ? { framing: "platform" } : {}) } };
     }
 
     // "10 ft : 6 ft, 20 ft : 9 ft": where each step starts along the wall and the stud length from there on; blank: a level wall
@@ -761,13 +762,14 @@
         walls: plan.walls.map((w) => ({ id: w.id, length: len(w.length), stud: w.stud || "2x4", treatedPlate: Boolean(w.treatedPlate), corner: Boolean(w.corner), tees: (w.tees || []).map(len).join(", "), tee: w.tee ? `${w.tee.wall} @ ${len(w.tee.at)}${w.tee.end === "end" ? " end" : ""}` : "", gable: w.gable ? String(w.gable.pitch) : "", peak: w.gable?.peak !== undefined ? len(w.gable.peak) : "", partition: w.sheathed === false, freeEnds: String(w.freeEnds || 0), steps: (w.steps || []).map((s) => `${len(s.at)} : ${len(s.studLength)}`).join(", ") })),
         openings: plan.walls.flatMap((w) => (w.openings || []).map((o) => ({ wall: w.id, kind: o.kind, label: o.label || "", offset: len(o.offset), width: len(o.width), height: len(o.height), headerHeight: o.headerHeight ? len(o.headerHeight) : "", header: o.header || "2x10", plies: o.headerPlies ?? "", jacks: o.jacks ?? 1, sillPlies: o.sillPlies }))),
         stock: plan.stock.map((s) => ({ size: s.size, length: len(s.length), price: s.price, label: s.label || "" })),
-        settings: { studLength: plan.studLength, spacing: plan.studSpacing, headerHeight: plan.defaultHeaderHeight, lap: plan.topPlateLap, kerf: plan.kerf, cornerStuds: plan.cornerExtraStuds, teeStuds: plan.teeExtraStuds, blockRows: plan.blocking?.rows || 0, fire: Boolean(plan.blocking?.fire), plateLaps: Boolean(plan.plateLaps), cullPct: plan.culls?.pct ? Math.round(plan.culls.pct * 1000) / 10 : 0, advFrame: plan.advanced ? (plan.advanced.singleTopPlate ? "single" : plan.advanced.twoStudCorners && plan.advanced.ladderTees ? "both" : plan.advanced.twoStudCorners ? "corners" : plan.advanced.ladderTees ? "tees" : "") : "" },
+        settings: { gableFraming: plan.walls.some((w) => w.gable?.framing === "platform") ? "platform" : "", studLength: plan.studLength, spacing: plan.studSpacing, headerHeight: plan.defaultHeaderHeight, lap: plan.topPlateLap, kerf: plan.kerf, cornerStuds: plan.cornerExtraStuds, teeStuds: plan.teeExtraStuds, blockRows: plan.blocking?.rows || 0, fire: Boolean(plan.blocking?.fire), plateLaps: Boolean(plan.plateLaps), cullPct: plan.culls?.pct ? Math.round(plan.culls.pct * 1000) / 10 : 0, advFrame: plan.advanced ? (plan.advanced.singleTopPlate ? "single" : plan.advanced.twoStudCorners && plan.advanced.ladderTees ? "both" : plan.advanced.twoStudCorners ? "corners" : plan.advanced.ladderTees ? "tees" : "") : "" },
       };
     }
 
     function setSettings(s) {
       const preset = Object.entries(PRECUT).find(([, v]) => Math.abs(v - s.studLength) < 1e-6);
       $("#height").value = preset ? preset[0] : "custom";
+      $("#gableFraming").value = s.gableFraming === "platform" ? "platform" : "";
       $("#studLength").value = formatInches(s.studLength).replaceAll('"', "");
       $("#spacing").value = String(s.spacing);
       $("#headerHeight").value = formatInches(s.headerHeight).replaceAll('"', "");
