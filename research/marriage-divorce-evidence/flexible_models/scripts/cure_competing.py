@@ -145,7 +145,7 @@ def ibs(S, T, D, times):
 
 
 def run_cure(lens):
-    z = np.load(c.SCRATCH / 'flex_data' / f'surv_{lens}.npz', allow_pickle=True)
+    z = np.load(c.SCRATCH / 'flex_data' / f'surv_{lens}.npz')
     X, T, D, W, fold, group = z['X'].astype(float), z['T'], z['D'], z['W'], z['fold'], z['group']
     T = np.maximum(T, 1e-3)
     bench = pd.read_pickle(CACHE / f'{lens}_main.pkl')

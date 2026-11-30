@@ -35,6 +35,12 @@ DRAWS = int(os.environ.get("UM_DRAWS", 200))   # posterior draws for interval co
 TAU_GRID = [0.05, 0.1, 0.2, 0.4]
 
 
+def _plain_arrays(d):
+    """Arrays safe to read with np.load(allow_pickle=False): object arrays (pandas string
+    columns) become fixed-width unicode, so the .npz never holds a pickle."""
+    return {k: (np.asarray(v).astype(str) if np.asarray(v).dtype == object else v) for k, v in d.items()}
+
+
 def load(work):
     U = pd.read_parquet(Path(work) / 'units.parquet')
     S = pd.read_parquet(Path(work) / 'spells.parquet')
@@ -248,7 +254,7 @@ def run_task(work, task):
             print(f'[{task}] single-survey {s} done {time.time() - t_start:.0f}s', flush=True)
     vd = Path(work) / 'val'
     vd.mkdir(exist_ok=True)
-    np.savez_compressed(vd / f'{task.replace(":", "_")}.npz', **out)
+    np.savez_compressed(vd / f'{task.replace(":", "_")}.npz', **_plain_arrays(out))
     # Held-out follow-up with imputed durations (GSS) from the first chain, for metrics.
     test_spells.to_parquet(vd / f'{task.replace(":", "_")}_spells.parquet')
     print(f'[{task}] saved in {time.time() - t_start:.0f}s', flush=True)

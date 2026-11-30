@@ -144,7 +144,7 @@ def crossval(s, kinds, tag):
     """Out-of-fold predictions for each repeat: dict kind -> array (REPEATS, n)."""
     path = f'{CACHE}_{tag}.npz' if CACHE else None
     if path and os.path.exists(path):
-        z = np.load(path, allow_pickle=True)
+        z = np.load(path)
         return {k: z[k] for k in ['constant'] + kinds}, list(z['_chosen'])
     res = Parallel(n_jobs=JOBS)(delayed(one_repeat)(s, kinds, r) for r in range(REPEATS))
     P = {k: np.stack([r[0][k] for r in res]) for k in ['constant'] + kinds}

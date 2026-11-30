@@ -46,7 +46,7 @@ def eval_curves(S, T, D, W, ytrain, times):
 
 def main():
     lens = sys.argv[1]
-    z = np.load(SCRATCH / 'flex_data' / f'surv_{lens}.npz', allow_pickle=True)
+    z = np.load(SCRATCH / 'flex_data' / f'surv_{lens}.npz')
     X, T, D, W, fold, group = z['X'].astype(np.float64), z['T'], z['D'], z['W'], z['fold'], z['group']
     T = np.maximum(T, 1e-3)
     times = np.arange(1, H_EVAL + 1, dtype=float)

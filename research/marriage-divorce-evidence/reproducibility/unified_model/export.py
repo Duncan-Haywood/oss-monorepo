@@ -218,7 +218,7 @@ def population_references(work, U):
     for k in range(5):
         p = vd / f'cv_{k}.npz'
         if p.exists():
-            z = np.load(p, allow_pickle=True)
+            z = np.load(p)
             parts.append(pd.DataFrame(dict(uid=z['uid'], survey=z['survey'], weight=z['weight'])).assign(_k=k, _i=np.arange(len(z['uid']))))
             parts[-1]['R'] = list(z['pooled_glm'])
     if not parts:
