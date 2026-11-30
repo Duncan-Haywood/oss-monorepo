@@ -1249,7 +1249,18 @@ function MaterialsCard({
                     <td className="whitespace-nowrap pl-3" title={m.priceSetAt}>
                       {old ? <Badge tone="amber">{ageText(days)}</Badge> : ageText(days)}
                     </td>
-                    <td className="pl-3 text-right">{pct(m.scrapBps)}</td>
+                    <td className="pl-3 text-right">
+                      {m.pricingBasis === "per_ft" && m.barLengthIn ? (
+                        <span title="Not used: with a bar length the drop is in the whole-bar count">
+                          <span aria-hidden="true">—</span>
+                          <span className="sr-only">
+                            not used: with a bar length the drop is in the whole-bar count
+                          </span>
+                        </span>
+                      ) : (
+                        pct(m.scrapBps)
+                      )}
+                    </td>
                     <td className="pl-3 text-right">{money(m.minChargeCents)}</td>
                     <td className="text-right">
                       <Button variant="ghost" onClick={() => toggle("history")}>

@@ -20,6 +20,9 @@ describe("isColleague", () => {
     expect(isColleague("dana@gmail.com", "sam@gmail.com")).toBe(false);
     expect(isColleague("dana@outlook.com", "sam@outlook.com")).toBe(false);
     expect(isCompanyDomain("gmail.com")).toBe(false);
+    expect(isColleague("dana@btinternet.com", "sam@btinternet.com")).toBe(false);
+    expect(isColleague("dana@t-online.de", "sam@t-online.de")).toBe(false);
+    expect(isCompanyDomain("rogers.com")).toBe(false);
     expect(isCompanyDomain("acme-robotics.test")).toBe(true);
   });
 
