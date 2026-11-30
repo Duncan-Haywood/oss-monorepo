@@ -655,3 +655,89 @@ describe("a line released in full, then the rate is cut", () => {
     expect(over[1]?.warnings.map((w) => w.code)).toContain("retainage_release_exceeds_held");
   });
 });
+
+describe("line 7 counts the GC's certificates", () => {
+  // #1 applies for 2,250,000 (line 8); the GC certifies 2,000,000 before #2 is submitted.
+  const cut = 250_000;
+  const c1 = {
+    ...p1,
+    certifiedCents: 2_000_000,
+    certifiedAt: "2026-02-05T00:00:00.000Z",
+    submittedAt: "2026-02-01T00:00:00.000Z",
+  };
+  const c2 = { ...p2, submittedAt: "2026-03-02T00:00:00.000Z" };
+  const c3 = { ...p3, submittedAt: null };
+
+  it("bills the cut again on the next line 8, once", () => {
+    const [b1, b2, b3] = computeApplications(project, sov, [co1], [c1, c2, c3]);
+    expect(b1?.summary.currentPaymentDueCents).toBe(2_250_000);
+    expect(b2?.summary).toMatchObject({
+      totalEarnedLessRetainageCents: 4_230_000,
+      lessPreviousCertificatesCents: 2_000_000,
+      previousCertificateGapCents: cut,
+      currentPaymentDueCents: 1_980_000 + cut,
+      balanceToFinishIncludingRetainageCents: 6_470_000,
+    });
+    // #2 was certified as applied for (none recorded): #3's line 7 is #2's line 6 again.
+    expect(b3?.summary).toMatchObject({
+      lessPreviousCertificatesCents: 4_230_000,
+      previousCertificateGapCents: 0,
+      currentPaymentDueCents: 3_095_000,
+    });
+  });
+
+  it("with no certificates (or each as applied for) is the previous line 6", () => {
+    const plain = computeApplications(project, sov, [co1], [p1, p2, p3]);
+    const asApplied = computeApplications(
+      project,
+      sov,
+      [co1],
+      [{ ...c1, certifiedCents: 2_250_000 }, c2, c3],
+    );
+    expect(asApplied.map((a) => a.summary)).toEqual(plain.map((a) => a.summary));
+    expect(plain.every((a) => a.summary.previousCertificateGapCents === 0)).toBe(true);
+  });
+
+  it("a certificate recorded after the next application was submitted reaches the one after", () => {
+    const late = { ...c1, certifiedAt: "2026-03-10T00:00:00.000Z" };
+    const [, b2, b3] = computeApplications(project, sov, [co1], [late, c2, c3]);
+    // #2 was already sent: unchanged.
+    expect(b2?.summary.lessPreviousCertificatesCents).toBe(2_250_000);
+    expect(b2?.summary.currentPaymentDueCents).toBe(1_980_000);
+    // #3, a draft, bills the cut.
+    expect(b3?.summary.lessPreviousCertificatesCents).toBe(4_230_000 - cut);
+    expect(b3?.summary.previousCertificateGapCents).toBe(cut);
+    expect(b3?.summary.currentPaymentDueCents).toBe(3_095_000 + cut);
+  });
+
+  it("a certificate with no recorded time counts only in drafts", () => {
+    const untimed = { ...c1, certifiedAt: null };
+    const [, b2] = computeApplications(project, sov, [co1], [untimed, c2]);
+    expect(b2?.summary.previousCertificateGapCents).toBe(0);
+    const [, d2] = computeApplications(project, sov, [co1], [untimed, { ...p2 }]);
+    expect(d2?.summary.previousCertificateGapCents).toBe(cut);
+  });
+
+  it("adds to the opening certificates of a mid-job start", () => {
+    const opening = {
+      appNumber: 4,
+      periodTo: "2025-12-31",
+      previousCertificatesCents: 1_000_000,
+      retainageHeldCents: null,
+    };
+    const [b1, b2] = computeApplications({ ...project, opening }, sov, [co1], [c1, c2]);
+    expect(b1?.summary.lessPreviousCertificatesCents).toBe(1_000_000);
+    expect(b2?.summary.lessPreviousCertificatesCents).toBe(1_000_000 + 2_000_000);
+  });
+
+  it("the sum of certified and applied line 8s still equals line 6 (nothing paid twice)", () => {
+    const apps = computeApplications(project, sov, [co1], [c1, c2, c3]);
+    const last = apps[apps.length - 1];
+    // Certified #1 + applied #2 + applied #3 = line 6 of #3.
+    const paid =
+      2_000_000 +
+      (apps[1]?.summary.currentPaymentDueCents ?? 0) +
+      (last?.summary.currentPaymentDueCents ?? 0);
+    expect(paid).toBe(last?.summary.totalEarnedLessRetainageCents);
+  });
+});

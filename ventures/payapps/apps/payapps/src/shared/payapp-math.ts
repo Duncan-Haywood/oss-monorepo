@@ -15,7 +15,9 @@
 //   1 original contract sum · 2 net change by change orders · 3 contract sum to date (1 + 2)
 //   4 total completed and stored to date (ΣG) · 5 retainage (5a on completed work, 5b on stored
 //   material) · 6 total earned less retainage (4 − 5) · 7 less previous certificates for payment
-//   (line 6 of the previous application) · 8 current payment due (6 − 7)
+//   (the sum of what was certified on every earlier application: the amount the GC or architect
+//   certified where one is recorded, else that application's line 8, so with no certificate cut it
+//   is line 6 of the previous application) · 8 current payment due (6 − 7)
 //   9 balance to finish, including retainage (3 − 6)
 
 import { formatCents } from "./money";
@@ -92,6 +94,36 @@ export interface PeriodInput {
   storedRetainagePctBps: number;
   /** Keyed by SOV line id; missing lines mean no activity this period. */
   lines: Record<string, PeriodLineInput>;
+  /**
+   * Line 8 as the GC or architect certified it, when recorded (null or absent: not certified, or
+   * certified as applied for). A later application's line 7 counts this instead of the amount
+   * applied for, so work the GC cut is billed again on the next line 8 rather than lost.
+   */
+  certifiedCents?: number | null;
+  /** When that certificate was recorded (ISO timestamp); see `submittedAt`. */
+  certifiedAt?: string | null;
+  /**
+   * When this application was submitted (ISO timestamp), null while it is a draft. A certificate
+   * on an earlier application feeds this one's line 7 only if it was recorded before then, so a
+   * certificate entered late never changes an application already sent; it reaches the next one.
+   */
+  submittedAt?: string | null;
+}
+
+/**
+ * Whether the certificate on an earlier application counts in a later one's line 7: it must be
+ * recorded, and recorded before the later application was submitted (or that one is a draft).
+ * A certificate recorded with no time counts only in drafts.
+ */
+export function certificateCounts(
+  earlier: Pick<PeriodInput, "certifiedCents" | "certifiedAt">,
+  later: Pick<PeriodInput, "submittedAt">,
+): boolean {
+  if (earlier.certifiedCents === null || earlier.certifiedCents === undefined) return false;
+  const submitted = later.submittedAt ?? null;
+  if (submitted === null) return true;
+  const at = earlier.certifiedAt ?? null;
+  return at !== null && at < submitted;
 }
 
 /**
@@ -152,6 +184,11 @@ export interface ApplicationSummary {
   totalRetainageCents: number;
   totalEarnedLessRetainageCents: number;
   lessPreviousCertificatesCents: number;
+  /**
+   * Line 6 of the previous application less line 7: what earlier certificates cut from the amounts
+   * applied for, billed again on this line 8 (negative when a GC certified more). 0 with no cut.
+   */
+  previousCertificateGapCents: number;
   currentPaymentDueCents: number;
   balanceToFinishIncludingRetainageCents: number;
   retainagePctBps: number;
@@ -281,7 +318,10 @@ export function computeApplications(
     if (line.openingCompletedCents) completedToDate.set(line.id, line.openingCompletedCents);
     if (line.openingReleasedCents) releasedToDate.set(line.id, line.openingReleasedCents);
   }
-  let previousEarnedLessRetainage = opening?.previousCertificatesCents ?? 0;
+  const openingCertificates = opening?.previousCertificatesCents ?? 0;
+  let previousEarnedLessRetainage = openingCertificates;
+  // Each earlier application here: its line 8 as applied for, and its period (for the certificate).
+  const earlier: { dueCents: number; period: PeriodInput }[] = [];
   let previousPeriodTo: string | null = opening?.periodTo ?? null;
   const results: ComputedApplication[] = [];
   const sovTotal = sovOriginalTotal(lines);
@@ -414,6 +454,15 @@ export function computeApplications(
     const contractSumToDate = project.originalContractSumCents + coSummary.netChangeCents;
     const totalRetainage = retainageOnWork + retainageOnStored;
     const earnedLessRetainage = totals.completedAndStoredCents - totalRetainage;
+    // Line 7: the sum of the earlier certificates. With none recorded (or each certified as applied
+    // for) the line 8s telescope to the previous line 6.
+    const lessPrevious =
+      openingCertificates +
+      earlier.reduce(
+        (sum, e) =>
+          sum + (certificateCounts(e.period, period) ? (e.period.certifiedCents ?? 0) : e.dueCents),
+        0,
+      );
     const summary: ApplicationSummary = {
       originalContractSumCents: project.originalContractSumCents,
       netChangeByChangeOrdersCents: coSummary.netChangeCents,
@@ -423,8 +472,9 @@ export function computeApplications(
       retainageOnStoredMaterialsCents: retainageOnStored,
       totalRetainageCents: totalRetainage,
       totalEarnedLessRetainageCents: earnedLessRetainage,
-      lessPreviousCertificatesCents: previousEarnedLessRetainage,
-      currentPaymentDueCents: earnedLessRetainage - previousEarnedLessRetainage,
+      lessPreviousCertificatesCents: lessPrevious,
+      previousCertificateGapCents: previousEarnedLessRetainage - lessPrevious,
+      currentPaymentDueCents: earnedLessRetainage - lessPrevious,
       balanceToFinishIncludingRetainageCents: contractSumToDate - earnedLessRetainage,
       retainagePctBps: period.retainagePctBps,
       storedRetainagePctBps: period.storedRetainagePctBps,
@@ -458,6 +508,7 @@ export function computeApplications(
       );
     }
     for (const [id, cents] of acceptedNow) acceptedReleased.set(id, cents);
+    earlier.push({ dueCents: earnedLessRetainage - lessPrevious, period });
     previousEarnedLessRetainage = earnedLessRetainage;
     previousPeriodTo = period.periodTo;
   }

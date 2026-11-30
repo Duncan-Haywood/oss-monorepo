@@ -1090,7 +1090,7 @@ export interface QuickBooksJobTrackingDto {
 }
 
 export interface QuickBooksInvoiceLineDto {
-  kind: "work" | "retainage_held" | "retainage_released";
+  kind: "work" | "certificate_gap" | "retainage_held" | "retainage_released";
   /** The schedule-of-values line for a work line; null for the retainage line. */
   sovLineId: string | null;
   description: string;

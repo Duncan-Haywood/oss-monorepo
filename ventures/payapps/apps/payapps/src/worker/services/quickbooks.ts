@@ -811,7 +811,9 @@ export async function payAppQuickBooks(
             description: l.description,
             amountCents: l.amountCents,
             itemName:
-              l.kind === "work" ? ((l.sovLineId && own.get(l.sovLineId)) ?? workItemName) : null,
+              l.kind === "work" || l.kind === "certificate_gap"
+                ? ((l.sovLineId && own.get(l.sovLineId)) ?? workItemName)
+                : null,
           }),
         ),
         totalCents: plan.totalCents,
@@ -949,7 +951,9 @@ export async function sendPayApp(
       const own = await lineItems(books, conn.realmId, p.project, p.sov, plan.lines);
       // The job's or company's item, only when some work line has no item of its own.
       const needsContract = plan.lines.some(
-        (l) => l.kind === "work" && !(l.sovLineId && own.has(l.sovLineId)),
+        (l) =>
+          l.kind === "certificate_gap" ||
+          (l.kind === "work" && !(l.sovLineId && own.has(l.sovLineId))),
       );
       const contract = needsContract ? await workItem(books, conn, p.project) : null;
       const workItemId = (sovLineId: string | null) => {
@@ -983,7 +987,10 @@ export async function sendPayApp(
         ...(billEmail !== null ? { billEmail } : {}),
         privateNote: `Pay application #${p.app.number}, ${p.project.name}, period ${period}. Sent from PayApps.`,
         lines: plan.lines.map((l) => ({
-          itemId: l.kind === "work" ? workItemId(l.sovLineId) : retainage.item.id,
+          itemId:
+            l.kind === "work" || l.kind === "certificate_gap"
+              ? workItemId(l.sovLineId)
+              : retainage.item.id,
           amountCents: l.amountCents,
           description: l.description,
           ...(tracking.lineClassId ? { classId: tracking.lineClassId } : {}),

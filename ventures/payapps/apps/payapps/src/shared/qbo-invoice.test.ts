@@ -131,6 +131,27 @@ describe("planQboInvoice", () => {
     expect(sum(plan.lines)).toBe(plan.totalCents);
   });
 
+  it("bills a certificate cut again on its own line, leaving the retainage line the change in line 5", () => {
+    const [p1, p2] = periods;
+    if (!p1 || !p2) throw new Error("no periods");
+    const [, c2] = computeApplications(
+      { originalContractSumCents: 10_000_000 },
+      sov,
+      [],
+      [{ ...p1, certifiedCents: 2_000_000, certifiedAt: "2026-02-05T00:00:00.000Z" }, p2],
+    );
+    const [b1, b2] = apps;
+    if (!c2 || !b1 || !b2) throw new Error("no app");
+    const plan = planQboInvoice(c2, b1);
+    expect(plan.totalCents).toBe(b2.summary.currentPaymentDueCents + 250_000);
+    expect(sum(plan.lines)).toBe(plan.totalCents);
+    const gap = plan.lines.find((l) => l.kind === "certificate_gap");
+    expect(gap?.amountCents).toBe(250_000);
+    expect(gap?.description).toContain("billed again");
+    expect(plan.retainageCents).toBe(planQboInvoice(b2, b1).retainageCents);
+    expect(plan.retainageCheckCents).toBe(0);
+  });
+
   it("refuses a negative line 8 and an application that bills nothing", () => {
     const zero = computeApplications(
       { originalContractSumCents: 10_000_000 },
