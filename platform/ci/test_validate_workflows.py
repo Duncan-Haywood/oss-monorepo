@@ -835,5 +835,16 @@ class CurlPipedToInterpreterTest(unittest.TestCase):
                 offenders += [(path.name, *hit) for hit in curl_piped_to_interpreter(data)]
         self.assertEqual(offenders, [])
 
+    def test_venture_workflow_trees_have_none(self):
+        # Ventures keep their own .github/workflows (they run when the venture is
+        # split out); alerts #1632-#1638 were vendor CLI installers piped into bash.
+        offenders = []
+        for path in sorted(REPO_ROOT.glob("ventures/*/.github/workflows/*.y*ml")):
+            data = yaml.safe_load(path.read_text())
+            if isinstance(data, dict):
+                rel = str(path.relative_to(REPO_ROOT))
+                offenders += [(rel, *hit) for hit in curl_piped_to_interpreter(data)]
+        self.assertEqual(offenders, [])
+
 if __name__ == "__main__":
     unittest.main()
