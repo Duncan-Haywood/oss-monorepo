@@ -75,6 +75,7 @@ import {
   characteristicsCsv,
   clearRfqBodyText,
   createRfq,
+  createSampleRfq,
   deletePart,
   deleteRfqFile,
   extractRfq,
@@ -83,6 +84,7 @@ import {
   getRfq,
   listRfqs,
   measureFile,
+  removeSampleRfq,
   saveFaiSheet,
   setFileUnits,
   type UploadedFile,
@@ -148,9 +150,17 @@ export const rfqRoutes = new Hono<AppEnv>()
     const rfq = await createRfq(c.var.ctx, t.orgId, t.userId, { ...parsed.data, files: [] });
     return c.json(rfq, 201);
   })
+  .post("/sample", est, async (c) => {
+    const t = c.var.tenant;
+    return c.json(await createSampleRfq(c.var.ctx, t.orgId, t.userId), 201);
+  })
   .get("/:rfqId", async (c) =>
     c.json(await getRfq(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"))),
   )
+  .delete("/:rfqId", est, async (c) => {
+    await removeSampleRfq(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"));
+    return c.json({ ok: true });
+  })
   .patch("/:rfqId", est, validate("json", rfqCustomerPatchSchema), async (c) =>
     c.json(
       await updateRfq(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"), c.req.valid("json")),

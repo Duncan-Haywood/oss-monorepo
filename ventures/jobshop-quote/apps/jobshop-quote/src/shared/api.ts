@@ -676,6 +676,8 @@ export interface RfqDto {
   extractionWarnings: string[];
   /** "email" when it came in through the shop's inbound address (services/inbound). */
   source: "manual" | "email";
+  /** The sample RFQ a new shop can try (shared/sample-rfq.ts): invented, removable, never emailed. */
+  isSample: boolean;
   fromAddress: string | null;
   /** What email intake skipped or could not read. */
   intakeNotes: string[];

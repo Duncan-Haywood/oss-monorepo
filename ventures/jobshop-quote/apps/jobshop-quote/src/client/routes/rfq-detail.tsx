@@ -125,6 +125,9 @@ export function RfqDetailPage() {
   const confirmed = r.parts.filter((p) => p.confirmed).length;
   return (
     <div className="flex flex-col gap-4">
+      {r.isSample && (
+        <SampleBanner orgId={orgId} rfqId={rfqId} editable={editable} quotes={r.quoteIds.length} />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold text-stone-900">{r.subject || "RFQ"}</h1>
         <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
@@ -352,6 +355,7 @@ export function RfqDetailPage() {
               onSaved={setData}
               history={history.data?.parts.find((h) => h.rfqPartId === p.id)?.items ?? []}
               prefillOn={card.data.settings.prefillRepeatParts}
+              readByRules={r.reader === "rules" || r.isSample}
               geometry={r.files.find((f) => f.id === p.geometryFileId)?.geometry ?? null}
               cadFiles={r.files.filter((f) => f.geometry)}
             />
@@ -455,6 +459,7 @@ function PartForm({
   prefillOn,
   geometry,
   cadFiles,
+  readByRules,
 }: {
   orgId: string;
   rfqId: string;
@@ -466,6 +471,8 @@ function PartForm({
   prefillOn: boolean;
   geometry: GeometryFeatures | null;
   cadFiles: { id: string; fileName: string }[];
+  /** Read by the rule reader (no AI key, or the sample RFQ): the badge must not say AI. */
+  readByRules: boolean;
 }) {
   const [f, setF] = useState({
     partNumber: part.partNumber ?? "",
@@ -530,7 +537,9 @@ function PartForm({
           ) : (
             <Badge tone="amber">needs review</Badge>
           )}
-          {part.origin === "llm" && <Badge tone="sky">AI-extracted</Badge>}
+          {part.origin === "llm" && (
+            <Badge tone="sky">{readByRules ? "Read by rules" : "AI-extracted"}</Badge>
+          )}
         </span>
       }
       actions={
@@ -907,5 +916,62 @@ function AllowanceNote({ a }: { a: RfqDetailDto["allowance"] }) {
   }
   return (
     <p className="mt-2 text-xs text-stone-500">{text} An RFQ counts once per 10 drawing pages.</p>
+  );
+}
+
+/**
+ * The sample RFQ's banner (shared/sample-rfq.ts): what it is, what to try, and how to remove it with
+ * the quotes made from it. Quotes from it are never emailed or sent to QuickBooks (services/rfq).
+ */
+function SampleBanner({
+  orgId,
+  rfqId,
+  editable,
+  quotes,
+}: {
+  orgId: string;
+  rfqId: string;
+  editable: boolean;
+  quotes: number;
+}) {
+  const navigate = useNavigate();
+  const remove = useMutation({
+    mutationFn: () => api<{ ok: true }>(orgApi(orgId, `/rfqs/${rfqId}`), { method: "DELETE" }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["rfqs", orgId] });
+      await queryClient.invalidateQueries({ queryKey: ["quotes", orgId] });
+      navigate({ to: "/app/$orgId/rfqs", params: { orgId } });
+    },
+  });
+  return (
+    <div
+      role="note"
+      data-testid="sample-rfq-banner"
+      className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+    >
+      <p className="font-medium">This is a sample RFQ. The customer and the parts are invented.</p>
+      <p className="mt-1">
+        Its parts were read from the email below by rules, as a customer's would be. Pick a
+        rate-card material for each, confirm them, then create the quote to see it priced from your
+        rate card and printed as a PDF. A quote made from it is never emailed or sent to QuickBooks,
+        and it uses none of your plan's RFQs.
+      </p>
+      {editable && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            disabled={remove.isPending}
+            onClick={() => {
+              const what =
+                quotes > 0 ? ` and its ${quotes === 1 ? "quote" : `${quotes} quotes`}` : "";
+              if (window.confirm(`Remove the sample RFQ${what}?`)) remove.mutate();
+            }}
+          >
+            {remove.isPending ? "Removing…" : "Remove the sample RFQ"}
+          </Button>
+          <ErrorText error={remove.error} />
+        </div>
+      )}
+    </div>
   );
 }

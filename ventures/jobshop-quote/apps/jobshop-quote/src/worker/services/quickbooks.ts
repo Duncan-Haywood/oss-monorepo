@@ -54,6 +54,7 @@ import { openJson, sealJson } from "../lib/token-box";
 import type { QboGateway } from "../ports/accounting";
 import { getQuote } from "./quotes";
 import { getSettings } from "./ratecard";
+import { assertNotSampleQuote } from "./rfq";
 
 const TOKEN_PURPOSE = "qbo-tokens-v1";
 const STATE_TTL_MS = 10 * 60_000;
@@ -477,6 +478,7 @@ export async function sendQuoteInvoice(
   if (q.status !== "won") {
     throw conflict("Only a won quote becomes an invoice: record the win first.");
   }
+  await assertNotSampleQuote(ctx, orgId, q.rfqId, "sent to QuickBooks");
   const conn = await connectionRow(ctx, orgId);
   if (!conn) throw conflict("Connect QuickBooks first (an admin can do it on the rate card page).");
   const existing = await sentRow(ctx, orgId, quoteId);

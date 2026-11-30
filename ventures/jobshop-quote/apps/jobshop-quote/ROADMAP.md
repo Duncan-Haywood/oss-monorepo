@@ -16,6 +16,28 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Sample RFQ (2026-11-30, every plan, `sample-rfq`): onboarding for a shop with nothing to quote yet. An
+  empty RFQ list offers "Try a sample RFQ" (estimators and up): an invented customer (Sample Fluid Power
+  Co., `sam.rivera@example.com`, a reserved domain) asking for two parts with quantity breaks, material,
+  finish, tolerance and a need-by date three weeks after the shop's today, written in the labelled form the
+  rule reader reads (`src/shared/sample-rfq.ts`). It opens already read into parts and matched to the
+  shop's rate card where it can; it is always read by rules, so it costs no model call and none of the
+  plan's RFQs, even where AI reading is on. Its page carries a banner (what it is, what to try) and
+  "Remove the sample RFQ", which deletes it with every quote made from it and, when no quote is left,
+  sets quote numbering back to 1001 so the first real quote is Q-1001. A quote made from it is refused for
+  the quote email, the follow-up email and the QuickBooks invoice (409, `assertNotSampleQuote`), so an
+  invented customer never reaches a mailbox or the shop's books; the PDF downloads as usual. One per shop
+  (asking again opens it); only a sample can be removed. `rfqs.is_sample` (migration 0053); routes
+  `POST /rfqs/sample`, `DELETE /rfqs/:id`; tests `src/shared/sample-rfq.test.ts` (the rule reader reads
+  every field, nothing dropped by verification) and `test/worker/sample-rfq.test.ts` (no model call or
+  allowance, one per shop, roles, tenancy, email and QuickBooks refused, removal and numbering) and e2e
+  `test/e2e/25-sample-rfq.spec.ts`. Also fixed: a part read by rules (every read on the hosted app, where
+  AI is off) was badged "AI-extracted"; it now says "Read by rules". Why:
+  PayApps has had a sample job since 2026-11-25; Job Shop Quote opened on an empty list and an empty rate
+  card, so a visitor from the guides had nothing to see until they pasted a real customer's email. Not
+  done: a getting-started checklist (rate card, first RFQ, first quote sent) like PayApps', and a sample
+  rate card for a shop that has none (the parts then wait for materials and operations), if sign-ups stall
+  there.
 - Vendor and supplier code columns in the rate-card spreadsheet (2026-11-29, `rate-card-vendor-columns`):
   the finishing import reads a "Vendor" (or "Supplier", "Supplier name", "Outside vendor name") column
   as the outside service's vendor and a "Supplier code" ("Approval code", "Special process supplier
