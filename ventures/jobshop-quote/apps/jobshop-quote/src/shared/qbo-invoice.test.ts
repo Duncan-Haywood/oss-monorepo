@@ -116,6 +116,15 @@ describe("what the invoice says", () => {
     expect(invoiceMemo({ quoteNumber: 1001, revNumber: 1, poNumber: null })).toBe(
       "Per our quote Q-1001.",
     );
+    expect(
+      invoiceMemo({ quoteNumber: 1001, revNumber: 2, poNumber: "4500123", workOrderNumber: "1042" }),
+    ).toBe("Your PO 4500123. Work order 1042. Per our quote Q-1001 Rev 2.");
+    expect(
+      invoiceMemo({ quoteNumber: 1007, revNumber: 1, poNumber: null, workOrderNumber: " WO  24-117 " }),
+    ).toBe("Work order WO 24-117. Per our quote Q-1007.");
+    expect(
+      invoiceMemo({ quoteNumber: 1007, revNumber: 1, poNumber: null, workOrderNumber: null }),
+    ).toBe("Per our quote Q-1007.");
   });
 
   it("sends only into books kept in the shop's currency", () => {

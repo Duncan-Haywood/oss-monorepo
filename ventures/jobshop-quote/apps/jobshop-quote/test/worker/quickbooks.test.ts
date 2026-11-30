@@ -161,7 +161,7 @@ describe("a won quote as a QuickBooks invoice", () => {
     expect(before.invoice).toBeNull();
     expect(before.connected).toBe(true);
     expect(before.docNumber).toBe(`Q${q.quoteNumber}`);
-    expect(before.memo).toBe(`Your PO PO-7781. Per our quote Q-${q.quoteNumber}.`);
+    expect(before.memo).toBe(`Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`);
 
     // SPC-220 was quoted at 10 and 100: without a pick it is refused by name.
     const unpicked = await send(t, q.id);
@@ -183,7 +183,7 @@ describe("a won quote as a QuickBooks invoice", () => {
     const books = await booksOf(t);
     const invoice = [...books.invoices.values()].find((i) => i.docNumber === `Q${q.quoteNumber}`);
     expect(invoice?.totalCents).toBe(sent.invoice?.totalCents);
-    expect(invoice?.customerMemo).toBe(`Your PO PO-7781. Per our quote Q-${q.quoteNumber}.`);
+    expect(invoice?.customerMemo).toBe(`Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`);
     expect(invoice?.lines).toEqual([
       expect.objectContaining({
         description: "BRK-1001 Rev B, Motor bracket",
@@ -494,7 +494,7 @@ describe("Won quote as a QuickBooks import file", () => {
       "Invoice No,Customer,Invoice Date,Due Date,Product/Service,Description,Qty,Rate,Amount,Message on invoice",
     );
     const dollars = (c: number) => (c / 100).toFixed(2);
-    const memo = `Your PO PO-7781. Per our quote Q-${q.quoteNumber}.`;
+    const memo = `Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`;
     expect(rows.slice(1).map((r) => r.split(",").slice(4, 9))).toEqual([
       ["Machined parts", '"BRK-1001 Rev B', ' Motor bracket"', "50", dollars(brk50.unitPriceCents)],
       [
@@ -609,7 +609,7 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
     const dollars = (c: number) => (c / 100).toFixed(2);
     expect(rows[3]?.[5]).toBe("Example Robotics");
     expect(rows[3]?.[6]).toBe(dollars(brk50.totalCents + spc100.totalCents));
-    expect(rows[3]?.[8]).toBe(`Your PO PO-7781. Per our quote Q-${q.quoteNumber}.`);
+    expect(rows[3]?.[8]).toBe(`Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`);
     expect(rows[4]?.slice(4, 13)).toEqual([
       "Sales:Machining",
       "Example Robotics",
