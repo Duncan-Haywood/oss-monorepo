@@ -101,6 +101,40 @@ describe("job traveler", () => {
     expect(pdf).not.toMatch(/\$\d/);
   });
 
+  it("prints a QR code beside each operation (qr=0 leaves them out)", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    const q = await quoteWith(t, [
+      {
+        partNumber: "BRK-1001",
+        inputs: {
+          quantities: [50],
+          material: { materialId: r.ss, blank: null, partsPerStock: 20 },
+          operations: [
+            { machineId: r.mill, label: "OP10", setupMinutes: 90, cycleMinutesPerPart: 6 },
+            { machineId: r.mill, label: "OP20", setupMinutes: 30, cycleMinutesPerPart: 2 },
+          ],
+          finishing: [{ opId: r.passivate }],
+        },
+      },
+    ]);
+    await win(t, q.id);
+    const codes = (pdf: string) => pdf.split("\n").filter((l) => / re f$/.test(l)).length;
+
+    const withQr = await text(await traveler(t, q.id));
+    // One code per machining operation, none for finishing or final inspection.
+    expect(codes(withQr)).toBe(2);
+    expect(withQr).toContain("(Scan) Tj");
+    expect(withQr).toContain("Signed off / date");
+    expect(withQr).toContain("opens the job to mark it done");
+
+    const plain = await text(await traveler(t, q.id, "?qr=0"));
+    expect(codes(plain)).toBe(0);
+    expect(plain).toContain("Sign-off");
+    expect(plain).not.toContain("(Scan) Tj");
+    expect((await traveler(t, q.id, "?qr=no")).status).toBe(400);
+  });
+
   it("needs the quantity ordered for a line quoted at several breaks", async () => {
     const t = await setupTenant();
     const r = await seedRateCard(t);

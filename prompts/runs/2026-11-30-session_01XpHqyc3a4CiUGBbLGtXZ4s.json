@@ -1,0 +1,129 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqyc3a4CiUGBbLGtXZ4s",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T20:39:12Z",
+  "ended": "2026-11-30T20:45:59Z",
+  "wall_minutes": 6.95,
+  "tokens_in": 3416045,
+  "tokens_out": 18325,
+  "cost_usd": 1.7034,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20799",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "security_next.py --claim: 21 queued, 21 claimed, 0 workable. All sampled claims had merged fixes (#20754-#20767, #20656); the queue lags the 6-hourly scan (#20739), so step 0 cost one call, as designed."
+    },
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "--record-verdict --match 'iome' refused 8 clusters (cap of 5); a narrower alternation regex worked. The refusal message is clear."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "No post: this is an internal tooling merge with nothing for a reader; the tool's docstring and the PR body carry the why.",
+      "did": "no post or report",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Critique mode. Lens: duplicate/leaked work. friction_rank --live cluster #3 (Biome, CLAUDE.md, 6 sessions) traced to two parallel tools merged 3 minutes apart (#20509 venture_lint.py, #20512 biome_changed.py) with docs split between them. Merged into venture_lint.py: workflow-driven paths, pinned cached binary (no npx -y), --fix/--all/--list. Verified: test_venture_lint (12) + test_run_venture_tests OK; live seeded format error rc 1, --fix applied, --all cmmc 622 files 0.7 s; promptctl validate ok; doc_index ok; main_health 367/367 on main beforehand. Verdict recorded in friction_verdicts.json. Backlog ids: none (no agent-owned open items).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1acd806a-3142-53f5-871f-f07326746158",
+    "transcripts": 1,
+    "first": "2026-11-30T20:39:12Z",
+    "last": "2026-11-30T20:46:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 75,
+        "output": 18325,
+        "thinking": 3669,
+        "cache_read": 3332200,
+        "cache_write_5m": 0,
+        "cache_write_1h": 83770,
+        "api_equivalent_usd": 1.7034,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 75,
+      "output": 18325,
+      "thinking": 3669,
+      "cache_read": 3332200,
+      "cache_write_5m": 0,
+      "cache_write_1h": 83770,
+      "api_equivalent_usd": 1.7034,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.975,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 42
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.95,
+      "active_minutes": 6.95,
+      "model_minutes": 2.87,
+      "tool_minutes": 4.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "merge two ~170-line CLIs and their tests, re-verify against real ventures",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 117.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

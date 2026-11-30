@@ -112,7 +112,7 @@ describe("module pages", () => {
       acceptance: ["Customer links: accept or decline online", "Email the quote"],
       "follow-up": ["Quote follow-up", "Quotes about to expire, by email"],
       "win-loss": ["Win/loss analytics, part 3", "Win/loss analytics, part 2"],
-      traveler: ["Job traveler"],
+      traveler: ["Job traveler", "Traveler QR codes"],
       "certificate-of-conformance": ["Packing slip and certificate of conformance"],
       "shop-load": ["Shop load and lead time"],
       "first-article": [

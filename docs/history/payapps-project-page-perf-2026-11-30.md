@@ -97,7 +97,8 @@ hashed chunk name. Repeat visits on one deploy were already served from the cach
 2. **The project page still loads the cash report chunk (28 kB gz)**, because `LienDeadlinePanel`
    needs `lien-deadline.ts` and `public-jobs.ts`. `public-jobs.ts` is 118 kB of state rule tables;
    a project page only needs its own state's rules, which could come from the API.
-3. **`pages/insurance.tsx` and `pages/documents.tsx` are imported by the org page** for their alert
+3. **Done the same day** (`payapps-org-page-alerts-perf-2026-11-30.md`: org page 190,687 -> 159,039 bytes gz).
+   **`pages/insurance.tsx` and `pages/documents.tsx` are imported by the org page** for their alert
    boxes (`InsuranceAlert`, `DocumentsAlert`), so the org page still carries both pages
    (insurance 7 kB, its requirements component 4.5 kB, the exhibit reader 7 kB gz). Moving the
    alerts into components would cut another ~20 kB gz from the dashboard.

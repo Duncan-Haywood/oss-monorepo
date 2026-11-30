@@ -179,6 +179,15 @@ On 2026-11-29 it printed the two tables above in a few seconds.
 
 ## One list for the supplier
 
+The order is only part of what a yard quotes. Since 2026-11-30 the same price-list CSV also prices
+the rest of the supplier material list: roof sheathing, shingles, ridge cap, starter, underlayment,
+drip edge, ice and water shield and roofing nails, subfloor sheets and glue, and siding, house wrap,
+corners, J-channel, soffit and fascia, each read from the yard's own product names. A row the list
+has no price for is named under the total rather than silently left out. That matters: on the
+invented example ranch with its gable roof, the roof rows are $3,224 of a $7,478 order, 43% of it,
+which the list's total used to drop without a word. Shingles priced per square (SQ) rather than
+per bundle are refused with the reason, not read as a bundle price.
+
 The [wall framing takeoff](../../ventures/wall-framing-takeoff/) is free: walls, openings and board
 prices in, a stud layout, cut list and the cheapest mix of board lengths out. The paid **Job
 report** in the [residential takeoff](../../ventures/residential-takeoff/) turns a plan's walls,

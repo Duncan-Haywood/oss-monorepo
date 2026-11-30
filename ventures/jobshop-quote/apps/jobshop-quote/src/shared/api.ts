@@ -1097,6 +1097,21 @@ export const invoiceCsvSchema = z
   })
   .strict();
 
+/**
+ * POST /quotes/:id/quickbooks.iif: the same invoice for QuickBooks Desktop. The names are the ones
+ * the shop's QuickBooks lists use (Desktop adds any name it lacks as a new list entry); blank means
+ * the quote's customer company, "Machined parts" and "Sales".
+ */
+export const invoiceIifSchema = z
+  .object({
+    choices: sendQuoteInvoiceSchema.shape.choices,
+    dueDays: z.number().int().min(0).max(365),
+    customerName: z.string().trim().max(41).optional(),
+    itemName: z.string().trim().max(31).optional(),
+    incomeAccount: z.string().trim().max(31).optional(),
+  })
+  .strict();
+
 export interface QuickBooksStatusDto {
   /** False until the owner sets the Intuit app's keys on this server (dark). */
   available: boolean;
@@ -1230,6 +1245,18 @@ export const shopJobSchema = z
   })
   .strict();
 export type ShopJobInput = z.infer<typeof shopJobSchema>;
+
+/**
+ * PUT /quotes/:id/job/ops-done: one part's operations done (the first N in the estimate's order),
+ * leaving the rest of the job as saved. The traveler's QR code page sends it.
+ */
+export const jobOpsDoneSchema = z
+  .object({
+    lineId: z.string().min(1).max(64),
+    opsDone: z.number().int().min(0).max(MAX_LINE_OPERATIONS),
+  })
+  .strict();
+export type JobOpsDoneInput = z.infer<typeof jobOpsDoneSchema>;
 
 /** PUT /shop-load/machines/:machineId: hours a day the machine runs, Monday to Friday; null clears. */
 export const machineHoursSchema = z

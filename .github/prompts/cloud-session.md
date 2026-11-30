@@ -76,8 +76,8 @@ payapps there. On 2026-11-25 this worked first time:
    demand, an unreachable source or the owner, and ending with the free, ungated ones); `--claim N` (with `--slug`/`--note`
    for one part of an item) pushes a create-only `claim/<app>/<slug>` branch there and
    exits 4 if another run got it first, so pick another (re-running on your own claim
-   prints YOURS; an app with no ROADMAP.md, or work not on its Next list, takes `--slug` alone, no `--claim`; `--release` usually
-   fails through the proxy, so let a dropped claim go stale). Open-PR checks missed this:
+   prints YOURS; an app with no ROADMAP.md, or work not on its Next list, takes `--slug` alone, no `--claim`; `--release` a claim you drop:
+   it pushes a tombstone commit, since the proxy drops branch deletes). Open-PR checks missed this:
    private PRs 106-108 built one item within 20 minutes (backlog P079).
    The claim does not reserve a migration number, and renaming the file breaks
    drizzle's journal and snapshot chain: before merging, run
@@ -127,7 +127,8 @@ with `"$PY"`: a torch-free `python3` passes for pytest/numpy alone, and a later 
 installs (CPU wheel since 2026-10-28) take a few min: `run_in_background`, and the path is the last stdout line.
 
 Lint a venture's changed files with `python3 platform/ci/venture_lint.py` (`--fix` to apply
-fixes): it runs the Biome version the venture pins, as its CI does, with no `pnpm install`.
+fixes, `--all <venture>` for every linted path): it runs the Biome version the venture pins over
+the paths its workflow lints, with no `pnpm install`; `run_venture_tests.py --changed` runs it too.
 
 ## Long commands
 

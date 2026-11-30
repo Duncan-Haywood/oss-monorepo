@@ -345,6 +345,38 @@ export function InventoryPage() {
     onSuccess: () => qc.invalidateQueries(),
   });
 
+  // "Returned to the store": the item leaves and its lot's total drops by the refund (tax included), in one
+  // step; the rest of the lot is split again (POST .../return-to-store).
+  const returnToStore = useMutation({
+    mutationFn: (v: { id: string; refundCents: number; date: string }) =>
+      api<{ keptInLotCents: number; totalCostCents: number }>(
+        orgPath(orgId, `/inventory/items/${v.id}/return-to-store`),
+        { method: "POST", body: { refundCents: v.refundCents, date: v.date } },
+      ),
+    onSuccess: () => qc.invalidateQueries(),
+  });
+  const askReturn = (i: Item) => {
+    const date = prompt(`Day "${i.title}" went back to the store (YYYY-MM-DD)`, today());
+    if (!date) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      alert("Type the date as YYYY-MM-DD.");
+      return;
+    }
+    const typed = prompt(
+      `What the store gave back for "${i.title}", sales tax included (its share of the lot is ${usd(i.costCents)})`,
+      (i.costCents / 100).toFixed(2),
+    );
+    if (typed === null || !typed.trim()) return;
+    let refundCents: number;
+    try {
+      refundCents = dollarsToCents(typed);
+    } catch (e) {
+      alert((e as Error).message);
+      return;
+    }
+    returnToStore.mutate({ id: i.id, refundCents, date });
+  };
+
   const lotName = (id: string | null) => lots.data?.items.find((l) => l.id === id)?.name ?? "";
   const lotSplit = (id: string) => lots.data?.items.find((l) => l.id === id)?.splitBy;
   // The new receipt lot's tax (or discount): what its total adds to the lines' shelf prices.
@@ -645,7 +677,9 @@ export function InventoryPage() {
 
       <section className="card overflow-x-auto">
         <h2 className="mb-2 font-medium">Items</h2>
-        <ErrorText error={update.error ?? updateLot.error ?? removeItem.error} />
+        <ErrorText
+          error={update.error ?? updateLot.error ?? removeItem.error ?? returnToStore.error}
+        />
         <table className="table table-stack">
           <thead>
             <tr>
@@ -773,6 +807,20 @@ export function InventoryPage() {
                         </button>
                       </>
                     )}
+                    {canEdit &&
+                      i.lotId &&
+                      i.status === "in_stock" &&
+                      i.materialsCents === 0 &&
+                      i.otherCostsCents === 0 && (
+                        <button
+                          type="button"
+                          className="underline"
+                          title="Takes it out and lowers the lot's total by the refund"
+                          onClick={() => askReturn(i)}
+                        >
+                          Returned to the store
+                        </button>
+                      )}
                     {(i.status === "in_stock" || i.status === "written_off") && (
                       <button type="button" className="underline" onClick={() => markDonated(i)}>
                         {i.donatedValueCents != null ? "Donation value" : "Donated"}

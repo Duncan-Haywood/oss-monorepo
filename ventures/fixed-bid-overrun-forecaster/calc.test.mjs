@@ -78,3 +78,20 @@ test("csv export and money formatting", () => {
   assert.match(toCsv(forecast(base)), /^scenario,estimate_at_completion/);
   assert.equal(money(-1234.4), "-$1,234");
 });
+
+test("a tab-separated paste keeps $9,000 as one cell (quality audit 2026-11-30)", () => {
+  const r = parseSnapshots("period\tpercent_complete\tactual_cost\tplanned_percent\nWeek 1\t5\t$4,000\t5\nWeek 2\t10\t$9,000\t12");
+  assert.equal(r.snapshots[1].actualCost, 9000);
+  assert.equal(r.snapshots[1].plannedPercent, 12);
+});
+
+test("a quoted CSV cell with a thousands comma parses as one number", () => {
+  const r = parseSnapshots('period,percent_complete,actual_cost\nWeek 1,5,"$4,000"\nWeek 2,10,"$9,000"');
+  assert.equal(r.snapshots[0].actualCost, 4000);
+  assert.equal(r.snapshots[1].actualCost, 9000);
+});
+
+test("at 0% complete with money spent, no 'efficiency continues' forecast is advised", () => {
+  const f = forecast({ price: 100000, budget: 85000, percentComplete: 0, actualCost: 5000 });
+  assert.ok(!f.advice.some((a) => /If that efficiency continues/.test(a)), f.advice.join(" | "));
+});

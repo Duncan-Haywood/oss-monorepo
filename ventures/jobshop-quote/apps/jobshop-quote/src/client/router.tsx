@@ -116,6 +116,12 @@ const quote = createRoute({
   path: "/quotes/$quoteId",
   component: lazyRouteComponent(() => import("./routes/quote-detail"), "QuoteDetailPage"),
 });
+// The page a job traveler's QR code opens: record the part done through operation n.
+const opDone = createRoute({
+  getParentRoute: () => org,
+  path: "/quotes/$quoteId/op/$lineId/$n",
+  component: lazyRouteComponent(() => import("./routes/op-done"), "OpDonePage"),
+});
 const winLoss = createRoute({
   getParentRoute: () => org,
   path: "/win-loss",
@@ -159,6 +165,7 @@ const routeTree = root.addChildren([
     rfq,
     firstArticle,
     quote,
+    opDone,
     team,
     billing,
   ]),

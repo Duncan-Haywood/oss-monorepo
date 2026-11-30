@@ -74,6 +74,7 @@ UNBLOCK_DIRECTION = "paid-bets"
 CACHE = "refs/roadmap-claims/"
 GEN = re.compile(r"^(?P<base>.+?)--(?P<n>\d+)$")
 RUN = re.compile(r"\{run ([0-9a-f]{10})\}")
+RELEASED = "released: "  # subject prefix of a release tombstone (release_ref)
 
 
 def run_tag() -> str | None:
@@ -514,8 +515,41 @@ def claim_info(repo: str, app: str, claims: dict[str, tuple[int, str]]) -> dict[
     for slug, (_, sha) in claims.items():
         r = git(repo, "log", "-1", "--format=%ct%x09%s", sha)
         ts, _, msg = r.stdout.strip().partition("\t")
+        if msg.startswith(RELEASED):
+            continue  # a released claim (release_ref) holds nothing; see unreleased()
         info[slug] = (int(ts) if ts.isdigit() else 0, msg)
     return info
+
+
+def unreleased(claims: dict[str, tuple[int, str]],
+               info: dict[str, tuple[int, str]]) -> dict[str, tuple[int, str]]:
+    """The claims whose newest generation is not a release tombstone (claim_info drops those)."""
+    return {s: v for s, v in claims.items() if s in info}
+
+
+def release_ref(repo: str, ref: str, sha: str) -> subprocess.CompletedProcess:
+    """Release the claim at `ref` (now at `sha`) by fast-forwarding it to a tombstone commit.
+
+    Deleting the branch was the old release, and the cloud sessions' git proxy drops branch
+    deletes ("send-pack: unexpected disconnect"): eleven run records from 2026-11-25 to 29
+    left a dropped claim to go stale for 6 h, blocking the item for every other run, while
+    ordinary pushes from the same sessions went through. The tombstone is a child of the
+    claim commit with the same tree, so the push is a plain fast-forward; claim_info skips
+    it, and the next claim on the slug takes the next generation as it does a stale one.
+    A delete is still tried when the tombstone push fails (a local git with no proxy).
+    """
+    env = {"GIT_AUTHOR_NAME": "roadmap-claim", "GIT_AUTHOR_EMAIL": "roadmap-claim@invalid",
+           "GIT_COMMITTER_NAME": "roadmap-claim", "GIT_COMMITTER_EMAIL": "roadmap-claim@invalid"}
+    if git(repo, "cat-file", "-e", f"{sha}^{{commit}}").returncode != 0:
+        git(repo, "fetch", "-q", "--no-tags", "origin", f"{ref}:{CACHE}release-tmp")
+    old = git(repo, "log", "-1", "--format=%s", sha).stdout.strip()
+    made = git(repo, "commit-tree", f"{sha}^{{tree}}", "-p", sha, "-m", f"{RELEASED}{old}", env=env)
+    if made.returncode == 0:
+        r = git(repo, "push", "-q", f"--force-with-lease={ref}:{sha}", "origin",
+                f"{made.stdout.strip()}:{ref}")
+        if r.returncode == 0:
+            return r
+    return git(repo, "push", "-q", f"--force-with-lease={ref}:{sha}", "origin", f":{ref}")
 
 
 def app_ventures(repo: str) -> dict[str, str]:
@@ -1645,6 +1679,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         where = "" if home == repo else f", claims in {home}"
         claims = parse_claims(ls.stdout, app)
         info = claim_info(home, app, claims)
+        claims = unreleased(claims, info)
         merged = merged_claims(home, info, app=app)
         live = sum(1 for s, (ts, _) in info.items() if s not in merged and ts and now - ts < stale_s)
         present.append((live, rank, app))
@@ -1762,7 +1797,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--note", default="", help="what exactly this run builds")
     ap.add_argument("--distinct", action="store_true",
                     help="claim although a fresh claim's slug reads as the same work (NEAR)")
-    ap.add_argument("--release", metavar="SLUG", help="delete your own claim on SLUG")
+    ap.add_argument("--release", metavar="SLUG", help="release your own claim on SLUG (a tombstone commit; the proxy drops branch deletes)")
     ap.add_argument("--stale-hours", type=float, default=6.0)
     ap.add_argument("--all", action="store_true",
                     help="list merged and stale claims one per line, with their notes")
@@ -1817,16 +1852,16 @@ def main(argv: list[str] | None = None) -> int:
     stale_s = a.stale_hours * 3600
 
     if a.release:
-        if a.release not in claims:
+        if a.release not in unreleased(claims, claim_info(a.repo, a.app, claims)):
             print(f"no claim on {a.release}")
             return 2
         gen, sha = claims[a.release]
-        r = git(a.repo, "push", "-q", f"--force-with-lease={ref_name(a.app, a.release, gen)}:{sha}",
-                "origin", f":{ref_name(a.app, a.release, gen)}")
+        r = release_ref(a.repo, ref_name(a.app, a.release, gen), sha)
         print("released" if r.returncode == 0 else f"release failed: {r.stderr.strip()}")
         return 0 if r.returncode == 0 else 2
 
     info = claim_info(a.repo, a.app, claims)
+    gens, claims = claims, unreleased(claims, info)  # gens keeps released slugs' generations
     merged = merged_claims(a.repo, info, app=a.app)
 
     if a.claim == 0 and a.slug:
@@ -1851,7 +1886,7 @@ def main(argv: list[str] | None = None) -> int:
                  else None) or by_num.get(a.claim, a.slug or "")[:120]
         title = title[:120]
         slug = slugify(a.slug) if a.slug else slugify(title)
-        gen = 1
+        gen = gens[slug][0] + 1 if slug in gens else 1
         if slug in claims:
             ts, msg = info.get(slug, (0, ""))
             if slug in merged:
@@ -1864,7 +1899,6 @@ def main(argv: list[str] | None = None) -> int:
             if ts and now - ts < stale_s:
                 print(f"TAKEN: {slug} claimed {age(ts, now)}: {RUN.sub('', msg).rstrip()}\nPick another item.")
                 return 4
-            gen = claims[slug][0] + 1
         near = [] if a.distinct else near_claims(slug, info, now, stale_s, merged, tag, a.note or "")
         if near:
             print(f"NEAR: {slug} reads as the same work as a fresh claim; not claimed:")
@@ -1891,6 +1925,7 @@ def main(argv: list[str] | None = None) -> int:
         fresh = refresh(a.repo, a.app)
         if fresh is not None:
             claims, info = fresh
+            claims = unreleased(claims, info)
             merged = merged_claims(a.repo, info, app=a.app)
             mine_ts = info.get(slug, (int(now), ""))[0]
             mine_sha = claims.get(slug, (0, ""))[1]
@@ -1901,7 +1936,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"NEAR (after the push): a rival claimed the same work first; not keeping {slug}:")
                 for s, (ts, m) in first:
                     print(f"  - {s} ({age(ts, now)}): {RUN.sub('', m)[:140].rstrip()}")
-                r = git(a.repo, "push", "-q", f"--force-with-lease={ref}:{mine_sha}", "origin", f":{ref}")
+                r = release_ref(a.repo, ref, mine_sha)
                 print("Released your claim. Pick another item, or re-run with --distinct if the note "
                       "shows different work." if r.returncode == 0 else
                       f"Release failed ({r.stderr.strip()[:160]}): run `--release {slug}`, then pick another item.")

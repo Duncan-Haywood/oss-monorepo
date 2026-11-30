@@ -45,8 +45,12 @@ export function isValidBucketName(name) {
 /** Builds the virtual-hosted-style REST URL for a bucket, optionally pinned
  * to a specific region's endpoint once one has been discovered. */
 export function bucketUrl(bucket, { region, query = '' } = {}) {
-  const host = region ? `${bucket}.s3.${region}.amazonaws.com` : `${bucket}.s3.amazonaws.com`;
-  return `https://${host}/${query}`;
+  const s3Host = region ? `s3.${region}.amazonaws.com` : 's3.amazonaws.com';
+  // AWS's *.s3.amazonaws.com certificate does not cover a name with dots
+  // (www.example.com.s3.amazonaws.com), so HTTPS to the virtual-hosted URL
+  // fails TLS. AWS documents path-style requests for such buckets.
+  if (bucket.includes('.')) return `https://${s3Host}/${bucket}/${query}`;
+  return `https://${bucket}.${s3Host}/${query}`;
 }
 
 async function timedFetch(url, timeoutMs, fetchImpl) {

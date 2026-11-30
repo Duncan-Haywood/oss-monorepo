@@ -118,6 +118,38 @@ What the file says (`invoiceImportCsv`, `src/shared/qbo-invoice.ts`):
 QuickBooks' own limits (Intuit's help): 1,000 rows and 100 invoices a file, no negative amounts,
 and no invoice import at all in a company that has set up sales tax; the card says so.
 
+## QuickBooks Desktop: the IIF file
+
+QuickBooks Desktop (Pro, Premier, Enterprise) has no connection here; it imports transactions from
+IIF files (File, Utilities, Import, IIF Files). The won quote's card offers **Download for
+QuickBooks Desktop (.iif)** under the CSV. `POST /quotes/:id/quickbooks.iif` takes the CSV's
+`choices` and `dueDays` plus optional `customerName` (up to 41 characters), `itemName` and
+`incomeAccount` (up to 31 each); any member may download it, and nothing is recorded.
+
+What the file says (`invoiceIif`, `src/shared/qbd-iif.ts`):
+
+- **Rows:** the headers `!TRNS`, `!SPL`, `!ENDTRNS`; one `TRNS` row (type INVOICE) posting the
+  total to the receivables account (`Accounts Receivable`) as a positive amount, with the number
+  (`Q1001`), customer, memo ("Your PO ... Per our quote ...") and due date; one `SPL` row per line
+  posting to the income account as a negative amount, with a negative quantity, the exact rate,
+  the line's description and the item; then `ENDTRNS`. The amounts sum to zero to the cent, and
+  every row carries the invoice date: QuickBooks refuses an out-of-balance transaction, and one
+  whose split dates differ (error 11091).
+  Sources, read 2026-11-30: [Intuit, "IIF Overview: import kit, sample files, and headers"](https://quickbooks.intuit.com/learn-support/en-us/help-article/list-management/iif-overview-import-kit-sample-files-headers/L5CZIpJne_US_en_US);
+  invoice examples with negative split amount and quantity on [Intuit's community](https://quickbooks.intuit.com/learn-support/en-us/other-questions/importing-invoices-via-iif-why-are-they-out-of-balance-qb/01/1411871),
+  where names a company lacks were added on import; the date rule, [error 11091](https://quickbooks.intuit.com/learn-support/en-us/other-questions/iif-import-error-if-the-transaction-header-contains-a-date-then/00/929960).
+- **Names:** customer, item and accounts exactly as typed (blank: the quote's customer company,
+  "Machined parts", "Sales"). Desktop adds a name its lists lack, so a name over Desktop's length
+  (41 for customers, 31 for items and accounts) is refused rather than shortened into a new entry.
+  `Customer:Job` and `Parent:Sub` names pass through.
+- **Text:** tabs and line breaks become spaces, a double quote becomes two apostrophes (`0.500''`),
+  and a leading `=`, `+`, `-` or `@` that is not a number gets an apostrophe. Bytes are
+  Windows-1252, the encoding Desktop reads IIF in; a character outside it becomes `?`.
+
+Not written: terms, class, sales tax (`AUTOSTAX`) lines, the bill-to address, and the "to be
+printed" flag (set to N). Not yet checked by importing into a real Desktop company file; back the
+file up first, since QuickBooks cannot undo an IIF import.
+
 ## Turning it on (owner)
 
 1. Create an app at developer.intuit.com with the `com.intuit.quickbooks.accounting` scope and the

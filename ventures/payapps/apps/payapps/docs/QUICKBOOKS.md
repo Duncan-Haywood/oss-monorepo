@@ -310,7 +310,7 @@ before sending); bills that owe less than the share (the rest would sit there as
 prepayment: enter the supplier's bill first); a bill the older ones already cover; a second send.
 The requestid key (from the org and payment) returns the first bill payment on a retry after a lost
 response. **Already in QuickBooks** records a share entered by hand. Either is one row in
-`qbo_joint_share_syncs` (migration 0115) and a history line (`quickbooks_joint_share_sent`,
+`qbo_joint_share_syncs` (migration 0116) and a history line (`quickbooks_joint_share_sent`,
 `_marked`); deleting the payment then warns that both the payment and the share are in QuickBooks.
 The field names are Intuit's v3 schema (`Finance.xsd` in Intuit's Java SDK: `BillPayment`,
 `BillPaymentCheck`, `BillPaymentTypeEnum` `Check`/`CreditCard`; `AccountTypeEnum` `Bank`; read

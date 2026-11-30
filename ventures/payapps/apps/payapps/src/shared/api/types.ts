@@ -3,6 +3,7 @@ import type {
   CaNoticeMethod,
   CaNoticeRecipient,
   FlNoticeRecipient,
+  FlReturnReason,
   FlServedBasis,
   FlServiceMethod,
   TxDeliveryMethod,
@@ -889,6 +890,8 @@ export interface FlNoticeSendDto {
   method: FlServiceMethod;
   sentOn: string;
   deliveredOn: string | null;
+  /** How it came back undelivered (§ 713.18(3)(a)2.); null when not returned. */
+  returnedAs: FlReturnReason | null;
   tracking: string | null;
   /** When it counts as served (§ 713.18); null without a first day, or when a delivery date is needed. */
   servedOn: string | null;
@@ -911,6 +914,8 @@ export interface FlNoticeLogDto {
   /** Recipients the reminder waits on (the owner) with no notice recorded yet. */
   missing: FlNoticeRecipient[];
   methods: { id: FlServiceMethod; label: string }[];
+  /** The ways back § 713.18(3)(a)2. names, for a mailed or carried notice. */
+  returnReasons: { id: FlReturnReason; label: string }[];
   recipients: { id: FlNoticeRecipient; label: string }[];
   /** Name and address the job already holds for each recipient. */
   recipientPrefill: Partial<Record<FlNoticeRecipient, string>>;

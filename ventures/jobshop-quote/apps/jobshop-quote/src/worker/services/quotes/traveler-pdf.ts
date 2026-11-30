@@ -2,6 +2,7 @@
 // shared/traveler.ts. Shows quantities, material, operations and the estimate's times; never a
 // price, rate or markup.
 import type { ShopSettingsDto } from "@shared/api";
+import { encodeQr } from "@shared/qr";
 import { quoteLabel } from "@shared/quote-label";
 import { minutesText, type TravelerLine } from "@shared/traveler";
 import { buildPdf, PAGE_HEIGHT, PAGE_WIDTH, type PdfOp, textWidth, wrapText } from "../../lib/pdf";
@@ -27,10 +28,43 @@ function clip(text: string, width: number, size: number): string {
 
 const num = (n: number) => String(Number(n.toFixed(2)));
 
+/** Side of one QR module in points: 1.1 pt (0.39 mm), so a version 8 code is 54 pt (19 mm). */
+const QR_MODULE = 1.1;
+
+/**
+ * A QR code's dark modules as rectangles (each row's runs merged), its top-right corner at
+ * (right, top). Returns its side in points; the white quiet zone is the page around it.
+ */
+function qrRects(text: string, right: number, top: number) {
+  const q = encodeQr(text, "M");
+  const side = q.size * QR_MODULE;
+  const x0 = right - side;
+  const rects: [number, number, number, number][] = [];
+  q.modules.forEach((row, y) => {
+    let start = -1;
+    for (let x = 0; x <= q.size; x++) {
+      const dark = x < q.size && row[x];
+      if (dark && start < 0) start = x;
+      if (!dark && start >= 0) {
+        rects.push([
+          x0 + start * QR_MODULE,
+          top - (y + 1) * QR_MODULE,
+          (x - start) * QR_MODULE,
+          QR_MODULE,
+        ]);
+        start = -1;
+      }
+    }
+  });
+  return { side, op: { kind: "rects" as const, rects } };
+}
+
 export function renderTravelerPdf(
   shop: ShopSettingsDto,
   header: TravelerHeader,
   lines: TravelerLine[],
+  /** The link each operation's QR code opens (n operations done, 1 for Op 10); none: no codes. */
+  opLink?: (lineId: string, opsDone: number) => string,
 ): Uint8Array<ArrayBuffer> {
   const label = quoteLabel(header.quoteNumber, header.revNumber);
   const right = PAGE_WIDTH - M;
@@ -139,20 +173,27 @@ export function renderTravelerPdf(
       text(cSetup, "Setup", 9, true, true);
       text(cCycle, "Cycle/pc", 9, true, true);
       text(cRun, "Run", 9, true, true);
-      text(cSign, "Sign-off", 9, true);
+      if (opLink) text(right, "Scan", 9, true, true);
+      else text(cSign, "Sign-off", 9, true);
       y -= 6;
       rule();
       y -= 14;
     };
     tableHeader();
-    const needRow = () => {
-      if (y - 20 < M + 30) {
+    const needRow = (h = 20) => {
+      if (y - h < M + 30) {
         newPage();
         tableHeader();
       }
     };
-    for (const op of line.operations) {
-      needRow();
+    // With codes, a row is as tall as its code (54 pt for a version 8 link), with a gap under it.
+    const qrRowHeight = opLink
+      ? encodeQr(opLink(line.lineId, line.operations.length), "M").size * QR_MODULE + 10
+      : 20;
+    line.operations.forEach((op, i) => {
+      needRow(qrRowHeight);
+      const qr = opLink ? qrRects(opLink(line.lineId, i + 1), right, y + 8) : null;
+      if (qr) ops.push(qr.op);
       text(cOp, String(op.sequence), 10, true);
       text(cCenter, clip(op.machine, cDesc - cCenter - 6, 9), 9);
       text(cDesc, clip(op.label || "-", cSetup - 34 - cDesc, 9), 9);
@@ -165,10 +206,19 @@ export function renderTravelerPdf(
         true,
       );
       text(cRun, op.runMinutes === null ? "-" : minutesText(op.runMinutes), 9, false, true);
-      y -= 4;
-      rule(cSign, right);
-      y -= 16;
-    }
+      if (qr) {
+        // The code takes the sign-off column, so the initials and date go on a line under the row.
+        y -= 28;
+        text(cCenter, "Signed off / date", 8);
+        y -= 2;
+        rule(cCenter + 72, cRun);
+        y -= qrRowHeight - 30;
+      } else {
+        y -= 4;
+        rule(cSign, right);
+        y -= 16;
+      }
+    });
     for (const f of line.finishing) {
       needRow();
       text(cOp, String(f.sequence), 10, true);
@@ -184,6 +234,15 @@ export function renderTravelerPdf(
     rule(cSign, right);
     y -= 20;
 
+    if (opLink && line.operations.length > 0) {
+      need(13);
+      text(
+        M,
+        "Scan an operation's code with a phone as it is signed off: it opens the job to mark it done.",
+        9,
+      );
+      y -= 13;
+    }
     if (line.totalMinutes !== null) {
       text(
         M,

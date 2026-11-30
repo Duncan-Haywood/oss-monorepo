@@ -203,7 +203,7 @@ declines; the answer shows on the quote, which is marked won or lost.
 - Job travelers: Print a job traveler from a won quote: material and stock to pull, every operation with setup, cycle and run time, finishing, inspection and sign-off lines.
 - Packing slips and certificates of conformance: Print a packing slip and a certificate of conformance for a machine shop order: part, revision, quantity shipped, material, outside processing and heat/lot.
 - First article inspection (AS9102 Form 3): Draft the AS9102 Form 3 characteristic list from the drawing PDF, balloon a copy of the drawing to match, and judge each result against its limits.
-- QuickBooks invoices from quotes: Turn a won quote into a QuickBooks Online invoice import file: each part at the break it was quoted at, the PO on the invoice, no retyping.
+- QuickBooks invoices from quotes: Turn a won quote into a QuickBooks Online import file or a QuickBooks Desktop IIF invoice: each part at its quoted break, the PO on it, no retyping.
 - Shop load and lead time: Put your open jobs on your machines, see the day each one finishes and each machine is booked until, and quote a lead time behind the backlog.
 - Drawing tolerance check: Flag the tight tolerances in an RFQ before it is priced: the band, the zone in inches and mm, ISO 2768 and ISO 286 fits read, and what to check.
 - Rate card from your spreadsheet: Import your machine rates, materials, finishing, cut speeds and feeds from Excel or CSV, preview every change, and download the card as one workbook.
@@ -3238,6 +3238,10 @@ free. The example above, and the same job with twice the grind stock, are priced
 app gives for the same inputs, checked by a test in its code. You can
 see how a quote is built.
 
+Round parts:
+how to quote cylindrical
+and centerless grinding.
+
 How tight is tight:
 machining tolerances read as zones;
 die and punch work after the grinder:
@@ -3251,6 +3255,238 @@ hourly rate.
 This page explains a common costing method. It is not accounting, tax,
 engineering or financial advice, and the feeds, speeds, prices, times and rates in it are made up.
 Check every quote before you send it.
+
+### Quote your next grinding job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote cylindrical grinding
+
+Source: https://marisstella.app/jobshop/how-to-quote-cylindrical-grinding
+
+Guide
+
+## How to quote cylindrical grinding
+
+A cylindrical grinding quote is a count of passes and a choice of machine: between
+centers the setup is short and each part takes minutes, centerless the setup is long and parts
+follow each other through the wheels. Here is the method for both, one worked example quoted both
+ways at 10, 100 and 1,000
+pins, the quantity where the cheaper route changes, and the mistakes that
+lose money on jobs you win.
+
+### The method in six steps
+
+- Read the drawing for what needs grinding. The diameters with a tolerance,
+roundness, runout or finish that turning will not hold, the hardness (ground after heat treat),
+and the shape: a plain diameter with no shoulders can go through a centerless grinder; shoulders,
+tapers and diameters that must run true to each other usually mean between centers. A callout
+like 0.7500 ±0.0002 on a diameter is a grinding operation, not a finishing pass on the
+lathe.
+
+- Decide the stock on the diameter. What the lathe leaves for the grinder,
+enough to clean up after the heat treat's distortion. Between centers the wheel takes it off the
+radius, so the stock per side is half the stock on the diameter; centerless, a pass takes the
+diameter down directly.
+
+- Between centers: count the passes and time them. Roughing passes = roughing
+stock per side ÷ the infeed per pass; finishing passes = finishing stock ÷ the finishing infeed;
+then the spark-out passes. The work turns at surface speed × 12 ÷ (π × diameter) rpm, the wheel
+traverses rpm × traverse per revolution inches a minute, and a pass is (ground length +
+overtravel) ÷ that traverse.
+
+- Centerless: work out the feed and count the passes. Parts move through at
+π × the regulating wheel's diameter × its rpm × sin(its tilt) inches a minute: tilt it more and
+they go through faster, at a coarser finish. Passes = the stock on the diameter ÷ the removal per
+pass, rough and finish apart, and each pass takes a part's length at that feed.
+
+- Add the dress, the handling and the work around the grinder. A share of each
+wheel dress, loading and gauging; before the grinder the lathe (and center holes, if the part is
+ground between centers); the heat treat with its lot minimum; the inspection after.
+
+- Quote every quantity both ways. The setups are paid once per run and the
+heat treater's minimum covers a lot, so repeat the sum at each break, and quote the route that is
+cheaper at that quantity.
+
+### A worked example
+
+A plain pin in 4140 steel, annealed round bar, 0.7500 ±0.0002 in across and 3 in
+long, turned from bar, hardened by a vendor, then ground over its whole length. Every
+number here is made up to show the arithmetic; they are not typical speeds, feeds,
+infeeds, wheel settings, prices or rates for any grinder, wheel, material or region. Use your
+own.
+
+- Material: the bar blank, 0.875 in across × 3.125
+in at 0.284 lb/cu in, is 0.534 lb, at
+$3.00 a lb plus 10% for the cut-off and bar ends, with
+a $75.00 supplier minimum per line.
+
+- CNC lathe: $95.00 an hour,
+45 min setup and 1.6 min a part to turn the
+diameter leaving 0.010 in on it to grind, chamfer and part off. Between
+centers only: 15 min setup and 0.6 min
+a part to center drill both ends.
+
+- Harden and temper (outside vendor): $0.45 a part, minimum
+$150.00 a lot.
+
+- Bench: $60.00 an
+hour, 0.4 min a part to gauge the diameter and pack.
+
+- Markup: 20% on material,
+15% on the heat treat, none on labor (the shop rates are taken to
+hold the margin already); a $200.00 minimum per line.
+
+#### Between centers
+
+- Passes: 0.010 in on the diameter is
+0.0050 in a side. 0.0040
+in of roughing at 0.0005 in a pass is 8 passes; the last
+0.001 in at 0.0001 in a pass is 10 finishing
+passes; then 3 spark-out passes.
+
+- Traverse: 100 surface ft/min on a 0.75 in diameter is
+509.3 rpm. At 0.5 in a revolution the wheel roughs at
+254.6 in/min; at 0.15 in it finishes at
+76.4 in/min. A pass covers 3 in plus
+0.5 in of overtravel: 0.0137 min roughing and
+0.0458 min finishing.
+
+- Each pin: 8 × 0.0137 =
+0.110 min roughing; (10 + 3) ×
+0.0458 = 0.596 min finishing and
+spark-out; a 3 min dress every 20 pins is
+0.15 min; 0.856 min, rounded up to
+0.86 min.
+
+- Cylindrical grinder: $90.00 an hour, 30
+min to set up the face driver and tailstock and dress the wheel, 1.5 min a
+pin to load, gauge and unload, and the grinding: 2.36 min a
+pin.
+
+The made-up pin between centers. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 pins100 pins1,000 pins
+
+Material (bar)$75.00$176.11$1,761.12Setups$140.00$140.00$140.00Run time$74.23$742.33$7,423.33Heat treat (outside)$150.00$150.00$450.00Cost$439.23$1,208.44$9,774.45Markup$37.50$57.72$419.72Price each$47.68$12.67$10.20Line total$476.80$1,267.00$10,200.00
+
+#### Centerless throughfeed
+
+- Feed: an 8 in regulating wheel at
+30 rpm moves π × 8 × 30 =
+754.0 in a minute at its rim.
+Tilted 3° it feeds the pins through at 39.46 in/min;
+tilted 1.5° for finishing, 19.74 in/min.
+
+- Passes: 0.008 in of roughing on the
+diameter at 0.003 in a pass is 3 passes; the last
+0.002 in at 0.001 in a pass is 2 finishing
+passes.
+
+- Each pin: a 3 in pin takes 0.0760
+min a roughing pass and 0.1520 min a finishing pass, so
+0.228 + 0.304 min; a 5 min dress
+every 200 pins is 0.025 min;
+0.557 min, rounded up to 0.56 min. Feeding the chute
+and gauging, 0.05 min a pin a pass, is 0.25
+min more.
+
+- Centerless grinder: $85.00 an hour, 90 min
+to set the blade height and wheel angle, true both wheels and size the first pieces, and
+0.81 min a pin. No center holes.
+
+The same pin centerless. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 pins100 pins1,000 pins
+
+Material (bar)$75.00$176.11$1,761.12Setups$198.75$198.75$198.75Run time$40.80$408.08$4,080.83Heat treat (outside)$150.00$150.00$450.00Cost$464.55$932.94$6,490.70Markup$37.50$57.72$419.72Price each$50.21$9.91$6.92Line total$502.10$991.00$6,920.00
+
+What the tables show:
+
+- Finishing is the time between centers. 0.60 of the
+0.86 grinding minutes on each pin (70%) go to the finishing and
+spark-out passes that take the last 0.001 in a side. A quote that divides the
+stock by one infeed misses most of it.
+
+- Handling, not grinding, is the between-centers pin. Of its
+2.36 min on the grinder, 1.5 min is
+loading, gauging and unloading. Centerless the pin spends 0.81
+min in all: $1.15 of grinder time against
+$3.54, and no $0.95 of center drilling.
+
+- The setup decides the short run. At 10 pins the
+centerless setups are $198.75 against $140.00, and
+the line is $502.10 centerless against $476.80
+between centers. At 17 pins centers is still cheaper
+($528.70 against $530.74); from 18 pins
+centerless is ($534.78 against $536.22).
+
+- At volume the gap is the run time. At 100 pins centerless is
+$9.91 each against $12.67; at
+1,000, $6.92 against
+$10.20. Material and the heat treat are the same either way; a
+customer quoted the between-centers price on a thousand plain pins is quoted against a shop with
+a centerless grinder.
+
+- Minimums still bind the short run. At 10 pins the
+$150.00 heat treat minimum and the
+$75.00 material minimum are
+51% of the
+between-centers cost.
+
+### Mistakes that lose money on jobs you win
+
+- Stock on the diameter read as stock per side. Between centers the wheel takes
+half the diameter stock off each side; read the drawing's diameter stock as per side and the
+passes double.
+
+- One infeed for all the stock. Finishing passes take far less per pass, at a
+finer traverse, and spark-out passes take nothing. Count them apart.
+
+- Quoting centerless on a part it cannot grind. Shoulders, a head, a taper, or
+diameters that must run true to each other or to a center usually mean between centers, or
+infeed centerless with its own form-dressed wheel and its own setup.
+
+- Quoting between centers on a run centerless would win. On plain pins in the
+hundreds the long centerless setup pays for itself; check both, as above.
+
+- Forgetting the center holes and the dress. Center drilling is a lathe
+operation the centerless route does not need, and a dress every few pins is minutes on each
+one.
+
+- Pricing hard parts at a soft-steel pace. Hardened steel, a long thin part that
+deflects, or a roundness callout tighter than the machine holds easily slow the job down; time
+them from your own jobs.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not work out grinding times or choose between centers and centerless: you type
+each route's minutes as operations on your grinders, as above, and can quote the part twice to
+compare. What it does: on the RFQ review its tolerance check reads a callout like
+0.7500 ±0.0002 as a precision tolerance and says it often means grinding, so the line is
+checked before it is priced. Each quote line then carries the bar from your rate card priced by the
+pound with its minimum, the lathe, grinder and bench each at its own rate, and the heat treat as an
+outside service with its lot minimum. Every quantity break follows, every figure showing the rate
+it came from, and a line missing a time or a material is blocked rather than priced as if it were
+free. Both routes above are priced to the cent the app gives for the same inputs, checked by a
+test in its code. You can
+see how a quote is built.
+
+Flat parts:
+how to quote surface
+grinding; the turning before the grinder:
+how to quote CNC turning; the
+heat treat and its minimum:
+how to quote heat treating;
+how tight is tight:
+machining tolerances read as
+zones; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, feeds, infeeds, wheel settings, prices, times and
+rates in it are made up. Check every quote before you send it.
 
 ### Quote your next grinding job this way
 
@@ -4183,6 +4419,10 @@ a time or a material is blocked rather than priced as if it were free. The examp
 the cent the app gives for the same inputs, both ways, checked by a test in its code. You can
 see how a quote is built or read about
 material price tracking.
+
+Diameters ground after the lathe:
+how to quote cylindrical
+and centerless grinding.
 
 For milled parts, see how to
 quote a CNC machining job and how
@@ -5947,7 +6187,8 @@ shows how cycle time builds up.
 
 - An extra operation. Reaming, honing or grinding to size is an operation of its
 own, in house (how to quote
-surface grinding) or as an
+surface grinding, how
+to quote cylindrical grinding) or as an
 outside process.
 
 - Inspection. A gauge you need to buy or calibrate, a CMM program, checking every
@@ -6445,6 +6686,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote outside processing (heat treat, plating)
 - How to quote heat treating
 - How to quote anodizing
+- How to quote cylindrical grinding
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
@@ -7029,10 +7271,12 @@ Start free
 - Every operation numbered 10, 20, 30 in the estimate's order with its work center, setup, cycle per part and run time
 - Finishing and outside services after them, final inspection, a sign-off line per step and a heat/lot box
 - The quantity from the PO you type, or the break the customer accepted online; a multi-break line with neither is refused, never guessed
+- A QR code beside each operation: scanned with a phone's camera as the step is signed off, it opens the job and marks the part done through that operation, so shop load stops booking machine time for it
 
 ### What it does not do yet
 
-- A traveler is a PDF to print: there is no saved work order number, status or barcode time tracking yet
+- A traveler is a PDF to print: there is no saved work order number or status, and no time clock per operation
+- A code records whole operations, not parts finished partway through a run, and recording needs an estimator's sign-in on the phone
 - Won quotes only
 
 ### Free guides on this
@@ -7240,7 +7484,7 @@ In the app today
 
 ## Invoice a won quote in QuickBooks without retyping it
 
-The quote already says what the customer agreed to pay, so the bookkeeper should not key it in again. On a won quote, the app writes the invoice as a CSV in the shape QuickBooks Online's own invoice import takes.
+The quote already says what the customer agreed to pay, so the bookkeeper should not key it in again. On a won quote, the app writes the invoice as a CSV in the shape QuickBooks Online's own invoice import takes, or as an IIF file for QuickBooks Desktop (Pro, Premier and Enterprise).
 
 Start free
 
@@ -7251,12 +7495,14 @@ Start free
 - The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Per our quote ..." as the message on the invoice
 - The due date from "Net N" in your quote terms, else 30 days, changeable before download
 - No costs, rates, markups or operations in the file: the same facts the customer's PDF prints
+- For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads
 
 ### What it does not do yet
 
 - One won quote per file; there is no batch export of several quotes yet
 - You upload the file in QuickBooks and match its columns there; the app does not know when it was imported
 - QuickBooks Online does not take invoice imports in a company that has set up sales tax
+- QuickBooks Desktop adds any customer, item or account name its lists lack, so a misspelt name becomes a new entry: type them as your books have them
 - The one-click send to a connected QuickBooks company is built but not switched on in the hosted app yet
 
 ### Free guides on this
@@ -7272,7 +7518,7 @@ Every plan, including the free Early access plan (up to 40 RFQs a month, 3 peopl
 
 ### Does it work with QuickBooks Desktop?
 
-The file is laid out for QuickBooks Online's invoice import. QuickBooks Desktop imports invoices differently, and the app does not write a Desktop file.
+Yes. The same won quote downloads as an IIF file, which QuickBooks Desktop imports under File, Utilities, Import, IIF Files. You give the customer, item and income account as your company file names them (blank means the quote's customer, "Machined parts" and "Sales"). Back up the company file before any IIF import: QuickBooks cannot undo one.
 
 ### Is Job Shop Quote new?
 
@@ -7413,6 +7659,7 @@ Start free
 
 - Machining tolerances read as zones
 - How to quote surface grinding
+- How to quote cylindrical grinding
 - RFQ review checklist (free CSV)
 - How to quote a CNC machining job
 - How to estimate CNC machining time
