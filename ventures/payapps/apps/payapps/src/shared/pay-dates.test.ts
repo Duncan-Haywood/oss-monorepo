@@ -21,6 +21,8 @@ describe("pay-dates", () => {
     expect(dates.parsePayTermsDays("Net 30")).toBe(30);
     expect(dates.parsePayTermsDays("")).toBeNull();
     expect(dates.parsePayTermsDays("400")).toBeUndefined();
+    expect(dates.parsePayTermsDays("365 days")).toBe(365);
+    expect(dates.parsePayTermsDays("366")).toBeUndefined();
     expect(dates.parseOuterLimitDays("0")).toBeUndefined();
   });
 

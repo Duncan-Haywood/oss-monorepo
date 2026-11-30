@@ -6,8 +6,7 @@
 // its holders: the jobs whose GC holds it, so a renewal goes to each and a pay application can say
 // whether its GC has the certificate on file.
 
-import type { InsuranceCertificateDto, InsuranceListDto, ProjectDto } from "@shared/api/types";
-import { dayWord } from "@shared/day-word";
+import type { InsuranceCertificateDto, ProjectDto } from "@shared/api/types";
 import { ROLE_RANK } from "@shared/enums";
 import {
   holdersByGc,
@@ -31,6 +30,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
+import { insuranceQuery, statusText } from "../components/compliance-alerts";
 import { ErrorText } from "../components/error";
 import { RenewalEmailsPanel } from "../components/insurance-renewal-email";
 import {
@@ -41,10 +41,9 @@ import {
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
 
-export const insuranceQuery = (orgId: string) => ({
-  queryKey: ["insurance", orgId],
-  queryFn: () => api<InsuranceListDto>(orgPath(orgId, "/insurance")),
-});
+// The dashboard note and the shared query live with the other compliance alerts, so the org page
+// does not download this page; re-exported for the places that import them from here.
+export { InsuranceAlert, insuranceQuery, statusText } from "../components/compliance-alerts";
 
 interface Form {
   kind: InsuranceKind;
@@ -110,14 +109,6 @@ const fromDto = (c: InsuranceCertificateDto): Form => ({
   waiverOfSubrogation: c.waiverOfSubrogation,
   primaryNoncontributory: c.primaryNoncontributory,
 });
-
-export function statusText(c: Pick<InsuranceCertificateDto, "status" | "daysLeft">): string {
-  if (c.status === "expired") {
-    return c.daysLeft === 0 ? "Expires today" : `Expired ${dayWord(-c.daysLeft)} ago`;
-  }
-  if (c.status === "expiring") return `Expires in ${c.daysLeft} day${c.daysLeft === 1 ? "" : "s"}`;
-  return "Current";
-}
 
 const STATUS_CLASS: Record<InsuranceCertificateDto["status"], string> = {
   expired: "bg-red-100 text-red-800",
@@ -656,25 +647,6 @@ export function HoldersPanel({
       <button type="button" className="btn" disabled={save.isPending} onClick={() => save.mutate()}>
         {save.isPending ? "Saving…" : "Save jobs"}
       </button>
-    </div>
-  );
-}
-
-/** On the Projects page: a one-line note while an active certificate is expired or expiring. */
-export function InsuranceAlert({ orgId }: { orgId: string }) {
-  const list = useQuery(insuranceQuery(orgId));
-  const due = (list.data?.items ?? []).filter((c) => !c.archived && c.status !== "current");
-  if (due.length === 0) return null;
-  const expired = due.filter((c) => c.status === "expired");
-  return (
-    <div
-      role="status"
-      className={`mb-4 rounded border p-3 text-sm ${expired.length ? "border-red-300 bg-red-50" : "border-amber-300 bg-amber-50"}`}
-    >
-      {due.map((c) => `${c.name}: ${statusText(c).toLowerCase()} (${c.expiresOn})`).join("; ")}.{" "}
-      <Link to="/orgs/$orgId/insurance" params={{ orgId }} className="underline">
-        Insurance certificates
-      </Link>
     </div>
   );
 }

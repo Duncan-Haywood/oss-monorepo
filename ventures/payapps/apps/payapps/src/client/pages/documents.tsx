@@ -9,7 +9,7 @@
 // document ("Sent to…"), so a renewal names the GCs to send it to and a pay application says which
 // documents its GC has on file.
 
-import type { CompanyDocumentDto, CompanyDocumentListDto, ProjectDto } from "@shared/api/types";
+import type { CompanyDocumentDto, ProjectDto } from "@shared/api/types";
 import {
   COMPANY_DOCUMENT_EXPIRING_DAYS,
   COMPANY_DOCUMENT_ISSUER_LABELS,
@@ -23,7 +23,6 @@ import {
   renewedDocument,
   W9_FILE_CONSENT_FIELD,
 } from "@shared/company-documents";
-import { dayWord } from "@shared/day-word";
 import { canEmailDocument } from "@shared/document-renewal-email";
 import { ROLE_RANK } from "@shared/enums";
 import { holdersByGc, joinNames } from "@shared/insurance";
@@ -31,15 +30,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
+import { documentStatusText, documentsQuery } from "../components/compliance-alerts";
 import { DocumentEmailsPanel, PendingRenewalsPanel } from "../components/document-renewal-email";
 import { ErrorText } from "../components/error";
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
 
-export const documentsQuery = (orgId: string) => ({
-  queryKey: ["company-documents", orgId],
-  queryFn: () => api<CompanyDocumentListDto>(orgPath(orgId, "/documents")),
-});
+// The dashboard note and the shared query live with the other compliance alerts, so the org page
+// does not download this page; re-exported for the places that import them from here.
+export {
+  DocumentsAlert,
+  documentStatusText,
+  documentsQuery,
+} from "../components/compliance-alerts";
 
 interface Form {
   kind: CompanyDocumentKind;
@@ -90,14 +93,6 @@ const fromDto = (d: CompanyDocumentDto): Form => ({
   expiresOn: d.expiresOn ?? "",
   notes: d.notes ?? "",
 });
-
-export function documentStatusText(d: Pick<CompanyDocumentDto, "status" | "daysLeft">): string {
-  const n = d.daysLeft ?? 0;
-  if (d.status === "no_expiry") return "No expiry date";
-  if (d.status === "expired") return n === 0 ? "Expires today" : `Expired ${dayWord(-n)} ago`;
-  if (d.status === "expiring") return `Expires in ${n} day${n === 1 ? "" : "s"}`;
-  return "Current";
-}
 
 const STATUS_CLASS: Record<CompanyDocumentDto["status"], string> = {
   expired: "bg-red-100 text-red-800",
@@ -567,30 +562,6 @@ export function DocumentsPage() {
           <ErrorText error={create.error} />
         </section>
       )}
-    </div>
-  );
-}
-
-/** On the Projects page: a one-line note while an active document is expired or expiring. */
-export function DocumentsAlert({ orgId }: { orgId: string }) {
-  const list = useQuery(documentsQuery(orgId));
-  const due = (list.data?.items ?? []).filter(
-    (d) => !d.archived && (d.status === "expired" || d.status === "expiring"),
-  );
-  if (due.length === 0) return null;
-  const expired = due.some((d) => d.status === "expired");
-  return (
-    <div
-      role="status"
-      className={`mb-4 rounded border p-3 text-sm ${expired ? "border-red-300 bg-red-50" : "border-amber-300 bg-amber-50"}`}
-    >
-      {due
-        .map((d) => `${d.name}: ${documentStatusText(d).toLowerCase()} (${d.expiresOn})`)
-        .join("; ")}
-      .{" "}
-      <Link to="/orgs/$orgId/documents" params={{ orgId }} className="underline">
-        Licenses and documents
-      </Link>
     </div>
   );
 }

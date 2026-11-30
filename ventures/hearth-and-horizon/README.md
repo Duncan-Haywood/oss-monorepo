@@ -515,10 +515,11 @@ Every story, by collection and newest first, with its reading time and whether i
 - [The Last Message in the Window](stories/the-last-message-in-the-window.md) (2026-10-21; 13 min read, 18 min audio)
 - [NOTES.md](stories/notes-dot-md.md) (2026-10-20; 13 min read, 20 min audio)
 
-### Little Lamps (112 stories)
+### Little Lamps (113 stories)
 
 - [Bridget and the Shell from Santiago](stories/bridget-and-the-shell-from-santiago.md) (2026-11-30; 9 min read, text only)
 - [Germaine and the Flowers in Her Apron](stories/germaine-and-the-flowers-in-her-apron.md) (2026-11-30; 9 min read, text only)
+- [John Neumann and the Words for Granny](stories/john-neumann-and-the-words-for-granny.md) (2026-11-30; 9 min read, text only)
 - [Marcellin and the Light in the Snow](stories/marcellin-and-the-light-in-the-snow.md) (2026-11-30; 10 min read, text only)
 - [Faustina and the Soup at the Gate](stories/faustina-and-the-soup-at-the-gate.md) (2026-11-29; 10 min read, text only)
 - [Eligius and the Two Golden Seats](stories/eligius-and-the-two-golden-seats.md) (2026-11-28; 9 min read, text only)

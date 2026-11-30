@@ -127,7 +127,8 @@ with `"$PY"`: a torch-free `python3` passes for pytest/numpy alone, and a later 
 installs (CPU wheel since 2026-10-28) take a few min: `run_in_background`, and the path is the last stdout line.
 
 Lint a venture's changed files with `python3 platform/ci/venture_lint.py` (`--fix` to apply
-fixes): it runs the Biome version the venture pins, as its CI does, with no `pnpm install`.
+fixes, `--all <venture>` for every linted path): it runs the Biome version the venture pins over
+the paths its workflow lints, with no `pnpm install`; `run_venture_tests.py --changed` runs it too.
 
 ## Long commands
 

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "3d1f0c5e-f7fe-4672-a7fd-dfeebb7687bf",
+  "id": "3427fee8-2fd5-4975-94a5-6c85d8a6cca9",
   "prevId": "f40826e9-66d8-4e00-93a2-b6314f75ae2b",
   "tables": {
     "account": {
@@ -4088,6 +4088,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "returned_as": {
+          "name": "returned_as",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "tracking": {
           "name": "tracking",
           "type": "text",
@@ -7587,20 +7594,6 @@
         },
         "property_type": {
           "name": "property_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "property_county": {
-          "name": "property_county",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "property_city": {
-          "name": "property_city",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
