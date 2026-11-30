@@ -244,6 +244,9 @@ Track the waiver each payment needs (conditional or unconditional, progress or f
 - Lien deadlines, preliminary notices and public-job bond claims are under Lien deadlines and notices, below (the deadlines on every plan)
 - We don't tell you which waiver to sign or what it means for your rights: that is a question for your attorney
 
+[](https://marisstella.app/payapps/shots/lien-waivers-desktop.webp)
+Lien waivers on application #1: the conditional waiver is marked sent, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
+
 [More on lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
 
 Built · in testing
@@ -308,6 +311,9 @@ Send each pay app to QuickBooks Online as an invoice to the GC, with retainage o
 - Your own items, per job or per line, and on QuickBooks Plus or Advanced the job's class and location, so the profit and loss runs by job type or division
 - Sent once: a retry finds the invoice instead of making a second one
 - Only connected when an admin asks for it, and you can disconnect it at any time
+
+[](https://marisstella.app/payapps/shots/quickbooks-desktop.webp)
+Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.
 
 [More on quickbooks online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 
@@ -1164,6 +1170,9 @@ Track the waiver each payment needs (conditional or unconditional, progress or f
 - Lien deadlines, preliminary notices and public-job bond claims are under Lien deadlines and notices, below (the deadlines on every plan)
 - We don't tell you which waiver to sign or what it means for your rights: that is a question for your attorney
 
+[](https://marisstella.app/payapps/shots/lien-waivers-desktop.webp)
+Lien waivers on application #1: the conditional waiver is marked sent, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
+
 ## Plans
 
 Crew plan and up. The lien deadline and the public-job bond dates on each job are on every plan (see lien deadlines and notices). See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
@@ -1397,6 +1406,9 @@ Send each pay app to QuickBooks Online as an invoice to the GC, with retainage o
 - Your own items, per job or per line, and on QuickBooks Plus or Advanced the job's class and location, so the profit and loss runs by job type or division
 - Sent once: a retry finds the invoice instead of making a second one
 - Only connected when an admin asks for it, and you can disconnect it at any time
+
+[](https://marisstella.app/payapps/shots/quickbooks-desktop.webp)
+Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.
 
 ## Plans
 

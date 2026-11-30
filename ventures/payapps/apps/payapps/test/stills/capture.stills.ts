@@ -8,6 +8,7 @@
 // application #2 drafted. Every name is invented and the
 // site's captions say so. The figures are asserted below against the example's hand check, so a still
 // can never show numbers the panel next to it contradicts.
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +18,33 @@ import { addSovLines, box, createJob, PASSWORD } from "../e2e/helpers";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "out");
 const SITE_SHOTS = join(HERE, "..", "..", "..", "payapps-site", "public", "shots");
+const APP_ROOT = join(HERE, "..", "..");
+
+/**
+ * Puts the company on the Crew plan in the e2e server's local D1 (.wrangler/e2e, scripts/e2e-server.sh):
+ * the offline server has no billing provider, so every company is on Free, and lien waivers and
+ * QuickBooks are Crew features. The same row a paid checkout's webhook writes; never a real account.
+ */
+function crewPlan(orgId: string) {
+  if (!/^[A-Za-z0-9_-]+$/.test(orgId)) throw new Error(`unexpected org id ${orgId}`);
+  const now = Date.now();
+  execFileSync(
+    "pnpm",
+    [
+      "exec",
+      "wrangler",
+      "d1",
+      "execute",
+      "DB",
+      "--local",
+      "--persist-to",
+      ".wrangler/e2e",
+      "--command",
+      `INSERT INTO subscriptions (org_id, plan_key, status, created_at, updated_at) VALUES ('${orgId}', 'crew', 'active', ${now}, ${now})`,
+    ],
+    { cwd: APP_ROOT, stdio: "pipe", env: { ...process.env, WRANGLER_SEND_METRICS: "false" } },
+  );
+}
 
 /** Re-encodes a PNG from OUT as WebP in the site's shots folder, using the browser's own encoder. */
 async function toSite(page: Page, name: string) {
@@ -81,7 +109,14 @@ async function shot(page: Page, name: string) {
  * 1280: a whole 1280 px viewport shrinks to 40% there and its text can't be read, while a cut of
  * the cards alone shrinks to about 55% and can. The site's <img> sizes (pages.ts) follow the PNG's.
  */
-async function cropShot(page: Page, name: string, first: Locator, last: Locator) {
+async function cropShot(
+  page: Page,
+  name: string,
+  first: Locator,
+  last: Locator,
+  /** Cut at the cards' right edge instead of the viewport's, for a card narrower than the page. */
+  fitWidth = false,
+) {
   mkdirSync(OUT, { recursive: true });
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
@@ -98,7 +133,14 @@ async function cropShot(page: Page, name: string, first: Locator, last: Locator)
     animations: "disabled",
     caret: "hide",
     fullPage: true,
-    clip: { x: 0, y: top, width: page.viewportSize()?.width ?? 1000, height: bottom - top },
+    clip: {
+      x: 0,
+      y: top,
+      width: fitWidth
+        ? Math.ceil(Math.max(a.x + a.width, b.x + b.width)) + pad
+        : (page.viewportSize()?.width ?? 1000),
+      height: bottom - top,
+    },
   });
 }
 
@@ -159,6 +201,7 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await payments.getByRole("textbox", { name: "Check # or reference" }).fill("10418");
   await payments.getByRole("button", { name: "Record payment" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /#1 paid/ })).toBeVisible();
+  const payApp1Url = page.url();
 
   // CO 1 (the example's EXAMPLE_CHANGE_ORDER): six exam-room circuits, $9,500 on a new line 5,
   // signed by the GC on Oct 14, after #1 went out, so it first bills on #2.
@@ -258,4 +301,38 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await toSite(p, "cash-desktop");
   await toSite(p, "change-order-desktop");
   await phone.close();
+
+  // Lien waivers and QuickBooks are Crew features, so the company moves to Crew only now: the stills
+  // above show the same job on any plan.
+  crewPlan(orgUrl.split("/").pop() ?? "");
+
+  // QuickBooks: connect (offline, the "Intuit" consent is the server's own fake callback), then
+  // application #1's invoice as it will go over.
+  await page.goto(`${orgUrl}/quickbooks`);
+  await page.getByRole("button", { name: "Connect QuickBooks" }).click();
+  await expect(page.getByText("QuickBooks is connected.")).toBeVisible();
+  await page.goto(payApp1Url);
+  await expect(page.getByRole("heading", { level: 1, name: /#1 paid/ })).toBeVisible();
+  const qbo = cardWith(page, "QuickBooks Online");
+  await expect(qbo.getByRole("button", { name: "Send to QuickBooks" })).toBeVisible();
+  await cropShot(page, "quickbooks-desktop", qbo, qbo, true);
+
+  // Lien waivers on #1: the conditional progress waiver went out with the application; now it is
+  // paid, the unconditional one for the payment is saved and the card says it is still to send.
+  const waivers = cardWith(page, "Lien waivers");
+  await waivers.getByRole("textbox", { name: "Job's state (two letters)" }).fill("AZ");
+  await waivers.getByRole("combobox").first().selectOption("conditional-progress");
+  // The signer's title is the one required blank the job can't prefill.
+  await box(page, "Title *").fill("Project manager");
+  await waivers.getByRole("button", { name: "Save waiver" }).click();
+  await expect(waivers.getByRole("cell", { name: /Conditional, progress/ })).toBeVisible();
+  await waivers.getByRole("button", { name: "Mark sent" }).click();
+  await expect(waivers.getByRole("cell", { name: /^Sent / })).toBeVisible();
+  await waivers.getByRole("combobox").first().selectOption("unconditional-progress");
+  await box(page, "Title *").fill("Project manager");
+  await waivers.getByRole("button", { name: "Save waiver" }).click();
+  await expect(waivers.getByRole("cell", { name: /Unconditional, progress/ })).toBeVisible();
+  await cropShot(page, "lien-waivers-desktop", waivers, waivers, true);
+  await toSite(page, "quickbooks-desktop");
+  await toSite(page, "lien-waivers-desktop");
 });

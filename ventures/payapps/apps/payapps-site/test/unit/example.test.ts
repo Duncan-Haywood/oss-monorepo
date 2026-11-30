@@ -40,15 +40,18 @@ describe("home page worked example", () => {
   });
 });
 
-describe("home page app screenshots", () => {
+describe("home and features page app screenshots", () => {
   it("shows each committed still at its real size, with alt text and lazy loading", async () => {
     const { readFileSync, readdirSync } = await import("node:fs");
     const { SHOTS_DIR } = await import("@site/catalogue");
-    const home =
-      buildSite({ siteUrl: "https://marisstella.app/payapps", appUrl: null }).get("index.html") ??
-      "";
-    const imgs = [...home.matchAll(/<img src="\/payapps\/shots\/([^"]+)"([^>]*)>/g)];
-    expect(imgs.map((m) => m[1]).sort()).toEqual(readdirSync(SHOTS_DIR).sort());
+    const site = buildSite({ siteUrl: "https://marisstella.app/payapps", appUrl: null });
+    const home = site.get("index.html") ?? "";
+    const features = site.get([...site.keys()].find((k) => k.startsWith("features")) ?? "") ?? "";
+    const imgs = [home, features].flatMap((p) => [
+      ...p.matchAll(/<img src="\/payapps\/shots\/([^"]+)"([^>]*)>/g),
+    ]);
+    // Every committed still is shown on one of the two pages, and nothing points at a missing file.
+    expect([...new Set(imgs.map((m) => m[1]))].sort()).toEqual(readdirSync(SHOTS_DIR).sort());
     for (const [, name, attrs] of imgs) {
       // A VP8X WebP header stores canvas width-1 and height-1 as 24-bit little-endian at 24 and 27.
       const b = readFileSync(`${SHOTS_DIR}/${name}`);
@@ -68,7 +71,7 @@ describe("home page app screenshots", () => {
 });
 
 describe("features page app screenshots", () => {
-  it("shows the job, pay app and cash stills under their sections", () => {
+  it("shows the job, pay app, cash, change order, lien waiver and QuickBooks stills under their sections", () => {
     const site = buildSite({ siteUrl: "https://marisstella.app/payapps", appUrl: null });
     const key = [...site.keys()].find((k) => k.startsWith("features"));
     const features = site.get(key ?? "") ?? "";
@@ -77,6 +80,8 @@ describe("features page app screenshots", () => {
       ["monthly-pay-app", "pay-app-2-desktop.webp"],
       ["cash", "cash-desktop.webp"],
       ["change-orders", "change-order-desktop.webp"],
+      ["lien-waivers", "lien-waivers-desktop.webp"],
+      ["quickbooks", "quickbooks-desktop.webp"],
     ]) {
       const section = new RegExp(`<section class="feature" id="${id}">([\\s\\S]*?)</section>`).exec(
         features,

@@ -148,6 +148,24 @@ const SHOT_CHANGE_ORDER: WideShot = {
   height: 180,
 };
 
+const SHOT_QUICKBOOKS: WideShot = {
+  file: "quickbooks-desktop.webp",
+  alt: "The QuickBooks Online card on pay application #1 for Harbor Clinic Fit-out, with QuickBooks connected: invoice PAE-2409-01 to Example Builders, work billed with the item Contract Billing. Lines: 1 rough-in, floors 1–2, $33,600.00; 2 switchgear and panels, $24,800.00; retainage held, pay application #1, minus $5,840.00; total (line 8) $52,560.00. A note says the invoice has no billing email until the GC's billing contact is added on the job page, and a Send to QuickBooks button.",
+  caption:
+    "Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.",
+  width: 700,
+  height: 318,
+};
+
+const SHOT_LIEN_WAIVERS: WideShot = {
+  file: "lien-waivers-desktop.webp",
+  alt: "The Lien waivers card on pay application #1, paid. A notice reads: this application is paid: the unconditional progress waiver below is saved but not marked sent; send it and mark it sent. Two waivers are listed for Arizona: conditional, progress, $52,560.00, sent; unconditional, progress, $52,560.00, draft; each with a PDF link. Below, the Arizona statutory form (Unconditional Waiver and Release on Progress Payment, Ariz. Rev. Stat. § 33-1008) with its blanks prefilled from the job: project Harbor Clinic Fit-out, job number E-2409, owner Example Health, the GC Example Builders, company Example Electric LLC, progress payment received $52,560.00, through September 30, 2026.",
+  caption:
+    "Lien waivers on application #1: the conditional waiver is marked sent, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.",
+  width: 796,
+  height: 793,
+};
+
 function wideShot(ctx: SiteContext, s: WideShot): Html {
   const src = href(ctx, `/shots/${s.file}`);
   return html`<figure class="shot shot-wide">
@@ -384,6 +402,7 @@ export const FEATURES: readonly Feature[] = [
   },
   {
     id: "lien-waivers",
+    shot: SHOT_LIEN_WAIVERS,
     title: "Lien waivers per pay app",
     status: "built",
     body: "Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent. Crew plan and up.",
@@ -444,6 +463,7 @@ export const FEATURES: readonly Feature[] = [
   },
   {
     id: "quickbooks",
+    shot: SHOT_QUICKBOOKS,
     title: "QuickBooks Online",
     status: "built",
     body: "Send each pay app to QuickBooks Online as an invoice to the GC, with retainage on its own line to a retainage receivable account, so receivables match what you billed. Crew plan and up.",
