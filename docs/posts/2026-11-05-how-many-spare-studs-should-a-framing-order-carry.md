@@ -4,6 +4,7 @@ seo_title: "Lumber cull allowance for a framing order: spare boards by length"
 date: 2026-11-05
 tags: [construction, wall-framing-takeoff, lumber, estimating]
 description: "The framing takeoff now adds a typed cull allowance: whole spare boards per ordered length, kept apart from the layout order."
+folded_into: writing/how-wrong-is-one-stud-per-foot/
 ---
 
 A framing order built from a layout is exact: every stud, plate and header is a piece with a length, and the cutting-stock solver buys the cheapest boards that cover them. A real delivery is not exact. Some boards arrive crowned, twisted or split, and a crew sets them aside. Estimators cover that with a spare percentage; until now `wall-framing-takeoff` had nowhere to put one.

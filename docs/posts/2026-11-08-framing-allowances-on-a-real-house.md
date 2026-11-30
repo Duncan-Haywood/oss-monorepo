@@ -4,6 +4,7 @@ seo_title: "Framing allowance rules against a real house"
 date: 2026-11-08
 tags: [construction, lumber, wall-framing-takeoff]
 description: "Two common stud-count rules of thumb set against a counted lumber order on a real three-floor house, with the numbers and what they do not show."
+folded_into: writing/how-wrong-is-one-stud-per-foot/
 ---
 
 Builders often order framing lumber by a rule: one stud per foot of wall, or studs at the spacing plus a few more per opening and corner. Our takeoff counts the studs instead and buys boards from a cutting-stock plan. Until now we had compared the two only on invented and generated houses.

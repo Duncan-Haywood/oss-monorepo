@@ -2,9 +2,9 @@
 title: "How wrong is one stud per foot, and how much waste to add? Measured on three houses"
 seo_title: "Framing lumber waste factor and the stud-per-foot rule, measured"
 date: 2026-11-04
-updated: 2026-11-28
-description: "A counted framing order against the one-stud-per-foot rule, the cutting waste in a framing order, and hip vs. gable sheathing and shingle waste, measured."
-tags: [wall-framing-takeoff, for-customers, construction, framing, estimating]
+updated: 2026-11-30
+description: "A counted framing order against the one-stud-per-foot rule, the waste each rule really needs, a real house, cull spares by size, and roof waste, measured."
+tags: [wall-framing-takeoff, for-customers, residential-takeoff, construction, framing, estimating, lumber]
 ---
 
 # How wrong is one stud per foot?
@@ -51,6 +51,88 @@ depends on the grade, the yard and the crew.
 The tables are on
 `ventures/wall-framing-takeoff/lumber-waste-factor.html`; a test pins every
 figure on that page to the benchmark's output.
+
+## The waste each rule would need to come out right (2026-11-30)
+
+Turn the question round: if you keep using a rule, what waste factor would make
+it buy exactly what the counted order buys? That is counted feet divided by the
+rule's feet before its 10%, minus one. Re-run on 2026-11-30 with
+`node allowance-bench.mjs` on the same three houses:
+
+| Spacing | One stud per foot + 3 plates | Studs at spacing + 4 per opening + 2 per corner |
+|---|---|---|
+| 12 in | +12.5% to +19.7% | -9.4% to -16.1% |
+| 16 in | -0.2% to +7.9% | -6.6% to -14.5% |
+| 19.2 in | -6.5% to +0.3% | -5.4% to -13.7% |
+| 24 in | -5.8% to -13.1% | -5.1% to -11.8% |
+
+A negative figure means the rule over-orders before any waste is added. The
+on-centre rule is negative in all twelve cases: its four studs per opening and
+three plates already cost more than a waste allowance is for, so adding 10% to
+it stacks over-order on over-order. The per-foot rule only needs a real
+allowance at 12 in, where it quietly runs short; at 24 in any waste at all
+over-orders. In other words, the 10% that most people add is doing a different
+job on each rule, and on neither of them is it the cull allowance it is meant
+to be.
+
+## A real house: the Schultz Residence (2026-11-08)
+
+The three houses above are invented or generated. The bench was also run on a
+real Revit model, OpeningDesign's Schultz Residence (CC BY-ND, so not copied
+into this repository; the tool's README says where to fetch it and gives the
+commands), read floor by floor: three wood floors, 49 walls, 530 ft of wall, at
+16 in on centre, each floor ordered apart.
+
+| Floor | Wall ft | Counted order ft | Per-foot rule, +10% | On-centre rule, +10% |
+|---|---|---|---|---|
+| 1st (9 walls) | 117 | 890 | 963 (+8.2%) | 1212 (+36.2%) |
+| 2nd (20 walls) | 192 | 2360 | 2397 (+1.6%) | 2836 (+20.2%) |
+| 3rd (20 walls) | 221 | 2725 | 2797 (+2.7%) | 3403 (+24.9%) |
+| All three | 530 | 5975 | 6158 (+3.1%) | 7452 (+24.7%) |
+
+The per-foot rule is closer here than on the generated houses, because this
+house is mostly long, plain walls at 16 in. Its break-even waste is +1.7%,
++8.3% and +7.2% by floor, so the usual 10% buys more than the count on every
+floor, and at 24 in on centre the same rule over-orders by 18 to 19% on every
+floor. The on-centre rule over-orders by a fifth to a third. One house, read
+with the placeholders the model needed (doors lowered to the floor, some
+headers swapped), and no framer's real order compared; [what that model got
+wrong is its own page](../framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/).
+
+## Spare boards for culls: why 5% is more than 5% (2026-11-30)
+
+That leaves the part of waste a plan cannot count: boards that arrive crowned,
+twisted or split, plus mistakes. The takeoff keeps it apart from the cut plan.
+You type a cull rate (the page's "Spare boards for culls" field, 0 to 50%, or
+`culls: {pct: 0.05, bySize: {"2x6": 0.1}}` in a plan file), and for each line of
+the order (one size at one length) it adds `ceil(boards x rate)` whole spare
+boards at that line's price. The spares are listed on their own and as a "cull
+allowance" line in the budget, so you can see what the layout needs and what the
+allowance adds. No cull rate is built in: nobody has given us a yard's real
+figure, so the number is yours.
+
+Rounding up per line matters more than the rate. On the tool's invented example
+house (211.5 ft of wall, 253 boards, 2,384.44 at placeholder prices), run on
+2026-11-30 with `node cli.mjs`:
+
+| Cull rate typed | Spare boards | Share of boards | Cost added |
+|---|---|---|---|
+| 5% on every size | 20 | 7.9% | 205.48 (+8.6%) |
+| 10% on every size | 32 | 12.6% | 316.96 (+13.3%) |
+| 5% on 2x4 studs and plates only | 14 | 5.5% | 137.48 (+5.8%) |
+
+The order has eleven lines, and seven of them are one to six boards (the header
+stock, a 2x12, three 10 ft 2x4s and the treated bottom plates). Each of those still gets a whole
+spare at 5%, which is how 5% becomes 8%. Most culls happen in the bundles of
+studs and plates, not in the three header boards, so a per-size rate (spares on
+2x4 only, none on header stock) gives the allowance you probably meant. If you
+order by a flat percentage of the whole list, the same thing happens in
+reverse: the small lines get nothing and the bundles carry it all.
+
+So, for an order built from a cut plan: buy the plan, then add spares by size,
+where the culls really happen, at the rate your yard and grade actually give
+you. Nothing on this page measures that rate; if you track how many boards a
+delivery loses, that figure is the one thing this comparison still lacks.
 
 
 ## One house taken off step by step (2026-11-28)
