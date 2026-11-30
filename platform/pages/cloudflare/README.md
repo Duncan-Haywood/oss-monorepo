@@ -28,7 +28,7 @@ Until someone decides to pay, the site is split in two:
 | Worker | Serves | Config |
 |---|---|---|
 | `monorepo-projects-site` | everything except the directories below; has the public address | `wrangler.toml`, `router.mjs` |
-| `monorepo-projects-site-shard` | `router.mjs`'s `SHARD_DIRS`: `research/`, `writing/`, `dev/`, `changepoint-detector/`, `hearth-and-horizon/`; no public address | `shard/wrangler.toml` |
+| `monorepo-projects-site-shard` | `router.mjs`'s `SHARD_DIRS` (research, writing, dev, the commons and story directories, the self-deploy page, and some products' `eval/` data); no public address | `shard/wrangler.toml` |
 
 Requests for static files are free and unmetered. Only requests under
 `SHARD_DIRS` run `router.mjs`, which forwards them over a service binding.
@@ -37,8 +37,9 @@ limit, those pages fail until the next UTC day. Nothing is ever billed.
 
 `split.mjs` moves `SHARD_DIRS` out of the build, then fails the deploy before
 any upload if either half is over 20,000 files or holds a file over 25 MiB.
-It warns at 90%. When that warning shows, add another top-level directory to
-`SHARD_DIRS` and to `run_worker_first` in `wrangler.toml`; `split.test.mjs`
+It warns at 90%. When that warning shows, add another directory to
+`SHARD_DIRS` (top-level, or nested like `<venture>/eval` to keep a product's
+own pages static) and to `run_worker_first` in `wrangler.toml`; `split.test.mjs`
 checks that the two lists agree.
 
 **2026-11-20: both halves are nearly full.** The site Worker reached 20,071

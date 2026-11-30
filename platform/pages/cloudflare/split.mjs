@@ -89,7 +89,11 @@ export async function split(siteDir, shardDir) {
   await fs.mkdir(shardDir, { recursive: true });
   for (const d of SHARD_DIRS) {
     const from = path.join(siteDir, d);
-    if (await fs.stat(from).catch(() => null)) await fs.rename(from, path.join(shardDir, d));
+    const to = path.join(shardDir, d);
+    if (!(await fs.stat(from).catch(() => null))) continue;
+    // A nested entry (`<venture>/eval`) needs its parent in the shard.
+    await fs.mkdir(path.dirname(to), { recursive: true });
+    await fs.rename(from, to);
   }
   await fs.copyFile(path.join(siteDir, '404.html'), path.join(shardDir, '404.html'));
   // One file per page's share card filled the shard; pack them (cardpack.mjs).
