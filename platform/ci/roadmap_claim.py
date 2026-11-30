@@ -1549,7 +1549,13 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         launch = launch_marks(drop_landed(launch_items(roadmap_text), landed),
                               info, merged, now, stale_s, reach)
         for slug, ltext, mark in launch:
-            print(f"       launch list [{mark}] {ltext[:110]}{'...' if len(ltext) > 110 else ''}")
+            # Each item's own claim slug, printed for every item, not only the "Start here" one:
+            # two runs that claim one item under slugs of their own never collide on a branch
+            # (claim/payapps/retainage-moved-in and .../launch-open-quality-audit-2026-11, nine
+            # seconds apart on 2026-11-30, built PRs #20573 and #20572 twice over).
+            claim = "" if mark.startswith("claimed") else f" (claim: --slug launch-{slug})"
+            print(f"       launch list [{mark}] {ltext[:110]}{'...' if len(ltext) > 110 else ''}"
+                  f"{claim}")
         free_launch = [(slug, t) for slug, t, mark in launch if mark == "free"]
         if free_launch and launch_start is None:
             launch_start = (rank, app, free_launch)

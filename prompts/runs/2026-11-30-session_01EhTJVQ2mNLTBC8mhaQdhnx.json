@@ -28,28 +28,30 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
-      "issue": "All 25 payapps Next items wait on demand; the useful work was in the 'Must do before a public launch' section, surfaced only by --bets, not by the per-app listing."
+      "issue": "--bets listed launch items with a claim slug only for the 'Start here' item; I claimed the payapps quality-audit launch item under my own slug (retainage-moved-in) nine seconds after another run claimed it as launch-open-quality-audit-2026-11, so neither claim blocked the other and PR #20572 and this PR built the same fix. Fixed here: every unclaimed launch item now prints its own claim slug."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "All 25 payapps Next items wait on demand; the work was in the launch list, which only --bets shows."
     }
   ],
   "deviations": [
     {
-      "file": "portfolio/quality/audits/2026-11-30-payapps.json",
-      "why": "Audit defect 2 (mixed change order classed by net) left unchanged: the change order states one net change to the contract sum, so classing by net matches the form.",
-      "did": "Recorded the decision in the ROADMAP entry instead of changing the CO summary.",
-      "result": "No behaviour change; reasoning kept for the next audit."
+      "file": "CLAUDE.md",
+      "why": "The payapps fix duplicated PR #20572, which merged first with a different design (it carries only a lower old figure; mine also carried a higher one, scaled with rate changes).",
+      "did": "Took main's version of every payapps file instead of rewriting the merged design, and repurposed this PR for the claim-slug fix that would have prevented the duplicate.",
+      "result": "No duplicate code on main; the higher-figure case stays as #20572 decided (warn, check with the GC)."
     }
   ],
-  "writeups": [
-    "docs/posts/2026-11-24-rolling-a-pay-application-to-next-month.md (extended: mid-job retainage carry)"
-  ],
+  "writeups": [],
   "goal": null,
-  "notes": "Security queue: none workable (exit 3). Ideas inbox empty. Routed ventures; top bet payapps. Fixed quality audit 2026-11-30 defect 1 (opening retainage carried). pnpm test:unit 186 files 1882 passed 4 skipped; pnpm test:worker 110 files 696 passed; tsc clean.",
+  "notes": "Security queue: none workable (exit 3). Ideas inbox empty. Routed ventures; top bet payapps; claimed launch item (quality audit defect 1) as retainage-moved-in. Built the carry (unit 1882 passed, worker 696 passed, CI green) but PR #20572 landed the same defect first; merge conflicts revealed it. Dropped the payapps changes and shipped roadmap_claim.py: launch list lines print each item's claim slug (test_roadmap_claim.py 65 passed). No post: the payapps post was extended by #20572 and this PR is a tool fix.",
   "corrections": [],
   "redteam": null,
   "usage": {

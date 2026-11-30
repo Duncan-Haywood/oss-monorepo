@@ -2,7 +2,7 @@
 title: "Rolling a pay application forward to next month, to the cent"
 seo_title: "Carry a schedule of values forward to the next pay app"
 date: 2026-11-24
-tags: [for-customers, payapps, construction, subcontractors, pay-applications, retainage]
+tags: [construction, subcontractors, pay-applications, retainage]
 description: "The free pay application generator now rolls a schedule of values to next month and carries previous certificates exactly, so payment due is not an estimate."
 ---
 
@@ -49,28 +49,6 @@ Three properties are tested in
 3. Three months chained (25%, then 20%, then 30% of a framing line, with
    stored roofing material) pay out, summed, exactly the third month's
    total earned less retainage. No cent goes missing between months.
-
-## Moving a job in mid-way keeps the retainage already held
-
-Update, 2026-11-30. When a job moves to PayApps part-way through, its
-opening balance is the last application made elsewhere: work to date per
-line, line 6, and, optionally, line 5a, the retainage held on that work.
-Until today PayApps recomputed the retainage on that carried-over work at
-the current rate and only warned when it disagreed with the 5a you
-entered. The gap then landed in the first month's payment due.
-
-An example from the tests: the old application held $1,500 on $20,000 of
-work (the GC had held 7.5%), and the job is now at 10%. Recomputing says
-$2,000, so the first month here would have asked for $500 less than the
-month's work less its retainage, taking back money the GC had already
-paid. Now the $1,500 is carried as held. It is spread over the lines in
-proportion to what each would hold at the current rate, so line 8 is just
-this month's work less this month's retainage. The carried difference
-follows later rate changes: at a cut to 5% the $500 short becomes $250,
-and at 0% nothing is held and nothing is paid out twice. The note on the
-first application still says the figures differed and how to make the
-per-line split exact (enter retainage released before the move on the
-lines it came from), because the split is an estimate until then.
 
 ## What it does not do
 

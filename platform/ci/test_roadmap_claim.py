@@ -732,6 +732,8 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertIn('launch list [waits on a person: "native German reviewer', out)
         self.assertIn("Start here: bet #1 payapps, its launch list", out)
         self.assertIn("--slug launch-run-app-deploy-once-by", out)
+        # Every unclaimed launch item names its own claim slug, so rival runs collide on it.
+        self.assertRegex(out, r"launch list \[free\] Run `app-deploy` once.*\(claim: --slug launch-")
 
     def test_bets_overview_spreads_parallel_runs(self):
         bets = Path(self.tmp.name) / "bets.md"

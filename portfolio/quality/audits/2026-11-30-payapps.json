@@ -226,8 +226,7 @@
       "what": "Mid-job start: the first application here recomputes retainage on all opening work at the current rate (less entered releases) instead of carrying the held line 5a; any difference flows into that month's line 8, flagged only by a non-blocking opening_retainage_differs warning.",
       "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:600",
       "category": "scope-gap",
-      "origin": "spec",
-      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20573"
+      "origin": "spec"
     },
     {
       "severity": "low",
@@ -248,8 +247,7 @@
       "what": "Config comment says '164 files ... same 1,576 tests'; the suite is now 185 files and 1,861 tests.",
       "where": "ventures/payapps/apps/payapps/vitest.unit.config.ts:24",
       "category": "stale-docs",
-      "origin": "maintenance",
-      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20573"
+      "origin": "maintenance"
     }
   ],
   "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20572"],
