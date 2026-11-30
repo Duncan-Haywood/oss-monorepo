@@ -27,13 +27,14 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": 0,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 11,
   "outcome": "success",
   "errors": [
     "First commit had two literal U+FEFF characters in source (csv-import.mjs regex, test string); check_hidden_unicode.py caught it in run_venture_tests and venture-preflight; replaced with \\uFEFF escapes.",
-    "Meta description was 182 characters; description-length.test.mjs caught it; shortened to 151."
+    "Meta description was 182 characters; description-length.test.mjs caught it; shortened to 151.",
+    "The template CSV first went in examples/; CI's einvoice-preflight 'examples' job runs the Python checker on every file there and failed (exit 2). Moved to the venture root as e-rechnung-vorlage.csv."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -44,6 +45,10 @@
     {
       "file": "ventures/einvoice-preflight/*-bench.mjs",
       "issue": "The official Schematron runs only after `npm i --no-save slimdom fontoxpath` inside the venture directory; the bench header says so, but nothing says node_modules there is git-ignored (it is), which cost a check."
+    },
+    {
+      "file": "ventures/einvoice-preflight/examples/",
+      "issue": "Nothing in the directory says every file in it must be a checkable invoice (the CI examples job runs `python3 -m einvoice_preflight` on each, skipping only some name patterns); a non-invoice file there turns CI red. Local run_venture_tests did not run that job."
     }
   ],
   "deviations": [
