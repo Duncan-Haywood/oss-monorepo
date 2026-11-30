@@ -2,12 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   createSession,
+  dummyPasswordHash,
   getClientIp,
   isLoginRateLimited,
   normalizeEmail,
   recordLoginAttempt,
   verifyPassword,
 } from "@/lib/auth";
+
+// Made on load, so the first login for a missing account after a cold start
+// is not slower than a wrong password.
+void dummyPasswordHash();
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
@@ -30,8 +35,7 @@ export async function POST(req: NextRequest) {
     const user = await prisma.user.findUnique({ where: { email } });
     // Always run a comparison so a missing account and a wrong password take
     // the same time — otherwise timing reveals which emails are registered.
-    const dummyHash = "$2b$12$oo5eS1lnL0h0GS4vJDLdSuqL8CSlZBHkAmVXFpvUwStb9RSuh1QCu";
-    const ok = await verifyPassword(password, user?.passwordHash ?? dummyHash);
+    const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyPasswordHash()));
 
     if (!user || !ok) {
       await recordLoginAttempt(email, ip, false);
