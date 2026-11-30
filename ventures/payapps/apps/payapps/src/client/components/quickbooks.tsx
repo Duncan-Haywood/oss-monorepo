@@ -12,6 +12,7 @@ import { SHORT_REASON_LABELS } from "@shared/payments";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api } from "../lib/api";
+import { localDay } from "../lib/local-today";
 import { ErrorText } from "./error";
 
 export function QuickBooksPanel(props: { orgId: string; base: string }) {
@@ -71,7 +72,7 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
       {d.sent ? (
         <>
           <p className="text-sm">
-            Sent on {new Date(d.sent.sentAt).toLocaleDateString()} as invoice {d.sent.docNumber} for{" "}
+            Sent on {localDay(d.sent.sentAt)} as invoice {d.sent.docNumber} for{" "}
             {formatCents(d.sent.totalCents)}.
           </p>
           {d.payments.length > 0 && (
