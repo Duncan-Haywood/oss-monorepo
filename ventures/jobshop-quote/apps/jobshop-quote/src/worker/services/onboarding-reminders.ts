@@ -11,6 +11,9 @@
 // checked again the next day while it stays inside the window. To the shop's owners only, with a
 // confirmed address where sign-in needs one, a safe address, and the member's own switch on
 // (`member_notifications.getting_started`, on by default; the checklist card has the switch).
+// Each email carries the member's own signed stop link (lib/unsubscribe-token.ts) in the text and
+// as RFC 8058 List-Unsubscribe headers, so a mail app's "Unsubscribe" turns it off without a
+// sign-in (routes/unsubscribe.ts); no link when AUTH_SECRET is unset (local dev).
 // Never throws: a reminder must not stop the cron. Logs ids and counts only.
 import {
   FIRST_SEND_AFTER_DAYS,
@@ -21,6 +24,7 @@ import {
   noRfqEmail,
   type OnboardingEmail,
   type OnboardingKind,
+  stopLinkLine,
 } from "@shared/onboarding-email";
 import { and, asc, eq, gte, isNull, lte } from "drizzle-orm";
 import type { AppContext } from "../context";
@@ -33,6 +37,7 @@ import {
   shopSettings,
   user,
 } from "../db/schema";
+import { unsubscribeQuery, unsubscribeSecret } from "../lib/unsubscribe-token";
 import { isSafeEmailAddress } from "../ports/email";
 import { requiresEmailVerification } from "./auth/auth";
 import { shopGettingStarted } from "./getting-started";
@@ -68,6 +73,63 @@ export async function saveGettingStartedEmails(
     });
   ctx.logger.info("onboarding.reminders_changed", { orgId, on });
   return { gettingStarted: on };
+}
+
+export interface ReminderStopLinks {
+  /** The /unsubscribe page, for people. */
+  page: string;
+  /** The RFC 8058 one-click POST target, for mail apps. */
+  oneClick: string;
+}
+
+/** One member's signed stop links for this shop, or null without a signing secret (local dev). */
+export async function reminderStopLinks(
+  env: { APP_URL: string; AUTH_SECRET?: string | undefined },
+  orgId: string,
+  userId: string,
+): Promise<ReminderStopLinks | null> {
+  const secret = unsubscribeSecret(env);
+  if (!secret) return null;
+  const base = env.APP_URL.replace(/\/+$/, "");
+  const q = await unsubscribeQuery(secret, orgId, userId, "onboarding");
+  return {
+    page: `${base}/unsubscribe?list=onboarding&${q}`,
+    oneClick: `${base}/api/unsubscribe/onboarding?${q}`,
+  };
+}
+
+/** The member's row, when they still belong to the shop. */
+async function membership(ctx: AppContext, orgId: string, userId: string) {
+  return ctx.db
+    .select({ orgName: organization.name, displayName: shopSettings.displayName })
+    .from(member)
+    .innerJoin(organization, eq(organization.id, member.organizationId))
+    .leftJoin(shopSettings, eq(shopSettings.orgId, member.organizationId))
+    .where(and(eq(member.organizationId, orgId), eq(member.userId, userId)))
+    .get();
+}
+
+/**
+ * What a signed stop link shows (routes/unsubscribe.ts): the shop's name and whether the reminders
+ * are still on. A member who has left the shop (or a deleted shop) reads as off, with no name.
+ */
+export async function reminderStopStatus(
+  ctx: AppContext,
+  orgId: string,
+  userId: string,
+): Promise<{ shopName: string | null; subscribed: boolean }> {
+  const row = await membership(ctx, orgId, userId);
+  if (!row) return { shopName: null, subscribed: false };
+  return {
+    shopName: row.displayName?.trim() || row.orgName,
+    subscribed: await gettingStartedEmailsFor(ctx, orgId, userId),
+  };
+}
+
+/** The signed link's POST: the member's switch off. Nothing to do once they have left the shop. */
+export async function stopRemindersByLink(ctx: AppContext, orgId: string, userId: string) {
+  if (!(await membership(ctx, orgId, userId))) return;
+  await saveGettingStartedEmails(ctx, orgId, userId, false);
 }
 
 export interface ReminderRun {
@@ -204,11 +266,20 @@ async function runKind(ctx: AppContext, spec: Spec, shopsPerRun: number): Promis
         let delivered = 0;
         for (const r of to) {
           try {
+            const stop = await reminderStopLinks(ctx.env, shop.orgId, r.userId);
             await ctx.email.send({
               to: [r.email],
               subject: mail.subject,
-              text: mail.text,
+              text: stop ? `${mail.text}\n${stopLinkLine(stop.page)}` : mail.text,
               fromName: "Job Shop Quote",
+              ...(stop
+                ? {
+                    headers: {
+                      "List-Unsubscribe": `<${stop.oneClick}>`,
+                      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+                    },
+                  }
+                : {}),
             });
             delivered++;
           } catch (e) {
