@@ -293,7 +293,7 @@ function stationsHtml() {
     (s, i) => `<section class="station" id="${s.id}">
   <h3>${i + 1}. ${esc(s.name)}</h3>
   <p>${esc(s.what)}</p>
-  <p>${s.usually ? `<strong>Usually a ${CATEGORY[s.usually].label}</strong> (our reading).` : "<strong>Not an asset in your inventory</strong> (our reading): what is assessed is your maintenance process around it."}${s.unless ? ` ${esc(s.unless)}` : ""}</p>
+  <p>${s.usually && Object.hasOwn(CATEGORY, s.usually) ? `<strong>Usually a ${CATEGORY[s.usually].label}</strong> (our reading).` : "<strong>Not an asset in your inventory</strong> (our reading): what is assessed is your maintenance process around it."}${s.unless ? ` ${esc(s.unless)}` : ""}</p>
   ${reqList(s, byId)}
   <p><strong>What we would do:</strong> ${esc(s.do)}${s.link ? ` Free: the <a href="${s.link.path}">${esc(s.link.text)}</a>.` : ""}</p>
 </section>`,
