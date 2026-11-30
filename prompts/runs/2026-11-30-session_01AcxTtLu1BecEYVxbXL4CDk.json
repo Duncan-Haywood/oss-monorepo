@@ -59,7 +59,7 @@
     "docs/posts/2026-11-25-nist-800-171-ssp-template-for-small-shops.md (extended, scoping section)"
   ],
   "goal": null,
-  "notes": "Routed ventures/1. Security queue empty for this run (all claimed); IDEAS empty. Every bet's ROADMAP Next waits on demand, so took the least-worked bet's front door (#4 CMMC). Claimed claim/cmmc/cnc-machines-cmmc. New page quotes 32 CFR 170.19 table 3 and 170.4 (fetched from eCFR versioner API with --compressed, saved to fixtures/cfr170/, sha256 pinned). cmmc-site tests: 272 pass 0 fail; venture_lint clean; Playwright: no horizontal scroll at 390/1280. Preflight result appended below.",
+  "notes": "Routed ventures/1. Security queue empty for this run (all claimed); IDEAS empty. Every bet's ROADMAP Next waits on demand, so took the least-worked bet's front door (#4 CMMC). Claimed claim/cmmc/cnc-machines-cmmc. New page quotes 32 CFR 170.19 table 3 and 170.4 (fetched from eCFR versioner API with --compressed, saved to fixtures/cfr170/, sha256 pinned). cmmc-site tests: 272 pass 0 fail; venture_lint clean; Playwright: no horizontal scroll at 390/1280. venture-preflight cmmc: clean (exit 0) after the inherited_keys fix.",
   "corrections": [],
   "redteam": null
 }
