@@ -754,3 +754,8 @@ accepted:
     fingerprint: ec847532de840bc7
     reason: "the template's storage account serves a public static website (azurerm_storage_account_static_website, $web container); a deny default would block the site's visitors. Nested public blobs are off and TLS 1.2 / HTTPS-only are set."
     added: 2026-11-28
+  - tool: semgrep-registry
+    rule: python.lang.compatibility.python36.python36-compatibility-Popen1
+    path: platform/ci/quality_mutate.py
+    reason: "The rule warns that Popen's errors= argument needs Python 3.6+. The same call already passes text=True, which needs 3.7, and the file uses f-strings (3.6); it is a repo tool that sessions run on a current Python 3, so errors=\"replace\" can never meet an older interpreter. Removing it would let one undecodable byte in a test's output crash the mutation run, which is what it prevents. Code-scanning alert #1562."
+    added: 2026-11-30
