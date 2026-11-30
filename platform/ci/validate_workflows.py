@@ -105,6 +105,14 @@ about, one paragraph above where it is described):
          group: ${{ github.workflow }}-${{ github.ref }}
          cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+10. No `run:` step pipes `curl` or `wget` straight into a shell or
+    interpreter (`bash`, `sh`, `python`, `python3`, `ruby`, `perl`). That is
+    the "curl | bash" shape: whatever the server sends is what runs, and the
+    full-repo scan reports it as a high-severity alert
+    (`gha-curl-pipe-shell`; alerts #1555-#1560, 2026-11-30, all on the OIDC
+    token fetch in the priv-aws-*/priv-cutover workflows). Fetch into a
+    variable or file first, then parse or verify it in a second command.
+
 Usage: python3 platform/ci/validate_workflows.py
 """
 import re
@@ -244,6 +252,15 @@ def check(path, errors):
             f"(e.g. `{expr.split('.', 1)[0]}.{expr.split('_', 1)[1]}`)"
         )
 
+    for job, step in curl_piped_to_interpreter(data):
+        err(
+            f"job `{job}` step `{step}` pipes `curl`/`wget` output straight into "
+            "a shell or interpreter (the \"curl | bash\" pattern): a compromised "
+            "or hijacked server then runs code on the runner. Download into a "
+            "variable or file first, then parse or verify it in a second command "
+            "(e.g. `resp=$(curl -sSf URL)` then `printf '%s' \"$resp\" | python3 ...`)."
+        )
+
     for job, step in unguarded_shallow_fetches(data):
         err(
             f"job `{job}` step `{step}` runs `git fetch --depth=...` without first "
@@ -325,6 +342,41 @@ def unguarded_shallow_fetches(data):
             if not isinstance(run, str):
                 continue
             if _SHALLOW_FETCH.search(run) and _SHALLOW_GUARD not in run:
+                found.append((job_name, step.get("name") or f"#{index + 1}"))
+    return found
+
+
+# `curl`/`wget` whose output is piped (a single `|`, not `||`) into a shell or
+# interpreter, on one logical line. Mirrors the registry rule
+# yaml.github-actions.security.gha-curl-pipe-shell.
+_CURL_PIPE_SHELL = re.compile(
+    r"\b(?:curl|wget)\b[^\n]*?(?<!\|)\|(?!\|)\s*(?:sudo\s+)?(?:bash|sh|python3?|ruby|perl)\b"
+)
+
+
+def curl_piped_to_interpreter(data):
+    """Every `(job, step)` whose `run:` pipes curl/wget into a shell or interpreter.
+
+    Backslash continuations are joined first, so a command split over two
+    lines (as the OIDC token fetches were) is read as the one line it is.
+    """
+    found = []
+    jobs = data.get("jobs")
+    if not isinstance(jobs, dict):
+        return found
+    for job_name, body in jobs.items():
+        if not isinstance(body, dict):
+            continue
+        steps = body.get("steps")
+        if not isinstance(steps, list):
+            continue
+        for index, step in enumerate(steps):
+            if not isinstance(step, dict):
+                continue
+            run = step.get("run")
+            if not isinstance(run, str):
+                continue
+            if _CURL_PIPE_SHELL.search(re.sub(r"\\\n\s*", " ", run)):
                 found.append((job_name, step.get("name") or f"#{index + 1}"))
     return found
 
