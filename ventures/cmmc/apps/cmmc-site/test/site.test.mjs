@@ -13,6 +13,7 @@ import { ASSET_FILE } from "../src/asset-inventory.mjs";
 import { BOUNDARY_FILE } from "../src/boundary-register.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
 import { CM_FILE } from "../src/config-management.mjs";
+import { DOC_LIST_FILE } from "../src/document-master-list.mjs";
 import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
@@ -161,6 +162,7 @@ for (const [mode, launch] of MODES) {
       `/${SSP_FILE}`,
       `/${GAUGE_LOG_FILE}`,
       `/${NCR_LOG_FILE}`,
+      `/${DOC_LIST_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
       `/${TRAINING_FILE}`,
       `/${ASSET_FILE}`,
