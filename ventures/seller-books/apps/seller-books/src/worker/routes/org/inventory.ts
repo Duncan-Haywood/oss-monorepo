@@ -403,10 +403,17 @@ routes.patch(
       }
       // A donation is a kind of write-off: leaving that status leaves the donation behind.
       if (body.status !== "written_off") patch.donatedValueCents = null;
+      // So is a later-year return to the store: putting the item back in stock (or calling it sold or used)
+      // undoes the return, and its refund no longer lowers that year's purchases.
+      if (body.status !== "written_off") patch.storeRefundCents = null;
     }
     if (body.donatedValueCents !== undefined && body.donatedValueCents !== null) {
       if ((body.status ?? item.status) !== "written_off")
         throw badRequest("Only an item written off can be marked donated; write it off first.");
+      if (item.storeRefundCents != null && body.status === undefined)
+        throw badRequest(
+          "This item went back to the store for a refund, so it cannot also be donated. Put it back in stock first if that was a mistake.",
+        );
       patch.donatedValueCents = body.donatedValueCents;
     } else if (body.donatedValueCents === null) patch.donatedValueCents = null;
     await db
@@ -580,9 +587,14 @@ routes.delete("/items/:id/added-cost/:aid", requireRole("editor"), async (c) => 
 // left. The lot's notes keep a line naming what went back, when, and for how much; a receipt kept on the item
 // itself moves to the lot, so the proof of the purchase is not deleted with it. Refused: an item not in a
 // lot (delete it instead), one no longer in stock, one with costs added to it (take those back first, since
-// they were not bought from the store), a refund above the lot's total, a date before the lot was bought,
-// and a return in a later year than the lot: lowering the lot rewrites the year it was bought, which a
-// return in January for a December run should not do.
+// they were not bought from the store), a refund above the lot's total and a date before the lot was bought.
+//
+// A return in a later year than the lot (2026-11-30, return-later-year; a December haul taken back in
+// January) does not lower the lot: that would rewrite the year it was bought, whose purchases and closing
+// inventory may already be filed. The item stays on the books, written off on the day it went back with the
+// refund kept on it (`storeRefundCents`): the year bought keeps it as a purchase on hand at December 31, and
+// the year of the return has it in opening inventory, out of closing inventory, and its refund off line 36
+// (services/books/schedule-c.ts). The lot's split and the receipt stay as they are.
 routes.post(
   "/items/:id/return-to-store",
   requireRole("editor"),
@@ -626,16 +638,41 @@ routes.post(
       throw badRequest(
         `The lot was bought on ${lot.acquiredDate}; a return cannot be before that.`,
       );
-    if (date.slice(0, 4) !== lot.acquiredDate.slice(0, 4))
-      throw badRequest(
-        `The lot was bought in ${lot.acquiredDate.slice(0, 4)}. Lowering its total would change that year's purchases and closing inventory, so this step only takes a return in the same year; a return in a later year is the next year's (ask your preparer how to record it).`,
-      );
     if (body.refundCents > lot.totalCostCents)
       throw badRequest(
         `The refund (${dollarsText(body.refundCents)}) is more than the lot's total (${dollarsText(lot.totalCostCents)}).`,
       );
     const line = `Returned to the store ${date}: ${item.title}${item.sku ? ` (${item.sku})` : ""}, ${dollarsText(body.refundCents)} back.`;
     const notes = (lot.notes ? `${lot.notes}\n${line}` : line).slice(-2000);
+    if (date.slice(0, 4) !== lot.acquiredDate.slice(0, 4)) {
+      // Later year: keep the item and the lot as they are, write the item off with the refund on it.
+      await db.batch([
+        db
+          .update(inventoryItem)
+          .set({
+            status: "written_off",
+            disposedDate: date,
+            donatedValueCents: null,
+            storeRefundCents: body.refundCents,
+          })
+          .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
+        db
+          .update(inventoryLot)
+          .set({ notes })
+          .where(and(eq(inventoryLot.id, lot.id), eq(inventoryLot.orgId, orgId))),
+      ]);
+      return c.json({
+        ok: true,
+        lotId: lot.id,
+        laterYear: true,
+        totalCostCents: lot.totalCostCents,
+        /** The item's cost less the refund: in cost of goods sold in the year of the return. */
+        keptInLotCents: 0,
+        notRefundedCents: item.costCents - body.refundCents,
+        purchasesLoweredInYear: Number(date.slice(0, 4)),
+        warnings: [] as string[],
+      });
+    }
     const totalCostCents = lot.totalCostCents - body.refundCents;
     await db.batch([
       // A buyer's refund that brought this item back keeps pointing at another item of its order, if any.
@@ -834,7 +871,7 @@ routes.post(
     for (const part of slices(ids)) {
       const res = await db
         .update(inventoryItem)
-        .set({ status: "in_stock", disposedDate: null })
+        .set({ status: "in_stock", disposedDate: null, storeRefundCents: null })
         .where(
           and(
             eq(inventoryItem.orgId, orgId),
