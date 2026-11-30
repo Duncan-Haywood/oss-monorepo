@@ -678,6 +678,20 @@ const pctText = (bps: number) => `${(bps / 100).toFixed(2).replace(/\.?0+$/, "")
  * The note beside lines 5a and 5b when some lines are held at their own rate, grouped by rate:
  * "items 1, 2 at 0%; item 7 at 5%". Empty when every line follows the application's rates.
  */
+/**
+ * Why line 7 is not the previous application's line 6, for the page and every export the GC
+ * receives (PDF, summary CSV, Excel): the earlier certificates differed from what was applied for
+ * by `gapCents` (`summary.previousCertificateGapCents`), which line 8 bills again (or, when a GC
+ * certified more, is lower by). "" when there is no gap.
+ */
+export function certificateGapNote(gapCents: number): string {
+  if (gapCents === 0) return "";
+  const amount = formatCents(Math.abs(gapCents));
+  return gapCents > 0
+    ? `Line 7 is the sum of the amounts certified on earlier applications, ${amount} less than was applied for, so line 8 bills that ${amount} again.`
+    : `Line 7 is the sum of the amounts certified on earlier applications, ${amount} more than was applied for, so line 8 is ${amount} lower.`;
+}
+
 export function lineRatesNote(lineRates: readonly LineRate[]): string {
   const byRate = new Map<number, string[]>();
   for (const l of lineRates) {

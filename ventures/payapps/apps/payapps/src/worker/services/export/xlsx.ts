@@ -12,7 +12,7 @@ import {
   type XlsxRichCell,
   type XlsxSheet,
 } from "@shared/gc-export/xlsx-write";
-import { lineRatesNote } from "@shared/payapp-math";
+import { certificateGapNote, lineRatesNote } from "@shared/payapp-math";
 import { quantityDecimal, unitPriceDecimal } from "@shared/unit-price";
 import { type ApplicationDocumentData, NOT_AIA_NOTICE, SAMPLE_APPLICATION_MARK } from "./model";
 
@@ -248,7 +248,9 @@ function summarySheet(data: ApplicationDocumentData, continuationTotalsRow: numb
   );
   line(
     "7",
-    "7. Less previous certificates for payment (line 6 from prior certificate)",
+    s.previousCertificateGapCents !== 0
+      ? "7. Less previous certificates for payment (amounts certified)"
+      : "7. Less previous certificates for payment (line 6 from prior certificate)",
     num(s.lessPreviousCertificatesCents),
   );
   line(
@@ -283,6 +285,9 @@ function summarySheet(data: ApplicationDocumentData, continuationTotalsRow: numb
     { number: s.storedRetainagePctBps / 10_000, format: "percent" },
   ]);
   rows.push(["Lines held at their own retainage rate", lineRatesNote(s.lineRates) || "none"]);
+  if (s.previousCertificateGapCents !== 0) {
+    rows.push(["Line 7 note", certificateGapNote(s.previousCertificateGapCents)]);
+  }
   rows.push([]);
   rows.push([bold("Change order summary"), bold("Additions"), bold("Deductions")]);
   rows.push([
