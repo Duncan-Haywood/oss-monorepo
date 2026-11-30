@@ -25,3 +25,11 @@ Limits: name matching only; a mislabelled file passes, an oddly named one fails.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, export your inputs and run it yourself.
 
 Shared files (2026-11-05, later run): lines are assigned to files globally by score; a file that also matches a second line is flagged as a possible combined set, and matches under 0.6 are flagged weak. Made-up names only.
+
+Write-up (2026-11-30): the three 2026-11-05 posts are folded into one,
+<https://marisstella.app/writing/permit-packet-checklist-check/>, with a worked packet run
+through `cli.mjs`. That run found a gap worth knowing: a combined set named for no sheet
+(`A-plan-set-combined.pdf`) matches no line, because "plan" and "set"-like words carry no
+signal, so its foundation, floor and elevation lines read as missing and the file lands in
+"matched no line". The report is right for a name matcher; the post tells users to name a
+combined set after the sheets it holds.

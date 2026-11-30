@@ -1,6 +1,7 @@
 ---
 title: "A free completeness check for residential permit packets"
 seo_title: "Permit packet checklist checker for builders and homeowners"
+folded_into: writing/permit-packet-checklist-check/
 date: 2026-11-05
 tags: [permit-packet-preflight, construction, permits]
 description: "Paste your city's published submittal checklist, add your file names, and see which required items have no file. Free and runs in the browser."
