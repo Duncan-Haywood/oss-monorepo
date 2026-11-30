@@ -67,6 +67,26 @@ test('split moves the shard directories, copies 404.html and counts both halves'
   assert.equal(await fs.stat(path.join(site, 'research')).catch(() => null), null);
 });
 
+test('a nested shard entry moves only that subdirectory and routes only below it', async () => {
+  const nested = SHARD_DIRS.find((d) => d.includes('/'));
+  assert.ok(nested, 'SHARD_DIRS has a nested entry');
+  const parent = nested.split('/')[0];
+  const site = await fs.mkdtemp(path.join(os.tmpdir(), 'split-site-'));
+  const shard = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'split-shard-')), 'out');
+  await fs.mkdir(path.join(site, nested), { recursive: true });
+  await fs.writeFile(path.join(site, nested, 'case.json'), '{}');
+  await fs.writeFile(path.join(site, parent, 'index.html'), 'product page');
+  await fs.writeFile(path.join(site, '404.html'), 'missing');
+
+  const r = await split(site, shard);
+  assert.deepEqual(r.problems, []);
+  assert.equal(await fs.readFile(path.join(shard, nested, 'case.json'), 'utf8'), '{}');
+  assert.equal(await fs.readFile(path.join(site, parent, 'index.html'), 'utf8'), 'product page');
+  assert.equal(inShard(`/${nested}/case.json`), true);
+  assert.equal(inShard(`/${parent}/`), false);
+  assert.equal(inShard(`/${nested}-other/`), false);
+});
+
 test('the workers.dev address 301s to the domain, keeping path and query', async () => {
   const env = { ASSETS: { fetch: async () => new Response('site') }, SHARD: { fetch: async () => new Response('shard') } };
   const res = await router.fetch(new Request(`https://${WORKERS_DEV_HOST}/research/a/?q=1`), env);

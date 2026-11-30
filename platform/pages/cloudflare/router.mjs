@@ -12,9 +12,19 @@
 // The five after them moved on 2026-11-25 at 20,026 (deploys failing since
 // 11:29 UTC): MIT-commons and story directories, none a for-profit product's
 // page (portfolio/monetization/transition.py), so no paid page runs code.
+// The rest moved on 2026-11-30 at 20,086 (deploys failing since about 19:40
+// UTC on the 29th): the self-deploy page (1,463 files), the deployer-run
+// sales-agent and the open robot mower, and the eval/ data directories of
+// seven products. An entry may be nested (`<venture>/eval`): those are
+// benchmark files, not landing pages, so the product pages themselves stay
+// static and unmetered. About 3,160 files in all, leaving both Workers near
+// 17,000 of 20,000.
 export const SHARD_DIRS = [
   'research', 'writing', 'dev', 'changepoint-detector', 'hearth-and-horizon',
   'open-tennis-robots', 'chant-forge', 'saints-by-candlelight', 'open-house-plans', 'open-floor-robots',
+  'deploy', 'sales-agent', 'open-robot-mower',
+  'league-schedule-generator/eval', 'shift-roster-builder/eval', 'ids-model-check/eval',
+  'ifc-quantity-takeoff/eval', 'xer-schedule-check/eval', 'einvoice-preflight/eval', 'ai-bookkeeper/eval',
 ];
 
 /** The site's own domain, and the Worker's first address, which now sends
