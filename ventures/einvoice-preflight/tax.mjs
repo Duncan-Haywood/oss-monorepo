@@ -133,7 +133,24 @@ export function inspectReverseChargeParties(invoice) {
 // for § 13b under XRechnung). A warning, since which treatment applies is the seller's call.
 const REVERSE_CHARGE_WORDS = /autoliquidation|auto-liquidation|reverse[\s-]*charge|steuerschuldnerschaft|§\s*13\s*b|\b13b\s+UStG|btw\s+verlegd|verlegging|verlegd\b|inversione\s+contabile|inversi[oó]n\s+del\s+sujeto\s+pasivo|odwrotne\s+obci[aą][żz]enie|omv[äa]nd\s+skattskyldighet|omvendt\s+betalingspligt|VATEX-EU-AE/i;
 
-const mentionsReverseCharge = (...values) => values.some((v) => typeof v === "string" && REVERSE_CHARGE_WORDS.test(v));
+// Red team 2026-11-30: wording that negates the phrase ("no reverse charge", "kein Reverse-Charge",
+// "pas d'autoliquidation", "reverse charge: not applicable") says the opposite, so a mention
+// counts only when at least one match is not negated within its own clause.
+const RC_ALL = new RegExp(REVERSE_CHARGE_WORDS.source, "gi");
+const NEGATION_BEFORE = /(?<![\w-])(no|not|non|kein(?:e|en|er)?|nicht|pas|sans|sin|geen|niet|nie|brak|ingen|ikke|inte)(?![\w-])[^.;,:!?\n()]{0,25}$/i;
+const NEGATION_AFTER = /^\s*[:\-–]?\s*(not applicable|n\/a|does not apply|nicht anwendbar|non applicable|non applicabile)/i;
+function affirmsReverseCharge(text) {
+  for (const m of text.matchAll(RC_ALL)) {
+    const before = text.slice(0, m.index).split(/[.;,:!?\n()]/).pop();
+    const after = text.slice(m.index + m[0].length);
+    if (!NEGATION_BEFORE.test(before) && !NEGATION_AFTER.test(after)) return true;
+  }
+  return false;
+}
+const mentionsReverseCharge = (...values) => values.some((v) => typeof v === "string" && affirmsReverseCharge(v));
+// An explicit VATEX code other than VATEX-EU-AE (VATEX-EU-IC on an intra-EU supply of goods,
+// say) is the machine-read reason; loose "reverse charge" wording beside it is not a miscoding.
+const otherVatex = (code) => typeof code === "string" && /^\s*VATEX-/i.test(code) && !/^\s*VATEX-EU-AE\s*$/i.test(code);
 
 export function inspectReverseChargeCategory(invoice) {
   if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
@@ -145,13 +162,13 @@ export function inspectReverseChargeCategory(invoice) {
   let path = "";
   lines.forEach((line, index) => {
     if (path || !line || typeof line !== "object") return;
-    if (mentionsReverseCharge(line.tax_reason, line.tax_reason_code)) path = `/lines/${index}/tax_category`;
+    if (!otherVatex(line.tax_reason_code) && mentionsReverseCharge(line.tax_reason, line.tax_reason_code)) path = `/lines/${index}/tax_category`;
   });
   breakdown.forEach((row, index) => {
     if (path || !row || typeof row !== "object") return;
-    if (mentionsReverseCharge(row.exemption_reason, row.tax_reason, row.tax_reason_code)) path = `/tax_breakdown/${index}/tax_category`;
+    if (!otherVatex(row.tax_reason_code) && !otherVatex(row.exemption_reason_code) && mentionsReverseCharge(row.exemption_reason, row.tax_reason, row.tax_reason_code)) path = `/tax_breakdown/${index}/tax_category`;
   });
-  if (!path && mentionsReverseCharge(invoice.tax_exemption_reason, invoice.tax_exemption_reason_code)) path = "/tax_exemption_reason";
+  if (!path && !otherVatex(invoice.tax_exemption_reason_code) && mentionsReverseCharge(invoice.tax_exemption_reason, invoice.tax_exemption_reason_code)) path = "/tax_exemption_reason";
   if (!path) return [];
   const shown = categories.length ? categories.join(", ") : "none";
   return [{

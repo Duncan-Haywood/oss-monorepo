@@ -179,11 +179,12 @@ const SHOT_QUICKBOOKS_SENT: WideShot = {
 
 const SHOT_LIEN_WAIVERS: WideShot = {
   file: "lien-waivers-desktop.webp",
-  alt: "The Lien waivers card on pay application #1, paid. A notice reads: this application is paid: the unconditional progress waiver below is saved but not marked sent; send it and mark it sent. Two waivers are listed for Arizona: conditional, progress, $52,560.00, sent 2026-09-30 with the application; unconditional, progress, $52,560.00, draft, with a sent-on date to set when marking it sent; each with a PDF link. Below, the Arizona statutory form (Unconditional Waiver and Release on Progress Payment, Ariz. Rev. Stat. § 33-1008) with its blanks prefilled from the job: project Harbor Clinic Fit-out, job number E-2409, owner Example Health, the GC Example Builders, company Example Electric LLC, progress payment received $52,560.00, through September 30, 2026.",
+  alt: "The Lien waivers card on pay application #1, paid. A notice reads: this application is paid: the unconditional progress waiver below is saved but not marked sent; send it and mark it sent. Two waivers are listed for Arizona: conditional, progress, $52,560.00, sent 2026-09-30 with the application; unconditional, progress, $52,560.00, draft, with a sent-on date to set when marking it sent; each with a PDF link. Below (on the laptop still), the Arizona statutory form (Unconditional Waiver and Release on Progress Payment, Ariz. Rev. Stat. § 33-1008) with its blanks prefilled from the job: project Harbor Clinic Fit-out, job number E-2409, owner Example Health, the GC Example Builders, company Example Electric LLC, progress payment received $52,560.00, through September 30, 2026.",
   caption:
     "Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.",
   width: 796,
   height: 823,
+  phone: { file: "lien-waivers-phone.webp", width: 374, height: 347 },
 };
 
 /** A feature's still or stills, in order. */
@@ -226,6 +227,15 @@ function appShots(ctx: SiteContext): Html {
   </div>
   <div class="shots shots-single">
     ${wideShot(ctx, SHOT_CHANGE_ORDER)}
+  </div>
+  <h3 id="shots-crew-h" class="shots-sub">On the Crew plan: lien waivers and QuickBooks</h3>
+  <p>Application #1 again, after the GC's check came in. The unconditional waiver it now needs is drafted on Arizona's statutory form, and the invoice and the payment go to QuickBooks Online without typing either twice. See <a href="${href(ctx, PAGES.pricing.path)}">pricing</a> for what each plan includes.</p>
+  <div class="shots shots-pair" aria-labelledby="shots-crew-h">
+    ${wideShot(ctx, SHOT_LIEN_WAIVERS)}
+    <div class="shots-stack">
+      ${wideShot(ctx, SHOT_QUICKBOOKS)}
+      ${wideShot(ctx, SHOT_QUICKBOOKS_SENT)}
+    </div>
   </div>
 </section>`;
 }

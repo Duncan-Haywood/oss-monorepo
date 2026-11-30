@@ -87,6 +87,27 @@ describe("home and features page app screenshots", () => {
   });
 });
 
+describe("home page Crew-plan screenshots", () => {
+  it("shows the lien waiver card beside both QuickBooks cards, under their own heading", () => {
+    const site = buildSite({ siteUrl: "https://marisstella.app/payapps", appUrl: null });
+    const home = site.get("index.html") ?? "";
+    const row = /<h3 id="shots-crew-h"[\s\S]*?<\/section>/.exec(home)?.[0] ?? "";
+    expect(row).toContain("On the Crew plan");
+    const order = [
+      "lien-waivers-desktop.webp",
+      "quickbooks-desktop.webp",
+      "quickbooks-sent-desktop.webp",
+    ];
+    const at = order.map((f) => row.indexOf(`/payapps/shots/${f}`));
+    expect(
+      at.every((i) => i > 0),
+      JSON.stringify(at),
+    ).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(row).toContain('href="/payapps/pricing"');
+  });
+});
+
 describe("features page app screenshots", () => {
   it("shows the job, pay app, cash, change order, lien waiver and QuickBooks (before and after sending) stills under their sections", () => {
     const site = buildSite({ siteUrl: "https://marisstella.app/payapps", appUrl: null });

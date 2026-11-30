@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, thrift-flipping, furniture-flipping, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, thrift-flipping, furniture-flipping, retail-arbitrage, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -274,6 +274,36 @@ resell, and works a break, where every card ships the same night so the
 whole box is cost of goods: ten $36 spots against a $300 box is $60 before
 fees. A test runs the box through the app's own lot function. It is not
 tax advice.
+
+## A store receipt's sales tax, in each item's cost (added 2026-11-30)
+
+Retail arbitrage sellers buy new goods at a store's checkout, so every
+receipt has sales tax at the bottom and often a coupon. The tax is not a
+separate deduction. IRS Publication 334 puts it in the goods' cost: "If the
+property is merchandise bought for resale, the sales tax is part of the cost
+of the merchandise." The trouble is that a receipt shows the tax as one
+figure, not a figure per item. Type each item's shelf price as its cost and
+the tax lands in no item. It never reaches cost of goods or closing
+inventory, and a coupon is counted as if it had been paid.
+
+Seller Books now has a third way to split a lot: "by each item's price on
+the receipt". The lot's cost is the receipt's total, with the tax in and the
+coupons out. Each line carries its shelf price, and the total is shared in
+proportion, so an item that was half the shelf total carries half the tax.
+The form shows how much the total adds to the prices (the tax) or takes off
+(a coupon). An item still missing a price shares evenly until it has one,
+and the lots table says how many are waiting.
+
+The new [retail arbitrage taxes](https://marisstella.app/seller-books/retail-arbitrage-taxes)
+page works an invented 2026 through it: three receipts at an invented 7.25%
+tax, one with a $10 coupon. A $39.99 building set costs $42.89 once the
+March receipt is shared. A board game goes back to the store for $16.08,
+exactly its share, and leaves the books. A stand mixer is kept for the
+kitchen, so its $214.49 comes out of line 36. A figure still unsold on
+December 31 waits in line 41 at $9.64. The year ends at $36.78 of profit,
+after $30.44 of tax that sits in the items' costs rather than going
+missing. A test runs each receipt through the app's own split and the year
+through its worksheet. It is not tax advice.
 
 ## Which stores pay? Profit by where you buy (added 2026-11-27)
 

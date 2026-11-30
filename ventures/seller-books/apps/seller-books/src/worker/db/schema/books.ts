@@ -137,7 +137,10 @@ export const inventoryLot = sqliteTable(
     acquiredDate: text("acquired_date").notNull(),
     vendor: text("vendor"),
     totalCostCents: cents("total_cost_cents").notNull(),
-    /** How the cost is spread over items without a typed-in cost: "even" or "value" (services/books/lots.ts). */
+    /**
+     * How the cost is spread over items without a typed-in cost: "even", "value" or "receipt"
+     * (services/books/lots.ts).
+     */
     splitBy: text("split_by").notNull().default("even"),
     notes: text("notes"),
     createdAt: createdAt(),
@@ -165,6 +168,11 @@ export const inventoryItem = sqliteTable(
     costIsManual: integer("cost_is_manual", { mode: "boolean" }).notNull().default(false),
     /** What the seller expects it to sell for; weights its share of a lot split by value. */
     estimatedValueCents: cents("estimated_value_cents"),
+    /**
+     * Its price on the purchase receipt, before tax and receipt-wide discounts; weights its share of a lot
+     * split by receipt (the lot's total being what was paid, sales tax included).
+     */
+    receiptPriceCents: cents("receipt_price_cents"),
     status: text("status").notNull().default("in_stock"), // InventoryStatus
     /** Day it left inventory (sold, written off, taken for personal use). */
     disposedDate: text("disposed_date"),

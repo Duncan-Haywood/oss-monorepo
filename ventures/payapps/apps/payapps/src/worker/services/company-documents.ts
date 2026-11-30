@@ -6,15 +6,18 @@ import type { CompanyDocumentDto, CompanyDocumentListDto } from "@shared/api/typ
 import {
   type CompanyDocumentInput,
   type CompanyDocumentKind,
+  type DocumentHolder,
   documentName,
   documentStatus,
 } from "@shared/company-documents";
+import { holdersByGc } from "@shared/insurance";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../context";
 import { companyDocuments } from "../db/schema";
 import { badRequest, notFound } from "../lib/errors";
 import { newId } from "../lib/ids";
 import { documentFilesByDocument, purgeDocumentFiles } from "./company-document-files";
+import { holdersByDocument } from "./company-document-holders";
 import type { AttachmentDto } from "./payapps/attachments";
 import { isoDay } from "./payapps/cash";
 
@@ -37,7 +40,12 @@ export interface CompanyDocumentFields {
 
 const blank = (v: string | null | undefined) => (v ? v : null);
 
-function dto(row: Row, today: string, files: AttachmentDto[] = []): CompanyDocumentDto {
+function dto(
+  row: Row,
+  today: string,
+  files: AttachmentDto[] = [],
+  holders: DocumentHolder[] = [],
+): CompanyDocumentDto {
   return {
     id: row.id,
     kind: row.kind,
@@ -60,6 +68,7 @@ function dto(row: Row, today: string, files: AttachmentDto[] = []): CompanyDocum
       category: f.category,
       createdAt: f.createdAt,
     })),
+    holders,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -88,11 +97,12 @@ export async function listCompanyDocuments(
   orgId: string,
 ): Promise<CompanyDocumentListDto> {
   const today = isoDay(ctx.now());
-  const [rows, files] = await Promise.all([
+  const [rows, files, holders] = await Promise.all([
     rowsOf(ctx, orgId),
     documentFilesByDocument(ctx, orgId),
+    holdersByDocument(ctx, orgId),
   ]);
-  return { items: rows.map((r) => dto(r, today, files.get(r.id))), today };
+  return { items: rows.map((r) => dto(r, today, files.get(r.id), holders.get(r.id))), today };
 }
 
 /** The org's documents in the shape the pure rules take. */
@@ -100,7 +110,8 @@ export async function companyDocumentInputs(
   ctx: AppContext,
   orgId: string,
 ): Promise<CompanyDocumentInput[]> {
-  return (await rowsOf(ctx, orgId)).map((r) => ({
+  const [rows, holders] = await Promise.all([rowsOf(ctx, orgId), holdersByDocument(ctx, orgId)]);
+  return rows.map((r) => ({
     id: r.id,
     kind: r.kind,
     label: r.label,
@@ -111,6 +122,7 @@ export async function companyDocumentInputs(
     effectiveOn: r.effectiveOn,
     expiresOn: r.expiresOn,
     archived: r.archived,
+    holderGcs: holdersByGc(holders.get(r.id) ?? []).map((g) => g.gcName),
   }));
 }
 
@@ -206,8 +218,11 @@ export async function updateCompanyDocument(
     .update(companyDocuments)
     .set(next)
     .where(and(eq(companyDocuments.id, id), eq(companyDocuments.orgId, orgId)));
-  const files = (await documentFilesByDocument(ctx, orgId)).get(id);
-  return dto(await getRow(ctx, orgId, id), isoDay(ctx.now()), files);
+  const [files, holders] = await Promise.all([
+    documentFilesByDocument(ctx, orgId),
+    holdersByDocument(ctx, orgId),
+  ]);
+  return dto(await getRow(ctx, orgId, id), isoDay(ctx.now()), files.get(id), holders.get(id));
 }
 
 export async function deleteCompanyDocument(ctx: AppContext, orgId: string, id: string) {

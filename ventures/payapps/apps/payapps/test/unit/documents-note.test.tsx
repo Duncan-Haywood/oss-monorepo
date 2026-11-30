@@ -14,6 +14,8 @@ import type { ReactNode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   DocumentFiles,
+  DocumentHoldersLine,
+  DocumentHoldersPanel,
   DocumentsAlert,
   DocumentsBackupOffer,
   documentStatusText,
@@ -41,6 +43,7 @@ const doc = (over: Partial<CompanyDocumentDto> = {}): CompanyDocumentDto => ({
   status: "current",
   daysLeft: 60,
   files: [],
+  holders: [],
   updatedAt: "2026-11-01T00:00:00.000Z",
   ...over,
 });
@@ -227,4 +230,119 @@ it("goes straight to the files for any other kind", async () => {
   );
   expect(await screen.findByText(/Keep the document itself with its record/)).toBeTruthy();
   expect(screen.queryByRole("checkbox", { name: /Keep the signed W-9/ })).toBeNull();
+});
+
+it("says which documents the pay app's GC holds, once holders are recorded, and which it does not", async () => {
+  routed(
+    {
+      today: "2026-12-01",
+      items: [
+        doc({
+          id: "lic",
+          files: [pdf("f1", "CSLB card.pdf")],
+          holders: [
+            { projectId: "p", projectName: "Clinic", gcName: "Peak GC", sentOn: "2026-06-01" },
+          ],
+        }),
+        doc({
+          id: "w9",
+          kind: "w9",
+          name: "W-9",
+          jurisdiction: null,
+          expiresOn: null,
+          status: "no_expiry",
+        }),
+      ],
+    },
+    "editor",
+    [],
+  );
+  mountUi(
+    <DocumentsBackupOffer
+      orgId="org_1"
+      base="/api/orgs/org_1/projects/p/pay-apps/a"
+      projectId="p"
+    />,
+  );
+  expect(await screen.findByText("GC has it (sent 2026-06-01)")).toBeTruthy();
+  expect(screen.getByText(/Not recorded as sent to this job's GC: W-9\./)).toBeTruthy();
+});
+
+it("names the GCs holding a document, and who needs the renewal once it is expiring", () => {
+  const holders = [
+    { projectId: "a", projectName: "Annex", gcName: "Sierra Builders", sentOn: null },
+    { projectId: "c", projectName: "Clinic", gcName: "Sierra Builders", sentOn: null },
+    { projectId: "s", projectName: "School", gcName: "Peak GC", sentOn: null },
+  ];
+  mountUi(
+    <>
+      <DocumentHoldersLine d={doc({ holders })} all={[]} />
+      <DocumentHoldersLine
+        d={doc({ id: "x", status: "expiring", daysLeft: 9, holders })}
+        all={[doc({ id: "new", expiresOn: "2029-01-31", name: "Contractor's license (CA)" })]}
+      />
+      <DocumentHoldersLine d={doc({ id: "none" })} all={[]} />
+    </>,
+  );
+  return waitFor(() => {
+    expect(screen.getByText("Held by Peak GC and Sierra Builders")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Send the renewal to Peak GC and Sierra Builders (the Contractor's license (CA) to 2029-01-31 is on file: archive this one and tick the same jobs on it)",
+      ),
+    ).toBeTruthy();
+  });
+});
+
+it("saves the ticked jobs, offering the jobs of the archived document it renews", async () => {
+  const calls: { url: string; init?: RequestInit }[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      if (url.endsWith("/projects")) {
+        return Response.json({
+          items: [
+            { id: "p1", name: "Clinic", gcName: "Peak GC", status: "active" },
+            { id: "p2", name: "School", gcName: "Sierra Builders", status: "active" },
+          ],
+        });
+      }
+      return Response.json({ holders: [] });
+    }),
+  );
+  const onSaved = vi.fn();
+  const current = doc({ id: "now", expiresOn: "2028-06-30" });
+  const old = doc({
+    id: "old",
+    archived: true,
+    expiresOn: "2026-06-30",
+    holders: [{ projectId: "p2", projectName: "School", gcName: "Sierra Builders", sentOn: null }],
+  });
+  mountUi(
+    <DocumentHoldersPanel
+      orgId="org_1"
+      doc={current}
+      all={[current, old]}
+      canEdit
+      onSaved={onSaved}
+    />,
+  );
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Same jobs as the archived Contractor's license (CA) (expired 2026-06-30)",
+    }),
+  );
+  await screen.findByText("Peak GC");
+  fireEvent.click(screen.getAllByRole("checkbox")[0] as HTMLElement);
+  fireEvent.click(screen.getByRole("button", { name: "Save jobs" }));
+  await waitFor(() => expect(onSaved).toHaveBeenCalled());
+  const put = calls.find((c) => c.init?.method === "PUT");
+  expect(put?.url).toBe("/api/orgs/org_1/documents/now/holders");
+  expect(JSON.parse(String(put?.init?.body))).toEqual({
+    holders: [
+      { projectId: "p2", sentOn: null },
+      { projectId: "p1", sentOn: null },
+    ],
+  });
 });

@@ -94,10 +94,34 @@ def load_tools(path: Path = TOOLS_FILE) -> dict:
     return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("tools") or {}
 
 
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """SafeLoader that refuses a mapping with a repeated key. Plain safe_load
+    keeps the last value, so two baseline entries fused by a careless merge
+    resolution (both starting `- tool: ...`) silently became one acceptance
+    with the other's fingerprint (PR #20663, repaired by #20677; P117)."""
+
+    def construct_mapping(self, node, deep=False):
+        seen: dict = {}
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if key in seen:
+                raise yaml.constructor.ConstructorError(
+                    "while constructing a mapping", node.start_mark,
+                    f"duplicate key {key!r} (first at line {seen[key] + 1}): two entries fused, "
+                    "likely by a merge-conflict resolution; split them back apart", key_node.start_mark)
+            seen[key] = key_node.start_mark.line
+        return super().construct_mapping(node, deep=deep)
+
+
 def load_baseline(path: Path = BASELINE_FILE) -> list[dict]:
     if not path.is_file():
         return []
-    return [e for e in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("accepted") or [] if isinstance(e, dict)]
+    loader = _UniqueKeyLoader(path.read_text(encoding="utf-8"))
+    try:
+        doc = loader.get_single_data() or {}
+    finally:
+        loader.dispose()
+    return [e for e in doc.get("accepted") or [] if isinstance(e, dict)]
 
 
 def glob_match(path: str, pattern: str) -> bool:

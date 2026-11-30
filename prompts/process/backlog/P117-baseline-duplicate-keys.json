@@ -1,7 +1,7 @@
 {
   "id": "P117",
   "title": "Reject duplicate keys in platform/security/baseline.yaml",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 3,
   "cost": 1,
@@ -18,7 +18,12 @@
   "baseline": "1 on 2026-11-30",
   "opened": "2026-11-30",
   "source": "prompts/runs/2026-11-30-session_01EhTJVNs8uBBqhj9xBSja7q.json",
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20698",
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-11-30",
+      "note": "load_baseline now uses a SafeLoader subclass that raises on a repeated mapping key; tests in test_scan.py (BaselineDuplicateKeys). Sorted-position append not done."
+    }
+  ]
 }

@@ -31,7 +31,10 @@
   "review_findings": null,
   "tests_added": 10,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "security-scan failed once installing gitleaks (sum.golang.org stream error); re-ran the failed job and it passed",
+    "Merge conflict with main: PR #20684 (retail-arbitrage-taxes) took migration 0022 meanwhile; renumbered mine to 0023 by regenerating with drizzle-kit, kept both features; suites re-run green (unit 545, worker 206, site 273)"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -41,6 +44,10 @@
     {
       "file": "ventures/seller-books/apps/seller-books/test/e2e/helpers.ts",
       "issue": "labelled() only matches labels with a span.label caption, so a new component with plain <label> text needs getByLabel instead. This is fine, but it isn't documented."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books/migrations",
+      "issue": "Two runs on the same app each generated migration 0022 within an hour; the claim system cannot see migration numbers, so the second merge conflicts in drizzle meta files. Regenerating after taking main's meta is the fix."
     }
   ],
   "deviations": [

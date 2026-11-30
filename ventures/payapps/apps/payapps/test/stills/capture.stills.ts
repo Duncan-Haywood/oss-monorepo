@@ -155,25 +155,34 @@ async function phoneCardShot(page: Page, name: string, card: Locator, last: Loca
   mkdirSync(OUT, { recursive: true });
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
-  await card.scrollIntoViewIfNeeded();
+  // Bring the card to the top and cut in viewport coordinates: a full-page capture resizes a mobile
+  // viewport to the page's height, which re-lays out the page and moved a card low on it (the lien
+  // waivers) by a few hundred pixels from where it was measured.
+  await card.evaluate((el, gap) => {
+    el.scrollIntoView({ block: "start" });
+    window.scrollBy(0, -gap);
+  }, 8);
+  // A card whose content spills past its right edge (not a card that scrolls sideways on purpose,
+  // overflow-x: auto) would be cut off in the still and, in the app, pushes the page sideways.
+  const spill = await card.evaluate((el) =>
+    getComputedStyle(el).overflowX === "visible" ? el.scrollWidth - el.clientWidth : 0,
+  );
+  if (spill > 0) throw new Error(`${name}: the card's content runs ${spill} px past its edge`);
   const a = await card.boundingBox();
   const b = await last.boundingBox();
   if (!a || !b) throw new Error(`${name}: the card is not on the page`);
   const pad = 8;
-  const scrollY = await page.evaluate(() => window.scrollY);
-  const top = Math.max(0, Math.floor(a.y + scrollY) - pad);
+  const top = Math.max(0, Math.floor(a.y) - pad);
   const left = Math.max(0, Math.floor(a.x) - pad);
+  const bottom = Math.ceil(b.y + b.height) + pad;
+  const viewH = page.viewportSize()?.height ?? 0;
+  if (bottom > viewH)
+    throw new Error(`${name}: ${bottom} px is taller than the ${viewH} px viewport`);
   await page.screenshot({
     path: join(OUT, `${name}.png`),
     animations: "disabled",
     caret: "hide",
-    fullPage: true,
-    clip: {
-      x: left,
-      y: top,
-      width: Math.ceil(a.x + a.width) + pad - left,
-      height: Math.ceil(b.y + b.height + scrollY) + pad - top,
-    },
+    clip: { x: left, y: top, width: Math.ceil(a.x + a.width) + pad - left, height: bottom - top },
   });
 }
 
@@ -430,11 +439,18 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await waivers.getByRole("button", { name: "Save waiver" }).click();
   await expect(waivers.getByRole("cell", { name: /Unconditional, progress/ })).toBeVisible();
   await cropShot(page, "lien-waivers-desktop", waivers, waivers, true);
+  // The same card on a phone, cut at the waiver list: the notice and the two waivers are what the
+  // still is for; the statutory form below is a long column of prefilled blanks at 390 px.
+  await q.reload();
+  const waiversPhone = cardWith(q, "Lien waivers");
+  await expect(waiversPhone.getByRole("cell", { name: /Unconditional, progress/ })).toBeVisible();
+  await phoneCardShot(q, "lien-waivers-phone", waiversPhone, waiversPhone.locator("table").first());
   await toSite(page, "quickbooks-desktop");
   await toSite(page, "quickbooks-sent-desktop");
   await toSite(page, "lien-waivers-desktop");
   await toSite(q, "change-order-phone");
   await toSite(q, "quickbooks-phone");
   await toSite(q, "quickbooks-sent-phone");
+  await toSite(q, "lien-waivers-phone");
   await phone2.close();
 });

@@ -8,7 +8,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 ## Done (recent)
 
 - Materials on lines 38 and 39, part 2 (2026-11-30, cogs-lines-38-39): "Add to cost" now records each amount as a
-  dated row (migration 0022, `item_cost_addition`; the item's `added_cost_cents` is their sum and is in its
+  dated row (migration 0023, `item_cost_addition`; the item's `added_cost_cents` is their sum and is in its
   cost). The Schedule C worksheet takes them out of line 36 and lists materials on line 38 and hauling or freight
   on line 39 in the year each is dated; opening and closing inventory count an item without an addition dated
   after the day (`costOnDate`), so a piece bought in December and refinished in January has its January paint on
@@ -18,7 +18,17 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   shop export carries the table. Tests: `test/unit/cost-additions.test.ts`, `test/worker/added-cost.test.ts`,
   `test/e2e/22-added-cost.spec.ts`. Additions made before this (through the old `costCents` PATCH) stay in the
   buying cost on line 36. Line 37 (cost of labor) is not built: an owner's own time is not a cost.
-
+- Retail arbitrage taxes page and the receipt split (2026-11-30, retail-arbitrage-taxes): a lot's cost can be
+  split "by each item's price on the receipt" (`services/books/lots.ts`, "receipt"; `receipt_price_cents`,
+  migration 0022), so a store receipt's sales tax and coupons are shared over its items by shelf price and none
+  of the tax is left unassigned (Publication 334: sales tax on merchandise bought for resale is part of its cost).
+  The lot form takes the price in the lines' cost column and says how much the total adds (tax) or takes off
+  (coupon); items in such a lot get a "Receipt price" button. The site's `/retail-arbitrage-taxes` works an
+  invented 2026 (three receipts, a coupon, a return, an item kept, one unsold) through `allocateLotCost`,
+  `priceMileage` and `buildScheduleC`; Publication 334's sales tax, trade discount, purchase return and
+  withdrawal rules quoted (read 2026-11-30). Worker `test/worker/lot-split-by-receipt.test.ts`, site
+  `test/retail-arbitrage-taxes.test.mjs`. Next: a receipt photo read into lines with prices (the reader takes the
+  total today), and a return as one action (delete the item and lower the lot total), if sellers ask.
 - Furniture flipping taxes page and "Add to cost" (2026-11-30, furniture-flipping-taxes): the site's
   `/furniture-flipping-taxes` works an invented refinisher's 2026 (six pieces, materials and a hauler in each
   piece's cost, a coffee table unsold at year end carrying its stain into 2027, shared supplies on line 22, a
@@ -147,6 +157,9 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Next
 
+- Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, and
+  "Returned to the store" on a lot item (removes it and lowers the lot's total by the refund in one step), if
+  sellers ask
 - Mileage log, Part IV part 2: a second vehicle (the form takes one; the rest go on an attached statement or Form
   4562), with each trip tagged to its vehicle, if sellers ask
 - Sourcing-sheet lots, part 2: a lot whose items sit on rows with

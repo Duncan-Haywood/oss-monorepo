@@ -21,7 +21,7 @@ import {
 import { notFound } from "../../lib/errors";
 import type { DepAsset, DepreciationMethod, RecoveryYears } from "./depreciation";
 import { buildSalesLedger, type LedgerSaleInput } from "./ledger";
-import { allocateLotCost } from "./lots";
+import { allocateLotCost, LOT_SPLITS, type LotSplit } from "./lots";
 import { buildPnl, type PnlSaleInput } from "./pnl";
 import {
   buildScheduleC,
@@ -811,6 +811,7 @@ export async function reallocateLot(ctx: AppContext, orgId: string, lotId: strin
       costIsManual: inventoryItem.costIsManual,
       estimatedValueCents: inventoryItem.estimatedValueCents,
       addedCostCents: inventoryItem.addedCostCents,
+      receiptPriceCents: inventoryItem.receiptPriceCents,
     })
     .from(inventoryItem)
     .where(and(eq(inventoryItem.orgId, orgId), eq(inventoryItem.lotId, lotId)))
@@ -822,8 +823,9 @@ export async function reallocateLot(ctx: AppContext, orgId: string, lotId: strin
       // The lot shares only what the items cost to buy; what was put into one afterwards stays on it.
       manualCostCents: i.costIsManual ? i.costCents - i.addedCostCents : null,
       estimatedValueCents: i.estimatedValueCents,
+      receiptPriceCents: i.receiptPriceCents,
     })),
-    lot.splitBy === "value" ? "value" : "even",
+    (LOT_SPLITS as readonly string[]).includes(lot.splitBy) ? (lot.splitBy as LotSplit) : "even",
   );
   for (const i of items) {
     const share = result.costs.get(i.id);

@@ -300,14 +300,23 @@ describe("cashDigest: company documents", () => {
         expiresOn: "2026-11-20",
         status: "expired",
         daysLeft: -3,
+        holders: [],
       },
-      { id: "emr", name: "EMR letter", expiresOn: "2026-11-23", status: "expired", daysLeft: 0 },
+      {
+        id: "emr",
+        name: "EMR letter",
+        expiresOn: "2026-11-23",
+        status: "expired",
+        daysLeft: 0,
+        holders: [],
+      },
       {
         id: "bond",
         name: "Bonding letter",
         expiresOn: "2026-12-10",
         status: "expiring",
         daysLeft: 17,
+        holders: [],
       },
     ]);
     expect(d?.moreDocuments).toBe(0);
@@ -319,6 +328,30 @@ describe("cashDigest: company documents", () => {
       "EMR letter: expires today, 2026-11-23. Renew it and send any GC who keeps a copy on file the new one.",
       "Bonding letter: expires 2026-12-10, in 17 days. Start the renewal and send your GCs the new copy when it comes.",
     ]);
+  });
+
+  it("names the GCs holding a company document in its renewal line", () => {
+    const d = only([
+      doc({ id: "lic", jurisdiction: "CA", expiresOn: "2026-11-20", holderGcs: ["Peak GC"] }),
+      doc({
+        id: "bond",
+        kind: "bonding_letter",
+        expiresOn: "2026-12-10",
+        holderGcs: ["Peak GC", "Sierra Builders"],
+      }),
+    ]);
+    expect(d?.documents.map((x) => x.holders)).toEqual([
+      ["Peak GC"],
+      ["Peak GC", "Sierra Builders"],
+    ]);
+    expect(d?.documents.map(digestDocumentText)).toEqual([
+      "Contractor's license (CA): expired 2026-11-20. Renew it, send Peak GC the new one, then enter it in PayApps.",
+      "Bonding letter: expires 2026-12-10, in 17 days. Start the renewal and send Peak GC and Sierra Builders the new copy when it comes.",
+    ]);
+    const today = d?.documents[0];
+    expect(today && digestDocumentText({ ...today, daysLeft: 0 })).toBe(
+      "Contractor's license (CA): expires today, 2026-11-20. Renew it and send Peak GC the new one.",
+    );
   });
 
   it("counts only expiring ones in the summary when none has lapsed, and caps the list", () => {

@@ -66,3 +66,16 @@ test("PDF-006 when the catalog has no AF array", () => {
   assert.deepEqual(found.map((f) => f.rule), ["PDF-006"]);
   assert.equal(found[0].severity, "note");
 });
+
+test("PDF-005 also when the embedded file's dictionary nests /Params (as most writers write it)", () => {
+  const base = new TextDecoder("latin1").decode(withXmp("EN 16931"));
+  const nested = base.replace("/Type /EmbeddedFile /Subtype /text#2Fxml", "/Type /EmbeddedFile /Subtype /text#2Fxml /Params << /Size 10 /ModDate (D:20261130) >>");
+  assert.ok(nested !== base);
+  const ok = checkPdfEnvelope(new TextEncoder().encode(nested), xml("urn:cen.eu:en16931:2017")).map((f) => f.rule);
+  assert.deepEqual(ok, []);
+  const bare = nested.replace("/Subtype /text#2Fxml ", "");
+  assert.deepEqual(checkPdfEnvelope(new TextEncoder().encode(bare), xml("urn:cen.eu:en16931:2017")).map((f) => f.rule), ["PDF-005"]);
+  // A /Subtype inside /Params is not the stream's own MIME type.
+  const inner = bare.replace("/Params << ", "/Params << /Subtype /text#2Fxml ");
+  assert.deepEqual(checkPdfEnvelope(new TextEncoder().encode(inner), xml("urn:cen.eu:en16931:2017")).map((f) => f.rule), ["PDF-005"]);
+});

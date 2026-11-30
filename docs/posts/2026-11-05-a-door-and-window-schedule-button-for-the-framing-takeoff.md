@@ -1,4 +1,5 @@
 ---
+folded_into: writing/door-and-window-schedule-from-a-floor-plan/
 title: "A door and window schedule you can download from the framing takeoff page"
 seo_title: "Door and window schedule CSV from a framing takeoff, in the browser"
 date: 2026-11-05

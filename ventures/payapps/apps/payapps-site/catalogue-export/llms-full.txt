@@ -67,6 +67,19 @@ Cash and retainage across every job: application #1 is paid, so what is left is 
 [](https://marisstella.app/payapps/shots/change-order-desktop.webp)
 The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.
 
+### On the Crew plan: lien waivers and QuickBooks
+
+Application #1 again, after the GC's check came in. The unconditional waiver it now needs is drafted on Arizona's statutory form, and the invoice and the payment go to QuickBooks Online without typing either twice. See [pricing](https://marisstella.app/payapps/pricing) for what each plan includes.
+
+[](https://marisstella.app/payapps/shots/lien-waivers-desktop.webp)
+Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
+
+[](https://marisstella.app/payapps/shots/quickbooks-desktop.webp)
+Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.
+
+[](https://marisstella.app/payapps/shots/quickbooks-sent-desktop.webp)
+After the button: the invoice is in QuickBooks, and the GC's check 10418, recorded once in PayApps, is applied to it there, so the invoice's open balance in QuickBooks matches PayApps without typing the payment twice.
+
 ## What billing day looks like for a lot of subs
 
 If you bill general contractors on a schedule of values, this list will be familiar. Every item is a place for a number to go wrong, and a wrong number can mean the pay app comes back and payment slips to the next cycle.
@@ -2498,7 +2511,7 @@ Built · in testing
 
 # Contractor's licenses and compliance documents, kept with your pay apps
 
-Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form.
+Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form. Tick which jobs' GCs you sent each one to, and a renewal names every GC that needs the new copy while each pay app says which documents its GC already has.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcompliance-documents)
 
