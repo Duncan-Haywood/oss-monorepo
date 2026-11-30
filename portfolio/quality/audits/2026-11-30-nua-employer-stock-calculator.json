@@ -204,28 +204,32 @@
    "what": "When the stock falls after distribution (negative growth), sale tax still charges the LTCG rate on the full NUA (growth floored at 0) instead of on the gain actually realized; Reg. 1.402(a)-1(b) taxes NUA only to the extent realized. -10%/5yr on the sample: sale tax 60,000 vs 29,286.75, headline flips from NUA ahead 9,572 to Rollover ahead 21,141.",
    "where": "ventures/nua-employer-stock-calculator/calc.mjs:60",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20697"
   },
   {
    "severity": "medium",
    "what": "IRA route never applies the 10% additional tax when the withdrawal age (age + years) is under 59.5, though IRC 72(t)(3)(A) denies IRAs the separation-at-55 exception; the comparison overstates the rollover for 50-59 retirees, the very group the sep-55 question targets.",
    "where": "ventures/nua-employer-stock-calculator/calc.mjs:69",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20697"
   },
   {
    "severity": "medium",
    "what": "statePct, growthPct and taxFundPct bypass validation: state -20% yields a negative sale tax (-26,907) and 150% a negative net, silently.",
    "where": "ventures/nua-employer-stock-calculator/calc.mjs:36",
    "category": "input-handling",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20697"
   },
   {
    "severity": "medium",
    "what": "Tests never set a non-zero state rate, a fund rate different from growth, or negative growth; 2 of 4 seeded mutants in core logic survive (state dropped from IRA route; fund rate replaced by growth).",
    "where": "ventures/nua-employer-stock-calculator/calc.test.mjs:5",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20697"
   },
   {
    "severity": "low",
@@ -263,6 +267,6 @@
    "origin": "claims"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20697"],
  "verdict": "A tidy NUA-versus-rollover worksheet whose happy-path arithmetic recomputes exactly (sample: NUA ahead by 31,591.66; sweep row 529,499.15) and whose NIIT and 10%-on-basis-only statements are right. It misses the bar on correctness and verification: a falling stock is taxed on NUA it never realizes (a 30,713 overstatement that flips the answer), the IRA side ignores the early-withdrawal tax that 72(t)(3)(A) makes unavoidable for 55-59 retirees, three optional rates go unvalidated, and half the seeded mutants survive. Finished (everything it claims works in the browser), but a CPA would not sign it."
 }
