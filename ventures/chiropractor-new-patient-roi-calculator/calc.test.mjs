@@ -40,6 +40,31 @@ test("funnel: new patients, CAC and cost per lead", () => {
   assert.equal(result.costPerLead, 30);
 });
 
+// Quality round 125 (portfolio/quality/audits/2026-11-30-chiropractor-new-patient-roi-calculator.json): "$1,200" in a
+// comma line read as collected $1 and cost $200 with no warning.
+test("a thousands separator never shifts fields silently", () => {
+  const comma = parseSegments("Injury, 15, 20, $1,200, 25");
+  assert.equal(comma.rows.length, 0);
+  assert.equal(comma.bad.length, 1);
+  const tab = parseSegments("Injury\t15\t20\t$1,200\t25");
+  assert.deepEqual(tab.rows[0], { name: "Injury", share: 15, visits: 20, collected: 1200, cost: 25 });
+  assert.equal(parseSegments("Cash, 50, 24, 55, 18, extra").bad.length, 1);
+});
+
+test("payback, weakest-segment and show-rate notes at their exact values", () => {
+  // base: margin cash 988 (24 visits), insurance 424 (12 visits); blended 762.4 over 19.2 visits = 39.7083 per visit.
+  const { result } = analyse(base);
+  assert.ok(Math.abs(result.paybackVisits - 62.5 / (762.4 / 19.2)) < 1e-9);
+  // Strong earns 40 a visit; Weak x. Flagged when x < 0.4 x (40 + x) / 2, i.e. x < 10: 9 is flagged, 11 is not.
+  const weak = (x) => analyse({ ...base, newPatientExtra: 0, segments: `Strong, 50, 10, 50, 10\nWeak, 50, 10, ${10 + x}, 10` })
+    .findings.some((f) => /earns the least per visit/.test(f.title));
+  assert.ok(weak(9));
+  assert.ok(!weak(11));
+  const low = (pct) => analyse({ ...base, showPct: pct }).findings.some((f) => /Show rate is low/.test(f.title));
+  assert.ok(low(69));
+  assert.ok(!low(70));
+});
+
 test("ROI, ceiling and payback", () => {
   const { result } = analyse(base);
   const m = result.blended.margin;
