@@ -20,6 +20,7 @@ import { TEMPLATE_FILE } from "../src/poam-template.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
 import { RISK_FILE } from "../src/risk-assessment.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
+import { SSP_FILE } from "../src/ssp-template.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
 import { TRAINING_FILE } from "../src/training-records.mjs";
 import { VISITOR_LOG_FILE } from "../src/visitor-log.mjs";
@@ -152,6 +153,7 @@ for (const [mode, launch] of MODES) {
       `/${SHEET_FILE}`,
       ...(launch.open ? Object.values(SHOTS).map((s) => `/${s.file}`) : []),
       `/${TEMPLATE_FILE}`,
+      `/${SSP_FILE}`,
       `/${GAUGE_LOG_FILE}`,
       `/${NCR_LOG_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,

@@ -9,14 +9,23 @@ describe("home page worked example", () => {
     const app = exampleApplication();
     const s = app.summary;
     expect(app.number).toBe(2);
-    expect(s.contractSumToDateCents).toBe(21_000_000);
-    // 58,800 (line 1) + 31,000 (line 2) + 12,300 stored (line 3)
-    expect(s.totalCompletedAndStoredCents).toBe(10_210_000);
-    expect(s.totalRetainageCents).toBe(1_021_000);
+    // 210,000 original + CO 1's 9,500 (approved Oct 14, inside this period)
+    expect(s.netChangeByChangeOrdersCents).toBe(950_000);
+    expect(s.contractSumToDateCents).toBe(21_950_000);
+    // 58,800 (line 1) + 31,000 (line 2) + 12,300 stored (line 3) + 4,750 (line 5, CO 1)
+    expect(s.totalCompletedAndStoredCents).toBe(10_685_000);
+    // 10% of 94,550 work + 10% of 12,300 stored
+    expect(s.retainageOnCompletedWorkCents).toBe(945_500);
+    expect(s.retainageOnStoredMaterialsCents).toBe(123_000);
+    expect(s.totalRetainageCents).toBe(1_068_500);
     // application #1: 33,600 work + 24,800 stored, less 10%
     expect(s.lessPreviousCertificatesCents).toBe(5_256_000);
-    expect(s.currentPaymentDueCents).toBe(3_933_000);
-    expect(app.lines.map((l) => l.percentCompleteBps)).toEqual([7000, 5000, 3000, 0]);
+    // 106,850 - 10,685 - 52,560
+    expect(s.currentPaymentDueCents).toBe(4_360_500);
+    expect(app.lines.map((l) => l.percentCompleteBps)).toEqual([7000, 5000, 3000, 0, 5000]);
+    expect(app.lines.map((l) => l.scheduledValueCents)).toEqual([
+      8_400_000, 6_200_000, 4_100_000, 2_300_000, 950_000,
+    ]);
   });
 
   it("is on the home page, labelled as an example, with no inline styles", () => {
@@ -25,7 +34,8 @@ describe("home page worked example", () => {
       "";
     expect(home).toContain("Worked example");
     expect(home).toContain("a made-up electrical job");
-    expect(home).toContain("$39,330.00");
+    expect(home).toContain("$43,605.00");
+    expect(home).toContain("Contract sum to date (CO 1 +$9,500.00)");
     expect(home).not.toContain("style=");
   });
 });
@@ -66,6 +76,7 @@ describe("features page app screenshots", () => {
       ["schedule-of-values", "job-desktop.webp"],
       ["monthly-pay-app", "pay-app-2-desktop.webp"],
       ["cash", "cash-desktop.webp"],
+      ["change-orders", "change-order-desktop.webp"],
     ]) {
       const section = new RegExp(`<section class="feature" id="${id}">([\\s\\S]*?)</section>`).exec(
         features,

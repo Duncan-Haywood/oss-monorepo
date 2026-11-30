@@ -40,6 +40,7 @@ import {
 } from "./site.mjs";
 import { MIN_SCORE, RESULT_MARKER, renderForm } from "./sprs.mjs";
 import { SPRS_SUBMIT_PATH, sprsSubmitPage } from "./sprs-submit.mjs";
+import { SSP_PATH, sspTemplatePage } from "./ssp-template.mjs";
 import { supplierListPage } from "./supplier-list.mjs";
 import { TRAINING_PATH, trainingRecordsPage } from "./training-records.mjs";
 import { VISITOR_LOG_PATH, visitorLogPage } from "./visitor-log.mjs";
@@ -265,7 +266,7 @@ ${open ? shotsSection() : ""}
   <p>Shops of roughly 5 to 100 people that machine or fabricate parts for defense or aerospace primes, have no full-time
   security staff, and need to post a Level 1 or Level 2 self-assessment. DoD estimates ${cite("venable-size", "229,818 small entities")}
   among the 337,968 contractors the CMMC rule affects.</p>
-  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the physical access one, and the free <a href="${SANITIZATION_PATH}">media sanitization log</a> for wiping and destroying drives). Handling CUI? Keep the people side of Level 2 in the free <a href="${TRAINING_PATH}">training records template</a> and the systems in the free <a href="${ASSET_PATH}">asset inventory template</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Assessing risk and scanning for vulnerabilities? Use the free <a href="${RISK_PATH}">risk assessment template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
+  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the physical access one, and the free <a href="${SANITIZATION_PATH}">media sanitization log</a> for wiping and destroying drives). Handling CUI? Keep the people side of Level 2 in the free <a href="${TRAINING_PATH}">training records template</a> and the systems in the free <a href="${ASSET_PATH}">asset inventory template</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing the system security plan? Start from the free <a href="${SSP_PATH}">SSP template</a> (Word). Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Assessing risk and scanning for vulnerabilities? Use the free <a href="${RISK_PATH}">risk assessment template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 </section>
 <section>
   <h2>What it is not</h2>
@@ -499,6 +500,7 @@ ${cta}`,
     selfVsC3paoPage({ cite, statusBox, sourcesList, cta }),
     assessmentSheetPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     poamTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
+    sspTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     gaugeLogPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     ncrLogPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     supplierListPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),

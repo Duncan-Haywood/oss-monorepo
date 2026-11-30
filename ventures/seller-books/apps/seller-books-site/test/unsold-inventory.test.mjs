@@ -106,8 +106,8 @@ describe("the unsold inventory page", () => {
     const h = html();
     assert.ok(page(), "in allPages");
     assert.match(h, /<h1>Unsold, donated or damaged inventory/);
-    assert.ok(h.includes("https://www.irs.gov/publications/p526"));
-    assert.ok(h.includes("https://www.irs.gov/publications/p538"));
+    assert.ok(h.includes('href="https://www.irs.gov/publications/p526"'));
+    assert.ok(h.includes('href="https://www.irs.gov/publications/p538"'));
     for (const q of [PUB_526_REMOVE_QUOTE, PUB_334_PERSONAL_QUOTE, PUB_538_LOSS_QUOTE]) {
       assert.ok(page().text.includes(q), q.slice(0, 40));
     }

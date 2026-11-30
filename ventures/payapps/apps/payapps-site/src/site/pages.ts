@@ -114,7 +114,7 @@ interface WideShot {
 
 const SHOT_PAY_APP: WideShot = {
   file: "pay-app-2-desktop.webp",
-  alt: "PayApps on a laptop: pay application #2 for the job Harbor Clinic Fit-out, period October 1 to 31, 2026. The continuation sheet lists four lines (rough-in, switchgear and panels, lighting fixtures, trim and close-out) with this period's work and stored materials typed in, and totals of $102,100.00 completed and stored to date and $10,210.00 retainage.",
+  alt: "PayApps on a laptop: pay application #2 for the job Harbor Clinic Fit-out, period October 1 to 31, 2026. The continuation sheet lists five lines (rough-in, switchgear and panels, lighting fixtures, trim and close-out, and exam-room circuits added by change order 1 at $9,500.00) with this period's work and stored materials typed in, and totals of $219,500.00 scheduled, $106,850.00 completed and stored to date and $10,685.00 retainage.",
   caption:
     "The continuation sheet (open it for full size). Type this month's work and stored materials on each line; completed to date, percent complete, balance to finish and retainage are worked out as you type.",
   width: 1280,
@@ -123,11 +123,11 @@ const SHOT_PAY_APP: WideShot = {
 
 const SHOT_JOB: WideShot = {
   file: "job-desktop.webp",
-  alt: "Two cards from the job page for Harbor Clinic Fit-out. Pay applications: #1 for September 1 to 30, 2026, paid, $52,560.00; #2 for October 1 to 31, draft, $39,330.00. Schedule of values: rough-in $84,000.00, switchgear and panels $62,000.00, lighting fixtures $41,000.00 and trim, test and close-out $23,000.00, total $210,000.00, each at the job's 10% retainage, with buttons for the Procore subcontractor SOV, the GCPay SOV (Excel) and the Trimble Pay SOV.",
+  alt: "Two cards from the job page for Harbor Clinic Fit-out. Pay applications: #1 for September 1 to 30, 2026, paid, $52,560.00; #2 for October 1 to 31, draft, $43,605.00. Schedule of values, original and current with approved change orders: rough-in $84,000.00, switchgear and panels $62,000.00, lighting fixtures $41,000.00, trim, test and close-out $23,000.00, and line 5, exam-room circuits from a change order, $0.00 original and $9,500.00 current; totals $210,000.00 original and $219,500.00 current, each line at the job's 10% retainage, with buttons for the Procore subcontractor SOV, the GCPay SOV (Excel) and the Trimble Pay SOV.",
   caption:
-    "The job: every application with its status and amount due, and the schedule of values, locked once the first application went out, with the exports GC portals ask for.",
+    "The job: every application with its status and amount due, and the schedule of values with each line's original and current value, so a line a change order opened shows where it came from.",
   width: 1000,
-  height: 508,
+  height: 547,
 };
 
 const SHOT_CASH: WideShot = {
@@ -137,6 +137,15 @@ const SHOT_CASH: WideShot = {
     "Cash and retainage across every job: application #1 is paid, so what is left is the 10% held on it, and the report says how long it has been held.",
   width: 1000,
   height: 510,
+};
+
+const SHOT_CHANGE_ORDER: WideShot = {
+  file: "change-order-desktop.webp",
+  alt: "The Change orders card for Harbor Clinic Fit-out: change order 1, exam-room circuits, $9,500.00 on new line 5, approved 2026-10-14, time not stated, with links to its PDF, its PDF with backup, its files and its history, above the form for the next change order (CO number, description, date, line adjusted, days and amount).",
+  caption:
+    "The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.",
+  width: 1000,
+  height: 180,
 };
 
 function wideShot(ctx: SiteContext, s: WideShot): Html {
@@ -159,13 +168,16 @@ function appShots(ctx: SiteContext): Html {
   <div class="shots">
     ${wideShot(ctx, SHOT_PAY_APP)}
     <figure class="shot shot-phone">
-      <img src="${href(ctx, "/shots/pay-app-2-summary-phone.webp")}" width="358" height="569" loading="lazy" decoding="async" alt="The application summary on a phone: contract sum $210,000.00, completed and stored to date $102,100.00, retainage $8,980.00 on completed work and $1,230.00 on stored materials, less previous certificates $52,560.00, current payment due $39,330.00.">
+      <img src="${href(ctx, "/shots/pay-app-2-summary-phone.webp")}" width="358" height="569" loading="lazy" decoding="async" alt="The application summary on a phone: original contract sum $210,000.00, net change by change orders $9,500.00, contract sum to date $219,500.00, completed and stored to date $106,850.00, retainage $9,455.00 on completed work and $1,230.00 on stored materials, less previous certificates $52,560.00, current payment due $43,605.00.">
       <figcaption>The summary on a phone, for checking the numbers from the truck before you send it.</figcaption>
     </figure>
   </div>
   <div class="shots shots-pair">
     ${wideShot(ctx, SHOT_JOB)}
     ${wideShot(ctx, SHOT_CASH)}
+  </div>
+  <div class="shots shots-single">
+    ${wideShot(ctx, SHOT_CHANGE_ORDER)}
   </div>
 </section>`;
 }
@@ -342,6 +354,7 @@ export const FEATURES: readonly Feature[] = [
     status: "built",
     body: "Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.",
     bullets: ["The change-order log per job, with approval dates"],
+    shot: SHOT_CHANGE_ORDER,
   },
   {
     id: "rfis",

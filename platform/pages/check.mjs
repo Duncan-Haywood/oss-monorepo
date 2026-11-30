@@ -687,6 +687,9 @@ export const SERVED_EXTENSIONS = new Map([
   // ai-bookkeeper's spreadsheet fixtures; mime.types lists xls and xlsx (1.27.0) but not tsv.
   ['.xls', 'stock'],
   ['.xlsx', 'stock'],
+  // cmmc-site's free SSP template (cmmc-level-2-ssp-template.docx); mime-db, which Cloudflare's asset server uses,
+  // and nginx's stock mime.types both type docx as application/vnd.openxmlformats-officedocument.wordprocessingml.document.
+  ['.docx', 'stock'],
   ['.tsv', 'conf'],
   ['.py', 'conf'],
   ['.gz', 'conf'],
