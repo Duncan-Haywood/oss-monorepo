@@ -1,6 +1,7 @@
 import type { NoticeForm } from "./notices.ts";
 import { TX_NOTICE_SOURCE_URL } from "./tx-notice.ts";
 import type { BlockTemplate, FieldSpec, ValidationError, WaiverData } from "./types.ts";
+import { checkClaimAmount } from "./validate.ts";
 
 /**
  * The Texas lien affidavit, Tex. Prop. Code § 53.054: what a contractor, subcontractor or supplier
@@ -267,19 +268,9 @@ function body(homestead: boolean, retainage: boolean): BlockTemplate[] {
   ];
 }
 
-/** The sworn amount must read as an amount owed: "$0", "none" or "-5" is refused before printing. */
+/** The sworn amount must read as an amount owed: "$0", "none", "-5" or "1e5" is refused before printing. */
 function checkAmount(data: WaiverData): ValidationError[] {
-  const raw = typeof data.amountClaimed === "string" ? data.amountClaimed.trim() : "";
-  if (!raw) return [];
-  const n = Number(raw.replace(/[$,\s]/g, ""));
-  if (Number.isFinite(n) && n > 0) return [];
-  return [
-    {
-      field: "amountClaimed",
-      code: "INVALID_MONEY",
-      message: `Amount of the claim (${raw}) must be an amount owed, e.g. $48,250.00.`,
-    },
-  ];
+  return checkClaimAmount(data.amountClaimed, "amountClaimed", "Amount of the claim");
 }
 
 /** What the retainage affidavit adds to the notes, quoting §§ 53.052(d) and 53.057 (sources/tx-53-notices.txt). */

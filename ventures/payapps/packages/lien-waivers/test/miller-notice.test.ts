@@ -121,3 +121,20 @@ test("a notice dated before its own last day is refused, naming the last day", (
 test("a notice dated on its last day renders", () => {
   assert.ok(renderNotice(millerActNotice(), { ...DATA, noticeDate: DATA.lastDay }).ok);
 });
+
+// Red-team run of 2026-11-30: the notice's amount had no check beyond "not blank", so a notice
+// claiming "$0.00", "none" or "1e5" rendered. § 3133(b)(2) asks for the amount claimed "with
+// substantial accuracy"; the same dollars-and-cents check as the Texas affidavit now applies.
+test("Miller notice refuses an amount that is zero or does not read as dollars and cents", () => {
+  for (const amountClaimed of ["$0.00", "none", "-5", "0x10", "1e5", "$48,250.005"]) {
+    const r = renderNotice(millerActNotice(), { ...DATA, amountClaimed });
+    assert.equal(r.ok, false, amountClaimed);
+    if (!r.ok)
+      assert.deepEqual(
+        r.errors.map((e) => [e.field, e.code]),
+        [["amountClaimed", "INVALID_MONEY"]],
+        amountClaimed,
+      );
+  }
+  assert.ok(renderNotice(millerActNotice(), { ...DATA, amountClaimed: "$0.50" }).ok);
+});
