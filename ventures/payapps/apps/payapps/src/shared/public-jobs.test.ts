@@ -127,6 +127,22 @@ describe("lienDeadline on a public job", () => {
     expect(after).toContain("must still be brought by 2027-03-02");
     expect(after).not.toContain("lien");
   });
+
+  it("on the Miller Act date itself says today, not passed (red team 2026-11-30)", () => {
+    const r = lienDeadline({
+      state: null,
+      publicOwner: "federal",
+      millerTier: "second",
+      lastFurnishedOn: "2026-03-02",
+    });
+    if (r.kind !== "deadline") throw new Error(r.kind);
+    const owed = { outstandingCents: 120_000, retainageHeldCents: 0, workComplete: true };
+    const on = lienDeadlineText(r.deadline, owed, "2026-05-29") ?? "";
+    expect(on).toContain("Federal Miller Act notice deadline today:");
+    expect(on).not.toContain("passed");
+    expect(lienDeadlineText(r.deadline, owed, "2026-05-28")).toContain("deadline tomorrow:");
+    expect(lienDeadlineText(r.deadline, owed, "2026-05-30")).toContain("passed on 2026-05-29");
+  });
 });
 
 describe("retainage caps on public work", () => {
