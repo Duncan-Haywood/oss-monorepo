@@ -34,7 +34,7 @@
   "doc_friction": [
     {
       "file": "platform/ci/test_security_alerts.py",
-      "issue": "The triage schema test accepted CodeQL rule ids only, but the queue now also lists semgrep-registry alerts, so a correct triage entry for one failed the test. I widened the regex in this PR."
+      "issue": "The triage schema test accepted CodeQL rule ids only, but the queue now also lists semgrep-registry alerts, so a correct triage entry for one failed the test. I widened the regex in this PR. A parallel run landed the same widening first, so this PR took main's version during the merge."
     },
     {
       "file": "CLAUDE.md",
