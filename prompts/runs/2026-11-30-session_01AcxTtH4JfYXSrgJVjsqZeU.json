@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtH4JfYXSrgJVjsqZeU",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T13:06:55Z",
+  "ended": "2026-11-30T13:16:12Z",
+  "wall_minutes": 10.92,
+  "tokens_in": 8589909,
+  "tokens_out": 35707,
+  "cost_usd": 3.6497,
+  "tool_calls": 67,
+  "task": "explore: bet #6 front door (how much lumber to frame a house) plus a material-list gap found while building it",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20681",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "new page's meta description was 186 chars; platform/pages description-length test failed",
+      "fix": "shortened to 146 in both editions"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "'Email sending or outreach changed' fires on the word 'drip' (drip edge, a roofing item) in 114 calculator pages whenever the shared more-tools nav is rewritten; a false positive every bet #6 page PR will hit"
+    },
+    {
+      "file": "platform/pages/residential-takeoff-app.mjs",
+      "issue": "only the header comment says guide pages are served from the free edition and the paid copies are not; a run adding a front-door page has to read the build script to learn it must go in ventures/wall-framing-takeoff (the free edition marked 'frozen') as well as the paid folder"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/residential-takeoff/README.md",
+      "why": "the free edition is marked 'frozen 2026-11-24 for lead-magnet upkeep only', but a new front-door page has to go there to be served",
+      "did": "added the page, its bench and test to both editions, the same way PR #20610 did",
+      "result": "tests pass in both editions"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor.md (extended: subfloor on the material list, the floor's share of the whole house)",
+    "ventures/wall-framing-takeoff/how-much-lumber-to-frame-a-house.html (new SEO page)"
+  ],
+  "goal": null,
+  "notes": "Idea: a whole-house 'how much lumber to frame a house' front-door page for bet #6, every figure from the engine (whole-house-bench.mjs). While building it, found that the paid supplier material list (the Job report's main export) left out the floor module's subfloor sheets, glue, fasteners and hangers, and fixed that in the CLI and the page. Finding: on the example ranch the roof is 42.5% of the framing lumber and the walls only 29.5%. Verification: run_venture_tests.py --changed showed wall-framing-takeoff 1448, residential-takeoff 1588 and open-house-plans 43 tests passing; the site page checks failed only on the description length, which was fixed and re-run (38 pass).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a311273f-3a64-5680-9f13-a99e6c4800ad",
+    "transcripts": 1,
+    "first": "2026-11-30T13:06:55Z",
+    "last": "2026-11-30T13:17:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 124,
+        "output": 35707,
+        "thinking": 6310,
+        "cache_read": 8433743,
+        "cache_write_5m": 0,
+        "cache_write_1h": 156042,
+        "api_equivalent_usd": 3.6497,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 124,
+      "output": 35707,
+      "thinking": 6310,
+      "cache_read": 8433743,
+      "cache_write_5m": 0,
+      "cache_write_1h": 156042,
+      "api_equivalent_usd": 3.6497,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 67,
+    "tools": {
+      "Bash": 66,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.92,
+      "active_minutes": 10.92,
+      "model_minutes": 7.03,
+      "tool_minutes": 3.89,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "an estimator writing a whole-house benchmark, a page with tests, and a material-list section with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 164.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
