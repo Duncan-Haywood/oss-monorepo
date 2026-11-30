@@ -45,9 +45,9 @@ Rendered from the catalogue export, served locally (Playwright, Chromium):
 Checks: `pnpm stills` 1 passed; payapps-site `test:unit` 57 passed, `typecheck` clean; apps/payapps
 `tsc --noEmit` clean; biome clean on the changed folders.
 
-## Merging with the open stills PRs
+## Merging with the other stills PRs
 
-PR #20553 (change order crop) and PR #20555 (fixed clock) edit the same capture script. This PR's
+PR #20553 (change order crop, merged first; export re-run in the merge) and PR #20555 (fixed clock) edit the same capture script. This PR's
 capture block is appended at the end of the test and the `phone` field sits on the first line of
 each shot object, away from their edits; the catalogue export HTML will conflict on the change
 order `<img>` line, and the fix is to re-run `pnpm export:catalogue` after merging. With #20555 in,
