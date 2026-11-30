@@ -17,7 +17,8 @@
 //    (IRC 7503) is on time.
 //  - Rates: IRC 6621(a)(2), the IRS page irs.gov/payments/quarterly-interest-rates, re-read 2026-11-28
 //    (2026: Q1 7%, Q2 6%, Q3 7%, Q4 7%, from Internal Revenue Bulletins 2025-48, 2026-8, 2026-22 and
-//    2026-36; 2025: 7% every quarter; 2024: 8%). A quarter not on file takes the last one on file, and
+//    2026-36; 2025: 7% every quarter; 2024: 8%), and 2027 Q1 8% from IR-2026-144 (Nov. 24, 2026; Rev.
+//    Rul. 2026-25, IRB 2026-51), read 2026-11-30. A quarter not on file takes the last one on file, and
 //    the result says so.
 // What this adds to the ai-bookkeeper engine: `through`, the day the count stops for anything still
 // unpaid (today, while the year is open; never past April 15 of the next year, where the form stops).
@@ -41,8 +42,10 @@ export const UNDERPAYMENT_RATES: Record<string, number> = {
   "2026-2": 0.06,
   "2026-3": 0.07,
   "2026-4": 0.07,
+  // IR-2026-144 (Nov. 24, 2026), Rev. Rul. 2026-25 (IRB 2026-51): 8% from January 1, 2027.
+  "2027-1": 0.08,
 };
-const LAST_ON_FILE = "2026-4";
+const LAST_ON_FILE = "2027-1";
 
 export interface Payment {
   date: string;
