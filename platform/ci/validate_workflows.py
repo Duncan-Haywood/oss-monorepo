@@ -107,7 +107,7 @@ about, one paragraph above where it is described):
 
 10. No `run:` step pipes `curl` or `wget` straight into a shell or
     interpreter (`bash`, `sh`, `python`, `python3`, `ruby`, `perl`). That is
-    the "curl | bash" shape: whatever the server sends is what runs, and the
+    the curl-pipe-to-shell shape: whatever the server sends is what runs, and the
     full-repo scan reports it as a high-severity alert
     (`gha-curl-pipe-shell`; alerts #1555-#1560, 2026-11-30, all on the OIDC
     token fetch in the priv-aws-*/priv-cutover workflows). Fetch into a
@@ -255,10 +255,10 @@ def check(path, errors):
     for job, step in curl_piped_to_interpreter(data):
         err(
             f"job `{job}` step `{step}` pipes `curl`/`wget` output straight into "
-            "a shell or interpreter (the \"curl | bash\" pattern): a compromised "
+            "a shell or interpreter (the curl-pipe-to-shell pattern): a compromised "
             "or hijacked server then runs code on the runner. Download into a "
             "variable or file first, then parse or verify it in a second command "
-            "(e.g. `resp=$(curl -sSf URL)` then `printf '%s' \"$resp\" | python3 ...`)."
+            "(store the response with `resp=$(...)`, then feed `$resp` to the parser)."
         )
 
     for job, step in unguarded_shallow_fetches(data):
