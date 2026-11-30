@@ -90,7 +90,11 @@ SIREN inside a French VAT number must be the seller's own, and the three
 mentions the Code de commerce has always required on a B2B invoice must
 appear in the notes or payment terms: late-payment penalty rate (L441-10),
 the fixed 40 euro recovery indemnity (D441-5) and the early-payment discount
-condition (L441-9). Factur-X subject codes `#PMD#`, `#PMT#` and `#AAB#` are
+condition (L441-9). Since 2026-11-30 (ported from the free edition) it also
+flags a 14-digit SIRET given where the platforms' BR-FR-32 wants the 9-digit
+SIREN (`FR-009`), a document type code BR-FR-04 rejects such as 326 or 875
+(`FR-010`), and accepts a billing mode (BT-23) in place of the category note.
+Factur-X subject codes `#PMD#`, `#PMT#` and `#AAB#` are
 recognised, as are French and English wording. The UBL and CII readers now
 capture the party legal identifier and the invoice and payment-terms notes.
 Off by default, JS only, and an offline observation, not a certified

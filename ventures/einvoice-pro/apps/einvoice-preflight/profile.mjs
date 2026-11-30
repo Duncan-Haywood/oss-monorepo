@@ -459,9 +459,15 @@ export const FRENCH_RULES = {
   "FR-006": "Fixed 40 euro recovery indemnity mention is missing (Code de commerce D441-5).",
   "FR-007": "Early-payment discount (escompte) mention is missing (Code de commerce L441-9).",
   "FR-008": "Category of the operation (goods, services or mixed) is not stated; the reform adds it to the mandatory invoice data.",
+  "FR-009": "A 14-digit SIRET is given as the legal registration id (scheme 0002), where FNFE-MPE's BR-FR-32 accepts only the 9-digit SIREN.",
+  "FR-010": "The document type code (BT-3) is not on the French list; FNFE-MPE's BR-FR-04 rejects it.",
   "FR-011": "A credit note names the invoice it corrects (BT-25) without that invoice's date (BT-26), which FNFE-MPE's BR-FR-CO-05 requires.",
   "FR-012": "A corrective invoice (384, 471, 472, 473) names no prior invoice (BT-25), which FNFE-MPE's BR-FR-CO-04 requires.",
 };
+
+// BR-FR-04: the 16 type codes France accepts. 326 and the construction codes 875-877, which XRechnung
+// allows, are rejected (facture-acompte-bench.mjs, 2026-11-29).
+const FR_TYPE_CODES = new Set(["380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503"]);
 
 // BR-FR-CO-05 and BR-FR-CO-04's type code lists (plain/cius-fr-cii.json, 2026-11-29).
 const FR_CREDIT_CODES = new Set(["261", "381", "396", "502", "503"]);
@@ -530,7 +536,7 @@ export function inspectFrenchProfile(invoice) {
     findings.push(finding(
       "FR-001",
       "French seller has no SIREN or SIRET (legal registration identifier, BT-30).",
-      "Add supplier.legal_id with the 9-digit SIREN or 14-digit SIRET (scheme 0002). The reform's directory routes on it.",
+      "Add supplier.legal_id with the 9-digit SIREN (scheme 0002; the French rules refuse a SIRET there, BR-FR-32). The reform's directory routes on it.",
       "/supplier/legal_id",
     ));
   }
@@ -538,7 +544,7 @@ export function inspectFrenchProfile(invoice) {
     findings.push(finding(
       "FR-004",
       "French buyer has no SIREN or SIRET (BT-47), so a platform cannot route the invoice to them.",
-      "Add customer.legal_id with the buyer's SIREN or SIRET (scheme 0002); ask them for it, it is on their Kbis.",
+      "Add customer.legal_id with the buyer's 9-digit SIREN (scheme 0002); ask them for it, it is on their Kbis.",
       "/customer/legal_id",
     ));
   }
@@ -552,6 +558,34 @@ export function inspectFrenchProfile(invoice) {
         path,
       ));
     }
+  }
+
+  // BR-FR-32: an id with scheme 0002 is the 9-digit SIREN. A SIRET there passes FR-002 (it is a
+  // real number) but the platforms' rules refuse it; the SIREN is its first 9 digits.
+  // Measured by mentions-2026-bench.mjs (2026-11-28).
+  for (const [role, party, id, path] of [["Seller", supplier, sellerId, "/supplier/legal_id"], ["Buyer", customer, buyerId, "/customer/legal_id"]]) {
+    const raw = party.legal_id;
+    const scheme = isObject(raw) ? str(raw.scheme || raw.scheme_id || raw.schemeID) : "";
+    if (id.length === 14 && siretValid(id) && (!scheme || scheme === "0002") && isFrench(party)) {
+      findings.push(finding(
+        "FR-009",
+        `${role} legal id (${role === "Seller" ? "BT-30" : "BT-47"}) is a 14-digit SIRET; the French rules (BR-FR-32) accept only the 9-digit SIREN there.`,
+        "Give the SIREN, the SIRET's first 9 digits. The establishment's SIRET can go in the party's identifier instead.",
+        path,
+      ));
+    }
+  }
+
+  const typeCode = str(invoice.document_code);
+  if (typeCode && !FR_TYPE_CODES.has(typeCode)) {
+    findings.push(finding(
+      "FR-010",
+      `Document type code ${typeCode} (BT-3) is not one France accepts (BR-FR-04).`,
+      typeCode === "326" || /^87[567]$/.test(typeCode)
+        ? "A deposit invoice is 386 (facture d'acompte); the final invoice is 380 and deducts what was paid (BT-113), naming the deposit invoices (BT-25)."
+        : "Use 380 for an invoice, 381 for a credit note, 386 for a deposit invoice or 384 for a corrected invoice.",
+      "/document_code",
+    ));
   }
 
   const vat = digitsOnly(str(supplier.vat_id).replace(/^FR/i, ""));
@@ -616,11 +650,14 @@ export function inspectFrenchProfile(invoice) {
         "/notes",
       ));
     }
-    if (!/livraisons? de biens|prestations? de services?|op[eé]ration mixte|\bgoods\b|\bservices\b|\bmixed\b/i.test(text)) {
+    // The billing mode (BT-23, BR-FR-08) states the category by its letter: B goods, S services,
+    // M both. An invoice that carries one says it in a structured field, so no note is needed.
+    const billingMode = /^[BSM][1-9]$/.test(str(invoice.profile_id).trim());
+    if (!billingMode && !/livraisons? de biens|prestations? de services?|op[eé]ration mixte|\bgoods\b|\bservices\b|\bmixed\b/i.test(text)) {
       findings.push(finding(
         "FR-008",
         "No category of operation (goods, services or mixed) is stated in the notes.",
-        "Add a note such as: Catégorie d'opération : prestation de services (or livraison de biens, or opération mixte). The reform lists it among the invoice data; confirm with your platform whether it wants it as a structured field.",
+        "Set the billing mode (BT-23: B1 goods, S1 services, M1 both, on an ordinary invoice), whose letter states the category, or add a note such as: Catégorie d'opération : prestation de services. The reform lists it among the invoice data.",
         "/notes",
       ));
     }

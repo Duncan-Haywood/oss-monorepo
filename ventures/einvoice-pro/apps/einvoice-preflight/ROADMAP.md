@@ -8,6 +8,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Port from the free edition (2026-11-30, port-fr-units-rules): INV-069 (a line unit that is not a
+  UN/ECE Rec 20/21 code, BR-CL-23; `units.mjs` and `unit-codes-data.mjs`, read by the UBL and CII
+  parsers), FR-009 (SIRET where BR-FR-32 wants the SIREN), FR-010 (BR-FR-04's type code list) and
+  the BT-23 billing mode for FR-008, each with en/de/fr/nl explanations in `pro/`;
+  `port-fr-units.test.mjs`. Not ported: the free creator's trade-unit form changes and the pages.
 - Import of oss-monorepo `ventures/einvoice-preflight` at `8e9e26d5e5e8` (2026-11-24, PR #26,
   merged 2026-11-26), with the licence review in `PROVENANCE.md`.
 - Paid layer `pro/` (PR #26): DE/FR/EN explanation templates for every built-in rule id,
