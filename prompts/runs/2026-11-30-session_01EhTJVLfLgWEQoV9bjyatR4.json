@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVLfLgWEQoV9bjyatR4",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T03:55:52Z",
+  "ended": "2026-11-30T04:00:40Z",
+  "wall_minutes": 4.98,
+  "tokens_in": 4722920,
+  "tokens_out": 14875,
+  "cost_usd": 2.0408,
+  "tool_calls": 48,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20562",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First post draft broke writing.mjs limits (description 255 > 160, seo_title 79 > 70); fixed before commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says roadmap_claim.py takes `<app> --slug` with the app 'process' outside an app, but without --repo . it looks for a private-monorepo clone and exits 0 without claiming; `--repo . process --slug X` works."
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "Default is to advance the top bet, but bets 1 to 6 are all deep and their remaining Next items are 'if people ask' or wait on the owner (Paddle approval). The prompt has no guidance for when every bet is gated on customers or the owner; picking the work took several reads of the roadmaps."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Every ranked bet's next product slice is gated on customer feedback or owner steps (Paddle website approval, Impressum), so another feature would add little.",
+      "did": "Took the owner's 2026-11-24 SEO consolidation direction for a bet #1 front door (permit-packet-preflight, 3 thin of 3 posts) instead.",
+      "result": "One 1,100-word post replaces three posts of 111 to 148 words; the folded URLs redirect to it."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-30-permit-packet-checklist-check.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: the only alert (#1553) was already claimed by another run. Route: ventures/1. live_funnel_check SKIPPED every check: marisstella.app is unreachable from this session. Verification: node --test on writing, writing-fold, writing-style and fold, 80 pass; fold-candidates reports 0 thin posts for permit-packet-preflight; risk_review blocked nothing.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "31046064-bd2f-5e88-a644-ccaa583350a6",
+    "transcripts": 1,
+    "first": "2026-11-30T03:55:52Z",
+    "last": "2026-11-30T04:00:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 47,
+        "input": 93,
+        "output": 14875,
+        "thinking": 3280,
+        "cache_read": 4620473,
+        "cache_write_5m": 0,
+        "cache_write_1h": 102354,
+        "api_equivalent_usd": 2.0408,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 47,
+      "input": 93,
+      "output": 14875,
+      "thinking": 3280,
+      "cache_read": 4620473,
+      "cache_write_5m": 0,
+      "cache_write_1h": 102354,
+      "api_equivalent_usd": 2.0408,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 48,
+    "tools": {
+      "Bash": 45,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.98,
+      "active_minutes": 4.98,
+      "model_minutes": 3.43,
+      "tool_minutes": 1.56,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
