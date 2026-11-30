@@ -837,6 +837,11 @@ describe("state bond claim reminder on the cash page", () => {
       "The next step still open: bring suit on the payment bond by 2027-07-09 (within one year after your last day of labor or material, Va. Code § 2.2-4341(C)).",
     );
     expect(t).toContain("Ask a construction attorney what is left on the bond.");
+    // Exactly 30 days after, the passed step still leads (red team 2026-11-30: `>= -30` → `> -30`
+    // escaped the suite).
+    expect(stateBondText(va(), owed, "2026-11-07", "second")).toContain(
+      "step passed on 2026-10-08",
+    );
     // 31 days after, and the suit still months away: quiet again.
     expect(stateBondText(va(), owed, "2026-11-08", "second")).toBeNull();
     // 45 days before the suit date, it comes back.
