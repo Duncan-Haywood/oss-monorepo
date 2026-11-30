@@ -43,6 +43,35 @@ companies (60%) had at least one subcontract of $50,000 or more, the size that i
 with retainage. The registration's trade says little (2,493 are registered "General"), so the list ranks
 on the filings, not the trade. These are counts from the state's data, not a forecast of replies.
 
+## The trade each company works (part 2, read 2026-11-30)
+
+The registration's trade is "General" for 2,495 of the 3,543 companies kept on the 2026-11-30 run (window
+2025-11-30 to 2026-11-30; the count moves by a few as filings land). Every intent also lists the journey-level
+trades the company will pay prevailing wages for and how many workers in each
+([`h95x-vpyj`](https://data.wa.gov/d/h95x-vpyj), "L&I Intent Details - Journey Level Trades And Wages"), so the
+list now reads the trade from the filings: 113,415 rows (one per intent and trade, grouped by the API over the
+window's intent ids), and **3,165 of the 3,543 companies (89%) have a filed trade**, 2,251 of them among the
+"General" registrations. The other 378 filed intents with no journey-level trade on them (apprentices only, or
+an owner doing the work). For 81% of companies the main trade is on at least 80% of their jobs (the median is
+all of them), so one trade per company is a fair first line.
+
+| Main filed trade | Companies | Main filed trade | Companies |
+| --- | ---: | --- | ---: |
+| Laborers | 402 | Cement Masons | 111 |
+| Electricians - Inside | 287 | Painters | 107 |
+| Carpenters | 255 | Ironworkers | 102 |
+| Truck Drivers | 236 | Electronic Technicians | 100 |
+| Power Equipment Operators | 233 | Soft Floor Layers | 97 |
+| Plumbers & Pipefitters | 140 | Landscape Construction | 79 |
+| Sheet Metal Workers | 125 | Roofers | 75 |
+
+New columns: `main_trade` (as L&I names it), `filed_trades` (the top three with jobs and workers, e.g.
+"Electricians - Inside (3 jobs, 6 workers)"), `registered_trade` (the old column's source). `Industry` now
+says the trade in a contractor's words from `TRADE_WORDS` ("Construction - electrical", "Construction - sheet
+metal and HVAC ductwork"), so the sales agent's draft reads "works in construction - electrical", falling back
+to the registration where nothing was filed. The `why` column adds "Electricians - Inside on 3 of 3 jobs". The
+score is unchanged: the trade names the company, it does not rank it (see Next).
+
 ## How it ranks
 
 A judgment about who feels the pay-app pain most, written in `WEIGHTS` in `ventures/sales-agent/sources/wa-public-works.mjs`, not a
@@ -56,13 +85,13 @@ replies and sign-ups tagged `from=outbound/wa-public-works` can be counted.
 
 ```
 node ../../sales-agent/sources/wa-public-works.mjs --out ~/prospects/wa.csv  # the list, written outside the repository
-node ../../sales-agent/sources/wa-public-works.mjs --summary                 # counts only, safe to paste anywhere
+node ../../sales-agent/sources/wa-public-works.mjs --summary                 # counts only (by trade too), safe to paste anywhere
 node ../../sales-agent/cli.mjs --crm ~/prospects/wa.csv --offer offer.json --top 50 --out ~/prospects/drafts
 ```
 
 Options: `--days 365`, `--min-jobs 2`, `--suppress file` (one email, domain or UBI per line: customers,
 anyone who asked to stop), `--include-individuals`. `SOCRATA_APP_TOKEN` is optional (a higher rate
-limit). A full run reads about 104,000 intents and 7,000 registrations in about 70 API calls and takes a
+limit). A full run reads about 104,000 intents, 7,000 registrations and 113,000 grouped trade rows in about 95 API calls and takes a
 few minutes (pages of 5,000 rows: larger ones were cut off mid-body through this session's proxy). Copy `offer.example.json` to `offer.json` and fill in the sender, the operator's
 legal name and postal address. Give the sales agent an `--out` outside the repository too: its default
 writes into the working directory.
@@ -91,9 +120,10 @@ the dataset and intent each fact came from, so a person can check it before writ
 
 ## Next
 
-- Part 2: each company's trades from the wages it filed ([`h95x-vpyj`](https://data.wa.gov/d/h95x-vpyj),
-  journey-level trades by intent), so the first line can name the trade; the registration's trade is
-  "General" for most.
+- Part 2b, a judgment to make with replies in hand: whether the trade should move the score (trucking,
+  flagging and ready-mix bill per ticket and already lose points through the per-ticket rule; a per-trade
+  weight is a guess until sign-ups tagged by trade say otherwise), and an offer line per trade group
+  (certified payroll for the labor-heavy trades, retainage and change orders for the finish trades).
 - Part 3: the same list for other states that publish public-works filings as open data, ranked by how
   many subs file (the state ranking in `docs/reports/2026-11-27-state-certified-payroll-filing-systems.md`).
 - The sign-up tag `from=outbound/wa-public-works` on the offer's link once a send is switched on, so the

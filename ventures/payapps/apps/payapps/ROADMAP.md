@@ -12,6 +12,12 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Outbound, part 2 (2026-11-30, wa-public-works-trades): the trade each prospect works. The list reads the
+  journey-level trades filed on each intent (data.wa.gov `h95x-vpyj`, grouped per intent and trade over the
+  window's ids) and names each company's main trade, its top three with jobs and workers, and the trade in a
+  contractor's words as the `Industry` the sales agent's draft quotes ("works in construction - electrical").
+  3,165 of 3,543 kept companies (89%) have one; the registration said "General" for 2,495. The score is
+  unchanged. Figures and columns: [outbound/README.md](../../outbound/README.md), "The trade each company works".
 - Outbound, part 1 (2026-11-30, wa-public-works-prospects): who to ask first. `ventures/sales-agent/sources/wa-public-works.mjs`
   reads L&I's public-works intent filings (data.wa.gov `t9je-9qwa`) and the contractor registrations (`m8qx-ubtq`)
   and ranks the Washington subcontractors on public jobs: 6,969 filed in the year to 2026-11-30, 3,537 kept (two or
