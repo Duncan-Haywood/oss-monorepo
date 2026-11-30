@@ -689,6 +689,36 @@ Rates, deductions and gross pay are not read from the file. They stay typed on
 the form, where the wage determination checks run. The CSV is read in the
 browser and never uploaded.
 
+### Moving a job mid-way: the retainage already held (added 2026-11-30)
+
+A job that was billed in a spreadsheet or another tool for five months can
+move to PayApps at application #6. You enter the last application made
+elsewhere: its work to date per line, its line 6 (total earned less
+retainage, which becomes line 7 here) and, if you have it, its line 5a
+(retainage on completed work).
+
+Until today, the first application here worked retainage out again from
+scratch: the rate in force times all work to date, less any per-line
+releases you entered. When the old application held less than that, the
+difference was withheld a second time. An example in round numbers: $200,000
+of work carried over at 10% is $20,000, but the old application held $15,000
+because $5,000 was released on a finished line and nobody entered that
+release. The first application here held $20,000, so its payment due came out
+$5,000 short, and only a warning said why.
+
+Now the first application carries the $15,000 the GC already accepted. The
+$5,000 counts as released before the move and is spread over the lines in
+proportion to their retainage, to the cent, so no line goes below zero
+when the rate is later cut. The warning stays and says what was carried, so
+you can enter the real per-line releases if you know them.
+
+A higher old figure is not carried. If the old application held $25,000
+where 10% gives $20,000, the rate in force applies to all work to date (that
+is how a cut from 10% to 5% normally works), and the warning tells you the
+difference is released on this application, so check it with the GC first.
+A quality audit on 2026-11-30 found the gap; the tests are in
+`payapp-math.test.ts`, under "mid-job start".
+
 ## By trade
 
 Each trade bills the same monthly form differently, so the guides now have

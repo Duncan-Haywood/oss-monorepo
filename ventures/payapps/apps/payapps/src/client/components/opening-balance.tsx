@@ -245,7 +245,8 @@ export function OpeningBalance(props: {
             />
           </div>
           <div className="text-sm">
-            Line 5a, retainage on work (optional)
+            Line 5a, retainage on work (optional; if it is below what the rate gives, the first
+            application here carries it)
             <MoneyInput
               label="Line 5a, retainage on completed work"
               min={0}
