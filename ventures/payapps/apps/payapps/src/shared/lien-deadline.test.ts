@@ -124,7 +124,11 @@ describe("lienDeadline: completion states (California, Arizona)", () => {
   it("Nevada counts from the later of completion and your last day, so an earlier completion is not used", () => {
     const d = deadline({ state: "NV", lastFurnishedOn: "2026-09-01", completedOn: "2026-08-01" });
     expect(d.statutoryOn).toBe("2026-11-30");
-    expect(d.usedLastFurnishingAsCompletion).toBe(true);
+    // Completion was entered: the last day is used because it is later, not as a stand-in, and
+    // the words must not claim it "cannot be later than completion" (red team 2026-11-30).
+    expect(d.usedLastFurnishingAsCompletion).toBe(false);
+    expect(d.rule).not.toContain("cannot be later than completion");
+    expect(d.rule).toContain("later than the completion date entered (2026-08-01)");
   });
   it("a recorded notice of completion shortens it to 30 days (California), 60 (Arizona)", () => {
     const ca = deadline({
@@ -580,4 +584,46 @@ describe("lienDeadline: a stored date that is not a calendar day (red team 2026-
     });
     expect(r.kind).toBe("no-dates");
   });
+});
+
+describe("lien deadline boundaries (red team 2026-11-30)", () => {
+  const fl = deadline({ state: "FL", lastFurnishedOn: "2026-09-01" }); // due 2026-11-30
+  const owed = { outstandingCents: 12_500_00, retainageHeldCents: 0, workComplete: false };
+  it("keeps a passed date on the cash page for exactly LIEN_PASSED_DAYS (30) days", () => {
+    expect(lienDeadlineText(fl, owed, "2026-12-30")).toContain("passed on 2026-11-30"); // 30 after
+    expect(lienDeadlineText(fl, owed, "2026-12-31")).toBeNull(); // 31 after
+  });
+  it("names retainage alone only when nothing else is outstanding", () => {
+    const one = { outstandingCents: 1, retainageHeldCents: 4_000_00, workComplete: true };
+    expect(lienDeadlineText(fl, one, "2026-11-27")).toContain("(retainage included)");
+    const none = { ...one, outstandingCents: 0 };
+    expect(lienDeadlineText(fl, none, "2026-11-27")).toContain("of retainage is still held");
+  });
+  it("Nevada: a completion on the last day of work counts as entered, not as a stand-in", () => {
+    const d = deadline({ state: "NV", lastFurnishedOn: "2026-09-01", completedOn: "2026-09-01" });
+    expect(d.usedLastFurnishingAsCompletion).toBe(false);
+    expect(d.rule).not.toContain("counted from");
+    expect(d.statutoryOn).toBe("2026-11-30");
+  });
+});
+
+describe("the rule's words never contradict an entered completion date, in any state (red team 2026-11-30)", () => {
+  // Nevada once said the last day "cannot be later than completion" right after the user entered
+  // a completion a month before it. A grid over every state keeps the next rule type honest too.
+  for (const state of LIEN_DEADLINE_STATES) {
+    it(state, () => {
+      const bad: string[] = [];
+      for (const completedOn of ["2026-08-01", "2026-09-01", "2026-10-01"]) {
+        for (const residential of [false, true]) {
+          const d = deadline({ state, residential, lastFurnishedOn: "2026-09-01", completedOn });
+          if (
+            d.usedLastFurnishingAsCompletion ||
+            d.rule.includes("cannot be later than completion")
+          )
+            bad.push(`${completedOn} r=${residential}: ${d.rule}`);
+        }
+      }
+      expect(bad).toEqual([]);
+    });
+  }
 });

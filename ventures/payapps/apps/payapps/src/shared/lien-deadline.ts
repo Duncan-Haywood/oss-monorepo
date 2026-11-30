@@ -709,12 +709,18 @@ export function lienDeadline(raw: LienDeadlineInput): LienDeadlineResult {
         input.completedOn && (!rule.latestOfOwn || input.completedOn >= fromOn)
           ? input.completedOn
           : null;
-      usedLast = !completed;
+      // A latest-of statute (Nevada) with completion entered before the last day of work counts
+      // from the last day because it is the later of the two, not as a stand-in for a missing date
+      // (red team 2026-11-30: the words said the last day "cannot be later than completion").
+      const ownIsLater = !completed && !!input.completedOn;
+      usedLast = !completed && !ownIsLater;
       const byCompletion = addDays(completed ?? fromOn, rule.completionDays);
       const noc = input.noticeOfCompletionOn ?? null;
       const byNoc = noc && rule.nocDays !== undefined ? addDays(noc, rule.nocDays) : null;
       const what = rule.completionWhat ?? "completion of the work of improvement";
-      const completionWords = `${plural(rule.completionDays, "day")} after ${what}${completed ? "" : ` (counted from ${from}, which cannot be later than completion)`}`;
+      const completionWords = ownIsLater
+        ? `${plural(rule.completionDays, "day")} after ${from}, which is later than the completion date entered (${input.completedOn}); the statute counts from the later of the two`
+        : `${plural(rule.completionDays, "day")} after ${what}${completed ? "" : ` (counted from ${from}, which cannot be later than completion)`}`;
       if (byNoc && byNoc < byCompletion) {
         statutoryOn = byNoc;
         words = `${plural(rule.nocDays ?? 0, "day")} after the owner recorded a notice of completion (earlier than ${completionWords})`;
