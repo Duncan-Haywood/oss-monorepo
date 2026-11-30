@@ -296,7 +296,7 @@ export function findWalls(page, trace, box, opts = {}) {
     if (Math.hypot(c.b.x - c.a.x, c.b.y - c.a.y) >= 24) thin++;
     return false;
   };
-  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, accept });
+  const r = pairDoubleLines(lines, { minT: 2.5, maxT: 14, angTol: 0.5 * Math.PI / 180, capOverhang: true, accept });
   // pairDoubleLines puts its paired centre lines first, then the unpaired runs
   const walls = r.segs.slice(0, r.pairs).map((s) => ({ a: { ...s.a }, b: { ...s.b }, thickness: r.thickness }))
     .filter((w) => Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y) >= 24);

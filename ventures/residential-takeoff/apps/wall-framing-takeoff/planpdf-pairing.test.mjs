@@ -33,7 +33,9 @@ test("a mostly undrawn pair no longer uses up a real wall's face", () => {
   const [w] = r.walls;
   assert.equal(w.a.y, 103);
   assert.equal(w.b.y, 103);
-  assert.ok(Math.abs(w.b.x - w.a.x) >= 218, JSON.stringify(w));
+  // the outer face runs 40 in past the inner face's end; it is stopped one
+  // thickness (6 in) past it, at 134, so the centre starts at 137 (capOverhang)
+  assert.deepEqual([Math.min(w.a.x, w.b.x), Math.max(w.a.x, w.b.x)], [137, 340], JSON.stringify(w));
   assert.equal(r.thin, 1, "the dashed pair is turned down once");
   assert.ok(Math.abs(w.thickness - 6) < 1e-9, "the thickness is the accepted pair's, not the turned-down one's");
 });
