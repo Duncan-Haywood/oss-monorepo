@@ -86,7 +86,8 @@ def summarize_checks(runs):
             lines.append(f"RED     {r['name']}  {r.get('details_url') or ''}")
     if pending:
         lines.append(f"pending {len(pending)}: " + ", ".join(sorted(pending)[:12]))
-    state = "red" if red else "pending" if pending else "green"
+    # No check runs yet (just pushed) is not green: CI has not started.
+    state = "red" if red else "pending" if pending or not runs else "green"
     lines.append(f"{state}: {len(runs)} check run(s), {len(red)} red, {len(pending)} pending")
     return state, lines
 

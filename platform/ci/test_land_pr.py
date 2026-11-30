@@ -124,6 +124,10 @@ class ChecksTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("RED     a", out)
 
+    def test_no_runs_yet_is_pending_not_green(self):
+        code, _ = self.run_checks([])
+        self.assertEqual(code, 3)
+
     def test_pending_after_wait_exits_3(self):
         code, _ = self.run_checks([{"name": "b", "status": "queued"}], wait=120)
         self.assertEqual(code, 3)
