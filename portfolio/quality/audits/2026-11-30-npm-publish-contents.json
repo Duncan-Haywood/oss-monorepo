@@ -1,0 +1,235 @@
+{
+  "date": "2026-11-30",
+  "subject": "ventures/npm-publish-contents",
+  "stratum": "venture",
+  "seed": "2026-11-30-f-03cb",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 125, see run record",
+  "status": "audited",
+  "professional": "a senior npm package maintainer / JS tooling engineer who knows npm-packlist, ignore-walk and `npm pack --dry-run`; they check first that the predicted tarball matches real npm on files/.npmignore/.gitignore precedence, forced and default rules, nested ignore files and negations, and that every note the tool prints about npm behaviour is true",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 3,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 3,
+    "domain": 4
+  },
+  "evidence": {
+    "correctness": "Recomputed against real `npm pack --dry-run --json` (npm 10.9.9, not the author's harness) on 20 hand-built fixtures in the scratchpad: .npmignore shadowing .gitignore, files with negation and nested .npmignore, all default/forced excludes (.npmrc, package-lock, yarn.lock, pnpm-lock, .DS_Store, *.orig, CVS, config.gypi), main './x' vs 'x', browser, bin, nested node_modules, secrets/ + !secrets/public.pem, nested negation re-include, case-insensitive `Docs`, main under dist/**, files './index.js' + missing entry, types/exports missing, .env variants. 18 of 18 modelled cases agree file-for-file; the two disagreements (bundleDependencies, directories.bin) are disclosed as not modelled. Tool's EXAMPLE packed by real npm with and without .npmignore: 13 and 15 files, `cli.mjs --verify` agrees on both and the guide's narrative matches. A fresh held-out range DIFF_START=700000, 1500 seeds against npm's own npm-packlist: 1500/1500 agree. One wrong output: for a package with `workspaces` the report states 'npm leaves workspace folders out of the root tarball', but real `npm pack` and `npm publish --dry-run` at the root pack packages/p/* (4 files); npm-packlist only drops workspace dirs when npm is run with workspace options. The file list itself was right. Not 4 because of that false note.",
+    "completeness": "README features checked: per-file deciding rule (rows/reason, `--why`), secret-ships, gitignore-shadowed, entry-missing (main/types/exports), main-dot-slash, folder-rule-bypassed, files-entry-unused, nested node_modules, bloat, CSV, `--verify`, `--fail-on high` (exit 1 on fixture G), `--json`, parseFileList accepting `npm pack --dry-run --json` output: all worked. Not modelled and disclosed: bundleDependencies, directories.bin, workspaces, symlinks. Served page https://marisstella.app/npm-publish-contents/ returns 200 with the disclaimer; packlist.mjs served. No browser walk (no Playwright in container); page wiring checked by page.test.mjs.",
+    "verification": "`cd ventures/npm-publish-contents && node --test '*.test.mjs'`: 33 pass, 0 fail, 5.2 s; the differential test ran (not skipped) against npm 10.9.9's bundled npm-packlist and minimatch (300 seeds + 5,304-cell matcher grid). Mutations: default-exclude `*.orig`, folder-rule severity and main-dot-slash detection all caught; three secret-classifier mutants (drop ed25519, drop `.env.sample` exemption, drop `.db`) survived. The packlist engine is very well guarded; the secret name patterns (the high-severity finding users act on) are thinly tested.",
+    "craft": "Read packlist.mjs (1,100 lines: brace-expansion, minimatch, walker, report), cli.mjs, usage.mjs. Pure functions, no deps, clear comments citing which upstream module each part follows. Defects: `--verify` reports a documented limitation (bundled deps) as 'DISAGREES ... please report it' with exit 3; `--why` on a file shipped through a bypassed folder rule says 'no rule matches, so it ships' without naming the bypassed rule; reason text for files-set exclusion shows the synthetic rule `*` rather than the user's entries. analyze() is a long single function, acceptable.",
+    "claims": "Checked README, index.html, llms.txt, guide: always-included/always-excluded lists (pass vs fixture C/B/L), .npmignore replaces .gitignore per folder (pass, A/H), files switches off root ignore files (pass, B), main './' not forced (pass, D, and the guide's 'npm 10.9.9' statement), bin normalised (pass, D), `secrets/` + `!secrets/public.pem` publishes private.pem (pass, G), `Docs` removes docs/ and lib/DOCS (pass, P), guide's example narrative (pass), 5,304 matcher cells (pass), 3,000 held-out seeds (shape reproduced on a new 1,500-seed range), 338+22=360 real folders in llms.txt consistent with README. Fails: the workspaces note printed in every report. Disclaimer, not-affiliated, DNT/GPC opt-out usage counters present on both pages. npm 11.21.3 numbers not re-run here.",
+    "fitness": "Walked the maintainer's job: point the CLI at a package folder before publish, read what ships and why, gate CI with --fail-on high, confirm with --verify. Works on every modelled fixture; a monorepo root with workspaces gets a false reassurance note, and a package with bundled deps gets a spurious disagreement exit.",
+    "domain": "Matches npm-packlist/ignore-walk/minimatch behaviour exactly on every modelled case including subtle ones senior maintainers often get wrong (minimatch not wildmatch, case-insensitive, './main' not forced, negation opening a folder so folder rules stop matching). That is beyond what `npm pack --dry-run` alone tells a maintainer. The workspaces statement is the one departure from npm's actual behaviour."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": ".npmignore at root shadows .gitignore; .env and dist/ ship",
+      "method": "real npm 10.9.9 `npm pack --dry-run --json` on fixture A",
+      "command": "node fx.mjs $PWD/fx (scratchpad fixture script: writes each tree, runs `npm pack --dry-run --json --ignore-scripts` (npm 10.9.9) and `node cli.mjs <dir> --json`, compares sorted lists) case A_gitignore_vs_npmignore",
+      "expected": ".env, README.md, dist/x.js, index.js, package.json",
+      "observed": "identical; gitignore-shadowed finding lists .env and dist/x.js",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "files with !negation, nested lib/sub/.npmignore, LICENSE.md/COPYING/readme.markdown forced, licence-MIT.txt not",
+      "method": "real npm pack --dry-run, fixture B",
+      "command": "node fx.mjs $PWD/fx (scratchpad fixture script: writes each tree, runs `npm pack --dry-run --json --ignore-scripts` (npm 10.9.9) and `node cli.mjs <dir> --json`, compares sorted lists) case B_files_negation_nested",
+      "expected": "COPYING, LICENSE.md, lib/a.js, lib/sub/k.js, package.json, readme.markdown",
+      "observed": "identical",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "default and forced excludes under files:[\"*\"] (.npmrc, lockfiles, .DS_Store, *.orig, CVS, config.gypi; npm-shrinkwrap.json kept)",
+      "method": "real npm pack --dry-run, fixture C",
+      "command": "node fx.mjs $PWD/fx (scratchpad fixture script: writes each tree, runs `npm pack --dry-run --json --ignore-scripts` (npm 10.9.9) and `node cli.mjs <dir> --json`, compares sorted lists) case C_always_excluded",
+      "expected": "12 files per npm",
+      "observed": "identical 12",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "main './dist/index.js' not forced in under files:[lib]; bin './bin/d.js' is",
+      "method": "real npm pack --dry-run, fixture D",
+      "command": "node fx.mjs $PWD/fx (scratchpad fixture script: writes each tree, runs `npm pack --dry-run --json --ignore-scripts` (npm 10.9.9) and `node cli.mjs <dir> --json`, compares sorted lists) case D_main_dotslash_and_bin",
+      "expected": "bin/d.js, lib/a.js, package.json",
+      "observed": "identical; main-dot-slash and entry-missing findings",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "secrets/ then !secrets/public.pem publishes private.pem",
+      "method": "real npm pack --dry-run, fixture G",
+      "command": "node fx.mjs $PWD/fx (scratchpad fixture script: writes each tree, runs `npm pack --dry-run --json --ignore-scripts` (npm 10.9.9) and `node cli.mjs <dir> --json`, compares sorted lists) case G_secret_folder_negation",
+      "expected": "secrets/private.pem and public.pem ship",
+      "observed": "identical; folder-rule-bypassed high",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "nested negation, case-insensitive Docs, main under dist/**, files './index.js' + missing entry, exports/types missing, .env variants (6 cases)",
+      "method": "real npm pack --dry-run, fixtures P-U",
+      "command": "node fx.mjs $PWD/fx2 2 (scratchpad fixture script: writes each tree, runs `npm pack --dry-run --json --ignore-scripts` (npm 10.9.9) and `node cli.mjs <dir> --json`, compares sorted lists)",
+      "expected": "npm's lists",
+      "observed": "6 of 6 identical",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "workspaces root: report note says npm leaves workspace folders out",
+      "method": "real `npm pack --dry-run --json` and `npm publish --dry-run` at root after `npm install --offline`, fixture M",
+      "command": "cd fx/M_workspaces && npm pack --dry-run --json --ignore-scripts; npm publish --dry-run --ignore-scripts",
+      "expected": "note consistent with npm: packages/p/* are packed",
+      "observed": "npm packs packages/p/i.js and package.json (total files: 4); tool list agrees but its note says they are left out",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "tool's own EXAMPLE with and without .npmignore",
+      "method": "real npm pack --dry-run on the materialised example",
+      "command": "node ex.mjs $PWD/ex (writes EXAMPLE tree; npm pack + cli.mjs --verify)",
+      "expected": "guide: with both files .env, coverage, notes, dist ship; with .gitignore alone dist/index.d.ts and .map ship despite dist/",
+      "observed": "13 and 15 files, --verify agrees on both, narrative matches",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "fresh held-out differential range",
+      "method": "npm 10.9.9's bundled npm-packlist (upstream code, not the author's)",
+      "command": "DIFF_SEEDS=1500 DIFF_START=700000 node --test packlist.diff.test.mjs",
+      "expected": "all agree",
+      "observed": "1500 of 1500 agree; minimatch grid 5304 of 5304",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "bundleDependencies and directories.bin",
+      "method": "real npm pack, fixtures F and K",
+      "command": "node fx.mjs $PWD/fx (scratchpad fixture script: writes each tree, runs `npm pack --dry-run --json --ignore-scripts` (npm 10.9.9) and `node cli.mjs <dir> --json`, compares sorted lists) cases F_bundled, K_directories_bin",
+      "expected": "disclosed as not modelled",
+      "observed": "both differ from npm and both print a not-modelled note",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "--fail-on high gate",
+      "method": "run CLI on fixture G",
+      "command": "node cli.mjs fx/G_secret_folder_negation --fail-on high; echo $?",
+      "expected": "exit 1",
+      "observed": "exit 1",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "--verify on a package with bundled deps",
+      "method": "run CLI",
+      "command": "node cli.mjs fx/F_bundled --verify",
+      "expected": "known limitation explained, not a bug report request",
+      "observed": "'npm pack --dry-run DISAGREES with this tool (please report it)', exit 3",
+      "result": "fail"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "node test runner",
+      "command": "cd ventures/npm-publish-contents && node --test '*.test.mjs'",
+      "expected": "all pass",
+      "observed": "33 pass, 0 fail, differential test not skipped",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer and usage tracking on tool and guide pages",
+      "method": "read index.html, guide, served page",
+      "command": "curl -s https://marisstella.app/npm-publish-contents/ | grep -c 'No warranty'",
+      "expected": "disclaimer, opt-out, DNT",
+      "observed": "200, disclaimer present, opt-out button, DNT/GPC respected in usage.mjs",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "README 'Not modelled, and said so in the report: workspaces'",
+      "method": "compare report note with real npm (fixture M)",
+      "command": "node cli.mjs fx/M_workspaces --json | jq .errors",
+      "expected": "accurate statement",
+      "observed": "says npm leaves workspace folders out; npm does not",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "packlist.mjs:506",
+      "change": "\"*.orig\" -> \"*.origx\" in DEFAULTS",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "packlist.mjs:995",
+      "change": "folder-rule-bypassed severity: secret ? high : medium -> always medium",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "packlist.mjs:932",
+      "change": "dotMain detection -> null",
+      "caught": true,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "packlist.mjs:782",
+      "change": "id_(rsa|dsa|ecdsa|ed25519) -> id_(rsa|dsa|ecdsa)",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "packlist.mjs:804",
+      "change": ".env exemption (example|sample|...) -> drop sample",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    },
+    {
+      "where": "packlist.mjs:787",
+      "change": "\\.(sqlite3?|db)$ -> \\.(sqlite3?)$",
+      "caught": false,
+      "test_cmd": "node --test *.test.mjs"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Every report for a package.json with `workspaces` says 'npm leaves workspace folders out of the root tarball'. Real npm 10.9.9 `npm pack --dry-run` and `npm publish --dry-run` at the root pack the workspace folders (fixture M: packages/p/i.js, packages/p/package.json shipped); npm-packlist drops them only when npm runs with workspace options. A monorepo author is told the opposite of what npm does and may publish every workspace's sources in the root tarball.",
+      "where": "ventures/npm-publish-contents/packlist.mjs:1015",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Three seeded mutants in the secret file-name classifier (drop ed25519 SSH keys, drop the .env.sample exemption, drop .db) leave every test green; the high-severity secret finding rests on patterns with little test coverage.",
+      "where": "ventures/npm-publish-contents/packlist.mjs:782",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "`--verify` on a package with bundleDependencies (a documented, not-modelled case, and the CLI skips root node_modules) prints 'npm pack --dry-run DISAGREES with this tool (please report it)' and exits 3, so a CI job using --verify fails on a known limitation.",
+      "where": "ventures/npm-publish-contents/cli.mjs:100",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "`--why secrets/private.pem` for a file shipped from under a bypassed folder rule says only 'no rule matches, so it ships', without naming the `secrets/` rule the user thinks excludes it (the finding list does name it).",
+      "where": "ventures/npm-publish-contents/cli.mjs:74",
+      "category": "code-craft",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "A careful reimplementation of npm-packlist that agrees with real `npm pack --dry-run` on 18 of 18 hand-built modelled fixtures, the tool's own example, and 1,500 fresh held-out random packages; the two disagreements found (bundleDependencies, directories.bin) are disclosed. It explains npm's subtle traps (./main not forced, negations opening folders, .npmignore shadowing .gitignore) correctly. One printed note is false: for a workspaces root it says npm leaves workspace folders out, but npm 10.9.9 packs them. Secret-pattern tests are thin (3 of 3 classifier mutants survived) while engine mutants are caught. Meets the bar."
+}
