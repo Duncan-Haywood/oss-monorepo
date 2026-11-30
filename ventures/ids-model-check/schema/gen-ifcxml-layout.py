@@ -17,14 +17,17 @@ IFC/RELEASE/IFC4/ADD2/XML/IFC4_ADD2.xsd and
 IFC/RELEASE/IFC4_3/HTML/IFC4X3_ADD2.xsd. Only names are kept, no text.
 """
 import json
+import os
 import sys
-import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "eval"))
+import safe_xml  # noqa: E402
 
 XS = "{http://www.w3.org/2001/XMLSchema}"
 
 
 def main(xsd, schema_json):
-    root = ET.parse(xsd).getroot()
+    root = safe_xml.load(xsd).getroot()
     by_key = json.load(open(schema_json))["entities"]
     ents = {v["name"]: v for v in by_key.values()}
     out = {}
