@@ -143,3 +143,19 @@ an outage cannot stop development.
 The obvious follow-up: move the 28 `nginx:1.27-alpine` Dockerfiles to a
 current nginx release pinned by digest. That one change clears 70 of the 101.
 
+Done on 2026-11-30 (code-scanning alert #1666, CVE-2026-111497 in brotli-libs):
+the 28 Dockerfiles and `platform/deploy/scaffold_static_deploy.py` now use
+`nginx:1.30-alpine-slim` (stable, Alpine 3.24) pinned by its index digest
+`sha256:e9eaa729…7ee7f900`. The slim variant leaves out the njs and xslt
+modules, and with them libxml2, brotli-libs, curl and libpng, which carried
+most of the old image's CVEs; these static sites use none of them. The plain
+`nginx:1.30-alpine` was tried first: it fixed brotli but the PR's security-scan
+blocked it on 6 new high libxml2 CVEs (CVE-2026-11979, -86138 to -86143).
+`platform/deploy/test_scaffold_static_deploy.py` fails if the scaffold stops
+pinning or a venture's nginx base drifts from it. A pinned digest does not pick
+up Alpine fixes by itself: the next fixable CVE shows up in the trivy-image
+queue, and the bump is one search-and-replace of the digest across
+`ventures/*/Dockerfile` and the scaffold (read the new digest with the registry
+API: `GET /v2/library/nginx/manifests/1.30-alpine-slim`, header
+`docker-content-digest`).
+

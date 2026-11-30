@@ -156,7 +156,8 @@ import { STICKY_FIT_CSS } from './sticky-fit.mjs';
 import { AGENT_POSTS_DIR, loadPosts } from './writing.mjs';
 import { isRedirectPage } from './check.mjs';
 import { renderSocialCard, SOCIAL_CARD_WIDTH, SOCIAL_CARD_HEIGHT, offlineBundleSizeLabel } from './offline.mjs';
-import { renderCard } from './sharecard.mjs';
+import { mapLimit } from './share.mjs';
+import { Worker } from 'node:worker_threads';
 import { EMBED_QUERY_PARAM, DEFAULT_EMBED_HEIGHT } from './embed.mjs';
 import { decodeEntities } from './entities.mjs';
 import { formatCount } from './count.mjs';
@@ -300,6 +301,36 @@ function childSite() {
     });
   }
   return childBuilt;
+}
+
+// Draw share cards on a pool of worker threads with the build's own card
+// worker (share-worker.mjs), and return the PNGs in input order. Only the
+// thread differs from calling `renderCard` here: same function, same options.
+const CARD_WORKER = new URL('./share-worker.mjs', import.meta.url);
+async function renderCardsOnWorkers(optionsList) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-cards-'));
+  try {
+    const jobs = optionsList.map((options, i) => ({ file: path.join(dir, `${i}.png`), options }));
+    const queue = [...jobs];
+    const threads = Math.max(1, Math.min(jobs.length, os.availableParallelism()));
+    await Promise.all(Array.from({ length: threads }, () => new Promise((resolve, reject) => {
+      const worker = new Worker(CARD_WORKER, { execArgv: [] });
+      const next = () => {
+        const job = queue.shift();
+        if (job) worker.postMessage(job);
+        else worker.terminate().then(() => resolve(), reject);
+      };
+      worker.on('message', (msg) => {
+        if (msg?.error) worker.terminate().finally(() => reject(new Error(msg.error)));
+        else next();
+      });
+      worker.on('error', reject);
+      next();
+    })));
+    return await Promise.all(jobs.map((job) => fs.readFile(job.file)));
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 }
 
 // The shared build is read-only once `site()` resolves: no test writes into
@@ -3922,12 +3953,23 @@ test("a category's offline bundle stays small enough to fetch on mobile data", a
   // not the uncompressed size on disk -- now per category, which is bounded
   // by how many tools share a niche rather than by the catalog's total size.
   const { outDir, offline } = await site();
+  // Each asset is gzipped once, however many bundles list it, and several at
+  // a time: zlib's async gzip runs on the libuv pool, so awaiting one file
+  // after another used one of its four threads (5.7 s of a warm run,
+  // docs/history/pages-test-perf-2026-11-30-off-thread-cards-and-gzip.md).
+  // The sizes summed are the same numbers as before.
+  const sizes = new Map();
+  const unique = [...new Set([...offline.shared, ...offline.categories.flatMap((c) => c.assets)])]
+    .filter((asset) => !asset.endsWith('/'));
+  await mapLimit(unique, 8, async (asset) => {
+    const buf = await fs.readFile(path.join(outDir, asset));
+    sizes.set(asset, (await gzip(buf, { level: 9 })).length);
+  });
   const gzipBytesOf = async (assets) => {
     let bytes = 0;
     for (const asset of assets) {
       if (asset.endsWith('/')) continue;
-      const buf = await fs.readFile(path.join(outDir, asset));
-      bytes += (await gzip(buf, { level: 9 })).length;
+      bytes += sizes.get(asset);
     }
     return bytes;
   };
@@ -5233,12 +5275,29 @@ test('a tool or category with a documented external-call exception gets the exce
   const exceptions = externalCallExceptions(surfaces);
   assert.ok(exceptions.length > 0, 'expected at least one externalCallExceptions entry to exercise this test');
 
-  for (const ex of exceptions) {
+  // Every expected card is drawn up front on a pool of worker threads, by the
+  // same share-worker.mjs the build draws with, then compared in the same
+  // order as before. Drawn one by one on this thread they took 9 to 13 s
+  // while three cores sat idle
+  // (docs/history/pages-test-perf-2026-11-30-off-thread-cards-and-gzip.md).
+  const toolOptions = exceptions.map((ex) => {
     const surface = surfaces.find((s) => s.slug === ex.slug);
     const options = toolCardOptions(surface, { baseUrl: BASE });
     assert.equal(options.footer, CARD_FOOTER_EXCEPTION);
-    const withExceptionFooter = renderCard(options);
-    const withDefaultFooter = renderCard({ ...options, footer: CARD_FOOTER });
+    return { surface, options };
+  });
+  const categories = groupByCategory(surfaces).map(({ category, items }) => {
+    const expectedFooter = externalCallExceptions(items).length ? CARD_FOOTER_EXCEPTION : CARD_FOOTER;
+    return { category, options: categoryCardOptions(category, { footer: expectedFooter, baseUrl: BASE }) };
+  });
+  const drawn = await renderCardsOnWorkers([
+    ...toolOptions.flatMap(({ options }) => [options, { ...options, footer: CARD_FOOTER }]),
+    ...categories.map(({ options }) => options),
+  ]);
+
+  for (const [i, { surface }] of toolOptions.entries()) {
+    const withExceptionFooter = drawn[2 * i];
+    const withDefaultFooter = drawn[2 * i + 1];
     const actual = await fs.readFile(path.join(outDir, toolCardFileFor(surface.slug)));
     assert.ok(
       actual.equals(withExceptionFooter),
@@ -5250,9 +5309,8 @@ test('a tool or category with a documented external-call exception gets the exce
     );
   }
 
-  for (const { category, items } of groupByCategory(surfaces)) {
-    const expectedFooter = externalCallExceptions(items).length ? CARD_FOOTER_EXCEPTION : CARD_FOOTER;
-    const expected = renderCard(categoryCardOptions(category, { footer: expectedFooter, baseUrl: BASE }));
+  for (const [i, { category }] of categories.entries()) {
+    const expected = drawn[2 * toolOptions.length + i];
     const actual = await fs.readFile(path.join(outDir, socialCardFileFor(category.id)));
     assert.ok(actual.equals(expected), `${category.id}'s share card footer does not match its exceptions`);
   }

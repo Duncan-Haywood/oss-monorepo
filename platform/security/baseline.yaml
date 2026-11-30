@@ -784,3 +784,9 @@ accepted:
     fingerprint: 6c55e9db50b0dbac
     reason: "a synthetic JWT with the placeholder signature 'abcdefghij' in a fixture the secret-exposure checker's test expects to flag"
     added: 2026-11-30
+  - tool: semgrep-registry
+    rule: yaml.github-actions.security.pull-request-target-code-checkout.pull-request-target-code-checkout
+    path: .github/workflows/priv-risk-review.yml
+    fingerprint: c11d98a82e5b8bf2
+    reason: "the rule matches any ref built from github.event.pull_request, but this checkout's ref is github.event.pull_request.base.sha (the target branch's commit), sparse to .github and platform/{ci,security}, persist-credentials false, read-only token, no secrets. The PR head is fetched as git objects for a diff and never checked out or run. That ref line is one of risk_review.py's WORKFLOW_ANCHORS, so it is meant to stay (code-scanning alert #1561, re-read 2026-11-30)."
+    added: 2026-11-30

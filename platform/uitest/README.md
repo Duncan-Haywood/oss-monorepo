@@ -72,6 +72,10 @@ node platform/uitest/uitest.mjs uitest.json --start "npm run dev" \
   --wait-for http://localhost:5173 --out uitest-report
 ```
 
+The start command runs without a shell: words, quotes and leading `NAME=value`
+settings work, while pipes, `&&`, `;`, redirects and `$` expansion are refused
+with a message. Put anything more in a `package.json` script and start that.
+
 If Playwright is installed somewhere other than your project, set
 `PLAYWRIGHT=/path/to/node_modules/playwright/index.js`. `CHROME_PATH` reuses a
 Chromium that is already on the machine.
