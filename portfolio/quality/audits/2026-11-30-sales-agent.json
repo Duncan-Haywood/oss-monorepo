@@ -1,0 +1,318 @@
+{
+ "date": "2026-11-30",
+ "subject": "ventures/sales-agent",
+ "stratum": "flagship",
+ "seed": "2026-11-30-b-63c4",
+ "round": 121,
+ "drawn_by": "sample",
+ "auditor": "agent session (Claude), quality round 121, see run record",
+ "status": "audited",
+ "professional": "a deliverability engineer / sales-ops lead who runs cold outbound for a small B2B team and knows CAN-SPAM, PECR/CASL, RFC 7208 (SPF), RFC 6376 (DKIM), RFC 7489 (DMARC), RFC 3463/3464 (bounce codes and DSNs), RFC 2045/2047 (MIME) and the Google/Yahoo 2024 bulk-sender rules; first checks: does a real inbox (iPhone and Outlook replies, HTML-only mail, non-ASCII subjects) get read the way the curated corpus does, does an opt-out ever miss suppression, does the DKIM checker catch a broken or truncated key, does the SPF checker catch permerror, are bounces classed per RFC 3463, and does the page tell the truth about the licence",
+ "scores": {
+  "correctness": 2,
+  "completeness": 3,
+  "verification": 2,
+  "craft": 2,
+  "claims": 2,
+  "fitness": 2,
+  "domain": 2
+ },
+ "evidence": {
+  "correctness": "Four real commits since 2026-11-19 (lazy-loaded ai/mailfile modules #19019, CodeQL fixes to engine/mime/webfacts/self-host #18676, FSL relicense); 8e9e26d5e is a shallow-clone graft, not a change. New checks against sources the author did not write: (1) DKIM key size vs openssl-generated SubjectPublicKeyInfo keys (768/1024/2048/3072/4096-bit RSA and ed25519): 768 -> error, 1024 -> warn, 2048 clean, ed25519 clean, right (3072/4096 report approxBits 2048, not shown on the page). But a 2048-bit key cut to its first 300 base64 characters (a half-pasted split TXT record; the DER header MIIBIj declares 294 bytes) returns ok:true with 'looks like 1024-bit RSA', when RFC 6376 verification of every signature with it fails. (2) MIME reading vs Python 3 email (policy.default) on messages Python built: quoted-printable iso-8859-1 body and From, windows-1252 QP body and encoded-word subject, base64 UTF-8 body: identical. A UTF-8 subject Python folds into adjacent encoded-words comes back 'until ne xt week': the whitespace between adjacent encoded-words is kept, contrary to RFC 2047 6.2. HTML-only part: '&#8217;', '&rsquo;', '&mdash;', '&eacute;' stay as literal entity text (only six entities are decoded), and 'I&rsquo;m out of the office until 7 December.' triages as unclear with no pause date, where the decoded text gives out_of_office 2026-12-07. (3) Opt-out reading with typographic apostrophes (U+2019, what iOS smart punctuation and Outlook autocorrect type): 'Please don’t email me again.', 'Don’t contact me.', 'Please don’t contact me again.', 'Please don’t send me any more emails.' all -> unclear, while the ASCII-apostrophe versions -> unsubscribe; 'We don’t need this.' -> unclear vs not_interested. Through runInbox nothing is lost (paused, task 'Best guess: unsubscribe / stop. Check it'), but the suppression list stays empty. 0 of the ~1,000 lines in eval/*.jsonl contain U+2019, so the 735/792 headline never saw this input. (4) Bounces vs RFC 3463: a DSN with Status 5.1.1 -> bounce, 'address bounced', right; 4.2.2 delayed -> delivery_delayed, right; 5.2.2 (mailbox full, which RFC 3463 says 'should be used as a persistent transient failure') -> the dead-address task with no mailbox_full subtype, while the same words in a text bounce get the mailbox_full subtype and the 'try once more in a week' task. (5) List syntax vs RFC 5321 4.5.3.1.1 / RFC 1035 2.3.4: 65-octet local part dropped, right; joe@-example.com, joe@example-.com and a 64-character domain label all 'send'; IDN joe@münchen.de dropped as 'Not a valid address'. Re-verified prior defects: VA Election Day and day after Thanksgiving now true (fixed, PR #17665); ramp 5x50 first week now 350 (fixed); SPF 'inclde:', '/33', double redirect still ok:true (open), plus 'include:' with no domain and 'ip4:300.1.1.1' also ok:true; 'back 12/11/2026' still 2026-12-11 clear (open). Most checker arithmetic is right, but the core reader misreads a very common real input form and the mail reader mangles two more: 2.",
+  "completeness": "Ran: inbox triage and runInbox, MIME reader (parseMessage/toReplyBlock), DSN handling, pre-send, list, auth (SPF/DKIM/DMARC), ramp, holiday presets; both test suites; served-copy for llms.txt and the live page. The lazy-load change has its own test (page-lazy-modules.test.mjs) and falls back to rules with a visible status line when the model client fails to load. Disclosed open items (hosted model, Gmail/M365 live, CRM write-back, voice) still open and labelled in ROADMAP. No stubs in the paths exercised. 3.",
+  "verification": "cd ventures/sales-agent && node --test '*.test.mjs': 532/532 pass in 2.3 s (528 on 11-19); self-host 60/60 in 0.9 s. Five seeded mutants via quality_mutate.py: 2 caught (sticky-stop on status 'unsubscribed' in engine.mjs:1094; DKIM 2048 threshold 380 -> 400), 3 survived (DMARC pct bound 100 -> 101; listcheck 64-octet local-part limit 64 -> 65; DSN multi-recipient Status 5. -> [45]. even with the self-host suite included). Second audit running with checker mutants surviving (11-19: SPF 8-lookup and ramp first-week). The eval corpora are all ASCII-apostrophe text and no MIME fixture has adjacent encoded-words or HTML entities beyond the basic five, so the defects found this round sit outside anything the tests could catch. 2.",
+  "craft": "Read authcheck.mjs, mime.mjs, listcheck.mjs, presend.mjs, engine.mjs triage/bounce/date regions, the #18676 and #19019 diffs, self-host/smtp.mjs. Good: the CodeQL changes are careful (strip-until-stable, &amp; decoded last, token only echoed after safeEq, JSON-escaped '<' in the inline script, error message not object); onDemand loader forgets a failed import so a retry refetches. Defects: engine.mjs is 1,232 lines of regex tables with no text normalisation step, so each rule must remember to accept both apostrophes and most do not (a few at 429/619/702 do); mime htmlToText decodes a hand-picked six entities; checkSpf accepts any [a-z0-9]+ as a mechanism and never validates arguments; DKIM size inferred from base64 length rather than the DER it already has; triage(reply, Date) still silently returns date:null. 2.",
+  "claims": "Checked: served llms.txt has no retired origin (served-copy.mjs: 'no placeholder or retired origin left'); llms.txt correctly says 'source available (FSL-1.1-MIT)'; model and accuracy figures unchanged since 11-19 and reproduced then; lazy-load perf claim has its own test. Gap, served live (curl https://marisstella.app/sales-agent/ shows it): the FAQ at index.html:235 and its FAQPage JSON-LD at index.html:12 say 'It is FSL-1.1-MIT-licensed open source, so you can run it yourself, put it inside your own product, or sell it as a service.' The relicense commit 3e316e115 replaced 'MIT' with 'FSL-1.1-MIT' and left the MIT-era sentence; LICENSE lines 32-41 make offering it in a commercial service that substitutes for it or offers substantially similar functionality a Competing Use that is not permitted, and FSL is not an OSI open-source licence. A reader told they may 'sell it as a service' would be acting outside the licence. The accuracy claims are true as measured, but on a corpus with no typographic apostrophes. 2.",
+  "fitness": "Job walked through: paste or load real replies, get categories, suppressions, pauses, tasks and drafts to approve; nothing sends. A team whose prospects reply from iPhones or Outlook will see their plainest opt-outs ('Please don’t email me again') land in the task list instead of the suppression file, every time; HTML-only away notices lose their return date; a deliverability lead pasting a half-copied DKIM key is told it is a working 1024-bit key. Safe (nothing is lost silently, nothing is sent), but more manual review than the measured figures promise, and Gmail/M365 live and CRM write-back are still absent. 2.",
+  "domain": "Compared against RFC 7208 (SPF permerror: unknown mechanism, bad CIDR, duplicate redirect, missing domain-spec), RFC 6376 3.6.1 (p= is a SubjectPublicKeyInfo; a truncated one cannot verify), RFC 7489 6.3 (fo/ri values, case of v=DMARC1: fo=x and v=dmarc1 both pass), RFC 3463 X.2.2, RFC 2047 6.2, RFC 5321/1035 address and label rules, RFC 8058 one-click (self-host/smtp.mjs:26 still mailto-only), CAN-SPAM 7704(a)(3) (pre-send still passes on the word 'unsubscribe' anywhere; a registered PO box correctly accepted as a postal address). Method (permanent stops only from rules or a person, drafts only) is what a senior ops lead wants; the record checkers miss what a deliverability engineer checks first. 2."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "DKIM key size inference on real keys",
+   "method": "openssl 3 genpkey RSA 768/1024/2048/3072/4096 and ED25519, SPKI DER base64 (RFC 6376 3.6.1)",
+   "command": "cd scratchpad/sales && node dkim.mjs",
+   "expected": "768 error, 1024 warn, 2048+ clean, ed25519 clean",
+   "observed": "768 error, 1024 warn, 2048/3072/4096 clean (approxBits 2048 for all three), ed25519 clean",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "DKIM truncated 2048-bit key (first 300 of 392 base64 chars)",
+   "method": "RFC 6376 3.6.1 / X.509 SPKI DER: header MIIBIj declares 294 bytes, 225 present; the key cannot verify",
+   "command": "cd scratchpad/sales && node dkim.mjs   # line 'cut300'",
+   "expected": "error: key truncated or malformed",
+   "observed": "ok:true, approxBits 1024, warn 'Key looks like 1024-bit RSA'",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "MIME body and header decoding (QP latin-1, QP cp1252 + encoded-word subject, base64 UTF-8)",
+   "method": "Python 3 email package (policy.default) on messages it built (scratchpad/sales/mk.py)",
+   "command": "cd scratchpad/sales && /usr/bin/python3 -I mk.py && node cmp.mjs",
+   "expected": "same subject and text as Python",
+   "observed": "bodies identical on all; subject 'out of office until ne xt week' vs Python 'next week' (whitespace between adjacent encoded-words kept, RFC 2047 6.2)",
+   "result": "partial"
+  },
+  {
+   "dimension": "correctness",
+   "what": "HTML-only reply with character references",
+   "method": "HTML5 named and numeric character references (what Python html.unescape decodes); hand",
+   "command": "cd scratchpad/sales && node ent.mjs",
+   "expected": "'I’m out of the office until 7 December.' -> out_of_office 2026-12-07",
+   "observed": "text keeps '&rsquo;' / '&#8217;'; triage unclear, no date",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "opt-outs typed with a typographic apostrophe (U+2019)",
+   "method": "hand: same sentence with U+0027 vs U+2019 must get the same category",
+   "command": "cd scratchpad/sales && node curly.mjs",
+   "expected": "unsubscribe for all four don’t variants; not_interested for 'We don’t need this.'",
+   "observed": "unclear for all five (ASCII versions: unsubscribe / not_interested); runInbox pauses and raises a task, suppression empty",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "DSN classification by enhanced status code",
+   "method": "RFC 3463: 5.1.1 bad mailbox (permanent), X.2.2 mailbox full ('persistent transient'), 4.x.x delayed",
+   "command": "cd scratchpad/sales && node prior.mjs | grep DSN",
+   "expected": "5.1.1 dead address; 5.2.2 mailbox_full; 4.2.2 delayed",
+   "observed": "5.1.1 bounce dead-address task; 5.2.2 bounce, subtype null, dead-address task; 4.2.2 delivery_delayed",
+   "result": "partial"
+  },
+  {
+   "dimension": "correctness",
+   "what": "list address syntax",
+   "method": "RFC 5321 4.5.3.1.1 (local part <= 64 octets), RFC 1035 2.3.4 (label <= 63, no leading/trailing hyphen), RFC 6531 (internationalised addresses valid)",
+   "command": "cd scratchpad/sales && node prior.mjs | grep '^list'",
+   "expected": "65-octet local drop; -example.com, example-.com, 64-char label drop; münchen.de review not drop",
+   "observed": "65-octet local drop; hyphen-edge and 64-char labels 'send'; münchen.de 'Not a valid address'",
+   "result": "partial"
+  },
+  {
+   "dimension": "correctness",
+   "what": "SPF permerror conditions (prior defect re-check, plus two more)",
+   "method": "RFC 7208 5 / 4.6.1 unknown mechanism, 5.6 CIDR, 6 redirect once, 5.2 include needs domain-spec, 5.6 ip4 address",
+   "command": "cd scratchpad/sales && node prior.mjs | grep SPF",
+   "expected": "error on inclde:, /33, two redirects, 'include:', ip4:300.1.1.1",
+   "observed": "ok:true on all five; lookup count 9 warn, 10 warn, 11 error (right)",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "prior fixes from PR #17665: Virginia holidays and ramp first-week total",
+   "method": "Va. Code 2.2-3300; 7 x 50",
+   "command": "cd scratchpad/sales && node prior.mjs | grep -E 'VA|ramp'",
+   "expected": "true true; 350",
+   "observed": "true true; 350",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "DMARC tag values",
+   "method": "RFC 7489 6.3/6.4: fo in {0,1,d,s}; v=DMARC1 exact; rua size suffix '!10m' valid",
+   "command": "cd scratchpad/sales && node prior.mjs | grep DMARC",
+   "expected": "fo=x error; v=dmarc1 error or warn; '!10m' accepted",
+   "observed": "fo=x ok; v=dmarc1 ok; '!10m' accepted; two rua accepted",
+   "result": "partial"
+  },
+  {
+   "dimension": "domain",
+   "what": "pre-send opt-out and postal address (prior defect re-check)",
+   "method": "CAN-SPAM 15 U.S.C. 7704(a)(3), 16 CFR 316.2(p) (registered PO box allowed)",
+   "command": "cd scratchpad/sales && node prior.mjs | grep -E 'presend|ok true|PO box'",
+   "expected": "'teams that unsubscribe from bloated tools' -> opt-out error; PO box accepted",
+   "observed": "ok:true with no errors (still open); PO box accepted (right)",
+   "result": "partial"
+  },
+  {
+   "dimension": "verification",
+   "what": "test suites",
+   "method": "run",
+   "command": "cd ventures/sales-agent && node --test '*.test.mjs'; cd self-host && node --test '*.test.mjs'",
+   "expected": "all pass",
+   "observed": "532/532 in 2.3 s; 60/60 in 0.9 s",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "eval corpora cover typographic apostrophes",
+   "method": "count",
+   "command": "cd ventures/sales-agent && for f in eval/*.jsonl; do grep -c '’' $f; done",
+   "expected": "some real-world punctuation in a labelled corpus",
+   "observed": "0 in every file",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "FAQ licence sentence vs LICENSE",
+   "method": "FSL-1.1-MIT text in ventures/sales-agent/LICENSE lines 32-41 (Competing Use); served page",
+   "command": "curl -sS https://marisstella.app/sales-agent/ | grep -o 'licensed open source, so you can[^<]*'; sed -n 32,42p ventures/sales-agent/LICENSE",
+   "expected": "no permission to sell it as a competing service; 'source available', not 'open source'",
+   "observed": "'FSL-1.1-MIT-licensed open source, so you can run it yourself, put it inside your own product, or sell it as a service.' (twice: FAQ and JSON-LD)",
+   "result": "fail"
+  },
+  {
+   "dimension": "claims",
+   "what": "served llms.txt origins",
+   "method": "served-copy rewrite",
+   "command": "node platform/pages/served-copy.mjs sales-agent",
+   "expected": "no retired origin",
+   "observed": "no placeholder or retired origin left",
+   "result": "pass"
+  },
+  {
+   "dimension": "completeness",
+   "what": "lazy-loaded model client and mail reader (#19019)",
+   "method": "read diff; run page-lazy-modules.test.mjs in the suite",
+   "command": "git show 4838a9a6b -- ventures/sales-agent/index.html",
+   "expected": "rules fallback with a visible note if the module fails",
+   "observed": "falls back with 'Your model's client could not be loaded'; mail reader shows a retry message; test passes",
+   "result": "pass"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "engine.mjs:1094",
+   "change": "p.status === \"unsubscribed\" || p.status === \"bounced\" || -> p.status === \"bounced\" ||",
+   "caught": true,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "authcheck.mjs:86",
+   "change": "bits = len >= 380 ? 2048 -> bits = len >= 400 ? 2048",
+   "caught": true,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "authcheck.mjs:60",
+   "change": "n < 0 || n > 100 -> n < 0 || n > 101",
+   "caught": false,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "listcheck.mjs:46",
+   "change": "local.length > 64 -> local.length > 65",
+   "caught": false,
+   "test_cmd": "node --test *.test.mjs"
+  },
+  {
+   "where": "mime.mjs:60",
+   "change": "/^Status:\\s*5\\./im.test(grp) -> /^Status:\\s*[45]\\./im.test(grp) (DSN failed-recipient filter)",
+   "caught": false,
+   "test_cmd": "sh -c \"node --test *.test.mjs && cd self-host && node --test *.test.mjs\""
+  }
+ ],
+ "defects": [
+  {
+   "severity": "high",
+   "what": "Served FAQ and its FAQPage JSON-LD say 'It is FSL-1.1-MIT-licensed open source, so you can run it yourself, put it inside your own product, or sell it as a service.' The relicense (3e316e115) swapped the licence name into an MIT-era sentence: FSL-1.1 forbids a Competing Use (a commercial service that substitutes for it or offers substantially similar functionality, LICENSE lines 32-41) and is not an open-source licence. A reader acting on it would breach the licence.",
+   "where": "ventures/sales-agent/index.html:235",
+   "category": "overclaim",
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20586"
+  },
+  {
+   "severity": "medium",
+   "what": "Rules match only the ASCII apostrophe in contractions: 'Please don’t email me again', 'Don’t contact me', 'Please don’t send me any more emails' (U+2019, iOS/Outlook default) -> unclear instead of unsubscribe; 'We don’t need this' -> unclear instead of not_interested. Nothing is lost (paused + task), but no suppression is written. 0 of ~1,000 eval lines contain U+2019, so the 735/792 figure never measured this.",
+   "where": "ventures/sales-agent/engine.mjs:304",
+   "category": "input-handling",
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20586"
+  },
+  {
+   "severity": "medium",
+   "what": "DKIM checker accepts a truncated key: the first 300 base64 characters of a 2048-bit key (a half-pasted split TXT record) return ok:true and 'looks like 1024-bit RSA'; every signature with it fails. Size is guessed from base64 length instead of reading the SPKI DER it already has.",
+   "where": "ventures/sales-agent/authcheck.mjs:84-86",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "Carried from 2026-11-19, still open and wider: SPF checker returns ok:true for permerror records: unknown mechanism ('inclde:'), ip4 CIDR /33, two redirect= modifiers, 'include:' with no domain, ip4:300.1.1.1 (RFC 7208 4.6.1, 5, 5.2, 5.6, 6).",
+   "where": "ventures/sales-agent/authcheck.mjs:18-21",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "Carried from 2026-11-09, still open: all-numeric dates parsed month-first with confidence clear ('back 12/11/2026' -> 2026-12-11).",
+   "where": "ventures/sales-agent/engine.mjs:118-119",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "medium",
+   "what": "Carried from 2026-11-09, still open: pre-send opt-out test passes on the word 'unsubscribe' anywhere ('We help teams that unsubscribe from bloated tools' -> ok:true, no errors).",
+   "where": "ventures/sales-agent/presend.mjs:46",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "HTML-only messages: htmlToText decodes six entities only, so '&rsquo;', '&#8217;', '&mdash;', '&eacute;' stay literal; 'I&rsquo;m out of the office until 7 December.' triages unclear with no pause date (decoded text: out_of_office 2026-12-07).",
+   "where": "ventures/sales-agent/mime.mjs:46",
+   "category": "input-handling",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "Adjacent RFC 2047 encoded-words keep the whitespace between them (RFC 2047 6.2 says it is ignored): a UTF-8 subject Python folds reads 'out of office until ne xt week'.",
+   "where": "ventures/sales-agent/mime.mjs:31-33",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "A DSN with Status 5.2.2 (RFC 3463 mailbox full, 'persistent transient') gets the dead-address task ('find the right one'), while the same condition in a text bounce gets the mailbox_full subtype and 'try once more in a week'.",
+   "where": "ventures/sales-agent/engine.mjs:893",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "List checker sends addresses with hyphen-edged or 64-character domain labels (RFC 1035 2.3.4) and drops internationalised addresses (joe@münchen.de, RFC 6531) as 'Not a valid address'.",
+   "where": "ventures/sales-agent/listcheck.mjs:13",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "DMARC checker accepts fo=x and lowercase v=dmarc1 (RFC 7489 6.3/6.4); fo and ri are never validated.",
+   "where": "ventures/sales-agent/authcheck.mjs:55-66",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "Carried from 2026-11-19, still open: triage(reply, today) with a Date object silently returns date:null for an explicit return date.",
+   "where": "ventures/sales-agent/engine.mjs:40",
+   "category": "input-handling",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "Carried from 2026-11-19, still open: self-host sender writes only a mailto List-Unsubscribe, no List-Unsubscribe-Post (RFC 8058), while the ramp planner tells users to add one-click.",
+   "where": "ventures/sales-agent/self-host/smtp.mjs:26",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "Untested core in the checkers and DSN reader: DMARC pct bound, the 64-octet local-part limit and the DSN failed-recipient Status filter all survive seeded mutants.",
+   "where": "ventures/sales-agent/authcheck.mjs:60",
+   "category": "untested-core",
+   "origin": "tests"
+  },
+  {
+   "severity": "low",
+   "what": "Carried (disclosed limit): SPF count does not expand includes; no void-lookup check.",
+   "where": "ventures/sales-agent/authcheck.mjs:28-29",
+   "category": "scope-gap",
+   "origin": "spec"
+  }
+ ],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20586"],
+ "verdict": "Flagship re-audit after four commits (lazy-loaded model client and mail reader, CodeQL hardening, FSL relicense). Tests 532/532 and 60/60 pass. PR #17665's fixes hold: Virginia's two holidays and the ramp's first-week total are now right. New checks against outside sources: DKIM size inference matches openssl keys, and the MIME reader matches Python's email package on QP and base64 bodies. But it accepts a truncated DKIM key as a working 1024-bit key, keeps the space between adjacent encoded-words, and leaves HTML character references undecoded. Its rules read the commonest real opt-out ('Please don’t email me again' with an iPhone/Outlook apostrophe) as unclear; that goes to a person, not to suppression, and no labelled eval line contains that character. The served FAQ tells readers the FSL-licensed code is 'open source' they may 'sell as a service', which LICENSE forbids. That is a high claims defect left by the relicense. Still open from earlier audits: SPF permerror cases, month-first numeric dates, opt-out-word-anywhere in pre-send, the Date-object null date and the RFC 8058 header. Three of five seeded mutants survived. Scores drop on correctness, claims and verification (each 3 -> 2), so it does not meet the computed bar (median 2)."
+}

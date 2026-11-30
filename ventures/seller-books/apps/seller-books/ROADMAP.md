@@ -7,6 +7,18 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Donated stock (2026-11-30, inventory-donated-status): the "donated" status the unsold-inventory page's Next
+  named. "Donated" on the Inventory page writes an item off on the day given with its value (migration 0021,
+  `donated_value_cents`); the Schedule C worksheet, CSV and PDF list each donation with Publication 526's ceiling
+  (smaller of value and cost from opening inventory, nothing when bought the same year) and warn once when a
+  donation came from opening inventory, without moving line 35. Sources: the Publication 526 and 334 quotes the
+  site already carries (read on irs.gov 2026-11-29); no new outside source. Tests: `test/unit/donations.test.ts`,
+  `test/unit/worksheet-pdf.test.ts`, `test/worker/donated.test.ts`. Next, if sellers ask: "Donated" as a stock
+  count outcome, and the charity's receipt kept as a file on the item.
+- Sign-up spellings (2026-11-30, signup-aliases): `/sign-up` showed "Page not found." and `/?signup`
+  opened Sign in; both now open `/signup`, keeping `from=`, under the build's base path
+  (`src/client/lib/signup-entry.ts`, applied by `src/client/entry.ts` before the router reads the
+  address). Checked in a browser on the built client.
 - IRS underpayment rate for 2027 Q1 (2026-11-30, irs-rate-2027-q1): the Form 2210 penalty used 2026 Q4's 7% for
   January 1 to April 15, 2027 (the "not on file" fallback) a week after IR-2026-144 set 8% (Rev. Rul. 2026-25,
   read on irs.gov 2026-11-30). `src/shared/penalty-2210.ts` and ai-bookkeeper's `penalty2210.mjs` now carry it;
@@ -24,8 +36,7 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   says what a write-off, a donation (Pub 526: no deduction for stock bought and donated the same year; from opening
   inventory, the smaller of value and cost, taken out of line 35) and personal use (Pub 334, line 36) do to Part III,
   and runs an invented year marked and unmarked through `buildScheduleC` (site `test/unsold-inventory.test.mjs`).
-  Next, if sellers ask: a "donated" status that records the date and value, so a preparer gets the list of
-  opening-inventory donations that Pub 526 takes out of line 35.
+  The "donated" status it named is done (2026-11-30, inventory-donated-status).
 - Sample shop (2026-11-29, seller-books-sample-shop): "Try a sample shop" on the shops page makes a separate,
   bannered shop of made-up data through the real importers (sourcing sheet, eBay Transaction report) plus
   expenses and trips, dated this year so the P&L opens on it; one per user, Free plan limits unchanged, left

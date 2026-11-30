@@ -57,6 +57,13 @@ A platform's Form 1099-K can be checked against the books: box 1a (and the month
 item sales, with and without shipping and the sales tax the platform collected, and the months that do not
 match named (nothing typed is saved).
 A stock count on the Inventory page checks the shelves against the books on a chosen day (December 31 for line 41): it lists the items still in stock bought on or before that day, each one found is ticked by hand, by scanning or typing its SKU, or from the downloaded count sheet filled in and read back, and the ones not found leave inventory on the count's date in one all-or-nothing step, as written off or taken for personal use (line 36), with one-click undo (`src/shared/stock-count.ts`, `GET|POST /api/orgs/:orgId/inventory/count`, `POST .../count/undo`).
+"Donated" on an item writes it off on the day it was given and keeps what it was worth then (`donated_value_cents`,
+migration 0021; `PATCH /api/orgs/:orgId/inventory/items/:id` with `donatedValueCents`, only on a written-off item,
+cleared when it goes back in stock). The Schedule C worksheet, its CSV and PDF list the year's donations with cost,
+value and the most a charitable deduction can be (IRS Publication 526: the smaller of value and cost for stock
+from opening inventory, nothing for stock bought the same year), and warn when one came from opening inventory.
+Line 35 is never moved by itself: whether to itemize is the seller's call, and the cost counts once
+(`listDonations`, `src/worker/services/books/schedule-c.ts`).
 A refunded item that came back goes back in stock from the refund's row, at its cost and dated the return,
 without counting as a purchase or changing the year it first sold; the refund's month then shows that cost
 coming back in the P&L, the sales ledger and the QuickBooks journal.

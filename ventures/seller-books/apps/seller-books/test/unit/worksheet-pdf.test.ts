@@ -22,6 +22,7 @@ const ws = (over: Partial<ScWorksheet> = {}): ScWorksheet & { businessMiles: num
   mileagePricing: null,
   equipment: null,
   depreciation: null,
+  donations: null,
   businessMiles: 25,
   ...over,
 });
@@ -96,6 +97,47 @@ describe("Schedule C worksheet PDF", () => {
     expect(pages).toBeGreaterThan(1);
     expect(pdf).toContain(`Page ${pages} of ${pages}`);
     expect(pdf).toContain("Warning 60:");
+  });
+
+  it("lists donations with Publication 526's ceiling, before the warnings", () => {
+    const donations = {
+      items: [
+        {
+          title: "Wool coat",
+          sku: "COAT-1",
+          acquiredDate: "2025-10-04",
+          donatedDate: "2026-03-14",
+          costCents: 6000,
+          valueCents: 2500,
+          fromOpening: true,
+          deductibleCents: 2500,
+        },
+        {
+          title: "Stand mixer",
+          sku: null,
+          acquiredDate: "2026-04-18",
+          donatedDate: "2026-09-20",
+          costCents: 5000,
+          valueCents: 3000,
+          fromOpening: false,
+          deductibleCents: 0,
+        },
+      ],
+      costCents: 11000,
+      openingCostCents: 6000,
+      deductibleCents: 2500,
+    };
+    const pdf = text(
+      scheduleCPdf({ worksheet: ws({ donations }), shopName: "S", mileageRate: null }),
+    );
+    checkXref(pdf);
+    expect(pdf).toContain("Donations \\(Publication 526\\)");
+    expect(pdf).toContain("2026-03-14: Wool coat \\(COAT-1\\)");
+    expect(pdf).toContain("at most $25.00");
+    expect(pdf).toContain("Bought in 2026: no charitable deduction");
+    expect(pdf.indexOf("Donations \\(Publication 526\\)")).toBeLessThan(
+      pdf.indexOf("Check these before you file"),
+    );
   });
 
   it("formats amounts like a tax form", () => {

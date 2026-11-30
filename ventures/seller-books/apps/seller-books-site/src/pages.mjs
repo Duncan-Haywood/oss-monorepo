@@ -1513,6 +1513,7 @@ ${lineRow("Line 42, cost of goods sold", "line42")}
   <p>The mixer was bought and donated in ${y}, so Publication 526's rule for stock not in opening inventory applies: its ${cents(item("mixer").costCents)} stays in cost of goods sold, and there is no charitable deduction for it. The coat was in opening inventory. If the shop's owner itemizes and claims it on Schedule A, the deduction is the smaller of what the coat was worth that day and its ${cents(item("coat").costCents)} cost, and that amount comes out of line 35, so the coat is no longer in cost of goods sold. The table above takes the other reading, the coat's cost in cost of goods, which is what ${esc(SITE_NAME)}'s write-off does. Tell your preparer which items you donated and when, so the cost is counted once.</p>
   <h2>Marking it in ${esc(SITE_NAME)}</h2>
   <p>On the Inventory page, each item in stock has &ldquo;Write off&rdquo; and &ldquo;Personal use&rdquo;; either takes it out of stock on the day you choose, and either can be undone. A stock count does it for a whole shelf at once: tick what you find, and what is missing leaves inventory on the count's date, as written off (&ldquo;lost, damaged, thrown away or donated&rdquo;) or taken for personal use. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> then puts personal use on line 36 and leaves written-off items out of line 41, as in the table above. An item marked gone with no date is treated as still on hand, with a warning.</p>
+  <p>&ldquo;Donated&rdquo; on an item writes it off on the day you gave it and keeps what it was worth then. The worksheet lists each donation under Part III with its cost, its value and the most a charitable deduction can be: the smaller of value and cost for stock from opening inventory, nothing for stock bought the same year. It leaves line 35 alone, since only you know whether you will itemize, and says so when a donation came from opening inventory; the CSV and PDF carry the same list for your preparer.</p>
   <p class="muted">The year above is invented. The IRS wording was read from irs.gov ${esc(UNSOLD_CHECKED_ON)}: Publications 526 and 334 for 2025 returns, Publication 538 (revised January 2022). Check the current editions before relying on it.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -1529,6 +1530,8 @@ Stock that didn't sell, broke, was donated or kept: four different things on Sch
 - Thrown away, lost, broken or stolen: not on hand at year end, so its cost stays in cost of goods sold (line 42). Publication 538 (${IRS_PUB_538}): "${PUB_538_LOSS_QUOTE}"
 - Donated: Publication 526 (${IRS_PUB_526}). Bought and donated the same year: "${PUB_526_SAME_YEAR_QUOTE}" From opening inventory, "${PUB_526_IN_OPENING_QUOTE}"; and "${PUB_526_REMOVE_QUOTE}"
 - Kept for yourself: Publication 334 (${IRS_PUB_334}): "${PUB_334_PERSONAL_QUOTE}" It comes off line 36.
+
+In the app, "Donated" on an item writes it off with the day and its value; the Schedule C worksheet lists each donation with the smaller of value and cost (opening inventory) or nothing (bought the same year), and leaves line 35 for you and your preparer.
 
 ## One invented year (${y})
 

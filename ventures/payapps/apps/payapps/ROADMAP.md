@@ -12,6 +12,11 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Sign-up spellings (2026-11-30, signup-aliases): `/signup` and `/sign-up` (the other products' spellings,
+  which a visitor may carry over) showed "Not Found"; they now open "Create an account" at `/?signup`, keeping
+  `from=` so the sign-up is still counted to the page that sent it (`src/client/lib/signup-entry.ts`,
+  applied by `src/client/entry.ts` before the router reads the address). Checked in a browser on the
+  built client.
 - Orgs, members (add existing users by email), roles
 - Projects with GC, contract sum, retainage % (work and stored materials)
 - Schedule of values (single + bulk add), locked after the first submitted pay app

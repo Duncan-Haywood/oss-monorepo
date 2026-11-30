@@ -325,6 +325,11 @@ routes.patch(
       disposedDate: isoDate.nullish(),
       /** Expected price; null clears it. */
       estimatedValueCents: positiveCents.nullish(),
+      /**
+       * A written-off item given to charity: what it was worth that day (fair market value; 0 when worthless).
+       * Null clears it (written off, not donated). Only on an item written off, or being written off.
+       */
+      donatedValueCents: positiveCents.nullish(),
     }),
   ),
   async (c) => {
@@ -361,7 +366,14 @@ routes.patch(
           throw badRequest("disposedDate is required when an item leaves inventory.");
         patch.disposedDate = body.disposedDate;
       }
+      // A donation is a kind of write-off: leaving that status leaves the donation behind.
+      if (body.status !== "written_off") patch.donatedValueCents = null;
     }
+    if (body.donatedValueCents !== undefined && body.donatedValueCents !== null) {
+      if ((body.status ?? item.status) !== "written_off")
+        throw badRequest("Only an item written off can be marked donated; write it off first.");
+      patch.donatedValueCents = body.donatedValueCents;
+    } else if (body.donatedValueCents === null) patch.donatedValueCents = null;
     await db
       .update(inventoryItem)
       .set(patch)

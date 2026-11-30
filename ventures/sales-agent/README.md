@@ -1,6 +1,6 @@
 # Sales Agent
 
-An open-source AI sales agent built in stages, with a person in the loop at
+A source-available (FSL-1.1-MIT) AI sales agent built in stages, with a person in the loop at
 every step that contacts someone. This is the long-term home for the owner's
 direction of 2026-10-21, "I want to make ai sales agents, this is a long term
 process"; the stages are in [`ROADMAP.md`](ROADMAP.md).

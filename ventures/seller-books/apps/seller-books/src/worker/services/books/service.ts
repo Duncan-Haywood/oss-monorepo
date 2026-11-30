@@ -389,6 +389,9 @@ async function loadScheduleCInput(
           status: inventoryItem.status,
           disposedDate: inventoryItem.disposedDate,
           returnSaleId: inventoryItem.returnSaleId,
+          title: inventoryItem.title,
+          sku: inventoryItem.sku,
+          donatedValueCents: inventoryItem.donatedValueCents,
         })
         .from(inventoryItem)
         .where(and(eq(inventoryItem.orgId, orgId), lte(inventoryItem.acquiredDate, to))),
@@ -748,8 +751,13 @@ export async function profitToDateByPeriod(
     });
     // The line 29 limit on a period's own profit is not a year-end figure, so its warning stays on the
     // Schedule C page; every other warning (missing costs, unlinked sales) carries over.
+    // The donations note points at the worksheet's list, which this page does not show.
     for (const w of ws.warnings)
-      if (!w.startsWith("Line 30 is limited to line 29")) warnings.add(w);
+      if (
+        !w.startsWith("Line 30 is limited to line 29") &&
+        !w.includes("donations list names each one")
+      )
+        warnings.add(w);
     profitToDate.push(ws.lines.find((l) => l.line === "31")?.amountCents ?? 0);
     homeOfficeToDate.push(home ? (ws.lines.find((l) => l.line === "30")?.amountCents ?? 0) : null);
   }
