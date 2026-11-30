@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "changed-ventures red on first push: docs/taxonomy.json topic github-mcp cited the renamed cloud-session.md heading; fixed by updating covered_by (doc_index.py check)."
+    "changed-ventures red on first push: docs/taxonomy.json topic github-mcp cited the renamed cloud-session.md heading; fixed by updating covered_by (doc_index.py check).",
+    "main red on ventures/trial-converter (duplicate rm -rf from two concurrent security PRs, #20656 + #20657); fixed in this PR."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -65,7 +66,7 @@
     ".github/prompts/cloud-session.md (GitHub section rewritten)"
   ],
   "goal": null,
-  "notes": "security_next --claim exit 3 (245 claimed); ideas inbox empty; route drew process/1. friction_rank.py --live --ungated --days 3 cluster 1 (25x CLAUDE.md, MCP tools absent). Added platform/ci/land_pr.py (open/body/checks/merge over gh api REST) + 11 unit tests; live-tested checks on #20660 and opened #20664 with it. Claim: claim/process/gh-api-landing.",
+  "notes": "security_next --claim exit 3 (245 claimed); ideas inbox empty; route drew process/1. friction_rank.py --live --ungated --days 3 cluster 1 (25x CLAUDE.md, MCP tools absent). Added platform/ci/land_pr.py (open/body/checks/merge over gh api REST) + 11 unit tests; live-tested checks on #20660 and opened #20664 with it. Claim: claim/process/gh-api-landing. Also fixed main: ventures/trial-converter deploy.test.mjs red since #20656 and #20657 (concurrent security fixes) both added the npm rm -rf; deduped the Dockerfile to one rm line (44/44 pass).",
   "corrections": [],
   "redteam": null,
   "usage": {
