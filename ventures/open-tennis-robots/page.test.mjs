@@ -87,3 +87,13 @@ test("index links one hop to the open-robot-mower sibling", () => {
 test("index links one hop to the open-floor-robots sibling", () => {
   assert.match(page("index.html"), /href="\.\.\/open-floor-robots\/"/);
 });
+
+test("sale wording matches the FSL-1.1-MIT licence (quality audit 2026-11-30)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const lic = readFileSync(new URL("./LICENSE", import.meta.url), "utf8");
+  assert.match(lic, /Competing Use/);
+  for (const f of ["index.html", "README.md", "llms.txt", "sell/README.md"]) {
+    const t = readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
+    assert.doesNotMatch(t, /no permission needed|sell kits or assembled machines with no royalty|lets anyone build and sell|· MIT LICENCE|\(MIT\)|Open source under|Open-source/, f);
+  }
+});

@@ -1,6 +1,6 @@
 # Open Tennis Robots: DIY tennis ball machine with a moving catch net, and a tennis ball pickup robot
 
-Open-source hardware and software for two robots that make solo and coached
+Source-available (FSL-1.1-MIT) hardware and software for two robots that make solo and coached
 tennis practice better:
 
 - **Feeder with a moving catch net.** A ball machine with a two-wheel
@@ -15,9 +15,11 @@ tennis practice better:
 **Try the shot planner, the drill builder and the route demo in your browser:**
 https://marisstella.app/open-tennis-robots/
 
-Everything is FSL-1.1-MIT-licensed. You can build it, change it, and **sell it**
-under your own brand ([seller's guide](sell/README.md), including a
-one-command Amazon listing tool).
+Everything is FSL-1.1-MIT-licensed. You can build it, change it and use it
+now. Selling builds of a version as a product is a "Competing Use" until that
+version turns MIT, two years after its release; from then on you may sell it
+under your own brand, royalty-free ([seller's guide](sell/README.md), including
+a one-command Amazon listing tool).
 
 ## Manufacture it
 
