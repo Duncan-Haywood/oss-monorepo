@@ -143,3 +143,14 @@ an outage cannot stop development.
 The obvious follow-up: move the 28 `nginx:1.27-alpine` Dockerfiles to a
 current nginx release pinned by digest. That one change clears 70 of the 101.
 
+Done on 2026-11-30 (code-scanning alert #1666, CVE-2026-111497 in brotli-libs):
+the 28 Dockerfiles and `platform/deploy/scaffold_static_deploy.py` now use
+`nginx:1.30-alpine` (stable, built 2026-11-23, brotli-libs 1.2.1-r0) pinned by
+its index digest `sha256:8eb04fe3…22c0d3`. `platform/deploy/test_scaffold_static_deploy.py`
+fails if the scaffold stops pinning or a venture's nginx base drifts from it. A
+pinned digest does not pick up Alpine fixes by itself: the next fixable CVE in it
+shows up in the trivy-image queue, and the bump is one search-and-replace of the
+digest across `ventures/*/Dockerfile` and the scaffold (read the new digest with
+the registry API: `GET /v2/library/nginx/manifests/1.30-alpine`, header
+`docker-content-digest`).
+

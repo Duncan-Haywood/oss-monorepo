@@ -53,7 +53,7 @@ def scaffold(slug: str):
     files += [f for f in ("robots.txt", "sitemap.xml") if (d / f).exists()]
     if any(p.name != "index.html" and "-" in p.name for p in d.glob("*.html")):
         files.append("*-*.html")
-    write(d / "Dockerfile", f"""FROM nginx:1.27-alpine
+    write(d / "Dockerfile", f"""FROM nginx:1.30-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
 # Static site: the page, its modules and the guides. Tests stay out of the image.
 COPY {' '.join(files)} /usr/share/nginx/html/
 RUN printf 'types {{ text/javascript mjs; }}\\n' > /etc/nginx/conf.d/mjs.conf
