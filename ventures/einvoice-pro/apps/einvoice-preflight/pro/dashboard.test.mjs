@@ -218,7 +218,7 @@ test("a final invoice to check puts the client under attention; its latest readi
   const d = buildDashboard({ clients: [client("c", "A")], runsByClient: new Map([["c", [r1]]]), lastByClient: new Map([["c", r1.createdAt]]), now: new Date("2026-11-03T00:00:00Z"), days: 30 });
   assert.equal(d.totals.jobsToCheck, 1);
   for (const [lang, head] of [["en", "Final invoices to check"], ["de", "Schlussrechnungen zu prüfen"], ["fr", "Factures finales à vérifier"], ["nl", "Eindfacturen te controleren"], ["pl", "Faktury końcowe do sprawdzenia"]]) {
-    const [h, row] = dashboardCsv(d, lang).replace(/^﻿/, "").split("\r\n");
+    const [h, row] = dashboardCsv(d, lang).replace(/^\uFEFF/, "").split("\r\n");
     assert.ok(h.endsWith(head), lang);
     assert.ok(row.endsWith(",1"), lang);
   }
