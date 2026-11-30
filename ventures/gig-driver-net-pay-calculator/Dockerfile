@@ -1,4 +1,4 @@
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
 # Static site: every page, the modules they import and the guides. Tests stay out of the image.
 COPY index.html offer.html tax.html calc.mjs offer.mjs tax.mjs share.mjs usage.mjs log.mjs robots.txt sitemap.xml LICENSE vs-*.html how-much-*.html /usr/share/nginx/html/
 RUN printf 'types { text/javascript mjs; }\n' > /etc/nginx/conf.d/mjs.conf

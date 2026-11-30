@@ -83,3 +83,33 @@ def test_committed_audit_is_current_list_of_projects():
     rows = json.loads(data.read_text())["projects"]
     assert len(rows) >= 700
     assert all({"slug", "outcome", "input_basis"} <= set(r) for r in rows)
+
+
+def test_command_argv_moves_assignments_to_env_and_expands():
+    argv, env = ra.command_argv("PYTHONPATH=src:../x/src python3 run.py ~/data $SEED --n 3",
+                                {"SEED": "7"})
+    assert argv[:2] == ["python3", "run.py"]
+    assert argv[2] == str(Path("~/data").expanduser())
+    assert argv[3:] == ["7", "--n", "3"]
+    assert env["PYTHONPATH"] == "src:../x/src"
+
+
+def test_command_argv_refuses_shell_syntax():
+    for bad in ["python3 run.py <data.mat", 'python3 run.py "<mirror', "python3 a.py;rm -rf x",
+                "python3 a.py `id`"]:
+        try:
+            ra.command_argv(bad, {})
+        except ValueError:
+            continue
+        raise AssertionError(bad)
+
+
+def test_run_one_runs_readme_command_without_a_shell(tmp_path):
+    d = tmp_path / "research" / "p"
+    (d / "experiments").mkdir(parents=True)
+    (d / "experiments" / "results.txt").write_text("a $(touch pwned)\n")
+    (d / "experiments" / "go.py").write_text("import sys; print(' '.join(sys.argv[1:]))\n")
+    (d / "README.md").write_text("```bash\npython3 experiments/go.py a $(touch pwned)\n```\n")
+    rec = ra.run_one(tmp_path, "p", sys.executable, 30)
+    assert not (d / "pwned").exists()
+    assert rec["outcome"] == "exact", rec

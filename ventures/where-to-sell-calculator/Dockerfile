@@ -1,4 +1,4 @@
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
 # Static site: the page, its modules and the guides. Tests stay out of the image.
 COPY index.html calc.mjs export.mjs handoff.mjs sourcing.mjs share.mjs usage.mjs robots.txt sitemap.xml manifest.webmanifest sw.js *-*.html /usr/share/nginx/html/
 COPY icons /usr/share/nginx/html/icons

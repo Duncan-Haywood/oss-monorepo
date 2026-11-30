@@ -20,6 +20,7 @@ from validate_workflows import (
     check,
     check_unique_names,
     check_venture_tests_run,
+    curl_piped_to_interpreter,
     duplicates_ventures_tests,
     reserved_github_refs,
     main,
@@ -790,6 +791,49 @@ class MainExitCodeTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(main(), 0)
 
+
+
+class CurlPipedToInterpreterTest(unittest.TestCase):
+    """Invariant 10: no `curl | bash` shape in a `run:` body (alerts #1555-#1560)."""
+
+    def _data(self, run_body):
+        return {"jobs": {"build": {"steps": [{"name": "s", "run": run_body}]}}}
+
+    def assert_flagged(self, run_body):
+        self.assertEqual(curl_piped_to_interpreter(self._data(run_body)), [("build", "s")])
+
+    def assert_clean(self, run_body):
+        self.assertEqual(curl_piped_to_interpreter(self._data(run_body)), [])
+
+    def test_curl_into_bash_is_flagged(self):
+        self.assert_flagged("curl -fsSL https://example.com/install.sh | bash")
+
+    def test_wget_into_sudo_sh_is_flagged(self):
+        self.assert_flagged("wget -qO- https://example.com/i.sh | sudo sh -s -- -y")
+
+    def test_continued_line_into_python3_is_flagged(self):
+        self.assert_flagged(
+            'token=$(curl -sSf -H "x" \\\n  "${URL}" | python3 -c \'import json\')\n'
+        )
+
+    def test_fetch_then_parse_is_clean(self):
+        self.assert_clean(
+            'oidc=$(curl -sSf -H "x" \\\n  "${URL}")\n'
+            "token=$(printf '%s' \"$oidc\" | python3 -c 'import json')\n"
+        )
+
+    def test_curl_into_jq_or_or_fallback_is_clean(self):
+        self.assert_clean("curl -sS https://api.example.com | jq -r .value")
+        self.assert_clean("curl -sSf https://example.com || sh -c 'echo fallback'")
+
+    def test_the_real_workflow_tree_has_none(self):
+        from validate_workflows import WORKFLOWS_DIR
+        offenders = []
+        for path in sorted(WORKFLOWS_DIR.glob("*.y*ml")):
+            data = yaml.safe_load(path.read_text())
+            if isinstance(data, dict):
+                offenders += [(path.name, *hit) for hit in curl_piped_to_interpreter(data)]
+        self.assertEqual(offenders, [])
 
 if __name__ == "__main__":
     unittest.main()

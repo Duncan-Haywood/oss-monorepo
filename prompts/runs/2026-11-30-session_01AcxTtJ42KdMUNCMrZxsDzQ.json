@@ -1,0 +1,138 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtJ42KdMUNCMrZxsDzQ",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T08:06:44Z",
+  "ended": "2026-11-30T08:15:17Z",
+  "wall_minutes": 8.72,
+  "tokens_in": 5758290,
+  "tokens_out": 34723,
+  "cost_usd": 2.8558,
+  "tool_calls": 53,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20611",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A Bash call that wrote the test file with a heredoc containing rmSync was refused by the removal safety check; wrote it with the Write tool instead.",
+    "A hook blocked `npx biome` in a combined command, so the README/ROADMAP edits in the same call never ran; noticed at commit time and redone."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggested a front-door page for bet #5; my first pick (a sneaker page) duplicated the existing 'StockX taxes for sneaker resellers' title, which only a grep of page titles revealed; a list of existing page titles in the hint would save the detour."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says to use GitHub MCP tools for PRs in cloud sessions, but this session had gh api (REST) working and no MCP GitHub tools; gh api repos/.../pulls worked."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new post written; the run extended the existing year-end checklist post with a link to the new page, per CLAUDE.md's consolidation direction.",
+      "did": "Extended docs/posts/2026-11-28-reseller-year-end-tax-checklist.md",
+      "result": "one post, now pointing at the deeper page"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-reseller-year-end-tax-checklist.md (extended)",
+    "ventures/seller-books/apps/seller-books-site /year-end-inventory-count page"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3). Routed ventures/1 by draw. Released the sneaker-reselling-taxes claim (overlapped /stockx-taxes) and claimed year-end-inventory-count. GOAT's fee pages returned 403 through the proxy. Site tests 260/260; venture_lint clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "be9d9990-c6c5-55a4-bdba-970fe9330d37",
+    "transcripts": 1,
+    "first": "2026-11-30T08:06:44Z",
+    "last": "2026-11-30T08:15:27Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 98,
+        "output": 34723,
+        "thinking": 7596,
+        "cache_read": 5628791,
+        "cache_write_5m": 0,
+        "cache_write_1h": 129401,
+        "api_equivalent_usd": 2.8558,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 98,
+      "output": 34723,
+      "thinking": 7596,
+      "cache_read": 5628791,
+      "cache_write_5m": 0,
+      "cache_write_1h": 129401,
+      "api_equivalent_usd": 2.8558,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 50,
+      "ToolSearch": 1,
+      "WebFetch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.72,
+      "active_minutes": 8.72,
+      "model_minutes": 5.73,
+      "tool_minutes": 2.99,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a developer-writer drafting a sourced tax page with a test tied to the app's functions",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 140.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

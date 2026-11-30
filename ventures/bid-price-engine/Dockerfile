@@ -1,4 +1,4 @@
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
 # Static site: pages, the modules they import, and the PWA files. Tests and the Capacitor wrapper stay out of the image.
 COPY index.html markup-vs-margin.html calc.mjs closeout.mjs winrate.mjs trades.mjs usage.mjs sw.js manifest.webmanifest robots.txt sitemap.xml LICENSE /usr/share/nginx/html/
 COPY icons/ /usr/share/nginx/html/icons/
