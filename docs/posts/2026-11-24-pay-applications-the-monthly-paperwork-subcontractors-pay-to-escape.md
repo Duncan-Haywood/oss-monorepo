@@ -1,7 +1,7 @@
 ---
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
 description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
@@ -125,6 +125,23 @@ $331). The new
 has the plan table, a calculator for your own head count, and which subs are
 better off with the full suite (crew scheduling, a GPS time clock, service
 dispatch, QuickBooks Desktop) and which only need pay-app billing.
+
+Buildertrend comes up too, usually because a GC or a remodeler the sub
+works for runs on it. It is built for the other side of the job: its
+[invoicing page](https://buildertrend.com/financial-tools/construction-invoice-software/),
+read on 2026-11-30, describes client invoices, a client portal where
+homeowners pay online, and progress invoices that pull from the estimate and
+schedule of values for bank-funded or draw-based projects. Neither that page
+nor the [pricing page](https://buildertrend.com/pricing/) mentions AIA forms,
+retainage or lien waivers, either way, and no price is published: it is a
+custom quote with unlimited users and projects and 10% off paid annually
+upfront. So a sub cannot compare it on paper, only in a demo. The new
+[Buildertrend alternative page](https://marisstella.app/pay-app-guides/buildertrend-alternatives.html)
+has what those two pages say, which offices a builder's suite fits, and a
+question list for any vendor's demo (Buildertrend's, Siteline's or ours):
+tick what your office needs, and it writes the questions to send before the
+call, such as whether a job half billed elsewhere can start from its last
+approved continuation sheet.
 
 Siteline, the billing tool built only for trade contractors, publishes no
 price at all. Its comparison pages (read on 2026-11-29 through search
