@@ -702,7 +702,7 @@ export function CashReportView({
                         {formatCents(p.retainageHeldCents)}
                         {p.retainageAgeDays !== null && (
                           <div className="text-xs text-slate-500">
-                            since {p.retainageAgeDays} days
+                            held {p.retainageAgeDays === 1 ? "1 day" : `${p.retainageAgeDays} days`}
                           </div>
                         )}
                       </td>

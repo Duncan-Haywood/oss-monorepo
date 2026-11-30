@@ -33,15 +33,21 @@ $41,000.00
 $23,000.00
 0%
 
-Completed and stored to date$102,100.00
+5 Exam-room circuits (CO 1)
+$9,500.00
+50%
 
-Retainage held (10%)−$10,210.00
+Contract sum to date (CO 1 +$9,500.00)$219,500.00
+
+Completed and stored to date$106,850.00
+
+Retainage held (10%)−$10,685.00
 
 Less previous certificates−$52,560.00
 
-Current payment due$39,330.00
+Current payment due$43,605.00
 
-Figures computed by the same pay-app math the app runs. Line 3's fixtures are stored on site, not yet installed: they count toward the total and carry retainage.
+Figures computed by the same pay-app math the app runs. Line 3's fixtures are stored on site, not yet installed: they count toward the total and carry retainage. Line 5 is change order 1, approved Oct 14, so it bills on this application.
 
 ## What it looks like in the app
 
@@ -53,10 +59,13 @@ The continuation sheet (open it for full size). Type this month's work and store
 The summary on a phone, for checking the numbers from the truck before you send it.
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: every application with its status and amount due, and the schedule of values, locked once the first application went out, with the exports GC portals ask for.
+The job: every application with its status and amount due, and the schedule of values with each line's original and current value, so a line a change order opened shows where it came from.
 
 [](https://marisstella.app/payapps/shots/cash-desktop.webp)
 Cash and retainage across every job: application #1 is paid, so what is left is the 10% held on it, and the report says how long it has been held.
+
+[](https://marisstella.app/payapps/shots/change-order-desktop.webp)
+The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.
 
 ## What billing day looks like for a lot of subs
 
@@ -143,7 +152,7 @@ Each job starts from the SOV in your subcontract, with the contract sum and reta
 - Unit-price contracts: give a line its quantity, unit and unit price (3,400 LF of curb at $18.25) and bill it each month by the quantity installed. The dollars are always quantity × unit price to the cent, the quantity to date is on the screen, the CSV and the PDF, and GCPay's five-column unit-price SOV (Units, Unit Description, Unit Value) downloads from the same job
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: every application with its status and amount due, and the schedule of values, locked once the first application went out, with the exports GC portals ask for.
+The job: every application with its status and amount due, and the schedule of values with each line's original and current value, so a line a change order opened shows where it came from.
 
 [More on schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
 
@@ -188,6 +197,9 @@ Built · in testing
 Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.
 
 - The change-order log per job, with approval dates
+
+[](https://marisstella.app/payapps/shots/change-order-desktop.webp)
+The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.
 
 [More on change orders](https://marisstella.app/payapps/change-order-tracking)
 
@@ -937,7 +949,7 @@ Each job starts from the SOV in your subcontract, with the contract sum and reta
 - Unit-price contracts: give a line its quantity, unit and unit price (3,400 LF of curb at $18.25) and bill it each month by the quantity installed. The dollars are always quantity × unit price to the cent, the quantity to date is on the screen, the CSV and the PDF, and GCPay's five-column unit-price SOV (Units, Unit Description, Unit Value) downloads from the same job
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: every application with its status and amount due, and the schedule of values, locked once the first application went out, with the exports GC portals ask for.
+The job: every application with its status and amount due, and the schedule of values with each line's original and current value, so a line a change order opened shows where it came from.
 
 ## Plans
 
@@ -1077,6 +1089,9 @@ Log each change order on the job; once approved it adds to or deducts from exist
 Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.
 
 - The change-order log per job, with approval dates
+
+[](https://marisstella.app/payapps/shots/change-order-desktop.webp)
+The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.
 
 ## Plans
 
