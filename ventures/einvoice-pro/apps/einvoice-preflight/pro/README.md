@@ -234,6 +234,11 @@ front of a person:
   It costs one unit, counted by the SHA-256 of the XML, so rebuilding the same invoice (a Factur-X
   PDF differs only in its timestamp) is free. A draft the creator cannot build returns its errors,
   unmetered.
+- Profiles: EN 16931, XRechnung, Peppol BIS 3 and, since 2026-11-30, France (the BR-FR rules the
+  French platforms run). Under France the screen adds the billing mode (BT-23: S1 services, B1 goods,
+  M1 both) and the three coded payment notes (PMD, PMT, AAB), pre-filled with the creator's texts and
+  editable; both parties have a SIREN / registration row under every profile. The creator refuses a
+  French draft without the seller's SIREN, the billing mode or a note, naming the BR-FR rule.
 - The download stays locked while a marked value is unconfirmed, and while the built file's net, VAT or
   total differs from the amount printed on the PDF (`convertBlockers` in `web/workspace-lib.mjs`):
   the e-invoice must carry the amounts of the invoice that was sent. Any edit after a build hides the

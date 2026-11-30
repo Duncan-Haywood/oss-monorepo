@@ -8,6 +8,25 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- France on the convert screen, and the free creator ported (2026-11-30, port-generate-creator):
+  `generate.mjs` now carries everything the free edition's creator gained since the move, merged
+  three ways from the free copy at 547d8134e so the paid edition keeps its own line allowances and
+  charges, two-digit-year refusal and `Object.hasOwn` guard: the France profile (SIREN as BT-30/BT-47
+  with its Luhn check, the billing mode BT-23, the coded PMD/PMT/AAB notes, VATEX-FR-FRANCHISE for
+  art. 293 B, the 35-character number), invoice type codes 326, 386 and 875-877 with the BR-FR-04
+  refusals, several preceding invoices (BT-25), a full deliver-to address with its name (BT-70 to
+  BT-80), VAT on debits (BT-8), a VATEX reason code per VAT row, and `legal_id` satisfying BR-CO-26
+  and BR-AE-02; `facturx-pdf.mjs` takes the France profile. The workspace's PDF-to-e-invoice screen
+  builds with profile France: `POST /v1/convert` and `/v1/convert/build` accept `france`, the
+  screen shows SIREN rows for both parties and, under France only, the billing mode and the three
+  notes pre-filled with the creator's texts and editable (`withProfileDefaults`, `draftForBuild` in
+  `pro/web/workspace-lib.mjs`). Tests: `generate-france.test.mjs`, `generate-type-codes.test.mjs`
+  (the free edition's assertions with their bench drafts copied in), `pro/workspace-france.test.mjs`,
+  `pro/convert-france.test.mjs` (the French test PDF read, completed and built as a France Factur-X
+  that the server's check passes). Not ported: the free creator page's form (`create.html`, the
+  public page stays the free edition's) and the benches and pages themselves. Next, if accountants
+  ask: read the SIREN and the billing mode from the PDF instead of asking for them.
+
 - Port from the free edition (2026-11-30, port-fr-units-rules): INV-069 (a line unit that is not a
   UN/ECE Rec 20/21 code, BR-CL-23; `units.mjs` and `unit-codes-data.mjs`, read by the UBL and CII
   parsers), FR-009 (SIRET where BR-FR-32 wants the SIREN), FR-010 (BR-FR-04's type code list) and
@@ -17,8 +36,9 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   reads units through `units.mjs`, so any of BR-CL-23's 2,162 codes is written as typed and a trade word
   wins over a code ("m" a metre); an XRechnung draft with no buyer city or post code now warns before it
   fails BR-DE-8/9 (every such file in the free edition's handwerker bench failed both).
-  `creator-units.test.mjs`. Still drifted: `assertCompleteXml` and the breakdown, page-engine and
-  plain-schematron edits (`platform/ci/edition_drift.py --slug einvoice-preflight --limit 0`).
+  `creator-units.test.mjs`. Still drifted then: `assertCompleteXml` and the breakdown, page-engine and
+  plain-schematron edits (`platform/ci/edition_drift.py --slug einvoice-preflight --limit 0`); the
+  creator's rest was ported the same day (port-generate-creator, above).
 - Import of oss-monorepo `ventures/einvoice-preflight` at `8e9e26d5e5e8` (2026-11-24, PR #26,
   merged 2026-11-26), with the licence review in `PROVENANCE.md`.
 - Paid layer `pro/` (PR #26): DE/FR/EN explanation templates for every built-in rule id,

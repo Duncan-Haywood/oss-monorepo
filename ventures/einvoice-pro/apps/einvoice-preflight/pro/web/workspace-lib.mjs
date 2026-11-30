@@ -159,16 +159,70 @@ export const CONVERT_GROUPS = /** @type {const} */ ([
   ]],
   ["seller", [
     ["seller.name", "text"], ["seller.street", "text"], ["seller.postal_code", "text"], ["seller.city", "text"],
-    ["seller.country", "country"], ["seller.vat_id", "text"], ["seller.tax_number", "text"],
+    ["seller.country", "country"], ["seller.vat_id", "text"], ["seller.tax_number", "text"], ["seller.legal_id", "text"],
     ["seller.contact.name", "text"], ["seller.contact.email", "text"], ["seller.contact.phone", "text"],
     ["seller.endpoint", "endpoint"],
   ]],
   ["buyer", [
     ["buyer.name", "text"], ["buyer.street", "text"], ["buyer.postal_code", "text"], ["buyer.city", "text"],
-    ["buyer.country", "country"], ["buyer.vat_id", "text"], ["buyer.endpoint", "endpoint"],
+    ["buyer.country", "country"], ["buyer.vat_id", "text"], ["buyer.legal_id", "text"], ["buyer.endpoint", "endpoint"],
   ]],
   ["payment", [["payment.iban", "text"], ["payment.bic", "text"], ["terms", "text"]]],
+  // Shown only under the France profile (convertRows): the billing mode (BT-23, BR-FR-08) and the
+  // three coded payment notes BR-FR-05 asks for, pre-filled by withProfileDefaults and folded into
+  // the draft's notes by draftForBuild.
+  ["france", [["billing_mode", "code"], ["note_PMD", "text"], ["note_PMT", "text"], ["note_AAB", "text"]]],
 ]);
+
+/** The France profile's coded notes (BR-FR-05), the same texts as generate.mjs's FR_REQUIRED_NOTES. */
+export const FR_NOTE_DEFAULTS = /** @type {const} */ ({
+  PMD: "Pénalités de retard : taux d'intérêt de la BCE majoré de 10 points.",
+  PMT: "Indemnité forfaitaire pour frais de recouvrement : 40 euros.",
+  AAB: "Pas d'escompte pour paiement anticipé.",
+});
+const FR_NOTE_KEYS = /** @type {const} */ (["PMD", "PMT", "AAB"]);
+
+/**
+ * The draft as the convert screen shows it for a profile: under France, each coded note the draft
+ * does not carry yet is pre-filled (from a note the PDF reader kept, else the default text) as
+ * note_PMD, note_PMT, note_AAB, so the person sees and can change it before building. Pure.
+ * @param {any} draft @param {string} profile
+ */
+export function withProfileDefaults(draft, profile) {
+  if (profile !== "france" || !draft || typeof draft !== "object") return draft;
+  const out = { ...draft };
+  const notes = Array.isArray(draft.notes) ? draft.notes : [];
+  for (const k of FR_NOTE_KEYS) {
+    if (out[`note_${k}`] !== undefined) continue;
+    const kept = notes.find((/** @type {any} */ n) => n && typeof n === "object" && String(n.subject ?? "").toUpperCase() === k);
+    out[`note_${k}`] = kept && kept.text ? String(kept.text) : FR_NOTE_DEFAULTS[k];
+  }
+  return out;
+}
+
+/**
+ * The draft sent to POST /v1/convert/build: the screen's note_PMD/PMT/AAB rows become coded notes
+ * (replacing a note with the same subject, keeping the others) under France, and are dropped under
+ * any other profile, where they mean nothing. Pure.
+ * @param {any} draft @param {string} profile
+ */
+export function draftForBuild(draft, profile) {
+  if (!draft || typeof draft !== "object") return draft;
+  const out = { ...draft };
+  const typed = FR_NOTE_KEYS.map((k) => [k, out[`note_${k}`]]);
+  for (const k of FR_NOTE_KEYS) delete out[`note_${k}`];
+  if (profile !== "france") {
+    delete out.billing_mode;
+    return out;
+  }
+  const notes = (Array.isArray(draft.notes) ? draft.notes : []).filter((/** @type {any} */ n) => {
+    const subject = String(n?.subject ?? "").toUpperCase();
+    return !typed.some(([k, v]) => k === subject && typeof v === "string" && v.trim());
+  });
+  for (const [k, v] of typed) if (typeof v === "string" && v.trim()) notes.push({ subject: k, text: v.trim() });
+  if (notes.length) out.notes = notes;
+  return out;
+}
 
 /** The editable columns of a line, in order. */
 export const LINE_COLUMNS = /** @type {const} */ (["description", "quantity", "unit", "unit_price", "tax_percent"]);
@@ -235,7 +289,7 @@ export function convertRows(conv) {
   /** @type {Map<string, any>} */
   const byPath = new Map((conv?.fields ?? []).map((/** @type {any} */ f) => [f.path, f]));
   const missing = new Set([...(conv?.missing ?? [])].map((/** @type {any} */ m) => m.path));
-  return CONVERT_GROUPS.map(([group, items]) => ({
+  return CONVERT_GROUPS.filter(([group]) => group !== "france" || conv?.profile === "france").map(([group, items]) => ({
     group,
     rows: items.map(([path, kind]) => {
       const f = byPath.get(path);

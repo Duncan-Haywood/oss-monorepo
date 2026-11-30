@@ -283,6 +283,9 @@ function invoiceSource(name, bytes) {
 }
 
 const BUILD_FORMATS = ["facturx", "cii", "ubl"];
+// The profiles the convert screen builds with; France since 2026-11-30 (the creator's BR-FR fields,
+// ported from the free edition, port-generate-creator).
+const CONVERT_PROFILES = ["en16931", "xrechnung", "peppol", "france"];
 
 /** The generator's two PDF fonts (fonts/*.ttf), read once: the disk on Node, the embedded copy in a Worker. */
 let fontCache = /** @type {{ regular: Uint8Array, bold: Uint8Array } | null} */ (null);
@@ -883,7 +886,7 @@ export function createProHandler(deps = {}) {
       if (!bytes.length) throw new HttpError(400, "invalid", "Send one PDF invoice as the request body.");
       if (bytes.length > MAX_PDF) throw new HttpError(413, "too_large", `A PDF may be at most ${MAX_PDF} bytes.`);
       const profileParam = url.searchParams.get("profile") ?? "en16931";
-      if (!["en16931", "xrechnung", "peppol"].includes(profileParam)) throw new HttpError(400, "invalid", "profile is en16931, xrechnung or peppol.");
+      if (!CONVERT_PROFILES.includes(profileParam)) throw new HttpError(400, "invalid", "profile is en16931, xrechnung, peppol or france.");
       const result = await draftFromPdf(new Uint8Array(bytes), { profile: profileParam });
       if (result.reason === "not_pdf") throw new HttpError(415, "not_pdf", "The body is not a PDF.");
       return { status: 200, body: { profile: profileParam, ...result } };
@@ -898,11 +901,11 @@ export function createProHandler(deps = {}) {
       // rebuilt would otherwise count again).
       const body = json(await readBody(req, MAX_FILE));
       if (!body || typeof body !== "object" || !body.draft || typeof body.draft !== "object" || Array.isArray(body.draft))
-        throw new HttpError(400, "invalid", 'Send {"draft": {...}, "format": "facturx" | "cii" | "ubl", "profile": "en16931" | "xrechnung" | "peppol"}.');
+        throw new HttpError(400, "invalid", 'Send {"draft": {...}, "format": "facturx" | "cii" | "ubl", "profile": "en16931" | "xrechnung" | "peppol" | "france"}.');
       const format = body.format ?? "facturx";
       if (!BUILD_FORMATS.includes(format)) throw new HttpError(400, "invalid", "format is facturx, cii or ubl.");
       const profileParam = body.profile ?? "en16931";
-      if (!["en16931", "xrechnung", "peppol"].includes(profileParam)) throw new HttpError(400, "invalid", "profile is en16931, xrechnung or peppol.");
+      if (!CONVERT_PROFILES.includes(profileParam)) throw new HttpError(400, "invalid", "profile is en16931, xrechnung, peppol or france.");
       // Saving to a client's history (part 3): the client is looked up before anything is built or
       // metered, so a wrong id costs nothing; the run records what this server built and checked,
       // never a result the browser sends.
