@@ -12,6 +12,27 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Notice to Owner, Florida, part 3a: files per record (2026-11-30, Crew and up, fl-notice-files). Each
+  Florida Notice to Owner in "Notices served (Florida)" keeps its own files: the mail log or USPS
+  tracking records that § 713.18(2)(c) makes the condition of service on mailing, the evidence of
+  delivery (§ 713.18(1)(b): return receipt, USPS or carrier delivery record, signed receipt), an
+  envelope returned refused, unclaimed or not forwardable (§ 713.18(3)), and the notice as served
+  ("Attach mail log or proof" on the record, "Mail log and proof (2)" once it has some). Same rules as
+  the California, Miller and Texas notice files: the extension allow-list, 10 files a notice, the
+  company's one storage limit (`usedBytes` counts them), downloads as attachments with nosniff. Table
+  `fl_notice_files` (migration 0114), keys under `.../projects/{id}/fl-notices/{sendId}/`; deleting
+  the record deletes its objects first, deleting the job its whole prefix. Endpoints
+  `GET/POST .../notices/fl/sends/:id/attachments` and `GET/DELETE .../attachments/:fileId`; each file
+  added or removed lands in the job history with the notice's own description. The send DTO gains
+  `fileCount` (kept when a delivery date is saved). `test/worker/fl-notice-files.test.ts` (list,
+  count, download headers, history text, shared storage total, record and job delete, delivery date,
+  viewer and plan gates, tenant isolation). Why: Florida has the second most specialty-trade
+  establishments (44,445, bets.md), and a lien claimant proves service of the notice, often a year
+  later in a foreclosure, with exactly these papers; the log said to keep them but had nowhere to put
+  them. Not done: § 713.18(3)'s returned-mail rule worked out on the record (service on the mailing
+  date for a notice returned refused or unclaimed at the notice of commencement's address), and the
+  company's tier so the contractor's copy joins the reminder.
+
 - Massachusetts notice of contract on the job (2026-11-30, waiver-form-preselect; every plan to save it,
   Crew and up to print waivers): the Massachusetts counterpart of the property type above. Section 32(4)'s
   partial waiver is the form for a sub who filed or recorded a notice of contract (c. 254 § 2), and the
@@ -3667,10 +3688,10 @@ nothing to copy. No customers yet. Paid plans are dark
   New Jersey's Wage Hub MW-562 done 2026-11-27: part 3e; its CSV template once njwages.nj.gov answers; Oregon's due dates and 25% hold done 2026-11-27: part 3f, the WH-38 itself once BOLI's file downloads), and the upload formats of the compliance
   systems GCs use (LCPtracker and the like) if GCs ask
 - History, part 3: history for the job's waivers outside a pay app, if those ever exist
-- Notice to Owner, Florida, part 3 (part 2, the notices served per person, the saved first day and
-  the reminder, done 2026-11-27): files per record (the mail log or USPS tracking printout
-  § 713.18(2)(c) says to keep), the company's tier so the contractor's copy joins the reminder, and
-  § 713.18(3)'s returned-mail rule, if contractors use the log
+- Notice to Owner, Florida, part 3b (part 2, the notices served per person, the saved first day and
+  the reminder, done 2026-11-27; part 3a, files per record, done 2026-11-30, fl-notice-files): the
+  company's tier so the contractor's copy joins the reminder, and § 713.18(3)'s returned-mail rule,
+  if contractors use the log
 - Texas notices of claim, part 8 (part 7, the § 53.054 lien affidavit itself drafted from the job,
   done 2026-11-29, tx-lien-affidavit-draft: "Draft the affidavit" in the "Lien affidavit for unpaid
   work" box fills the company, the unpaid amount on sent pay apps, the owner, the GC as employer and

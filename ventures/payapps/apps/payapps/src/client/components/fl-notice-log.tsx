@@ -4,11 +4,14 @@
 // to the owner is recorded), and each notice or copy recorded per person with how and when it went.
 // A notice mailed after the 40 days, or sent by carrier, counts when delivered, so its delivery date
 // can be entered later from the evidence of delivery. Recording and deleting land in the job history.
-// Crew plan and up, like the notice itself.
+// Each record keeps its own files (the mail log or USPS tracking records § 713.18(2)(c) asks for, the
+// evidence of delivery, a returned envelope), and each file lands in the job history. Crew plan and
+// up, like the notice itself.
 import type { FlNoticeLogDto } from "@shared/api/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { AttachmentsPanel } from "./attachments";
 import { ErrorText } from "./error";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -72,6 +75,7 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
     onSuccess: refresh,
   });
   const [deliveredDraft, setDeliveredDraft] = useState<Record<string, string>>({});
+  const [filesFor, setFilesFor] = useState<string | null>(null);
   const handOrPost = form.method === "hand-delivery" || form.method === "posting";
 
   return (
@@ -158,16 +162,42 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
                   )}
                   <button
                     type="button"
+                    className="link"
+                    aria-expanded={filesFor === s.id}
+                    onClick={() => setFilesFor(filesFor === s.id ? null : s.id)}
+                  >
+                    {s.fileCount > 0
+                      ? `Mail log and proof (${s.fileCount})`
+                      : "Attach mail log or proof"}
+                  </button>
+                  <button
+                    type="button"
                     className="link text-red-700"
                     disabled={remove.isPending}
                     onClick={() => {
-                      if (window.confirm("Delete this record of a notice served?"))
+                      if (
+                        window.confirm(
+                          s.fileCount > 0
+                            ? `Delete this record of a notice served and its ${s.fileCount} file${s.fileCount === 1 ? "" : "s"}?`
+                            : "Delete this record of a notice served?",
+                        )
+                      )
                         remove.mutate(s.id);
                     }}
                   >
                     Delete
                   </button>
                 </div>
+                {filesFor === s.id && (
+                  <div className="mt-2 rounded bg-slate-50 p-2">
+                    <AttachmentsPanel
+                      base={`${base}/notices/fl/sends/${encodeURIComponent(s.id)}`}
+                      holder="flNotice"
+                      embedded
+                      onChanged={refresh}
+                    />
+                  </div>
+                )}
               </li>
             );
           })}
@@ -271,8 +301,9 @@ export function FlNoticeLog(props: { base: string; log: FlNoticeLogDto }) {
       </details>
       <p className="text-xs text-slate-600">
         Keep the mail log (the USPS mail number, the name and address, and the USPS date stamp) or
-        the USPS tracking records: service on mailing depends on them (§ 713.18(2)(c)). A notice
-        returned refused, unclaimed or not forwardable (§ 713.18(3)) is not worked out here.
+        the USPS tracking records: service on mailing depends on them (§ 713.18(2)(c)). Attach them
+        to the record above so they stay with the job. A notice returned refused, unclaimed or not
+        forwardable (§ 713.18(3)) is not worked out here.
       </p>
     </div>
   );
