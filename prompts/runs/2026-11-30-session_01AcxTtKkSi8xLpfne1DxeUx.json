@@ -1,0 +1,134 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtKkSi8xLpfne1DxeUx",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T01:07:01Z",
+  "ended": "2026-11-30T01:14:38Z",
+  "wall_minutes": 7.79,
+  "tokens_in": 3283691,
+  "tokens_out": 16022,
+  "cost_usd": 1.6712,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20533",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/pages/cloudflare/split.mjs",
+      "issue": "Third time the site Worker passed 20,000 files (2026-11-20, 11-25, 11-29); the 90% warning prints only in the deploy log nobody reads, so the first signal was a 5.4 h stale site from main_health.py. Growth is ~200 files/day on the site Worker, so this PR buys about two weeks."
+    },
+    {
+      "file": "platform/pages/cloudflare/README.md",
+      "issue": "No way to see per-directory file counts without the built site; I streamed the 870 MB 'site' artifact's tar listing over HTTP range reads (~70 s). A per-directory count printed by split.mjs would make the next move a one-look decision."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/process/prompt-1.md",
+      "why": "Skipped the friction-ranked roadmap_claim clusters: main_health.py showed a live fault (every deploy failing), which outranks prompt tuning.",
+      "did": "Fixed the deploy failure",
+      "result": "tests pass; deploy verified only after merge"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: none to take (2 claimed). Ideas: none. Routed process/1. main_health: 360/361, check_site_fresh STALE 5.4 h. Root cause from run 46331922984 deploy-cloudflare log: 'site: 20086 files, over the free plan's 20000'. Moved deploy, sales-agent, open-robot-mower and seven product eval/ dirs to SHARD_DIRS (nested entries now supported). node --test platform/pages/cloudflare/*.test.mjs 22/22; page-weight.test.mjs 3/3. No post: an infra fix with no reader-facing finding (writeups empty).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "38cd161a-48d7-58e0-a8f4-3a6438d980a5",
+    "transcripts": 1,
+    "first": "2026-11-30T01:07:01Z",
+    "last": "2026-11-30T01:14:48Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 36,
+        "input": 71,
+        "output": 16022,
+        "thinking": 4447,
+        "cache_read": 3194678,
+        "cache_write_5m": 0,
+        "cache_write_1h": 88942,
+        "api_equivalent_usd": 1.6712,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 36,
+      "input": 71,
+      "output": 16022,
+      "thinking": 4447,
+      "cache_read": 3194678,
+      "cache_write_5m": 0,
+      "cache_write_1h": 88942,
+      "api_equivalent_usd": 1.6712,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 29,
+      "ToolSearch": 2,
+      "mcp__github__actions_list": 2,
+      "mcp__github__get_job_logs": 1,
+      "mcp__github__actions_get": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.79,
+      "active_minutes": 7.79,
+      "model_minutes": 2.99,
+      "tool_minutes": 4.8,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "diagnose deploy log, count artifact dirs, edit router/split/test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 89.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
