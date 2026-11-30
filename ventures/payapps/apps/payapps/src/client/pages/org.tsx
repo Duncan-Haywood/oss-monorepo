@@ -6,6 +6,7 @@ import { parseOuterLimitDays, parsePayTermsDays } from "@shared/pay-dates";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { DocumentsAlert, InsuranceAlert, SubInsuranceAlert } from "../components/compliance-alerts";
 import { ErrorText } from "../components/error";
 import { GettingStartedPanel } from "../components/getting-started";
 import { LowerTierToChaseAlert } from "../components/lower-tier-waivers";
@@ -13,9 +14,6 @@ import { OuterLimitInput, PayTermsBasisSelect } from "../components/pay-terms";
 import { OverdueRfisAlert } from "../components/rfis";
 import { SubmittalsToChaseAlert } from "../components/submittals-to-chase";
 import { api, orgPath } from "../lib/api";
-import { DocumentsAlert } from "./documents";
-import { InsuranceAlert } from "./insurance";
-import { SubInsuranceAlert } from "./sub-insurance";
 
 const empty = {
   name: "",
