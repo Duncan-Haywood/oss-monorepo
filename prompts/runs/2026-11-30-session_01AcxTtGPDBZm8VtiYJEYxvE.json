@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "biome flagged a line wrap in capture.stills.ts; fixed with biome --write before commit"
+    "biome flagged a line wrap in capture.stills.ts; fixed with biome --write before commit",
+    "payapps-site CI failed: forgot `pnpm export:catalogue` after re-capturing stills; re-exported (site test:unit 57 passed)"
   ],
   "integrity_issues": [],
   "doc_friction": [
