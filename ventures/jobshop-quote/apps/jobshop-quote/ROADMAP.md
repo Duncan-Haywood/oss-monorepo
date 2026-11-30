@@ -16,6 +16,25 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Getting-started checklist (2026-11-30, every plan, `getting-started-checklist`): the quote log, the
+  page a shop opens on, now starts with "Getting started": set up the rate card (a machine and a
+  material; finishes can wait), bring in a real RFQ, price it into a quote, send it (the four
+  required steps, "N of 4 done"), then mark it won or lost, invite the estimator or shop lead and
+  connect QuickBooks (optional; the QuickBooks step is left out where the server has no Intuit
+  keys). Each step is computed on read from the shop's own rows, so nothing can be ticked by hand,
+  and the sample RFQ and any quote made from it never count (the RFQ step says so). The next
+  required step carries "Do this next", linked to the page where it is done (the newest unquoted
+  RFQ, the oldest draft quote, a quote waiting on the customer); the card disappears once the four
+  are done, and "Hide" puts it away in this browser. `GET /api/orgs/:orgId/getting-started` (any
+  member; bounded queries, no per-id IN list); `src/shared/getting-started.ts`,
+  `src/worker/services/getting-started.ts`, `src/client/components/getting-started.tsx`; tests
+  `src/shared/getting-started.test.ts`, `test/worker/getting-started.test.ts` (sample excluded, a
+  hand quote counts, tenancy, a viewer reads it) and e2e `test/e2e/26-getting-started.spec.ts`. Why:
+  the sample RFQ (above) let a new shop look around, but nothing told it what to do after that, and
+  a quote priced from an empty rate card has nothing to price with. Same shape as PayApps' checklist
+  (2026-11-25). Not done: the getting-started reminder emails PayApps sends (once real sign-ups show
+  where shops stop), and a sample rate card for a shop that has none.
+
 - Sample RFQ (2026-11-30, every plan, `sample-rfq`): onboarding for a shop with nothing to quote yet. An
   empty RFQ list offers "Try a sample RFQ" (estimators and up): an invented customer (Sample Fluid Power
   Co., `sam.rivera@example.com`, a reserved domain) asking for two parts with quantity breaks, material,
@@ -35,9 +54,9 @@ checks the pair. No customers yet.
   AI is off) was badged "AI-extracted"; it now says "Read by rules". Why:
   PayApps has had a sample job since 2026-11-25; Job Shop Quote opened on an empty list and an empty rate
   card, so a visitor from the guides had nothing to see until they pasted a real customer's email. Not
-  done: a getting-started checklist (rate card, first RFQ, first quote sent) like PayApps', and a sample
-  rate card for a shop that has none (the parts then wait for materials and operations), if sign-ups stall
-  there.
+  done: a sample rate card for a shop that has none (the parts then wait for materials and
+  operations), if sign-ups stall there. (The getting-started checklist this named landed the same day,
+  above.)
 - Sign-up spellings (2026-11-30, signup-aliases): `/signup` showed "Page not found." (Cloudflare's RUM
   logged a visitor there on 2026-11-28) and `/?signup` (PayApps' spelling) opened Sign in; both now open
   `/sign-up`, keeping `from=` (`src/client/lib/signup-entry.ts`, applied by `src/client/entry.ts` before
