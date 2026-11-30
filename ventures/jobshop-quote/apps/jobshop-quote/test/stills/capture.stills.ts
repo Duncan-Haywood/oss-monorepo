@@ -84,6 +84,22 @@ async function expectSelectUnclipped(select: Locator) {
   expect(room, "selected option is cut off").toBeGreaterThanOrEqual(0);
 }
 
+/**
+ * Fails when a field label wraps: at 1280 px the quote line's "Setup min" and "Cycle min/pc" labels
+ * once took two lines each and pushed their inputs off the Machine select's row. Compares each
+ * label span's height with one line of its own line-height. `labels` are plain words (unescaped).
+ */
+async function expectLabelsOneLine(scope: Locator, labels: string[]) {
+  for (const label of labels) {
+    const span = scope.locator("label > span", { hasText: new RegExp(`^${label}$`) }).first();
+    const lines = await span.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return Math.round(el.getBoundingClientRect().height / parseFloat(cs.lineHeight));
+    });
+    expect(lines, `label "${label}" wraps`).toBe(1);
+  }
+}
+
 /** The viewport (not the full page): the site shows these at a fixed aspect ratio. */
 async function shot(page: Page, name: string) {
   mkdirSync(OUT, { recursive: true });
@@ -251,8 +267,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await field(line, "Thickness in").fill("0.5");
   await line.getByRole("button", { name: "+ Operation" }).click();
   await field(line, "Op").fill("Op 10 mill");
-  await field(line, "Setup min").fill("60");
-  await field(line, "Cycle min/pc").fill("12");
+  await field(line, "Setup").fill("60");
+  await field(line, "Cycle").fill("12");
   await line.getByRole("button", { name: "Save line" }).click();
   await expect(line.getByText("priced", { exact: true })).toBeVisible();
 
@@ -273,6 +289,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await line.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.evaluate(() => window.scrollBy(0, -16));
   await expectSelectUnclipped(field(line, "Machine"));
+  await expectLabelsOneLine(line, ["Machine", "Op", "Setup", "Cycle"]);
   await shot(page, "quote-line-desktop");
 
   // The same quote on a phone, in the same signed-in session.
@@ -460,8 +477,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await field(ln, "Thickness in").fill(m.t);
     await ln.getByRole("button", { name: "+ Operation" }).click();
     await field(ln, "Op").fill("Op 10 mill");
-    await field(ln, "Setup min").fill(m.setup);
-    await field(ln, "Cycle min/pc").fill(m.cycle);
+    await field(ln, "Setup").fill(m.setup);
+    await field(ln, "Cycle").fill(m.cycle);
     await ln.getByRole("button", { name: "Save line" }).click();
     await expect(ln.getByText("priced", { exact: true })).toBeVisible();
     if (m.outcome === "won") sensorPlatesUrl = page.url();
@@ -553,8 +570,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await turnedLine.getByRole("button", { name: "+ Operation" }).click();
   await field(turnedLine, "Machine").selectOption({ label: "Okuma LB3000 lathe" });
   await field(turnedLine, "Op").fill("Op 10 turn");
-  await field(turnedLine, "Setup min").fill("45");
-  await field(turnedLine, "Cycle min/pc").fill("4");
+  await field(turnedLine, "Setup").fill("45");
+  await field(turnedLine, "Cycle").fill("4");
   await turnedLine.getByRole("button", { name: "Save line" }).click();
   await expect(turnedLine.getByText("priced", { exact: true })).toBeVisible();
   const turnedRows = turnedLine.locator("table tbody tr");
@@ -571,6 +588,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await turnedLine.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.evaluate(() => window.scrollBy(0, -16));
   await expectSelectUnclipped(field(turnedLine, "Machine"));
+  await expectLabelsOneLine(turnedLine, ["Machine", "Op", "Setup", "Cycle"]);
   await shot(page, "quote-line-turned-desktop");
   await page.getByRole("button", { name: "Mark sent" }).click();
   const turnedOutcome = card(page, "Outcome");

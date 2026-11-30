@@ -61,8 +61,8 @@ test("STEP attached to an RFQ sizes the blank; the quote is emailed, revised and
   // Finish pricing by hand: one op, 30 min setup, 10 min a part.
   await line.getByRole("button", { name: "+ Operation" }).click();
   await field(line, "Op").fill("Op 10 mill");
-  await field(line, "Setup min").fill("30");
-  await field(line, "Cycle min/pc").fill("10");
+  await field(line, "Setup").fill("30");
+  await field(line, "Cycle").fill("10");
   await line.getByRole("button", { name: "Save line" }).click();
   await expect(line.getByText("priced", { exact: true })).toBeVisible();
   const firstUnit =
@@ -93,7 +93,7 @@ test("STEP attached to an RFQ sizes the blank; the quote is emailed, revised and
 
   // Cut the cycle time: the changes view shows the line, the operation and every price break.
   const rev2Line = card(page, /^BRK-1001/);
-  await field(rev2Line, "Cycle min/pc").fill("8");
+  await field(rev2Line, "Cycle").fill("8");
   await rev2Line.getByRole("button", { name: "Save line" }).click();
   await expect(changes.getByText(/^1 of 1 line changed\./)).toBeVisible();
   await expect(changes.getByRole("listitem").filter({ hasText: "Op 10 mill" })).toContainText(

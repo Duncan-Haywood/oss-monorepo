@@ -105,7 +105,8 @@ or give it to customers; each message becomes an RFQ in the shop's inbox.
   another read. **A colleague's reply** joins too (2026-11-29): another address at the RFQ
   sender's exact domain (not a subdomain), when that domain is not a free mailbox provider
   (`FREE_MAIL_DOMAINS` in `src/shared/colleague.ts`: two gmail.com addresses say nothing about each
-  other) and Cloudflare's results vouch for the address (DMARC or aligned DKIM for the From header,
+  other; the list holds the big webmail providers and, since 2026-11-30, the common UK, Canadian,
+  Australian and European consumer ISP mailboxes) and Cloudflare's results vouch for the address (DMARC or aligned DKIM for the From header,
   else SPF for the envelope). A claimed but unverified colleague opens a new RFQ. The text and note
   name the colleague, not the original sender. The same verified-address check also finds the
   sender's own reply when it comes through a mailing service's bounce envelope. Someone else (a

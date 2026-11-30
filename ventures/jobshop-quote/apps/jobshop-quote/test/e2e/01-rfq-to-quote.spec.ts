@@ -76,8 +76,8 @@ test("RFQ email to a priced, sent and won quote", async ({ page }) => {
   await field(line, "Thickness in").fill("0.5");
   await line.getByRole("button", { name: "+ Operation" }).click();
   await field(line, "Op").fill("Op 10 mill");
-  await field(line, "Setup min").fill("60");
-  await field(line, "Cycle min/pc").fill("12");
+  await field(line, "Setup").fill("60");
+  await field(line, "Cycle").fill("12");
   await line.getByRole("button", { name: "Save line" }).click();
   await expect(line.getByText("priced", { exact: true })).toBeVisible();
 

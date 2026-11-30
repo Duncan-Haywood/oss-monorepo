@@ -703,7 +703,7 @@ function LineEditor({
               return (
                 <div
                   key={opKeys[i] ?? i}
-                  className="mb-2 grid grid-cols-2 items-end gap-1 border-b border-stone-100 pb-2 sm:mb-1 sm:grid-cols-[minmax(12rem,2fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] sm:border-0 sm:pb-0"
+                  className="mb-2 grid grid-cols-2 items-start gap-1 border-b border-stone-100 pb-2 sm:mb-1 sm:grid-cols-[minmax(12rem,2fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] sm:border-0 sm:pb-0"
                 >
                   <Field label="Machine">
                     <Select
@@ -724,14 +724,14 @@ function LineEditor({
                       onChange={(e) => update({ label: e.target.value })}
                     />
                   </Field>
-                  <Field label="Setup min">
+                  <Field label="Setup" hint="min">
                     <Input
                       inputMode="decimal"
                       defaultValue={op.setupMinutes}
                       onChange={(e) => update({ setupMinutes: num(e.target.value) })}
                     />
                   </Field>
-                  <Field label="Cycle min/pc">
+                  <Field label="Cycle" hint="min/pc">
                     <Input
                       inputMode="decimal"
                       defaultValue={op.cycleMinutesPerPart ?? ""}
@@ -746,7 +746,7 @@ function LineEditor({
                   </Field>
                   <Button
                     aria-label="Remove operation"
-                    className="justify-self-start sm:justify-self-auto"
+                    className="justify-self-start sm:mt-6 sm:justify-self-auto"
                     variant="ghost"
                     onClick={() => {
                       setInputs({

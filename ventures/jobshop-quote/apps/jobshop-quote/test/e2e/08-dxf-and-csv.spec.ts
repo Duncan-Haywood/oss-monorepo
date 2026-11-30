@@ -122,10 +122,10 @@ test("DXF flat pattern pre-fills cut, bend and sheet blank; the won quote is in 
   await expect(ops).toHaveCount(2);
   await expect(ops.nth(0)).toHaveValue("Cut from DXF: 13.6 in at 300 in/min + 3 pierces × 1.5 s");
   await expect(ops.nth(1)).toHaveValue("Bend from DXF: 1 bend line × 8 s");
-  const setups = fields(ql, "Setup min");
+  const setups = fields(ql, "Setup");
   await expect(setups.nth(0)).toHaveValue("15");
   await expect(setups.nth(1)).toHaveValue("20");
-  const cycles = fields(ql, "Cycle min/pc");
+  const cycles = fields(ql, "Cycle");
   await expect(cycles.nth(0)).toHaveValue("0.13");
   await expect(cycles.nth(1)).toHaveValue("0.14");
   await ql.getByRole("button", { name: "Save line" }).click();
