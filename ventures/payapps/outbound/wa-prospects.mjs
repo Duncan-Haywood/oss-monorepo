@@ -141,7 +141,8 @@ export function buildProspects(intents, licenses, opts = {}) {
       source: `${HOST}/resource/${INTENTS} intent ${latest.intent_id || ""}; ${HOST}/resource/${LICENSES} ubi ${ubi}`,
     });
   }
-  kept.sort((a, b) => b.score - a.score || b.jobs - a.jobs || a.company.localeCompare(b.company));
+  // Equal scores: the smaller filer first (the product is for small subs; the score caps hide size).
+  kept.sort((a, b) => b.score - a.score || a.jobs - b.jobs || a.company.localeCompare(b.company));
   kept.forEach((k, i) => { k.rank = i + 1; });
   return { prospects: kept, dropped, subs: by.size };
 }

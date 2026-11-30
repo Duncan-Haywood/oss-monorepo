@@ -79,6 +79,12 @@ free. `roadmap_claim.py --bets` lists them with the claims already on each.
 - **Distribution:** QuickBooks App Store; search ("AIA billing software",
   "G702 template"); free G702/G703 templates as the front door; trade
   associations.
+- **A named outbound list:** Washington publishes every public-works
+  subcontractor's prevailing-wage intent as open data ([L&I, `t9je-9qwa`](https://data.wa.gov/d/t9je-9qwa)).
+  In the year to 2026-11-30, 6,969 subcontractors filed; 3,537 filed on two
+  or more jobs with an active business registration, 2,135 of them on a
+  subcontract of $50,000+ (`node ventures/payapps/outbound/wa-prospects.mjs --summary`;
+  counts only, the list stays outside the repository).
 - **Second wedge:** CoConstruct is being folded into Buildertrend, with
   [no new CoConstruct projects after 31 Mar 2027](https://coconstruct.com/migration).
 - **Certified payroll, a paid add-on subs already buy:** standalone tools
