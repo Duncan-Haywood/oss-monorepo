@@ -164,7 +164,10 @@ def items(section: str) -> list[tuple[int, str]]:
 
 
 ITEM_START = re.compile(r"^\d+\.\s+", re.M)
-CARRIED = re.compile(r"^(?:carried[^:]*:\s*)", re.I)
+# "Carried:" / "Carried over:" / "New:" lead-ins differ between a note and the next one that
+# carries the item; on 2026-11-30 "New: the rate card ..." and "Carried: the rate card ..." did
+# not twin, and a run claimed an item open PR #20518 had already taken.
+CARRIED = re.compile(r"^(?:carried[^:]*:\s*|new:\s*)", re.I)
 TWIN_CHARS = 80
 
 

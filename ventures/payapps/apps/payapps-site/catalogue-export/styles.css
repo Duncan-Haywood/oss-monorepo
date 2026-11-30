@@ -253,6 +253,20 @@ nav[aria-label="Main"] a[aria-current="page"] {
   font-weight: 700;
 }
 
+/* The hero's jump to the app screenshots, which sit about two screens down on a phone. */
+.hero-jump {
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+}
+
+.hero-jump a::after {
+  content: " \2193";
+}
+
+#shots-h {
+  scroll-margin-top: 1.25rem;
+}
+
 /* sections */
 .hero {
   background: var(--neutral-0);

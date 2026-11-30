@@ -11,6 +11,8 @@ PayApps is a hosted pay-application tool for subcontractors: your schedule of va
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site) [See what it does](https://marisstella.app/payapps/features)
 
+[See it in the app: screenshots of a sample job](#shots-h)
+
 Worked example Application #2, period to Oct 31 · a made-up electrical job
 
 LineScheduledComplete
@@ -51,7 +53,7 @@ The continuation sheet (open it for full size). Type this month's work and store
 The summary on a phone, for checking the numbers from the truck before you send it.
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: its schedule of values, locked once the first application went out, the exports GC portals ask for, and change orders below.
+The job: every application with its status and amount due, and the schedule of values, locked once the first application went out, with the exports GC portals ask for.
 
 [](https://marisstella.app/payapps/shots/cash-desktop.webp)
 Cash and retainage across every job: application #1 is paid, so what is left is the 10% held on it, and the report says how long it has been held.
@@ -141,7 +143,7 @@ Each job starts from the SOV in your subcontract, with the contract sum and reta
 - Unit-price contracts: give a line its quantity, unit and unit price (3,400 LF of curb at $18.25) and bill it each month by the quantity installed. The dollars are always quantity × unit price to the cent, the quantity to date is on the screen, the CSV and the PDF, and GCPay's five-column unit-price SOV (Units, Unit Description, Unit Value) downloads from the same job
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: its schedule of values, locked once the first application went out, the exports GC portals ask for, and change orders below.
+The job: every application with its status and amount due, and the schedule of values, locked once the first application went out, with the exports GC portals ask for.
 
 [More on schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
 
@@ -935,7 +937,7 @@ Each job starts from the SOV in your subcontract, with the contract sum and reta
 - Unit-price contracts: give a line its quantity, unit and unit price (3,400 LF of curb at $18.25) and bill it each month by the quantity installed. The dollars are always quantity × unit price to the cent, the quantity to date is on the screen, the CSV and the PDF, and GCPay's five-column unit-price SOV (Units, Unit Description, Unit Value) downloads from the same job
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: its schedule of values, locked once the first application went out, the exports GC portals ask for, and change orders below.
+The job: every application with its status and amount due, and the schedule of values, locked once the first application went out, with the exports GC portals ask for.
 
 ## Plans
 
