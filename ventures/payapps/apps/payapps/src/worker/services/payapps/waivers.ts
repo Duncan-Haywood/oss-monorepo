@@ -20,6 +20,8 @@ import {
   formById,
   isIsoDate,
   listForms,
+  MA_PARTIAL_FORM_ID,
+  MO_RESIDENTIAL_FORM_ID,
   normalizeState,
   render,
   type ValidationError,
@@ -386,6 +388,10 @@ export async function waiverOverview(
   ]);
   const state = stateQuery ? parseState(stateQuery) : (onJob[0]?.state ?? null);
   const forms = state ? listForms(state) : [];
+  const facts = {
+    moResidentialProperty: b.project.moResidentialProperty,
+    maNoticeOfContract: b.project.maNoticeOfContract,
+  };
   const { app, computed } = findPayApp(b, payAppId);
   const paidCents = paidAmountOf(app, computed);
   // On an application paid in part, the money recorded so far (the partial check's waiver).
@@ -418,9 +424,30 @@ export async function waiverOverview(
     },
     state,
     forms: forms.map(formDto),
-    alternatives: state ? alternativeForms(state).map(formDto) : [],
+    alternatives: state
+      ? alternativeForms(state).map((f) => ({
+          ...formDto(f),
+          suggested: alternativeSuggested(f.id, facts),
+        }))
+      : [],
     gaNoc: { filed: b.project.gaNocFiled, contractor: b.project.gaNocContractor },
+    formFacts: facts,
   };
+}
+
+/**
+ * Whether the job's own answer says this job-specific form applies: Missouri's statutory residential
+ * unconditional final waiver on residential real property (§ 429.016.1-.2, .27), Massachusetts's partial
+ * waiver once a notice of contract was filed or recorded (c. 254 § 32). Only a recorded yes counts;
+ * "no" and "not known" leave the state's usual form first, and the user can still pick either.
+ */
+export function alternativeSuggested(
+  formId: string,
+  facts: { moResidentialProperty: boolean | null; maNoticeOfContract: boolean | null },
+): boolean {
+  if (formId === MO_RESIDENTIAL_FORM_ID) return facts.moResidentialProperty === true;
+  if (formId === MA_PARTIAL_FORM_ID) return facts.maNoticeOfContract === true;
+  return false;
 }
 
 export function fieldErrors(errors: ValidationError[]) {

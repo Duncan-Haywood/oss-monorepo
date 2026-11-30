@@ -191,6 +191,15 @@ export const projects = sqliteTable(
     gaNocFiled: integer("ga_noc_filed", { mode: "boolean" }),
     gaNocContractor: text("ga_noc_contractor"),
     /**
+     * The facts that decide whether a state's job-specific waiver form applies (migration 0112;
+     * true yes, false no, null not known). Missouri: the job is residential real property as Mo.
+     * Rev. Stat. § 429.016.1-.2 define it (new homes of four units or fewer, condominiums, townhouses;
+     * § 429.016.27 prescribes the unconditional final waiver there). Massachusetts: a notice of contract was filed or recorded under M.G.L. c. 254 § 2 (§ 32
+     * prescribes the partial waiver for those who did). A yes preselects that form; nothing else.
+     */
+    moResidentialProperty: integer("mo_residential_property", { mode: "boolean" }),
+    maNoticeOfContract: integer("ma_notice_of_contract", { mode: "boolean" }),
+    /**
      * Lien deadline (src/shared/lien-deadline.ts, migration 0086): the state the property is in (two
      * letters), whether the job is residential (states with a shorter clock for a home), the day this
      * company last furnished labor or materials, and, for California and Arizona, the completion of

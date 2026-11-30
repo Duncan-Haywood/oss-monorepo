@@ -371,7 +371,7 @@ const CONTRACTOR_METHOD_LABEL: Record<GaContractorCopyMethod, string> = {
 };
 
 /** The job's API path from a pay application's (`.../projects/:id/pay-apps/:id`). */
-const jobPathOf = (payAppBase: string) => payAppBase.replace(/\/pay-apps\/[^/]+$/, "");
+export const jobPathOf = (payAppBase: string) => payAppBase.replace(/\/pay-apps\/[^/]+$/, "");
 
 /**
  * The affidavit's copy to the contractor at the address on the notice of commencement, owed when the

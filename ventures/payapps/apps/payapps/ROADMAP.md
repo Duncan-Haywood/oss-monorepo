@@ -12,6 +12,21 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Lien waivers: the job's answer picks Missouri's and Massachusetts' job-specific forms (2026-11-30,
+  waiver-form-preselect, Crew and up). Both states print a statutory form that applies to only some jobs:
+  Missouri's unconditional final waiver on residential real property (§ 429.016.1-.2, .27; valid only on
+  that form there), Massachusetts' partial waiver for a sub who filed or recorded a notice of contract
+  (c. 254 § 32(4)). Until now the user had to know to switch to it every time. The waiver panel now asks
+  the deciding question once, under "Which form" (Yes, No, Not known), saves the answer on the job, and a
+  Yes preselects that form, marked "(this job's answer)"; No and Not known leave the usual form first,
+  and the user can always pick the other. Answers are in the job's history and set by the job's PATCH
+  like Georgia's notice of commencement. `projects.mo_residential_property`,
+  `projects.ma_notice_of_contract` (migration 0112); `formFacts` and `suggested` on the waiver overview;
+  `alternativeSuggested` in `services/payapps/waivers.ts`; `FormFactQuestion` in
+  `src/client/components/waivers.tsx`. Tests: `test/worker/waiver-form-facts.test.ts` (yes, no, not known,
+  a yes in one state says nothing in the other, another field's PATCH, history, bad value, tenant
+  isolation), `test/unit/waiver-form-facts-ui.test.tsx`. Not done: the question on the job page itself
+  (it is asked where the form is chosen), and the job's lien-deadline state filling the waiver panel's state.
 - Outbound, part 2 (2026-11-30, wa-public-works-trades): the trade each prospect works. The list reads the
   journey-level trades filed on each intent (data.wa.gov `h95x-vpyj`, grouped per intent and trade over the
   window's ids) and names each company's main trade, its top three with jobs and workers, and the trade in a
@@ -957,7 +972,8 @@ nothing to copy. No customers yet. Paid plans are dark
   unconditional final one ("Which form", with when it applies). PayApps never picks it from the job,
   since it does not know the property type. The waiver keeps the chosen form's id (`formId` on
   `POST .../waivers`, checked against the state and kind); `alternativeForms`, `allForms` and
-  `formById` in `packages/lien-waivers`. Not done: a property-type field on the job to preselect it.
+  `formById` in `packages/lien-waivers`. The property-type field on the job came 2026-11-30
+  (waiver-form-preselect, below).
 
 - Lien waivers: Wyoming (2026-11-25, Crew and up). Wyo. Stat. § 29-10-101(b), read in the Wyoming
   Legislature's Title 29 PDF (snapshot `packages/lien-waivers/sources/wy-29-10-101.txt`), gives one
@@ -1441,8 +1457,8 @@ nothing to copy. No customers yet. Paid plans are dark
   orders, the application number and date, the property (job name and address), and the payment in
   words and figures; the words follow the figures as the user edits them, unless the user writes
   their own (`typeValue` in `src/client/components/waivers.tsx`). County, town, disputed claims and
-  the lender are the user's. The signer dates the perjury line by hand. Not done: a field on the job
-  saying a notice of contract was recorded, to preselect the form; county and town on the job.
+  the lender are the user's. The signer dates the perjury line by hand. The notice-of-contract field
+  on the job came 2026-11-30 (waiver-form-preselect). Not done: county and town on the job.
 - Lien waivers: Georgia (2026-11-26, Crew and up). O.C.G.A. § 44-14-366 is published officially only
   through LexisNexis, so its text was rebuilt from the Acts that wrote it, SB 315 (2020, in force
   1 Jan 2021) and SB 143 (2021), as passed and published by the State: struck and underlined words told

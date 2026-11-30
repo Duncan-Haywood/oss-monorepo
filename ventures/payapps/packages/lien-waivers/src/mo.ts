@@ -21,8 +21,9 @@ import type { BlockTemplate, FieldSpec, FormDefinition, SignatureLineTemplate } 
  *
  * So Missouri is not a statutory-forms state here: `listForms("MO")` returns the general forms
  * (with Missouri notes), and this form is offered beside them by `alternativeForms("MO")`, with
- * `appliesTo` saying when to choose it. It is never picked automatically, because the job's
- * property type decides it and PayApps does not know it.
+ * `appliesTo` saying when to choose it. This package never picks it: the job's property type
+ * decides it, and the app preselects it only when the job's own answer says residential real
+ * property (`moResidentialProperty`, apps/payapps).
  */
 
 export const MO_SOURCE_URL = "https://revisor.mo.gov/main/OneSection.aspx?section=429.016";

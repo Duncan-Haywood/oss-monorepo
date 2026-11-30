@@ -2,9 +2,14 @@
 // statutory blanks, save, print, mark sent. States whose statutory text is not encoded yet are
 // tracked only and link to the official form. Where a state offers a form for only some jobs
 // (Missouri's residential one, Massachusetts' partial waiver), the user chooses between it and the
-// usual form. Crew plan and up.
+// usual form; the job's answer to the question that decides it preselects one. Crew plan and up.
 import { amountInWords } from "@lien-waivers/words";
-import type { WaiverDto, WaiverFormDto, WaiverOverviewDto } from "@shared/api/types";
+import type {
+  ProjectDetailDto,
+  WaiverDto,
+  WaiverFormDto,
+  WaiverOverviewDto,
+} from "@shared/api/types";
 import type { WaiverKind } from "@shared/enums";
 import { gaClockNeedsAction, gaClockText } from "@shared/ga-waiver-clock";
 import { formatCents, parseDollarsToCents } from "@shared/money";
@@ -13,7 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import { ErrorText } from "./error";
-import { GaAffidavitFiling, GaAffidavitForm } from "./ga-affidavit";
+import { GaAffidavitFiling, GaAffidavitForm, jobPathOf } from "./ga-affidavit";
 
 const KIND_LABEL: Record<WaiverKind, string> = {
   "conditional-progress": "Conditional, progress",
@@ -23,6 +28,65 @@ const KIND_LABEL: Record<WaiverKind, string> = {
 };
 
 type Values = Record<string, string>;
+
+type FormFacts = WaiverOverviewDto["formFacts"];
+
+/**
+ * The job-level question that decides whether a state's job-specific form applies, per state. The
+ * answer is saved on the job, so it is asked once, and a yes preselects that form (the server marks
+ * it `suggested`).
+ */
+export const FORM_FACT: Record<string, { key: keyof FormFacts; question: string }> = {
+  MO: {
+    key: "moResidentialProperty",
+    question:
+      "Is this job residential real property under Mo. Rev. Stat. § 429.016: new homes of four units or fewer, condominiums, townhouses or cooperatives? Not a remodel or addition to an owner-occupied home, not commercial work.",
+  },
+  MA: {
+    key: "maNoticeOfContract",
+    question: "Did you file or record a notice of contract for this job (M.G.L. c. 254 § 2)?",
+  },
+};
+
+const ANSWERS: { value: boolean | null; label: string }[] = [
+  { value: true, label: "Yes" },
+  { value: false, label: "No" },
+  { value: null, label: "Not known" },
+];
+
+/** The job's answer to its state's form question, saved on the job. */
+export function FormFactQuestion(props: {
+  state: string;
+  facts: FormFacts;
+  pending: boolean;
+  onSave: (body: Partial<FormFacts>) => void;
+}) {
+  const q = FORM_FACT[props.state];
+  if (!q) return null;
+  const current = props.facts[q.key];
+  return (
+    <fieldset className="grid gap-1 text-xs text-slate-600">
+      <legend>{q.question}</legend>
+      <div className="flex flex-wrap gap-2">
+        {ANSWERS.map((a) => (
+          <button
+            key={a.label}
+            type="button"
+            className={current === a.value ? "btn" : "btn-secondary"}
+            aria-pressed={current === a.value}
+            disabled={props.pending || current === a.value}
+            onClick={() => props.onSave({ [q.key]: a.value })}
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
+      <span>
+        Saved on the job; a yes chooses the form for that case below, and you can still change it.
+      </span>
+    </fieldset>
+  );
+}
 
 /** The user's own today, YYYY-MM-DD ("en-CA" formats dates that way). */
 const localToday = () => new Date().toLocaleDateString("en-CA");
@@ -75,7 +139,7 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
   const [kind, setKind] = useState<WaiverKind | null>(null);
   const chosenKind = kind ?? o?.suggestedKind ?? "conditional-progress";
   // The state's usual form of the kind, then any offered for only some jobs (Missouri's residential
-  // unconditional final waiver); the user picks, PayApps never decides from the job.
+  // unconditional final waiver). The job's answer preselects one (`suggested`); the user picks.
   const choices = useMemo(
     () =>
       o
@@ -84,7 +148,17 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
     [o, chosenKind],
   );
   const [formChoice, setFormChoice] = useState<string | null>(null);
-  const form = choices.find((f) => f.id === formChoice) ?? choices[0];
+  const form =
+    choices.find((f) => f.id === formChoice) ?? choices.find((f) => f.suggested) ?? choices[0];
+  const saveFacts = useMutation({
+    mutationFn: (body: Partial<FormFacts>) =>
+      api<ProjectDetailDto>(jobPathOf(base), { method: "PATCH", body }),
+    onSuccess: async () => {
+      setFormChoice(null);
+      await qc.invalidateQueries({ queryKey: ["waivers"] });
+      await qc.invalidateQueries({ queryKey: ["project"] });
+    },
+  });
   const [values, setValues] = useState<Values>({});
   useEffect(() => {
     if (!form || !o) return;
@@ -299,6 +373,14 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
           {choices.length > 1 && (
             <fieldset className="grid gap-1 text-sm">
               <legend className="text-slate-600">Which form</legend>
+              {o.state && (
+                <FormFactQuestion
+                  state={o.state}
+                  facts={o.formFacts}
+                  pending={saveFacts.isPending}
+                  onSave={(body) => saveFacts.mutate(body)}
+                />
+              )}
               {choices.map((c) => (
                 <label key={c.id} className="flex items-start gap-2">
                   <input
@@ -311,6 +393,7 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
                   <span>
                     {c.title}
                     {c.citation ? ` · ${c.citation}` : " · general form, not statutory"}
+                    {c.suggested && " (this job's answer)"}
                     {c.appliesTo && (
                       <span className="block text-xs text-slate-600">Only for: {c.appliesTo}</span>
                     )}
@@ -373,6 +456,7 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
             </div>
           )}
           {create.error && <ErrorText error={create.error} />}
+          {saveFacts.error && <ErrorText error={saveFacts.error} />}
         </div>
       )}
       <p className="mt-3 text-xs text-slate-500">

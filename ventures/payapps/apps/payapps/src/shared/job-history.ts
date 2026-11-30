@@ -196,6 +196,8 @@ const JOB_FIELD_LABELS: Record<string, string> = {
   billingDay: "GC billing cutoff day",
   gaNocFiled: "Georgia notice of commencement filed",
   gaNocContractor: "contractor on the Georgia notice of commencement",
+  moResidentialProperty: "Missouri residential real property (waiver form)",
+  maNoticeOfContract: "Massachusetts notice of contract filed (waiver form)",
   lienState: "lien deadline state",
   lienResidential: "residential (lien deadline)",
   lastFurnishedOn: "last day furnished (lien deadline)",

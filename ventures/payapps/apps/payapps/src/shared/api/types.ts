@@ -145,6 +145,10 @@ export interface ProjectDto {
   gaNocFiled: boolean | null;
   /** Georgia: the contractor's name and address as the notice of commencement shows them, or null. */
   gaNocContractor: string | null;
+  /** Missouri: residential real property under § 429.016 (true), not (false), or not known. */
+  moResidentialProperty: boolean | null;
+  /** Massachusetts: a notice of contract was filed or recorded (true), was not (false), or not known. */
+  maNoticeOfContract: boolean | null;
   /** Lien deadline inputs (src/shared/lien-deadline.ts): the property's state, or null. */
   lienState: string | null;
   lienResidential: boolean;
@@ -628,6 +632,11 @@ export interface WaiverFormDto {
   printable: boolean;
   /** Set on a form offered for only some jobs in the state (`alternatives`): when to choose it. */
   appliesTo: string | null;
+  /**
+   * On an alternative only: the job's own answer says this form applies (Missouri residential real
+   * property, a Massachusetts notice of contract), so the panel preselects it.
+   */
+  suggested?: boolean;
   fields: {
     key: string;
     label: string;
@@ -964,6 +973,11 @@ export interface WaiverOverviewDto {
    * affidavit of nonpayment's copy to the contractor and says where that copy goes.
    */
   gaNoc: { filed: boolean | null; contractor: string | null };
+  /**
+   * The job's answers that decide a job-specific form (`alternatives`), as recorded on the job: a yes
+   * marks that form `suggested`, and the panel preselects it.
+   */
+  formFacts: { moResidentialProperty: boolean | null; maNoticeOfContract: boolean | null };
 }
 
 /** QuickBooks Online for one company (docs/QUICKBOOKS.md). */

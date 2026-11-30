@@ -96,7 +96,8 @@ a partial check shrinks the amount and a paid application drops off the list. Yo
 both lines before you print. Michigan's
 forms leave the "does / does not" choice for you to circle by hand. On a Missouri job it offers the
 residential form as a choice beside the general one, because only the contractor knows whether
-the property counts as residential. On a Wyoming job it fills the retainage blank from the pay
+the property counts as residential; once you answer that for the job, it picks the form for you
+(update, 2026-11-30, below). On a Wyoming job it fills the retainage blank from the pay
 application's retainage held to date, leaves "has not been paid the sum of" for you to enter, and
 prints the notary acknowledgment blank for the notary. Because Wyoming's one form acknowledges
 that payment was received, PayApps prints it only as an unconditional waiver and tracks a
@@ -222,8 +223,9 @@ It works differently from the other states:
   advances funds by then. And it is "Signed under the penalties of perjury".
 
 PayApps, the pay-app product we are building, now offers this form on a Massachusetts job, next to
-the general conditional progress waiver. It does not choose between them for you, because it
-cannot know whether you recorded a notice of contract. It fills lines 1 to 8 from the pay
+the general conditional progress waiver. It cannot know whether you recorded a notice of contract,
+so it asks you once for the job and then preselects the form your answer calls for (update,
+2026-11-30, below). It fills lines 1 to 8 from the pay
 application's own summary, line 9 from your pending change orders, and the application number and
 date and the job. The payment goes in words and figures. If you change the figures, the words
 change with them, unless you typed your own. You fill in the county, the town, any disputed claims
@@ -550,3 +552,21 @@ form word for word. A test checks every quoted phrase and the form against the t
 PayApps now prints the notice from the job page on the Crew plan and up. The original contractor,
 its address and the property come from the job; you fill in the designee and your first day. It
 does not count the 21 days on the job yet.
+
+## Update, 2026-11-30: answer once per job, and the right form comes up
+
+Two of the states above print a form that fits only some jobs. In Missouri, an unconditional final
+waiver on residential real property (new homes of four units or fewer, condominiums, townhouses and
+cooperatives, but not a remodel of an owner-occupied home, § 429.016.1-.2) "shall only be valid" on
+the § 429.016.27 form. In Massachusetts, the § 32(4) partial waiver is the form for a sub who filed or
+recorded a notice of contract. A general-form waiver given where the statute's form was required is the
+kind of mistake nobody notices until the money is argued over.
+
+So PayApps, the pay-app product we are building, now asks the deciding question where you choose the
+form: "Is this job residential real property under § 429.016?" on a Missouri job, "Did you file or
+record a notice of contract?" on a Massachusetts one. Yes, No or Not known. The answer is saved on the
+job and in its history. A Yes puts the statutory form first, marked as following the job's answer, on
+every waiver of that kind for the job; No and Not known keep the general form first. Either way you can
+pick the other form, because the facts are yours and PayApps does not check them. Lien waivers are on
+the Crew plan and up. Not legal advice: whether a property counts as residential, or whether your
+notice of contract was properly filed, is a question for a lawyer in that state.
