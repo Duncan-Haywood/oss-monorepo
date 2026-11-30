@@ -210,11 +210,16 @@ def parse_unified_diff(text: str) -> dict[str, FileDiff]:
     files: dict[str, FileDiff] = {}
     cur: FileDiff | None = None
     old_line = 0
+    # The ---/+++ file headers come only between `diff --git` and the first
+    # `@@`. Inside a hunk, "+++x" is an added "++x" and "---x" a removed "--x":
+    # skipping those let `++<secret>` and `-- <guardrail>` lines past the gate.
+    in_hunk = False
     for line in text.splitlines():
         if line.startswith("diff --git "):
             m = re.match(r"diff --git a/(.+?) b/(.+)$", line)
             path = m.group(2) if m else line.split()[-1]
             cur = files.setdefault(path, FileDiff(path))
+            in_hunk = False
             continue
         if cur is None:
             continue
@@ -225,7 +230,8 @@ def parse_unified_diff(text: str) -> dict[str, FileDiff]:
         elif line.startswith("@@"):
             m = re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
             old_line = int(m.group(1)) if m else 0
-        elif line.startswith("+++") or line.startswith("---"):
+            in_hunk = True
+        elif not in_hunk and (line.startswith("+++") or line.startswith("---")):
             continue
         elif line.startswith("+"):
             cur.added.append(line[1:])

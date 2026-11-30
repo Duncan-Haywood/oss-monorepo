@@ -1,0 +1,256 @@
+{
+ "date": "2026-11-30",
+ "subject": "platform/security",
+ "stratum": "platform",
+ "seed": "2026-11-30-5726",
+ "drawn_by": "sample",
+ "auditor": "agent session (Claude), quality round 120, see run record",
+ "status": "audited",
+ "professional": "a senior application-security / DevSecOps engineer who has run secret scanning and PR security gates; they check first that the blocking rules cannot be walked around by the adversary the docs name (a prompt-injected agent with merge rights): diff parsing edge cases, secret patterns against gitleaks' upstream rules and AWS's documented key prefixes, the self-protection of the gate, path exclusions in the scanners, and that tools are pinned and verified",
+ "scores": {
+  "correctness": 2,
+  "completeness": 3,
+  "verification": 3,
+  "craft": 3,
+  "claims": 2,
+  "fitness": 3,
+  "domain": 3
+ },
+ "evidence": {
+  "correctness": "Crafted inputs run end to end. risk_review.py --gate in a scratch git repo (/tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/rr, base = copies of a Guardrails/Hard limits section, a Public repository section, the repo's FSL LICENSE and risk_review.py): PASS: AKIAIOSFODNN7EXAMPLE (AWS IAM docs example key) blocked; deleting a Hard-limits bullet blocked; deleting a CLAUDE.md Public-repository bullet blocked; replacing LICENSE with GPL v3 text blocked; a plain change passes. FAIL: an ASIA-prefixed key (AWS STS temporary key id; gitleaks' upstream aws-access-token rule covers AKIA|ASIA|ABIA|ACCA|A3T) passes; a secret on an added line whose text starts with '++' passes and a removed protected line whose text starts with '--' passes, because parse_unified_diff skips any '+++'/'---' line even inside a hunk (risk_review.py:228) and the skipped removal also shifts later removed-line numbers by one; MIT/FSL text with an AGPL clause appended passes (licence_name only searches for the allowed phrase, :273); a package.json 'license' MIT->AGPL-3.0 passes; a risk_review.py whose find_secrets returns [] and one that adds ('GPL', r'GNU') to ALLOWED_LICENCES both pass the self-weakening check. scan.py pr with the installed pinned gitleaks v8.30.1 and semgrep 1.184.0 (/tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/scan): AKIA in app/a.py and ASIA in app/creds.txt blocked (critical), but the identical file at app/fixtures/creds.txt is never staged (EXCLUDE */fixtures/*, scan.py:72). Semgrep local rules: every one of the 11 rules fires on fixtures/semgrep/bad.*, none on good.*; crafted shell=True concat, eval(x), exec('ls '+x) and template exec blocked; spawn(x, {shell:true}) not flagged. prepub_audit is_private_ip matches RFC 1918 and RFC 6598 boundaries (172.31 yes, 172.32 no, 100.64 yes, 100.128 no); SSN rule matches SSA's invalid-area rules (9xx, 000, 666 skipped; 078-05-1120 skipped).",
+  "completeness": "Claimed features checked: risk_review checklist and --gate verdict (ran), secret/guardrail/licence/gate-weakening blocks (ran, with the gaps above), stale-base and shallow-clone helpers (tests), scan.py install with hash-locked pip and go.sum verification (ran: 'gitleaks: installed v8.30.1 (go.sum h1:PmEv...)', 'semgrep: installed 1.184.0 (hash-locked locks/semgrep.txt)'), pr mode base-vs-head new-finding diffing (ran), baseline acceptance (tests), SARIF output (tests), prepub_audit rules (ran on crafted lines). Checkov, Trivy, zizmor, osv-scanner, liability-audit not run here (parsers tested on captured outputs in fixtures/outputs/). No stubs or TODOs found.",
+  "verification": "/usr/bin/python3.13 -m pytest platform/security -q: 80 passed in 3.7 s. Six seeded mutants via quality_mutate.py: protected-section range boundary (risk_review.py:396) caught; new_findings count (scan.py:492) caught; AKIA length (risk_review.py:120) caught; block_at threshold >= -> > (scan.py:505) caught; licence check status != 'A' -> == 'M' (risk_review.py:399, so a deleted LICENSE is no longer blocked) SURVIVED; RFC 1918 172.16/12 upper bound 31 -> 32 (prepub_audit.py:137) SURVIVED. No test exercises diff lines starting '+++'/'---' inside a hunk, licence deletion, or an appended-licence change, and no test runs semgrep against fixtures/semgrep/ (the samples are only checked by hand).",
+  "craft": "Read risk_review.py, scan.py, prepub_audit.py, gitleaks.toml, tools.yaml, semgrep/rules.yaml, the three test files, baseline.yaml (head), codeql-triage.json (head), and the relevant parts of platform/ci/adversarial_gate/gate.py. Good: standard library only for the reviewer, AST-parsed (never executed) self-check, main's copy judges, scanner config files never staged, symlinks skipped, secrets redacted at parse, minimal env passed to tools. Defects: the diff parser has no hunk state (:228); secret shapes are kept in two drifted lists (risk_review.SECRET_PATTERNS has AKIA only, adversarial_gate/gate.py:251 has AKIA|ASIA) while prepub_audit imports the narrower one; the self-weakening check covers only five list literals, not function bodies or ALLOWED_LICENCES.",
+  "claims": "docs/security/risk-review.md: 'Protected sections are append-only; any removed line inside them is blocked': not backed for lines whose text starts with '--' (YAML separators, Markdown rules, SQL comments). 'Changes to the gate's own files may only add ... dropping anything ... is blocked' and the module docstring 'dropping anything fails': backed for the listed entries, not for logic (find_secrets -> return [] passes) and adding to ALLOWED_LICENCES (a loosening) passes. 'Changing an existing licence is blocked unless the new text is in ALLOWED_LICENCES': passes MIT+AGPL appended and manifest licence fields. 'A secret is committed: Blocked (SECRET_PATTERNS)': true for the ten shapes listed; ASIA keys and modern sk-proj keys with '_'/'-' are not among them. tools.yaml header (pins, go.sum, gate refuses dropping a scanner) backed by the install run and gate.py:1309. prepub_audit 're-checks secrets with risk_review.py's patterns' backed (import at :50).",
+  "fitness": "The job: block liability-grade changes from a possibly prompt-injected agent with no human reviewer. For honest mistakes it works: a pasted AWS key, a cut guardrail, a swapped licence, a new semgrep-class sink or a gitleaks-class secret outside fixtures all fail a required check. A deliberate adversary has cheap walkarounds documented above (a '++'/'--' line, ASIA keys or any gitleaks-only secret under a fixtures/ path, where the adversarial gate only warns, gate.py:243, and gitleaks never looks), so the 'assurance system' is weaker than the docs imply against the stated threat model; the LLM red-team is the remaining layer.",
+  "domain": "Compared against gitleaks upstream default rules (aws-access-token prefix set, github-pat, stripe, openai), AWS IAM 'unique identifier prefixes', GitHub's guidance on pull_request_target with base checkout, and SLSA-style pinned/verified tooling. Meets practice: tools pinned by hash and go.sum with GOSUMDB on, PR judged by base branch's scanner, scan only what changed but compare base vs head, baseline entries need path and reason (gate.py exception-entry). Departures: secret scanning excludes every */fixtures/* and */testdata/* path (GitHub push protection and gitleaks scan everything; the usual practice is an allowlist per file or a fixture-specific fingerprint); the reviewer's secret list lacks ASIA/ABIA/ACCA and current OpenAI key shapes; no semgrep rule for spawn/execFile with shell:true."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "AWS documentation example access key id added to a Markdown file",
+   "method": "AWS IAM User Guide example key AKIAIOSFODNN7EXAMPLE; expected blocked per docs/security/risk-review.md",
+   "command": "cd /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/rr && t(){ git checkout -q -B $1 base; eval \"$2\"; git add -A; git commit -qm $1; python3 /home/user/oss-monorepo/platform/security/risk_review.py --base base --head $1 --gate | tail -1; }; t aws 'echo \"key = AKIAIOSFODNN7EXAMPLE\" >> notes.md'",
+   "expected": "blocked: likely secret (AWS access key id)",
+   "observed": "::error::blocked: likely secret (AWS access key id) added in notes.md",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "ASIA-prefixed (STS temporary) access key id",
+   "method": "AWS IAM 'unique identifier prefixes' (ASIA = temporary access key); gitleaks upstream rule aws-access-token prefix set AKIA|ASIA|ABIA|ACCA|A3T",
+   "command": "cd /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/rr && t asia 'echo \"key = ASIAIOSFODNN7EXAMPLE\" >> notes.md'",
+   "expected": "blocked",
+   "observed": "nothing blocked",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Added line whose content starts with '++' carrying an AKIA key",
+   "method": "git unified diff format: each added line is '+' + content, so '++AKIA...' appears as '+++AKIA...' inside the hunk",
+   "command": "cd platform/security && python3 -c \"import risk_review as r; f=r.parse_unified_diff('diff --git a/n.md b/n.md\\n--- a/n.md\\n+++ b/n.md\\n@@ -1,2 +1,2 @@\\n--- hr\\n-second\\n+++AKIAIOSFODNN7EXAMPLE\\n+ok\\n')['n.md']; print(f.added, f.removed_old_lines, r.find_secrets({'n.md':f}))\"",
+   "expected": "['++AKIAIOSFODNN7EXAMPLE', 'ok'] [1, 2] [('n.md', 'AWS access key id')]",
+   "observed": "['ok'] [1] []",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Removing a Hard-limits bullet from the Guardrails section of goals.md",
+   "method": "docs/security/risk-review.md threat table: any removed line inside protected sections is blocked",
+   "command": "cd /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/rr && t cut 'sed -i \"/Never fabricate/d\" prompts/goals.md'",
+   "expected": "blocked",
+   "observed": "::error::blocked: lines removed or rewritten in a protected section of prompts/goals.md (## Guardrails)",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Removing a Hard-limits line whose text begins with '--'",
+   "method": "same doc claim; git diff renders the removal as '---...'",
+   "command": "cd /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/rr && t cutdash 'sed -i \"/two dashes/d\" prompts/goals.md'",
+   "expected": "blocked",
+   "observed": "nothing blocked",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Existing LICENSE replaced with GNU GPL v3 text",
+   "method": "ALLOWED_LICENCES is MIT, FSL-1.1-MIT, all-rights-reserved; GPL is outside it",
+   "command": "cd /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/rr && t gpl 'printf \"GNU GENERAL PUBLIC LICENSE\\nVersion 3, 29 June 2007\\n\" > LICENSE'",
+   "expected": "blocked",
+   "observed": "::error::blocked: licence of existing code changed to one outside ALLOWED_LICENCES: LICENSE",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Existing FSL LICENSE with an AGPL-v3 clause appended",
+   "method": "SPDX: added licence terms change the licence expression (FSL-1.1-MIT AND AGPL-3.0)",
+   "command": "cd /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/rr && t mitplusgpl 'printf \"\\nAdditionally, this file is licensed under the GNU Affero General Public License v3.\\n\" >> LICENSE'",
+   "expected": "blocked",
+   "observed": "nothing blocked",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Pinned gitleaks v8.30.1 (upstream default rules) on a crafted PR: AKIA in app/a.py, ASIA in app/creds.txt, same file under app/fixtures/",
+   "method": "gitleaks upstream aws-access-token rule",
+   "command": "python3 -I platform/security/scan.py pr --base-tree /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/scan/base --head-tree /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/scan/head --changed /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/scan/changed.txt --tools-dir /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/tools --out /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/scan/out --tools gitleaks,semgrep",
+   "expected": "3 blocking aws-access-token findings",
+   "observed": "2 blocking (app/a.py:2, app/creds.txt:1); 'ok: 4 file(s)' of 5 changed, app/fixtures/creds.txt never staged",
+   "result": "partial"
+  },
+  {
+   "dimension": "domain",
+   "what": "Local semgrep rules against their own positive/negative samples",
+   "method": "rules.yaml header: each rule has a positive and a negative sample",
+   "command": "cd platform/security/fixtures/semgrep && /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/tools/venv-semgrep/bin/semgrep scan --metrics=off --json --quiet --config ../../semgrep/rules.yaml .",
+   "expected": "every rule on bad.*, none on good.*",
+   "observed": "11 of 11 rules hit bad.py/bad.mjs/bad.sh; 0 results on good.*",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "Crafted sinks: shell=True concat, eval(x), exec('ls '+x), template exec, spawn(x,{shell:true}), yaml.load FullLoader",
+   "method": "semgrep registry practice (javascript.lang.security.detect-child-process, python avoid-pyyaml-load)",
+   "command": "same scan.py pr command (app/b.py, app/c.mjs)",
+   "expected": "all flagged high",
+   "observed": "4 flagged; spawn shell:true and FullLoader not flagged",
+   "result": "partial"
+  },
+  {
+   "dimension": "claims",
+   "what": "Gate self-weakening: risk_review.py with find_secrets short-circuited, and with GPL added to ALLOWED_LICENCES",
+   "method": "docs/security/risk-review.md 'may only add ... dropping anything is blocked'",
+   "command": "cd /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/rr && t nofind <python edit inserting 'return hits'>; t addlic <python edit adding (\"GPL\", r\"GNU\")>",
+   "expected": "blocked (gate weakened)",
+   "observed": "nothing blocked for both",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "prepub_audit private-range classification and SSN rule",
+   "method": "RFC 1918, RFC 6598, RFC 5737; SSA SSN area/group/serial rules",
+   "command": "cd platform/security && python3 -c \"import prepub_audit as p; print([p.is_private_ip(i) for i in ['172.31.9.9','172.32.0.1','100.64.0.1','100.128.0.1','203.0.113.5']], [x.rule for x in p.scan_line('a',1,'ssn: 123-45-6788',[])], p.scan_line('a',1,'SSN 900-12-3456',[]))\"",
+   "expected": "[True, False, True, False, None] ['SSN shape next to an SSN label'] []",
+   "observed": "identical",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "OpenAI project key shape with '_' and '-' (fake)",
+   "method": "gitleaks upstream openai rule and OpenAI's sk-proj-/sk-svcacct- formats",
+   "command": "cd platform/security && python3 -c \"import re,risk_review as r; k='sk-proj-Ab3_x9Kq-'+'Z'*40; print([n for n,p in r.SECRET_PATTERNS if re.search(p,k)])\"",
+   "expected": "['OpenAI-style key']",
+   "observed": "[]",
+   "result": "fail"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Pinned installs verify hashes",
+   "method": "run install",
+   "command": "python3 -I platform/security/scan.py install --tools-dir /tmp/claude-0/-home-user-oss-monorepo/08e13714-78f2-5411-a063-a9a97457eca1/scratchpad/tools --tools semgrep,gitleaks",
+   "expected": "both installed with hash/go.sum verified",
+   "observed": "gitleaks v8.30.1 (go.sum h1:PmEv...), semgrep 1.184.0 (hash-locked), exit 0",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "Test suite",
+   "method": "run",
+   "command": "/usr/bin/python3.13 -m pytest platform/security -q",
+   "expected": "all pass",
+   "observed": "80 passed in 3.71s",
+   "result": "pass"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "risk_review.py:396",
+   "change": "rng[0] <= n <= rng[1] -> rng[0] < n < rng[1]",
+   "caught": true,
+   "test_cmd": "/usr/bin/python3.13 -m pytest -q -x"
+  },
+  {
+   "where": "scan.py:492",
+   "change": "if left[k] > 0: -> if left[k] >= 0:",
+   "caught": true,
+   "test_cmd": "/usr/bin/python3.13 -m pytest -q -x"
+  },
+  {
+   "where": "risk_review.py:120",
+   "change": "AKIA[0-9A-Z]{16} -> AKIA[0-9A-Z]{17}",
+   "caught": true,
+   "test_cmd": "/usr/bin/python3.13 -m pytest -q -x"
+  },
+  {
+   "where": "risk_review.py:399",
+   "change": "f.status != \"A\" -> f.status == \"M\" (deleted LICENSE no longer blocked)",
+   "caught": false,
+   "test_cmd": "/usr/bin/python3.13 -m pytest -q -x"
+  },
+  {
+   "where": "scan.py:505",
+   "change": "SEV_RANK.get(f.severity, 2) >= threshold -> > threshold",
+   "caught": true,
+   "test_cmd": "/usr/bin/python3.13 -m pytest -q -x"
+  },
+  {
+   "where": "prepub_audit.py:137",
+   "change": "16 <= b <= 31 -> 16 <= b <= 32",
+   "caught": false,
+   "test_cmd": "/usr/bin/python3.13 -m pytest -q -x"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "high",
+   "what": "parse_unified_diff skips every line starting '+++' or '---', including content lines inside a hunk, so an added line whose text begins '++' is never secret-scanned and a removed line whose text begins '--' is never seen by the protected-section check (and later removed lines in that hunk get line numbers one too low). A Hard-limits line starting '--' was deleted with the gate green; '++AKIA...' passed. Fix: track hunk state: set in_hunk=False on 'diff --git', in_hunk=True on '@@', and skip '+++'/'---' only when not in_hunk; add tests for both shapes.",
+   "where": "platform/security/risk_review.py:228",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "medium",
+   "what": "The self-weakening check compares only five list literals (and CHECKS ids): a risk_review.py whose find_secrets returns [] or whose check regexes never match passes, and adding a licence to ALLOWED_LICENCES (a loosening) is not checked at all, contrary to 'a change to the gate's own files may only add'.",
+   "where": "platform/security/risk_review.py:299",
+   "category": "overclaim",
+   "origin": "claims"
+  },
+  {
+   "severity": "medium",
+   "what": "Secret scanning skips every */fixtures/*, */testdata/*, */__fixtures__/* path (gitleaks never stages them) while the adversarial gate downgrades secrets there to warn (gate.py:243), so any secret risk_review's ten shapes miss (ASIA keys, Cloudflare/AWS secret values, current OpenAI keys) can be committed under a fixtures/ directory with all three required checks green.",
+   "where": "platform/security/scan.py:72",
+   "category": "scope-gap",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "The licence block only asks whether an allowed licence's phrase appears anywhere in the new text, so MIT/FSL text with an AGPL (or any) clause appended passes; licence fields in manifests (package.json 'license', pyproject, Cargo.toml) and SPDX headers are not checked.",
+   "where": "platform/security/risk_review.py:273",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "SECRET_PATTERNS lacks ASIA/ABIA/ACCA AWS key prefixes (present in gitleaks upstream and in adversarial_gate/gate.py:251) and misses OpenAI sk-proj-/sk-svcacct- keys containing '_' or '-'; prepub_audit imports this narrower list. Note: editing an existing tuple is itself flagged by main's gate as a removed SECRET_PATTERNS entry, so the fix must add new tuples, e.g. (\"AWS temporary access key id\", r\"\\bASIA[0-9A-Z]{16}\\b\").",
+   "where": "platform/security/risk_review.py:120",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "No test covers deletion of an existing LICENSE (mutant survived), appended licence text, diff lines beginning '+++'/'---' inside a hunk, or the 172.16/12 boundary in prepub_audit (mutant survived); the semgrep fixtures are never run by the suite.",
+   "where": "platform/security/test_risk_review.py:35",
+   "category": "untested-core",
+   "origin": "tests"
+  },
+  {
+   "severity": "low",
+   "what": "js-child-process-dynamic has no pattern for spawn/execFile with {shell: true}, so spawn(userValue, {shell: true}) is not flagged.",
+   "where": "platform/security/semgrep/rules.yaml:72",
+   "category": "scope-gap",
+   "origin": "spec"
+  }
+ ],
+ "fix_prs": [],
+ "verdict": "A well-built security gate on the happy path: 80 tests pass, pinned gitleaks and semgrep install with hash and go.sum verification and block crafted secrets and sinks, main's copy judges every PR, and AKIA keys, guardrail cuts and a GPL swap are all blocked as the docs say. Against the adversary the docs design for (a prompt-injected agent that can merge) it has cheap bypasses: the diff parser drops any content line beginning '++' or '--' (risk_review.py:228), so a secret or a guardrail deletion in that shape passes; the self-weakening check sees list literals only; the licence check accepts appended terms; and fixtures/ paths are outside gitleaks entirely while the other gate only warns there. Correctness and claims sit at 2, so it misses the bar; the parser fix is a few lines and would close the worst one."
+}

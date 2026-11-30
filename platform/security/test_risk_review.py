@@ -53,6 +53,25 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(files["a.md"].removed_old_lines, [7])
         self.assertEqual(files["b.py"].status, "A")
 
+    def test_lines_starting_with_plus_plus_or_minus_minus_inside_a_hunk_count(self):
+        # Quality audit 2026-11-30-security.json: "+++x" / "---x" inside a hunk
+        # were skipped as file headers, so `++<key>` went unscanned and a
+        # removed `-- ...` guardrail line went uncounted.
+        key = "AKIA" + "IOSFODNN7EXAMPLE"
+        text = ("diff --git a/n.md b/n.md\n--- a/n.md\n+++ b/n.md\n@@ -1,2 +1,2 @@\n"
+                "--- hr\n-second\n+++" + key + "\n+ok\n")
+        f = rr.parse_unified_diff(text)["n.md"]
+        self.assertEqual(f.added, ["++" + key, "ok"])
+        self.assertEqual(f.removed_old_lines, [1, 2])
+        self.assertEqual(rr.find_secrets({"n.md": f}), [("n.md", "AWS access key id")])
+
+    def test_file_headers_of_a_second_file_are_still_skipped(self):
+        text = ("diff --git a/a.md b/a.md\n--- a/a.md\n+++ b/a.md\n@@ -3 +3 @@\n-x\n+y\n"
+                "diff --git a/b.md b/b.md\n--- a/b.md\n+++ b/b.md\n@@ -1 +1 @@\n-p\n+q\n")
+        files = rr.parse_unified_diff(text)
+        self.assertEqual((files["a.md"].added, files["a.md"].removed_old_lines), (["y"], [3]))
+        self.assertEqual((files["b.md"].added, files["b.md"].removed_old_lines), (["q"], [1]))
+
     def test_section_range_stops_at_next_heading_of_same_level(self):
         text = "# T\n## A\na\n## Guardrails\ng1\n### sub\ng2\n## After\nz\n"
         self.assertEqual(rr.section_range(text, r"^## Guardrails"), (4, 7))
