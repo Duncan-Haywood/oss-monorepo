@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "first worker test run: my own test read the CSV quantity at a fixed column index, but the quoted description contains a comma; fixed by indexing from the end"
+    "first worker test run: my own test read the CSV quantity at a fixed column index, but the quoted description contains a comma; fixed by indexing from the end",
+    "CI changed-ventures red: a literal U+FEFF ended up in the new worker test's /^\\uFEFF/ regex (check_hidden_unicode); rewritten as an escape, local biome and the test re-run green"
   ],
   "integrity_issues": [],
   "doc_friction": [
