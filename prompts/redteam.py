@@ -818,9 +818,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("targets", help="files a suite guards, sampled")
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--seed", type=int)
-    p.add_argument("--under", help="only files below this directory, e.g. platform or "
+    # --target is an alias: the prompt says to check a --target file with `targets --probe`
+    # first, and runs passed `targets --target <file>` and got a usage error (2026-11-30).
+    p.add_argument("--under", "--target", dest="under",
+                   help="only files below this directory, e.g. platform or "
                    "ventures/<slug> for one product, one file, or a name prefix "
-                   "(ventures/<slug>/salestax)")
+                   "(ventures/<slug>/salestax); --target <file> is the same")
     p.add_argument("--fresh", action="store_true",
                    help="skip files an earlier run record's campaign already mutated")
     p.add_argument("--probe", type=int, metavar="SECONDS",

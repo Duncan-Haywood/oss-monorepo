@@ -2106,4 +2106,43 @@ subscription, should a scheduled venture run default to launch work
 - Metric: `fold-candidates.mjs` friction reports that say a tagged post was
   missed or the slug had to be guessed (2 of the 4 on 2026-11-30); compare
   at the next review.
+- Result (E133): helped, few runs. Four `fold-candidates.mjs` reports
+  came from PRs merged after #20588 (#20603, #20661, #20691, #20694); none
+  says a tagged post was missed or a slug guessed. A new cluster replaces
+  it: three say a group's fold target (the largest post sharing a tag) is
+  the wrong topic (door schedules into the roof post, wall notes into the
+  stair post), and one asks for `--help`. Left for a process run.
+
+## E133: Review 2026-11-30, second session (reduced pass)
+
+- Routed by `review_when_due` (120 merged runs since E132). Security queue
+  fully claimed (245 of 245), ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (11,966
+  records; 1 PR of 300 not fetched, cache kept).
+- Checked first: the day's largest clusters were already fixed on main
+  before this run: the GitHub MCP / `gh api` landing advice in `CLAUDE.md`
+  (about 30 reports, PR #20664), `roadmap_claim.py` claims outside an app
+  without `--repo` (PRs #20487, #20597), `--bets` offering already-claimed
+  ports (#20564, #20597), the `edition_drift` UTF-8 noise and
+  `security_next.py --also` (#20712). Not re-fixed.
+- Change (step 5, `prompts/redteam/prompt-0.md`, 10 reports today, the
+  most of any sub-prompt): it said to check a `--target` file with
+  `targets --probe 20` first, and runs passed `targets --target <file>`
+  and got a usage error. `redteam.py targets` now takes `--target` as an
+  alias of `--under` (which already accepted one file), and the prompt
+  names `targets --target <file> --probe 20`. Tested (33 of 33, one new).
+- Seen, not fixed: `risk_review.py` keyword false positives (19 today:
+  "drip" edge, "phone" in alt text, "session" in CI docstrings, "certified"
+  in G702 billing, XML namespace URIs as hosts). The file is in
+  `.github/CODEOWNERS` and a gate, so narrowing its patterns belongs in a
+  process run's own PR, judged by the old gate, not in a review. The
+  "every bet's Next list waits on demand; front doors saturated" cluster
+  (about 40 `roadmap_claim.py` reports) is still a demand question, as
+  E130 and E132 said; runs now report the `--bets` steer as working but
+  finding an unwritten page topic costs 6 to 15 tool calls.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: redteam-track friction reports that `targets` rejects
+  `--target` (1 today); compare at the next review.
 - Result: (next review)

@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-30T06:13:01Z",
+ "generated": "2026-11-30T16:13:22Z",
  "rows": [
   {
    "date": "2026-10-01",
@@ -153371,7 +153371,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 4349,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 14,
+    "hours_open": 1.51,
+    "merged": true,
+    "merged_at": "2026-11-12T17:42:20Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 24,
+     "lines_alive": 24,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "7b234fc7afae6268b5296f2aea2266b3e766bf89"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15180",
@@ -153382,7 +153400,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 309,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 1,
+    "hours_open": 0.11,
+    "merged": true,
+    "merged_at": "2026-11-12T08:17:49Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 181,
+     "lines_alive": 174,
+     "reverted": 0,
+     "survival": 0.961,
+     "window": "closed",
+     "window_end": "3f7ab9c56408d511884df296040ce83164354d06"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15055",
@@ -153593,7 +153629,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1450,
+    "changed_files": 20,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 47,
+    "hours_open": 0.25,
+    "merged": true,
+    "merged_at": "2026-11-12T09:31:01Z",
+    "pr_commits": 7,
+    "rework": {
+     "followups": 1,
+     "lines_added": 1307,
+     "lines_alive": 1295,
+     "reverted": 0,
+     "survival": 0.991,
+     "window": "closed",
+     "window_end": "dddac75dc24c9b2fccd1e5d1800f7bb238b9c18c"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15073",
@@ -153633,7 +153687,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 415,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 20,
+    "hours_open": 0.25,
+    "merged": true,
+    "merged_at": "2026-11-12T16:44:22Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 284,
+     "lines_alive": 270,
+     "reverted": 0,
+     "survival": 0.951,
+     "window": "closed",
+     "window_end": "7b9eb74070930a35ff0e141796386fdb0bd27b40"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15186",
@@ -153677,7 +153749,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 521,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T10:21:10Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 364,
+     "lines_alive": 357,
+     "reverted": 0,
+     "survival": 0.981,
+     "window": "closed",
+     "window_end": "9af0d44c85a20d3bcee3c5bb601edd6eea37d358"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15087",
@@ -153688,7 +153778,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 963,
+    "changed_files": 17,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 37,
+    "hours_open": 0.56,
+    "merged": true,
+    "merged_at": "2026-11-12T09:42:46Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 825,
+     "lines_alive": 807,
+     "reverted": 0,
+     "survival": 0.978,
+     "window": "closed",
+     "window_end": "b83c6c0155db2eacc4fd348f3b220120e517a20a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15071",
@@ -153699,7 +153807,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 665,
+    "changed_files": 35,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 28,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T14:34:07Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 534,
+     "lines_alive": 500,
+     "reverted": 0,
+     "survival": 0.936,
+     "window": "closed",
+     "window_end": "b667098a19a436e3373a77ac60b82516420f62a7"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15153",
@@ -153710,7 +153836,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 712,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 6,
+    "hours_open": 0.38,
+    "merged": true,
+    "merged_at": "2026-11-12T16:33:44Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 23,
+     "lines_alive": 23,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "e9313a0440326ed4632a3dff1f866a9bee8dadf7"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15179",
@@ -153721,7 +153865,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 2112,
+    "changed_files": 16,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 12,
+    "hours_open": 1.11,
+    "merged": true,
+    "merged_at": "2026-11-12T16:18:09Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 1,
+     "lines_added": 40,
+     "lines_alive": 40,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "ab30576d6875e33b430cddc6b3d8868bdea28da9"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15165",
@@ -153732,7 +153894,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 465,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.13,
+    "merged": true,
+    "merged_at": "2026-11-12T12:21:58Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 137,
+     "lines_alive": 137,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "c682aa77e51b4ef6b317e9392a68ab7e08af12e2"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15119",
@@ -153754,7 +153934,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 254,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 5,
+    "hours_open": 0.19,
+    "merged": true,
+    "merged_at": "2026-11-12T10:34:40Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 120,
+     "lines_alive": 119,
+     "reverted": 0,
+     "survival": 0.992,
+     "window": "closed",
+     "window_end": "6c29374708349f6d46662f889793b86d0efb7b31"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15090",
@@ -153816,7 +154014,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 726,
+    "changed_files": 30,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 37,
+    "hours_open": 0.26,
+    "merged": true,
+    "merged_at": "2026-11-12T13:27:03Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 55,
+     "lines_alive": 55,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "25380877b3500085c4fe8490fde520495c2c098e"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15133",
@@ -153827,7 +154043,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 2058,
+    "changed_files": 17,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 7,
+    "hours_open": 0.94,
+    "merged": true,
+    "merged_at": "2026-11-12T12:09:04Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 24,
+     "lines_alive": 24,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "d66c25697dedc760b39656fa918961ffc3fe20da"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15104",
@@ -153838,7 +154072,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 714,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 121,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-12T08:33:18Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 584,
+     "lines_alive": 529,
+     "reverted": 0,
+     "survival": 0.906,
+     "window": "closed",
+     "window_end": "2dc42218d1a7429e0817af9e39bc659bc4777b88"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15060",
@@ -153860,7 +154112,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 475,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.37,
+    "merged": true,
+    "merged_at": "2026-11-12T13:35:24Z",
+    "pr_commits": 7,
+    "rework": {
+     "followups": 0,
+     "lines_added": 21,
+     "lines_alive": 21,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "30daca41409a2c2c09709aca89f472cf71bba10f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15134",
@@ -153893,7 +154163,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 469,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 4,
+    "hours_open": 0.11,
+    "merged": true,
+    "merged_at": "2026-11-12T10:17:47Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 77,
+     "lines_alive": 76,
+     "reverted": 0,
+     "survival": 0.987,
+     "window": "closed",
+     "window_end": "9af0d44c85a20d3bcee3c5bb601edd6eea37d358"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15088",
@@ -153904,7 +154192,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 453,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 6,
+    "hours_open": 1.71,
+    "merged": true,
+    "merged_at": "2026-11-12T17:01:09Z",
+    "pr_commits": 6,
+    "rework": {
+     "followups": 0,
+     "lines_added": 309,
+     "lines_alive": 284,
+     "reverted": 0,
+     "survival": 0.919,
+     "window": "closed",
+     "window_end": "0d17e79a503bf90703672bab1161102f56731af6"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15168",
@@ -153915,7 +154221,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 459,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 7,
+    "hours_open": 0.15,
+    "merged": true,
+    "merged_at": "2026-11-12T11:21:02Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 324,
+     "lines_alive": 319,
+     "reverted": 0,
+     "survival": 0.985,
+     "window": "closed",
+     "window_end": "910789e64b39636a8691dd20c7cf3aa504a7599b"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15102",
@@ -154079,7 +154403,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 688,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 7,
+    "hours_open": 0.36,
+    "merged": true,
+    "merged_at": "2026-11-12T11:33:56Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 88,
+     "lines_alive": 88,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "b0f3184243f3d338ed14cd0191f94301d7acc6c8"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15103",
@@ -154119,7 +154461,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 296,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 8,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-12T14:23:57Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 1,
+     "lines_added": 114,
+     "lines_alive": 114,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "29539f221d97d86d9cf66fd42a39443bb7325d07"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15149",
@@ -154152,7 +154512,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 885,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 18,
+    "hours_open": 0.38,
+    "merged": true,
+    "merged_at": "2026-11-12T08:50:44Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 745,
+     "lines_alive": 625,
+     "reverted": 0,
+     "survival": 0.839,
+     "window": "closed",
+     "window_end": "fb0f9ba552785ae06c89ebda0807fe9e97117f55"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15063",
@@ -154192,7 +154570,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 3477,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 10,
+    "hours_open": 0.3,
+    "merged": true,
+    "merged_at": "2026-11-12T07:27:13Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 72,
+     "lines_alive": 72,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "3e3f1e2c64c7667063d7a620ca2586f3f856dbcd"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15040",
@@ -154203,7 +154599,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 434,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 4,
+    "hours_open": 0.26,
+    "merged": true,
+    "merged_at": "2026-11-12T13:29:11Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 140,
+     "lines_alive": 137,
+     "reverted": 0,
+     "survival": 0.979,
+     "window": "closed",
+     "window_end": "25380877b3500085c4fe8490fde520495c2c098e"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15135",
@@ -154272,7 +154686,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 436,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 12,
+    "hours_open": 0.24,
+    "merged": true,
+    "merged_at": "2026-11-12T10:39:52Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 295,
+     "lines_alive": 295,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "fcb5cfa13ef8b91f7b01c79062f4ee32f9eab750"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15093",
@@ -154392,7 +154824,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1880,
+    "changed_files": 24,
+    "ci_head": "green",
+    "ci_red_commits": 4,
+    "deletions": 4,
+    "hours_open": 0.83,
+    "merged": true,
+    "merged_at": "2026-11-12T08:12:11Z",
+    "pr_commits": 7,
+    "rework": {
+     "followups": 0,
+     "lines_added": 1712,
+     "lines_alive": 1687,
+     "reverted": 0,
+     "survival": 0.985,
+     "window": "closed",
+     "window_end": "18c4e5273c8e265e7b6e7261d898096ac46d03a8"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15046",
@@ -154414,7 +154864,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1961,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 5,
+    "hours_open": 0.35,
+    "merged": true,
+    "merged_at": "2026-11-12T07:31:31Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 23,
+     "lines_alive": 23,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "46813d827abbfac518c9de24b0427ae16c06e103"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15041",
@@ -154553,7 +155021,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 285,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 34,
+    "hours_open": 0.11,
+    "merged": true,
+    "merged_at": "2026-11-12T09:23:37Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 1,
+     "lines_added": 158,
+     "lines_alive": 157,
+     "reverted": 0,
+     "survival": 0.994,
+     "window": "closed",
+     "window_end": "713d3d5cbfec7ef0a8755f186e4d9486160986b7"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15075",
@@ -154575,7 +155061,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 394,
+    "changed_files": 16,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 14,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T14:22:29Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 114,
+     "lines_alive": 112,
+     "reverted": 0,
+     "survival": 0.982,
+     "window": "closed",
+     "window_end": "29539f221d97d86d9cf66fd42a39443bb7325d07"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15148",
@@ -154586,7 +155090,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 2504,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 16,
+    "hours_open": 0.84,
+    "merged": true,
+    "merged_at": "2026-11-12T08:04:38Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 25,
+     "lines_alive": 25,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "319ae7ba3092c72481f6c2576ce404a5cbd65956"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15043",
@@ -154684,7 +155206,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 302,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 4,
+    "hours_open": 0.11,
+    "merged": true,
+    "merged_at": "2026-11-12T09:22:44Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 1,
+     "lines_added": 173,
+     "lines_alive": 156,
+     "reverted": 0,
+     "survival": 0.902,
+     "window": "closed",
+     "window_end": "713d3d5cbfec7ef0a8755f186e4d9486160986b7"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15074",
@@ -154695,7 +155235,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 869,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 7,
+    "hours_open": 0.64,
+    "merged": true,
+    "merged_at": "2026-11-12T12:55:33Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 19,
+     "lines_alive": 19,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "2c56ec8399b7820107a205057fd1ed07710a93a1"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15121",
@@ -154706,7 +155264,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1463,
+    "changed_files": 20,
+    "ci_head": "green",
+    "ci_red_commits": 4,
+    "deletions": 27,
+    "hours_open": 0.37,
+    "merged": true,
+    "merged_at": "2026-11-12T12:34:41Z",
+    "pr_commits": 10,
+    "rework": {
+     "followups": 0,
+     "lines_added": 1273,
+     "lines_alive": 1265,
+     "reverted": 0,
+     "survival": 0.994,
+     "window": "closed",
+     "window_end": "c8827f7a2a6b3dd7cf5ef9b0206c9bcde234b959"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15117",
@@ -154717,7 +155293,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 394,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 13,
+    "hours_open": 0.22,
+    "merged": true,
+    "merged_at": "2026-11-12T08:32:35Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 251,
+     "lines_alive": 250,
+     "reverted": 0,
+     "survival": 0.996,
+     "window": "closed",
+     "window_end": "2dc42218d1a7429e0817af9e39bc659bc4777b88"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15057",
@@ -154728,7 +155322,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 348,
+    "changed_files": 28,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 142,
+    "hours_open": 0.25,
+    "merged": true,
+    "merged_at": "2026-11-12T13:32:43Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 217,
+     "lines_alive": 184,
+     "reverted": 0,
+     "survival": 0.848,
+     "window": "closed",
+     "window_end": "343b5e35a2e47de084a3d24ad7a8b9d4481625a3"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15136",
@@ -154739,7 +155351,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 627,
+    "changed_files": 6,
+    "ci_head": "red",
+    "ci_red_commits": 1,
+    "deletions": 7,
+    "hours_open": 0.11,
+    "merged": true,
+    "merged_at": "2026-11-12T15:20:34Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 112,
+     "lines_alive": 111,
+     "reverted": 0,
+     "survival": 0.991,
+     "window": "closed",
+     "window_end": "93b59327f51215879fe708f8ee1c11dea9c1ee6f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15166",
@@ -154779,7 +155409,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 766,
+    "changed_files": 17,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 48,
+    "hours_open": 0.35,
+    "merged": true,
+    "merged_at": "2026-11-12T15:30:35Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 638,
+     "lines_alive": 583,
+     "reverted": 0,
+     "survival": 0.914,
+     "window": "closed",
+     "window_end": "ed00805bc745828179f6fabb81ca65fdc89c41ab"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15164",
@@ -154819,7 +155467,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 392,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 21,
+    "hours_open": 0.12,
+    "merged": true,
+    "merged_at": "2026-11-12T16:23:39Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 255,
+     "lines_alive": 245,
+     "reverted": 0,
+     "survival": 0.961,
+     "window": "closed",
+     "window_end": "0abb8e4f7599abc0807e7ae9fedb7ce87ae24e36"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15181",
@@ -154830,7 +155496,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 320,
+    "changed_files": 10,
+    "ci_head": "red",
+    "ci_red_commits": 1,
+    "deletions": 13,
+    "hours_open": 0.09,
+    "merged": true,
+    "merged_at": "2026-11-12T12:18:13Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 187,
+     "lines_alive": 152,
+     "reverted": 0,
+     "survival": 0.813,
+     "window": "closed",
+     "window_end": "c682aa77e51b4ef6b317e9392a68ab7e08af12e2"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15118",
@@ -154939,7 +155623,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 394,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.1,
+    "merged": true,
+    "merged_at": "2026-11-12T14:19:24Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 264,
+     "lines_alive": 264,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "16faa50278aeb6890cb3354db6b5e89d70c92827"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15150",
@@ -155008,7 +155710,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 477,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 8,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-12T13:35:04Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 58,
+     "lines_alive": 58,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "30daca41409a2c2c09709aca89f472cf71bba10f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15137",
@@ -155179,7 +155899,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 731,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T08:32:10Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 52,
+     "lines_alive": 52,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "2dc42218d1a7429e0817af9e39bc659bc4777b88"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15059",
@@ -155201,7 +155939,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1118,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 4,
+    "deletions": 19,
+    "hours_open": 0.38,
+    "merged": true,
+    "merged_at": "2026-11-12T16:50:33Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 985,
+     "lines_alive": 966,
+     "reverted": 0,
+     "survival": 0.981,
+     "window": "closed",
+     "window_end": "5e777dc8fc0e1e4f441a363f26695327fb8b518f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15185",
@@ -155281,7 +156037,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 444,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T07:30:09Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 41,
+     "lines_alive": 41,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "3e3f1e2c64c7667063d7a620ca2586f3f856dbcd"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15045",
@@ -155292,7 +156066,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 3234,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 8,
+    "hours_open": 0.44,
+    "merged": true,
+    "merged_at": "2026-11-12T16:43:35Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 19,
+     "lines_alive": 19,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "30599d148451b72f649f3c78b06322c1febbabb0"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15182",
@@ -155372,7 +156164,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 208,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 0.32,
+    "merged": true,
+    "merged_at": "2026-11-12T10:47:18Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 71,
+     "lines_alive": 60,
+     "reverted": 0,
+     "survival": 0.845,
+     "window": "closed",
+     "window_end": "63ad98d7bb26d0e6684c2845dede74fca7a5d905"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15094",
@@ -155383,7 +156193,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1437,
+    "changed_files": 71,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 320,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T10:34:53Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 1033,
+     "lines_alive": 1028,
+     "reverted": 0,
+     "survival": 0.995,
+     "window": "closed",
+     "window_end": "6c29374708349f6d46662f889793b86d0efb7b31"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15092",
@@ -155394,7 +156222,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 326,
+    "changed_files": 17,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 12,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-12T08:26:49Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 192,
+     "lines_alive": 192,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "4d0f31b65427fc973bc05eaa1689f9bda9a06a3a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15056",
@@ -155405,7 +156251,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 245,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 4,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-12T14:32:25Z",
+    "pr_commits": 1,
+    "rework": {
+     "followups": 0,
+     "lines_added": 93,
+     "lines_alive": 91,
+     "reverted": 0,
+     "survival": 0.978,
+     "window": "closed",
+     "window_end": "745a2037ce4972c41baf1dc8ab66ec1f5c86ceab"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15151",
@@ -155427,7 +156291,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 493,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 19,
+    "hours_open": 0.31,
+    "merged": true,
+    "merged_at": "2026-11-12T13:45:17Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 353,
+     "lines_alive": 344,
+     "reverted": 0,
+     "survival": 0.975,
+     "window": "closed",
+     "window_end": "2c4bbba0a754b96cbc2ea20941a5bfbebd887806"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15139",
@@ -155467,7 +156349,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 135,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 5,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T11:34:37Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 77,
+     "lines_alive": 71,
+     "reverted": 0,
+     "survival": 0.922,
+     "window": "closed",
+     "window_end": "b0f3184243f3d338ed14cd0191f94301d7acc6c8"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15107",
@@ -155478,7 +156378,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 572,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 54,
+    "hours_open": 0.35,
+    "merged": true,
+    "merged_at": "2026-11-12T13:46:47Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 431,
+     "lines_alive": 417,
+     "reverted": 0,
+     "survival": 0.968,
+     "window": "closed",
+     "window_end": "9cc0b836628d2d785e30ff1fbc7297f8c9c1f024"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15138",
@@ -155518,7 +156436,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 361,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 27,
+    "hours_open": 0.27,
+    "merged": true,
+    "merged_at": "2026-11-12T09:59:31Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 225,
+     "lines_alive": 224,
+     "reverted": 0,
+     "survival": 0.996,
+     "window": "closed",
+     "window_end": "ba4d9d14e304ebe5f2836ed0222a2f3cdabe0a41"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15080",
@@ -155529,7 +156465,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 336,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 15,
+    "hours_open": 0.14,
+    "merged": true,
+    "merged_at": "2026-11-12T12:28:09Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 194,
+     "lines_alive": 192,
+     "reverted": 0,
+     "survival": 0.99,
+     "window": "closed",
+     "window_end": "cf8ead031a83fd56b6fe228f43e2e948871e8447"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15122",
@@ -155540,7 +156494,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 713,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.08,
+    "merged": true,
+    "merged_at": "2026-11-12T12:38:10Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 555,
+     "lines_alive": 548,
+     "reverted": 0,
+     "survival": 0.987,
+     "window": "closed",
+     "window_end": "88662eac9399555b6f818784069b4f949e4f5b1d"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15124",
@@ -155551,7 +156523,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 3555,
+    "changed_files": 27,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 6,
+    "hours_open": 0.24,
+    "merged": true,
+    "merged_at": "2026-11-12T11:41:29Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 3410,
+     "lines_alive": 3375,
+     "reverted": 0,
+     "survival": 0.99,
+     "window": "closed",
+     "window_end": "a8574eb3a92a635baa134846b5948e14877e466a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15109",
@@ -155573,7 +156563,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 490,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 10,
+    "hours_open": 0.39,
+    "merged": true,
+    "merged_at": "2026-11-12T09:46:57Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 342,
+     "lines_alive": 342,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "b83c6c0155db2eacc4fd348f3b220120e517a20a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15076",
@@ -155613,7 +156621,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 771,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 10,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T14:33:57Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 53,
+     "lines_alive": 53,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "b667098a19a436e3373a77ac60b82516420f62a7"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15154",
@@ -155624,7 +156650,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 745,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 65,
+    "hours_open": 0.19,
+    "merged": true,
+    "merged_at": "2026-11-12T14:53:14Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 611,
+     "lines_alive": 580,
+     "reverted": 0,
+     "survival": 0.949,
+     "window": "closed",
+     "window_end": "1b006ab449b38ca117b8b7b83c8ef34b6f3cc163"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15156",
@@ -155635,7 +156679,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 750,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 3,
+    "hours_open": 0.25,
+    "merged": true,
+    "merged_at": "2026-11-12T08:40:03Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 616,
+     "lines_alive": 607,
+     "reverted": 0,
+     "survival": 0.985,
+     "window": "closed",
+     "window_end": "3384d532d191a033638cfd9781ec3445075c6f09"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15062",
@@ -155737,7 +156799,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 883,
+    "changed_files": 31,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 182,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T07:38:47Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 1,
+     "lines_added": 477,
+     "lines_alive": 447,
+     "reverted": 0,
+     "survival": 0.937,
+     "window": "closed",
+     "window_end": "d1544f046bbd306567cd8d8208074b5fbb0617fe"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15047",
@@ -155759,7 +156839,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 542,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-12T15:27:06Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 160,
+     "lines_alive": 157,
+     "reverted": 0,
+     "survival": 0.981,
+     "window": "closed",
+     "window_end": "93b59327f51215879fe708f8ee1c11dea9c1ee6f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15167",
@@ -155781,7 +156879,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 437,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T07:25:41Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 280,
+     "lines_alive": 273,
+     "reverted": 0,
+     "survival": 0.975,
+     "window": "closed",
+     "window_end": "6bf4390a061b495523ccf929a1fbdf429fa0b260"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15044",
@@ -155832,7 +156948,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 259,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 8,
+    "hours_open": 0.15,
+    "merged": true,
+    "merged_at": "2026-11-12T16:34:22Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 131,
+     "lines_alive": 113,
+     "reverted": 0,
+     "survival": 0.863,
+     "window": "closed",
+     "window_end": "e2d1d70dcc89fe65575751df7ba7638764f6f61a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15183",
@@ -155843,7 +156977,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 403,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 14,
+    "hours_open": 0.55,
+    "merged": true,
+    "merged_at": "2026-11-12T11:58:45Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 264,
+     "lines_alive": 264,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "f5e67e8ff79935fc4962993e985c27db9f9869a5"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15108",
@@ -155854,7 +157006,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 297,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 39,
+    "hours_open": 0.32,
+    "merged": true,
+    "merged_at": "2026-11-12T12:53:28Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 158,
+     "lines_alive": 157,
+     "reverted": 0,
+     "survival": 0.994,
+     "window": "closed",
+     "window_end": "2c56ec8399b7820107a205057fd1ed07710a93a1"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15125",
@@ -155865,7 +157035,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 531,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 0,
+    "hours_open": 0.2,
+    "merged": true,
+    "merged_at": "2026-11-12T10:36:01Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 140,
+     "lines_alive": 140,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "6c29374708349f6d46662f889793b86d0efb7b31"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15091",
@@ -155956,7 +157144,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 259,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 16,
+    "hours_open": 0.53,
+    "merged": true,
+    "merged_at": "2026-11-12T08:03:36Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 131,
+     "lines_alive": 121,
+     "reverted": 0,
+     "survival": 0.924,
+     "window": "closed",
+     "window_end": "319ae7ba3092c72481f6c2576ce404a5cbd65956"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15048",
@@ -156000,7 +157206,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 489,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 4,
+    "hours_open": 0.09,
+    "merged": true,
+    "merged_at": "2026-11-12T14:28:58Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 360,
+     "lines_alive": 354,
+     "reverted": 0,
+     "survival": 0.983,
+     "window": "closed",
+     "window_end": "fb09a179833e1bde78c2a22ee696a759373d989c"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15152",
@@ -156040,7 +157264,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1274,
+    "changed_files": 19,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 10,
+    "hours_open": 2.45,
+    "merged": true,
+    "merged_at": "2026-11-12T18:52:31Z",
+    "pr_commits": 6,
+    "rework": {
+     "followups": 0,
+     "lines_added": 59,
+     "lines_alive": 59,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "6554ec1bdef139bab09c9841fbd544bfe306b7b3"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15184",
@@ -156073,7 +157315,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1139,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 7,
+    "hours_open": 0.26,
+    "merged": true,
+    "merged_at": "2026-11-12T15:37:13Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 20,
+     "lines_alive": 20,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "9a9b7ecc83e82a3bb6a6f2a47e6acc2e42cf5b5f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15170",
@@ -156113,7 +157373,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 696,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 14,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-12T09:42:58Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 178,
+     "lines_alive": 176,
+     "reverted": 0,
+     "survival": 0.989,
+     "window": "closed",
+     "window_end": "b83c6c0155db2eacc4fd348f3b220120e517a20a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15077",
@@ -156164,7 +157442,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 846,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 33,
+    "hours_open": 0.11,
+    "merged": true,
+    "merged_at": "2026-11-12T13:36:33Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 715,
+     "lines_alive": 674,
+     "reverted": 0,
+     "survival": 0.943,
+     "window": "closed",
+     "window_end": "30daca41409a2c2c09709aca89f472cf71bba10f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15140",
@@ -156255,7 +157551,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 2190,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 7,
+    "hours_open": 0.67,
+    "merged": true,
+    "merged_at": "2026-11-12T13:03:54Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 19,
+     "lines_alive": 19,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "ac6fbc78dd81b413424b7cd37e51dc766d75f67d"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15123",
@@ -156346,7 +157660,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 539,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 17,
+    "hours_open": 0.41,
+    "merged": true,
+    "merged_at": "2026-11-12T15:45:18Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 398,
+     "lines_alive": 390,
+     "reverted": 0,
+     "survival": 0.98,
+     "window": "closed",
+     "window_end": "85a6387795800e9f3b252b50d3cfb74933a4330d"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15169",
@@ -156386,7 +157718,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 569,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 6,
+    "hours_open": 0.1,
+    "merged": true,
+    "merged_at": "2026-11-12T11:27:49Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 54,
+     "lines_alive": 54,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "03ffecf8bfb379f55095f2ea2319238d75eb5ec8"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15106",
@@ -156426,7 +157776,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 5767,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.99,
+    "merged": true,
+    "merged_at": "2026-11-12T11:20:10Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 24,
+     "lines_alive": 24,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "910789e64b39636a8691dd20c7cf3aa504a7599b"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15089",
@@ -156448,7 +157816,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 280,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 53,
+    "hours_open": 0.31,
+    "merged": true,
+    "merged_at": "2026-11-12T08:40:14Z",
+    "pr_commits": 6,
+    "rework": {
+     "followups": 0,
+     "lines_added": 220,
+     "lines_alive": 173,
+     "reverted": 0,
+     "survival": 0.786,
+     "window": "closed",
+     "window_end": "3384d532d191a033638cfd9781ec3445075c6f09"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15058",
@@ -156488,7 +157874,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1698,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 7,
+    "hours_open": 0.54,
+    "merged": true,
+    "merged_at": "2026-11-12T15:54:09Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 21,
+     "lines_alive": 21,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "1a1ba70343938002a3de065eb24ada4b425ec007"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15171",
@@ -156499,7 +157903,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 152,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 1,
+    "hours_open": 0.26,
+    "merged": true,
+    "merged_at": "2026-11-12T09:29:05Z",
+    "pr_commits": 1,
+    "rework": {
+     "followups": 1,
+     "lines_added": 12,
+     "lines_alive": 8,
+     "reverted": 0,
+     "survival": 0.667,
+     "window": "closed",
+     "window_end": "8ead42ee716e34bc10b8d2d258e220f66bb75fbc"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15072",
@@ -156521,7 +157943,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1324,
+    "changed_files": 20,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 24,
+    "hours_open": 0.44,
+    "merged": true,
+    "merged_at": "2026-11-12T14:31:07Z",
+    "pr_commits": 7,
+    "rework": {
+     "followups": 0,
+     "lines_added": 1206,
+     "lines_alive": 1206,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "b06cd7ce598c02b6a6f40f9cbc2de72c31e3490b"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15147",
@@ -156543,7 +157983,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 436,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 0,
+    "hours_open": 0.2,
+    "merged": true,
+    "merged_at": "2026-11-12T10:09:52Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 26,
+     "lines_alive": 26,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "cbfbc064a6352b725525efed4328189c3f55781d"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15084",
@@ -156565,7 +158023,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 499,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 14,
+    "hours_open": 0.38,
+    "merged": true,
+    "merged_at": "2026-11-12T16:27:45Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 364,
+     "lines_alive": 355,
+     "reverted": 0,
+     "survival": 0.975,
+     "window": "closed",
+     "window_end": "8b9c979d0ba0da8a81a45c40f656a61bc0001afb"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15177",
@@ -156692,7 +158168,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 407,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.25,
+    "merged": true,
+    "merged_at": "2026-11-12T14:57:10Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 355,
+     "lines_alive": 354,
+     "reverted": 0,
+     "survival": 0.997,
+     "window": "closed",
+     "window_end": "1b006ab449b38ca117b8b7b83c8ef34b6f3cc163"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15157",
@@ -156732,7 +158226,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 807,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 34,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T09:17:28Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 756,
+     "lines_alive": 732,
+     "reverted": 0,
+     "survival": 0.968,
+     "window": "closed",
+     "window_end": "9e85ab5ba2d9017182407cb2e7ee9b995d8eafeb"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15070",
@@ -156754,7 +158266,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 366,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 29,
+    "hours_open": 0.15,
+    "merged": true,
+    "merged_at": "2026-11-12T08:10:29Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 241,
+     "lines_alive": 235,
+     "reverted": 0,
+     "survival": 0.975,
+     "window": "closed",
+     "window_end": "18c4e5273c8e265e7b6e7261d898096ac46d03a8"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15053",
@@ -156765,7 +158295,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 356,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 5,
+    "hours_open": 0.22,
+    "merged": true,
+    "merged_at": "2026-11-12T12:12:11Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 17,
+     "lines_alive": 17,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "c682aa77e51b4ef6b317e9392a68ab7e08af12e2"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15114",
@@ -156776,7 +158324,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 361,
+    "changed_files": 34,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 62,
+    "hours_open": 0.41,
+    "merged": true,
+    "merged_at": "2026-11-12T10:23:10Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 1,
+     "lines_added": 301,
+     "lines_alive": 247,
+     "reverted": 0,
+     "survival": 0.821,
+     "window": "closed",
+     "window_end": "9af0d44c85a20d3bcee3c5bb601edd6eea37d358"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15085",
@@ -156827,7 +158393,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 509,
+    "changed_files": 14,
+    "ci_head": "red",
+    "ci_red_commits": 2,
+    "deletions": 170,
+    "hours_open": 0.09,
+    "merged": true,
+    "merged_at": "2026-11-12T13:08:19Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 1,
+     "lines_added": 461,
+     "lines_alive": 431,
+     "reverted": 0,
+     "survival": 0.935,
+     "window": "closed",
+     "window_end": "b143c3687e191a2fbb39c1da4c6367fad925fdb6"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15130",
@@ -156838,7 +158422,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 177,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 12,
+    "hours_open": 0.19,
+    "merged": true,
+    "merged_at": "2026-11-12T15:10:19Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 133,
+     "lines_alive": 117,
+     "reverted": 0,
+     "survival": 0.88,
+     "window": "closed",
+     "window_end": "c13f042cc8e77b4bd7b154d7b4ea08eaf051c43d"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15162",
@@ -156849,7 +158451,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 59,
+    "changed_files": 1,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 0,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T08:32:50Z",
+    "pr_commits": 1,
+    "rework": {
+     "followups": 0,
+     "lines_added": 0,
+     "lines_alive": 0,
+     "reverted": 0,
+     "survival": null,
+     "window": "closed",
+     "window_end": "2dc42218d1a7429e0817af9e39bc659bc4777b88"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15061",
@@ -156889,7 +158509,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 458,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 8,
+    "hours_open": 0.2,
+    "merged": true,
+    "merged_at": "2026-11-12T13:20:51Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 1,
+     "lines_added": 69,
+     "lines_alive": 68,
+     "reverted": 0,
+     "survival": 0.986,
+     "window": "closed",
+     "window_end": "d028451ed867308568d2e77ea1c6b38426a4c292"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15132",
@@ -156929,7 +158567,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 173,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 13,
+    "hours_open": 0.06,
+    "merged": true,
+    "merged_at": "2026-11-12T07:06:13Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 134,
+     "lines_alive": 131,
+     "reverted": 0,
+     "survival": 0.978,
+     "window": "closed",
+     "window_end": "fdbf85878cffe8e8bbc8fe362497382275ab6db2"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15038",
@@ -156940,7 +158596,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 419,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T15:08:24Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 20,
+     "lines_alive": 20,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "5a0f6709d44fb76449b9d2cbd1ee94258d32d21c"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15161",
@@ -156951,7 +158625,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 521,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 8,
+    "hours_open": 0.53,
+    "merged": true,
+    "merged_at": "2026-11-12T13:39:19Z",
+    "pr_commits": 6,
+    "rework": {
+     "followups": 0,
+     "lines_added": 370,
+     "lines_alive": 355,
+     "reverted": 0,
+     "survival": 0.959,
+     "window": "closed",
+     "window_end": "2c4bbba0a754b96cbc2ea20941a5bfbebd887806"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15131",
@@ -156991,7 +158683,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1043,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 25,
+    "hours_open": 0.22,
+    "merged": true,
+    "merged_at": "2026-11-12T07:24:03Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 988,
+     "lines_alive": 892,
+     "reverted": 0,
+     "survival": 0.903,
+     "window": "closed",
+     "window_end": "6bf4390a061b495523ccf929a1fbdf429fa0b260"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15042",
@@ -157024,7 +158734,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 506,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 0,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T11:08:20Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 22,
+     "lines_alive": 22,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "f072b612c753c4625fa6ae8f0f02942b4114f4b0"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15099",
@@ -157093,7 +158821,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 369,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 3,
+    "hours_open": 0.19,
+    "merged": true,
+    "merged_at": "2026-11-12T11:14:33Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 298,
+     "lines_alive": 290,
+     "reverted": 0,
+     "survival": 0.973,
+     "window": "closed",
+     "window_end": "910789e64b39636a8691dd20c7cf3aa504a7599b"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15100",
@@ -157144,7 +158890,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 469,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 17,
+    "hours_open": 0.26,
+    "merged": true,
+    "merged_at": "2026-11-12T07:19:47Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 425,
+     "lines_alive": 419,
+     "reverted": 0,
+     "survival": 0.986,
+     "window": "closed",
+     "window_end": "e236b18321cf20707bbbd859b933e3364c5d2072"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15039",
@@ -157264,7 +159028,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 253,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 15,
+    "hours_open": 0.34,
+    "merged": true,
+    "merged_at": "2026-11-12T09:24:33Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 145,
+     "lines_alive": 138,
+     "reverted": 0,
+     "survival": 0.952,
+     "window": "closed",
+     "window_end": "df0e83a7c15ace5fc0b5bb7e51e3c54b82b6345a"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15068",
@@ -157286,7 +159068,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 349,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 0,
+    "hours_open": 0.01,
+    "merged": true,
+    "merged_at": "2026-11-12T16:31:26Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 305,
+     "lines_alive": 295,
+     "reverted": 0,
+     "survival": 0.967,
+     "window": "closed",
+     "window_end": "a78d9b045d60c838910ea1564d81d4698ebc5b2e"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15187",
@@ -157297,7 +159097,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 657,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 5,
+    "deletions": 40,
+    "hours_open": 0.86,
+    "merged": true,
+    "merged_at": "2026-11-12T16:58:46Z",
+    "pr_commits": 12,
+    "rework": {
+     "followups": 0,
+     "lines_added": 595,
+     "lines_alive": 544,
+     "reverted": 0,
+     "survival": 0.914,
+     "window": "closed",
+     "window_end": "0d17e79a503bf90703672bab1161102f56731af6"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15178",
@@ -157388,7 +159206,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1003,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 30,
+    "hours_open": 0.15,
+    "merged": true,
+    "merged_at": "2026-11-12T12:21:09Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 959,
+     "lines_alive": 891,
+     "reverted": 0,
+     "survival": 0.929,
+     "window": "closed",
+     "window_end": "c682aa77e51b4ef6b317e9392a68ab7e08af12e2"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15115",
@@ -157468,7 +159304,26 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 178018,
+    "changed_files": 33,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 169778,
+    "hours_open": 0.54,
+    "merged": true,
+    "merged_at": "2026-11-12T12:44:28Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 30617,
+     "lines_alive": 1636,
+     "lines_generated": 147262,
+     "reverted": 0,
+     "survival": 0.053,
+     "window": "closed",
+     "window_end": "7a1fdb075644bc97cc2e640f702633a917dbea1f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15116",
@@ -157479,7 +159334,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 258,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.08,
+    "merged": true,
+    "merged_at": "2026-11-12T11:08:58Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 21,
+     "lines_alive": 21,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "f072b612c753c4625fa6ae8f0f02942b4114f4b0"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15101",
@@ -157501,7 +159374,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 596,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 22,
+    "hours_open": 0.43,
+    "merged": true,
+    "merged_at": "2026-11-12T14:26:50Z",
+    "pr_commits": 6,
+    "rework": {
+     "followups": 0,
+     "lines_added": 548,
+     "lines_alive": 526,
+     "reverted": 0,
+     "survival": 0.96,
+     "window": "closed",
+     "window_end": "fb09a179833e1bde78c2a22ee696a759373d989c"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "duncan-haywood/oss-monorepo#15146",
@@ -157512,7 +159403,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 680,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 11,
+    "hours_open": 0.12,
+    "merged": true,
+    "merged_at": "2026-11-12T09:12:05Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 552,
+     "lines_alive": 552,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "7bb41071837ef52b49e513c37f3739e61d59111b"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15069",
@@ -157534,7 +159443,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 754,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 11,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T08:13:25Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 1,
+     "lines_added": 630,
+     "lines_alive": 620,
+     "reverted": 0,
+     "survival": 0.984,
+     "window": "closed",
+     "window_end": "18c4e5273c8e265e7b6e7261d898096ac46d03a8"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15054",
@@ -157625,7 +159552,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 387,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 15,
+    "hours_open": 0.14,
+    "merged": true,
+    "merged_at": "2026-11-12T15:16:07Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 333,
+     "lines_alive": 322,
+     "reverted": 0,
+     "survival": 0.967,
+     "window": "closed",
+     "window_end": "c13f042cc8e77b4bd7b154d7b4ea08eaf051c43d"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15163",
@@ -157658,7 +159603,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 401,
+    "changed_files": 16,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 8,
+    "hours_open": 0.21,
+    "merged": true,
+    "merged_at": "2026-11-12T10:12:48Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 348,
+     "lines_alive": 341,
+     "reverted": 0,
+     "survival": 0.98,
+     "window": "closed",
+     "window_end": "cbfbc064a6352b725525efed4328189c3f55781d"
+    },
+    "state": "closed"
    },
    "model": null,
    "pr": "Duncan-Haywood/oss-monorepo#15086",
@@ -157818,7 +159781,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 660,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 13,
+    "hours_open": 0.3,
+    "merged": true,
+    "merged_at": "2026-11-12T17:03:59Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 598,
+     "lines_alive": 584,
+     "reverted": 0,
+     "survival": 0.977,
+     "window": "closed",
+     "window_end": "0d17e79a503bf90703672bab1161102f56731af6"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15190",
@@ -157851,7 +159832,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 530,
+    "changed_files": 17,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 33,
+    "hours_open": 0.19,
+    "merged": true,
+    "merged_at": "2026-11-12T14:59:33Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 397,
+     "lines_alive": 382,
+     "reverted": 0,
+     "survival": 0.962,
+     "window": "closed",
+     "window_end": "1b006ab449b38ca117b8b7b83c8ef34b6f3cc163"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15159",
@@ -157873,7 +159872,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1364,
+    "changed_files": 24,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 21,
+    "hours_open": 0.38,
+    "merged": true,
+    "merged_at": "2026-11-12T14:08:58Z",
+    "pr_commits": 9,
+    "rework": {
+     "followups": 0,
+     "lines_added": 1155,
+     "lines_alive": 1155,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "4866e9dfaa2d09e8b3adee7f8cd561b2120183dc"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15144",
@@ -157895,7 +159912,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 858,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.11,
+    "merged": true,
+    "merged_at": "2026-11-12T08:54:26Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 701,
+     "lines_alive": 691,
+     "reverted": 0,
+     "survival": 0.986,
+     "window": "closed",
+     "window_end": "fb0f9ba552785ae06c89ebda0807fe9e97117f55"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15067",
@@ -157906,7 +159941,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 880,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 3,
+    "hours_open": 0.15,
+    "merged": true,
+    "merged_at": "2026-11-12T12:55:01Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 743,
+     "lines_alive": 734,
+     "reverted": 0,
+     "survival": 0.988,
+     "window": "closed",
+     "window_end": "2c56ec8399b7820107a205057fd1ed07710a93a1"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15128",
@@ -157928,7 +159981,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 699,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.12,
+    "merged": true,
+    "merged_at": "2026-11-12T15:48:32Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 20,
+     "lines_alive": 20,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "904e67011ade2244cd82923e005b25f63f995b57"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15173",
@@ -157968,7 +160039,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 903,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 35,
+    "hours_open": 1.65,
+    "merged": true,
+    "merged_at": "2026-11-12T15:20:38Z",
+    "pr_commits": 6,
+    "rework": {
+     "followups": 0,
+     "lines_added": 755,
+     "lines_alive": 723,
+     "reverted": 0,
+     "survival": 0.958,
+     "window": "closed",
+     "window_end": "93b59327f51215879fe708f8ee1c11dea9c1ee6f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15142",
@@ -157979,7 +160068,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 653,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 0,
+    "hours_open": 0.25,
+    "merged": true,
+    "merged_at": "2026-11-12T13:55:43Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 21,
+     "lines_alive": 21,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "6a2559af510be056f8d4988b4a251fe6e9e4c358"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15141",
@@ -157990,7 +160097,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 690,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 5,
+    "hours_open": 0.23,
+    "merged": true,
+    "merged_at": "2026-11-12T08:55:49Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 28,
+     "lines_alive": 28,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "5bf868e61a0c1db89b10778722ff13497643f18c"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15065",
@@ -158012,7 +160137,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 406,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 27,
+    "hours_open": 0.38,
+    "merged": true,
+    "merged_at": "2026-11-12T16:04:46Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 274,
+     "lines_alive": 239,
+     "reverted": 0,
+     "survival": 0.872,
+     "window": "closed",
+     "window_end": "70ff07b3d552df20e36f1d494a194f16a306977b"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15175",
@@ -158023,7 +160166,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1366,
+    "changed_files": 16,
+    "ci_head": "green",
+    "ci_red_commits": 5,
+    "deletions": 54,
+    "hours_open": 2.75,
+    "merged": true,
+    "merged_at": "2026-11-12T10:24:57Z",
+    "pr_commits": 11,
+    "rework": {
+     "followups": 0,
+     "lines_added": 1222,
+     "lines_alive": 1196,
+     "reverted": 0,
+     "survival": 0.979,
+     "window": "closed",
+     "window_end": "9af0d44c85a20d3bcee3c5bb601edd6eea37d358"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15049",
@@ -158034,7 +160195,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1355,
+    "changed_files": 25,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 25,
+    "hours_open": 0.32,
+    "merged": true,
+    "merged_at": "2026-11-12T08:04:05Z",
+    "pr_commits": 11,
+    "rework": {
+     "followups": 0,
+     "lines_added": 1161,
+     "lines_alive": 1158,
+     "reverted": 0,
+     "survival": 0.997,
+     "window": "closed",
+     "window_end": "319ae7ba3092c72481f6c2576ce404a5cbd65956"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15051",
@@ -158045,7 +160224,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 232,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 1,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T13:51:39Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 50,
+     "lines_alive": 50,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "4545575f3b81b2641fb6dcc4db6c20c7f2d50aaf"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15143",
@@ -158056,7 +160253,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 342,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 8,
+    "hours_open": 0.23,
+    "merged": true,
+    "merged_at": "2026-11-12T10:54:46Z",
+    "pr_commits": 5,
+    "rework": {
+     "followups": 0,
+     "lines_added": 72,
+     "lines_alive": 72,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "134ca2a8bd0d4676eea9f8f61e2948303efe073a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15095",
@@ -158089,7 +160304,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 235,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.15,
+    "merged": true,
+    "merged_at": "2026-11-12T16:50:17Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 108,
+     "lines_alive": 100,
+     "reverted": 0,
+     "survival": 0.926,
+     "window": "closed",
+     "window_end": "5e777dc8fc0e1e4f441a363f26695327fb8b518f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15188",
@@ -158100,7 +160333,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 2042,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T10:50:51Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 20,
+     "lines_alive": 20,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "63ad98d7bb26d0e6684c2845dede74fca7a5d905"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15096",
@@ -158111,7 +160362,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 352,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 3,
+    "hours_open": 0.06,
+    "merged": true,
+    "merged_at": "2026-11-12T11:56:07Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 86,
+     "lines_alive": 86,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "99443b6ed9964196b41a58c92a1646aa9ff37c7b"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15113",
@@ -158122,7 +160391,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 532,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 4,
+    "hours_open": 0.19,
+    "merged": true,
+    "merged_at": "2026-11-12T12:53:22Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 82,
+     "lines_alive": 82,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "2c56ec8399b7820107a205057fd1ed07710a93a1"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15126",
@@ -158133,7 +160420,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 527,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T14:54:57Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 135,
+     "lines_alive": 130,
+     "reverted": 0,
+     "survival": 0.963,
+     "window": "closed",
+     "window_end": "1b006ab449b38ca117b8b7b83c8ef34b6f3cc163"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15158",
@@ -158206,7 +160511,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 3299,
+    "changed_files": 17,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 12,
+    "hours_open": 0.39,
+    "merged": true,
+    "merged_at": "2026-11-12T17:04:32Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 21,
+     "lines_alive": 21,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "0d17e79a503bf90703672bab1161102f56731af6"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15189",
@@ -158348,7 +160671,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1207,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 3,
+    "hours_open": 0.23,
+    "merged": true,
+    "merged_at": "2026-11-12T08:56:06Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 27,
+     "lines_alive": 27,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "5bf868e61a0c1db89b10778722ff13497643f18c"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15066",
@@ -158359,7 +160700,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 456,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T15:53:12Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 306,
+     "lines_alive": 298,
+     "reverted": 0,
+     "survival": 0.974,
+     "window": "closed",
+     "window_end": "3db95fb758d70ed74886b1a4ce67ad43cabd6543"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15176",
@@ -158439,7 +160798,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 744,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 82,
+    "hours_open": 0.25,
+    "merged": true,
+    "merged_at": "2026-11-12T10:00:04Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 610,
+     "lines_alive": 600,
+     "reverted": 0,
+     "survival": 0.984,
+     "window": "closed",
+     "window_end": "ba4d9d14e304ebe5f2836ed0222a2f3cdabe0a41"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15081",
@@ -158479,7 +160856,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 556,
+    "changed_files": 21,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 17,
+    "hours_open": 0.25,
+    "merged": true,
+    "merged_at": "2026-11-12T10:57:59Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 157,
+     "lines_alive": 149,
+     "reverted": 0,
+     "survival": 0.949,
+     "window": "closed",
+     "window_end": "134ca2a8bd0d4676eea9f8f61e2948303efe073a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15097",
@@ -158490,7 +160885,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 482,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 5,
+    "hours_open": 0.42,
+    "merged": true,
+    "merged_at": "2026-11-12T15:15:35Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 187,
+     "lines_alive": 179,
+     "reverted": 0,
+     "survival": 0.957,
+     "window": "closed",
+     "window_end": "c13f042cc8e77b4bd7b154d7b4ea08eaf051c43d"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15160",
@@ -158501,7 +160914,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 270,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 3,
+    "hours_open": 0.27,
+    "merged": true,
+    "merged_at": "2026-11-12T07:10:55Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 123,
+     "lines_alive": 123,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "e305f3df0eabf0c6fa2ed7bee8e8f041aea197be"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15037",
@@ -158639,7 +161070,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 922,
+    "changed_files": 17,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 5,
+    "hours_open": 0.15,
+    "merged": true,
+    "merged_at": "2026-11-12T12:54:17Z",
+    "pr_commits": 7,
+    "rework": {
+     "followups": 0,
+     "lines_added": 751,
+     "lines_alive": 747,
+     "reverted": 0,
+     "survival": 0.995,
+     "window": "closed",
+     "window_end": "2c56ec8399b7820107a205057fd1ed07710a93a1"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15127",
@@ -158741,7 +161190,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 6651,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 6,
+    "hours_open": 0.27,
+    "merged": true,
+    "merged_at": "2026-11-12T11:57:34Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 22,
+     "lines_alive": 22,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "f5e67e8ff79935fc4962993e985c27db9f9869a5"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15110",
@@ -158752,7 +161219,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 414,
+    "changed_files": 99,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 101,
+    "hours_open": 0.09,
+    "merged": true,
+    "merged_at": "2026-11-12T07:53:56Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 292,
+     "lines_alive": 286,
+     "reverted": 0,
+     "survival": 0.979,
+     "window": "closed",
+     "window_end": "4f728672eadab24dd61abb8063ce8345898ee31f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15052",
@@ -158850,7 +161335,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1036,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 21,
+    "hours_open": 0.21,
+    "merged": true,
+    "merged_at": "2026-11-12T12:02:14Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 905,
+     "lines_alive": 883,
+     "reverted": 0,
+     "survival": 0.976,
+     "window": "closed",
+     "window_end": "c6b69405bf0c91c34192a9fa34552c531d75dd9a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15112",
@@ -158861,7 +161364,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1277,
+    "changed_files": 20,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 21,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-12T13:02:47Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 1133,
+     "lines_alive": 1103,
+     "reverted": 0,
+     "survival": 0.974,
+     "window": "closed",
+     "window_end": "ac6fbc78dd81b413424b7cd37e51dc766d75f67d"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15129",
@@ -158872,7 +161393,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 626,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 21,
+    "hours_open": 0.73,
+    "merged": true,
+    "merged_at": "2026-11-12T12:25:55Z",
+    "pr_commits": 7,
+    "rework": {
+     "followups": 0,
+     "lines_added": 475,
+     "lines_alive": 452,
+     "reverted": 0,
+     "survival": 0.952,
+     "window": "closed",
+     "window_end": "c682aa77e51b4ef6b317e9392a68ab7e08af12e2"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15111",
@@ -158883,7 +161422,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 624,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 10,
+    "hours_open": 0.21,
+    "merged": true,
+    "merged_at": "2026-11-12T11:01:32Z",
+    "pr_commits": 2,
+    "rework": {
+     "followups": 0,
+     "lines_added": 313,
+     "lines_alive": 305,
+     "reverted": 0,
+     "survival": 0.974,
+     "window": "closed",
+     "window_end": "134ca2a8bd0d4676eea9f8f61e2948303efe073a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15098",
@@ -158905,7 +161462,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 447,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 22,
+    "hours_open": 0.55,
+    "merged": true,
+    "merged_at": "2026-11-12T09:14:37Z",
+    "pr_commits": 7,
+    "rework": {
+     "followups": 0,
+     "lines_added": 303,
+     "lines_alive": 286,
+     "reverted": 0,
+     "survival": 0.944,
+     "window": "closed",
+     "window_end": "cdfb85678258733aabfb0a5eed4156411925985a"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15064",
@@ -158938,7 +161513,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 520,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.17,
+    "merged": true,
+    "merged_at": "2026-11-12T15:52:02Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 19,
+     "lines_alive": 19,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "3db95fb758d70ed74886b1a4ce67ad43cabd6543"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15174",
@@ -158949,7 +161542,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 286,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 6,
+    "hours_open": 0.4,
+    "merged": true,
+    "merged_at": "2026-11-12T10:18:30Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 154,
+     "lines_alive": 149,
+     "reverted": 0,
+     "survival": 0.968,
+     "window": "closed",
+     "window_end": "9af0d44c85a20d3bcee3c5bb601edd6eea37d358"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15083",
@@ -159029,7 +161640,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 652,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.23,
+    "merged": true,
+    "merged_at": "2026-11-12T09:56:08Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 28,
+     "lines_alive": 28,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "8f5cd9817ea1dc267a2e5c57e47be2129f2f2dd4"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15078",
@@ -159040,7 +161669,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 682,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 2,
+    "hours_open": 0.22,
+    "merged": true,
+    "merged_at": "2026-11-12T09:56:04Z",
+    "pr_commits": 3,
+    "rework": {
+     "followups": 0,
+     "lines_added": 24,
+     "lines_alive": 24,
+     "reverted": 0,
+     "survival": 1.0,
+     "window": "closed",
+     "window_end": "8f5cd9817ea1dc267a2e5c57e47be2129f2f2dd4"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15079",
@@ -159120,7 +161767,25 @@
   {
    "date": "2026-11-12",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 341,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-12T07:53:36Z",
+    "pr_commits": 4,
+    "rework": {
+     "followups": 0,
+     "lines_added": 75,
+     "lines_alive": 74,
+     "reverted": 0,
+     "survival": 0.987,
+     "window": "closed",
+     "window_end": "4f728672eadab24dd61abb8063ce8345898ee31f"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#15050",
@@ -204302,7 +206967,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 282,
+    "changed_files": 14,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 31,
+    "hours_open": 0.32,
+    "merged": true,
+    "merged_at": "2026-11-27T05:30:15Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T05:30:15Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19616",
@@ -204862,7 +207540,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 87425,
+    "changed_files": 358,
+    "ci_head": "red",
+    "ci_red_commits": 1,
+    "deletions": 29,
+    "hours_open": 0.98,
+    "merged": true,
+    "merged_at": "2026-11-27T06:13:50Z",
+    "pr_commits": 1,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:13:50Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19618",
@@ -205063,7 +207754,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 12103,
+    "changed_files": 26,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 4,
+    "hours_open": 0.62,
+    "merged": true,
+    "merged_at": "2026-11-27T06:57:38Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:57:38Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19637",
@@ -205179,7 +207883,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1043,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 11,
+    "hours_open": 0.73,
+    "merged": true,
+    "merged_at": "2026-11-27T06:59:09Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:59:09Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19633",
@@ -205452,7 +208169,16 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 142391,
+    "changed_files": 1130,
+    "ci_head": "green",
+    "ci_red_commits": 12,
+    "deletions": 29,
+    "hours_open": 8.22,
+    "merged": false,
+    "merged_at": null,
+    "pr_commits": 19,
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19635",
@@ -206037,7 +208763,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 802,
+    "changed_files": 12,
+    "ci_head": "red",
+    "ci_red_commits": 3,
+    "deletions": 9,
+    "hours_open": 0.49,
+    "merged": true,
+    "merged_at": "2026-11-27T06:47:38Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:47:38Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19634",
@@ -206048,7 +208787,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 269,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.42,
+    "merged": true,
+    "merged_at": "2026-11-27T05:58:37Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T05:58:37Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19623",
@@ -206203,7 +208955,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 233,
+    "changed_files": 5,
+    "ci_head": "red",
+    "ci_red_commits": 11,
+    "deletions": 17,
+    "hours_open": 1.54,
+    "merged": true,
+    "merged_at": "2026-11-27T07:43:41Z",
+    "pr_commits": 20,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T07:43:41Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19632",
@@ -206262,7 +209027,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 300,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 27,
+    "hours_open": 0.47,
+    "merged": true,
+    "merged_at": "2026-11-27T06:55:18Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:55:18Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19640",
@@ -206378,7 +209156,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 177,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 13,
+    "hours_open": 0.32,
+    "merged": true,
+    "merged_at": "2026-11-27T06:45:55Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:45:55Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19639",
@@ -207276,7 +210067,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 152,
+    "changed_files": 3,
+    "ci_head": "red",
+    "ci_red_commits": 4,
+    "deletions": 11,
+    "hours_open": 1.26,
+    "merged": true,
+    "merged_at": "2026-11-27T07:37:07Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T07:37:07Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19638",
@@ -207632,7 +210436,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 232,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 9,
+    "hours_open": 0.35,
+    "merged": true,
+    "merged_at": "2026-11-27T05:42:45Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T05:42:45Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19620",
@@ -207748,7 +210565,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 382,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 17,
+    "hours_open": 0.4,
+    "merged": true,
+    "merged_at": "2026-11-27T06:43:36Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:43:36Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19636",
@@ -209002,7 +211832,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 401,
+    "changed_files": 40,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 33,
+    "hours_open": 0.59,
+    "merged": true,
+    "merged_at": "2026-11-27T06:37:44Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:37:44Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19631",
@@ -209216,7 +212059,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 159,
+    "changed_files": 2,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 3,
+    "hours_open": 2.39,
+    "merged": true,
+    "merged_at": "2026-11-27T08:21:46Z",
+    "pr_commits": 11,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T08:21:46Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19629",
@@ -209548,7 +212404,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 3711,
+    "changed_files": 52,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.53,
+    "merged": true,
+    "merged_at": "2026-11-27T06:19:40Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:19:40Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19626",
@@ -209797,7 +212666,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 206,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.37,
+    "merged": true,
+    "merged_at": "2026-11-27T06:07:29Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:07:29Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19625",
@@ -209928,7 +212810,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 27,
+    "changed_files": 2,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 6,
+    "hours_open": 0.81,
+    "merged": true,
+    "merged_at": "2026-11-27T06:41:10Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:41:10Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19628",
@@ -210177,7 +213072,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 1586,
+    "changed_files": 18,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 11,
+    "hours_open": 0.6,
+    "merged": true,
+    "merged_at": "2026-11-27T06:26:59Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T06:26:59Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19627",
@@ -210776,7 +213684,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 182,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.27,
+    "merged": true,
+    "merged_at": "2026-11-27T05:58:53Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T05:58:53Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19624",
@@ -210988,7 +213909,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 159,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 5,
+    "hours_open": 1.39,
+    "merged": true,
+    "merged_at": "2026-11-27T08:06:34Z",
+    "pr_commits": 6,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T08:06:34Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19642",
@@ -211071,7 +214005,20 @@
   {
    "date": "2026-11-27",
    "measured": {
-    "why": "not fetched yet: run derive.py fetch"
+    "additions": 465,
+    "changed_files": 17,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 13,
+    "hours_open": 0.62,
+    "merged": true,
+    "merged_at": "2026-11-27T07:18:21Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-11T07:18:21Z"
+    },
+    "state": "closed"
    },
    "model": "claude-opus-5-5",
    "pr": "Duncan-Haywood/oss-monorepo#19641",
@@ -225236,6 +228183,54 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 209,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 2,
+    "hours_open": 0.23,
+    "merged": true,
+    "merged_at": "2026-11-30T08:26:03Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T08:26:03Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20608",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtGPDBZm8VtiYJEYxvE.json",
+   "track": "polish"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 383,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 0.53,
+    "merged": true,
+    "merged_at": "2026-11-30T13:48:14Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:48:14Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20682",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtGUp2dDX1GwuiCEgg4.json",
+   "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 129,
     "changed_files": 2,
     "ci_head": "green",
@@ -225255,6 +228250,30 @@
    "pr": "Duncan-Haywood/oss-monorepo#20530",
    "prompt_version": 0,
    "record": "2026-11-30-session_01AcxTtGVceh14t7Esp2X3xQ.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 187,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 2,
+    "hours_open": 0.23,
+    "merged": true,
+    "merged_at": "2026-11-30T11:23:51Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:23:51Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20649",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtGciY3Qw12dLDSsg1n.json",
    "track": "security"
   },
   {
@@ -225280,6 +228299,30 @@
    "prompt_version": 0,
    "record": "2026-11-30-session_01AcxTtGiChKPqNt2wwKGvBs.json",
    "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 149,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.34,
+    "merged": true,
+    "merged_at": "2026-11-30T09:30:20Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:30:20Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20621",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtGxVvK8JYaQPHmoFaK.json",
+   "track": "security"
   },
   {
    "date": "2026-11-30",
@@ -225332,6 +228375,174 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 1201,
+    "changed_files": 64,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 7,
+    "hours_open": 0.37,
+    "merged": true,
+    "merged_at": "2026-11-30T07:38:11Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:38:11Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20601",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtH3t83eECJxecVrTyT.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 907,
+    "changed_files": 132,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 119,
+    "hours_open": 0.62,
+    "merged": true,
+    "merged_at": "2026-11-30T13:53:08Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:53:08Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20681",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtH4JfYXSrgJVjsqZeU.json",
+   "track": "explore"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 407,
+    "changed_files": 21,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 1.04,
+    "merged": true,
+    "merged_at": "2026-11-30T06:22:05Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:22:05Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20578",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtH51Kynk8hXVEcGo7H.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 222,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.39,
+    "merged": true,
+    "merged_at": "2026-11-30T11:32:46Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:32:46Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20647",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtHAH67D1dNZXC4odkb.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 500,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 28,
+    "hours_open": 0.56,
+    "merged": true,
+    "merged_at": "2026-11-30T12:44:42Z",
+    "pr_commits": 6,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:44:42Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20664",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtHDx6yFKoHzJ4kdFFa.json",
+   "track": "process"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 4557,
+    "changed_files": 20,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 30,
+    "hours_open": 1.1,
+    "merged": true,
+    "merged_at": "2026-11-30T14:24:08Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:24:08Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20684",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtHGA3zgTc5xFdhZvWP.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 958,
+    "changed_files": 126,
+    "ci_head": "red",
+    "ci_red_commits": 2,
+    "deletions": 122,
+    "hours_open": 0.2,
+    "merged": true,
+    "merged_at": "2026-11-30T07:27:17Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:27:17Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20598",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtHM5ikzfKUBLv97csK.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 712,
     "changed_files": 10,
     "ci_head": "green",
@@ -225351,6 +228562,174 @@
    "pr": "Duncan-Haywood/oss-monorepo#20524",
    "prompt_version": 1,
    "record": "2026-11-30-session_01AcxTtHe7epDkeDLWa1J8wK.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1363,
+    "changed_files": 66,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 1.08,
+    "merged": true,
+    "merged_at": "2026-11-30T08:20:23Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T08:20:23Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20599",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtHnXBEggXZSmrU6qRr.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 179,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.5,
+    "merged": true,
+    "merged_at": "2026-11-30T11:39:11Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:39:11Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20648",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtHsGB2EPjZ5dfqzA6i.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 821,
+    "changed_files": 25,
+    "ci_head": "green",
+    "ci_red_commits": 7,
+    "deletions": 41,
+    "hours_open": 1.22,
+    "merged": true,
+    "merged_at": "2026-11-30T15:21:24Z",
+    "pr_commits": 12,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:21:24Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20697",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtHuc4TAHT76cz1XJjj.json",
+   "track": "quality"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 872,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 53,
+    "hours_open": 0.62,
+    "merged": true,
+    "merged_at": "2026-11-30T15:55:43Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:55:43Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20713",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtHwQxkvqMXDsSxK2Vg.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 628,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 5,
+    "hours_open": 0.9,
+    "merged": true,
+    "merged_at": "2026-11-30T09:09:10Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:09:10Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20611",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtJ42KdMUNCMrZxsDzQ.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 754,
+    "changed_files": 16,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 4,
+    "hours_open": 0.85,
+    "merged": true,
+    "merged_at": "2026-11-30T14:10:11Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:10:11Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20685",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtJALazYEx9SJkobT17.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 13592,
+    "changed_files": 28,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 14,
+    "hours_open": 1.41,
+    "merged": true,
+    "merged_at": "2026-11-30T15:44:37Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:44:37Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20701",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtJJBP1tgyHiu6wrJH7.json",
    "track": "ventures"
   },
   {
@@ -225404,6 +228783,54 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 1107,
+    "changed_files": 134,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 129,
+    "hours_open": 0.69,
+    "merged": true,
+    "merged_at": "2026-11-30T14:58:59Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:58:59Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20699",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtJrckujecZbNJjWcaa.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 700,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 16,
+    "hours_open": 0.63,
+    "merged": true,
+    "merged_at": "2026-11-30T08:51:18Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T08:51:18Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20609",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtJsWpvhgEqt6cTKPAx.json",
+   "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 280,
     "changed_files": 19,
     "ci_head": "green",
@@ -225452,6 +228879,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 199,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 6,
+    "hours_open": 0.33,
+    "merged": true,
+    "merged_at": "2026-11-30T09:29:24Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:29:24Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20619",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtK6RDgZ3ZygtFTqrdK.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 371,
     "changed_files": 25,
     "ci_head": "green",
@@ -225472,6 +228923,126 @@
    "prompt_version": 0,
    "record": "2026-11-30-session_01AcxTtK78NxZHDEYpKfN3VL.json",
    "track": "polish"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 134,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 2,
+    "hours_open": 0.52,
+    "merged": true,
+    "merged_at": "2026-11-30T10:40:15Z",
+    "pr_commits": 8,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:40:15Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20631",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtKBeVdCwNMAMUb4QiG.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1546,
+    "changed_files": 10,
+    "ci_head": "red",
+    "ci_red_commits": 2,
+    "deletions": 2,
+    "hours_open": 0.39,
+    "merged": true,
+    "merged_at": "2026-11-30T06:39:12Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:39:12Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20589",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtKHcfSrQs3aY4ETBp7.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 203,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 0.63,
+    "merged": true,
+    "merged_at": "2026-11-30T10:47:09Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:47:09Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20632",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtKLyLGWqJLgJzXRrUc.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 434,
+    "changed_files": 2,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.57,
+    "merged": true,
+    "merged_at": "2026-11-30T06:46:03Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:46:03Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20587",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtKSYBgxUiTtwqfDN22.json",
+   "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 997,
+    "changed_files": 25,
+    "ci_head": "red",
+    "ci_red_commits": 1,
+    "deletions": 28,
+    "hours_open": 0.39,
+    "merged": true,
+    "merged_at": "2026-11-30T06:31:54Z",
+    "pr_commits": 7,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:31:54Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20586",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtKka9ZAyEvM49wv14t.json",
+   "track": "quality"
   },
   {
    "date": "2026-11-30",
@@ -225548,6 +229119,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 186,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.34,
+    "merged": true,
+    "merged_at": "2026-11-30T10:30:08Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:30:08Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20633",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtL72iTWaMN9XndeB59.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 335,
     "changed_files": 13,
     "ci_head": "green",
@@ -225592,6 +229187,78 @@
    "prompt_version": 1,
    "record": "2026-11-30-session_01AcxTtLAgjaL7YebugBFRCW.json",
    "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 764,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.64,
+    "merged": true,
+    "merged_at": "2026-11-30T12:55:06Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:55:06Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20666",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtLEkoLubTAQuH3DWrV.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 181,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 6,
+    "hours_open": 0.38,
+    "merged": true,
+    "merged_at": "2026-11-30T11:31:52Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:31:52Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20646",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtLF4ukaUsUXFP84ZPz.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 602,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.66,
+    "merged": true,
+    "merged_at": "2026-11-30T12:54:55Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:54:55Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20665",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtLN8ZYGviEpcfJWzoz.json",
+   "track": "redteam"
   },
   {
    "date": "2026-11-30",
@@ -225644,6 +229311,102 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 179,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.47,
+    "merged": true,
+    "merged_at": "2026-11-30T14:37:42Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:37:42Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20698",
+   "prompt_version": 2,
+   "record": "2026-11-30-session_01AcxTtLSv32v1dddVSuxzZK.json",
+   "track": "process"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 893,
+    "changed_files": 128,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 113,
+    "hours_open": 0.5,
+    "merged": true,
+    "merged_at": "2026-11-30T08:44:01Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T08:44:01Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20610",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtLTt6FZut9L1EsZXkx.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 816,
+    "changed_files": 33,
+    "ci_head": "pending",
+    "ci_red_commits": 1,
+    "deletions": 30,
+    "hours_open": 0.69,
+    "merged": true,
+    "merged_at": "2026-11-30T16:06:36Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T16:06:36Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20716",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtLWqgtmeFr6jo97fZr.json",
+   "track": "explore"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 146,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 2,
+    "hours_open": 1.15,
+    "merged": true,
+    "merged_at": "2026-11-30T10:18:31Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:18:31Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20620",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtLYAJcvcikHoWkG3gF.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 536,
     "changed_files": 6,
     "ci_head": "green",
@@ -225664,6 +229427,54 @@
    "prompt_version": 1,
    "record": "2026-11-30-session_01AcxTtLc3Di4ui91s8H5hY2.json",
    "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 191,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.49,
+    "merged": true,
+    "merged_at": "2026-11-30T07:40:00Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:40:00Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20597",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtLfbXwTvMdRuYhyqAX.json",
+   "track": "process"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 262,
+    "changed_files": 7,
+    "ci_head": "red",
+    "ci_red_commits": 3,
+    "deletions": 12,
+    "hours_open": 0.27,
+    "merged": true,
+    "merged_at": "2026-11-30T09:26:47Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:26:47Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20622",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtLkPkoC7y3VGmKUW2C.json",
+   "track": "security"
   },
   {
    "date": "2026-11-30",
@@ -225716,6 +229527,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 702,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 1.38,
+    "merged": true,
+    "merged_at": "2026-11-30T13:39:58Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:39:58Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20667",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01AcxTtLrhXfUCjp4md2fn6D.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 645,
     "changed_files": 20,
     "ci_head": "green",
@@ -225736,6 +229571,54 @@
    "prompt_version": 1,
    "record": "2026-11-30-session_01AcxTtLuGoTduak5kMNYGfW.json",
    "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 22239,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 9493,
+    "hours_open": 0.43,
+    "merged": true,
+    "merged_at": "2026-11-30T06:37:25Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:37:25Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20588",
+   "prompt_version": 2,
+   "record": "2026-11-30-session_01AcxTtLudtCVVGAGsqVKAat.json",
+   "track": "review"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 185,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.49,
+    "merged": true,
+    "merged_at": "2026-11-30T10:38:23Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:38:23Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20630",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01AcxTtLxSowWRfNxRn8b62Z.json",
+   "track": "security"
   },
   {
    "date": "2026-11-30",
@@ -225836,6 +229719,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 3926,
+    "changed_files": 15,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 45,
+    "hours_open": 0.63,
+    "merged": true,
+    "merged_at": "2026-11-30T14:57:43Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:57:43Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20700",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKibRHa8quUdUwhYZY4.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 699,
     "changed_files": 8,
     "ci_head": "green",
@@ -225880,6 +229787,54 @@
    "prompt_version": 1,
    "record": "2026-11-30-session_01E5sJKijs3jdzvHH3VKnPx8.json",
    "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 151,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 1,
+    "hours_open": 0.67,
+    "merged": true,
+    "merged_at": "2026-11-30T10:00:54Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:00:54Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20625",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKinuMieCkDeHveoQFz.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 221,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.12,
+    "merged": true,
+    "merged_at": "2026-11-30T09:20:19Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:20:19Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20623",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKitVDDAhYxYTEsstVc.json",
+   "track": "security"
   },
   {
    "date": "2026-11-30",
@@ -225956,6 +229911,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 620,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 12,
+    "hours_open": 0.45,
+    "merged": true,
+    "merged_at": "2026-11-30T06:51:40Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:51:40Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20592",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKj4naPt8A1SwuKW32B.json",
+   "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 335,
     "changed_files": 19,
     "ci_head": "green",
@@ -225980,6 +229959,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 550,
+    "changed_files": 135,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.43,
+    "merged": true,
+    "merged_at": "2026-11-30T12:44:50Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:44:50Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20668",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKjBjngFtsdThvmxTQA.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 289,
     "changed_files": 6,
     "ci_head": "red",
@@ -226000,6 +230003,50 @@
    "prompt_version": 0,
    "record": "2026-11-30-session_01E5sJKjDA7tptoTyTqPPquw.json",
    "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1064,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 2.9,
+    "merged": false,
+    "merged_at": null,
+    "pr_commits": 2,
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20669",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKjELYxNWJrWVcQoc18.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 12211,
+    "changed_files": 140,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 21,
+    "hours_open": 0.6,
+    "merged": true,
+    "merged_at": "2026-11-30T13:07:50Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:07:50Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20671",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKjHZXPdYzt1Mr2YQTy.json",
+   "track": "ventures"
   },
   {
    "date": "2026-11-30",
@@ -226076,6 +230123,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 181,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 0.58,
+    "merged": true,
+    "merged_at": "2026-11-30T15:51:09Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:51:09Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20712",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKjZRXAb1RNKVfSP2t8.json",
+   "track": "process"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 806,
     "changed_files": 7,
     "ci_head": "green",
@@ -226096,6 +230167,78 @@
    "prompt_version": 0,
    "record": "2026-11-30-session_01E5sJKjcyaSibeNv2XdwbWe.json",
    "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 3448,
+    "changed_files": 83,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 97,
+    "hours_open": 0.37,
+    "merged": true,
+    "merged_at": "2026-11-30T06:48:45Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:48:45Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20593",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKjiQGYVj1C9tLuSgbo.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 133,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 6,
+    "hours_open": 0.44,
+    "merged": true,
+    "merged_at": "2026-11-30T10:46:36Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:46:36Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20636",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKjtp5cszagVXDVkZMG.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 266,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.58,
+    "merged": true,
+    "merged_at": "2026-11-30T14:00:59Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:00:59Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20687",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKjtyWRGgLH19HBMVKQ.json",
+   "track": "polish"
   },
   {
    "date": "2026-11-30",
@@ -226124,6 +230267,78 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 1045,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.64,
+    "merged": true,
+    "merged_at": "2026-11-30T14:08:07Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:08:07Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20688",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKjyizqEosoD7pxmLZW.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 143,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 14,
+    "hours_open": 0.43,
+    "merged": true,
+    "merged_at": "2026-11-30T11:46:26Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:46:26Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20654",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKkCq46gftRZuKsvKbJ.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 786,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.34,
+    "merged": true,
+    "merged_at": "2026-11-30T08:49:43Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T08:49:43Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20614",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKkGBDiJysMFVKd3zyz.json",
+   "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 247,
     "changed_files": 12,
     "ci_head": "green",
@@ -226144,6 +230359,102 @@
    "prompt_version": 0,
    "record": "2026-11-30-session_01E5sJKkKeKL7dNV9LpyV4NB.json",
    "track": "polish"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 311,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 9,
+    "hours_open": 0.42,
+    "merged": true,
+    "merged_at": "2026-11-30T09:30:48Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:30:48Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20618",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKkPpqV4dB6BnEX2DYp.json",
+   "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 444,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.18,
+    "merged": true,
+    "merged_at": "2026-11-30T07:35:40Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:35:40Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20602",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKkSwreceJ6jfUB3d5g.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 637,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.69,
+    "merged": true,
+    "merged_at": "2026-11-30T14:17:46Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:17:46Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20689",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKkTboUcjKn4x4b6Y1q.json",
+   "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 200,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 0.34,
+    "merged": true,
+    "merged_at": "2026-11-30T10:41:15Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:41:15Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20637",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKkc6H3E3pJJUGeVCen.json",
+   "track": "security"
   },
   {
    "date": "2026-11-30",
@@ -226196,6 +230507,54 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 192,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.13,
+    "merged": true,
+    "merged_at": "2026-11-30T09:28:15Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:28:15Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20624",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKkfFHmcmYTdpvNxY2o.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 152,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.44,
+    "merged": true,
+    "merged_at": "2026-11-30T11:26:34Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:26:34Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20645",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKkgs1hFRueWbQ1skcy.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 319,
     "changed_files": 10,
     "ci_head": "red",
@@ -226244,6 +230603,54 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 224,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 0.41,
+    "merged": true,
+    "merged_at": "2026-11-30T07:50:14Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:50:14Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20603",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKktVFwSvYA2Bup5uJt.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 454,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.59,
+    "merged": true,
+    "merged_at": "2026-11-30T15:09:10Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:09:10Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20703",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKm7Hwc1D8xY1AZ6jrU.json",
+   "track": "creative"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 380,
     "changed_files": 7,
     "ci_head": "green",
@@ -226264,6 +230671,294 @@
    "prompt_version": 0,
    "record": "2026-11-30-session_01E5sJKmKBa6RxPUiSpfaeLL.json",
    "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 201,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 14,
+    "hours_open": 0.56,
+    "merged": true,
+    "merged_at": "2026-11-30T11:46:10Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:46:10Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20652",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKmVLVx5YC8GGbWe4vL.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 174,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.39,
+    "merged": true,
+    "merged_at": "2026-11-30T08:46:26Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T08:46:26Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20612",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKmYDPT1Mz7CyUWB55v.json",
+   "track": "process"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1538,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.59,
+    "merged": true,
+    "merged_at": "2026-11-30T09:02:45Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:02:45Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20613",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKmZMrZ2eQCDRMnUvSW.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 6105,
+    "changed_files": 20,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 9,
+    "hours_open": 0.43,
+    "merged": true,
+    "merged_at": "2026-11-30T06:50:12Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:50:12Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20591",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKmjpQTBGeDeNzKqCM2.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1224,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.2,
+    "merged": true,
+    "merged_at": "2026-11-30T07:41:02Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:41:02Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20604",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKmkdkwv58ZZ6HfEadz.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 791,
+    "changed_files": 28,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 15,
+    "hours_open": 0.48,
+    "merged": true,
+    "merged_at": "2026-11-30T12:56:51Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:56:51Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20670",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKmpxiJE9BMhR6KyMGd.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 123,
+    "changed_files": 2,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.39,
+    "merged": true,
+    "merged_at": "2026-11-30T11:42:39Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:42:39Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20653",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKmqxVHjDQKHUdKxqA6.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 734,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.64,
+    "merged": true,
+    "merged_at": "2026-11-30T15:08:33Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:08:33Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20702",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKmuRbLippDyhDpQr1F.json",
+   "track": "creative"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 206,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 15,
+    "hours_open": 0.43,
+    "merged": true,
+    "merged_at": "2026-11-30T15:01:48Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:01:48Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20704",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKnAK3YsUaqYLpjtQ7e.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 219,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.48,
+    "merged": true,
+    "merged_at": "2026-11-30T11:49:54Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:49:54Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20655",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKnCbTuos8p6mU3rJqJ.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 163,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 7,
+    "hours_open": 0.36,
+    "merged": true,
+    "merged_at": "2026-11-30T10:33:25Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:33:25Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20634",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKnHAYy988N8ks7KcdU.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 441,
+    "changed_files": 2,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.16,
+    "merged": true,
+    "merged_at": "2026-11-30T07:25:28Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:25:28Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20600",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKnnHzrQTtgtCjLN9nh.json",
+   "track": "redteam"
   },
   {
    "date": "2026-11-30",
@@ -226292,6 +230987,54 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 1495,
+    "changed_files": 68,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.52,
+    "merged": true,
+    "merged_at": "2026-11-30T15:59:02Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:59:02Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20718",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01E5sJKnwFGT1ZjMoHfgxbY2.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 323,
+    "changed_files": 19,
+    "ci_head": "red",
+    "ci_red_commits": 1,
+    "deletions": 26,
+    "hours_open": 0.27,
+    "merged": true,
+    "merged_at": "2026-11-30T06:39:54Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:39:54Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20590",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKnzftpdYbFBE6eBiuh.json",
+   "track": "polish"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 7941,
     "changed_files": 96,
     "ci_head": "green",
@@ -226312,6 +231055,54 @@
    "prompt_version": 1,
    "record": "2026-11-30-session_01E5sJKo3v6bKwRgu7kc4Pxc.json",
    "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 165,
+    "changed_files": 2,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.5,
+    "merged": true,
+    "merged_at": "2026-11-30T09:51:12Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:51:12Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20626",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKoCbVbCLZMvr8egRvD.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 492,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.59,
+    "merged": true,
+    "merged_at": "2026-11-30T14:01:44Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:01:44Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20686",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01E5sJKoD8EnTSicBthQUeKV.json",
+   "track": "creative"
   },
   {
    "date": "2026-11-30",
@@ -226340,6 +231131,150 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 435,
+    "changed_files": 10,
+    "ci_head": "red",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.21,
+    "merged": true,
+    "merged_at": "2026-11-30T06:13:53Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:13:53Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20583",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVKUaFoTA1pS3aWY23A.json",
+   "track": "creative"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 344,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.71,
+    "merged": true,
+    "merged_at": "2026-11-30T14:45:17Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:45:17Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20694",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVKW6XpwizCRqmxNSZS.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1321,
+    "changed_files": 11,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 2,
+    "hours_open": 1.56,
+    "merged": true,
+    "merged_at": "2026-11-30T09:39:40Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:39:40Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20606",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVKYF1ksRXZq68mSgwy.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 122,
+    "changed_files": 2,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.34,
+    "merged": true,
+    "merged_at": "2026-11-30T11:18:14Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:18:14Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20643",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVKymfmtrnZmViVYBbj.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 650,
+    "changed_files": 18,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 7,
+    "hours_open": 0.86,
+    "merged": true,
+    "merged_at": "2026-11-30T13:59:26Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:59:26Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20680",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVL284TCrrzFEc4K7zu.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 459,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.24,
+    "merged": true,
+    "merged_at": "2026-11-30T07:17:37Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:17:37Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20595",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVLEukbhQeMAgTeHpzS.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 327,
     "changed_files": 14,
     "ci_head": "green",
@@ -226359,6 +231294,30 @@
    "pr": "Duncan-Haywood/oss-monorepo#20550",
    "prompt_version": 1,
    "record": "2026-11-30-session_01EhTJVLKWKkjcA4zvVP3fKu.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 293,
+    "changed_files": 18,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.22,
+    "merged": true,
+    "merged_at": "2026-11-30T07:16:16Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:16:16Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20594",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVLMPwFDRekij3eRH4W.json",
    "track": "ventures"
   },
   {
@@ -226407,6 +231366,54 @@
    "pr": "Duncan-Haywood/oss-monorepo#20529",
    "prompt_version": 1,
    "record": "2026-11-30-session_01EhTJVLU8VH6zy4y289Laui.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 520,
+    "changed_files": 7,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 7,
+    "hours_open": 0.55,
+    "merged": true,
+    "merged_at": "2026-11-30T15:36:06Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:36:06Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20710",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVLbraoNcmahgMYAkeH.json",
+   "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 437,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 4,
+    "deletions": 5,
+    "hours_open": 1.16,
+    "merged": true,
+    "merged_at": "2026-11-30T13:12:38Z",
+    "pr_commits": 7,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:12:38Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20661",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVLdNcAG1Ssbq6uBMqD.json",
    "track": "ventures"
   },
   {
@@ -226484,6 +231491,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 12765,
+    "changed_files": 27,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 34,
+    "hours_open": 0.52,
+    "merged": true,
+    "merged_at": "2026-11-30T14:37:27Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:37:27Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20695",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVLtzhx1Sb9y775cu3q.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 3969,
     "changed_files": 57,
     "ci_head": "red",
@@ -226532,6 +231563,54 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 269,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.45,
+    "merged": true,
+    "merged_at": "2026-11-30T13:44:57Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:44:57Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20683",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVMC9qiYUww3iTeveSW.json",
+   "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 263,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.36,
+    "merged": true,
+    "merged_at": "2026-11-30T08:24:41Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T08:24:41Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20605",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVMDKHSyUbkQ1YBdCVa.json",
+   "track": "explore"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 954,
     "changed_files": 11,
     "ci_head": "red",
@@ -226552,6 +231631,102 @@
    "prompt_version": 1,
    "record": "2026-11-30-session_01EhTJVMKmy2KPv2vCTA1oGq.json",
    "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 168,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.49,
+    "merged": true,
+    "merged_at": "2026-11-30T09:27:05Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:27:05Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20615",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVMQ7ukVoXBZ1Ppw7RK.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 4141,
+    "changed_files": 18,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.5,
+    "merged": true,
+    "merged_at": "2026-11-30T06:34:46Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:34:46Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20585",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVMbeCzvYpVjPQsp7Wa.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 4474,
+    "changed_files": 19,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 97,
+    "hours_open": 1.91,
+    "merged": true,
+    "merged_at": "2026-11-30T16:01:08Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T16:01:08Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20696",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVMbuLYMbcFvtD3SSdJ.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 203,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 11,
+    "hours_open": 0.44,
+    "merged": true,
+    "merged_at": "2026-11-30T10:25:12Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:25:12Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20628",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVMc5zeUebNxzstUscc.json",
+   "track": "security"
   },
   {
    "date": "2026-11-30",
@@ -226580,6 +231755,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 584,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.3,
+    "merged": true,
+    "merged_at": "2026-11-30T06:21:00Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:21:00Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20584",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVMguxyLt8MhxAZWrQp.json",
+   "track": "creative"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 153,
     "changed_files": 3,
     "ci_head": "green",
@@ -226600,6 +231799,54 @@
    "prompt_version": 1,
    "record": "2026-11-30-session_01EhTJVMjs52wEqkCZACQF7Q.json",
    "track": "process"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 7318,
+    "changed_files": 88,
+    "ci_head": "green",
+    "ci_red_commits": 3,
+    "deletions": 22,
+    "hours_open": 0.67,
+    "merged": true,
+    "merged_at": "2026-11-30T08:51:33Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T08:51:33Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20607",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVMznFcq9z6ifhGHBRr.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 258,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.96,
+    "merged": true,
+    "merged_at": "2026-11-30T15:58:50Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:58:50Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20709",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVNLo1mjHw3QmXrNKYt.json",
+   "track": "ventures"
   },
   {
    "date": "2026-11-30",
@@ -226628,6 +231875,30 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 149,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 1.14,
+    "merged": true,
+    "merged_at": "2026-11-30T06:12:39Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T06:12:39Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20574",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVNVSRiCRQjCYATQH2i.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 481,
     "changed_files": 14,
     "ci_head": "green",
@@ -226652,6 +231923,54 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 551,
+    "changed_files": 136,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 3,
+    "hours_open": 0.55,
+    "merged": true,
+    "merged_at": "2026-11-30T13:35:17Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:35:17Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20679",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVNonEzToBi4WbcafKe.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 221,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 2,
+    "hours_open": 0.27,
+    "merged": true,
+    "merged_at": "2026-11-30T13:16:33Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:16:33Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20678",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVNs8uBBqhj9xBSja7q.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 128,
     "changed_files": 2,
     "ci_head": "green",
@@ -226671,6 +231990,30 @@
    "pr": "Duncan-Haywood/oss-monorepo#20561",
    "prompt_version": 0,
    "record": "2026-11-30-session_01EhTJVP13ep7TYVnpBz9ZZJ.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 261,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 4,
+    "deletions": 49,
+    "hours_open": 1.72,
+    "merged": true,
+    "merged_at": "2026-11-30T10:43:03Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:43:03Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20616",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVP3dRV4M4Pd3zGhFwh.json",
    "track": "security"
   },
   {
@@ -226700,6 +232043,174 @@
   {
    "date": "2026-11-30",
    "measured": {
+    "additions": 240,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 14,
+    "hours_open": 0.45,
+    "merged": true,
+    "merged_at": "2026-11-30T10:27:01Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:27:01Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20629",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVPC1TfjGAABXW7WsoN.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 239,
+    "changed_files": 32,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 29,
+    "hours_open": 0.61,
+    "merged": true,
+    "merged_at": "2026-11-30T09:38:42Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T09:38:42Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20617",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVPDymwaneW3ikr2zuC.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 211,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 14,
+    "hours_open": 0.66,
+    "merged": true,
+    "merged_at": "2026-11-30T11:51:04Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:51:04Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20650",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVPGM9ZiYKQBLw4WNja.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 162,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.36,
+    "merged": true,
+    "merged_at": "2026-11-30T11:19:26Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:19:26Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20644",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVPHTd9Sdbv1KidhvWG.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 343,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 36,
+    "hours_open": 0.57,
+    "merged": true,
+    "merged_at": "2026-11-30T15:43:30Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:43:30Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20711",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVPiiR9w1rZoN6h55N7.json",
+   "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 198,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.38,
+    "merged": true,
+    "merged_at": "2026-11-30T10:20:45Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T10:20:45Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20627",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVPt4jSh2Q4xVmJgvpT.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 420,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 200,
+    "hours_open": 0.51,
+    "merged": true,
+    "merged_at": "2026-11-30T12:34:54Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:34:54Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20662",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01EhTJVPtUHWCD8yrBmbDKbU.json",
+   "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
     "additions": 140,
     "changed_files": 3,
     "ci_head": "green",
@@ -226720,6 +232231,510 @@
    "prompt_version": 1,
    "record": "2026-11-30-session_01EhTJVQ2mNLTBC8mhaQdhnx.json",
    "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 260,
+    "changed_files": 6,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 5,
+    "hours_open": 0.3,
+    "merged": true,
+    "merged_at": "2026-11-30T07:23:24Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T07:23:24Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20596",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01EhTJVQ5oRNW3jkCoewDLmQ.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1409,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 2,
+    "hours_open": 0.84,
+    "merged": true,
+    "merged_at": "2026-11-30T13:37:33Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:37:33Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20674",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01XpHqybuxQgkKNhH6WQKvdc.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1192,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 3,
+    "hours_open": 0.62,
+    "merged": true,
+    "merged_at": "2026-11-30T15:20:13Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:20:13Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20705",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01XpHqyc8bviKoiBEYBBy99T.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 179,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 2,
+    "hours_open": 0.53,
+    "merged": true,
+    "merged_at": "2026-11-30T11:43:30Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:43:30Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20651",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqycBuMz8r5zpganprtr.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 533,
+    "changed_files": 19,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 18,
+    "hours_open": 0.61,
+    "merged": true,
+    "merged_at": "2026-11-30T14:26:46Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:26:46Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20691",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01XpHqycH3up9PMfkhpSWBHp.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 164,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 22,
+    "hours_open": 0.42,
+    "merged": true,
+    "merged_at": "2026-11-30T11:05:49Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:05:49Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20639",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqycHKo15LHg7NyzCrtM.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 455,
+    "changed_files": 20,
+    "ci_head": "green",
+    "ci_red_commits": 2,
+    "deletions": 132,
+    "hours_open": 0.59,
+    "merged": true,
+    "merged_at": "2026-11-30T15:26:33Z",
+    "pr_commits": 4,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:26:33Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20708",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqycMpQyQTDxpr64Gva2.json",
+   "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 346,
+    "changed_files": 10,
+    "ci_head": "green",
+    "ci_red_commits": 0,
+    "deletions": 4,
+    "hours_open": 0.65,
+    "merged": true,
+    "merged_at": "2026-11-30T13:26:58Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:26:58Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20675",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01XpHqycTAdHtXPUjki8pmcY.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 169,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 0.36,
+    "merged": true,
+    "merged_at": "2026-11-30T12:08:56Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:08:56Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20658",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqycTKoWgpN3z771dN3Q.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1481,
+    "changed_files": 69,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.45,
+    "merged": true,
+    "merged_at": "2026-11-30T15:16:05Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:16:05Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20707",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01XpHqycg6kwWkVZVWcBjfjb.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1017,
+    "changed_files": 8,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.15,
+    "merged": true,
+    "merged_at": "2026-11-30T12:06:40Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:06:40Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20660",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqyd1JfAXpC7fq8X6n1g.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 175,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 10,
+    "hours_open": 0.77,
+    "merged": true,
+    "merged_at": "2026-11-30T13:34:40Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:34:40Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20676",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01XpHqydqScMRdgHtZUcwWfE.json",
+   "track": "process"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 232,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 9,
+    "hours_open": 0.54,
+    "merged": true,
+    "merged_at": "2026-11-30T15:20:09Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T15:20:09Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20706",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqyeSo6vPHu1MxqXDRwL.json",
+   "track": "perf"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 534,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 4,
+    "hours_open": 0.47,
+    "merged": true,
+    "merged_at": "2026-11-30T13:13:47Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T13:13:47Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20673",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqyepmwjj4VaytEoty8t.json",
+   "track": "redteam"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 225,
+    "changed_files": 5,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 3,
+    "hours_open": 0.4,
+    "merged": true,
+    "merged_at": "2026-11-30T11:06:41Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:06:41Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20640",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqyeqy8gRhE1zzDxdxeQ.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 1024,
+    "changed_files": 12,
+    "ci_head": "green",
+    "ci_red_commits": 4,
+    "deletions": 3,
+    "hours_open": 0.89,
+    "merged": true,
+    "merged_at": "2026-11-30T14:44:14Z",
+    "pr_commits": 5,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:44:14Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20692",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01XpHqyfX2dkBGwKafugTVze.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 443,
+    "changed_files": 13,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 20,
+    "hours_open": 0.58,
+    "merged": true,
+    "merged_at": "2026-11-30T14:21:17Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:21:17Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20690",
+   "prompt_version": 1,
+   "record": "2026-11-30-session_01XpHqyffzss5AXjsqGiBpYi.json",
+   "track": "ventures"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 212,
+    "changed_files": 4,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.49,
+    "merged": true,
+    "merged_at": "2026-11-30T12:11:13Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:11:13Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20657",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqyfgMTbsF8GZaLk52no.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 143,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 1,
+    "hours_open": 0.5,
+    "merged": true,
+    "merged_at": "2026-11-30T11:10:25Z",
+    "pr_commits": 3,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T11:10:25Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20638",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqyfyqw5rTUkvgh9jsN4.json",
+   "track": "security"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 255,
+    "changed_files": 9,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 20,
+    "hours_open": 0.59,
+    "merged": true,
+    "merged_at": "2026-11-30T14:28:48Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T14:28:48Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20693",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqygLsyRDBVbwhV9V5ae.json",
+   "track": "polish"
+  },
+  {
+   "date": "2026-11-30",
+   "measured": {
+    "additions": 160,
+    "changed_files": 3,
+    "ci_head": "green",
+    "ci_red_commits": 1,
+    "deletions": 0,
+    "hours_open": 0.52,
+    "merged": true,
+    "merged_at": "2026-11-30T12:12:45Z",
+    "pr_commits": 2,
+    "rework": {
+     "window": "open",
+     "window_closes": "2026-12-14T12:12:45Z"
+    },
+    "state": "closed"
+   },
+   "model": "claude-opus-5-5",
+   "pr": "Duncan-Haywood/oss-monorepo#20656",
+   "prompt_version": 0,
+   "record": "2026-11-30-session_01XpHqygSN7kQ2BsDjDnMCbv.json",
+   "track": "security"
   },
   {
    "date": null,
