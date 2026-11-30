@@ -227,7 +227,7 @@
       "where": "ventures/payapps/apps/payapps/src/shared/payapp-math.ts:600",
       "category": "scope-gap",
       "origin": "spec",
-      "fixed_by": "PENDING"
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20574"
     },
     {
       "severity": "low",
