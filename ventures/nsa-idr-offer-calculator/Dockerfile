@@ -1,4 +1,4 @@
-FROM nginx:1.30-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+FROM nginx:1.30-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
 # Static site: the page and its modules. Tests and the CLI stay out of the image.
 COPY index.html calc.mjs usage.mjs robots.txt sitemap.xml /usr/share/nginx/html/
 RUN printf 'types { text/javascript mjs; }\n' > /etc/nginx/conf.d/mjs.conf
