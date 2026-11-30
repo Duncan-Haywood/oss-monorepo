@@ -7,6 +7,17 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Retail arbitrage taxes page and the receipt split (2026-11-30, retail-arbitrage-taxes): a lot's cost can be
+  split "by each item's price on the receipt" (`services/books/lots.ts`, "receipt"; `receipt_price_cents`,
+  migration 0022), so a store receipt's sales tax and coupons are shared over its items by shelf price and none
+  of the tax is left unassigned (Publication 334: sales tax on merchandise bought for resale is part of its cost).
+  The lot form takes the price in the lines' cost column and says how much the total adds (tax) or takes off
+  (coupon); items in such a lot get a "Receipt price" button. The site's `/retail-arbitrage-taxes` works an
+  invented 2026 (three receipts, a coupon, a return, an item kept, one unsold) through `allocateLotCost`,
+  `priceMileage` and `buildScheduleC`; Publication 334's sales tax, trade discount, purchase return and
+  withdrawal rules quoted (read 2026-11-30). Worker `test/worker/lot-split-by-receipt.test.ts`, site
+  `test/retail-arbitrage-taxes.test.mjs`. Next: a receipt photo read into lines with prices (the reader takes the
+  total today), and a return as one action (delete the item and lower the lot total), if sellers ask.
 - Furniture flipping taxes page and "Add to cost" (2026-11-30, furniture-flipping-taxes): the site's
   `/furniture-flipping-taxes` works an invented refinisher's 2026 (six pieces, materials and a hauler in each
   piece's cost, a coffee table unsold at year end carrying its stain into 2027, shared supplies on line 22, a
@@ -135,6 +146,9 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Next
 
+- Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, and
+  "Returned to the store" on a lot item (removes it and lowers the lot's total by the refund in one step), if
+  sellers ask
 - Materials on lines 38 and 39, part 2: keep a piece's added materials and hauling apart from what it cost to
   buy, so the worksheet fills Part III lines 38 and 39 instead of one line 36, and "Add to cost" works on a lot
   item without taking from the other items' shares, if sellers ask

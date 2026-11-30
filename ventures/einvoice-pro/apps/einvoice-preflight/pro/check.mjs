@@ -5,6 +5,7 @@
 // Validity is decided only by the deterministic checker (../report.mjs, the imported baseline)
 // plus the deterministic PRO-* rules (rules.mjs). The model, if any, only writes explanations.
 import { createHash } from "node:crypto";
+import { classify } from "../bmf-fehlerart.mjs";
 import { inspectInvoiceSource, isBlocking, preflightDocuments } from "../report.mjs";
 import { applyEdits, unifiedDiff } from "./diff.mjs";
 import { explainFindings } from "./explain.mjs";
@@ -149,6 +150,18 @@ async function plainCheck(input, opts) {
 export const sha256 = (source) => createHash("sha256").update(source).digest("hex");
 
 /**
+ * The BMF letter of 15 Oct 2025's kind of error for a German file (../bmf-fehlerart.mjs): format
+ * (a "sonstige Rechnung"), pflichtangabe (a § 14 Abs. 4 UStG item, Nr. 1 to 8, in `items`),
+ * unbeachtlich, unklar or ok. Our reading of § 14 Abs. 4 UStG mapped to business terms, not a
+ * verdict on the content: an "ok" says no rule fired.
+ * @param {Validation} v
+ */
+export function bmfKind(v) {
+  const { kind, items } = v.readErrors.length ? classify({ readError: v.readErrors[0] }) : classify({ findings: v.findings });
+  return { kind, items };
+}
+
+/**
  * @param {{ name: string, source: string | Uint8Array }} input
  * `explain: false` is plain validation (the metered plan's validation unit, also for a file with
  * errors): the verdict and every finding as the checker wrote it, in English, with no template or
@@ -176,6 +189,7 @@ export async function checkInvoice(input, opts = {}) {
     status: passes(initial) ? "pass" : "fail",
     findings: await explain([...initial.findings, ...readErrorFindings]),
     ...(initial.schematron ? { schematron: initial.schematron } : {}),
+    ...(vopts.profile === "xrechnung" ? { bmf: bmfKind(initial) } : {}),
   };
   if (!opts.fix || result.status === "pass" && !initial.findings.length) return result;
   if (typeof input.source !== "string" || !syntaxOf(input.source)) {

@@ -155,6 +155,13 @@
       "when": 1796018476393,
       "tag": "0021_inventory_donated",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1796044351758,
+      "tag": "0022_lot_split_by_receipt",
+      "breakpoints": true
     }
   ]
 }

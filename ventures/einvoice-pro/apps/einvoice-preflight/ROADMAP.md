@@ -8,6 +8,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- BMF kind of error on German results (2026-11-30, e-rechnung-steuerberater): `checkInvoice` returns
+  `bmf: { kind, items }` on every XRechnung-profile result: format (a sonstige Rechnung, Rn. 6a),
+  pflichtangabe with the § 14 Abs. 4 Satz 1 UStG numbers touched, unbeachtlich (Rn. 35a), unklar or ok,
+  from `bmf-fehlerart.mjs` (copied from the free edition, which has the CLI, the bench and the page
+  `e-rechnung-steuerberater.html`). `pro/bmf-kind.test.mjs`. Next, if accountants ask: sort the
+  workspace batch view by it and show the numbers in German.
 - PDF-005 on real writers (2026-11-30, zugferd-fehler): the missing-MIME-type check never fired when the
   embedded file's dictionary nests `/Params` (size, dates), as most writers and the Factur-X writer
   write it; `pdf-envelope.mjs` reads the dictionary up to `stream`, same fix as the free edition, whose

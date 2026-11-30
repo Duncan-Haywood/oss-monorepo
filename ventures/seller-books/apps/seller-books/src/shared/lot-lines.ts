@@ -37,3 +37,26 @@ export function parseLotLines(text: string): LotLine[] {
   });
   return out;
 }
+
+/**
+ * A lot split by receipt (services/books/lots.ts, "receipt"): the cost column holds each line's price on the
+ * receipt, which weights its share of the receipt's total (sales tax and receipt-wide discounts included),
+ * not a typed-in cost the item keeps. A line with no price is sent with none, and the lot is split evenly
+ * until every item has one.
+ */
+export function receiptLines(lines: LotLine[]) {
+  return lines.map(({ costCents, ...rest }) => ({
+    ...rest,
+    costCents: null,
+    receiptPriceCents: costCents,
+  }));
+}
+
+/**
+ * What a receipt total adds to (positive: sales tax, fees) or takes from (negative: coupons, discounts) the
+ * lines' prices, spread over the items by a receipt split. Null when a line has no price.
+ */
+export function receiptDifference(totalCents: number, lines: LotLine[]): number | null {
+  if (lines.length === 0 || lines.some((l) => l.costCents == null)) return null;
+  return totalCents - lines.reduce((s, l) => s + (l.costCents ?? 0), 0);
+}
