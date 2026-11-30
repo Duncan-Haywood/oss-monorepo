@@ -53,7 +53,13 @@ export function checkPdfEnvelope(pdf, xml = "") {
   }
 
   if (attachment.length) {
-    const embedded = [...text.matchAll(/<<[^<>]*\/Type\s*\/EmbeddedFile\b[^<>]*>>|<<[^<>]*\/Subtype\s*\/[^\s/>]+[^<>]*\/Type\s*\/EmbeddedFile\b[^<>]*>>/g)].map((m) => m[0]);
+    // The stream's whole dictionary, up to its "stream" keyword: it can nest a /Params << >>
+    // dictionary (size, dates), as most writers and this tool's own Factur-X writer put it.
+    const embedded = [...text.matchAll(/\bobj\s*<<((?:(?!endobj)[\s\S]){0,4000}?)>>\s*stream\b/g)]
+      .map((m) => m[1])
+      .filter((d) => /\/Type\s*\/EmbeddedFile\b/.test(d))
+      // Only the outer dictionary's keys: a nested << >> (/Params) is not the stream's Subtype.
+      .map((d) => d.replace(/<<[^<>]*>>/g, ""));
     if (embedded.length && embedded.every((d) => !/\/Subtype\s*\//.test(d))) {
       out.push(finding("PDF-005", "The embedded file's stream has no /Subtype (its MIME type); PDF/A-3 requires one, written /text#2Fxml for XML.", "Set the embedded file's Subtype to /text#2Fxml when attaching the XML.", "/pdf/attachment/Subtype", "note"));
     }
