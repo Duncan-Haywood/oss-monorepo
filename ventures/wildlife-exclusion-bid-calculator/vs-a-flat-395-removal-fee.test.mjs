@@ -57,9 +57,9 @@ test('the comparison page links back to the calculator and to the pricing walkth
 
 // The three worked-example rows are the page's factual claim about the
 // calculator's own arithmetic -- if calc.mjs ever changes, this page's
-// numbers must be re-derived, not left stale. The "mid" job matches
-// index.html's own shipped default form values exactly, so a reader who
-// opens the calculator with nothing changed sees this page's own middle row.
+// numbers must be re-derived, not left stale. The "mid" job is
+// index.html's shipped default form with the separate inspection trip
+// unticked (the shipped form has it ticked: $2,896.07), and the page says so.
 test('the worked-example table figures match calc.mjs run against the stated jobs', async () => {
   const { calculateBid, flatFeeGap } = await import('./calc.mjs');
 
