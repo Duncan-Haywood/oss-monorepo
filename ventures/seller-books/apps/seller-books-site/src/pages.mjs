@@ -11609,6 +11609,316 @@ function guidePages() {
 }
 
 /** Every page, in sitemap order. */
+// /shipping-costs: the searches resellers make about shipping ("are shipping costs tax deductible for resellers",
+// "where do shipping labels go on Schedule C", "is shipping the buyer paid income", "ebay shipping labels
+// taxes"). Shipping runs two ways and lands on different lines: what the buyer paid for shipping is a sale (line
+// 1), the label to send it is postage (line 27a, where the app puts it; a choice to make with a preparer), the
+// mailers are supplies (line 22), and freight on stock coming to you is part of what the stock cost (Part III).
+// No new outside source: the freight-in quote is Publication 334's, as already quoted on the furniture page
+// (PUB_334_FREIGHT_IN_QUOTE); every other rule is what the app's worksheet does, read from its code. No platform
+// is quoted and no fee or postage rate is stated: every amount is invented. test/shipping-costs.test.mjs runs
+// the year through the app's own buildScheduleC.
+export const SHIP_YEAR = 2026;
+/** One invented reseller's 2026, cut down to one wholesale box of four items and what happened to them. */
+export const SHIP_EXAMPLE = {
+  box: {
+    title: "Wholesale box of four jackets, bought online",
+    date: "2026-02-10",
+    priceCents: 12000,
+    /** What the seller paid to have the box delivered: freight in, shared evenly, one share per jacket. */
+    freightCents: 1800,
+    delivered: "2026-02-14",
+    items: ["Rain shell", "Fleece jacket", "Denim jacket", "Puffer vest"],
+  },
+  sales: [
+    {
+      id: "shell",
+      what: "Rain shell",
+      how: "eBay, buyer paid shipping",
+      date: "2026-03-09",
+      itemCents: 8000,
+      shippingChargedCents: 600,
+      labelCents: 525,
+      feeCents: 1040,
+      labelFrom: "platform",
+    },
+    {
+      id: "fleece",
+      what: "Fleece jacket",
+      how: "eBay, free shipping",
+      date: "2026-04-22",
+      itemCents: 6500,
+      shippingChargedCents: 0,
+      labelCents: 610,
+      feeCents: 845,
+      labelFrom: "platform",
+    },
+    {
+      id: "denim",
+      what: "Denim jacket",
+      how: "a repeat buyer, paid by app, label bought at the post office counter",
+      date: "2026-06-03",
+      itemCents: 5200,
+      shippingChargedCents: 500,
+      labelCents: 785,
+      feeCents: 180,
+      labelFrom: "counter",
+    },
+  ],
+  /** Mailers, tape and a roll of labels bought for the year. */
+  suppliesCents: 2400,
+};
+
+/** The box's items, each carrying an even share of the price and of the freight. */
+export function shipItems(ex = SHIP_EXAMPLE) {
+  const price = splitLot(
+    ex.box.priceCents,
+    ex.box.items.map((t) => ({ id: t })),
+    "even",
+  );
+  const freight = splitLot(
+    ex.box.freightCents,
+    ex.box.items.map((t) => ({ id: t })),
+    "even",
+  );
+  return ex.box.items.map((t, i) => {
+    const sale = ex.sales.find((s) => s.what === t) ?? null;
+    return {
+      title: t,
+      priceCents: price[i].cents,
+      freightCents: freight[i].cents,
+      costCents: price[i].cents + freight[i].cents,
+      sale,
+    };
+  });
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function shipYear(ex = SHIP_EXAMPLE) {
+  const items = shipItems(ex);
+  const sum = (list, f) => list.reduce((s, x) => s + f(x), 0);
+  const line1 = sum(ex.sales, (s) => s.itemCents + s.shippingChargedCents);
+  const buyerShipping = sum(ex.sales, (s) => s.shippingChargedCents);
+  const line10 = sum(ex.sales, (s) => s.feeCents);
+  const postage = sum(ex.sales, (s) => s.labelCents);
+  const line36 = ex.box.priceCents;
+  const line39 = ex.box.freightCents;
+  const line41 = sum(
+    items.filter((i) => !i.sale),
+    (i) => i.costCents,
+  );
+  const line42 = line36 + line39 - line41;
+  const line5 = line1 - line42;
+  const line28 = line10 + ex.suppliesCents + postage;
+  const payouts = sum(
+    ex.sales.filter((s) => s.labelFrom === "platform"),
+    (s) => s.itemCents + s.shippingChargedCents - s.feeCents - s.labelCents,
+  );
+  return {
+    items,
+    buyerShipping,
+    payouts,
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      10: line10,
+      22: ex.suppliesCents,
+      "27a": postage,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 39: line39, 40: line36 + line39, 41: line41, 42: line42 },
+  };
+}
+
+function shippingCosts() {
+  const path = "/shipping-costs";
+  const title = "Shipping costs for resellers: labels, supplies, freight";
+  const description =
+    "Is shipping deductible for resellers? Buyer-paid shipping, labels, free shipping, mailers and freight on stock, each on its Schedule C line, in a worked year.";
+  const ex = SHIP_EXAMPLE;
+  const y = shipYear(ex);
+  const L = y.lines;
+  const P = y.partIII;
+  const each = y.items[0];
+  const unsold = y.items.filter((i) => !i.sale);
+  const soldFreight = y.items.filter((i) => i.sale).reduce((s, i) => s + i.freightCents, 0);
+  const unsoldFreight = ex.box.freightCents - soldFreight;
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const saleRows = ex.sales
+    .map(
+      (s) =>
+        `        <tr><th scope="row">${esc(s.what)}</th><td>${esc(s.how)}</td><td>${dollars(s.itemCents)}</td><td>${dollars(s.shippingChargedCents)}</td><td>${dollars(s.labelCents)}</td><td>${dollars(s.feeCents)}</td></tr>`,
+    )
+    .join("\n");
+  const lineRows = rows([
+    [
+      "1",
+      `Gross receipts (item prices and the ${dollars(y.buyerShipping)} of shipping buyers paid)`,
+      L[1],
+    ],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["10", "Commissions and fees", L[10]],
+    ["22", "Supplies (mailers, tape, labels to print on)", L[22]],
+    ["27a", "Other expenses: postage, the three labels", L["27a"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const partRows = rows([
+    ["35", "Inventory at the start of the year", P[35]],
+    ["36", "Purchases (the box)", P[36]],
+    ["39", "Other costs (freight in on the box)", P[39]],
+    ["40", "Lines 35 to 39 added", P[40]],
+    [
+      "41",
+      `Inventory at the end of the year (the ${unsold.map((i) => i.title.toLowerCase()).join(", ")}, freight share included)`,
+      P[41],
+    ],
+    ["42", "Cost of goods sold (the three jackets sold)", P[42]],
+  ]);
+  const faqs = [
+    {
+      q: "Is the shipping a buyer pays me income?",
+      a: `Yes. What the buyer paid for shipping is part of the sale, so it goes on Schedule C line 1 with the item price, and the label you bought with it is an expense. The two rarely match to the cent, which is why the label is not simply netted off. In the example on this page buyers paid ${dollars(y.buyerShipping)} for shipping and the labels cost ${dollars(L["27a"])}.`,
+    },
+    {
+      q: "Are shipping labels tax deductible for resellers?",
+      a: `Yes, a label to send a sale to a buyer is a cost of the business. ${SITE_NAME} puts labels on line 27a as postage, whether a marketplace's report charged them or you bought them at the counter and typed them in as a postage expense. Some preparers put them elsewhere; where yours go is a choice to make with your preparer, as long as each label is counted once.`,
+    },
+    {
+      q: "I offer free shipping. What do I deduct?",
+      a: `The label, the same as any other. Free shipping only means the buyer's shipping is inside the item price, so line 1 has nothing marked as shipping for that sale. In the example the ${esc(ex.sales[1].what.toLowerCase())} sold with free shipping and its ${dollars(ex.sales[1].labelCents)} label is on line 27a.`,
+    },
+    {
+      q: "Where does the shipping on stock I buy go?",
+      a: `Into what the stock cost, not on an expense line. Publication 334, on line 39: “${PUB_334_FREIGHT_IN_QUOTE}” So freight in comes off as each item sells, and an item still on your shelf on December 31 carries its share into line 41. Here each jacket carries ${dollars(each.freightCents)} of the box's ${dollars(ex.box.freightCents)} freight.`,
+    },
+    {
+      q: "Are boxes, mailers and tape deductible?",
+      a: `Yes, as supplies of the business: ${SITE_NAME} puts them on line 22. A label printer or a shipping scale is equipment instead, which the worksheet handles on its own line (see home office and equipment).`,
+    },
+    {
+      q: "Is the drive to the post office deductible?",
+      a: "A trip made for the business, such as dropping off orders, is business mileage, on line 9 at the standard mileage rate or as actual costs. Log the date, the place and the miles. See the mileage deduction page.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Shipping touches a reseller's books in four places, and they land on four different Schedule C lines: the shipping a buyer pays you, the label you buy to send the sale, the mailers and tape, and the freight on stock coming to you. Mixing them up is the usual reason a reseller's profit looks wrong. This page takes each in turn and works one invented year through all four.</p>
+  <h2>Shipping the buyer paid: a sale</h2>
+  <p>When a buyer pays $6 for shipping, that $6 is part of the sale. It goes on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1 with the item price, and a <a href="${href("/1099-k")}">Form 1099-K</a> counts it too. The label you then buy is a separate expense. They are kept apart because they rarely match: a buyer's flat rate can be more or less than the label you end up paying.</p>
+  <h2>The label: postage</h2>
+  <p>A label to send a sale to a buyer is a cost of the business. ${esc(SITE_NAME)} puts labels on line 27a as postage. A label a marketplace sells you shows up in its report, and the import lands it there by itself: an eBay Shipping label row (<a href="${href("/ebay-taxes")}">eBay seller taxes</a>), the labels Mercari bought with the buyer's shipping money (<a href="${href("/mercari-taxes")}">Mercari taxes</a>), Poshmark's shipping discount and upgraded label (<a href="${href("/poshmark-taxes")}">Poshmark taxes</a>). A label bought at the post office counter or from a shipping site you pay yourself goes in as a postage expense. Some preparers report labels elsewhere; where yours go is a choice to make with your preparer, as long as each label is counted once.</p>
+  <h2>Free shipping</h2>
+  <p>Free shipping changes only where the buyer's money is labelled: it is all in the item price, and none of line 1 is marked as shipping for that sale. The label is still postage. Comparing what you net on a free-shipping listing with a buyer-pays one means comparing each sale's price and buyer's shipping, less its label and fees.</p>
+  <h2>Boxes, mailers and tape: supplies</h2>
+  <p>Mailers, boxes, tape, poly bags and the label paper you print on are supplies of the business, on line 22. A thermal label printer or a shipping scale is equipment you keep, which has its own rules: <a href="${href("/home-office-and-equipment")}">home office and equipment</a>.</p>
+  <h2>Freight on stock coming to you: part of its cost</h2>
+  <p>Shipping on the stock you buy is not an expense line at all. <a href="${IRS_PUB_334}">Publication 334</a>, on Part III line 39: &ldquo;${esc(PUB_334_FREIGHT_IN_QUOTE)}&rdquo; So the delivery charge on a wholesale box or a pallet is part of what its items cost. It comes off as each item sells, through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>, and an item still on your shelf on December 31 carries its share into line 41. Driving stock home in your own car is different: that is business mileage, on line 9 (<a href="${href("/mileage-deduction")}">the mileage deduction</a>, which also covers the trip to the post office).</p>
+  <h2>One reseller's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026, cut down to one wholesale box and what became of its four jackets. The prices, fees and label costs are invented amounts, not any platform's or carrier's rate.</p>
+    <div class="table-scroll"><table>
+      <caption>${esc(ex.box.title)}, ${esc(rateDate(ex.box.date))}: ${dollars(ex.box.priceCents)}, plus ${dollars(ex.box.freightCents)} freight</caption>
+      <thead><tr><th scope="col">Jacket</th><th scope="col">Price share</th><th scope="col">Freight share</th><th scope="col">Its cost</th></tr></thead>
+      <tbody>
+${y.items.map((i) => `        <tr><th scope="row">${esc(i.title)}</th><td>${dollars(i.priceCents)}</td><td>${dollars(i.freightCents)}</td><td>${dollars(i.costCents)}</td></tr>`).join("\n")}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Three sales</caption>
+      <thead><tr><th scope="col">Sold</th><th scope="col">How</th><th scope="col">Item price</th><th scope="col">Buyer paid shipping</th><th scope="col">Label</th><th scope="col">Fees</th></tr></thead>
+      <tbody>
+${saleRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Buyers paid ${dollars(y.buyerShipping)} for shipping and the three labels cost ${dollars(L["27a"])}: the gap is a real cost of selling, visible only because the two are kept on their own lines. The ${dollars(ex.box.freightCents)} freight on the box is not an expense this year: ${dollars(soldFreight)} of it came off with the three jackets sold, and the ${esc(unsold.map((i) => i.title.toLowerCase()).join(", "))} carries ${dollars(unsoldFreight)} into 2027 inside its ${dollars(P[41])} on line 41. eBay's two payouts came to ${dollars(y.payouts)}, which is neither line 1 nor the profit: it is the sales less eBay's fees and labels, before the jackets' cost and the mailers.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>Import a marketplace's report and the buyer's shipping goes to line 1 and its labels to line 27a by themselves. A label bought at the counter, and the mailers and tape, go in on the Expenses page as postage and as supplies. On the Inventory page, &ldquo;Add a lot&rdquo; takes the box's price and one jacket per line, and &ldquo;Add to cost&rdquo; on each jacket takes its share of the freight as &ldquo;Hauling or freight in&rdquo;, so the worksheet shows it on line 39 and the jacket carries it into cost of goods sold or closing inventory. The worksheet above is that app's arithmetic: <code>test/shipping-costs.test.mjs</code> runs this year through it.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rule quoted is from Publication 334 as linked here and quoted on this site's other pages; the year above is invented. More on each expense line: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions by line</a>.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "shipping" })}</div>`;
+  const text = `# ${title}
+
+Shipping lands on four Schedule C lines: the shipping a buyer pays (a sale, line 1), the label to send it (postage, line 27a in ${SITE_NAME}), mailers and tape (supplies, line 22), and freight on stock coming to you (part of the stock's cost, Part III).
+
+## Shipping the buyer paid
+
+Part of the sale: line 1 with the item price, and counted on a 1099-K. The label is a separate expense.
+
+## Labels
+
+A cost of the business. ${SITE_NAME} puts them on line 27a as postage; marketplace labels arrive with the import, counter labels go in as a postage expense. Where yours go is a choice to make with your preparer; count each once. Free shipping: the label is still postage.
+
+## Supplies
+
+Mailers, boxes, tape, label paper: line 22. A label printer or scale is equipment.
+
+## Freight in
+
+Publication 334 (${IRS_PUB_334}), line 39: "${PUB_334_FREIGHT_IN_QUOTE}" It comes off as each item sells; an unsold item carries its share into line 41. Your own car: business miles, line 9.
+
+## One invented year (${SHIP_YEAR})
+
+- ${ex.box.title}, ${ex.box.date}: ${dollars(ex.box.priceCents)} plus ${dollars(ex.box.freightCents)} freight, split evenly: ${y.items.map((i) => `${i.title} ${dollars(i.costCents)} (${dollars(i.freightCents)} freight)`).join("; ")}.
+${mdList(ex.sales.map((s) => `${s.what}, ${s.how}: item ${dollars(s.itemCents)}, buyer shipping ${dollars(s.shippingChargedCents)}, label ${dollars(s.labelCents)}, fees ${dollars(s.feeCents)}.`))}
+- Supplies ${dollars(ex.suppliesCents)}.
+
+Part III: line 36 ${dollars(P[36])}, line 39 ${dollars(P[39])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. All amounts invented, not any platform's or carrier's rate.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Shipping costs", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 export function allPages() {
   return [
     home(),
@@ -11647,6 +11957,7 @@ export function allPages() {
     bookFlippingTaxes(),
     furnitureFlippingTaxes(),
     retailArbitrageTaxes(),
+    shippingCosts(),
     resellerFeesCompared(),
     yearEndInventoryCount(),
     inventorySpreadsheet(),
