@@ -1207,10 +1207,37 @@ class RedDeployTest(unittest.TestCase):
         buf = io.StringIO()
         red = {"jobshop-quote": ("priv-jobshop-quote-deploy.yml", 4, "2026-11-28T01:00:00Z")}
         with contextlib.redirect_stdout(buf):
-            ranks = rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red)
+            ranks = rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=None)
         self.assertEqual(ranks, [2])
+        self.assertNotIn("Open PR", buf.getvalue())
         self.assertIn("DEPLOY RED: bet #2 jobshop-quote: priv-jobshop-quote-deploy.yml failed 4 run(s)",
                       buf.getvalue())
+
+    def test_an_open_fix_pr_is_named_next_to_the_red_deploy(self):
+        bets = [(1, "Pay apps", "payapps"), (4, "CMMC", "cmmc")]
+        red = {"cmmc": ("priv-cmmc-deploy.yml", 3, "2026-11-30T19:00:00Z")}
+        rows = [{"number": 20797, "updated": 0, "draft": True, "title":
+                 "cmmc-deploy (bet #4): unblock production; CA log test skips [cmmc-deploy-ca-log-sparse]"},
+                {"number": 20800, "updated": 0, "draft": False, "title":
+                 "payapps (bet #1): deploy a lien form [lien-form]"},
+                {"number": 20801, "updated": 0, "draft": False, "title":
+                 "seller-books (bet #40): deploy on merge [x]"}]
+        buf = io.StringIO()
+        with mock.patch.object(rc, "bet_venture", lambda app, repo: app), \
+                contextlib.redirect_stdout(buf):
+            self.assertEqual(rc.print_red_deploys(bets, rc.DEFAULT_REPO, red=red, open_rows=rows), [4])
+        out = buf.getvalue()
+        self.assertIn("Open PR #20797 names this deploy", out)
+        self.assertNotIn("#20800", out)
+        self.assertNotIn("#20801", out)
+
+    def test_deploy_fix_prs_needs_both_the_bet_and_a_deploy(self):
+        rows = [{"number": 1, "title": "cmmc (bet #4): a new SSP page [ssp]"},
+                {"number": 2, "title": "process: deploy_health reads cmmc [x]"},
+                {"number": 3, "title": "deploys (bet #4): retry token check [y]"},
+                {"number": 4, "title": "cmmc-pro: deploy page [z]"}]
+        self.assertEqual(rc.deploy_fix_prs(4, "cmmc", "cmmc", rows), [2, 3, 4])
+        self.assertEqual(rc.deploy_fix_prs(4, "cmmc", "cmmc", None), [])
 
     def test_green_or_unreadable_prints_nothing(self):
         buf = io.StringIO()

@@ -1527,12 +1527,33 @@ def bet_venture(app: str, repo: str) -> str | None:
     return parts[1] if len(parts) > 1 and parts[0] == "ventures" else None
 
 
-def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None) -> list[int]:
+def deploy_fix_prs(rank: int, app: str, venture: str | None, rows: list[dict] | None) -> list[int]:
+    """Open PRs whose title names this bet (or its app) and a deploy: the fix already in hand.
+
+    Eight run records on 2026-11-30 (21:16 to 21:27) re-diagnosed cmmc's red deploy that
+    DEPLOY RED led with, while PR #20797 was already open fixing it.
+    """
+    names = {n for n in (app, venture) if n}
+    hits = []
+    for row in rows or []:
+        t = row["title"]
+        if not re.search(r"deploy", t, re.I):
+            continue
+        if re.search(rf"\bbets? #{rank}\b", t) or any(
+                re.search(rf"(?<![\w-]){re.escape(n)}(?![\w])", t) for n in names):
+            hits.append(row["number"])
+    return hits
+
+
+def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
+                      open_rows: list[dict] | None | bool = True) -> list[int]:
     """Lead with any bet whose production deploy on main is red; returns their ranks.
 
     payapps-deploy failed on every push for 58 merges (~21 h, 2026-11-27/28) while about 50
     runs built features into it, each sent there by this listing (run record
     2026-11-28-session_01EhTJVPSrg4DgtmftYeTHLg). Best effort (deploy_health.py, ~1 s).
+    An open PR that names the bet and a deploy is printed as the fix in hand, so runs land
+    or skip it instead of each re-diagnosing (`open_rows`: True searches, None skips).
     """
     if red is None:
         try:
@@ -1542,13 +1563,22 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None) -> 
             return []
     ranks = []
     for rank, _, app in bets:
-        hit = red.get(bet_venture(app, repo) or "")
+        venture = bet_venture(app, repo)
+        hit = red.get(venture or "")
         if hit:
             wf, n, since = hit
             ranks.append(rank)
-            print(f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
-                  f"Nothing merged since then is live, so fixing it comes before any item below "
-                  f"(`deploy_health.py`; `ci_starvation.py --run <id>` first, since a starved run is no failure).")
+            if open_rows is True:
+                open_rows = open_bet_prs(PUBLIC_ROOT)
+            fixes = deploy_fix_prs(rank, app, venture, open_rows)
+            line = (f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
+                    f"Nothing merged since then is live, so fixing it comes before any item below")
+            if fixes:
+                prs = ", ".join(f"#{x}" for x in fixes)
+                line += (f". Open PR {prs} names this deploy: read it first; land it if it is ready "
+                         f"or stalled, else leave the deploy to it and go on below")
+            print(line + " (`deploy_health.py`; `ci_starvation.py --run <id>` first, "
+                  "since a starved run is no failure).")
     return ranks
 
 
