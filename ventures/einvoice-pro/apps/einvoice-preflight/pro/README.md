@@ -62,6 +62,7 @@ Only these, each shown as a diff, never silent:
 | `currency-missing` | adds `DocumentCurrencyCode` (UBL) | amounts name zero or several currencies |
 | `peppol-process` | adds the Peppol billing process id (BT-23) | the document is self-billing (389), or a different id is present |
 | `skonto-form` | rewrites a Skonto entry in the payment terms (BT-20) as `#SKONTO#TAGE=n#PROZENT=n.nn#` with its line break, when it differs only in writing: case, spaces, a decimal comma, one or no decimals, a `%`, a missing `#` at either end, two entries on one line (BR-DE-18, XR-013) | Skonto written only in words, more than two decimals, a thousands separator, or anything else whose meaning would be a guess |
+| `attachments` | an attached file's MIME code read from its first bytes (PDF, PNG, JPEG) or only written wrong (`application/PDF`, `image/jpg`); base64 written as a `data:` URL, URL-safe or without padding, rewritten as plain base64; a missing file name made from the document reference (BT-122); a repeated name, or one differing only in case, given `-2`; `TypeCode 916` on a CII supporting document with none (INV-073, INV-074, BR-DE-22) | a ZIP container (Excel, OpenDocument, Word or a plain ZIP), an old Office file, a missing document reference (BR-52), a CII document with another TypeCode, content that is not base64 in any form, and any file that needs converting |
 
 A fix is kept only if the corrected file clears the finding it targets and raises no new
 finding; otherwise it is reported under `skipped` with the reason (and the findings it

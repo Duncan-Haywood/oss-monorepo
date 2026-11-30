@@ -17,10 +17,20 @@
 //                     a decimal comma, one or no decimals, a "%" sign, a "#" missing at either end,
 //                     two entries on one line, no line break after the last (BR-DE-18, XR-013).
 //                     Skonto written only in words is left to a human: reading it is a guess.
+//   attachments       an attached file's MIME code read from its first bytes (PDF, PNG, JPEG) or
+//                     only written wrong (application/PDF, image/jpg); base64 in a near form (a
+//                     data: URL prefix, URL-safe, no padding) as plain base64; a missing file name
+//                     from the document reference; a repeated name (or one differing only in case)
+//                     given "-2"; TypeCode 916 on a CII supporting document with none (INV-073,
+//                     INV-074, BR-DE-22). A ZIP container, a missing reference or a file that needs
+//                     converting is left to a human (../repair-attachments.mjs).
 // Every fix is proposed as text edits (rendered as a diff) and is accepted only if the file then
 // re-validates without the finding it targets and without any new finding (check.mjs).
 import { roundToCents } from "./rules.mjs";
 import { skontoTermsFixed } from "../profile.mjs";
+import { planAttachmentRepairs } from "../repair-attachments.mjs";
+import { parseUblInvoice } from "../ubl.mjs";
+import { parseCiiInvoice } from "../cii.mjs";
 import { blockRanges, dateIsWellFormed, dateLeaves, decimalsOf, indentOf, inside, leaves, lineAt, realDate, restrictedAmounts, syntaxOf } from "./xml-scan.mjs";
 
 /** @typedef {import("./diff.mjs").Edit} Edit */
@@ -288,5 +298,37 @@ const skontoForm = {
   },
 };
 
+/** @type {Fix} */
+const attachments = {
+  id: "attachments",
+  rules: ["INV-073", "INV-074"],
+  label: {
+    en: "Correct the attached files' type codes, names and encoding",
+    de: "Dateityp, Dateinamen und Kodierung der Anhänge korrigieren",
+    fr: "Corriger le type, le nom et l'encodage des pièces jointes",
+  },
+  propose(xml) {
+    /** @type {Proposal} */
+    const p = { edits: [], changes: [], notes: [] };
+    const syntax = syntaxOf(xml);
+    if (!syntax) {
+      p.notes.push("not a UBL or CII file");
+      return p;
+    }
+    let invoice;
+    try {
+      invoice = syntax === "ubl" ? parseUblInvoice(xml) : parseCiiInvoice(xml);
+    } catch {
+      p.notes.push("the file could not be read");
+      return p;
+    }
+    const plan = planAttachmentRepairs(xml, invoice, syntax);
+    p.edits = plan.edits.map((e) => ({ start: e.start, end: e.end, text: e.value }));
+    p.changes = plan.changes.map((c) => ({ element: `attachment ${c.path.split("/")[2] * 1 + 1} ${c.path.split("/")[3]}`, before: c.from ?? "", after: c.to }));
+    p.notes = plan.skipped;
+    return p;
+  },
+};
+
 /** The whitelist, in the order fixes are tried. @type {Fix[]} */
-export const FIXES = [currencyMissing, currencyCase, dateFormat, amountDecimals, peppolProcess, skontoForm];
+export const FIXES = [currencyMissing, currencyCase, dateFormat, amountDecimals, peppolProcess, skontoForm, attachments];
