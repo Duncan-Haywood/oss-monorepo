@@ -112,8 +112,8 @@ describe("planRetainageRelease", () => {
     const zero = cl("Z", 0, 0, 0);
     expect(lineIsComplete(zero)).toBe(false);
     expect(
-      planRetainageRelease([zero], { kind: "complete" }, { kind: "percent", bps: 10_000 })
-        .issues[0]?.code,
+      planRetainageRelease([zero], { kind: "complete" }, { kind: "percent", bps: 10_000 }).issues[0]
+        ?.code,
     ).toBe("nothing_in_scope");
     const p = planRetainageRelease(
       [cl("C", 100, 100, 1)],
