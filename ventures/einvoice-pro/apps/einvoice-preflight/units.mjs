@@ -25,10 +25,15 @@ export const UNIT_ALIASES = {
   tag: "DAY", tage: "DAY", jour: "DAY", jours: "DAY", monat: "MON", mois: "MON",
   pauschal: "LS", pauschale: "LS", psch: "LS", "psch.": "LS", pschl: "LS", forfait: "LS", "lump sum": "LS",
   // As French trades write them on a devis or a situation (facture-electronique-btp.html, 2026-11-30):
-  // "ens" for an ensemble, "u" for a unit, "fft" for a forfait, "m.l." for a mètre linéaire.
-  ens: "SET", "ens.": "SET", ensemble: "SET", u: "C62", "u.": "C62", "unité": "C62", "unités": "C62",
+  // "ens" for an ensemble, "fft" for a forfait, "m.l." for a mètre linéaire ("u" is in AMBIGUOUS_UNITS).
+  ens: "SET", "ens.": "SET", ensemble: "SET", "unité": "C62", "unités": "C62",
   fft: "LS", ft: "LS", forf: "LS", "forf.": "LS", "m.l.": "MTR", "mètre linéaire": "MTR", "mètres linéaires": "MTR",
   j: "DAY", "mètres": "MTR",
+  // As Belgian and Dutch trades write them (e-factuur-bouw-medecontractant.html, 2026-11-30): "uur"
+  // for an hour, "st" for a piece, "lm" (lopende meter) is UN/ECE LM. "u" moved to AMBIGUOUS_UNITS:
+  // a French "unité" and a Dutch "uur" share it, and the creator wrote 32 "u" of labour as 32 pieces.
+  uur: "HUR", uren: "HUR", st: "C62", "st.": "C62", stuk: "C62", stuks: "C62",
+  dag: "DAY", dagen: "DAY", maand: "MON", "lopende meter": "LM", "strekkende meter": "MTR",
 };
 
 /**
@@ -37,6 +42,9 @@ export const UNIT_ALIASES = {
  */
 export const AMBIGUOUS_UNITS = {
   ml: { codes: ["MTR", "MLT"], en: "MTR if it is a linear metre (mètre linéaire), MLT if it is a millilitre", fr: "MTR s'il s'agit de mètres linéaires, MLT s'il s'agit de millilitres" },
+  // "u" is a unité (piece) in French and an uur (hour) in Dutch; Belgian invoices use both.
+  u: { codes: ["C62", "HUR"], en: "C62 if it is a unit or piece (unité), HUR if it is an hour (uur)", fr: "C62 s'il s'agit d'unités, HUR s'il s'agit d'heures (« u » pour uur en néerlandais)" },
+  "u.": { codes: ["C62", "HUR"], en: "C62 if it is a unit or piece (unité), HUR if it is an hour (uur)", fr: "C62 s'il s'agit d'unités, HUR s'il s'agit d'heures (« u » pour uur en néerlandais)" },
 };
 
 /** The UN/ECE code for a unit a person wrote ("Std" → HUR), or "" when it is not one we know. */
