@@ -3,6 +3,7 @@ title: "A shed wall with too many ways to join its plates"
 date: 2026-10-31
 tags: [shed-designer, framing, testing]
 description: "A junk-input fuzz test found a 40 ft shed wall whose top-plate joints took the shed designer minutes to choose. The search is now bounded."
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 The [shed designer](https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/shed-designer/) joins its wall plates the way the code asks. The double top plate's two layers break at least 24" apart (IRC R602.3.2), on stud centres, with nothing longer than the board you can haul. When the quick split doesn't manage that, it searches: for each way to break the top plate, it looks for a cap-plate split that clears it.

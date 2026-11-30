@@ -4,6 +4,7 @@ seo_title: "A way up to the barn loft"
 date: 2026-10-30
 tags: [shed-designer, gambrel, loft]
 description: "The shed designer's barn loft had a floor but no way up. It now frames a site-built ladder, and a full loft gets a 22-1/2 by 30 inch hatch between joists."
+folded_into: writing/the-barn-gusset-was-too-small/
 ---
 
 The [shed designer](https://duncan-haywood.github.io/oss-monorepo/shed-designer/)'s gambrel barn can have a storage loft on its truss ties, over half the shed's length or all of it. Until now the loft had a floor and no way to reach it. The lane that built the barn listed that as open.

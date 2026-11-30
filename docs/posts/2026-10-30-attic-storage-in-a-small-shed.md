@@ -3,6 +3,7 @@ title: "How much attic storage does a small shed truss roof give?"
 date: 2026-10-30
 tags: [shed-designer, storage, framing, structure]
 description: "Decking the truss bottom chords for 20 psf of storage: 11 sq ft on a 4/12 8x12, 28 sq ft at 6/12, 80 sq ft on a 12x16. Pitch decides it."
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 An owner asked the [shed designer](https://duncan-haywood.github.io/oss-monorepo/shed-designer/) for as much storage as a sub-100 sq ft shed can give. With trusses, there is one obvious place to look: the triangle over the bottom chords. So the designer now has an **attic storage** option for truss roofs.

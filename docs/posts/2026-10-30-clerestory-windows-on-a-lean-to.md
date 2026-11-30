@@ -3,6 +3,7 @@ title: "Clerestory windows on a lean-to: light high up, shelves below"
 date: 2026-10-30
 tags: [shed-designer, lean-to, windows, search]
 description: "A lean-to's tall front wall can carry a row of high windows over the door head. On an 8x12 two fixed transoms cost $110 more than one slider beside the door."
+folded_into: writing/the-barn-gusset-was-too-small/
 ---
 
 A lean-to shed has one tall wall, at the front, and often stands with its low back against a fence or the house. The classic way to light one is clerestory windows: a row of small windows high in the tall wall, above the door head. They let daylight reach the back of the shed and leave the wall below them clear for shelves and hooks. The [shed designer](https://duncan-haywood.github.io/oss-monorepo/shed-designer/) now offers that as a layout.
