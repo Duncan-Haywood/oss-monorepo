@@ -308,6 +308,36 @@ Tests: `test/worker/quote-expiry-reminder.test.ts`.
   recipients, and the shared 30 per shop per hour and 5 per quote per day (`quote_emails.kind` =
   `follow_up` rows count with the quote emails).
 
+## Getting-started reminders (`services/onboarding-reminders.ts`, `src/shared/onboarding-email.ts`, 2026-11-30)
+
+- **What and when:** two plain-text emails, each at most once per shop, from the daily cron after the
+  quote emails. Both are written from the same checklist the quote log shows (`shared/getting-started.ts`),
+  so an email never calls a step done that the page does not.
+  - **No RFQ yet** (`no-rfq`): the shop was created 3 to 30 days ago and has no real RFQ (the
+    sample never counts). How to bring one in (paste it, or forward it to the shop's RFQ address and
+    press "Extract"), the rate card's missing rows first when it has none, and the sample RFQ.
+  - **First quote out** (`first-send`): created 5 to 60 days ago, a real RFQ in and no quote sent.
+    What is done (of the four required steps), then the next step with its link (the RFQ to price,
+    the draft to send), and "Mark sent" for a quote sent from the estimator's own mail.
+- **Once only:** a row in `onboarding_emails` (primary key shop + kind) is inserted before the send,
+  so overlapping runs never mail twice. A shop checked and not due (its state does not call for it,
+  or no owner would get it) is not claimed and is checked again the next day while inside its
+  window; a send that reached nobody deletes the row so a later run can try. Up to 300 shops per
+  kind per run, oldest first.
+- **To whom:** the shop's owners only, with a confirmed address where sign-in needs one and a safe
+  address (`isSafeEmailAddress`). On by default; each owner turns it off for themselves at the foot of
+  the quote log while the checklist is open (`GET|PUT /notifications/getting-started`,
+  `member_notifications.getting_started`; the GET says `sentToRole: false` to non-owners, who see no
+  switch). Turning it back on never repeats a reminder already sent.
+- **What it names:** the shop's display name (on one line, 80 characters), the shop's own RFQ or
+  quote ids in links, nothing from a customer. From: EMAIL_FROM as "Job Shop Quote"; no Reply-To.
+- **Failures:** logged with the shop and user ids (addresses replaced by `[address]`); the cron
+  never stops on one.
+
+Tests: `src/shared/onboarding-email.test.ts` (wording, what each says and when it is null),
+`test/worker/onboarding-reminders.test.ts` (windows, once only, owners only, the switch, a failed
+send released).
+
 ## When verification is required
 
 `requiresEmailVerification(env)`: always on production or any HTTPS `APP_URL`. Off in `APP_ENV=test`
