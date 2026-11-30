@@ -3,7 +3,7 @@ number: 188
 slug: the-three-mighty-men-and-the-water-from-the-well-of-bethlehem
 title: The Three Mighty Men and the Water from the Well of Bethlehem
 published: 2026-11-30
-summary: At harvest, homesick David wishes aloud for water from Bethlehem's well. Three of his men fetch it through a Philistine camp, and he pours it out.
+summary: Homesick David wishes aloud for water from Bethlehem's well. Three of his men fetch it through a Philistine camp, and he pours it out.
 figures: David son of Jesse; the three mighty men, taken by many readers to be Josheb-basshebeth, Eleazar son of Dodo and Shammah son of Agee; Abishai and Benaiah from the same list; the Philistine garrison at Bethlehem
 tradition: Catholic and Orthodox; both read the Books of Samuel and Chronicles as Scripture and honour David as a prophet, a king and a forefather of Christ
 feast: King David is remembered on the twenty-ninth of December in the Roman Martyrology, and in the Orthodox Church on the Sunday after Christmas, with Saint Joseph the Betrothed and Saint James the brother of the Lord, and with the holy forefathers on the Sundays before Christmas
