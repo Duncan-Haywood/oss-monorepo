@@ -16,6 +16,11 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Sign-up spellings (2026-11-30, signup-aliases): `/signup` showed "Page not found." (Cloudflare's RUM
+  logged a visitor there on 2026-11-28) and `/?signup` (PayApps' spelling) opened Sign in; both now open
+  `/sign-up`, keeping `from=` (`src/client/lib/signup-entry.ts`, applied by `src/client/entry.ts` before
+  the router reads the address; `?signup=0` is left alone). Checked in a browser on the built client.
+
 - Vendor and supplier code columns in the rate-card spreadsheet (2026-11-29, `rate-card-vendor-columns`):
   the finishing import reads a "Vendor" (or "Supplier", "Supplier name", "Outside vendor name") column
   as the outside service's vendor and a "Supplier code" ("Approval code", "Special process supplier

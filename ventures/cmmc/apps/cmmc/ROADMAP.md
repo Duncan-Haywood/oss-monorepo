@@ -13,6 +13,9 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Sign-up spellings (2026-11-30, signup-aliases): `/?signup` (PayApps' spelling) opened Sign in; it now
+  opens Create account like `/signup` (`?signup=0`, `false` or `no` excepted), and `/SignUp` in any case
+  does too (`src/client/lib/auth-mode.ts`). Checked in a browser on the built client.
 - Risk assessment template (2026-11-29, risk-assessment-template, marketing site): `/cmmc-risk-assessment-template`
   and a free `cmmc-risk-assessment-template.xlsx` for RA.L2-3.11.1-3.11.3: a risk register, a vulnerability list with
   a worked-out Fix by, a scan log (scheduled or new-vulnerability; systems, applications or both) and a Settings sheet

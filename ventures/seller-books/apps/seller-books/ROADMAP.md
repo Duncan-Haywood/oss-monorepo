@@ -7,6 +7,11 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Sign-up spellings (2026-11-30, signup-aliases): `/sign-up` showed "Page not found." and `/?signup`
+  opened Sign in; both now open `/signup`, keeping `from=`, under the build's base path
+  (`src/client/lib/signup-entry.ts`, applied by `src/client/entry.ts` before the router reads the
+  address). Checked in a browser on the built client.
+
 - Thrift flipping taxes page (2026-11-30, thrift-flipping-taxes): the site's `/thrift-flipping-taxes` works an
   invented thrift flipper's 2026 (a $46.20 haul receipt and a bins trip split by expected price, a flannel kept for
   personal use, a bag bought alone, four sourcing trips either side of July 1) to Schedule C. Site
