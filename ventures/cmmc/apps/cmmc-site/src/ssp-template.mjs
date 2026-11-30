@@ -548,6 +548,7 @@ the <a href="/cmmc-poam-template">POA&amp;M template</a> (which checks the 170.2
 <p>${SHORT_NAME} writes the same plan, in the same order, from what you record: each requirement's status, owner and evidence, the
 asset inventory, the external service providers and their responsibility matrices, the POA&amp;M and the policies. Only implementation
 statements a person has accepted are printed; the score, counts and open items are filled in for you and stay current as you work.
+It downloads as a Word document (.docx) you can send to a prime or an assessor, or as Markdown.
 The SSP on Level 2 needs the Level 2 plan${paidOn ? "" : " (not on sale yet)"}.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
