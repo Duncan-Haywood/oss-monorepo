@@ -36,6 +36,10 @@
     {
       "what": "test/worker/reports.test.ts cash-report totals encoded the old line 7 (cut never re-billed)",
       "fix": "updated expected applied/outstanding by the $1,000 cut now billed on #2, with a comment"
+    },
+    {
+      "what": "venture-preflight: pay-app-guides llms.txt Answers out of date after adding a FAQ",
+      "fix": "node platform/pages/llms-answers.mjs ventures/pay-app-guides"
     }
   ],
   "integrity_issues": [],
@@ -62,7 +66,7 @@
     "ventures/payapps/apps/payapps/ROADMAP.md (done entry + what is left)"
   ],
   "goal": "move bet #1 (PayApps) toward a paying customer: fix the one domain defect a project accountant would hit in monthly billing",
-  "notes": "Line 7 = opening certificates + sum over earlier apps of (certified amount if recorded strictly before this app was submitted, or this app is a draft; else that app's line 8). Telescopes to previous line 6 with no cut (tested equal). QBO invoice gets a certificate_gap line to contract income; retainageCheck stays 0. Verification: pnpm typecheck clean; pnpm test:unit 186 files 1,877 passed 4 skipped; pnpm test:worker 110 files, 695 passed + 1 failure (reports.test.ts, intended behaviour change), then reports + certificate-cut re-run 9/9 pass; biome check clean on changed files; pay-app-guides page.test.mjs pass; venture-preflight see PR.",
+  "notes": "Line 7 = opening certificates + sum over earlier apps of (certified amount if recorded strictly before this app was submitted, or this app is a draft; else that app's line 8). Telescopes to previous line 6 with no cut (tested equal). QBO invoice gets a certificate_gap line to contract income; retainageCheck stays 0. Verification: pnpm typecheck clean; pnpm test:unit 186 files 1,877 passed 4 skipped; pnpm test:worker 110 files, 695 passed + 1 failure (reports.test.ts, intended behaviour change), then reports + certificate-cut re-run 9/9 pass; biome check clean on changed files; pay-app-guides page.test.mjs pass; venture-preflight: one finding, pay-app-guides llms.txt Answers stale after the new FAQ; regenerated with llms-answers.mjs, then llms-answers.test 7/7 and run_venture_tests pay-app-guides 534 tests pass.",
   "corrections": [],
   "redteam": null,
   "usage": {
