@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "first background test run wrote its log to a wrong relative path and had to be rerun"
+    "first background test run wrote its log to a wrong relative path and had to be rerun",
+    "duplicate work: PR #20572 (another run, claim slug launch-open-quality-audit-2026-11) fixed the same audit defect and merged while this PR's CI ran; the different claim slug meant roadmap_claim.py did not stop either run"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,22 +42,25 @@
     {
       "file": "portfolio/quality/audits/2026-11-30-payapps.json",
       "issue": "the defect's line reference payapp-math.ts:600 had drifted (function now near :640); a symbol name would survive edits"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "claims are by free-form slug, so two runs fixing the same quality-audit defect under different slugs both got CLAIMED; audit defects need a canonical claim key (audit date + defect index)"
     }
   ],
   "deviations": [
     {
       "file": "prompts/ventures/prompt-1.md",
-      "why": "took an audit defect in bet #1 rather than a ROADMAP Next item, because every Next item waits on 'if contractors ask' and this one was a correctness gap an AR specialist hits on day one of moving a job over",
-      "did": "carried the opening line 5a in the pay-app engine and added a worked guide section",
-      "result": "merged with full unit and worker suites green"
+      "why": "took an audit defect in bet #1 rather than a ROADMAP Next item (all wait on 'if contractors ask')",
+      "did": "built the engine fix; on finding #20572 merged first, kept main's code (it carries only a lower opening line 5a, consistent with native rate cuts) and dropped mine, landing only the customer guide section reworded to match main's behavior",
+      "result": "guide section merged; engine work discarded as duplicate"
     }
   ],
   "writeups": [
-    "ventures/pay-app-guides/retainage-explained.html (extended: switching software mid-job section + FAQ)",
-    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry)"
+    "ventures/pay-app-guides/retainage-explained.html (extended: switching billing software mid-job section + FAQ, matching PR #20572's behavior)"
   ],
   "goal": null,
-  "notes": "Local verification: payapps test:unit 1879 pass/4 skip, test:worker 696 pass, tsc clean, biome clean; pay-app-guides 534 pass and site page checks pass. Quality audit 2026-11-30 defect 1 marked fixed_by this PR. Left open: defect 2 (mixed CO classed by net), possibly correct under G701 convention.",
+  "notes": "Engine change (carry line 5a in both directions) dropped in favour of PR #20572, already on main. What lands: the retainage-explained guide section and FAQ, llms.txt answers regenerated. pay-app-guides 534 tests and site page checks pass locally. Earlier head 07121ba had all 41 CI checks green before the conflict.",
   "corrections": [],
   "redteam": null,
   "usage": {

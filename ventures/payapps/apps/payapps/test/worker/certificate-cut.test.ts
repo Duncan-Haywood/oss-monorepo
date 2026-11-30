@@ -2,7 +2,7 @@
 // certificate entered after the next application was sent never changes that one (real local D1).
 import type { PayAppDetailDto, ProjectDetailDto, ProjectDto } from "@shared/api/types";
 import { beforeAll, describe, expect, it } from "vitest";
-import { call, grantPlan, setupTenant } from "./helpers";
+import { api, call, grantPlan, setupTenant } from "./helpers";
 
 let as: string;
 let orgId: string;
@@ -88,6 +88,12 @@ describe("line 7 and the GC's certificate", () => {
       previousCertificateGapCents: 200_000,
       currentPaymentDueCents: 1_100_000,
     });
+    // The documents the GC receives say why line 7 is not #1's line 6.
+    const csv = await (await api(`${base}/pay-apps/${a2.id}/summary.csv`, { as })).text();
+    expect(csv).toContain("Line 7 note");
+    expect(csv).toContain("$2,000.00 less than was applied for");
+    const plain = await (await api(`${base}/pay-apps/${a1.id}/summary.csv`, { as })).text();
+    expect(plain).not.toContain("Line 7 note");
     await submit(base, a2.id);
     const a3 = await bill(base, lineId, 3, 0);
     // #2 was certified as applied for (not certified yet): the cut is not billed a second time.

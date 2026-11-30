@@ -108,7 +108,8 @@ migrations/            D1 migrations (drizzle-kit generate)
   `opening_released_cents`):
   the last application made before the job moved here. Its number (the first one here is the next),
   period end (change orders approved by then count as previous), line 6 (the first application's
-  line 7), optional line 5a (checked, non-blocking `opening_retainage_differs`), and work completed
+  line 7), optional line 5a (checked, non-blocking `opening_retainage_differs`; a figure below the
+  recomputed one is carried, the gap counting as released before the move pro rata, `openingCarry`), and work completed
   to date per line (the first application's column D), and retainage already released per line
   (counted as released before the first application here). Changeable only while the project has no pay
   app; `PUT/DELETE /projects/:id/opening`.

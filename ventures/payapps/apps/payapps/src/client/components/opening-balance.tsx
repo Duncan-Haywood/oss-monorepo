@@ -245,17 +245,14 @@ export function OpeningBalance(props: {
             />
           </div>
           <div className="text-sm">
-            Line 5a, retainage on work (optional)
+            Line 5a, retainage on work (optional; if it is below what the rate gives, the first
+            application here carries it)
             <MoneyInput
               label="Line 5a, retainage on completed work"
               min={0}
               value={form.retainageHeldCents ?? 0}
               onChange={(c) => setForm({ ...form, retainageHeldCents: c || null })}
             />
-            <span className="block text-xs text-slate-500">
-              The first application here carries this as held. Left blank, it holds this
-              application's rate on the work carried over.
-            </span>
           </div>
         </div>
         <label className="flex items-start gap-2 text-sm">

@@ -318,6 +318,12 @@ export function computeApplications(
     if (line.openingCompletedCents) completedToDate.set(line.id, line.openingCompletedCents);
     if (line.openingReleasedCents) releasedToDate.set(line.id, line.openingReleasedCents);
   }
+  const carried = periods[0] && opening ? openingCarry(lines, opening, periods[0]) : null;
+  if (carried) {
+    for (const [id, cents] of carried.byLine) {
+      releasedToDate.set(id, (releasedToDate.get(id) ?? 0) + cents);
+    }
+  }
   const openingCertificates = opening?.previousCertificatesCents ?? 0;
   let previousEarnedLessRetainage = openingCertificates;
   // Each earlier application here: its line 8 as applied for, and its period (for the certificate).
@@ -344,15 +350,8 @@ export function computeApplications(
       }
     }
     if (opening && results.length === 0 && opening.retainageHeldCents !== null) {
-      const carry = openingRetainageCarry(lines, opening, period);
-      if (carry) {
-        warnings.push(carry.warning);
-        // The held figure is carried: the gap counts as released before the move (or, when more
-        // was held, as retainage still held beyond the rate), so it never flows into line 8.
-        carry.shares.forEach((share, id) => {
-          releasedToDate.set(id, (releasedToDate.get(id) ?? 0) + share);
-        });
-      }
+      const warning = openingRetainageWarning(lines, opening, period, carried);
+      if (warning) warnings.push(warning);
     }
     const adjustments = changeOrderAdjustments(changeOrders, period.periodTo);
     const out: ContinuationLine[] = [];
@@ -639,75 +638,8 @@ function overbilledWarning(
 }
 
 /**
- * The first application here starts from the retainage the last application elsewhere held (its
- * line 5a), not from the rate applied to all work carried over. Rates and releases before the move
- * often differ from today's (10% cut to 5% at half complete, a line paid out), and a project
- * accountant expects the held amount to carry: a GC who lets the lower rate reach earlier work does
- * so with a release, which this application can record. The gap between the held figure and the
- * recomputed one (rate on the work carried over, less releases entered per line) is spread over the
- * lines in proportion to what each still holds, by largest remainder, as a release before the move
- * (positive: less was held) or as retainage held beyond the rate (negative: more was held). The
- * warning says so, so the user can put a release on the line it came from instead.
- */
-function openingRetainageCarry(
-  lines: readonly SovLineInput[],
-  opening: OpeningInput,
-  period: PeriodInput,
-): { shares: Map<string, number>; warning: Warning } | null {
-  const per = lines.map((l) => {
-    const gross = applyBps(
-      l.openingCompletedCents ?? 0,
-      l.retainagePctBps ?? period.retainagePctBps,
-    );
-    return { id: l.id, gross, still: gross - (l.openingReleasedCents ?? 0) };
-  });
-  const gross = per.reduce((s, x) => s + x.gross, 0);
-  const releasedBefore = lines.reduce((s, l) => s + (l.openingReleasedCents ?? 0), 0);
-  const recomputed = gross - releasedBefore;
-  const held = opening.retainageHeldCents ?? recomputed;
-  if (recomputed === held) return null;
-  const gap = recomputed - held;
-  let weights = per.map((x) => Math.max(x.still, 0));
-  if (weights.every((w) => w === 0)) {
-    // Nothing held at today's rate (0% now, say): spread by the work carried over instead.
-    weights = lines.map((l) => Math.max(l.openingCompletedCents ?? 0, 0));
-  }
-  const spread = allocateProRata(Math.abs(gap), weights);
-  const shares = new Map<string, number>();
-  per.forEach((x, i) => {
-    const share = spread[i] ?? 0;
-    if (share !== 0) shares.set(x.id, gap > 0 ? share : -share);
-  });
-  const pct = (period.retainagePctBps / 100).toFixed(2).replace(/\.?0+$/, "");
-  const own = lines.some((l) => (l.retainagePctBps ?? null) !== null && l.openingCompletedCents);
-  const basis = own ? `${pct}% (and each line's own rate)` : `${pct}%`;
-  const less = releasedBefore ? `, less ${fmtUsd(releasedBefore)} released before the move,` : "";
-  if (shares.size === 0) {
-    // No work carried over to hold it against: nothing is carried, as before.
-    return {
-      shares,
-      warning: {
-        code: "opening_retainage_differs",
-        message: `Application #${opening.appNumber} (the last one before this job moved here) held ${fmtUsd(held)} of retainage, but ${basis} of the work carried over${less} is ${fmtUsd(recomputed)}. Enter the work completed to date on each line in the opening balance.`,
-      },
-    };
-  }
-  const how =
-    gap > 0
-      ? ` This application carries the ${fmtUsd(held)} held: the ${fmtUsd(gap)} difference counts as released before the move, spread over the lines in proportion to their retainage. If it was released on particular lines, enter it on those lines in the opening balance ("Retainage released before the move").`
-      : ` This application carries the ${fmtUsd(held)} held: the ${fmtUsd(-gap)} above the rate stays held, spread over the lines in proportion to their retainage, until it is released. If the GC applies the ${pct}% rate to work before the move as well, release the difference on this application.`;
-  return {
-    shares,
-    warning: {
-      code: "opening_retainage_differs",
-      message: `Application #${opening.appNumber} (the last one before this job moved here) held ${fmtUsd(held)} of retainage, but ${basis} of the work carried over${less} is ${fmtUsd(recomputed)}.${how}`,
-    },
-  };
-}
-
-/**
  * Splits `total` across `weights` in proportion, rounding by largest remainder (ties go to the
- * earlier line). Assumes total >= 0 and every weight >= 0; with total <= Σ weights no share exceeds its
+ * earlier line). Assumes 0 <= total <= Σ weights and every weight >= 0, so no share exceeds its
  * weight. BigInt keeps total × weight exact for any contract size.
  */
 export function allocateProRata(total: number, weights: readonly number[]): number[] {
@@ -732,6 +664,93 @@ export function allocateProRata(total: number, weights: readonly number[]): numb
   return out;
 }
 
+/** The opening retainage, recomputed here: per line, the rate in force on the work carried over. */
+function openingRecomputed(
+  lines: readonly SovLineInput[],
+  period: PeriodInput,
+): { id: string; net: number }[] {
+  return lines.map((l) => ({
+    id: l.id,
+    net:
+      applyBps(l.openingCompletedCents ?? 0, l.retainagePctBps ?? period.retainagePctBps) -
+      (l.openingReleasedCents ?? 0),
+  }));
+}
+
+/** Retainage carried from the last application elsewhere, as releases before the move. */
+export interface OpeningCarry {
+  /** What the recomputed figure held above the old line 5a: the total spread over the lines. */
+  totalCents: number;
+  byLine: Map<string, number>;
+}
+
+/**
+ * When the last application elsewhere held less retainage (its line 5a) than the rate in force
+ * gives on the work carried over, the first application here carries the held figure instead of
+ * withholding the difference again: a lower rate on the early work, or a release nobody entered,
+ * was already accepted by the GC. The difference counts as released before the move, spread over
+ * the lines in proportion to what each would hold (largest remainder, so it adds up to the cent
+ * and no line goes below zero). When the old figure is higher, nothing is carried: the rate in
+ * force applies to all work to date (a rate cut releases the difference), and the warning says so.
+ */
+export function openingCarry(
+  lines: readonly SovLineInput[],
+  opening: OpeningInput,
+  period: PeriodInput,
+): OpeningCarry | null {
+  const held = opening.retainageHeldCents;
+  if (held === null || held < 0) return null;
+  const per = openingRecomputed(lines, period);
+  const recomputed = per.reduce((s, l) => s + l.net, 0);
+  if (recomputed <= held) return null;
+  const weights = per.map((l) => Math.max(l.net, 0));
+  const total = Math.min(
+    recomputed - held,
+    weights.reduce((s, w) => s + w, 0),
+  );
+  const shares = allocateProRata(total, weights);
+  const byLine = new Map<string, number>();
+  per.forEach((l, i) => {
+    const c = shares[i] ?? 0;
+    if (c > 0) byLine.set(l.id, c);
+  });
+  return total > 0 ? { totalCents: total, byLine } : null;
+}
+
+/**
+ * The first application here recomputes retainage on all work to date at its own rate, less what
+ * was released per line before the move. When that differs from the retainage the last application
+ * elsewhere held, say so: a lower old figure is carried (`openingCarry`), a higher one is not, and
+ * that gap shows up in this application's payment due.
+ */
+function openingRetainageWarning(
+  lines: readonly SovLineInput[],
+  opening: OpeningInput,
+  period: PeriodInput,
+  carried: OpeningCarry | null,
+): Warning | null {
+  const recomputed = openingRecomputed(lines, period).reduce((s, l) => s + l.net, 0);
+  const releasedBefore = lines.reduce((s, l) => s + (l.openingReleasedCents ?? 0), 0);
+  const held = opening.retainageHeldCents ?? recomputed;
+  if (recomputed === held) return null;
+  const pct = (period.retainagePctBps / 100).toFixed(2).replace(/\.?0+$/, "");
+  const own = lines.some((l) => (l.retainagePctBps ?? null) !== null && l.openingCompletedCents);
+  const basis = own ? `${pct}% (and each line's own rate)` : `${pct}%`;
+  const less = releasedBefore ? `, less ${fmtUsd(releasedBefore)} released before the move,` : "";
+  const head = `Application #${opening.appNumber} (the last one before this job moved here) held ${fmtUsd(held)} of retainage, but ${basis} of the work carried over${less} is ${fmtUsd(recomputed)}.`;
+  if (carried) {
+    const left = recomputed - held - carried.totalCents;
+    return {
+      code: "opening_retainage_differs",
+      message: `${head} This application carries the ${fmtUsd(held)} held instead of withholding the ${fmtUsd(carried.totalCents)} difference again: it counts as released before the move, spread over the lines in proportion to their retainage.${left > 0 ? ` ${fmtUsd(left)} more could not be spread (no line holds it).` : ""} If you know which lines it was released from, enter it on them in the opening balance ("Retainage released before the move"); if the GC holds more than the old application shows, correct its line 5a.`,
+    };
+  }
+  const advice = releasedBefore
+    ? " Check the retainage released before the move on each line; if the rate is now lower, the difference is released on this application, so check it with the GC."
+    : " If the rate is now lower, the difference is released on this application, so check it with the GC; otherwise set this application's rate to the one in force.";
+  return { code: "opening_retainage_differs", message: `${head}${advice}` };
+}
+
 /** Original contract sum = Σ original scheduled values (the SOV must reconcile to the contract). */
 export function sovOriginalTotal(lines: readonly SovLineInput[]): number {
   return lines.reduce((s, l) => s + l.originalCents, 0);
@@ -743,6 +762,20 @@ const pctText = (bps: number) => `${(bps / 100).toFixed(2).replace(/\.?0+$/, "")
  * The note beside lines 5a and 5b when some lines are held at their own rate, grouped by rate:
  * "items 1, 2 at 0%; item 7 at 5%". Empty when every line follows the application's rates.
  */
+/**
+ * Why line 7 is not the previous application's line 6, for the page and every export the GC
+ * receives (PDF, summary CSV, Excel): the earlier certificates differed from what was applied for
+ * by `gapCents` (`summary.previousCertificateGapCents`), which line 8 bills again (or, when a GC
+ * certified more, is lower by). "" when there is no gap.
+ */
+export function certificateGapNote(gapCents: number): string {
+  if (gapCents === 0) return "";
+  const amount = formatCents(Math.abs(gapCents));
+  return gapCents > 0
+    ? `Line 7 is the sum of the amounts certified on earlier applications, ${amount} less than was applied for, so line 8 bills that ${amount} again.`
+    : `Line 7 is the sum of the amounts certified on earlier applications, ${amount} more than was applied for, so line 8 is ${amount} lower.`;
+}
+
 export function lineRatesNote(lineRates: readonly LineRate[]): string {
   const byRate = new Map<number, string[]>();
   for (const l of lineRates) {

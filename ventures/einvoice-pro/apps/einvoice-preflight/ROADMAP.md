@@ -8,6 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Creator form, part 2 (2026-11-30, creator-form-part-2): `create.html` runs on `create-form.mjs`,
+  ported from the free edition, instead of its own inline script. The form now offers what the engine
+  took that morning: the France profile and its section (billing mode BT-23, PMD/PMT/AAB notes, VAT on
+  debits BT-8, deliver-to address), SIREN rows for seller (BT-30) and buyer (BT-47), the seller ID, a
+  type select (invoice, credit note, 326, 386, 875 to 877) and the earlier invoices a final invoice
+  settles (BT-25). Paid-only: a discount percent and reason on each line, written as a line allowance
+  (BG-27, with BT-138 percent and the base; `lineDraft`), which the free engine does not take; the
+  default example shows one (handbooks less 10 %). The HR section stays. Checked in Chromium against
+  `pro/serve.mjs`: default example (UBL, line allowance), France as CII and Factur-X PDF (S1, PMD,
+  SIREN in the XML), an 875 with two preceding invoices, Croatia: all created with no preflight
+  finding; no horizontal scroll at 390 px. `page-create.test.mjs` 8 tests.
+
 - France on the convert screen (2026-11-30, port-generate-creator): the workspace's PDF-to-e-invoice
   screen builds with the creator's France profile (engine ported the same day, port-creator-doc-types,
   PR #20551, below). `POST /v1/convert` also takes `france`, so the reader marks the BR-FR fields still
@@ -561,8 +573,3 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
    2026-11-29, negated-credit-note-free, with the Python CLI treating a warning as non-blocking in every
    output format): INV-066 checked on real ERP credit notes once accountants share them (only
    hand-written and generated files are tested).
-10. Creator form, part 2: the fields the engine took on 2026-11-30 (port-creator-doc-types) on
-    `create.html`: the France profile and its fields (SIREN, billing mode, PMD/PMT/AAB notes), a document
-    type select (380, 326, 386, 875 to 877) with the preceding invoices, VAT on debits and the deliver-to
-    address. The free edition's `create-form.mjs` and `create-messages-*.mjs` are the model; the paid page
-    keeps its HR section and line allowances.
