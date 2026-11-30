@@ -13,6 +13,10 @@ describe("reminderStage", () => {
     expect(reminderStage(-OVERDUE_NOTICE_DAYS)).toBe(OVERDUE_STAGE);
     expect(reminderStage(-OVERDUE_NOTICE_DAYS - 1)).toBeNull();
     expect(reminderStage(Number.NaN)).toBeNull();
+    // The window in days, not only through the constant: the test names promise a month (30 days),
+    // and a test written against OVERDUE_NOTICE_DAYS moves with it (red team, 2026-11-30).
+    expect(reminderStage(-30)).toBe(OVERDUE_STAGE);
+    expect(reminderStage(-31)).toBeNull();
   });
 
   it("agrees with the schedule's due_soon and overdue states", () => {
