@@ -1,0 +1,139 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqybyVydMovsvkReJuuH",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T15:39:36Z",
+  "ended": "2026-11-30T15:54:18Z",
+  "wall_minutes": 14.89,
+  "tokens_in": 10395173,
+  "tokens_out": 86473,
+  "cost_usd": 6.0588,
+  "tool_calls": 126,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20720",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "land_pr.py open has no --draft flag (draft is its default); first call failed on it",
+    "photo-editing full Python suite outlasted the 115 s foreground timeout locally; the auditor had run it (1,515 pass) and I ran the one changed test file; CI covers the rest",
+    "check_posts: description 163 chars, trimmed to 160"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Step 4 says 'Fix ... in its own commit' and list the PR in fix_prs; with fixes in the round PR, mark-fixed must point at the round PR itself, which the README does not spell out."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says land_pr.py open opens a draft; it does, but 'draft while you work' led me to pass --draft, which the script rejects."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Fixes landed in the round PR, not a separate fix PR, to keep the round's fixes and their audit marks in one verified merge.",
+      "did": "Six small fixes across three subjects, each with a test shown to fail on the old code, in PR #20720.",
+      "result": "fix_prs/fixed_by point at #20720."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-30-quality-audit-round-123.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample, seed 2026-11-30-d-0a60, round 123. Subjects: ventures/photo-editing (flagship, r5), ventures/3pl-invoice-audit-checker, ventures/email-list-csv-check. Sampled share meeting bar this round: 0 of 2 (flagship also below, claims 2). Overall sampled 42 of 461 (Wilson 7%-12%). Spot-checks reproduced by hand: ymail.com->gmail.com, 3PL minimum $178 vs $114, ShootFlow head 'open-source' vs All rights reserved LICENSE. Fixes in #20720: email typo rule exempts real ymail.com/email.com (72 real domains tried, only these two misread), order-independent alias dup, RFC 5321 254/63 limits; 3PL surcharge pass before minimum, unsourced FAQ claim reworded, two highs to README Known gaps; ShootFlow head says source-visible and 15 formats, llms.txt commands that run. Local: email 54/54, 3pl 90/90, photo-editing test_site_format_count 4/4. Security queue: 245 claimed, none workable.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e2e96d60-d1f9-5ced-886b-efd8168c8310",
+    "transcripts": 4,
+    "first": "2026-11-30T15:39:36Z",
+    "last": "2026-11-30T15:54:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 122,
+        "input": 247,
+        "output": 86473,
+        "thinking": 16464,
+        "cache_read": 9983267,
+        "cache_write_5m": 320517,
+        "cache_write_1h": 91142,
+        "api_equivalent_usd": 6.0588,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 122,
+      "input": 247,
+      "output": 86473,
+      "thinking": 16464,
+      "cache_read": 9983267,
+      "cache_write_5m": 320517,
+      "cache_write_1h": 91142,
+      "api_equivalent_usd": 6.0588,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.96,
+    "tool_calls": 126,
+    "tools": {
+      "Bash": 114,
+      "Agent": 3,
+      "Write": 3,
+      "SubagentHandback": 3,
+      "Read": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.89,
+      "active_minutes": 8.1,
+      "model_minutes": 3.64,
+      "tool_minutes": 4.46,
+      "waiting_on_human_minutes": 6.79,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 14.07
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "three professional audits (~2.5 h each) plus six fixes with tests and a post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 165.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
