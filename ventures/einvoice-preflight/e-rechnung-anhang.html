@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anhänge in der E-Rechnung: Stundenzettel und Aufmaß</title>
+<meta name="description" content="Stundenzettel, Aufmaß oder Lieferschein an die XRechnung anhängen: erlaubte Dateitypen, BR-CL-24, BR-DE-22. 16 Fälle gemessen, vier Fehler besteht jede Prüfung.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-anhang.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Anhänge in der E-Rechnung: Stundenzettel und Aufmaß">
+<meta property="og:description" content="Stundenzettel, Aufmaß oder Lieferschein an die XRechnung anhängen: erlaubte Dateitypen, BR-CL-24, BR-DE-22. 16 Fälle gemessen, vier Fehler besteht jede Prüfung.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-anhang.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kann ich an eine XRechnung einen Stundenzettel oder ein Aufmaß anhängen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja. Die EN 16931 hat dafür die Gruppe „rechnungsbegründende Unterlagen“ (BG-24): eine Belegkennung (BT-122), eine Beschreibung (BT-123) und entweder ein Link (BT-124) oder die Datei selbst, eingebettet als Base64 (BT-125) mit MIME-Typ und Dateiname. In CII steht das in ram:AdditionalReferencedDocument mit TypeCode 916, in UBL in cac:AdditionalDocumentReference. In unserer Messung bestanden ein PDF, eine Excel-Datei, eine CSV und ein reiner Link jede offizielle Prüfung."}}, {"@type": "Question", "name": "Welche Dateiformate sind als Anhang einer E-Rechnung erlaubt?", "acceptedAnswer": {"@type": "Answer", "text": "Sechs MIME-Typen nach der Regel BR-CL-24 der EN 16931: application/pdf, image/png, image/jpeg, text/csv, Excel (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet) und OpenDocument-Tabellen (application/vnd.oasis.opendocument.spreadsheet). Word-Dateien, ZIP-Archive und das häufige, aber nicht registrierte image/jpg werden abgewiesen, ebenso ein groß geschriebenes application/PDF."}}, {"@type": "Question", "name": "Was bedeutet der Fehler BR-CL-24?", "acceptedAnswer": {"@type": "Answer", "text": "Ein Anhang hat einen MIME-Typ, der nicht in der Liste der EN 16931 steht. Die offiziellen Regeln weisen dann die ganze Rechnung ab, nicht nur den Anhang. Abhilfe: Word-Berichte und Fotos als PDF speichern, ein ZIP in einzelne Dateien auflösen und den Typ genau so schreiben, wie er in der Liste steht. Dieses Werkzeug meldet den Fall seit dieser Messung selbst (INV-073)."}}, {"@type": "Question", "name": "Was bedeutet der Fehler BR-DE-22?", "acceptedAnswer": {"@type": "Answer", "text": "Zwei Anhänge einer XRechnung haben denselben Dateinamen, etwa zweimal stundenzettel.pdf. Die XRechnung-Regeln der KoSIT verlangen für jeden Anhang einen eigenen Namen. Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, kamen in unserer Messung durch; dieses Werkzeug warnt dabei (INV-074), weil Windows und macOS beim Speichern eine der beiden Dateien überschreiben."}}, {"@type": "Question", "name": "Prüft ein Validator, ob sich der Anhang öffnen lässt?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Keine offizielle Regel öffnet die eingebettete Datei. In unserer Messung bestanden ein beschädigter Base64-Text und eine Word-Datei, die als application/pdf ausgegeben war, jede offizielle Prüfung. Dieses Werkzeug liest seit dieser Messung die ersten Bytes jedes Anhangs und warnt, wenn sie nicht zum angegebenen Typ passen (INV-074)."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}pre{background:#f4f7fa;border:1px solid #d3dbe4;border-radius:8px;padding:.7rem;overflow-x:auto}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="xrechnung-fehler.html">XRechnung-Fehler</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-handwerker.html">Handwerker</a></p>
+<header>
+<h1>Anhänge in der E-Rechnung: Stundenzettel, Aufmaß und Lieferschein</h1>
+<p class="lede">Auf Papier hingen Stundenzettel, Aufmaß und Lieferschein als weitere Seiten an der Rechnung. In der XRechnung und der ZUGFeRD-Datei haben sie ein eigenes Feld, die rechnungsbegründenden Unterlagen (BG-24), und dafür gelten Regeln: nur sechs Dateitypen, jeder Anhang mit Kennung, Typ und eigenem Namen. Wir haben dieselbe XRechnung mit 16 Varianten von Anhängen geschrieben, richtig und falsch, und jede Datei durch die offiziellen Regeln geprüft. Acht Fehler werden abgewiesen, vier kommen durch jede Prüfung.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">E-Rechnung mit Anhang prüfen</a> <a class="cta alt" href="xrechnung-erstellen.html">XRechnung erstellen</a></p>
+</header>
+<section>
+<h2>So sieht es richtig aus</h2>
+<p>Jeder Anhang ist ein eigener Beleg mit Kennung (BT-122), Beschreibung (BT-123) und der Datei selbst als Base64-Text (BT-125), mit MIME-Typ und Dateiname. In CII, der Syntax von XRechnung und ZUGFeRD, steht er in der Vereinbarung des Rechnungskopfs, nach der Bestellnummer, mit dem Typcode 916:</p>
+<pre><code>&lt;ram:AdditionalReferencedDocument&gt;
+  &lt;ram:IssuerAssignedID&gt;Stundenzettel-KW47&lt;/ram:IssuerAssignedID&gt;
+  &lt;ram:TypeCode&gt;916&lt;/ram:TypeCode&gt;
+  &lt;ram:Name&gt;Stundenzettel KW 47&lt;/ram:Name&gt;
+  &lt;ram:AttachmentBinaryObject mimeCode="application/pdf"
+      filename="stundenzettel-kw47.pdf"&gt;JVBERi0xLjQK...&lt;/ram:AttachmentBinaryObject&gt;
+&lt;/ram:AdditionalReferencedDocument&gt;</code></pre>
+<p>In UBL heißt das Element <code>cac:AdditionalDocumentReference</code> mit <code>cbc:ID</code> und darin <code>cac:Attachment/cbc:EmbeddedDocumentBinaryObject</code>. Statt der Datei darf auch nur ein Link stehen (BT-124, in CII <code>ram:URIID</code>); dann muss der Empfänger den Beleg dort abrufen können. Erlaubt sind nach der Regel BR-CL-24 nur <code>application/pdf</code>, <code>image/png</code>, <code>image/jpeg</code>, <code>text/csv</code> und die Tabellenformate von Excel (.xlsx) und OpenDocument (.ods). Eine Größengrenze setzt keine dieser Regeln; ob die Eingangsplattform oder das Postfach Ihres Kunden eine hat, fragen Sie dort nach.</p>
+</section>
+<section>
+<h2>Gemessen: welcher Anhang abgewiesen wird</h2>
+<p>Ausgangspunkt ist die Beispielrechnung, die der Ersteller dieses Werkzeugs als XRechnung (CII) erzeugt. Daran wurde jeweils ein Anhang ergänzt, richtig oder mit einem Fehler. Jede Datei lief durch die zusätzlichen Prüfungen dieses Werkzeugs und durch die offiziellen Regeln (EN-16931-Schematron und die XRechnung-Regeln der KoSIT). Die Spalte „offizielle Regeln“ nennt nur, was über die Prüfungen dieses Werkzeugs hinaus gemeldet wurde.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">dieses Werkzeug</th><th scope="col">offizielle Regeln</th></tr></thead>
+<tbody>
+<tr><td>ohne Anhang (zum Vergleich)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Stundenzettel als PDF, richtig angehängt</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Aufmaß als Excel-Datei (.xlsx)</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Aufmaß als CSV</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>nur ein Link auf den Stundenzettel, keine Datei</td><td>keine Meldung</td><td>keine Meldung</td></tr>
+<tr><td>Foto vom Lieferschein als „image/jpg“</td><td>abgewiesen: INV-073</td><td>abgewiesen: BR-CL-24</td></tr>
+<tr><td>MIME-Typ groß geschrieben „application/PDF“</td><td>abgewiesen: INV-073</td><td>abgewiesen: BR-CL-24</td></tr>
+<tr><td>Word-Datei (.docx) angehängt</td><td>abgewiesen: INV-073</td><td>abgewiesen: BR-CL-24</td></tr>
+<tr><td>Fotos als ZIP-Archiv</td><td>abgewiesen: INV-073</td><td>abgewiesen: BR-CL-24</td></tr>
+<tr><td>zwei Anhänge mit demselben Dateinamen</td><td>abgewiesen: INV-073</td><td>abgewiesen: <a href="rules/de/br-de-22.html">BR-DE-22</a></td></tr>
+<tr><td>gleicher Name, andere Groß-/Kleinschreibung</td><td>Warnung INV-074</td><td>keine Meldung</td></tr>
+<tr><td>Anhang ohne Dateinamen</td><td>abgewiesen: INV-073</td><td>abgewiesen: CII-DT-106</td></tr>
+<tr><td>Anhang ohne MIME-Typ</td><td>abgewiesen: INV-073</td><td>abgewiesen: CII-DT-105</td></tr>
+<tr><td>Anhang ohne Belegkennung (BT-122)</td><td>abgewiesen: INV-073</td><td>abgewiesen: BR-52</td></tr>
+<tr><td>Anhang ohne Typcode 916</td><td>Warnung INV-074</td><td>keine Meldung</td></tr>
+<tr><td>Base64 beschädigt</td><td>Warnung INV-074</td><td>keine Meldung</td></tr>
+<tr><td>Word-Datei als „application/pdf“ ausgegeben</td><td>Warnung INV-074</td><td>keine Meldung</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemessen am 30. November 2026 mit <code>anhang-bench.mjs</code> im Quellcode dieses Werkzeugs; die Tabelle ist an das Ergebnis des Skripts gebunden. Die Anhänge sind kleine Beispieldateien. „Keine Meldung“ heißt: Die Datei besteht die Prüfung, nicht, dass sie eine ordnungsgemäße Rechnung ist.</p>
+<p><strong>Was abgewiesen wird:</strong> jeder MIME-Typ außerhalb der Liste (BR-CL-24), auch das verbreitete <code>image/jpg</code> und ein groß geschriebenes <code>application/PDF</code>; Word-Dateien und ZIP-Archive; ein Anhang ohne Dateinamen oder ohne MIME-Typ (CII-DT-106, CII-DT-105); ein Beleg ohne Kennung (BR-52); und in der XRechnung zwei Anhänge mit demselben Namen (BR-DE-22). Abgewiesen wird jeweils die ganze Rechnung, nicht nur der Anhang.</p>
+<p><strong>Was keine offizielle Regel abweist:</strong> ein beschädigter Base64-Text, eine Word-Datei, die als PDF ausgegeben ist, zwei Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, und ein Beleg ohne Typcode 916. Keine Regel öffnet die Datei; der Empfänger merkt es erst, wenn er den Stundenzettel ansehen will.</p>
+<p><strong>Was dieses Werkzeug vorher übersah:</strong> Vor dieser Messung lasen die zusätzlichen Prüfungen keinen Anhang; alle acht Abweisungen kamen nur von den offiziellen Regeln. Jetzt weist INV-073 dieselben Dateien ab und nennt die Abhilfe, und INV-074 warnt bei den vier Fällen, die jede offizielle Prüfung bestehen: Es liest die ersten Bytes jedes Anhangs und vergleicht sie mit dem angegebenen Typ.</p>
+</section>
+<section>
+<h2>Woran Sie vor dem Versand denken sollten</h2>
+<ul>
+<li><strong>Alles als PDF, was kein Bild und keine Tabelle ist:</strong> Baustellenbericht, Abnahmeprotokoll und Fotostrecke als PDF speichern, nicht als Word-Datei oder ZIP.</li>
+<li><strong>Den Typ genau schreiben:</strong> <code>image/jpeg</code>, nicht <code>image/jpg</code>; alles klein.</li>
+<li><strong>Jedem Anhang einen eigenen Namen:</strong> stundenzettel-kw47.pdf und stundenzettel-kw48.pdf, nicht zweimal stundenzettel.pdf, und nicht nur in Groß- und Kleinschreibung verschieden.</li>
+<li><strong>Die fertige Datei öffnen:</strong> Kein Validator prüft, ob sich der Anhang öffnen lässt. Wer die Datei selbst einmal in einem Betrachter ansieht, merkt einen kaputten Anhang vor dem Kunden.</li>
+<li><strong>Der Anhang ersetzt keine Pflichtangabe:</strong> Leistungszeitraum, Mengen und Preise gehören in die Rechnungsdaten selbst; ein Stundenzettel im Anhang begründet sie nur. Was auf Ihre Rechnung gehört, klären Sie mit Ihrer Steuerberatung.</li>
+</ul>
+</section>
+<section>
+<h2>Für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch erklärt, eine korrigierte Datei vorschlägt und die Dateien eines Mandanten nach den Fehlerarten des BMF sortiert, ist in Entwicklung. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Kann ich an eine XRechnung einen Stundenzettel oder ein Aufmaß anhängen?</h3>
+<p>Ja. Die EN 16931 hat dafür die Gruppe „rechnungsbegründende Unterlagen“ (BG-24): eine Belegkennung (BT-122), eine Beschreibung (BT-123) und entweder ein Link (BT-124) oder die Datei selbst, eingebettet als Base64 (BT-125) mit MIME-Typ und Dateiname. In CII steht das in ram:AdditionalReferencedDocument mit TypeCode 916, in UBL in cac:AdditionalDocumentReference. In unserer Messung bestanden ein PDF, eine Excel-Datei, eine CSV und ein reiner Link jede offizielle Prüfung.</p>
+<h3>Welche Dateiformate sind als Anhang einer E-Rechnung erlaubt?</h3>
+<p>Sechs MIME-Typen nach der Regel BR-CL-24 der EN 16931: application/pdf, image/png, image/jpeg, text/csv, Excel (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet) und OpenDocument-Tabellen (application/vnd.oasis.opendocument.spreadsheet). Word-Dateien, ZIP-Archive und das häufige, aber nicht registrierte image/jpg werden abgewiesen, ebenso ein groß geschriebenes application/PDF.</p>
+<h3>Was bedeutet der Fehler BR-CL-24?</h3>
+<p>Ein Anhang hat einen MIME-Typ, der nicht in der Liste der EN 16931 steht. Die offiziellen Regeln weisen dann die ganze Rechnung ab, nicht nur den Anhang. Abhilfe: Word-Berichte und Fotos als PDF speichern, ein ZIP in einzelne Dateien auflösen und den Typ genau so schreiben, wie er in der Liste steht. Dieses Werkzeug meldet den Fall seit dieser Messung selbst (INV-073).</p>
+<h3>Was bedeutet der Fehler BR-DE-22?</h3>
+<p>Zwei Anhänge einer XRechnung haben denselben Dateinamen, etwa zweimal stundenzettel.pdf. Die XRechnung-Regeln der KoSIT verlangen für jeden Anhang einen eigenen Namen. Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, kamen in unserer Messung durch; dieses Werkzeug warnt dabei (INV-074), weil Windows und macOS beim Speichern eine der beiden Dateien überschreiben.</p>
+<h3>Prüft ein Validator, ob sich der Anhang öffnen lässt?</h3>
+<p>Nein. Keine offizielle Regel öffnet die eingebettete Datei. In unserer Messung bestanden ein beschädigter Base64-Text und eine Word-Datei, die als application/pdf ausgegeben war, jede offizielle Prüfung. Dieses Werkzeug liest seit dieser Messung die ersten Bytes jedes Anhangs und warnt, wenn sie nicht zum angegebenen Typ passen (INV-074).</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Diese Seite selbst lädt kein Skript und zählt nichts; der Prüfer zählt nur anonym und nur auf Ihrem Gerät, dass geprüft wurde, nie den Inhalt einer Rechnung. Maßgeblich sind das Umsatzsteuergesetz, die UStDV und die aktuellen Regeln der KoSIT.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>
