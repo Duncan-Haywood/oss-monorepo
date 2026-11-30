@@ -36,6 +36,7 @@ BT.709, CRF 17, no audio. Clips are cached under cfg.state_dir/"sequences".
 """
 from __future__ import annotations
 
+import json
 import logging
 import math
 import os
@@ -235,11 +236,9 @@ def member_assets(seq: Asset, cfg: Config) -> list[Asset]:
     rows: dict[str, str] = {}
     db = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
     try:
-        ids = list(seq.members)
-        for i in range(0, len(ids), 500):
-            chunk = ids[i:i + 500]
-            rows.update(db.execute(f"SELECT key, value FROM assets WHERE key IN ({','.join('?' * len(chunk))})",
-                                   chunk).fetchall())
+        # one bound JSON array, not a placeholder per id: the SQL stays constant
+        rows.update(db.execute("SELECT key, value FROM assets WHERE key IN (SELECT value FROM json_each(?))",
+                               (json.dumps(list(seq.members)),)).fetchall())
     finally:
         db.close()
     missing = [m for m in seq.members if m not in rows]

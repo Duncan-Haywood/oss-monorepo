@@ -39,6 +39,7 @@ from typing import Callable
 
 from .budget import BudgetedJudge, BudgetExhausted, TokenBudget
 from .config import Config
+from .store import sql
 
 log = logging.getLogger(__name__)
 
@@ -95,13 +96,12 @@ def counts(store) -> dict:
     with store.lock:
         for t in COUNT_TABLES:
             try:
-                out[t] = store.db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+                out[t] = store.db.execute(sql(t, "count")).fetchone()[0]
             except Exception:
                 out[t] = None
         for t in SHIPPED_TABLES:
             try:
-                out[f"{t}_shipped"] = store.db.execute(
-                    f"SELECT COUNT(*) FROM {t} WHERE json_extract(value, '$.status') = 'shipped'").fetchone()[0]
+                out[f"{t}_shipped"] = store.db.execute(sql(t, "count_shipped")).fetchone()[0]
             except Exception:
                 pass
     return out
