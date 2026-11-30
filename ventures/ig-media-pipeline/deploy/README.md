@@ -42,7 +42,7 @@ From the package folder (`ventures/ig-media-pipeline`):
 docker build -f deploy/Dockerfile -t igmp-worker .
 ```
 
-It is `python:3.12-slim-bookworm` with Debian's `ffmpeg`, `libimage-exiftool-perl` and
+It is `python:3.12-slim-trixie` (pinned by digest, upgraded at build) with Debian's `ffmpeg`, `libimage-exiftool-perl` and
 `rawtherapee` (for `rawtherapee-cli`), the package installed with its `cloud` extra (boto3), a
 non-root user, the data volume at `/data` and `IGMP_CONFIG=/config/config.toml`. Siril is not
 included; astro stacks use the built-in aligner without it.

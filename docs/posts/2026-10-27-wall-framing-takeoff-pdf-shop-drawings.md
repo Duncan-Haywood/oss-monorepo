@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-takeoff-for-awkward-walls/
 title: "Wall framing takeoff now writes its shop drawings as a PDF"
 date: 2026-10-27
 description: "The framing shop drawings used to need a browser's print-to-PDF. They now come out as a PDF straight from the command line or the page, with no library."

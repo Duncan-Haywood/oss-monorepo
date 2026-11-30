@@ -15,6 +15,7 @@ import { ACCESS_LIST_FILE, buildAccessListWorkbook } from "./access-list.mjs";
 import { HASH_PATH, HASH_SCRIPT } from "./artifact-hashes.mjs";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
 import { ASSET_FILE, buildAssetInventoryWorkbook } from "./asset-inventory.mjs";
+import { AUDIT_LOG_FILE, buildAuditLogWorkbook } from "./audit-log.mjs";
 import { BOUNDARY_FILE, buildBoundaryWorkbook } from "./boundary-register.mjs";
 import { buildConfigWorkbook, CM_FILE } from "./config-management.mjs";
 import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
@@ -411,6 +412,7 @@ export function build({
   files[BOUNDARY_FILE] = buildBoundaryWorkbook();
   files[PATCH_LOG_FILE] = buildPatchLogWorkbook();
   files[MAINTENANCE_FILE] = buildMaintenanceWorkbook();
+  files[AUDIT_LOG_FILE] = buildAuditLogWorkbook();
   files[CM_FILE] = buildConfigWorkbook();
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();
   files[RISK_FILE] = buildRiskWorkbook();

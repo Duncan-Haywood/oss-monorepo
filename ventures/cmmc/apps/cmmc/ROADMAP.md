@@ -58,6 +58,15 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   (from official-text.json). Linked from home and the nine CM requirement pages. Kept as evidence, no import. Test:
   `apps/cmmc-site/test/config-management.test.mjs` (LibreOffice recalculation). Next, if shops ask: baselines and a
   change log inside the app, systems picked from the asset inventory.
+- Audit log review template (2026-11-30, audit-log-review-template, marketing site): `/cmmc-audit-log-review-template`
+  and a free `cmmc-audit-log-review-template.xlsx` for AU.L2-3.3.1 to AU.L2-3.3.9, the first template for the Audit
+  and Accountability family (15 points; 3.3.1, 3.3.2 and 3.3.5 cannot sit on a POA&M): a Log sources sheet with a
+  Check per source (user named, days kept against the retention, protected, clock synced, failure alert, managers,
+  event types review), a Reviews sheet (log reviews, event types reviews, alert tests, with what was found and
+  done), a Settings sheet for the ten things SP 800-171A asks to be defined (our default numbers), a Summary and a
+  Read me mapping the 29 objectives. Linked from home and the nine AU pages; kept as evidence, no import. Test:
+  `apps/cmmc-site/test/audit-log.test.mjs` (LibreOffice recalculation, the DFARS 7012(e) quotation against the
+  saved clause). Next, if shops ask: a log review record inside the app, sources picked from the asset inventory.
 - Patch and antivirus log template (2026-11-30, flaw-remediation-log-template, marketing site):
   `/cmmc-patch-and-antivirus-log-template` and a free `cmmc-patch-and-antivirus-log-template.xlsx` for SI.L1-b.1.xii
   to SI.L1-b.1.xv (NIST SP 800-171 3.14.1, 3.14.2, 3.14.4, 3.14.5), the last Level 1 family with no template: a
