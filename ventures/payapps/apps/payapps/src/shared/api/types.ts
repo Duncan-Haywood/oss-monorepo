@@ -145,6 +145,11 @@ export interface ProjectDto {
   gaNocFiled: boolean | null;
   /** Georgia: the contractor's name and address as the notice of commencement shows them, or null. */
   gaNocContractor: string | null;
+  /**
+   * Missouri: residential real property under Mo. Rev. Stat. § 429.016.1-.2 (true), not (false), or
+   * not known (null). Preselects the waiver form; it decides nothing.
+   */
+  moResidential: boolean | null;
   /** Lien deadline inputs (src/shared/lien-deadline.ts): the property's state, or null. */
   lienState: string | null;
   lienResidential: boolean;
@@ -964,6 +969,11 @@ export interface WaiverOverviewDto {
    * affidavit of nonpayment's copy to the contractor and says where that copy goes.
    */
   gaNoc: { filed: boolean | null; contractor: string | null };
+  /**
+   * The job's Missouri answer (`ProjectDto.moResidential`): it preselects Missouri's residential
+   * unconditional final waiver (true) or the general form (false); null asks.
+   */
+  moResidential: boolean | null;
 }
 
 /** QuickBooks Online for one company (docs/QUICKBOOKS.md). */

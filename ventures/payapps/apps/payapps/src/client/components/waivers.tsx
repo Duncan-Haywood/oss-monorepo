@@ -4,9 +4,15 @@
 // (Missouri's residential one, Massachusetts' partial waiver), the user chooses between it and the
 // usual form. Crew plan and up.
 import { amountInWords } from "@lien-waivers/words";
-import type { WaiverDto, WaiverFormDto, WaiverOverviewDto } from "@shared/api/types";
+import type {
+  ProjectDetailDto,
+  WaiverDto,
+  WaiverFormDto,
+  WaiverOverviewDto,
+} from "@shared/api/types";
 import type { WaiverKind } from "@shared/enums";
 import { gaClockNeedsAction, gaClockText } from "@shared/ga-waiver-clock";
+import { asksMoResidential, preselectedFormId } from "@shared/mo-waiver-form";
 import { formatCents, parseDollarsToCents } from "@shared/money";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -75,7 +81,7 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
   const [kind, setKind] = useState<WaiverKind | null>(null);
   const chosenKind = kind ?? o?.suggestedKind ?? "conditional-progress";
   // The state's usual form of the kind, then any offered for only some jobs (Missouri's residential
-  // unconditional final waiver); the user picks, PayApps never decides from the job.
+  // unconditional final waiver); the user picks. The job's Missouri answer preselects one.
   const choices = useMemo(
     () =>
       o
@@ -84,7 +90,27 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
     [o, chosenKind],
   );
   const [formChoice, setFormChoice] = useState<string | null>(null);
-  const form = choices.find((f) => f.id === formChoice) ?? choices[0];
+  const choiceIds = useMemo(() => choices.map((f) => f.id), [choices]);
+  const preselected = preselectedFormId(o?.state, o?.moResidential, choiceIds);
+  const form =
+    choices.find((f) => f.id === formChoice) ??
+    choices.find((f) => f.id === preselected) ??
+    choices[0];
+  const askMo = o?.state ? asksMoResidential(o.state, choiceIds) : false;
+  const [moEdit, setMoEdit] = useState(false);
+  const saveMo = useMutation({
+    mutationFn: (moResidential: boolean | null) =>
+      api<ProjectDetailDto>(base.replace(/\/pay-apps\/[^/]+$/, ""), {
+        method: "PATCH",
+        body: { moResidential },
+      }),
+    onSuccess: async () => {
+      setMoEdit(false);
+      setFormChoice(null);
+      await refresh();
+      await qc.invalidateQueries({ queryKey: ["project"] });
+    },
+  });
   const [values, setValues] = useState<Values>({});
   useEffect(() => {
     if (!form || !o) return;
@@ -299,6 +325,17 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
           {choices.length > 1 && (
             <fieldset className="grid gap-1 text-sm">
               <legend className="text-slate-600">Which form</legend>
+              {askMo && o && (
+                <MoResidentialQuestion
+                  answer={o.moResidential}
+                  editing={moEdit}
+                  pending={saveMo.isPending}
+                  onEdit={() => setMoEdit(true)}
+                  onCancel={() => setMoEdit(false)}
+                  onSave={(v) => saveMo.mutate(v)}
+                />
+              )}
+              <ErrorText error={saveMo.error} />
               {choices.map((c) => (
                 <label key={c.id} className="flex items-start gap-2">
                   <input
@@ -383,5 +420,70 @@ export function WaiversPanel(props: { orgId: string; base: string }) {
         by state, so have counsel review before you rely on a waiver.
       </p>
     </section>
+  );
+}
+
+/**
+ * Missouri: is the job residential real property (Mo. Rev. Stat. § 429.016.1-.2)? Saved on the job,
+ * it preselects the statutory residential form or the general one; the user still picks the radio.
+ */
+export function MoResidentialQuestion(props: {
+  answer: boolean | null;
+  editing: boolean;
+  pending: boolean;
+  onEdit: () => void;
+  onCancel: () => void;
+  onSave: (v: boolean | null) => void;
+}) {
+  const { answer, editing, pending, onEdit, onCancel, onSave } = props;
+  if (answer !== null && !editing) {
+    return (
+      <p className="text-xs text-slate-600">
+        {answer
+          ? "This job is recorded as Missouri residential real property, so the residential form is preselected."
+          : "This job is recorded as not Missouri residential real property, so the general form is preselected."}{" "}
+        <button type="button" className="link" onClick={onEdit}>
+          Change the job's answer
+        </button>
+      </p>
+    );
+  }
+  return (
+    <div className="grid gap-1 rounded border border-slate-200 p-2 text-xs">
+      <p>
+        Is this job residential real property in Missouri: new residential construction such as a
+        home of four units or fewer, a condominium, townhouse or cooperative (§ 429.016.1-.2)? Not a
+        remodel of an owner-occupied home, and not commercial work. Saved on the job, the answer
+        picks the form below; you can still choose the other.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="btn" disabled={pending} onClick={() => onSave(true)}>
+          Residential
+        </button>
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={pending}
+          onClick={() => onSave(false)}
+        >
+          Not residential
+        </button>
+        {answer !== null && (
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={pending}
+            onClick={() => onSave(null)}
+          >
+            Not known
+          </button>
+        )}
+        {editing && (
+          <button type="button" className="link" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

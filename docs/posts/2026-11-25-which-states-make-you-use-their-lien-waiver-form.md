@@ -96,7 +96,9 @@ a partial check shrinks the amount and a paid application drops off the list. Yo
 both lines before you print. Michigan's
 forms leave the "does / does not" choice for you to circle by hand. On a Missouri job it offers the
 residential form as a choice beside the general one, because only the contractor knows whether
-the property counts as residential. On a Wyoming job it fills the retainage blank from the pay
+the property counts as residential. You answer that once per job (residential, not residential, or
+not known), and from then on the waiver screen preselects the matching form; you can still pick the
+other one. On a Wyoming job it fills the retainage blank from the pay
 application's retainage held to date, leaves "has not been paid the sum of" for you to enter, and
 prints the notary acknowledgment blank for the notary. Because Wyoming's one form acknowledges
 that payment was received, PayApps prints it only as an unconditional waiver and tracks a
