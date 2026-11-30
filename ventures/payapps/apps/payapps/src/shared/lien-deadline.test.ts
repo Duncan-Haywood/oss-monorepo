@@ -85,6 +85,14 @@ describe("lienDeadline: each state's clock, worked by hand", () => {
       deadline({ state: "TX", lastFurnishedOn: "2026-10-01", residential: true }).statutoryOn,
     ).toBe("2027-01-15");
   });
+  it("Texas: says the month as an ordinal (3rd, 4th), not '3th'", () => {
+    expect(deadline({ state: "TX", lastFurnishedOn: "2026-10-01", residential: true }).rule).toBe(
+      "the 15th day of the 3rd month after the month of your last furnishing of labor or materials",
+    );
+    expect(deadline({ state: "TX", lastFurnishedOn: "2026-10-01" }).rule).toContain(
+      "the 15th day of the 4th month after",
+    );
+  });
   it("a state without a residential rule ignores the flag", () => {
     const d = deadline({ state: "FL", lastFurnishedOn: "2026-09-01", residential: true });
     expect(d.residentialRule).toBe(false);

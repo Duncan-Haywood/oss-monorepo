@@ -107,6 +107,23 @@ describe("planRetainageRelease", () => {
     expect(p.releaseCents).toBe(0);
   });
 
+  it("never counts a zero-value line as complete, and releases a line holding a single cent", () => {
+    // Red team 2026-11-30: `> 0` → `>= 0` and `held > 0` → `held > 1` both escaped.
+    const zero = cl("Z", 0, 0, 0);
+    expect(lineIsComplete(zero)).toBe(false);
+    expect(
+      planRetainageRelease([zero], { kind: "complete" }, { kind: "percent", bps: 10_000 }).issues[0]
+        ?.code,
+    ).toBe("nothing_in_scope");
+    const p = planRetainageRelease(
+      [cl("C", 100, 100, 1)],
+      { kind: "all" },
+      { kind: "percent", bps: 10_000 },
+    );
+    expect(p.issues).toEqual([]);
+    expect(p.lines.map((l) => [l.sovLineId, l.releaseCents])).toEqual([["C", 1]]);
+  });
+
   it("refuses a dollar amount of zero, below zero or not a whole number of cents", () => {
     for (const cents of [0, -1, 12.5, Number.NaN]) {
       const p = planRetainageRelease(lines, { kind: "all" }, { kind: "amount", cents });
