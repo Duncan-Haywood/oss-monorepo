@@ -48,8 +48,10 @@
 //   the release (punch items not accepted, close-out documents still to send), as the job's close-out
 //   checklist reads it (closeoutReadiness in src/shared/closeout.ts, computed by the Worker). Its
 //   retainage is counted again under retainageWaitingOnCloseoutCents until nothing does.
+
 import { billingCutoff, billingCutoffText } from "./billing-cutoff";
 import type { CloseoutReadiness } from "./closeout";
+import { dayWord } from "./day-word";
 import type { InterestSettlement, PayAppStatus, PayTermsBasis, ShortCloseReason } from "./enums";
 import {
   type GaWaiverClock,
@@ -356,8 +358,8 @@ export function paidLateText(
   const total = apps.reduce((s, a) => s + a.interestCents, 0);
   const which =
     apps.length === 1
-      ? `Application #${apps[0]?.number} was paid ${apps[0]?.daysLate} days late (due ${apps[0]?.dueOn}, paid ${apps[0]?.paidOn})`
-      : `${apps.length} applications were paid late (${apps.map((a) => `#${a.number}, ${a.daysLate} days`).join("; ")})`;
+      ? `Application #${apps[0]?.number} was paid ${dayWord(apps[0]?.daysLate ?? 0)} late (due ${apps[0]?.dueOn}, paid ${apps[0]?.paidOn})`
+      : `${apps.length} applications were paid late (${apps.map((a) => `#${a.number}, ${dayWord(a.daysLate)}`).join("; ")})`;
   const source = terms.source?.trim() ? ` (${terms.source.trim()})` : "";
   return `${which}: at the job's late-payment rate of ${rateLabel(terms)}${source}, ${formatCents(total)} of interest accrued until the payment came in. If the subcontract or statute lets you collect it, bill it to ${gcName} on the next application or a separate invoice; the draft email below states the figures.`;
 }
@@ -858,8 +860,8 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
       const others = count > 1 ? ` ${count - 1} more past due on this job.` : "";
       actions.push(
         late.receivedCents > 0
-          ? `Application #${late.number} was due on ${late.dueOn} (${termsPhrase(terms, basis, outerDays)}) and is ${late.daysPastDue} days late, paid short: ${formatCents(late.amountCents)} of ${formatCents(late.expectedCents)} is still owed. Ask ${p.gcName} what the balance is held for (a backcharge, a missing waiver, or a mistake); if it will not be paid, close the balance on the application.${others}`
-          : `Application #${late.number} was due on ${late.dueOn} (${termsPhrase(terms, basis, outerDays)}) and is ${late.daysPastDue} days late: follow up with ${p.gcName}, or record the payment if the check came in.${others}`,
+          ? `Application #${late.number} was due on ${late.dueOn} (${termsPhrase(terms, basis, outerDays)}) and is ${dayWord(late.daysPastDue)} late, paid short: ${formatCents(late.amountCents)} of ${formatCents(late.expectedCents)} is still owed. Ask ${p.gcName} what the balance is held for (a backcharge, a missing waiver, or a mistake); if it will not be paid, close the balance on the application.${others}`
+          : `Application #${late.number} was due on ${late.dueOn} (${termsPhrase(terms, basis, outerDays)}) and is ${dayWord(late.daysPastDue)} late: follow up with ${p.gcName}, or record the payment if the check came in.${others}`,
       );
     }
     const waiting = outstanding

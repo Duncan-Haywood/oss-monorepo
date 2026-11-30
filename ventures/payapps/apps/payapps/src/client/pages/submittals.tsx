@@ -1,7 +1,9 @@
 // /orgs/$orgId/projects/$projectId/submittals : the job's submittal log (src/shared/submittals.ts,
 // docs/SUBMITTALS.md). What was sent to the GC, what came back, and which ones put the material's
 // delivery date at risk, from the dates, lead times and review days the user typed.
+
 import type { SubmittalDto, SubmittalLogDto } from "@shared/api/types";
+import { dayWord } from "@shared/day-word";
 import {
   SUBMITTAL_ACTION_LABELS,
   SUBMITTAL_ACTIONS,
@@ -125,8 +127,8 @@ export function submittalBody(f: Form) {
 
 export function statusText(st: SubmittalStatus): string {
   const parts: string[] = [SUBMITTAL_STATE_LABELS[st.state]];
-  if (st.state === "with_gc" && st.daysWithGc !== null) parts.push(`${st.daysWithGc} days out`);
-  if (st.overdue) parts.push(`${st.daysOverdue} days overdue`);
+  if (st.state === "with_gc" && st.daysWithGc !== null) parts.push(`${dayWord(st.daysWithGc)} out`);
+  if (st.overdue) parts.push(`${dayWord(st.daysOverdue)} overdue`);
   if (st.lateToSubmit && st.submitBy) parts.push(`was due to go by ${st.submitBy}`);
   if (st.deliveryAtRisk) parts.push("delivery at risk");
   return parts.join(" · ");

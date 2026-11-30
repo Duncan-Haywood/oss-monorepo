@@ -5,6 +5,7 @@
 // keeps its files (the certificate PDF, endorsements), which a pay application offers as backup, and
 // its holders: the jobs whose GC holds it, so a renewal goes to each and a pay application can say
 // whether its GC has the certificate on file.
+import { dayWord } from "@shared/day-word";
 import type { InsuranceCertificateDto, InsuranceListDto, ProjectDto } from "@shared/api/types";
 import { ROLE_RANK } from "@shared/enums";
 import {
@@ -111,7 +112,7 @@ const fromDto = (c: InsuranceCertificateDto): Form => ({
 
 export function statusText(c: Pick<InsuranceCertificateDto, "status" | "daysLeft">): string {
   if (c.status === "expired") {
-    return c.daysLeft === 0 ? "Expires today" : `Expired ${-c.daysLeft} days ago`;
+    return c.daysLeft === 0 ? "Expires today" : `Expired ${dayWord(-c.daysLeft)} ago`;
   }
   if (c.status === "expiring") return `Expires in ${c.daysLeft} day${c.daysLeft === 1 ? "" : "s"}`;
   return "Current";
