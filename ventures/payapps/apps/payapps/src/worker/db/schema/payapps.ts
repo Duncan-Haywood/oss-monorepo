@@ -192,6 +192,13 @@ export const projects = sqliteTable(
     gaNocFiled: integer("ga_noc_filed", { mode: "boolean" }),
     gaNocContractor: text("ga_noc_contractor"),
     /**
+     * Massachusetts: whether this company filed or recorded a notice of contract for the job under
+     * M.G.L. c. 254 § 2 (true yes, false no, null not known). Section 32(4) prescribes the partial
+     * waiver for those who did, so a yes starts a conditional progress waiver on that form
+     * (src/shared/ma-notice-of-contract.ts, migration 0113).
+     */
+    maNoticeOfContract: integer("ma_notice_of_contract", { mode: "boolean" }),
+    /**
      * The property type where a state's waiver form turns on it (src/shared/property-type.ts):
      * new residential construction, a repair or remodel of an existing home, or other work; null
      * when not said. It starts Missouri's unconditional final waiver on the statutory residential
