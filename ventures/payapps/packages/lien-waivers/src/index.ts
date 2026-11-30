@@ -109,7 +109,9 @@ export {
   TX_AFFIDAVIT_PHRASES,
   TX_HOMESTEAD_NOTICE,
   TX_LIEN_AFFIDAVIT_ID,
+  TX_RETAINAGE_AFFIDAVIT_ID,
   txLienAffidavit,
+  txRetainageAffidavit,
 } from "./tx-affidavit.ts";
 export {
   TX_AFFIDAVIT_COPY_DAYS,

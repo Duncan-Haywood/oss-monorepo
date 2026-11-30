@@ -216,5 +216,6 @@
   "notice GA/affidavit-of-nonpayment/statutory": "county customerName workDescription projectName cityOrTown propertyCounty ownerName propertyDescription waiverDate waiverAmountCents unpaidCents claimantName",
   "notice US/miller-act/notice-of-claim": "noticeDate primeContractor project contractNumber? claimant furnishedTo workDescription? amountClaimed lastDay",
   "notice MS/affidavit-of-nonpayment/statutory": "county customerName workDescription projectName cityOrTown propertyCounty ownerName propertyDescription waiverDate waiverAmountCents claimantName signerName? signerTitle?",
-  "notice TX/lien-affidavit/53.054": "county affiant amountClaimed owner workDescription workMonths? employedBy originalContractor propertyDescription claimant noticesSent?"
+  "notice TX/lien-affidavit/53.054": "county affiant amountClaimed owner workDescription workMonths? employedBy originalContractor propertyDescription claimant noticesSent?",
+  "notice TX/lien-affidavit/53.054/retainage": "county affiant amountClaimed owner workDescription workMonths employedBy originalContractor propertyDescription originalContractEnded claimant noticesSent"
 }

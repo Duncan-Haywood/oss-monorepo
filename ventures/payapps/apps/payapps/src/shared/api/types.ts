@@ -823,13 +823,20 @@ export interface TxWorkAffidavitDto {
 export interface TxLienAffidavitDto {
   /** Whether the org's plan includes lien waivers and notices (Crew and up). */
   enabled: boolean;
+  /** "retainage" for the affidavit claiming unpaid retainage (§ 53.052(d)), else unpaid work. */
+  kind: "work" | "retainage";
+  /** The retainage held on the job's latest sent pay app, cents (the retainage version's amount). */
+  retainageHeldCents: number;
+  /** For the retainage version: whether the original contract's end is saved (its due date). */
+  originalEndedOn: string | null;
   notice: NoticeFormDto;
   prefill: Record<string, string>;
   /** The job's street address on file, shown beside the legal description (which it may not be). */
   location: string | null;
   /** What the job's sent pay apps leave unpaid, retainage on them included, cents. */
   outstandingCents: number;
-  /** The months those pay apps cover (item 3) and the notices of claim to the owner recorded (item 8). */
+  /** The months those pay apps cover (item 3; for retainage, every billed month) and the notices of
+   * claim to the owner recorded (item 8). */
   unpaidMonthCount: number;
   ownerNoticeCount: number;
 }

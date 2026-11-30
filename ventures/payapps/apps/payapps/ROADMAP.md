@@ -3531,9 +3531,15 @@ nothing to copy. No customers yet. Paid plans are dark
   contractor leaves items 3 and 8 off; a homestead prints § 53.254(f)'s notice first; each heading is
   § 53.054(a)'s phrase, checked against `packages/lien-waivers/sources/tx-53-054.txt`; routes
   `GET/POST .../notices/tx/lien-affidavit(.pdf)`, tests `test/worker/tx-lien-affidavit.test.ts`,
-  `test/unit/tx-lien-affidavit.test.tsx`, `packages/lien-waivers/test/tx-affidavit.test.ts`): the
-  same draft for the retainage affidavit (§ 53.052(d)), and the filed affidavit's copies sent from the
-  app, if contractors use the draft
+  `test/unit/tx-lien-affidavit.test.tsx`, `packages/lien-waivers/test/tx-affidavit.test.ts`; the
+  same draft for the retainage affidavit, done 2026-11-30, tx-retainage-affidavit-draft: "Draft the
+  retainage affidavit" in the "Retainage (§ 53.057)" box prints the § 53.054 items claiming a lien
+  for unpaid retainage (§ 53.052(d)), filled with the retainage held on the latest sent pay app, every
+  month the sent pay apps bill, "completed on <day>" from the original contract's saved end and the
+  notices of claim to the owner; months, notices and the contract's end are required there (a
+  retainage claimant is never the original contractor); the notes quote §§ 53.052(d) and 53.057(a),
+  (f), checked against `sources/tx-53-notices.txt`; `GET .../lien-affidavit?kind=retainage`, the PDF
+  with `retainage: true`): the filed affidavit's copies sent from the app, if contractors use the draft
 - RFIs, part 4: (part 3, the RFI's answer and files on the change order request and in its packet,
   done 2026-11-28, rfi-answer-on-change-order) an RFI's daily report or photos from the same day
   offered as change order backup, if people ask

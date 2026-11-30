@@ -6,6 +6,7 @@ import {
   type TxRetainageDates,
   txAffidavitMonths,
   txAffidavitNoticeLines,
+  txBilledMonths,
   txNoticeTexts,
   txRetainageDeadlines,
   txRetainageTexts,
@@ -505,5 +506,43 @@ describe("the lien affidavit's items 3 and 8 (§ 53.054(a)(3), (8))", () => {
       "2026-07-01: notice of claim for unpaid retainage, sent in person",
     ]);
     expect(txAffidavitNoticeLines([send({ recipient: "original-contractor" })])).toBe("");
+  });
+});
+
+describe("the retainage affidavit's billed months (§ 53.054(a)(3))", () => {
+  it("lists every month a sent pay app bills, paid or not, once each; drafts are left out", () => {
+    const apps: TxAppBalance[] = [
+      {
+        number: 1,
+        sent: true,
+        periodFrom: "2026-03-01",
+        periodTo: "2026-03-31",
+        remainingCents: 0,
+      },
+      {
+        number: 2,
+        sent: true,
+        periodFrom: "2026-04-15",
+        periodTo: "2026-05-14",
+        remainingCents: 900,
+      },
+      {
+        number: 3,
+        sent: true,
+        periodFrom: "2026-05-15",
+        periodTo: "2026-05-31",
+        remainingCents: 0,
+      },
+      {
+        number: 4,
+        sent: false,
+        periodFrom: "2026-06-01",
+        periodTo: "2026-06-30",
+        remainingCents: 5,
+      },
+    ];
+    expect(txBilledMonths(apps).map((m) => m.workMonth)).toEqual(["2026-03", "2026-04", "2026-05"]);
+    expect(txAffidavitMonths(txBilledMonths(apps))).toBe("March 2026, April 2026, May 2026");
+    expect(txBilledMonths([])).toEqual([]);
   });
 });

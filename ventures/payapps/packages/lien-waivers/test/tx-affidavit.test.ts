@@ -7,6 +7,7 @@ import {
   TX_AFFIDAVIT_PHRASES,
   TX_HOMESTEAD_NOTICE,
   TX_LIEN_AFFIDAVIT_ID,
+  TX_RETAINAGE_AFFIDAVIT_ID,
   toPlainText,
   txLienAffidavit,
 } from "../src/index.ts";
@@ -15,6 +16,14 @@ import {
 const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
 const STATUTE = normalize(
   readFileSync(new URL("../sources/tx-53-054.txt", import.meta.url), "utf8")
+    .split("\n")
+    .filter((l) => !l.startsWith("#"))
+    .join(" "),
+);
+
+// §§ 53.052 and 53.057 (the retainage affidavit's deadline and notice), from the same chapter file.
+const NOTICES = normalize(
+  readFileSync(new URL("../sources/tx-53-notices.txt", import.meta.url), "utf8")
     .split("\n")
     .filter((l) => !l.startsWith("#"))
     .join(" "),
@@ -130,4 +139,80 @@ test("TX affidavit refuses a missing legal description and an amount that is not
         [["amountClaimed", "INVALID_MONEY"]],
       );
   }
+});
+
+const RETAINAGE = {
+  ...DATA,
+  amountClaimed: "$12,400.00",
+  originalContractEnded: "completed on 2026-10-14",
+  noticesSent: "2026-11-10: notice of claim for unpaid retainage, certified mail",
+};
+
+test("TX retainage affidavit: same § 53.054 headings, its own title, amount and contract end", () => {
+  const form = txLienAffidavit({ retainage: true });
+  assert.equal(form.id, TX_RETAINAGE_AFFIDAVIT_ID);
+  const headings = form.body.flatMap((b) =>
+    b.type === "heading"
+      ? [
+          b.text
+            .replace(/^\d\. /, "")
+            .replace(/:$/, "")
+            .toLowerCase(),
+        ]
+      : [],
+  );
+  for (const phrase of Object.values(TX_AFFIDAVIT_PHRASES)) {
+    assert.ok(headings.includes(phrase.toLowerCase()), `no heading for: ${phrase}`);
+  }
+  const declared = new Set(form.fields.map((f) => f.key));
+  assert.deepEqual(
+    [...placeholdersOf(form.body)].filter((k) => !declared.has(k)),
+    [],
+  );
+  const r = renderNotice(form, RETAINAGE);
+  assert.ok(r.ok);
+  const text = toPlainText(r.document);
+  assert.match(text, /LIEN FOR RETAINAGE/);
+  assert.match(text, /§§ 53\.052\(d\), 53\.054 and 53\.057/);
+  assert.match(text, /is \$12,400\.00, retainage withheld under the claimant's contract/);
+  assert.match(
+    text,
+    /The original contract under which the claimant performed was completed on 2026-10-14\./,
+  );
+  assert.match(text, /claims a lien for unpaid retainage/);
+  assert.match(text, /2026-11-10: notice of claim for unpaid retainage/);
+  // The work affidavit is unchanged by the option.
+  const work = renderNotice(txLienAffidavit(), DATA);
+  assert.ok(work.ok);
+  assert.doesNotMatch(toPlainText(work.document), /RETAINAGE|original contract under which/);
+});
+
+test("TX retainage affidavit: months, notices and the contract end are required", () => {
+  const { workMonths: _m, noticesSent: _n, originalContractEnded: _e, ...bare } = RETAINAGE;
+  const r = renderNotice(txLienAffidavit({ retainage: true }), bare);
+  assert.equal(r.ok, false);
+  if (!r.ok)
+    assert.deepEqual(r.errors.map((e) => e.field).sort(), [
+      "noticesSent",
+      "originalContractEnded",
+      "workMonths",
+    ]);
+  for (const amountClaimed of ["$0.00", "none"]) {
+    const z = renderNotice(txLienAffidavit({ retainage: true }), { ...RETAINAGE, amountClaimed });
+    assert.equal(z.ok, false, amountClaimed);
+  }
+});
+
+test("TX retainage affidavit: every phrase its notes quote is in §§ 53.052, 53.054, 53.057 or 53.254", () => {
+  const both = `${STATUTE} ${NOTICES}`;
+  let quotes = 0;
+  for (const note of txLienAffidavit({ retainage: true, homestead: true }).notes) {
+    for (const m of note.matchAll(/"([^"]+)"/g)) {
+      const q = normalize((m[1] ?? "").replace(/\\'/g, "'"));
+      assert.ok(both.includes(q), `quoted but not in the statute: ${q}`);
+      quotes++;
+    }
+  }
+  assert.ok(quotes >= 10, `expected the notes to quote the statute, got ${quotes}`);
+  assert.ok(NOTICES.includes("claiming a lien for retainage must file an affidavit"));
 });

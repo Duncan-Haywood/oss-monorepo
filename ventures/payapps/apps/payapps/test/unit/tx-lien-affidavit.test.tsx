@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The Texas lien affidavit draft (src/client/components/tx-lien-affidavit.tsx): it shows the prefill,
 // prints exactly what the form shows when Print is pressed (a typed legal description included), and
-// an original contractor's or homestead choice changes what is sent.
+// an original contractor's or homestead choice changes what is sent. The retainage version asks for
+// its own draft, has no original-contractor choice and sends `retainage: true`.
 import type { TxLienAffidavitDto } from "@shared/api/types";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -17,6 +18,9 @@ const field = (key: string, required = true, type = "multiline") => ({
 });
 const draft: TxLienAffidavitDto = {
   enabled: true,
+  kind: "work",
+  retainageHeldCents: 50_000,
+  originalEndedOn: null,
   notice: {
     id: "TX/lien-affidavit/53.054",
     title: "Texas lien affidavit, § 53.054",
@@ -46,14 +50,14 @@ const draft: TxLienAffidavitDto = {
 
 afterEach(() => vi.unstubAllGlobals());
 
-function setup() {
+function setup(retainage = false, dto: TxLienAffidavitDto = draft) {
   const fetchMock = vi.fn(async (url: string) =>
     url.endsWith(".pdf")
       ? new Response(new Blob(["%PDF-1.4"]), {
           status: 200,
           headers: { "Content-Disposition": 'attachment; filename="texas-lien-affidavit.pdf"' },
         })
-      : new Response(JSON.stringify(draft), { status: 200 }),
+      : new Response(JSON.stringify(dto), { status: 200 }),
   );
   vi.stubGlobal("fetch", fetchMock);
   vi.stubGlobal(
@@ -62,7 +66,7 @@ function setup() {
   );
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <TxLienAffidavitDraft base="/api/orgs/o/projects/p" savedKey="0" />
+      <TxLienAffidavitDraft base="/api/orgs/o/projects/p" savedKey="0" retainage={retainage} />
     </QueryClientProvider>,
   );
   return fetchMock;
@@ -113,4 +117,47 @@ it("an original contractor's leaves off the months and notices; a homestead says
     expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith(".pdf"))).toBe(true),
   );
   expect(sentBody(fetchMock)).toEqual({ homestead: true, fields: { amountClaimed: "$4,500.00" } });
+});
+
+it("the retainage version asks for its own draft and sends retainage: true", async () => {
+  const retainageDraft: TxLienAffidavitDto = {
+    ...draft,
+    kind: "retainage",
+    originalEndedOn: "2026-10-14",
+    notice: {
+      ...draft.notice,
+      id: "TX/lien-affidavit/53.054/retainage",
+      fields: [
+        ...draft.notice.fields,
+        field("originalContractEnded", true, "text"),
+      ] as TxLienAffidavitDto["notice"]["fields"],
+    },
+    prefill: {
+      ...draft.prefill,
+      amountClaimed: "$500.00",
+      originalContractEnded: "completed on 2026-10-14",
+    },
+  };
+  const fetchMock = setup(true, retainageDraft);
+  fireEvent.click(await screen.findByRole("button", { name: /draft the retainage affidavit/i }));
+  expect(String(fetchMock.mock.calls[0]?.[0])).toContain("lien-affidavit?kind=retainage");
+  expect(
+    screen.getByText(/\$500\.00 retainage held on its latest sent pay app/),
+  ).toBeInTheDocument();
+  expect(screen.queryByLabelText(/we are the original contractor/i)).toBeNull();
+  expect(screen.getByLabelText(/^originalContractEnded/)).toHaveValue("completed on 2026-10-14");
+  fireEvent.click(screen.getByRole("button", { name: /print the affidavit/i }));
+  await waitFor(() =>
+    expect(fetchMock.mock.calls.some(([u]) => String(u).endsWith(".pdf"))).toBe(true),
+  );
+  expect(sentBody(fetchMock)).toEqual({
+    homestead: false,
+    retainage: true,
+    fields: {
+      amountClaimed: "$500.00",
+      workMonths: "October 2026",
+      noticesSent: draft.prefill.noticesSent,
+      originalContractEnded: "completed on 2026-10-14",
+    },
+  });
 });

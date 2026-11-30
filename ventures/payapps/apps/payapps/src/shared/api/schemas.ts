@@ -992,10 +992,13 @@ export type TxAffidavitFilingBody = z.infer<typeof txAffidavitFilingSchema>;
 export const txLienAffidavitFilingSchema = txAffidavitFilingSchema;
 /**
  * POST /projects/:id/notices/tx/lien-affidavit.pdf: the § 53.054 lien affidavit drafted from the job
- * (nothing is saved); `homestead` adds § 53.254(f)'s notice at the top of the page.
+ * (nothing is saved); `homestead` adds § 53.254(f)'s notice at the top of the page, `retainage` prints
+ * the affidavit claiming a lien for unpaid retainage.
  */
 export const txLienAffidavitPdfSchema = z.object({
   homestead: z.boolean().optional(),
+  /** The retainage version (§ 53.052(d), § 53.057(f)) instead of the one for unpaid work. */
+  retainage: z.boolean().optional(),
   fields: z
     .record(z.string().max(64), z.string().max(4000))
     .refine((r) => Object.keys(r).length <= 20, "Too many fields"),
