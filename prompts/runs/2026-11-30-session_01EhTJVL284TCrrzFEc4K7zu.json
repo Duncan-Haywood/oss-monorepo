@@ -28,11 +28,13 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
-  "tests_added": 12,
+  "tests_added": 13,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "changed-ventures CI failed on platform/ci/test_no_cp1252_byte_reads.py: zugferd-bench.mjs round-tripped PDF bytes through a 'latin1' TextDecoder (windows-1252), which would rewrite 0x80-0x9F bytes in font streams; replaced with a byte-exact String.fromCharCode decode and a test that an edit changes only the edited bytes. Measured results unchanged."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {

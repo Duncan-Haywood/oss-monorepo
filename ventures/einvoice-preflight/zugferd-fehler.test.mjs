@@ -134,3 +134,12 @@ test("linked from the German pages, the sitemap and llms.txt", () => {
     assert.match(read(f), /zugferd-fehler\.html/, f);
   }
 });
+
+test("an edit changes only the edited bytes (font streams with 0x80-0x9F survive)", () => {
+  const original = rows[0].pdf;
+  const renamed = sameLength(original, "factur-x.xml", "rechnung.xml", { all: true });
+  let changed = 0;
+  for (let i = 0; i < original.length; i++) if (original[i] !== renamed[i]) changed++;
+  assert.ok(original.some((b) => b >= 0x80 && b <= 0x9f), "the PDF has bytes in 0x80-0x9F");
+  assert.ok(changed > 0 && changed <= 8 * 4, String(changed));
+});

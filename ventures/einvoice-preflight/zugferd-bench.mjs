@@ -25,7 +25,9 @@ export const fonts = {
   bold: new Uint8Array(fs.readFileSync(new URL("./fonts/PreflightSans-Bold.ttf", import.meta.url))),
 };
 export const DATE = new Date("2026-11-30T09:00:00Z");
-const LATIN1 = new TextDecoder("latin1");
+// Byte-exact: one char per byte (a "latin1" TextDecoder is windows-1252 and would turn 0x80-0x9F
+// in the font streams into other code points, so writing them back would change the bytes).
+const bytesToString = (bytes) => { let out = ""; for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.subarray(i, i + 8192)); return out; };
 const fromLatin1 = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));
 
 /** A joinery in Freiburg invoices a hotel for built-in furniture: German seller and buyer, 19 %. */
@@ -68,12 +70,12 @@ const make = (d = draft(), profile = "en16931") => {
 /** Replace `from` with `to` of the same byte length in the PDF; throws when absent or unequal. */
 export function sameLength(pdf, from, to, { all = false } = {}) {
   if (from.length !== to.length) throw new Error(`"${from}" and "${to}" differ in length`);
-  const text = LATIN1.decode(pdf);
+  const text = bytesToString(pdf);
   if (!text.includes(from)) throw new Error(`"${from}" not in the PDF`);
   return fromLatin1(all ? text.replaceAll(from, to) : text.replace(from, to));
 }
 const blank = (pdf, re) => {
-  const text = LATIN1.decode(pdf);
+  const text = bytesToString(pdf);
   const m = text.match(re);
   if (!m) throw new Error(`${re} not in the PDF`);
   return sameLength(pdf, m[0], " ".repeat(m[0].length), { all: true });
