@@ -58,6 +58,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   (from official-text.json). Linked from home and the nine CM requirement pages. Kept as evidence, no import. Test:
   `apps/cmmc-site/test/config-management.test.mjs` (LibreOffice recalculation). Next, if shops ask: baselines and a
   change log inside the app, systems picked from the asset inventory.
+- Patch and antivirus log template (2026-11-30, flaw-remediation-log-template, marketing site):
+  `/cmmc-patch-and-antivirus-log-template` and a free `cmmc-patch-and-antivirus-log-template.xlsx` for SI.L1-b.1.xii
+  to SI.L1-b.1.xv (NIST SP 800-171 3.14.1, 3.14.2, 3.14.4, 3.14.5), the last Level 1 family with no template: a
+  Settings sheet for the identify, report and correct-by-severity time frames and the scan frequency SP 800-171A asks
+  to be specified (our defaults; fix windows shared with the risk assessment template), a Flaws sheet with a
+  worked-out Fix by and a Check, a Protection sheet (product or None with a reason, real-time scanning, automatic
+  updates, definitions date, scheduled and last full scan), a Summary and a Read me mapping the 12 objectives.
+  Linked from home and the eight SI pages (L1 and L2); kept as evidence, no import. Test:
+  `apps/cmmc-site/test/patch-antivirus-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: an import of a
+  Microsoft Defender or Intune device export into the Protection sheet, and flaws tracked inside the app.
 - User access list template (2026-11-30, user-access-list-template, marketing site): `/cmmc-user-access-list-template`
   and a free `cmmc-user-access-list-template.xlsx` for AC.L1-b.1.i, AC.L1-b.1.ii, IA.L1-b.1.v and IA.L1-b.1.vi
   (NIST SP 800-171 3.1.1, 3.1.2, 3.5.1, 3.5.2): an Accounts sheet (person or process, system, username, kind,
