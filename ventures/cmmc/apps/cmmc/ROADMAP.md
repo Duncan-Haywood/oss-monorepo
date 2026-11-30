@@ -13,6 +13,21 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Level 2 sample workspace (2026-11-30, cmmc-level2-sample, every plan; closes the sample workspace's first "not
+  done"): "Open the Level 2 sample" beside "Open the sample shop" (`POST /api/me/sample-workspace` with
+  `{"level":2}`) opens the same made-up shop now holding CUI in an enclave, with all 110 requirements recorded
+  (a statement for each implemented one, a "Sample:" note on each gap), so a free-plan shop reads what the paid
+  plan produces: SPRS score 98, the SSP and a six-item POA&M. The gaps teach the rules: 3.13.11 takes the reduced
+  3-point deduction (encryption not FIPS-validated), four 1-point requirements are open and on the POA&M, and
+  3.11.2 (5 points) is partly in place, so the conditional check lists it as the one blocker. Read only on the
+  free plan (the existing Level 2 gate, unchanged; a PATCH gets 402); POA&M dates count from the day it is
+  opened, so none starts overdue. No product is named, so the sample claims no product's validation. Marker
+  `{"sample":true,"level":2}` (every existing sample check still matches); `/api/me` memberships carry
+  `sampleLevel`; one of each level per account. The banner says the score, why it is not Conditional and that
+  it is read only on the plan. `src/shared/sample-workspace-level2.ts`; tests in
+  `sample-workspace-level2.test.ts` (score, blocker, POA&M eligibility), `test/worker/sample-workspace.test.ts`
+  and `Sample.test.tsx`. Not done: counting how many free sign-ups open it before upgrading.
+
 - Sample workspace (2026-11-30, cmmc-sample-workspace): the getting-started checklist's "Next, if sign-ups stall".
   "Open the sample shop" on the Create-your-organization card (`POST /api/me/sample-workspace`; it sits under
   `/api/me` because every `/api/orgs/<x>` path is an organization id behind requireOrg) opens a separate
@@ -26,8 +41,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   it is, with "Create your own organization" and, for its owner, "Remove the sample" (`DELETE /api/orgs/:orgId`,
   owner only, refuses any organization that is not a sample, deletes uploaded files first, then the
   organization and its rows by cascade). Tests: `src/shared/sample-workspace.test.ts`,
-  `test/worker/sample-workspace.test.ts`. Not done: a Level 2 sample (the free plan cannot record Level 2, so a
-  Level 2 sample would be read only), and counting how many sign-ups open the sample before their own.
+  `test/worker/sample-workspace.test.ts`. Not done: a Level 2 sample (done the same day, cmmc-level2-sample, above), and counting how many sign-ups open the sample before their own.
 
 - Corrective-action log import (2026-11-30, corrective-action-log-import): onboarding for a shop that already keeps a
   CAR or CAPA spreadsheet. "Import a corrective-action log" on the Audits tab reads it (.xlsx sheet in the browser,
