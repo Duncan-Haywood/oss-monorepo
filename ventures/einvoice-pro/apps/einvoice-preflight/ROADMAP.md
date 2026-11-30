@@ -8,6 +8,11 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- INV-070 negation and VATEX-EU-IC fix ported from the free edition (2026-11-30, port-tax; free PR #20689):
+  "no reverse charge", "kein Reverse-Charge", "pas d'autoliquidation" or "reverse charge: not applicable"
+  under E or O no longer warns, and a K line coded VATEX-EU-IC is not told to recode as AE; `cii.mjs` now
+  reads `ExemptionReasonCode` like `ubl.mjs`, so CII files get the same answer. Tests in `tax.test.mjs`
+  and `reverse-charge-category.test.mjs` (UBL and CII), plus the red team's mutant guards.
 - BMF kind of error on German results (2026-11-30, e-rechnung-steuerberater): `checkInvoice` returns
   `bmf: { kind, items }` on every XRechnung-profile result: format (a sonstige Rechnung, Rn. 6a),
   pflichtangabe with the § 14 Abs. 4 Satz 1 UStG numbers touched, unbeachtlich (Rn. 35a), unklar or ok,
