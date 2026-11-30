@@ -114,42 +114,32 @@ function endorsementsText(c: RenewalEmailCertificate): string | null {
 const jobLabel = (j: Pick<RenewalEmailJob, "name" | "number">) =>
   j.number ? `${j.name} (#${j.number})` : j.name;
 
+/** One GC holding a document or certificate, with what every draft to it needs. */
+export interface GcRecipient {
+  gcName: string;
+  /** The GC's jobs among the holders, by job id. */
+  projectIds: string[];
+  gcJobs: RenewalEmailJob[];
+  /** "- School (#12)" lines, by job name. */
+  jobLines: string[];
+  /** The one PM address all of the GC's jobs name, or null. */
+  to: string | null;
+  addresses: string[];
+  /** "Hello Pat," when the jobs name one PM, else "Hello Peak GC project team,". */
+  greeting: string;
+}
+
 /**
- * One draft for each GC holding `cert` (or, when nobody is recorded as holding it yet, each GC holding
- * the certificate it renews), by GC name. Empty when the certificate is archived or expired on `today`,
- * or nobody holds either.
+ * The holders grouped by GC (each GC once, however many jobs), each with its jobs, the PM address its
+ * jobs agree on and the greeting. Shared by the insurance and the company-document drafts.
  */
-export function renewalEmails(
-  cert: RenewalEmailCertificate,
-  all: RenewalEmailCertificate[],
-  jobs: RenewalEmailJob[],
-  from: { name: string; company: string },
-  today: string,
-): RenewalEmail[] {
-  if (cert.archived || cert.expiresOn <= today) return [];
-  const previous = renewedCertificate(cert, all);
-  const holders = cert.holders.length > 0 ? cert.holders : (previous?.holders ?? []);
-  if (holders.length === 0) return [];
-  const kind: RenewalEmailKind = previous ? "renewal" : "current";
-  const name = certificateName(cert);
-  const company = from.company.trim() || "[your company]";
-  const signer = from.name.trim() || "[your name]";
+export function gcRecipients(holders: CertificateHolder[], jobs: RenewalEmailJob[]): GcRecipient[] {
   const jobById = new Map(jobs.map((j) => [j.id, j]));
-
-  const facts = [
-    `Coverage: ${name}`,
-    cert.carrier ? `Insurer: ${cert.carrier}` : null,
-    cert.policyNumber ? `Policy number: ${cert.policyNumber}` : null,
-    periodText(cert),
-    limitsText(cert),
-    endorsementsText(cert),
-  ].filter((x): x is string => Boolean(x));
-
   return holdersByGc(holders).map((g) => {
     const key = g.gcName.trim().toLowerCase();
     const gcHolders = holders.filter((h) => h.gcName.trim().toLowerCase() === key);
     const projectIds = [...new Set(gcHolders.map((h) => h.projectId))];
-    const gcJobs = projectIds.map(
+    const gcJobs: RenewalEmailJob[] = projectIds.map(
       (id) =>
         jobById.get(id) ?? {
           id,
@@ -170,6 +160,50 @@ export function renewalEmails(
     ];
     const greeting =
       pmNames.length === 1 ? `Hello ${pmNames[0]},` : `Hello ${g.gcName} project team,`;
+    return {
+      gcName: g.gcName,
+      projectIds,
+      gcJobs,
+      jobLines,
+      to: addresses.length === 1 ? (addresses[0] ?? null) : null,
+      addresses,
+      greeting,
+    };
+  });
+}
+
+/**
+ * One draft for each GC holding `cert` (or, when nobody is recorded as holding it yet, each GC holding
+ * the certificate it renews), by GC name. Empty when the certificate is archived or expired on `today`,
+ * or nobody holds either.
+ */
+export function renewalEmails(
+  cert: RenewalEmailCertificate,
+  all: RenewalEmailCertificate[],
+  jobs: RenewalEmailJob[],
+  from: { name: string; company: string },
+  today: string,
+): RenewalEmail[] {
+  if (cert.archived || cert.expiresOn <= today) return [];
+  const previous = renewedCertificate(cert, all);
+  const holders = cert.holders.length > 0 ? cert.holders : (previous?.holders ?? []);
+  if (holders.length === 0) return [];
+  const kind: RenewalEmailKind = previous ? "renewal" : "current";
+  const name = certificateName(cert);
+  const company = from.company.trim() || "[your company]";
+  const signer = from.name.trim() || "[your name]";
+
+  const facts = [
+    `Coverage: ${name}`,
+    cert.carrier ? `Insurer: ${cert.carrier}` : null,
+    cert.policyNumber ? `Policy number: ${cert.policyNumber}` : null,
+    periodText(cert),
+    limitsText(cert),
+    endorsementsText(cert),
+  ].filter((x): x is string => Boolean(x));
+
+  return gcRecipients(holders, jobs).map((g) => {
+    const { gcJobs, jobLines, addresses, greeting } = g;
     const jobsWord = gcJobs.length === 1 ? "this job" : "these jobs";
 
     const subject =
@@ -194,15 +228,7 @@ export function renewalEmails(
       signer,
       company,
     ].join("\n");
-    return {
-      kind,
-      gcName: g.gcName,
-      projectIds,
-      to: addresses.length === 1 ? (addresses[0] ?? null) : null,
-      addresses,
-      subject,
-      body,
-    };
+    return { kind, gcName: g.gcName, projectIds: g.projectIds, to: g.to, addresses, subject, body };
   });
 }
 

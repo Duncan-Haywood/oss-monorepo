@@ -2560,6 +2560,23 @@ nothing to copy. No customers yet. Paid plans are dark
   `test/unit/documents-note.test.tsx`. Why: a GC's prequalification packet asks for the license,
   W-9 and bonding letter up front and again when one lapses; knowing who holds the old copy turns the
   renewal from a search of sent mail into one list.
+- Company documents, part 4, renewal email (2026-11-30, company-documents-part-4-renewal-email, every
+  plan): "Email GCs" on a license, W-9, bonding letter or any other company document that is active,
+  not expired, and held by some job's GC (or renews an older document of the same kind and state or
+  city that was: archived, or still active with an earlier expiry). One draft a GC, each GC once
+  however many of its jobs, addressed to the GC project manager its jobs agree on; "renewal" says the
+  copy they hold expired (or expires) on its date and asks them to replace it, "current" asks them to
+  keep it on file. The draft states only what was typed (name, classification, number, issuer, dates,
+  the jobs), never that a file is attached and never that a license is in good standing. A W-9 names
+  no number (the tax ID is never stored), says "updated W-9", and the panel reminds the contractor that
+  the signed form shows the tax ID. Copy, "Open in my email", then "Record as sent today" saves today's
+  date on that GC's jobs through `PUT /documents/:id/holders`, so the pay application shows the GC has
+  it. The draft card is the insurance page's (`GcDraft`); both address GCs through `gcRecipients`
+  (`src/shared/insurance-renewal-email.ts`). Logic `src/shared/document-renewal-email.ts`, panel
+  `src/client/components/document-renewal-email.tsx`. No new data stored, so no privacy change. Tests:
+  `src/shared/document-renewal-email.test.ts`, `test/unit/document-renewal-email.test.tsx`. Why: the
+  holders (part 3) told the contractor who needs the renewed license; this turns that list into the
+  emails, as insurance renewals already were.
 - Job schedule, part 1 (2026-11-27, every plan, job-schedule-part-1): the job's own schedule, the
   piece the contractor suites in portfolio bets.md (#1) all carry and PayApps lacked. Activities
   (`/orgs/:orgId/projects/:projectId/schedule`, A-001.. per job, never renumbered) with the trade or
@@ -3511,10 +3528,9 @@ nothing to copy. No customers yet. Paid plans are dark
   change order backup, done 2026-11-27, job-schedule-part-2-delays; the delay log's days as
   calendar days on the change order's time, done 2026-11-29, delay-days-co-time); next, if
   contractors ask: working days instead of report days, counted on the job's workweek and holidays
-- Company documents, part 4 (files per document as pay application backup done 2026-11-26, the
-  documents to renew in the weekly email done 2026-11-27, which jobs' GCs hold each one done
-  2026-11-30, company-documents-part-3-holders): a renewal email drafted to those GCs with the new
-  file attached, as the insurance page's "Email GCs" does, if contractors use the holders
+- Company documents, part 5 (the renewal email to the GCs holding a document done 2026-11-30,
+  company-documents-part-4-renewal-email): the renewal emails across every expiring document at once
+  (one email a GC naming all its papers), if contractors renew several together
 - Lower-tier waivers, part 3 (part 2, the received file, the list across jobs and the party's email,
   done 2026-11-26): the vendor's email read from QuickBooks with its purchase orders, if people ask
 - Estimates, part 2 (the spreadsheet and takeoff import, alternates, the company price list with
