@@ -1196,6 +1196,40 @@ export const updateInsuranceCertificateSchema = z
     ...certificateCoverageFields,
   })
   .strict();
+/** A sub-subcontractor's certificate of insurance (src/shared/sub-certificates.ts). */
+const subCertificateFields = {
+  email: optEmail,
+  label: optText(120),
+  carrier: optText(200),
+  policyNumber: optText(100),
+  /** The job it was issued for; null or absent: every job. */
+  projectId: z.string().trim().min(1).max(64).nullish(),
+  effectiveOn: isoDate.nullish(),
+  notes: optText(2000),
+  additionalInsured: z.boolean().optional(),
+  waiverOfSubrogation: z.boolean().optional(),
+};
+export const subCertificateSchema = z
+  .object({
+    vendor: z.string().trim().min(1, "Enter the subcontractor's name").max(200),
+    kind: z.enum(INSURANCE_KINDS),
+    expiresOn: isoDate,
+    ...subCertificateFields,
+  })
+  .strict()
+  .refine((v) => !v.effectiveOn || v.effectiveOn < v.expiresOn, {
+    message: "The expiry date must be after the effective date",
+    path: ["expiresOn"],
+  });
+export const updateSubCertificateSchema = z
+  .object({
+    vendor: z.string().trim().min(1).max(200).optional(),
+    kind: z.enum(INSURANCE_KINDS).optional(),
+    expiresOn: isoDate.optional(),
+    ...subCertificateFields,
+    archived: z.boolean().optional(),
+  })
+  .strict();
 /** A company document (license, W-9, bonding letter...; src/shared/company-documents.ts). */
 const companyDocumentFields = {
   label: optText(120),

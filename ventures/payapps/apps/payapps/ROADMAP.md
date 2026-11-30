@@ -3395,6 +3395,30 @@ nothing to copy. No customers yet. Paid plans are dark
   Georgia and Mississippi waiver 90/60-day clocks, state bond claim step dates and Texas monthly notice dates as
   their own events (they show on the cash page and in the weekly email today); a company-wide feed for an office
   calendar; per-kind filters.
+- Subcontractors' insurance, part 1 (2026-11-30, every plan,
+  subcontractor-compliance-documents-lower-tier-certificates): `/orgs/:orgId/sub-insurance` keeps the
+  certificates of insurance the company collects from its own lower-tier subs, typed from each ACORD
+  25: the sub's name (suggested from the subcontracts on the cost pages), coverage, insurer, policy
+  number, the job it was issued for or every job (a blanket certificate), dates, additional insured,
+  waiver of subrogation, an email for renewals and notes; status on today's date by the company
+  certificate rule (expired on the day, expiring 30 days before); archived when renewed. Every
+  lower-tier subcontract on an open job (job-cost commitments of kind "subcontract") is checked for a
+  current general liability and workers' compensation certificate from that sub, the names matched
+  with case, punctuation and company suffixes ignored ("Ace Drywall, Inc." = "Ace Drywall LLC"):
+  "Subs to chase" lists each sub's missing, expired and expiring coverages with an "Email a request"
+  mailto (the contractor's own email program; PayApps sends nothing), and the Projects page shows a
+  one-line note while any is open. Why: a contractor answers for its subs' insurance (an uninsured
+  sub's injury lands on its workers' comp policy, and the insurer's premium audit bills an uninsured
+  sub's payroll), and small GCs pay COI-tracking tools for exactly this list; the subcontracts were
+  already typed for job costing. Endpoints `GET/POST /api/orgs/:orgId/sub-certificates`,
+  `PATCH/DELETE .../:id` (editors; a job of another company is not found); pure rules
+  `src/shared/sub-certificates.ts`, service `services/sub-certificates.ts`, table `sub_certificates`
+  (migration 0110; in the company export by its `org_id`). Privacy policy version 2026-11-30.1 names
+  the new data. Tests: `src/shared/sub-certificates.test.ts` (name matching, gaps, ordering, the
+  email), `test/worker/sub-certificates.test.ts` (flow, closed jobs, archive, validation, roles, two
+  companies). Not done, if people ask: the subs' gaps in the weekly email, files kept with each
+  certificate, a warning on a commitment's cost entry when its sub has a gap, limits checked against
+  what the GC's contract flows down, subs' W-9s and licenses.
 
 ## Must do before a public launch
 
