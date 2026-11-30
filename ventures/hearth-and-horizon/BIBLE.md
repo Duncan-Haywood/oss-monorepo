@@ -410,6 +410,8 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
+- *The beads that leap* *(Drafting, 2026-11-30.)* (proposed 2026-11-30): the chain fountain (Mould effect). A bead chain piled in a jar, its end dropped over the rim, rises in an arch above the jar before falling, because the pile pushes up on each rod as it is snatched into motion (J. S. Biggins and M. Warner, 'Understanding the chain fountain', *Proc. R. Soc. A* 470, 2014). With an upward push αλv² at the pile and βλv² at the floor, the fountain height over the drop is h1/h2 = α/(1 − α − β), and v² = g(h1 + h2)/(1 − β): gravity sets the speed, not the height. A school at Shackleton Ridge Works (2094) and a twinned class in Wrocław run the same 50 m chain on a live link; the tutor agent predicts the lunar fountain six times higher, the table run gives the same 20 cm, half a minute slow; the 12 m shelter shaft gives 1.6 m at about Earth table speed. The reasonable no is the safety officer who keeps the refuge shaft clear. 'chain fountain' is unused in `overlap.mjs`.
+
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
