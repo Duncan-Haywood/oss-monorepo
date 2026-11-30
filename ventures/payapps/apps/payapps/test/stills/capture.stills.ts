@@ -400,6 +400,9 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   const paymentRow = qbo.getByRole("row").filter({ hasText: "10418" });
   await paymentRow.getByRole("button", { name: "Send to QuickBooks" }).click();
   await expect(paymentRow).toContainText("In QuickBooks");
+  // The sent date comes from the server's clock (ctx.now(), STILLS_NOW), not the capture day.
+  const stillsDay = await page.evaluate((now) => new Date(now).toLocaleDateString(), STILLS_NOW);
+  await expect(qbo).toContainText(`Sent on ${stillsDay} as invoice`);
   await cropShot(page, "quickbooks-sent-desktop", qbo, qbo, true);
   await q.reload();
   await expect(qboPhone.getByRole("row").filter({ hasText: "10418" })).toContainText(

@@ -3,6 +3,7 @@ title: "From a generated house plan to a stud count, with no typing"
 date: 2026-10-27
 description: "The wall framing takeoff now reads the DXF that Open House Plans writes, and every door and window it finds matches the plan's own schedule."
 tags: [wall-framing-takeoff, open-house-plans, construction, dxf]
+folded_into: writing/framing-takeoff-from-a-dxf-floor-plan/
 ---
 
 The first DXF importer was only tested on files we typed ourselves. The first real files we had were the ones a sister tool, [Open House Plans](../../ventures/open-house-plans/), writes: and the importer failed on them, listing dozens of phantom walls and king-stud errors. The cause: that DXF draws every piece of wall between openings as a small closed rectangle, with the doors and windows as gaps.
