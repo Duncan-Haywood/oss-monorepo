@@ -10,6 +10,7 @@ import { AUDIT_LOG_PATH, auditLogPage } from "./audit-log.mjs";
 import { BOUNDARY_PATH, boundaryPage } from "./boundary-register.mjs";
 import { cloudProvidersPage } from "./cloud-providers.mjs";
 import { TIMELINE_PATH, timelinePage } from "./cmmc-timeline.mjs";
+import { cncPage } from "./cnc-machines.mjs";
 import { COMPARE_PATH, comparePage } from "./compare.mjs";
 import { CM_PATH, configManagementPage } from "./config-management.mjs";
 import { crmPage } from "./crm-reader.mjs";
@@ -499,6 +500,7 @@ ${cta}`,
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
     fciCuiPage({ cite, statusBox, sourcesList, cta }),
     itarPage({ cite, statusBox, sourcesList, cta }),
+    cncPage({ cite, statusBox, sourcesList, cta }),
     timelinePage({ cite, statusBox, sourcesList, cta }),
     crmPage({ cite, statusBox, sourcesList, cta, open }),
     cloudProvidersPage({ cite, statusBox, sourcesList, cta }),

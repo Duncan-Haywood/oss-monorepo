@@ -281,3 +281,37 @@ test("amounts of 10^10 and more keep their cents (quality audit 2026-11-19: 12 s
     totals: { net: 12345678901.23, tax: 1358024679.14, gross: 13703703580.37 } };
   assert.deepEqual(checkInvoice(idr).filter((e) => e.severity !== "warning").map((e) => e.rule), []);
 });
+
+// Red team 2026-11-30: escaped mutants and a real defect in checks.mjs.
+test("currency (BT-5) must be three ASCII letters, as ISO 4217 alpha-3 is", () => {
+  for (const code of ["E1R", "ÉUR", "E R", "€UR"]) {
+    const invoice = clone(VALID);
+    invoice.currency = code;
+    assert.ok(checkInvoice(invoice).some((e) => e.rule === "INV-004"), code);
+  }
+  for (const code of ["EUR", "HUF", "XCG"]) {
+    const invoice = clone(VALID);
+    invoice.currency = code;
+    assert.ok(!checkInvoice(invoice).some((e) => e.rule === "INV-004"), code);
+  }
+});
+
+test("a free line (unit price 0) is valid", () => {
+  const invoice = clone(VALID);
+  invoice.lines.push({ description: "Free sample", quantity: 1, unit_price: 0, tax_percent: 19, net: 0 });
+  assert.deepEqual(checkInvoice(invoice), []);
+});
+
+test("a credit balance counts the rounding amount with its sign (BR-CO-16)", () => {
+  assert.deepEqual(totalsCase({ prepaid: 150, rounding: 0.01, due: -30.99 }), []);
+  assert.deepEqual(totalsCase({ prepaid: 150, rounding: 0.01, due: -31.01 }), ["INV-028", "INV-029"]);
+});
+
+test("prepaid above a gross below one unit is still reported", () => {
+  const rules = checkInvoice({
+    ...clone(VALID),
+    lines: [{ description: "Work", quantity: 1, unit_price: 0.5, tax_percent: 0, net: 0.5 }],
+    totals: { net: 0.5, tax: 0, gross: 0.5, prepaid: 0.8, due: 0 },
+  }).map((e) => e.rule);
+  assert.ok(rules.includes("INV-028"));
+});

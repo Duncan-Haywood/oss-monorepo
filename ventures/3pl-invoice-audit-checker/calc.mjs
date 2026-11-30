@@ -314,22 +314,8 @@ export function auditInvoice(rawInput) {
 
   const owed = (l) => cents(l.amount - l.overcharge);
 
-  // Pass 2: account minimum.
-  const owedExMinimum = lines.filter((l) => l.category !== 'minimum' && l.amount > 0).reduce((s, l) => s + owed(l), 0);
-  for (const line of lines.filter((l) => l.category === 'minimum' && !l.duplicate && l.amount > 0 && card.accountMinimum > 0 && l.status !== 'overcharge')) {
-    const topUp = Math.max(0, card.accountMinimum - owedExMinimum);
-    line.contractRate = card.accountMinimum;
-    line.expectedAmount = cents(topUp);
-    const proof = [contractProof('minimum'), 'The rest of the same invoice (sum of the other charges)'];
-    if (topUp === 0) {
-      addIssue(line, 'minimum', line.amount, `Other charges come to ${fmt(cents(owedExMinimum))}, already over the ${fmt(card.accountMinimum)} minimum, so nothing is owed on top.`, proof);
-    } else if (line.amount - topUp > 0.005) {
-      addIssue(line, 'minimum_excess', line.amount - topUp, `Only ${fmt(cents(topUp))} is needed to reach the ${fmt(card.accountMinimum)} minimum.`, proof);
-    }
-    finalize(line);
-  }
-
-  // Pass 3: surcharges on the corrected base.
+  // Pass 2: surcharges on the corrected base. Runs before the minimum, so the minimum is judged
+  // on corrected surcharges too (the minimum is never in the surcharge base).
   const base = lines.filter((l) => BASE_CATEGORIES.has(l.category) && !l.duplicate && l.amount > 0).reduce((s, l) => s + owed(l), 0);
   for (const line of lines.filter((l) => (l.category === 'fuel' || l.category === 'handling') && !l.duplicate && l.amount > 0 && card[CATEGORIES[l.category].card] > 0 && l.status !== 'overcharge')) {
     const pct = card[CATEGORIES[line.category].card];
@@ -343,6 +329,21 @@ export function auditInvoice(rawInput) {
         [contractProof(line.category), CATEGORIES[line.category].recordName]);
       finalize(line);
     }
+  }
+
+  // Pass 3: account minimum, on every other charge as corrected.
+  const owedExMinimum = lines.filter((l) => l.category !== 'minimum' && l.amount > 0).reduce((s, l) => s + owed(l), 0);
+  for (const line of lines.filter((l) => l.category === 'minimum' && !l.duplicate && l.amount > 0 && card.accountMinimum > 0 && l.status !== 'overcharge')) {
+    const topUp = Math.max(0, card.accountMinimum - owedExMinimum);
+    line.contractRate = card.accountMinimum;
+    line.expectedAmount = cents(topUp);
+    const proof = [contractProof('minimum'), 'The rest of the same invoice (sum of the other charges)'];
+    if (topUp === 0) {
+      addIssue(line, 'minimum', line.amount, `Other charges come to ${fmt(cents(owedExMinimum))}, already over the ${fmt(card.accountMinimum)} minimum, so nothing is owed on top.`, proof);
+    } else if (line.amount - topUp > 0.005) {
+      addIssue(line, 'minimum_excess', line.amount - topUp, `Only ${fmt(cents(topUp))} is needed to reach the ${fmt(card.accountMinimum)} minimum.`, proof);
+    }
+    finalize(line);
   }
 
   const unverified = [];

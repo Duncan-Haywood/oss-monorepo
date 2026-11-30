@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "Half a bedroom: a ventilation input check"
 date: 2026-11-07
 tags: [wall-framing-takeoff, insulation, validation]

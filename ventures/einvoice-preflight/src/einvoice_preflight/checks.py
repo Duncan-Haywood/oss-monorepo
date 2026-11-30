@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from typing import Any
@@ -76,7 +77,8 @@ def _check_invoice(invoice: Any) -> list[dict[str, str]]:
             fail("INV-020", "Due date is not an ISO date.", "Use YYYY-MM-DD, for example 2026-09-23.", "/due_date")
         if due_date is not None and issue_date is not None and due_date < issue_date:
             fail("INV-021", "Due date is earlier than the issue date.", "Set due date to the issue date or a later date.", "/due_date")
-    if not isinstance(invoice.get("currency"), str) or len(invoice.get("currency", "")) != 3 or not invoice.get("currency", "").isupper():
+    # ISO 4217 alpha-3 is three ASCII letters (BR-CL-04); str.isupper() let "E1R" and "ÉUR" through.
+    if not isinstance(invoice.get("currency"), str) or not re.fullmatch(r"[A-Z]{3}", invoice["currency"]):
         fail("INV-004", "Currency is not a three-letter uppercase code.", "Use an ISO-style code such as EUR or GBP.", "/currency")
     for party_name in ("supplier", "customer"):
         party = invoice.get(party_name)

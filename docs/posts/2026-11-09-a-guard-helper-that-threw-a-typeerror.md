@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "Probing every layout function in a framing tool for raw crashes"
 seo_title: "Wall framing takeoff: landing guard refuses bad input with a reason"
 date: 2026-11-09

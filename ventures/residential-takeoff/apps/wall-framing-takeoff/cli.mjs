@@ -171,17 +171,22 @@ function normalise(plan) {
   if (!plan || typeof plan !== "object" || Array.isArray(plan)) { if (Array.isArray(plan)) return plan; throw new Error("the plan file must be a JSON object with a \"walls\" list (see --example)"); }
   if ("walls" in plan && !Array.isArray(plan.walls)) throw new Error("\"walls\" must be a list of wall objects");
   if ("stock" in plan && !Array.isArray(plan.stock)) throw new Error("\"stock\" must be a list of {length, price} objects");
-  const bad = (name, list) => { const i = (list || []).findIndex((e) => !e || typeof e !== "object" || Array.isArray(e)); if (i >= 0) throw new Error(`${name} ${i + 1} must be an object (for example {"length": 96}), not ${JSON.stringify(list[i])}`); };
+  // each list's own example: an opening used to be told to look like a stock entry ({"length": 96})
+  const EXAMPLE = { wall: '{"id": "Front", "length": 480}', "stock entry": '{"length": 96, "price": 8}', opening: '{"kind": "window", "offset": 48, "width": 36, "height": 48}' };
+  const isObj = (e) => !!e && typeof e === "object" && !Array.isArray(e);
+  const bad = (name, list) => { const i = (list || []).findIndex((e) => !isObj(e)); if (i >= 0) throw new Error(`${name} ${i + 1} must be an object (for example ${EXAMPLE[name]}), not ${JSON.stringify(list[i])}`); };
   bad("wall", plan.walls); bad("stock entry", plan.stock);
   for (const w of plan.walls || []) { if ("openings" in w && !Array.isArray(w.openings)) throw new Error("a wall's \"openings\" must be a list"); bad("opening", w.openings); }
   const L = (v) => (typeof v === "string" ? parseLength(v) : v);
   for (const k of ["studSpacing", "studLength", "kerf", "topPlateLap", "defaultHeaderHeight"]) if (k in plan) plan[k] = L(plan[k]);
-  for (const r of Array.isArray(plan.headerTable) ? plan.headerTable : []) if (r && "upTo" in r) r.upTo = L(r.upTo);
+  for (const r of Array.isArray(plan.headerTable) ? plan.headerTable : []) if (isObj(r) && "upTo" in r) r.upTo = L(r.upTo);
   for (const s of plan.stock || []) s.length = L(s.length);
   for (const w of plan.walls || []) {
     w.length = L(w.length);
-    w.tees = (w.tees || []).map(L);
-    if (w.tee && "at" in w.tee) w.tee.at = L(w.tee.at);
+    // a "tees" that is not a list (3, "17'") is left for validatePlan to refuse by name; it used to throw ".map is not a function"
+    if (!w.tees) w.tees = [];
+    else if (Array.isArray(w.tees)) w.tees = w.tees.map(L);
+    if (isObj(w.tee) && "at" in w.tee) w.tee.at = L(w.tee.at);
     for (const o of w.openings || []) for (const k of ["offset", "width", "height", "headerHeight"]) if (k in o) o[k] = L(o[k]);
   }
   const base = samplePlan();

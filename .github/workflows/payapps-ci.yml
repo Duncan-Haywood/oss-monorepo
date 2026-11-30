@@ -14,6 +14,7 @@ on:
       - "ventures/payapps/**"
       - "ventures/mechanics-lien-deadline-calculator/calc.mjs"
       - "ventures/pay-app-guides/calc.mjs"
+      - "ventures/pay-app-guides/retainage-explained.html"
       - ".github/workflows/payapps-ci.yml"
   push:
     branches: [main]
@@ -21,6 +22,7 @@ on:
       - "ventures/payapps/**"
       - "ventures/mechanics-lien-deadline-calculator/calc.mjs"
       - "ventures/pay-app-guides/calc.mjs"
+      - "ventures/pay-app-guides/retainage-explained.html"
       - ".github/workflows/payapps-ci.yml"
   workflow_dispatch:
 
@@ -48,7 +50,8 @@ jobs:
           filter: blob:none
           # The lien calculator is checked out for src/shared/lien-deadline-parity.test.ts, which
           # holds the app's lien clock to the free tool it was ported from; pay-app-guides for
-          # src/shared/late-interest-parity.test.ts (the prompt-payment presets and formula).
+          # src/shared/late-interest-parity.test.ts (the prompt-payment presets and formula) and
+          # src/shared/retainage-cap-parity.test.ts (the guide's retainage table).
           sparse-checkout: |
             .github
             ventures/payapps
@@ -111,7 +114,23 @@ jobs:
           cache-dependency-path: ventures/payapps/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      # The migrated local D1 that scripts/e2e-server.sh builds (113 migrations, ~45 s of the
+      # job) and copies in when its key matches; wrangler still checks the copy. Read on every
+      # run, saved from main only, so a pull request never writes what main reads
+      # (docs/history/bet-e2e-d1-migrations-perf-2026-11-30.md).
+      - name: Restore the migrated e2e D1
+        id: restore-d1
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ventures/payapps/apps/payapps/.wrangler/e2e-migrated
+          key: payapps-e2e-d1-${{ hashFiles('ventures/payapps/apps/payapps/migrations/*.sql', 'ventures/payapps/apps/payapps/wrangler.jsonc', 'ventures/payapps/pnpm-lock.yaml') }}
       - run: pnpm test:e2e
+      - name: Save the migrated e2e D1
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.restore-d1.outputs.cache-hit != 'true' && hashFiles('ventures/payapps/apps/payapps/.wrangler/e2e-migrated/**') != '' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ventures/payapps/apps/payapps/.wrangler/e2e-migrated
+          key: ${{ steps.restore-d1.outputs.cache-primary-key }}
 
   site:
     name: payapps-site (lint, types, tests, build)

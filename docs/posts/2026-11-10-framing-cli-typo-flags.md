@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "A framing takeoff that ignored a mistyped option"
 seo_title: "Command-line tools should refuse unknown options: a framing example"
 date: 2026-11-10

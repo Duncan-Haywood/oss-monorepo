@@ -4948,6 +4948,245 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /antique-mall-booth-taxes: the searches antique mall and vintage booth dealers make ("antique booth taxes",
+// "antique mall booth rent tax deduction", "vendor booth taxes", "antique mall commission taxes"). What sets
+// them apart: the buyer pays the mall, not the dealer. The mall rings up the sale at its own register, keeps a
+// commission and often a card fee, takes the booth rent out of the monthly check, and may hold the sales tax
+// permit itself. So the check is neither the income nor the profit. The worked month is the app's own fixture
+// (apps/seller-books/test/fixtures/antique-mall-statement.csv, an invented dealer statement; malls use many
+// systems and none publishes a layout), which apps/seller-books/test/unit/mapped-import.test.ts runs through
+// the real column-mapped import as "Another marketplace". The commission and card fee rates are the invented
+// mall's, not any real mall's. No new outside source: Schedule C's lines as the worksheet already names them
+// (line 20b's booth example is on the deductions page), the 1099-K wording the Square page quotes.
+// test/antique-mall-booth-taxes.test.mjs re-reads the fixture and runs it through the app's importer.
+export const MALL_MONTH = "March 2026";
+/** The invented statement's rows the import keeps, in file order, in cents. */
+export const MALL_EXAMPLE = [
+  {
+    sale: "M-1041",
+    date: "2026-03-02",
+    title: "Pyrex mixing bowls",
+    kind: "sale",
+    soldCents: 4800,
+    tagCents: 4800,
+    taxCents: 336,
+    commissionCents: 480,
+    cardFeeCents: 144,
+    netCents: 4176,
+  },
+  {
+    sale: "M-1057",
+    date: "2026-03-07",
+    title: "Oak quilt rack",
+    kind: "sale",
+    soldCents: 8550,
+    tagCents: 9500,
+    taxCents: 599,
+    commissionCents: 855,
+    cardFeeCents: 0,
+    netCents: 7695,
+  },
+  {
+    sale: "M-1078",
+    date: "2026-03-14",
+    title: "Brass candlesticks (pair)",
+    kind: "sale",
+    soldCents: 3600,
+    tagCents: 3600,
+    taxCents: 252,
+    commissionCents: 360,
+    cardFeeCents: 108,
+    netCents: 3132,
+  },
+  {
+    sale: "M-1102",
+    date: "2026-03-21",
+    title: "Stoneware crock with lid",
+    kind: "sale",
+    soldCents: 10800,
+    tagCents: 12000,
+    taxCents: 756,
+    commissionCents: 1080,
+    cardFeeCents: 324,
+    netCents: 9396,
+  },
+  {
+    sale: "M-1078R",
+    date: "2026-03-24",
+    title: "Brass candlesticks returned",
+    kind: "return",
+    soldCents: -3600,
+    tagCents: 3600,
+    taxCents: -252,
+    commissionCents: -360,
+    cardFeeCents: 0,
+    netCents: -3240,
+  },
+];
+/** The statement's rows the import leaves out, with why. */
+export const MALL_LEFT_OUT = [
+  ["M-1063, cast iron skillet, $40.00, status Voided", "The ticket was voided: not a sale."],
+];
+/** The month's booth rent, taken out of the check: an expense, not a fee on any sale. */
+export const MALL_RENT_CENTS = 9500;
+/** The invented mall's terms, as its statement shows them (not any real mall's rates). */
+export const MALL_TERMS = { commissionPct: 10, cardFeePct: 3 };
+
+/** The month on Schedule C's lines, the sales tax, and the check the mall writes. */
+export function mallMonth(rows = MALL_EXAMPLE, rentCents = MALL_RENT_CENTS) {
+  const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
+  const line1 = sum((r) => (r.kind === "sale" ? r.soldCents : 0));
+  const line2 = sum((r) => (r.kind === "return" ? -r.soldCents : 0));
+  const commission = sum((r) => r.commissionCents);
+  const cardFees = sum((r) => r.cardFeeCents);
+  const line10 = commission + cardFees;
+  const net = sum((r) => r.netCents);
+  return {
+    line1,
+    line2,
+    commission,
+    cardFees,
+    line10,
+    line20b: rentCents,
+    taxCollected: sum((r) => (r.kind === "sale" ? r.taxCents : 0)),
+    taxGivenBack: sum((r) => (r.kind === "return" ? -r.taxCents : 0)),
+    /** The statement's Dealer Net column, summed. */
+    net,
+    /** The check: the dealer net less the rent (the mall keeps the tax it files). */
+    check: net - rentCents,
+    /** Before cost of goods: lines 1 less 2, 10 and 20b. */
+    beforeCost: line1 - line2 - line10 - rentCents,
+  };
+}
+
+function antiqueMallBoothTaxes() {
+  const path = "/antique-mall-booth-taxes";
+  const title = "Antique mall booth taxes for dealers";
+  const description =
+    "Taxes for antique mall and vintage booth dealers: the mall's commission, card fees, booth rent and sales tax, one month's dealer statement worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const amt = (c) => `<span class="nowrap">${cents(c)}</span>`;
+  const M = mallMonth();
+  const faqs = [
+    {
+      q: "Do I report the check from the antique mall as my income?",
+      a: `No: report what your items sold for. The check is what is left after the mall took its commission, its card fees and your booth rent, and each of those is a deduction of its own. In the example on this page the items sold for ${cents(M.line1)} and the check was ${cents(M.check)}; reporting the check would hide ${cents(M.line10 + M.line20b)} of costs inside a smaller income figure, and no form you might get would match it.`,
+    },
+    {
+      q: "Is antique mall booth rent tax deductible?",
+      a: `For a business, yes. Rent for a booth or space you sell from goes on Schedule C line 20b, rent of other business property, whether you pay it by check or the mall takes it out of your sales. It is not a fee on any one sale, so it is not line 10. In the example, ${cents(M.line20b)} of rent comes out of March's check.`,
+    },
+    {
+      q: "Where does the mall's commission go on Schedule C?",
+      a: `Line 10, commissions and fees, with the card fee the mall passes on. Your sales stay at the full sold price on line 1. In the example that is ${cents(M.commission)} of commission and ${cents(M.cardFees)} of card fees, after the commission the mall credited back on a return.`,
+    },
+    {
+      q: "Do I have to collect sales tax in an antique mall booth?",
+      a: "It depends on your state and on the mall. Some malls collect the tax at their register and file it under their own permit; others collect it and hand it to each dealer, who files it under theirs. Ask your mall whose permit the tax goes on, and see your state's rule on the sales tax page. Either way the tax is not your income.",
+    },
+    {
+      q: "Is selling my own old things in a booth taxable?",
+      a: "Your own things sold for less than you paid are not income, whoever rings them up. Things you bought to resell are business income. Most booth dealers sell both, so keep them apart from the start.",
+    },
+  ];
+  const rows = MALL_EXAMPLE.map(
+    (r) =>
+      `        <tr><th scope="row">${esc(r.title)}<br><span class="muted">${esc(r.sale)}, ${esc(r.date)}${r.kind === "sale" && r.soldCents < r.tagCents ? `, tagged ${cents(r.tagCents)}` : ""}</span></th><td>${amt(r.soldCents)}</td><td>${amt(r.taxCents)}</td><td>${amt(r.commissionCents)}</td><td>${r.cardFeeCents ? amt(r.cardFeeCents) : "none"}</td><td>${amt(r.netCents)}</td></tr>`,
+  ).join("\n");
+  const outRows = MALL_LEFT_OUT.map(
+    ([a, b]) => `        <tr><th scope="row">${esc(a)}</th><td class="words">${esc(b)}</td></tr>`,
+  ).join("\n");
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">In an antique mall or a vintage marketplace, the buyer pays the mall, not you. The mall rings up the sale at its register, keeps a commission and often a card fee, takes your booth rent out of what it owes you, and may keep the sales tax to file itself. Once a month you get a dealer statement and a check. The check is not your income and it is not your profit. Here is where each part goes, and one invented month of a dealer statement worked to Schedule C lines.</p>
+  <h2>Is it taxable?</h2>
+  <p>What you sold decides it. Your own things sold for less than you paid are not income, whoever rings them up (<a href="${href("/personal-items-or-business")}">personal items or a business</a>). Pieces you bought to resell, at estate sales, auctions or thrift stores, are business or hobby income, and the booth is where most dealers find out they are running a business: rent every month, a commission on every sale, stock on the shelves on December 31.</p>
+  <h2>The four numbers on a dealer statement</h2>
+  <ul>
+    <li><strong>The sold price</strong> is your gross receipts (line 1), at the price the buyer paid, so after any dealer discount the mall gave with your say-so. A tag of ${cents(9500)} sold at ${cents(8550)} is ${cents(8550)} of income.</li>
+    <li><strong>The commission</strong> and <strong>the card fee</strong> the mall passes on are costs of selling: line 10, commissions and fees. They are not taken off line 1 first.</li>
+    <li><strong>Booth rent</strong> is rent for a place you sell from: line 20b. A month's rent is one expense, not a fee on any sale, even when the mall takes it out of the check.</li>
+    <li><strong>Sales tax</strong> is never your income. If the mall files it under its own permit, it is the mall's to send and none of it is yours to report; if the mall hands it to you, you file it. Ask the mall which, and see <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a> for your state.</li>
+  </ul>
+  <h2>What one month looks like</h2>
+  <div class="worked">
+    <p class="muted">One invented ${esc(MALL_MONTH)} statement for booth B-14: the sample file ${esc(SITE_NAME)}'s import is tested on. The invented mall keeps ${MALL_TERMS.commissionPct}% commission and passes on a ${MALL_TERMS.cardFeePct}% card fee on card sales (the quilt rack was paid in cash), files the sales tax itself and takes ${cents(MALL_RENT_CENTS)} of booth rent out of the check. Your mall's terms will differ: the statement's own columns are what count.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Ticket</th><th scope="col">Sold</th><th scope="col">Sales tax</th><th scope="col">Commission</th><th scope="col">Card fee</th><th scope="col">Dealer net</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table></div>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(M.line1)}</strong> (the four items at their sold prices); line 2, returns and allowances, <strong>${cents(M.line2)}</strong> (the candlesticks brought back on the 24th); line 10, commissions and fees, <strong>${cents(M.line10)}</strong> (${cents(M.commission)} of commission after the ${cents(360)} credited back on the return, and ${cents(M.cardFees)} of card fees, which this mall did not give back); line 20b, rent, <strong>${cents(M.line20b)}</strong>. That leaves ${cents(M.beforeCost)} before what the pieces cost you.</p>
+    <p>The check: the statement's dealer net, ${cents(M.net)}, less the ${cents(M.line20b)} rent, is <strong>${cents(M.check)}</strong>. Kept apart: <strong>${cents(M.taxCollected)}</strong> of sales tax collected on the sales and ${cents(M.taxGivenBack)} handed back with the return. This mall files it, so it never reaches the dealer and is no part of the books. Had the mall paid it out for the dealer to file, the dealer would owe the state ${cents(M.taxCollected - M.taxGivenBack)} for the month, and it would still not be income.</p>
+    <p class="muted">The other row is left out:</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Row</th><th scope="col">Why it is not income or a fee</th></tr></thead>
+      <tbody>
+${outRows}
+      </tbody>
+    </table></div>
+  </div>
+  <h2>What the statement does not tell you</h2>
+  <p>What each piece cost you. The statement has the sold price, not the estate sale receipt, so link each sale to its item, or a share of a box lot, and cost of goods follows: <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>. Pieces still in the booth on December 31 are closing inventory, counted at cost: <a href="${href("/year-end-inventory-count")}">year-end inventory count</a>. Nor the drives to restock the booth and to buy: those are on the <a href="${href("/mileage-deduction")}">mileage deduction</a> page. Price tags, display shelves and cleaning supplies are expenses you add (<a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>).</p>
+  <h2>If a 1099-K comes</h2>
+  <p>In the example, the buyer's card paid the mall, not you, so the card payments are the mall's. Ask your mall whether it sends any tax form for dealers' sales; this page does not guess. A payment app or marketplace that paid you directly reports on Form 1099-K once you are over the federal line: &ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). No form does not mean no income: <a href="${href("/1099-k")}">the 1099-K page</a> says how one is matched to your books.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Ask the mall for the month's statement as a spreadsheet or CSV, and import it as &ldquo;Another marketplace&rdquo;. ${esc(SITE_NAME)} shows your own header row and suggests which column is which; you confirm. On the example it picks the sold price rather than the tag, the commission as a commission and the card fee as a processing fee, the dealer net for the payout check, and leaves the voided ticket out with its reason. A row with a negative price is a return, with its commission credited back. If your mall files the sales tax, take the suggested sales tax column off before you import, so none of it is listed as yours to file; if you file it, keep it, and the tax handed back on a return lowers what you owe. Add the booth rent once a month as an expense in the under Expenses as Rent (line 20b)ldquo;rentunder Expenses as Rent (line 20b)rdquo; category (line 20b). Sell on eBay or Etsy too? They go in the same books.</p>
+  <p class="muted">Every figure on this page is invented and checked by <code>test/antique-mall-booth-taxes.test.mjs</code> against the app's own import. Rules and thresholds change; check them before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "mall" })}</div>`;
+  const text = `# ${title}
+
+In an antique mall the buyer pays the mall. It keeps a commission and often a card fee, takes the booth rent out of the check, and may file the sales tax itself. The check is neither income nor profit.
+
+## Where each part goes
+
+- Sold price: gross receipts, line 1 (after any dealer discount).
+- Commission and card fee: line 10, commissions and fees.
+- Booth rent: line 20b, rent of other business property, even when taken out of the check.
+- Sales tax: never income. If the mall files it under its permit, none is yours to report; if it pays it to you, you file it. Ask the mall.
+
+## One month worked through
+
+Invented ${MALL_MONTH} statement (the import's sample file; the invented mall keeps ${MALL_TERMS.commissionPct}% commission and a ${MALL_TERMS.cardFeePct}% card fee): ${MALL_EXAMPLE.map((r) => `${r.title} (${r.sale}, ${r.date}): sold ${cents(r.soldCents)}, tax ${cents(r.taxCents)}, commission ${cents(r.commissionCents)}, card fee ${cents(r.cardFeeCents)}, net ${cents(r.netCents)}`).join("; ")}. Left out: ${MALL_LEFT_OUT.map(([a]) => a).join("; ")}. Booth rent ${cents(M.line20b)}.
+
+Schedule C: line 1 ${cents(M.line1)}, line 2 ${cents(M.line2)}, line 10 ${cents(M.line10)} (commission ${cents(M.commission)}, card fees ${cents(M.cardFees)}), line 20b ${cents(M.line20b)}; ${cents(M.beforeCost)} before cost of goods. The check: dealer net ${cents(M.net)} less rent = ${cents(M.check)}. Sales tax ${cents(M.taxCollected)} collected and ${cents(M.taxGivenBack)} given back, filed by the mall.
+
+## In ${SITE_NAME}
+
+Import the mall's statement CSV as "Another marketplace" and confirm the suggested columns; drop the sales tax column when the mall files it. Add booth rent as an expense in the "rent" category.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Antique mall booth taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /square-taxes: the search market, flea-market and pop-up sellers make ("Square taxes for small business",
 // "Square 1099-K", "do I pay taxes on Square sales", "Square sales tax at a craft fair"). The worked example is
 // the app's own Square fixture (apps/seller-books/test/fixtures/square-transactions.csv, an invented March of
@@ -5093,7 +5332,7 @@ function squareTaxes() {
   const net = L.line1 - L.line2 - L.line10;
   const body = `<section class="wrap">
   <h1>${esc(title)}</h1>
-  <p class="lead">Square is the card reader on a lot of folding tables: a flea market, a craft fair, a vintage pop-up, a booth in an antique mall. The money from a market day mixes your sales with the sales tax you collected, tips, the odd gift card and a refund a week later, and the deposit has Square's fees taken out. So neither the day's total nor the deposit is the number you report. Here is what is taxable, what to do with the sales tax, and one invented month of market sales worked into Schedule C lines.</p>
+  <p class="lead">Square is the card reader on a lot of folding tables: a flea market, a craft fair, a vintage pop-up, a booth in an antique mall (where the mall usually takes the payment instead: <a href="${href("/antique-mall-booth-taxes")}">antique mall booth taxes</a>). The money from a market day mixes your sales with the sales tax you collected, tips, the odd gift card and a refund a week later, and the deposit has Square's fees taken out. So neither the day's total nor the deposit is the number you report. Here is what is taxable, what to do with the sales tax, and one invented month of market sales worked into Schedule C lines.</p>
   <h2>Is it taxable?</h2>
   <p>What you sold decides it, not how you were paid. Selling your own things for less than you paid is not income (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Things bought or made to sell are business or hobby income, paid by card, by cash or by <a href="${href("/venmo-taxes")}">Venmo</a> at the same table. Cash counts the same as card, though no payment form will ever count it for you.</p>
   <h2>The sales tax you collect at the booth</h2>
@@ -11945,6 +12184,7 @@ export function allPages() {
     cashAppTaxes(),
     zelleTaxes(),
     squareTaxes(),
+    antiqueMallBoothTaxes(),
     shopifyTaxes(),
     etsyTaxes(),
     depopTaxes(),

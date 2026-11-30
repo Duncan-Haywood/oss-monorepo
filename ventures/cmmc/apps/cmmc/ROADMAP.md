@@ -13,6 +13,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- SSP as a Word document (2026-11-30, ssp-docx): the SSP tab's "Download Word" (`GET .../ssp/download.docx?level=`)
+  gives `ssp-level-<n>.docx`, the format primes and assessors take, beside the Markdown download that was the only
+  one. Written from the same Markdown with no library (`src/shared/docx.ts`, stored ZIP from `src/shared/zip-write.ts`,
+  copied from PayApps): the title, the not-a-certification notice in a box, sections as Word's own Heading 1 to 3 (the
+  110 requirements are Heading 3, so the navigation pane and an inserted table of contents list them), bullets, the
+  asset, provider and POA&M tables with a header row repeated on each page, and a footer with the plan's title, level,
+  date and "Page n of m". The renderer's escapes (a shop's `## text` or `|`) stay text; an underscore inside a word and
+  an unpaired marker print as written; control characters a paste can carry are dropped so Word never refuses the file.
+  Checked: every part passes xmllint, LibreOffice opens it and prints a 26-page Level 2 plan (unit tests in
+  `src/shared/docx.test.ts`, the route in `test/worker/ssp-docx.test.ts`). The free SSP template page says the
+  workspace's plan downloads as .docx. Next, if shops ask: the POA&M and the policy manual as .docx the same way.
+
 - Document master list template (2026-11-30, document-master-list-template, marketing site):
   `/document-master-list-template` and a free `document-master-list-template.xlsx` for ISO 9001 clause 7.5, the
   quality side's first record an auditor asks for and the one ISO import with no free template until now: a Master

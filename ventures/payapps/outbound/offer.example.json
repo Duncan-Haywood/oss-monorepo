@@ -1,0 +1,9 @@
+{
+  "product": "PayApps",
+  "value": "writes the monthly pay application with retainage tracked by line, and the weekly certified payroll as the XML file L&I's Prevailing Wage Intent and Affidavit system takes, from the same job",
+  "proof": "It is free on one job with no card (https://marisstella.app/payapps/pricing.html), so you can try it on your next public works billing before paying anything.",
+  "sender": "[the sender's own name, set by the person who sends]",
+  "company": "[the operator's legal name, from docs/legal/OPERATOR.md]",
+  "address": "[the operator's postal address, required by CAN-SPAM]",
+  "booking_link": ""
+}

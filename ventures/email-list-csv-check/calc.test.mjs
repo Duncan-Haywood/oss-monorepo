@@ -267,3 +267,26 @@ test("internationalised domains get a punycode form", () => {
   assert.match(of(validate(src), "non-ascii")[0].detail, /xn--bcher-kva\.de/);
   assert.match(repair(src).text, /info@xn--bcher-kva\.de/);
 });
+
+test("real domains near a big provider are not called typos (audit 2026-11-30)", () => {
+  for (const d of ["ymail.com", "email.com"]) assert.equal(suggestDomain(d), null, d);
+  const r = repair("Email\nann@ymail.com\n", { fixTypos: true });
+  assert.match(r.text, /ann@ymail\.com/);
+});
+
+test("likely-duplicate check does not depend on row order (audit 2026-11-30)", () => {
+  for (const csv of ["Email\nj.o.e@gmail.com\njoe@gmail.com\n", "Email\njoe@gmail.com\nj.o.e@gmail.com\n"]) {
+    assert.equal(validate(csv).findings.filter((f) => f.code === "alias-dup").length, 1, csv);
+  }
+});
+
+test("RFC 5321 length limits: 64 local, 254 address, 63 per label (audit 2026-11-30)", () => {
+  assert.equal(checkSyntax("a".repeat(64) + "@x.com"), null);
+  assert.equal(checkSyntax("a".repeat(65) + "@x.com").level, "error");
+  assert.equal(checkSyntax("a@" + "b".repeat(63) + ".com"), null);
+  assert.equal(checkSyntax("a@" + "b".repeat(64) + ".com").level, "error");
+  const long = "a".repeat(60) + "@" + Array(5).fill("b".repeat(50)).join(".") + ".com"; // 319 chars
+  assert.equal(checkSyntax(long).level, "error");
+  const ok254 = "a".repeat(64) + "@" + ["b".repeat(60), "c".repeat(60), "d".repeat(60)].join(".") + ".com"; // 251
+  assert.equal(checkSyntax(ok254), null);
+});

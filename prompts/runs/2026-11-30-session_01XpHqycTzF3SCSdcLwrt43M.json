@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqycTzF3SCSdcLwrt43M",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T15:39:40Z",
+  "ended": "2026-11-30T15:51:39Z",
+  "wall_minutes": 12.33,
+  "tokens_in": 9820737,
+  "tokens_out": 47738,
+  "cost_usd": 4.2809,
+  "tool_calls": 75,
+  "task": "bet #3 front door: Dutch page for Belgian building subcontractors under the construction reverse charge (medecontractant), measured, plus checker fixes it found",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20723",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 13,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "page wrote <blockquote><p>... without the closing </p>; the new test caught it before commit",
+      "fixed": true
+    },
+    {
+      "what": "einvoice-pro reverse-charge-category.test.mjs still expected \"u\" -> C62 after the units change; found by run_venture_tests --changed and updated",
+      "fixed": true
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "security_next.py --claim reported 245 alerts queued and all 245 claimed: the queue is fully claimed, so step 0 is a no-op for every run until claims expire; fine, but cost a call."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets printed 'edition_drift skipped: utf-8 codec can't decode byte 0xf3' \u2014 a non-UTF-8 file somewhere in the tree breaks the drift summary."
+    },
+    {
+      "file": "ventures/einvoice-preflight (layout)",
+      "issue": "bets.md says bet #3 is built in ventures/einvoice-pro/apps/einvoice-preflight, but the free front-door pages live in ventures/einvoice-preflight; units.mjs/tax.mjs exist in both and must be edited in both. Took a git show --stat of an earlier PR to find where pages go."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Wrote a new page rather than folding into peppol-factuur-controleren: the search (Belgian construction reverse charge on e-invoices) and the measured content are distinct, matching the French BTP page's precedent.",
+      "did": "new Dutch page, linked from the Belgian pages",
+      "result": "page and 13 bound tests merged"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-factuur-bouw-medecontractant.html (customer SEO page for bet #3)"
+  ],
+  "goal": "$10k MRR: front door for bet #3's buyers in Belgium, where Peppol B2B e-invoicing has been mandatory since 2026-01-01",
+  "notes": "Measured 19 habits with e-factuur-bouw-bench.mjs (official EN 16931 + Peppol BIS 3.0 via slimdom/fontoxpath). Found: creator wrote Dutch 'u' (uur) as C62 pieces -> now ambiguous (C62 or HUR); Dutch units uur/st/stuks read; INV-070 reads medecontractant/cocontractant. Old 2023-vs-pre-2023 mention, 21% charged, retention as discount and AE-as-E all pass official rules. Local: einvoice-preflight 3206 tests ok (incl. Python), einvoice-pro 2918 tests (1 fail fixed in follow-up commit, re-run ok), site page checks ok. The 2023 mention is quoted from Practicali (adviser), not the Staatsblad; the page says so.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0c2086cc-9906-5567-ab43-88b8a6e6d129",
+    "transcripts": 1,
+    "first": "2026-11-30T15:39:40Z",
+    "last": "2026-11-30T15:52:00Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 73,
+        "input": 140,
+        "output": 47738,
+        "thinking": 8627,
+        "cache_read": 9646045,
+        "cache_write_5m": 0,
+        "cache_write_1h": 174552,
+        "api_equivalent_usd": 4.2809,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 73,
+      "input": 140,
+      "output": 47738,
+      "thinking": 8627,
+      "cache_read": 9646045,
+      "cache_write_5m": 0,
+      "cache_write_1h": 174552,
+      "api_equivalent_usd": 4.2809,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 75,
+    "tools": {
+      "Bash": 70,
+      "WebFetch": 2,
+      "ToolSearch": 1,
+      "WebSearch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.33,
+      "active_minutes": 12.33,
+      "model_minutes": 6.98,
+      "tool_minutes": 5.35,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "bench of 19 cases, Dutch page with sourced legal mention, two checker fixes across two editions, tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 140.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

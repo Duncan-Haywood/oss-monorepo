@@ -1,7 +1,7 @@
 // The French "facture électronique dans le BTP" page: every measured row on it is bound to
 // facture-btp-bench.mjs, so a change to the creator or the checker that moves a result fails here
 // until the page is updated. Also INV-070 (a reverse-charge reason under another category) and the
-// French trade units the creator reads ("ens", "u", "fft", "m.l.", and "ml" refused as ambiguous).
+// French trade units the creator reads ("ens", "fft", "m.l.", and "ml" and "u" refused as ambiguous).
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
@@ -122,8 +122,10 @@ test("the unit cases carry the abbreviation, and the creator does what the page 
     assert.equal(suggestUnitCode(abbr), code, abbr);
     assert.ok(unitRows.some((r) => r.xml.includes(`unitCode="${abbr}"`)), abbr);
   }
-  for (const [abbr, code] of [["u", "C62"], ["fft", "LS"], ["m.l.", "MTR"], ["ensemble", "SET"], ["unité", "C62"]]) assert.equal(suggestUnitCode(abbr), code, abbr);
+  for (const [abbr, code] of [["fft", "LS"], ["m.l.", "MTR"], ["ensemble", "SET"], ["unité", "C62"]]) assert.equal(suggestUnitCode(abbr), code, abbr);
+  // "u" is a unité in French and an uur in Dutch (e-factuur-bouw-medecontractant.html): asked, not guessed.
   assert.equal(suggestUnitCode("ml"), "");
+  assert.equal(suggestUnitCode("u"), "");
   const ml = rows.find((r) => r.label.includes("« ml »"));
   assert.match(ml.refusedText[0].message, /MTR if it is a linear metre.*MLT if it is a millilitre/);
   assert.match(messageFr(ml.refusedText[0].message), /« ml » ambiguë : écrivez MTR s'il s'agit de mètres linéaires, MLT s'il s'agit de millilitres/);
