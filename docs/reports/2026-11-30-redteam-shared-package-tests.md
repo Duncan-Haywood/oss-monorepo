@@ -1,3 +1,7 @@
+---
+kind: note
+subjects: [jobshop-quote, payapps]
+---
 # Red team 2026-11-30: shared-package tests drift like shared source
 
 **For the next run:** `platform/ci/check_shared_package_drift.py` now compares
