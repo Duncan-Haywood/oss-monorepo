@@ -298,6 +298,83 @@ describe("mid-job start (opening application)", () => {
     expect(a3?.warnings.some((x) => x.code === "opening_retainage_differs")).toBe(false);
   });
 
+  describe("carries the retainage held elsewhere instead of recomputing it", () => {
+    const here = full[1] as (typeof full)[number];
+    // #1 elsewhere held $1,500 on item 1's $20,000 (7.5%), not 10%; its line 6 says so too.
+    const lower = {
+      ...opening,
+      retainageHeldCents: 150_000,
+      previousCertificatesCents: first.summary.totalEarnedLessRetainageCents + 50_000,
+    };
+
+    it("line 5a starts from the held figure and line 8 is this month's work less its retainage", () => {
+      const [a2] = computeApplications({ ...project, opening: lower }, openedSov, [co1], [p2]);
+      expect(a2?.summary.retainageOnCompletedWorkCents).toBe(
+        here.summary.retainageOnCompletedWorkCents - 50_000,
+      );
+      expect(a2?.lines.find((l) => l.sovLineId === "L1")?.retainageCents).toBe(150_000 + 100_000);
+      // Recomputing at 10% would have taken the $500 back out of this month's payment.
+      expect(a2?.summary.currentPaymentDueCents).toBe(here.summary.currentPaymentDueCents);
+      expect(a2?.warnings.find((w) => w.code === "opening_retainage_differs")?.message).toContain(
+        "carries the $1,500.00 held",
+      );
+    });
+
+    it("keeps the carried difference in later applications and scales it with a rate cut", () => {
+      const [, a3] = computeApplications(
+        { ...project, opening: lower },
+        openedSov,
+        [co1],
+        [p2, p3],
+      );
+      // #3 is at 5%: the $500 held short at 10% is $250 short at 5%.
+      expect(a3?.lines.find((l) => l.sovLineId === "L1")?.retainageCents).toBe(
+        (full[2]?.lines.find((l) => l.sovLineId === "L1")?.retainageCents ?? 0) - 25_000,
+      );
+    });
+
+    it("a cut to 0% holds nothing and flags nothing", () => {
+      const zero: PeriodInput = {
+        ...p3,
+        retainagePctBps: 0,
+        storedRetainagePctBps: 0,
+        lines: { L1: line(3_000_000) },
+      };
+      const [, a3] = computeApplications(
+        { ...project, opening: lower },
+        openedSov,
+        [co1],
+        [p2, zero],
+      );
+      expect(a3?.lines.find((l) => l.sovLineId === "L1")?.retainageCents).toBe(0);
+      expect(a3?.warnings.some((w) => w.code === "retainage_release_exceeds_held")).toBe(false);
+    });
+
+    it("carries a higher held figure (a higher rate before the move) as well", () => {
+      const higher = {
+        ...opening,
+        retainageHeldCents: 250_000,
+        previousCertificatesCents: first.summary.totalEarnedLessRetainageCents - 50_000,
+      };
+      const [a2] = computeApplications({ ...project, opening: higher }, openedSov, [co1], [p2]);
+      expect(a2?.summary.retainageOnCompletedWorkCents).toBe(
+        here.summary.retainageOnCompletedWorkCents + 50_000,
+      );
+      expect(a2?.summary.currentPaymentDueCents).toBe(here.summary.currentPaymentDueCents);
+    });
+
+    it("with no retainage here, the held figure is spread by work carried over and kept", () => {
+      const noRet: PeriodInput = { ...p2, retainagePctBps: 0, storedRetainagePctBps: 0 };
+      const two = openedSov.map((l) =>
+        l.id === "L2" ? { ...l, openingCompletedCents: 2_000_000 } : l,
+      );
+      const [a2] = computeApplications({ ...project, opening: lower }, two, [co1], [noRet]);
+      expect(a2?.lines.find((l) => l.sovLineId === "L1")?.retainageCents).toBe(75_000);
+      expect(a2?.lines.find((l) => l.sovLineId === "L2")?.retainageCents).toBe(75_000);
+      expect(a2?.summary.retainageOnCompletedWorkCents).toBe(150_000);
+    });
+  });
+
   it("does not check retainage when the old figure was not given", () => {
     const [a2] = computeApplications(
       { ...project, opening: { ...opening, retainageHeldCents: null } },
@@ -338,14 +415,17 @@ describe("mid-job start (opening application)", () => {
       expect(a3?.lines.find((l) => l.sovLineId === "L1")?.retainageReleasedThisPeriodCents).toBe(0);
     });
 
-    it("without the release, the first application here holds too much and says where to enter it", () => {
+    it("without the release, the held figure is still carried and the warning says where to enter it", () => {
       const unreleased = moved.map((l) => ({ ...l, openingReleasedCents: 0 }));
       const [a3] = computeApplications({ ...project, opening: opening2 }, unreleased, [co1], [p3r]);
-      expect(a3?.summary.totalEarnedLessRetainageCents).toBe(
-        (all[2]?.summary.totalEarnedLessRetainageCents ?? 0) - 100_000,
+      // The totals match billing every one here; only the split across lines is an estimate.
+      expect(a3?.summary.retainageOnCompletedWorkCents).toBe(
+        all[2]?.summary.retainageOnCompletedWorkCents,
       );
+      expect(a3?.summary.currentPaymentDueCents).toBe(all[2]?.summary.currentPaymentDueCents);
       const w = a3?.warnings.find((x) => x.code === "opening_retainage_differs");
       expect(w?.message).toContain("If retainage of $1,000.00 was released before the move");
+      expect(w?.message).toContain("does not change the payment due");
     });
 
     it("names the release in the warning when the figures still differ", () => {

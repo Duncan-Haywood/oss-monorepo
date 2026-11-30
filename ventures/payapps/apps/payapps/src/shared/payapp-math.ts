@@ -31,6 +31,43 @@ export function applyBps(amountCents: number, bps: number): number {
   return raw < 0 ? -rounded : rounded;
 }
 
+/**
+ * Splits `total` across `weights` in proportion, rounding by largest remainder (ties go to the
+ * earlier line). Assumes 0 <= total and every weight >= 0; when total <= Σ weights no share
+ * exceeds its weight. BigInt keeps total × weight exact for any contract size.
+ */
+export function allocateProRata(total: number, weights: readonly number[]): number[] {
+  const sum = weights.reduce((s, w) => s + w, 0);
+  if (sum <= 0 || total <= 0) return weights.map(() => 0);
+  const T = BigInt(total);
+  const S = BigInt(sum);
+  const shares = weights.map((w) => {
+    const num = T * BigInt(w);
+    return { base: num / S, rem: num % S };
+  });
+  let left = total - shares.reduce((s, x) => s + Number(x.base), 0);
+  const order = shares
+    .map((x, i) => ({ i, rem: x.rem }))
+    .sort((a, b) => (a.rem === b.rem ? a.i - b.i : a.rem > b.rem ? -1 : 1));
+  const out = shares.map((x) => Number(x.base));
+  for (const { i } of order) {
+    if (left <= 0) break;
+    out[i] = (out[i] ?? 0) + 1;
+    left -= 1;
+  }
+  return out;
+}
+
+/** amount × num / den, rounded half away from zero (den > 0). */
+function scaleRounded(amountCents: number, num: number, den: number): number {
+  const n = BigInt(amountCents) * BigInt(num);
+  const d = BigInt(den);
+  const neg = n < 0n;
+  const a = neg ? -n : n;
+  const q = (a * 2n + d) / (2n * d);
+  return Number(neg ? -q : q);
+}
+
 export interface SovLineInput {
   id: string;
   itemNumber: string;
@@ -325,6 +362,11 @@ export function computeApplications(
   let previousPeriodTo: string | null = opening?.periodTo ?? null;
   const results: ComputedApplication[] = [];
   const sovTotal = sovOriginalTotal(lines);
+  // Mid-job start: per line, the retainage held elsewhere less what the first application here
+  // would recompute, and the rate that first application held the line at (see
+  // `openingRetainageCarry`).
+  let carry = new Map<string, number>();
+  const carryRate = new Map<string, number>();
 
   for (const period of periods) {
     const warnings: Warning[] = [];
@@ -346,6 +388,10 @@ export function computeApplications(
     if (opening && results.length === 0 && opening.retainageHeldCents !== null) {
       const warning = openingRetainageWarning(lines, opening, period);
       if (warning) warnings.push(warning);
+      carry = openingRetainageCarry(lines, opening, period);
+      for (const line of lines) {
+        carryRate.set(line.id, line.retainagePctBps ?? period.retainagePctBps);
+      }
     }
     const adjustments = changeOrderAdjustments(changeOrders, period.periodTo);
     const out: ContinuationLine[] = [];
@@ -369,7 +415,14 @@ export function computeApplications(
       }
 
       const ownRate = line.retainagePctBps ?? null;
-      const grossWork = applyBps(workToDate, ownRate ?? period.retainagePctBps);
+      const workRate = ownRate ?? period.retainagePctBps;
+      // The carried opening difference follows the rate: unchanged while the line is held at the
+      // first application's rate, halved when the rate is halved, gone at 0%.
+      const adjust = carry.get(line.id) ?? 0;
+      const firstRate = carryRate.get(line.id) ?? 0;
+      const carried =
+        adjust === 0 ? 0 : firstRate === 0 ? adjust : scaleRounded(adjust, workRate, firstRate);
+      const grossWork = applyBps(workToDate, workRate) + carried;
       const grossStored = applyBps(stored, ownRate ?? period.storedRetainagePctBps);
       // Earlier releases that an earlier application already accepted (the line held at least as
       // much then) are capped at what the line holds now: when the rate is later cut (10% to 5% at
@@ -632,10 +685,46 @@ function overbilledWarning(
 }
 
 /**
- * The first application here recomputes retainage on all work to date at its own rate, less what
- * was released per line before the move. When that differs from the retainage the last application
- * elsewhere held (a different rate before, or a release not entered), say so: the gap shows up in
- * this application's payment due.
+ * Mid-job start, per line with work carried over: what the first application here holds on that
+ * work beyond (or short of) its own rate less the releases entered before the move, so that line 5a
+ * starts from the retainage the last application elsewhere actually held instead of a figure
+ * recomputed at today's rate. The held amount is spread over the lines in proportion to what each
+ * would hold at the first application's rate (by work carried over when that is nothing on every
+ * line). Lines released beyond what they held are left alone, so the over-release is still
+ * flagged. Empty when the old figure is not known or no work was carried over.
+ */
+export function openingRetainageCarry(
+  lines: readonly SovLineInput[],
+  opening: OpeningInput,
+  period: PeriodInput,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  const held = opening.retainageHeldCents;
+  if (held === null || held < 0) return out;
+  const carried = lines.filter((l) => (l.openingCompletedCents ?? 0) > 0);
+  if (carried.length === 0) return out;
+  const nets = carried.map((l) =>
+    Math.max(
+      applyBps(l.openingCompletedCents ?? 0, l.retainagePctBps ?? period.retainagePctBps) -
+        (l.openingReleasedCents ?? 0),
+      0,
+    ),
+  );
+  const weights = nets.some((n) => n > 0) ? nets : carried.map((l) => l.openingCompletedCents ?? 0);
+  const shares = allocateProRata(held, weights);
+  carried.forEach((l, i) => {
+    const d = (shares[i] ?? 0) - (nets[i] ?? 0);
+    if (d !== 0) out.set(l.id, d);
+  });
+  return out;
+}
+
+/**
+ * The first application here would recompute retainage on all work to date at its own rate, less
+ * what was released per line before the move. When that differs from the retainage the last
+ * application elsewhere held (a different rate before, or a release not entered), say so: the held
+ * figure is carried (`openingRetainageCarry`), so the payment due is not changed by the gap, but
+ * the per-line split is a proportional estimate until the cause is entered.
  */
 function openingRetainageWarning(
   lines: readonly SovLineInput[],
@@ -657,13 +746,17 @@ function openingRetainageWarning(
   const less = releasedBefore ? `, less ${fmtUsd(releasedBefore)} released before the move,` : "";
   const advice =
     recomputed > held
-      ? ` If retainage of ${fmtUsd(recomputed - held)} was released before the move, enter it on the lines it was released from in the opening balance ("Retainage released before the move"); if the rate changed, set this application's rate to the one now in force.`
+      ? ` If retainage of ${fmtUsd(recomputed - held)} was released before the move, enter it on the lines it was released from in the opening balance ("Retainage released before the move") so each line's retainage is exact; if the rate was lower before, check the rate now in force with the GC.`
       : releasedBefore
-        ? " Check the retainage released before the move on each line; if the rate is now higher, check it with the GC."
-        : " If the rate is now higher, check it with the GC; otherwise set this application's rate to the one in force.";
+        ? " Check the retainage released before the move on each line; if the rate was higher before, check the rate now in force with the GC."
+        : " If the rate was higher before, check the rate now in force with the GC.";
+  const spread =
+    recomputed > 0
+      ? "in proportion to what each would hold"
+      : "in proportion to the work carried over";
   return {
     code: "opening_retainage_differs",
-    message: `Application #${opening.appNumber} (the last one before this job moved here) held ${fmtUsd(held)} of retainage, but ${basis} of the work carried over${less} is ${fmtUsd(recomputed)}.${advice}`,
+    message: `Application #${opening.appNumber} (the last one before this job moved here) held ${fmtUsd(held)} of retainage, but ${basis} of the work carried over${less} is ${fmtUsd(recomputed)}. This application carries the ${fmtUsd(held)} held on that work, spread over the lines ${spread}, so the ${fmtUsd(Math.abs(recomputed - held))} difference does not change the payment due.${advice}`,
   };
 }
 

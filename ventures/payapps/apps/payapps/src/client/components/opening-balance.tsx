@@ -252,6 +252,10 @@ export function OpeningBalance(props: {
               value={form.retainageHeldCents ?? 0}
               onChange={(c) => setForm({ ...form, retainageHeldCents: c || null })}
             />
+            <span className="block text-xs text-slate-500">
+              When entered, the first application here carries this as the retainage held on the
+              work done before the move, rather than recomputing it at the current rate.
+            </span>
           </div>
         </div>
         <label className="flex items-start gap-2 text-sm">

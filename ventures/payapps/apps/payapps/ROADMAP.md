@@ -3452,9 +3452,18 @@ nothing to copy. No customers yet. Paid plans are dark
   well; plan a "certified below billed" credit memo for it without a short close (if people ask).
   Also left: a GC who marks up the continuation sheet line by line (their approved figures as column D)
   rather than cutting the total; the total-level carry gives the same line 8 (if people ask).
-- Open (quality audit 2026-11-30, low): a job moved in mid-way recomputes retainage at today's rate
-  instead of carrying the amount already held (`payapp-math.ts:600`); a mixed change order is classed
-  by its net (`:249`)
+- Done 2026-11-30 (retainage-moved-in; quality audit 2026-11-30 defect 1): a job moved in mid-way
+  carries the line 5a its last application elsewhere held instead of recomputing retainage on that
+  work at today's rate (`openingRetainageCarry` in `payapp-math.ts`). The held figure is spread over
+  the lines in proportion to what each would hold at the first application's rate (by work carried
+  over when that is nothing), less the releases entered before the move; the difference follows
+  later rate changes (halved when the rate is halved, gone at 0%), so a later cut never pays out or
+  claws back twice. The first application's line 8 is now its own work less its retainage, and the
+  `opening_retainage_differs` note says the figure was carried and how to make the per-line split
+  exact. Left: the per-line split is an estimate until releases are entered per line; a per-line
+  column I import from the old continuation sheet would make it exact (if people ask). Decided, not
+  changed: a change order that adds to one line and deducts from another is classed by its net on
+  the change order summary, as the change order itself states one net change to the contract sum.
 
 ## Next (suite, by promise)
 
