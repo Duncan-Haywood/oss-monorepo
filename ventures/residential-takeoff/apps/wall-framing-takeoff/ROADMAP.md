@@ -475,7 +475,7 @@ Ticked items are on `main`.
 - 2026-11-07: soffit and fascia page (`soffit-fascia-calculator.html`): the eaves engine had no page of its own. Hand count in `page.test.mjs` (gable 84 sq ft, 8 panels, 11 fascia, 8 channel; hip 140 ft, 27 panels); Chromium run matched. Invented house only.
 - 2026-11-07: `layoutStair` refuses null/non-object settings (before: raw TypeError reading 'limits'), a non-object `rail`, and `rail.sides` other than 1 or 2 (before: text or -1 gave null post and baluster counts with ok: true). Found by hostile-value probing of the stair entry points; test in `stairs.test.mjs` (110 pass with fuzz and CLI suites). Invented inputs only.
 - 2026-11-07: slab control joints on the concrete calculator page (`jointText` in `slab.mjs`): for a slab, the panel count and size, saw-cut feet and cut depth print under the concrete order. Hand arithmetic in `page.test.mjs` (144 x 144 x 4 in: spacing 120, 4 panels of 72 in, 24 ft, 1 in deep); clicked in Chromium (joints for a slab, none for a footing). Rule-of-thumb factors; no real slab plan checked.
-- 2026-11-07: wall sheathing page (`sheathing-calculator.html`, `houseSheathingPlan` in `sheathing.mjs`): rectangular house, wall height, windows and doors spread evenly, vertical or horizontal sheets, cheapest sheet length; FAQ figures pinned in `page.test.mjs` (40 x 24 ft, 8 ft walls: 32 sheets of 4x9 by hand; 6 windows and 2 doors: 33 sheets; horizontal 27 of 4x12), loaded in headless Chromium. Invented house, no real order; no nailing or shear check. Linked from every page.
+- 2026-11-07: wall sheathing page (`sheathing-calculator.html`, `houseSheathingPlan` in `sheathing.mjs`): rectangular house, wall height, windows and doors spread evenly, vertical or horizontal sheets, cheapest sheet length; FAQ figures pinned in `page.test.mjs` (40 x 24 ft, 8 ft walls: 32 sheets of 4x9 by hand; 6 windows and 2 doors: 33 sheets, 32 since 2026-11-30 when openings got equal gaps; horizontal 27 of 4x12), loaded in headless Chromium. Invented house, no real order; no nailing or shear check. Linked from every page.
 - 2026-11-07: `houseSheathingPlan` (sheathing page) refuses text house sides, an unknown orientation, a sheet length outside 48 to 240 in, and openings that cannot fit their wall (36 in each plus 12 in clearance); before, 80 openings on 8 ft walls were accepted, as was the text "480". Found by probing the day-old page code by hand; test in `page.test.mjs` (118 pass). Clearance is a modelling choice; invented inputs only.
 - 2026-11-07: real wood-frame IFC run (Schultz Residence, see README "A real US wood-frame house"): `ifc-engine --wood-only` added; openings at 0 in and duplicate fills on a `Window Wall` still block both floors.
 - 2026-11-07 (later): the `Window Wall` blocker was an unfilled void behind its fills, not duplicate fills; `ifc-engine` drops such voids and sub-12-in penetrations. Remaining refusals on Schultz: doors at 0 in on stub walls, one 30 x 21 in void at a wall start, two tees 0.1 in apart.
@@ -535,6 +535,20 @@ Ticked items are on `main`.
   pages (`terms.html`, `refunds.html`, `privacy.html`) served beside the app for Paddle's website
   review; the footer's "no analytics vendors" line corrected to name the host's cookieless Cloudflare
   Web Analytics, and the page added to the analytics-claims guard.
+- Free-edition fixes ported (2026-11-30, port-takeoff-drift-2026-11-30; `edition_drift.py --slug
+  wall-framing-takeoff`): bid leveling refuses a negative, NaN or text tolerance and prices a gap from
+  the other bids' lump sums when none gave a unit price (a rival who skipped a line could be named
+  lowest leveled); `--doors-to-floor` alone now frames a door a threshold (2 in or less) above the
+  plate, and a non-list `walls` or `openings` is skipped instead of thrown on; `hasHeaderTable` so a
+  plan with only `headerTables` or a wall's own table is no longer skipped by the CLI; the proposal
+  names unnamed payment milestones, prints the payment schedule and clamps `validDays`; panel and
+  sheathing page houses space openings with equal gaps (two windows on a 108 in wall had 0 in
+  between; the sheathing page's 6-window example is now 32 sheets, not 33); `paver` and
+  `headerTables` are no longer flagged as misspelt plan keys; a per-foot wall brace price prints in
+  the fasteners text; a short ridge at 1/300 reports the share it really supplies and says when the
+  balanced option is not met. Tests ported with them (`shallowheaders.test.mjs`,
+  `hostile-nested-lists.test.mjs` new). Left: the free edition's guide-page links in `more-tools.mjs`
+  (those pages live only in the free edition) and its `layerPattern`-less CLI (the paid one is ahead).
 
 ## Known gaps (quality audit 2026-11-19)
 

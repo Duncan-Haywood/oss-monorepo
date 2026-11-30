@@ -38,7 +38,7 @@ import { layoutDormer, layoutShedDormer, dormerText } from "./dormer.mjs";
 import { layoutFasteners, fastenerText } from "./fasteners.mjs";
 import { layoutStair, linkStairReaction, stairCuts, stairText, layoutStairWithLanding, landingCuts, landingText, checkWinders, layoutWinders, winderText, STAIR_LIMITS } from "./stairs.mjs";
 import { layoutRoof, roofCuts, roofText, validateRoof } from "./roof.mjs";
-import { resolveHeaders, headerText } from "./headers.mjs";
+import { resolveHeaders, headerText, hasHeaderTable } from "./headers.mjs";
 import { gangOpenings } from "./ganged.mjs";
 import { doorsToFloor, shallowHeaders, trimOpenings } from "./shallowheaders.mjs";
 import { openingSizes, wallHeights } from "./ifcwasm.mjs";
@@ -96,7 +96,7 @@ Usage:
   node cli.mjs plan.json --price-list=yard.csv  price the lumber list and the plan's "prices" from a supplier's CSV (description, price, optional unit EA/LF/MBF, size, length, key); boards the list sizes but does not list are dropped, every row not read is named
   node cli.mjs plan.json --add-board=2x4:20ft[:price]  add a longer board to the lumber list (repeatable; a DXF or IFC read has the 16 ft default only; unpriced boards cost per foot like the longest of that size)
   node cli.mjs plan.json --whole-house  shorthand for --doors-to-floor --shallow-headers --trim-openings --skip-refused: frame a whole-house read through the model's own height conflicts, each change noted (placeholders, check them against the source model)
-  node cli.mjs plan.json --doors-to-floor  a door whose bottom is more than 2 in above the floor in the model (a 39 in sill on a French door) is framed down to the floor, leaf height kept, with a note
+  node cli.mjs plan.json --doors-to-floor  a door whose bottom is more than 2 in above the floor in the model (a 39 in sill on a French door) is framed down to the floor, leaf height kept; one only a threshold (2 in or less) above it is framed taller to reach the floor; each with a note
   node cli.mjs plan.json --shallow-headers --trim-openings  with --shallow-headers, an opening taller than the room under the plates for even a 2x4 header is framed shorter by the excess, with a note
   node cli.mjs plan.json --shallow-headers  where a header is deeper than the room under the top plates, use the deepest listed header that fits (2x10 to 2x8 to 2x6 to 2x4) and note it for your engineer; the span is not checked
   node cli.mjs plan.json --whole-house --fixed-plan  print the plan after the fixes above, as JSON, and stop (feeds allowance-bench.mjs)
@@ -474,11 +474,11 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
   }
   /** @type {ReturnType<typeof resolveHeaders> | null} */
   let headers = null;
-  if (plan.headerTable) {
+  if (hasHeaderTable(plan)) {
     headers = resolveHeaders(plan);
     if (!headers.ok) return { code: 1, out: `The header table has problems:\n${headers.errors.map((e) => `  - ${e}`).join("\n")}` };
     plan = headers.plan;
-  } else if (flags.has("--headers")) return { code: 2, out: "The plan has no `headerTable` (rows of {upTo, header, plies?} from your span table)." };
+  } else if (flags.has("--headers")) return { code: 2, out: "The plan has no `headerTable` (rows of {upTo, header, plies?} from your span table; or `headerTables` keyed by stud size, or a wall's own `headerTable`)." };
   let floor = null;
   if (flags.has("--floor") || plan.floor) {
     if (!plan.floor) return { code: 2, out: "The plan has no `floor` object (width, depth, joist, spacing, beam)." };
