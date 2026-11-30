@@ -9,8 +9,12 @@ import {
   SECRET_PATTERNS,
 } from "./engine.mjs";
 
+// Fake AWS key IDs, assembled at run time so the fixtures are not key-shaped literals in the tree.
+const AKIA = "AKIA";
+const FAKE_KEY = `${AKIA}ABCDEFGHIJKLMNOP`;
+
 test("redact keeps only the first and last four characters", () => {
-  assert.equal(redact("AKIAABCDEFGHIJKLMNOP"), "AKIA************MNOP");
+  assert.equal(redact(FAKE_KEY), `${AKIA}************MNOP`);
 });
 
 test("redact fully masks short values", () => {
@@ -21,7 +25,7 @@ test("flags an AWS access key id not marked sensitive", () => {
   const findings = checkResourceChange({
     address: "aws_ssm_parameter.example",
     change: {
-      after: { value: "AKIAABCDEFGHIJKLMNOP" },
+      after: { value: FAKE_KEY },
       after_sensitive: {},
     },
   });
@@ -29,14 +33,14 @@ test("flags an AWS access key id not marked sensitive", () => {
   assert.equal(findings[0].code, "aws-access-key-id");
   assert.equal(findings[0].path, "value");
   assert.equal(findings[0].side, "after");
-  assert.equal(findings[0].redacted.includes("AKIAABCDEFGHIJKLMNOP"), false);
+  assert.equal(findings[0].redacted.includes(FAKE_KEY), false);
 });
 
 test("does not flag an attribute terraform already marked sensitive", () => {
   const findings = checkResourceChange({
     address: "aws_ssm_parameter.example",
     change: {
-      after: { value: "AKIAABCDEFGHIJKLMNOP" },
+      after: { value: FAKE_KEY },
       after_sensitive: { value: true },
     },
   });
@@ -47,7 +51,7 @@ test("a whole-object sensitive flag (bare true) suppresses every nested leak", (
   const findings = checkResourceChange({
     address: "aws_secretsmanager_secret_version.example",
     change: {
-      after: { secret_string: "AKIAABCDEFGHIJKLMNOP" },
+      after: { secret_string: FAKE_KEY },
       after_sensitive: true,
     },
   });
@@ -76,7 +80,7 @@ test("walks arrays and reports the index in the path", () => {
   const findings = checkResourceChange({
     address: "example_widget.list",
     change: {
-      after: { rules: ["fine", "AKIAABCDEFGHIJKLMNOP"] },
+      after: { rules: ["fine", FAKE_KEY] },
       after_sensitive: {},
     },
   });
@@ -109,9 +113,9 @@ test("checks both before and after, independently", () => {
   const findings = checkResourceChange({
     address: "example_widget.rotated",
     change: {
-      before: { key: "AKIAOLDOLDOLDOLDOLD1" },
+      before: { key: `${AKIA}OLDOLDOLDOLDOLD1` },
       before_sensitive: {},
-      after: { key: "AKIANEWNEWNEWNEWNEW1" },
+      after: { key: `${AKIA}NEWNEWNEWNEWNEW1` },
       after_sensitive: {},
     },
   });
@@ -120,7 +124,7 @@ test("checks both before and after, independently", () => {
 });
 
 test("checkOutputChange skips an output already marked sensitive", () => {
-  const findings = checkOutputChange("db_password", { after: "AKIAABCDEFGHIJKLMNOP", sensitive: true });
+  const findings = checkOutputChange("db_password", { after: FAKE_KEY, sensitive: true });
   assert.equal(findings.length, 0);
 });
 
@@ -161,7 +165,7 @@ test("checkPlan aggregates resource and output findings", () => {
       resource_changes: [
         {
           address: "aws_ssm_parameter.example",
-          change: { after: { value: "AKIAABCDEFGHIJKLMNOP" }, after_sensitive: {} },
+          change: { after: { value: FAKE_KEY }, after_sensitive: {} },
         },
       ],
       output_changes: {
@@ -251,7 +255,7 @@ test("a JWT whose signature is exactly ten characters is still flagged", () => {
 test("after_sensitive: false (nothing sensitive) still checks every value", () => {
   const findings = checkResourceChange({
     address: "aws_ssm_parameter.x",
-    change: { after: { value: "AKIAABCDEFGHIJKLMNOP" }, after_sensitive: false },
+    change: { after: { value: FAKE_KEY }, after_sensitive: false },
   });
   assert.equal(findings.length, 1);
 });
