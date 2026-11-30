@@ -22,7 +22,7 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "featureList": [
     "Sends an unsigned ListBucket request and reports whether anonymous listing succeeds",
-    "Reads the bucket's ACL and names any grant to the AllUsers group (read or write) or the AuthenticatedUsers group",
+    "Reads the bucket's ACL and names any grant to the AllUsers group (read or write) or the AuthenticatedUsers group, when the ACL itself is publicly readable",
     "Distinguishes public-write (anyone can upload, overwrite, or delete) from public-read at the ACL level",
     "Never fetches an object's content -- only the key (file) names S3's own listing response already returns, and ACL grant metadata",
     "Retries once against the bucket's own region endpoint on a region-mismatch response, the same approach well-known open-source S3 recon tools use",
@@ -96,7 +96,9 @@
   (<code>ListBucket</code> and <code>GetBucketAcl</code>) to the bucket's own REST endpoint and
   reports whether anyone can list it, and whether its ACL grants read or write to
   <code>AllUsers</code> (anyone on the internet) or <code>AuthenticatedUsers</code> (any AWS
-  account holder anywhere, a commonly misunderstood setting). <strong>Object contents are never
+  account holder anywhere, a commonly misunderstood setting). The ACL request is unsigned, so
+  it can only read an ACL that <code>AllUsers</code> may read: an <code>AuthenticatedUsers</code>
+  grant on a bucket whose ACL is private stays invisible, and bucket policies are not checked. <strong>Object contents are never
   fetched: only the key names S3's own listing returns, and the ACL grant metadata.</strong>
   Only run this against a bucket you own or are authorised to test.
 </p>
