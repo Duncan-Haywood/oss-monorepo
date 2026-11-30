@@ -176,6 +176,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-anodizing",
+      label: "How to quote anodizing",
+      title: `How to quote anodizing jobs · ${SITE_NAME}`,
+      description:
+        "Quote anodizing on your own line: area, amps per part, parts per load from the rectifier and racks, dye and seal, power, lot charges and quantity breaks.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-tube-bending",
       label: "How to quote tube bending",
       title: `How to quote tube bending · ${SITE_NAME}`,
