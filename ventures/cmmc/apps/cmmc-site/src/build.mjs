@@ -11,6 +11,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ACCESS_LIST_FILE, buildAccessListWorkbook } from "./access-list.mjs";
 import { HASH_PATH, HASH_SCRIPT } from "./artifact-hashes.mjs";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
 import { ASSET_FILE, buildAssetInventoryWorkbook } from "./asset-inventory.mjs";
@@ -404,6 +405,7 @@ export function build({
   files[NCR_LOG_FILE] = buildNcrLogWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
+  files[ACCESS_LIST_FILE] = buildAccessListWorkbook();
   files[MAINTENANCE_FILE] = buildMaintenanceWorkbook();
   files[CM_FILE] = buildConfigWorkbook();
   files[SANITIZATION_FILE] = buildSanitizationWorkbook();
