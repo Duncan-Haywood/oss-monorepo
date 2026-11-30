@@ -20,6 +20,10 @@ export function en16931Tolerance(invoice) {
 
 export function withinRoundingTolerance(tax, expectedTax, percent) {
   if (tax === null || expectedTax === null || !percent) return false;
+  // Stricter than CEN on purpose (free edition's rule, ported 2026-11-30): CEN compares absolute
+  // values, so -0.40 against an expected 0.40 passes its Schematron, but a VAT amount with the
+  // wrong sign is a real error (a credit written into an invoice), so it stays blocking.
+  if (Math.sign(tax) * Math.sign(expectedTax) < 0) return false;
   return Math.round(Math.abs(tax - expectedTax) * 100) < 100;
 }
 

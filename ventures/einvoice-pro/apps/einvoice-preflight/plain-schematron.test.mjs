@@ -222,3 +222,27 @@ test("the page route: manifest, bundled fontoxpath and rule files fetched by URL
   assert.deepEqual(fetched.filter((u) => u.endsWith(".json")).map((u) => u.replace(/^.*plain\//, "")), ["manifest.json", "en16931-cii.json", "xrechnung-cii.json"], "only the sets this invoice needs are downloaded");
   assert.equal((await run("<nope/>")).status, "unavailable");
 });
+
+// Ported 2026-11-30 from the free edition (e-rechnung-empfangen.test.mjs): an amount written the
+// German way is named as a decimal comma, not blamed on a space character.
+test("an amount with a decimal comma is XML-VALUE-01 that names the comma and the point form", { skip }, async () => {
+  const xml = read("peppol-credit-note.xml").replace(/(<cbc:PayableAmount[^>]*>)([0-9]+)\.([0-9]+)</, "$1$2,$3<");
+  const r = await runPlain(xml);
+  const f = r.findings.filter((x) => x.rule === "XML-VALUE-01");
+  assert.equal(f.length, 1);
+  assert.equal(f[0].path, "/CreditNote[1]/LegalMonetaryTotal[1]/PayableAmount[1]");
+  assert.match(f[0].message, /is written with a decimal comma.*takes a point \([0-9]+\.[0-9]+\)/);
+  assert.match(f[0].fix, /decimal point/);
+  assert.doesNotMatch(f[0].fix, /no-break space/);
+});
+
+test("decimalCommaValues takes 350,00 and 1.234,56, not a point, a list or a name", async () => {
+  const { decimalCommaValues } = await import("./plain-schematron.mjs");
+  const hits = (v) => decimalCommaValues([{ nodeType: 1, localName: "X", textContent: v, parentNode: null }]).length;
+  assert.equal(hits("350,00"), 1);
+  assert.equal(hits(" 1.234,56\n"), 1);
+  assert.equal(hits("-12,5"), 1);
+  assert.equal(hits("350.00"), 0);
+  assert.equal(hits("1,2,3"), 0);
+  assert.equal(hits("Müller, Hans"), 0);
+});

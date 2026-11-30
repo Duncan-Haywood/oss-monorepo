@@ -145,6 +145,38 @@ async function cropShot(
   });
 }
 
+/**
+ * A phone still of one card, from the top of `card` to the bottom of `last` (default: the card's own
+ * foot), cut at the card's edges plus a small margin. On the site's phone layout a laptop still of
+ * one card shrinks to under half size; this is the same card as the app lays it out at 390 px, shown
+ * there instead (pages.ts, `phone`).
+ */
+async function phoneCardShot(page: Page, name: string, card: Locator, last: Locator = card) {
+  mkdirSync(OUT, { recursive: true });
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
+  await card.scrollIntoViewIfNeeded();
+  const a = await card.boundingBox();
+  const b = await last.boundingBox();
+  if (!a || !b) throw new Error(`${name}: the card is not on the page`);
+  const pad = 8;
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const top = Math.max(0, Math.floor(a.y + scrollY) - pad);
+  const left = Math.max(0, Math.floor(a.x) - pad);
+  await page.screenshot({
+    path: join(OUT, `${name}.png`),
+    animations: "disabled",
+    caret: "hide",
+    fullPage: true,
+    clip: {
+      x: left,
+      y: top,
+      width: Math.ceil(a.x + a.width) + pad - left,
+      height: Math.ceil(b.y + b.height + scrollY) + pad - top,
+    },
+  });
+}
+
 /** The card (`.card`) headed by this text. */
 const cardWith = (page: Page, text: string) =>
   page
@@ -337,6 +369,28 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await expect(qbo).toContainText("Billing email on the invoice: ap@builders.example");
   await cropShot(page, "quickbooks-desktop", qbo, qbo, true);
 
+  // The change order log and the QuickBooks card as the app lays them out on a phone, for the site's
+  // phone layout, where the laptop stills of them shrink below half size. Same session; the
+  // QuickBooks card is taken before and after the send, like the laptop pair.
+  const phone2 = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    storageState: await page.context().storageState(),
+  });
+  const q = await phone2.newPage();
+  await q.clock.setSystemTime(new Date(STILLS_NOW));
+  await q.goto(jobUrl);
+  const coPhone = cardWith(q, "Change orders");
+  await expect(coPhone.getByRole("cell", { name: "$9,500.00", exact: true })).toBeVisible();
+  // Cut at the log's last row: the empty "add" form below it says nothing about the product.
+  await phoneCardShot(q, "change-order-phone", coPhone, coPhone.locator("table").first());
+  await q.goto(payApp1Url);
+  const qboPhone = cardWith(q, "QuickBooks Online");
+  await expect(qboPhone.getByRole("button", { name: "Send to QuickBooks" })).toBeVisible();
+  await phoneCardShot(q, "quickbooks-phone", qboPhone);
+
   // The after: the invoice sent (to the fake gateway), then check 10418 applied to it in QuickBooks.
   await qbo.getByRole("button", { name: "Send to QuickBooks" }).click();
   await expect(qbo).toContainText(/as invoice PAE-2409-01 for \$52,560\.00/);
@@ -344,6 +398,11 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await paymentRow.getByRole("button", { name: "Send to QuickBooks" }).click();
   await expect(paymentRow).toContainText("In QuickBooks");
   await cropShot(page, "quickbooks-sent-desktop", qbo, qbo, true);
+  await q.reload();
+  await expect(qboPhone.getByRole("row").filter({ hasText: "10418" })).toContainText(
+    "In QuickBooks",
+  );
+  await phoneCardShot(q, "quickbooks-sent-phone", qboPhone);
 
   // Lien waivers on #1: the conditional progress waiver went out with the application; now it is
   // paid, the unconditional one for the payment is saved and the card says it is still to send.
@@ -365,4 +424,8 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await toSite(page, "quickbooks-desktop");
   await toSite(page, "quickbooks-sent-desktop");
   await toSite(page, "lien-waivers-desktop");
+  await toSite(q, "change-order-phone");
+  await toSite(q, "quickbooks-phone");
+  await toSite(q, "quickbooks-sent-phone");
+  await phone2.close();
 });

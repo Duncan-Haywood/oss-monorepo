@@ -110,7 +110,15 @@ interface WideShot {
   /** Pixel size of the WebP; the unit test checks these against the file. */
   width: number;
   height: number;
+  /**
+   * The same card captured at a 390 px phone viewport (2x), shown instead on narrow screens, where
+   * the laptop still would shrink below half size. CSS size; the WebP is twice it.
+   */
+  phone?: { file: string; width: number; height: number };
 }
+
+/** Below this width the site's single column is narrower than about 600 px: show the phone still. */
+const PHONE_SHOT_MEDIA = "(max-width: 37.5rem)";
 
 const SHOT_PAY_APP: WideShot = {
   file: "pay-app-2-desktop.webp",
@@ -140,6 +148,7 @@ const SHOT_CASH: WideShot = {
 };
 
 const SHOT_CHANGE_ORDER: WideShot = {
+  phone: { file: "change-order-phone.webp", width: 374, height: 199 },
   file: "change-order-desktop.webp",
   alt: "The Change orders card for Harbor Clinic Fit-out: change order 1, exam-room circuits, $9,500.00 on new line 5, approved 2026-10-14, time not stated, with links to its PDF, its PDF with backup, its files and its history.",
   caption:
@@ -149,6 +158,7 @@ const SHOT_CHANGE_ORDER: WideShot = {
 };
 
 const SHOT_QUICKBOOKS: WideShot = {
+  phone: { file: "quickbooks-phone.webp", width: 374, height: 390 },
   file: "quickbooks-desktop.webp",
   alt: "The QuickBooks Online card on pay application #1 for Harbor Clinic Fit-out, with QuickBooks connected: invoice PAE-2409-01 to Example Builders, work billed with the item Contract Billing. Lines: 1 rough-in, floors 1–2, $33,600.00; 2 switchgear and panels, $24,800.00; retainage held, pay application #1, minus $5,840.00; total (line 8) $52,560.00. A note says the billing email on the invoice is ap@builders.example, the job's GC billing contact, so Send in QuickBooks emails it there, and a Send to QuickBooks button.",
   caption:
@@ -158,6 +168,7 @@ const SHOT_QUICKBOOKS: WideShot = {
 };
 
 const SHOT_QUICKBOOKS_SENT: WideShot = {
+  phone: { file: "quickbooks-sent-phone.webp", width: 374, height: 203 },
   file: "quickbooks-sent-desktop.webp",
   alt: "The same QuickBooks Online card after pressing Send: sent as invoice PAE-2409-01 for $52,560.00, with the date it was sent. Under Payments received, the GC's check 10418 for $52,560.00 is marked In QuickBooks, applied to that invoice.",
   caption:
@@ -183,8 +194,12 @@ function featureShots(ctx: SiteContext, f: Feature): Html[] {
 
 function wideShot(ctx: SiteContext, s: WideShot): Html {
   const src = href(ctx, `/shots/${s.file}`);
+  const img = html`<img src="${src}" width="${String(s.width)}" height="${String(s.height)}" loading="lazy" decoding="async" alt="${s.alt}">`;
+  const pic = s.phone
+    ? html`<picture><source media="${PHONE_SHOT_MEDIA}" srcset="${href(ctx, `/shots/${s.phone.file}`)} 2x" width="${String(s.phone.width)}" height="${String(s.phone.height)}">${img}</picture>`
+    : img;
   return html`<figure class="shot shot-wide">
-      <a class="shot-link" href="${src}"><img src="${src}" width="${String(s.width)}" height="${String(s.height)}" loading="lazy" decoding="async" alt="${s.alt}"></a>
+      <a class="shot-link" href="${src}">${pic}</a>
       <figcaption>${s.caption}</figcaption>
     </figure>`;
 }
