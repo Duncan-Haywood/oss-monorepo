@@ -51,7 +51,7 @@ export function layoutFireblock(d, result) {
     }
   }
   const interval = (d.intervalFt ?? 10) * 12, boardIn = (d.boardFt ?? 8) * 12, kerf = d.kerf ?? 0.125, waste = d.waste ?? 0.05;
-  /** @type {{ id: string, size: string, rows: number, bays: number, pieces: number, lengthIn: number }[]} */
+  /** @type {{ id: string, size: string, rows: number, rowsMin?: number, bays: number, pieces: number, lengthIn: number, sloped?: boolean }[]} */
   const walls = [];
   /** @type {Map<string, number[]>} */
   const bySize = new Map();
