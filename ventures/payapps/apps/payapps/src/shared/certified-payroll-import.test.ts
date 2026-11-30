@@ -137,6 +137,21 @@ describe("reading a time report into WH-347 hours", () => {
     expect(msgs).toContainEqual(expect.stringMatching(/Ben Ortiz has 26 hours on 2026-11-18/));
   });
 
+  it("adds overtime to straight time when it checks a day for more than 24 hours", () => {
+    const res = hours("Date,Employee,Regular Hours,Overtime Hours\n2026-11-18,Ben Ortiz,16,10");
+    expect(res.entries[0]?.st[3]).toBe(1600);
+    expect(res.entries[0]?.ot[3]).toBe(1000);
+    expect(res.errors.map((e) => e.message)).toContainEqual(
+      expect.stringMatching(/Ben Ortiz has 26 hours on 2026-11-18/),
+    );
+  });
+
+  it("skips a row with no employee name, not only a Total line", () => {
+    const res = hours("Date,Last Name,First Name,Hours\n2026-11-16,Lopez,Ana,8\n2026-11-16,,Ana,8");
+    expect(res.entries.map((e) => e.lastName)).toEqual(["Lopez"]);
+    expect(res.skippedRows).toBe(1);
+  });
+
   it("needs an employee and hours column to find the header", () => {
     expect(readTimesheetReport("Date,Amount\n2026-11-16,100")).toBeNull();
   });
@@ -158,6 +173,17 @@ describe("double time", () => {
     expect(ana?.st).toEqual([0, 800, 0, 0, 0, 0, 0]);
     expect(ana?.ot).toEqual([0, 200, 0, 0, 0, 0, 0]);
     expect(res.doubleTime).toEqual([{ name: "Ana Lopez", hundredths: 250 }]);
+  });
+
+  it("lists nobody for a double-time line of zero hours", () => {
+    const res = hours(
+      [
+        "Work Date,Employee,Pay Type,Hours",
+        "11/16/2026,Ana Lopez,Regular,8",
+        "11/16/2026,Ana Lopez,Double Time,0",
+      ].join("\n"),
+    );
+    expect(res.doubleTime).toEqual([]);
   });
 });
 
