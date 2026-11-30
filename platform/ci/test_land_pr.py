@@ -4,7 +4,7 @@ import io
 import json
 import unittest
 import unittest.mock
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from types import SimpleNamespace
 
 import land_pr as lp
@@ -75,6 +75,29 @@ class CommandTest(unittest.TestCase):
             lp.cmd_open(args(), api)
         post = [f for m, _, f in api.calls if m == "POST"][0]
         self.assertEqual((post["head"], post["draft"], post["base"]), ("feat", True, "main"))
+
+    def test_open_takes_inline_body(self):
+        api = FakeApi({("GET", "repos/o/r/pulls?head="): [], ("POST", "repos/o/r/pulls"): pr(9)})
+        with redirect_stdout(io.StringIO()):
+            lp.cmd_open(args(body="hello"), api)
+        post = [f for m, _, f in api.calls if m == "POST"][0]
+        self.assertEqual(post["body"], "hello")
+
+    def test_body_takes_inline_text(self):
+        api = FakeApi({("GET", "repos/o/r/pulls?head="): [pr()], ("PATCH", "repos/o/r/pulls/7"): {}})
+        with redirect_stdout(io.StringIO()):
+            lp.cmd_body(args(body="new", title=None), api)
+        patch = [f for m, _, f in api.calls if m == "PATCH"][0]
+        self.assertEqual(patch, {"body": "new"})
+
+    def test_parser_accepts_draft_and_body_and_refuses_both_states(self):
+        with unittest.mock.patch.object(lp, "cmd_open", return_value=0) as op, \
+                unittest.mock.patch.object(lp, "repo_from_url", return_value="o/r"):
+            self.assertEqual(lp.main(["open", "--title", "t", "--draft", "--body", "b"]), 0)
+            a = op.call_args[0][0]
+            self.assertEqual((a.ready, a.body), (False, "b"))
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                lp.main(["open", "--title", "t", "--draft", "--ready"])
 
     def test_merge_readies_draft_then_squashes_pinned_head(self):
         api = FakeApi({("GET", "repos/o/r/pulls?head="): [pr()],
