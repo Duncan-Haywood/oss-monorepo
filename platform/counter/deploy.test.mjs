@@ -37,3 +37,24 @@ test('compose requires both operator inputs and persists the counts volume', () 
   assert.match(y, /COUNTER_HOST:\?/);
   assert.match(y, /counts:\/data/);
 });
+
+test('Caddy is built from the pinned module with x/net >= 0.62.0, not pulled as caddy:2-alpine (alert #1665)', () => {
+  const y = read('compose.yaml');
+  assert.ok(!/image:\s*caddy:/.test(y), 'compose must not pull the upstream caddy image');
+  assert.match(y, /dockerfile: Dockerfile\.caddy/);
+  const d = read('Dockerfile.caddy');
+  const froms = [...d.matchAll(/^FROM\s+(\S+)/gm)].map((m) => m[1]);
+  assert.equal(froms.length, 2);
+  for (const f of froms) assert.match(f, /@sha256:[0-9a-f]{64}$/, `${f} is not pinned by digest`);
+  assert.match(d, /-mod=readonly/);
+  assert.match(d, /^USER caddy$/m);
+  assert.match(d, /setcap cap_net_bind_service=\+ep \/usr\/bin\/caddy/);
+  assert.match(d, /XDG_DATA_HOME=\/data/);
+  const mod = read('caddy/go.mod');
+  assert.match(mod, /github\.com\/caddyserver\/caddy\/v2 v2\.\d+\.\d+/);
+  const net = mod.match(/^replace golang\.org\/x\/net => golang\.org\/x\/net v0\.(\d+)\.\d+$/m)
+    || mod.match(/^\s*golang\.org\/x\/net v0\.(\d+)\.\d+/m);
+  assert.ok(net && Number(net[1]) >= 62, 'golang.org/x/net must be v0.62.0 or later');
+  assert.match(read('caddy/go.sum'), /^golang\.org\/x\/net v0\.62\.0 h1:/m);
+  assert.match(read('caddy/main.go'), /caddy\/v2\/modules\/standard/);
+});

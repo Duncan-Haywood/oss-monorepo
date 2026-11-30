@@ -12,7 +12,11 @@ services:
     volumes:
       - counts:/data
   caddy:
-    image: caddy:2-alpine
+    # Built from ./caddy rather than pulled as caddy:2-alpine, whose binary
+    # carries x/net v0.60.0 (CVE-2026-78661); see Dockerfile.caddy.
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
     restart: always
     depends_on: [counter]
     ports: ["80:80", "443:443"]
