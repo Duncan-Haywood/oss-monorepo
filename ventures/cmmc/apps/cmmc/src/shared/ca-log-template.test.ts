@@ -3,7 +3,12 @@
 // says CMMC Workspace reads it as it is. This holds it to that: the blank template and a copy with
 // invented rows (fixtures/ca-log/filled.xlsx, the same builder) go through the import exactly as the
 // browser sends them (readXlsx, gridToCsv, planCaImport).
-import { readFileSync } from "node:fs";
+//
+// The production deploy (priv-cmmc-deploy.yml) checks out ventures/cmmc alone, so the guides'
+// files are absent there: the suite is skipped then, as level1-parity.test.ts is, and runs in
+// every full checkout (PR CI, local runs), where the template and the app meet.
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CA_COLUMN_KINDS, planCaImport } from "./ca-import";
 import { gridToCsv } from "./controls/sheet-import";
@@ -11,6 +16,7 @@ import { readXlsx } from "./xlsx";
 
 const GUIDES = new URL("../../../../../machine-shop-guides/", import.meta.url);
 const TODAY = "2026-11-30";
+const present = existsSync(fileURLToPath(new URL("corrective-action-log-template.xlsx", GUIDES)));
 
 async function sheets(path: string) {
   return (await readXlsx(readFileSync(new URL(path, GUIDES)))).map((s) => ({
@@ -19,7 +25,7 @@ async function sheets(path: string) {
   }));
 }
 
-describe("the free corrective action log template", () => {
+describe.skipIf(!present)("the free corrective action log template", () => {
   it("is an empty log with every column the import reads", async () => {
     const [log, ...rest] = await sheets("corrective-action-log-template.xlsx");
     expect(log?.name).toBe("Corrective action log");

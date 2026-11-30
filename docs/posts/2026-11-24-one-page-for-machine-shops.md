@@ -1819,3 +1819,31 @@ does not say what an anodize specification requires. A test in Job Shop
 Quote's code prices both finishes with the app's costing engine and checks
 every figure to the cent. The app doesn't size a rectifier load or count
 loads, so that arithmetic is the estimator's, and the guide says so.
+
+## Update, 30 November 2026: between centers or centerless
+
+A plain hardened pin can be ground two ways, and the two quotes cross over at
+a quantity a shop can work out before it prices. A new guide, [how to quote
+cylindrical grinding](https://marisstella.app/jobshop/how-to-quote-cylindrical-grinding),
+works a made-up 4140 pin (0.7500 ±0.0002 in across, 3 in long, turned with
+0.010 in on the diameter, hardened by a vendor) both ways at 10, 100 and
+1,000 pins:
+
+- **Between centers, the wheel takes half the stock a side.** 0.005 in a side
+  is 8 roughing, 10 finishing and 3 spark-out passes; at 100 surface ft/min a
+  0.75 in pin turns 509.3 rpm, and the finishing passes are about 70% of the
+  0.86 grinding minutes. Loading, gauging and unloading (1.5 min) are most of
+  the pin's 2.36 min on the grinder.
+- **Centerless, the regulating wheel sets the feed.** An 8 in wheel at 30 rpm
+  tilted 3° feeds pins through at 39.46 in/min; 3 roughing and 2 finishing
+  passes are 0.81 min a pin with the handling, and no center holes, but the
+  setup is 90 minutes against 30.
+- **The crossover is 18 pins.** At 10 pins centers is $476.80 and centerless
+  $502.10; at 17 centers is still cheaper; from 18 centerless is. At 100 pins
+  it is $9.91 each against $12.67, and at 1,000, $6.92 against $10.20.
+
+Every speed, feed, infeed, wheel setting and rate in it is made up. A test in
+Job Shop Quote's code prices both routes with the app's costing engine, checks
+every figure to the cent and checks the crossover at 17 and 18. The app does
+not time grinding or pick the route, so that arithmetic is the estimator's,
+and the guide says so.

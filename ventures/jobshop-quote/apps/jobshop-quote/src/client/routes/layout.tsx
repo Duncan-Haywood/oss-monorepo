@@ -44,8 +44,12 @@ export function OrgLayout() {
   // Set before the pages below render, so every amount prints in the shop's currency.
   const currency = org.data?.settings.currency ?? null;
   setMoneyCurrency(currency);
-  if (me.isLoading) return null;
-  if (!me.data) return <Navigate to="/sign-in" />;
+  // Just signed in, the cached "signed out" answer is stale and refetching: wait for it, or the
+  // page would bounce back to sign in.
+  if (me.isLoading || (me.isFetching && !me.data)) return null;
+  // Back here after signing in: a traveler's QR code opened on a phone lands on its page.
+  if (!me.data)
+    return <Navigate to="/sign-in" search={{ next: window.location.pathname } as never} />;
   const nav = [
     ["/app/$orgId", "Quote log"],
     ["/app/$orgId/win-loss", "Win/loss"],

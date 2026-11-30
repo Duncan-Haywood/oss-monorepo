@@ -12,6 +12,29 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Notice to Owner, Florida, part 3b: a notice returned undelivered (2026-11-30, Crew and up,
+  fl-notice-returned-mail). § 713.18(3)(a) makes a document served "on the date of mailing or
+  shipping" when it went to the last address in the notice of commencement (failing one, the building
+  permit application or the last known address) and came back "refused", "moved, not forwardable",
+  "unclaimed" or otherwise undeliverable through no fault of the sender. Before this, a notice mailed
+  after the 40 days, or sent by carrier, waited on a delivery date that a returned envelope never
+  brings, so the log said "Enter the delivery date" forever and the notice looked unserved. Now each
+  mailed or carried record has "Came back undelivered (§ 713.18(3))" (Not returned, or one of the four
+  ways); picking one makes it served on the day it went, checked against the 45 days like any other
+  (late is still late), with the address condition and "keep the returned envelope" in the line.
+  Rules in packages/lien-waivers `fl-service.ts` (`FL_RETURN_REASONS`, basis `returned`; § 713.18(2)'s
+  basis stands when both apply; refused for a hand delivery or posting and beside a delivery date),
+  quoted against the Senate's text in `sources/fl-713-06.txt` (`test/fl-service.test.ts`). Column
+  `fl_notice_sends.returned_as` (migration 0115); `returnedAs` on `POST .../notices/fl/sends` and on
+  the `PATCH` (either key alone; a key left out keeps its value); job history "returned unclaimed
+  (§ 713.18(3)), served as of ..." and "no longer marked returned". Tests:
+  `test/worker/fl-notice-returned.test.ts` (wait then served, cleared, history once, carrier, late,
+  hand delivery and posting refused, delivery date refused, empty PATCH, viewer 403, other org 404),
+  `test/unit/fl-notice-log.test.tsx` (the select, the PATCH body, no delivery prompt once returned,
+  no return on a hand delivery or a delivered notice). Not done: whether the record's address really
+  is the one (3)(a)1 names (PayApps does not hold the notice of commencement; the text states it as
+  the condition), and (3)(b)'s completed address.
+
 - Notice to Owner, Florida, part 3a: files per record (2026-11-30, Crew and up, fl-notice-files). Each
   Florida Notice to Owner in "Notices served (Florida)" keeps its own files: the mail log or USPS
   tracking records that § 713.18(2)(c) makes the condition of service on mailing, the evidence of
@@ -29,9 +52,8 @@ nothing to copy. No customers yet. Paid plans are dark
   viewer and plan gates, tenant isolation). Why: Florida has the second most specialty-trade
   establishments (44,445, bets.md), and a lien claimant proves service of the notice, often a year
   later in a foreclosure, with exactly these papers; the log said to keep them but had nowhere to put
-  them. Not done: § 713.18(3)'s returned-mail rule worked out on the record (service on the mailing
-  date for a notice returned refused or unclaimed at the notice of commencement's address), and the
-  company's tier so the contractor's copy joins the reminder.
+  them. § 713.18(3)'s returned-mail rule done 2026-11-30 (fl-notice-returned-mail, above). Not done:
+  the company's tier so the contractor's copy joins the reminder.
 
 - Massachusetts notice of contract on the job (2026-11-30, waiver-form-preselect; every plan to save it,
   Crew and up to print waivers): the Massachusetts counterpart of the property type above. Section 32(4)'s

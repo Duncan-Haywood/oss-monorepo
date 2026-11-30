@@ -266,6 +266,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-cylindrical-grinding",
+      label: "How to quote cylindrical grinding",
+      title: `How to quote cylindrical and centerless grinding · ${SITE_NAME}`,
+      description:
+        "Quote OD grinding between centers and centerless: stock per side, passes, work rpm and traverse, throughfeed rate, dressing, setups and where centerless wins.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-plasma-cutting",
       label: "How to quote plasma cutting",
       title: `How to quote plasma cutting · ${SITE_NAME}`,
