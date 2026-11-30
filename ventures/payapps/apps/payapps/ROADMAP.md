@@ -29,12 +29,28 @@ nothing to copy. No customers yet. Paid plans are dark
   nothing saved keeps the old owner-only reminder with the copy named as conditional. Rule
   `flReminderRecipients` and `FL_TIERS` in packages/lien-waivers `fl-service.ts` (the three
   sentences checked word for word against `sources/fl-713-06.txt`); column `projects.fl_tier`
-  (migration 0116); `PUT .../notices/fl/tier` (editors; job history "Hired by (Florida Notice to
+  (migration 0117); `PUT .../notices/fl/tier` (editors; job history "Hired by (Florida Notice to
   Owner) set to ..." or "cleared", once per change). Tests: `test/worker/fl-notice-tier.test.ts`
   (plan gate, the wordings per tier, recording the copy ends it, deleting the owner's brings it
   back, late wording, history count, bad input, viewer 403, other org 404) and
   `packages/lien-waivers/test/fl-service.test.ts`. The customer post's "In PayApps" section says so.
 
+- County and city or town on the job (2026-11-30, every plan, job-county-town). The lien deadline
+  panel asks the property's county and city or town beside its state, and every form that had
+  them typed by hand now starts filled: Georgia's and Mississippi's waivers (the heading's COUNTY
+  OF and the city and county the improvements are in) and the Georgia affidavit of nonpayment built
+  from them, Massachusetts' § 32(4) partial waiver ("____ COUNTY", city or town), Arizona's
+  preliminary twenty day notice ("____ County, Arizona"), Michigan's notice of furnishing
+  (recording county) and the Texas lien affidavit (the county whose clerk it is filed with). The
+  county is saved without the word "County" ("Travis County" -> "Travis"), since each form prints it;
+  a blank clears either. The heading county is where the paper is signed, usually the property's,
+  so the user changes it on the form when not. `projects.property_county`, `property_city`
+  (migration 0116), `src/shared/property-place.ts` (`countyName`, `propertyPlacePrefill`), job
+  history labels. Tests: `src/shared/property-place.test.ts`, `test/unit/lien-deadline-panel.test.tsx`
+  (saved and shown), `test/worker/property-place.test.ts` (PATCH, the GA waiver, AZ notice and TX
+  affidavit prefills, history, 400 on length, cross-tenant). Why: a sub on a Georgia job typed the
+  county three times per pay app (waiver heading, property county, affidavit). Not done: the county
+  on the new-job form (asked on the job page, where the state is).
 - Notice to Owner, Florida, part 3b: a notice returned undelivered (2026-11-30, Crew and up,
   fl-notice-returned-mail). § 713.18(3)(a) makes a document served "on the date of mailing or
   shipping" when it went to the last address in the notice of commencement (failing one, the building
@@ -1537,9 +1553,10 @@ nothing to copy. No customers yet. Paid plans are dark
   less retainage, previous certificates, current payment due), line 9 from the job's pending change
   orders, the application number and date, the property (job name and address), and the payment in
   words and figures; the words follow the figures as the user edits them, unless the user writes
-  their own (`typeValue` in `src/client/components/waivers.tsx`). County, town, disputed claims and
-  the lender are the user's. The signer dates the perjury line by hand. The notice-of-contract field
-  on the job came 2026-11-30 (waiver-form-preselect). Not done: county and town on the job.
+  their own (`typeValue` in `src/client/components/waivers.tsx`). Disputed claims and the lender are
+  the user's; the county and town come from the job since 2026-11-30 (job-county-town, entry at the
+  top). The signer dates the perjury line by hand. The notice-of-contract field on the job came
+  2026-11-30 (waiver-form-preselect).
 - Lien waivers: Georgia (2026-11-26, Crew and up). O.C.G.A. § 44-14-366 is published officially only
   through LexisNexis, so its text was rebuilt from the Acts that wrote it, SB 315 (2020, in force
   1 Jan 2021) and SB 143 (2021), as passed and published by the State: struck and underlined words told

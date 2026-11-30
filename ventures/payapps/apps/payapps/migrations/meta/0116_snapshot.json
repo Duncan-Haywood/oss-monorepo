@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "76b7685e-5b84-42c5-8c33-ec35993d1400",
+  "id": "43060cae-c8f4-4dd9-90f6-cd4733b68976",
   "prevId": "3427fee8-2fd5-4975-94a5-6c85d8a6cca9",
   "tables": {
     "account": {
@@ -7515,13 +7515,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "fl_tier": {
-          "name": "fl_tier",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "tx_project_kind": {
           "name": "tx_project_kind",
           "type": "text",
@@ -7601,6 +7594,20 @@
         },
         "property_type": {
           "name": "property_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "property_county": {
+          "name": "property_county",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "property_city": {
+          "name": "property_city",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

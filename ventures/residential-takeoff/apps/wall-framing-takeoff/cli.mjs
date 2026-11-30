@@ -8,6 +8,7 @@ import { frameOutlineRoof, outlineFrameCuts, outlineFrameText } from "./hipframe
 import { sheatheOutlineRoof, outlineSheathingText, outlineSheathingCuts } from "./outlinesheathing.mjs";
 import { materialList, materialListCsv, materialListText } from "./materiallist.mjs";
 import { readPriceList, applyPriceList } from "./pricelist.mjs";
+import { compareYards, yardsText, yardsCsv } from "./yards.mjs";
 import { entitlement, allowed } from "./plans.mjs";
 import { isDark, createBillingProvider } from "./billing.mjs";
 import { PADDLE } from "./checkout.mjs";
@@ -137,6 +138,7 @@ Usage:
   node cli.mjs plan.json --drywall     add interior drywall (inside faces, partitions both sides, optional ceilings; plan drywall: sheetLength, ceiling, price)
   node cli.mjs plan.json --foundation  add the plan's foundation (footing, stem wall and slab concrete, trucks, rebar, forms, gravel, vapor barrier)
   node cli.mjs plan.json --level-bids  line up the plan's "bids" (bidder, lines of item, qty, unitPrice or amount) against the budget lines: short quantities and left-out scope are priced at the bid's own, the plan's or the other bids' median price, else listed (add --json)
+  node cli.mjs plan.json --compare-yards=yardA.csv,yardB.csv  which lumberyard is cheaper for this job: each yard's CSV price list applied in turn (the order optimised on its prices), then only the lines every yard priced are compared, gaps named, and the cheapest yard per line (a split order) summed; add --csv or --json
   node cli.mjs plan.json --compare=revised.json  change order: each plan priced with its own "prices", then the budget difference line by line (add --json); pass the same flags the budget needs (--sheathing...)
   node cli.mjs plan.json --proposal  customer letter from the budget: section prices with markup spread pro rata, plan "proposal" {client, project, date, validDays, inclusions, exclusions, terms, partial, payments [{name, pct}] adding to 100}; refused while any line is unpriced (add --json)
   node cli.mjs plan.json --sensitivity [--swing=10]  what a price swing in each budget section does to the cost and the bid, and the rise a fixed bid absorbs (add --json)
@@ -211,7 +213,7 @@ let runOpts = {};
 // Every flag the CLI reads. A flag outside this list used to be ignored, so a misspelt option
 // quietly printed the plain order. cli-flags.test.mjs checks this list against the flags in this file.
 export const BARE_FLAGS = ["--budget", "--material-list", "--priced", "--csv", "--deck", "--doors-to-floor", "--dormer", "--double-line", "--drawings", "--drilling", "--drywall", "--eaves", "--electrical", "--example", "--fasteners", "--fireblock", "--fixed-plan", "--floor", "--flooring", "--foundation", "--gang", "--gutters", "--headers", "--help", "--horizontal", "--hvac", "--insulation", "--json", "--level-bids", "--openings", "--orders", "--overhang", "--paint", "--panel-order", "--panel-sheets", "--paver", "--pdf", "--plan-only", "--plumbing", "--proposal", "--pull-lists", "--risk", "--roof", "--schedule", "--schedule-template", "--sensitivity", "--shallow-headers", "--sheathing", "--siding", "--single-line", "--skip-refused", "--stairs", "--stucco", "--trim", "--trim-openings", "--ventilation", "--wall-tile", "--whole-house"];
-export const VALUE_FLAGS = ["--add-board", "--job", "--price-list", "--licence", "--roof-pitch", "--compare", "--door-layer", "--eave-overhang", "--rake-overhang", "--roof-layer", "--ifc-json", "--orders", "--panel-max", "--rim-lap", "--sheathing-psf", "--stack", "--storey", "--swing", "--units", "--wall-layer", "--window-layer"];
+export const VALUE_FLAGS = ["--add-board", "--compare-yards", "--job", "--price-list", "--licence", "--roof-pitch", "--compare", "--door-layer", "--eave-overhang", "--rake-overhang", "--roof-layer", "--ifc-json", "--orders", "--panel-max", "--rim-lap", "--sheathing-psf", "--stack", "--storey", "--swing", "--units", "--wall-layer", "--window-layer"];
 
 /** @param {string} a @param {string} b @returns {number} */
 function editDistance(a, b) {
@@ -731,6 +733,27 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
     const lv = levelBids(budget(r, plan.prices || {}, plan.allowances || {}), plan.bids);
     return { code: lv.errors.length ? 1 : 0, out: flags.has("--json") ? JSON.stringify(lv, null, 2) : levelText(lv).join("\n") };
   }
+  // --compare-yards=A.csv,B.csv[,...]: the same plan priced by each yard's list in turn (yards.mjs).
+  const yardArg = argv.find((a) => a.startsWith("--compare-yards="))?.slice(16);
+  if (yardArg != null) {
+    const files = yardArg.split(",").map((f) => f.trim()).filter(Boolean);
+    if (files.length < 2 || files.length > 8) return { code: 1, out: "--compare-yards= takes 2 to 8 price list files, separated by commas: --compare-yards=yardA.csv,yardB.csv" };
+    const rest = argv.filter((a) => !a.startsWith("--compare-yards=") && !a.startsWith("--price-list=") && a !== args[0] && a !== "--json" && a !== "--csv" && a !== "--budget");
+    const inputs = [];
+    for (const f of files) {
+      let text;
+      try { text = readInput(f); } catch (e) { return { code: 2, out: `Could not read the price list ${f}: ${e instanceof Error ? e.message : e}` }; }
+      const pl = readPriceList(text);
+      if (!pl.ok) return { code: 1, out: `The price list ${f} could not be used:\n${pl.errors.map((e) => `  - ${e}`).join("\n")}` };
+      const one = main([args[0], ...rest, `--price-list=${f}`, "--budget", "--json"], readInput, runOpts);
+      if (one.code !== 0) return { code: 1, out: `The plan priced by ${f} has problems:\n${one.out}` };
+      const name = (f.split(/[\\/]/).pop() || f).replace(/\.csv$/i, "");
+      inputs.push({ name, budget: JSON.parse(one.out.slice(one.out.indexOf("{"))), pricedSizes: [...new Set(pl.boards.map((b) => b.size))], priceKeys: [...new Set(pl.prices.map((p) => p.key))], skipped: pl.skipped.length });
+    }
+    const yc = compareYards(inputs);
+    const code = yc.yards.length ? 0 : 1;
+    return { code, out: flags.has("--json") ? JSON.stringify(yc, null, 2) : flags.has("--csv") ? yardsCsv(yc).trimEnd() : yardsText(yc).join("\n") };
+  }
   const cmp = argv.find((a) => a.startsWith("--compare="))?.slice(10);
   if (cmp) {
     // Each plan is priced with its own "prices"; copy the prices block into both to isolate a design change.
@@ -757,7 +780,7 @@ function runMain(argv, readInput = (p) => readFileSync(p === "-" ? 0 : p, "utf8"
     const gate = allowed("material-list-export", ent);
     if (!gate.allowed) return { code: 3, out: `${gate.reason} Pass it as --licence=KEY.` };
     const job = argv.find((a) => a.startsWith("--job="))?.slice(6);
-    const m = materialList(r, { priced: flags.has("--priced"), job, stock: plan.stock, kerf: plan.kerf });
+    const m = materialList(r, { priced: flags.has("--priced"), job, stock: plan.stock, kerf: plan.kerf, prices: plan.prices });
     return { code: m.ok ? 0 : 1, out: flags.has("--json") ? JSON.stringify(m, null, 2) : flags.has("--csv") ? materialListCsv(m).trimEnd() : dxfNotes + materialListText(m).join("\n") };
   }
   if (flags.has("--budget") && flags.has("--csv")) return { code: 0, out: budgetCsv(budget(r, plan.prices || {}, plan.allowances || {})).trimEnd() };

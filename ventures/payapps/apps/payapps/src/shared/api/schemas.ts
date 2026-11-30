@@ -58,6 +58,7 @@ import {
   MAX_PRICE_LIST_BATCH,
   MAX_PRICE_NOTE_LENGTH,
 } from "../price-list";
+import { countyName } from "../property-place";
 import { PROPERTY_TYPES } from "../property-type";
 import { MILLER_TIERS, PUBLIC_OWNERS } from "../public-jobs";
 import { PUNCH_SOURCES } from "../punch-list";
@@ -168,6 +169,23 @@ const projectFields = z.object({
   maNoticeOfContract: z.boolean().nullish(),
   /** The property type where a state's waiver form turns on it (Missouri); null: not said. */
   propertyType: z.enum(PROPERTY_TYPES).nullish(),
+  /**
+   * The county the property is in. Saved without a trailing "County" (the forms print the word
+   * themselves); a blank clears it.
+   */
+  propertyCounty: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((v) => countyName(v) || null)
+    .nullish(),
+  /** The city or town the property is in; a blank clears it. */
+  propertyCity: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((v) => v || null)
+    .nullish(),
   /** Lien deadline: the property's state (two letters; null clears it). */
   lienState: z
     .string()

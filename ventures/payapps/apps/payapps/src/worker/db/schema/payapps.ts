@@ -157,7 +157,7 @@ export const projects = sqliteTable(
     /**
      * Florida Notice to Owner: who this company contracted with on the job (packages/lien-waivers
      * `FL_TIERS`). From a subcontractor down, the contractor's copy joins the reminder
-     * (§ 713.06(2)(a)); null when not saved, and the reminder waits on the owner only (migration 0116).
+     * (§ 713.06(2)(a)); null when not saved, and the reminder waits on the owner only (migration 0117).
      */
     flTier: text("fl_tier", { enum: FL_TIERS }),
     /**
@@ -213,6 +213,14 @@ export const projects = sqliteTable(
      * form (Mo. Rev. Stat. § 429.016.27) or the general one (migration 0112).
      */
     propertyType: text("property_type", { enum: PROPERTY_TYPES }),
+    /**
+     * The county and the city or town the property is in, as the state's forms ask them: the county
+     * without the word "County" ("Travis"), since the forms print it ("COUNTY OF ____", "____ County,
+     * Arizona"). They fill the county and city blanks on lien waivers, notices and lien affidavits;
+     * null when not entered (migration 0116).
+     */
+    propertyCounty: text("property_county"),
+    propertyCity: text("property_city"),
     /**
      * Lien deadline (src/shared/lien-deadline.ts, migration 0086): the state the property is in (two
      * letters), whether the job is residential (states with a shorter clock for a home), the day this
