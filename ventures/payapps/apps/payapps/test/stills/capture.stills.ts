@@ -10,7 +10,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { addSovLines, box, createJob, PASSWORD } from "../e2e/helpers";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -73,6 +73,40 @@ async function shot(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(OUT, `${name}.png`), animations: "disabled", caret: "hide" });
 }
+
+/**
+ * A still cut to the part of the page that matters, from the top of `first` to the bottom of `last`,
+ * at a 1000 px viewport. The site shows the job and cash stills two-up, about 510 px wide each at
+ * 1280: a whole 1280 px viewport shrinks to 40% there and its text can't be read, while a cut of
+ * the cards alone shrinks to about 55% and can. The site's <img> sizes (pages.ts) follow the PNG's.
+ */
+async function cropShot(page: Page, name: string, first: Locator, last: Locator) {
+  mkdirSync(OUT, { recursive: true });
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
+  await first.scrollIntoViewIfNeeded();
+  const a = await first.boundingBox();
+  const b = await last.boundingBox();
+  if (!a || !b) throw new Error(`${name}: a cropped region is not on the page`);
+  const pad = 12;
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const top = Math.max(0, Math.floor(a.y + scrollY) - pad);
+  const bottom = Math.ceil(b.y + b.height + scrollY) + pad;
+  await page.screenshot({
+    path: join(OUT, `${name}.png`),
+    animations: "disabled",
+    caret: "hide",
+    fullPage: true,
+    clip: { x: 0, y: top, width: page.viewportSize()?.width ?? 1000, height: bottom - top },
+  });
+}
+
+/** The card (`.card`) headed by this text. */
+const cardWith = (page: Page, text: string) =>
+  page
+    .locator(".card")
+    .filter({ has: page.getByRole("heading", { name: text, exact: true }) })
+    .first();
 
 test("stills of a made-up electrical job", async ({ page, browser }) => {
   test.setTimeout(180_000);
@@ -148,17 +182,32 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await expect(page.getByText("Period start must be on or before period end")).toHaveCount(0);
   // The application summary (lines 1 to 9), scrolled to its heading.
 
+  // The job and cash stills are cut to their cards (cropShot) so they read at half size.
+  await page.setViewportSize({ width: 1000, height: 860 });
   await page.goto(jobUrl);
   await expect(
     page.getByRole("heading", { level: 1, name: /Harbor Clinic Fit-out/ }),
   ).toBeVisible();
-  await shot(page, "job-desktop");
+  await cropShot(
+    page,
+    "job-desktop",
+    cardWith(page, "Pay applications"),
+    cardWith(page, "Schedule of values"),
+  );
 
   // The cash and retainage report: #1 paid, so what is left is the retainage held on it.
   const orgUrl = jobUrl.replace(/\/projects\/.*$/, "");
   await page.goto(`${orgUrl}/cash`);
   await expect(page.getByRole("heading", { level: 1, name: "Cash and retainage" })).toBeVisible();
-  await shot(page, "cash-desktop");
+  await cropShot(
+    page,
+    "cash-desktop",
+    page.getByRole("heading", { level: 1, name: "Cash and retainage" }),
+    page
+      .locator(".card")
+      .filter({ has: page.getByRole("columnheader", { name: "Next step" }) })
+      .first(),
+  );
 
   // The same draft on a phone, in the same signed-in session.
   const phone = await browser.newContext({

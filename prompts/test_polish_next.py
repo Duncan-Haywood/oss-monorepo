@@ -71,6 +71,17 @@ class PolishNextTest(unittest.TestCase):
         marks = pn.twin_marks(notes, {new.name: {1: "claim branch, 3 min old"}})
         self.assertIn(2, marks[old.name])
 
+    def test_new_and_carried_lead_ins_twin(self):
+        # 2026-11-30: "4. New: the rate card ..." was carried as "3. Carried: the rate card ...";
+        # the lead-ins differed, the twin was missed, and a run claimed an item an open PR held.
+        rate = "the rate card shows 0% scrap on a per-foot row with a bar length, where scrap does not"
+        old = self.dir / "polish-2026-11-29-old.md"
+        old.write_text(f"## Still weakest, next\n\n4. New: {rate}\n   price the line.\n")
+        new = self.dir / "polish-2026-11-29-new.md"
+        new.write_text(f"## Still weakest, next\n\n3. Carried: {rate}\n   price the line.\n")
+        marks = pn.twin_marks([new, old], {new.name: {3: "open PR #20518"}})
+        self.assertIn(4, marks[old.name])
+
     def test_short_items_do_not_twin(self):
         a = self.dir / "polish-2026-11-29-a.md"
         a.write_text("## Still weakest, next\n\n1. fix it\n")

@@ -99,11 +99,17 @@ export function homeFaq(ctx: SiteContext): readonly Faq[] {
   ];
 }
 
-/** A laptop-width still of the app (public/shots/), 1280 x 860, captured by apps/payapps `pnpm stills`. */
+/**
+ * A laptop-width still of the app (public/shots/), captured by apps/payapps `pnpm stills`: the whole
+ * 1280 x 860 viewport, or (job, cash) a 1000 px wide cut of the cards, so it reads two-up.
+ */
 interface WideShot {
   file: string;
   alt: string;
   caption: string;
+  /** Pixel size of the WebP; the unit test checks these against the file. */
+  width: number;
+  height: number;
 }
 
 const SHOT_PAY_APP: WideShot = {
@@ -111,26 +117,32 @@ const SHOT_PAY_APP: WideShot = {
   alt: "PayApps on a laptop: pay application #2 for the job Harbor Clinic Fit-out, period October 1 to 31, 2026. The continuation sheet lists four lines (rough-in, switchgear and panels, lighting fixtures, trim and close-out) with this period's work and stored materials typed in, and totals of $102,100.00 completed and stored to date and $10,210.00 retainage.",
   caption:
     "The continuation sheet (open it for full size). Type this month's work and stored materials on each line; completed to date, percent complete, balance to finish and retainage are worked out as you type.",
+  width: 1280,
+  height: 860,
 };
 
 const SHOT_JOB: WideShot = {
   file: "job-desktop.webp",
-  alt: "The job page for Harbor Clinic Fit-out (E-2409): GC Example Builders, contract $210,000.00, retainage 10%, original SOV locked because billing has started. The schedule of values lists rough-in $84,000.00, switchgear and panels $62,000.00, lighting fixtures $41,000.00 and trim, test and close-out $23,000.00, total $210,000.00, with buttons for the Procore subcontractor SOV, the GCPay SOV (Excel) and the Trimble Pay SOV, and a form to add a change order below.",
+  alt: "Two cards from the job page for Harbor Clinic Fit-out. Pay applications: #1 for September 1 to 30, 2026, paid, $52,560.00; #2 for October 1 to 31, draft, $39,330.00. Schedule of values: rough-in $84,000.00, switchgear and panels $62,000.00, lighting fixtures $41,000.00 and trim, test and close-out $23,000.00, total $210,000.00, each at the job's 10% retainage, with buttons for the Procore subcontractor SOV, the GCPay SOV (Excel) and the Trimble Pay SOV.",
   caption:
-    "The job: its schedule of values, locked once the first application went out, the exports GC portals ask for, and change orders below.",
+    "The job: every application with its status and amount due, and the schedule of values, locked once the first application went out, with the exports GC portals ask for.",
+  width: 1000,
+  height: 508,
 };
 
 const SHOT_CASH: WideShot = {
   file: "cash-desktop.webp",
-  alt: "The Cash and retainage report: owed on sent applications $0.00, retainage held $5,840.00, paid $52,560.00 of $52,560.00 applied, past due $0.00, and one row for Harbor Clinic Fit-out, 27.8% complete, with $5,840.00 retainage held. A form below sets up a weekly email of money to chase.",
+  alt: "The Cash and retainage report: owed on sent applications $0.00, retainage held $5,840.00, retainage on finished jobs $0.00, paid $52,560.00 of $52,560.00 applied, past due $0.00, expected in the next 30 days $0.00, and one row for Harbor Clinic Fit-out (Example Builders, last #1 paid): contract $210,000.00, 27.8% complete, owed $0.00, $5,840.00 retainage held.",
   caption:
     "Cash and retainage across every job: application #1 is paid, so what is left is the 10% held on it, and the report says how long it has been held.",
+  width: 1000,
+  height: 510,
 };
 
 function wideShot(ctx: SiteContext, s: WideShot): Html {
   const src = href(ctx, `/shots/${s.file}`);
   return html`<figure class="shot shot-wide">
-      <a class="shot-link" href="${src}"><img src="${src}" width="1280" height="860" loading="lazy" decoding="async" alt="${s.alt}"></a>
+      <a class="shot-link" href="${src}"><img src="${src}" width="${String(s.width)}" height="${String(s.height)}" loading="lazy" decoding="async" alt="${s.alt}"></a>
       <figcaption>${s.caption}</figcaption>
     </figure>`;
 }
@@ -170,6 +182,7 @@ function home(ctx: SiteContext): BuiltPage {
     <h1>The monthly pay app, without the spreadsheet scramble.</h1>
     <p class="lede">${PRODUCT_NAME} is ${l.open ? "a hosted pay-application tool" : "a pay-application tool we are building"} for subcontractors: your schedule of values, retainage, change orders and lien waivers in one place, so each month's pay app is a review instead of a rebuild.</p>
     <p class="cta-row">${primaryCta(ctx, "home")} <a class="link-strong" href="${href(ctx, PAGES.features.path)}">${l.open ? "See what it does" : "See what we're building"}</a></p>
+    <p class="hero-jump"><a href="#shots-h">See it in the app: screenshots of a sample job</a></p>
     </div>
     ${examplePanel()}
   </div>
