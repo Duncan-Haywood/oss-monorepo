@@ -1716,9 +1716,12 @@ def execute(step: Step, timeout: int) -> None:
 
     start = time.monotonic()
     try:
+        # The step's script goes to bash as one argv entry (`bash -c <script>`),
+        # what `shell=True, executable=SHELL` did, without handing Python's
+        # shell-string path a command (code-scanning #1563).
         done = subprocess.run(
-            step.run, shell=True, cwd=cwd, capture_output=True,
-            text=True, timeout=timeout, executable=SHELL, env=env,
+            [SHELL, "-c", step.run], cwd=cwd, capture_output=True,
+            text=True, timeout=timeout, env=env,
         )
     except subprocess.TimeoutExpired as e:
         step.status = "failed"
