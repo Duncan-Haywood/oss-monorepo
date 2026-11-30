@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEPPOL-EN16931-R110: Positionszeitraum beginnt…</title>
+<meta name="description" content="PEPPOL-EN16931-R110: Hat die Rechnung ein Anfangsdatum des Abrechnungszeitraums (BT-73), muss das Anfangsdatum des Positionszeitraums (BT-134) jeder Position,…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/peppol-en16931-r110">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/peppol-en16931-r110">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/peppol-en16931-r110">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/peppol-en16931-r110">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/peppol-en16931-r110">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/peppol-en16931-r110">
+<meta property="og:title" content="PEPPOL-EN16931-R110: Positionszeitraum beginnt…">
+<meta property="og:description" content="PEPPOL-EN16931-R110: Hat die Rechnung ein Anfangsdatum des Abrechnungszeitraums (BT-73), muss das Anfangsdatum des Positionszeitraums (BT-134) jeder Position,…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was bedeutet PEPPOL-EN16931-R110?","acceptedAnswer":{"@type":"Answer","text":"Hat die Rechnung ein Anfangsdatum des Abrechnungszeitraums (BT-73), muss das Anfangsdatum des Positionszeitraums (BT-134) jeder Position, die eines angibt, gleich oder später sein. Ein Positionszeitraum, der einen Tag früher beginnt, scheitert. Hat der Rechnungszeitraum kein Anfangsdatum, läuft die Regel nicht; ihr Gegenstück PEPPOL-EN16931-R111 prüft die Enddaten."}},{"@type":"Question","name":"Wie behebe ich PEPPOL-EN16931-R110?","acceptedAnswer":{"@type":"Answer","text":"Lassen Sie den Rechnungszeitraum alle Positionen umfassen: setzen Sie BT-73 (cac:InvoicePeriod/cbc:StartDate in UBL, ram:BillingSpecifiedPeriod/ram:StartDateTime in den Kopf-Abrechnungsdaten in CII) auf den frühesten Positionsbeginn. Oder korrigieren Sie den Zeitraum der Position (cac:InvoiceLine/cac:InvoicePeriod in UBL), wenn er falsch ist. Decken die Positionen verschiedene Zeiträume ab, die kein einzelner Rechnungszeitraum beschreibt, lassen Sie den Zeitraum auf Rechnungsebene weg und behalten die Zeiträume an den Positionen."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-Rechnungs-Prüfregel erklärt · Peppol BIS</p>
+<h1>PEPPOL-EN16931-R110: Positionszeitraum beginnt vor dem Rechnungszeitraum</h1>
+<nav class="langs" aria-label="Andere Sprachen"><a href="../en/peppol-en16931-r110.html" hreflang="en" lang="en">English</a><a href="../fr/peppol-en16931-r110.html" hreflang="fr" lang="fr">Français</a><a href="../nl/peppol-en16931-r110.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">Alle Regeln</a></nav>
+</header>
+<section>
+<h2>Offizielle Meldung</h2>
+<blockquote lang="en">Start date of line period MUST be within invoice period.</blockquote>
+<dl>
+<dt>Schweregrad</dt><dd>Fehler (die Rechnung wird abgewiesen)</dd>
+<dt>Geprüft in</dt><dd>UBL, CII</dd>
+<dt>Geschäftsbegriffe</dt><dd>BT-73, BT-134</dd>
+</dl>
+</section>
+<section>
+<h2>Was bedeutet PEPPOL-EN16931-R110?</h2>
+<p>Hat die Rechnung ein Anfangsdatum des Abrechnungszeitraums (BT-73), muss das Anfangsdatum des Positionszeitraums (BT-134) jeder Position, die eines angibt, gleich oder später sein. Ein Positionszeitraum, der einen Tag früher beginnt, scheitert. Hat der Rechnungszeitraum kein Anfangsdatum, läuft die Regel nicht; ihr Gegenstück PEPPOL-EN16931-R111 prüft die Enddaten.</p>
+<h2>Typische Ursachen</h2>
+<ul>
+<li>Eine Abo- oder Mietposition wurde ab dem Vertragsdatum abgerechnet, während der Rechnungszeitraum der Kalendermonat ist.</li>
+<li>Eine verspätete Leistung aus dem Vormonat wurde in die Rechnung dieses Monats aufgenommen, ohne den Rechnungszeitraum zu erweitern.</li>
+<li>Die beiden Zeiträume wurden aus unterschiedlichen Zeitzonen oder Datumsformaten befüllt, sodass sich ein Datum um einen Tag verschoben hat.</li>
+</ul>
+</section>
+<section>
+<h2>Wie behebe ich PEPPOL-EN16931-R110?</h2>
+<ol>
+<li>Lassen Sie den Rechnungszeitraum alle Positionen umfassen: setzen Sie BT-73 (cac:InvoicePeriod/cbc:StartDate in UBL, ram:BillingSpecifiedPeriod/ram:StartDateTime in den Kopf-Abrechnungsdaten in CII) auf den frühesten Positionsbeginn.</li>
+<li>Oder korrigieren Sie den Zeitraum der Position (cac:InvoiceLine/cac:InvoicePeriod in UBL), wenn er falsch ist.</li>
+<li>Decken die Positionen verschiedene Zeiträume ab, die kein einzelner Rechnungszeitraum beschreibt, lassen Sie den Zeitraum auf Rechnungsebene weg und behalten die Zeiträume an den Positionen.</li>
+</ol>
+<h2>Korrigiertes XML (minimales Beispiel von uns)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:InvoicePeriod&gt;</span><span class="ln" style="--i:2">  &lt;cbc:StartDate&gt;2026-08-01<wbr>&lt;/cbc:StartDate&gt;</span><span class="ln" style="--i:2">  &lt;cbc:EndDate&gt;2026-08-31<wbr>&lt;/cbc:EndDate&gt;</span><span class="ln" style="--i:0">&lt;/cac:InvoicePeriod&gt;</span><span class="ln" style="--i:0">&lt;!-- and on the line, inside it: --&gt;</span><span class="ln" style="--i:0">&lt;cac:InvoiceLine&gt;</span><span class="ln" style="--i:2">  &lt;cbc:ID&gt;1<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:2">  &lt;cbc:InvoicedQuantity unitCode=&quot;HUR&quot;&gt;2<wbr>&lt;/cbc:InvoicedQuantity&gt;</span><span class="ln" style="--i:2">  &lt;cbc:LineExtensionAmount currencyID=&quot;EUR&quot;&gt;200.00<wbr>&lt;/cbc:LineExtensionAmount&gt;</span><span class="ln" style="--i:2">  &lt;cac:InvoicePeriod&gt;</span><span class="ln" style="--i:4">    &lt;cbc:StartDate&gt;2026-08-05<wbr>&lt;/cbc:StartDate&gt;</span><span class="ln" style="--i:4">    &lt;cbc:EndDate&gt;2026-08-20<wbr>&lt;/cbc:EndDate&gt;</span><span class="ln" style="--i:2">  &lt;/cac:InvoicePeriod&gt;</span><span class="ln" style="--i:0">&lt;/cac:InvoiceLine&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:BillingSpecifiedPeriod&gt;</span><span class="ln" style="--i:2">  &lt;ram:StartDateTime&gt;<wbr>&lt;udt:DateTimeString format=&quot;102&quot;&gt;20260801<wbr>&lt;/udt:DateTimeString&gt;<wbr>&lt;/ram:StartDateTime&gt;</span><span class="ln" style="--i:2">  &lt;ram:EndDateTime&gt;<wbr>&lt;udt:DateTimeString format=&quot;102&quot;&gt;20260831<wbr>&lt;/udt:DateTimeString&gt;<wbr>&lt;/ram:EndDateTime&gt;</span><span class="ln" style="--i:0">&lt;/ram:BillingSpecifiedPeriod&gt;</span></code></pre>
+<p class="note">Nur Beispielwerte. Ersetzen oder ergänzen Sie die Elemente in Ihrer Datei; die Reihenfolge der Elemente ist in beiden Syntaxen vorgeschrieben.</p>
+</section>
+<section>
+<h2>Datei kostenlos prüfen</h2>
+<p>Der kostenlose Prüfer führt die offiziellen Regeln für EN 16931, XRechnung und Peppol in Ihrem Browser aus. Ihre Datei wird nicht hochgeladen.</p>
+<p><a class="button" href="../../index.html">Zum kostenlosen Prüfer</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In Entwicklung — früher Zugang</span></p>
+<h2>Prüfen und erklären für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch, Französisch, Niederländisch oder Englisch erklärt und eine korrigierte Datei vorschlägt, ist in Entwicklung. <a href="https://example.invalid/industries/eu-e-invoicing/">Frühen Zugang anfragen</a></p>
+</section>
+<section>
+<h2>Quelle</h2>
+<p>Regel-ID und offizielle Meldung aus: OpenPeppol BIS Billing 3 rules, 3.0.22 (MPL-2.0), kompiliert aus dem Upstream-Commit 38d693d. Erklärung, Ursachen, Lösung und XML auf dieser Seite stammen von uns, nicht vom Herausgeber der Regel. <a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
+</section>
+<footer>
+<p><strong>Keine Steuer- oder Rechtsberatung.</strong> Diese Seite erklärt, was eine Prüfregel kontrolliert und wie eine Datei sie besteht. Sie sagt nicht, welche umsatzsteuerliche Behandlung für Ihren Umsatz gilt; fragen Sie dazu Ihre Steuerberatung. <strong>Ohne Gewähr (no warranty):</strong> kostenlos und wie besehen; prüfen Sie das Ergebnis, bevor Sie sich darauf verlassen.</p>
+<p>Unser Code und unsere Erklärungen stehen unter der Lizenz FSL-1.1-MIT. Offizielle Regelmeldungen werden unter den Lizenzen ihrer Herausgeber zitiert (EUPL-1.2, Apache-2.0, MPL-2.0), die auf jeder Seite genannt sind.</p>
+</footer>
+</main></body></html>

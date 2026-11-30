@@ -255,7 +255,7 @@
         "In CII heeft de belastingregistratie geen schemeID, of een ander dan VA (btw-nummer) of FC (fiscaal nummer)."
       ],
       "fix": [
-        "Vul het btw-nummer met landcode (bijvoorbeeld BE0123456789) in als BT-31; een verkoper met alleen een fiscaal nummer vult dat in als BT-32.",
+        "Vul het btw-nummer met landcode (bijvoorbeeld BE0123456749) in als BT-31; een verkoper met alleen een fiscaal nummer vult dat in als BT-32.",
         "In UBL: cac:AccountingSupplierParty/cac:Party/cac:PartyTaxScheme/cbc:CompanyID met cac:TaxScheme/cbc:ID VAT voor BT-31; in CII: ram:SpecifiedTaxRegistration/ram:ID met schemeID VA (BT-31) of FC (BT-32).",
         "Factureert een fiscaal vertegenwoordiger voor de verkoper, geef dan diens btw-nummer als BT-63."
       ]

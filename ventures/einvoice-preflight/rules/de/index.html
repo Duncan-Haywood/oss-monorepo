@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol</title>
-<meta name="description" content="Was 99 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta name="description" content="Was 109 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-Rechnung Fehlermeldungen erklärt: XRechnung, EN 16931, Peppol">
-<meta property="og:description" content="Was 99 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
+<meta property="og:description" content="Was 109 Fehler bei XRechnung (BR-DE), EN 16931 (BR-CO, BR-S) und Peppol (PEPPOL-EN16931) bedeuten und wie Sie sie beheben, mit korrigiertem XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Woher stammen diese Regel-IDs?","acceptedAnswer":{"@type":"Answer","text":"Aus den offiziellen Prüfartefakten: dem XRechnung-Schematron der KoSIT für BR-DE-Regeln, den EN-16931-Validierungsartefakten von CEN/TC 434 für BR-Regeln und den BIS-Billing-3-Regeln von OpenPeppol für PEPPOL-Regeln. Jede Seite nennt die Version und verlinkt sie."}},{"@type":"Question","name":"Ist eine Warnung eine Abweisung?","acceptedAnswer":{"@type":"Answer","text":"Nein. Eine Regel mit dem Schweregrad Warnung oder Hinweis weist die Rechnung in den offiziellen Regelwerken nicht allein ab, eine empfangende Plattform kann aber strenger sein. Ein Fehler (fatal) führt zur Abweisung."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Fehlermeldungen bei E-Rechnungen, erklärt</h1>
-<p>99 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
+<p>109 Prüfregeln, an denen E-Rechnungen scheitern oder die sie beanstanden, jeweils mit Bedeutung, typischen Ursachen, Lösung und korrigiertem XML-Ausschnitt. Regel-IDs und Meldungen stammen aus den offiziellen Regelwerken, die auf jeder Seite genannt sind.</p>
 <nav class="langs" aria-label="Andere Sprachen"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a><a href="../nl/index.html" hreflang="nl" lang="nl">Nederlands</a></nav>
 </header>
 <section>
@@ -123,19 +123,29 @@
 <h2>Peppol BIS Billing 3</h2>
 <p class="note"><a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
 <ul class="rules">
+<li><a href="peppol-common-r043.html"><strong>PEPPOL-COMMON-R043</strong></a>: Belgische Unternehmensnummer (Schema 0208) im falschen Format</li>
 <li><a href="peppol-en16931-p0112.html"><strong>PEPPOL-EN16931-P0112</strong></a>: Rechnungsart 326, 384 oder 389 außerhalb der zulässigen Länder</li>
 <li><a href="peppol-en16931-r001.html"><strong>PEPPOL-EN16931-R001</strong></a>: Geschäftsprozess (Profil-ID) fehlt</li>
+<li><a href="peppol-en16931-r002.html"><strong>PEPPOL-EN16931-R002</strong></a>: Mehr als ein Rechnungshinweis im Dokument</li>
 <li><a href="peppol-en16931-r003.html"><strong>PEPPOL-EN16931-R003</strong></a>: Weder Käuferreferenz noch Bestellnummer angegeben</li>
 <li><a href="peppol-en16931-r004.html"><strong>PEPPOL-EN16931-R004</strong></a>: Spezifikationskennung ist nicht die von Peppol BIS Billing 3.0</li>
 <li><a href="peppol-en16931-r007.html"><strong>PEPPOL-EN16931-R007</strong></a>: Geschäftsprozess-Kennung ist kein zugelassener Wert</li>
 <li><a href="peppol-en16931-r008.html"><strong>PEPPOL-EN16931-R008</strong></a>: Das Dokument enthält ein leeres Element</li>
 <li><a href="peppol-en16931-r010.html"><strong>PEPPOL-EN16931-R010</strong></a>: Elektronische Adresse des Käufers fehlt</li>
 <li><a href="peppol-en16931-r020.html"><strong>PEPPOL-EN16931-R020</strong></a>: Elektronische Adresse des Verkäufers fehlt</li>
+<li><a href="peppol-en16931-r040.html"><strong>PEPPOL-EN16931-R040</strong></a>: Betrag des Ab- oder Zuschlags ist nicht Basis mal Prozentsatz</li>
+<li><a href="peppol-en16931-r041.html"><strong>PEPPOL-EN16931-R041</strong></a>: Ab- oder Zuschlag mit Prozentsatz, aber ohne Basisbetrag</li>
+<li><a href="peppol-en16931-r042.html"><strong>PEPPOL-EN16931-R042</strong></a>: Ab- oder Zuschlag mit Basisbetrag, aber ohne Prozentsatz</li>
+<li><a href="peppol-en16931-r044.html"><strong>PEPPOL-EN16931-R044</strong></a>: Zuschlag auf den Artikelpreis ist nicht erlaubt</li>
 <li><a href="peppol-en16931-r046.html"><strong>PEPPOL-EN16931-R046</strong></a>: Artikel-Nettopreis ist nicht Bruttopreis minus Preisnachlass</li>
 <li><a href="peppol-en16931-r051.html"><strong>PEPPOL-EN16931-R051</strong></a>: Ein Betrag hat eine andere Währung als die Rechnungswährung</li>
 <li><a href="peppol-en16931-r053.html"><strong>PEPPOL-EN16931-R053</strong></a>: Es muss genau eine Umsatzsteuersumme mit Aufschlüsselung geben</li>
+<li><a href="peppol-en16931-r061.html"><strong>PEPPOL-EN16931-R061</strong></a>: Lastschrift-Rechnung ohne Mandatsreferenz</li>
+<li><a href="peppol-en16931-r110.html"><strong>PEPPOL-EN16931-R110</strong></a>: Positionszeitraum beginnt vor dem Rechnungszeitraum</li>
+<li><a href="peppol-en16931-r111.html"><strong>PEPPOL-EN16931-R111</strong></a>: Positionszeitraum endet nach dem Rechnungszeitraum</li>
 <li><a href="peppol-en16931-r120.html"><strong>PEPPOL-EN16931-R120</strong></a>: Positions-Nettobetrag passt nicht zu Menge, Preis und Zu- oder Abschlägen</li>
 <li><a href="peppol-en16931-r121.html"><strong>PEPPOL-EN16931-R121</strong></a>: Basismenge des Preises ist null oder negativ</li>
+<li><a href="peppol-en16931-r130.html"><strong>PEPPOL-EN16931-R130</strong></a>: Einheit der Preisbasismenge weicht von der Rechnungsmenge ab</li>
 </ul>
 </section>
 <section>

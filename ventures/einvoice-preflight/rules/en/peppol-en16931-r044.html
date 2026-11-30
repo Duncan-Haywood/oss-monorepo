@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PEPPOL-EN16931-R044: A charge on the item price is not allowed</title>
+<meta name="description" content="PEPPOL-EN16931-R044: The price of an item may carry one allowance: the price discount (BT-147) that turns the gross price (BT-148) into the net price. In UBL…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/peppol-en16931-r044">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/peppol-en16931-r044">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/peppol-en16931-r044">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/peppol-en16931-r044">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/peppol-en16931-r044">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/peppol-en16931-r044">
+<meta property="og:title" content="PEPPOL-EN16931-R044: A charge on the item price is not allowed">
+<meta property="og:description" content="PEPPOL-EN16931-R044: The price of an item may carry one allowance: the price discount (BT-147) that turns the gross price (BT-148) into the net price. In UBL…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does PEPPOL-EN16931-R044 mean?","acceptedAnswer":{"@type":"Answer","text":"The price of an item may carry one allowance: the price discount (BT-147) that turns the gross price (BT-148) into the net price. In UBL that allowance's cbc:ChargeIndicator must be exactly false. A charge (true) is refused, and so is False written with a capital letter. A surcharge belongs on the line as a line charge, or in the net price itself."}},{"@type":"Question","name":"How do I fix PEPPOL-EN16931-R044?","acceptedAnswer":{"@type":"Answer","text":"Keep cac:Price/cac:AllowanceCharge for the price discount only, with cbc:ChargeIndicator false, cbc:Amount the discount per unit and cbc:BaseAmount the gross price. Send a surcharge as a line charge (cac:InvoiceLine/cac:AllowanceCharge with cbc:ChargeIndicator true) or include it in the net price; the line net amount must then still equal quantity × net price plus charges minus allowances (PEPPOL-EN16931-R120)."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-invoice rule explained · Peppol BIS</p>
+<h1>PEPPOL-EN16931-R044: A charge on the item price is not allowed</h1>
+<nav class="langs" aria-label="Other languages"><a href="../de/peppol-en16931-r044.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/peppol-en16931-r044.html" hreflang="fr" lang="fr">Français</a><a href="../nl/peppol-en16931-r044.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">All rules</a></nav>
+</header>
+<section>
+<h2>Official message</h2>
+<blockquote lang="en">Charge on price level is NOT allowed. Only value 'false' allowed.</blockquote>
+<dl>
+<dt>Severity</dt><dd>Error (the invoice is rejected)</dd>
+<dt>Checked in</dt><dd>UBL</dd>
+<dt>Business terms</dt><dd>BT-147, BT-148</dd>
+</dl>
+</section>
+<section>
+<h2>What does PEPPOL-EN16931-R044 mean?</h2>
+<p>The price of an item may carry one allowance: the price discount (BT-147) that turns the gross price (BT-148) into the net price. In UBL that allowance's cbc:ChargeIndicator must be exactly false. A charge (true) is refused, and so is False written with a capital letter. A surcharge belongs on the line as a line charge, or in the net price itself.</p>
+<h2>Usual causes</h2>
+<ul>
+<li>The software models a per-unit surcharge (a metal or energy surcharge, a small-quantity extra) as a charge on the price.</li>
+<li>The indicator is written as True, False or 1 instead of the lower-case words true and false.</li>
+</ul>
+</section>
+<section>
+<h2>How do I fix PEPPOL-EN16931-R044?</h2>
+<ol>
+<li>Keep cac:Price/cac:AllowanceCharge for the price discount only, with cbc:ChargeIndicator false, cbc:Amount the discount per unit and cbc:BaseAmount the gross price.</li>
+<li>Send a surcharge as a line charge (cac:InvoiceLine/cac:AllowanceCharge with cbc:ChargeIndicator true) or include it in the net price; the line net amount must then still equal quantity × net price plus charges minus allowances (PEPPOL-EN16931-R120).</li>
+</ol>
+<h2>Corrected XML (minimal example we wrote)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:Price&gt;</span><span class="ln" style="--i:2">  &lt;cbc:PriceAmount currencyID=&quot;EUR&quot;&gt;100.00<wbr>&lt;/cbc:PriceAmount&gt;</span><span class="ln" style="--i:2">  &lt;cac:AllowanceCharge&gt;</span><span class="ln" style="--i:4">    &lt;cbc:ChargeIndicator&gt;false<wbr>&lt;/cbc:ChargeIndicator&gt;</span><span class="ln" style="--i:4">    &lt;cbc:Amount currencyID=&quot;EUR&quot;&gt;10.00<wbr>&lt;/cbc:Amount&gt;</span><span class="ln" style="--i:4">    &lt;cbc:BaseAmount currencyID=&quot;EUR&quot;&gt;110.00<wbr>&lt;/cbc:BaseAmount&gt;</span><span class="ln" style="--i:2">  &lt;/cac:AllowanceCharge&gt;</span><span class="ln" style="--i:0">&lt;/cac:Price&gt;</span></code></pre>
+<p class="note">Example values only. Put the elements in place of, or beside, what your file has; element order matters in both syntaxes.</p>
+</section>
+<section>
+<h2>Check your file for free</h2>
+<p>The free checker runs the official EN 16931, XRechnung and Peppol rules in your browser. Your file is not uploaded.</p>
+<p><a class="button" href="../../index.html">Open the free checker</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In development — early access</span></p>
+<h2>Fix-and-explain for accountants and invoicing teams</h2>
+<p>A paid service that explains every failed rule in plain German, French, Dutch or English and proposes a corrected file is in development. <a href="https://example.invalid/industries/eu-e-invoicing/">Early access</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Rule id and official message from the OpenPeppol BIS Billing 3 rules, 3.0.22 (MPL-2.0), compiled from upstream commit 38d693d. The explanation, causes, fix and XML on this page are our own, not the rule publisher's. <a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
+</section>
+<footer>
+<p><strong>Not tax or legal advice.</strong> This page explains what a validation rule checks and how to make a file pass it. It does not say which VAT treatment applies to your sale; ask a tax adviser. <strong>No warranty:</strong> provided free and as-is; check the result before you rely on it.</p>
+<p>Our code and explanations are FSL-1.1-MIT-licensed. Official rule messages are quoted under their publishers' licences (EUPL-1.2, Apache-2.0, MPL-2.0), named on each page.</p>
+</footer>
+</main></body></html>

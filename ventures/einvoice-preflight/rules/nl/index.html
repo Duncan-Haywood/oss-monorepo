@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E-factuur foutmeldingen uitgelegd: Peppol BIS en EN 16931</title>
-<meta name="description" content="Wat 50 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
+<meta name="description" content="Wat 60 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
 <link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/">
 <link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/">
@@ -11,14 +11,14 @@
 <link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/">
 <link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/">
 <meta property="og:title" content="E-factuur foutmeldingen uitgelegd: Peppol BIS en EN 16931">
-<meta property="og:description" content="Wat 50 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
+<meta property="og:description" content="Wat 60 foutmeldingen bij Peppol BIS (PEPPOL-EN16931) en EN 16931 (BR-CO, BR-S) e-facturen betekenen en hoe u ze oplost, met gecorrigeerde XML.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Waar komen deze regel-ID's vandaan?","acceptedAnswer":{"@type":"Answer","text":"Uit de officiële validatieartefacten: de EN 16931-validatieartefacten van CEN/TC 434 voor de BR-regels en de BIS Billing 3-regels van OpenPeppol voor de PEPPOL-regels. Elke pagina noemt de versie en linkt ernaar."}},{"@type":"Question","name":"Is een waarschuwing een weigering?","acceptedAnswer":{"@type":"Answer","text":"Nee. Een regel met ernst waarschuwing of informatie weigert de factuur in de officiële regelsets niet op zich, maar een ontvangend platform of accesspoint kan strenger zijn. Een fout (fatal) leidt tot weigering."}}]}</script>
 <style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
 </head><body><main>
 <header>
 <p class="eyebrow">E-invoice Preflight</p>
 <h1>Foutmeldingen bij e-facturen, uitgelegd</h1>
-<p>50 validatieregels waarop e-facturen worden geweigerd of gemarkeerd, elk met wat de regel betekent, de gebruikelijke oorzaken, de oplossing en een gecorrigeerd XML-fragment. Regel-ID's en meldingen komen uit de officiële regelsets die op elke pagina worden genoemd. De Duitse XRechnung-regels (BR-DE) staan alleen in het Duits, Frans en Engels.</p>
+<p>60 validatieregels waarop e-facturen worden geweigerd of gemarkeerd, elk met wat de regel betekent, de gebruikelijke oorzaken, de oplossing en een gecorrigeerd XML-fragment. Regel-ID's en meldingen komen uit de officiële regelsets die op elke pagina worden genoemd. De Duitse XRechnung-regels (BR-DE) staan alleen in het Duits, Frans en Engels.</p>
 <nav class="langs" aria-label="Andere talen"><a href="../en/index.html" hreflang="en" lang="en">English</a><a href="../de/index.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/index.html" hreflang="fr" lang="fr">Français</a></nav>
 </header>
 <section>
@@ -68,19 +68,29 @@
 <h2>Peppol BIS Billing 3</h2>
 <p class="note"><a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
 <ul class="rules">
+<li><a href="peppol-common-r043.html"><strong>PEPPOL-COMMON-R043</strong></a>: Belgisch ondernemingsnummer (schema 0208) heeft niet het juiste formaat</li>
 <li><a href="peppol-en16931-p0112.html"><strong>PEPPOL-EN16931-P0112</strong></a>: Factuurtypecode 326, 384 of 389 buiten de toegestane landen</li>
 <li><a href="peppol-en16931-r001.html"><strong>PEPPOL-EN16931-R001</strong></a>: Bedrijfsproces (profiel-ID) ontbreekt</li>
+<li><a href="peppol-en16931-r002.html"><strong>PEPPOL-EN16931-R002</strong></a>: Meer dan één factuurnotitie op documentniveau</li>
 <li><a href="peppol-en16931-r003.html"><strong>PEPPOL-EN16931-R003</strong></a>: Er is geen kopersreferentie en geen ordernummer opgegeven</li>
 <li><a href="peppol-en16931-r004.html"><strong>PEPPOL-EN16931-R004</strong></a>: Specificatie-identificatie is niet die van Peppol BIS Billing 3.0</li>
 <li><a href="peppol-en16931-r007.html"><strong>PEPPOL-EN16931-R007</strong></a>: Identificatie van het bedrijfsproces is geen goedgekeurde waarde</li>
 <li><a href="peppol-en16931-r008.html"><strong>PEPPOL-EN16931-R008</strong></a>: Het document bevat een leeg element</li>
 <li><a href="peppol-en16931-r010.html"><strong>PEPPOL-EN16931-R010</strong></a>: Elektronisch adres van de koper ontbreekt</li>
 <li><a href="peppol-en16931-r020.html"><strong>PEPPOL-EN16931-R020</strong></a>: Elektronisch adres van de verkoper ontbreekt</li>
+<li><a href="peppol-en16931-r040.html"><strong>PEPPOL-EN16931-R040</strong></a>: Bedrag van korting of toeslag is niet basis maal percentage</li>
+<li><a href="peppol-en16931-r041.html"><strong>PEPPOL-EN16931-R041</strong></a>: Korting of toeslag heeft een percentage maar geen basisbedrag</li>
+<li><a href="peppol-en16931-r042.html"><strong>PEPPOL-EN16931-R042</strong></a>: Korting of toeslag heeft een basisbedrag maar geen percentage</li>
+<li><a href="peppol-en16931-r044.html"><strong>PEPPOL-EN16931-R044</strong></a>: Een toeslag op de artikelprijs is niet toegestaan</li>
 <li><a href="peppol-en16931-r046.html"><strong>PEPPOL-EN16931-R046</strong></a>: Nettoprijs is niet brutoprijs min prijskorting</li>
 <li><a href="peppol-en16931-r051.html"><strong>PEPPOL-EN16931-R051</strong></a>: Een bedrag gebruikt een andere valuta dan de factuurvaluta</li>
 <li><a href="peppol-en16931-r053.html"><strong>PEPPOL-EN16931-R053</strong></a>: Er moet precies één btw-totaal met btw-uitsplitsing zijn</li>
+<li><a href="peppol-en16931-r061.html"><strong>PEPPOL-EN16931-R061</strong></a>: Factuur met domiciliëring zonder mandaatreferentie</li>
+<li><a href="peppol-en16931-r110.html"><strong>PEPPOL-EN16931-R110</strong></a>: Regelperiode begint vóór de factuurperiode</li>
+<li><a href="peppol-en16931-r111.html"><strong>PEPPOL-EN16931-R111</strong></a>: Regelperiode eindigt na de factuurperiode</li>
 <li><a href="peppol-en16931-r120.html"><strong>PEPPOL-EN16931-R120</strong></a>: Nettoregelbedrag klopt niet met hoeveelheid, prijs en regelkortingen of -toeslagen</li>
 <li><a href="peppol-en16931-r121.html"><strong>PEPPOL-EN16931-R121</strong></a>: Basishoeveelheid van de prijs is nul of negatief</li>
+<li><a href="peppol-en16931-r130.html"><strong>PEPPOL-EN16931-R130</strong></a>: Eenheid van de prijsbasishoeveelheid wijkt af van de gefactureerde hoeveelheid</li>
 </ul>
 </section>
 <section>
