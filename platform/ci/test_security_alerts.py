@@ -176,7 +176,8 @@ class TriageTest(unittest.TestCase):
         root = security_alerts.TRIAGE.parents[2]
         for e in entries:
             self.assertIsInstance(e["number"], int)
-            self.assertRegex(e["rule"], r"^[a-z]+/[a-z-]+$")
+            # CodeQL ids (`py/clear-text-...`) or semgrep-registry dotted ids (`python.lang....-Popen1`)
+            self.assertRegex(e["rule"], r"^(?:[a-z]+/[a-z-]+|[a-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)$")
             self.assertTrue((root / e["path"]).exists(), e["path"])
             self.assertGreater(len(e["reason"]), 40, e)
 

@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "First push failed CI changed-ventures: platform/ci/test_security_alerts.py required CodeQL-shaped rule ids in codeql-triage.json, but the queue also carries semgrep-registry alerts and its matching is tool-agnostic. Widened the regex to accept dotted semgrep ids (still rejects spaces and paths); 26 passed."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/adversarial_gate/gate.py",
       "issue": "analyze --out takes a directory, not a file; --help does not say so, cost one retry."
+    },
+    {
+      "file": "platform/ci/test_security_alerts.py",
+      "issue": "Triage-file test assumed CodeQL rule ids only, while alerts/<n>.md for semgrep-registry alerts tells runs to use codeql-triage.json; fixed in this PR."
     }
   ],
   "deviations": [
