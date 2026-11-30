@@ -63,9 +63,7 @@ test("29 objectives from the official text, each with a place in the file", () =
   assert.equal(WHERE.length, o.length);
   // Every objective that asks for something defined, specified or identified points at Settings or
   // at a per-source column that holds the definition.
-  const defining = o.filter((x) =>
-    / (is|are) (defined|specified|identified)\.$/.test(x.text),
-  );
+  const defining = o.filter((x) => / (is|are) (defined|specified|identified)\.$/.test(x.text));
   assert.equal(defining.length, 10, "the post says ten objectives ask for a definition");
   o.forEach((x, i) => {
     if (/ (is|are) (defined|specified|identified)\.$/.test(x.text))
