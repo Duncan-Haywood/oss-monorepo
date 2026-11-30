@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facture Peppol en Belgique : la vérifier avant l'envoi</title>
+<meta name="description" content="Vérifier une facture Peppol belge avant l'envoi : numéro d'entreprise (0208), TVA, IBAN, communication structurée, totaux et règles Peppol. Gratuit, sans compte.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/facture-peppol-belgique.html">
+<link rel="alternate" hreflang="fr-BE" href="https://example.invalid/einvoice-preflight/facture-peppol-belgique.html">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/peppol-factuur-controleren.html">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/belgium-e-invoice-mandate.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Facture Peppol en Belgique : la vérifier avant l'envoi">
+<meta property="og:description" content="Vérifier une facture Peppol belge avant l'envoi : numéro d'entreprise (0208), TVA, IBAN, communication structurée, totaux et règles Peppol. Gratuit, sans compte.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/facture-peppol-belgique.html">
+<meta property="og:locale" content="fr_BE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Comment vérifier gratuitement une facture Peppol ?", "acceptedAnswer": {"@type": "Answer", "text": "Ouvrez le contrôle avec le bouton « Vérifier la facture Peppol » de cette page : les règles Peppol BIS et le Schematron officiel EN 16931 sont alors déjà cochés. Déposez le fichier UBL dans la zone et cliquez sur « Check invoices ». Chaque écart s'affiche avec l'identifiant de la règle et une proposition de correction. Le fichier reste sur votre ordinateur."}}, {"@type": "Question", "name": "Comment écrire mon numéro d'entreprise comme adresse Peppol ?", "acceptedAnswer": {"@type": "Answer", "text": "Avec le schéma 0208, l'adresse électronique est le numéro d'entreprise à dix chiffres, avec le zéro initial, sans BE devant et sans points ni espaces : 0123456749, et non BE0123456749 ou 0123.456.749. Les deux derniers chiffres sont un chiffre de contrôle (97 moins les huit premiers chiffres modulo 97). Toute autre écriture est refusée comme erreur fatale par la règle Peppol officielle PEPPOL-COMMON-R043."}}, {"@type": "Question", "name": "Les règles Peppol vérifient-elles la communication structurée ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Dans notre mesure, une communication structurée avec deux chiffres inversés (+++123/4567/89020+++ au lieu de +++123/4567/89002+++) et une communication à onze chiffres sont passées sans aucun message dans les règles officielles Peppol BIS 3.0.22 et 3.1.0. Le contrôle de cette page lit la communication écrite entre +++ ou *** (ou en 3/4/5 chiffres séparés par des barres obliques), vérifie ses douze chiffres et ses deux chiffres de contrôle (les dix premiers modulo 97, 97 pour un reste de 0), et signale l'erreur sous la règle INV-031."}}, {"@type": "Question", "name": "Le contrôle voit-il si mon client est joignable sur Peppol ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Le contrôle voit si un numéro d'entreprise est bien écrit et si son chiffre de contrôle est valable, pas si un point d'accès Peppol est enregistré pour ce numéro ni si le numéro appartient à la bonne entreprise. Vérifiez l'adresse de votre client dans le Peppol Directory ou auprès de votre point d'accès."}}, {"@type": "Question", "name": "Un PDF envoyé par e-mail est-il encore une facture valable en Belgique ?", "acceptedAnswer": {"@type": "Answer", "text": "Pas entre entreprises belges assujetties à la TVA. Depuis le 1er janvier 2026, ces factures doivent être des factures électroniques structurées, via Peppol au format Peppol BIS. Ce n'est que lorsque le destinataire n'est techniquement pas en mesure de recevoir une facture électronique que le fournisseur peut exceptionnellement émettre une facture sur papier ou en PDF. Vérifiez votre cas avec votre comptable."}}, {"@type": "Question", "name": "Ce contrôle remplace-t-il mon point d'accès ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. Le contrôle n'envoie rien et n'est pas un point d'accès Peppol. Il applique dans votre navigateur les mêmes règles publiées qu'un point d'accès (EN 16931 et Peppol BIS 3.0.22, sur demande aussi 3.1.0), pour que vous voyiez une erreur avant que votre point d'accès ou votre client ne refuse le fichier. Il ne délivre pas de certificat et ne dit pas qu'une facture est juridiquement valable."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}td code{font-size:.85rem}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="belgium-e-invoice-mandate.html" hreflang="en" lang="en">English</a> · <a href="peppol-factuur-controleren.html" hreflang="nl" lang="nl">Nederlands</a></p>
+<header>
+<h1>Facture Peppol en Belgique : la vérifier avant l'envoi</h1>
+<p class="lede">Les factures entre entreprises belges assujetties à la TVA doivent être des factures électroniques structurées, via Peppol au format Peppol BIS (sauf accord mutuel et respect de la norme EN 16931). Un PDF envoyé par e-mail ou par une plateforme ne suffit plus. Vérifiez votre fichier Peppol BIS ici avant qu'un point d'accès ou un client ne le refuse : gratuitement, sans compte, et le fichier ne quitte pas votre ordinateur.</p>
+<p><a class="cta" href="./?profil=peppol#drop">Vérifier la facture Peppol</a> <a class="cta alt" href="./?profil=en16931#drop">Vérifier seulement EN 16931</a></p>
+<p class="fine">Les deux boutons ouvrent le contrôle avec les bonnes règles déjà cochées. Le contrôle lui-même est pour l'instant en anglais ; les messages d'erreur fréquents sont <a href="rules/fr/index.html">expliqués en français</a>.</p>
+</header>
+<section>
+<h2>Ce qui est vérifié</h2>
+<ul>
+<li><strong>Adresses électroniques :</strong> un numéro d'entreprise utilisé comme adresse Peppol (schéma 0208) doit compter dix chiffres avec un chiffre de contrôle valable (mod 97), comme le vérifie la règle Peppol fatale PEPPOL-COMMON-R043 ; aussi les GLN, les adresses e-mail et les adresses d'autres pays.</li>
+<li><strong>Communication structurée :</strong> une référence de paiement écrite <code>+++123/4567/89002+++</code> (ou entre <code>***</code>) doit compter douze chiffres, dont les deux derniers sont les dix premiers modulo 97 (97 pour un reste de 0). Aucune règle Peppol ne le vérifie.</li>
+<li><strong>Numéros :</strong> numéro de TVA (forme et chiffre de contrôle), chiffre de contrôle de l'IBAN, BIC.</li>
+<li><strong>Calculs :</strong> montants des lignes, remises et frais, ventilation de la TVA par taux, total et montant à payer.</li>
+<li><strong>Règles officielles, dans le navigateur :</strong> le Schematron EN 16931 et Peppol BIS Billing 3.0.22, à partir des fichiers de règles publiés livrés avec cette page ; sur demande aussi Peppol BIS 3.1.0, que les points d'accès appliquent à partir du 24 février 2027.</li>
+</ul>
+<p>Sont lus les fichiers UBL et CII, les PDF Factur-X/ZUGFeRD (le XML intégré) et le JSON. Chaque écart est accompagné de l'identifiant de la règle et d'une proposition de correction.</p>
+<p class="fine">Non vérifié : si un numéro d'entreprise est enregistré sur Peppol ou appartient à la bonne entreprise, si une communication structurée correcte est bien celle de cette facture, quel traitement TVA s'applique à votre vente, et si votre client ou son point d'accès accepte le fichier. Une référence de douze chiffres écrite sans <code>+++</code> ni barres obliques n'est pas lue comme communication structurée, car elle peut être n'importe quelle référence. Le résultat est un contrôle préalable, pas un certificat ni une déclaration de validité de la facture.</p>
+</section>
+<section>
+<h2>Mesuré : les erreurs que le contrôle voit</h2>
+<p>Nous avons fait écrire par le <a href="create.html" hreflang="en">créateur de factures électroniques</a> gratuit une facture entre deux entreprises wallonnes en Peppol BIS 3.0 (UBL), avec le numéro d'entreprise comme adresse Peppol (0208) et une communication structurée comme référence de paiement, puis nous y avons introduit à chaque fois une erreur courante. Chaque fichier est passé par les règles propres du contrôle et par les règles Peppol officielles. « Bloque » signifie une erreur fatale qui fait refuser le fichier par un point d'accès (pour les règles propres : une erreur qui empêche le fichier de passer le contrôle) ; un avertissement laisse passer le fichier.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Erreur dans la facture</th><th scope="col">Règles propres</th><th scope="col">Peppol BIS 3.0.22</th><th scope="col">Peppol BIS 3.1.0</th></tr></thead>
+<tbody>
+<tr><td>aucune erreur</td><td>aucun message</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>adresse du client avec BE devant (<code>BE0765432146</code>)</td><td>INV-041, bloque</td><td>PEPPOL-COMMON-R043, bloque</td><td>PEPPOL-COMMON-R043, bloque</td></tr>
+<tr><td>adresse avec des points (<code>0765.432.146</code>)</td><td>INV-041, bloque</td><td>PEPPOL-COMMON-R043, bloque</td><td>PEPPOL-COMMON-R043, bloque</td></tr>
+<tr><td>adresse sans le zéro initial (<code>765432146</code>)</td><td>INV-041, bloque</td><td>PEPPOL-COMMON-R043, bloque</td><td>PEPPOL-COMMON-R043, bloque</td></tr>
+<tr><td>faute de frappe dans l'adresse (<code>0765432164</code>, deux chiffres inversés)</td><td>INV-041, bloque</td><td>PEPPOL-COMMON-R043, bloque</td><td>PEPPOL-COMMON-R043, bloque</td></tr>
+<tr><td>numéro de TVA du client avec la même faute (<code>BE0765432164</code>)</td><td>INV-023, bloque</td><td>aucun message</td><td>PEPPOL-COMMON-R062, avertissement</td></tr>
+<tr><td>ni référence acheteur ni bon de commande</td><td>PP-005, bloque</td><td>PEPPOL-EN16931-R003, bloque</td><td>PEPPOL-EN16931-R003, bloque</td></tr>
+<tr><td>communication structurée avec deux chiffres inversés (<code>+++123/4567/89020+++</code>)</td><td>INV-031, bloque</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>communication structurée à onze chiffres (<code>+++123/4567/8900+++</code>)</td><td>INV-031, bloque</td><td>aucun message</td><td>aucun message</td></tr>
+<tr><td>IBAN avec une faute de frappe</td><td>INV-025, bloque</td><td>aucun message</td><td>aucun message</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ce que cela montre : toute écriture du numéro d'entreprise autre que dix chiffres avec le zéro initial est refusée par Peppol comme erreur fatale, y compris les écritures avec BE devant ou avec des points, courantes sur le papier à lettres. Une communication structurée fausse, comme une faute de frappe dans le numéro de TVA ou l'IBAN, passe les règles officielles Peppol 3.0.22 sans message ; la 3.1.0 ne donne qu'un avertissement pour le numéro de TVA. Le fichier part, et l'erreur ne se voit qu'au paiement, quand le virement ne peut pas être rapproché de la facture.</p>
+<p class="fine">Mesure du 30 novembre 2026 avec <code>peppol-belgique-bench.mjs</code> (dans le code source de cette page ; <code>node peppol-belgique-bench.mjs</code> imprime le tableau). Les numéros d'entreprise, l'IBAN et la communication structurée sont des exemples inventés avec des chiffres de contrôle valables. Une observation sur des fichiers générés, pas une déclaration sur la validité d'une facture.</p>
+</section>
+<section>
+<h2>Ce qui s'applique en Belgique</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Date</th><th scope="col">Ce qui s'applique</th></tr></thead>
+<tbody>
+<tr><td>1er mars 2024</td><td>Factures aux pouvoirs publics (B2G) : facture électronique structurée via Peppol au format Peppol BIS pour les marchés publiés après le 1er mars 2024, en règle générale à partir de 3 000 € HTVA (les pouvoirs adjudicateurs fédéraux aussi en dessous).</td></tr>
+<tr><td>1er janvier 2026</td><td>Toute entreprise assujettie à la TVA établie en Belgique doit pouvoir recevoir des factures électroniques structurées, même si elle ne vend qu'à des particuliers ou applique le régime de la franchise pour petites entreprises (chiffre d'affaires annuel jusqu'à 25 000 €).</td></tr>
+<tr><td>1er janvier 2026</td><td>Les factures entre entreprises belges assujetties à la TVA doivent être des factures électroniques structurées, via Peppol au format Peppol BIS (sauf accord mutuel et respect de la norme EN 16931). Un PDF envoyé par e-mail ou par une plateforme ne suffit plus.</td></tr>
+<tr><td>31 mars 2026</td><td>Fin de la tolérance générale : pendant les trois premiers mois de 2026, le SPF Finances n'a pas appliqué de sanctions pour les infractions à la nouvelle obligation lorsque l'entreprise avait pris des dispositions en temps utile et de manière raisonnable. Selon l'annonce du 7 avril 2026, cette tolérance est terminée.</td></tr>
+<tr><td>30 juin 2026</td><td>Dernier jour de la tolérance pour l'autofacturation (self-billing) : lorsque le logiciel de l'entreprise ne permettait pas encore le self-billing via Peppol, aucune amende n'était infligée jusqu'à cette date incluse.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Règle de repli : lorsque le destinataire n'est techniquement pas en mesure de recevoir une facture électronique, le fournisseur peut émettre une facture sur papier ou sous une autre forme électronique (par exemple en PDF). Le destinataire reste tenu de se mettre sans délai en mesure de recevoir.</p>
+<p>Ne sont pas concernés les assujettis non établis en Belgique sans établissement stable, même s'ils y sont identifiés à la TVA, ni les entreprises qui réalisent uniquement des opérations exemptées en vertu de l'article 44 du Code de la TVA.</p>
+<p class="fine">Sources (SPF BOSA / SPF Finances, efacture.belgium.be) : <a href="https://efacture.belgium.be/fr/article/pour-qui-la-facturation-electronique-deviendra-t-elle-obligatoire" rel="noopener">pour qui la facturation électronique devient obligatoire</a> ; <a href="https://efacture.belgium.be/fr/news/periode-de-tolerance-pendant-les-trois-premiers-mois-de-2026" rel="noopener">tolérance pendant les trois premiers mois de 2026</a> ; <a href="https://efacture.belgium.be/fr/news/fin-de-la-periode-de-tolerance-pour-le-facturation" rel="noopener">fin de la tolérance</a> ; <a href="https://efacture.belgium.be/fr/news/e-facturation-mesures-en-matiere-de-tva-partir-du-1er-janvier-2026" rel="noopener">mesures TVA à partir du 1er janvier 2026</a>. Comparé à ces textes le 27 novembre 2026. Ceci est un résumé, pas un conseil fiscal.</p>
+</section>
+<section>
+<h2>Messages d'erreur fréquents, expliqués</h2>
+<p>Votre point d'accès ou votre client a refusé une facture avec un code ? Chacune de ces pages dit ce que demande la règle, pourquoi elle est le plus souvent enfreinte et à quoi ressemble le XML corrigé.</p>
+<ul>
+<li><a href="rules/fr/peppol-common-r043.html"><strong>PEPPOL-COMMON-R043</strong></a> : numéro d'entreprise belge mal écrit comme adresse Peppol (0208)</li>
+<li><a href="rules/fr/peppol-en16931-r003.html"><strong>PEPPOL-EN16931-R003</strong></a> : ni référence acheteur ni numéro de bon de commande</li>
+<li><a href="rules/fr/peppol-en16931-r010.html"><strong>PEPPOL-EN16931-R010</strong></a> : adresse électronique de l'acheteur manquante</li>
+<li><a href="rules/fr/peppol-en16931-r020.html"><strong>PEPPOL-EN16931-R020</strong></a> : adresse électronique du vendeur manquante</li>
+<li><a href="rules/fr/peppol-en16931-r001.html"><strong>PEPPOL-EN16931-R001</strong></a> : processus métier (identifiant de profil) manquant</li>
+<li><a href="rules/fr/br-co-10.html"><strong>BR-CO-10</strong></a> : la somme des montants nets des lignes ne correspond pas aux lignes</li>
+<li><a href="rules/fr/br-co-15.html"><strong>BR-CO-15</strong></a> : le total TTC n'est pas le total HT plus la TVA</li>
+<li><a href="rules/fr/br-s-08.html"><strong>BR-S-08</strong></a> : la base imposable au taux normal ne correspond pas aux lignes</li>
+<li><a href="rules/fr/br-ae-10.html"><strong>BR-AE-10</strong></a> : ventilation de TVA en autoliquidation sans motif d'exonération</li>
+<li><a href="rules/fr/br-cl-23.html"><strong>BR-CL-23</strong></a> : l'unité n'est pas un code de la recommandation UN/ECE 20/21</li>
+</ul>
+<p><a href="rules/fr/index.html">Toutes les règles expliquées en français</a>.</p>
+</section>
+<section>
+<h2>Pas encore de facture électronique ?</h2>
+<p>Le <a href="create.html" hreflang="en">créateur de factures électroniques</a> gratuit (en anglais) transforme un formulaire en fichier Peppol BIS, UBL ou CII ou en PDF Factur-X et le vérifie avant le téléchargement ; il écrit la référence de paiement dans le champ prévu (BT-83, <code>cbc:PaymentID</code>). L'envoi via Peppol se fait ensuite par votre point d'accès.</p>
+</section>
+<section>
+<h2>Pour les comptables et les équipes de facturation</h2>
+<p>Un service payant qui explique chaque règle enfreinte en français, en néerlandais ou en allemand clair, propose un fichier corrigé et vérifie les factures de nombreux clients à la fois est en développement. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et échéances</a>.</p>
+</section>
+<section id="faq">
+<h2>Questions fréquentes</h2>
+<h3>Comment vérifier gratuitement une facture Peppol ?</h3>
+<p>Ouvrez le contrôle avec le bouton « Vérifier la facture Peppol » de cette page : les règles Peppol BIS et le Schematron officiel EN 16931 sont alors déjà cochés. Déposez le fichier UBL dans la zone et cliquez sur « Check invoices ». Chaque écart s'affiche avec l'identifiant de la règle et une proposition de correction. Le fichier reste sur votre ordinateur.</p>
+<h3>Comment écrire mon numéro d'entreprise comme adresse Peppol ?</h3>
+<p>Avec le schéma 0208, l'adresse électronique est le numéro d'entreprise à dix chiffres, avec le zéro initial, sans BE devant et sans points ni espaces : 0123456749, et non BE0123456749 ou 0123.456.749. Les deux derniers chiffres sont un chiffre de contrôle (97 moins les huit premiers chiffres modulo 97). Toute autre écriture est refusée comme erreur fatale par la règle Peppol officielle PEPPOL-COMMON-R043.</p>
+<h3>Les règles Peppol vérifient-elles la communication structurée ?</h3>
+<p>Non. Dans notre mesure, une communication structurée avec deux chiffres inversés (+++123/4567/89020+++ au lieu de +++123/4567/89002+++) et une communication à onze chiffres sont passées sans aucun message dans les règles officielles Peppol BIS 3.0.22 et 3.1.0. Le contrôle de cette page lit la communication écrite entre +++ ou *** (ou en 3/4/5 chiffres séparés par des barres obliques), vérifie ses douze chiffres et ses deux chiffres de contrôle (les dix premiers modulo 97, 97 pour un reste de 0), et signale l'erreur sous la règle INV-031.</p>
+<h3>Le contrôle voit-il si mon client est joignable sur Peppol ?</h3>
+<p>Non. Le contrôle voit si un numéro d'entreprise est bien écrit et si son chiffre de contrôle est valable, pas si un point d'accès Peppol est enregistré pour ce numéro ni si le numéro appartient à la bonne entreprise. Vérifiez l'adresse de votre client dans le Peppol Directory ou auprès de votre point d'accès.</p>
+<h3>Un PDF envoyé par e-mail est-il encore une facture valable en Belgique ?</h3>
+<p>Pas entre entreprises belges assujetties à la TVA. Depuis le 1er janvier 2026, ces factures doivent être des factures électroniques structurées, via Peppol au format Peppol BIS. Ce n'est que lorsque le destinataire n'est techniquement pas en mesure de recevoir une facture électronique que le fournisseur peut exceptionnellement émettre une facture sur papier ou en PDF. Vérifiez votre cas avec votre comptable.</p>
+<h3>Ce contrôle remplace-t-il mon point d'accès ?</h3>
+<p>Non. Le contrôle n'envoie rien et n'est pas un point d'accès Peppol. Il applique dans votre navigateur les mêmes règles publiées qu'un point d'accès (EN 16931 et Peppol BIS 3.0.22, sur demande aussi 3.1.0), pour que vous voyiez une erreur avant que votre point d'accès ou votre client ne refuse le fichier. Il ne délivre pas de certificat et ne dit pas qu'une facture est juridiquement valable.</p>
+</section>
+<footer>
+<p><strong>Sans garantie (no warranty).</strong> Cet outil est gratuit et fourni sans aucune garantie, expresse ou implicite. Il ne constitue pas un conseil juridique, fiscal, financier ou comptable et ne remplace pas un professionnel (not legal, tax, financial, or accounting advice). <strong>Vérifiez le résultat vous-même avant de vous y fier.</strong> Dans la mesure permise par la loi, les auteurs déclinent toute responsabilité pour les dommages liés à son utilisation.</p>
+<p><strong>Rien ne quitte votre navigateur.</strong> Tous les contrôles s'exécutent localement. Les dates et les obligations peuvent changer ; seuls les textes publiés par le SPF Finances font foi. Ce texte français a été écrit sans relecture par un locuteur natif.</p>
+<p class="support">Free to use and source available. Gratuit et au code ouvert : le <a href="LICENSE" rel="noopener">code est sous licence FSL-1.1-MIT</a> ; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> est facultatif et ne change rien à ce que fait l'outil.</p>
+</footer>
+</main>
+</body></html>
