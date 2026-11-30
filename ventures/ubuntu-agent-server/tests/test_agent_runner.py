@@ -442,18 +442,18 @@ def test_cooldown_is_per_repo(agent_runner, tmp_path, monkeypatch):
 def test_docker_command_mounts_existing_credentials(agent_runner, tmp_path, monkeypatch):
     cred_dir = tmp_path / "fake-claude-creds"
     cred_dir.mkdir()
-    monkeypatch.setattr(agent_runner, "CREDENTIAL_MOUNTS", {"claude": [(str(cred_dir), "/root/.claude")]})
+    monkeypatch.setattr(agent_runner, "CREDENTIAL_MOUNTS", {"claude": [(str(cred_dir), "/home/agent/.claude")]})
     monkeypatch.setattr(agent_runner, "DOCKER_IMAGE", "agent-runner:latest")
 
     cmd = agent_runner._docker_command("claude", tmp_path / "workspace", {})
 
-    assert f"{cred_dir}:/root/.claude:ro" in cmd
+    assert f"{cred_dir}:/home/agent/.claude:ro" in cmd
     assert "/runners/claude.sh" in cmd
 
 
 def test_docker_command_skips_missing_credentials(agent_runner, tmp_path, monkeypatch):
     missing = tmp_path / "does-not-exist"
-    monkeypatch.setattr(agent_runner, "CREDENTIAL_MOUNTS", {"claude": [(str(missing), "/root/.claude")]})
+    monkeypatch.setattr(agent_runner, "CREDENTIAL_MOUNTS", {"claude": [(str(missing), "/home/agent/.claude")]})
 
     cmd = agent_runner._docker_command("claude", tmp_path / "workspace", {})
 
@@ -462,9 +462,37 @@ def test_docker_command_skips_missing_credentials(agent_runner, tmp_path, monkey
 
 def test_docker_command_passes_model_env(agent_runner, tmp_path):
     cmd = agent_runner._docker_command("codex", tmp_path / "workspace", {"AGENT_MODEL": "gpt-5"})
-    assert "-e" in cmd
-    idx = cmd.index("-e")
-    assert cmd[idx + 1] == "AGENT_MODEL=gpt-5"
+    idx = cmd.index("AGENT_MODEL=gpt-5")
+    assert cmd[idx - 1] == "-e"
+
+
+def test_docker_command_runs_as_host_user_not_root(agent_runner, tmp_path):
+    import os
+    cmd = agent_runner._docker_command("claude", tmp_path / "workspace", {})
+    idx = cmd.index("--user")
+    assert cmd[idx + 1] == f"{os.getuid()}:{os.getgid()}"
+    assert f"HOME={agent_runner.CONTAINER_HOME}" in cmd
+    # --user must come before the image name or docker passes it to the tool
+    assert idx < cmd.index(agent_runner.DOCKER_IMAGE)
+
+
+def test_credential_mounts_target_the_unprivileged_home(agent_runner):
+    for mounts in agent_runner.CREDENTIAL_MOUNTS.values():
+        for _host, container_path in mounts:
+            assert container_path.startswith(agent_runner.CONTAINER_HOME + "/")
+
+
+def test_sandbox_image_does_not_run_as_root():
+    dockerfile = Path(__file__).resolve().parents[1] / "docker" / "agent-runner" / "Dockerfile"
+    lines = [ln.strip() for ln in dockerfile.read_text().splitlines()]
+    users = [ln.split(None, 1)[1] for ln in lines if ln.startswith("USER ")]
+    assert users, "Dockerfile sets no USER, so the container runs as root"
+    assert users[-1] not in {"root", "0", "0:0"}
+    assert any("apt-get upgrade" in ln for ln in lines)
+    # npm's bundled deps carry the image's npm CVEs; it is removed after use
+    assert any("rm -rf /usr/local/lib/node_modules/npm" in ln for ln in lines)
+    # nothing piped from the network into a shell during the build
+    assert not any("| bash" in ln or "| sh" in ln for ln in lines if not ln.startswith("#"))
 
 
 # --- build_prompt -----------------------------------------------------
