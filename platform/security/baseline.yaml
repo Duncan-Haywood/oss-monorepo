@@ -755,6 +755,36 @@ accepted:
     reason: "the template's storage account serves a public static website (azurerm_storage_account_static_website, $web container); a deny default would block the site's visitors. Nested public blobs are off and TLS 1.2 / HTTPS-only are set."
     added: 2026-11-28
   - tool: semgrep-registry
+    rule: generic.secrets.security.detected-jwt-token.detected-jwt-token
+    path: portfolio/research/free-listing-demand/results-cross-registry-2026-08-19.json
+    fingerprint: 49d4bdf4aa5c0794
+    reason: "a demo JWT (sub demo.example@actualreports.com) that PDF Generator API publishes in its own package description, captured verbatim in a registry search result; the vendor's public demo credential, not ours (gitleaks entry for the same line above)"
+    added: 2026-11-30
+  - tool: semgrep-registry
+    rule: generic.secrets.security.detected-jwt-token.detected-jwt-token
+    path: ventures/jwt-security-check/calc.test.mjs
+    fingerprint: 82e253bb06937a29
+    reason: "the unsecured example JWT from RFC 7519 section 6.1 (alg none, iss joe, no signature), a test fixture the checker must flag"
+    added: 2026-11-30
+  - tool: semgrep-registry
+    rule: generic.secrets.security.detected-jwt-token.detected-jwt-token
+    path: ventures/jwt-security-check/index.html
+    fingerprint: 13fcf1a973627913
+    reason: "the checker's built-in demo token: a hand-made JWT with deliberately bad claims (kid path traversal, password hunter2) and the literal signature 'invalidsignatureexample', so it verifies against no key"
+    added: 2026-11-30
+  - tool: semgrep-registry
+    rule: generic.secrets.security.detected-jwt-token.detected-jwt-token
+    path: ventures/terraform-plan-secret-exposure-check/engine.test.mjs
+    fingerprint: ffcb167d4901fe45
+    reason: "the public jwt.io-style example JWT (sub 1234567890) in a fixture the secret-exposure checker's test expects to flag"
+    added: 2026-11-30
+  - tool: semgrep-registry
+    rule: generic.secrets.security.detected-jwt-token.detected-jwt-token
+    path: ventures/terraform-plan-secret-exposure-check/engine.test.mjs
+    fingerprint: 6c55e9db50b0dbac
+    reason: "a synthetic JWT with the placeholder signature 'abcdefghij' in a fixture the secret-exposure checker's test expects to flag"
+    added: 2026-11-30
+  - tool: semgrep-registry
     rule: yaml.github-actions.security.pull-request-target-code-checkout.pull-request-target-code-checkout
     path: .github/workflows/priv-risk-review.yml
     fingerprint: c11d98a82e5b8bf2
