@@ -57,7 +57,7 @@ describe("the furniture flipping taxes page", () => {
     assert.equal(app.unpricedMiles, 0);
   });
 
-  test("the year's lines and the app's Part III are what the app's worksheet gives", async () => {
+  test("the year's lines and Part III, 36 to 39 apart, are what the app's worksheet gives", async () => {
     const { buildScheduleC } = await import(
       new URL("worker/services/books/schedule-c.ts", appSrc).href
     );
@@ -85,6 +85,8 @@ describe("the furniture flipping taxes page", () => {
       items: ex.pieces.map((p) => ({
         acquiredDate: p.date,
         costCents: pieceCost(p),
+        materialsCents: p.materialsCents,
+        otherCostsCents: p.haulingCents,
         status: p.sold ? "sold" : "in_stock",
         disposedDate: p.sold ? p.sold.date : null,
       })),
@@ -98,7 +100,7 @@ describe("the furniture flipping taxes page", () => {
     );
     for (const [n, c] of Object.entries(y.lines)) assert.equal(lines[n], c, `line ${n}`);
     const partIII = Object.fromEntries(ws.partIII.map((l) => [l.line, l.amountCents]));
-    assert.deepEqual(partIII, y.appPartIII);
+    assert.deepEqual(partIII, y.partIII);
     assert.deepEqual(ws.unlinkedSales, null);
   });
 

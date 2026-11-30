@@ -386,6 +386,8 @@ async function loadScheduleCInput(
         .select({
           acquiredDate: inventoryItem.acquiredDate,
           costCents: inventoryItem.costCents,
+          materialsCents: inventoryItem.materialsCents,
+          otherCostsCents: inventoryItem.otherCostsCents,
           status: inventoryItem.status,
           disposedDate: inventoryItem.disposedDate,
           returnSaleId: inventoryItem.returnSaleId,
