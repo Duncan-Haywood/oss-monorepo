@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKmpxiJE9BMhR6KyMGd",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:18:40Z",
+  "ended": "2026-11-30T12:28:21Z",
+  "wall_minutes": 11.46,
+  "tokens_in": 12241510,
+  "tokens_out": 52830,
+  "cost_usd": 4.9934,
+  "tool_calls": 82,
+  "task": "bet #3 front door: French BTP subcontractor e-invoice page, measured; INV-070",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20670",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 19,
+  "outcome": "success",
+  "errors": [
+    "first full run: platform/pages description-length (my meta description was 167 chars) and llms-answers.txt stale; fixed in the second commit",
+    "bench's first draft let the creator normalise typed units ('h' -> HUR) so the unit rows measured nothing; switched those cases to write the raw abbreviation into the file (raw: true)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "security queue: 245 alerts, all claimed by other runs; --claim answered in ~1 min, fine, but every alert is taken so the step costs a call for nothing most runs"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "useful: every bet's Next list waits on demand; it pointed straight at bet #3 front-door pages, which is what this run did"
+    },
+    {
+      "file": "ventures/einvoice-preflight/README.md",
+      "issue": "the 'a fix here goes to the paid edition too' note at the top saved a drift; edition_drift.py --diff confirmed 0 unported files"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "venture-preflight.mjs (5+ min site-wide checks) not run separately; run_venture_tests.py already ran the platform/pages site checks that caught the two failures",
+      "did": "ran run_venture_tests.py einvoice-preflight einvoice-pro, which includes platform/pages checks",
+      "result": "two page-check failures found and fixed before merge"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/facture-electronique-btp.html (new customer page, French, measured)",
+    "ventures/einvoice-preflight/README.md INV-070 entry"
+  ],
+  "goal": null,
+  "notes": "Bench facture-btp-bench.mjs: 15 cases, official EN16931+BR-FR via slimdom/fontoxpath (npm i --no-save). Found: autoliquidation coded E passes every official rule -> new INV-070 warning (both editions, EN/DE/FR/NL explanations); German 13b page rows E and O updated. Units h/ml/ens/forfait fail BR-CL-23; units.mjs gains ens/u/fft/m.l.; 'ml' refused as ambiguous (MTR vs MLT). Tests: run_venture_tests.py einvoice-preflight (3143 tests ok, 110 s) and einvoice-pro (2914 tests, PART: 2 billing/admin-metrics TS steps not run here); platform/pages checks 36/38 then fixed -> description/llms-answers/title/og tests 22/22. edition_drift --diff: no unported change. No outside hosts needed: every claim is the bench's output or in-repo text; tax treatment deferred to an expert-comptable.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3f7b632d-6810-592e-9c2f-d3a1e0e30da0",
+    "transcripts": 1,
+    "first": "2026-11-30T12:18:40Z",
+    "last": "2026-11-30T12:30:07Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 80,
+        "input": 153,
+        "output": 52830,
+        "thinking": 9651,
+        "cache_read": 12050600,
+        "cache_write_5m": 0,
+        "cache_write_1h": 190757,
+        "api_equivalent_usd": 4.9934,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 80,
+      "input": 153,
+      "output": 52830,
+      "thinking": 9651,
+      "cache_read": 12050600,
+      "cache_write_5m": 0,
+      "cache_write_1h": 190757,
+      "api_equivalent_usd": 4.9934,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 82,
+    "tools": {
+      "Bash": 81,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.46,
+      "active_minutes": 11.46,
+      "model_minutes": 7.43,
+      "tool_minutes": 4.03,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "bench + 15 measured cases + bilingual-quality French page + new rule ported to two editions with 4-language explanations and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 120.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
