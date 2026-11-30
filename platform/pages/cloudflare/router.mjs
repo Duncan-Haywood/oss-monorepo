@@ -15,6 +15,10 @@
 export const SHARD_DIRS = [
   'research', 'writing', 'dev', 'changepoint-detector', 'hearth-and-horizon',
   'open-tennis-robots', 'chant-forge', 'saints-by-candlelight', 'open-house-plans', 'open-floor-robots',
+  // 2026-11-30: the site Worker reached 20,177 files and every deploy failed at
+  // split.mjs. These non-bet directories (about 1,300 files) moved here; the
+  // bets' front doors stay on the site Worker, whose static files are unmetered.
+  'league-schedule-generator', 'shift-roster-builder', 'sales-agent', 'clothing-design-studio', 'catholic-shorts', 'monastery-site', 'open-robot-mower',
 ];
 
 /** The site's own domain, and the Worker's first address, which now sends
