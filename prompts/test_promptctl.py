@@ -666,6 +666,26 @@ class BacklogTest(PromptTestCase):
         self.assertIn("(blocked)", buf.getvalue())
         self.assertIn("Critique mode", buf.getvalue())
 
+    def test_backlog_marks_rows_an_open_pr_names(self):
+        self.put("P001-a.json", _item("P001"))
+        self.put("P002-a.json", _item("P002"))
+        prs = [(19681, "process: P001 fix the thing [p001]"), (5, "unrelated P0010 work")]
+        self.assertEqual(promptctl.backlog_open_prs(
+            [i for _, i in promptctl.load_backlog(self.fx.root)], prs), {"P001": [19681]})
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            promptctl.print_backlog(self.fx.root, prs=prs)
+        self.assertIn("(open PR #19681)", buf.getvalue())
+        self.assertNotIn("Critique mode", buf.getvalue())  # P002 is still free
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            promptctl.print_backlog(self.fx.root, prs=prs + [(7, "P002 too")])
+        self.assertIn("Critique mode", buf.getvalue())
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            promptctl.print_backlog(self.fx.root)  # PR list unknown: the old hint
+        self.assertIn("search them for its id", buf.getvalue())
+
     def test_backlog_title_filter_lists_only_workable_rows(self):
         self.put("P001-a.json", _item("P001", title="perf: owner thing", owner="owner"))
         self.put("P002-a.json", _item("P002", title="perf: free thing"))
@@ -680,7 +700,7 @@ class BacklogTest(PromptTestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             promptctl.print_backlog(self.fx.root, "perf:")
-        self.assertIn("No agent-workable 'perf:' item (owner-owned or blocked: P001)", buf.getvalue())
+        self.assertIn("No agent-workable 'perf:' item (owner-owned, blocked or in an open PR: P001)", buf.getvalue())
 
     def test_bad_items_are_refused(self):
         cases = [
