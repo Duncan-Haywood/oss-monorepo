@@ -392,7 +392,7 @@ export function JobSchedule(props: {
       ? workdaysBetween(draft.startOn, draft.finishOn, holidayCalendar(s?.holidays ?? []))
       : null;
   return (
-    <section className="card" id={SCHEDULE_ANCHOR} ref={section}>
+    <section className="card scroll-mt-4" id={SCHEDULE_ANCHOR} ref={section}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold">
           Schedule{" "}
