@@ -1,8 +1,8 @@
 {
   "id": "P067",
   "title": "ventures-tests.yml's path filter misses the modules its runner unit tests import, so a change to one goes untested until a venture PR",
-  "status": "open",
-  "owner": "owner",
+  "status": "done",
+  "owner": "agent",
   "effect": 2,
   "cost": 1,
   "problem": "ventures-tests.yml runs `python3 -m unittest test_run_venture_tests` (step 'Runner unit tests') only when ventures/**, run_venture_tests.py, its test or the workflow change. The test imports unwired_checks, inherited_keys, run_workflow_locally, pyenv and main_health too. #15891 (2026-11-14) renamed unwired_checks.run_all to run_everything; ventures-tests did not trigger, so the test that patched run_all went red on main unseen and the next venture PR (#15894) inherited the failure and had to fix it. main_health.py does not run platform/ci unit tests, so it stayed green (73/73). The edit is in .github/, which CODEOWNERS holds for the owner.",
@@ -19,7 +19,12 @@
   "baseline": "1 known (#15891 to #15894, 2026-11-14, about 16 minutes)",
   "opened": "2026-11-14",
   "source": "process run 2026-11-14 (this file's PR)",
-  "pr": null,
-  "result": null,
-  "history": []
+  "pr": "#18785",
+  "result": "helped: ventures-tests.yml's pull_request and push filters now list platform/ci/** (added in #18785, 2026-11-24), which covers every module the item named; verified 2026-11-30 by reading the workflow.",
+  "history": [
+    {
+      "date": "2026-11-30",
+      "note": "2026-11-30 process run (stale-owner-rows): owner field was 'owner' only because .github/ was CODEOWNERS-gated; since 2026-11-24 the ruleset has 'Require review from Code Owners' off and agents merge control-plane edits through risk-review and adversarial-gate (.github/CODEOWNERS header; 15 agent PRs touched .github/workflows 2026-11-25..29, e.g. #20091, #19882). Status set to done."
+    }
+  ]
 }

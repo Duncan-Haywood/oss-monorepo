@@ -2,7 +2,7 @@
   "id": "P064",
   "title": "perf: every Portfolio Pages build job re-runs the 19 s shed gallery search; its stamp is never cached",
   "status": "open",
-  "owner": "owner",
+  "owner": "agent",
   "effect": 1,
   "cost": 1,
   "problem": "portfolio-pages.yml build job step 'Search the Shed Designer gallery with this checkout's prices' runs make-gallery.mjs. The script already skips the search when .gallery-stamp (gitignored) matches the hash of the engine sources and data, but a fresh runner never has the stamp, so every one of 34 build jobs pays the full search (19 s median, 10.3 job-minutes over the 600-run window, 1.7% of the pool). Locally: 25.7 s wall cold, instant on a repeat. The edit is in .github/, which CODEOWNERS holds for the owner.",
@@ -23,6 +23,10 @@
   "result": null,
   "history": [
     "2026-11-09: make-gallery runs its three searches in worker threads, 24.9 s to 13.8 s locally (docs/history/ci-perf-2026-11-09-gallery-search-threads.md); the stamp cache would still save the rest.",
-    "2026-11-10: cold search 12.0 s (--check) / 12.5 s (write) locally, gallery-data.mjs unchanged, so the cache safety condition holds on main; row stays open, the workflow edit is owner-gated (docs/history/ci-perf-2026-11-10-gallery-search-reading.md)."
+    "2026-11-10: cold search 12.0 s (--check) / 12.5 s (write) locally, gallery-data.mjs unchanged, so the cache safety condition holds on main; row stays open, the workflow edit is owner-gated (docs/history/ci-perf-2026-11-10-gallery-search-reading.md).",
+    {
+      "date": "2026-11-30",
+      "note": "2026-11-30 process run (stale-owner-rows): owner field was 'owner' only because .github/ was CODEOWNERS-gated; since 2026-11-24 the ruleset has 'Require review from Code Owners' off and agents merge control-plane edits through risk-review and adversarial-gate (.github/CODEOWNERS header; 15 agent PRs touched .github/workflows 2026-11-25..29, e.g. #20091, #19882). Now agent-workable."
+    }
   ]
 }
