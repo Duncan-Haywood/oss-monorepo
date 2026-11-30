@@ -61,7 +61,8 @@ import re
 import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Iterable
+from typing import TYPE_CHECKING, Iterable, NoReturn
+from xml.parsers import expat
 
 from shootflow.dng_opcodes import VignetteRadial, WarpRectilinear2
 
@@ -176,6 +177,35 @@ def _texts(el, tag: str) -> tuple[str, ...]:
     return tuple((e.text or "").strip() for e in el.findall(tag) if (e.text or "").strip())
 
 
+def _refuse_dtd(*_args: object) -> NoReturn:
+    raise LensProfileError("DOCTYPE or entity declaration refused")
+
+
+def _parse_xml(path: str) -> ET.Element:
+    """Parse a lensfun file, refusing any DOCTYPE or entity declaration.
+
+    A lens database path can point at files from anywhere (a download, a shared
+    folder). ElementTree expands internal entities, so a "billion laughs" file
+    could exhaust memory; lensfun files never declare a DTD, so an expat pass
+    stops at one before ElementTree sees the bytes.
+    """
+
+    with open(path, "rb") as f:
+        data = f.read()
+    p = expat.ParserCreate()
+    p.StartDoctypeDeclHandler = _refuse_dtd
+    p.EntityDeclHandler = _refuse_dtd
+    p.UnparsedEntityDeclHandler = _refuse_dtd
+    p.ExternalEntityRefHandler = _refuse_dtd
+    try:
+        p.Parse(data, True)
+    except LensProfileError as exc:
+        raise LensProfileError(f"{os.path.basename(path)}: {exc}") from None
+    except expat.ExpatError as exc:
+        raise LensProfileError(f"{os.path.basename(path)}: not readable XML ({exc})") from None
+    return ET.fromstring(data)
+
+
 def load_db(paths: Iterable[str] | str) -> LensDb:
     """Read lensfun XML files: a directory (every ``*.xml`` in it), a file, or a list of either."""
 
@@ -195,7 +225,7 @@ def load_db(paths: Iterable[str] | str) -> LensDb:
     db = LensDb([], [], {}, len(files))
     for path in files:
         try:
-            root = ET.parse(path).getroot()
+            root = _parse_xml(path)
         except ET.ParseError as exc:
             raise LensProfileError(f"{os.path.basename(path)}: not readable XML ({exc})") from None
         for m in root.findall("mount"):

@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Iterable, NamedTuple
-from xml.etree import ElementTree as ET
+from defusedxml import ElementTree as ET   # GPX files come from outside: no entity expansion or DTDs
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .config import Config
@@ -38,6 +38,7 @@ from .store import Store
 log = logging.getLogger(__name__)
 
 TABLE = "geo"
+_CREATE_TABLE = "CREATE TABLE IF NOT EXISTS geo (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
 PRECISION = "phone-match"
 DEFAULT_ACCURACY_M = 15.0     # a phone fix that doesn't state its accuracy
 VISIT_ACCURACY_M = 100.0      # a Takeout "visit": a place, not a measured point
@@ -484,7 +485,7 @@ def match(assets: Iterable[Asset], track: list[Fix], cfg: Config, max_gap: timed
 def ensure_table(store: Store) -> None:
     """The "geo" table, created through the store's own connection (Store.TABLES lacks it)."""
     with store.lock:
-        store.db.execute(f"CREATE TABLE IF NOT EXISTS {TABLE} (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        store.db.execute(_CREATE_TABLE)
         store.db.commit()
 
 

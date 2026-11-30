@@ -68,6 +68,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   setInterval(async () => { await monitor.tick(Date.now()); save(); }, 30000).unref?.();
   const channels = channelsFrom(env);
   const opts = { channels, publicStatus: env.PUBLIC_STATUS === "1", statusTitle: env.STATUS_TITLE || "Status" };
-  http.createServer(handler(monitor, save, Date.now, opts)).listen(port, () => console.log(`cron-heartbeat listening on :${port}, ${Object.keys(monitor.checks).length} checks, alerts: ${channels.join(", ") || "none"}`));
+  const srv = http.createServer(handler(monitor, save, Date.now, opts));
+  srv.listen(port, () => console.log(`cron-heartbeat listening on :${srv.address().port}, ${Object.keys(monitor.checks).length} checks, alerts: ${channels.join(", ") || "none"}`));
   for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { try { save(); } finally { process.exit(0); } });
 }
