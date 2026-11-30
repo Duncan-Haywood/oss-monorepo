@@ -2,6 +2,7 @@
 title: "One page for machine shops: quoting, CMMC and the free tools already here"
 seo_title: "Software for CNC job shops: quoting, CMMC, ISO 9001"
 date: 2026-11-24
+updated: 2026-11-30
 tags: [manufacturing, machine-shops, cmmc, quoting, iso-9001, for-customers]
 description: "Quoting software (Job Shop Quote) and a CMMC workspace, both free to start, and free tools for CNC shops, mapped to four shop problems."
 ---
@@ -1699,3 +1700,32 @@ prices every line with the app's costing engine and checks every figure to the
 cent. The guide also says where the app stops: it has no bill of materials or
 parent line and doesn't time a build. Each made part is its own quote line,
 and the assembly is one more.
+
+## Update, 30 November 2026: quoting powder coating done in house
+
+Plenty of fabrication shops run their own powder line, and the question their
+customers ask is "how much a square foot?". A new guide, [how to quote powder
+coating](https://marisstella.app/jobshop/how-to-quote-powder-coating), works
+a made-up 11 ga guard panel (24 × 18 in, a 1 in flange all round, six tapped
+holes, the customer's own parts) through the line at 8, 48 and 200 panels,
+once in a custom colour and once in the shop's standing black:
+
+- **One price per square foot doesn't fit both.** The 7.17 sq ft panel comes
+  out at $5.57 a sq ft for 8 in the custom colour and $2.50 for 200 in black.
+- **The colour change is a setup.** The custom colour's 45-minute booth
+  cleanout takes its setups from $83.33 to $147.08, so at 8 panels the price
+  is $39.91 each against $29.22 for black.
+- **Powder is the small part.** Even sprayed with no reclaim, the custom
+  powder is $4.18 a panel against $14.22 of line time.
+- **Check the oven batches.** 48 panels fill three batches of 16, but a 3%
+  recoat allowance makes 50 starts, and the last 2 need a fourth batch: 21.5
+  oven minutes, $32.25, that a per-part share of the oven never charges.
+
+Every rate, speed and efficiency in it is made up, and the guide says so. A
+test in Job Shop Quote's code prices both colours with the app's costing
+engine and checks every figure to the cent. The guide also says where the app
+stops: it doesn't measure area or work out powder, and it charges each part
+its share of the oven, so the batch check is the estimator's. The free
+[powder coating job price
+calculator](https://marisstella.app/powder-coating-job-price-calculator/) now
+links to it.
