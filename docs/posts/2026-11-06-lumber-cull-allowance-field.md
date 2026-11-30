@@ -4,6 +4,7 @@ seo_title: "Lumber cull allowance in a framing takeoff: spare boards by size"
 date: 2026-11-06
 tags: [wall-framing-takeoff, lumber, construction]
 description: "The free wall framing takeoff page now takes a cull percentage and adds spare boards to the order, priced and kept apart from the exact cut-list order."
+folded_into: writing/how-wrong-is-one-stud-per-foot/
 ---
 
 Some boards in every lumber bundle arrive crowned, split or twisted, and framers order extra. The takeoff's optimiser gives the exact order for the layout; a cull allowance is a separate, typed assumption.

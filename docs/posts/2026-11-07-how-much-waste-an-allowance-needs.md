@@ -4,6 +4,7 @@ seo_title: "Framing lumber allowance: the waste that matches a counted order"
 date: 2026-11-07
 tags: [wall-framing-takeoff, construction, lumber]
 description: "Two common stud-count rules of thumb, tested against a counted, optimised lumber order on three houses: the waste each would need to break even."
+folded_into: writing/how-wrong-is-one-stud-per-foot/
 ---
 
 Builders often order framing lumber from a rule of thumb plus 10% waste. We set two such rules against the counted, cutting-stock-optimised order that wall-framing-takeoff produces, and asked a different question than before: what waste factor would make each rule equal the count?
