@@ -24,11 +24,11 @@
 // reminder leaves it out: it is the friendly one, and most late payments are paperwork.
 
 import type { OutstandingApp, PaidLateApp } from "./cash-report";
-import { OWNER_PAYMENT_FOLLOW_UP_DAYS, ownerPaymentUnknown, termsPhrase } from "./cash-report";
 import { dayWord } from "./day-word";
 import type { PayTermsBasis } from "./enums";
 import { type LateInterestTerms, rateLabel } from "./late-interest";
 import { formatCents } from "./money";
+import { OWNER_PAYMENT_FOLLOW_UP_DAYS, ownerPaymentUnknown, termsPhrase } from "./pay-dates";
 
 /** Past due by more than this many days, the draft becomes a second request. */
 export const SECOND_NOTICE_DAYS = 30;
