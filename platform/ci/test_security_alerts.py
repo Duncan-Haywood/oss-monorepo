@@ -114,7 +114,7 @@ class RenderTest(unittest.TestCase):
 
 
 class ScannerAlertTest(unittest.TestCase):
-    """Alerts from scan.py's weekly SARIF (priv-security-scan-repo.yml) name their own rescan."""
+    """Alerts from scan.py's six-hourly SARIF (priv-security-scan-repo.yml) name their own rescan."""
 
     def test_scanner_alert_points_at_the_weekly_scan_and_the_baseline(self):
         a = alert(4, "high", commit=SHA_A)
