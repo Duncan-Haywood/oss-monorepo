@@ -223,6 +223,26 @@ line is listed as unpriced, never guessed. Two labor rates are there for the roo
 of gutter. Like the other labor lines they carry no sales tax or contingency, and no rate ships as
 a default.
 
+## Pricing a roof replacement, worked
+
+A reroof prices differently from new work: the tear-off, the dumpster and the rotten decking
+nobody can count until the old roof is off. The
+[how to estimate a roofing job](../../ventures/wall-framing-takeoff/how-to-estimate-a-roofing-job.html)
+page prices one, a 28 x 40 ft house with a 6:12 hip roof (14.09 squares), line by line with
+**example prices chosen for round numbers, not market prices or quotes**: $6,680.80 of cost
+becomes an $8,083.77 bid at 10% overhead and 10% profit, $573.84 a square of roof. Three things
+it shows that a per-square habit hides:
+
+- The 15% hip allowance orders 49 bundles; laying the shingles course by course with the hip
+  offcuts reused needs 44, so the waste factor should follow the crew's cutting habit.
+- 49 bundles is 16.33 squares of shingles against 14.09 squares of roof. The same labor rate on
+  the ordered squares moves the bid up $379.45, so say which squares a rate means.
+- Ten and ten is a 21% markup but a 9.09% margin, and with the bid fixed a 34.72% rise in
+  shingle prices alone uses up the whole profit.
+
+`node roof-estimate-guide-bench.mjs` in the tool's folder prints every figure, and
+`roof-estimate-guide-bench.test.mjs` fails if the page or this section drifts from it.
+
 ## One list for the supplier
 
 The free edition prints each part separately. The paid edition,
