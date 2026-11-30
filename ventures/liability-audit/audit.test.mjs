@@ -28,7 +28,8 @@ test('secret-in-tree: live keys are found and masked; placeholders, fakes and fi
   const key = `sk_live_${'4eC39HqLyjWDarjtT1zdp7dc'}`;
   const r = run([
     { path: 'src/pay.js', text: `const stripe = require('stripe')('${key}');` },
-    { path: 'src/aws.py', text: 'AWS_KEY = "AKIAIOSFODNN7EXAMPLE"\nOTHER = "AKIAABCDEFGHIJKLMNOP"' },
+    // Assembled at run time so the fixture is not itself a key-shaped literal in the tree.
+    { path: 'src/aws.py', text: `AWS_KEY = "${'AKIA'}IOSFODNN7EXAMPLE"\nOTHER = "${'AKIA'}ABCDEFGHIJKLMNOP"` },
     { path: '.env.example', text: `STRIPE_KEY=${key}` },
     { path: 'test/fixtures.js', text: `const k = '${key}';` },
   ]);
