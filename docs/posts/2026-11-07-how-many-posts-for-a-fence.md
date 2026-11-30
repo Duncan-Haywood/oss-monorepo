@@ -1,4 +1,5 @@
 ---
+folded_into: writing/landscape-material-takeoff-fence-pavers-retaining-wall-mulch/
 title: "How many posts, rails and pickets does 100 feet of fence take? A free calculator"
 seo_title: "How many posts, rails and pickets for 100 ft of fence? Free calculator"
 date: 2026-11-07

@@ -1,4 +1,5 @@
 ---
+folded_into: writing/wall-sheathing-takeoff-osb-sheets-nails-rim-lap-and-wall-bracing/
 title: "Is a 4x8 sheet long enough for an 8 ft wall? No, and here is what to buy"
 seo_title: "Wall sheathing calculator: sheets for an 8 ft wall"
 date: 2026-11-07
