@@ -1788,3 +1788,34 @@ cent of Job Shop Quote's costing engine:
 Every number in the example is made up to show the arithmetic. The guide is
 linked from the site footer, the sheet-metal module and the sheet metal and
 tooling guides.
+
+## Update, 30 November 2026: quoting anodizing by the load
+
+Anodizers, and machine shops with their own anodize line, are often asked for
+a price per square foot, but the line runs a whole load whether it holds a
+dozen parts or a full rack, and the rectifier, not the rack, can set how full
+a load gets. A new guide, [how to quote
+anodizing](https://marisstella.app/jobshop/how-to-quote-anodizing), works a
+made-up 6061 housing (5 × 3 × 1.25 in, 50 sq in, four tapped holes plugged,
+the customer's own parts) through plugging, racking, the line and the dye and
+seal tanks at 12, 96 and 400 housings, in clear and in black:
+
+- **The rectifier sets the load.** At the example's 18 amps per square foot a
+  housing draws 6.25 A, so a 300 A rectifier drives 48 housings even though
+  the racks hold 60.
+- **The lot charge pays for the near-empty load.** 12 housings are 13 starts
+  in one 80-minute load, but their shares charge 21.71 minutes: $92.29 of
+  line time unpaid. The $250 lot charge lifts the line to $250.08, and clear
+  and black then cost the customer the same.
+- **A redo allowance can cost a load.** 96 housings would be two full loads,
+  but a 4% strip-and-redo allowance makes 100 starts and the last 4 run a third
+  load: $115.58 not recovered. 92 housings fill two loads.
+- **Power is pennies; handling is the cost.** Power is $0.01 a housing and
+  chemistry $0.10, against $7.26 of station time at 400. The price per square
+  foot comes out at $60.02, $24.28 and $23.21 at the three quantities in clear.
+
+Every current, voltage, tank time and rate in it is made up, and the guide
+does not say what an anodize specification requires. A test in Job Shop
+Quote's code prices both finishes with the app's costing engine and checks
+every figure to the cent. The app doesn't size a rectifier load or count
+loads, so that arithmetic is the estimator's, and the guide says so.
