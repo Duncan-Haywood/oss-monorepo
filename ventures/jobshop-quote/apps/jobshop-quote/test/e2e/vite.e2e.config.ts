@@ -30,6 +30,9 @@ export default defineConfig({
           APP_ENV: "development",
           APP_URL: `http://localhost:${port}`,
           FAKE_EXTERNALS: "true",
+          // RFQs by email on, at a domain nobody owns: mail reaches the worker only through the
+          // dev server's local email trigger (helpers.ts deliverEmail), never from outside.
+          INBOUND_EMAIL_DOMAIN: "rfq.e2e.test",
           // e2e-only secret: the server runs on localhost with throwaway local data.
           AUTH_SECRET: "e2e-only-auth-secret-0123456789abcdef0123456789",
         };
