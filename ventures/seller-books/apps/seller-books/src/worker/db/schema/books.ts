@@ -137,7 +137,10 @@ export const inventoryLot = sqliteTable(
     acquiredDate: text("acquired_date").notNull(),
     vendor: text("vendor"),
     totalCostCents: cents("total_cost_cents").notNull(),
-    /** How the cost is spread over items without a typed-in cost: "even" or "value" (services/books/lots.ts). */
+    /**
+     * How the cost is spread over items without a typed-in cost: "even", "value" or "receipt"
+     * (services/books/lots.ts).
+     */
     splitBy: text("split_by").notNull().default("even"),
     notes: text("notes"),
     createdAt: createdAt(),
@@ -157,6 +160,14 @@ export const inventoryItem = sqliteTable(
     acquiredDate: text("acquired_date").notNull(),
     costCents: cents("cost_cents").notNull(),
     /**
+     * The part of `costCents` that is materials and supplies put into the piece after it was bought (paint,
+     * stain, hardware, parts): Schedule C line 38 in the year it was bought, not line 36. Added with "Add to
+     * cost" (routes/org/inventory.ts, "added-cost"); 0 for most items. Only on items outside a lot.
+     */
+    materialsCents: cents("materials_cents").notNull().default(0),
+    /** The part of `costCents` that is other costs put into it (hauling it home, cartage in): line 39. */
+    otherCostsCents: cents("other_costs_cents").notNull().default(0),
+    /**
      * Where it was bought (a thrift store, a garage sale, a supplier), as the seller typed it. Null for an
      * item in a lot means the lot's vendor; the stock report groups profit by it (services/books/stock.ts).
      */
@@ -165,6 +176,11 @@ export const inventoryItem = sqliteTable(
     costIsManual: integer("cost_is_manual", { mode: "boolean" }).notNull().default(false),
     /** What the seller expects it to sell for; weights its share of a lot split by value. */
     estimatedValueCents: cents("estimated_value_cents"),
+    /**
+     * Its price on the purchase receipt, before tax and receipt-wide discounts; weights its share of a lot
+     * split by receipt (the lot's total being what was paid, sales tax included).
+     */
+    receiptPriceCents: cents("receipt_price_cents"),
     status: text("status").notNull().default("in_stock"), // InventoryStatus
     /** Day it left inventory (sold, written off, taken for personal use). */
     disposedDate: text("disposed_date"),

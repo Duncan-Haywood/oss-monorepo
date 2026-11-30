@@ -139,6 +139,8 @@ export interface CashDigestDocument {
   status: "expiring" | "expired";
   /** Days from the report's date to the expiry date: 0 on the day, negative once past. */
   daysLeft: number;
+  /** The GCs recorded as holding it (the renewal goes to each); absent or empty when none. */
+  holders?: string[];
 }
 
 export interface CashDigestJob {
@@ -380,6 +382,7 @@ export function cashDigest(
       expiresOn: d.expiresOn ?? "",
       status: d.status === "expired" ? "expired" : "expiring",
       daysLeft: d.daysLeft ?? 0,
+      holders: d.holderGcs ?? [],
     }),
   );
   return {
@@ -429,12 +432,17 @@ export function digestCertificateText(c: CashDigestCertificate): string {
  * new one, then enter it in PayApps." or "...: expires 2026-12-10, in 17 days. Start the renewal..."
  */
 export function digestDocumentText(d: CashDigestDocument): string {
+  const gcs = d.holders?.length ? joinNames(d.holders) : null;
   if (d.status === "expired") {
+    const send = gcs
+      ? `send ${gcs} the new one`
+      : "send any GC who keeps a copy on file the new one";
     return d.daysLeft === 0
-      ? `${d.name}: expires today, ${d.expiresOn}. Renew it and send any GC who keeps a copy on file the new one.`
-      : `${d.name}: expired ${d.expiresOn}. Renew it, send any GC who keeps a copy on file the new one, then enter it in PayApps.`;
+      ? `${d.name}: expires today, ${d.expiresOn}. Renew it and ${send}.`
+      : `${d.name}: expired ${d.expiresOn}. Renew it, ${send}, then enter it in PayApps.`;
   }
-  return `${d.name}: expires ${d.expiresOn}, in ${d.daysLeft} day${d.daysLeft === 1 ? "" : "s"}. Start the renewal and send your GCs the new copy when it comes.`;
+  const send = gcs ? `send ${gcs} the new copy` : "send your GCs the new copy";
+  return `${d.name}: expires ${d.expiresOn}, in ${d.daysLeft} day${d.daysLeft === 1 ? "" : "s"}. Start the renewal and ${send} when it comes.`;
 }
 
 function jobDrafts(p: CashReport["projects"][number]): CashDigestDraft[] {

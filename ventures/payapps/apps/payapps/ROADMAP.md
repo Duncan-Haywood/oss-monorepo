@@ -2542,6 +2542,24 @@ nothing to copy. No customers yet. Paid plans are dark
   Privacy policy version 2026-11-26.26 names the files and the W-9 choice. Tests:
   `test/worker/company-document-files.test.ts` (W-9 consent, storage, cascade, copy, roles, two
   companies), `test/unit/documents-note.test.tsx` (the offer, the W-9 tick).
+- Company documents, part 3, holders (2026-11-30, company-documents-part-3-holders, every plan): each
+  company document records which jobs' GCs have been sent it, with the date when typed, as the
+  insurance page records certificate holders. "Sent to…" on the documents page ticks the jobs (open
+  ones first) and saves the list; a renewal is offered the jobs of the archived document of the same
+  kind and state or city it replaces (`renewedDocument`). Under each document: "Held by Peak GC and
+  Sierra Builders", or, while it is expired or expiring, "Send the renewal to ...", each GC once
+  however many of its jobs. A draft pay application marks the document files its GC holds ("GC has
+  it, sent ...") and names the active documents not recorded as sent to that GC; it says nothing
+  until the company records a holder on some document (`jobDocuments`). The weekly email's renewal
+  lines and the deadline calendar name the GCs. Endpoint `PUT /documents/:id/holders` (editors; the
+  list is replaced in one batch; a job of another company is not found); service
+  `services/company-document-holders.ts`, table `company_document_projects` (migration 0110, gone
+  with the job or the document). Privacy policy version 2026-11-30.1 names the new data. Tests:
+  `test/worker/company-document-holders.test.ts` (list, replace, cascade, weekly email, roles, two
+  companies), `src/shared/company-documents.test.ts`, `src/shared/cash-digest.test.ts`,
+  `test/unit/documents-note.test.tsx`. Why: a GC's prequalification packet asks for the license,
+  W-9 and bonding letter up front and again when one lapses; knowing who holds the old copy turns the
+  renewal from a search of sent mail into one list.
 - Job schedule, part 1 (2026-11-27, every plan, job-schedule-part-1): the job's own schedule, the
   piece the contractor suites in portfolio bets.md (#1) all carry and PayApps lacked. Activities
   (`/orgs/:orgId/projects/:projectId/schedule`, A-001.. per job, never renumbered) with the trade or
@@ -3413,7 +3431,7 @@ nothing to copy. No customers yet. Paid plans are dark
   already typed for job costing. Endpoints `GET/POST /api/orgs/:orgId/sub-certificates`,
   `PATCH/DELETE .../:id` (editors; a job of another company is not found); pure rules
   `src/shared/sub-certificates.ts`, service `services/sub-certificates.ts`, table `sub_certificates`
-  (migration 0110; in the company export by its `org_id`). Privacy policy version 2026-11-30.1 names
+  (migration 0111; in the company export by its `org_id`). Privacy policy version 2026-11-30.2 names
   the new data. Tests: `src/shared/sub-certificates.test.ts` (name matching, gaps, ordering, the
   email), `test/worker/sub-certificates.test.ts` (flow, closed jobs, archive, validation, roles, two
   companies). Not done, if people ask: the subs' gaps in the weekly email, files kept with each
@@ -3517,9 +3535,10 @@ nothing to copy. No customers yet. Paid plans are dark
   change order backup, done 2026-11-27, job-schedule-part-2-delays; the delay log's days as
   calendar days on the change order's time, done 2026-11-29, delay-days-co-time); next, if
   contractors ask: working days instead of report days, counted on the job's workweek and holidays
-- Company documents, part 3 (files per document as pay application backup done 2026-11-26, the
-  documents to renew in the weekly email done 2026-11-27): which jobs' GCs hold each one, as the
-  insurance page records holders, if contractors ask
+- Company documents, part 4 (files per document as pay application backup done 2026-11-26, the
+  documents to renew in the weekly email done 2026-11-27, which jobs' GCs hold each one done
+  2026-11-30, company-documents-part-3-holders): a renewal email drafted to those GCs with the new
+  file attached, as the insurance page's "Email GCs" does, if contractors use the holders
 - Lower-tier waivers, part 3 (part 2, the received file, the list across jobs and the party's email,
   done 2026-11-26): the vendor's email read from QuickBooks with its purchase orders, if people ask
 - Estimates, part 2 (the spreadsheet and takeoff import, alternates, the company price list with

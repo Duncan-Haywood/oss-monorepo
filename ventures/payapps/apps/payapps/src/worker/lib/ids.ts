@@ -23,6 +23,7 @@ export type IdPrefix =
   | "aal"
   | "ins"
   | "cdoc"
+  | "cdh"
   | "ich"
   | "ireq"
   | "jcb"

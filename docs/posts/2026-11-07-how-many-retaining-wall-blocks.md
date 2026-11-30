@@ -1,4 +1,5 @@
 ---
+folded_into: writing/landscape-material-takeoff-fence-pavers-retaining-wall-mulch/
 title: "How many retaining wall blocks, caps and gravel does a wall need? A free calculator"
 seo_title: "How many retaining wall blocks do I need? Free calculator"
 date: 2026-11-07

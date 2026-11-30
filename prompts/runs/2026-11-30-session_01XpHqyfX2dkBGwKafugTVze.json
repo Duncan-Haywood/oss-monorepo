@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqyfX2dkBGwKafugTVze",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T13:39:55Z",
+  "ended": "2026-11-30T13:53:00Z",
+  "wall_minutes": 18.62,
+  "tokens_in": 10711477,
+  "tokens_out": 61496,
+  "cost_usd": 4.8254,
+  "tool_calls": 79,
+  "task": "Bet #3 front door: E-Rechnung aus Excel (CSV invoice list -> XRechnung batch converter in the browser + German page) [e-rechnung-aus-excel]",
+  "projects": [
+    "einvoice-preflight"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20692",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 1,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [
+    "First commit had two literal U+FEFF characters in source (csv-import.mjs regex, test string); check_hidden_unicode.py caught it in run_venture_tests and venture-preflight; replaced with \\uFEFF escapes.",
+    "Meta description was 182 characters; description-length.test.mjs caught it; shortened to 151.",
+    "The template CSV first went in examples/; CI's einvoice-preflight 'examples' job runs the Python checker on every file there and failed (exit 2). Moved to the venture root as e-rechnung-vorlage.csv."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "`--bets` reported every bet's Next list as waiting on demand; it did point at bet #3 front-door pages, which made the choice quick. No friction, recorded as a working pointer."
+    },
+    {
+      "file": "ventures/einvoice-preflight/*-bench.mjs",
+      "issue": "The official Schematron runs only after `npm i --no-save slimdom fontoxpath` inside the venture directory; the bench header says so, but nothing says node_modules there is git-ignored (it is), which cost a check."
+    },
+    {
+      "file": "ventures/einvoice-preflight/examples/",
+      "issue": "Nothing in the directory says every file in it must be a checkable invoice (the CI examples job runs `python3 -m einvoice_preflight` on each, skipping only some name patterns); a non-invoice file there turns CI red. Local run_venture_tests did not run that job."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Default is the top bet's product slice; every payapps/einvoice-pro Next item waits on demand or the owner, and roadmap_claim --bets pointed to bet #3 front-door pages.",
+      "did": "Built a real tool (CSV batch to XRechnung) as the front-door page rather than an article-only page.",
+      "result": "Tool works in headless Chromium; measured page with 15 bound rows."
+    },
+    {
+      "file": "CLAUDE.md (write about the work)",
+      "why": "No separate blog post: the page itself is the customer-facing SEO post for a buyer search, with the measurement on it.",
+      "did": "Page + llms.txt entry + links from three German pages.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/e-rechnung-aus-excel.html (German customer page with the measured table)"
+  ],
+  "goal": "north star: front door for bet #3 (e-invoice), a German search ('E-Rechnung aus Excel') ahead of the 1 Jan 2027 issuing mandate",
+  "notes": "Measurement (excel-bench.mjs, official EN 16931 CEN + KoSIT XRechnung Schematron via slimdom/fontoxpath): template passes; empty buyer reference -> BR-DE-15; no PLZ/Ort -> BR-DE-8/9; no buyer email -> only our INV-005; first run found a 0 % line with no VAT category written as Z passed the official rules, so the importer now refuses it. Verification: e-rechnung-aus-excel.test.mjs 11/11 with official rules, 10+1 skip without; run_venture_tests.py einvoice-preflight: 37/38 site tests (description-length failed) plus the hidden-unicode check failed; both fixed, description-length.test.mjs and check_hidden_unicode.py rerun green; check_hidden_unicode ok after fix; Playwright at 390px: 2 invoices converted, ZIP valid (unzip -t), bad file refused with row numbers, no console errors, no horizontal scroll. venture-preflight.mjs einvoice-preflight after the fix: 'preflight clean' (exit 0).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f4972004-5ccf-581f-8982-54d61294246c",
+    "transcripts": 1,
+    "first": "2026-11-30T13:39:55Z",
+    "last": "2026-11-30T13:58:32Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 73,
+        "input": 140,
+        "output": 61496,
+        "thinking": 9485,
+        "cache_read": 10525094,
+        "cache_write_5m": 0,
+        "cache_write_1h": 186243,
+        "api_equivalent_usd": 4.8254,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 73,
+      "input": 140,
+      "output": 61496,
+      "thinking": 9485,
+      "cache_read": 10525094,
+      "cache_write_5m": 0,
+      "cache_write_1h": 186243,
+      "api_equivalent_usd": 4.8254,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 79,
+    "tools": {
+      "Bash": 75,
+      "Write": 4
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 18.62,
+      "active_minutes": 18.62,
+      "model_minutes": 8.67,
+      "tool_minutes": 9.95,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "CSV importer with locale handling + ZIP writer + bench + German page + tests, a mid-level developer's estimate",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 207.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

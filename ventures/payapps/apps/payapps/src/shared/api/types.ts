@@ -1333,6 +1333,8 @@ export interface CompanyDocumentDto {
   daysLeft: number | null;
   /** The files kept with it (the license card, the bonding letter PDF), newest first. */
   files: InsuranceFileDto[];
+  /** The jobs whose GC has been sent it (documents page, "Sent to…"), by job name. */
+  holders: CertificateHolder[];
   updatedAt: string;
 }
 

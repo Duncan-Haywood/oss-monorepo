@@ -28,6 +28,8 @@ import type { AppEnv } from "../../types";
 import { MAX_IMPORT_BYTES } from "./imports";
 import { isoDate, page, pageQuery, positiveCents } from "./schemas";
 
+const dollarsText = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
 const routes = new Hono<AppEnv>();
 
 const text = (max: number) => z.string().trim().max(max);
@@ -39,7 +41,10 @@ const lotInput = z.object({
   acquiredDate: isoDate,
   vendor: text(200).nullish(),
   totalCostCents: positiveCents,
-  /** "even" (default) or "value": items without a typed-in cost share it by their expected price. */
+  /**
+   * "even" (default), "value" (items without a typed-in cost share it by their expected price) or "receipt"
+   * (by their price on the receipt, so sales tax and receipt-wide discounts are spread over them).
+   */
   splitBy: z.enum(LOT_SPLITS).optional(),
   notes: text(2000).nullish(),
   /** Optional items to create in the lot right away. */
@@ -53,6 +58,8 @@ const lotInput = z.object({
         source: text(200).nullish(),
         /** What the seller expects it to sell for (the "value" split). */
         estimatedValueCents: positiveCents.nullish(),
+        /** Its price on the receipt, before tax (the "receipt" split). */
+        receiptPriceCents: positiveCents.nullish(),
       }),
     )
     .max(500)
@@ -72,6 +79,7 @@ routes.get("/lots", async (c) => {
       costCents: inventoryItem.costCents,
       costIsManual: inventoryItem.costIsManual,
       estimatedValueCents: inventoryItem.estimatedValueCents,
+      receiptPriceCents: inventoryItem.receiptPriceCents,
       status: inventoryItem.status,
     })
     .from(inventoryItem)
@@ -89,6 +97,8 @@ routes.get("/lots", async (c) => {
         unallocatedCents: Math.max(0, l.totalCostCents - carried),
         /** Items sharing the cost with no expected price: a "value" lot is split evenly while any. */
         missingValueCount: shared.filter((i) => !i.estimatedValueCents).length,
+        /** Items sharing the cost with no receipt price: a "receipt" lot is split evenly while any. */
+        missingReceiptPriceCount: shared.filter((i) => !i.receiptPriceCents).length,
         receiptCount: receipts.lots.get(l.id) ?? 0,
       };
     }),
@@ -120,6 +130,7 @@ routes.post("/lots", requireRole("editor"), validate("json", lotInput), async (c
     costIsManual: i.costCents != null,
     source: i.source || null,
     estimatedValueCents: i.estimatedValueCents || null,
+    receiptPriceCents: i.receiptPriceCents || null,
   }));
   const chunk = rowsPerInsert(inventoryItem);
   for (let i = 0; i < rows.length; i += chunk)
@@ -210,6 +221,8 @@ const itemInput = z.object({
   source: text(200).nullish(),
   /** What the seller expects it to sell for (weights its share of a lot split by value). */
   estimatedValueCents: positiveCents.nullish(),
+  /** Its price on the lot's receipt, before tax (weights its share of a lot split by receipt). */
+  receiptPriceCents: positiveCents.nullish(),
 });
 
 routes.get(
@@ -276,6 +289,7 @@ routes.post("/items", requireRole("editor"), validate("json", itemInput), async 
     costIsManual: body.costCents != null,
     source: body.source || null,
     estimatedValueCents: body.estimatedValueCents || null,
+    receiptPriceCents: body.receiptPriceCents || null,
   });
   if (body.lotId) await reallocateLot(c.var.ctx, orgId, body.lotId);
   const row = await c.var.ctx.db
@@ -325,6 +339,8 @@ routes.patch(
       disposedDate: isoDate.nullish(),
       /** Expected price; null clears it. */
       estimatedValueCents: positiveCents.nullish(),
+      /** Price on the lot's receipt, before tax; null clears it. */
+      receiptPriceCents: positiveCents.nullish(),
       /**
        * A written-off item given to charity: what it was worth that day (fair market value; 0 when worthless).
        * Null clears it (written off, not donated). Only on an item written off, or being written off.
@@ -352,9 +368,16 @@ routes.patch(
     if (body.acquiredDate !== undefined) patch.acquiredDate = body.acquiredDate;
     if (body.estimatedValueCents !== undefined)
       patch.estimatedValueCents = body.estimatedValueCents || null;
+    if (body.receiptPriceCents !== undefined)
+      patch.receiptPriceCents = body.receiptPriceCents || null;
     if (body.costCents !== undefined) {
       if (body.costCents === null && !item.lotId)
         throw badRequest("An item outside a lot needs its cost.");
+      const added = item.materialsCents + item.otherCostsCents;
+      if (body.costCents !== null && body.costCents < added)
+        throw badRequest(
+          `This item's cost includes ${dollarsText(added)} of materials and other costs added to it, so it cannot be less than that.`,
+        );
       patch.costIsManual = body.costCents !== null;
       if (body.costCents !== null) patch.costCents = body.costCents;
     }
@@ -378,8 +401,63 @@ routes.patch(
       .update(inventoryItem)
       .set(patch)
       .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId)));
-    if (item.lotId && (body.costCents !== undefined || body.estimatedValueCents !== undefined))
+    if (
+      item.lotId &&
+      (body.costCents !== undefined ||
+        body.estimatedValueCents !== undefined ||
+        body.receiptPriceCents !== undefined)
+    )
       await reallocateLot(c.var.ctx, orgId, item.lotId);
+    return c.json(
+      await db
+        .select()
+        .from(inventoryItem)
+        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId)))
+        .get(),
+    );
+  },
+);
+
+// "Add to cost": materials or other costs (hauling) put into a piece bought on its own. Both raise its cost, so
+// they sit in closing inventory while it waits and leave with it when it sells; each is also kept apart so the
+// Schedule C worksheet puts it on Part III line 38 (materials and supplies) or 39 (other costs) in the year the
+// piece was bought, instead of on line 36 with what it cost to buy. A negative amount takes back an addition
+// typed in by mistake, never below zero. Items in a lot are refused: their cost is a share of the lot's.
+routes.post(
+  "/items/:id/added-cost",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      kind: z.enum(["materials", "other"]),
+      amountCents: z.number().int().min(-100_000_000).max(100_000_000),
+    }),
+  ),
+  async (c) => {
+    const { orgId } = c.var.tenant;
+    const { kind, amountCents } = c.req.valid("json");
+    if (amountCents === 0) throw badRequest("Type an amount other than zero.");
+    const db = c.var.ctx.db;
+    const item = await db
+      .select()
+      .from(inventoryItem)
+      .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+      .get();
+    if (!item) throw notFound("Item");
+    if (item.lotId)
+      throw badRequest(
+        "This item's cost is its share of a lot, so nothing can be added to it here yet. Type its cost in instead.",
+      );
+    const column = kind === "materials" ? "materialsCents" : "otherCostsCents";
+    const next = item[column] + amountCents;
+    if (next < 0)
+      throw badRequest(
+        `Only ${dollarsText(item[column])} of ${kind === "materials" ? "materials" : "other costs"} has been added to this item.`,
+      );
+    await db
+      .update(inventoryItem)
+      .set({ [column]: next, costCents: item.costCents + amountCents, costIsManual: true })
+      .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId)));
     return c.json(
       await db
         .select()

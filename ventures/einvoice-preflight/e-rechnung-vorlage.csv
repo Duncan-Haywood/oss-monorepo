@@ -1,0 +1,4 @@
+Rechnungsnummer;Rechnungsdatum;Leistungsdatum;Fällig am;Kunde;Straße;PLZ;Ort;E-Mail;Käuferreferenz (Leitweg-ID);Beschreibung;Menge;Einheit;Einzelpreis (netto);MwSt %
+RE-2027-001;04.01.2027;30.12.2026;03.02.2027;Kunde AG;Marktplatz 2;20095;Hamburg;ap@kunde.example;KD-4711;Beratung;2;Std;100,00;19
+RE-2027-001;04.01.2027;30.12.2026;03.02.2027;Kunde AG;Marktplatz 2;20095;Hamburg;ap@kunde.example;KD-4711;"Handbuch, gedruckt";3;Stk.;50,00;7
+RE-2027-002;05.01.2027;;;"Muster & Söhne GmbH";Am Hafen 5;28195;Bremen;rechnung@muster.example;04011000-12345-03;Wartungspauschale Januar;1;pauschal;1.250,00;19

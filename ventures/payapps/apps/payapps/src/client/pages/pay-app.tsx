@@ -511,7 +511,9 @@ export function PayAppPage() {
         <InsuranceBackupOffer orgId={orgId} base={base} projectId={projectId} />
       )}
 
-      {a.status === "draft" && <DocumentsBackupOffer orgId={orgId} base={base} />}
+      {a.status === "draft" && (
+        <DocumentsBackupOffer orgId={orgId} base={base} projectId={projectId} />
+      )}
 
       <WaiversPanel orgId={orgId} base={base} />
 

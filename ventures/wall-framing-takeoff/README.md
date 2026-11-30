@@ -426,6 +426,22 @@ Net area + 10% was 1 or 2 boards short on all five 24 x 36 ft houses (the runs b
 leave 3 ft ends); gross area + 10% was never short and bought 11 to 33 boards more.
 `how-much-siding.html` shows the table; `siding-bench.test.mjs` pins every figure and checks the bench's
 runs against `siding.mjs`'s run feet.
+Butt joints on studs (2026-11-30, `siding.joints: "studs"`, optional `studSpacing`, default the plan's;
+lap only, off by default; `studJointPieces` in `siding.mjs`; a "Butt joints" select on the siding
+calculator page): a run longer than a board is cut so every joint lands on a stud centre and none on the
+same stud as a joint in the course below. `studs()` in the bench re-lays the 20 houses: waste over net
+10.5% on average at 16 in centres (9.3 to 12.8%), 11.5% at 24 in (7.2 to 16.4%); net area + 10% short on
+5 houses at 16 in and 11 at 24 in; gross + 10% never short. One stagger rule only; joint flashing and
+multi-course stagger rules are not counted.
+
+`house-wrap-bench.mjs` (2026-11-30) rolls out house wrap course by course (9 x 150, 10 x 150 and 9 x 100 ft
+rolls, 6 in laps, a course below the top of the wall run round the house in one piece over the openings,
+gable courses cut to the slope, roll ends carried to the next course) on the siding bench's 20 houses with
+8 ft and 9 ft walls. The area rule (net wall area x 1.10 / roll area) ran a roll short on 7 of 20 with 8 ft
+walls and 9 x 150 ft rolls and was never over; `siding.mjs` now orders the larger of the two (`layWrap`,
+`wrapRollWidth` default 108 in, `wrapBelow` default 0; reports `wrapAreaRolls` and `wrapLaid`).
+`how-much-house-wrap.html` shows the tables; `house-wrap-bench.test.mjs` pins them and checks the engine
+matches the bench on all 60 cases.
 
 ## DXF floor plan import (2026-10-27)
 

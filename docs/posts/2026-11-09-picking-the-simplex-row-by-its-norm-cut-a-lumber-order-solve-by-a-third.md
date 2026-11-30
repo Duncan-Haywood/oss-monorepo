@@ -1,4 +1,5 @@
 ---
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 title: "Choosing the simplex row by its norm cut a lumber-order solve by a third"
 seo_title: "Dual steepest edge speeds up cutting-stock lumber optimisation"
 date: 2026-11-09
