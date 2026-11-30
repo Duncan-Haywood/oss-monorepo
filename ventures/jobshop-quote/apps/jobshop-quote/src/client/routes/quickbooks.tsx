@@ -8,10 +8,11 @@ import type {
   QuoteDetailDto,
   QuoteQuickBooksDto,
 } from "@shared/api";
+import { formatUnitPrice } from "@shared/currency";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Badge, Button, Card, ErrorText, Field, Select } from "../components/ui";
-import { ApiError, api, money, orgApi, queryClient } from "../lib/api";
+import { ApiError, api, money, moneyCurrency, orgApi, queryClient } from "../lib/api";
 
 const statusKey = (orgId: string) => ["quickbooks", orgId];
 const quoteKey = (orgId: string, quoteId: string) => ["quickbooks", orgId, "quote", quoteId];
@@ -272,7 +273,8 @@ export function QuoteQuickBooksCard({
         <ul className="mt-2 text-sm text-stone-700">
           {d.invoice.lines.map((l) => (
             <li key={l.lineId}>
-              {l.description}: {l.quantity} × {money(l.unitPriceCents)} = {money(l.totalCents)}
+              {l.description}: {l.quantity} × {formatUnitPrice(l, moneyCurrency())} ={" "}
+              {money(l.totalCents)}
             </li>
           ))}
         </ul>
@@ -325,7 +327,7 @@ export function QuoteQuickBooksCard({
               <option value="0">Not ordered (leave off)</option>
               {(line.breaks ?? []).map((b) => (
                 <option key={b.quantity} value={String(b.quantity)}>
-                  {b.quantity} × {money(b.unitPriceCents)} = {money(b.totalCents)}
+                  {b.quantity} × {formatUnitPrice(b, moneyCurrency())} = {money(b.totalCents)}
                 </option>
               ))}
             </Select>

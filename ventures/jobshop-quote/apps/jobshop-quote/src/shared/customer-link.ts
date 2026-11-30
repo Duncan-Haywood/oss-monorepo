@@ -65,7 +65,14 @@ export type CustomerResponseInput = z.infer<typeof customerResponseSchema>;
 export interface AcceptableLine {
   id: string;
   partNumber: string;
-  breaks: { quantity: number; unitPriceCents: number; totalCents: number }[] | null;
+  breaks:
+    | {
+        quantity: number;
+        unitPriceCents: number;
+        unitPriceMills?: number | null;
+        totalCents: number;
+      }[]
+    | null;
 }
 
 export interface PricedChoice {
@@ -73,6 +80,7 @@ export interface PricedChoice {
   partNumber: string;
   quantity: number;
   unitPriceCents: number;
+  unitPriceMills?: number | null;
   totalCents: number;
 }
 
@@ -115,6 +123,7 @@ export function priceAcceptance(
       partNumber: line.partNumber,
       quantity: b.quantity,
       unitPriceCents: b.unitPriceCents,
+      ...(b.unitPriceMills != null ? { unitPriceMills: b.unitPriceMills } : {}),
       totalCents: b.totalCents,
     });
   }
@@ -177,7 +186,12 @@ export interface CustomerQuoteDto {
     partNumber: string;
     revision: string | null;
     description: string | null;
-    breaks: { quantity: number; unitPriceCents: number; totalCents: number }[];
+    breaks: {
+      quantity: number;
+      unitPriceCents: number;
+      unitPriceMills?: number | null;
+      totalCents: number;
+    }[];
   }[];
   response: CustomerResponseDto | null;
 }

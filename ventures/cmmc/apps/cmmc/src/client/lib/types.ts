@@ -10,7 +10,8 @@ import type { LegalStatusDto } from "@shared/legal";
 
 export interface Me {
   user: { id: string; email: string; name: string };
-  memberships: { id: string; name: string; role: MemberRole }[];
+  /** `sample`: the made-up sample workspace (src/shared/sample-workspace.ts). */
+  memberships: { id: string; name: string; role: MemberRole; sample?: boolean }[];
   /** Whether this user accepted the current Terms, Privacy, Refund and Acceptable Use documents. */
   legal: LegalStatusDto;
 }
@@ -29,7 +30,7 @@ export interface Profile {
 }
 
 export interface OrgInfo {
-  org: { id: string; name: string };
+  org: { id: string; name: string; sample?: boolean };
   role: MemberRole;
   profile: Profile;
   /** The plan whose limits apply now; `level2: false` makes Level 2 read only. */

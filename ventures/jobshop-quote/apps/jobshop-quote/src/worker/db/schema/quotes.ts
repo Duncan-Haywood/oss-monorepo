@@ -240,6 +240,8 @@ export interface QuoteResponseChoice {
   partNumber: string;
   quantity: number;
   unitPriceCents: number;
+  /** The price each to the tenth of a cent, when the break carried it (shared/costing.ts). */
+  unitPriceMills?: number | null;
   totalCents: number;
 }
 

@@ -2675,7 +2675,13 @@ export function stampingGuidePage(ctx: RenderContext): Html {
   const n = (x: number) => x.toLocaleString("en-US");
   const in3 = (x: number) => String(Math.round(x * 10_000) / 10_000);
   const roundUp = r.roundUpCents;
+  const wholeUp = r.wholeCentRoundUpCents;
   const perM = r.exactPerThousandCents;
+  // The price each as the app prints it: to the tenth of a cent under $1 (shared/currency.ts).
+  const mills = (m: number) => `$${(m / 1000).toFixed(3)}`;
+  const each = (b: LineBreak) =>
+    b.unitPriceMills != null ? mills(b.unitPriceMills) : usdCents(b.unitPriceCents);
+  const millsOf = (b: LineBreak) => b.unitPriceMills ?? b.unitPriceCents * 10;
   const lines: [string, (b: LineBreak, i: number) => string][] = [
     ["Parts started (setup strips as fallout)", (b) => n(b.starts)],
     ["Coil steel", (b) => usdCents(b.materialCents)],
@@ -2685,7 +2691,7 @@ export function stampingGuidePage(ctx: RenderContext): Html {
     ["Cost", (b) => usdCents(b.costCents)],
     ["Markup", (b) => usdCents(b.markupCents)],
     ["Priced cost per 1,000", (_b, i) => usdCents(Math.round(perM[i] ?? 0))],
-    ["Price each (rounded up to the cent)", (b) => usdCents(b.unitPriceCents)],
+    ["Price each (rounded up to the tenth of a cent)", (b) => each(b)],
     ["Line total", (b) => usdCents(b.totalCents)],
     ["Of which the rounding up", (_b, i) => usdCents(roundUp[i] ?? 0)],
   ];
@@ -2807,12 +2813,13 @@ export function stampingGuidePage(ctx: RenderContext): Html {
       ${pctOf(runShareLarge)}, and the die set has almost vanished.</li>
       <li><strong>Price per thousand, not per piece.</strong> The priced cost at ${n(large.quantity)} is
       ${usdCents(Math.round(perM[2] ?? 0))} per 1,000, ${((perM[2] ?? 0) / 1000).toFixed(3)}¢ a
-      bracket. Rounded up to ${usdCents(large.unitPriceCents)} each, the line is
-      ${usdCents(roundUp[2] ?? 0)} higher, ${pctOf((roundUp[2] ?? 0) / large.totalCents)} of it, which
-      can lose a job priced by the thousand. At ${n(small.quantity)} the rounding is
-      ${usdCents(roundUp[0] ?? 0)}.</li>
+      bracket. Rounded up to the tenth of a cent, ${each(large)} each, the line is
+      ${usdCents(roundUp[2] ?? 0)} higher. Rounded up to the whole cent, ${usdCents(large.unitPriceCents)}
+      each, it would be ${usdCents(wholeUp[2] ?? 0)} higher,
+      ${pctOf((wholeUp[2] ?? 0) / (large.totalCents - (roundUp[2] ?? 0)))} of it, which can lose a job
+      priced by the thousand.</li>
       <li><strong>The break from ${n(mid.quantity)} to ${n(large.quantity)} is small.</strong>
-      ${usdCents(mid.unitPriceCents)} against ${usdCents(large.unitPriceCents)}: once the die set is
+      ${each(mid)} against ${each(large)}: once the die set is
       spread over ten thousand parts, more parts mostly buy more steel, press time and plating at the
       same rate.</li>
     </ul>
@@ -2830,15 +2837,15 @@ export function stampingGuidePage(ctx: RenderContext): Html {
         at ${usdCents(r.die.perPartMarkedUpCents)}.</caption>
         ${head}
         <tbody>
-          <tr><th scope="row">Price each, die not included</th>${r.breaks.map((b) => html`<td>${usdCents(b.unitPriceCents)}</td>`)}</tr>
-          <tr><th scope="row">Price each, die spread</th>${r.dieBreaks.map((b) => html`<td>${usdCents(b.unitPriceCents)}</td>`)}</tr>
+          <tr><th scope="row">Price each, die not included</th>${r.breaks.map((b) => html`<td>${each(b)}</td>`)}</tr>
+          <tr><th scope="row">Price each, die spread</th>${r.dieBreaks.map((b) => html`<td>${each(b)}</td>`)}</tr>
           <tr><th scope="row">Line total, die spread</th>${r.dieBreaks.map((b) => html`<td>${usdCents(b.totalCents)}</td>`)}</tr>
         </tbody>
       </table>
     </div>
     <ul>
       <li><strong>The die can cost more than the part.</strong> At ${n(large.quantity)} the die adds
-      ${usdCents(dLarge.unitPriceCents - large.unitPriceCents)} to a ${usdCents(large.unitPriceCents)}
+      ${mills(millsOf(dLarge) - millsOf(large))} to a ${each(large)}
       bracket. A buyer comparing piece prices sees a price more than double the shop that quoted the die
       on its own, for the same work.</li>
       <li><strong>A dropped program leaves the shop holding the die.</strong> If the customer buys
@@ -2873,9 +2880,11 @@ export function stampingGuidePage(ctx: RenderContext): Html {
     you type: 50 strokes a minute is 0.02 min a part); the tumbler and the plater follow, setup strips go in as
     fallout, and a die spread over a forecast is an extra per part. Every quantity break then follows,
     every figure showing the rate it came from. The example's tables are priced to the cent the app
-    gives for the same inputs, checked by a test in its code. Two limits to know: the app prices each
-    part to the whole cent, rounded up, so for parts priced in cents quote the line total or a price per
-    thousand alongside it; and the layout, the scrap credit and the die's payback are yours. You can
+    gives for the same inputs, checked by a test in its code. A part under a dollar is priced to the
+    tenth of a cent, and the quote, the PDF and the customer's acceptance page show its price per 1,000
+    beside it (at a quantity in tens; an odd quantity such as 1,005 stays in whole cents, so the total
+    is exactly the quantity times the price each). The layout, the scrap credit and the die's payback
+    are yours. You can
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>For flat parts cut on a laser and bent on a brake instead of stamped, see
     <a class="link" href="${href(ctx, "/how-to-quote-sheet-metal")}">how to quote sheet metal</a>; for the

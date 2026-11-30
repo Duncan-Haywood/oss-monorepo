@@ -733,6 +733,16 @@ export interface QuoteFollowUpEmailsDto {
 }
 export const quoteFollowUpEmailsSchema = z.object({ quoteFollowUp: z.boolean() }).strict();
 
+/**
+ * GET|PUT /notifications/getting-started: the member's own getting-started reminders
+ * (services/onboarding-reminders.ts). `sentToRole`: only owners are sent them.
+ */
+export interface GettingStartedEmailsDto {
+  gettingStarted: boolean;
+  sentToRole: boolean;
+}
+export const gettingStartedEmailsSchema = z.object({ gettingStarted: z.boolean() }).strict();
+
 /** POST /quotes/:id/follow-ups: what happened, and the next follow-up shop day (null: no more). */
 export const logFollowUpSchema = z
   .object({
@@ -1122,6 +1132,7 @@ export interface QuoteInvoiceLineDto {
   description: string;
   quantity: number;
   unitPriceCents: number;
+  unitPriceMills?: number;
   totalCents: number;
 }
 

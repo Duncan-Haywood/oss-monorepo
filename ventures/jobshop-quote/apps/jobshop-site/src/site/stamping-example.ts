@@ -113,10 +113,13 @@ export interface StampingResult {
   /** Material's share of the cost before markup at each break. */
   materialShare: number[];
   /**
-   * What rounding the price each up to the whole cent adds to each line: the line total less the
-   * priced cost (cost, markup and any minimum top-up). On a part priced in cents it is not small.
+   * What rounding the price each up adds to each line: the line total less the priced cost (cost,
+   * markup and any minimum top-up). The app prices a part under $1 to the tenth of a cent, so it is
+   * small; to the whole cent, on a part priced in cents, it was not.
    */
   roundUpCents: number[];
+  /** What rounding the price each up to the whole cent would add instead (the app's rule before 2026-11-30). */
+  wholeCentRoundUpCents: number[];
   /** The priced cost per 1,000 parts before that rounding, cents (to the hundredth of a cent). */
   exactPerThousandCents: number[];
 }
@@ -220,6 +223,12 @@ export function priceStampingExample(e: StampingExample): StampingResult {
     materialShare: breaks.map((b) => b.materialCents / b.costCents),
     roundUpCents: breaks.map(
       (b) => b.totalCents - (b.costCents + b.markupCents + b.minimumAdjustmentCents),
+    ),
+    wholeCentRoundUpCents: breaks.map(
+      (b) =>
+        Math.ceil((b.costCents + b.markupCents + b.minimumAdjustmentCents) / b.quantity) *
+          b.quantity -
+        (b.costCents + b.markupCents + b.minimumAdjustmentCents),
     ),
     exactPerThousandCents: breaks.map(
       (b) =>
