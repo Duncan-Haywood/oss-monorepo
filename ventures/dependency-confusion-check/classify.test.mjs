@@ -20,6 +20,16 @@ test("flags --extra-index-url in a requirements-style file", () => {
   assert.equal(findings[0].line, 1);
 });
 
+test("flags the pip.conf key form and PIP_EXTRA_INDEX_URL (quality audit 2026-11-30)", () => {
+  assert.equal(scanPipText("[global]\nextra-index-url = https://pkgs.internal.example.com/simple/\n", "pip.conf").length, 1);
+  assert.equal(scanPipText("[install]\nExtra_Index_URL=https://x\n", "pip.ini").length, 1);
+  assert.deepEqual(scanPipText("    env:\n      PIP_EXTRA_INDEX_URL: https://x\n").map((f) => f.line), [2]);
+});
+
+test("an inline comment that mentions the flag is not flagged", () => {
+  assert.deepEqual(scanPipText("requests==2.31.0  # no --extra-index-url here\n"), []);
+});
+
 test("a commented-out line is not flagged", () => {
   const findings = scanPipText("# --extra-index-url https://x\nrequests==2.31.0\n");
   assert.deepEqual(findings, []);
