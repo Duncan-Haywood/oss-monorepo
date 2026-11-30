@@ -46,7 +46,9 @@ describe("metal stamping example arithmetic", () => {
         x.totalCents - x.costCents - x.markupCents - x.minimumAdjustmentCents,
       );
       expect(r.roundUpCents[i]).toBeGreaterThanOrEqual(0);
-      expect(r.roundUpCents[i]).toBeLessThan(x.quantity);
+      // Priced to the tenth of a cent: under a tenth of a cent a part, where whole cents was up to a cent.
+      expect(r.roundUpCents[i]).toBeLessThan(x.quantity / 10);
+      expect(r.wholeCentRoundUpCents[i]).toBeGreaterThanOrEqual(r.roundUpCents[i] ?? 0);
     }
     // $24,000 ÷ 120,000 = 20¢ a part; 40,000 bought pays back $8,000 and leaves $16,000.
     expect(r.die).toMatchObject({
@@ -88,11 +90,12 @@ describe("/how-to-quote-metal-stamping", () => {
   it("prints the engine-checked figures, the layout and die checks, and labels them made up", () => {
     for (const b of [...r.breaks, ...r.dieBreaks]) {
       expect(page).toContain(usdCents(b.totalCents));
-      expect(page).toContain(usdCents(b.unitPriceCents));
+      expect(page).toContain(`$${((b.unitPriceMills ?? 0) / 1000).toFixed(3)}`);
     }
     for (const l of r.layouts) expect(page).toContain(usdCents(l.steelPer1000Cents));
     expect(page).toContain(usdCents(r.die.unpaidCents));
     expect(page).toContain(usdCents(r.roundUpCents[2] ?? 0));
+    expect(page).toContain(usdCents(r.wholeCentRoundUpCents[2] ?? 0));
     expect(page).toContain("15.392¢ a\n      bracket");
     expect(page).toContain("Every number here is made up");
     expect(page).not.toMatch(/industry standard|typically charge|Aida|Bruderer|Minster/i);

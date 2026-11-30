@@ -230,8 +230,42 @@ export interface CostBreak {
   markupCents: number;
   /** Added to reach the line minimum (0 when the price already exceeds it). */
   minimumAdjustmentCents: number;
+  /**
+   * The price each in whole cents. When `unitPriceMills` is set this is that price rounded up to
+   * the cent, kept for readers that print whole cents; the total comes from the mills.
+   */
   unitPriceCents: number;
+  /**
+   * The price each to the tenth of a cent (1/1000 of the currency unit), set on a break priced under
+   * a dollar each at a quantity that is a multiple of 10: rounding a 15-cent part up to the whole
+   * cent added about 4% to its line, to the tenth of a cent it adds under 1%. Absent on every other
+   * break, and on breaks priced before 2026-11-30.
+   */
+  unitPriceMills?: number;
   totalCents: number;
+}
+
+/** Breaks priced under this many cents each, at a quantity divisible by 10, are priced in mills. */
+export const MILLS_BELOW_CENTS = 100;
+
+/**
+ * True when a break's total is exactly its quantity times its price each (in mills when it carries
+ * them). The engine always stores it so; anything else is not a price it made.
+ */
+export function breakTotalAddsUp(b: {
+  quantity: number;
+  unitPriceCents: number;
+  unitPriceMills?: number | null;
+  totalCents: number;
+}): boolean {
+  if (b.unitPriceMills != null) {
+    return (
+      Number.isSafeInteger(b.unitPriceMills) &&
+      b.unitPriceMills >= 0 &&
+      b.totalCents * 10 === b.unitPriceMills * b.quantity
+    );
+  }
+  return b.totalCents === b.unitPriceCents * b.quantity;
 }
 
 /** The rate-card rows a result used, copied so a saved quote never changes when rates do. */
@@ -594,7 +628,16 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
       roundCents(extrasCents * pct(rateCard.materialMarkupBps));
     const priced = costCents + markupCents;
     const minimumAdjustmentCents = Math.max(0, rateCard.minimumLineCents - priced);
-    const unitPriceCents = Math.ceil((priced + minimumAdjustmentCents) / q);
+    const lineCents = priced + minimumAdjustmentCents;
+    // A part priced in cents is priced each to the tenth of a cent (mills), so rounding the price
+    // each up does not add percents to the line; only at a quantity divisible by 10, so the total
+    // stays a whole number of cents and exactly quantity × price each.
+    const inMills = lineCents < MILLS_BELOW_CENTS * q && q % 10 === 0;
+    const unitPriceMills = inMills ? Math.ceil((lineCents * 10) / q) : undefined;
+    const unitPriceCents =
+      unitPriceMills !== undefined ? Math.ceil(unitPriceMills / 10) : Math.ceil(lineCents / q);
+    const totalCents =
+      unitPriceMills !== undefined ? (unitPriceMills * q) / 10 : unitPriceCents * q;
     return {
       quantity: q,
       starts,
@@ -607,7 +650,8 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
       markupCents,
       minimumAdjustmentCents,
       unitPriceCents,
-      totalCents: unitPriceCents * q,
+      ...(unitPriceMills !== undefined ? { unitPriceMills } : {}),
+      totalCents,
     };
   });
 

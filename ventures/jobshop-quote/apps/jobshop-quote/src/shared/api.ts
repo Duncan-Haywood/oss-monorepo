@@ -1122,6 +1122,7 @@ export interface QuoteInvoiceLineDto {
   description: string;
   quantity: number;
   unitPriceCents: number;
+  unitPriceMills?: number;
   totalCents: number;
 }
 

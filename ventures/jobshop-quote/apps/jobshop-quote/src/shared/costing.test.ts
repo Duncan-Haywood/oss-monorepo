@@ -4,6 +4,7 @@ import {
   blankFromFlatPattern,
   blankVolumeIn3,
   blankWeightLb,
+  breakTotalAddsUp,
   type CostInputs,
   computeCost,
   type DrillingMachine,
@@ -81,6 +82,15 @@ const bracket: CostInputs = {
   },
   operations: [{ machineId: "vmc", label: "Mill", setupMinutes: 60, cycleMinutesPerPart: 12 }],
   finishing: [{ opId: "anod" }],
+  extras: [],
+};
+
+const emptyLine: CostInputs = {
+  quantities: [1],
+  customerSuppliedMaterial: false,
+  material: null,
+  operations: [],
+  finishing: [],
   extras: [],
 };
 
@@ -303,6 +313,61 @@ describe("computeCost", () => {
     expect(r.snapshot.machines).toEqual([card.machines[0]]);
     expect(r.snapshot.finishingOps).toEqual([card.finishingOps[0]]);
     expect(r.snapshot.laborMarkupBps).toBe(2500);
+  });
+
+  it("prices a part that costs cents to the tenth of a cent, not up to the whole cent (hand-checked)", () => {
+    // 0.06 min a part at $95/h = 9.5 cents, plus 25% labor markup = 11.875 cents each, no minimum.
+    const cents = priced(
+      {
+        ...emptyLine,
+        quantities: [1_000, 10_000, 1_005],
+        customerSuppliedMaterial: true,
+        operations: [
+          { machineId: "vmc", label: "Stamp", setupMinutes: 0, cycleMinutesPerPart: 0.06 },
+        ],
+      },
+      { ...card, minimumLineCents: 0 },
+    );
+    expect(cents.breaks[0]).toMatchObject({
+      quantity: 1_000,
+      costCents: 9_500,
+      markupCents: 2_375,
+      unitPriceMills: 119, // ceil(11.875 cents to the tenth): $0.119 each, $119.00 per 1,000
+      unitPriceCents: 12, // the same price rounded up to the cent, for whole-cent readers
+      totalCents: 11_900, // was 12,000 at a price each rounded up to 12 cents: 1.05% over
+    });
+    expect(cents.breaks[1]).toMatchObject({ unitPriceMills: 119, totalCents: 119_000 });
+    // 1,005 is not a multiple of 10: a tenth-of-a-cent price would leave a part of a cent, so whole cents.
+    expect(cents.breaks[2]?.unitPriceMills).toBeUndefined();
+    expect(cents.breaks[2]).toMatchObject({ unitPriceCents: 12, totalCents: 12_060 });
+    for (const b of cents.breaks) expect(breakTotalAddsUp(b)).toBe(true);
+    // A part priced at a dollar or more each stays in whole cents.
+    for (const b of priced(bracket).breaks) expect(b.unitPriceMills).toBeUndefined();
+  });
+
+  it("checks a stored break adds up, in mills when it has them", () => {
+    expect(
+      breakTotalAddsUp({
+        quantity: 1_000,
+        unitPriceCents: 12,
+        unitPriceMills: 119,
+        totalCents: 11_900,
+      }),
+    ).toBe(true);
+    expect(
+      breakTotalAddsUp({
+        quantity: 1_000,
+        unitPriceCents: 12,
+        unitPriceMills: 119,
+        totalCents: 12_000,
+      }),
+    ).toBe(false);
+    expect(breakTotalAddsUp({ quantity: 1_000, unitPriceCents: 12, totalCents: 12_000 })).toBe(
+      true,
+    );
+    expect(
+      breakTotalAddsUp({ quantity: 10, unitPriceCents: 1, unitPriceMills: 1.5, totalCents: 1.5 }),
+    ).toBe(false);
   });
 
   it("is deterministic", () => {

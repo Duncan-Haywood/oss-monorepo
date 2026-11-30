@@ -13,6 +13,7 @@ import type {
 } from "@shared/api";
 import type { Blank, CostInputs, CostOutcome } from "@shared/costing";
 import { cycleText, falloutBpsFromText } from "@shared/costing";
+import { formatPerThousand, formatUnitPrice } from "@shared/currency";
 import type { CreatedCustomerLinkDto, CustomerLinksDto } from "@shared/customer-link";
 import { lineMaterialNotes } from "@shared/material-bar-setup";
 import { isEmailable, MAX_QUOTE_EMAIL_RECIPIENTS, parseRecipients } from "@shared/quote-email";
@@ -904,7 +905,16 @@ function LineEditor({
                         {money(b.markupCents + b.minimumAdjustmentCents)}
                         {b.minimumAdjustmentCents > 0 && "*"}
                       </td>
-                      <td className="font-medium">{money(b.unitPriceCents)}</td>
+                      <td
+                        className="font-medium"
+                        title={
+                          b.unitPriceMills != null
+                            ? `Priced to the tenth of a cent: ${formatPerThousand(b, moneyCurrency())}`
+                            : undefined
+                        }
+                      >
+                        {formatUnitPrice(b, moneyCurrency())}
+                      </td>
                       <td className="font-medium">{money(b.totalCents)}</td>
                     </tr>
                   ))}
@@ -2003,7 +2013,8 @@ function CustomerLinks({
             <ul className="mt-1 list-disc pl-5">
               {r.choices.map((c) => (
                 <li key={c.lineId}>
-                  {c.partNumber}: {c.quantity} at {money(c.unitPriceCents)} = {money(c.totalCents)}
+                  {c.partNumber}: {c.quantity} at {formatUnitPrice(c, moneyCurrency())} ={" "}
+                  {money(c.totalCents)}
                 </li>
               ))}
             </ul>

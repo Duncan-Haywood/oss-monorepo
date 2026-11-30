@@ -1329,6 +1329,23 @@ checks the pair. No customers yet.
   intake, so a marked emailed RFQ is flagged in the list and the notification; a scan of OCR'd scans
   (today only the converter's text layer is read).
 
+- **Prices for parts that cost cents (2026-11-30, ROADMAP Next #18).** A break priced under $1 each
+  at a quantity divisible by 10 is priced to the tenth of a cent (`unitPriceMills` on the break,
+  `shared/costing.ts`), so the total is exactly quantity × price each and rounding adds under a tenth
+  of a cent a part instead of up to a cent (on the stamping guide's 15.392-cent bracket at 50,000:
+  $4.18 on the line, where whole cents added $304.18, about 4%). Other breaks, and breaks saved before,
+  stay in whole cents; `unitPriceCents` is still set (rounded up) for whole-cent readers. The price
+  each prints as "$0.154" with "$154.00 per 1,000" beside it on the quote screen (tooltip), the PDF (a
+  note under the table), the customer's acceptance page, the accepted-quote email, the cover-note facts
+  and the QuickBooks preview. QuickBooks: the import CSV carries a three-decimal rate; the API sends
+  quantity and amount without a unit price for such a line (QuickBooks shows amount ÷ quantity), since
+  `packages/qbo-sync` takes whole-cent rates. `breakTotalAddsUp` replaces the two "total = unit ×
+  quantity" checks. Tests: `src/shared/costing.test.ts` (hand-checked 11.875-cent part: $0.119, $119.00
+  a 1,000, an odd quantity left in cents), `currency.test.ts`, `qbo-invoice.test.ts`; the stamping
+  guide's mirror (`apps/jobshop-site/src/site/rush-example.ts`) follows the engine and its page now
+  shows both roundings. Next, if shops ask: a shop setting to keep whole cents, or a price per 1,000 as
+  the line's own unit.
+
 ## Next
 
 3. **launch** (first deploy done 2026-11-27, run 46013246899; the run on
@@ -1545,13 +1562,6 @@ checks the pair. No customers yet.
     because the reader glued two callouts printed on one baseline ("A B CRa 63"); a string drawn
     more than an em back from the last one's end now starts a new line, and one more than an em
     past it a new word, measured with the font's own widths, done 2026-11-29 (fai-surface-finish).
-
-18. Prices for parts that cost cents, if stampers or other high-volume shops ask: a price per 1,000
-   (or the price each to the tenth of a cent) on the quote line, the PDF and the acceptance page. The
-   engine rounds the price each up to the whole cent (`unitPriceCents = ceil(...)`), which on a part
-   priced at about 15 cents adds about 4% to the line; found by the metal stamping guide
-   (2026-11-30, how-to-quote-metal-stamping, `apps/jobshop-site/src/site/stamping-example.ts`), which
-   tells shops to quote the line total or a price per thousand meanwhile.
 
 ## Open questions for the owner
 

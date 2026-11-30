@@ -788,6 +788,7 @@ function coverFacts(shopName: string, q: QuoteDetailDto, currency: string | null
       breaks: (l.breaks ?? []).map((b) => ({
         quantity: b.quantity,
         unitPriceCents: b.unitPriceCents,
+        ...(b.unitPriceMills != null ? { unitPriceMills: b.unitPriceMills } : {}),
         totalCents: b.totalCents,
       })),
       includes: includesOf(l),

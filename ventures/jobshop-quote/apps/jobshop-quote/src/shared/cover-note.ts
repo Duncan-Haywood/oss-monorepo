@@ -2,7 +2,7 @@
 // customer-safe facts (part numbers, quantities, unit prices, totals, what the price includes by name,
 // lead time; never rates, costs or markup) and writes a short note. Every number in its note must appear in those facts, else the note is
 // rejected and the deterministic template is used instead. It never sees or sets a price input.
-import { formatMoney, SHOP_CURRENCIES } from "./currency";
+import { formatMoney, formatPerThousand, formatUnitPrice, SHOP_CURRENCIES } from "./currency";
 
 export interface CoverNoteFacts {
   shopName: string;
@@ -13,7 +13,12 @@ export interface CoverNoteFacts {
   lines: {
     partNumber: string;
     description: string | null;
-    breaks: { quantity: number; unitPriceCents: number; totalCents: number }[];
+    breaks: {
+      quantity: number;
+      unitPriceCents: number;
+      unitPriceMills?: number | null;
+      totalCents: number;
+    }[];
     /** What the price covers, by name only (material, operations, finishing, extras). No rates. */
     includes: string[];
   }[];
@@ -25,6 +30,10 @@ export interface CoverNoteFacts {
 /** The facts as text: the only material the LLM gets, and the only numbers its note may use. */
 export function coverNoteContext(f: CoverNoteFacts): string {
   const money = (c: number) => formatMoney(c, f.currency);
+  const perK = (b: { unitPriceMills?: number | null }) => {
+    const t = formatPerThousand(b, f.currency);
+    return t ? ` (${t})` : "";
+  };
   const out = [
     `Shop: ${f.shopName}`,
     `Customer: ${f.customerName}`,
@@ -36,7 +45,7 @@ export function coverNoteContext(f: CoverNoteFacts): string {
     out.push(`Part ${l.partNumber}${l.description ? ` - ${l.description}` : ""}`);
     for (const b of l.breaks) {
       out.push(
-        `  Qty ${b.quantity}: ${money(b.unitPriceCents)} each, ${money(b.totalCents)} total`,
+        `  Qty ${b.quantity}: ${formatUnitPrice(b, f.currency)} each${perK(b)}, ${money(b.totalCents)} total`,
       );
     }
     if (l.includes.length > 0) out.push(`  Includes: ${l.includes.join("; ")}`);
