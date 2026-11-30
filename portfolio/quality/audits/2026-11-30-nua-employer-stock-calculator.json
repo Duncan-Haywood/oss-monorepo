@@ -1,0 +1,268 @@
+{
+ "date": "2026-11-30",
+ "subject": "ventures/nua-employer-stock-calculator",
+ "stratum": "venture",
+ "seed": "2026-11-30-c-4e55",
+ "round": 122,
+ "drawn_by": "sample",
+ "auditor": "agent session (Claude), quality round 122, see run record",
+ "status": "audited",
+ "professional": "a CPA / enrolled agent who advises retiring employees on in-kind distributions of employer stock from a 401(k); they check first that only the plan cost basis is ordinary income now, that NUA is long-term gain at sale whatever the holding period and only to the extent realized (Treas. Reg. 1.402(a)-1(b)), that post-distribution gain follows the holder's own holding period, that the 10% additional tax hits only the includible basis (IRC 72(t)(1)) with the separation-at-55 exception (72(t)(2)(A)(v)) not carrying over to an IRA (72(t)(3)(A)), that the lump-sum distribution requirement and triggering events (402(e)(4)(B),(D)) are stated correctly, and how NIIT treats NUA (Treas. Reg. 1.1411-8(b)(4)(ii))",
+ "scores": {
+  "correctness": 2,
+  "completeness": 3,
+  "verification": 2,
+  "craft": 2,
+  "claims": 3,
+  "fitness": 2,
+  "domain": 2
+ },
+ "evidence": {
+  "correctness": "Ran calc.mjs on 7 cases and the page in Playwright. Happy-path outputs recompute exactly by hand: SAMPLE ($500k value, $100k basis, 32/15/24%, 5% for 5 years) gives taxNow 32,000, saleTax 80,721.12, nuaNet 516,578.65, iraNet 484,986.99, advantage 31,591.66 (hand: 500000*1.05^5=638,140.78; 400000*.15+138,140.78*.15=80,721.12; 32000*1.27628=40,841.01; 638,140.78-80,721.12-40,841.01=516,578.65); the 10%-basis sweep row 529,499.15 matches; 1-year hold taxes growth at ordinary rate (IRC 1222 'more than 1 year'). Fails: with -10% growth over 5 years the stock ends at 295,245 but sale tax is 60,000 = 15% of the full 400,000 NUA; Reg. 1.402(a)-1(b) taxes NUA only 'to the extent that such appreciation is realized', so the realized gain is 195,245 and tax 29,286.75 (overstated by 30,713, flipping the headline to 'Rollover ahead'). The IRA route never charges the 10% additional tax even when the withdrawal age (age + years) is under 59.5, though 72(t)(3)(A) denies IRAs the separation-at-55 exception: age 50, 0 years, $200k/$50k, 5% state gives iraNet 146,000 vs 126,000 with the penalty. Age 54.9 with 'separated in or after the year you turned 55 = yes' still gets the penalty. Reading plus running caps at 2 with a wrong number on plausible input.",
+  "completeness": "Every feature README/llms.txt/page claims works end to end in Chromium (390px, no horizontal scroll, no console errors): comparison, 10% tax with sep-55 exception, holding period, basis-share sensitivity table (6 rows), lump-sum flag, high-basis flag, text and CSV downloads (both saved and parsed), print button, local usage counters and opt-out (counters removed after opt-out). Gap: Clear blanks the State/Growth/Years defaults so the next Compare errors on Years.",
+  "verification": "node --test '*.test.mjs' in the subject: 20 pass, 0 fail. quality_mutate.py: 4 mutants, 2 survived (dropping state tax from the IRA route; growing the tax-now at g instead of the fund rate). The tests never set statePct or a taxFundPct different from growthPct, and never use negative growth, which is where the high defect lives.",
+  "craft": "Read calc.mjs (119 lines), index.html script, usage.mjs, all 3 test files. Clean and small, but statePct, growthPct and taxFundPct bypass need() (calc.mjs:36-39): state -20% gives a negative sale tax (-26,907) and 150% a negative net worth, silently. growth floored at 0 (calc.mjs:60) masks the loss case instead of computing realized gain. lumpSum=no still computes and headlines an NUA result. dollars() is an unreadable one-liner.",
+  "claims": "Disclaimer (no warranty, not advice), privacy line, not-modelled list present on page and in findings. Licence consistent: LICENSE FSL-1.1-MIT, page footer and llms.txt say FSL-1.1-MIT (README and VENTURE.yaml name none). served-copy.mjs: no placeholder origins in what ships. README test command works from repo root. NIIT statement ('Not modelled: net investment income tax on post-distribution gains') is correct per Reg. 1.1411-8(b)(4)(ii), NUA itself is excluded. Weak spots: FAQ says 'a test in the code asserts there are no network calls' but page.test.mjs:286-287 skips usage.mjs (which in fact has none); the triggering-event list ('separation, age 59½, disability or death') omits that separation applies only to employees and disability only to the self-employed (402(e)(4)(D)(i)); headline shows 'NUA ahead' even when the user says it is not a lump sum.",
+  "fitness": "Walked the job: a CPA with a client's plan statement (value, basis, age) gets a first-pass after-tax comparison in a minute and can hand over a text summary. They would hit in the first hour: flat rates instead of the bracket schedule (acknowledged), no penalty on early IRA withdrawals, no partial NUA (choosing lots to distribute vs roll), no treatment of the non-stock balance, wrong numbers if they stress-test a falling stock. Usable as a lead-magnet worksheet, not as something a CPA would sign.",
+  "domain": "Core rules match IRC 402(e)(4) and Pub 575: basis ordinary now, NUA LTCG regardless of holding, post-distribution growth on holder's period, 10% only on includible basis (72(t)(1)), NUA excluded from NIIT and later growth included (Reg. 1.1411-8(b)(4)(ii)). Departures: NUA taxed in full even when not realized (Reg. 1.402(a)-1(b)); IRA side ignores 72(t) and 72(t)(3)(A), a standard point in the NUA-vs-rollover discussion for 55-59 retirees; sep-55 rule coded as attained age rather than year of attainment; triggering events stated loosely."
+ },
+ "checks": [
+  {
+   "dimension": "correctness",
+   "what": "SAMPLE: NUA net, IRA net, advantage",
+   "method": "hand computation from IRC 402(e)(4) treatment: basis at ordinary 32% now, NUA + post-distribution growth at 15% LTCG (hold > 1 yr), IRA all at 24%",
+   "command": "node -e (scratchpad probe importing calc.mjs compute({...SAMPLE, ...o})) o={}",
+   "expected": "nuaNet 516,578.65; iraNet 484,986.99; advantage 31,591.66",
+   "observed": "nuaNet 516578.65; iraNet 484986.99; advantage 31591.66",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "10% additional tax only on includible basis, age 50 not separated",
+   "method": "IRC 72(t)(1): 10% of the portion includible in gross income; 50000*(24%+5%)+5000",
+   "command": "node -e (scratchpad probe importing calc.mjs compute({...SAMPLE, ...o})) o={value:200000,basis:50000,age:50,separatedAt55:'no',ordinaryPct:24,ltcgPct:15,retirementPct:22,statePct:5,growthPct:0,years:0,taxFundPct:0}",
+   "expected": "taxNow 19,500; saleTax 30,000 (150000*20%)",
+   "observed": "taxNow 19500; saleTax 30000",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "IRA route in the same age-50 case: 10% on IRA withdrawal",
+   "method": "IRC 72(t)(1) and 72(t)(3)(A): separation-at-55 exception does not apply to IRA distributions; 200000*(1-.22-.05-.10)",
+   "command": "node -e (scratchpad probe importing calc.mjs compute({...SAMPLE, ...o})) (same input as previous row)",
+   "expected": "iraNet 126,000 (advantage 24,500)",
+   "observed": "iraNet 146000 (advantage 4500)",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Stock falls after distribution: -10%/yr for 5 years",
+   "method": "Treas. Reg. 1.402(a)-1(b): NUA is LTCG only 'to the extent that such appreciation is realized'; 500000*0.9^5=295,245; gain 195,245*15%",
+   "command": "node -e (scratchpad probe importing calc.mjs compute({...SAMPLE, ...o})) o={growthPct:-10,years:5,taxFundPct:0}",
+   "expected": "saleTax 29,286.75; nuaNet 233,958.25; advantage +9,572.05",
+   "observed": "saleTax 60000; nuaNet 203245; advantage -21141.2 (headline 'Rollover ahead')",
+   "result": "fail"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Sale exactly 1 year after distribution: growth short-term",
+   "method": "IRC 1222(3) 'held for more than 1 year'; 400000*15% + 50000*32%",
+   "command": "node -e (scratchpad probe importing calc.mjs compute({...SAMPLE, ...o})) o={growthPct:10,years:1,taxFundPct:0}",
+   "expected": "saleTax 76,000",
+   "observed": "saleTax 76000",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Sensitivity row at 10% basis share",
+   "method": "hand: basis 50,000; taxNow 16,000*1.27628=20,420.51; saleTax 450000*.15+138140.78*.15=88,221.12; 638,140.78-88,221.12-20,420.51",
+   "command": "Playwright: Load an example, Download table (CSV)",
+   "expected": "529,499.15",
+   "observed": "10,529499.15,484986.99,44512.16",
+   "result": "pass"
+  },
+  {
+   "dimension": "correctness",
+   "what": "Separation in the year turning 55, age 54.9",
+   "method": "IRC 72(t)(2)(A)(v) and Notice 87-13 Q&A-20: separation in or after the calendar year the employee attains 55 qualifies; the page's own label asks exactly this",
+   "command": "node -e (scratchpad probe importing calc.mjs compute({...SAMPLE, ...o})) o={age:54.9,separatedAt55:'yes'}",
+   "expected": "penaltyApplies false; taxNow 32,000",
+   "observed": "penaltyApplies true; taxNow 42000",
+   "result": "fail"
+  },
+  {
+   "dimension": "domain",
+   "what": "NIIT statement in findings and page",
+   "method": "Treas. Reg. 1.1411-8(b)(4)(ii) (law.cornell.edu): realized NUA is a 1411(c)(5) distribution, not NII; post-distribution appreciation is NII",
+   "command": "grep -n 'net investment income' calc.mjs index.html",
+   "expected": "NIIT noted for post-distribution gain only",
+   "observed": "calc.mjs:94 'net investment income tax on post-distribution gains'",
+   "result": "pass"
+  },
+  {
+   "dimension": "domain",
+   "what": "Lump-sum triggering events as stated",
+   "method": "IRC 402(e)(4)(D)(i) (by reference to former 402(d)(4)(A)): separation from service (employees), 59½, death, disability (self-employed only)",
+   "command": "grep -n 'disability' index.html calc.mjs",
+   "expected": "triggers qualified by employee / self-employed status",
+   "observed": "index.html:105 and calc.mjs:86 list 'separation, age 59½, disability or death' unqualified",
+   "result": "partial"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Bad input in the browser: blank, '1,200,000', '$200,000', '-5', state -20",
+   "method": "Playwright (chromium, page.route) on index.html",
+   "command": "NODE_PATH=$(npm root -g) node scratchpad/nua/pw.cjs",
+   "expected": "blank and negative rejected; commas and $ accepted; negative state rejected",
+   "observed": "blank -> 'Market value ... must be a number.'; commas/$ parsed; -5 rejected; state -20 accepted and computed",
+   "result": "partial"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Clear then refill required fields",
+   "method": "Playwright",
+   "command": "pw.cjs: Clear, fill value/basis/age/ord/ltcg/ret, Compare",
+   "expected": "result (optional fields default as on first load)",
+   "observed": "'Years you would hold must be a number between 0 and 60.'",
+   "result": "fail"
+  },
+  {
+   "dimension": "completeness",
+   "what": "Downloads, usage counters and opt-out",
+   "method": "Playwright with acceptDownloads",
+   "command": "NODE_PATH=$(npm root -g) node scratchpad/nua/pw2.cjs",
+   "expected": "CSV 7 lines, summary text, counters recorded locally, removed on opt-out",
+   "observed": "CSV 7 lines; summary saved; {example_loaded,analysis_run,csv_downloaded,summary_downloaded}=1; null after opt-out",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "Licence consistency",
+   "method": "read LICENSE, index.html:124, llms.txt, README, VENTURE.yaml",
+   "command": "head -5 LICENSE; grep -n FSL index.html llms.txt",
+   "expected": "one licence everywhere",
+   "observed": "FSL-1.1-MIT in LICENSE, page, llms.txt; README and VENTURE.yaml silent",
+   "result": "pass"
+  },
+  {
+   "dimension": "claims",
+   "what": "FAQ: 'a test in the code asserts there are no network calls'",
+   "method": "read page.test.mjs:283-288; grep usage.mjs",
+   "command": "grep -n 'fetch\\|sendBeacon' usage.mjs",
+   "expected": "test covers every shipped script",
+   "observed": "test covers index.html and calc.mjs, not usage.mjs (which has no network calls)",
+   "result": "partial"
+  },
+  {
+   "dimension": "claims",
+   "what": "Served copy host rewrite",
+   "method": "platform/pages/served-copy.mjs",
+   "command": "node platform/pages/served-copy.mjs nua-employer-stock-calculator",
+   "expected": "no placeholder origins",
+   "observed": "no placeholder or retired origin left",
+   "result": "pass"
+  },
+  {
+   "dimension": "verification",
+   "what": "Test suite",
+   "method": "run",
+   "command": "cd ventures/nua-employer-stock-calculator && node --test '*.test.mjs'",
+   "expected": "green",
+   "observed": "20 pass, 0 fail",
+   "result": "pass"
+  }
+ ],
+ "mutations": [
+  {
+   "where": "calc.mjs:56",
+   "change": "i.separatedAt55 && i.age >= 55 -> i.separatedAt55 && i.age >= 50",
+   "caught": true,
+   "test_cmd": "node --test '*.test.mjs'"
+  },
+  {
+   "where": "calc.mjs:69",
+   "change": "const iraNet = round2(finalValue * (1 - ret - st)); -> const iraNet = round2(finalValue * (1 - ret));",
+   "caught": false,
+   "test_cmd": "node --test '*.test.mjs'"
+  },
+  {
+   "where": "calc.mjs:65",
+   "change": "round2(taxNow * Math.pow(1 + fund, n)) -> round2(taxNow * Math.pow(1 + g, n))",
+   "caught": false,
+   "test_cmd": "node --test '*.test.mjs'"
+  },
+  {
+   "where": "calc.mjs:62",
+   "change": "const growthRate = n > 1 ? ltcg : ord; -> const growthRate = n >= 1 ? ltcg : ord;",
+   "caught": true,
+   "test_cmd": "node --test '*.test.mjs'"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "high",
+   "what": "When the stock falls after distribution (negative growth), sale tax still charges the LTCG rate on the full NUA (growth floored at 0) instead of on the gain actually realized; Reg. 1.402(a)-1(b) taxes NUA only to the extent realized. -10%/5yr on the sample: sale tax 60,000 vs 29,286.75, headline flips from NUA ahead 9,572 to Rollover ahead 21,141.",
+   "where": "ventures/nua-employer-stock-calculator/calc.mjs:60",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "medium",
+   "what": "IRA route never applies the 10% additional tax when the withdrawal age (age + years) is under 59.5, though IRC 72(t)(3)(A) denies IRAs the separation-at-55 exception; the comparison overstates the rollover for 50-59 retirees, the very group the sep-55 question targets.",
+   "where": "ventures/nua-employer-stock-calculator/calc.mjs:69",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "medium",
+   "what": "statePct, growthPct and taxFundPct bypass validation: state -20% yields a negative sale tax (-26,907) and 150% a negative net, silently.",
+   "where": "ventures/nua-employer-stock-calculator/calc.mjs:36",
+   "category": "input-handling",
+   "origin": "implementation"
+  },
+  {
+   "severity": "medium",
+   "what": "Tests never set a non-zero state rate, a fund rate different from growth, or negative growth; 2 of 4 seeded mutants in core logic survive (state dropped from IRA route; fund rate replaced by growth).",
+   "where": "ventures/nua-employer-stock-calculator/calc.test.mjs:5",
+   "category": "untested-core",
+   "origin": "tests"
+  },
+  {
+   "severity": "low",
+   "what": "Separation-at-55 exception coded on attained age (age >= 55) while the label (and 72(t)(2)(A)(v), Notice 87-13) uses the calendar year the employee turns 55: age 54.9 with 'yes' is charged the 10%.",
+   "where": "ventures/nua-employer-stock-calculator/calc.mjs:56",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "With 'not a lump sum' the page still headlines 'NUA ahead by $31,592' computed with NUA treatment that would not apply (only a finding warns).",
+   "where": "ventures/nua-employer-stock-calculator/index.html:152",
+   "category": "logic-error",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "Triggering events listed as 'separation, age 59½, disability or death' without the employee / self-employed split (separation is a trigger only for employees, disability only for the self-employed).",
+   "where": "ventures/nua-employer-stock-calculator/index.html:105",
+   "category": "domain-rule",
+   "origin": "spec"
+  },
+  {
+   "severity": "low",
+   "what": "Clear blanks the State, Growth and Years fields that load as 0, so the next Compare fails with 'Years you would hold must be a number between 0 and 60.'",
+   "where": "ventures/nua-employer-stock-calculator/index.html:168",
+   "category": "input-handling",
+   "origin": "implementation"
+  },
+  {
+   "severity": "low",
+   "what": "FAQ says a test asserts there are no network calls, but the test does not scan usage.mjs (which currently has none).",
+   "where": "ventures/nua-employer-stock-calculator/page.test.mjs:287",
+   "category": "overclaim",
+   "origin": "claims"
+  }
+ ],
+ "fix_prs": [],
+ "verdict": "A tidy NUA-versus-rollover worksheet whose happy-path arithmetic recomputes exactly (sample: NUA ahead by 31,591.66; sweep row 529,499.15) and whose NIIT and 10%-on-basis-only statements are right. It misses the bar on correctness and verification: a falling stock is taxed on NUA it never realizes (a 30,713 overstatement that flips the answer), the IRA side ignores the early-withdrawal tax that 72(t)(3)(A) makes unavoidable for 55-59 retirees, three optional rates go unvalidated, and half the seeded mutants survive. Finished (everything it claims works in the browser), but a CPA would not sign it."
+}
