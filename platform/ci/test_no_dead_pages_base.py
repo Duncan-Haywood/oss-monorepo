@@ -12,6 +12,19 @@ ALLOWED = {"platform/pages/build.mjs", "platform/ci/test_no_dead_pages_base.py",
            "platform/pages/readme-live-link.test.mjs"}  # an old-base link still counts as present
 
 
+def grep_candidates(args):
+    """Repo-relative paths under ventures/ that `git grep -l <args>` matches, or None when git grep
+    could not run (exit 2 and up: no PCRE, a bad pattern). Exit 1 is "no match". Until 2026-11-30 the
+    two venture-wide tests below read all ~42,000 venture files in Python, 4.6 s of CPU on every PR
+    that runs the unwired suites; git grep answers in about 0.3 s and the tests still check each hit
+    with their own rule (docs/history/ci-perf-2026-11-30-unwired-cpu-hotspots.md)."""
+    r = subprocess.run(["git", "grep", "-l", *args, "--", "ventures"], cwd=ROOT, capture_output=True,
+                       text=True)
+    if r.returncode > 1:
+        return None
+    return r.stdout.splitlines()
+
+
 class NoDeadPagesBase(unittest.TestCase):
     def test_platform_does_not_name_the_dead_path(self):
         hits = []
@@ -52,8 +65,14 @@ class NoDeadPagesBase(unittest.TestCase):
         # subpath-robots-check's worked example is this very path: a project site whose robots.txt nobody reads.
         allowed = ("ventures/subpath-robots-check/",)
         hits = []
-        for p in (ROOT / "ventures").rglob("*"):
-            if p.relative_to(ROOT).as_posix().startswith(allowed):
+        # git grep finds the candidates (tracked and untracked files, as the rglob it replaced did); the
+        # Python filter below then applies the same rules to each one.
+        candidates = grep_candidates(["-F", "--untracked", DEAD])
+        if candidates is None:
+            candidates = [p.relative_to(ROOT).as_posix() for p in (ROOT / "ventures").rglob("*")]
+        for rel in candidates:
+            p = ROOT / rel
+            if rel.startswith(allowed):
                 continue
             if not p.is_file() or "node_modules" in p.parts or p.suffix in {".png", ".jpg", ".woff2", ".ico", ".pdf", ".stl", ".gz"}:
                 continue
@@ -62,7 +81,7 @@ class NoDeadPagesBase(unittest.TestCase):
             except (UnicodeDecodeError, OSError):
                 continue
             if DEAD in text:
-                hits.append(p.relative_to(ROOT).as_posix())
+                hits.append(rel)
         self.assertEqual(hits, [], "dead Pages base in a venture file; use https://marisstella.app/<slug>/")
 
     def test_venture_files_do_not_link_a_retired_app_host(self):
@@ -72,8 +91,12 @@ class NoDeadPagesBase(unittest.TestCase):
         import sys
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
         from check_post_links import RETIRED_HOSTS
-        tracked = subprocess.run(["git", "ls-files", "ventures"], cwd=ROOT, capture_output=True, text=True,
-                                 check=True).stdout.splitlines()
+        # Candidates from git grep -P (the pattern is plain enough to mean the same in PCRE); the loop
+        # below confirms each with RETIRED_HOSTS itself. Without PCRE, every tracked file is read.
+        tracked = grep_candidates(["-P", RETIRED_HOSTS.pattern])
+        if tracked is None:
+            tracked = subprocess.run(["git", "ls-files", "ventures"], cwd=ROOT, capture_output=True, text=True,
+                                     check=True).stdout.splitlines()
         hits = []
         for rel in tracked:
             p = ROOT / rel

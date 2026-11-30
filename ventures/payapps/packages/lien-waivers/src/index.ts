@@ -45,13 +45,17 @@ export {
   FL_RETURN_REASONS,
   FL_SERVICE_METHOD_LABELS,
   FL_SERVICE_METHODS,
+  FL_TIER_LABELS,
+  FL_TIERS,
   type FlNoticeGiven,
   type FlNoticeRecipient,
   type FlNoticeService,
   type FlReturnReason,
   type FlServedBasis,
   type FlServiceMethod,
+  type FlTier,
   flNoticeService,
+  flReminderRecipients,
   flServiceText,
 } from "./fl-service.ts";
 export {

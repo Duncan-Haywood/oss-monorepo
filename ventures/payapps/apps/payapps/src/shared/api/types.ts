@@ -6,6 +6,7 @@ import type {
   FlReturnReason,
   FlServedBasis,
   FlServiceMethod,
+  FlTier,
   TxDeliveryMethod,
   TxNoticeKind,
   TxNoticeRecipient,
@@ -915,8 +916,14 @@ export interface FlNoticeLogDto {
   /** First day plus 40 calendar days (§ 713.18(2)(b)), or null. */
   mailBy: string | null;
   sends: FlNoticeSendDto[];
-  /** Recipients the reminder waits on (the owner) with no notice recorded yet. */
+  /**
+   * Recipients the reminder waits on with no notice recorded yet: the owner, and the contractor
+   * when the saved tier is a subcontractor or below (§ 713.06(2)(a)).
+   */
   missing: FlNoticeRecipient[];
+  /** Who the company contracted with on the job, or null when not saved. */
+  tier: FlTier | null;
+  tiers: { id: FlTier; label: string }[];
   methods: { id: FlServiceMethod; label: string }[];
   /** The ways back § 713.18(3)(a)2. names, for a mailed or carried notice. */
   returnReasons: { id: FlReturnReason; label: string }[];
@@ -1215,6 +1222,44 @@ export interface QuickBooksPaymentDto {
     byHand: boolean;
     sentAt: string;
   } | null;
+  /** A joint check: the supplier named on it and its share; both null otherwise. */
+  jointPayee: string | null;
+  jointPayeeCents: number | null;
+  /** The supplier's share as a QuickBooks bill payment; null until sent or marked by hand. */
+  jointShare: {
+    /** The QuickBooks bill payment id; null when it was entered in QuickBooks by hand. */
+    qboBillPaymentId: string | null;
+    byHand: boolean;
+    vendorName: string | null;
+    bankAccountName: string | null;
+    amountCents: number;
+    sentAt: string;
+  } | null;
+}
+
+/**
+ * GET .../payments/:paymentId/quickbooks/joint-share: what the form needs to send a joint check's
+ * supplier share to QuickBooks as a bill payment (docs/QUICKBOOKS.md, "Joint checks").
+ */
+export interface QuickBooksJointShareOptionsDto {
+  payee: string;
+  shareCents: number;
+  vendors: { id: string; displayName: string }[];
+  /** The vendor whose name matches the supplier on the check, when exactly one does. */
+  matchedVendorId: string | null;
+  /** The vendor the bills below belong to (the one asked for, else the match); null for none. */
+  vendorId: string | null;
+  bills: {
+    id: string;
+    docNumber: string | null;
+    txnDate: string | null;
+    dueDate: string | null;
+    totalCents: number;
+    balanceCents: number;
+  }[];
+  /** The bills ticked by default: the oldest ones whose balances cover the share. */
+  suggestedBillIds: string[];
+  bankAccounts: { id: string; name: string }[];
 }
 
 /** Answer of POST .../pay-apps/:payAppId/retainage-release (preview, or applied with `detail`). */

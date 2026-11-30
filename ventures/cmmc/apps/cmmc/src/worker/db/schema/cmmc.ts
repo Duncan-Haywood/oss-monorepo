@@ -30,6 +30,7 @@ import type {
   ReviewStatus,
 } from "@shared/management-review";
 import type { Disposition, NcrSource } from "@shared/nonconforming";
+import type { OnboardingKind } from "@shared/onboarding-email";
 import type { DepartureKind } from "@shared/personnel";
 import type { QualityStatus } from "@shared/quality";
 import type { MonthlyResult, ObjectiveDirection } from "@shared/quality-objectives";
@@ -257,9 +258,27 @@ export const memberNotifications = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     affirmationReminders: bool("affirmation_reminders").notNull().default(true),
+    /** The getting-started reminder emails (services/getting-started/reminders.ts), owners only. */
+    gettingStarted: bool("getting_started").notNull().default(true),
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
+);
+
+/**
+ * One row per getting-started reminder (services/getting-started/reminders.ts): claimed before the
+ * send so each kind goes at most once per organization, and deleted again when no one was reached.
+ */
+export const onboardingEmailSent = sqliteTable(
+  "onboarding_email_sent",
+  {
+    orgId: orgRef(),
+    kind: text("kind").$type<OnboardingKind>().notNull(),
+    sentAt: ts("sent_at")
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.kind] })],
 );
 
 /**

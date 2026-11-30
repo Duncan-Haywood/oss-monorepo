@@ -253,6 +253,10 @@ import {
 } from "../../services/evidence";
 import { gettingStartedFor } from "../../services/getting-started";
 import {
+  gettingStartedEmailSettings,
+  saveGettingStartedEmailSettings,
+} from "../../services/getting-started/reminders";
+import {
   approvePlan,
   createTest as createIrTest,
   deleteTest as deleteIrTest,
@@ -1509,6 +1513,21 @@ routes.delete("/policies/:family", requireRole("admin"), async (c) => {
 // The dashboard checklist, each step read from the org's records (src/shared/getting-started.ts).
 routes.get("/getting-started", async (c) =>
   c.json(await gettingStartedFor(c.var.ctx, c.var.tenant.orgId)),
+);
+// The getting-started reminder emails (services/getting-started/reminders.ts): each member's own
+// switch. Only owners get them; the answer says whether this member is one.
+routes.get("/getting-started/emails", async (c) => {
+  const t = c.var.tenant;
+  return c.json(await gettingStartedEmailSettings(c.var.ctx, t.orgId, t.userId, t.role));
+});
+routes.put(
+  "/getting-started/emails",
+  validate("json", z.object({ on: z.boolean() })),
+  async (c) => {
+    const t = c.var.tenant;
+    const { on } = c.req.valid("json");
+    return c.json(await saveGettingStartedEmailSettings(c.var.ctx, t.orgId, t.userId, t.role, on));
+  },
 );
 
 // ---- score + SSP ----

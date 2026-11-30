@@ -25,7 +25,8 @@
 // "2026-11-28.5": the Privacy Policy now lists ISO 9001 management reviews and their minutes download.
 // "2026-11-28.6": the Privacy Policy now says the calendar link also carries the next management review and its open actions' due dates (a count per date, no action text or owners).
 // "2026-11-28.7": the incident response plan and tests: Privacy lists their records, downloads and calendar dates (no scenarios, actions or contacts); Terms name the next test date as computed.
-export const POLICY_VERSION = "2026-11-28.7";
+// "2026-11-30.1": the Privacy Policy now says owners get at most two getting-started reminders in an organization's first 60 days, each with a one-click stop link.
+export const POLICY_VERSION = "2026-11-30.1";
 
 export const LEGAL_DOC_KEYS = ["terms", "privacy", "refunds", "acceptable-use"] as const;
 export type LegalDocKey = (typeof LEGAL_DOC_KEYS)[number];

@@ -3,6 +3,7 @@
 // the same invoice as a QuickBooks import file when the shop has no connection.
 
 import type {
+  InvoiceBatchDto,
   QuickBooksItemsDto,
   QuickBooksStatusDto,
   QuoteDetailDto,
@@ -214,7 +215,17 @@ async function downloadInvoiceFile(
   kind: "csv" | "iif",
   body: ImportBody,
 ) {
-  const res = await fetch(orgApi(orgId, `/quotes/${quoteId}/quickbooks.${kind}`), {
+  return downloadPost(
+    orgId,
+    `/quotes/${quoteId}/quickbooks.${kind}`,
+    body,
+    `invoice-quickbooks.${kind}`,
+  );
+}
+
+/** POSTs `body` to `path` and saves the answer under the server's file name. */
+async function downloadPost(orgId: string, path: string, body: unknown, fallbackName: string) {
+  const res = await fetch(orgApi(orgId, path), {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json", Accept: "*/*" },
@@ -231,8 +242,7 @@ async function downloadInvoiceFile(
     );
   }
   const name =
-    /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ??
-    `invoice-quickbooks.${kind}`;
+    /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? fallbackName;
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
   a.href = url;
@@ -463,6 +473,179 @@ export function QuoteQuickBooksCard({
           </div>
         </div>
       </details>
+    </Card>
+  );
+}
+
+/**
+ * On the quote log: recently won quotes, ticked to go into one QuickBooks import file (Online CSV
+ * or Desktop IIF), for the bookkeeper who invoices a week of wins at once. A quote that needs its
+ * quantities picked, or was already sent through the connection, is listed with the reason and
+ * cannot be ticked.
+ */
+export function InvoiceBatchCard({ orgId }: { orgId: string }) {
+  const list = useQuery({
+    queryKey: ["quickbooks", orgId, "invoice-batch"],
+    queryFn: () => api<InvoiceBatchDto>(orgApi(orgId, "/quotes/invoice-batch")),
+  });
+  const [ticked, setTicked] = useState<Set<string> | null>(null);
+  const [dueDays, setDueDays] = useState<number | null>(null);
+  const [names, setNames] = useState({ itemName: "", incomeAccount: "" });
+  const csv = useMutation({
+    mutationFn: (body: { quoteIds: string[]; dueDays: number }) =>
+      downloadPost(orgId, "/quotes/quickbooks-batch.csv", body, "invoices-quickbooks.csv"),
+  });
+  const iif = useMutation({
+    mutationFn: (body: Record<string, unknown>) =>
+      downloadPost(orgId, "/quotes/quickbooks-batch.iif", body, "invoices-quickbooks-desktop.iif"),
+  });
+  const d = list.data;
+  if (!d || d.items.length === 0) return null;
+  const ready = d.items.filter((i) => i.problem === null);
+  // Default: every ready quote, up to the file's limit.
+  const chosen = ticked ?? new Set(ready.slice(0, d.maxInvoices).map((i) => i.quoteId));
+  const picked = d.items.filter((i) => chosen.has(i.quoteId) && i.problem === null);
+  const rows = picked.reduce((n, i) => n + i.lineCount, 0);
+  const total = picked.reduce((s, i) => s + (i.totalCents ?? 0), 0);
+  const tooMany = picked.length > d.maxInvoices || rows > d.maxRows;
+  const due = dueDays ?? d.defaultDueDays;
+  const toggle = (id: string) => {
+    const next = new Set(chosen);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setTicked(next);
+  };
+  const quoteIds = picked.map((i) => i.quoteId);
+  const can = quoteIds.length > 0 && !tooMany;
+  return (
+    <Card title="Won quotes into QuickBooks, in one file">
+      <p className="mb-2 text-sm text-stone-600">
+        Tick the won quotes to invoice and download one file for QuickBooks&apos; own import: one
+        invoice per quote, numbered as on its quote page, each part at the quantity the customer
+        accepted online or its only quoted quantity. Quotes are not marked invoiced here, so untick
+        any you already imported.
+      </p>
+      <div className="max-h-80 overflow-y-auto">
+        <table className="w-full text-sm">
+          <thead className="text-left text-stone-500">
+            <tr>
+              <th className="py-1">
+                <span className="sr-only">In the file</span>
+              </th>
+              <th>Invoice</th>
+              <th>Customer</th>
+              <th className="text-right">Total</th>
+              <th className="text-right">Won</th>
+            </tr>
+          </thead>
+          <tbody>
+            {d.items.map((i) => (
+              <tr key={i.quoteId} className="border-t border-stone-100 align-top">
+                <td className="py-1.5 pr-2">
+                  <input
+                    type="checkbox"
+                    aria-label={`Invoice ${i.label}`}
+                    checked={i.problem === null && chosen.has(i.quoteId)}
+                    disabled={i.problem !== null}
+                    onChange={() => toggle(i.quoteId)}
+                  />
+                </td>
+                <td className="py-1.5">
+                  {i.docNumber}
+                  {i.problem && <div className="text-xs text-stone-500">{i.problem}</div>}
+                </td>
+                <td>{i.customerCompany}</td>
+                <td className="text-right">{i.totalCents === null ? "—" : money(i.totalCents)}</td>
+                <td className="text-right text-stone-500">{i.decidedAt?.slice(0, 10) ?? ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-sm">
+        {picked.length} invoice{picked.length === 1 ? "" : "s"}, {rows} line
+        {rows === 1 ? "" : "s"}, {money(total)}
+        {tooMany && (
+          <span className="ml-2 text-red-700" role="alert">
+            QuickBooks imports at most {d.maxInvoices} invoices and {d.maxRows} lines a file: untick
+            some.
+          </span>
+        )}
+      </p>
+      <div className="mt-2 flex flex-col gap-2 text-sm">
+        <Field label="Due" hint="One due date rule for every invoice in the file.">
+          <Select value={String(due)} onChange={(e) => setDueDays(Number(e.target.value))}>
+            {[...new Set([...DUE_DAY_CHOICES, d.defaultDueDays])]
+              .sort((a, b) => a - b)
+              .map((n) => (
+                <option key={n} value={String(n)}>
+                  {n === 0 ? "On the invoice date" : `${n} days after the invoice date`}
+                </option>
+              ))}
+          </Select>
+        </Field>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            disabled={!can || csv.isPending}
+            onClick={() => csv.mutate({ quoteIds, dueDays: due })}
+          >
+            Download for QuickBooks Online (.csv)
+          </Button>
+        </div>
+        <ErrorText error={csv.error} />
+        <details>
+          <summary className="cursor-pointer">QuickBooks Desktop (.iif)</summary>
+          <div className="mt-2 flex flex-col gap-2">
+            <Field label="Item" hint="Your item for machined parts; blank is “Machined parts”.">
+              <Input
+                value={names.itemName}
+                maxLength={31}
+                placeholder="Machined parts"
+                onChange={(e) => setNames({ ...names, itemName: e.target.value })}
+              />
+            </Field>
+            <Field label="Income account" hint="Where the sales post; blank is “Sales”.">
+              <Input
+                value={names.incomeAccount}
+                maxLength={31}
+                placeholder="Sales"
+                onChange={(e) => setNames({ ...names, incomeAccount: e.target.value })}
+              />
+            </Field>
+            <div>
+              <Button
+                variant="secondary"
+                disabled={!can || iif.isPending}
+                onClick={() =>
+                  iif.mutate({
+                    quoteIds,
+                    dueDays: due,
+                    ...Object.fromEntries(
+                      Object.entries(names)
+                        .map(([k, v]) => [k, v.trim()])
+                        .filter(([, v]) => v !== ""),
+                    ),
+                  })
+                }
+              >
+                Download for QuickBooks Desktop (.iif)
+              </Button>
+            </div>
+            <p className="text-stone-600">
+              Each invoice&apos;s customer is the quote&apos;s customer company, matched exactly by
+              QuickBooks Desktop (a name it lacks is added as a new customer). Where your books
+              spell a customer differently, download that quote alone from its page and type the
+              name there.
+            </p>
+            <ErrorText error={iif.error} />
+          </div>
+        </details>
+        <p className="text-stone-600">
+          Online: Settings, Import data, Invoices, MM/DD/YYYY dates. Desktop: back up, then File,
+          Utilities, Import, IIF Files. Nothing is recorded here.
+        </p>
+      </div>
     </Card>
   );
 }

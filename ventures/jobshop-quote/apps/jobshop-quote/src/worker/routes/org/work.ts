@@ -7,6 +7,8 @@ import {
   emailQuoteSchema,
   fileUnitsSchema,
   followUpSettingsSchema,
+  invoiceBatchCsvSchema,
+  invoiceBatchIifSchema,
   invoiceCsvSchema,
   invoiceIifSchema,
   logFollowUpSchema,
@@ -35,6 +37,11 @@ import {
   quoteQuickBooks,
   sendQuoteInvoice,
 } from "../../services/quickbooks";
+import {
+  invoiceBatchCsv,
+  invoiceBatchIif,
+  invoiceBatchList,
+} from "../../services/quickbooks-batch";
 import {
   addLine,
   createQuote,
@@ -388,6 +395,43 @@ export const quoteRoutes = new Hono<AppEnv>()
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
         ...(truncated ? { "X-Truncated": "true" } : {}),
+      },
+    });
+  })
+  // Several won quotes in one QuickBooks import file (services/quickbooks-batch.ts). Any member,
+  // like the single-quote files: they hold only what the quote pages show, and record nothing.
+  .get("/invoice-batch", async (c) => c.json(await invoiceBatchList(c.var.ctx, c.var.tenant.orgId)))
+  .post("/quickbooks-batch.csv", validate("json", invoiceBatchCsvSchema), async (c) => {
+    const { csv, count } = await invoiceBatchCsv(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.valid("json"),
+    );
+    const day = c.var.ctx.now().toISOString().slice(0, 10);
+    return new Response(`\uFEFF${csv}`, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": contentDisposition(`invoices-${count}-${day}-quickbooks.csv`),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  })
+  .post("/quickbooks-batch.iif", validate("json", invoiceBatchIifSchema), async (c) => {
+    const { bytes, count } = await invoiceBatchIif(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.valid("json"),
+    );
+    const day = c.var.ctx.now().toISOString().slice(0, 10);
+    return new Response(bytes, {
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": contentDisposition(
+          `invoices-${count}-${day}-quickbooks-desktop.iif`,
+        ),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
       },
     });
   })

@@ -5,6 +5,7 @@ import {
   FL_NOTICE_RECIPIENTS,
   FL_RETURN_REASONS,
   FL_SERVICE_METHODS,
+  FL_TIERS,
   TX_DELIVERY_METHODS,
   TX_NOTICE_RECIPIENTS,
 } from "@lien-waivers";
@@ -955,6 +956,8 @@ export const caNoticeSendSchema = z.object({
 });
 /** PUT /projects/:id/notices/fl/first-furnished: the § 713.06(2)(a) start date (null clears it). */
 export const flFirstFurnishedSchema = z.object({ firstFurnishedOn: isoDate.nullable() });
+/** PUT /projects/:id/notices/fl/tier: who the company contracted with on the job (null clears it). */
+export const flTierSchema = z.object({ tier: z.enum(FL_TIERS).nullable() });
 /** POST /projects/:id/notices/fl/sends: record a Florida Notice to Owner (or a copy) as served. */
 export const flNoticeSendSchema = z.object({
   recipient: z.enum(FL_NOTICE_RECIPIENTS),
@@ -1177,6 +1180,24 @@ export const reminderSettingSchema = z.object({ on: z.boolean() }).strict();
 
 /** PUT /api/orgs/:orgId/quickbooks/auto-payments: send payments as they are recorded, or not. */
 export const quickbooksAutoPaymentsSchema = z.object({ enabled: z.boolean() }).strict();
+
+const qboId = z.string().regex(/^[0-9A-Za-z-]{1,40}$/, "Not a QuickBooks id");
+
+/**
+ * POST .../payments/:paymentId/quickbooks/joint-share: send a joint check's supplier share to
+ * QuickBooks as a bill payment (vendor, bank account, the bills it paid), or mark it as already
+ * entered there by hand.
+ */
+export const quickbooksJointShareSchema = z.union([
+  z.object({ alreadyInQuickBooks: z.literal(true) }).strict(),
+  z
+    .object({
+      vendorId: qboId,
+      bankAccountId: qboId,
+      billIds: z.array(qboId).min(1).max(50),
+    })
+    .strict(),
+]);
 
 /**
  * PUT /api/orgs/:orgId/digest: turn the weekly "money to chase" email on or off for yourself, and
