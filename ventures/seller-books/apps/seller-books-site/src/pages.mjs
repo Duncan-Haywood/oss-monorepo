@@ -9065,7 +9065,7 @@ export const LMB_CHANNELS = [
 function linkMyBooksAlternative() {
   const path = "/link-my-books-alternative";
   const title = "A Link My Books alternative for resellers";
-  const description = `Link My Books posts marketplace payouts into Xero or QuickBooks; ${SITE_NAME} keeps a reseller's books and Schedule C itself. Prices as listed, and who each fits.`;
+  const description = `Link My Books posts marketplace payouts into Xero or QuickBooks; ${SITE_NAME} keeps a reseller's books and Schedule C itself. Prices, and who each fits.`;
   const src = LMB_SOURCES;
   const a = (s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`;
   const ourPlans = TIERS.map(
