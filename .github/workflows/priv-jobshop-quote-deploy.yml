@@ -126,9 +126,21 @@ jobs:
           account="$CF_ACCOUNT"
           api=https://api.cloudflare.com/client/v4
           ok() { jq -e '.success == true' >/dev/null 2>&1; }
-          if ! { curl -sS -H "Authorization: Bearer $token" "$api/user/tokens/verify" | ok ||
-                 curl -sS -H "Authorization: Bearer $token" "$api/accounts/$account/tokens/verify" | ok; }; then
-            echo "::error title=Cloudflare token rejected::CLOUDFLARE_API_TOKEN is not an active API token for account CLOUDFLARE_ACCOUNT_ID."
+          # Three tries, 10 s and 30 s apart: one failed verify call (a Cloudflare
+          # blip) turned a merge's deploy red on 2026-11-30 (seller-books run
+          # 46438547793) while the same token deployed payapps four minutes later.
+          verified=""
+          for wait in 0 10 30; do
+            sleep "$wait"
+            if curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/user/tokens/verify" | ok ||
+               curl -sS --retry 2 -H "Authorization: Bearer $token" "$api/accounts/$account/tokens/verify" | ok; then
+              verified=1
+              break
+            fi
+            echo "::warning title=Cloudflare token check::verify failed after a ${wait}s wait"
+          done
+          if [[ -z "$verified" ]]; then
+            echo "::error title=Cloudflare token rejected::CLOUDFLARE_API_TOKEN is not an active API token for account CLOUDFLARE_ACCOUNT_ID (checked three times over 40 s)."
             exit 1
           fi
           { echo "CLOUDFLARE_API_TOKEN=$token"; echo "CLOUDFLARE_ACCOUNT_ID=$account"; } >>"$GITHUB_ENV"
