@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, thrift-flipping, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, thrift-flipping, furniture-flipping, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -1608,6 +1608,28 @@ split, mileage pricing and Schedule C worksheet, and each figure matches.
 The page, [thrift flipping taxes](https://marisstella.app/seller-books/thrift-flipping-taxes),
 has every line. No thrift chain is quoted, and the fees are invented, not
 any site's rate.
+
+## Furniture flipping: the paint is part of the piece (added 2026-11-30)
+
+A furniture flipper spends money on a piece after buying it: stain, new
+pulls, fabric and foam, sometimes a hauler. IRS Publication 334 puts
+materials "used in manufacturing goods" into cost of goods sold (Schedule C
+line 38) and hauling ("cartage-in") with it (line 39), so those costs come
+off when the piece sells, not the day the paint is bought. Your own hours
+sanding are not a cost: line 37 says "Do not include any amounts paid to
+yourself".
+
+In an invented 2026, six pieces cost $232.00 to buy, took $153.25 of
+materials and $35.00 of hauling, and four sold for $990.00. A coffee table
+refinished in November and still unsold carries its $43.60, $18.60 of it
+stain and finish, into 2027 on line 41. Deducting every can as supplies on
+the day it was bought would have moved $18.60 of profit from 2027 into 2026:
+the same total, a different year. The year nets $396.25. Seller Books keeps
+a piece's materials in its cost (the Inventory page's new "Add to cost"
+button, for pieces bought on their own), so its worksheet shows lines 36 to
+39 as one line 36; lines 40 to 42 agree. The page,
+[furniture flipping taxes](https://marisstella.app/seller-books/furniture-flipping-taxes),
+has every line, and a test runs the year through the app's own worksheet.
 
 ## A free inventory spreadsheet, if you are not ready for books yet (added 2026-11-27)
 
