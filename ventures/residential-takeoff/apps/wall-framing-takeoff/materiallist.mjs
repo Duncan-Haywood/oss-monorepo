@@ -173,7 +173,7 @@ export function materialList(r, o = {}) {
     if (sd.battens) add("battens", sd.battens.boards, "pcs", ft(sd.battens.stock), `one over each of ${sd.battens.pieces} seams`, sd.battens.price);
     if (sd.starter) add("siding starter strip", sd.starter.boards, "pcs", ft(sd.starter.stock), `${round2(sd.starter.feet)} ft along ${sd.starter.walls} wall base(s)`, sd.starter.price);
     add("corner boards", sd.cornerBoards, "pcs", ft(sd.cornerStock), `${sd.corners} outside corners x 2, waste added`, sd.cornerPrice);
-    add("house wrap", sd.wrapRolls, "rolls", "", `${sd.wrapRollSqFt} sq ft rolls; ${round2(sd.netSqFt)} sq ft of wall net of ${round2(sd.openingSqFt)} sq ft of openings, laps added`, sd.wrapPrice);
+    add("house wrap", sd.wrapRolls, "rolls", "", `${sd.wrapRollSqFt} sq ft rolls; ${round2(sd.netSqFt)} sq ft of wall net of ${round2(sd.openingSqFt)} sq ft of openings, laps added${sd.wrapLaid && sd.wrapLaid.rolls > sd.wrapAreaRolls ? `; ${sd.wrapLaid.courses} course(s) rolled out need ${sd.wrapLaid.rolls}` : ""}`, sd.wrapPrice);
     if (sd.trim) add("opening trim boards", sd.trim.boards, "pcs", ft(sd.trim.stock), `${sd.trim.width} in wide; ${sd.trim.doors} door(s), ${sd.trim.windows} window(s)`, sd.trim.price);
     if (sd.insideCorners) add("inside corner posts", sd.insideCorners.posts, "pcs", ft(sd.insideCorners.stock), `${sd.insideCorners.corners} inside corner(s), one post each, waste added`, sd.insideCorners.price);
     if (sd.jChannel) add("J-channel (openings and rakes)", sd.jChannel.pieces, "pcs", ft(sd.jChannel.stock), `round ${sd.jChannel.openings} opening(s)${sd.jChannel.rakeFeet > 0 ? ` and ${round2(sd.jChannel.rakeFeet)} ft of gable rakes` : ""}; ${round2(sd.jChannel.feet)} ft, waste added`, sd.jChannel.price);
