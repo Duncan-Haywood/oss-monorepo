@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVLU6Fcy3tPUAH7RNbw",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T02:56:32Z",
+  "ended": "2026-11-30T03:07:19Z",
+  "wall_minutes": 11.04,
+  "tokens_in": 13112341,
+  "tokens_out": 44305,
+  "cost_usd": 4.9662,
+  "tool_calls": 98,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20552",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "First full einvoice-pro run: 1 failure (facturx-pdf.test.mjs expected the old profile list); fixed by porting the free edition's one-line test change. Rerun: 2878 tests, 0 failed, 153 skipped (slimdom/fontoxpath not installed).",
+    "Duplicate work: port-creator-doc-types (PR #20551, another run, claimed under a different slug) merged the same generate.mjs/facturx-pdf.mjs port and france on /v1/convert/build while this PR waited on CodeQL. Resolved by merging main and taking its creator files; this PR keeps only what #20551 left out (France on the convert screen, /v1/convert france, SIREN rows, the end-to-end test, extra type-code tests)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--release (and a plain `git push origin --delete`) failed with 'remote end hung up' / 'Everything up-to-date' three times, so claim/einvoice-preflight/port-validation-core stays live although it was dropped within a minute (two other runs had claimed overlapping ports 30-40 s earlier)."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggests 'Port first: bet #3' to every run at once; three runs claimed overlapping einvoice ports within 60 s (port-breakdown-checks-2026-11-30, port-checker-fixes, my port-validation-core). Naming per-file port slugs in the hint (port-<file>) would spread them."
+    },
+    {
+      "file": "platform/ci/edition_drift.py",
+      "issue": "It lists free-only added lines but not paid-only features in the same file; a naive copy of generate.mjs would have deleted the paid edition's line allowances. A note to merge three ways from the move commit (547d8134e) would save the next porter the analysis."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Slug claims cannot see overlap between differently named slugs: port-generate-creator and port-creator-doc-types both ported generate.mjs. Claims by file (port-<file>, as --bets' 'Port first' line suggests) would have collided and exited 4."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Every ranked bet's ROADMAP Next items wait on demand or the owner; I took the free 'Port first' work for bet #3 and turned it into a paid feature (France on the convert screen) rather than another front-door page.",
+      "did": "Ported generate.mjs/facturx-pdf.mjs and added the France profile to the paid convert endpoints and UI.",
+      "result": "Merged with end-to-end test; generate.mjs and facturx-pdf.mjs off the drift list."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post: the change is a paid workspace feature with no public surface yet (the marketing site does not describe the convert screen), and the free edition's French pages already cover the creator.",
+      "did": "Documented in the ROADMAP Done entry and pro/README.md instead.",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "venture-preflight.mjs not run: no new venture or site page changed; only the paid app's code, tests and docs.",
+      "did": "Ran run_venture_tests.py einvoice-pro and tsc.",
+      "result": "green"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Verification: run_venture_tests.py einvoice-pro 2878 tests 0 failed (rerun); tsc -p ventures/einvoice-pro/tsconfig.json clean; new tests generate-france, generate-type-codes, pro/workspace-france, pro/convert-france (French PDF -> France Factur-X passing the server check). After merging main (PR #20551): run_venture_tests.py einvoice-pro, 0 failed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5302c636-c2dc-5107-9fcd-2a5e71826101",
+    "transcripts": 1,
+    "first": "2026-11-30T02:56:32Z",
+    "last": "2026-11-30T03:07:35Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 95,
+        "input": 180,
+        "output": 44305,
+        "thinking": 9353,
+        "cache_read": 12925370,
+        "cache_write_5m": 0,
+        "cache_write_1h": 186791,
+        "api_equivalent_usd": 4.9662,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 95,
+      "input": 180,
+      "output": 44305,
+      "thinking": 9353,
+      "cache_read": 12925370,
+      "cache_write_5m": 0,
+      "cache_write_1h": 186791,
+      "api_equivalent_usd": 4.9662,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 98,
+    "tools": {
+      "Bash": 96,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.04,
+      "active_minutes": 11.04,
+      "model_minutes": 8.08,
+      "tool_minutes": 2.95,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "3-way merge of a 1,000-line generator, API and UI change in 5 languages, 4 test files",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 120.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

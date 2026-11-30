@@ -9,6 +9,7 @@ import {
   convertRows,
   discountText,
   diffName,
+  draftForBuild,
   fixedName,
   formatEuro,
   fromBase64,
@@ -26,6 +27,7 @@ import {
   toBase64,
   usageShare,
   withDiscount,
+  withProfileDefaults,
 } from "./workspace-lib.mjs";
 
 /** @typedef {"de" | "fr" | "en" | "nl" | "pl"} Lang */
@@ -1900,6 +1902,7 @@ const CT = {
     format: "File",
     fFacturx: "Factur-X / ZUGFeRD (PDF)", fCii: "CII XML", fUbl: "UBL XML",
     convProfile: "Profile",
+    gFrance: "France (BR-FR rules)",
     build: "Build and check",
     building: "Building and checking…",
     download: "Download e-invoice",
@@ -1948,6 +1951,7 @@ const CT = {
     format: "Datei",
     fFacturx: "Factur-X / ZUGFeRD (PDF)", fCii: "CII-XML", fUbl: "UBL-XML",
     convProfile: "Profil",
+    gFrance: "Frankreich (BR-FR-Regeln)",
     build: "Erstellen und prüfen",
     building: "Wird erstellt und geprüft…",
     download: "E-Rechnung herunterladen",
@@ -1996,6 +2000,7 @@ const CT = {
     format: "Fichier",
     fFacturx: "Factur-X / ZUGFeRD (PDF)", fCii: "XML CII", fUbl: "XML UBL",
     convProfile: "Profil",
+    gFrance: "France (règles BR-FR)",
     build: "Créer et contrôler",
     building: "Création et contrôle…",
     download: "Télécharger la facture électronique",
@@ -2044,6 +2049,7 @@ const CT = {
     format: "Plik",
     fFacturx: "Factur-X / ZUGFeRD (PDF)", fCii: "XML CII", fUbl: "XML UBL",
     convProfile: "Profil",
+    gFrance: "Francja (reguły BR-FR)",
     build: "Utwórz i sprawdź",
     building: "Tworzenie i sprawdzanie…",
     download: "Pobierz e-fakturę",
@@ -2092,6 +2098,7 @@ const CT = {
     format: "Bestand",
     fFacturx: "Factur-X / ZUGFeRD (pdf)", fCii: "CII-XML", fUbl: "UBL-XML",
     convProfile: "Profiel",
+    gFrance: "Frankrijk (BR-FR-regels)",
     build: "Opbouwen en controleren",
     building: "Bezig met opbouwen en controleren…",
     download: "E-factuur downloaden",
@@ -2134,6 +2141,7 @@ const FIELD_T = {
     name: "Name", street: "Street", postal_code: "Postcode", city: "City", country: "Country (DE, FR, …)",
     vat_id: "VAT ID", tax_number: "Tax number", "contact.name": "Contact name", "contact.email": "Contact e-mail",
     "contact.phone": "Contact phone", endpoint: "E-invoice address", iban: "IBAN", bic: "BIC", terms: "Payment terms",
+    billing_mode: "Billing mode (BT-23: S1 services, B1 goods, M1 both)", legal_id: "SIREN / registration no.", note_PMD: "Late-payment penalties (PMD)", note_PMT: "Recovery fee (PMT)", note_AAB: "Early-payment discount (AAB)",
   },
   de: {
     number: "Rechnungsnummer", issue_date: "Rechnungsdatum", due_date: "Fälligkeitsdatum", delivery_date: "Leistungsdatum",
@@ -2141,6 +2149,7 @@ const FIELD_T = {
     name: "Name", street: "Straße", postal_code: "PLZ", city: "Ort", country: "Land (DE, FR, …)",
     vat_id: "USt-IdNr.", tax_number: "Steuernummer", "contact.name": "Ansprechpartner", "contact.email": "Kontakt-E-Mail",
     "contact.phone": "Kontakt-Telefon", endpoint: "E-Rechnungsadresse", iban: "IBAN", bic: "BIC", terms: "Zahlungsbedingungen",
+    billing_mode: "Rahmen der Rechnungsstellung (BT-23: S1 Leistungen, B1 Waren, M1 beides)", legal_id: "SIREN / Registernummer", note_PMD: "Verzugszinsen (PMD)", note_PMT: "Mahnpauschale (PMT)", note_AAB: "Skonto (AAB)",
   },
   fr: {
     number: "N° de facture", issue_date: "Date de facture", due_date: "Échéance", delivery_date: "Date de livraison",
@@ -2148,6 +2157,7 @@ const FIELD_T = {
     name: "Nom", street: "Rue", postal_code: "Code postal", city: "Ville", country: "Pays (DE, FR, …)",
     vat_id: "N° TVA", tax_number: "N° fiscal", "contact.name": "Contact", "contact.email": "E-mail du contact",
     "contact.phone": "Téléphone du contact", endpoint: "Adresse de facturation électronique", iban: "IBAN", bic: "BIC", terms: "Conditions de paiement",
+    billing_mode: "Cadre de facturation (BT-23 : S1 services, B1 biens, M1 mixte)", legal_id: "SIREN / n° d'immatriculation", note_PMD: "Pénalités de retard (PMD)", note_PMT: "Indemnité de recouvrement (PMT)", note_AAB: "Escompte (AAB)",
   },
   pl: {
     number: "Numer faktury", issue_date: "Data wystawienia", due_date: "Termin płatności", delivery_date: "Data dostawy",
@@ -2155,6 +2165,7 @@ const FIELD_T = {
     name: "Nazwa", street: "Ulica", postal_code: "Kod pocztowy", city: "Miasto", country: "Kraj (DE, FR, …)",
     vat_id: "NIP UE", tax_number: "Numer podatkowy", "contact.name": "Osoba kontaktowa", "contact.email": "E-mail kontaktowy",
     "contact.phone": "Telefon kontaktowy", endpoint: "Adres e-faktur", iban: "IBAN", bic: "BIC", terms: "Warunki płatności",
+    billing_mode: "Tryb fakturowania (BT-23: S1 usługi, B1 towary, M1 oba)", legal_id: "SIREN / numer rejestrowy", note_PMD: "Odsetki za zwłokę (PMD)", note_PMT: "Opłata za windykację (PMT)", note_AAB: "Skonto (AAB)",
   },
   nl: {
     number: "Factuurnummer", issue_date: "Factuurdatum", due_date: "Vervaldatum", delivery_date: "Leveringsdatum",
@@ -2162,6 +2173,7 @@ const FIELD_T = {
     name: "Naam", street: "Straat", postal_code: "Postcode", city: "Plaats", country: "Land (NL, BE, …)",
     vat_id: "Btw-nummer", tax_number: "Fiscaal nummer", "contact.name": "Contactpersoon", "contact.email": "E-mail contactpersoon",
     "contact.phone": "Telefoon contactpersoon", endpoint: "E-factuuradres", iban: "IBAN", bic: "BIC", terms: "Betalingsvoorwaarden",
+    billing_mode: "Factureringskader (BT-23: S1 diensten, B1 goederen, M1 beide)", legal_id: "SIREN / registratienummer", note_PMD: "Rente bij te late betaling (PMD)", note_PMT: "Incassovergoeding (PMT)", note_AAB: "Korting bij vroege betaling (AAB)",
   },
 };
 
@@ -2241,7 +2253,7 @@ async function convertView() {
       if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? "error", data?.error?.message ?? res.statusText);
       resetConvert();
       conv.result = data;
-      conv.draft = structuredClone(data.draft ?? {});
+      conv.draft = withProfileDefaults(structuredClone(data.draft ?? {}), conv.profile);
       conv.toConfirm = [...(data.toConfirm ?? [])];
     } catch (e) {
       msg.replaceChildren(errorBox(e));
@@ -2284,12 +2296,12 @@ async function convertView() {
         value: row.value,
         type: row.kind === "date" ? "date" : "text",
         maxlength: row.kind === "country" ? "2" : "200",
-        placeholder: row.kind === "endpoint" ? ct("endpointHint") : null,
+        placeholder: row.kind === "endpoint" ? ct("endpointHint") : row.kind === "code" ? "S1 / B1 / M1" : null,
       })
     );
     field.addEventListener("input", () => {
       let v = /** @type {unknown} */ (field.value.trim());
-      if (row.kind === "country") v = String(v).toUpperCase();
+      if (row.kind === "country" || row.kind === "code") v = String(v).toUpperCase();
       if (row.kind === "endpoint") {
         const ep = parseEndpoint(String(v));
         if (ep === null) {
@@ -2520,16 +2532,17 @@ async function convertView() {
     h("select", { id: "cformat" }, ...[["facturx", "fFacturx"], ["cii", "fCii"], ["ubl", "fUbl"]].map(([v, k]) => h("option", { value: v, selected: v === conv.format }, ct(/** @type {any} */ (k)))))
   );
   const profile = /** @type {HTMLSelectElement} */ (
-    h("select", { id: "cprofile" }, ...[["en16931", "EN 16931"], ["xrechnung", "XRechnung"], ["peppol", "Peppol BIS 3"]].map(([v, label]) => h("option", { value: v, selected: v === conv.profile }, label)))
+    h("select", { id: "cprofile" }, ...[["en16931", "EN 16931"], ["xrechnung", "XRechnung"], ["peppol", "Peppol BIS 3"], ["france", "France (BR-FR)"]].map(([v, label]) => h("option", { value: v, selected: v === conv.profile }, label)))
   );
   format.addEventListener("change", () => { conv.format = format.value; edited(); drawFooter(); });
-  profile.addEventListener("change", () => { conv.profile = profile.value; edited(); drawFooter(); });
+  // France shows its own rows (billing mode, the coded notes, pre-filled here), so the fields redraw.
+  profile.addEventListener("change", () => { conv.profile = profile.value; conv.draft = withProfileDefaults(conv.draft, conv.profile); edited(); draw(); });
 
   async function build() {
     msg.replaceChildren();
     status.textContent = ct("building");
     try {
-      conv.built = await api("POST", `/v1/convert/build?lang=${state.lang}`, { draft: conv.draft, format: conv.format, profile: conv.profile });
+      conv.built = await api("POST", `/v1/convert/build?lang=${state.lang}`, { draft: draftForBuild(conv.draft, conv.profile), format: conv.format, profile: conv.profile });
     } catch (e) {
       msg.replaceChildren(errorBox(e));
     }
@@ -2551,7 +2564,7 @@ async function convertView() {
     msg.replaceChildren();
     status.textContent = ct("saving");
     try {
-      conv.built = await api("POST", `/v1/convert/build?lang=${state.lang}`, { draft: conv.draft, format: conv.format, profile: conv.profile, clientId: conv.clientId });
+      conv.built = await api("POST", `/v1/convert/build?lang=${state.lang}`, { draft: draftForBuild(conv.draft, conv.profile), format: conv.format, profile: conv.profile, clientId: conv.clientId });
     } catch (e) {
       msg.replaceChildren(errorBox(e));
     }
@@ -2632,7 +2645,7 @@ async function convertView() {
       body.replaceChildren(h("p", { class: "error" }, r.reason === "no_text" ? ct("noText") : r.reason === "encrypted" ? ct("encrypted") : ct("unreadable")));
       return;
     }
-    const view = { ...r, draft: conv.draft, fields: r.fields };
+    const view = { ...r, draft: conv.draft, fields: r.fields, profile: conv.profile };
     const groups = convertRows(view).map((g) =>
       h(
         "section",

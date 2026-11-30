@@ -8,6 +8,19 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- France on the convert screen (2026-11-30, port-generate-creator): the workspace's PDF-to-e-invoice
+  screen builds with the creator's France profile (engine ported the same day, port-creator-doc-types,
+  PR #20551, below). `POST /v1/convert` also takes `france`, so the reader marks the BR-FR fields still
+  missing (billing mode, seller SIREN); the screen shows a SIREN / registration row for both parties
+  under every profile and, under France only, the billing mode (BT-23) and the three coded notes
+  PMD/PMT/AAB, pre-filled with the creator's texts (or a note the PDF carried) and editable
+  (`withProfileDefaults`, `draftForBuild` in `pro/web/workspace-lib.mjs`; labels in en/de/fr/pl/nl).
+  Tests: `pro/workspace-france.test.mjs`, `pro/convert-france.test.mjs` (the French test PDF read
+  with `profile=france`, completed and built as a France Factur-X that the server's check passes), and
+  `generate-type-codes.test.mjs` (the free edition's acompte and 2026-mentions assertions, plus the
+  BT-113/BT-25 pairing warnings and line discounts under France). Next, if accountants ask: read the
+  SIREN and the billing mode from the PDF instead of asking for them.
+
 - Port from the free edition, fourth pass (2026-11-30, port-breakdown-checks-2026-11-30): a UBL or
   CII file that ends with an element still open (cut off in a download, mail transfer or save) is
   refused with a plain message (`assertCompleteXml` in `ubl.mjs`, called by both readers; it used to
@@ -31,8 +44,9 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   reads units through `units.mjs`, so any of BR-CL-23's 2,162 codes is written as typed and a trade word
   wins over a code ("m" a metre); an XRechnung draft with no buyer city or post code now warns before it
   fails BR-DE-8/9 (every such file in the free edition's handwerker bench failed both).
-  `creator-units.test.mjs`. Still drifted: `assertCompleteXml` and the breakdown, page-engine and
-  plain-schematron edits (`platform/ci/edition_drift.py --slug einvoice-preflight --limit 0`).
+  `creator-units.test.mjs`. Still drifted then: `assertCompleteXml` and the breakdown, page-engine and
+  plain-schematron edits (`platform/ci/edition_drift.py --slug einvoice-preflight --limit 0`); the
+  creator's rest was ported the same day (port-creator-doc-types, below).
 - Import of oss-monorepo `ventures/einvoice-preflight` at `8e9e26d5e5e8` (2026-11-24, PR #26,
   merged 2026-11-26), with the licence review in `PROVENANCE.md`.
 - Paid layer `pro/` (PR #26): DE/FR/EN explanation templates for every built-in rule id,
