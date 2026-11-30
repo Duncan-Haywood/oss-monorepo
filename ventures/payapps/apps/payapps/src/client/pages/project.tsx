@@ -683,13 +683,16 @@ export function ProjectPage() {
 
       <section id="change-orders" className="card scroll-mt-4 overflow-x-auto">
         <h2 className="mb-2 font-semibold">Change orders</h2>
-        <table className="w-full">
-          <tbody>
+        {/* On a phone the five columns squeezed the description to three lines and the card
+            scrolled sideways, so below `sm` each change order is a wrapped block: number,
+            description and amount on one line, the status under them, then the actions. */}
+        <table className="w-full max-sm:block">
+          <tbody className="max-sm:block">
             {p.changeOrders.map((c) => (
               <Fragment key={c.id}>
-                <tr>
-                  <td className="td font-medium">{c.number}</td>
-                  <td className="td">
+                <tr className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-3 max-sm:border-b max-sm:border-slate-100 max-sm:py-2">
+                  <td className="td font-medium max-sm:border-0 max-sm:p-0">{c.number}</td>
+                  <td className="td max-sm:min-w-0 max-sm:flex-1 max-sm:border-0 max-sm:p-0">
                     {c.description}
                     <div className="text-xs text-slate-500">
                       {c.items
@@ -697,8 +700,10 @@ export function ProjectPage() {
                         .join(" · ")}
                     </div>
                   </td>
-                  <td className="td text-right">{formatCents(c.totalCents)}</td>
-                  <td className="td">
+                  <td className="td text-right max-sm:border-0 max-sm:p-0">
+                    {formatCents(c.totalCents)}
+                  </td>
+                  <td className="td max-sm:mt-1 max-sm:w-full max-sm:border-0 max-sm:p-0">
                     {c.status}
                     {c.approvedOn && ` ${c.approvedOn}`}
                     {c.status === "approved" && c.countsFrom && (
@@ -730,7 +735,7 @@ export function ProjectPage() {
                           : `+${c.scheduleDays} calendar day${c.scheduleDays === 1 ? "" : "s"}`}
                     </div>
                   </td>
-                  <td className="td text-right">
+                  <td className="td max-sm:mt-1 max-sm:w-full max-sm:border-0 max-sm:p-0 sm:text-right">
                     <a
                       className="mr-2 text-xs underline"
                       href={path(`/change-orders/${encodeURIComponent(c.id)}/request.pdf`)}
@@ -854,8 +859,8 @@ export function ProjectPage() {
                   </td>
                 </tr>
                 {filesFor === c.id && (
-                  <tr>
-                    <td className="td bg-slate-50" colSpan={5}>
+                  <tr className="max-sm:block">
+                    <td className="td bg-slate-50 max-sm:block" colSpan={5}>
                       <AttachmentsPanel
                         base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
                         holder="changeOrder"
@@ -875,8 +880,8 @@ export function ProjectPage() {
                   </tr>
                 )}
                 {emailFor === c.id && c.status === "pending" && (
-                  <tr>
-                    <td className="td bg-slate-50" colSpan={5}>
+                  <tr className="max-sm:block">
+                    <td className="td bg-slate-50 max-sm:block" colSpan={5}>
                       <ChangeOrderEmailDraft
                         key={[c.id, p.gcPmName, p.gcPmEmail, c.submittedOn, c.totalCents].join("|")}
                         project={p}
@@ -892,8 +897,8 @@ export function ProjectPage() {
                   </tr>
                 )}
                 {historyFor === c.id && (
-                  <tr>
-                    <td className="td bg-slate-50" colSpan={5}>
+                  <tr className="max-sm:block">
+                    <td className="td bg-slate-50 max-sm:block" colSpan={5}>
                       <HistoryPanel
                         base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
                         title={`Change order ${c.number} history`}

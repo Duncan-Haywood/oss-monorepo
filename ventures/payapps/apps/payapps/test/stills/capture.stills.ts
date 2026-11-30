@@ -162,12 +162,20 @@ async function phoneCardShot(page: Page, name: string, card: Locator, last: Loca
     el.scrollIntoView({ block: "start" });
     window.scrollBy(0, -gap);
   }, 8);
-  // A card whose content spills past its right edge (not a card that scrolls sideways on purpose,
-  // overflow-x: auto) would be cut off in the still and, in the app, pushes the page sideways.
-  const spill = await card.evaluate((el) =>
-    getComputedStyle(el).overflowX === "visible" ? el.scrollWidth - el.clientWidth : 0,
-  );
-  if (spill > 0) throw new Error(`${name}: the card's content runs ${spill} px past its edge`);
+  // A card whose content is wider than the card is cut off in the still. If the card is
+  // `overflow-x: visible` the content spills past its edge and pushes the page sideways; if it is
+  // `overflow-x: auto` the card itself scrolls sideways on a phone, which hides the right edge (the
+  // change order log did, by 6 px, until its rows stacked below `sm`). Either fails.
+  const spill = await card.evaluate((el) => ({
+    px: el.scrollWidth - el.clientWidth,
+    scrolls: getComputedStyle(el).overflowX !== "visible",
+  }));
+  if (spill.px > 0)
+    throw new Error(
+      spill.scrolls
+        ? `${name}: the card scrolls sideways by ${spill.px} px`
+        : `${name}: the card's content runs ${spill.px} px past its edge`,
+    );
   const a = await card.boundingBox();
   const b = await last.boundingBox();
   if (!a || !b) throw new Error(`${name}: the card is not on the page`);
