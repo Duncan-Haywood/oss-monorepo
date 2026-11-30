@@ -54,6 +54,7 @@ import { newId } from "../../lib/ids";
 import { type EmailAttachment, type EmailMessage, toBase64 } from "../../ports/email";
 import { requiresEmailVerification } from "../auth/auth";
 import { getSettings } from "../ratecard";
+import { assertNotSampleQuote } from "../rfq";
 import { createCustomerLink } from "./customer-link";
 import { quoteFollowUpLog, recordFollowUp, shopToday } from "./follow-ups";
 import { pdfChanges } from "./index";
@@ -218,6 +219,7 @@ export async function emailQuote(
         : `This quote is ${q.status}; only an open, sent quote can be emailed`,
     );
   }
+  await assertNotSampleQuote(ctx, orgId, q.rfqId);
   const recipients = parseRecipients(input.to);
   if (!recipients.ok) throw badRequest(recipients.error);
 
@@ -592,6 +594,7 @@ export async function emailFollowUp(
         : `This quote is ${q.status}; follow-ups are for open, sent quotes`,
     );
   }
+  await assertNotSampleQuote(ctx, orgId, q.rfqId);
   const recipients = parseRecipients(input.to);
   if (!recipients.ok) throw badRequest(recipients.error);
   if (!input.message.trim()) throw badRequest("Write the message to the customer");

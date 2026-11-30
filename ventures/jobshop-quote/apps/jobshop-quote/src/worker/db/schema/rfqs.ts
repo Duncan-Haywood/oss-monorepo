@@ -52,6 +52,11 @@ export const rfqs = sqliteTable(
      * allowance (services/billing.ts). Set once; re-extraction never counts again.
      */
     countedAt: ts("counted_at"),
+    /**
+     * The sample RFQ a new shop can try (shared/sample-rfq.ts): invented customer and parts, read by
+     * the rule reader (no AI, no allowance), shown with a banner and removable with its quotes.
+     */
+    isSample: bool("is_sample").notNull().default(false),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

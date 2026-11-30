@@ -37,7 +37,9 @@ export function RfqsPage() {
           {canEstimate(org.data?.role) && <NewRfq orgId={orgId} admin={canAdmin(org.data?.role)} />}
         </div>
         <Card title="RFQs">
-          {rfqs.data?.items.length === 0 && <p className="text-sm text-stone-600">No RFQs yet.</p>}
+          {rfqs.data?.items.length === 0 && (
+            <EmptyRfqs orgId={orgId} estimator={canEstimate(org.data?.role)} />
+          )}
           <ul className="divide-y divide-stone-100">
             {rfqs.data?.items.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-2 py-2 text-sm">
@@ -450,5 +452,42 @@ function NewRfq({ orgId, admin }: { orgId: string; admin: boolean }) {
         </Button>
       </form>
     </Card>
+  );
+}
+
+/**
+ * A shop with no RFQs yet: one click opens the sample RFQ (shared/sample-rfq.ts), already read into
+ * parts, so the first visit shows the path from customer email to priced quote.
+ */
+function EmptyRfqs({ orgId, estimator }: { orgId: string; estimator: boolean }) {
+  const navigate = useNavigate();
+  const sample = useMutation({
+    mutationFn: () => api<RfqDetailDto>(orgApi(orgId, "/rfqs/sample"), { method: "POST" }),
+    onSuccess: async (r) => {
+      await queryClient.invalidateQueries({ queryKey: ["rfqs", orgId] });
+      navigate({ to: "/app/$orgId/rfqs/$rfqId", params: { orgId, rfqId: r.id } });
+    },
+  });
+  return (
+    <div className="flex flex-col items-start gap-2 text-sm text-stone-600">
+      <p>No RFQs yet. Paste a customer's email, or forward one to your RFQ address.</p>
+      {estimator && (
+        <>
+          <p>
+            Not ready to use a real one? Try a sample: an invented customer asking for two parts,
+            read into lines you can price.
+          </p>
+          <Button
+            variant="secondary"
+            data-testid="try-sample-rfq"
+            disabled={sample.isPending}
+            onClick={() => sample.mutate()}
+          >
+            {sample.isPending ? "Opening the sample…" : "Try a sample RFQ"}
+          </Button>
+          <ErrorText error={sample.error} />
+        </>
+      )}
+    </div>
   );
 }

@@ -29,18 +29,28 @@ import {
 import type { CadUnit } from "@shared/geometry";
 import { countPdfPages, filePages, rfqUnitsForPages } from "@shared/pdf-pages";
 import { readRfqByRules } from "@shared/rule-reader";
+import { SAMPLE_SUBJECT, sampleRfqText } from "@shared/sample-rfq";
 import { sinceLastRead } from "@shared/since-read";
+import { shopDay } from "@shared/time-zone";
 import { uploadMimeType } from "@shared/upload-pages";
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { faiInspections, quotes, rfqCounts, rfqFiles, rfqParts, rfqs } from "../../db/schema";
+import {
+  faiInspections,
+  quotes,
+  rfqCounts,
+  rfqFiles,
+  rfqParts,
+  rfqs,
+  shopSettings,
+} from "../../db/schema";
 import { AppError, badRequest, conflict, notFound } from "../../lib/errors";
 import { sha256Hex } from "../../lib/hash";
 import { newId } from "../../lib/ids";
 import { isCadFile, isMeasuredCadFile } from "../../ports/geometry";
 import { notifyAllowanceUsage } from "../allowance-notice";
 import { claimRfqRead, orgPlan, usage } from "../billing";
-import { getRateCardDto, loadRateCard } from "../ratecard";
+import { getRateCardDto, getSettings, loadRateCard } from "../ratecard";
 import { balloonOptions, drawingZones, scannedDrawing } from "./balloons";
 import { RFQ_EXTRACT_SYSTEM, rfqExtractPrompt } from "./prompts";
 
@@ -118,6 +128,80 @@ export async function createRfq(
   });
   for (const f of input.files) await addFile(ctx, orgId, rfqId, f);
   return getRfq(ctx, orgId, rfqId);
+}
+
+/**
+ * The sample RFQ (shared/sample-rfq.ts) for a shop with nothing to quote yet: invented customer and
+ * parts, read at once by the rule reader (no model call, none of the allowance), so the estimator
+ * lands on parts ready to quote. One per shop: asking again opens the one that exists.
+ */
+export async function createSampleRfq(ctx: AppContext, orgId: string, userId: string) {
+  const existing = await ctx.db
+    .select({ id: rfqs.id })
+    .from(rfqs)
+    .where(and(eq(rfqs.orgId, orgId), eq(rfqs.isSample, true)))
+    .get();
+  if (existing) return getRfq(ctx, orgId, existing.id);
+  const settings = await getSettings(ctx, orgId);
+  const rfqId = newId("rfq");
+  await ctx.db.insert(rfqs).values({
+    id: rfqId,
+    orgId,
+    subject: SAMPLE_SUBJECT,
+    bodyText: sampleRfqText(shopDay(ctx.now(), settings.timeZone)),
+    isSample: true,
+    createdBy: userId,
+  });
+  ctx.logger.info("rfq.sample_created", { orgId, rfqId });
+  return extractRfq(ctx, orgId, rfqId);
+}
+
+/**
+ * Removes the sample RFQ and every quote made from it (their lines, emails, links and jobs go with
+ * them). Only a sample can be removed; a real RFQ is kept as the shop's record. When no quote is
+ * left, quote numbering starts again where a new shop's does, so the first real quote is not
+ * numbered after the sample's.
+ */
+export async function removeSampleRfq(ctx: AppContext, orgId: string, rfqId: string) {
+  const row = await getRfqRow(ctx, orgId, rfqId);
+  if (!row.isSample) throw conflict("Only the sample RFQ can be removed");
+  await ctx.db.batch([
+    ctx.db.delete(quotes).where(and(eq(quotes.orgId, orgId), eq(quotes.rfqId, rfqId))),
+    ctx.db.delete(rfqs).where(and(eq(rfqs.orgId, orgId), eq(rfqs.id, rfqId))),
+    ctx.db
+      .update(shopSettings)
+      .set({ nextQuoteNumber: 1001 })
+      .where(
+        and(
+          eq(shopSettings.orgId, orgId),
+          sql`not exists (select 1 from ${quotes} where ${quotes.orgId} = ${orgId})`,
+        ),
+      ),
+  ]);
+  ctx.logger.info("rfq.sample_removed", { orgId, rfqId });
+}
+
+/**
+ * Refuses to send a quote made from the sample RFQ anywhere outside the app (its email, a follow-up,
+ * a QuickBooks invoice): its customer is invented and must not reach a mailbox or the shop's books.
+ */
+export async function assertNotSampleQuote(
+  ctx: AppContext,
+  orgId: string,
+  rfqId: string | null,
+  action: "emailed" | "sent to QuickBooks" = "emailed",
+) {
+  if (!rfqId) return;
+  const row = await ctx.db
+    .select({ isSample: rfqs.isSample })
+    .from(rfqs)
+    .where(and(eq(rfqs.orgId, orgId), eq(rfqs.id, rfqId)))
+    .get();
+  if (row?.isSample) {
+    throw conflict(
+      `This quote is from the sample RFQ, whose customer is invented, so it is not ${action}. Download the PDF to see what a customer gets.`,
+    );
+  }
 }
 
 /** Whether intake can store this file (the same rule as an upload in the app). */
@@ -383,6 +467,7 @@ function rfqDto(r: typeof rfqs.$inferSelect) {
     missingInfo: r.missingInfo,
     extractionWarnings: r.extractionWarnings,
     source: r.source,
+    isSample: r.isSample,
     fromAddress: r.fromAddress,
     intakeNotes: r.intakeNotes,
     extractedAt: r.extractedAt?.toISOString() ?? null,
@@ -507,7 +592,8 @@ export async function extractRfq(ctx: AppContext, orgId: string, rfqId: string) 
   // (src/shared/controlled-data.ts; Terms, "Controlled data").
   const controlled =
     ctx.rfqReader !== "rules" && hasStopMark(scanControlledData(controlledSources(rfq, files)));
-  const byRules = ctx.rfqReader === "rules" || controlled;
+  // The sample RFQ is written for the rule reader and never costs a model call or allowance.
+  const byRules = ctx.rfqReader === "rules" || controlled || rfq.isSample;
   const count = byRules
     ? { release: async () => {}, units: 0, pages: 0 }
     : await claimRfqRead(ctx, orgId, rfqId);
@@ -529,7 +615,9 @@ export async function extractRfq(ctx: AppContext, orgId: string, rfqId: string) 
           throw e;
         });
   const verified = verifyExtraction(data, source);
-  if (byRules) verified.warnings.unshift(controlled ? CONTROLLED_RULES_NOTE : RULES_NOTE);
+  if (byRules && !rfq.isSample) {
+    verified.warnings.unshift(controlled ? CONTROLLED_RULES_NOTE : RULES_NOTE);
+  }
   // Suggestions only from active rate-card rows; the estimator confirms each choice.
   const card = await getRateCardDto(ctx, orgId);
   const activeMaterials = card.materials.filter((m) => m.active);
