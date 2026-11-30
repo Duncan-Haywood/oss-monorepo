@@ -489,6 +489,8 @@ def test_sandbox_image_does_not_run_as_root():
     assert users, "Dockerfile sets no USER, so the container runs as root"
     assert users[-1] not in {"root", "0", "0:0"}
     assert any("apt-get upgrade" in ln for ln in lines)
+    # npm's bundled deps carry the image's npm CVEs; it is removed after use
+    assert any("rm -rf /usr/local/lib/node_modules/npm" in ln for ln in lines)
 
 
 # --- build_prompt -----------------------------------------------------

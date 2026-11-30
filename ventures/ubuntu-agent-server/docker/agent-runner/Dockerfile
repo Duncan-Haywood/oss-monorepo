@@ -14,13 +14,13 @@
 # anything the tool writes into the bind-mounted workspace is owned by
 # agent_user on the host with no root chown afterwards.
 #
-# The -slim base leaves out the desktop and kernel-header packages
-# (librsvg, linux-libc-dev, ...) that the full image carries and none of
-# these CLIs need, and `apt-get upgrade` pulls the Debian security fixes
-# released since the base image was tagged. Rebuild (make provision) to
-# pick up new ones.
+# `apt-get upgrade` pulls the Debian security fixes released since the
+# base image was tagged, and npm (with its bundled dependencies) is
+# deleted once the CLIs are installed, so neither the stale Debian
+# packages nor npm's own vulnerable deps are in the image that runs.
+# Rebuild (make provision, which passes --pull) to pick up new fixes.
 
-FROM node:22-bookworm-slim
+FROM node:22-bookworm
 
 ARG AGENT_UID=1000
 ARG AGENT_GID=1000
@@ -51,6 +51,13 @@ RUN npm install -g \
       @anthropic-ai/claude-code@latest \
       @openai/codex@latest \
       opencode-ai@latest
+
+# npm is only needed to install the CLIs above. Remove it (and corepack)
+# so its bundled dependencies are not in the image the agents run in, and
+# turn off the CLIs' self-updaters: the image is rebuilt to update them.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+ENV DISABLE_AUTOUPDATER=1
 
 # roles/docker/tasks/main.yml syncs the same runner scripts the host uses
 # (roles/agent_runner/files/runners/) into this build context's runners/

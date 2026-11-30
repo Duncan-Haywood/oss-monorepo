@@ -515,8 +515,9 @@ tests/                              unit tests for agent_runner.py's pure logic 
   `docker run` passes `--user <uid>:<gid>`, so files written into the
   bind-mounted workspace stay owned by agent_user on the host and the git
   operations that run afterward work without a root `chown`. The image
-  builds from `node:22-bookworm-slim` with `apt-get upgrade` and `--pull`,
-  so each `make provision` picks up Debian's security fixes.
+  runs `apt-get upgrade` and is built with `--pull`, so each `make
+  provision` picks up Debian's security fixes, and deletes npm once the
+  CLIs are installed (rebuild the image to update them).
 - **None of `agent_runner.py`, the runner scripts, or the Docker image have
   executed against a real repo yet** — no box to run them on. Logic has
   been traced by hand, not exercised. Treat `dry_run: true` as

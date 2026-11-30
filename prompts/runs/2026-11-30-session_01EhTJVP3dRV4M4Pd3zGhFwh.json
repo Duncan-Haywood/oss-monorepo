@@ -35,6 +35,10 @@
     {
       "file": "CLAUDE.md",
       "issue": "Cloud steps say use GitHub MCP create_pull_request; this session had no GitHub MCP server, but `gh api` REST worked for creating the PR despite `gh auth status` reporting a failed login."
+    },
+    {
+      "file": "platform/security/scan.py",
+      "issue": "trivy-image scans the FROM ref, not the built image, so build-time fixes (apt-get upgrade, deleting npm) can never clear Trivy-Image alerts, and changing the base tag re-reports every base finding as new; alerts/<n>.md does not say this, costing a CI cycle."
     }
   ],
   "deviations": [
@@ -47,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed #1769 plus batch #1663, #1759-#1781 (all on ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile, unchanged since scanned commit 7ce5824aaffd). Fix: node:22-bookworm-slim base, apt-get upgrade, docker build --pull, non-root `agent` user with host uid/gid, --user/HOME in docker run, root chown container removed. pytest tests/: 52 passed. Image not built: no Docker daemon in the container (the image was never built before either; sandbox path off by default).",
+  "notes": "Claimed #1769 plus batch #1663, #1759-#1781 (all on ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile, unchanged since scanned commit 7ce5824aaffd). Fix: apt-get upgrade, docker build --pull, npm/corepack deleted after the CLI installs, non-root `agent` user with host uid/gid, --user/HOME in docker run, root chown container removed. First push also moved FROM to node:22-bookworm-slim; security-scan failed because trivy-image scans only the FROM ref and fingerprints by image name, so every slim finding read as new (libpam/zlib/zstd not yet rebuilt upstream, npm's bundled brace-expansion/pacote/sigstore/ip-address/picomatch). Reverted to node:22-bookworm so the gate compares like with like. The Trivy-Image alerts on main will persist until baseline.yaml accepts them (scanner cannot see apt upgrade or npm removal); that needs a follow-up PR because main's baseline decides. pytest tests/: 52 passed. Image not built: no Docker daemon in the container.",
   "corrections": [],
   "redteam": null,
   "usage": {
