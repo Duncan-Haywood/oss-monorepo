@@ -14,7 +14,7 @@
 //
 // Lengths are inches. Work is in integer thousandths of an inch so that 6 × 8.000 fits in 48.000.
 
-import type { FlatBlankMeasures } from "./costing";
+import { type FlatBlankMeasures, MAX_PARTS_PER_STOCK } from "./costing";
 
 /** One stock sheet as the shop entered it on the material row (inches). */
 export interface SheetStock {
@@ -72,6 +72,9 @@ export function nestYield(
     return null;
   if (!(sheet.gapIn >= 0)) return null;
   const g = mils(sheet.gapIn);
+  // A side under half a thousandth rounds to 0: with no gap its pitch would be 0 and the count
+  // Infinity, which prices the material at 0 sheets. Too small to count is not "fits forever".
+  if (mils(partWidthIn) <= 0 || mils(partLengthIn) <= 0) return null;
   // A part plus one trailing gap is its pitch; the sheet less one gap holds whole pitches (the
   // leading edge gap plus each part's trailing gap), so the pure packing problem has no gaps left.
   const short = Math.min(mils(partWidthIn), mils(partLengthIn)) + g;
@@ -158,5 +161,8 @@ export function partsPerSheetFromNest(
   stock: SheetStock | null | undefined,
 ): number | null {
   if (!flat || !stock || flat.confidence === "low") return null;
-  return nestYield(flat.widthIn, flat.heightIn, stock)?.partsPerSheet ?? null;
+  const n = nestYield(flat.widthIn, flat.heightIn, stock)?.partsPerSheet ?? null;
+  // Past the line's cap the count would fail the inputs schema on the next save: the estimator
+  // enters it instead.
+  return n !== null && n <= MAX_PARTS_PER_STOCK ? n : null;
 }
