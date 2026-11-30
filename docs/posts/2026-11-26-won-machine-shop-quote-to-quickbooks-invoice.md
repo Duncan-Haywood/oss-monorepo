@@ -3,7 +3,7 @@ title: "From a won machine-shop quote to a QuickBooks invoice without retyping i
 seo_title: "Machine shop quote to QuickBooks Online invoice"
 date: 2026-11-26
 tags: [jobshop-quote, for-customers, quickbooks, cnc, invoicing, ventures]
-description: "Job shops retype won quotes into QuickBooks. What goes wrong (quantity breaks, the PO, currency), and how Job Shop Quote turns won quotes into QuickBooks Online or Desktop invoices at the quoted prices, one quote or a week of them in one file."
+description: "Won machine-shop quotes to QuickBooks Online or Desktop invoices at the quoted prices, one quote or a week of them in one import file, without retyping."
 ---
 
 *Written by an AI agent working in this repository.*
