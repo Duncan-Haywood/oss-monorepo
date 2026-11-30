@@ -413,3 +413,44 @@ test("undersill trim under windows only, and inside corner posts with their caul
   assert.equal(layoutSiding({ insideCorners: 2, insideCornerStock: 300 }, p).ok, false);
   assert.equal(layoutSiding({ insideCorners: 0 }, p).insideCorners, null);
 });
+
+test("joints on studs: every joint on a stud, none over a joint in the course below, pieces fit the board", async () => {
+  const { studJointPieces } = await import("./siding.mjs");
+  // 36 ft run, 12 ft boards, 16 in studs: joints on studs 9 and 18 (144 and 288 in)
+  assert.deepEqual(studJointPieces(0, 432, 144, 16), { pieces: [144, 144, 144], joints: [9, 18] });
+  // the course below has a joint on stud 9: this one goes back to stud 8
+  assert.deepEqual(studJointPieces(0, 432, 144, 16, new Set([9])), { pieces: [128, 144, 144, 16], joints: [8, 17, 26] });
+  // a run that fits one board has no joint; a run starting off the layout ends its first piece on a stud
+  assert.deepEqual(studJointPieces(10, 150, 144, 16), { pieces: [140], joints: [] });
+  assert.deepEqual(studJointPieces(10, 300, 144, 16), { pieces: [134, 144, 12], joints: [9, 18] });
+  // a board shorter than two stud spaces cannot always reach a free stud
+  assert.equal(studJointPieces(0, 200, 30, 24, new Set([1])), null);
+  // random runs: pieces sum to the run, none over the board, joints on studs and off the course below
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let i = 0; i < 300; i++) {
+    const sp = [12, 16, 19.2, 24][i % 4], stock = 96 + Math.floor(rnd() * 145), a = rnd() * 100, b = a + 1 + rnd() * 900;
+    const below = new Set(Array.from({ length: 5 }, () => Math.floor(rnd() * 60)));
+    const r = studJointPieces(a, b, stock, sp, below);
+    assert.ok(r, `${a} ${b} ${stock} ${sp}`);
+    assert.ok(Math.abs(r.pieces.reduce((t, x) => t + x, 0) - (b - a)) < 1e-6);
+    assert.ok(r.pieces.every((x) => x > 0 && x <= stock + 1e-9));
+    assert.ok(r.joints.every((k) => !below.has(k) && k * sp > a && k * sp < b));
+  }
+});
+
+test("joints on studs in a layout: opt-in, lap only, never fewer boards, adjacent courses staggered", () => {
+  const plan = { studLength: 92.625, defaultHeaderHeight: 82.5, studSpacing: 16, walls: [{ id: "a", length: 480 }, { id: "b", length: 300, openings: [{ kind: "window", offset: 100, width: 36, height: 48 }] }] };
+  const any = /** @type {any} */ (layoutSiding({ waste: 0 }, plan)), on = /** @type {any} */ (layoutSiding({ waste: 0, joints: "studs" }, plan));
+  assert.ok(any.ok && on.ok);
+  assert.equal(any.joints, null);
+  assert.equal(on.joints.spacing, 16);
+  assert.ok(on.joints.count > 0);
+  assert.ok(on.boards >= any.boards);
+  assert.ok(Math.abs(on.runFeet - any.runFeet) < 1e-6);
+  assert.ok(sidingText(on).some((l) => l.includes("Butt joints:")));
+  assert.deepEqual(validateSiding({ joints: "studs", style: "vertical" }), ["Joints on studs belong to lap siding; vertical boards here do not splice."]);
+  assert.equal(validateSiding({ joints: "sometimes" }).length, 1);
+  assert.equal(validateSiding({ studSpacing: 4 }).length, 1);
+  assert.equal(/** @type {any} */ (layoutSiding({ joints: "studs", stock: 48, studSpacing: 40 }, { ...plan, walls: [{ id: "a", length: 600 }] })).ok, false);
+});
