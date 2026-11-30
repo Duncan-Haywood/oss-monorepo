@@ -436,7 +436,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   profiles as an E-Rechnung (UStAE 14.1 Abs. 14 Satz 4, BMF letter 15 Oct 2025; FAQ question 7), so
   the file is a sonstige Rechnung, allowed only in the transition. Measured before: a German MINIMUM
   file got no word of this on either profile option. Explained in EN/DE/FR/NL; on the error-code
-  page; 4 tests in `de-profile.test.mjs`. Not done: the same in the free edition and its Python CLI.
+  page; 4 tests in `de-profile.test.mjs`. The same in the free edition and its Python CLI: done
+  2026-11-30 (de-minimum-basicwl-free-edition; `ventures/einvoice-preflight/de-profile.mjs`, `de_profile.py`).
 
 - Negated credit note (2026-11-29, negated-credit-note): `INV-066`, a warning on a credit note (381)
   whose gross total is negative, read from the gross first so a credit note with prepayments above its

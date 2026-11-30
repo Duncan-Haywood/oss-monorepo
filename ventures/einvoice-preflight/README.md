@@ -1137,6 +1137,15 @@ warning is listed but does not fail the file: the Python CLI exits `0`, its JSON
 `"status": "pass"` with the finding's `"severity": "warning"`, SARIF and GitHub output use the
 warning level, and the CSV row's status is `warning` (the browser page already treated warnings
 this way). Tested on hand-written invoices (JS and Python CLI); not tried on real ERP exports.
+`INV-067` (a warning, 2026-11-30, ported from the paid edition's 2026-11-29 rule) is a ZUGFeRD or
+Factur-X file in the MINIMUM or BASIC WL profile (BT-24 ends in `minimum` or `basicwl`, ZUGFeRD 2.0's
+`urn:zugferd.de:2p0:*` too) from a seller in Germany (country, else the VAT prefix) to a buyer not
+shown abroad. The BMF does not count these profiles as an E-Rechnung (UStAE 14.1 Abs. 14 Satz 4, BMF
+letter of 15 October 2025; FAQ question 7), so the file is a sonstige Rechnung, allowed between German
+businesses only in the transition. Before, a German MINIMUM file got no word of this from the free
+page or the CLI. Both run it (`de-profile.mjs`, `src/einvoice_preflight/de_profile.py`; the CLI's CII
+reader now keeps BT-24 and each party's country for it). Tests: `de-profile.test.mjs`,
+`tests/test_de_profile.py`. An observation about the profile, not a legal determination.
 JSON output uses the same versioned summary fields for single files and
 directories: `schema_version` (currently `1`), `status`, `exit_code`,
 `files_checked`, `files_failed`, `observations`, `rules`, `fixes`, and `read_errors`.
