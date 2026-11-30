@@ -2,7 +2,9 @@
 # Serve at http://localhost:8080 — see docs/README.md for passcode + optional nginx auth.
 services:
   docs:
-    image: nginx:alpine
+    # nginx alpine-slim (no libxml2), pinned by digest: the same base the static
+    # ventures use. Trivy-Image found 0 fixable high/critical CVEs (2026-11-30).
+    image: nginx:1.30-alpine-slim@sha256:e9eaa7298465eab06d618c51556fdcf3fb5061f9ff40bd28ee898fbd7ee7f900
     ports:
       - "8080:80"
     volumes:
@@ -11,12 +13,16 @@ services:
     restart: unless-stopped
 
   analytics-sync:
-    image: node:22-slim
+    # Distroless Node 22 (Debian 13): node only: no shell, no npm and no
+    # bundled npm deps, so none of node:22-slim's OS and npm CVEs. Trivy-Image
+    # found 0 fixable high/critical CVEs (2026-11-30). Run `pnpm install` on the
+    # host first; the entrypoint is node, so the command is tsx's own CLI script.
+    image: gcr.io/distroless/nodejs22-debian13@sha256:ac59d472876898dec74a0299bda277f68805a6db49236f46157ed2c330b2db34
     working_dir: /app
     volumes:
       - .:/app
       - pilot-data:/app/data
-    command: sh -c "corepack enable && pnpm exec tsx packages/analytics/src/cli.ts sync"
+    command: ["node_modules/tsx/dist/cli.mjs", "packages/analytics/src/cli.ts", "sync"]
     environment:
       - STORE_ID=${STORE_ID:-pilot-leather-01}
     restart: unless-stopped
