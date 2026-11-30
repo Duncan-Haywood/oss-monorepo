@@ -388,6 +388,10 @@ the quote. Notes are agent-written, not real calls.
 
 ## Files
 
+- `sources/wa-public-works.mjs`: a list source for `--crm`. Washington subcontractors on public works jobs,
+  from L&I's published prevailing-wage intents and the contractor registrations (official open-data APIs;
+  nothing scraped or guessed). It drops individuals, writes the list only outside a git working tree, and
+  `--summary` prints counts only. Built for PayApps (`ventures/payapps/outbound/README.md`).
 - `engine.mjs`: reply parsing (headers, quoted history, signatures), date
   finding, the triage rules, the policy per category, draft templates that
   state only what the user typed, and `checkDraft` (no number absent from the

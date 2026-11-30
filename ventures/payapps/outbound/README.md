@@ -1,5 +1,8 @@
 # PayApps outbound: Washington public-works subcontractors
 
+The list builder is a sales-agent list source, `ventures/sales-agent/sources/wa-public-works.mjs` (any
+construction product can use it); this directory holds PayApps' side: the offer and the figures.
+
 Part 1 of outbound for bet #1 (PayApps). The product is live and free on one job, but nobody has been
 asked to use it. This builds the list of who to ask, from the state's own records, and hands it to the
 sales agent's research step, which drafts first touches into an approval queue. **Nothing here sends
@@ -21,7 +24,7 @@ contractor is a subcontractor on a public job. Those subs:
 
 ## What the list holds (read 2026-11-30)
 
-`node wa-prospects.mjs --summary` on 2026-11-30, window 2025-11-30 to 2026-11-30: 103,850 intents read;
+`node ventures/sales-agent/sources/wa-public-works.mjs --summary` on 2026-11-30, window 2025-11-30 to 2026-11-30: 103,850 intents read;
 **6,969 subcontractors** filed at least one; **3,537 kept** (two or more public jobs in the year, an active
 registration, a business entity, an email on file). Dropped: 2,819 with a single job, 437 with no
 registration matched by UBI, 105 individuals (sole proprietors filing under their own name), 71 with an
@@ -42,7 +45,7 @@ on the filings, not the trade. These are counts from the state's data, not a for
 
 ## How it ranks
 
-A judgment about who feels the pay-app pain most, written in `WEIGHTS` in `wa-prospects.mjs`, not a
+A judgment about who feels the pay-app pain most, written in `WEIGHTS` in `ventures/sales-agent/sources/wa-public-works.mjs`, not a
 measured conversion rate: a point per public job (up to 10), three per subcontract of $50,000+ (up to 10),
 two per GC that hired them (up to 5), four for a filing in the last 90 days, one for lower-tier work, and
 ten off for a company with over 60 jobs of which under a tenth are $50,000+ (per-ticket trades such as
@@ -52,8 +55,8 @@ replies and sign-ups tagged `from=outbound/wa-public-works` can be counted.
 ## Run it
 
 ```
-node wa-prospects.mjs --out ~/prospects/wa.csv            # the list, written outside the repository
-node wa-prospects.mjs --summary                           # counts only, safe to paste anywhere
+node ../../sales-agent/sources/wa-public-works.mjs --out ~/prospects/wa.csv  # the list, written outside the repository
+node ../../sales-agent/sources/wa-public-works.mjs --summary                 # counts only, safe to paste anywhere
 node ../../sales-agent/cli.mjs --crm ~/prospects/wa.csv --offer offer.json --top 50 --out ~/prospects/drafts
 ```
 

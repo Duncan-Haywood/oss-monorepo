@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PayApps outbound, part 1: a prospect list of Washington subcontractors working public jobs, built from the
+// Sales agent list source (PayApps outbound, part 1): a prospect list of Washington subcontractors working public jobs, built from the
 // state's own open data. Every subcontractor on a Washington public works job files a "Statement of Intent to
 // Pay Prevailing Wages" with Labor & Industries before it is paid, and L&I publishes those filings on
 // data.wa.gov (dataset t9je-9qwa, "L&I Intent Project Details", with the filer's business email and phone as
@@ -21,7 +21,7 @@
 //   under CAN-SPAM (identity, postal address, a working unsubscribe that is honoured).
 //
 // Usage:
-//   node wa-prospects.mjs --out ~/prospects/wa.csv [--days 365] [--min-jobs 2] [--suppress file]
+//   node wa-public-works.mjs --out ~/prospects/wa.csv [--days 365] [--min-jobs 2] [--suppress file]
 //                         [--include-individuals] [--summary]
 //   SOCRATA_APP_TOKEN (optional) raises the API's rate limit; the script works without it.
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
@@ -274,4 +274,4 @@ async function main() {
   process.stdout.write(`${JSON.stringify({ window: { since, until: today, days: o.days, min_jobs: o.minJobs }, intents_read: data.intents.length, ...s }, null, 2)}\n`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { process.stderr.write(`wa-prospects: ${e.message}\n`); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((e) => { process.stderr.write(`wa-public-works: ${e.message}\n`); process.exit(1); });

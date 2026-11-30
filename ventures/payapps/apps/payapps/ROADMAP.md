@@ -12,7 +12,7 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
-- Outbound, part 1 (2026-11-30, wa-public-works-prospects): who to ask first. `ventures/payapps/outbound/wa-prospects.mjs`
+- Outbound, part 1 (2026-11-30, wa-public-works-prospects): who to ask first. `ventures/sales-agent/sources/wa-public-works.mjs`
   reads L&I's public-works intent filings (data.wa.gov `t9je-9qwa`) and the contractor registrations (`m8qx-ubtq`)
   and ranks the Washington subcontractors on public jobs: 6,969 filed in the year to 2026-11-30, 3,537 kept (two or
   more jobs, active, a business, an email on file), 2,135 with a subcontract of $50,000+. The CSV feeds the sales

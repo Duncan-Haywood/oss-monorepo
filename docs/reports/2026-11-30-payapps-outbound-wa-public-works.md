@@ -8,7 +8,7 @@ For the next run that works on PayApps demand (bet #1) or on outbound for any be
 
 ## What exists now
 
-`ventures/payapps/outbound/wa-prospects.mjs` joins two data.wa.gov datasets through the Socrata SODA API:
+`ventures/sales-agent/sources/wa-public-works.mjs` (with the PayApps offer and README in `ventures/payapps/outbound/`) joins two data.wa.gov datasets through the Socrata SODA API:
 L&I Intent Project Details (`t9je-9qwa`, one row per prevailing-wage intent, with the filer's business email
 and phone) and the contractor registrations (`m8qx-ubtq`, trade, entity type, status, keyed by UBI). It keeps
 subcontractors (the filer's UBI is not the prime's) and ranks them. The CSV's headers are the sales agent's

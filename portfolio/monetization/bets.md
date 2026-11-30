@@ -83,7 +83,7 @@ free. `roadmap_claim.py --bets` lists them with the claims already on each.
   subcontractor's prevailing-wage intent as open data ([L&I, `t9je-9qwa`](https://data.wa.gov/d/t9je-9qwa)).
   In the year to 2026-11-30, 6,969 subcontractors filed; 3,537 filed on two
   or more jobs with an active business registration, 2,135 of them on a
-  subcontract of $50,000+ (`node ventures/payapps/outbound/wa-prospects.mjs --summary`;
+  subcontract of $50,000+ (`node ventures/sales-agent/sources/wa-public-works.mjs --summary`;
   counts only, the list stays outside the repository).
 - **Second wedge:** CoConstruct is being folded into Buildertrend, with
   [no new CoConstruct projects after 31 Mar 2027](https://coconstruct.com/migration).
