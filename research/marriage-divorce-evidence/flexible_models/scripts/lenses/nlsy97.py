@@ -4,7 +4,8 @@ Marriages, intervals, weights and person folds (ids shuffled with SEED + repeat,
 train_models.py's; features are its inputs plus every block of the more-predictors
 extended_predictors.py (race detail, 6-level family of origin, religion detail, political
 interest, occupation, wealth components).
-Work dir: $NLSY97_WORK (default <scratch>/nlsy97_work) with marriages.pkl, extract.csv, extract_ext.csv.
+Work dir: $NLSY97_WORK (default <scratch>/nlsy97_work) with extract.csv and extract_ext.csv; marriages come from
+<scratch>/flex_data/nlsy97_marriages.parquet when present, else build_marriages.build (no pickles: they run code on load).
 """
 import os
 
@@ -24,8 +25,8 @@ def load(sample=None):
     c.extended_eval()
     import train_models as tm
     ext = c.branch_module(LENS, 'extended_predictors.py', 'nlsy97_extended_predictors')
-    raw = c.SCRATCH / 'flex_data' / 'nlsy97_marriages.parquet'  # marriages.pkl re-saved as parquet (pickles are pandas-version bound)
-    m = tm.prepare(pd.read_parquet(raw) if raw.exists() else pd.read_pickle(tm.WORK / 'marriages.pkl'))
+    raw = c.SCRATCH / 'flex_data' / 'nlsy97_marriages.parquet'  # build_marriages output saved as parquet
+    m = tm.prepare(pd.read_parquet(raw) if raw.exists() else tm.build_marriages.build(tm.WORK))
     m = pd.concat([m, ext.new_features(m)], axis=1)
     if sample:
         m = m.sample(frac=sample, random_state=1).reset_index(drop=True)
