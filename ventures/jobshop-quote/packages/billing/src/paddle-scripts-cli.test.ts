@@ -85,4 +85,14 @@ describe("paddle-catalog and paddle-key-check CLIs", () => {
     assert.match(refused.out, /PAYAPPS_KEY/);
     assert.ok(!refused.out.includes(SDBX) && !refused.err.includes(SDBX));
   });
+
+  // Red-team run of 2026-11-30: an exit of 1 on a key Paddle accepts for every call escaped, so a
+  // deploy step gated on this check could refuse every good key unnoticed.
+  it("paddle-key-check: 0 when Paddle allows every probed call, with or without --reads-only", () => {
+    for (const args of [[], ["--reads-only"]]) {
+      const ok = run(args, { BILLING_API_KEY: SDBX }, stub(200, 200), KEYCHECK);
+      assert.equal(ok.code, 0, `${JSON.stringify(args)}: ${ok.out}\n${ok.err}`);
+      assert.ok(!ok.out.includes(SDBX) && !ok.err.includes(SDBX));
+    }
+  });
 });

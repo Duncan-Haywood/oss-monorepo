@@ -15,6 +15,7 @@ import { ACCESS_LIST_FILE, buildAccessListWorkbook } from "./access-list.mjs";
 import { HASH_PATH, HASH_SCRIPT } from "./artifact-hashes.mjs";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
 import { ASSET_FILE, buildAssetInventoryWorkbook } from "./asset-inventory.mjs";
+import { BOUNDARY_FILE, buildBoundaryWorkbook } from "./boundary-register.mjs";
 import { buildConfigWorkbook, CM_FILE } from "./config-management.mjs";
 import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
 import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
@@ -407,6 +408,7 @@ export function build({
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
   files[ACCESS_LIST_FILE] = buildAccessListWorkbook();
+  files[BOUNDARY_FILE] = buildBoundaryWorkbook();
   files[PATCH_LOG_FILE] = buildPatchLogWorkbook();
   files[MAINTENANCE_FILE] = buildMaintenanceWorkbook();
   files[CM_FILE] = buildConfigWorkbook();

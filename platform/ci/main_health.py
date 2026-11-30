@@ -91,9 +91,29 @@ def run(path, *args, timeout=TIMEOUT):
     argv, cwd = command(path, *args)
     try:
         r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=timeout)
-        return label(path), r.returncode, (r.stdout + r.stderr).strip()
+        return proxy_skip(label(path), r.returncode, (r.stdout + r.stderr).strip())
     except subprocess.TimeoutExpired:
         return label(path), TIMED_OUT, f"timed out after {timeout} s"
+
+
+# The refusal text the cloud sessions' agent proxy puts in a failed CONNECT
+# ("Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network
+# setting allows this host)"). GitHub's runners have no such proxy.
+PROXY_REFUSAL = re.compile(r"\(agent proxy: [^)]*\)")
+
+
+def proxy_skip(name, rc, text):
+    """A red check whose output carries the agent proxy's refusal is a named skip.
+
+    check_irs_underpayment_rates.py exits 2 when irs.gov cannot be read
+    ("nothing concluded"), and in a cloud session the proxy refuses irs.gov, so
+    every local run_venture_tests pass over seller-books ended FAIL on a check
+    that said nothing about the diff (doc friction 2026-11-29 and 30). The
+    check's own verdict stands wherever the host answers, CI included."""
+    if rc in (0, TIMED_OUT) or not (m := PROXY_REFUSAL.search(text)):
+        return name, rc, text
+    return name, 0, (f"{SKIPPED} its host was refused by this session's network proxy "
+                     f"{m.group(0)}; exit {rc} not counted; CI runs it unproxied\n{text}")
 
 
 SKIPPED = "SKIP:"  # unwired_checks.SKIPPED, the prefix run_suite gives a suite it could not run

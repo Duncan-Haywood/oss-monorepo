@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-64: An item's standard identifier has no scheme</title>
+<meta name="description" content="BR-64: When a line gives the item's standard identifier (BT-157), such as a GTIN (EAN barcode number), it must also say which scheme the number belongs to.…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/br-64">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-64">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-64">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-64">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-64">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-64">
+<meta property="og:title" content="BR-64: An item's standard identifier has no scheme">
+<meta property="og:description" content="BR-64: When a line gives the item's standard identifier (BT-157), such as a GTIN (EAN barcode number), it must also say which scheme the number belongs to.…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does BR-64 mean?","acceptedAnswer":{"@type":"Answer","text":"When a line gives the item's standard identifier (BT-157), such as a GTIN (EAN barcode number), it must also say which scheme the number belongs to. The scheme is a code from the ISO 6523 ICD list: 0160 for GTIN. A name such as \"GTIN\" or \"EAN\" instead of the code fails another rule, BR-CL-21. CII also reports CII-SR-046 for a missing scheme."}},{"@type":"Question","name":"How do I fix BR-64?","acceptedAnswer":{"@type":"Answer","text":"Add schemeID=\"0160\" to cac:StandardItemIdentification/cbc:ID (UBL) or ram:SpecifiedTradeProduct/ram:GlobalID (CII) for a GTIN. For your own article numbers use cac:SellersItemIdentification/cbc:ID (UBL) or ram:SellerAssignedID (CII) instead. Leave the standard identifier out if the item has no number from a registered scheme."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-invoice rule explained · EN 16931</p>
+<h1>BR-64: An item's standard identifier has no scheme</h1>
+<nav class="langs" aria-label="Other languages"><a href="../de/br-64.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-64.html" hreflang="fr" lang="fr">Français</a><a href="../nl/br-64.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">All rules</a></nav>
+</header>
+<section>
+<h2>Official message</h2>
+<blockquote lang="en">The Item standard identifier (BT-157) shall have a Scheme identifier.</blockquote>
+<dl>
+<dt>Severity</dt><dd>Error (the invoice is rejected)</dd>
+<dt>Checked in</dt><dd>UBL, CII</dd>
+<dt>Business terms</dt><dd>BT-157</dd>
+</dl>
+</section>
+<section>
+<h2>What does BR-64 mean?</h2>
+<p>When a line gives the item's standard identifier (BT-157), such as a GTIN (EAN barcode number), it must also say which scheme the number belongs to. The scheme is a code from the ISO 6523 ICD list: 0160 for GTIN. A name such as &quot;GTIN&quot; or &quot;EAN&quot; instead of the code fails another rule, BR-CL-21. CII also reports CII-SR-046 for a missing scheme.</p>
+<h2>Usual causes</h2>
+<ul>
+<li>The barcode number was exported without the schemeID attribute.</li>
+<li>The scheme was written as a word (GTIN, EAN) instead of the ICD code 0160, which BR-CL-21 then rejects.</li>
+<li>The seller's own article number was put in the standard identifier; it belongs in the seller's item identifier (BT-155), which needs no scheme.</li>
+</ul>
+</section>
+<section>
+<h2>How do I fix BR-64?</h2>
+<ol>
+<li>Add schemeID=&quot;0160&quot; to cac:StandardItemIdentification/cbc:ID (UBL) or ram:SpecifiedTradeProduct/ram:GlobalID (CII) for a GTIN.</li>
+<li>For your own article numbers use cac:SellersItemIdentification/cbc:ID (UBL) or ram:SellerAssignedID (CII) instead.</li>
+<li>Leave the standard identifier out if the item has no number from a registered scheme.</li>
+</ol>
+<h2>Corrected XML (minimal example we wrote)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:Item&gt;</span><span class="ln" style="--i:2">  &lt;cbc:Name&gt;Printed handbook<wbr>&lt;/cbc:Name&gt;</span><span class="ln" style="--i:2">  &lt;cac:StandardItemIdentification&gt;</span><span class="ln" style="--i:4">    &lt;cbc:ID schemeID=&quot;0160&quot;&gt;4012345000016<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:2">  &lt;/cac:StandardItemIdentification&gt;</span><span class="ln" style="--i:2">  &lt;!-- VAT category ... --&gt;</span><span class="ln" style="--i:0">&lt;/cac:Item&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:SpecifiedTradeProduct&gt;</span><span class="ln" style="--i:2">  &lt;ram:GlobalID schemeID=&quot;0160&quot;&gt;4012345000016<wbr>&lt;/ram:GlobalID&gt;</span><span class="ln" style="--i:2">  &lt;ram:Name&gt;Printed handbook<wbr>&lt;/ram:Name&gt;</span><span class="ln" style="--i:0">&lt;/ram:SpecifiedTradeProduct&gt;</span></code></pre>
+<p class="note">Example values only. Put the elements in place of, or beside, what your file has; element order matters in both syntaxes.</p>
+</section>
+<section>
+<h2>Check your file for free</h2>
+<p>The free checker runs the official EN 16931, XRechnung and Peppol rules in your browser. Your file is not uploaded.</p>
+<p><a class="button" href="../../index.html">Open the free checker</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In development — early access</span></p>
+<h2>Fix-and-explain for accountants and invoicing teams</h2>
+<p>A paid service that explains every failed rule in plain German, French, Dutch or English and proposes a corrected file is in development. <a href="https://example.invalid/industries/eu-e-invoicing/">Early access</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Rule id and official message from the CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), compiled from upstream commit 6e35e0a. The explanation, causes, fix and XML on this page are our own, not the rule publisher's. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Not tax or legal advice.</strong> This page explains what a validation rule checks and how to make a file pass it. It does not say which VAT treatment applies to your sale; ask a tax adviser. <strong>No warranty:</strong> provided free and as-is; check the result before you rely on it.</p>
+<p>Our code and explanations are FSL-1.1-MIT-licensed. Official rule messages are quoted under their publishers' licences (EUPL-1.2, Apache-2.0, MPL-2.0), named on each page.</p>
+</footer>
+</main></body></html>

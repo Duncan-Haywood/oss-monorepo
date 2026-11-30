@@ -1508,7 +1508,7 @@ ${lineRow("Line 42, cost of goods sold", "line42")}
       </tbody>
     </table></div>
   </div>
-  <p>Marked as they happened, cost of goods sold is ${cents(marked.line42)}: the ${cents(item("sneakers").costCents)} sneakers that sold, plus ${cents(writtenOff)} of stock that left without a sale (the coat, the lamp and the mixer). The ${cents(item("jacket").costCents)} jacket comes off line 36, and the tees and the lens, ${cents(marked.line41)}, are next year's line 35. Left unmarked, the same shelf shows only ${cents(unmarked.line42)} of cost of goods, and line 41 reads ${cents(unmarked.line41)}, ${cents(unmarked.line41 - marked.line41)} of it stock that is not there. That stock never sells, so its cost reaches cost of goods in no later year either: until it is marked gone, it is carried from one year's line 41 to the next. A count of the shelves on December 31 is how you find it.</p>
+  <p>Marked as they happened, cost of goods sold is ${cents(marked.line42)}: the ${cents(item("sneakers").costCents)} sneakers that sold, plus ${cents(writtenOff)} of stock that left without a sale (the coat, the lamp and the mixer). The ${cents(item("jacket").costCents)} jacket comes off line 36, and the tees and the lens, ${cents(marked.line41)}, are next year's line 35. Left unmarked, the same shelf shows only ${cents(unmarked.line42)} of cost of goods, and line 41 reads ${cents(unmarked.line41)}, ${cents(unmarked.line41 - marked.line41)} of it stock that is not there. That stock never sells, so its cost reaches cost of goods in no later year either: until it is marked gone, it is carried from one year's line 41 to the next. A count of the shelves on December 31 is how you find it: <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a> works one.</p>
   <h2>Donations, in this year</h2>
   <p>The mixer was bought and donated in ${y}, so Publication 526's rule for stock not in opening inventory applies: its ${cents(item("mixer").costCents)} stays in cost of goods sold, and there is no charitable deduction for it. The coat was in opening inventory. If the shop's owner itemizes and claims it on Schedule A, the deduction is the smaller of what the coat was worth that day and its ${cents(item("coat").costCents)} cost, and that amount comes out of line 35, so the coat is no longer in cost of goods sold. The table above takes the other reading, the coat's cost in cost of goods, which is what ${esc(SITE_NAME)}'s write-off does. Tell your preparer which items you donated and when, so the cost is counted once.</p>
   <h2>Marking it in ${esc(SITE_NAME)}</h2>
@@ -6021,7 +6021,7 @@ ${lineRows}
   <h2>Keeping an inventory, or not</h2>
   <p>The <a href="${IRS_SC_INSTRUCTIONS}">Schedule C instructions</a> start Part III with the general rule, that a business selling merchandise must take inventories into account at the start and end of the year, then an exception: &ldquo;${esc(NO_INVENTORY_QUOTE)}&rdquo; You are a small business taxpayer if you &ldquo;${esc(SMALL_BUSINESS_QUOTE)}&rdquo; and are not a tax shelter.</p>
   <p>Without an inventory, the instructions name two methods the IRS accepts as clearly reflecting income: treating inventory as non-incidental materials and supplies, deducted &ldquo;${esc(SUPPLIES_QUOTE)},&rdquo; or following how your own books treat it. When goods bought to resell count as used or consumed is a point to settle with your preparer. Switching methods is a change of accounting method, made with <a href="${IRS_FORM_3115}">Form 3115</a>. Which method fits you is a question for your tax preparer.</p>
-  <p>${esc(SITE_NAME)} keeps an inventory: each item at what you paid, tracked from purchase to the sale, write-off or personal use that takes it out of stock, so line 41 is a list of real items you can hand over. On value, the instructions say: &ldquo;${esc(VALUATION_QUOTE)}&rdquo; ${esc(SITE_NAME)} uses cost. Stock that broke, was donated or was kept for yourself leaves line 41 in different ways: <a href="${href("/unsold-inventory")}">unsold, donated or damaged inventory</a> works one year of each.</p>
+  <p>${esc(SITE_NAME)} keeps an inventory: each item at what you paid, tracked from purchase to the sale, write-off or personal use that takes it out of stock, so line 41 is a list of real items you can hand over. On value, the instructions say: &ldquo;${esc(VALUATION_QUOTE)}&rdquo; ${esc(SITE_NAME)} uses cost. Stock that broke, was donated or was kept for yourself leaves line 41 in different ways: <a href="${href("/unsold-inventory")}">unsold, donated or damaged inventory</a> works one year of each. Checking the shelf against those records before December 31: <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a>.</p>
   <h2>Mistakes that move line 42</h2>
   <div class="table-scroll"><table>
     <thead><tr><th scope="col">Mistake</th><th scope="col">Why it matters</th></tr></thead>
@@ -10116,6 +10116,320 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /year-end-inventory-count: the search a reseller makes in December about the shelf count ("how to do a
+// year end inventory count", "do I need to count inventory for taxes", "ending inventory for resellers").
+// Line 41 is the cost of what is really on hand on December 31; books drift from the shelf (lost, broken,
+// kept), and a count is how a seller finds the difference. No new outside source: the Schedule C
+// instructions and Publications 334 and 538 as quoted on the cost of goods and unsold-inventory pages. The
+// shop is invented. test/year-end-inventory-count.test.mjs runs it through the app's own stock count
+// (src/shared/stock-count.ts: expectedOnCount, summariseCount, countEffect, COUNT_SHEET_HEADER) and
+// buildScheduleC, before and after the count, so the page and the app cannot drift apart.
+export const COUNT_YEAR = 2026;
+export const COUNT_DATE = "2026-12-31";
+/** The app's count sheet columns (COUNT_SHEET_HEADER in the app; the test checks they match). */
+export const COUNT_SHEET_COLUMNS = [
+  "Item ID",
+  "SKU",
+  "Item",
+  "Lot",
+  "Where bought",
+  "Bought",
+  "Cost",
+  "Found (Y/N)",
+];
+/**
+ * One invented shop's items, as the books have them before the count. `count` is what the count found:
+ * "found", or why it was not ("lost", "broken", "kept"). Items already sold, or bought after December 31,
+ * are not on the count. The count is done on December 31 itself.
+ */
+export const COUNT_EXAMPLE = [
+  {
+    id: "peacoat",
+    title: "Wool peacoat",
+    sku: "C-102",
+    acquiredDate: "2025-11-02",
+    costCents: 1500,
+    sold: "2026-01-20",
+  },
+  {
+    id: "jeans",
+    title: "Levi's 501 jeans",
+    sku: "A-101",
+    acquiredDate: "2025-10-12",
+    costCents: 800,
+    count: "found",
+  },
+  {
+    id: "oven",
+    title: "Enameled dutch oven",
+    sku: "K-014",
+    acquiredDate: "2026-02-08",
+    costCents: 2400,
+    count: "found",
+  },
+  {
+    id: "vacuum",
+    title: "Cordless stick vacuum",
+    sku: "H-031",
+    acquiredDate: "2026-03-02",
+    costCents: 4000,
+    sold: "2026-04-11",
+  },
+  {
+    id: "runners",
+    title: "Running shoes, size 10",
+    sku: "S-220",
+    acquiredDate: "2026-05-17",
+    costCents: 3200,
+    count: "lost",
+  },
+  {
+    id: "bag",
+    title: "Leather crossbody bag",
+    sku: "B-045",
+    acquiredDate: "2026-07-03",
+    costCents: 1850,
+    count: "kept",
+  },
+  {
+    id: "casserole",
+    title: "Vintage glass casserole",
+    sku: "K-019",
+    acquiredDate: "2026-08-29",
+    costCents: 600,
+    count: "broken",
+  },
+  {
+    id: "fleece",
+    title: "Fleece pullover",
+    sku: "C-310",
+    acquiredDate: "2026-11-14",
+    costCents: 1200,
+    count: "found",
+  },
+  {
+    id: "lego",
+    title: "Sealed Lego set",
+    sku: "T-077",
+    acquiredDate: "2026-12-20",
+    costCents: 2200,
+    count: "found",
+  },
+];
+
+/** The item as the app stores it: before the count (everything unsold in stock) or after it. */
+export function countItemState(i, after) {
+  if (i.sold) return { status: "sold", disposedDate: i.sold };
+  if (!after || !i.count || i.count === "found") return { status: "in_stock", disposedDate: null };
+  return {
+    status: i.count === "kept" ? "personal_use" : "written_off",
+    disposedDate: COUNT_DATE,
+  };
+}
+
+/** Part III for the year, worked here the way the app's worksheet does (the test checks it against it). */
+export function countPartIII(items = COUNT_EXAMPLE, after = false, year = COUNT_YEAR) {
+  const start = `${year - 1}-12-31`;
+  const end = `${year}-12-31`;
+  const inYear = (d) => d >= `${year}-01-01` && d <= end;
+  const onHand = (i, day) => {
+    const s = countItemState(i, after);
+    if (i.acquiredDate > day) return false;
+    return !(s.status !== "in_stock" && s.disposedDate != null && s.disposedDate <= day);
+  };
+  let l35 = 0;
+  let purchases = 0;
+  let personal = 0;
+  let l41 = 0;
+  for (const i of items) {
+    const s = countItemState(i, after);
+    if (onHand(i, start)) l35 += i.costCents;
+    if (inYear(i.acquiredDate)) purchases += i.costCents;
+    if (s.status === "personal_use" && inYear(s.disposedDate)) personal += i.costCents;
+    if (onHand(i, end)) l41 += i.costCents;
+  }
+  const l36 = purchases - personal;
+  const l40 = l35 + l36;
+  return { 35: l35, 36: l36, 40: l40, 41: l41, 42: l40 - l41, purchases, personal };
+}
+
+/** The count itself: what it expects, what was found, and the two groups that leave inventory. */
+export function countResult(items = COUNT_EXAMPLE) {
+  const expected = items.filter((i) => !i.sold && i.acquiredDate <= COUNT_DATE);
+  const found = expected.filter((i) => i.count === "found");
+  const missing = expected.filter((i) => i.count !== "found");
+  const sum = (xs) => xs.reduce((s, i) => s + i.costCents, 0);
+  const kept = missing.filter((i) => i.count === "kept");
+  const gone = missing.filter((i) => i.count !== "kept");
+  return {
+    expected,
+    expectedCents: sum(expected),
+    found,
+    foundCents: sum(found),
+    missing,
+    missingCents: sum(missing),
+    kept,
+    keptCents: sum(kept),
+    gone,
+    goneCents: sum(gone),
+  };
+}
+
+function yearEndInventoryCount() {
+  const path = "/year-end-inventory-count";
+  const title = "Year-end inventory count for resellers";
+  const description =
+    "How to count a reseller's stock for December 31: what line 41 needs, what to do with what's missing, broken or kept, and one shop's count worked to Schedule C.";
+  const c = countResult();
+  const B = countPartIII(COUNT_EXAMPLE, false);
+  const A = countPartIII(COUNT_EXAMPLE, true);
+  const item = (id) => COUNT_EXAMPLE.find((i) => i.id === id);
+  const outcome = {
+    found: "Found",
+    lost: "Not found: lost, written off",
+    broken: "Found cracked and thrown out: written off",
+    kept: "In your own closet: personal use",
+  };
+  const countRows = c.expected
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${esc(i.sku)}</td><td>${esc(rateDate(i.acquiredDate))}</td><td>${dollars(i.costCents)}</td><td>${esc(outcome[i.count])}</td></tr>`,
+    )
+    .join("\n");
+  const partRows = [
+    ["35", "Inventory at the start of the year", B[35], A[35]],
+    ["36", "Purchases less items taken for personal use", B[36], A[36]],
+    ["40", "Lines 35 to 39", B[40], A[40]],
+    ["41", "Inventory at the end of the year", B[41], A[41]],
+    ["42", "Cost of goods sold", B[42], A[42]],
+  ]
+    .map(
+      ([n, label, b, a]) =>
+        `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td class="n">${dollars(b)}</td><td class="n">${dollars(a)}</td></tr>`,
+    )
+    .join("\n");
+  const faqs = [
+    {
+      q: "Do I have to count my inventory at the end of the year?",
+      a: `If you keep an inventory, Schedule C line 41 is the cost of what you still had on December 31, and it becomes next year's opening inventory. The IRS pages quoted here do not tell you how to find that figure; counting the shelf is how you know it is right rather than what your records assume. Some small businesses can choose not to keep an inventory at all. The Schedule C instructions: “${NO_INVENTORY_QUOTE}” Which applies to you is a question for your tax preparer.`,
+    },
+    {
+      q: "Does the count have to happen on December 31?",
+      a: `The figure is for December 31; the counting can be a day or two either side, as long as you account for what moved in between. Something bought on January 2 is not on a December 31 count (the list starts from items bought on or before the count's date), and something that sold on January 2 was still on hand on December 31, so it belongs in that year's line 41 even though it is gone from the shelf when you count. Books that date each purchase and each sale handle both.`,
+    },
+    {
+      q: "What value do I put on the stock I count?",
+      a: `The Schedule C instructions say: “${VALUATION_QUOTE}” Most resellers use what they paid, which is what ${SITE_NAME} uses. Stock that is damaged or out of style is a separate rule, quoted on the unsold inventory page.`,
+    },
+    {
+      q: "What do I do with an item I can't find?",
+      a: `Look first: a sale you never recorded, a return still in its box or a bin in the car is the usual answer. An item that is really gone (lost, broken and thrown out, stolen) is not on hand, so it is not in line 41 and its cost stays in cost of goods sold, line 42. For a theft or casualty, Publication 538: “${PUB_538_LOSS_QUOTE}”`,
+    },
+    {
+      q: "I found stock I've been using myself. What happens to it?",
+      a: `It leaves the business, but not as a cost. Publication 334: “${PUB_334_PERSONAL_QUOTE}” Its cost comes off line 36, so it is never deducted. In the count on this page that is the ${esc(item("bag").title.toLowerCase())}, ${dollars(item("bag").costCents)}.`,
+    },
+    {
+      q: "What if this year's count doesn't match last year's closing inventory?",
+      a: `This year's line 41 is next year's line 35, and the two years' figures are expected to agree. Publication 334, on opening inventory that differs from the year before's closing inventory: “${OPENING_QUOTE}” A count that corrects the books corrects this year's line 41, not last year's return.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Your books say what should be on the shelf. A count says what is. On Schedule C the difference matters twice: line 41, the cost of the stock you still had on December 31, comes off your cost of goods this year, and it is next year's line 35. An item you lost in June that is still in your records is a cost you never deduct, carried from one year's line 41 to the next.</p>
+  <h2>What line 41 needs</h2>
+  <p>Cost of goods sold, Schedule C Part III, is your opening stock plus what you bought, less what was still unsold at the end of the year (<a href="${href("/cost-of-goods-sold")}">cost of goods sold for resellers</a> goes line by line). Line 41 is that last figure: every item you still had on December 31, at what it cost you. The Schedule C instructions on value: &ldquo;${esc(VALUATION_QUOTE)}&rdquo; Items bought in December count at their cost even though they have not sold; they come off as they sell next year.</p>
+  <h2>How to count</h2>
+  <ol>
+    <li><strong>Start from the list, not the shelf.</strong> Print or download every item your books say is in stock and was bought on or before December 31. Sales already dated after December 31 were still on hand that day; purchases dated after it are not on this count.</li>
+    <li><strong>Tick what you find.</strong> By hand, by SKU label or with a scanner. Work bin by bin so nothing is counted twice.</li>
+    <li><strong>Chase what is missing, oldest first.</strong> An unrecorded sale, a return still in its mailer, a bin at a friend's: the old items are the ones most likely to have gone without a record.</li>
+    <li><strong>Decide each item that is really gone.</strong> Lost, broken and thrown away, or stolen: written off. In your own closet or given as a gift: personal use. Donated to a charity: its own rule (<a href="${href("/unsold-inventory")}">unsold, donated or damaged inventory</a>).</li>
+    <li><strong>Date it December 31 and keep the sheet.</strong> The ticked list, with what happened to each missing item, is the record behind line 41.</li>
+  </ol>
+  <h2>One shop's count</h2>
+  <div class="worked">
+    <p class="muted">An invented shop, counted on December 31, ${COUNT_YEAR}. The books list ${c.expected.length} items in stock, at a cost of ${dollars(c.expectedCents)}; the two items that sold during the year are not on the list.</p>
+    <div class="table-scroll"><table>
+      <caption>Count for ${esc(rateDate(COUNT_DATE))}: ${c.found.length} of ${c.expected.length} found</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col">SKU</th><th scope="col">Bought</th><th scope="col" class="n">Cost</th><th scope="col">On the count</th></tr></thead>
+      <tbody>
+${countRows}
+      </tbody>
+    </table></div>
+    <p>Found: ${c.found.length} items, ${dollars(c.foundCents)}. Not on the shelf: ${c.missing.length} items, ${dollars(c.missingCents)}. Of those, ${dollars(c.goneCents)} is gone (written off) and ${dollars(c.keptCents)} is the bag the seller has been carrying (personal use).</p>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III, ${COUNT_YEAR}: the books before the count, and after it</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col" class="n">Before</th><th scope="col" class="n">After</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>Before the count, line 41 says ${dollars(B[41])} of stock is on the shelf; after it, ${dollars(A[41])}, which is what the seller actually found. The ${dollars(c.goneCents)} of written-off stock moves into cost of goods sold (line 42 goes from ${dollars(B[42])} to ${dollars(A[42])}), so this year's profit is ${dollars(A[42] - B[42])} lower. The bag's ${dollars(c.keptCents)} comes off line 36 instead and is deducted nowhere, so it changes line 41 without changing line 42. Next year starts from ${dollars(A[41])}, not ${dollars(B[41])}: without the count, the running shoes and the casserole would sit in line 41 every year and their cost would never be deducted.</p>
+  <h2>The count in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, &ldquo;Count your stock&rdquo; (&ldquo;Start a count&rdquo;) takes the count's date and lists every item still in stock that was bought on or before it. Tick each one you find, type or scan its SKU (three items with one SKU tick one per scan), or download the count sheet, fill in its &ldquo;Found (Y/N)&rdquo; column on paper or in a spreadsheet, and read it back. The sheet's columns are ${COUNT_SHEET_COLUMNS.map((h) => `&ldquo;${esc(h)}&rdquo;`).join(", ")}; it is matched back by Item ID, never by title. Items not found are listed oldest first. An item you kept yourself can be marked &ldquo;Personal use&rdquo; from its own row, dated the day you mark it, or the whole count can finish that way; then finish the count: the rest leave inventory on the count's date, as written off or taken for personal use, in one step you can undo. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> then fills lines 35 to 42 from the items, with the closing inventory listed item by item for your preparer. Keeping stock in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a Status and a Date Removed column for the same job.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from the Instructions for Schedule C and Publications 334 and 538, as quoted and linked on this site's <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> and <a href="${href("/unsold-inventory")}">unsold inventory</a> pages. The shop is invented; <code>test/year-end-inventory-count.test.mjs</code> runs it through the app's own stock count and Schedule C worksheet.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "count" })}</div>`;
+  const text = `# ${title}
+
+Line 41 of Schedule C is the cost of the stock you still had on December 31, and next year's line 35. A count checks the books against the shelf.
+
+## What line 41 needs
+
+Every item on hand on December 31, at cost. Schedule C instructions: "${VALUATION_QUOTE}"
+
+## How to count
+
+1. Start from the books' list of items in stock bought on or before December 31.
+2. Tick what you find, bin by bin.
+3. Chase what is missing, oldest first (unrecorded sales, returns, other bins).
+4. Lost, broken or stolen: written off (cost stays in line 42). Kept or gifted: personal use (off line 36). Donated: see the unsold inventory page.
+5. Date it December 31 and keep the sheet.
+
+## One invented shop's count for ${COUNT_DATE}
+
+${mdList(c.expected.map((i) => `${i.title} (${i.sku}), bought ${i.acquiredDate}, ${dollars(i.costCents)}: ${outcome[i.count]}`))}
+
+Expected ${c.expected.length} items, ${dollars(c.expectedCents)}; found ${c.found.length}, ${dollars(c.foundCents)}; written off ${dollars(c.goneCents)}; personal use ${dollars(c.keptCents)}.
+
+Part III before / after: line 35 ${dollars(B[35])} / ${dollars(A[35])}; line 36 ${dollars(B[36])} / ${dollars(A[36])}; line 41 ${dollars(B[41])} / ${dollars(A[41])}; line 42 ${dollars(B[42])} / ${dollars(A[42])}.
+
+## In ${SITE_NAME}
+
+"Count your stock" on the Inventory page: tick, scan a SKU, or fill in the count sheet (${COUNT_SHEET_COLUMNS.join(", ")}) and read it back. Missing items leave inventory on the count's date in one undoable step.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Year-end inventory count", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 function notFound() {
   return {
     path: "/404",
@@ -10185,6 +10499,7 @@ export function allPages() {
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
     resellerFeesCompared(),
+    yearEndInventoryCount(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),

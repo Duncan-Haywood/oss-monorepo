@@ -50,7 +50,9 @@ and sold in March count in the year they sell, so a big Q4 sourcing trip does no
 year's tax. A count you can show item by item is far stronger than a guess. Lots and bin hauls
 bought for one price need their cost split across the items in them:
 [cost of goods sold for resellers](https://marisstella.app/seller-books/cost-of-goods-sold)
-works through lines 35 to 42.
+works through lines 35 to 42. How to run the count itself, and what an item you can't find, broke or kept
+does to lines 36, 41 and 42:
+[year-end inventory count for resellers](https://marisstella.app/seller-books/year-end-inventory-count).
 
 **5. Close the mileage log.** 2026 has two business rates: 72.5 cents a mile for drives from
 January 1 to June 30, and 76 cents from July 1 to December 31. Each trip takes the rate for the

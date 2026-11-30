@@ -77,6 +77,18 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   and a Read me mapping the 14 SP 800-171A objectives (from level1Requirements(), FCI read for CUI). Linked from
   home and the four requirement pages; kept as evidence, no import. Test: `apps/cmmc-site/test/access-list.test.mjs`
   (LibreOffice recalculation). Next, if shops ask: an import from a Microsoft 365 or Google Workspace user export.
+- External systems and network boundary template (2026-11-30, external-connections-template, marketing site):
+  `/cmmc-external-systems-boundary-template` and a free `cmmc-external-systems-boundary-template.xlsx` for
+  AC.L1-b.1.iii, AC.L1-b.1.iv, SC.L1-b.1.x and SC.L1-b.1.xi (NIST SP 800-171 3.1.20, 3.1.22, 3.13.1, 3.13.5): an
+  External systems sheet (kind, connection or use, contract information on it, how verified, how limited, approval,
+  ended, yearly review as our default; a personal account holding contract information is flagged, our reading),
+  Publishers and Post reviews (poster checked against Publishers, a review dated after the post and contract
+  information posted anyway flagged), and Boundaries (internet edge, key internal, public-facing subnetwork; device,
+  monitoring, control, protection, separation), each with a worked-out Check, a Summary and a Read me mapping the 21
+  SP 800-171A objectives. With the access list, visitor log and sanitization log, and the SI log once PR #20606
+  (open at the time) lands, every Level 1 requirement but PE.L1-b.1.viii has a template. Linked from home and the eight requirement pages; kept as
+  evidence, no import. Test: `apps/cmmc-site/test/boundary-register.test.mjs` (LibreOffice recalculation). Next, if
+  shops ask: the external systems list inside the app, fed from the SSP's external service provider table.
 - Maintenance log template (2026-11-30, maintenance-log-template, marketing site): `/cmmc-maintenance-log-template`
   and a free `cmmc-maintenance-log-template.xlsx` for MA.L2-3.7.1-3.7.6: a Maintenance log sheet (one row per
   job, on site, remote or off site: who did it, access authorization and who supervised, approved tools,

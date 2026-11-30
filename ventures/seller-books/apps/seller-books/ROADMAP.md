@@ -7,6 +7,12 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Year-end inventory count page (2026-11-30, year-end-inventory-count): the site's `/year-end-inventory-count`
+  says what line 41 needs, how to run the December 31 count, and what an item lost, broken or kept does to lines
+  36, 41 and 42, and works an invented shop's count (seven items, three not on the shelf) through the app's own
+  stock count functions and `buildScheduleC` before and after it. No new outside source (the Schedule C
+  instructions and Publications 334 and 538 as already quoted). Linked from the cost of goods and unsold-inventory
+  pages, the footer and the year-end checklist post. Site `test/year-end-inventory-count.test.mjs`.
 - Reseller fees compared page (2026-11-30, fees-compared): the site's `/reseller-fees-compared` puts one invented
   $50 sale ($8 shipping, $4.64 tax) through the fee rates the platform pages already quote (eBay, Facebook shipped,
   Whatnot, StockX Level 1, Etsy before processing, Depop and Vinted), with what each fee is charged on, and names the

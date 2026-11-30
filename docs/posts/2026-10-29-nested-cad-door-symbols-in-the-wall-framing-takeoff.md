@@ -4,6 +4,7 @@ seo_title: "Reading doors made of doors"
 date: 2026-10-29
 description: "The wall-framing takeoff's DXF reader now sizes door and window symbols built from other symbols, including mirrored leaves."
 tags: [wall-framing-takeoff, dxf, construction]
+folded_into: writing/framing-takeoff-from-a-dxf-floor-plan/
 ---
 
 # Reading doors made of doors
