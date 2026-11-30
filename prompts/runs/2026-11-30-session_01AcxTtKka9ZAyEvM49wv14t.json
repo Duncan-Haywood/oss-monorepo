@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtKka9ZAyEvM49wv14t",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T06:07:20Z",
+  "ended": "2026-11-30T06:18:18Z",
+  "wall_minutes": 11.2,
+  "tokens_in": 13097642,
+  "tokens_out": 151809,
+  "cost_usd": 8.6755,
+  "tool_calls": 158,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20586",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": ".github/CODEOWNERS",
+      "issue": "platform/theme/theme.mjs and apply.mjs are owner-reviewed, so a sampled platform subject's code defects (untested fallback CSS, misleading 'inverted back' comment) could only get a README fix in a quality round; the quality README does not say how to handle a drawn subject whose code is CODEOWNERS-sensitive."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Step 4 says fix small things per subject; the sales-agent licence sentence was also on four other FSL ventures, so I fixed all five in one commit rather than leave known-wrong licence claims live.",
+      "did": "Corrected the FAQ wording on review-reply-desk, workflow-audit, sales-call-notes-desk and sales-cadence-builder too.",
+      "result": "Their suites pass; the claim is now consistent with LICENSE."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-30-quality-audit-round-121.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample, seed 2026-11-30-b-63c4, round 121. Subjects: ventures/sales-agent (flagship), ventures/mt940-statement-check, ventures/final-paycheck-deadline-calculator, platform/theme. Sampled share meeting bar this round 0/3 (flagship also no); cumulative 42/457 (Wilson 7-12%). Fixes in PR #20586: final-paycheck defects 1,2,3 (unlisted-state warning, PTO payout states, forfeiture wording) plus CA Lab Code 203 note; mt940 defects 0,8 (envelope trailer, README cmd) plus currency/overlap tests; sales-agent defects 0,1 (FSL licence claim on 5 pages, curly-apostrophe opt-outs; reply eval merged 735/792 unchanged); theme defects 2,6,7 (README limits). Spot-checks rerun by the session: Oregon deadline 2026-12-04 vs statute 11-23; MT940 RD/RC balance -75.32/637,66; curly apostrophe unclear vs unsubscribe; theme 13.95:1 by hand. Each new test confirmed failing on the pre-fix code. Tests: final-paycheck 55 pass, mt940 35 pass, sales-agent 534 pass, 4 FSL ventures pass via run_venture_tests.py.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "9c0ae9cc-b352-54cf-8f32-768166c77275",
+    "transcripts": 5,
+    "first": "2026-11-30T06:07:20Z",
+    "last": "2026-11-30T06:18:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 143,
+        "input": 284,
+        "output": 151809,
+        "thinking": 42767,
+        "cache_read": 12543075,
+        "cache_write_5m": 434906,
+        "cache_write_1h": 119377,
+        "api_equivalent_usd": 8.6755,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 143,
+      "input": 284,
+      "output": 151809,
+      "thinking": 42767,
+      "cache_read": 12543075,
+      "cache_write_5m": 434906,
+      "cache_write_1h": 119377,
+      "api_equivalent_usd": 8.6755,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.958,
+    "tool_calls": 158,
+    "tools": {
+      "Bash": 138,
+      "Write": 5,
+      "Read": 5,
+      "Agent": 4,
+      "SubagentHandback": 4,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.2,
+      "active_minutes": 7.16,
+      "model_minutes": 5.3,
+      "tool_minutes": 1.86,
+      "waiting_on_human_minutes": 4.03,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 20.91
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "four subject audits at ~2h each by a domain reviewer plus fixes and write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 115.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

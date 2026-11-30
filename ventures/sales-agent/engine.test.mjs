@@ -587,3 +587,12 @@ test("a bounce for an address not yet in the prospects table adds it with no fir
   assert.equal(p.first_name, "");
   assert.ok(!r.prospects.some((x) => /mailer-daemon/i.test(x.email)));
 });
+
+// Quality audit 2026-11-30 (round 121): curly apostrophes from iOS and Outlook.
+test("typographic apostrophes classify the same as ASCII ones", () => {
+  const t = (s) => triage(parseReplies("From: Sam <sam@example.com>\nSubject: Re: intro\n\n" + s)[0], "2026-11-30").category;
+  for (const s of ["Please don't email me again.", "I'm not interested, don't contact me.", "We're all set, thanks."]) {
+    assert.equal(t(s.replace(/'/g, "’")), t(s), s);
+  }
+  assert.equal(t("Please don’t email me again."), "unsubscribe");
+});
