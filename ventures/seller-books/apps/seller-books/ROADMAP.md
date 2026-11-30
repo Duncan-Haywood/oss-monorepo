@@ -7,6 +7,17 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- "Returned to the store" in a later year (2026-11-30, return-later-year): the first "Not done" of the entry
+  below. A return dated in a later year than its lot no longer gets refused: the lot, its split and the year it
+  was bought stay as they are (that year's purchases and closing inventory may already be filed), the item is
+  written off on the day it went back with the refund kept on it (`inventory_item.store_refund_cents`,
+  migration 0025), and the worksheet takes the refund off line 36 in the year of the return, with a note naming
+  it (Publication 334, "Reduce your purchases by any returns"). The item's cost less the refund (a restocking
+  fee) ends up in that year's cost of goods sold. "Back in stock" undoes it; a returned item cannot also be
+  marked donated. The Inventory page shows "returned to store" with the refund. Tests:
+  `test/worker/return-to-store.test.ts` ("in a later year": 2025 unchanged, 2026 lines 35, 36, 41 and 42).
+  Not done: line 36 can go below zero in a year with fewer purchases than refunds; the worksheet shows it as is.
+
 - "Returned to the store" on a lot item (2026-11-30, returned-to-store): the receipt split's Next item, in one
   step. `POST /api/orgs/:orgId/inventory/items/:id/return-to-store` with `refundCents` (tax included) and an
   optional `date` takes the item out, lowers its lot's total by the refund and splits the rest again, so the

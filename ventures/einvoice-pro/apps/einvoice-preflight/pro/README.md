@@ -378,9 +378,21 @@ as `preceding_invoices` when there are two or more), else the same parties' 875/
 on or before it. The expected deduction is the sum of their amounts due (BT-115), right both for
 progress invoices that bill only the period and for cumulative ones. Arithmetic on parsed totals in
 cents, no model, not metered, never blocking: each file's own verdict stays the checker's. The
-workspace shows one card per job above the files. Messages in DE/FR/EN; Dutch and Polish readers get
-the English text. Not yet: jobs are not kept in the run history (hashes and rule ids only today), and
-a job split across two batches (over 50 files) is read per batch. Tests: `pro/progress.test.mjs`.
+workspace shows one card per job above the files. Messages in DE/FR/EN/NL/PL (Dutch and Polish added
+2026-11-30, not yet read by a native speaker).
+
+**In the history and the dashboard (2026-11-30).** Each run keeps its jobs as `jobs` (`RunJob` in
+`progress.mjs`): the final invoice's file name, its status (`ok`, `check`, `incomplete`), the rule ids
+and the file names of the progress invoices it settles; a BT-25 the batch did not contain is counted,
+never named; no amounts, invoice numbers or texts, so the history keeps the same kinds of data it
+already kept per file (DPA Annex I). SQL stores add a `runs.jobs` column on start (`ADDED_COLUMNS`).
+The workspace's history lists them under the run's files. In `GET /v1/dashboard` a client with a final
+invoice to check counts as "needs attention" even when every file passes (`jobs`, `jobsToCheck`,
+`openJobs` per client, totals too; the latest reading of a final invoice by file name counts, so
+checking the corrected file again under the same name closes it); the dashboard table and its CSV
+have a "Final invoices to check" column (the CSV's last column, in all five languages). The summary
+email is unchanged. Not yet: a job split across two batches (over 50 files) is read per batch.
+Tests: `pro/progress.test.mjs`, `pro/dashboard.test.mjs`, `pro/store-contract.test.mjs`.
 
 ## The readable view (2026-11-27)
 

@@ -76,6 +76,66 @@ describe("POST /api/me/sample-workspace", () => {
   });
 });
 
+describe("the Level 2 sample", () => {
+  it("shows the paid workspace's score, SSP and POA&M on the free plan, read only", async () => {
+    const s = await newSample();
+    const { orgId } = await json<{ orgId: string }>(
+      api("/api/me/sample-workspace", { method: "POST", as: s.userId, json: { level: 2 } }),
+      201,
+    );
+    const me = await json<{ memberships: { id: string; sampleLevel: number | null }[] }>(
+      api("/api/me", { as: s.userId }),
+    );
+    expect(me.memberships.find((m) => m.id === orgId)?.sampleLevel).toBe(2);
+    expect(me.memberships.find((m) => m.id === s.orgId)?.sampleLevel).toBe(1);
+
+    const info = await json<{
+      org: { sample: boolean };
+      profile: { targetLevel: number };
+      plan: { level2: boolean };
+    }>(api(`/api/orgs/${orgId}`, { as: s.userId }));
+    expect(info.org.sample).toBe(true);
+    expect(info.profile.targetLevel).toBe(2);
+    expect(info.plan.level2).toBe(false);
+
+    const score = await json<{
+      level2: { score: number };
+      conditional: { meetsPoamRules: boolean; blockers: { nistId: string }[] };
+    }>(api(`/api/orgs/${orgId}/score?level=2`, { as: s.userId }));
+    expect(score.level2.score).toBe(98);
+    expect(score.conditional.meetsPoamRules).toBe(false);
+    expect(score.conditional.blockers.map((b) => b.nistId)).toEqual(["3.11.2"]);
+
+    const ssp = await json<{ markdown: string }>(
+      api(`/api/orgs/${orgId}/ssp?level=2`, { as: s.userId }),
+    );
+    expect(ssp.markdown).toContain("SAMPLE DATA");
+    expect(ssp.markdown).toContain("Application control allows only the software");
+
+    const poam = await json<{
+      items: { controlId: string; eligible: boolean; overdue: boolean }[];
+    }>(api(`/api/orgs/${orgId}/poam`, { as: s.userId }));
+    expect(poam.items).toHaveLength(6);
+    expect(poam.items.filter((i) => !i.eligible).map((i) => i.controlId)).toEqual(["RA.L2-3.11.2"]);
+    expect(poam.items.some((i) => i.overdue)).toBe(false);
+
+    // Recording Level 2 still needs the Level 2 plan: the sample does not unlock it.
+    const put = await api(`/api/orgs/${orgId}/controls/AC.L2-3.1.10`, {
+      method: "PATCH",
+      as: s.userId,
+      json: { status: "implemented" },
+    });
+    expect(put.status).toBe(402);
+
+    const again = await api("/api/me/sample-workspace", {
+      method: "POST",
+      as: s.userId,
+      json: { level: 2 },
+    });
+    expect(again.status).toBe(409);
+  });
+});
+
 describe("DELETE /api/orgs/:orgId", () => {
   it("removes the sample and everything in it", async () => {
     const s = await newSample();

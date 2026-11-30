@@ -25,6 +25,7 @@ import type {
   QuickBooksInterestInvoicesDto,
   QuickBooksInvoiceLineDto,
   QuickBooksItemsDto,
+  QuickBooksJointShareOptionsDto,
   QuickBooksLineItemsDto,
   QuickBooksPaymentDto,
   QuickBooksShortCreditDto,
@@ -34,6 +35,7 @@ import type {
 } from "@shared/api/types";
 import { payDueOn, projectCash } from "@shared/cash-report";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
+import { allocateJointShare, matchVendor, suggestBills } from "@shared/joint-share";
 import { formatCents } from "@shared/money";
 import {
   certificateCutCents,
@@ -57,6 +59,7 @@ import {
   qboCreditMemoSyncs,
   qboInterestInvoiceSyncs,
   qboInvoiceSyncs,
+  qboJointShareSyncs,
   qboOauthStates,
   qboPaymentSyncs,
   sovLines,
@@ -765,15 +768,17 @@ export async function payAppQuickBooks(
   projectId: string,
   payAppId: string,
 ): Promise<PayAppQuickBooksDto> {
-  const [status, p, sent, paymentSyncs, credit, certCredit] = await Promise.all([
+  const [status, p, sent, paymentSyncs, credit, certCredit, shareSyncs] = await Promise.all([
     quickbooksStatus(ctx, orgId),
     planFor(ctx, orgId, projectId, payAppId),
     syncRow(ctx, orgId, payAppId),
     paymentSyncRows(ctx, orgId, payAppId),
     creditRow(ctx, orgId, payAppId),
     certificateCreditRow(ctx, orgId, payAppId),
+    jointShareSyncRows(ctx, orgId, payAppId),
   ]);
   const synced = new Map(paymentSyncs.map((r) => [r.paymentId, r]));
+  const shares = new Map(shareSyncs.map((r) => [r.paymentId, r]));
   const payments = p.payments.map((pm): QuickBooksPaymentDto => {
     const r = synced.get(pm.id);
     return {
@@ -788,6 +793,9 @@ export async function payAppQuickBooks(
             sentAt: r.createdAt.toISOString(),
           }
         : null,
+      jointPayee: pm.jointPayee,
+      jointPayeeCents: pm.jointPayeeCents,
+      jointShare: jointShareDto(shares.get(pm.id)),
     };
   });
   let preview: PayAppQuickBooksDto["preview"] = null;
@@ -1288,6 +1296,232 @@ export async function sendPayment(
     });
   } catch (e) {
     rethrowQbo(e, "the payment");
+  }
+  return payAppQuickBooks(ctx, orgId, projectId, payAppId);
+}
+
+async function jointShareSyncRows(ctx: AppContext, orgId: string, payAppId: string) {
+  return ctx.db
+    .select()
+    .from(qboJointShareSyncs)
+    .where(and(eq(qboJointShareSyncs.orgId, orgId), eq(qboJointShareSyncs.payAppId, payAppId)))
+    .all();
+}
+
+function jointShareDto(
+  r: Awaited<ReturnType<typeof jointShareSyncRows>>[number] | undefined,
+): QuickBooksPaymentDto["jointShare"] {
+  if (!r) return null;
+  return {
+    qboBillPaymentId: r.qboBillPaymentId,
+    byHand: r.qboBillPaymentId === null,
+    vendorName: r.vendorName,
+    bankAccountName: r.bankAccountName,
+    amountCents: r.amountCents,
+    sentAt: r.createdAt.toISOString(),
+  };
+}
+
+/** The idempotency key for one joint check's supplier share, stable across retries. */
+async function jointShareRequestId(orgId: string, paymentId: string) {
+  return (await sha256Hex(`payapps-qbo-joint-share:${orgId}:${paymentId}`)).slice(0, 32);
+}
+
+/** The joint check payment and the QuickBooks connection, or the reason the share cannot go. */
+async function jointShareContext(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  payAppId: string,
+  paymentId: string,
+) {
+  await assertNotSample(ctx, orgId, projectId);
+  const qbo = gatewayOrThrow(ctx);
+  await assertQuickBooks(ctx, orgId);
+  const p = await planFor(ctx, orgId, projectId, payAppId);
+  const payment = p.payments.find((pm) => pm.id === paymentId);
+  if (!payment) throw notFound("Payment");
+  if (!payment.jointPayee || !payment.jointPayeeCents || payment.jointPayeeCents <= 0) {
+    throw conflict("This payment is not a joint check with a supplier share.");
+  }
+  const conn = await connectionRow(ctx, orgId);
+  if (!conn)
+    throw conflict("Connect QuickBooks first (an admin can do it on the QuickBooks page).");
+  return {
+    qbo,
+    p,
+    conn,
+    payment: {
+      ...payment,
+      jointPayee: payment.jointPayee,
+      jointPayeeCents: payment.jointPayeeCents,
+    },
+  };
+}
+
+/**
+ * What the joint-share form offers: the company's vendors (the one named like the supplier on the
+ * check picked), that vendor's open bills with the oldest ones covering the share ticked, and the
+ * bank accounts. Reads QuickBooks; writes nothing.
+ */
+export async function jointShareOptions(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  payAppId: string,
+  paymentId: string,
+  vendorId: string | undefined,
+): Promise<QuickBooksJointShareOptionsDto> {
+  const { qbo, conn, payment } = await jointShareContext(
+    ctx,
+    orgId,
+    projectId,
+    payAppId,
+    paymentId,
+  );
+  try {
+    const books: AccountingSync = qbo.books(tokenStore(ctx, qbo, orgId), conn.realmId);
+    const [vendors, banks] = await Promise.all([books.listVendors(), books.listBankAccounts()]);
+    const matched = matchVendor(payment.jointPayee, vendors);
+    if (vendorId !== undefined && !vendors.some((v) => v.id === vendorId)) {
+      throw badRequest("That vendor is not in the connected QuickBooks company.");
+    }
+    const vid = vendorId ?? matched?.id ?? null;
+    const bills = vid ? await books.listOpenBills(vid) : [];
+    return {
+      payee: payment.jointPayee,
+      shareCents: payment.jointPayeeCents,
+      vendors: vendors.map((v) => ({ id: v.id, displayName: v.displayName })),
+      matchedVendorId: matched?.id ?? null,
+      vendorId: vid,
+      bills: bills.map((b) => ({
+        id: b.id,
+        docNumber: b.docNumber ?? null,
+        txnDate: b.txnDate ?? null,
+        dueDate: b.dueDate ?? null,
+        totalCents: b.totalCents,
+        balanceCents: b.balanceCents,
+      })),
+      suggestedBillIds: suggestBills(payment.jointPayeeCents, bills),
+      bankAccounts: banks.map((a) => ({ id: a.id, name: a.name })),
+    };
+  } catch (e) {
+    rethrowQbo(e, "the supplier's bills");
+  }
+}
+
+export type JointShareInput =
+  | { alreadyInQuickBooks: true }
+  | { vendorId: string; bankAccountId: string; billIds: string[] };
+
+/**
+ * Sends a joint check's supplier share to QuickBooks as a bill payment by check to the supplier,
+ * out of the bank account picked and applied to the supplier's bills picked (oldest first, each up
+ * to its open balance; `allocateJointShare`). The whole check must already be in QuickBooks as a
+ * payment on the invoice, so the books never show the supplier paid before the GC's money came in;
+ * the two then net to what the company kept. Every cent of the share must land on a bill: a share
+ * larger than the bills picked is refused rather than left as a vendor prepayment. The requestid
+ * key makes a retry after a lost response return the first bill payment, never a second.
+ */
+export async function sendJointShare(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  payAppId: string,
+  paymentId: string,
+  userId: string,
+  input: JointShareInput,
+): Promise<PayAppQuickBooksDto> {
+  const { qbo, p, conn, payment } = await jointShareContext(
+    ctx,
+    orgId,
+    projectId,
+    payAppId,
+    paymentId,
+  );
+  const prior = await ctx.db
+    .select({ id: qboJointShareSyncs.paymentId })
+    .from(qboJointShareSyncs)
+    .where(and(eq(qboJointShareSyncs.orgId, orgId), eq(qboJointShareSyncs.paymentId, payment.id)))
+    .get();
+  if (prior) throw conflict("This supplier share is already in QuickBooks.");
+  const row = {
+    paymentId: payment.id,
+    orgId,
+    payAppId: p.app.id,
+    realmId: conn.realmId,
+    amountCents: payment.jointPayeeCents,
+    syncedBy: userId,
+    createdAt: ctx.now(),
+  };
+  if ("alreadyInQuickBooks" in input) {
+    await ctx.db
+      .insert(qboJointShareSyncs)
+      .values({ ...row, qboBillPaymentId: null, vendorName: payment.jointPayee })
+      .onConflictDoNothing();
+    ctx.logger.info("quickbooks.joint_share_marked", { orgId, payAppId, paymentId: payment.id });
+    return payAppQuickBooks(ctx, orgId, projectId, payAppId);
+  }
+  const paymentRow = (await paymentSyncRows(ctx, orgId, p.app.id)).find(
+    (r) => r.paymentId === payment.id,
+  );
+  if (!paymentRow) {
+    throw conflict(
+      "Send the check itself to QuickBooks first (or mark it as already there): the whole check is received on the invoice, then the supplier's share is paid out of it.",
+    );
+  }
+  if (paymentRow.realmId !== conn.realmId) {
+    throw conflict(
+      "This check is in a different QuickBooks company from the one connected now. Enter the supplier's share in that company by hand.",
+    );
+  }
+  try {
+    const books: AccountingSync = qbo.books(tokenStore(ctx, qbo, orgId), conn.realmId);
+    const [vendors, banks, bills] = await Promise.all([
+      books.listVendors(),
+      books.listBankAccounts(),
+      books.listOpenBills(input.vendorId),
+    ]);
+    const vendor = vendors.find((v) => v.id === input.vendorId);
+    if (!vendor) throw badRequest("That vendor is not in the connected QuickBooks company.");
+    const bank = banks.find((a) => a.id === input.bankAccountId);
+    if (!bank) throw badRequest("Pick one of the company's bank accounts in QuickBooks.");
+    const plan = allocateJointShare(payment.jointPayeeCents, bills, input.billIds, formatCents);
+    if (!plan.ok) throw conflict(plan.problem);
+    const ref = payment.reference?.trim().slice(0, QBO_REF_MAX);
+    const created = await books.payBills({
+      vendorId: vendor.id,
+      bankAccountId: bank.id,
+      totalCents: payment.jointPayeeCents,
+      txnDate: payment.receivedOn,
+      ...(ref ? { docNumber: ref } : {}),
+      privateNote:
+        `Joint check share: ${payment.jointPayee}'s part of the GC's check${ref ? ` ${ref}` : ""} on pay application #${p.app.number} (${p.project.name}). Sent from PayApps.`.slice(
+          0,
+          4000,
+        ),
+      applyTo: plan.applyTo,
+      requestId: await jointShareRequestId(orgId, payment.id),
+    });
+    await ctx.db
+      .insert(qboJointShareSyncs)
+      .values({
+        ...row,
+        qboBillPaymentId: created.id,
+        vendorId: vendor.id,
+        vendorName: vendor.displayName,
+        bankAccountName: bank.name,
+        billIds: JSON.stringify(plan.applyTo.map((a) => a.billId)),
+      })
+      .onConflictDoNothing();
+    ctx.logger.info("quickbooks.joint_share_sent", {
+      orgId,
+      payAppId,
+      paymentId: payment.id,
+      qboBillPaymentId: created.id,
+    });
+  } catch (e) {
+    rethrowQbo(e, "the supplier's share");
   }
   return payAppQuickBooks(ctx, orgId, projectId, payAppId);
 }

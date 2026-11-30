@@ -5,13 +5,30 @@
 import {
   isSampleMetadata,
   SAMPLE_ORG_METADATA,
+  SAMPLE_ORG_METADATA_LEVEL2,
   SAMPLE_ORG_NAME,
   SAMPLE_PROFILE,
   SAMPLE_RECORDS,
+  type SampleRecord,
+  sampleLevelOf,
 } from "@shared/sample-workspace";
+import {
+  SAMPLE_LEVEL2_ORG_NAME,
+  SAMPLE_POAM_LEVEL2,
+  SAMPLE_PROFILE_LEVEL2,
+  SAMPLE_RECORDS_LEVEL2,
+  type SampleLevel2Record,
+} from "@shared/sample-workspace-level2";
 import { and, eq, isNull, like, not, or, type SQL } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { controlRecord, evidence, member, organization, orgProfile } from "../../db/schema";
+import {
+  controlRecord,
+  evidence,
+  member,
+  organization,
+  orgProfile,
+  poamItem,
+} from "../../db/schema";
 import { badRequest, conflict } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { audit } from "../audit";
@@ -38,40 +55,65 @@ export async function refuseOnSample(ctx: AppContext, orgId: string, what: strin
   }
 }
 
-export async function createSampleOrg(ctx: AppContext, userId: string) {
+/**
+ * Opens a sample: Level 1 (15 requirements, the free plan's own work) or Level 2 (all 110, the SPRS
+ * score, SSP and POA&M the paid plan produces; read only on the free plan). One of each per account.
+ */
+export async function createSampleOrg(ctx: AppContext, userId: string, level: 1 | 2 = 1) {
   const mine = await ctx.db
     .select({ id: organization.id, metadata: organization.metadata })
     .from(member)
     .innerJoin(organization, eq(organization.id, member.organizationId))
     .where(eq(member.userId, userId))
     .all();
-  if (mine.some((o) => isSampleMetadata(o.metadata))) {
-    throw conflict("You already have the sample workspace. Pick it from the organization list.");
+  if (mine.some((o) => sampleLevelOf(o.metadata) === level)) {
+    throw conflict(
+      `You already have the Level ${level} sample workspace. Pick it from the organization list.`,
+    );
   }
   const orgId = newId("org");
   const now = ctx.now();
+  const records: readonly (SampleRecord & Partial<SampleLevel2Record>)[] =
+    level === 2 ? SAMPLE_RECORDS_LEVEL2 : SAMPLE_RECORDS;
+  const day = (offset: number) =>
+    new Date(now.getTime() + offset * 86_400_000).toISOString().slice(0, 10);
   await ctx.db.batch([
     ctx.db.insert(organization).values({
       id: orgId,
-      name: SAMPLE_ORG_NAME,
+      name: level === 2 ? SAMPLE_LEVEL2_ORG_NAME : SAMPLE_ORG_NAME,
       slug: orgId,
-      metadata: SAMPLE_ORG_METADATA,
+      metadata: level === 2 ? SAMPLE_ORG_METADATA_LEVEL2 : SAMPLE_ORG_METADATA,
     }),
     ctx.db
       .insert(member)
       .values({ id: newId("mem"), organizationId: orgId, userId, role: "owner" }),
-    ctx.db.insert(orgProfile).values({ orgId, ...SAMPLE_PROFILE }),
-    ...SAMPLE_RECORDS.map((r) =>
+    ctx.db
+      .insert(orgProfile)
+      .values({ orgId, ...(level === 2 ? SAMPLE_PROFILE_LEVEL2 : SAMPLE_PROFILE) }),
+    ...records.map((r) =>
       ctx.db.insert(controlRecord).values({
         id: newId("ctl"),
         orgId,
         controlId: r.controlId,
         status: r.status,
+        partialCredit: r.partialCredit ?? null,
         notes: r.notes,
         statement: r.statement,
         statementUpdatedBy: r.statement ? userId : null,
         statementUpdatedAt: r.statement ? now : null,
         ownerUserId: r.status === "not_assessed" ? null : userId,
+      }),
+    ),
+    ...(level === 2 ? SAMPLE_POAM_LEVEL2 : []).map((p) =>
+      ctx.db.insert(poamItem).values({
+        id: newId("poa"),
+        orgId,
+        controlId: p.controlId,
+        weakness: p.weakness,
+        remediation: p.remediation,
+        milestones: p.milestones,
+        responsible: p.responsible,
+        scheduledCompletion: day(p.dueInDays),
       }),
     ),
   ]);

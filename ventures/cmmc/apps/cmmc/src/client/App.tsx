@@ -262,11 +262,11 @@ function AuthScreen() {
 }
 
 function CreateOrg({
-  offerSample = true,
+  sampleLevels = [1, 2],
   onCreated,
 }: {
-  /** False once the account has the sample workspace (one per account). */
-  offerSample?: boolean;
+  /** The sample workspaces still on offer (one of each per account); empty hides the offer. */
+  sampleLevels?: readonly (1 | 2)[];
   /** Opens the new organization (the sample banner's "Create your own organization"). */
   onCreated?: (orgId: string) => void;
 }) {
@@ -316,7 +316,7 @@ function CreateOrg({
           Create
         </button>
       </form>
-      {offerSample && <SampleOffer onOpened={onCreated} />}
+      <SampleOffer levels={sampleLevels} onOpened={onCreated} />
     </Card>
   );
 }
@@ -327,7 +327,9 @@ function Workspace({ me }: { me: Me }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   // The sample banner's "Create your own organization" opens the form above the sample.
   const [creatingOrg, setCreatingOrg] = useState(false);
-  const hasSample = me.memberships.some((m) => m.sample);
+  const missingSamples = ([1, 2] as const).filter(
+    (l) => !me.memberships.some((m) => m.sample && (m.sampleLevel ?? 1) === l),
+  );
   // A new account, or anyone after the documents change, accepts them before the workspace opens.
   const accepted = !!me.legal.acceptedAt;
   useEffect(() => {
@@ -390,12 +392,14 @@ function Workspace({ me }: { me: Me }) {
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
         {!accepted && <AcceptLegal legal={me.legal} />}
-        {accepted && !orgId && <CreateOrg offerSample={!hasSample} />}
+        {accepted && !orgId && <CreateOrg sampleLevels={missingSamples} />}
         {accepted && org.error && <ErrorText error={org.error} />}
         {accepted && orgId && org.data?.org.sample && (
           <SampleBanner
             orgId={orgId}
             isOwner={org.data.role === "owner"}
+            level={org.data.profile.targetLevel === 2 ? 2 : 1}
+            readOnlyLevel2={!org.data.plan.level2}
             onCreate={() => setCreatingOrg(true)}
             onRemoved={() => {
               setOrgId(me.memberships.find((m) => !m.sample && m.id !== orgId)?.id ?? null);
@@ -405,7 +409,7 @@ function Workspace({ me }: { me: Me }) {
         )}
         {accepted && orgId && creatingOrg && (
           <CreateOrg
-            offerSample={false}
+            sampleLevels={[]}
             onCreated={(id) => {
               setCreatingOrg(false);
               setOrgId(id);

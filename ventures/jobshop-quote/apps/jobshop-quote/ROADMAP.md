@@ -16,6 +16,25 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Work order numbers (2026-11-30, every plan, claim `work-order-number`; closes "a saved work order
+  number" in the traveler QR entry's "Not done"). Why: the floor, the packing slip and the customer's
+  phone call all name a job by one number, and a won quote had only its quote number. Recording a win
+  (the Outcome card's new "Work order" field, or the customer accepting online) gives the quote a work
+  order number: the one typed (the next in the shop's ERP or on its whiteboard; letters, digits and
+  `. _ / # -` and spaces between them, up to 32), else the next after the shop's highest all-digit
+  number, from 1001, leading zeros kept (`0099` then `0100`); a number with letters does not move the
+  count (`src/shared/work-order.ts`, `src/worker/services/quotes/work-order.ts`). It stays with the
+  quote when the outcome is corrected to lost, so a number printed on a traveler is never given to
+  another job; a typed number another job has is refused with that job's quote named, before anything
+  is saved. Migration 0056 (`quotes.work_order_number`, unique per org; two wins at once that pick the
+  same number retry on the index). Printed on the traveler and the packing slip ("Work order: ..."),
+  leads the job's label on shop load ("WO 1042 · Q-1007"), the operation page a traveler's QR code
+  opens, and the quote log's won badge. A customer's acceptance that fails to number is logged and
+  never fails the answer (the shop's next "Won" numbers it). Tests: `src/shared/work-order.test.ts`,
+  `test/worker/work-order.test.ts` (order from 1001, corrections, typed and counted on, clash, bad
+  input, two shops apart, online acceptance, traveler, slip, shop load). jobshop-site's traveler page
+  no longer lists it as missing. Not done: a shop setting for the first number or a prefix (a typed
+  number does it today), and the work order on the QuickBooks invoice.
 - Traveler QR codes (2026-11-30, every plan, claim `won-quote-job-traveler-op-qr`; bets.md growth
   path "won quote to job traveler"). Why: "Operations done on a job" (below) only helps if someone
   records it, and the person initialling Op 20 on the floor is not at the office PC. The traveler now
@@ -40,7 +59,7 @@ checks the pair. No customers yet.
   `test/worker/shop-load.test.ts` (the one-part save keeps the rest of the job; refusals, roles),
   `test/e2e/29-traveler-op-qr.spec.ts` (an iPhone-sized browser signed out opens the link, signs in,
   lands on the page, marks Op 20; the quote's Job card and shop load show 2 of 3). Not done: parts
-  finished within an operation, a time clock per operation, a saved work order number.
+  finished within an operation, a time clock per operation (a saved work order number: done, `work-order-number`, above).
 - Sample quote in the browser, and its lead time (2026-11-30, every plan, `sample-quote-e2e`): the
   sample routings' "Not done". `test/e2e/28-sample-quote.spec.ts` signs a new shop up, opens the
   sample RFQ, adds the sample rate card from its banner, confirms both parts and quotes them, and

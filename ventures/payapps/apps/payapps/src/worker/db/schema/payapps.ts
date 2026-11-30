@@ -157,7 +157,7 @@ export const projects = sqliteTable(
     /**
      * Florida Notice to Owner: who this company contracted with on the job (packages/lien-waivers
      * `FL_TIERS`). From a subcontractor down, the contractor's copy joins the reminder
-     * (§ 713.06(2)(a)); null when not saved, and the reminder waits on the owner only (migration 0117).
+     * (§ 713.06(2)(a)); null when not saved, and the reminder waits on the owner only (migration 0118).
      */
     flTier: text("fl_tier", { enum: FL_TIERS }),
     /**

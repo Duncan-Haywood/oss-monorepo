@@ -29,6 +29,7 @@ import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
 import type { SinceRead } from "./since-read";
 import { canonicalTimeZone } from "./time-zone";
 import type { WinLossReport } from "./win-loss";
+import { workOrderInput } from "./work-order";
 
 const cents = z.number().int().min(0).max(1_000_000_000);
 const bps = z.number().int().min(0).max(100_000);
@@ -469,6 +470,8 @@ export const outcomeSchema = z.discriminatedUnion("outcome", [
     outcome: z.literal("won"),
     poNumber: shortText.nullable().default(null),
     wonAmountCents: cents.nullable().default(null),
+    /** The shop's work order number; blank keeps the quote's, or gives it the next one. */
+    workOrderNumber: workOrderInput,
   }),
   z.object({
     outcome: z.literal("lost"),
@@ -877,6 +880,8 @@ export interface QuoteDto {
   lostReason: string | null;
   poNumber: string | null;
   wonAmountCents: number | null;
+  /** The job's work order number, given when the quote was won (shared/work-order.ts). */
+  workOrderNumber: string | null;
   /** Quote follow-up: the shop day this sent quote is next due for a follow-up (null: none). */
   followUpOn: string | null;
   createdAt: string;

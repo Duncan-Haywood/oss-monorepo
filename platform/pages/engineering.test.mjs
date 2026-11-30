@@ -10,6 +10,7 @@ import {
   describeRun,
   esc,
   loadMerges,
+  loadMergesAsync,
   MERGE_LIMIT,
   prKey,
   prState,
@@ -172,4 +173,15 @@ test("the updates page's longer merge list, handed in, gives the page its own gi
   assert.equal(handed.html, own.html);
   assert.deepEqual(handed.model, own.model);
   assert.equal(none.model.recentMerges, null);
+});
+
+test('loadMergesAsync reads the same merges as loadMerges, and null where it finds no history', async () => {
+  // build.mjs starts the changelog's log early with the async form; the
+  // updates, engineering and queue pages must see exactly what the sync form
+  // read (docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md).
+  const root = path.resolve(import.meta.dirname, '..', '..');
+  assert.deepEqual(await loadMergesAsync(root, 300), loadMerges(root, 300));
+  const bare = await fs.mkdtemp(path.join(os.tmpdir(), 'no-git-'));
+  assert.equal(loadMerges(bare, 10), null);
+  assert.equal(await loadMergesAsync(bare, 10), null);
 });
