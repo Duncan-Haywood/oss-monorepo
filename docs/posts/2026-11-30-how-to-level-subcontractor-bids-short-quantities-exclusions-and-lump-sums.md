@@ -28,7 +28,7 @@ The house is Open House Plans 1, a generated CC0 plan that the
 prices line by line: 220 ft of 2x4 wall, 18 doors and windows, a 34 x 26 ft floor platform on 2x10
 joists. The [framing takeoff](../../ventures/wall-framing-takeoff/) turns the plan into eleven
 scope lines with quantities: 69 2x10 boards, 270 2x4 boards, 9 pressure-treated 2x4s for the sill
-plates, 32 subfloor sheets, 23 tubes of adhesive, 2 boxes of fasteners, 220 ft of wall framing
+plates, 29 subfloor sheets, 23 tubes of adhesive, 2 boxes of fasteners, 220 ft of wall framing
 labor, 884 sq ft of floor framing labor, 18 openings to set, lumber delivery and a dumpster. That
 list goes out with no prices.
 
@@ -36,19 +36,19 @@ list goes out with no prices.
 
 | Bidder | As bid | Added | Leveled |
 |---|---:|---:|---:|
-| Framer A: every line, unit prices | $10,920.10 | $0.00 | $10,920.10 |
-| Framer B: lowest, with gaps | $9,197.30 | $1,101.75 | $10,299.05 |
-| Framer C: lump sums, no delivery | $10,782.00 | $150.00 | $10,932.00 |
+| Framer A: every line, unit prices | $10,821.10 | $0.00 | $10,821.10 |
+| Framer B: lowest, with gaps | $9,104.30 | $1,101.75 | $10,206.05 |
+| Framer C: lump sums, no delivery | $10,680.00 | $150.00 | $10,830.00 |
 
-B is still the lowest, but its lead over the next bid falls from **$1,584.70** to **$621.05**:
+B is still the lowest, but its lead over the next bid falls from **$1,575.70** to **$615.05**:
 12% of B's number was scope it had not priced. And C, second as written, is third once leveled,
-because its missing delivery line is worth more than the $138.10 it was under A.
+because its missing delivery line is worth more than the $141.10 it was under A.
 
 ## Short counts: priced at the bidder's own price
 
 B counted 240 of the 270 2x4 boards, 11.1% short. The tool adds the 30 missing boards at B's own
-$7.00, $210.00, because that is what B would have charged for boards it forgot. B's 30 of 32
-subfloor sheets is 6.3% short, past the 5% tolerance, so $62.00 more. A count within the
+$7.00, $210.00, because that is what B would have charged for boards it forgot. B's 27 of 29
+subfloor sheets is 6.9% short, past the 5% tolerance, so $62.00 more. A count within the
 tolerance is left alone: a 2% difference is usually rounding or a waste allowance, not missing
 scope. You can change the tolerance.
 

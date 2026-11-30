@@ -59,6 +59,13 @@ in order:
    orders the larger of the area rule and `layWrap`'s laid count, which the area rule ran a roll under on
    7 of 20 bench houses (8 ft walls, 9 x 150 ft rolls). Front door: `how-much-house-wrap.html`
    (`house-wrap-bench.mjs`, pinned by its test).
+   Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
+   charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
+   sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
+   a 40 x 24 ft floor that is 30 sheets of area with no offcut). The subfloor kerf is now 0 unless typed;
+   the example ranch's subfloor is 35 sheets, not 38, and the bid guide's 29, not 32. Front door:
+   `subfloor-sheets.html` (`subfloor-bench.mjs`, pinned by its test). The roof's sample gave 44 sheets with
+   or without the kerf; other roof shapes are not checked.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.

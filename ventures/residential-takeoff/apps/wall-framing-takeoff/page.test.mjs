@@ -1101,9 +1101,9 @@ test("the floor calculator page: FAQ matches its data and the stated figures are
   const a = layoutFloor(d, samplePlan());
   assert.equal(a.ok, true);
   assert.equal(a.joists.length, 19); assert.equal(a.rims.length, 4); assert.equal(a.blocks.length, 18);
-  assert.equal(a.sheets.count, 14); assert.equal(a.sheets.area, 336); assert.equal(a.sheets.waste, 0.25);
+  assert.equal(a.sheets.count, 11); assert.equal(a.sheets.area, 336); assert.equal((100 * a.sheets.waste).toFixed(1), "4.5");
   const b = layoutFloor({ ...d, spacing: 24 }, samplePlan());
-  assert.equal(b.joists.length, 13); assert.equal(b.blocks.length, 12); assert.equal(b.sheets.count, 14);
+  assert.equal(b.joists.length, 13); assert.equal(b.blocks.length, 12); assert.equal(b.sheets.count, 11);
 });
 
 test("the foundation calculator page: FAQ matches its data and the stated figures are what the engine gives", async () => {
