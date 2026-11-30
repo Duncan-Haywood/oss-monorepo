@@ -257,6 +257,8 @@ export function projectDto(p: ProjectRow): ProjectDto {
     billingDay: p.billingDay,
     gaNocFiled: p.gaNocFiled,
     gaNocContractor: p.gaNocContractor,
+    maNoticeOfContract: p.maNoticeOfContract,
+    propertyType: p.propertyType ?? null,
     lienState: p.lienState,
     lienResidential: p.lienResidential,
     lastFurnishedOn: p.lastFurnishedOn,

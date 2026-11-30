@@ -602,6 +602,8 @@ Ticked items are on `main`.
   "stays MIT" (its folder is all rights reserved since PR #19560; the version frozen at `cf0b6311f`
   was MIT, which the page now says).
 
+- Step flashing (2026-11-30, step-flashing): `stepflash.mjs` counts one piece per shingle course a wall crosses along the slope; the gable and shed dormer results carry the two cheeks' count (`flashing.stepPieces`, optional `shingleExposure`), on the card text, the CLI and the supplier material list's Dormer section. `step-flashing-bench.mjs` counts 20 sidewalls, 12 dormers and 15 chimneys against three shortcuts (plan length / exposure short on all 47, by 1 to 14), quoted on `how-much-step-flashing.html` (both editions). Next, if roofers ask: sidewalls and chimneys typed on the main roof (`roofing.stepWalls`) so the roof card counts them too, with apron and kickout pieces.
+
 ## Known gaps (quality audit 2026-11-19)
 
 From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/audits/2026-11-19-wall-framing-takeoff-r5.json). The zero-flow water-supply branch it found is fixed (design flow never falls below the largest fixture a run feeds).

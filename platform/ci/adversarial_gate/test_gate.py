@@ -535,6 +535,16 @@ class ControlPlane(Case):
         head = REAL[p].replace("    binary: gitleaks\n    required: true", "    binary: gitleaks\n    required: false")
         self.assertBlocks({p: REAL[p]}, {p: head}, "gate-self-weakening")
 
+    def test_scanner_path_dropped_blocks(self):
+        p = "platform/security/tools.yaml"
+        head = REAL[p].replace('"*.json", ', "", 1)
+        self.assertNotEqual(head, REAL[p])
+        self.assertBlocks({p: REAL[p]}, {p: head}, "gate-self-weakening")
+
+    def test_scanner_path_added_passes(self):
+        p = "platform/security/tools.yaml"
+        self.assertPasses({p: REAL[p]}, {p: REAL[p].replace('"*.toml"]', '"*.toml", "*.ini"]', 1)}, "gate-self-weakening")
+
     def test_adding_a_rule_passes(self):
         p = "platform/ci/adversarial_gate/gate.py"
         self.assertPasses({p: REAL[p]}, {p: REAL[p] + '\n@rule("new-check", "x")\ndef r_new(ctx):\n    return iter(())\n'}, "gate-self-weakening")

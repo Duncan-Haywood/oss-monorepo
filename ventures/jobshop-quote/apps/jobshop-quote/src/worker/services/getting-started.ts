@@ -66,17 +66,30 @@ export async function shopGettingStarted(ctx: AppContext, orgId: string) {
     db
       .select({ n: count() })
       .from(machines)
-      .where(and(eq(machines.orgId, orgId), eq(machines.active, true)))
+      // Rows still on a sample rate (shared/sample-rate-card.ts) are not the shop's card yet.
+      .where(
+        and(eq(machines.orgId, orgId), eq(machines.active, true), eq(machines.isSample, false)),
+      )
       .get(),
     db
       .select({ n: count() })
       .from(materials)
-      .where(and(eq(materials.orgId, orgId), eq(materials.active, true)))
+      // Rows still on a sample rate (shared/sample-rate-card.ts) are not the shop's card yet.
+      .where(
+        and(eq(materials.orgId, orgId), eq(materials.active, true), eq(materials.isSample, false)),
+      )
       .get(),
     db
       .select({ n: count() })
       .from(finishingOps)
-      .where(and(eq(finishingOps.orgId, orgId), eq(finishingOps.active, true)))
+      // Rows still on a sample rate (shared/sample-rate-card.ts) are not the shop's card yet.
+      .where(
+        and(
+          eq(finishingOps.orgId, orgId),
+          eq(finishingOps.active, true),
+          eq(finishingOps.isSample, false),
+        ),
+      )
       .get(),
     db
       .select({ id: rfqs.id })

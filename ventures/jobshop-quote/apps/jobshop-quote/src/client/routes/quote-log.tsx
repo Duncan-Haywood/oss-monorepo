@@ -7,7 +7,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { FollowUpQueueCard } from "../components/follow-up";
-import { GettingStartedCard } from "../components/getting-started";
+import { GettingStartedCard, GettingStartedEmails } from "../components/getting-started";
 import { Badge, Card, Select, STATUS_TONE } from "../components/ui";
 import { api, money, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
@@ -106,6 +106,7 @@ export function QuoteLogPage() {
           </table>
         )}
         <ExpiryEmails orgId={orgId} />
+        <GettingStartedEmails orgId={orgId} />
       </Card>
     </div>
   );

@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { betOf, foldGroups, summary } from './fold-candidates.mjs';
+import { betOf, foldGroups, summary, topicWords } from './fold-candidates.mjs';
 
 const post = (slug, project, tags, words) => ({ slug, project, tags: [project, ...tags], words, title: slug, source: `docs/posts/x-${slug}.md` });
 
-test('thin posts group by shared tag; the longest post on the tag is the target', () => {
+test('thin posts group by shared tag; the longest post on the tag and topic is the target', () => {
   const posts = [
     post('a', 'wf', ['testing'], 100),
     post('b', 'wf', ['testing', 'performance'], 120),
@@ -17,6 +17,7 @@ test('thin posts group by shared tag; the longest post on the tag is the target'
     post('long', 'wf', ['testing'], 1500),
     post('other', 'shed', ['testing'], 50),
   ];
+  for (const p of posts) p.title = `${p.slug} stud spacing`; // one topic, so the longest wins
   const r = foldGroups(posts, 'wf', 500);
   assert.equal(r.live, 5);
   assert.equal(r.thin, 4);
@@ -66,4 +67,29 @@ test('a post tagged with the product but filed under another topic still counts'
   assert.deepEqual(r.groups.map((g) => g.tag), ['bid-leveling']);
   const row = summary(posts, { map: new Map(), rank: new Map() }).find((x) => x.project === 'wf');
   assert.equal(row.thin, 4, 'summary counts the stray posts under wf, not the untagged one');
+});
+
+test('the target is the long post on the same topic, not just the longest sharing a broad tag', () => {
+  // 2026-11-30: door and window schedule notes were sent to a roof takeoff post on `estimating`.
+  const t = (slug, title, tags, words) => ({ ...post(slug, 'wf', tags, words), title });
+  const posts = [
+    t('door-a', 'A door schedule from the plan', ['estimating'], 200),
+    t('door-b', 'Window and door schedules, counted', ['estimating'], 250),
+    t('roof', 'Roof takeoff: rafters, sheathing and ridge', ['estimating'], 3000),
+    t('doors-long', 'Door and window schedules from a plan PDF', ['estimating'], 900),
+  ];
+  const g = foldGroups(posts, 'wf', 500).groups[0];
+  assert.equal(g.target, 'writing/doors-long/');
+  assert.match(g.targetTitle, /topic shared with 2 of 2/);
+});
+
+test('with no long post on the topic, a new post is the target and the longest is a fallback to read', () => {
+  const t = (slug, title, words) => ({ ...post(slug, 'wf', ['estimating'], words), title });
+  const g = foldGroups([t('a', 'Door schedules', 200), t('b', 'Window schedules', 200), t('roof', 'Roof rafters', 3000)], 'wf', 500).groups[0];
+  assert.equal(g.target, 'writing/<new wf estimating post>/');
+  assert.match(g.targetTitle, /none on this topic; the longest sharing only the tag is writing\/roof\//);
+});
+
+test('topic words drop stop words, short words and the product name, and fold plurals', () => {
+  assert.deepEqual([...topicWords('How the Wall Framing page counts studs and plates', 'wall-framing')].sort(), ['plate', 'stud']);
 });

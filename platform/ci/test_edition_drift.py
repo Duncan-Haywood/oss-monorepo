@@ -147,6 +147,23 @@ class EditionDrift(unittest.TestCase):
         rep = ed.report(self.root, *ed.pairs(self.root)[0])
         self.assertEqual(sorted((f["file"], f["lines_missing"]) for f in rep["files"]), [("engine.mjs", 1), ("other.mjs", 1)])
 
+    def test_shallow_boundary_commit_is_not_read_as_the_whole_tree(self) -> None:
+        # A depth-1 clone's only commit has no parent there, so `log -p` showed it adding every
+        # file: lines the paid copy had rewritten long ago came back as drift (2026-11-30).
+        self.change_free()
+        self.commit()
+        (self.free / "notes.txt").write_text("touch\n")
+        self.commit()
+        self.assertEqual([f["file"] for f in ed.report(self.root, *ed.pairs(self.root)[0])["files"]], ["engine.mjs"])
+        with tempfile.TemporaryDirectory() as d:
+            clone = Path(d) / "c"
+            sh(Path(d), "git", "clone", "-q", "--depth", "1", self.root.as_uri(), str(clone))
+            self.assertEqual(len(ed.shallow_boundary(clone)), 1)
+            rep = ed.report(clone, "tool", clone / "ventures/tool", clone / "ventures/suite/apps/tool")
+            self.assertEqual(rep["files"], [])
+            self.assertEqual(list(rep["rule_ids_free_only"]), ["INV-002"])  # the tree is still read
+        self.assertEqual(ed.shallow_boundary(self.root), [])
+
     def test_malformed_review_raises(self) -> None:
         for row in ({"commit": "zzz", "files": "*", "verdict": "ported", "note": "n"},
                     {"commit": "abcdef1", "files": [], "verdict": "ported", "note": "n"},

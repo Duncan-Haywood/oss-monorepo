@@ -1,6 +1,6 @@
 # Open Tennis Robots: DIY tennis ball machine with a moving catch net, and a tennis ball pickup robot
 
-Source-available (FSL-1.1-MIT) hardware and software for two robots that make solo and coached
+Open-source hardware and software for two robots that make solo and coached
 tennis practice better:
 
 - **Feeder with a moving catch net.** A ball machine with a two-wheel
@@ -15,11 +15,10 @@ tennis practice better:
 **Try the shot planner, the drill builder and the route demo in your browser:**
 https://marisstella.app/open-tennis-robots/
 
-Everything is FSL-1.1-MIT-licensed. You can build it, change it and use it
-now. Selling builds of a version as a product is a "Competing Use" until that
-version turns MIT, two years after its release; from then on you may sell it
-under your own brand, royalty-free ([seller's guide](sell/README.md), including
-a one-command Amazon listing tool).
+Everything is FSL-1.1-MIT-licensed. You can build it, change it and use it.
+Selling it as a product is a Competing Use until each version turns MIT, two
+years after release; before then, ask for permission ([seller's guide](sell/README.md),
+including a one-command Amazon listing tool for when you may).
 
 ## Manufacture it
 
@@ -501,8 +500,8 @@ PYTHONPATH=src python3 -m tennisbots.fixtures          # regenerate fixtures aft
 5. Build the moving base and net. Compare the measured catch rate with the
    simulation.
 6. Phone app for drills: the page's drill builder (2026-11-18, below) plans, checks
-   and saves drills; sending one straight to the machine (Web Bluetooth or a local
-   web server on the Pi) is still open.
+   and saves drills; sending one to the machine through a local web server on the Pi
+   works (`tennisbots serve`, below); Web Bluetooth is still open.
 7. Spin estimation from longer tracks, to cut prediction error on topspin
    returns (the main error source; see `tests/test_robots.py`).
 8. UWB or line-based localisation for the collector on unlit courts.

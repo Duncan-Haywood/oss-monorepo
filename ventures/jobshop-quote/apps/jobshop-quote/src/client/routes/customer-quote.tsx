@@ -1,7 +1,7 @@
 // The customer's page for a customer link (/q/$token): the quote as sent, the PDF, and accept (a
 // quoted quantity per part, a PO number) or decline. No account: the link is the credential.
 // What it shows and accepts is decided by the worker (services/quotes/customer-link.ts).
-import { formatMoney } from "@shared/currency";
+import { formatMoney, formatPerThousand, formatUnitPrice } from "@shared/currency";
 import {
   type CustomerQuoteDto,
   type CustomerResponseInput,
@@ -91,7 +91,13 @@ export function CustomerQuotePage() {
       ) : (
         <Card>
           <p className="text-sm font-medium text-stone-900">{STATE_TEXT[d.state]}</p>
-          {d.response && <ResponseSummary r={d.response} money={money} />}
+          {d.response && (
+            <ResponseSummary
+              r={d.response}
+              money={money}
+              unit={(b) => formatUnitPrice(b, d.shop.currency)}
+            />
+          )}
           <QuoteLines data={d} money={money} />
         </Card>
       )}
@@ -129,7 +135,11 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
+type Priced = { unitPriceCents: number; unitPriceMills?: number | null };
+
 function QuoteLines({ data, money }: { data: CustomerQuoteDto; money: (c: number) => string }) {
+  const unit = (b: Priced) => formatUnitPrice(b, data.shop.currency);
+  const perK = (b: Priced) => formatPerThousand(b, data.shop.currency);
   return (
     <div className="mt-3 flex flex-col gap-3">
       {data.lines.map((l) => (
@@ -144,7 +154,10 @@ function QuoteLines({ data, money }: { data: CustomerQuoteDto; money: (c: number
               {l.breaks.map((b) => (
                 <tr key={b.quantity}>
                   <td className="pr-4 text-right">{b.quantity}</td>
-                  <td className="pr-4 text-right">{money(b.unitPriceCents)} each</td>
+                  <td className="pr-4 text-right">
+                    {unit(b)} each
+                    {perK(b) && <span className="block text-xs text-stone-500">{perK(b)}</span>}
+                  </td>
                   <td className="text-right">{money(b.totalCents)}</td>
                 </tr>
               ))}
@@ -159,9 +172,11 @@ function QuoteLines({ data, money }: { data: CustomerQuoteDto; money: (c: number
 function ResponseSummary({
   r,
   money,
+  unit,
 }: {
   r: NonNullable<CustomerQuoteDto["response"]>;
   money: (c: number) => string;
+  unit: (b: Priced) => string;
 }) {
   return (
     <div className="mt-2 text-sm text-stone-700">
@@ -173,7 +188,7 @@ function ResponseSummary({
         <ul className="list-disc pl-5">
           {r.choices.map((c) => (
             <li key={c.lineId}>
-              {c.partNumber}: {c.quantity} at {money(c.unitPriceCents)} = {money(c.totalCents)}
+              {c.partNumber}: {c.quantity} at {unit(c)} = {money(c.totalCents)}
             </li>
           ))}
         </ul>
@@ -195,6 +210,7 @@ function Answer({
   data: CustomerQuoteDto;
   money: (c: number) => string;
 }) {
+  const unit = (b: Priced) => formatUnitPrice(b, data.shop.currency);
   // Each line starts on its first quoted quantity; "Not ordering" leaves it out.
   const [picked, setPicked] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(data.lines.map((l) => [l.id, l.breaks[0]?.quantity ?? null])),
@@ -234,7 +250,7 @@ function Answer({
                       onChange={() => setPicked({ ...picked, [l.id]: b.quantity })}
                     />
                     <span>
-                      {b.quantity} at {money(b.unitPriceCents)} each = {money(b.totalCents)}
+                      {b.quantity} at {unit(b)} each = {money(b.totalCents)}
                     </span>
                   </label>
                 ))}

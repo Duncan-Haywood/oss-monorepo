@@ -24,7 +24,8 @@ that made it has ended. A claim whose slug a later commit subject on origin/main
 your own claim prints YOURS (exit 0), not TAKEN. An app with no ROADMAP.md, or work not on its Next list, takes --slug alone (`--claim 0 --slug X` and `--claim X` mean the same). A number the Next list uses twice is refused unless --slug names the one meant. A free item whose text says it waits ("if people ask", "once real companies are counted", "once ... reachable", "the owner runs", "if those ever exist", "on a Windows PC", "a real iPhone photo")
 is listed as gated with the phrase quoted (an item that mixes asks is gated only when every
 open ask waits; the listing names the open one), and the listing ends with the free, ungated item numbers. A --slug whose
-words match a fresh rival claim's (pages-shop-time-zone vs page-dates-shop-time-zone), or a second port-* slug on an app, is
+words match a fresh rival claim's (pages-shop-time-zone vs page-dates-shop-time-zone), or that one claim's --note spells
+out (a 3+ word slug, 3/4 of its words in the other claim's note; so pass --note), or a second port-* slug on an app, is
 refused as NEAR (exit 4) unless --distinct; claims are read again after the push, so a near rival
 that landed first in the same seconds releases yours (exit 4) and a same-item part shows as ALSO CLAIMED. Merged and stale claims not under an item are
 summed up in one line each (--all lists them with notes). A refused claim push says TAKEN
@@ -690,8 +691,23 @@ def port_slug(rep: dict) -> str:
     return "port-" + slugify(head)
 
 
+CLAIM_NOTE = re.compile(r"^claim \S+ #\S+ \S+ \[(.*?)\]: ")
+
+
+def note_words(text: str) -> set[str]:
+    """A claim note's content words, folded as slug_words folds a slug's."""
+    return slug_words("-".join(re.findall(r"[a-z0-9]+", text.lower())))
+
+
+def slug_in_note(slug_set: set[str], note_set: set[str]) -> bool:
+    """A slug of 3+ content words whose words a note mostly repeats (at least 3, and 3/4)."""
+    shared = len(slug_set & note_set)
+    return len(slug_set) >= 3 and shared >= 3 and shared / len(slug_set) >= 0.75
+
+
 def near_claims(slug: str, info: dict[str, tuple[int, str]], now: float, stale_s: float,
-                merged: dict[str, str], tag: str | None) -> list[tuple[str, tuple[int, str]]]:
+                merged: dict[str, str], tag: str | None,
+                note: str = "") -> list[tuple[str, tuple[int, str]]]:
     """Fresh, unmerged rival claims whose slug names the same work in other words.
 
     Slugs are free text, so a branch-name collision misses the same part named twice
@@ -699,8 +715,13 @@ def near_claims(slug: str, info: dict[str, tuple[int, str]], now: float, stale_s
     runs built it). Same content words, or at least 3/4 of them shared, counts as near.
     Two port claims on one app are near whatever their words (P116): the drift is one list,
     and runs porting it in parallel ported the same rules; --distinct takes a second part.
+    A slug that one claim's note spells out also counts, either way round (2026-11-30:
+    payapps job-property-type and mo-residential-waiver-preselect, 33 s apart, one "Not
+    done:" note; the rival's note read "... preselects Missouri's statutory residential
+    final waiver"; both runs built it and one PR was closed).
     """
     mine = slug_words(slug)
+    my_note = note_words(note)
     out = []
     for s, (ts, m) in info.items():
         if s == slug or s in merged or not ts or now - ts >= stale_s or is_mine(m, tag):
@@ -709,6 +730,10 @@ def near_claims(slug: str, info: dict[str, tuple[int, str]], now: float, stale_s
             out.append((s, (ts, m)))
             continue
         theirs = slug_words(GEN.sub(r"\g<base>", s))
+        hit = CLAIM_NOTE.match(m)
+        if slug_in_note(mine, note_words(hit.group(1)) if hit else set()) or slug_in_note(theirs, my_note):
+            out.append((s, (ts, m)))
+            continue
         if len(mine) < 2 or len(theirs) < 2:
             continue
         if mine == theirs or len(mine & theirs) / len(mine | theirs) >= 0.75:
@@ -1840,7 +1865,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"TAKEN: {slug} claimed {age(ts, now)}: {RUN.sub('', msg).rstrip()}\nPick another item.")
                 return 4
             gen = claims[slug][0] + 1
-        near = [] if a.distinct else near_claims(slug, info, now, stale_s, merged, tag)
+        near = [] if a.distinct else near_claims(slug, info, now, stale_s, merged, tag, a.note or "")
         if near:
             print(f"NEAR: {slug} reads as the same work as a fresh claim; not claimed:")
             for s, (ts, m) in near:
@@ -1870,7 +1895,7 @@ def main(argv: list[str] | None = None) -> int:
             mine_ts = info.get(slug, (int(now), ""))[0]
             mine_sha = claims.get(slug, (0, ""))[1]
             first = [] if a.distinct else [
-                (s, v) for s, v in near_claims(slug, info, now, stale_s, merged, tag)
+                (s, v) for s, v in near_claims(slug, info, now, stale_s, merged, tag, a.note or "")
                 if (v[0], claims[s][1]) < (mine_ts, mine_sha)]
             if first:
                 print(f"NEAR (after the push): a rival claimed the same work first; not keeping {slug}:")

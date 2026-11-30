@@ -495,6 +495,8 @@ export interface MachineDto {
   secondsPerTappedHole: number | null;
   peckDepthDiameters: number | null;
   secondsPerPeck: number | null;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
 }
 export interface MaterialDto {
@@ -517,6 +519,8 @@ export interface MaterialDto {
   barRemnantIn: number | null;
   scrapBps: number;
   minChargeCents: number;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
   /** ISO time the price it charges by last changed (shared/material-price.ts). */
   priceSetAt: string;
@@ -582,6 +586,8 @@ export interface FinishingOpDto {
   vendor: string | null;
   supplierCode: string | null;
   leadDays: number | null;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
 }
 export interface ShopSettingsDto {
@@ -726,6 +732,16 @@ export interface QuoteFollowUpEmailsDto {
   quoteFollowUp: boolean;
 }
 export const quoteFollowUpEmailsSchema = z.object({ quoteFollowUp: z.boolean() }).strict();
+
+/**
+ * GET|PUT /notifications/getting-started: the member's own getting-started reminders
+ * (services/onboarding-reminders.ts). `sentToRole`: only owners are sent them.
+ */
+export interface GettingStartedEmailsDto {
+  gettingStarted: boolean;
+  sentToRole: boolean;
+}
+export const gettingStartedEmailsSchema = z.object({ gettingStarted: z.boolean() }).strict();
 
 /** POST /quotes/:id/follow-ups: what happened, and the next follow-up shop day (null: no more). */
 export const logFollowUpSchema = z
@@ -1116,6 +1132,7 @@ export interface QuoteInvoiceLineDto {
   description: string;
   quantity: number;
   unitPriceCents: number;
+  unitPriceMills?: number;
   totalCents: number;
 }
 

@@ -6,6 +6,7 @@ import {
   drillFeedInputSchema,
   finishingOpFieldsSchema,
   finishingOpInputSchema,
+  gettingStartedEmailsSchema,
   inboundNotifySchema,
   inboundSendersSchema,
   invitationSchema,
@@ -37,6 +38,10 @@ import {
   setAllowedSenders,
   setRfqArrivalNotify,
 } from "../../services/inbound";
+import {
+  gettingStartedEmailsFor,
+  saveGettingStartedEmails,
+} from "../../services/onboarding-reminders";
 import {
   changeMemberRole,
   createInvitation,
@@ -77,6 +82,7 @@ import {
   getMaterialPriceImpact,
   previewMaterialPriceImpact,
 } from "../../services/ratecard/price-impact";
+import { addSampleRateCard, retireSampleRateCard } from "../../services/ratecard/sample";
 import type { AppEnv } from "../../types";
 
 export const orgRootRoutes = new Hono<AppEnv>()
@@ -174,6 +180,14 @@ export const rateCardRoutes = new Hono<AppEnv>()
     c.json(
       await importRateCard(c.var.ctx, c.var.tenant.orgId, c.req.valid("json"), c.var.tenant.userId),
     ),
+  )
+  // The sample rate card for a shop with none yet, and retiring what is left of it
+  // (services/ratecard/sample.ts).
+  .post("/sample", admin, async (c) =>
+    c.json(await addSampleRateCard(c.var.ctx, c.var.tenant.orgId, c.var.tenant.userId), 201),
+  )
+  .delete("/sample", admin, async (c) =>
+    c.json(await retireSampleRateCard(c.var.ctx, c.var.tenant.orgId)),
   )
   .post("/machines", admin, validate("json", machineInputSchema), async (c) =>
     c.json(await createMachine(c.var.ctx, c.var.tenant.orgId, c.req.valid("json")), 201),
@@ -379,4 +393,26 @@ export const notificationRoutes = new Hono<AppEnv>()
         c.req.valid("json").quoteFollowUp,
       ),
     ),
+  )
+  // The getting-started reminders (services/onboarding-reminders.ts): only owners are sent them.
+  .get("/getting-started", async (c) =>
+    c.json({
+      gettingStarted: await gettingStartedEmailsFor(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.var.tenant.userId,
+      ),
+      sentToRole: c.var.tenant.role === "owner",
+    }),
+  )
+  .put("/getting-started", validate("json", gettingStartedEmailsSchema), async (c) =>
+    c.json({
+      ...(await saveGettingStartedEmails(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.var.tenant.userId,
+        c.req.valid("json").gettingStarted,
+      )),
+      sentToRole: c.var.tenant.role === "owner",
+    }),
   );

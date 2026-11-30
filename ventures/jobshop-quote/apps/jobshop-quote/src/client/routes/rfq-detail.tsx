@@ -934,6 +934,12 @@ function SampleBanner({
   editable: boolean;
   quotes: number;
 }) {
+  // An empty rate card leaves the sample's parts unmatched: point at the sample rate card.
+  const card = useQuery({
+    queryKey: ["rate-card", orgId],
+    queryFn: () => api<RateCardDto>(orgApi(orgId, "/rate-card")),
+  });
+  const noMaterials = card.data !== undefined && !card.data.materials.some((m) => m.active);
   const navigate = useNavigate();
   const remove = useMutation({
     mutationFn: () => api<{ ok: true }>(orgApi(orgId, `/rfqs/${rfqId}`), { method: "DELETE" }),
@@ -953,9 +959,19 @@ function SampleBanner({
       <p className="mt-1">
         Its parts were read from the email below by rules, as a customer's would be. Pick a
         rate-card material for each, confirm them, then create the quote to see it priced from your
-        rate card and printed as a PDF. A quote made from it is never emailed or sent to QuickBooks,
-        and it uses none of your plan's RFQs.
+        rate card and printed as a PDF. Its lines start with a made-up blank and operations marked
+        "sample time", so nothing has to be typed to see a price. A quote made from it is never
+        emailed or sent to QuickBooks, and it uses none of your plan's RFQs.
       </p>
+      {noMaterials && (
+        <p className="mt-1" data-testid="sample-rfq-rate-card-hint">
+          Your rate card has no materials yet, so these parts have nothing to match.{" "}
+          <Link to="/app/$orgId/rate-card" params={{ orgId }} className="underline">
+            Add the sample rate card
+          </Link>{" "}
+          (made-up rates you replace with yours) or your own, and the parts here are matched to it.
+        </p>
+      )}
       {editable && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Button

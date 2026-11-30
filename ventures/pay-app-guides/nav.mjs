@@ -66,6 +66,7 @@ export const GROUPS = [
     ["sworn-statement.html", "Contractor's sworn statement builder"],
     ["final-payment-affidavit.html", "Final payment affidavit (G706) exceptions"],
     ["paid-short.html", "Paid short? Reconcile the check"],
+    ["construction-backcharges.html", "Backcharges: check, answer, dispute"],
     ["joint-checks.html", "Joint check splitter and split letter"],
     ["miller-act-payment-bond-claims.html", "Miller Act bond claim deadlines (federal jobs)"],
     ["state-payment-bond-claims.html", "State public job bond claims (little Miller Acts)"],

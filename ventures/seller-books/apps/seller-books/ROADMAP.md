@@ -7,6 +7,13 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Onboarding funnel in the owner's metrics (2026-11-30, onboarding-step-funnel): `GET /api/admin/metrics` now
+  carries `activation`, the getting-started checklist counted across shops (import, stock costs, a linked sale,
+  an expense or trip): reached and stalled per step, for all shops and for shops made in the window, each step
+  decided by `gettingStarted()` from grouped row counts (`services/admin/activation.ts`); sample shops left out,
+  no names, titles or amounts selected. PayApps has sent the same field since its own checklist; Seller Books'
+  ARCHITECTURE "Onboarding" note asked for it. Worker `test/worker/admin.test.ts` ("activation funnel": four
+  shops at four stages, a sample shop ignored, tenant strings absent from the response).
 - Front door: shipping costs (2026-11-30, reseller-shipping-costs): `/seller-books/shipping-costs` on the
   marketing site, shipping in its four places (the buyer's shipping on line 1, labels on line 27a, mailers on line 22,
   freight in on stock in Part III line 39), an invented year run through this app's `buildScheduleC` with the

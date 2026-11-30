@@ -452,8 +452,11 @@ apps/jobshop-quote, apps/payapps and apps/cmmc):
   (`src/shared/getting-started.ts`, `GET /api/orgs/:orgId/getting-started`): import a report, add stock
   costs, link sales to items, log expenses or mileage. Each step is a row count in the shop's own books, so
   it ticks itself for every member and device and nothing about it is stored; editors and above see it,
-  it goes once all four are done, and "Hide" is a per-browser convenience. Next, once real shops are
-  counted: which step most of them stall on (an admin-metrics count per step) and change that step.
+  it goes once all four are done, and "Hide" is a per-browser convenience. The owner's metrics carry the
+  same checklist counted across shops since 2026-11-30 (`services/admin/activation.ts`, the contract's
+  `activation` field, as PayApps sends it): for every shop and for shops made in the window, how many reached
+  each step and on which step each stalled, from row counts only, sample shops left out. Next, once rows
+  exist: change the step most shops stall on.
 - Sign-ups by source (2026-11-28, `signup-source`): the 15 free marketplace tools, the marketing site and the
   online sellers, products and about pages send `from=`; the owner metrics' `sources` rows say which page brought
   accounts, how many have a shop, imported a report and pay. Next, once rows exist: put effort behind the pages

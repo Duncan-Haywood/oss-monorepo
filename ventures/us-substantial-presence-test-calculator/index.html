@@ -9,7 +9,7 @@
   <meta property="og:description" content="Weighted days, days to spare this year, the date you crossed the line. Your dates, not tax advice. No account, no upload.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "US Substantial Presence Test Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any modern browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Free calculator for the IRS substantial presence test: enter your days in the US and see the 183-day weighted count (this year + a third of last year + a sixth of the year before), how many more days you can spend before you become a US tax resident, and when you crossed the line. Runs in your browser; nothing is uploaded."}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the substantial presence test?", "acceptedAnswer": {"@type": "Answer", "text": "You are a US resident for tax purposes if you were in the US at least 31 days this year and the weighted total is at least 183: all your days this year, plus one third of your days last year, plus one sixth of your days the year before. Any part of a day counts as a day. On the sample dates 91 days this year, 120 last year and 120 the year before weigh 151.0, so 31 more days stay under the test."}}, {"@type": "Question", "name": "Why can 120 days a year still make me a US resident?", "acceptedAnswer": {"@type": "Answer", "text": "Because earlier years count. 120 days each year weighs 120 + 40 + 20 = 180, just under 183; 123 days in the third year reaches 183. The calculator shows the most days you can spend this year and still stay under, given the two years before."}}, {"@type": "Question", "name": "Which days do not count?", "acceptedAnswer": {"@type": "Answer", "text": "Days as an exempt individual (for example F-1 or J-1 students, teachers and trainees within the allowed years), days you could not leave because of a medical condition that began here, crew members, Canada or Mexico commuters, and transit stops under 24 hours. Mark such a stay exempt and it is left out of the count."}}, {"@type": "Question", "name": "Is this tax advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. It counts the days you type and nothing is uploaded. It does not decide whether you are an exempt individual, whether a treaty or the closer connection exception applies, or what you owe, and it is not a substitute for IRS Publication 519 or a qualified professional."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the substantial presence test?", "acceptedAnswer": {"@type": "Answer", "text": "You are a US resident for tax purposes if you were in the US at least 31 days this year and the weighted total is at least 183: all your days this year, plus one third of your days last year, plus one sixth of your days the year before. Any part of a day counts as a day. On the sample dates 91 days this year, 120 last year and 120 the year before weigh 151.0, so 31 more days stay under the test."}}, {"@type": "Question", "name": "Why is 120 days a year so close to the line?", "acceptedAnswer": {"@type": "Answer", "text": "Because earlier years count. 120 days each year weighs 120 + 40 + 20 = 180, just under 183; 123 days in the third year reaches 183. The calculator shows the most days you can spend this year and still stay under, given the two years before."}}, {"@type": "Question", "name": "Which days do not count?", "acceptedAnswer": {"@type": "Answer", "text": "Days as an exempt individual (for example F-1 or J-1 students, teachers and trainees within the allowed years), days you could not leave because of a medical condition that began here, crew members, Canada or Mexico commuters, and transit stops under 24 hours. Mark such a stay exempt and it is left out of the count."}}, {"@type": "Question", "name": "Is this tax advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. It counts the days you type and nothing is uploaded. It does not decide whether you are an exempt individual, whether a treaty or the closer connection exception applies, or what you owe, and it is not a substitute for IRS Publication 519 or a qualified professional."}}]}</script>
   <style>
     :root { font: 16px system-ui, sans-serif; color: #1b1f2a; background: #f2f4f7; }
     body { max-width: 1000px; margin: auto; padding: 28px 16px; }
@@ -108,7 +108,7 @@
     <h2>Common questions</h2>
     <h3>What is the substantial presence test?</h3>
     <p>You are a US resident for tax purposes if you were in the US at least 31 days this year and the weighted total is at least 183: all your days this year, plus one third of your days last year, plus one sixth of your days the year before. Any part of a day counts as a day. On the sample dates 91 days this year, 120 last year and 120 the year before weigh 151.0, so 31 more days stay under the test.</p>
-    <h3>Why can 120 days a year still make me a US resident?</h3>
+    <h3>Why is 120 days a year so close to the line?</h3>
     <p>Because earlier years count. 120 days each year weighs 120 + 40 + 20 = 180, just under 183; 123 days in the third year reaches 183. The calculator shows the most days you can spend this year and still stay under, given the two years before.</p>
     <h3>Which days do not count?</h3>
     <p>Days as an exempt individual (for example F-1 or J-1 students, teachers and trainees within the allowed years), days you could not leave because of a medical condition that began here, crew members, Canada or Mexico commuters, and transit stops under 24 hours. Mark such a stay exempt and it is left out of the count.</p>
@@ -128,7 +128,7 @@
   </footer>
 
   <script type="module">
-    import { analyze, summarize, importI94, fromDay, STEADY_DAYS, INPUT_NOTES, SAMPLE, SAMPLE_OPTIONS } from "./engine.mjs";
+    import { analyze, summarize, importI94, fromDay, STEADY_DAYS, DAYS_CURRENT_MIN, INPUT_NOTES, SAMPLE, SAMPLE_OPTIONS } from "./engine.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -153,7 +153,7 @@
       lastText = s.text;
       $("#summary").innerHTML = s.text.split("\n").map((l, i) => `<span class="${i === 0 ? (s.status === "meets" ? "error" : "gain") : ""}">${escapeHtml(l)}</span>`).join("<br>");
       const rows = [
-        [`Days in ${r.year} (needs ${31}+)`, `${r.cur.days}${r.meetsCurrent ? "" : " (under 31)"}`],
+        [`Days in ${r.year} (needs ${DAYS_CURRENT_MIN}+)`, `${r.cur.days}${r.meetsCurrent ? "" : ` (under ${DAYS_CURRENT_MIN})`}`],
         ["Weighted total (needs 183)", f1(r.weighted)],
         ["Test met", r.resident ? "yes" : "no"],
         [`Most days you can spend in ${r.year} and stay under`, String(r.safeMax)],

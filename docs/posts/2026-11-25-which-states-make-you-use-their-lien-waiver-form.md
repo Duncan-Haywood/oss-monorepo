@@ -222,8 +222,9 @@ It works differently from the other states:
   advances funds by then. And it is "Signed under the penalties of perjury".
 
 PayApps, the pay-app product we are building, now offers this form on a Massachusetts job, next to
-the general conditional progress waiver. It does not choose between them for you, because it
-cannot know whether you recorded a notice of contract. It fills lines 1 to 8 from the pay
+the general conditional progress waiver. It cannot know whether you recorded a notice of contract,
+so it asks you once for the job and then starts on the form your answer points to (update,
+2026-11-30, below). It fills lines 1 to 8 from the pay
 application's own summary, line 9 from your pending change orders, and the application number and
 date and the job. The payment goes in words and figures. If you change the figures, the words
 change with them, unless you typed your own. You fill in the county, the town, any disputed claims
@@ -550,3 +551,23 @@ form word for word. A test checks every quoted phrase and the form against the t
 PayApps now prints the notice from the job page on the Crew plan and up. The original contractor,
 its address and the property come from the job; you fill in the designee and your first day. It
 does not count the 21 days on the job yet.
+
+## Update, 2026-11-30: Missouri's form chosen from the job
+
+Missouri's statutory waiver applies to one kind of job only, so PayApps used to offer it beside the
+general form and leave the choice to you every time. A sub with three Missouri jobs had to remember
+which ones were new homes. Now you say it once per job. On a Missouri unconditional final waiver,
+"Which form" asks what the property is: new residential construction (homes of four units or fewer,
+condominiums, townhouses), a repair, remodel or addition to an existing home, or other work. The
+answer is saved on the job. On a new-home job the waiver then starts on the § 429.016.27 form, the
+only form Missouri accepts for that waiver there. On a remodel (§ 429.013) or commercial job it starts
+on the general form. Either way the reason is shown, and you can still pick the other form. PayApps
+does not decide whether a property is residential under § 429.016.1-.2. That is still your call, or
+your attorney's on a close case such as a mixed-use building.
+
+Massachusetts got the same treatment the same day. On a Massachusetts conditional progress waiver,
+"Which form" asks whether you filed or recorded a notice of contract for the job (c. 254 § 2). A yes
+starts every later progress waiver on that job on the § 32(4) partial waiver, the form the statute
+spells out for a sub with a notice on record. A no starts it on the general form. Either way the reason
+is shown and you can switch. Whether a notice was properly filed, and whether any other waiver holds up
+on a Massachusetts job, is a question for a Massachusetts lawyer. Not legal advice.

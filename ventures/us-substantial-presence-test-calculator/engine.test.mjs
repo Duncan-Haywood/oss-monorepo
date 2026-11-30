@@ -185,3 +185,30 @@ test("I-94: on a same-day tie the arrival sorts first, whatever the paste order"
   const r = importI94("01/05/2025 Departure JFK\n01/05/2025 Arrival JFK\n01/01/2025 Arrival LAX");
   assert.deepEqual(r.lines, ["2025-01-01 to 2025-01-04", "2025-01-05 to 2025-01-05"]);
 });
+
+// Quality round 124 (portfolio/quality/audits/2026-11-30-us-substantial-presence-test-calculator.json):
+// the legal notes and the summary tense had no test.
+test("Form 8840 note shows under 183 days and not at 183, and names its green-card bar", () => {
+  const under = run("2025: 182 days\n2024: 365 days");
+  const w = under.warnings.find((x) => /8840/.test(x));
+  assert.ok(w, "8840 note at 182 days");
+  assert.match(w, /green card/);
+  assert.ok(!run("2025: 183 days").warnings.some((x) => /8840/.test(x)));
+});
+
+test("residency start date skips exempt days", () => {
+  const r = run("2025-01-05 to 2025-01-10 exempt\n2025-02-01 to 2025-08-31");
+  assert.ok(r.warnings.some((x) => /\(2025-02-01\)/.test(x)));
+});
+
+test("a crossing after the as-of date is in the future tense", () => {
+  const r = analyze({ stays: "2025-01-01 to 2025-12-31", asOf: "2025-03-01", year: 2025 });
+  assert.match(summarize(r).text, /you cross it on 2025-07-02/);
+  assert.match(summarize(run("2025-01-01 to 2025-12-31")).text, /you crossed it on 2025-07-02/);
+});
+
+test("120 days every year never meets the test", () => {
+  assert.equal(meets(120, 120, 120), false);
+  assert.equal(meets(STEADY_DAYS, STEADY_DAYS, STEADY_DAYS), false);
+  assert.equal(meets(123, 120, 120), true);
+});

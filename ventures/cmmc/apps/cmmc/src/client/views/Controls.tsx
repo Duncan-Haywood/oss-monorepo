@@ -11,9 +11,18 @@ import type { ObjectiveResult } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
-import type { ControlRecord, ControlView, Evidence, Member, OrgInfo, PoamItem } from "../lib/types";
+import type {
+  ControlRecord,
+  ControlView,
+  Evidence,
+  KeptArtifact,
+  Member,
+  OrgInfo,
+  PoamItem,
+} from "../lib/types";
 import { Badge, btnCls, btnGhostCls, Card, ErrorText, Field, inputCls, STATUS_LABEL } from "../ui";
 import { ControlImport } from "./ControlImport";
+import { KeptArtifactsPanel } from "./KeptArtifacts";
 
 /** "Carried by Microsoft 365 GCC High; shared with your MSP", or "" when no provider carries it. */
 function providerLine(providers: ControlView["providers"]): string {
@@ -78,7 +87,7 @@ export function ControlsView({
               <a
                 className={btnGhostCls}
                 href={`/api/orgs/${orgId}/evidence/artifact-list.csv`}
-                title="Every evidence file's name, SHA-256 hash and algorithm: the list a C3PAO uploads to eMASS (32 CFR 170.17(c)(4)), with how long to keep each file"
+                title="Every evidence file's name, SHA-256 hash and algorithm (uploads and files kept on your systems): the list a C3PAO uploads to eMASS (32 CFR 170.17(c)(4)), with how long to keep each file"
               >
                 Artifact hashes (CSV)
               </a>
@@ -201,7 +210,7 @@ function Level2ReadOnly({ info, onUpgrade }: { info: OrgInfo; onUpgrade: () => v
   );
 }
 
-type Detail = ControlView & { evidence: Evidence[]; poam: PoamItem[] };
+type Detail = ControlView & { evidence: Evidence[]; kept?: KeptArtifact[]; poam: PoamItem[] };
 
 function ControlDetail({
   orgId,
@@ -522,6 +531,13 @@ function ControlDetail({
         orgId={orgId}
         controlId={controlId}
         items={c.evidence}
+        canEdit={canEdit}
+        onChange={refresh}
+      />
+      <KeptArtifactsPanel
+        orgId={orgId}
+        controlId={controlId}
+        items={c.kept ?? []}
         canEdit={canEdit}
         onChange={refresh}
       />

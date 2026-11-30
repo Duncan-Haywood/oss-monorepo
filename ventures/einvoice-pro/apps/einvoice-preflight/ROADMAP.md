@@ -8,6 +8,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Attachments (2026-11-30, e-rechnung-anhang): INV-073 (an attachment the official rules refuse: a MIME code
+  outside BR-CL-24's six, no mimeCode or filename, no BT-122 reference (BR-52), a repeated file name in an
+  XRechnung (BR-DE-22)) and the INV-074 warning (content not base64, content that does not match its MIME code,
+  names differing only in case, a CII document without TypeCode 916), in both copies; the readers keep
+  `attachments` (BG-24 only). Explanations in en/de/fr and nl. Measured on the free edition's `anhang-bench.mjs`
+  for `e-rechnung-anhang.html`. Not done: the repair pass does not convert or rename attachments.
 - Belgian structured communication (2026-11-30, peppol-belgique): INV-031 now checks a payment reference
   written `+++123/4567/89002+++` (or between `***`, or 3/4/5 digits with slashes) for twelve digits and the
   mod-97 check digits (97 for 0), in both JS copies and the Python package; INV-031's explanation names the

@@ -3,7 +3,7 @@
   "subject": "ventures/fixed-bid-overrun-forecaster",
   "stratum": "venture",
   "seed": "2026-11-30-e-60ff",
-  "round": 124,
+  "round": 126,
   "drawn_by": "sample",
   "auditor": "agent session (Claude), see run record",
   "status": "audited",

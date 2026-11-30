@@ -14,6 +14,12 @@ import {
   lienDateFields,
 } from "@shared/lien-deadline";
 import {
+  PROPERTY_TYPE_LABEL,
+  PROPERTY_TYPE_STATES,
+  PROPERTY_TYPES,
+  type PropertyType,
+} from "@shared/property-type";
+import {
   MILLER_TIER_LABELS,
   MILLER_TIERS,
   type MillerTier,
@@ -49,6 +55,8 @@ export function LienDeadlinePanel(props: {
   const { path, project: p, onSaved } = props;
   const [state, setState] = useState(p.lienState ?? "");
   const [residential, setResidential] = useState(p.lienResidential);
+  const [propertyType, setPropertyType] = useState<PropertyType | "">(p.propertyType ?? "");
+  const [maNoc, setMaNoc] = useState(nocValue(p.maNoticeOfContract));
   const [last, setLast] = useState(p.lastFurnishedOn ?? "");
   const [completed, setCompleted] = useState(p.workCompletedOn ?? "");
   const [noc, setNoc] = useState(p.noticeOfCompletionOn ?? "");
@@ -63,6 +71,8 @@ export function LienDeadlinePanel(props: {
   useEffect(() => {
     setState(p.lienState ?? "");
     setResidential(p.lienResidential);
+    setPropertyType(p.propertyType ?? "");
+    setMaNoc(nocValue(p.maNoticeOfContract));
     setLast(p.lastFurnishedOn ?? "");
     setCompleted(p.workCompletedOn ?? "");
     setNoc(p.noticeOfCompletionOn ?? "");
@@ -71,6 +81,8 @@ export function LienDeadlinePanel(props: {
   }, [
     p.lienState,
     p.lienResidential,
+    p.propertyType,
+    p.maNoticeOfContract,
     p.lastFurnishedOn,
     p.workCompletedOn,
     p.noticeOfCompletionOn,
@@ -78,6 +90,16 @@ export function LienDeadlinePanel(props: {
     p.kyLienFiledOn,
   ]);
 
+  // The property type (src/shared/property-type.ts) decides a state's waiver form where the law turns
+  // on it (Missouri's residential unconditional final waiver). Asked here for a private job in such a
+  // state, or once saved (so it can be changed or cleared); the waiver's "Which form" asks it too.
+  const asksType =
+    !owner && (PROPERTY_TYPE_STATES.includes(state.trim().toUpperCase()) || !!p.propertyType);
+  // Massachusetts: whether the job's notice of contract (c. 254 § 2) was filed or recorded, which
+  // picks § 32(4)'s partial waiver form (src/shared/ma-notice-of-contract.ts). Asked here for a
+  // private Massachusetts job, or once saved, so the answer is on the job before its first waiver;
+  // the waiver's "Which form" asks it too.
+  const asksNoc = !owner && (state.trim().toUpperCase() === "MA" || p.maNoticeOfContract != null);
   const save = useMutation({
     mutationFn: () => {
       const s = state.trim().toUpperCase();
@@ -103,6 +125,9 @@ export function LienDeadlinePanel(props: {
           kyLienFiledOn: owner === "state_local" && s === "KY" ? kyFiled || null : null,
           publicOwner: owner || null,
           millerTier: owner ? tier || null : null,
+          // Sent only while the field is shown, so saving another state's dates never clears it.
+          ...(asksType ? { propertyType: propertyType || null } : {}),
+          ...(asksNoc ? { maNoticeOfContract: maNoc === "" ? null : maNoc === "yes" } : {}),
         },
       });
     },
@@ -411,6 +436,49 @@ export function LienDeadlinePanel(props: {
               </label>
             )}
           </div>
+          {asksType && (
+            <label className="grid max-w-xl">
+              <span className="text-slate-600">
+                What kind of property (picks the lien waiver form where the state's law turns on it,
+                as Missouri's residential form does)
+              </span>
+              <select
+                className="input"
+                value={propertyType}
+                onChange={(e) =>
+                  setPropertyType(PROPERTY_TYPES.find((t) => t === e.target.value) ?? "")
+                }
+                aria-label="What kind of property"
+              >
+                <option value="">Not said</option>
+                {PROPERTY_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {PROPERTY_TYPE_LABEL[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {asksNoc && (
+            <label className="grid max-w-xl">
+              <span className="text-slate-600">
+                Did you file or record a notice of contract for this job (c. 254 § 2)? Picks
+                Massachusetts' partial waiver form (§ 32(4)) on this job's progress waivers
+              </span>
+              <select
+                className="input"
+                value={maNoc}
+                onChange={(e) =>
+                  setMaNoc(nocValue(e.target.value === "" ? null : e.target.value === "yes"))
+                }
+                aria-label="Notice of contract filed or recorded"
+              >
+                <option value="">Not said</option>
+                <option value="yes">Yes, a notice of contract is on record</option>
+                <option value="no">No notice of contract</option>
+              </select>
+            </label>
+          )}
           {owner === "state_local" && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="grid">
@@ -512,4 +580,9 @@ export function LienDeadlinePanel(props: {
       </div>
     </details>
   );
+}
+
+/** The notice-of-contract select's value for a saved answer (true, false or not known). */
+function nocValue(v: boolean | null | undefined): "" | "yes" | "no" {
+  return v == null ? "" : v ? "yes" : "no";
 }

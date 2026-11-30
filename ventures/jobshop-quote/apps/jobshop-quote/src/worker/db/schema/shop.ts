@@ -117,9 +117,30 @@ export const memberNotifications = sqliteTable(
      * (services/quotes/follow-ups.ts). On unless the member turns it off; no row means on.
      */
     quoteFollowUp: bool("quote_follow_up").notNull().default(true),
+    /**
+     * The getting-started reminders to a shop's owners (services/onboarding-reminders.ts). On
+     * unless the member turns it off; no row means on.
+     */
+    gettingStarted: bool("getting_started").notNull().default(true),
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
+);
+
+/**
+ * One row per getting-started reminder a shop was sent (kind "no-rfq" or "first-send",
+ * shared/onboarding-email.ts). Inserted before the send, so each goes at most once per shop even
+ * when cron runs overlap; a send that reached nobody deletes its row so a later run can try again.
+ */
+export const onboardingEmails = sqliteTable(
+  "onboarding_emails",
+  {
+    orgId: orgId(),
+    kind: text("kind").notNull(),
+    /** UTC day it was claimed (YYYY-MM-DD). */
+    sentOn: text("sent_on").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.kind] })],
 );
 
 export const machines = sqliteTable(
@@ -150,6 +171,11 @@ export const machines = sqliteTable(
     peckDepthDiameters: real("peck_depth_diameters"),
     /** Drills and mills: seconds per extra peck (retract to clear chips and return); null if unknown. */
     secondsPerPeck: real("seconds_per_peck"),
+    /**
+     * Came with the sample rate card (shared/sample-rate-card.ts): made-up rates a new shop starts
+     * from. Any edit except retiring makes the row the shop's own and clears it.
+     */
+    isSample: bool("is_sample").notNull().default(false),
     active: bool("active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -196,6 +222,11 @@ export const materials = sqliteTable(
     barRemnantIn: real("bar_remnant_in"),
     scrapBps: integer("scrap_bps").notNull().default(0),
     minChargeCents: cents("min_charge_cents").notNull().default(0),
+    /**
+     * Came with the sample rate card (shared/sample-rate-card.ts): made-up rates a new shop starts
+     * from. Any edit except retiring makes the row the shop's own and clears it.
+     */
+    isSample: bool("is_sample").notNull().default(false),
     active: bool("active").notNull().default(true),
     /**
      * When the price it charges by ($/lb or $/stock piece, shared/material-price.ts) last changed:
@@ -339,6 +370,11 @@ export const finishingOps = sqliteTable(
     /** The customer's approval code for that vendor: AS9102 Form 2's Special Process Supplier Code. */
     supplierCode: text("supplier_code"),
     leadDays: integer("lead_days"),
+    /**
+     * Came with the sample rate card (shared/sample-rate-card.ts): made-up rates a new shop starts
+     * from. Any edit except retiring makes the row the shop's own and clears it.
+     */
+    isSample: bool("is_sample").notNull().default(false),
     active: bool("active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
