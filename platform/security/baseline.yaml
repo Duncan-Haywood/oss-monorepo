@@ -807,6 +807,11 @@ accepted:
     path: platform/ci/quality_mutate.py
     reason: "The rule warns that Popen's errors= argument needs Python 3.6+. The same call already passes text=True, which needs 3.7, and the file uses f-strings (3.6); it is a repo tool that sessions run on a current Python 3, so errors=\"replace\" can never meet an older interpreter. Removing it would let one undecodable byte in a test's output crash the mutation run, which is what it prevents. Code-scanning alert #1562."
     added: 2026-11-30
+  - tool: semgrep-registry
+    rule: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
+    path: ventures/csp-policy-check/csp.test.mjs
+    fingerprint: b60ee5d3bfbabcdc
+    reason: "'ws://cdn.test' is a CSP source expression the test passes to urlMatchesExpression to check the spec's ws-to-wss upgrade rule (CSP3 6.7.2.8); the test opens no WebSocket and the expected URL is already wss (code-scanning alert #1612)"
   - tool: trivy-image
     rule: CVE-2026-99362
     path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile

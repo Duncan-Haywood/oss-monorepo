@@ -48,11 +48,11 @@ function standIn(rows, { firstIncomplete = null, deny = false } = {}) {
         const v = createVerify('RSA-SHA256'); v.update(`${h}.${c}`);
         const ok = f.get('grant_type') === 'urn:ietf:params:oauth:grant-type:jwt-bearer' && v.verify(publicKey, Buffer.from(sig, 'base64url'));
         calls.push({ kind: 'token', claims: JSON.parse(Buffer.from(c, 'base64url')), header: JSON.parse(Buffer.from(h, 'base64url')) });
-        return ok ? send(200, { access_token: 'ya29.ok', expires_in: 3599, token_type: 'Bearer' }) : send(400, { error: 'invalid_grant', error_description: 'Invalid JWT Signature.' });
+        return ok ? send(200, { access_token: 'fake-access-token', expires_in: 3599, token_type: 'Bearer' }) : send(400, { error: 'invalid_grant', error_description: 'Invalid JWT Signature.' });
       }
       const body = JSON.parse(raw);
       calls.push({ kind: 'query', url: req.url, auth: req.headers.authorization, body });
-      if (req.headers.authorization !== 'Bearer ya29.ok') return send(401, { error: { message: 'Request had invalid authentication credentials.' } });
+      if (req.headers.authorization !== 'Bearer fake-access-token') return send(401, { error: { message: 'Request had invalid authentication credentials.' } });
       if (deny) return send(403, { error: { message: "User does not have sufficient permission for site 'sc-domain:example.com'." } });
       const inRange = rows.filter((r) => r.keys[0] >= body.startDate && r.keys[0] <= body.endDate);
       const ans = { rows: inRange.slice(body.startRow, body.startRow + body.rowLimit), responseAggregationType: 'byProperty' };

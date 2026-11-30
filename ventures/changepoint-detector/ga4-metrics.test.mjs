@@ -58,11 +58,11 @@ function standIn(rows, { today, deny = false, thresholded = false, pageCap = 100
         const v = createVerify('RSA-SHA256'); v.update(`${h}.${c}`);
         const ok = f.get('grant_type') === 'urn:ietf:params:oauth:grant-type:jwt-bearer' && v.verify(publicKey, Buffer.from(sig, 'base64url'));
         calls.push({ kind: 'token', claims: JSON.parse(Buffer.from(c, 'base64url')) });
-        return ok ? send(200, { access_token: 'ya29.ok', expires_in: 3599, token_type: 'Bearer' }) : send(400, { error: 'invalid_grant', error_description: 'Invalid JWT Signature.' });
+        return ok ? send(200, { access_token: 'fake-access-token', expires_in: 3599, token_type: 'Bearer' }) : send(400, { error: 'invalid_grant', error_description: 'Invalid JWT Signature.' });
       }
       const body = JSON.parse(raw);
       calls.push({ kind: 'report', url: req.url, auth: req.headers.authorization, body });
-      if (req.headers.authorization !== 'Bearer ya29.ok') return send(401, { error: { code: 401, message: 'Request had invalid authentication credentials.' } });
+      if (req.headers.authorization !== 'Bearer fake-access-token') return send(401, { error: { code: 401, message: 'Request had invalid authentication credentials.' } });
       if (deny) return send(403, { error: { code: 403, message: 'User does not have sufficient permissions for this property.', status: 'PERMISSION_DENIED' } });
       const known = new Set(['sessions', 'activeUsers', 'screenPageViews', 'keyEvents', 'totalRevenue']);
       const bad = body.metrics.find((m) => !known.has(m.name));
