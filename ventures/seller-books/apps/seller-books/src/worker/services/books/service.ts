@@ -20,6 +20,7 @@ import {
 } from "../../db/schema";
 import { notFound } from "../../lib/errors";
 import type { DepAsset, DepreciationMethod, RecoveryYears } from "./depreciation";
+import { type Form8829Input, form8829Through } from "./form-8829";
 import { buildSalesLedger, type LedgerSaleInput } from "./ledger";
 import { allocateLotCost, LOT_SPLITS, type LotSplit } from "./lots";
 import { buildPnl, type PnlSaleInput } from "./pnl";
@@ -657,6 +658,8 @@ export async function getHomeOffice(
     officeSqft: row.officeSqft,
     homeSqft: row.homeSqft,
     months: monthsFromMask(row.monthsMask),
+    // Only when saved, so a simplified-method entry reads as it did before Form 8829.
+    ...(row.regularJson ? { regular: JSON.parse(row.regularJson) as Form8829Input } : {}),
   };
 }
 
@@ -670,6 +673,7 @@ export async function putHomeOffice(
     officeSqft: ho.officeSqft,
     homeSqft: ho.homeSqft,
     monthsMask: maskFromMonths(ho.months),
+    regularJson: ho.regular ? JSON.stringify(ho.regular) : null,
   };
   await ctx.db
     .insert(homeOffice)
@@ -734,7 +738,20 @@ export async function deleteFiledInventory(ctx: AppContext, orgId: string, year:
 export function homeOfficeThrough(ho: HomeOfficeInput, through: string): HomeOfficeInput {
   const month = Number(through.slice(5, 7));
   const day = Number(through.slice(8, 10));
-  return { ...ho, months: ho.months.filter((m) => m < month || (m === month && day >= 15)) };
+  const counts = (m: number) => m < month || (m === month && day >= 15);
+  return {
+    ...ho,
+    months: ho.months.filter(counts),
+    // Form 8829's figures are the year's: a period takes its share of the months by the same 15th-day rule.
+    ...(ho.regular
+      ? {
+          regular: form8829Through(
+            ho.regular,
+            Array.from({ length: 12 }, (_, i) => i + 1).filter(counts).length,
+          ),
+        }
+      : {}),
+  };
 }
 
 /**

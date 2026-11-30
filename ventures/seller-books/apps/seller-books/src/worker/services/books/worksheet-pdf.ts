@@ -3,6 +3,7 @@
 // on US Letter pages. Our own layout, not the IRS form: the title, the disclaimer at the top and the footer on
 // every page say so. No timestamp in the file, so the copy in the year-end ZIP is byte for byte this one.
 import { PdfDocument, type PdfPage, wrapText } from "../../lib/pdf";
+import { f8829Text } from "./form-8829";
 import type { ScLine, ScWorksheet } from "./schedule-c";
 import type { PartIV } from "./vehicle";
 
@@ -143,6 +144,23 @@ export function scheduleCPdf(input: WorksheetPdfInput): Uint8Array<ArrayBuffer> 
     y += 8;
     section("Part V  Other expenses");
     for (const l of ws.otherExpenses) lineRow(l);
+  }
+  if (ws.form8829) {
+    y += 8;
+    section("Form 8829  Expenses for business use of your home");
+    for (const l of ws.form8829.lines) {
+      const text = f8829Text(l);
+      if (!text && !l.note) continue;
+      row(
+        { line: l.line, label: l.label, amount: text, ...(l.note ? { note: l.note } : {}) },
+        l.line === "36",
+      );
+    }
+    row({
+      line: "",
+      label: "Simplified method for the same space, for comparison",
+      amount: pdfAmount(ws.form8829.simplifiedCents),
+    });
   }
   if (ws.donations) {
     y += 8;

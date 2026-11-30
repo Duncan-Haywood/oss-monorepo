@@ -412,6 +412,11 @@ export const homeOffice = sqliteTable(
     /** Square feet of the whole home (line 30 (a)); null when the seller has not entered it. */
     homeSqft: integer("home_sqft"),
     monthsMask: integer("months_mask").notNull(),
+    /**
+     * Form 8829 figures (services/books/form-8829.ts, `Form8829Input`) as JSON when line 30 is by the regular
+     * method; null = the simplified method.
+     */
+    regularJson: text("regular_json"),
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("home_office_org_year_idx").on(t.orgId, t.year)],

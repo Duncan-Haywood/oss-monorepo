@@ -16,7 +16,9 @@
 // square foot, at most 300 square feet in any month, averaged over the 12 months (a month counts only with
 // 15 or more days of business use), and never more than line 29, with no carryover (Rev. Proc. 2013-13;
 // IRS "Simplified Option for Home Office Deduction"; Publication 587, "Simplified Amount"). Whether the
-// space qualifies is the seller's or their preparer's call. The regular method (Form 8829) is not built.
+// space qualifies is the seller's or their preparer's call. With `regular` saved on the year's entry, line 30
+// is Form 8829's line 36 instead (form-8829.ts, the regular method), and the simplified figure for the same
+// space is shown beside it so the seller can see which is larger.
 //
 // Line 41 counts every item still marked in stock. A sale with no item linked (or fewer items than units
 // sold) took something out of stock that the books still count, unless what it sold was never entered as an
@@ -50,6 +52,7 @@ import {
   priceMileage,
 } from "@shared/reference/mileage-rates";
 import { type DepAsset, type DepResult, depreciationForYear } from "./depreciation";
+import { type Form8829Input, type Form8829Result, form8829 } from "./form-8829";
 
 export interface ScInput {
   year: number;
@@ -150,6 +153,8 @@ export interface HomeOfficeInput {
   homeSqft: number | null;
   /** Months (1 = January) with 15 or more days of business use. */
   months: number[];
+  /** Set = line 30 by the regular method (Form 8829), which needs `homeSqft`; omitted or null = simplified. */
+  regular?: Form8829Input | null;
 }
 
 /** Simplified method: $5 a square foot (Rev. Proc. 2013-13). */
@@ -231,6 +236,8 @@ export interface ScWorksheet {
   depreciation: DepResult | null;
   /** Items written off as donated in the period (Publication 526); null when there are none. */
   donations: Donations | null;
+  /** Form 8829 when line 30 is by the regular method, with the simplified figure for the same space. */
+  form8829?: (Form8829Result & { simplifiedCents: number }) | null;
 }
 
 export interface Donation {
@@ -636,8 +643,21 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   const expenses = expensesBefore13 + line13;
   const line29 = line7 - expenses;
   const ho = input.homeOffice ?? null;
-  const home = ho ? homeOfficeLine30(ho, line29) : null;
-  if (home) warnings.push(...home.warnings);
+  const simple = ho ? homeOfficeLine30(ho, line29) : null;
+  let f8829: (Form8829Result & { simplifiedCents: number }) | null = null;
+  if (ho?.regular && ho.homeSqft == null)
+    warnings.push(
+      "Form 8829 needs the whole home's square feet; line 30 uses the simplified method until it is entered.",
+    );
+  else if (ho?.regular && ho.homeSqft != null && simple) {
+    f8829 = {
+      ...form8829(ho.regular, ho.officeSqft, ho.homeSqft, line29, input.year),
+      simplifiedCents: simple.cents,
+    };
+  }
+  const home = f8829 ? { cents: f8829.line36Cents } : simple;
+  if (f8829) warnings.push(...f8829.warnings);
+  else if (simple) warnings.push(...simple.warnings);
   const lines: ScLine[] = [
     {
       line: "1",
@@ -698,23 +718,30 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
       label: "Tentative profit or (loss)",
       amountCents: line29,
     },
-    ho && home
+    ho && f8829
       ? {
           line: "30",
-          label: "Business use of home (simplified method)",
-          amountCents: home.cents,
-          note: `${home.allowedSqft} sq ft × $${HOME_OFFICE_RATE_CENTS / 100} × ${home.monthsCounted}/12 months${
-            ho.homeSqft != null
-              ? `; (a) home ${ho.homeSqft} sq ft, (b) business ${Math.floor(ho.officeSqft)} sq ft`
-              : ""
-          }`,
+          label: "Business use of home (Form 8829)",
+          amountCents: f8829.line36Cents,
+          note: `Form 8829 line 36: ${(f8829.businessPctHundredths / 100).toFixed(2)}% of the home (${Math.floor(ho.officeSqft)} of ${ho.homeSqft} sq ft); the simplified method would give ${usd(f8829.simplifiedCents)}`,
         }
-      : {
-          line: "30",
-          label: "Business use of home",
-          amountCents: null,
-          note: "Not entered: add the space you use below (simplified method), or work out Form 8829 with your preparer.",
-        },
+      : ho && simple
+        ? {
+            line: "30",
+            label: "Business use of home (simplified method)",
+            amountCents: simple.cents,
+            note: `${simple.allowedSqft} sq ft × $${HOME_OFFICE_RATE_CENTS / 100} × ${simple.monthsCounted}/12 months${
+              ho.homeSqft != null
+                ? `; (a) home ${ho.homeSqft} sq ft, (b) business ${Math.floor(ho.officeSqft)} sq ft`
+                : ""
+            }`,
+          }
+        : {
+            line: "30",
+            label: "Business use of home",
+            amountCents: null,
+            note: "Not entered: add the space you use below, by the simplified method or Form 8829.",
+          },
     {
       line: "31",
       label: "Net profit or (loss)",
@@ -787,5 +814,6 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     equipment: eq.deMinimisCount + eq.form4562Count + eq.largeOtherCount > 0 ? eq : null,
     depreciation: dep,
     donations,
+    form8829: f8829,
   };
 }

@@ -11,8 +11,9 @@ marketplaces' own reports, track cost of goods per item and per lot (a lot's cos
 a mileage tracker app's CSV export). The app then shows
 profit by platform and month, a stock report (how long unsold items have sat, sell-through, days to sell by
 platform, whether each lot has paid for itself, and profit and return on cost by where items were bought, and a "price an item" table that turns what each platform actually took from the seller's own orders into what an item nets there and the price that clears a target profit) and builds a Schedule C **worksheet** (not a filing, not tax advice),
-line 30 included when the seller saves the space they use at home (the simplified method: inventory stored at
-home is the usual reseller case). The quarterly estimates page turns the
+line 30 included when the seller saves the space they use at home (inventory stored at home is the usual
+reseller case), by the simplified method or by Form 8829 from the home's actual costs and depreciation, filled
+line by line with the carryovers named and the simplified figure beside it. The quarterly estimates page turns the
 profit to each Form 2210 period's end into what to have paid by each 1040-ES due date, by the regular and
 the annualized (Schedule AI) methods (an estimate, not tax advice); the owner's own figures there (wages,
 last year's tax, the payments sent) are saved to the shop for its owner and admins. An owner or admin can ask for a

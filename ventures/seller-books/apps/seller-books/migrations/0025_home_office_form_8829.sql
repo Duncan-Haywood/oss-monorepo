@@ -1,0 +1,1 @@
+ALTER TABLE `home_office` ADD `regular_json` text;

@@ -217,7 +217,24 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   the marketplace's fee as a fee and never offers a rate or a facilitator-tax column as money. Next, if
   sellers ask: a fixed importer once a real Discogs orders export's header row is seen.
 
+- Home office by Form 8829 (2026-11-30, form-8829-regular-method): line 30 by the regular method. The home office
+  entry takes the home's costs for the year (mortgage interest, real estate taxes, insurance, rent, utilities,
+  repairs to the whole home and to the business space, other), whether the seller itemizes, last year's lines 43
+  and 44, and for an owned home its basis, land and the month business use began (migration 0025, `regular_json`).
+  `services/books/form-8829.ts` fills Parts I to IV of the 2026 form (read from irs.gov 2026-11-30): line 7 from
+  the square feet, line 8 = line 29, lines 10/11 or 16/17 by itemizing, line 41 from the instructions' table
+  (first-year month rates, 2.564% after), the line 8 limits and the carryovers. The worksheet page, CSV and PDF
+  show the form with the simplified figure beside it; the quarterly estimates take each period's share of the
+  year's costs. Not built: casualty losses (lines 9, 29, 35), daycare (lines 4 to 6), the Line 11 Worksheet's
+  SALT-cap split for itemizers (a warning says when it applies), home depreciation for a home first used before
+  1994 or in its 40th year, additions and improvements after business use began, and a second home. Site:
+  `/home-office-and-equipment` has a worked Form 8829 example run through the app's function
+  (`test/home-office-8829.test.mjs`). Tests: `test/unit/form-8829.test.ts`, `test/worker/home-office-8829.test.ts`.
+
 ## Next
+
+- Form 8829, part 2: next year's lines 25 and 31 filled from this year's saved Form 8829 (now typed in), and
+  additions and improvements to the home after business use began (their own depreciation line), if sellers ask
 
 - Receipt split, part 2: the receipt photo reader filling each line's price as well as the total, if
   sellers ask ("Returned to the store" done 2026-11-30)
