@@ -223,6 +223,42 @@ it to the application's invoice (`sendShortCredit` in `services/quickbooks.ts`, 
 - Not yet run against an Intuit sandbox: the credit memo and the zero-payment application
   (`packages/qbo-sync/README.md`, "Not yet verified").
 
+### Certified below billed (credit memo, no short close)
+
+When the GC certifies less than an application billed, the next application submitted after the
+certificate bills the cut again on its line 8 (the invoice's `certificate_gap` line, "What gets
+written"). The earlier invoice in QuickBooks still shows the cut open too, so QuickBooks' A/R counts
+it twice until someone closes the earlier application short. **Credit the cut on this invoice** on
+the earlier application's QuickBooks panel (editors;
+`POST .../pay-apps/:payAppId/quickbooks/certificate-credit`, `sendCertificateCredit`, planned by
+`planQboCertificateCredit` in `src/shared/qbo-credit.ts`) moves it: a credit memo to the GC for the
+invoice's total less the certified amount, applied to the earlier invoice, so the cut is open only
+on the invoice that bills it again. `qbo_certificate_credit_syncs` keeps one row per pay application
+(migration 0109).
+
+- **Waits for the later invoice.** The application that bills the cut is the first later one whose
+  line 7 counts the certificate (`rebillingApplication`, the same `certificateCounts` test line 7
+  uses). Until it is submitted and in QuickBooks the panel says which step is left and the send is
+  refused (409): crediting earlier would drop the cut from A/R altogether.
+- **Not with a short close.** An application closed short shows no such panel and the send is
+  refused: the short close's credit memo carries the cut as its second line. If the cut was credited
+  first and the application is closed short later, the short close's memo carries only the balance
+  closed short (the balance check counts the cut's credit as already off the invoice); if QuickBooks
+  applied the cut's credit to another invoice, the short close's send is refused until that is
+  sorted out by hand.
+- **Balance check.** The invoice's open balance must equal its total less the payments sent, and be
+  at least the cut. Payments need not be in QuickBooks first: one sent afterwards is checked against
+  the total less the payments and the credits PayApps applied there. Any other figure is a mismatch,
+  409 `quickbooks_balance_mismatch`, nothing sent; **Already in QuickBooks** (`?already=1`) records a
+  credit entered by hand.
+- **What is written.** Number `CC` + the invoice number's tail (`PA24-117-03` becomes
+  `CC24-117-03`), date = the later application's date, one line on the item the work lines use:
+  "Certified by the GC at $40,000.00, below the $45,000.00 billed on pay application #3; billed again
+  on pay application #4". Applying, QuickBooks' own automatic application, a credit landing on
+  another invoice, and retries work as for a balance closed short (shared `createAndApplyCredit`).
+- History: `quickbooks_cut_credit_sent` and `quickbooks_cut_credit_marked`.
+- Not yet run against an Intuit sandbox (same calls as the short close's credit memo).
+
 ### Sent as soon as recorded (opt-in)
 
 An admin can turn on **Send each payment to QuickBooks as soon as it is recorded** on the QuickBooks

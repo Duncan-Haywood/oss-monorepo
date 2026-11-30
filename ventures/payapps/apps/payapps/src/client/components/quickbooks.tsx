@@ -3,6 +3,7 @@
 // against that invoice. Hidden while the integration is dark on this server.
 import type {
   PayAppQuickBooksDto,
+  QuickBooksCertificateCreditDto,
   QuickBooksPaymentDto,
   QuickBooksShortCreditDto,
 } from "@shared/api/types";
@@ -43,6 +44,14 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
       }),
     onSuccess: (d) => qc.setQueryData(key, d),
   });
+  const sendCut = useMutation({
+    mutationFn: (already: boolean) =>
+      api<PayAppQuickBooksDto>(
+        `${base}/quickbooks/certificate-credit${already ? "?already=1" : ""}`,
+        { method: "POST" },
+      ),
+    onSuccess: (d) => qc.setQueryData(key, d),
+  });
   const d = q.data;
   if (!d?.status.available) return null;
   const connectLink = (
@@ -54,7 +63,9 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
   return (
     <section className="card max-w-2xl">
       <h2 className="mb-1 font-semibold">QuickBooks Online</h2>
-      <ErrorText error={q.error ?? send.error ?? sendPayment.error ?? sendCredit.error} />
+      <ErrorText
+        error={q.error ?? send.error ?? sendPayment.error ?? sendCredit.error ?? sendCut.error}
+      />
       {d.sent ? (
         <>
           <p className="text-sm">
@@ -75,6 +86,14 @@ export function QuickBooksPanel(props: { orgId: string; base: string }) {
               canSend={d.status.planIncludes && d.status.connection !== null}
               pending={sendCredit.isPending}
               onSend={(already) => sendCredit.mutate(already)}
+            />
+          )}
+          {d.certificateCredit && (
+            <CertificateCreditInQuickBooks
+              credit={d.certificateCredit}
+              canSend={d.status.planIncludes && d.status.connection !== null}
+              pending={sendCut.isPending}
+              onSend={(already) => sendCut.mutate(already)}
             />
           )}
         </>
@@ -270,6 +289,76 @@ function ShortCreditInQuickBooks(props: {
           The credit memo goes to the GC on the date the balance was closed, on the same item as the
           invoice's work lines, and is applied to this invoice. PayApps checks the invoice's open
           balance first and sends nothing if QuickBooks shows anything else open.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CertificateCreditInQuickBooks(props: {
+  credit: QuickBooksCertificateCreditDto;
+  canSend: boolean;
+  pending: boolean;
+  onSend: (already: boolean) => void;
+}) {
+  const c = props.credit;
+  const again = c.rebilledOn ? `application #${c.rebilledOn.number}` : "the next application";
+  return (
+    <div className="mt-3">
+      <h3 className="mb-1 text-sm font-semibold">Certified below billed</h3>
+      <p className="text-sm">
+        The GC certified {formatCents(c.certifiedCents)}, {formatCents(c.cutCents)} less than this
+        invoice; {again} bills the cut again.{" "}
+        {c.sent ? (
+          c.sent.byHand ? (
+            <span className="text-slate-600">Marked as credited in QuickBooks by hand.</span>
+          ) : c.sent.applied ? (
+            <span className="text-slate-600">
+              In QuickBooks as credit memo {c.sent.docNumber}, applied to this invoice.
+            </span>
+          ) : (
+            <span className="text-amber-700">
+              In QuickBooks as credit memo {c.sent.docNumber}, but QuickBooks applied it to another
+              invoice of this GC on its own. In QuickBooks, open the GC's payments and move the
+              credit to this invoice.
+            </span>
+          )
+        ) : (
+          <span className="text-slate-600">
+            Until it is credited here, QuickBooks counts the cut open on both invoices.
+          </span>
+        )}
+      </p>
+      {!c.sent &&
+        (c.waitingFor ? (
+          <p className="mt-1 text-sm text-slate-600">{c.waitingFor}</p>
+        ) : props.canSend ? (
+          <span className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn"
+              disabled={props.pending}
+              onClick={() => props.onSend(false)}
+            >
+              Credit the cut on this invoice
+            </button>
+            <button
+              type="button"
+              className="text-sm underline"
+              disabled={props.pending}
+              title="You already credited the cut on this invoice in QuickBooks: record that, send nothing"
+              onClick={() => props.onSend(true)}
+            >
+              Already in QuickBooks
+            </button>
+          </span>
+        ) : null)}
+      {!c.sent && !c.waitingFor && props.canSend && (
+        <p className="mt-1 text-xs text-slate-500">
+          The credit memo goes to the GC on {again}'s date, on the same item as the invoice's work
+          lines, and is applied to this invoice, so the cut stays open only on the invoice that
+          bills it again. PayApps checks the invoice's open balance first and sends nothing if
+          QuickBooks shows a payment or credit it does not know about.
         </p>
       )}
     </div>

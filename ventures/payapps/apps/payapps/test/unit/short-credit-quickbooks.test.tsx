@@ -54,6 +54,7 @@ const dto = (shortCredit: QuickBooksShortCreditDto | null): PayAppQuickBooksDto 
   previewProblem: null,
   payments: [],
   shortCredit,
+  certificateCredit: null,
 });
 
 async function mount(first: PayAppQuickBooksDto) {

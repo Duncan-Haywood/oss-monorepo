@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { planQboCredit, QboCreditPlanError, qboCreditDocNumber } from "./qbo-credit";
+import {
+  planQboCertificateCredit,
+  planQboCredit,
+  QboCreditPlanError,
+  qboCertificateCreditDocNumber,
+  qboCreditDocNumber,
+  rebillingApplication,
+} from "./qbo-credit";
 
 const base = {
   appNumber: 3,
@@ -56,5 +63,63 @@ describe("qboCreditDocNumber", () => {
     expect(qboCreditDocNumber("PA24-117-03")).toBe("CR24-117-03");
     expect(qboCreditDocNumber("PA1234567890123456-01")).toHaveLength(21);
     expect(qboCreditDocNumber("X".repeat(21))).toHaveLength(21);
+  });
+});
+
+describe("the GC's cut, credited once billed again", () => {
+  it("numbers the memo CC + the invoice tail", () => {
+    expect(qboCertificateCreditDocNumber("PA24-117-03")).toBe("CC24-117-03");
+    expect(qboCertificateCreditDocNumber("X".repeat(21))).toHaveLength(21);
+  });
+
+  it("credits exactly the cut, naming both applications", () => {
+    expect(
+      planQboCertificateCredit({
+        appNumber: 3,
+        invoiceTotalCents: 4_500_000,
+        certifiedAmountCents: 4_000_000,
+        openCents: 4_500_000,
+        rebilledOnAppNumber: 4,
+      }),
+    ).toEqual({
+      totalCents: 500_000,
+      lines: [
+        {
+          kind: "certified_below_billed",
+          description:
+            "Certified by the GC at $40,000.00, below the $45,000.00 billed on pay application #3; billed again on pay application #4",
+          amountCents: 500_000,
+        },
+      ],
+    });
+  });
+
+  it("refuses no cut, and less open than the cut", () => {
+    const i = {
+      appNumber: 3,
+      invoiceTotalCents: 4_500_000,
+      certifiedAmountCents: 4_500_000,
+      openCents: 500_000,
+      rebilledOnAppNumber: 4,
+    };
+    expect(() => planQboCertificateCredit(i)).toThrow(QboCreditPlanError);
+    expect(() =>
+      planQboCertificateCredit({ ...i, certifiedAmountCents: 4_000_000, openCents: 400_000 }),
+    ).toThrow(/less than the \$5,000\.00 the GC cut/);
+  });
+
+  it("finds the application whose line 7 first counts the certificate", () => {
+    const cert = { number: 1, certifiedCents: 4_000_000, certifiedAt: "2026-10-05T00:00:00.000Z" };
+    const later = [
+      { id: "a3", number: 3, submittedAt: null },
+      { id: "a2", number: 2, submittedAt: "2026-10-01T00:00:00.000Z" },
+    ];
+    // #2 went out before the certificate was recorded, so #3 (a draft) bills the cut.
+    expect(rebillingApplication(cert, later)?.id).toBe("a3");
+    expect(
+      rebillingApplication({ ...cert, certifiedAt: "2026-09-30T00:00:00.000Z" }, later)?.id,
+    ).toBe("a2");
+    expect(rebillingApplication({ ...cert, certifiedCents: null }, later)).toBeNull();
+    expect(rebillingApplication(cert, [later[1] as (typeof later)[number]])).toBeNull();
   });
 });

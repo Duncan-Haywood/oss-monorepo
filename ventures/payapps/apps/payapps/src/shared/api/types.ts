@@ -1136,6 +1136,32 @@ export interface PayAppQuickBooksDto {
   payments: QuickBooksPaymentDto[];
   /** The balance closed short, and whether it is a credit memo in QuickBooks yet; null when none. */
   shortCredit: QuickBooksShortCreditDto | null;
+  /**
+   * The GC's cut (certified below the invoice) as its own credit memo once a later application
+   * bills it again; null when nothing was cut, or when the application is closed short (that credit
+   * memo carries the cut) and no such credit was sent before it.
+   */
+  certificateCredit: QuickBooksCertificateCreditDto | null;
+}
+
+/** The GC's cut as a QuickBooks credit memo (docs/QUICKBOOKS.md, "Certified below billed"). */
+export interface QuickBooksCertificateCreditDto {
+  /** The invoice's total less the certified amount. */
+  cutCents: number;
+  certifiedCents: number;
+  /** The later application that bills the cut again, once one counts it; null before. */
+  rebilledOn: { payAppId: string; number: number; inQuickBooks: boolean } | null;
+  /** Null until sent (or marked as already entered in QuickBooks by hand). */
+  sent: {
+    creditMemoId: string | null;
+    docNumber: string | null;
+    byHand: boolean;
+    /** False when QuickBooks applied it to another invoice of the GC on its own. */
+    applied: boolean;
+    sentAt: string;
+  } | null;
+  /** Why it cannot be sent yet, or null. */
+  waitingFor: string | null;
 }
 
 /** A balance closed short as a QuickBooks credit memo (docs/QUICKBOOKS.md, "Balance closed short"). */

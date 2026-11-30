@@ -98,6 +98,7 @@ import {
 import {
   autoSendPayment,
   payAppQuickBooks,
+  sendCertificateCredit,
   sendInterestInvoice,
   sendPayApp,
   sendPayment,
@@ -294,6 +295,28 @@ routes.post("/:payAppId/quickbooks/short-credit", editor, async (c) => {
       amountCents: out.shortCredit?.cents,
       reason: out.shortCredit?.reason,
     },
+  );
+  return c.json(out);
+});
+
+// The GC's cut (certified below the invoice), once a later application bills it again, as a QuickBooks
+// credit memo applied to this invoice; or marked as entered there by hand (`?already=1`).
+routes.post("/:payAppId/quickbooks/certificate-credit", editor, async (c) => {
+  const { orgId, projectId, payAppId } = ids(c);
+  const already = c.req.query("already") === "1";
+  const out = await sendCertificateCredit(
+    c.var.ctx,
+    orgId,
+    projectId,
+    payAppId,
+    c.var.tenant.userId,
+    { alreadyInQuickBooks: already },
+  );
+  await log(
+    c,
+    already ? "quickbooks_cut_credit_marked" : "quickbooks_cut_credit_sent",
+    await detail(c, payAppId),
+    { amountCents: out.certificateCredit?.cutCents },
   );
   return c.json(out);
 });

@@ -500,6 +500,7 @@ export const FEATURES: readonly Feature[] = [
     bullets: [
       "Payments you record are applied to that invoice in QuickBooks, after checking its open balance matches",
       "A backcharge or short pay you close out goes over as a credit memo on that invoice, so the aging in QuickBooks matches yours",
+      "When the GC certifies less than you billed and the next pay app bills the cut again, the cut is credited on the first invoice, so QuickBooks never counts it twice",
       "Your own items, per job or per line, and on QuickBooks Plus or Advanced the job's class and location, so the profit and loss runs by job type or division",
       "Sent once: a retry finds the invoice instead of making a second one",
       "Only connected when an admin asks for it, and you can disconnect it at any time",
