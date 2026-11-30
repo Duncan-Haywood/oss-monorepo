@@ -1,4 +1,4 @@
-// E-Rechnung aus Excel: an invoice list as German Excel saves it (examples/e-rechnung-vorlage.csv),
+// E-Rechnung aus Excel: an invoice list as German Excel saves it (e-rechnung-vorlage.csv),
 // changed one spreadsheet habit at a time, read by csv-import.mjs, written by the creator
 // (generate.mjs) as XRechnung CII and checked. It measures what e-rechnung-aus-excel.html says.
 //
@@ -17,7 +17,7 @@ import { importCsv } from "./csv-import.mjs";
 import { generateInvoice } from "./generate.mjs";
 import { isBlocking, preflightDocuments } from "./report.mjs";
 
-export const TEMPLATE = readFileSync(new URL("./examples/e-rechnung-vorlage.csv", import.meta.url), "utf8");
+export const TEMPLATE = readFileSync(new URL("./e-rechnung-vorlage.csv", import.meta.url), "utf8");
 export const SELLER = {
   name: "Muster Software GmbH", street: "Hauptstrasse 1", postal_code: "10115", city: "Berlin", country: "DE", vat_id: "DE136695976",
   endpoint: { scheme: "EM", id: "billing@muster.example" },

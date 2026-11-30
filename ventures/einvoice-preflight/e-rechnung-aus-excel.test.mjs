@@ -111,10 +111,10 @@ test("German page with the disclaimer, the licence line, usage counters and no u
   assert.match(html, /keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung/);
   assert.match(html, /FSL-1\.1-MIT/);
   assert.match(html, /recordUsage\(usageStorage\(\), optedOut\(\), "einvoice_csv_import_attempted"\)/);
-  assert.doesNotMatch(html, /fetch\((?!"examples\/e-rechnung-vorlage\.csv")/);
+  assert.doesNotMatch(html, /fetch\((?!"e-rechnung-vorlage\.csv")/);
   assert.doesNotMatch(html, /ist gültig|rechtssicher|garantiert/);
   assert.match(html, /Noch ist nichts zu kaufen/);
-  assert.ok(fs.existsSync(new URL("./examples/e-rechnung-vorlage.csv", import.meta.url)));
+  assert.ok(fs.existsSync(new URL("./e-rechnung-vorlage.csv", import.meta.url)));
 });
 
 test("FAQPage schema matches the visible questions and answers", () => {

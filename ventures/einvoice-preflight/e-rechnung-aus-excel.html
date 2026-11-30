@@ -46,7 +46,7 @@
   <p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="xrechnung-erstellen.html">XRechnung erstellen</a> · <a href="e-rechnung-pruefen.html">E-Rechnung prüfen</a> · <a href="e-rechnung-pflicht-2027.html">E-Rechnungspflicht 2027</a></p>
   <h1>E-Rechnung aus Excel: die Rechnungsliste als XRechnung</h1>
   <p class="lede">Viele kleine Betriebe schreiben ihre Rechnungen in Excel. Eine daraus gedruckte PDF ist ab 2027 (über 800.000 Euro Vorjahresumsatz) und ab 2028 (alle) keine zulässige Rechnung an Geschäftskunden mehr. Die Daten sind aber schon da: Speichern Sie die Liste als CSV, lesen Sie sie hier ein und laden Sie für jede Rechnung eine XRechnung herunter, einzeln oder als ZIP. Jede Datei wird vor dem Download berechnet und geprüft. <strong>Nichts wird hochgeladen</strong>; alles läuft in Ihrem Browser.</p>
-  <p><a class="cta" href="#werkzeug">Zum Werkzeug</a> <a class="cta alt" href="examples/e-rechnung-vorlage.csv" download>CSV-Vorlage herunterladen</a> <a class="cta alt" href="#gemessen">Gemessen: 15 Excel-Gewohnheiten</a></p>
+  <p><a class="cta" href="#werkzeug">Zum Werkzeug</a> <a class="cta alt" href="e-rechnung-vorlage.csv" download>CSV-Vorlage herunterladen</a> <a class="cta alt" href="#gemessen">Gemessen: 15 Excel-Gewohnheiten</a></p>
 
   <section id="werkzeug">
     <h2>1. Ihre Angaben (einmal, für alle Rechnungen)</h2>
@@ -68,7 +68,7 @@
     <p class="fine"><label style="display:inline;font-weight:400"><input type="checkbox" id="remember" style="width:auto"> Angaben auf diesem Gerät merken (nur im Browser gespeichert)</label></p>
 
     <h2 style="margin-top:1.2rem">2. Die Rechnungsliste</h2>
-    <p class="muted">Eine Zeile pro Rechnungsposition; Zeilen mit derselben Rechnungsnummer bilden eine Rechnung. In Excel: „Datei, Speichern unter, CSV UTF-8 (durch Trennzeichen getrennt)“. Semikolon, Komma oder Tabulator, Dezimalkomma und Datum als TT.MM.JJJJ werden erkannt. Spalten: siehe <a href="#spalten">unten</a> oder die <a href="examples/e-rechnung-vorlage.csv" download>Vorlage</a>.</p>
+    <p class="muted">Eine Zeile pro Rechnungsposition; Zeilen mit derselben Rechnungsnummer bilden eine Rechnung. In Excel: „Datei, Speichern unter, CSV UTF-8 (durch Trennzeichen getrennt)“. Semikolon, Komma oder Tabulator, Dezimalkomma und Datum als TT.MM.JJJJ werden erkannt. Spalten: siehe <a href="#spalten">unten</a> oder die <a href="e-rechnung-vorlage.csv" download>Vorlage</a>.</p>
     <div class="grid">
       <label>CSV-Datei <input type="file" id="file" accept=".csv,.txt,text/csv"></label>
       <label>Format <select id="format"><option value="cii">XRechnung 3.0 als XML (CII)</option><option value="ubl">XRechnung 3.0 als XML (UBL 2.1)</option></select></label>
@@ -88,7 +88,7 @@
 
   <section id="gemessen">
     <h2>Gemessen: 15 Excel-Gewohnheiten gegen die offiziellen Regeln</h2>
-    <p>Die <a href="examples/e-rechnung-vorlage.csv" download>Vorlage</a> (zwei Rechnungen, drei Zeilen, ausgedachte Firmen) wurde je um eine Gewohnheit verändert, mit diesem Werkzeug eingelesen, als XRechnung CII geschrieben und geprüft: mit dem Schematron der EN 16931 (CEN) und dem XRechnung-Schematron der KoSIT, und mit unserem eingebauten Prüfer. Stand 30. November 2026, gemessen mit <code>excel-bench.mjs</code>.</p>
+    <p>Die <a href="e-rechnung-vorlage.csv" download>Vorlage</a> (zwei Rechnungen, drei Zeilen, ausgedachte Firmen) wurde je um eine Gewohnheit verändert, mit diesem Werkzeug eingelesen, als XRechnung CII geschrieben und geprüft: mit dem Schematron der EN 16931 (CEN) und dem XRechnung-Schematron der KoSIT, und mit unserem eingebauten Prüfer. Stand 30. November 2026, gemessen mit <code>excel-bench.mjs</code>.</p>
     <div class="table-wrap"><table class="data" id="bench">
       <thead><tr><th scope="col">Gewohnheit in der Excel-Liste</th><th scope="col">Ergebnis</th></tr></thead>
       <tbody>
@@ -256,7 +256,7 @@
     await run(text);
   };
   $("sample").onclick = async () => {
-    const res = await fetch("examples/e-rechnung-vorlage.csv");
+    const res = await fetch("e-rechnung-vorlage.csv");
     if (!res.ok) { $("summary").innerHTML = `<p class="err">Die Vorlage wurde nicht geladen.</p>`; return; }
     const empty = !fields().name;
     if (empty) {
