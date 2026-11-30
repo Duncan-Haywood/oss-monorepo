@@ -114,7 +114,7 @@ test("skonto-form clears BR-DE-18 on the slips the official rule refuses, in UBL
 });
 
 test("inspectXrechnungProfile reads payment.terms from a JSON invoice too", () => {
-  const inv = { buyer_reference: "04011000-12345-03", supplier: { vat_id: "DE136695976", city: "B", postal_code: "1", contact: { name: "E", phone: "+49 30 1", email: "a@b.example" } },
-    customer: { city: "H", postal_code: "2" }, payment: { means: "58", iban: "DE89370400440532013000", terms: "3 % Skonto innerhalb 7 Tagen" } };
+  const inv = { buyer_reference: "04011000-12345-03", delivery_date: "2026-10-14", supplier: { vat_id: "DE136695976", street: "S 1", city: "B", postal_code: "1", contact: { name: "E", phone: "+49 30 1", email: "a@b.example" } },
+    customer: { street: "M 2", city: "H", postal_code: "2" }, payment: { means: "58", iban: "DE89370400440532013000", terms: "3 % Skonto innerhalb 7 Tagen" } };
   assert.deepEqual(inspectXrechnungProfile(inv).map((f) => `${f.rule}:${f.severity}`), ["XR-013:warning"]);
 });
