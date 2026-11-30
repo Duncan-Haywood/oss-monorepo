@@ -127,6 +127,7 @@ export async function travelerPdf(
       revNumber: q.revNumber,
       customerCompany: q.customerCompany,
       poNumber: q.poNumber,
+      workOrderNumber: q.workOrderNumber,
       dueDate: query.due ?? null,
       printedOn: shopDay(ctx.now(), card.settings.timeZone),
     },

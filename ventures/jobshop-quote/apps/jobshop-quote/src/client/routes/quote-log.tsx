@@ -92,6 +92,9 @@ export function QuoteLogPage() {
                   <td>{q.customerCompany}</td>
                   <td>
                     <Badge tone={STATUS_TONE[q.status]}>{q.status}</Badge>
+                    {q.status === "won" && q.workOrderNumber && (
+                      <span className="ml-1 text-xs text-stone-600">WO {q.workOrderNumber}</span>
+                    )}
                     {q.lostReason && (
                       <span className="ml-1 text-xs text-stone-500">{q.lostReason}</span>
                     )}
