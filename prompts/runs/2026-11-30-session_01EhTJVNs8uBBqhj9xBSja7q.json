@@ -19,7 +19,7 @@
   "tool_calls": 59,
   "task": null,
   "projects": [],
-  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20672",
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20678",
   "repo": null,
   "commits": [],
   "lines_added": null,
@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "docker build of the worker image could not run here: the agent proxy refuses deb.debian.org (http and https), so apt-get update fails for any Debian base; build left unverified locally"
+    "docker build of the worker image could not run here: the agent proxy refuses deb.debian.org (http and https), so apt-get update fails for any Debian base; build left unverified locally",
+    "My conflict resolution in PR #20663 (sed that deleted the conflict markers) lost the boundary between two appended baseline.yaml entries. They parsed as one mapping with duplicate keys: the ig-media acceptance was lost and trial-converter's CVE-2026-102276 acceptance got a wrong fingerprint. security-scan blocked PR #20672, which exposed it. PR #20677 repaired it, #20672 was closed, and the fix was re-opened here."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -41,6 +42,10 @@
     {
       "file": "platform/security/scan.py",
       "issue": "`install` has no --only flag; installing just trivy for a local image check meant a manual `go install github.com/aquasecurity/trivy/cmd/trivy@v0.76.2`"
+    },
+    {
+      "file": "platform/security/baseline.yaml",
+      "issue": "Parallel runs keep appending to the end of this file, so conflicts are frequent, and a conflict between two appended entries that share the '- tool: trivy-image' line resolves silently into duplicate-key YAML that safe_load accepts. Nothing in CI rejects duplicate keys in this file; a duplicate-key check in scan.py's load_baseline (or a test) would have caught it. I didn't change the gate here: it is sensitive and a gate change is judged by the old gate."
     }
   ],
   "deviations": [
@@ -53,8 +58,8 @@
     {
       "file": "platform/security/baseline.yaml (alert file: 'in a PR of its own')",
       "why": "the PR gate reads main's baseline, so the trixie libzstd1 acceptance had to land before the Dockerfile change",
-      "did": "two PRs: #20663 (baseline entry, merged) then #20672 (Dockerfile + test)",
-      "result": "#20663 merged; #20672 pending CI at record time"
+      "did": "three PRs: #20663 (baseline entry, merged but damaged by my merge resolution), #20677 (repair, merged), then this PR (Dockerfile + test); #20672 closed after security-scan exposed the damage",
+      "result": "baseline repaired on main; this PR's security-scan should now pass"
     }
   ],
   "writeups": [],
