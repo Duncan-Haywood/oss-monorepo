@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVPTd4b9fTtJbK5qTaD",
+  "track": "polish",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T22:56:04Z",
+  "ended": "2026-11-30T23:07:45Z",
+  "wall_minutes": 11.83,
+  "tokens_in": 5022094,
+  "tokens_out": 31183,
+  "cost_usd": 2.4433,
+  "tool_calls": 53,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20833",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First e2e run: cost-type rows overlapped (category cell flex-1 basis 0 let money cells join line 1); fixed with basis-1/2 grow. Two test selectors matched the hidden desktop header/cell; rewritten."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags 'phone' as personal data on every phone-width layout change and 'checkout'/'webhook' on a comment in a test; three false-positive checks to answer for a CSS change."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "No docs/posts/ post: a phone layout for one paid page is not worth a reader's time on its own, and the 2026-11-24 direction is to consolidate posts rather than add thin ones.",
+      "did": "Wrote the docs/reports/ polish note with before/after stills only.",
+      "result": "Note carries the measurements and the next list."
+    },
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "Skipped the full site survey; the last polish note named an untaken item.",
+      "did": "Claimed item 3 with polish_next.py --claim and measured only that page with a new e2e spec.",
+      "result": "success"
+    }
+  ],
+  "writeups": [
+    "docs/reports/polish-2026-11-30-payapps-job-cost-phone.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: nothing workable (exit 3). Ideas inbox empty. Routed polish/0. Verification: pnpm typecheck clean; biome clean; payapps unit 200 files 2052 passed 4 skipped; e2e 9 passed incl. new 09-job-cost-phone (fails on main: 809/543/666/431 px in 324 px).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4ac7862d-746d-5b2a-ab27-2663b6f107dc",
+    "transcripts": 1,
+    "first": "2026-11-30T22:56:04Z",
+    "last": "2026-11-30T23:07:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 49,
+        "input": 94,
+        "output": 31183,
+        "thinking": 5447,
+        "cache_read": 4917534,
+        "cache_write_5m": 0,
+        "cache_write_1h": 104466,
+        "api_equivalent_usd": 2.4433,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 49,
+      "input": 94,
+      "output": 31183,
+      "thinking": 5447,
+      "cache_read": 4917534,
+      "cache_write_5m": 0,
+      "cache_write_1h": 104466,
+      "api_equivalent_usd": 2.4433,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 43,
+      "Read": 10
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.83,
+      "active_minutes": 11.83,
+      "model_minutes": 5.49,
+      "tool_minutes": 6.35,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "front-end dev: responsive rework of four report tables plus an e2e spec and stills",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 204.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
