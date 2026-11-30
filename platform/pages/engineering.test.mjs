@@ -9,6 +9,8 @@ import {
   buildEngineeringPage,
   describeRun,
   esc,
+  loadMerges,
+  MERGE_LIMIT,
   prKey,
   prState,
   renderEngineeringPage,
@@ -153,4 +155,21 @@ test('the real repository builds a page', async () => {
   assert.match(html, /<h1>Engineering status<\/h1>/);
   assert.ok(model.ventures.total > 0);
   assert.ok(model.recentRuns.length > 0);
+});
+
+test("the updates page's longer merge list, handed in, gives the page its own git log would", async () => {
+  // build.mjs passes updates.mjs's 2,500 merges instead of running a second
+  // log for 600; `git log -n` is a prefix of the longer one, so the page is
+  // byte-identical. `null` (no history) passes through rather than re-reading.
+  const longer = loadMerges(path.resolve(import.meta.dirname, '..', '..'), MERGE_LIMIT + 400);
+  const [own, handed, none] = await Promise.all(
+    [undefined, longer, null].map(async (merges) => {
+      const out = await fs.mkdtemp(path.join(os.tmpdir(), 'engineering-'));
+      const model = await buildEngineeringPage(out, '', { today: TODAY, merges });
+      return { model, html: await fs.readFile(path.join(out, 'engineering', 'index.html'), 'utf8') };
+    }),
+  );
+  assert.equal(handed.html, own.html);
+  assert.deepEqual(handed.model, own.model);
+  assert.equal(none.model.recentMerges, null);
 });
