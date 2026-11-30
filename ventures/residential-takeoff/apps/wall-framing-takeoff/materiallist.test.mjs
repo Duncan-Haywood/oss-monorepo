@@ -434,3 +434,42 @@ test("vinyl accessories (2026-11-30): J-channel, undersill trim and inside corne
   assert.equal(b.lines.find((l) => l.item === "Inside corner posts").unitPrice, 25);
   assert.equal(b.lines.find((l) => l.item === "Undersill trim pieces").qty, sd.undersill.pieces);
 });
+
+test("subfloor (2026-11-30): the floor module's sheets, adhesive, fasteners and hangers are Subfloor rows and count in the sheet total", async () => {
+  const { layoutFloor, floorCuts, sampleFloor } = await import("./floor.mjs");
+  const p = samplePlan();
+  const f = { ...sampleFloor(), adhesive: true, subfloorFasteners: true, openings: [{ x: 120, y: 24, width: 36, depth: 120 }] };
+  const floor = layoutFloor(f, p);
+  assert.equal(floor.ok, true);
+  const t = /** @type {any} */ (takeoff(p, floorCuts(floor)));
+  t.floor = floor;
+  const list = materialList(t);
+  const rows = Object.fromEntries(list.rows.filter((x) => x.section === "Subfloor").map((x) => [x.item, x]));
+  assert.equal(rows["subfloor sheets 4x8"].qty, floor.sheets.count);
+  assert.equal(rows["subfloor adhesive"].qty, floor.adhesive.tubes);
+  assert.equal(rows["subfloor fasteners"].qty, floor.fasteners.boxes);
+  assert.equal(rows["joist hangers 2x10"].qty, floor.hangers.count);
+  assert.ok(floor.hangers.count > 0);
+  assert.equal(list.totals.sheets, floor.sheets.count);
+  // the joists are bought once, in the lumber order, not again here
+  assert.ok(list.rows.some((x) => x.section === "Framing lumber" && /floor joist/.test(x.note)));
+  // a typed sheet size is named, and a failed floor adds nothing
+  const big = layoutFloor({ ...sampleFloor(), sheet: { width: 48, length: 108 } }, p);
+  const t2 = /** @type {any} */ (takeoff(p, floorCuts(big)));
+  t2.floor = big;
+  assert.ok(materialList(t2).rows.some((x) => x.item === "subfloor sheets 48x108 in" && x.qty === big.sheets.count));
+  const t3 = /** @type {any} */ (takeoff(p));
+  t3.floor = { ok: false, errors: ["no"] };
+  assert.equal(materialList(t3).rows.filter((x) => x.section === "Subfloor").length, 0);
+});
+
+test("CLI: a plan with a floor puts the subfloor on the material list", () => {
+  const p = { ...samplePlan(), floor: sampleFloor_() };
+  const res = main(["plan.json", "--material-list", "--json"], () => JSON.stringify(p));
+  assert.equal(res.code, 0, res.out);
+  const out = JSON.parse(res.out);
+  const row = out.rows.find((x) => x.section === "Subfloor");
+  assert.ok(row && row.qty > 0 && row.unit === "sheets", res.out.slice(0, 400));
+});
+
+function sampleFloor_() { return { id: "Main floor", width: 480, depth: 336, joist: "2x10", spacing: 16, rim: true, beam: 168, blockingRows: 0 }; }

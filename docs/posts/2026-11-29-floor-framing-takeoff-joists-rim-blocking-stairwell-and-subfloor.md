@@ -161,4 +161,18 @@ The floor goes into the same order as the walls: the [wall framing takeoff](../.
 pools the floor's cut list with the studs and plates, picks the cheapest mix of board lengths for
 the lot and prints one list. The paid **Job report** in the
 [residential takeoff](../../ventures/residential-takeoff/) turns a plan's walls, roof and siding into
-one supplier material list; the floor's subfloor sheets, glue and hangers are not on that list yet.
+one supplier material list. Since 2026-11-30 the floor is on it too: a "Subfloor" section with the
+sheets (and their size when you typed another), the glue tubes and fastener boxes when the floor
+counts them, and the joist hangers, counted once in the list's sheet total (the joists, rims and
+blocking were already in its lumber order). Before that the list left the subfloor off, so a
+supplier quoting from it would have missed 38 sheets on the plain floor above.
+
+## The floor in the whole house
+
+How big a share of a house's framing lumber is the floor? On the same 40 x 28 ft footprint framed
+whole (2x4 walls, this 2x10 floor, a 4:12 stick-framed roof with ceiling joists), the floor took
+28.0% of the board feet cut, the walls 29.5% and the roof 42.5%: 459 boards and 5,773 board feet in
+all. Put the same house on a slab and the order falls 27.5%, to 391 boards. The whole count, and
+what 2x6 walls, 24 in spacing or a steeper roof change, is on
+[how much lumber to frame a house](../../ventures/wall-framing-takeoff/how-much-lumber-to-frame-a-house.html)
+(`whole-house-bench.mjs` prints it, `whole-house-bench.test.mjs` pins it).
