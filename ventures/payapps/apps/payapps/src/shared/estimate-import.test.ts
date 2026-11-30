@@ -216,7 +216,10 @@ describe("the takeoff's material list", () => {
       ),
     );
     expect(t.lines).toHaveLength(3);
-    expect(t.skipped[1]).toEqual({ source: "row 6", reason: "a total row (the estimate adds its own)" });
+    expect(t.skipped[1]).toEqual({
+      source: "row 6",
+      reason: "a total row (the estimate adds its own)",
+    });
   });
 });
 
