@@ -952,6 +952,21 @@ checks the pair. No customers yet.
   `POST /quotes/:id/quickbooks.csv` (any member: it holds only what the quote page shows), records
   nothing. `invoiceImportCsv`, `dueDaysFromTerms` in `src/shared/qbo-invoice.ts`; unit and worker
   tests. The site's `/quickbooks-invoices-from-quotes` module page describes it.
+- QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
+  growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
+  Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won
+  quote's QuickBooks card now also downloads the same planned invoice as an IIF file for File,
+  Utilities, Import, IIF Files: one TRNS row to Accounts Receivable, one SPL row per line (negative
+  amount and quantity, exact rate) to the income account, balanced to the cent, every row on the
+  invoice date, due date as for the CSV. Customer (41 characters), item and income account (31) are
+  typed as the shop's lists name them, blank meaning the quote's customer, "Machined parts" and
+  "Sales"; a longer name is refused, never cut (Desktop would add it as a new entry). Tabs, line
+  breaks and double quotes in descriptions cannot break rows; bytes are Windows-1252, as Desktop
+  reads IIF. `POST /quotes/:id/quickbooks.iif` (any member), records nothing. `invoiceIif`,
+  `toWindows1252` in `src/shared/qbd-iif.ts`; unit and worker tests; the site's module page FAQ no
+  longer says Desktop is unsupported. Not done: checked against Intuit's IIF overview and forum
+  examples, not yet imported into a real Desktop company file (needs a Windows machine with
+  QuickBooks Desktop); terms, class, sales tax lines and a customer's address are not written.
 
 - Material priced by the foot (2026-11-27; migration 0037, bets.md growth path "material price lists"): bar,
   tube and extrusion are bought and price-listed by the foot, often in 12 ft bars, and turned parts

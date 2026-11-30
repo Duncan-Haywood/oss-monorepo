@@ -203,7 +203,7 @@ declines; the answer shows on the quote, which is marked won or lost.
 - Job travelers: Print a job traveler from a won quote: material and stock to pull, every operation with setup, cycle and run time, finishing, inspection and sign-off lines.
 - Packing slips and certificates of conformance: Print a packing slip and a certificate of conformance for a machine shop order: part, revision, quantity shipped, material, outside processing and heat/lot.
 - First article inspection (AS9102 Form 3): Draft the AS9102 Form 3 characteristic list from the drawing PDF, balloon a copy of the drawing to match, and judge each result against its limits.
-- QuickBooks invoices from quotes: Turn a won quote into a QuickBooks Online invoice import file: each part at the break it was quoted at, the PO on the invoice, no retyping.
+- QuickBooks invoices from quotes: Turn a won quote into a QuickBooks Online import file or a QuickBooks Desktop IIF invoice: each part at its quoted break, the PO on it, no retyping.
 - Shop load and lead time: Put your open jobs on your machines, see the day each one finishes and each machine is booked until, and quote a lead time behind the backlog.
 - Drawing tolerance check: Flag the tight tolerances in an RFQ before it is priced: the band, the zone in inches and mm, ISO 2768 and ISO 286 fits read, and what to check.
 - Rate card from your spreadsheet: Import your machine rates, materials, finishing, cut speeds and feeds from Excel or CSV, preview every change, and download the card as one workbook.
@@ -7484,7 +7484,7 @@ In the app today
 
 ## Invoice a won quote in QuickBooks without retyping it
 
-The quote already says what the customer agreed to pay, so the bookkeeper should not key it in again. On a won quote, the app writes the invoice as a CSV in the shape QuickBooks Online's own invoice import takes.
+The quote already says what the customer agreed to pay, so the bookkeeper should not key it in again. On a won quote, the app writes the invoice as a CSV in the shape QuickBooks Online's own invoice import takes, or as an IIF file for QuickBooks Desktop (Pro, Premier and Enterprise).
 
 Start free
 
@@ -7495,12 +7495,14 @@ Start free
 - The invoice number Q1001 (Q1001-R2 for a revision), the customer, the invoice and due dates, and "Your PO ... Per our quote ..." as the message on the invoice
 - The due date from "Net N" in your quote terms, else 30 days, changeable before download
 - No costs, rates, markups or operations in the file: the same facts the customer's PDF prints
+- For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads
 
 ### What it does not do yet
 
 - One won quote per file; there is no batch export of several quotes yet
 - You upload the file in QuickBooks and match its columns there; the app does not know when it was imported
 - QuickBooks Online does not take invoice imports in a company that has set up sales tax
+- QuickBooks Desktop adds any customer, item or account name its lists lack, so a misspelt name becomes a new entry: type them as your books have them
 - The one-click send to a connected QuickBooks company is built but not switched on in the hosted app yet
 
 ### Free guides on this
@@ -7516,7 +7518,7 @@ Every plan, including the free Early access plan (up to 40 RFQs a month, 3 peopl
 
 ### Does it work with QuickBooks Desktop?
 
-The file is laid out for QuickBooks Online's invoice import. QuickBooks Desktop imports invoices differently, and the app does not write a Desktop file.
+Yes. The same won quote downloads as an IIF file, which QuickBooks Desktop imports under File, Utilities, Import, IIF Files. You give the customer, item and income account as your company file names them (blank means the quote's customer, "Machined parts" and "Sales"). Back up the company file before any IIF import: QuickBooks cannot undo one.
 
 ### Is Job Shop Quote new?
 

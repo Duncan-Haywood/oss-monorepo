@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import { iifField, invoiceIif, QBD_DEFAULTS, toWindows1252 } from "./qbd-iif";
+
+const base = {
+  docNumber: "Q1001",
+  customer: "Example Robotics LLC",
+  invoiceDay: "2026-11-30",
+  dueDays: 30,
+  memo: "Your PO PO-7781. Per our quote Q-1001.",
+  itemName: QBD_DEFAULTS.item,
+  incomeAccount: QBD_DEFAULTS.incomeAccount,
+  lines: [
+    { description: "BRK-1 Rev C, Bracket", quantity: 50, unitPriceCents: 1234, totalCents: 61700 },
+    {
+      description: "SPC-2",
+      quantity: 1000,
+      unitPriceCents: 15,
+      unitPriceMills: 153,
+      totalCents: 15300,
+    },
+  ],
+};
+
+const rows = (iif: string) =>
+  iif
+    .trimEnd()
+    .split("\r\n")
+    .map((r) => r.split("\t"));
+
+describe("invoiceIif", () => {
+  it("writes the headers, one TRNS row, an SPL row per line and ENDTRNS, balanced to the cent", () => {
+    const iif = invoiceIif(base);
+    expect(iif.endsWith("\r\n")).toBe(true);
+    const r = rows(iif);
+    expect(r[0]?.[0]).toBe("!TRNS");
+    expect(r[1]?.[0]).toBe("!SPL");
+    expect(r[2]).toEqual(["!ENDTRNS"]);
+    expect(r[3]).toEqual([
+      "TRNS",
+      "",
+      "INVOICE",
+      "11/30/2026",
+      "Accounts Receivable",
+      "Example Robotics LLC",
+      "770.00",
+      "Q1001",
+      "Your PO PO-7781. Per our quote Q-1001.",
+      "N",
+      "N",
+      "12/30/2026",
+    ]);
+    expect(r[4]).toEqual([
+      "SPL",
+      "",
+      "INVOICE",
+      "11/30/2026",
+      "Sales",
+      "Example Robotics LLC",
+      "-617.00",
+      "Q1001",
+      "BRK-1 Rev C, Bracket",
+      "N",
+      "-50",
+      "12.34",
+      "Machined parts",
+    ]);
+    // A part priced to the tenth of a cent keeps its exact rate.
+    expect(r[5]?.slice(6, 7)).toEqual(["-153.00"]);
+    expect(r[5]?.slice(10, 12)).toEqual(["-1000", "0.153"]);
+    expect(r[6]).toEqual(["ENDTRNS"]);
+    // Every row has as many fields as its header, and the amounts sum to zero.
+    expect(r[3]).toHaveLength(r[0]?.length ?? 0);
+    expect(r[4]).toHaveLength(r[1]?.length ?? 0);
+    const sum = [r[3], r[4], r[5]].reduce((s, row) => s + Math.round(Number(row?.[6]) * 100), 0);
+    expect(sum).toBe(0);
+  });
+
+  it("uses the shop's names for customer, item and accounts, and refuses ones QuickBooks would cut", () => {
+    const r = rows(
+      invoiceIif({
+        ...base,
+        customer: "Example Robotics:Job 42",
+        itemName: "Parts:Machined",
+        incomeAccount: "Sales:Machining",
+        arAccount: "A/R",
+      }),
+    );
+    expect(r[3]?.[4]).toBe("A/R");
+    expect(r[3]?.[5]).toBe("Example Robotics:Job 42");
+    expect(r[4]?.[4]).toBe("Sales:Machining");
+    expect(r[4]?.[12]).toBe("Parts:Machined");
+    expect(() => invoiceIif({ ...base, customer: "A".repeat(42) })).toThrow(/at most 41/);
+    expect(() => invoiceIif({ ...base, itemName: "I".repeat(32) })).toThrow(/at most 31/);
+    expect(() => invoiceIif({ ...base, incomeAccount: " " })).toThrow(/empty/);
+    expect(() => invoiceIif({ ...base, docNumber: "Q123456789-R2" })).toThrow(/at most 11/);
+  });
+
+  it("refuses what is not an invoice we priced", () => {
+    expect(() => invoiceIif({ ...base, lines: [] })).toThrow(/needs a line/);
+    expect(() =>
+      invoiceIif({
+        ...base,
+        lines: [{ description: "x", quantity: 2, unitPriceCents: 100, totalCents: 201 }],
+      }),
+    ).toThrow(/quantity times its rate/);
+    expect(() => invoiceIif({ ...base, dueDays: 366 })).toThrow(/0 to 365/);
+    expect(() => invoiceIif({ ...base, invoiceDay: "2026-02-30" })).toThrow(/calendar day/);
+  });
+
+  it("keeps tabs, line breaks and quotes from breaking the rows", () => {
+    const r = rows(
+      invoiceIif({
+        ...base,
+        memo: "PO\t9\r\nline two",
+        lines: [
+          {
+            description: 'Shaft 0.500" dia\tground',
+            quantity: 1,
+            unitPriceCents: 100,
+            totalCents: 100,
+          },
+        ],
+      }),
+    );
+    expect(r).toHaveLength(6);
+    expect(r[3]?.[8]).toBe("PO 9 line two");
+    expect(r[4]?.[8]).toBe("Shaft 0.500'' dia ground");
+  });
+});
+
+describe("iifField", () => {
+  it("makes a leading formula character inert but leaves numbers alone", () => {
+    expect(iifField("=HYPERLINK(1)")).toBe("'=HYPERLINK(1)");
+    expect(iifField("-12.50")).toBe("-12.50");
+    expect(iifField("@x")).toBe("'@x");
+  });
+});
+
+describe("toWindows1252", () => {
+  it("maps Latin-1 directly, the 0x80-0x9F specials by table, and anything else to ?", () => {
+    expect([...toWindows1252("Aé€’—°中")]).toEqual([0x41, 0xe9, 0x80, 0x92, 0x97, 0xb0, 0x3f]);
+  });
+});

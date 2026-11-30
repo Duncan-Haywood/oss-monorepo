@@ -28,6 +28,7 @@ import type {
 } from "@shared/api";
 import { shopCurrency } from "@shared/currency";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
+import { invoiceIif, QBD_DEFAULTS, toWindows1252 } from "@shared/qbd-iif";
 import {
   currencyMismatch,
   dueDaysFromTerms,
@@ -354,6 +355,54 @@ export async function quoteInvoiceCsv(
   });
   ctx.logger.info("quickbooks.quote_invoice_csv", { orgId, quoteId, lines: plan.lines.length });
   return { csv, docNumber };
+}
+
+/**
+ * A won quote as a QuickBooks Desktop IIF file (docs/QUICKBOOKS.md, "QuickBooks Desktop"): the same
+ * plan, number and memo as the Online send and CSV, with the customer, item and income account
+ * named as the shop's Desktop lists name them. Records nothing, like the CSV.
+ */
+export async function quoteInvoiceIif(
+  ctx: AppContext,
+  orgId: string,
+  quoteId: string,
+  body: {
+    choices: InvoiceChoice[];
+    dueDays: number;
+    customerName?: string | undefined;
+    itemName?: string | undefined;
+    incomeAccount?: string | undefined;
+  },
+): Promise<{ bytes: Uint8Array<ArrayBuffer>; docNumber: string }> {
+  const q = await getQuote(ctx, orgId, quoteId);
+  if (q.status !== "won") {
+    throw conflict("Only a won quote becomes an invoice: record the win first.");
+  }
+  const [accepted, settings] = await Promise.all([
+    acceptedChoices(ctx, orgId, quoteId),
+    getSettings(ctx, orgId),
+  ]);
+  const plan = planQuoteInvoice(q.lines, body.choices, accepted);
+  if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
+  const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
+  let iif: string;
+  try {
+    iif = invoiceIif({
+      docNumber,
+      customer: body.customerName || q.customerCompany,
+      invoiceDay: shopDay(ctx.now(), settings.timeZone),
+      dueDays: body.dueDays,
+      memo: invoiceMemo(q),
+      itemName: body.itemName || QBD_DEFAULTS.item,
+      incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
+      lines: plan.lines,
+    });
+  } catch (e) {
+    // The only refusals left are names QuickBooks Desktop would cut short: say which.
+    throw badRequest(e instanceof Error ? e.message : "This invoice cannot be written as IIF");
+  }
+  ctx.logger.info("quickbooks.quote_invoice_iif", { orgId, quoteId, lines: plan.lines.length });
+  return { bytes: toWindows1252(iif), docNumber };
 }
 
 /** The connected company's books, or a 409 when there is no connection. */
