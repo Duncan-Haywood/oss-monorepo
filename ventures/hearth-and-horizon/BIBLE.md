@@ -410,8 +410,6 @@ before writing the first scene.
 
 **Hearth & Horizon**
 
-- *The chain on the chapel wall* *(Drafting, 2026-11-30.)* (proposed 2026-11-30): a parish school in an invented village near Koudougou, Burkina Faso, 2051, roofs a new classroom with a one-brick (12 cm) mud-brick vault, 3.2 m span, 1.6 m rise, because timber is scarce and a sheet roof is an oven. Inverted hanging chain (Hooke's *ut pendet continuum flexile*): the bare catenary carries its own weight with the thrust on the centre line, where a semicircle that thin would need about 17 cm (t/R about 0.107). But the roof is filled flat with earth, and the fill, heavy at the haunches, drives the thrust 34 mm off centre in a 120 mm vault (outside the middle third): the test bay cracks along both inside haunches. The fix is the chain again with sand bags in proportion to the fill (Gaudí's hanging model), re-hung three times (12 cm, 1 cm, 2 mm). The reasonable no is the old mason whose round vaults stood because they were two bricks thick. Not catenary sag of a line (*The Bunting That Would Not Go Straight*) or buckling (*Twice as Long*).
-
 **For Other Minds**
 
 **Little Lamps** (check each feast day against the General Roman Calendar and
