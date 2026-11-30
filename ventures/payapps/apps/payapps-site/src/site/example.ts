@@ -5,6 +5,7 @@
 // The job, the names and the amounts are invented and the panel says so. Nothing here is a customer.
 import { formatCents } from "../../../payapps/src/shared/money";
 import {
+  type ChangeOrderInput,
   type ComputedApplication,
   computeApplications,
   type PeriodInput,
@@ -43,6 +44,32 @@ const LINES: SovLineInput[] = [
     originalCents: 2_300_000,
     sortOrder: 4,
   },
+  {
+    // Opened by change order 1, so it is not in the original contract.
+    id: "l5",
+    itemNumber: "5",
+    description: "Exam-room circuits (CO 1)",
+    originalCents: 0,
+    sortOrder: 5,
+  },
+];
+
+/** CO 1: six added exam-room circuits, approved by the GC on Oct 14, inside application #2's period. */
+export const EXAMPLE_CHANGE_ORDER = {
+  number: "1",
+  description: "Exam-room circuits",
+  amountCents: 950_000,
+  approvedOn: "2026-10-14",
+} as const;
+
+const CHANGE_ORDERS: ChangeOrderInput[] = [
+  {
+    id: "co1",
+    number: EXAMPLE_CHANGE_ORDER.number,
+    status: "approved",
+    approvedOn: EXAMPLE_CHANGE_ORDER.approvedOn,
+    items: [{ sovLineId: "l5", amountCents: EXAMPLE_CHANGE_ORDER.amountCents }],
+  },
 ];
 
 const PERIODS: PeriodInput[] = [
@@ -67,6 +94,7 @@ const PERIODS: PeriodInput[] = [
       l1: { workThisPeriodCents: 2_520_000, storedMaterialsCents: 0, retainageReleasedCents: 0 },
       l2: { workThisPeriodCents: 3_100_000, storedMaterialsCents: 0, retainageReleasedCents: 0 },
       l3: { workThisPeriodCents: 0, storedMaterialsCents: 1_230_000, retainageReleasedCents: 0 },
+      l5: { workThisPeriodCents: 475_000, storedMaterialsCents: 0, retainageReleasedCents: 0 },
     },
   },
 ];
@@ -76,7 +104,7 @@ export function exampleApplication(): ComputedApplication {
   const apps = computeApplications(
     { originalContractSumCents: LINES.reduce((s, l) => s + l.originalCents, 0) },
     LINES,
-    [],
+    CHANGE_ORDERS,
     PERIODS,
   );
   const second = apps[1];
@@ -109,12 +137,13 @@ export function examplePanel(): Html {
       </tbody>
     </table>
     <dl class="ex-summary">
+      <div><dt>Contract sum to date (CO ${EXAMPLE_CHANGE_ORDER.number} +${formatCents(s.netChangeByChangeOrdersCents)})</dt><dd>${formatCents(s.contractSumToDateCents)}</dd></div>
       <div><dt>Completed and stored to date</dt><dd>${formatCents(s.totalCompletedAndStoredCents)}</dd></div>
       <div><dt>Retainage held (10%)</dt><dd>−${formatCents(s.totalRetainageCents)}</dd></div>
       <div><dt>Less previous certificates</dt><dd>−${formatCents(s.lessPreviousCertificatesCents)}</dd></div>
       <div class="ex-due"><dt>Current payment due</dt><dd>${formatCents(s.currentPaymentDueCents)}</dd></div>
     </dl>
-    <p class="ex-note">Figures computed by the same pay-app math the app runs. Line 3's fixtures are stored on site, not yet installed: they count toward the total and carry retainage.</p>
+    <p class="ex-note">Figures computed by the same pay-app math the app runs. Line 3's fixtures are stored on site, not yet installed: they count toward the total and carry retainage. Line 5 is change order 1, approved Oct 14, so it bills on this application.</p>
   </figure>`;
 }
 

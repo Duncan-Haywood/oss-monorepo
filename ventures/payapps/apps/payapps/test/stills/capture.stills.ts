@@ -4,7 +4,8 @@
 // apps/payapps-site/public/shots/. Then run `pnpm export:catalogue` in apps/payapps-site.
 //
 // The job is the site's worked example (apps/payapps-site/src/site/example.ts): a made-up electrical
-// job, application #1 submitted and paid, application #2 drafted. Every name is invented and the
+// job, application #1 submitted and paid, change order 1 approved on Oct 14 (a new line 5),
+// application #2 drafted. Every name is invented and the
 // site's captions say so. The figures are asserted below against the example's hand check, so a still
 // can never show numbers the panel next to it contradicts.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -148,7 +149,8 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await box(page, "Stored materials, item 2").fill("24,800");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
-  page.on("dialog", (d) => d.accept());
+  // Submit asks to confirm; Approve asks for the approval date, which must fall inside #2's period.
+  page.on("dialog", (d) => d.accept(d.type() === "prompt" ? "2026-10-14" : undefined));
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: /#1 submitted/ })).toBeVisible();
   const payments = page.locator("section").filter({
@@ -158,8 +160,22 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await payments.getByRole("button", { name: "Record payment" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /#1 paid/ })).toBeVisible();
 
-  // Application #2 (period to Oct 31): the switchgear is installed, fixtures arrive and are stored.
+  // CO 1 (the example's EXAMPLE_CHANGE_ORDER): six exam-room circuits, $9,500 on a new line 5,
+  // signed by the GC on Oct 14, after #1 went out, so it first bills on #2.
   await page.goto(jobUrl);
+  const cos = page.locator("#change-orders");
+  await cos.getByRole("textbox", { name: "CO #" }).fill("1");
+  await cos.getByRole("textbox", { name: "Description", exact: true }).fill("Exam-room circuits");
+  await cos.getByRole("combobox", { name: "Line adjusted" }).selectOption("new");
+  await cos.getByRole("textbox", { name: "Item", exact: true }).fill("5");
+  await cos.getByRole("textbox", { name: "Amount ($)" }).fill("9,500");
+  await cos.getByRole("button", { name: "Add change order" }).click();
+  await expect(cos.getByRole("cell", { name: "$9,500.00", exact: true })).toBeVisible();
+  await cos.getByRole("button", { name: "Approve" }).click();
+  await expect(cos).toContainText("approved 2026-10-14");
+
+  // Application #2 (period to Oct 31): the switchgear is installed, fixtures arrive and are stored,
+  // and half of CO 1's circuits are in.
   await page.getByRole("button", { name: "New pay application" }).click();
   await page.waitForURL(/\/pay-apps\/[^/]+$/);
   await expect(page.getByRole("heading", { level: 1, name: /#2 draft/ })).toBeVisible();
@@ -168,13 +184,18 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await box(page, "Work this period, item 2").fill("31,000");
   await box(page, "Stored materials, item 2").fill("0");
   await box(page, "Stored materials, item 3").fill("12,300");
+  await box(page, "Work this period, item 5").fill("4,750");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("button", { name: "Saved", exact: true })).toBeDisabled();
 
-  // The example's hand check: $102,100 to date, $10,210 retainage, $52,560 previous, $39,330 due.
+  // The example's hand check (payapps-site test/unit/example.test.ts): $219,500 contract to date,
+  // $106,850 to date, $10,685 retainage, $52,560 previous, $43,605 due.
   const row = (name: string) => page.getByRole("row", { name, exact: true });
-  await expect(row("4 Total completed and stored to date $102,100.00")).toBeVisible();
-  await expect(row("8 Current payment due $39,330.00")).toBeVisible();
+  await expect(row("2 Net change by change orders $9,500.00")).toBeVisible();
+  await expect(row("3 Contract sum to date $219,500.00")).toBeVisible();
+  await expect(row("4 Total completed and stored to date $106,850.00")).toBeVisible();
+  await expect(row("5 Total retainage $10,685.00")).toBeVisible();
+  await expect(row("8 Current payment due $43,605.00")).toBeVisible();
   const payAppUrl = page.url();
 
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -193,6 +214,14 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
     "job-desktop",
     cardWith(page, "Pay applications"),
     cardWith(page, "Schedule of values"),
+  );
+
+  // The change order log: CO 1 approved, the line it opened, and its PDFs.
+  await cropShot(
+    page,
+    "change-order-desktop",
+    cardWith(page, "Change orders"),
+    cardWith(page, "Change orders"),
   );
 
   // The cash and retainage report: #1 paid, so what is left is the retainage held on it.
@@ -227,5 +256,6 @@ test("stills of a made-up electrical job", async ({ page, browser }) => {
   await toSite(p, "pay-app-2-summary-phone");
   await toSite(p, "job-desktop");
   await toSite(p, "cash-desktop");
+  await toSite(p, "change-order-desktop");
   await phone.close();
 });

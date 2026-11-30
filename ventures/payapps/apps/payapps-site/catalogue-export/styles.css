@@ -497,6 +497,13 @@ textarea {
   }
 }
 
+/* One wide strip on its own row (the change order log), never squeezed beside a phone column. */
+@media (min-width: 52rem) {
+  .shots-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .shot {
   margin: 0;
   min-width: 0;
