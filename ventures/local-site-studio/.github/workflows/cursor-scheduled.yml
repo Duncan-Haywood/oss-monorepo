@@ -76,7 +76,15 @@ jobs:
 
       - name: Install Cursor Agent CLI
         run: |
-          curl https://cursor.com/install -fsS | bash
+          # Download the installer to a file, then run it: no curl-pipe-to-shell, so a
+          # truncated or failed download never half-runs, and the log records its sha256.
+          set -euo pipefail
+          installer="${RUNNER_TEMP}/cursor-install.sh"
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$installer" https://cursor.com/install
+          test -s "$installer"
+          sha256sum "$installer"
+          bash "$installer"
+          rm -f "$installer"
           echo "$HOME/.cursor/bin" >> "$GITHUB_PATH"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 

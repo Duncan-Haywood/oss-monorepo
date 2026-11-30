@@ -72,7 +72,15 @@ jobs:
 
       - name: Install Grok Build CLI
         run: |
-          curl -fsSL https://x.ai/cli/install.sh | bash
+          # Download the installer to a file, then run it: no curl-pipe-to-shell, so a
+          # truncated or failed download never half-runs, and the log records its sha256.
+          set -euo pipefail
+          installer="${RUNNER_TEMP}/grok-install.sh"
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$installer" https://x.ai/cli/install.sh
+          test -s "$installer"
+          sha256sum "$installer"
+          bash "$installer"
+          rm -f "$installer"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "$HOME/bin" >> "$GITHUB_PATH"
           command -v grok || ls -la "$HOME/.local/bin" "$HOME/bin" 2>/dev/null || true
