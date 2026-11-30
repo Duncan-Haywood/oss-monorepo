@@ -129,6 +129,18 @@ export function CaImport({
           before, and the list below says why. An owner is linked when the name or email is a member
           of this workspace.
         </p>
+        <p className="text-stone-600">
+          No log yet? The free{" "}
+          <a
+            className="underline"
+            href="https://marisstella.app/machine-shop-guides/corrective-action-log-template.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            corrective action log template
+          </a>{" "}
+          (Excel) has these columns and imports as it is.
+        </p>
         <input
           type="file"
           accept=".xlsx,.csv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

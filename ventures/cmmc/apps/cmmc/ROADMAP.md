@@ -23,9 +23,11 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   future; "Closed" in a status cell alone is noted, not read. A closed row with no "what was checked" says so in
   its notes in words rather than inventing a check. The owner is linked only when a name or email is exactly one
   member's. `src/shared/ca-import.ts`, `services/internal-audits/import.ts`, `src/client/views/CaImport.tsx`; tests
-  `src/shared/ca-import.test.ts`, `test/worker/ca-import.test.ts`. Not done: a free CAPA log template on the
-  marketing site whose headers the import reads (the machine-shop-guides corrective action report template covers
-  one report, not the log), and checking the header words against real CAPA logs once shops send theirs.
+  `src/shared/ca-import.test.ts`, `test/worker/ca-import.test.ts`. The free CAPA log template followed the same day
+  (capa-log-template): `ventures/machine-shop-guides/corrective-action-log-template.html` and `.xlsx`, the
+  export's 17 columns plus "Checked by", Check due and Stage as formulas, overdue shading, linked from this
+  dialog; `src/shared/ca-log-template.test.ts` runs the blank file and a filled copy through this import. Not
+  done: checking the header words against real CAPA logs once shops send theirs.
 
 - Getting-started checklist (2026-11-30, cmmc-getting-started): onboarding for a shop that has just signed up. The
   dashboard opens with "Getting started: n of m done", each step ticked from the shop's own records, never by hand:
