@@ -22,6 +22,14 @@
 // could have been the ones sold (in stock at the end of the period, bought on or before the last such sale),
 // whose cost is the most line 41 can be overstated by (and line 42 understated).
 //
+// Donations (IRS Publication 526, "Inventory"): an item written off as donated stays out of line 41 like any
+// write-off, so its cost is in line 42. Publication 526 allows a charitable deduction for donated stock only
+// when it was in opening inventory, "the smaller of its FMV on the day you contributed it or its basis", and
+// then "You must remove the amount of your charitable contribution deduction from your opening inventory";
+// stock bought and donated the same year has a basis of zero for the deduction. Whether to take it on
+// Schedule A depends on whether the seller itemizes, which the books cannot know, so the worksheet never
+// moves line 35: it lists each donation with the most Schedule A can take, and says the cost counts once.
+//
 // Equipment (a camera, a label printer, shelving, a laptop: kept and used, not sold) is split by price. A
 // purchase of $2,500 or less goes on line 27a as its own row, the amount a taxpayer without an applicable
 // financial statement may deduct at once under the de minimis safe harbor (Treas. Reg. 1.263(a)-1(f);
@@ -72,6 +80,11 @@ export interface ScInput {
      * goods sold when it sold; being on hand again at year end takes it back out through line 41.
      */
     returnSaleId?: string | null;
+    /** For the donations list: the item's name and SKU. */
+    title?: string;
+    sku?: string | null;
+    /** Set on a written-off item that was donated: its fair market value that day. */
+    donatedValueCents?: number | null;
   }[];
   /** Lot cost not carried by any item (counted as a purchase so it is not lost; flagged). */
   unallocatedLots: { acquiredDate: string; cents: number }[];
@@ -189,6 +202,68 @@ export interface ScWorksheet {
   equipment: EquipmentSummary | null;
   /** Form 4562 worked out for line 13; null when the caller gave no `equipmentAssets` or there is nothing. */
   depreciation: DepResult | null;
+  /** Items written off as donated in the period (Publication 526); null when there are none. */
+  donations: Donations | null;
+}
+
+export interface Donation {
+  title: string;
+  sku: string | null;
+  acquiredDate: string;
+  donatedDate: string;
+  costCents: number;
+  valueCents: number;
+  /** On hand on December 31 of the year before, so Publication 526's opening-inventory rule applies. */
+  fromOpening: boolean;
+  /** The most a charitable deduction can be: the smaller of value and cost from opening inventory, else 0. */
+  deductibleCents: number;
+}
+
+export interface Donations {
+  items: Donation[];
+  /** Cost of every donated item, all of it in line 42 as the worksheet stands. */
+  costCents: number;
+  /** Cost of the donations from opening inventory. */
+  openingCostCents: number;
+  /** The sum of `deductibleCents`: what line 35 drops by if all of it is claimed on Schedule A. */
+  deductibleCents: number;
+}
+
+/**
+ * Items written off as donated in the period, with Publication 526's ceiling on each. A pure listing: it moves
+ * no line. `end` is the last day counted (December 31, or `through`).
+ */
+export function listDonations(
+  items: ScInput["items"],
+  year: number,
+  end: string,
+): Donations | null {
+  const startOfYear = `${year - 1}-12-31`;
+  const out: Donation[] = [];
+  for (const it of items) {
+    if (it.status !== "written_off" || it.donatedValueCents == null || !it.disposedDate) continue;
+    if (!it.disposedDate.startsWith(`${year}-`) || it.disposedDate > end) continue;
+    const fromOpening = onHandAt(it, startOfYear);
+    out.push({
+      title: it.title ?? "",
+      sku: it.sku ?? null,
+      acquiredDate: it.acquiredDate,
+      donatedDate: it.disposedDate,
+      costCents: it.costCents,
+      valueCents: it.donatedValueCents,
+      fromOpening,
+      deductibleCents: fromOpening ? Math.min(it.donatedValueCents, it.costCents) : 0,
+    });
+  }
+  if (!out.length) return null;
+  out.sort((a, b) => a.donatedDate.localeCompare(b.donatedDate) || a.title.localeCompare(b.title));
+  const sum = (f: (d: Donation) => number) => out.reduce((s, d) => s + f(d), 0);
+  return {
+    items: out,
+    costCents: sum((d) => d.costCents),
+    openingCostCents: sum((d) => (d.fromOpening ? d.costCents : 0)),
+    deductibleCents: sum((d) => d.deductibleCents),
+  };
 }
 
 export interface UnlinkedSales {
@@ -428,6 +503,13 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
       );
     }
   }
+  const donations = listDonations(input.items, input.year, end);
+  if (donations?.items.some((d) => d.fromOpening)) {
+    const n = donations.items.filter((d) => d.fromOpening).length;
+    warnings.push(
+      `${n === 1 ? "1 item" : `${n} items`} donated in ${y} came from stock on hand at December 31, ${prior} (cost ${usd(donations.openingCostCents)}, in cost of goods sold on this worksheet). If you itemize and claim ${n === 1 ? "it" : "them"} on Schedule A, Publication 526 limits the deduction to the smaller of value and cost (${usd(donations.deductibleCents)} in all) and says to remove that amount from opening inventory, line 35. This worksheet leaves line 35 as it is: count each item's cost once, in cost of goods sold or as a donation, never both. The worksheet's donations list names each one for your preparer.`,
+    );
+  }
   const line36 = purchases - personalUse;
   const line40 = opening + line36;
   const cogs = line40 - closing;
@@ -637,5 +719,6 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     mileagePricing,
     equipment: eq.deMinimisCount + eq.form4562Count + eq.largeOtherCount > 0 ? eq : null,
     depreciation: dep,
+    donations,
   };
 }

@@ -560,7 +560,36 @@ function scheduleCCsvRows(
     ...ws.partIII.map((l) => ["III", l.line, l.label, dollars(l.amountCents), l.note ?? ""]),
     ...ws.otherExpenses.map((l) => ["V", l.line, l.label, dollars(l.amountCents), ""]),
     ...partIVRows,
+    ...donationCsvRows(ws.donations),
     ...ws.warnings.map((w) => ["", "", "Warning", "", w]),
+  ];
+}
+
+/** The donations list (Publication 526) under the worksheet: one row per item, with its ceiling. */
+function donationCsvRows(d: ScWorksheet["donations"]): CsvRow[] {
+  if (!d) return [];
+  return [
+    [],
+    [
+      "Donations",
+      "Donated",
+      "Item",
+      "Cost (USD)",
+      "Value (USD)",
+      "From opening inventory",
+      "Most a charitable deduction can be (USD)",
+    ],
+    ...d.items.map((i) => [
+      "",
+      i.donatedDate,
+      i.sku ? `${i.title} (${i.sku})` : i.title,
+      dollars(i.costCents),
+      dollars(i.valueCents),
+      i.fromOpening ? "yes" : "no",
+      dollars(i.deductibleCents),
+    ]),
+    ["", "", "Total", dollars(d.costCents), "", "", dollars(d.deductibleCents)],
+    [],
   ];
 }
 

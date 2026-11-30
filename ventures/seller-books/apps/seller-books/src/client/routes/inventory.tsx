@@ -35,6 +35,8 @@ interface Item {
   costCents: number;
   costIsManual: boolean;
   estimatedValueCents: number | null;
+  /** Set when a written-off item was donated: its value that day. */
+  donatedValueCents: number | null;
   lotId: string | null;
   status: string;
   disposedDate: string | null;
@@ -273,6 +275,39 @@ export function InventoryPage() {
       return;
     }
     update.mutate({ id: i.id, body: { estimatedValueCents: cents } });
+  };
+  // A donation is a write-off with a value: asked for the day given and what the item was worth then
+  // (Publication 526 needs both for stock from opening inventory). Blank value on a donated item undoes it.
+  const markDonated = (i: Item) => {
+    const date =
+      i.status === "written_off"
+        ? i.disposedDate
+        : prompt(`Day "${i.title}" was donated (YYYY-MM-DD)`, today());
+    if (!date) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      alert("Type the date as YYYY-MM-DD.");
+      return;
+    }
+    const typed = prompt(
+      `What "${i.title}" was worth when you gave it (fair market value: what it would sell for, used)${i.donatedValueCents != null ? "; blank undoes the donation" : ""}`,
+      i.donatedValueCents != null ? (i.donatedValueCents / 100).toFixed(2) : "",
+    );
+    if (typed === null) return;
+    let cents: number | null = null;
+    try {
+      cents = typed.trim() ? dollarsToCents(typed) : null;
+    } catch (e) {
+      alert((e as Error).message);
+      return;
+    }
+    if (cents == null && i.donatedValueCents == null) return;
+    update.mutate({
+      id: i.id,
+      body:
+        i.status === "written_off"
+          ? { donatedValueCents: cents }
+          : { status: "written_off", disposedDate: date, donatedValueCents: cents },
+    });
   };
   const removeItem = useMutation({
     mutationFn: (id: string) => api(orgPath(orgId, `/inventory/items/${id}`), { method: "DELETE" }),
@@ -591,7 +626,12 @@ export function InventoryPage() {
                     </div>
                   </td>
                   <td data-label="Status">
-                    {i.status.replace("_", " ")}
+                    {i.donatedValueCents != null ? "donated" : i.status.replace("_", " ")}
+                    {i.donatedValueCents != null && (
+                      <span className="ml-1 text-xs text-stone-500">
+                        worth {usd(i.donatedValueCents)}
+                      </span>
+                    )}
                     {i.disposedDate && (
                       <span className="ml-1 text-xs text-stone-500">{i.disposedDate}</span>
                     )}
@@ -632,6 +672,11 @@ export function InventoryPage() {
                           Personal use
                         </button>
                       </>
+                    )}
+                    {(i.status === "in_stock" || i.status === "written_off") && (
+                      <button type="button" className="underline" onClick={() => markDonated(i)}>
+                        {i.donatedValueCents != null ? "Donation value" : "Donated"}
+                      </button>
                     )}
                     {(i.status === "written_off" || i.status === "personal_use") && (
                       <button
