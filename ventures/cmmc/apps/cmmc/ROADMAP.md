@@ -45,6 +45,16 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   what it does and the five requirement pages. Tests: `apps/cmmc-site/test/training-records.test.mjs` (LibreOffice
   recalculation), `test/unit/training-records-import.test.ts` (the app's importer on the published file). Next,
   if shops ask: the interval read from the file's Summary into the org's refresher setting on import.
+- Configuration management template (2026-11-30, configuration-baseline-template, marketing site):
+  `/cmmc-configuration-management-template` and a free `cmmc-configuration-management-template.xlsx` for
+  CM.L2-3.4.1-3.4.9: Baselines (one per kind of system, with the ports, protocols and services needed and what is
+  turned off, how settings are enforced and when the systems were last checked), a Change log whose Check compares
+  the impact-analysis, decision and made-on dates (3.4.3, 3.4.4), a Software allow-list or deny-list (3.4.8), and a
+  Settings sheet for the choices SP 800-171A asks to be defined (policy, who installs and how monitored, change
+  restrictions and their approval; 12-month review, our default). Summary and a Read me mapping the 44 objectives
+  (from official-text.json). Linked from home and the nine CM requirement pages. Kept as evidence, no import. Test:
+  `apps/cmmc-site/test/config-management.test.mjs` (LibreOffice recalculation). Next, if shops ask: baselines and a
+  change log inside the app, systems picked from the asset inventory.
 - Maintenance log template (2026-11-30, maintenance-log-template, marketing site): `/cmmc-maintenance-log-template`
   and a free `cmmc-maintenance-log-template.xlsx` for MA.L2-3.7.1-3.7.6: a Maintenance log sheet (one row per
   job, on site, remote or off site: who did it, access authorization and who supervised, approved tools,

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { SHEET_FILE } from "../src/assessment-sheet.mjs";
 import { ASSET_FILE } from "../src/asset-inventory.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
+import { CM_FILE } from "../src/config-management.mjs";
 import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
 import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
@@ -162,6 +163,7 @@ for (const [mode, launch] of MODES) {
       `/${ASSET_FILE}`,
       `/${VISITOR_LOG_FILE}`,
       `/${MAINTENANCE_FILE}`,
+      `/${CM_FILE}`,
       `/${SANITIZATION_FILE}`,
       `/${IR_PLAN_FILE}`,
       `/${RISK_FILE}`,
