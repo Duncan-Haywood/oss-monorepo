@@ -101,10 +101,13 @@ function parseValue(s, i) {
   if (c === "$" || c === "*") return [null, i + 1];
   if (c === ".") {
     const j = s.indexOf(".", i + 1);
+    // indexOf's -1 would send the reader back to the start of the data, forever.
+    if (j < 0) throw new Error("unterminated enumeration in STEP data");
     return [{ e: s.slice(i + 1, j) }, j + 1];
   }
   if (c === '"') {
     const j = s.indexOf('"', i + 1);
+    if (j < 0) throw new Error("unterminated binary in STEP data");
     return [{ bin: s.slice(i + 1, j) }, j + 1];
   }
   if (/[A-Za-z_]/.test(c)) {
@@ -169,6 +172,8 @@ export function parseStep(text) {
       ent = { type: v.type, args: v.args };
       re.lastIndex = next;
     }
+    // Each entity must end past its own "#id=": anything else would re-read it forever.
+    if (re.lastIndex <= m.index) throw new Error(`entity #${id} could not be read`);
     ents.set(id, ent);
     if (body.slice(re.lastIndex, re.lastIndex + 40).match(/^\s*ENDSEC\b/)) break;
   }
