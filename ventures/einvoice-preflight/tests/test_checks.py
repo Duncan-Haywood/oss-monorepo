@@ -60,6 +60,16 @@ class ChecksTest(unittest.TestCase):
             self.assertNotIn("200", checklist)
             self.assertNotIn("238", checklist)
 
+    def test_currency_must_be_three_ascii_letters(self):
+        # Red team 2026-11-30: str.isupper() accepted "E1R", "ÉUR" and "E R".
+        for code in ("E1R", "ÉUR", "E R", "EUR\n"):
+            invoice = json.loads(json.dumps(VALID))
+            invoice["currency"] = code
+            self.assertIn("INV-004", [e["rule"] for e in check_invoice(invoice)], code)
+        invoice = json.loads(json.dumps(VALID))
+        invoice["currency"] = "HUF"
+        self.assertNotIn("INV-004", [e["rule"] for e in check_invoice(invoice)])
+
     def test_ubl_invoice_maps_to_supported_shape(self):
         self.assertEqual(check_invoice(parse_ubl_invoice(UBL_VALID)), [])
 

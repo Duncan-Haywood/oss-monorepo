@@ -99,12 +99,9 @@ export function checkInvoice(invoice) {
     }
   }
 
-  if (
-    typeof invoice.currency !== "string" ||
-    invoice.currency.length !== 3 ||
-    invoice.currency === invoice.currency.toLowerCase() ||
-    invoice.currency !== invoice.currency.toUpperCase()
-  ) {
+  // ISO 4217 alpha-3 is three ASCII letters (BR-CL-04); before 2026-11-30 a
+  // case test let "E1R", "ÉUR" and "E R" through.
+  if (typeof invoice.currency !== "string" || !/^[A-Z]{3}$/.test(invoice.currency)) {
     fail("INV-004", "Currency is not a three-letter uppercase code.", "Use an ISO-style code such as EUR or GBP.", "/currency");
   }
 
