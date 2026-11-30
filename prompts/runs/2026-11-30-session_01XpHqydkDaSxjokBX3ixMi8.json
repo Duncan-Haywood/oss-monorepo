@@ -27,7 +27,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 3,
   "outcome": "success",
@@ -39,6 +39,10 @@
     {
       "what": "Releasing the first slug claim failed (remote hung up)",
       "fix": "left it; the claim branch names an unused slug"
+    },
+    {
+      "what": "CI changed-ventures went red: ventures/pay-app-guides/bond-states.mjs bundles public-jobs.ts and refuses any new import, and my fix imported calendar-date.ts",
+      "fix": "inlined isCalendarDay in public-jobs.ts with a test that it agrees with isCalendarDate, then regenerated bondrules.mjs (the free bond pages now get the same guard)"
     }
   ],
   "integrity_issues": [],
@@ -50,6 +54,10 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "It lists ordinary ventures/payapps source and test files as \"Sensitive files (review these hardest)\". That dilutes the label meant for control-plane files."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/src/shared/public-jobs.ts",
+      "issue": "The header says the helpers are kept local only because lien-deadline.ts imports this file. It does not say that pay-app-guides/bond-states.mjs bundles the file and fails on any new import, which cost one red CI round. run_venture_tests.py --changed did not pick up pay-app-guides from a payapps-only diff."
     }
   ],
   "deviations": [
@@ -68,7 +76,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Target ventures/payapps/apps/payapps/src/shared/lien-deadline.ts (bet #1). 10 mutants, 8 caught; the 2 escapees were gaps and are now caught (rerun: caught_after_fix true for both). Real defect: stateBondClaim threw RangeError on a shape-valid non-calendar stored date (2026-13-01), which took down the cash page for any org with such a state/local public job, and rolled 2026-02-30 over to 2 March. Fixed the way lienDeadline already does it. Verification: vitest unit 194 files / 2022 tests pass; tsc --noEmit clean; biome check clean; run_venture_tests.py payapps EXIT 0 (node --test, biome ci, site page checks, unwired checks 89/89); pnpm test:worker 113 files / 715 tests pass.",
+  "notes": "Target ventures/payapps/apps/payapps/src/shared/lien-deadline.ts (bet #1). 10 mutants, 8 caught; the 2 escapees were gaps and are now caught (rerun: caught_after_fix true for both). Real defect: stateBondClaim threw RangeError on a shape-valid non-calendar stored date (2026-13-01), which took down the cash page for any org with such a state/local public job, and rolled 2026-02-30 over to 2 March. Fixed the way lienDeadline already does it. Verification: vitest unit 194 files / 2022 tests pass; tsc --noEmit clean; biome check clean; run_venture_tests.py payapps EXIT 0 (node --test, biome ci, site page checks, unwired checks 89/89); pnpm test:worker 113 files / 715 tests pass. Local pay-app-guides run: 1 failure from a LibreOffice (soffice) conversion test in this container, unrelated to the change; CI skips it when soffice is absent.",
   "corrections": [],
   "redteam": {
     "campaigns": [
