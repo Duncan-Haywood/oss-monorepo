@@ -21,7 +21,11 @@ MCP tools (`mcp__github__*`) work where a session offers them; 25 sessions on
 - A create that errors (HTTP 500) can still have made the PR: `land_pr.py open`
   looks for the branch's PR first, so rerunning it is safe.
 - Check CI via check runs, not statuses (`verify-and-merge.md`, "Reading CI").
-- `github.io` returns 403 through the proxy: nothing here can observe the live site.
+- The live site (`marisstella.app`) answers some sessions and not others, by the
+  environment's network policy: `python3 platform/ci/egress_probe.py marisstella`
+  says which (200 on 2026-11-30; five sessions on 2026-11-27 to 30 got 403). When
+  refused, read "is it live" from the deploy run's `verify-live.sh` step
+  (`priv-portfolio-pages.yml`), not from memory. `github.io` only redirects there.
 
 ## Shallow clones
 
