@@ -47,6 +47,8 @@ export const JOB_EVENT_ACTIONS = [
   "fl_notice_recorded",
   "fl_notice_delivered_set",
   "fl_notice_deleted",
+  "fl_notice_file_added",
+  "fl_notice_file_deleted",
   "miller_notice_recorded",
   "miller_notice_delivered_set",
   "miller_notice_deleted",
@@ -427,6 +429,10 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
         : `${flNotice(d)}: delivery date cleared`;
     case "fl_notice_deleted":
       return `${flNotice(d)} sent${flManner(d)}: record deleted`;
+    case "fl_notice_file_added":
+      return `${flNotice(d)} sent${flManner(d)}: file attached, ${d.fileName ?? ""}`;
+    case "fl_notice_file_deleted":
+      return `${flNotice(d)} sent${flManner(d)}: file removed, ${d.fileName ?? ""}`;
     case "miller_notice_recorded":
       return `${MILLER_NOTICE} recorded as sent${millerManner(d)}`;
     case "miller_notice_delivered_set":

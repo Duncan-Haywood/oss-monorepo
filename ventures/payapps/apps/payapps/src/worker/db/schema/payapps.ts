@@ -700,6 +700,37 @@ export const flNoticeSends = sqliteTable(
 );
 
 /**
+ * Files kept with a Florida Notice to Owner recorded as served: the mail log or USPS tracking records
+ * (§ 713.18(2)(c)), the evidence of delivery (§ 713.18(1)(b)), a returned envelope (§ 713.18(3)) and
+ * the notice as served (migration 0114). Keys under
+ * orgs/{orgId}/projects/{projectId}/fl-notices/{sendId}/ (services/payapps/fl-notice-files.ts).
+ */
+export const flNoticeFiles = sqliteTable(
+  "fl_notice_files",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    sendId: text("send_id")
+      .notNull()
+      .references(() => flNoticeSends.id, { onDelete: "cascade" }),
+    r2Key: text("r2_key").notNull(),
+    fileName: text("file_name").notNull(),
+    contentType: text("content_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    category: text("category", { enum: ATTACHMENT_CATEGORIES }).notNull().default("backup"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("fl_notice_files_send_idx").on(t.orgId, t.sendId),
+    uniqueIndex("fl_notice_files_key_uq").on(t.r2Key),
+  ],
+);
+
+/**
  * A Miller Act 90-day notice the company recorded as sent to the prime contractor on a federal job
  * (40 U.S.C. § 3133(b)(2)), with how it went, the delivery date from the return receipt or carrier
  * record, and the mail or tracking number (migration 0098). src/shared/miller-log.ts reads it.
