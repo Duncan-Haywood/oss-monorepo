@@ -16,6 +16,28 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Sample rate card (2026-11-30, every plan, `sample-rate-card`): the second half of onboarding for a
+  shop with nothing set up. A rate card with no active machine and no active material offers admins "Add
+  the sample rate card": a 3-axis mill and a CNC lathe, 6061-T6 aluminum plate and 303 stainless bar
+  (per pound, with the alloys' nominal densities), clear anodize Type II and passivation as outside
+  services: exactly what the sample RFQ asks for (`src/shared/sample-rate-card.ts`). The rates and
+  prices are made up (round numbers, said on the page as "not a market price"); every such row carries a
+  "sample rate" badge, the rate card shows "N rows carry a sample rate" with "Retire the sample rows", and
+  a draft quote line priced with one says so beside the price notes until the shop sets its own rate and
+  re-prices (`sampleRateNote`). Any edit to a row, an import over it, or confirming its price with the
+  supplier makes it the shop's own and clears the flag; retiring keeps it. Refused (409) once the shop
+  has any machine or material of its own, so it never mixes into a real card. Adding it re-matches the
+  sample RFQ's unconfirmed parts that an empty card left without a material or finish (real RFQs are
+  untouched), and the sample RFQ's banner links to it while the card has no materials. Columns
+  `machines/materials/finishing_ops.is_sample` (migration 0054); routes `POST /rate-card/sample` and
+  `DELETE /rate-card/sample` (admins); tests `src/shared/sample-rate-card.test.ts` (the sample RFQ's
+  parts each match a sample material and finish; the note), `test/worker/sample-rate-card.test.ts`
+  (once only, refused on a real card, re-match, edit and confirm clear the flag, retire takes only the
+  rest, roles, tenancy) and e2e `test/e2e/27-sample-rate-card.spec.ts`. Why: the sample RFQ opened on
+  an empty card left both parts waiting for materials, so a visitor still could not see a priced quote
+  without typing a rate card first. Not done: the getting-started checklist (PR #20750, open when this
+  landed) should not count sample rows as "rate card set up" (`isSample` is on each row's DTO); and
+  cycle times for the sample's parts (the estimator still types them), if sign-ups stall there.
 - Sample RFQ (2026-11-30, every plan, `sample-rfq`): onboarding for a shop with nothing to quote yet. An
   empty RFQ list offers "Try a sample RFQ" (estimators and up): an invented customer (Sample Fluid Power
   Co., `sam.rivera@example.com`, a reserved domain) asking for two parts with quantity breaks, material,
@@ -35,9 +57,8 @@ checks the pair. No customers yet.
   AI is off) was badged "AI-extracted"; it now says "Read by rules". Why:
   PayApps has had a sample job since 2026-11-25; Job Shop Quote opened on an empty list and an empty rate
   card, so a visitor from the guides had nothing to see until they pasted a real customer's email. Not
-  done: a getting-started checklist (rate card, first RFQ, first quote sent) like PayApps', and a sample
-  rate card for a shop that has none (the parts then wait for materials and operations), if sign-ups stall
-  there.
+  done: a getting-started checklist (rate card, first RFQ, first quote sent) like PayApps' (PR #20750); the
+  sample rate card is done 2026-11-30 (`sample-rate-card`, above).
 - Sign-up spellings (2026-11-30, signup-aliases): `/signup` showed "Page not found." (Cloudflare's RUM
   logged a visitor there on 2026-11-28) and `/?signup` (PayApps' spelling) opened Sign in; both now open
   `/sign-up`, keeping `from=` (`src/client/lib/signup-entry.ts`, applied by `src/client/entry.ts` before

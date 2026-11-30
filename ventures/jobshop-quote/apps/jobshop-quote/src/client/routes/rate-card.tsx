@@ -31,6 +31,7 @@ import {
 } from "@shared/material-price";
 import { moveText, PRICE_IMPACT_THRESHOLDS } from "@shared/material-price-impact";
 import { quoteLabel } from "@shared/quote-label";
+import { SAMPLE_RATE_WORDS } from "@shared/sample-rate-card";
 import { knownTimeZones } from "@shared/time-zone";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -88,6 +89,7 @@ export function RateCardPage() {
         settings={card.data.settings}
         admin={admin}
       />
+      <SampleRateCard orgId={orgId} card={card.data} admin={admin} />
       {admin && <RateCardImport orgId={orgId} card={card.data} />}
       <MachinesCard orgId={orgId} rows={card.data.machines} admin={admin} />
       <MaterialsCard
@@ -119,6 +121,104 @@ export function RateCardPage() {
       />
       <FinishingCard orgId={orgId} rows={card.data.finishingOps} admin={admin} />
       <QuickBooksCard orgId={orgId} admin={admin} />
+    </div>
+  );
+}
+
+/** A row that still carries a sample rate (shared/sample-rate-card.ts). */
+function SampleBadge({ row }: { row: { isSample?: boolean; active: boolean } }) {
+  if (!row.isSample || !row.active) return null;
+  return <Badge tone="amber">sample rate</Badge>;
+}
+
+/**
+ * The sample rate card (services/ratecard/sample.ts): offered to an admin while the card has no
+ * active machine or material, then a notice while any active row still carries a sample rate, with
+ * a way to retire what is left of it.
+ */
+function SampleRateCard({
+  orgId,
+  card,
+  admin,
+}: {
+  orgId: string;
+  card: RateCardDto;
+  admin: boolean;
+}) {
+  const invalidate = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["rate-card", orgId] });
+    await queryClient.invalidateQueries({ queryKey: ["rfq", orgId] });
+  };
+  const add = useMutation({
+    mutationFn: () => api(orgApi(orgId, "/rate-card/sample"), { method: "POST" }),
+    onSuccess: invalidate,
+  });
+  const retire = useMutation({
+    mutationFn: () => api(orgApi(orgId, "/rate-card/sample"), { method: "DELETE" }),
+    onSuccess: invalidate,
+  });
+  const empty = !card.machines.some((m) => m.active) && !card.materials.some((m) => m.active);
+  const samples = [...card.machines, ...card.materials, ...card.finishingOps].filter(
+    (r) => r.active && r.isSample,
+  );
+  if (empty && admin) {
+    return (
+      <Card title="Start from a sample rate card" className="border-sky-200 bg-sky-50">
+        <div data-testid="sample-rate-card-offer" className="flex flex-col gap-2 text-sm">
+          <p>
+            A quote is priced only from your rate card, and yours is empty. Add a sample to start
+            from: a 3-axis mill and a lathe, 6061-T6 aluminum plate and 303 stainless bar, clear
+            anodize and passivation (what the sample RFQ asks for). Its rates are{" "}
+            {SAMPLE_RATE_WORDS}, and each row says so until you edit it.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              data-testid="add-sample-rate-card"
+              disabled={add.isPending}
+              onClick={() => add.mutate()}
+            >
+              {add.isPending ? "Adding…" : "Add the sample rate card"}
+            </Button>
+            <span className="text-stone-600">or add your own machines and materials below.</span>
+          </div>
+          <ErrorText error={add.error} />
+        </div>
+      </Card>
+    );
+  }
+  if (samples.length === 0) return null;
+  return (
+    <div
+      role="note"
+      data-testid="sample-rate-card-notice"
+      className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+    >
+      <p className="font-medium">
+        {samples.length === 1 ? "1 row carries" : `${samples.length} rows carry`} a sample rate.
+      </p>
+      <p className="mt-1">
+        Sample rates are {SAMPLE_RATE_WORDS}. Edit each row to your shop's rate (an edited row
+        becomes yours), or retire the ones you do not use. Quote lines priced with one say so.
+      </p>
+      {admin && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            disabled={retire.isPending}
+            onClick={() => {
+              if (
+                window.confirm(
+                  `Retire ${samples.length === 1 ? "the sample row" : `the ${samples.length} sample rows`}?`,
+                )
+              )
+                retire.mutate();
+            }}
+          >
+            {retire.isPending ? "Retiring…" : "Retire the sample rows"}
+          </Button>
+          <ErrorText error={retire.error} />
+        </div>
+      )}
     </div>
   );
 }
@@ -505,7 +605,7 @@ function MachinesCard({
                 }
               >
                 <td className="py-1">
-                  {m.name} {!m.active && <Badge>retired</Badge>}
+                  {m.name} {!m.active && <Badge>retired</Badge>} <SampleBadge row={m} />
                 </td>
                 <td>{m.kind}</td>
                 <td className="text-right">{money(m.hourlyRateCents)}</td>
@@ -1237,7 +1337,7 @@ function MaterialsCard({
                     }
                   >
                     <td className="py-1">
-                      {m.name} {!m.active && <Badge>retired</Badge>}
+                      {m.name} {!m.active && <Badge>retired</Badge>} <SampleBadge row={m} />
                     </td>
                     <td>
                       {m.pricingBasis === "per_lb"
@@ -1915,7 +2015,7 @@ function FinishingCard({
                 }
               >
                 <td className="py-1">
-                  {o.name} {!o.active && <Badge>retired</Badge>}
+                  {o.name} {!o.active && <Badge>retired</Badge>} <SampleBadge row={o} />
                   {o.outsideService && (o.vendor || o.supplierCode) && (
                     <div className="text-xs text-stone-600">
                       {o.vendor ?? "vendor not named"}

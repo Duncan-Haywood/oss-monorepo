@@ -34,6 +34,7 @@ import {
   sortRoutings,
   withoutRouting,
 } from "@shared/routings";
+import { sampleRateNote } from "@shared/sample-rate-card";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -386,14 +387,19 @@ function LineEditor({
   // the card's price moved since this line was priced (shared/material-price.ts), or a per-foot
   // material's bar setup changed since (shared/material-bar-setup.ts). Never re-prices.
   const [now] = useState(() => new Date());
+  // A machine, material or finish still on a sample rate says so (shared/sample-rate-card.ts).
+  const sampleNote = editable ? sampleRateNote(line.inputs, card) : null;
   const priceNotes = editable
-    ? lineMaterialNotes(
-        { inputs: line.inputs, snapshot: line.snapshot },
-        card.materials,
-        card.settings.materialPriceMaxAgeDays,
-        now,
-        moneyCurrency(),
-      )
+    ? [
+        ...(sampleNote ? [sampleNote] : []),
+        ...lineMaterialNotes(
+          { inputs: line.inputs, snapshot: line.snapshot },
+          card.materials,
+          card.settings.materialPriceMaxAgeDays,
+          now,
+          moneyCurrency(),
+        ),
+      ]
     : [];
 
   useEffect(() => {
