@@ -29,6 +29,8 @@ export const PAY_APP_EVENT_ACTIONS = [
   "quickbooks_invoice_sent",
   "quickbooks_payment_sent",
   "quickbooks_payment_marked",
+  "quickbooks_joint_share_sent",
+  "quickbooks_joint_share_marked",
   "quickbooks_credit_sent",
   "quickbooks_credit_marked",
   "quickbooks_certificate_credit_sent",
@@ -179,6 +181,10 @@ export function describePayAppEvent(
       return `Payment of ${money(d.amountCents)} sent to QuickBooks`;
     case "quickbooks_payment_marked":
       return `Payment of ${money(d.amountCents)} marked as already in QuickBooks`;
+    case "quickbooks_joint_share_sent":
+      return `Supplier's share of ${money(d.amountCents)} on a joint check sent to QuickBooks as a bill payment${d.note ? ` to ${d.note}` : ""}`;
+    case "quickbooks_joint_share_marked":
+      return `Supplier's share of ${money(d.amountCents)} on a joint check marked as already paid in QuickBooks${d.note ? ` (${d.note})` : ""}`;
     case "quickbooks_credit_sent": {
       const label = d.reason ? SHORT_REASON_LABELS[d.reason].toLowerCase() : "closed short";
       return `Balance of ${money(d.amountCents)} (${label}) sent to QuickBooks as a credit memo`;

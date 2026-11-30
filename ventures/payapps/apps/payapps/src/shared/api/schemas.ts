@@ -1178,6 +1178,24 @@ export const reminderSettingSchema = z.object({ on: z.boolean() }).strict();
 /** PUT /api/orgs/:orgId/quickbooks/auto-payments: send payments as they are recorded, or not. */
 export const quickbooksAutoPaymentsSchema = z.object({ enabled: z.boolean() }).strict();
 
+const qboId = z.string().regex(/^[0-9A-Za-z-]{1,40}$/, "Not a QuickBooks id");
+
+/**
+ * POST .../payments/:paymentId/quickbooks/joint-share: send a joint check's supplier share to
+ * QuickBooks as a bill payment (vendor, bank account, the bills it paid), or mark it as already
+ * entered there by hand.
+ */
+export const quickbooksJointShareSchema = z.union([
+  z.object({ alreadyInQuickBooks: z.literal(true) }).strict(),
+  z
+    .object({
+      vendorId: qboId,
+      bankAccountId: qboId,
+      billIds: z.array(qboId).min(1).max(50),
+    })
+    .strict(),
+]);
+
 /**
  * PUT /api/orgs/:orgId/digest: turn the weekly "money to chase" email on or off for yourself, and
  * pick its day (0 Sunday ... 6 Saturday), hour (0-23) and IANA time zone; Monday at 13:00 UTC when
