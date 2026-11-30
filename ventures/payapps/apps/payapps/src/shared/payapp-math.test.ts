@@ -3,6 +3,7 @@ import {
   applyBps,
   BLOCKING_WARNINGS,
   type ChangeOrderInput,
+  certificateGapNote,
   changeOrderAdjustments,
   computeApplications,
   lineRatesNote,
@@ -739,5 +740,17 @@ describe("line 7 counts the GC's certificates", () => {
       (apps[1]?.summary.currentPaymentDueCents ?? 0) +
       (last?.summary.currentPaymentDueCents ?? 0);
     expect(paid).toBe(last?.summary.totalEarnedLessRetainageCents);
+  });
+});
+
+describe("certificateGapNote", () => {
+  it("says why line 7 is not the previous line 6, for the page and the exports", () => {
+    expect(certificateGapNote(0)).toBe("");
+    expect(certificateGapNote(200_000)).toBe(
+      "Line 7 is the sum of the amounts certified on earlier applications, $2,000.00 less than was applied for, so line 8 bills that $2,000.00 again.",
+    );
+    expect(certificateGapNote(-50_000)).toBe(
+      "Line 7 is the sum of the amounts certified on earlier applications, $500.00 more than was applied for, so line 8 is $500.00 lower.",
+    );
   });
 });

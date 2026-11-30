@@ -3443,7 +3443,9 @@ nothing to copy. No customers yet. Paid plans are dark
 - Done 2026-11-30 (g702-line-7-certified; quality audit 2026-11-30 defect 0): line 7 is now the sum
   of earlier certificates: the GC's certified amount where one is recorded, else that application's
   line 8 (so with no cut it is still the previous line 6). A cut is billed again on the next line 8,
-  once (`previousCertificateGapCents` on the summary; the pay-app page says so under the summary), and
+  once (`previousCertificateGapCents` on the summary; the pay-app page says so under the summary, and
+  since line-7-certified, 2026-11-30, so do the documents the GC receives: the PDF, the summary CSV and
+  the Excel workbook relabel line 7 "amounts certified" and carry the same note, `certificateGapNote`), and
   the QuickBooks invoice carries it on its own `certificate_gap` line to the contract income item, so
   the retainage line stays the change in line 5. A certificate counts in a later application only if
   it was recorded by the time that one was submitted (`certificateCounts`), so a late certificate never

@@ -1,7 +1,7 @@
 // One pay application: continuation-sheet editor, application summary, workflow and exports.
 import type { PayAppDetailDto, ProjectDetailDto } from "@shared/api/types";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
-import { lineRatesNote } from "@shared/payapp-math";
+import { certificateGapNote, lineRatesNote } from "@shared/payapp-math";
 import { extendCents, formatQuantity, formatUnitPrice } from "@shared/unit-price";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
@@ -474,10 +474,7 @@ export function PayAppPage() {
         )}
         {s.previousCertificateGapCents !== 0 && (
           <p className="mt-2 text-sm text-slate-600">
-            Line 7 counts what the GC certified on earlier applications, which was{" "}
-            {formatCents(Math.abs(s.previousCertificateGapCents))}{" "}
-            {s.previousCertificateGapCents > 0 ? "less" : "more"} than was applied for, so line 8{" "}
-            {s.previousCertificateGapCents > 0 ? "bills that amount again" : "is lower by it"}.
+            {certificateGapNote(s.previousCertificateGapCents)}
           </p>
         )}
         {a.certifiedAmountCents !== null && (
