@@ -38,7 +38,10 @@ function typedAmountFields(): { file: string; key: string; label: string }[] {
 
 test("every typed-text amount field is checked by checkClaimAmount or listed as free text", () => {
   const found = typedAmountFields();
-  assert.ok(found.length >= 4, `the scan found ${found.length} fields: the patterns no longer match`);
+  assert.ok(
+    found.length >= 4,
+    `the scan found ${found.length} fields: the patterns no longer match`,
+  );
   for (const { file, key, label } of found) {
     const id = `${file}:${key}`;
     if (id in FREE_TEXT) continue;

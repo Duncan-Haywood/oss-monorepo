@@ -1,0 +1,503 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtJsWpvhgEqt6cTKPAx",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T08:07:20Z",
+  "ended": "2026-11-30T08:08:54Z",
+  "wall_minutes": 6.5,
+  "tokens_in": 4339227,
+  "tokens_out": 19329,
+  "cost_usd": 1.8568,
+  "tool_calls": 53,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20609",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py / slug_dupe.py",
+      "issue": "slug_dupe on 'redteam-payapps-billing' matched yesterday's PR #20511, titled jobshop-quote but carrying a payapps-billing slug. Slugs chosen before a campaign picks its target end up mislabelling the PR; this run kept the claimed slug although the campaign landed on lien-waivers."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py --changed",
+      "issue": "Reports check_post_links.py red on main (docs/posts/2026-11-04-how-wrong-is-one-stud-per-foot.md links ../framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/, whose post exists as 2026-11-30-...); unrelated to this diff, left for a pages run."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md (Every run ships something useful: a post)",
+      "why": "A red-team fix to validation adds no reader-facing fact worth a post; the findings live in the record and the test headers.",
+      "did": "No post or agent doc; the record's real_defects and notes carry the story.",
+      "result": "Two real defects fixed plus a class guard; nothing for the blog."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Purple step 0: redteam.py open listed 0 open (1 blocked, help-keeper eval set). Campaigns with --under ventures/payapps --fresh: tx-affidavit.ts 7/8, paddle-key-check.ts 5/8 (2 equivalent argv-index mutants), lien-waivers index.ts 7/7. Hunt found the TX affidavit amount check accepting 0x10/1e5/0b11/1,2,3/$48,250.005 and the Miller notice amount having no check; fixed with validate.ts checkClaimAmount. Guard added (4b): lien-waivers test/typed-amounts.test.ts scans every form source for a text/multiline field naming an amount and fails unless checkClaimAmount covers it or FREE_TEXT lists it with a reason (ca priorUnpaidAmounts, ma paymentAmountWords); verified it fails with the Miller check removed. paddle-key-check exit-0 test added to all 5 billing copies; check_billing_copies.py: 5 copies, 0 drifted. Lien-waivers suite 332/332; billing CLI suite 8/8 in each copy. biome flagged one long line in typed-amounts.test.ts; fixed with biome 2.6.8 check --write. prompts unittest 192 OK; promptctl validate ok.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 784595950,
+        "commit": "15113a6ef",
+        "sites": 27,
+        "baseline_seconds": 2.3,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+            "line": 79,
+            "col": 4,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "    true,",
+            "caught": true,
+            "seconds": 2.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+            "line": 100,
+            "col": 4,
+            "operator": "false-to-true",
+            "before": "false,",
+            "after": "true,",
+            "line_text": "    false,",
+            "caught": true,
+            "seconds": 2.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+            "line": 142,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (x.key === \"amountClaimed\") {",
+            "after": "if (x.key !== \"amountClaimed\") {",
+            "line_text": "  if (x.key === \"amountClaimed\") {",
+            "caught": true,
+            "seconds": 2.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+            "line": 166,
+            "col": 18,
+            "operator": "true-to-false",
+            "before": "required: true,",
+            "after": "required: false,",
+            "line_text": "        required: true,",
+            "caught": true,
+            "seconds": 2.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+            "line": 171,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (x.key === \"propertyDescription\") {",
+            "after": "if (x.key !== \"propertyDescription\") {",
+            "line_text": "  if (x.key === \"propertyDescription\") {",
+            "caught": true,
+            "seconds": 2.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+            "line": 178,
+            "col": 8,
+            "operator": "true-to-false",
+            "before": "true,",
+            "after": "false,",
+            "line_text": "        true,",
+            "caught": true,
+            "seconds": 2.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+            "line": 275,
+            "col": 32,
+            "operator": "const-plus-one",
+            "before": "if (Number.isFinite(n) && n > 0) return [];",
+            "after": "if (Number.isFinite(n) && n > 1) return [];",
+            "line_text": "  if (Number.isFinite(n) && n > 0) return [];",
+            "caught": false,
+            "seconds": 2.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test claimed an amount under $1. Line rewritten by the real-defect fix: the check moved to checkClaimAmount in validate.ts; test \"TX affidavit refuses an amount that does not read as dollars and cents\" accepts $0.50. [rerun: line changed; triage by hand] rerun reported the line changed; re-applied by hand as \"> 0\" -> \"> 1\" in checkClaimAmount: the TX and Miller amount tests both fail with it."
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+            "line": 344,
+            "col": 38,
+            "operator": "true-to-false",
+            "before": "return txLienAffidavit({ retainage: true });",
+            "after": "return txLienAffidavit({ retainage: false });",
+            "line_text": "  return txLienAffidavit({ retainage: true });",
+            "caught": true,
+            "seconds": 2.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+        "test": "node --test src/**/*.test.ts  (in ventures/payapps/packages/billing)",
+        "seed": 179341289,
+        "commit": "15113a6ef",
+        "sites": 8,
+        "baseline_seconds": 1.8,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+            "line": 10,
+            "col": 16,
+            "operator": "gt-to-ge",
+            "before": "const label = i > 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "after": "const label = i >= 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "line_text": "const label = i > 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "caught": false,
+            "seconds": 1.7,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "process.argv[0] is node and argv[1] the script path, so indexOf(\"--label\") is -1 or >= 2: i > 0, i >= 0 and i > 1 all pick the same branch."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+            "line": 10,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "const label = i > 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "after": "const label = i > 1 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "line_text": "const label = i > 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "caught": false,
+            "seconds": 1.7,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "process.argv[0] is node and argv[1] the script path, so indexOf(\"--label\") is -1 or >= 2: i > 0, i >= 0 and i > 1 all pick the same branch."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+            "line": 10,
+            "col": 38,
+            "operator": "plus-to-minus",
+            "before": "const label = i > 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "after": "const label = i > 0 ? (process.argv[i - 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "line_text": "const label = i > 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "caught": true,
+            "seconds": 1.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+            "line": 10,
+            "col": 40,
+            "operator": "const-plus-one",
+            "before": "const label = i > 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "after": "const label = i > 0 ? (process.argv[i + 2] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "line_text": "const label = i > 0 ? (process.argv[i + 1] ?? \"BILLING_API_KEY\") : \"BILLING_API_KEY\";",
+            "caught": true,
+            "seconds": 1.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+            "line": 15,
+            "col": 33,
+            "operator": "or-to-and",
+            "before": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "after": "process.exit(!probe.shape.usable && !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "line_text": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "caught": true,
+            "seconds": 1.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+            "line": 15,
+            "col": 53,
+            "operator": "const-plus-one",
+            "before": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "after": "process.exit(!probe.shape.usable || !probe.baseUrl ? 3 : keyProbeOk(probe) ? 0 : 1);",
+            "line_text": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "caught": true,
+            "seconds": 1.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+            "line": 15,
+            "col": 77,
+            "operator": "const-plus-one",
+            "before": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "after": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 1 : 1);",
+            "line_text": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "caught": false,
+            "seconds": 1.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test ran the check with a key Paddle accepts for every call; added the exit-0 case to paddle-scripts-cli.test.ts (and the four sibling billing copies)."
+          },
+          {
+            "file": "ventures/payapps/packages/billing/scripts/paddle-key-check.ts",
+            "line": 15,
+            "col": 81,
+            "operator": "const-plus-one",
+            "before": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "after": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 2);",
+            "line_text": "process.exit(!probe.shape.usable || !probe.baseUrl ? 2 : keyProbeOk(probe) ? 0 : 1);",
+            "caught": true,
+            "seconds": 1.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/index.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 765506786,
+        "commit": "15113a6ef",
+        "sites": 7,
+        "baseline_seconds": 1.9,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/index.ts",
+            "line": 144,
+            "col": 7,
+            "operator": "times-to-div",
+            "before": "export * from \"./types.ts\";",
+            "after": "export / from \"./types.ts\";",
+            "line_text": "export * from \"./types.ts\";",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/index.ts",
+            "line": 170,
+            "col": 11,
+            "operator": "eq-flip",
+            "before": "if (code === \"MO\") return forms.map((f) => ({ ...f, notes: [...f.notes, ...MO_GENERAL_NOTES] }));",
+            "after": "if (code !== \"MO\") return forms.map((f) => ({ ...f, notes: [...f.notes, ...MO_GENERAL_NOTES] }));",
+            "line_text": "  if (code === \"MO\") return forms.map((f) => ({ ...f, notes: [...f.notes, ...MO_GENERAL_NOTES] }));",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/index.ts",
+            "line": 171,
+            "col": 11,
+            "operator": "eq-flip",
+            "before": "if (code === \"MA\") return forms.map((f) => ({ ...f, notes: [...f.notes, ...MA_GENERAL_NOTES] }));",
+            "after": "if (code !== \"MA\") return forms.map((f) => ({ ...f, notes: [...f.notes, ...MA_GENERAL_NOTES] }));",
+            "line_text": "  if (code === \"MA\") return forms.map((f) => ({ ...f, notes: [...f.notes, ...MA_GENERAL_NOTES] }));",
+            "caught": true,
+            "seconds": 2.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/index.ts",
+            "line": 185,
+            "col": 11,
+            "operator": "eq-flip",
+            "before": "if (code === \"MO\") return [moResidentialForm()];",
+            "after": "if (code !== \"MO\") return [moResidentialForm()];",
+            "line_text": "  if (code === \"MO\") return [moResidentialForm()];",
+            "caught": true,
+            "seconds": 2.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/index.ts",
+            "line": 186,
+            "col": 11,
+            "operator": "eq-flip",
+            "before": "if (code === \"MA\") return [maPartialForm()];",
+            "after": "if (code !== \"MA\") return [maPartialForm()];",
+            "line_text": "  if (code === \"MA\") return [maPartialForm()];",
+            "caught": true,
+            "seconds": 2.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/index.ts",
+            "line": 197,
+            "col": 42,
+            "operator": "eq-flip",
+            "before": "return allForms(state).find((f) => f.id === id);",
+            "after": "return allForms(state).find((f) => f.id !== id);",
+            "line_text": "  return allForms(state).find((f) => f.id === id);",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/index.ts",
+            "line": 203,
+            "col": 46,
+            "operator": "eq-flip",
+            "before": "return STATUTORY_STATES.some((s) => s.state === code);",
+            "after": "return STATUTORY_STATES.some((s) => s.state !== code);",
+            "line_text": "  return STATUTORY_STATES.some((s) => s.state === code);",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/packages/lien-waivers/src/tx-affidavit.ts",
+        "issue": "The Texas \u00a7 53.054 lien affidavit prints the typed amount of the claim on a sworn page, and its check only asked Number() whether the text was positive after stripping $ and commas, so '0x10', '0b11', '1e5', '1,2,3', '$48,250.005' and '$48.250,00' rendered as sworn amounts. Fixed with checkClaimAmount (validate.ts): dollars, optional comma grouping, at most two places of cents, more than zero.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20609"
+      },
+      {
+        "file": "ventures/payapps/packages/lien-waivers/src/us-miller.ts",
+        "issue": "The Miller Act 90-day notice's amount claimed (a free-text field) had no check past 'not blank', so a notice claiming '$0.00', 'none', '-5' or '1e5' rendered. Same checkClaimAmount now runs in its crossCheck.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20609"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "6d7c38ea-4952-5527-b542-e10068ad5b76",
+    "transcripts": 1,
+    "first": "2026-11-30T08:07:20Z",
+    "last": "2026-11-30T08:13:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 52,
+        "input": 100,
+        "output": 19329,
+        "thinking": 2888,
+        "cache_read": 4261943,
+        "cache_write_5m": 0,
+        "cache_write_1h": 77184,
+        "api_equivalent_usd": 1.8568,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 52,
+      "input": 100,
+      "output": 19329,
+      "thinking": 2888,
+      "cache_read": 4261943,
+      "cache_write_5m": 0,
+      "cache_write_1h": 77184,
+      "api_equivalent_usd": 1.8568,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 51,
+      "Write": 1,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.5,
+      "active_minutes": 6.5,
+      "model_minutes": 3.58,
+      "tool_minutes": 2.92,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: triage 3 mutant campaigns, reproduce and fix 2 validation defects, write a source-scan guard",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 161.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
