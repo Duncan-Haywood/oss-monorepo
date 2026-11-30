@@ -275,10 +275,9 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       err(`${path}.tax_percent`, "Croatia's standard-rate labels are HR:PDV25, HR:PDV13 and HR:PDV5 (HR-BR-CL-1): use 25, 13 or 5.");
     }
     if (NEEDS_REASON.has(category) && !reason) {
-      // EN 16931 accepts a VATEX code alone (BR-AE-10 and the like), but the creator wants the
-      // text: German law asks for the words on the invoice itself (§ 14a Abs. 5 UStG for AE).
+      // German law asks for the words on the invoice itself (§ 14a Abs. 5 UStG for AE).
       err(`${path}.tax_reason`, category === "AE"
-        ? `Category AE needs an exemption reason as text, even with a VATEX code: in Germany § 14a (5) UStG asks for "Steuerschuldnerschaft des Leistungsempfängers" on the invoice.`
+        ? `Category AE needs an exemption reason as text: in Germany § 14a (5) UStG asks for "Steuerschuldnerschaft des Leistungsempfängers" on the invoice.`
         : `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
     }
     if (percent === null) return null;
@@ -513,9 +512,10 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   }
   const deliveryCountry = text(d.delivery_country).toUpperCase() || (deliveryAddress && deliveryAddress.country) || (hasK ? buyer.country : "");
   if (deliveryCountry && !/^[A-Z]{2}$/.test(deliveryCountry)) err("delivery_country", "Deliver-to country must be a 2-letter ISO code (BT-80).");
+  if (deliveryCountry && !/^[A-Z]{2}$/.test(deliveryCountry)) err("delivery_country", "Deliver-to country must be a 2-letter ISO code (BT-80).");
   // XRechnung: a deliver-to address (BG-15) needs its city and post code (BR-DE-10, BR-DE-11, fatal in
   // KoSIT's Schematron). Before 2026-11-29 an intra-community supply (K) was written with the country
-  // alone and every such XRechnung failed both rules (ventures/einvoice-preflight/xrechnung-erstellen-bench.mjs). When the goods go
+  // alone and every such XRechnung failed both rules (xrechnung-erstellen-bench.mjs). When the goods go
   // to the buyer's country and no other address is given, the buyer's address is the deliver-to address.
   if (profile === "xrechnung" && deliveryCountry && !(deliveryAddress && deliveryAddress.city && deliveryAddress.postal_code)) {
     if (!deliveryAddress && deliveryCountry === buyer.country && buyer.city && buyer.postal_code) {

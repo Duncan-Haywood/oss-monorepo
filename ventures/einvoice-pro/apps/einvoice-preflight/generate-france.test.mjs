@@ -1,6 +1,3 @@
-// Ported 2026-11-30 from the free edition (ventures/einvoice-preflight/generate-france.test.mjs,
-// port-generate-creator). The draft is the free edition's micro-entrepreneur-bench.mjs draft(),
-// copied here so the paid edition does not need the bench or its page.
 // The creator's France profile: the BR-FR fields (SIREN as BT-30, the billing mode BT-23, the
 // coded PMD/PMT/AAB notes, the VATEX code of the franchise en base) written in CII, UBL and
 // Factur-X, and the drafts it refuses before the BR-FR rules would.
@@ -11,6 +8,8 @@ import { generateFacturX } from "./facturx-pdf.mjs";
 import { readFontsSync } from "./facturx-pdf-node.mjs";
 import { extractEmbeddedInvoiceXml, listEmbeddedFiles } from "./facturx.mjs";
 import { preflightDocuments } from "./report.mjs";
+
+// The draft the free edition's micro-entrepreneur-bench.mjs measures, copied here (ported 2026-11-30).
 
 /** The micro-entrepreneur's draft: one service line, exempt (E) under the franchise en base. */
 function draft() {

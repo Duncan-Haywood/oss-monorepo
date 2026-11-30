@@ -57,7 +57,7 @@
 //                                            (1 unit, free for a file already checked this month)
 //   POST   /v1/convert?profile=          raw body = one plain PDF invoice -> the creator's draft, each value
 //                                            with its source line (pro/pdf-draft.mjs; unmetered)
-//   POST   /v1/convert/build?lang=        {draft, format: facturx|cii|ubl, profile: en16931|xrechnung|peppol}
+//   POST   /v1/convert/build?lang=        {draft, format: facturx|cii|ubl, profile: en16931|xrechnung|peppol|france}
 //                                            -> {ok, filename, contentType, content (base64), totals, check}
 //                                            (1 unit, by the SHA-256 of the XML); ok: false + errors, unmetered.
 //                                            clientId (optional) also saves the built and checked file to that
@@ -905,6 +905,8 @@ export function createProHandler(deps = {}) {
       const format = body.format ?? "facturx";
       if (!BUILD_FORMATS.includes(format)) throw new HttpError(400, "invalid", "format is facturx, cii or ubl.");
       const profileParam = body.profile ?? "en16931";
+      // france (2026-11-30): the creator's France profile (SIREN, billing mode BT-23, the PMD/PMT/AAB
+      // notes), checked with the BR-FR rules; the convert screen shows those fields (port-generate-creator).
       if (!CONVERT_PROFILES.includes(profileParam)) throw new HttpError(400, "invalid", "profile is en16931, xrechnung, peppol or france.");
       // Saving to a client's history (part 3): the client is looked up before anything is built or
       // metered, so a wrong id costs nothing; the run records what this server built and checked,

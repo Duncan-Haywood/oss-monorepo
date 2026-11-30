@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "First full einvoice-pro run: 1 failure (facturx-pdf.test.mjs expected the old profile list); fixed by porting the free edition's one-line test change. Rerun: 2878 tests, 0 failed, 153 skipped (slimdom/fontoxpath not installed)."
+    "First full einvoice-pro run: 1 failure (facturx-pdf.test.mjs expected the old profile list); fixed by porting the free edition's one-line test change. Rerun: 2878 tests, 0 failed, 153 skipped (slimdom/fontoxpath not installed).",
+    "Duplicate work: port-creator-doc-types (PR #20551, another run, claimed under a different slug) merged the same generate.mjs/facturx-pdf.mjs port and france on /v1/convert/build while this PR waited on CodeQL. Resolved by merging main and taking its creator files; this PR keeps only what #20551 left out (France on the convert screen, /v1/convert france, SIREN rows, the end-to-end test, extra type-code tests)."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -45,6 +46,10 @@
     {
       "file": "platform/ci/edition_drift.py",
       "issue": "It lists free-only added lines but not paid-only features in the same file; a naive copy of generate.mjs would have deleted the paid edition's line allowances. A note to merge three ways from the move commit (547d8134e) would save the next porter the analysis."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Slug claims cannot see overlap between differently named slugs: port-generate-creator and port-creator-doc-types both ported generate.mjs. Claims by file (port-<file>, as --bets' 'Port first' line suggests) would have collided and exited 4."
     }
   ],
   "deviations": [
@@ -69,7 +74,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Verification: run_venture_tests.py einvoice-pro 2878 tests 0 failed (rerun); tsc -p ventures/einvoice-pro/tsconfig.json clean; new tests generate-france, generate-type-codes, pro/workspace-france, pro/convert-france (French PDF -> France Factur-X passing the server check).",
+  "notes": "Verification: run_venture_tests.py einvoice-pro 2878 tests 0 failed (rerun); tsc -p ventures/einvoice-pro/tsconfig.json clean; new tests generate-france, generate-type-codes, pro/workspace-france, pro/convert-france (French PDF -> France Factur-X passing the server check). After merging main (PR #20551): run_venture_tests.py einvoice-pro, 0 failed.",
   "corrections": [],
   "redteam": null,
   "usage": {

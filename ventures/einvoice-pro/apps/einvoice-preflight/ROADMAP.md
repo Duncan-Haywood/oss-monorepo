@@ -8,24 +8,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
-- France on the convert screen, and the free creator ported (2026-11-30, port-generate-creator):
-  `generate.mjs` now carries everything the free edition's creator gained since the move, merged
-  three ways from the free copy at 547d8134e so the paid edition keeps its own line allowances and
-  charges, two-digit-year refusal and `Object.hasOwn` guard: the France profile (SIREN as BT-30/BT-47
-  with its Luhn check, the billing mode BT-23, the coded PMD/PMT/AAB notes, VATEX-FR-FRANCHISE for
-  art. 293 B, the 35-character number), invoice type codes 326, 386 and 875-877 with the BR-FR-04
-  refusals, several preceding invoices (BT-25), a full deliver-to address with its name (BT-70 to
-  BT-80), VAT on debits (BT-8), a VATEX reason code per VAT row, and `legal_id` satisfying BR-CO-26
-  and BR-AE-02; `facturx-pdf.mjs` takes the France profile. The workspace's PDF-to-e-invoice screen
-  builds with profile France: `POST /v1/convert` and `/v1/convert/build` accept `france`, the
-  screen shows SIREN rows for both parties and, under France only, the billing mode and the three
-  notes pre-filled with the creator's texts and editable (`withProfileDefaults`, `draftForBuild` in
-  `pro/web/workspace-lib.mjs`). Tests: `generate-france.test.mjs`, `generate-type-codes.test.mjs`
-  (the free edition's assertions with their bench drafts copied in), `pro/workspace-france.test.mjs`,
-  `pro/convert-france.test.mjs` (the French test PDF read, completed and built as a France Factur-X
-  that the server's check passes). Not ported: the free creator page's form (`create.html`, the
-  public page stays the free edition's) and the benches and pages themselves. Next, if accountants
-  ask: read the SIREN and the billing mode from the PDF instead of asking for them.
+- France on the convert screen (2026-11-30, port-generate-creator): the workspace's PDF-to-e-invoice
+  screen builds with the creator's France profile (engine ported the same day, port-creator-doc-types,
+  PR #20551, below). `POST /v1/convert` also takes `france`, so the reader marks the BR-FR fields still
+  missing (billing mode, seller SIREN); the screen shows a SIREN / registration row for both parties
+  under every profile and, under France only, the billing mode (BT-23) and the three coded notes
+  PMD/PMT/AAB, pre-filled with the creator's texts (or a note the PDF carried) and editable
+  (`withProfileDefaults`, `draftForBuild` in `pro/web/workspace-lib.mjs`; labels in en/de/fr/pl/nl).
+  Tests: `pro/workspace-france.test.mjs`, `pro/convert-france.test.mjs` (the French test PDF read
+  with `profile=france`, completed and built as a France Factur-X that the server's check passes), and
+  `generate-type-codes.test.mjs` (the free edition's acompte and 2026-mentions assertions, plus the
+  BT-113/BT-25 pairing warnings and line discounts under France). Next, if accountants ask: read the
+  SIREN and the billing mode from the PDF instead of asking for them.
 
 - Port from the free edition (2026-11-30, port-fr-units-rules): INV-069 (a line unit that is not a
   UN/ECE Rec 20/21 code, BR-CL-23; `units.mjs` and `unit-codes-data.mjs`, read by the UBL and CII
@@ -38,7 +32,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   fails BR-DE-8/9 (every such file in the free edition's handwerker bench failed both).
   `creator-units.test.mjs`. Still drifted then: `assertCompleteXml` and the breakdown, page-engine and
   plain-schematron edits (`platform/ci/edition_drift.py --slug einvoice-preflight --limit 0`); the
-  creator's rest was ported the same day (port-generate-creator, above).
+  creator's rest was ported the same day (port-creator-doc-types, below).
 - Import of oss-monorepo `ventures/einvoice-preflight` at `8e9e26d5e5e8` (2026-11-24, PR #26,
   merged 2026-11-26), with the licence review in `PROVENANCE.md`.
 - Paid layer `pro/` (PR #26): DE/FR/EN explanation templates for every built-in rule id,
@@ -463,6 +457,20 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   invoices"). Open: keep jobs in the run history and the dashboard; NL/PL text; the free tool's
   `abschlagsrechnung-e-rechnung.html` pointing at it once the workspace is deployed.
 
+- Creator document types, France profile, BT-8 and deliver-to address (2026-11-30, port-creator-doc-types):
+  the free edition's creator work of 2026-11-28/29 ported into `generate.mjs` and `facturx-pdf.mjs`, so
+  `POST /v1/generate`, the CLI and the PDF converter's writer have it: `type_code` 326 and the construction
+  codes 875, 876, 877 (XRechnung's BR-DE-17 list; a final invoice may name each progress invoice it settles,
+  `preceding_invoices`, BG-3 repeated, and warns when it deducts nothing), the French facture d'acompte 386
+  (BR-FR-04's other codes refused under `profile: "france"`; 386 warns in XRechnung), the `france` profile
+  (SIREN as BT-30/BT-47, billing mode BT-23, PMD/PMT/AAB notes, also as Factur-X), VAT on debits
+  (`vat_on_debits`, BT-8: 3 in UBL, 5 in CII) and a full deliver-to address (`delivery_address` with name and
+  second street line, BG-15; the XRechnung BR-DE-10/11 fallback to the buyer's address kept). Reverse charge
+  (AE) now also takes the buyer's legal registration (BR-AE-02). The paid-only creator features (HR-CIUS,
+  line allowances, BR-CL-23 units) are unchanged. Tests: `generate-doc-types.test.mjs` (17),
+  `generate-france.test.mjs` (11, ported). Not done: the fields on `create.html` (the free edition moved its
+  form into `create-form.mjs`; Next item below).
+
 ## Next (by what stands between the bet and a paying accountant)
 
 1. Hosting, part 3 (part 2 done 2026-11-26: the Worker + D1 build, and the manual deploy workflow
@@ -539,3 +547,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
    2026-11-29, negated-credit-note-free, with the Python CLI treating a warning as non-blocking in every
    output format): INV-066 checked on real ERP credit notes once accountants share them (only
    hand-written and generated files are tested).
+10. Creator form, part 2: the fields the engine took on 2026-11-30 (port-creator-doc-types) on
+    `create.html`: the France profile and its fields (SIREN, billing mode, PMD/PMT/AAB notes), a document
+    type select (380, 326, 386, 875 to 877) with the preceding invoices, VAT on debits and the deliver-to
+    address. The free edition's `create-form.mjs` and `create-messages-*.mjs` are the model; the paid page
+    keeps its HR section and line allowances.
