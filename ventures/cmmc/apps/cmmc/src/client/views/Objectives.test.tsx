@@ -20,7 +20,18 @@ const otd: ObjectiveItem = {
     recorded: 1,
     missing: ["2026-09"],
     latest: { month: "2026-10", value: 93, note: "", met: false },
+    missedRun: ["2026-10"],
+    correctiveActionRef: null,
   },
+};
+
+const twoMissed: ObjectiveItem = {
+  ...otd,
+  results: [
+    { month: "2026-09", value: 91, note: "" },
+    { month: "2026-10", value: 93, note: "" },
+  ],
+  standing: { ...otd.standing, recorded: 2, missing: [], missedRun: ["2026-09", "2026-10"] },
 };
 
 function setup(canRecord: boolean, items: ObjectiveItem[] = [otd]) {
@@ -93,9 +104,41 @@ describe("ObjectivesCard", () => {
     });
   });
 
+  it("offers a corrective action only after two months missed running", async () => {
+    setup(true);
+    await screen.findByText(/at least 95%/);
+    expect(screen.queryByText("Raise a corrective action")).toBeNull();
+  });
+
+  it("raises a corrective action on two months missed running", async () => {
+    const { calls } = setup(true, [twoMissed]);
+    expect(await screen.findByText(/Missed 2 months running \(2026-09, 2026-10\)/)).toBeTruthy();
+    fireEvent.click(screen.getByText("Raise a corrective action"));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]).toMatchObject({
+      url: "/api/orgs/org_1/quality-objectives/qob_1/corrective-action",
+      method: "POST",
+    });
+  });
+
+  it("shows the linked action instead of the button once raised", async () => {
+    const linked: ObjectiveItem = {
+      ...twoMissed,
+      results: [
+        { month: "2026-09", value: 91, note: "" },
+        { month: "2026-10", value: 93, note: "", correctiveActionRef: "CA-0004" },
+      ],
+      standing: { ...twoMissed.standing, correctiveActionRef: "CA-0004" },
+    };
+    setup(true, [linked]);
+    expect(await screen.findByText(/Corrective action CA-0004 raised/)).toBeTruthy();
+    expect(screen.queryByText("Raise a corrective action")).toBeNull();
+  });
+
   it("is read only without the right to record", async () => {
-    setup(false);
+    setup(false, [twoMissed]);
     fireEvent.click(await screen.findByText("Results"));
+    expect(screen.queryByText("Raise a corrective action")).toBeNull();
     expect(screen.queryByText("Save")).toBeNull();
     expect(screen.queryByText("Retire")).toBeNull();
     expect(screen.queryByText("Add an objective")).toBeNull();

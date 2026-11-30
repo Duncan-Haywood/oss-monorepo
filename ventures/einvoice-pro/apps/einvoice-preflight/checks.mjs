@@ -15,7 +15,7 @@ import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
 import { inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
 import { inspectUnitCodes } from "./units.mjs";
-import { inspectAccountingCurrencyTax } from "./taxcurrency.mjs";
+import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
 import { inspectLineExtension } from "./lineext.mjs";
 import { inspectPaymentTerms } from "./terms.mjs";
 import { inspectNlVatShape, inspectPartyVat } from "./vat.mjs";
@@ -207,6 +207,9 @@ export function checkInvoice(invoice) {
   }
   for (const finding of inspectAccountingCurrencyTax(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectTaxCurrency(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectLineExtension(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);

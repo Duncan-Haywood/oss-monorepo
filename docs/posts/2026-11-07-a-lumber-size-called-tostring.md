@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "A lumber size called toString got through the framing validators"
 date: 2026-11-07
 description: "Eleven size lookups in the wall-framing tools used the JavaScript `in` operator, so names like toString passed validation and crashed or returned null orders."

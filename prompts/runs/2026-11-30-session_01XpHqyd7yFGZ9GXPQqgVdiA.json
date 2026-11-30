@@ -1,0 +1,129 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqyd7yFGZ9GXPQqgVdiA",
+  "track": "process",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T16:39:40Z",
+  "ended": "2026-11-30T16:47:00Z",
+  "wall_minutes": 7.48,
+  "tokens_in": 2508039,
+  "tokens_out": 11787,
+  "cost_usd": 1.2145,
+  "tool_calls": 34,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20736",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "--live kept showing the edition_drift utf-8 cluster (7x) because the reports name roadmap_claim.py while the fix landed in edition_drift.py; settled it with --record-verdict."
+    },
+    {
+      "file": "platform/ci/friction_rank.py",
+      "issue": "Top four --live clusters (roadmap_claim --bets saturation, 27x/13x/6x/4x) look already addressed by the per-bet front-door PR counts and growth-path topics now in --bets; hard to tell from the listing which are truly still open."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post or customer write-up: a process-track tool fix with nothing new for a reader; the PR body and this record carry the evidence.",
+      "did": "Shipped the tool fix and tests only.",
+      "result": "Merged as a small, self-contained PR."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 245 alerts, all claimed (exit 3). ideas.py: nothing pending. Routed process/1 by draw. Backlog: no agent-workable row, so Critique mode on friction_rank --live cluster 17 (backlog does not mark rows with an open PR). main_health.py: 367/367 pass. Verified: unittest discover -s prompts 194 OK; promptctl validate ok; live backlog read open PRs in 1.7 s. Backlog ids touched: none (P095 cited as evidence).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "d5507e24-c0dd-542c-89c3-734c53f49f38",
+    "transcripts": 1,
+    "first": "2026-11-30T16:39:40Z",
+    "last": "2026-11-30T16:47:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 63,
+        "output": 11787,
+        "thinking": 2003,
+        "cache_read": 2446833,
+        "cache_write_5m": 0,
+        "cache_write_1h": 61143,
+        "api_equivalent_usd": 1.2145,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 63,
+      "output": 11787,
+      "thinking": 2003,
+      "cache_read": 2446833,
+      "cache_write_5m": 0,
+      "cache_write_1h": 61143,
+      "api_equivalent_usd": 1.2145,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 34
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.48,
+      "active_minutes": 7.48,
+      "model_minutes": 1.87,
+      "tool_minutes": 5.61,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "small CLI change with test and doc edits",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 123.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

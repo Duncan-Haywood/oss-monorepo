@@ -37,6 +37,8 @@ the least-crowded bet's first topic with no live claim. Its front-door tally cou
 merged PRs and open ones (GitHub search, as slug_dupe.py uses), so a bet whose pages are piling up
 in open PRs is not named the least worked. Both picks (the free item and the
 untouched topic) rotate per session among the first three, so parallel runs spread out.
+It then lists the "Not done:" notes past runs left in ROADMAP Done entries (newest first, a
+few per session), saying front doors are crowded when the least-worked bet has CROWDED or more.
 Hosts an item names (wyoleg.gov,
 ksef.podatki.gov.pl) are probed through this session's proxy (egress_probe.py, a few seconds,
 --no-probe skips): the listing shows each one's state, and an ask whose named hosts all refuse
@@ -914,6 +916,74 @@ def roadmap_done(roadmap: str) -> list[str]:
     return out
 
 
+_NOT_DONE = re.compile(r"\b(?:Still not|Not) done(?: yet)?:\s*(.+?)(?:\.(?=\s+[A-Z`(])|\.\s*$|$)")
+_ISO_DAY = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
+
+
+def not_done_notes(roadmap: str) -> list[tuple[int, str, str]]:
+    """(line, entry lead, note) for each "Not done: ..." a Done entry records, newest entry first.
+
+    Runs that ship a slice of a feature write what they left out into its Done entry ("Not done:
+    holidays, public jobs, states beyond ..."), not into `## Next`, so --bets never saw it. With
+    every Next item waiting on demand and 46 to 76 front-door PRs per bet in six days, runs found
+    their real work in those notes after 10 to 25 minutes of reading (2026-11-29 to 30 records:
+    "this gap sat in fai-ocr-zones' entry, not in Next"; seller-books Part IV, payapps bond states).
+    A later entry may have closed a note, so the caller says to check it first.
+    """
+    entries: list[tuple[int, list[str]]] = []
+    skip = False
+    for n, line in enumerate(roadmap.splitlines(), 1):
+        if line.startswith("## "):
+            head = line[3:].strip().lower()
+            skip = head.startswith(("next", "open question", LAUNCH_HEAD))
+            entries.append((n, []))  # a heading ends the entry above it
+            continue
+        if skip:
+            continue
+        if line.startswith(("- ", "* ")):
+            entries.append((n, [line[2:].strip()]))
+        elif entries and entries[-1][1] and line.startswith("  ") and line.strip():
+            entries[-1][1].append(line.strip())
+    out = []
+    for n, parts in entries:
+        if not parts:
+            continue
+        text = " ".join(parts)
+        lead = re.split(r"\s\(|:", text, maxsplit=1)[0][:60]
+        dated = _ISO_DAY.search(text)
+        day = dated.group(1) if dated else ""
+        for m in _NOT_DONE.finditer(text):
+            note = m.group(1).strip()
+            # "(done below)", "(since done, ...)": a later run closed it and said so in place.
+            if len(note) > 3 and not re.search(r"\((?:since |now )?done\b|\bdone below\b", note):
+                out.append((day, n, lead, note))
+    out.sort(key=lambda r: (r[0], r[1]), reverse=True)
+    return [(n, lead, note) for _, n, lead, note in out]
+
+
+CROWDED = 30  # front-door PRs in the window at which the least-worked bet's front door is crowded
+
+
+def print_not_done(notes: dict[str, tuple[int, Path, list]], least: int | None, tag: str | None) -> None:
+    """The "Not done:" notes past runs left in Done entries, per bet, a few spread per session."""
+    have = {app: v for app, v in notes.items() if v[2]}
+    if not have:
+        return
+    counts = "; ".join(f"#{rank} {app} {len(v)}" for app, (rank, _, v) in sorted(have.items(), key=lambda kv: kv[1][0]))
+    crowded = (f"Front doors are crowded (the least-worked bet has {least} front-door PRs in the window), "
+               f"so a product gap is often the better pick. ") if least is not None and least >= CROWDED else ""
+    print(f"  {crowded}Or a gap a past run left: \"Not done:\" notes in ROADMAP Done entries, by bet: {counts}.")
+    newest = [(app, path, n, lead, note) for app, (_, path, v) in sorted(have.items(), key=lambda kv: kv[1][0])
+              for n, lead, note in v[:3]]
+    for app, path, n, lead, note in spread(newest, tag, width=len(newest))[:SPREAD]:
+        try:
+            where = path.resolve().relative_to(PUBLIC_ROOT)
+        except ValueError:
+            where = path
+        print(f"    {where}:{n} ({lead}): not done: {note[:110]}{'...' if len(note) > 110 else ''}")
+    print("    Read the entry first (a later one may have closed it), then claim it with `--slug`.")
+
+
 LAUNCH_HEAD = "must do before a public launch"
 # A launch-list bullet that records a shipped feature: "Dutch explanations, part 1 (2026-11-27,
 # slug): ..." or "ISO 9001 dates in the calendar (2026-11-27)." Runs park changelog entries there.
@@ -1394,8 +1464,9 @@ def near_least(options: list, count, tag: str | None) -> list:
 
 
 def front_door_pick(ranks: list[int], repo: Path, tag: str | None,
-                    days: int = 7) -> tuple[str, list[int], bool] | None:
-    """(tally line, bets least front-door work first for this session, open PRs counted), or None."""
+                    days: int = 7) -> tuple[str, list[int], bool, int] | None:
+    """(tally line, bets least front-door work first for this session, open PRs counted, the
+    least-worked bet's count), or None."""
     doors, oldest = front_door_log(repo, days)
     if oldest is None:
         return None
@@ -1417,7 +1488,8 @@ def front_door_pick(ranks: list[int], repo: Path, tag: str | None,
     tally = (f"  Front-door PRs merged on main since {max(oldest, since)}{short}, by bet: "
              + "; ".join(parts) + "."
              + ("" if titles is not None else " Open PRs unchecked (GitHub search unavailable)."))
-    return tally, order, titles is not None
+    least = len(doors.get(order[0], [])) + len(opened.get(order[0], [])) if order else 0
+    return tally, order, titles is not None, least
 
 
 def bet_venture(app: str, repo: str) -> str | None:
@@ -1508,6 +1580,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
     paths = growth_paths(text)
     growth: dict[str, tuple[dict, dict]] = {}
     done_lists: dict[str, list[str]] = {}
+    gaps: dict[str, tuple[int, Path, list]] = {}  # app -> (rank, ROADMAP, its "Not done:" notes)
     if not bets:
         print(f"no ranking rows with an app path in {bets_md}")
         return 2
@@ -1556,6 +1629,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
             continue
         roadmap_text = roadmap.read_text(encoding="utf-8")
         done_lists[app] = roadmap_done(roadmap_text)
+        gaps[app] = (rank, roadmap, not_done_notes(roadmap_text))
         items = next_items(roadmap_text)
         reach = probe_hosts(h for _, t in items for h in hosts_in(t)) if probe else None
         rows, open_now = item_marks(app, items, claims, info, merged, now, stale_s, tag, reach)
@@ -1619,7 +1693,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         new_item = (f"`roadmap_claim.py {app} --slug <short-name> --note ...` "
                     f"(check its ROADMAP's Done list first)")
         if pick:
-            tally, order, with_open = pick
+            tally, order, with_open, least = pick
             rest = ", ".join(f"#{r}" for r in order[1:SPREAD])
             print(f"Start here: no bet has a free, ungated item, and {demand_note}. Fewest front-door "
                   f"PRs{' (merged and open)' if with_open else ''}: bet #{order[0]}. A page for a "
@@ -1629,10 +1703,13 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
             print(tally)
             print(f"  Or a new product item: fewest live claims: bet #{rank} {app} ({live}). "
                   f"Open one from its wedge with {new_item}.")
+            print_not_done(gaps, least, tag)
         else:
             print(f"Start here: no bet has a free, ungated item. Fewest live claims: bet #{rank} {app} "
                   f"({live}). Open a new item from its wedge with {new_item}."
                   + (f" {demand_note}; check `slug_dupe.py <slug>` first." if demand else ""))
+            if demand:
+                print_not_done(gaps, None, tag)
         print(f"  Wedge (bets.md): {wedge}" if wedge else
               f"  (bets.md has no **Wedge:** line for bet #{rank}: read its evidence section)")
         growth_topics(rank, app, paths.get(rank, []), growth.get(app), now, stale_s, tag,

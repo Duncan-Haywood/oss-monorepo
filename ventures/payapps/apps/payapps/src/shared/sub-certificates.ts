@@ -65,10 +65,20 @@ export function vendorKey(name: string): string {
     .trim()
     .split(" ")
     .filter(Boolean);
+  // "L.L.C.", "P.C." and "A.B.C." arrive as runs of single letters: join each run into one word
+  // ("llc", "pc", "abc") so a dotted suffix is stripped like the plain one, wherever it sits.
+  const joined: string[] = [];
+  let inRun = false;
+  for (const w of words) {
+    const letter = /^[a-z]$/.test(w);
+    if (letter && inRun) joined[joined.length - 1] += w;
+    else joined.push(w);
+    inRun = letter;
+  }
+  words = joined;
   while (words.length > 1 && SUFFIXES.has(words[words.length - 1] ?? "")) {
     words = words.slice(0, -1);
   }
-  if (words.length > 2 && words.slice(-3).join(" ") === "l l c") words = words.slice(0, -3);
   return words.join(" ");
 }
 

@@ -131,6 +131,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   3.7.3's how-it-was-wiped detail points to the media sanitization log. Kept as evidence, no import. Test:
   `apps/cmmc-site/test/maintenance-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: a maintenance
   log inside the app, its systems picked from the asset inventory.
+- Identification and authentication template (2026-11-30, authentication-policy-template, marketing site):
+  `/cmmc-identification-authentication-template` and a free `cmmc-identification-authentication-template.xlsx`
+  for IA.L2-3.5.3 to IA.L2-3.5.11: a Settings sheet with the values SP 800-171A asks to be defined or specified
+  (identifier reuse period, inactivity period, minimum length and complexity, change of characters, generations
+  remembered, MFA methods; all labelled our defaults, with who approved them), an Accounts sheet (privileged,
+  local and network sign-in, MFA on each, replay resistance, status, last sign-in checked against the inactivity
+  period) and a Systems sheet (password settings checked against Settings, temporary passwords, stored and sent
+  protected, hidden as typed, identifiers not reused, idle accounts disabled; single sign-on rows name the system
+  they sign in through), each with a worked-out Check, a Summary and a Read me mapping the 19 SP 800-171A
+  objectives (from official-text.json). Linked from home and the nine IA Level 2 requirement pages; 3.5.1/3.5.2
+  stay in the user access list. Kept as evidence, no import. Test: `apps/cmmc-site/test/authentication.test.mjs`
+  (LibreOffice recalculation, default and stricter Settings). Next, if shops ask: the accounts list inside the
+  app, read from a Microsoft 365 or Google Workspace sign-in report export.
 - Physical access list template (2026-11-30, physical-access-list-template, marketing site):
   `/cmmc-physical-access-list-template` and a free `cmmc-physical-access-list-template.xlsx` for PE.L1-b.1.viii
   (NIST SP 800-171 3.10.1), the last Level 1 requirement with no template, plus two columns marked Level 2 for 3.10.2:
@@ -887,14 +900,26 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   in Level 1?" line. Each page's sign-up is tagged with its own path. Next: read which of them bring sign-ups once the
   `from=` tags have counts.
 
+- Management review, part 4a (2026-11-30, management-review-corrective-action, Level 2 + Quality): a quality
+  objective that missed its target two months running (the latest results, in consecutive calendar months; a
+  met month or a month with no result ends the run) shows "Raise a corrective action" on the register. It opens
+  CA-nnnn in the corrective-action log against clause 6.2, source "Other", raised today, its nonconformity
+  drafted from the objective, its target, each missed month's figure and note; the number is written on the
+  run's latest month (in the results JSON, no migration) and shown on the register and the results table. One
+  link per run: a second press is refused while the action exists; deleting it frees the run; a corrected
+  figure keeps the link; a run that ends and starts again raises its own. Two months is this register's
+  default, not a rule of ISO 9001. `missedRun` and `correctiveActionFromObjective` in
+  `src/shared/quality-objectives.ts`, `raiseObjectiveCorrectiveAction` in `services/quality-objectives`,
+  `POST /quality-objectives/:id/corrective-action`; unit, component and worker tests.
+
 ## Next
 
 - Management review, part 4 (part 1 done 2026-11-28; part 2, the next review's due date and open review
   actions in the calendar file, the subscribable link and a dashboard card, done 2026-11-28,
   management-review-due-dates; part 3, quality objectives kept as their own records with a result per
-  month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives): a
-  "Raise a corrective action" from a review action or from an objective missed two months running, a
-  reminder in the calendar file when last month's result is not in, if shops ask
+  month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives; part 4a,
+  "Raise a corrective action" from an objective missed two months running, done 2026-11-30): the same
+  from a review action, a reminder in the calendar file when last month's result is not in, if shops ask
 - Gauges and calibration, part 4 (the free gauge calibration log template on the marketing site, its headers the
   import's, done 2026-11-29, gauge-calibration-log-template; part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
   2026-11-28; part 2, due dates in the calendar file and link and the dashboard card, done 2026-11-28;

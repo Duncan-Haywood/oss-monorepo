@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildProspects, summarize, toCsv, csvRows, COLUMNS, firstEmail, emailDomain, bestLicense, insideRepo, daysBefore, parseArgs, fetchAll } from "./wa-public-works.mjs";
+import { buildProspects, summarize, toCsv, csvRows, COLUMNS, firstEmail, emailDomain, bestLicense, insideRepo, daysBefore, parseArgs, fetchAll, tradesByIntent, companyTrades, tradeWords, fetchTrades } from "./wa-public-works.mjs";
 
 const PRIME = "900000001";
 const intent = (o) => ({ intent_id: String(Math.random()).slice(2, 9), prime_ubi_number: PRIME, prime_company_name: "PRIME BUILDERS INC", hiringcomapanyubi: PRIME, hiringcompanyname: "PRIME BUILDERS INC", agencyname: "EXAMPLE SCHOOL DISTRICT", application_received_date: "2026-10-01T00:00:00.000", companystate: "WA", ...o });
@@ -129,4 +129,70 @@ test("calendar days back, across a month and a leap day", () => {
   assert.equal(daysBefore("2026-11-30", 365), "2025-11-30");
   assert.equal(daysBefore("2028-03-01", 1), "2028-02-29");
   assert.equal(daysBefore("2026-03-09", 90), "2025-12-09");
+});
+
+test("part 2: the trade filed on most of a company's jobs names it, not the registration's General", () => {
+  const intents = [
+    intent({ intent_id: "11", ubi: "700000001", project_id: "p1", companyname: "NORTH SUB", email: "ap@north.example" }),
+    intent({ intent_id: "12", ubi: "700000001", project_id: "p2", companyname: "NORTH SUB", email: "ap@north.example" }),
+    intent({ intent_id: "13", ubi: "700000001", project_id: "p3", companyname: "NORTH SUB", email: "ap@north.example" }),
+    intent({ intent_id: "14", ubi: "700000002", project_id: "p1", companyname: "NO TRADES CO", email: "ap@none.example" }),
+    intent({ intent_id: "15", ubi: "700000002", project_id: "p4", companyname: "NO TRADES CO", email: "ap@none.example" }),
+  ];
+  // Detail rows as the dataset holds them: a trade can appear twice on one intent (two classifications).
+  const trades = [
+    { intent_id: "11", trade_name: "Electricians - Inside", work_qty_num: "3" },
+    { intent_id: "11", trade_name: "Electricians - Inside", work_qty_num: "1" },
+    { intent_id: "11", trade_name: "Laborers", work_qty_num: "1" },
+    { intent_id: "12", trade_name: "Electricians  -  Inside", work_qty_num: "2" },
+    { intent_id: "13", trade_name: "Laborers", work_qty_num: "5" },
+    { intent_id: "13", trade_name: "Electricians - Inside", work_qty_num: "" },
+  ];
+  const licenses = [lic({ ubi: "700000001", specialtycode1desc: "GENERAL" }), lic({ ubi: "700000002", specialtycode1desc: "GENERAL" })];
+  const r = buildProspects(intents, licenses, { today: "2026-11-30", trades });
+  const north = r.prospects.find((p) => p.company === "NORTH SUB");
+  assert.equal(north.main_trade, "Electricians - Inside");
+  assert.equal(north.trade, "electrical");
+  assert.equal(north.registered_trade, "GENERAL");
+  assert.equal(north.filed_trades, "Electricians - Inside (3 jobs, 6 workers); Laborers (2 jobs, 6 workers)");
+  assert.match(north.why, /Electricians - Inside on 3 of 3 jobs/);
+  const none = r.prospects.find((p) => p.company === "NO TRADES CO");
+  assert.equal(none.main_trade, "");
+  assert.equal(none.trade, "GENERAL"); // falls back to the registration
+  const row = csvRows([north])[0];
+  assert.equal(row.Industry, "Construction - electrical");
+  const s = summarize(r);
+  assert.equal(s.with_filed_trade, 1);
+  assert.ok(s.by_trade_words.some(([t, n]) => t === "electrical" && n === 1));
+  assert.ok(s.by_filed_trade.some(([t, n]) => t === "Electricians - Inside" && n === 1));
+  assert.ok(!JSON.stringify(s).includes("NORTH"));
+});
+
+test("part 2: grouped rows add up; ties go to workers, then the name; unknown trades are lowercased", () => {
+  const m = tradesByIntent([{ intent_id: "1", trade_name: "Roofers", workers: "4" }, { intent_id: "1", trade_name: "Roofers", workers: "2" }, { intent_id: "2", trade_name: "Painters", workers: "9" }, { intent_id: "", trade_name: "Roofers" }]);
+  assert.equal(m.get("1").get("Roofers"), 6);
+  const t = companyTrades([{ intent_id: "1", project_id: "a" }, { intent_id: "2", project_id: "b" }], m);
+  assert.deepEqual(t.map((x) => x.trade), ["Painters", "Roofers"]);
+  assert.equal(tradeWords("Refrigeration & Air Conditioning  Mechanics"), "HVAC and refrigeration");
+  assert.equal(tradeWords("Divers & Tenders"), "divers & tenders");
+});
+
+test("part 2: fetchAll asks for the window's intent ids as one grouped range, page by page", async () => {
+  const urls = [];
+  const fake = async (u) => {
+    const s = String(u);
+    urls.push(s);
+    if (s.includes("t9je-9qwa")) return { ok: true, json: async () => [{ intent_id: "1600005", ubi: "500000001", prime_ubi_number: PRIME }, { intent_id: "1600001", ubi: "500000001", prime_ubi_number: PRIME }] };
+    if (s.includes("m8qx-ubtq")) return { ok: true, json: async () => [lic({ ubi: "500000001" })] };
+    return { ok: true, json: async () => [{ intent_id: "1600001", trade_name: "Roofers", workers: "2" }] };
+  };
+  const d = await fetchAll({ since: "2025-11-30", fetchImpl: fake });
+  assert.equal(d.trades.length, 1);
+  const q = new URL(urls.find((u) => u.includes("h95x-vpyj"))).searchParams;
+  assert.equal(q.get("$where"), "intent_id >= 1600001 AND intent_id <= 1600005");
+  assert.equal(q.get("$group"), "intent_id,trade_name");
+  let calls = 0;
+  const pages = await fetchTrades({ minId: 1, maxId: 2, fetchImpl: async () => ({ ok: true, json: async () => (calls++ === 0 ? Array.from({ length: 5000 }, () => ({ intent_id: "1", trade_name: "Roofers" })) : []) }) });
+  assert.equal(pages.length, 5000);
+  assert.equal(calls, 2);
 });

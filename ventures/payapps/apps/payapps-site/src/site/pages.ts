@@ -148,7 +148,7 @@ const SHOT_CASH: WideShot = {
 };
 
 const SHOT_CHANGE_ORDER: WideShot = {
-  phone: { file: "change-order-phone.webp", width: 374, height: 199 },
+  phone: { file: "change-order-phone.webp", width: 374, height: 183 },
   file: "change-order-desktop.webp",
   alt: "The Change orders card for Harbor Clinic Fit-out: change order 1, exam-room circuits, $9,500.00 on new line 5, approved 2026-10-14, time not stated, with links to its PDF, its PDF with backup, its files and its history.",
   caption:

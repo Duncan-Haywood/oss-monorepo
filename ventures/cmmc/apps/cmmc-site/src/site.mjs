@@ -119,6 +119,14 @@ export const SOURCES = [
     note: "Table 3 to (c)(1), the five Level 2 asset categories (read 25 Nov 2026), table 4 to (c)(2)(i), external service provider scoping, and (c)(2)(ii), the SSP, service description and CRM; read in full from the eCFR versioner API, 26 Nov 2026 (apps/cmmc/docs/SOURCES.md).",
   },
   {
+    id: "cfr-170-4",
+    title: "32 CFR 170.4, Acronyms and definitions",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-A/section-170.4",
+    publisher: "eCFR",
+    checked: "2026-11-30",
+    note: "Operational Technology, Test Equipment, Specialized Assets and Enduring Exception; read on the eCFR versioner API (2026-11-01 point in time), 30 Nov 2026; text kept in fixtures/cfr170/.",
+  },
+  {
     id: "far-52-204-21",
     title: "FAR 52.204-21, Basic Safeguarding of Covered Contractor Information Systems",
     url: "https://www.acquisition.gov/far/52.204-21",

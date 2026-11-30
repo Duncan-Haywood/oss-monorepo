@@ -371,7 +371,8 @@ function comparisonMessages({
   result,
 }) {
   const out = [];
-  const perHour = amount => `$${Math.abs(amount).toFixed(2)}`;
+  const perHour = amount =>
+    `$${Math.abs(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const perYear = amount => `$${Math.round(Math.abs(amount)).toLocaleString('en-US')}`;
   // The gap is stated per hour and then per year, and the year needs to say
   // whose hours it counted: one person's shortfall and a five-person crew's are
@@ -384,7 +385,7 @@ function comparisonMessages({
 
   if (gapAtBreakEven < 0) {
     out.push(
-      `At ${perHour(rate)} an hour you are ${perHour(gapAtBreakEven)} below the break-even hour of $${result.breakEvenRatePerHour.toFixed(2)}. Every billable hour sold at this rate loses money before any profit is counted — about ${overTheYear}.`,
+      `At ${perHour(rate)} an hour you are ${perHour(gapAtBreakEven)} below the break-even hour of ${perHour(result.breakEvenRatePerHour)}. Every billable hour sold at this rate loses money before any profit is counted — about ${overTheYear}.`,
     );
   } else if (gapPerHour < 0) {
     out.push(

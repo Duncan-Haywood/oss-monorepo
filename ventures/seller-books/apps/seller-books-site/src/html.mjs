@@ -169,6 +169,7 @@ ${stackTables(page.body)}
       <a href="${href("/cash-app-taxes")}">Cash App taxes</a>
       <a href="${href("/zelle-taxes")}">Zelle taxes</a>
       <a href="${href("/square-taxes")}">Square taxes</a>
+      <a href="${href("/antique-mall-booth-taxes")}">Antique mall booth taxes</a>
       <a href="${href("/shopify-taxes")}">Shopify taxes</a>
       <a href="${href("/etsy-taxes")}">Etsy taxes</a>
       <a href="${href("/depop-taxes")}">Depop taxes</a>
@@ -181,6 +182,7 @@ ${stackTables(page.body)}
       <a href="${href("/book-flipping-taxes")}">Book flipping taxes</a>
       <a href="${href("/furniture-flipping-taxes")}">Furniture flipping taxes</a>
       <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a>
+      <a href="${href("/shipping-costs")}">Shipping costs</a>
       <a href="${href("/reseller-fees-compared")}">Reseller fees compared</a>
       <a href="${href("/year-end-inventory-count")}">Year-end inventory count</a>
       <a href="${href("/reseller-inventory-spreadsheet")}">Inventory spreadsheet</a>

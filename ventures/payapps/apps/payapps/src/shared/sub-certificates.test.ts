@@ -33,12 +33,23 @@ describe("vendorKey", () => {
     expect(vendorKey("  ace   drywall ")).toBe("ace drywall");
     expect(vendorKey("Smith & Sons Co")).toBe("smith and sons");
   });
+  it("strips dotted suffixes and stacked ones, whatever their order", () => {
+    // A sub's certificate often carries its full legal name: "Co., L.L.C." or "P.C." must not
+    // turn a certificate on file into a "missing" gap.
+    expect(vendorKey("Ace Drywall Co., L.L.C.")).toBe("ace drywall");
+    expect(vendorKey("Ace Drywall L.L.C. Co")).toBe("ace drywall");
+    expect(vendorKey("Ace Drywall, P.C.")).toBe("ace drywall");
+    expect(vendorKey("Ace Drywall L.P.")).toBe("ace drywall");
+    expect(vendorKey("A.B.C. Drywall Inc")).toBe(vendorKey("ABC Drywall"));
+  });
   it("keeps a name that is only a suffix word", () => {
     expect(vendorKey("Co")).toBe("co");
     expect(vendorKey("")).toBe("");
   });
   it("tells different subs apart", () => {
     expect(vendorKey("Ace Drywall")).not.toBe(vendorKey("Ace Drywall East"));
+    expect(vendorKey("Phase 2 Electric")).not.toBe(vendorKey("Phase 3 Electric"));
+    expect(vendorKey("Crew 19 LLC")).toBe("crew 19");
   });
 });
 
@@ -120,6 +131,34 @@ describe("subCertificateGaps", () => {
       ["Zed Electric", "workers_comp", "expired"],
       ["Zed Electric", "general_liability", "expiring"],
     ]);
+  });
+
+  it("ranks every missing row above every expired one, even for a vendor earlier in the alphabet", () => {
+    const gaps = subCertificateGaps(
+      [job("Able Concrete"), job("Zed Electric")],
+      [
+        cert({ vendor: "Able Concrete", expiresOn: "2026-11-01" }),
+        cert({ id: "c2", vendor: "Able Concrete", kind: "workers_comp" }),
+        cert({ id: "c3", vendor: "Zed Electric", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.vendor, g.problem])).toEqual([
+      ["Zed Electric", "missing"],
+      ["Able Concrete", "expired"],
+    ]);
+  });
+
+  it("lists general liability before workers' compensation for one sub and job", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "c1", kind: "workers_comp", expiresOn: "2026-11-01" }),
+        cert({ id: "c2", expiresOn: "2026-11-02" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => g.kind)).toEqual(["general_liability", "workers_comp"]);
   });
 
   it("skips a subcontract with a blank vendor", () => {

@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "A wall named [object Object] got a full framing takeoff"
 seo_title: "Wall framing takeoff: wall names must be text"
 date: 2026-11-03

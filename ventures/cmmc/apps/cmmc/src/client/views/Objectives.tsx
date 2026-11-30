@@ -5,6 +5,7 @@
 // Level 2 + Quality.
 import {
   figure,
+  MISSED_RUN_FOR_CA,
   type MonthlyResult,
   meetsTarget,
   type ObjectiveDirection,
@@ -31,6 +32,9 @@ export interface ObjectiveItem {
     recorded: number;
     missing: string[];
     latest: (MonthlyResult & { met: boolean }) | null;
+    /** The latest results missed in a row (YYYY-MM, oldest first). */
+    missedRun: string[];
+    correctiveActionRef: string | null;
   };
 }
 
@@ -199,7 +203,12 @@ function ObjectiveRow({
     mutationFn: () => api(url, { method: "DELETE" }),
     onSuccess: onChanged,
   });
+  const raise = useMutation({
+    mutationFn: () => api(`${url}/corrective-action`, { method: "POST", json: {} }),
+    onSuccess: onChanged,
+  });
   const latest = o.standing.latest;
+  const run = o.standing.missedRun;
   return (
     <li className="py-2 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -218,6 +227,32 @@ function ObjectiveRow({
           <p className={`text-xs ${latest && !latest.met ? "text-amber-800" : "text-stone-700"}`}>
             {standingText(o)}
           </p>
+          {o.standing.correctiveActionRef ? (
+            <p className="text-xs text-stone-700">
+              Corrective action {o.standing.correctiveActionRef} raised on the {run.length} months
+              missed running (the log on the Audits tab).
+            </p>
+          ) : (
+            run.length >= MISSED_RUN_FOR_CA &&
+            canRecord &&
+            !o.retiredOn && (
+              <div className="mt-1">
+                <button
+                  type="button"
+                  className={btnGhostCls}
+                  disabled={raise.isPending}
+                  onClick={() => raise.mutate()}
+                >
+                  Raise a corrective action
+                </button>
+                <span className="ml-2 text-xs text-stone-600">
+                  Missed {run.length} months running ({run.join(", ")}): opens the next CA number in
+                  the log, filled in from these results.
+                </span>
+                <ErrorText error={raise.error} />
+              </div>
+            )
+          )}
         </div>
         <button type="button" className={btnGhostCls} onClick={() => setOpen(!open)}>
           {open ? "Close" : canRecord && !o.retiredOn ? "Record a month" : "Results"}
@@ -288,7 +323,12 @@ function ObjectiveRow({
                     <td className={meetsTarget(o, r.value) ? "text-green-800" : "text-amber-800"}>
                       {meetsTarget(o, r.value) ? "yes" : "no"}
                     </td>
-                    <td>{r.note}</td>
+                    <td>
+                      {r.note}
+                      {r.correctiveActionRef && (
+                        <span className="ml-1 text-stone-500">({r.correctiveActionRef})</span>
+                      )}
+                    </td>
                     <td className="text-right">
                       {canRecord && !o.retiredOn && (
                         <button

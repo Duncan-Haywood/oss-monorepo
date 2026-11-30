@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqygEXUj2q94hiR5Gyhf",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T16:38:51Z",
+  "ended": "2026-11-30T16:47:19Z",
+  "wall_minutes": 8.66,
+  "tokens_in": 7863672,
+  "tokens_out": 29245,
+  "cost_usd": 3.1526,
+  "tool_calls": 74,
+  "task": "cmmc (bet #4): Raise a corrective action from a quality objective missed two months running (ROADMAP Management review part 4a)",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20737",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 9,
+  "outcome": "success",
+  "errors": [
+    "First route attempt used a stale clone: route picked the review track, but a review had merged on main one minute earlier (PR #20727); refreshed main with fetch_ref.py and re-routed to ventures."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "Route reads review_when_due from the local clone; on a clone hours stale it sends the run to a review that just merged. Running fetch_ref.py main before route (as slug_dupe does) would avoid it."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Port first' suggested port-zatca-stamp, which another run had claimed 0 minutes earlier; the suggestion does not check live claim branches for that slug."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/cmmc/apps/cmmc/ROADMAP.md",
+      "why": "The item is marked 'if shops ask' (waits on demand), and --bets pointed at front-door pages; but every bet's front-door searches I checked (e-rechnung Abschlag/Gutschrift, AS9102 FAI) were already covered, and the einvoice port was claimed. A corrective action from a missed objective is a core ISO 9001 9.1.3/10.2 loop that buyers expect in a quality workspace.",
+      "did": "Built part 4a (objective missed two months running) as a product slice; left the review-action half in Next.",
+      "result": "Landed with unit, component and worker tests; full cmmc suites green."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-iso-9001-management-review-for-small-shops.md (extended: 'When an objective keeps missing')"
+  ],
+  "goal": null,
+  "notes": "Security queue: 245 alerts, all claimed (exit 3). Ideas inbox and requests empty. Verification run locally: cmmc vitest unit 802/802, worker 231/231, tsc clean, biome clean, cmmc-site node --test 266/266. risk_review.py: nothing blocked, no check triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b4b0aed7-ec0e-5c77-bdfe-2ae0b0784cbd",
+    "transcripts": 1,
+    "first": "2026-11-30T16:38:51Z",
+    "last": "2026-11-30T16:47:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 71,
+        "input": 136,
+        "output": 29245,
+        "thinking": 4799,
+        "cache_read": 7736046,
+        "cache_write_5m": 0,
+        "cache_write_1h": 127490,
+        "api_equivalent_usd": 3.1526,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 71,
+      "input": 136,
+      "output": 29245,
+      "thinking": 4799,
+      "cache_read": 7736046,
+      "cache_write_5m": 0,
+      "cache_write_1h": 127490,
+      "api_equivalent_usd": 3.1526,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 74,
+    "tools": {
+      "Bash": 74
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.66,
+      "active_minutes": 8.66,
+      "model_minutes": 4.42,
+      "tool_minutes": 4.24,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "senior full-stack engineer: shared rule, service+route, UI, three test layers, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 158.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
