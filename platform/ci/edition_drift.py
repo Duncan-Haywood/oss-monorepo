@@ -109,7 +109,10 @@ def rule_ids(files: dict[str, Path]) -> dict[str, str]:
 
 
 def git(root: Path, *args: str) -> str:
-    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=False).stdout
+    # errors="replace": one Latin-1 byte anywhere in a 20 MB `log -p` (a shallow clone's
+    # boundary commit shows the whole tree as added) crashed --bets' drift step (2026-11-30, 6 runs).
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", check=False).stdout
 
 
 def added_lines(patch: str) -> dict[str, list[str]]:
