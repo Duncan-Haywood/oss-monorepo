@@ -24,7 +24,7 @@ that made it has ended. A claim whose slug a later commit subject on origin/main
 your own claim prints YOURS (exit 0), not TAKEN. An app with no ROADMAP.md, or work not on its Next list, takes --slug alone (`--claim 0 --slug X` and `--claim X` mean the same). A number the Next list uses twice is refused unless --slug names the one meant. A free item whose text says it waits ("if people ask", "once real companies are counted", "once ... reachable", "the owner runs", "if those ever exist", "on a Windows PC", "a real iPhone photo")
 is listed as gated with the phrase quoted (an item that mixes asks is gated only when every
 open ask waits; the listing names the open one), and the listing ends with the free, ungated item numbers. A --slug whose
-words match a fresh rival claim's (pages-shop-time-zone vs page-dates-shop-time-zone) is
+words match a fresh rival claim's (pages-shop-time-zone vs page-dates-shop-time-zone), or a second port-* slug on an app, is
 refused as NEAR (exit 4) unless --distinct; claims are read again after the push, so a near rival
 that landed first in the same seconds releases yours (exit 4) and a same-item part shows as ALSO CLAIMED. Merged and stale claims not under an item are
 summed up in one line each (--all lists them with notes). A refused claim push says TAKEN
@@ -670,6 +670,24 @@ def slug_words(slug: str) -> set[str]:
     return out
 
 
+def is_port(slug: str) -> bool:
+    """A claim on porting free-edition drift into the paid twin (print_edition_drift)."""
+    return slug.startswith("port-") or "edition-drift" in slug
+
+
+def port_slug(rep: dict) -> str:
+    """The one claim slug for an app's drift: its first missing rule id, else first file.
+
+    Each run used to make up its own (port-fr-units-rules, einvoice-edition-drift-fr009-...,
+    port-units-fr-profile: PRs #20539-#20541, 2026-11-30, the same three rules ported three
+    times). Derived from the drift itself, so concurrent runs collide on one branch name, and
+    the next run after a merge gets the next item's slug rather than a DONE one.
+    """
+    ids, files = rep.get("rule_ids_free_only") or {}, rep.get("files") or []
+    head = next(iter(ids), None) or (Path(files[0]["file"]).stem if files else "drift")
+    return "port-" + slugify(head)
+
+
 def near_claims(slug: str, info: dict[str, tuple[int, str]], now: float, stale_s: float,
                 merged: dict[str, str], tag: str | None) -> list[tuple[str, tuple[int, str]]]:
     """Fresh, unmerged rival claims whose slug names the same work in other words.
@@ -677,11 +695,16 @@ def near_claims(slug: str, info: dict[str, tuple[int, str]], now: float, stale_s
     Slugs are free text, so a branch-name collision misses the same part named twice
     (2026-11-26: page-dates-shop-time-zone vs pages-shop-time-zone, a minute apart; both
     runs built it). Same content words, or at least 3/4 of them shared, counts as near.
+    Two port claims on one app are near whatever their words (P116): the drift is one list,
+    and runs porting it in parallel ported the same rules; --distinct takes a second part.
     """
     mine = slug_words(slug)
     out = []
     for s, (ts, m) in info.items():
         if s == slug or s in merged or not ts or now - ts >= stale_s or is_mine(m, tag):
+            continue
+        if is_port(slug) and is_port(GEN.sub(r"\g<base>", s)):
+            out.append((s, (ts, m)))
             continue
         theirs = slug_words(GEN.sub(r"\g<base>", s))
         if len(mine) < 2 or len(theirs) < 2:
@@ -1446,7 +1469,8 @@ def print_edition_drift(bets: list[tuple[int, str, str]]) -> None:
                 print(f"Port first: bet #{rank} {app}: its paid edition ({rep['paid']}) lacks {len(ids)} rule "
                       f"id(s) and changes to {len(files)} file(s) from the free edition "
                       f"(`edition_drift.py --slug {app}`); a port is free, ungated work "
-                      f"(`roadmap_claim.py {app} --slug port-<file>`).")
+                      f"(`roadmap_claim.py {app} --slug {port_slug(rep)}`; one port claim per app "
+                      f"at a time, so exit 4 means a rival run is porting it).")
     except Exception as exc:  # a report, never a reason for --bets to fail
         print(f"(edition_drift skipped: {exc})")
 

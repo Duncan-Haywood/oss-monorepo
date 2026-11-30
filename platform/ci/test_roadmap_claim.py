@@ -435,6 +435,17 @@ class ClaimRaceTest(unittest.TestCase):
                             now=rc.time.time() + 7 * 3600)
         self.assertEqual(code, 0)
 
+    def test_two_port_claims_on_one_app_are_near(self):
+        # P116, 2026-11-30: three runs ported the same three rules under three made-up slugs.
+        self.assertEqual(self.main(self.a, "--slug", "port-fr-units-rules")[0], 0)
+        code, out = self.main(self.b, "--slug", "einvoice-edition-drift-fr009-fr010-inv069")
+        self.assertEqual(code, 4, out)
+        self.assertIn("port-fr-units-rules (", out)
+        self.assertEqual(self.main(self.b, "--slug", "port-units-fr-profile")[0], 4)
+        # Non-port work beside it is untouched, and --distinct takes a second port part.
+        self.assertEqual(self.main(self.b, "--slug", "packets heic convert")[0], 0)
+        self.assertEqual(self.main(self.b, "--slug", "port-checks", "--distinct")[0], 0)
+
     def blind(self, repo, *argv):
         """Claim from `repo` as if its pre-push listing ran before every rival's push landed."""
         real, calls = rc.parse_claims, []
@@ -1143,6 +1154,13 @@ class EditionDriftLine(unittest.TestCase):
         self.assertIn("Port first: bet #3 tool", out.getvalue())
         self.assertIn("1 rule id(s) and changes to 1 file(s)", out.getvalue())
         self.assertNotIn("other", out.getvalue())
+        self.assertIn("--slug port-inv-002`", out.getvalue())
+
+    def test_port_slug_is_derived_from_the_drift(self):
+        self.assertEqual(rc.port_slug({"rule_ids_free_only": {"FR-009": "a", "INV-069": "b"}}), "port-fr-009")
+        self.assertEqual(rc.port_slug({"rule_ids_free_only": {}, "files": [{"file": "page-engine.mjs"}]}),
+                         "port-page-engine")
+        self.assertEqual(rc.port_slug({}), "port-drift")
 
     def test_failure_never_breaks_bets(self):
         import edition_drift
