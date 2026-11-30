@@ -115,10 +115,9 @@ def race_from_codes(hisp, single, multi):
 def build(work):
     bm, tm = lens()
     work = Path(work)
-    pkl = work / 'marriages.pkl'
-    raw = pd.read_pickle(pkl) if pkl.exists() else bm.build(work)
-    if not pkl.exists():
-        raw.to_pickle(pkl)
+    # Rebuilt every run rather than read back from a marriages.pkl cache: unpickling a file in a
+    # shared work directory runs whatever code it holds (code-scanning #1590-1592).
+    raw = bm.build(work)
     d = bm.load(work)
     x = pd.read_csv(work / EXTRA, low_memory=False)
     assert (x['PUBID@1997'].to_numpy() == d['PUBID@1997'].to_numpy()).all()
@@ -270,7 +269,7 @@ def build(work):
     out = pd.DataFrame(recs)[COLUMNS]
     out['weight'] = out.weight / out.weight.mean()
     assert (out.duration_years > 0).all() and out.id.is_unique and out.weight.notna().all()
-    return out, m, audit
+    return out, m, audit, raw
 
 
 PRE = 'last interview before the wedding month'
@@ -419,7 +418,7 @@ if __name__ == '__main__':
     if mode == 'extract':
         extract(work)
     else:
-        out, m, audit = build(work)
+        out, m, audit, raw = build(work)
         (HERE / 'work').mkdir(exist_ok=True)
         out.to_csv(HERE / 'work' / 'nlsy97.csv.gz', index=False, float_format='%.6g')
         print(len(out), 'rows', audit)
@@ -428,7 +427,6 @@ if __name__ == '__main__':
             pd.DataFrame(LEAKAGE, columns=LEAK_COLS[1:]).assign(dataset='nlsy97')[LEAK_COLS].to_csv(
                 HERE / 'leakage_nlsy97.csv', index=False)
             _, tm = lens()
-            raw = pd.read_pickle(Path(work) / 'marriages.pkl')
             res, info = refit(raw, tm, REMOVED, STRICT)
             res.to_csv(HERE / 'leakage_refit_nlsy97.csv', index=False, float_format='%.5f')
             print(info)
