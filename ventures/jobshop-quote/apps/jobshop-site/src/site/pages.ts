@@ -34,6 +34,15 @@ import {
 } from "./castings-example";
 import { appLink, CMMC_SITE_URL, CONTACT_EMAIL, type Launch, PUBLISHER, SITE_NAME } from "./config";
 import { EXAMPLE as CYCLE_EXAMPLE, cycleTimeExample, DEEP_HOLE_RATIO } from "./cycle-time-example";
+import {
+  ALLOY_STEEL_LB_PER_IN3,
+  EXAMPLE as CYL_EXAMPLE,
+  type CylBreak,
+  centerlessFrom,
+  DIAMETER_CALLOUT,
+  priceCylGrindingExample,
+  priceOperations,
+} from "./cylindrical-grinding-example";
 import { EXAMPLE as FAI_EXAMPLE, type FaiVariant, priceFaiExample } from "./fai-example";
 import {
   crossoverQuantity,
@@ -4336,6 +4345,9 @@ export function grindingGuidePage(ctx: RenderContext): Html {
     free. The example above, and the same job with twice the grind stock, are priced to the cent the
     app gives for the same inputs, checked by a test in its code. You can
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Round parts:
+    <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
+    and centerless grinding</a>.</p>
     <p>How tight is tight:
     <a class="link" href="${href(ctx, "/machining-tolerances")}">machining tolerances read as zones</a>;
     die and punch work after the grinder:
@@ -4348,6 +4360,270 @@ export function grindingGuidePage(ctx: RenderContext): Html {
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the feeds, speeds, prices, times and rates in it are made up.
     Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next grinding job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches grinding shops and turning shops with a grinder make ("how to quote
+ * cylindrical grinding", "OD grinding cost", "centerless grinding pricing", "centerless vs
+ * cylindrical grinding"). Method plus one made-up 4140 pin quoted two ways: between centers (stock
+ * per side into roughing, finishing and spark-out passes, the work rpm from its surface speed, the
+ * traverse per revolution, a dress share, the handling) and centerless throughfeed (the feed from the
+ * regulating wheel's tilt, passes from the removal per pass, a long setup, no center holes), priced
+ * in ./cylindrical-grinding-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-cylindrical-grinding-example.test.ts), with the quantity where
+ * centerless becomes the cheaper quote. No industry figures are quoted.
+ */
+export function cylindricalGrindingGuidePage(ctx: RenderContext): Html {
+  const e = CYL_EXAMPLE;
+  const r = priceCylGrindingExample(e);
+  const from = centerlessFrom(e);
+  const ct = r.centersTime;
+  const lt = r.centerlessTime;
+  const [cSmall, cMid, cLarge] = r.centers.breaks;
+  const [lSmall, lMid, lLarge] = r.centerless.breaks;
+  if (!cSmall || !cMid || !cLarge || !lSmall || !lMid || !lLarge || from === null)
+    throw new Error("the cylindrical grinding guide example quotes three quantities both ways");
+  const [cAtFrom] = priceOperations(e, r.centers.operations, [from]);
+  const [lAtFrom] = priceOperations(e, r.centerless.operations, [from]);
+  const [cBefore] = priceOperations(e, r.centers.operations, [from - 1]);
+  const [lBefore] = priceOperations(e, r.centerless.operations, [from - 1]);
+  if (!cAtFrom || !lAtFrom || !cBefore || !lBefore)
+    throw new Error("the cylindrical grinding guide prices the crossover");
+  const c = e.centers;
+  const l = e.centerless;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const rateCents = (i: number) => e.machines[i]?.hourlyRateCents ?? 0;
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const finishShare = Math.round((ct.finishMinutes / ct.minutesExact) * 100);
+  const centersGrindCents = Math.round((r.centers.grinderMinutes / 60) * rateCents(c.machine));
+  const centerlessGrindCents = Math.round(
+    (r.centerless.grinderMinutes / 60) * rateCents(l.machine),
+  );
+  const centerDrillCents = Math.round(
+    (e.centerDrill.cycleMinutesPerPart / 60) * rateCents(e.centerDrill.machine),
+  );
+  const lines: [string, (b: CylBreak) => string][] = [
+    ["Material (bar)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Heat treat (outside)", (b) => usdCents(b.finishingCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (caption: string, breaks: readonly CylBreak[]) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${breaks.map((b) => html`<th scope="col">${qty(b.quantity)} ${plural(b.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote cylindrical grinding</h1>
+    <p class="lead">A cylindrical grinding quote is a count of passes and a choice of machine: between
+    centers the setup is short and each part takes minutes, centerless the setup is long and parts
+    follow each other through the wheels. Here is the method for both, one worked example quoted both
+    ways at ${qty(cSmall.quantity)}, ${qty(cMid.quantity)} and ${qty(cLarge.quantity)}
+    ${plural(cLarge.quantity)}, the quantity where the cheaper route changes, and the mistakes that
+    lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the drawing for what needs grinding.</strong> The diameters with a tolerance,
+      roundness, runout or finish that turning will not hold, the hardness (ground after heat treat),
+      and the shape: a plain diameter with no shoulders can go through a centerless grinder; shoulders,
+      tapers and diameters that must run true to each other usually mean between centers. A callout
+      like ${DIAMETER_CALLOUT} on a diameter is a grinding operation, not a finishing pass on the
+      lathe.</li>
+      <li><strong>Decide the stock on the diameter.</strong> What the lathe leaves for the grinder,
+      enough to clean up after the heat treat's distortion. Between centers the wheel takes it off the
+      radius, so the stock per side is half the stock on the diameter; centerless, a pass takes the
+      diameter down directly.</li>
+      <li><strong>Between centers: count the passes and time them.</strong> Roughing passes = roughing
+      stock per side ÷ the infeed per pass; finishing passes = finishing stock ÷ the finishing infeed;
+      then the spark-out passes. The work turns at surface speed × 12 ÷ (π × diameter) rpm, the wheel
+      traverses rpm × traverse per revolution inches a minute, and a pass is (ground length +
+      overtravel) ÷ that traverse.</li>
+      <li><strong>Centerless: work out the feed and count the passes.</strong> Parts move through at
+      π × the regulating wheel's diameter × its rpm × sin(its tilt) inches a minute: tilt it more and
+      they go through faster, at a coarser finish. Passes = the stock on the diameter ÷ the removal per
+      pass, rough and finish apart, and each pass takes a part's length at that feed.</li>
+      <li><strong>Add the dress, the handling and the work around the grinder.</strong> A share of each
+      wheel dress, loading and gauging; before the grinder the lathe (and center holes, if the part is
+      ground between centers); the heat treat with its lot minimum; the inspection after.</li>
+      <li><strong>Quote every quantity both ways.</strong> The setups are paid once per run and the
+      heat treater's minimum covers a lot, so repeat the sum at each break, and quote the route that is
+      cheaper at that quantity.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A plain ${e.partName} in ${e.materialName}, ${DIAMETER_CALLOUT} in across and ${e.lengthIn} in
+    long, turned from bar, hardened by a vendor, then ground over its whole length. <strong>Every
+    number here is made up to show the arithmetic</strong>; they are not typical speeds, feeds,
+    infeeds, wheel settings, prices or rates for any grinder, wheel, material or region. Use your
+    own.</p>
+    <ul>
+      <li><strong>Material:</strong> the bar blank, ${e.blank.diameterIn} in across × ${e.blank.lengthIn}
+      in at ${ALLOY_STEEL_LB_PER_IN3} lb/cu in, is ${r.blankWeightLb.toFixed(3)} lb, at
+      ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)} for the cut-off and bar ends, with
+      a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.turning.machine)}:</strong> ${rateOf(e.turning.machine)} an hour,
+      ${e.turning.setupMinutes} min setup and ${e.turning.cycleMinutesPerPart} min a part to turn the
+      diameter leaving ${e.stockOnDiaIn.toFixed(3)} in on it to grind, chamfer and part off. Between
+      centers only: ${e.centerDrill.setupMinutes} min setup and ${e.centerDrill.cycleMinutesPerPart} min
+      a part to center drill both ends.</li>
+      <li><strong>${e.finishingName}:</strong> ${usdCents(e.finishingPerPartCents)} a part, minimum
+      ${usdCents(e.finishingLotChargeCents)} a lot.</li>
+      <li><strong>${machineName(e.inspection.machine)}:</strong> ${rateOf(e.inspection.machine)} an
+      hour, ${e.inspection.cycleMinutesPerPart} min a part to gauge the diameter and pack.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material,
+      ${pctBps(e.outsideServiceMarkupBps)} on the heat treat, none on labor (the shop rates are taken to
+      hold the margin already); a ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Between centers</h3>
+    <ul>
+      <li><strong>Passes:</strong> ${e.stockOnDiaIn.toFixed(3)} in on the diameter is
+      ${ct.stockPerSideIn.toFixed(4)} in a side. ${(ct.stockPerSideIn - c.finishStockPerSideIn).toFixed(4)}
+      in of roughing at ${c.roughInfeedIn} in a pass is ${ct.roughPasses} passes; the last
+      ${c.finishStockPerSideIn} in at ${c.finishInfeedIn} in a pass is ${ct.finishPasses} finishing
+      passes; then ${ct.sparkOutPasses} spark-out passes.</li>
+      <li><strong>Traverse:</strong> ${c.workSfm} surface ft/min on a ${e.finishDiaIn} in diameter is
+      ${ct.workRpm.toFixed(1)} rpm. At ${c.roughTraversePerRevIn} in a revolution the wheel roughs at
+      ${ct.roughTraverseInPerMin.toFixed(1)} in/min; at ${c.finishTraversePerRevIn} in it finishes at
+      ${ct.finishTraverseInPerMin.toFixed(1)} in/min. A pass covers ${e.lengthIn} in plus
+      ${c.overtravelIn} in of overtravel: ${ct.roughMinutesPerPass.toFixed(4)} min roughing and
+      ${ct.finishMinutesPerPass.toFixed(4)} min finishing.</li>
+      <li><strong>Each pin:</strong> ${ct.roughPasses} × ${ct.roughMinutesPerPass.toFixed(4)} =
+      ${ct.roughMinutes.toFixed(3)} min roughing; (${ct.finishPasses} + ${ct.sparkOutPasses}) ×
+      ${ct.finishMinutesPerPass.toFixed(4)} = ${ct.finishMinutes.toFixed(3)} min finishing and
+      spark-out; a ${c.dressMinutes} min dress every ${c.partsPerDress} pins is
+      ${ct.dressShareMinutes.toFixed(2)} min; ${ct.minutesExact.toFixed(3)} min, rounded up to
+      ${ct.minutes.toFixed(2)} min.</li>
+      <li><strong>${machineName(c.machine)}:</strong> ${rateOf(c.machine)} an hour, ${c.setupMinutes}
+      min to set up the face driver and tailstock and dress the wheel, ${c.handlingMinutesPerPart} min a
+      pin to load, gauge and unload, and the grinding: ${r.centers.grinderMinutes.toFixed(2)} min a
+      pin.</li>
+    </ul>
+    ${table("The made-up pin between centers. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.centers.breaks)}
+
+    <h3>Centerless throughfeed</h3>
+    <ul>
+      <li><strong>Feed:</strong> an ${l.regulatingWheelDiaIn} in regulating wheel at
+      ${l.regulatingWheelRpm} rpm moves π × ${l.regulatingWheelDiaIn} × ${l.regulatingWheelRpm} =
+      ${(Math.PI * l.regulatingWheelDiaIn * l.regulatingWheelRpm).toFixed(1)} in a minute at its rim.
+      Tilted ${l.roughAngleDeg}° it feeds the pins through at ${lt.roughFeedInPerMin.toFixed(2)} in/min;
+      tilted ${l.finishAngleDeg}° for finishing, ${lt.finishFeedInPerMin.toFixed(2)} in/min.</li>
+      <li><strong>Passes:</strong> ${(e.stockOnDiaIn - l.finishStockIn).toFixed(3)} in of roughing on the
+      diameter at ${l.roughPerPassIn} in a pass is ${lt.roughPasses} passes; the last
+      ${l.finishStockIn} in at ${l.finishPerPassIn} in a pass is ${lt.finishPasses} finishing
+      passes.</li>
+      <li><strong>Each pin:</strong> a ${e.lengthIn} in pin takes ${lt.roughMinutesPerPass.toFixed(4)}
+      min a roughing pass and ${lt.finishMinutesPerPass.toFixed(4)} min a finishing pass, so
+      ${lt.roughMinutes.toFixed(3)} + ${lt.finishMinutes.toFixed(3)} min; a ${l.dressMinutes} min dress
+      every ${qty(l.partsPerDress)} pins is ${lt.dressShareMinutes.toFixed(3)} min;
+      ${lt.minutesExact.toFixed(3)} min, rounded up to ${lt.minutes.toFixed(2)} min. Feeding the chute
+      and gauging, ${l.handlingMinutesPerPartPerPass} min a pin a pass, is ${lt.handlingMinutes.toFixed(2)}
+      min more.</li>
+      <li><strong>${machineName(l.machine)}:</strong> ${rateOf(l.machine)} an hour, ${l.setupMinutes} min
+      to set the blade height and wheel angle, true both wheels and size the first pieces, and
+      ${r.centerless.grinderMinutes.toFixed(2)} min a pin. No center holes.</li>
+    </ul>
+    ${table("The same pin centerless. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.centerless.breaks)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>Finishing is the time between centers.</strong> ${ct.finishMinutes.toFixed(2)} of the
+      ${ct.minutesExact.toFixed(2)} grinding minutes on each pin (${finishShare}%) go to the finishing and
+      spark-out passes that take the last ${c.finishStockPerSideIn} in a side. A quote that divides the
+      stock by one infeed misses most of it.</li>
+      <li><strong>Handling, not grinding, is the between-centers pin.</strong> Of its
+      ${r.centers.grinderMinutes.toFixed(2)} min on the grinder, ${c.handlingMinutesPerPart} min is
+      loading, gauging and unloading. Centerless the pin spends ${r.centerless.grinderMinutes.toFixed(2)}
+      min in all: ${usdCents(centerlessGrindCents)} of grinder time against
+      ${usdCents(centersGrindCents)}, and no ${usdCents(centerDrillCents)} of center drilling.</li>
+      <li><strong>The setup decides the short run.</strong> At ${qty(cSmall.quantity)} pins the
+      centerless setups are ${usdCents(lSmall.setupCents)} against ${usdCents(cSmall.setupCents)}, and
+      the line is ${usdCents(lSmall.totalCents)} centerless against ${usdCents(cSmall.totalCents)}
+      between centers. At ${qty(from - 1)} pins centers is still cheaper
+      (${usdCents(cBefore.totalCents)} against ${usdCents(lBefore.totalCents)}); from ${qty(from)} pins
+      centerless is (${usdCents(lAtFrom.totalCents)} against ${usdCents(cAtFrom.totalCents)}).</li>
+      <li><strong>At volume the gap is the run time.</strong> At ${qty(cMid.quantity)} pins centerless is
+      ${usdCents(lMid.unitPriceCents)} each against ${usdCents(cMid.unitPriceCents)}; at
+      ${qty(cLarge.quantity)}, ${usdCents(lLarge.unitPriceCents)} against
+      ${usdCents(cLarge.unitPriceCents)}. Material and the heat treat are the same either way; a
+      customer quoted the between-centers price on a thousand plain pins is quoted against a shop with
+      a centerless grinder.</li>
+      <li><strong>Minimums still bind the short run.</strong> At ${qty(cSmall.quantity)} pins the
+      ${usdCents(e.finishingLotChargeCents)} heat treat minimum and the
+      ${usdCents(e.materialMinimumCents)} material minimum are
+      ${Math.round(((cSmall.finishingCents + cSmall.materialCents) / cSmall.costCents) * 100)}% of the
+      between-centers cost.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Stock on the diameter read as stock per side.</strong> Between centers the wheel takes
+      half the diameter stock off each side; read the drawing's diameter stock as per side and the
+      passes double.</li>
+      <li><strong>One infeed for all the stock.</strong> Finishing passes take far less per pass, at a
+      finer traverse, and spark-out passes take nothing. Count them apart.</li>
+      <li><strong>Quoting centerless on a part it cannot grind.</strong> Shoulders, a head, a taper, or
+      diameters that must run true to each other or to a center usually mean between centers, or
+      infeed centerless with its own form-dressed wheel and its own setup.</li>
+      <li><strong>Quoting between centers on a run centerless would win.</strong> On plain pins in the
+      hundreds the long centerless setup pays for itself; check both, as above.</li>
+      <li><strong>Forgetting the center holes and the dress.</strong> Center drilling is a lathe
+      operation the centerless route does not need, and a dress every few pins is minutes on each
+      one.</li>
+      <li><strong>Pricing hard parts at a soft-steel pace.</strong> Hardened steel, a long thin part that
+      deflects, or a roundness callout tighter than the machine holds easily slow the job down; time
+      them from your own jobs.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not work out grinding times or choose between centers and centerless: you type
+    each route's minutes as operations on your grinders, as above, and can quote the part twice to
+    compare. What it does: on the RFQ review its tolerance check reads a callout like
+    ${DIAMETER_CALLOUT} as a precision tolerance and says it often means grinding, so the line is
+    checked before it is priced. Each quote line then carries the bar from your rate card priced by the
+    pound with its minimum, the lathe, grinder and bench each at its own rate, and the heat treat as an
+    outside service with its lot minimum. Every quantity break follows, every figure showing the rate
+    it came from, and a line missing a time or a material is blocked rather than priced as if it were
+    free. Both routes above are priced to the cent the app gives for the same inputs, checked by a
+    test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>Flat parts:
+    <a class="link" href="${href(ctx, "/how-to-quote-surface-grinding")}">how to quote surface
+    grinding</a>; the turning before the grinder:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a>; the
+    heat treat and its minimum:
+    <a class="link" href="${href(ctx, "/how-to-quote-heat-treating")}">how to quote heat treating</a>;
+    how tight is tight:
+    <a class="link" href="${href(ctx, "/machining-tolerances")}">machining tolerances read as
+    zones</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, feeds, infeeds, wheel settings, prices, times and
+    rates in it are made up. Check every quote before you send it.</p>
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next grinding job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
@@ -5410,6 +5686,9 @@ export function turningGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a> or read about
     <a class="link" href="${href(ctx, "/material-price-tracking")}">material price tracking</a>.</p>
     ${shotFigure(ctx, SHOTS.quoteLineTurned, "A turned part priced in the app: a made-up stainless valve stem from a round bar blank, the bar priced by the foot with the parts per bar and whole bars charged, one operation on the lathe at its own rate, and the price at 50, 200 and 500 pieces with the rate behind each figure listed under the table. Made-up shop and part.")}
+    <p>Diameters ground after the lathe:
+    <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how to quote cylindrical
+    and centerless grinding</a>.</p>
     <p>For milled parts, see <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to
     quote a CNC machining job</a> and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how
     to estimate CNC machining time</a>; for your shop rate,
@@ -7450,7 +7729,8 @@ export function toleranceGuidePage(ctx: RenderContext): Html {
       shows how cycle time builds up.</li>
       <li><strong>An extra operation.</strong> Reaming, honing or grinding to size is an operation of its
       own, in house (<a class="link" href="${href(ctx, "/how-to-quote-surface-grinding")}">how to quote
-      surface grinding</a>) or as an
+      surface grinding</a>, <a class="link" href="${href(ctx, "/how-to-quote-cylindrical-grinding")}">how
+      to quote cylindrical grinding</a>) or as an
       <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">outside process</a>.</li>
       <li><strong>Inspection.</strong> A gauge you need to buy or calibrate, a CMM program, checking every
       part instead of a sample. Inspection time is setup minutes on an inspection machine, charged once
@@ -8096,6 +8376,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-sinker-edm": sinkerEdmGuidePage,
   "/how-to-quote-waterjet-cutting": waterjetGuidePage,
   "/how-to-quote-surface-grinding": grindingGuidePage,
+  "/how-to-quote-cylindrical-grinding": cylindricalGrindingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

@@ -95,6 +95,7 @@ export const MODULES: readonly ModuleData[] = [
       },
       { label: "How to quote heat treating", path: "/how-to-quote-heat-treating" },
       { label: "How to quote anodizing", path: "/how-to-quote-anodizing" },
+      { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -582,6 +583,7 @@ export const MODULES: readonly ModuleData[] = [
     guides: [
       { label: "Machining tolerances read as zones", path: "/machining-tolerances" },
       { label: "How to quote surface grinding", path: "/how-to-quote-surface-grinding" },
+      { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "RFQ review checklist (free CSV)", path: "/rfq-review-checklist" },
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
       {
