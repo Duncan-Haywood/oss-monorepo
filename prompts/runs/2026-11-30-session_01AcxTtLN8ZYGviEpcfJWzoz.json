@@ -7,17 +7,19 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:07:23Z",
   "ended": "2026-11-30T12:10:14Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 8.14,
+  "tokens_in": 4036626,
+  "tokens_out": 20963,
+  "cost_usd": 1.9007,
+  "tool_calls": 47,
   "task": null,
   "projects": [],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20665",
   "repo": null,
   "commits": [],
   "lines_added": null,
@@ -26,14 +28,30 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": null,
+  "outcome": "success",
   "errors": [],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says to use the GitHub MCP tools (create_pull_request, merge_pull_request) in cloud sessions; none were loadable via ToolSearch here, and gh api REST worked instead."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "redteam.py campaign prints only the cumulative tally per campaign, so the per-campaign escape list had to be read out of the record by hand; a one-line escape summary would save a step."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post written: the fix is a parser edge case in an existing feature, with nothing new to tell customers; the PR body and this record carry the finding.",
+      "did": "Wrote no post",
+      "result": "n/a"
+    }
+  ],
   "writeups": [],
   "goal": null,
-  "notes": "",
+  "notes": "Security queue empty (245 claimed); no ideas pending; routed to redteam by draw. Targets picked from jobshop-quote (bet, for-profit) FAI files changed in the last 4 days and never mutated before. Campaigns: fai-balloons 5/8, fai-forms 2/8, fai-parts 7/8 caught. 8 gaps closed by new tests (rerun: all caught), 2 equivalent. Real defect: hard anodize misnamed Anodize -> duplicate outside-service row; patched. Guard (4b): the fix itself is generic (any process word that narrows its spec's family, e.g. Hard anodize over Anodize), and the new balloon test checks every digit glyph against its cell and circle for all ten digits, so a future glyph edit fails CI. Verification: unit suite 1104 passed, worker fai-forms 4 passed, tsc and biome clean.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -413,6 +431,79 @@
         "issue": "A drawing line 'FINISH: HARD ANODIZE PER MIL-A-8625 TYPE III' drafted the Form 2 row as plain 'Anodize' (the spec family beat the more specific word), so the quote's 'Hard anodize' outside service failed to match it and was added as a second, spec-less row flagged 'not read from the drawing's text', with the vendor's supplier code on the wrong row. Fixed: a line word that narrows the spec's family wins.",
         "patched": true
       }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0fdfc5ab-6915-5712-a511-182332831bba",
+    "transcripts": 1,
+    "first": "2026-11-30T12:07:23Z",
+    "last": "2026-11-30T12:15:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 89,
+        "output": 20963,
+        "thinking": 5937,
+        "cache_read": 3950159,
+        "cache_write_5m": 0,
+        "cache_write_1h": 86378,
+        "api_equivalent_usd": 1.9007,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 89,
+      "output": 20963,
+      "thinking": 5937,
+      "cache_read": 3950159,
+      "cache_write_5m": 0,
+      "cache_write_1h": 86378,
+      "api_equivalent_usd": 1.9007,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 46,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.14,
+      "active_minutes": 8.14,
+      "model_minutes": 4.25,
+      "tool_minutes": 3.89,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: mutation triage, bug repro, fix and tests for a parser",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 157.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
     ]
   }
 }
