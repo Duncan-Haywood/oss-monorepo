@@ -234,8 +234,8 @@ describe("the worked case in the customer post (docs/posts/2026-11-24-reseller-p
     expect(full.worksheet.map((c) => c.penalty)).toEqual([14160, 12154, 8707, 3945]);
     expect(full.penalty).toBe(38966);
     expect(full.warnings).toEqual([]);
-    expect(full.penalty - form2210Penalty(2026, required, { rates: { "2027-1": 0.07 } }).penalty).toBe(
-      2221,
-    );
+    expect(
+      full.penalty - form2210Penalty(2026, required, { rates: { "2027-1": 0.07 } }).penalty,
+    ).toBe(2221);
   });
 });
