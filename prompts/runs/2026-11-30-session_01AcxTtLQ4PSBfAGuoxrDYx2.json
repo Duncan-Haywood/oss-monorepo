@@ -1,0 +1,150 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtLQ4PSBfAGuoxrDYx2",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T20:07:35Z",
+  "ended": "2026-11-30T20:18:51Z",
+  "wall_minutes": 11.59,
+  "tokens_in": 9772017,
+  "tokens_out": 36704,
+  "cost_usd": 3.839,
+  "tool_calls": 78,
+  "task": "Bet #3 front door: port INV-067 (German ZUGFeRD MINIMUM / BASIC WL warning) from einvoice-pro to the free einvoice-preflight page and Python CLI",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20793",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": 1,
+  "review_findings": null,
+  "tests_added": 12,
+  "outcome": "success",
+  "errors": [
+    "Security queue: 21 alerts all claimed, nothing to take.",
+    "First pick (jobshop-quote reminder-email stop link) was claimed by another run 2 minutes before my claim; switched.",
+    "CI changed-ventures red once: check_main_guard_last.py caught a test class appended after the __main__ guard in test_de_profile.py; moved the guard, fixed."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Every bet's Next list is demand-gated; the useful leads were the 'Not done:' notes it prints, but it shows only 3 of them, so the einvoice one (ROADMAP:439) had to be found by grep."
+    },
+    {
+      "file": "ventures/einvoice-preflight/checks.mjs (header comment)",
+      "issue": "Said the Python CLI 'has no warning or note severity', stale since INV-066 gave cli.py NON_BLOCKING warnings on 2026-11-29; corrected."
+    },
+    {
+      "file": "CLAUDE.md / cloud-session.md",
+      "issue": "pyenv.py printed /usr/bin/python3.13 with pytest, but a bare python3 in a later command lacked pytest; the first suite run silently used the wrong interpreter until rerun."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Default is the top bet (PayApps); its 25 Next items are all demand-gated and its front doors most crowded (78 PRs). Took bet #3's free-edition gap the paid ROADMAP named instead.",
+      "did": "Ported INV-067 to the free page + CLI and fixed the CLI's prolog sniffing found by measuring on real corpus files.",
+      "result": "Landed with real-file measurement (3/3 German-to-German warned, 0/8 controls)."
+    },
+    {
+      "file": "prompts/goals.md, 'Write about the work'",
+      "why": "No blog post: a one-rule port to an existing checker is too thin for a customer post, and the posts policy prefers consolidation over a post per PR.",
+      "did": "Wrote eval/de-minimum-basicwl-free-2026-11-30.md, plus README and llms.txt entries.",
+      "result": "Findings are recorded where the next einvoice run reads them."
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/eval/de-minimum-basicwl-free-2026-11-30.md",
+    "ventures/einvoice-preflight/README.md (INV-067 paragraph)",
+    "ventures/einvoice-preflight/llms.txt"
+  ],
+  "goal": "north-star: bet #3 front door (free checker leads to paid edition)",
+  "notes": "Verification: node --test '*.test.mjs' 2619 pass / 0 fail (172 skipped); pytest tests 472 passed (8 new in test_de_profile.py; they fail without the change); eval/page-cli-parity.mjs unchanged on 104 shipped files; 11 ZUGFeRD-corpus PDFs measured page vs CLI before/after. Found on the way: the CLI refused all 5 FeRD German samples (licence comment > 2-4 KB sniff window); xml_head in facturx.py fixes detect_syntax, the attachment sniffer and the DOCTYPE refusal. Edition drift for einvoice-preflight brought to 0 (PAID_EDITION_NOTE commit recorded free-only).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e988e24b-c26c-520c-b79d-a375d7711419",
+    "transcripts": 1,
+    "first": "2026-11-30T20:07:35Z",
+    "last": "2026-11-30T20:19:11Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 77,
+        "input": 147,
+        "output": 36704,
+        "thinking": 6881,
+        "cache_read": 9624437,
+        "cache_write_5m": 0,
+        "cache_write_1h": 147433,
+        "api_equivalent_usd": 3.839,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 77,
+      "input": 147,
+      "output": 36704,
+      "thinking": 6881,
+      "cache_read": 9624437,
+      "cache_write_5m": 0,
+      "cache_write_1h": 147433,
+      "api_equivalent_usd": 3.839,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 78,
+    "tools": {
+      "Bash": 78
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.59,
+      "active_minutes": 11.59,
+      "model_minutes": 7.38,
+      "tool_minutes": 4.21,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "port of one rule to JS+Python with tests, corpus measurement, and a parser fix: about a day's half for an engineer who knows the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 130.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

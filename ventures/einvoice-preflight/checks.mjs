@@ -1,6 +1,7 @@
 // Format-neutral invoice checks. src/einvoice_preflight/checks.py mirrors the
 // core of this file for the Python CLI, which reads JSON, UBL, CII and Factur-X
-// only, has no warning or note severity (silent on INV-061/063/064), skips the
+// only, is silent on the warnings INV-061/063/064 (it lists INV-066 and INV-067 as
+// warnings, since 2026-11-29 and 2026-11-30), skips the
 // PDF envelope checks (PDF-001..006) and the profile options, and some fix texts
 // differ (README, NEXT.md). Norway and Switzerland VAT check digits run in both
 // since 2026-11-28.
@@ -17,6 +18,7 @@ import { inspectPaymentMeans } from "./means.mjs";
 import { inspectInvoicePeriod, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
+import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
 import { inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
 import { inspectUnitCodes } from "./units.mjs";
 import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
@@ -192,6 +194,11 @@ export function checkInvoice(invoice) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectPaymentRemittance(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
+  // INV-067 (a warning, ported from the paid edition 2026-11-30): ZUGFeRD MINIMUM / BASIC WL
+  // between German businesses is not an E-Rechnung (de-profile.mjs; de_profile.py in the CLI).
+  for (const finding of inspectGermanEInvoiceProfile(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectDocumentType(invoice)) {
