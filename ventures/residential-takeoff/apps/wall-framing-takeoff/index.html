@@ -166,6 +166,8 @@
     </details>
     <p><label for="priceListFile">Or load your lumberyard's price list: a CSV with a description and a price column (an optional unit column takes EA, LF or MBF). Boards like <code>2x4-8'</code> or <code>2X6X16</code> reprice the table, sheets that say wall, roof or subfloor, and roofing, siding, house wrap, trim, soffit and fascia by name, fill the budget's prices, and every row not read is listed. The file stays in your browser.</label> <input type="file" id="priceListFile" accept=".csv,text/csv,text/plain"></p>
     <div id="priceListOut" role="status"></div>
+    <p><label for="yardFiles">Compare lumberyards on this job: choose two to eight price lists at once, one CSV per yard, each file named after its yard. Each yard's lumber order is cut from its own boards and prices, then only the lines every yard priced are compared, lines some yards left out are listed apart, and the cheapest yard per line is summed as a split order (before delivery charges and minimums, which a price list does not carry). The lumber table above is not changed. The files stay in your browser.</label> <input type="file" id="yardFiles" multiple accept=".csv,text/csv,text/plain"></p>
+    <div id="yardsOut" role="status"></div>
   </section>
 
   <section class="card" aria-labelledby="h-run">
@@ -624,7 +626,7 @@
     <p><strong>No warranty.</strong> This tool is provided as-is, without warranty of any kind, express or implied. It is not engineering, construction, building-code, legal or financial advice, and it does not replace a qualified professional, your plans or your building department. Header sizes, jack counts and stud spacing are your inputs and are not checked against any span table or code. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, including every length before you cut. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Independent.</strong> Not affiliated with any lumberyard, builder, code body or software company. No lumber price is stated or implied; prices are what you type.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you enter, or that a URL will keep working. Do not use this as a system of record: save your plan file. Your last entries stay in this browser's local storage only.</p>
-    <p>Everything runs in your browser. Your plan and any price list you load are never uploaded; there are no accounts and no cookies. Our host adds cookieless Cloudflare Web Analytics, which counts page views as aggregate statistics (<a href="./privacy.html">Privacy notice</a>). Anonymous feature events (<code>takeoff_run</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>material_list_downloaded</code>, <code>budget_csv_downloaded</code>, <code>price_list_loaded</code>, <code>proposal_previewed</code>, <code>proposal_printed</code>, <code>proposal_downloaded</code>, <code>bid_package_unlocked</code>, <code>bid_package_opened</code>, <code>bids_leveled</code>, <code>change_order_saved</code>, <code>sensitivity_run</code>, <code>drawings_downloaded</code>, <code>drawings_pdf_downloaded</code>, <code>openings_csv_downloaded</code>, <code>panel_order_downloaded</code>, <code>floor_on</code>, <code>roof_on</code>, <code>foundation_on</code>, <code>drywall_on</code>, <code>insulation_on</code>, <code>trim_on</code>, <code>siding_on</code>, <code>eaves_on</code>, <code>gutters_on</code>, <code>dormer_on</code>, <code>stairs_on</code>, <code>deck_on</code>, <code>fasteners_on</code>, <code>schedule_run</code>, <code>schedule_example_loaded</code>, <code>plan_saved</code>, <code>plan_opened</code>, <code>dxf_opened</code>, <code>dxf_roof_layer</code>, <code>ifc_opened</code>, <code>sketch_wall</code>, <code>sketch_opening</code>, <code>sketch_move</code>, <code>sketch_used</code>, <code>sketch_trace_image</code>, <code>sketch_trace_pdf</code>, <code>sketch_walls_found</code>, <code>sketch_trace_scaled</code>, <code>sketch_trace_moved</code>, <code>sketch_trace_straightened</code>) are counted only in local storage on your device, never with anything you typed.</p>
+    <p>Everything runs in your browser. Your plan and any price list you load are never uploaded; there are no accounts and no cookies. Our host adds cookieless Cloudflare Web Analytics, which counts page views as aggregate statistics (<a href="./privacy.html">Privacy notice</a>). Anonymous feature events (<code>takeoff_run</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>material_list_downloaded</code>, <code>budget_csv_downloaded</code>, <code>price_list_loaded</code>, <code>yards_compared</code>, <code>yards_csv_downloaded</code>, <code>proposal_previewed</code>, <code>proposal_printed</code>, <code>proposal_downloaded</code>, <code>bid_package_unlocked</code>, <code>bid_package_opened</code>, <code>bids_leveled</code>, <code>change_order_saved</code>, <code>sensitivity_run</code>, <code>drawings_downloaded</code>, <code>drawings_pdf_downloaded</code>, <code>openings_csv_downloaded</code>, <code>panel_order_downloaded</code>, <code>floor_on</code>, <code>roof_on</code>, <code>foundation_on</code>, <code>drywall_on</code>, <code>insulation_on</code>, <code>trim_on</code>, <code>siding_on</code>, <code>eaves_on</code>, <code>gutters_on</code>, <code>dormer_on</code>, <code>stairs_on</code>, <code>deck_on</code>, <code>fasteners_on</code>, <code>schedule_run</code>, <code>schedule_example_loaded</code>, <code>plan_saved</code>, <code>plan_opened</code>, <code>dxf_opened</code>, <code>dxf_roof_layer</code>, <code>ifc_opened</code>, <code>sketch_wall</code>, <code>sketch_opening</code>, <code>sketch_move</code>, <code>sketch_used</code>, <code>sketch_trace_image</code>, <code>sketch_trace_pdf</code>, <code>sketch_walls_found</code>, <code>sketch_trace_scaled</code>, <code>sketch_trace_moved</code>, <code>sketch_trace_straightened</code>) are counted only in local storage on your device, never with anything you typed.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../cut-list-optimizer/">cut list optimizer</a> for sheet goods and shop stock, and the <a href="../tile-layout-planner/">tile layout planner</a>. Before you submit a building permit packet, the <a href="../permit-packet-preflight/">permit packet preflight</a> checks your files against the city's own checklist. Command line and source: <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/residential-takeoff" rel="noopener">residential-takeoff on GitHub</a>; the free edition is <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/wall-framing-takeoff" rel="noopener">wall-framing-takeoff</a>.</p>
     <p><a href="./terms.html">Terms of Sale</a> · <a href="./refunds.html">Refund Policy</a> · <a href="./privacy.html">Privacy notice</a> · Maris Stella Labs LLC, Colorado, USA, <a href="mailto:hello@marisstella.app">hello@marisstella.app</a></p>
@@ -1340,12 +1342,16 @@
       box.innerHTML = rows.length ? `<table><thead><tr><th>Item</th><th class="n">Qty</th><th>Price per</th><th>Price ($)</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.section)}: ${esc(r.items.join(", "))}</td><td class="n">${r.qty}</td><td>${esc(r.unit)}</td><td><input type="number" min="0" step="any" inputmode="decimal" data-key="${esc(r.key)}" value="${r.price == null ? "" : r.price}" aria-label="Price per ${esc(r.unit)} for ${esc(r.items.join(", "))} (${esc(r.key)})" style="width:7em"></td></tr>`).join("")}</tbody></table>` : `<p class="note">Every line in this plan has a price.</p>`;
     }
     $("#priceSheetRows").addEventListener("input", (e) => { const t = e.target; if (t && t.dataset && t.dataset.key) setPriceLine(t.dataset.key, t.value.trim()); });
+    // what budget() reads: the walls' takeoff (a yard's own order, when comparing yards) with the other sections
+    function budgetInput(result) {
+      return { ...result, floor: last.floor, roof: last.roof, ...(last.roofSheathing?.ok ? { roofSheathing: last.roofSheathing } : {}), foundation: last.foundation, drywall: last.drywall, insulation: last.insulation, trim: last.trim, siding: last.siding, eaves: last.eaves, gutters: last.gutters, fasteners: last.fasteners };
+    }
     function renderBudget() {
       const card = $("#budgetCard");
       if (!last) { card.hidden = true; return; }
       const pr = parsePrices();
       if (pr.bad.length) { $("#budgetOut").innerHTML = `<div class="err"><ul>${pr.bad.map((e) => `<li>${esc(e)}</li>`).join("")}</ul></div>`; card.hidden = false; return; }
-      const res = { ...last.result, floor: last.floor, roof: last.roof, ...(last.roofSheathing?.ok ? { roofSheathing: last.roofSheathing } : {}), foundation: last.foundation, drywall: last.drywall, insulation: last.insulation, trim: last.trim, siding: last.siding, eaves: last.eaves, gutters: last.gutters, fasteners: last.fasteners };
+      const res = budgetInput(last.result);
       const b = budget(res, pr.prices, pr.allowances);
       last.budget = b;
       renderPriceSheet(b, pr.prices);
@@ -1503,7 +1509,9 @@
         try { fasteners = layoutFasteners(plan.fasteners, plan, { ...result, ...(sheathing?.ok ? { sheathing } : {}), ...(roof ? { roof } : {}) }); } catch (e) { fasteners = { ok: false, errors: [e instanceof Error ? e.message : String(e)] }; }
         if (!fasteners.ok) { $("#errors").innerHTML = `<ul>${fasteners.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`; last = null; $("#fastenersCard").hidden = true; return false; }
       }
-      last = { plan, result, nailers, floor, deck, stairs, roof, roofOutline, roofFrame, roofSheathing, foundation, drywall, insulation, trim, siding, eaves, gutters, dormer, fasteners };
+      // the pieces bought beside the walls' own (floor, roof, stairs, sheathing nailers): a yard comparison buys them too
+      const extraCuts = nailers.length ? [...nailers, ...floorExtra] : floorExtra;
+      last = { plan, result, extraCuts, nailers, floor, deck, stairs, roof, roofOutline, roofFrame, roofSheathing, foundation, drywall, insulation, trim, siding, eaves, gutters, dormer, fasteners };
       const s = result.summary;
       const money = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
       $("#summary").innerHTML = `<div class="big">
@@ -1725,6 +1733,56 @@
       out.innerHTML = `<ul class="note">${ap.notes.map((n) => `<li>${esc(n.replace(/^Price list: /, ""))}</li>`).join("")}</ul>`;
       record("price_list_loaded");
       later(run, 0);
+    });
+    // Compare lumberyards (yards.mjs): the job priced by each yard's list in turn, as the CLI's --compare-yards does.
+    // Each yard's lumber order is optimised again on its own boards; the page's lumber table and prices stay as typed.
+    let yardsCsvText = "";
+    $("#yardFiles").addEventListener("change", async (e) => {
+      const files = [...(e.target.files || [])];
+      const out = $("#yardsOut");
+      yardsCsvText = "";
+      if (!files.length) { out.innerHTML = ""; return; }
+      const fail = (msgs) => { out.innerHTML = `<div class="err"><ul>${msgs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`; };
+      if (files.length < 2 || files.length > 8) { fail(["Choose two to eight price lists, one per yard."]); return; }
+      const big = files.find((f) => f.size > 2_000_000);
+      if (big) { fail([`${big.name} is over 2 MB; keep only the products this job uses.`]); return; }
+      if (!(run() && last)) { fail(["Fix the plan first: the takeoff has to run before yards can price it."]); return; }
+      const pr = parsePrices();
+      if (pr.bad.length) { fail(pr.bad); return; }
+      const [pl, yd] = await Promise.all([lib("./pricelist.mjs"), lib("./yards.mjs")]); if (!pl || !yd) return;
+      const at = last, inputs = [];
+      out.innerHTML = `<p class="note">Pricing the job at ${files.length} yards...</p>`;
+      for (const f of files) {
+        const list = pl.readPriceList(await f.text());
+        if (!list.ok) { fail([`${f.name} could not be used:`, ...list.errors, ...list.skipped.slice(0, 5).map((x) => `line ${x.line} "${x.text.slice(0, 60)}": ${x.why}`)]); return; }
+        const ap = pl.applyPriceList(at.plan, list);
+        let result;
+        try { result = takeoff(ap.plan, at.extraCuts || []); } catch (err) { result = { ok: false, errors: [err instanceof Error ? err.message : String(err)] }; }
+        if (!result.ok) { fail([`The job priced by ${f.name} has problems:`, ...result.errors]); return; }
+        const name = f.name.replace(/\.(csv|txt)$/i, "");
+        inputs.push({ name, budget: budget(budgetInput(result), { ...pr.prices, ...ap.prices }, pr.allowances), pricedSizes: [...new Set(list.boards.map((b) => b.size))], priceKeys: [...new Set(list.prices.map((p) => p.key))], skipped: list.skipped.length });
+      }
+      if (last !== at) { out.innerHTML = `<p class="note">The plan changed while the yards were priced; choose the files again.</p>`; return; }
+      const c = yd.compareYards(inputs);
+      if (!c.yards.length) { fail(c.errors); return; }
+      const m = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+      const cmp = c.lines.filter((l) => l.cheapest != null), part = c.lines.filter((l) => l.cheapest == null);
+      const cell = (x) => (x ? m(x.amount) : "not priced");
+      yardsCsvText = yd.yardsCsv(c);
+      out.innerHTML = (c.errors.length ? `<div class="err"><ul>${c.errors.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "")
+        + `<h3>Same scope: ${c.compared} line${c.compared === 1 ? "" : "s"} every yard priced</h3>`
+        + `<table id="yardTotals"><thead><tr><th>Yard</th><th class="n">Same-scope total</th><th class="n">Over the cheapest</th><th class="n">Lines only some priced</th><th class="n">Rows not read</th></tr></thead><tbody>${c.yards.map((y, i) => `<tr><td>${esc(y.name)}${c.cheapest === i ? " <strong>(cheapest)</strong>" : ""}</td><td class="n">${m(y.compared)}</td><td class="n">${y.vsCheapest == null ? "" : m(y.vsCheapest)}</td><td class="n">${y.onlyHere}</td><td class="n">${y.skipped}</td></tr>`).join("")}</tbody></table>`
+        + (c.split && c.split.saving > 0.005 ? `<p id="yardSplit"><strong>Split the order: ${m(c.split.total)}</strong>, ${m(c.split.saving)} under the cheapest single yard before delivery charges and minimums. ${c.split.buys.map((b) => `${esc(b.yard)}: ${esc(b.items.join(", "))} (${m(b.amount)})`).join("; ")}.</p>` : c.split ? `<p id="yardSplit">Splitting the order saves nothing: the cheapest yard is cheapest on every compared line.</p>` : "")
+        + (cmp.length ? `<details><summary>Line by line (${cmp.length}, largest difference first)</summary><table><thead><tr><th>Item</th>${c.yards.map((y) => `<th class="n">${esc(y.name)}</th>`).join("")}<th class="n">Spread</th></tr></thead><tbody>${cmp.map((l) => `<tr><td>${esc(l.item)}</td>${l.cells.map((x, i) => `<td class="n">${i === l.cheapest ? `<strong>${cell(x)}</strong>` : cell(x)}</td>`).join("")}<td class="n">${m(l.spread)}</td></tr>`).join("")}</tbody></table></details>` : "")
+        + (part.length ? `<p class="note" id="yardPartial">Not compared, priced by some yards only (ask the others to price these): ${esc(part.map((l) => `${l.item} (${l.cells.map((x, i) => `${c.yards[i].name} ${cell(x)}`).join(", ")})`).join("; "))}.</p>` : "")
+        + (c.noYard.length ? `<p class="note">No yard priced: ${esc(c.noYard.join(", "))} (the lumber table's own prices, left out; add these sizes to the lists).</p>` : "")
+        + (c.samePriceLines ? `<p class="note">${c.samePriceLines} line${c.samePriceLines === 1 ? "" : "s"} priced from your own typed prices for every yard, so the same everywhere, left out.</p>` : "")
+        + `<p><button type="button" class="secondary" id="yardsCsv">Download the comparison (CSV)</button></p>`
+        + `<p class="note">A comparison of the price lists you loaded, not a quote: yards change prices, and delivery, minimums and discounts are not in a list.</p>`;
+      record("yards_compared");
+    });
+    $("#yardsOut").addEventListener("click", (e) => {
+      if (/** @type {HTMLElement} */ (e.target).id === "yardsCsv" && yardsCsvText) { download("yard-comparison.csv", "text/csv", yardsCsvText); record("yards_csv_downloaded"); }
     });
     $("#resetStock").addEventListener("click", () => { ui.stock = defaultStock(parseLength($("#studLength").value) || PRECUT["8ft"]).map((s) => ({ size: s.size, length: formatLength(s.length), price: s.price, label: s.label || "" })); renderStock(); later(run, 0); });
     $("#sheath").addEventListener("change", () => run());
