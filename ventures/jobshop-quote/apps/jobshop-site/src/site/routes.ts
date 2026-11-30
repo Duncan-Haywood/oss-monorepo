@@ -166,6 +166,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-assembly",
+      label: "How to quote an assembly",
+      title: `How to quote an assembly · ${SITE_NAME}`,
+      description:
+        "Quote a build-to-print assembly: made parts at quantity per assembly, bought parts with a loss allowance, the build timed step by step, and the roll-up.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-hardware-insertion",
       label: "How to quote hardware insertion and kitting",
       title: `How to quote hardware insertion and kitting · ${SITE_NAME}`,
