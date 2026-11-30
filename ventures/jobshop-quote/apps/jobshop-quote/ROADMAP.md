@@ -952,6 +952,22 @@ checks the pair. No customers yet.
   `POST /quotes/:id/quickbooks.csv` (any member: it holds only what the quote page shows), records
   nothing. `invoiceImportCsv`, `dueDaysFromTerms` in `src/shared/qbo-invoice.ts`; unit and worker
   tests. The site's `/quickbooks-invoices-from-quotes` module page describes it.
+- Several won quotes in one QuickBooks file (2026-11-30, every plan, claim `quickbooks-invoicing-batch`;
+  bets.md growth path "QuickBooks invoicing"; docs/QUICKBOOKS.md, "Several won quotes in one file").
+  Why: bookkeepers invoice a week of wins at once, and one download per quote is the retyping chore
+  the import files were meant to end. The quote log has a "Won quotes into QuickBooks, in one file"
+  card: the 200 latest wins, each ready one ticked, a total, one due-date rule, and "Download for
+  QuickBooks Online (.csv)" or, with the item and income account, "Download for QuickBooks Desktop
+  (.iif)". One invoice per quote, planned exactly as its own file (accepted online, else only
+  break); not ready, with the reason shown and the box disabled: several quantities and none
+  accepted, the sample RFQ, already sent through the connection. `GET /quotes/invoice-batch`, `POST
+  /quotes/quickbooks-batch.csv|.iif` (any member, records nothing; a 400 names every quote not ready;
+  100 invoices and 1,000 rows a file; a Desktop customer name over 41 characters refused by quote).
+  `invoicesImportCsv` and `invoicesIif` (the single-quote functions now call them),
+  `services/quickbooks-batch.ts` (a fixed number of D1 statements however many quotes). Tests: unit
+  (one invoice equals the single file; caps; a number twice) and `test/worker/quickbooks-batch.test.ts`.
+  The site's `/quickbooks-invoices-from-quotes` page no longer says "no batch export". Not done: a
+  record of which quotes were imported, a per-quote customer name in the batch IIF, a browser test.
 - QuickBooks Desktop invoice file (2026-11-30; docs/QUICKBOOKS.md, "QuickBooks Desktop"; bets.md
   growth path "QuickBooks invoicing"): job shops run QuickBooks Desktop (Pro, Premier, Enterprise
   Manufacturing) as often as Online, and the Online connection and CSV reach none of them. A won
@@ -1571,7 +1587,7 @@ checks the pair. No customers yet.
 
 13. QuickBooks Online, part 2 (part 1 done 2026-11-26, docs/QUICKBOOKS.md; the shop's own item
     and income account done 2026-11-26; the import file for shops without the connection done
-    2026-11-28, next if shops ask: several won quotes in one file, up to QuickBooks' 100 invoices): an item per part family if shops ask, class and location for
+    2026-11-28; several won quotes in one file, CSV or IIF, done 2026-11-30, quickbooks-invoicing-batch): an item per part family if shops ask, class and location for
     Plus and Advanced companies, and an estimate at "Mark sent" for shops that keep quotes in
     QuickBooks too; then, if shops ask, payments read back to mark the job paid.
 14. Quote follow-up, part 3 (part 1 done 2026-11-26; part 2, the follow-up email drafted from the

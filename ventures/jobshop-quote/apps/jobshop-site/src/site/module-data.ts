@@ -500,9 +500,10 @@ export const MODULES: readonly ModuleData[] = [
       'The due date from "Net N" in your quote terms, else 30 days, changeable before download',
       "No costs, rates, markups or operations in the file: the same facts the customer's PDF prints",
       "For QuickBooks Desktop: the same invoice as an IIF file under your own customer, item and income account names, balanced to the cent and saved in the Windows encoding Desktop reads",
+      "A week of wins in one file: tick the won quotes on the quote log and download one QuickBooks Online CSV or one Desktop IIF with an invoice per quote, up to QuickBooks' 100 invoices and 1,000 lines",
     ],
     limits: [
-      "One won quote per file; there is no batch export of several quotes yet",
+      "A quote whose parts were quoted at several quantities, with none accepted online, needs its quantities picked on its own page before it can go in a several-quote file",
       "You upload the file in QuickBooks and match its columns there; the app does not know when it was imported",
       "QuickBooks Online does not take invoice imports in a company that has set up sales tax",
       "QuickBooks Desktop adds any customer, item or account name its lists lack, so a misspelt name becomes a new entry: type them as your books have them",

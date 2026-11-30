@@ -86,6 +86,12 @@ async function connectionRow(ctx: AppContext, orgId: string) {
 type ConnectionRow = NonNullable<Awaited<ReturnType<typeof connectionRow>>>;
 
 /** The shop's chosen item, when it was chosen in the company now connected (else null: default). */
+/** The item name an Online import file bills with: the connected company's chosen item, else the default. */
+export async function onlineImportItemName(ctx: AppContext, orgId: string): Promise<string> {
+  const conn = await connectionRow(ctx, orgId);
+  return conn ? (chosenItem(conn)?.name ?? QBO_NAMES.partsItem) : QBO_NAMES.partsItem;
+}
+
 function chosenItem(conn: ConnectionRow): { id: string; name: string } | null {
   return conn.invoiceItemId && conn.invoiceItemRealmId === conn.realmId
     ? { id: conn.invoiceItemId, name: conn.invoiceItemName ?? conn.invoiceItemId }

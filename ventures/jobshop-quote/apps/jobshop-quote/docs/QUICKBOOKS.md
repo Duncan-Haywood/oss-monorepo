@@ -150,6 +150,43 @@ Not written: terms, class, sales tax (`AUTOSTAX`) lines, the bill-to address, an
 printed" flag (set to N). Not yet checked by importing into a real Desktop company file; back the
 file up first, since QuickBooks cannot undo an IIF import.
 
+## Several won quotes in one file
+
+A bookkeeper who invoices a week of wins at once should not download ten files. The quote log's
+**Won quotes into QuickBooks, in one file** card lists the 200 most recent wins (newest first), each
+ticked by default when it is ready, and downloads one QuickBooks Online CSV or one Desktop IIF with
+an invoice per ticked quote (`src/worker/services/quickbooks-batch.ts`).
+
+- `GET /quotes/invoice-batch`: each won quote with its invoice number, customer, PO, total, line
+  count, and `problem` (null when ready). Not ready: its lines were quoted at several quantities
+  and the customer accepted none online (pick them on the quote's own card, where the single file
+  is downloaded); it came from the sample RFQ (invented customer); it was already sent through the
+  connection (`inQuickBooks`: importing it too would bill it twice).
+- `POST /quotes/quickbooks-batch.csv` `{ quoteIds, dueDays }` and `POST
+  /quotes/quickbooks-batch.iif` `{ quoteIds, dueDays, itemName?, incomeAccount? }`: any member, as
+  for the single files; nothing is recorded. Every quote must be ready, or the answer is a 400
+  naming each one that is not and why; nothing partial is written. The same quote twice is refused.
+- Each invoice is planned exactly as the single-quote file plans it with no picks (the accepted
+  online quantities, else each line's only break), so a quote's invoice in the batch equals its
+  own file's (unit tests: `invoicesImportCsv([inv])` is `invoiceImportCsv(inv)`, and each IIF block
+  is the single file's block). One due-date rule for every invoice in the file.
+- **Online CSV:** the header once, then every invoice's rows, each repeating its own number,
+  customer and dates, which is how the import tells invoices apart. At most 100 invoices and 1,000
+  rows a file (QuickBooks' own limits, quoted above); over either is refused before anything is
+  written, and the card says to untick some.
+- **Desktop IIF:** the `!TRNS`/`!SPL`/`!ENDTRNS` header once, then one `TRNS ... SPL ...
+  ENDTRNS` block per invoice, each balanced on its own. Like the single file, not yet imported into
+  a real Desktop company file; back the file up first. The customer is each quote's customer company; one over Desktop's 41 characters is
+  refused by name, since the batch has no per-quote name field: download that quote alone and
+  type the name there. The 100-invoice cap is kept for Desktop too.
+- The list reads quotes, lines, acceptances and sent invoices in a fixed handful of D1 statements
+  (ids in slices of 90, `db/in-chunks.ts`), never one per quote, inside the free plan's 50 queries
+  a request.
+
+Tests: `src/shared/qbo-invoice.test.ts` and `src/shared/qbd-iif.test.ts` ("several invoices"),
+`test/worker/quickbooks-batch.test.ts` (the list and its reasons, both files in the order chosen,
+the refusals, a sent quote flagged, another shop's quote).
+
 ## Turning it on (owner)
 
 1. Create an app at developer.intuit.com with the `com.intuit.quickbooks.accounting` scope and the
@@ -166,6 +203,8 @@ Locally and in tests (`APP_ENV=test` or `FAKE_EXTERNALS=true`, never production)
 
 ## Not yet
 
+- Several quotes in one file do not remember which were imported (QuickBooks says when a number is
+  already used); a per-quote customer name in the several-quote Desktop file.
 - An item per part or part family (the shop-level item is done, above).
 - Sales tax: QuickBooks applies the customer's tax settings to the invoice as for any invoice
   created there; the quote itself carries no tax. Check the first real invoices.
