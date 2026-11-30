@@ -59,6 +59,10 @@ def call_text(src, start):
 
 
 def findings_in(text):
+    # Every call pattern names spawn*, exec* or fork( literally; about 7,500 of 8,700 test files
+    # name none, and the three \b-led regexes over them were 2.7 s of a 3.6 s run (2026-11-30).
+    if "spawn" not in text and "exec" not in text and "fork(" not in text:
+        return []
     out = []
     for rx in (ARGV_CALL, FORK_CALL, SHELL_CALL):
         for m in rx.finditer(text):

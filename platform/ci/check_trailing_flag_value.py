@@ -59,7 +59,9 @@ def unguarded(root):
     out = []
     for p in candidates(root):
         text = p.read_text(encoding="utf-8", errors="replace")
-        if READ.search(text) and not GUARDS.search(text):
+        # READ needs the literal "[++i]"; the substring test skips the regex's
+        # word-by-word scan of the ~8,900 of ~9,200 files that lack it (2.9 s of 3.7 s, 2026-11-30).
+        if "[++i]" in text and READ.search(text) and not GUARDS.search(text):
             out.append(p.relative_to(root).as_posix())
     return sorted(out)
 

@@ -68,6 +68,11 @@ def scan(roots):
                 text = p.read_text(encoding="utf-8")
             except (UnicodeDecodeError, OSError):
                 continue
+            # Both scans flag only a line NEG matches, and NEG needs "neg" in
+            # the line, so a file without it has no hit. Most files have none:
+            # the per-line regexes over them were 3.9 s of a 7.8 s run (2026-11-30).
+            if "neg" not in text:
+                continue
             rel = p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
             for n in scan_text(text):
                 hits.append((f"{rel}:{n}", "symbol"))
