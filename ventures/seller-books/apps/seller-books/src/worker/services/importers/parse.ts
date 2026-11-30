@@ -98,8 +98,12 @@ export function parseMoney(raw: string | undefined | null): number | null {
   s = s.replace(/,/g, "");
   if (!/^\d+(\.\d+)?$|^\.\d+$/.test(s)) throw new Error(`Not an amount: ${JSON.stringify(raw)}`);
   const [whole = "0", frac = ""] = s.split(".");
-  // Round half away from zero at the cent.
-  const cents = Number(whole) * 100 + Math.round(Number(`0.${frac || "0"}`) * 100);
+  // Round half away from zero at the cent, on the digits as written: Number("0.285") * 100 is
+  // 28.4999... in binary floating point, which Math.round took down to 28.
+  const cents =
+    Number(whole) * 100 +
+    Number(frac.slice(0, 2).padEnd(2, "0")) +
+    ((frac[2] ?? "0") >= "5" ? 1 : 0);
   return negative ? -cents : cents;
 }
 
