@@ -160,7 +160,8 @@ export function yardsText(c) {
 
 /** @param {ReturnType<typeof compareYards>} c */
 export function yardsCsv(c) {
-  const q = (/** @type {string} */ s) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+  // a cell a spreadsheet would run as a formula (=, +, -, @, tab, CR) gets an apostrophe first; yard names come from file names
+  const q = (/** @type {string} */ v) => { const s = /^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const rows = [["section", "item", ...c.yards.map((y) => y.name), "cheapest", "spread"].map(q).join(",")];
   for (const l of c.lines) rows.push([l.section, l.item, ...l.cells.map((x) => (x ? money(x.amount) : "")), l.cheapest == null ? "not compared" : c.yards[l.cheapest].name, l.spread == null ? "" : money(l.spread)].map((s) => q(String(s))).join(","));
   rows.push(["", "Same-scope total", ...c.yards.map((y) => money(y.compared)), c.cheapest == null ? "" : c.yards[c.cheapest].name, ""].map((s) => q(String(s))).join(","));

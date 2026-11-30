@@ -45,6 +45,8 @@ test("compareYards: same scope only, gaps named not netted, split summed by hand
   assert.match(t, /Shingle bundles: A 900\.00, B not priced/);
   assert.match(t, /No yard priced: 2x10 boards/);
   const csv = yardsCsv(c).trim().split("\n");
+  const evil = yardsCsv(compareYards([{ ...a, name: "=HYPERLINK(1)" }, b]));
+  assert.match(evil, /^section,item,'=HYPERLINK\(1\),B,/);
   assert.equal(csv[0], "section,item,A,B,cheapest,spread");
   assert.equal(csv.at(-1), ",Same-scope total,2000.00,2000.00,A,");
 });
@@ -56,8 +58,7 @@ test("compareYards: refuses one yard, nine yards, duplicate or missing names, an
   assert.match(compareYards([y("A"), y("A")]).errors.join(), /named "A"/);
   assert.match(compareYards([y(" "), y("B")]).errors.join(), /no name/);
   assert.match(compareYards([y("A"), /** @type {any} */ ({ name: "B" })]).errors.join(), /no budget/);
-  // @ts-expect-error not a list
-  assert.equal(compareYards(null).ok, false);
+  assert.equal(compareYards(/** @type {any} */ (null)).ok, false);
   const none = compareYards([y("A", [L("Lumber", "2x4 boards (1 length)", 10)]), y("B", [L("Lumber", "2x6 boards (1 length)", 10)], ["2x6"])]);
   assert.equal(none.ok, false);
   assert.match(none.errors[0], /No line was priced by every yard/);
