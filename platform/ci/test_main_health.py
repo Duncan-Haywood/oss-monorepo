@@ -146,6 +146,33 @@ class RunCapturesBothStreams(unittest.TestCase):
         self.assertIn("to-err", text)
 
 
+class ProxyRefusal(unittest.TestCase):
+    REFUSED = ("irs.gov not read (<urlopen error Tunnel connection failed: 403 Forbidden "
+               "(agent proxy: no rule or network setting allows this host)>); nothing concluded")
+
+    def test_proxy_refusal_is_a_named_skip(self):
+        name, rc, text = mh.proxy_skip("check_x.py", 2, self.REFUSED)
+        self.assertEqual((name, rc), ("check_x.py", 0))
+        self.assertTrue(mh.is_skip(rc, text))
+        self.assertIn("exit 2 not counted", text)
+        self.assertIn("irs.gov not read", text)
+
+    def test_other_failures_and_passes_untouched(self):
+        for rc, text in ((1, "mismatch: 2027-1 table 0.07, irs.gov 0.08"),
+                         (2, "irs.gov not read (HTTP Error 503); nothing concluded"),
+                         (0, self.REFUSED), (mh.TIMED_OUT, self.REFUSED)):
+            self.assertEqual(mh.proxy_skip("c.py", rc, text), ("c.py", rc, text))
+
+    def test_run_applies_it(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            script = Path(d) / "check_refused.py"
+            script.write_text(f"import sys\nprint({self.REFUSED!r})\nsys.exit(2)\n")
+            name, rc, text = mh.run(script)
+        self.assertEqual((name, rc), ("check_refused.py", 0))
+        self.assertTrue(mh.is_skip(rc, text))
+
+
 class MainVerdict(unittest.TestCase):
     """main() end to end on a fake platform/ci: which lines are red, the exit code and
     the summary. Before 2026-11-22 nothing called main(), so a flipped `rc != 0` in its
