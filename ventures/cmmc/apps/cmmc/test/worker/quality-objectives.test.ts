@@ -27,7 +27,7 @@ interface Objective {
   id: string;
   title: string;
   retiredOn: string | null;
-  results: { month: string; value: number; note: string }[];
+  results: { month: string; value: number; note: string; correctiveActionRef?: string }[];
   standing: { met: number; recorded: number; missing: string[]; latest: { month: string } | null };
 }
 
@@ -119,6 +119,84 @@ describe("quality objectives", () => {
     );
     await json(api(path(t, `/quality-objectives/${o.id}`), { method: "DELETE", as: t.userId }));
     expect((await list(t)).items).toEqual([]);
+  });
+
+  it("raises a corrective action after two months missed running, once, and links it back", async () => {
+    const t = await setupTenant();
+    const o = await json<Objective>(create(t, body()), 201);
+    const raise = (as = t.userId) =>
+      api(path(t, `/quality-objectives/${o.id}/corrective-action`), {
+        method: "POST",
+        as,
+        json: { dueOn: day(30) },
+      });
+    await json(setResult(t, o.id, monthsAgo(3), 97));
+    await json(setResult(t, o.id, monthsAgo(2), 91));
+    // One miss is not yet a run.
+    expect((await raise()).status).toBe(409);
+    await json(
+      api(path(t, `/quality-objectives/${o.id}/results/${monthsAgo(1)}`), {
+        method: "PUT",
+        as: t.userId,
+        json: { value: 88, note: "two late POs" },
+      }),
+    );
+    const before = await list(t);
+    expect(
+      (before.items[0] as unknown as { standing: { missedRun: string[] } }).standing.missedRun,
+    ).toEqual([monthsAgo(2), monthsAgo(1)]);
+
+    const res = await json<{
+      correctiveAction: {
+        id: string;
+        ref: string;
+        source: string;
+        clauseId: string;
+        raisedOn: string;
+        dueOn: string;
+        nonconformity: string;
+      };
+      objective: Objective & { standing: { correctiveActionRef: string | null } };
+    }>(raise(), 201);
+    expect(res.correctiveAction).toMatchObject({
+      ref: "CA-0001",
+      source: "other",
+      clauseId: "iso9001-6.2",
+      raisedOn: day(0),
+      dueOn: day(30),
+    });
+    expect(res.correctiveAction.nonconformity).toContain(
+      `missed its target 2 months running: ${monthsAgo(2)} at 91%, ${monthsAgo(1)} at 88%.`,
+    );
+    expect(res.correctiveAction.nonconformity).toContain(`${monthsAgo(1)}: two late POs`);
+    expect(res.objective.standing.correctiveActionRef).toBe("CA-0001");
+    expect(res.objective.results.at(-1)).toMatchObject({ correctiveActionRef: "CA-0001" });
+
+    // A second press is refused while CA-0001 exists, and a corrected figure keeps the link.
+    expect((await raise()).status).toBe(409);
+    const fixed = await json<Objective>(setResult(t, o.id, monthsAgo(1), 89));
+    expect(fixed.results.at(-1)?.correctiveActionRef).toBe("CA-0001");
+
+    // Viewers cannot raise one; another org cannot reach the objective.
+    const viewer = await createTestUser("Viewer");
+    await addToOrg(t.orgId, viewer.id, "viewer");
+    expect((await raise(viewer.id)).status).toBe(403);
+    const other = await setupTenant();
+    const cross = await api(path(other, `/quality-objectives/${o.id}/corrective-action`), {
+      method: "POST",
+      as: other.userId,
+      json: {},
+    });
+    expect(cross.status).toBe(404);
+
+    // Deleting the action frees the run to raise a new one.
+    const del = await api(path(t, `/corrective-actions/${res.correctiveAction.id}`), {
+      method: "DELETE",
+      as: t.userId,
+    });
+    expect(del.status).toBe(200);
+    const again = await json<{ correctiveAction: { ref: string } }>(raise(), 201);
+    expect(again.correctiveAction.ref).toBe("CA-0001");
   });
 
   it("validates the body", async () => {

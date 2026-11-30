@@ -123,6 +123,27 @@ The results download as a CSV (objective, measure, target, owner, month, result,
 registrar or your own spreadsheet. Text cells that start like a formula are quoted, so the file opens
 safely in Excel.
 
+### When an objective keeps missing (added 2026-11-30)
+
+A month short of target is a figure. Two in a row is a pattern, and an auditor reading the minutes will
+ask what the shop did about it. So once an objective's latest results have missed the target two
+calendar months running, its row on the register shows **Raise a corrective action**. Pressing it
+opens the next CA number in the corrective-action log (clause 10.2), pointed at clause 6.2, with the
+nonconformity already written:
+
+> Quality objective "On-time delivery" (at least 95%) missed its target 2 months running: 2026-09 at
+> 91%, 2026-10 at 88.5%.
+
+followed by how the objective is measured and the note you typed against each month. The root cause,
+the action and the effectiveness check are yours to fill in, as for any other corrective action. The
+CA number is written on the latest missed month, so the register and the results table show it, and
+correcting a month's figure later keeps the link.
+
+Two choices here are ours, not the standard's. Two months is a default trigger: ISO 9001 does not say
+how many misses make a nonconformity, and you can open a corrective action from the Audits tab after
+one. And a month with no result ends the run rather than counting as a miss, for the same reason a
+missing month is never counted as missed in the review.
+
 ## The NCR log, and what the review reads from it
 
 Clause 8.7 is about bad parts: once they are found, they must not ship by accident, and someone

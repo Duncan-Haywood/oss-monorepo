@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { reviewFacts } from "./management-review";
 import {
+  correctiveActionFromObjective,
   FACTS_LISTED,
   figure,
   isMonth,
   meetsTarget,
+  missedRun,
   monthsBetween,
   objectiveFacts,
   objectiveStanding,
@@ -191,6 +193,75 @@ describe("objectivesCsv", () => {
     expect(head).toBe("Objective,Measure,Target,Owner,Month,Result,Met target,Note");
     expect(row).toBe(
       `'=HYPERLINK(1),Orders shipped by the promised date / orders shipped,at most 0 days,Dana,2026-01,-2,yes,"said ""ok"""`,
+    );
+  });
+});
+
+describe("missedRun", () => {
+  const ca = (month: string, value: number, ref: string) => ({
+    ...r(month, value),
+    correctiveActionRef: ref,
+  });
+  it("counts the latest results missed in consecutive months, across a year end", () => {
+    const o = otd({
+      results: [
+        r("2026-02", 91),
+        r("2026-10", 96),
+        r("2026-11", 93),
+        r("2026-12", 90),
+        r("2027-01", 94),
+      ],
+    });
+    expect(missedRun(o).months.map((m) => m.month)).toEqual(["2026-11", "2026-12", "2027-01"]);
+  });
+  it("is empty when the latest month met the target, and stops at a met month or a gap", () => {
+    expect(missedRun(otd({ results: [r("2026-09", 90), r("2026-10", 96)] })).months).toEqual([]);
+    const gap = otd({ results: [r("2026-07", 90), r("2026-09", 90), r("2026-10", 91)] });
+    expect(missedRun(gap).months.map((m) => m.month)).toEqual(["2026-09", "2026-10"]);
+    // Reads unsorted results and "at most" targets.
+    const ppm = otd({
+      direction: "at_most",
+      target: 500,
+      unit: "ppm",
+      results: [r("2026-10", 800), r("2026-09", 650)],
+    });
+    expect(missedRun(ppm).months.map((m) => m.month)).toEqual(["2026-09", "2026-10"]);
+  });
+  it("finds the corrective action raised on the run, and not one from an earlier run", () => {
+    const o = otd({
+      results: [
+        ca("2026-06", 90, "CA-0001"),
+        r("2026-07", 90),
+        r("2026-08", 97),
+        r("2026-09", 90),
+        ca("2026-10", 91, "CA-0003"),
+      ],
+    });
+    expect(missedRun(o).correctiveActionRef).toBe("CA-0003");
+    const older = otd({
+      results: [
+        ca("2026-06", 90, "CA-0001"),
+        r("2026-07", 90),
+        r("2026-08", 97),
+        r("2026-09", 90),
+        r("2026-10", 91),
+      ],
+    });
+    expect(missedRun(older).correctiveActionRef).toBeNull();
+  });
+  it("keeps a raised action when a month's figure is corrected", () => {
+    const out = upsertResult([ca("2026-10", 91, "CA-0002")], r("2026-10", 92, "recount"));
+    expect(out).toEqual([{ ...r("2026-10", 92, "recount"), correctiveActionRef: "CA-0002" }]);
+  });
+  it("drafts the nonconformity from the objective and each missed month", () => {
+    const { nonconformity } = correctiveActionFromObjective(otd(), [
+      r("2026-09", 91),
+      r("2026-10", 88.5, " two late POs "),
+    ]);
+    expect(nonconformity).toBe(
+      'Quality objective "On-time delivery" (at least 95%) missed its target 2 months running: 2026-09 at 91%, 2026-10 at 88.5%.\n' +
+        "Measured as: Orders shipped by the promised date / orders shipped\n" +
+        "2026-10: two late POs",
     );
   });
 });

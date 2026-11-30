@@ -342,6 +342,7 @@ import {
   deleteResult,
   objectiveList,
   objectiveResultsCsv,
+  raiseObjectiveCorrectiveAction,
   setResult,
   updateObjective,
 } from "../../services/quality-objectives";
@@ -2381,6 +2382,30 @@ routes.put(
         value: body.value,
         note: body.note ?? "",
       }),
+    );
+  },
+);
+routes.post(
+  "/quality-objectives/:id/corrective-action",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      ownerUserId: z.string().max(64).nullable().optional(),
+      dueOn: date.nullable().optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await raiseObjectiveCorrectiveAction(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.valid("json"),
+      ),
+      201,
     );
   },
 );

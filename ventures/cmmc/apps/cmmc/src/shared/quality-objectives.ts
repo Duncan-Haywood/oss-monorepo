@@ -27,6 +27,8 @@ export interface MonthlyResult {
   month: string;
   value: number;
   note: string;
+  /** CA-nnnn raised from a run of missed months ending here ("Raise a corrective action"). */
+  correctiveActionRef?: string;
 }
 
 export interface QualityObjectiveFields {
@@ -135,9 +137,67 @@ export function validateResult(
 
 /** Results sorted by month, one per month (the later write wins), capped. */
 export function upsertResult(results: readonly MonthlyResult[], r: MonthlyResult): MonthlyResult[] {
+  // A corrected figure keeps the corrective action already raised on that month.
+  const ref = results.find((x) => x.month === r.month)?.correctiveActionRef;
   const out = results.filter((x) => x.month !== r.month);
-  out.push({ month: r.month, value: r.value, note: r.note.trim() });
+  out.push({
+    month: r.month,
+    value: r.value,
+    note: r.note.trim(),
+    ...(ref ? { correctiveActionRef: ref } : {}),
+  });
   return out.sort((a, b) => a.month.localeCompare(b.month));
+}
+
+/** Months running an objective must miss before the register offers a corrective action. */
+export const MISSED_RUN_FOR_CA = 2;
+
+export interface MissedRun {
+  /** The latest results, oldest first, in consecutive calendar months, every one short of target. */
+  months: MonthlyResult[];
+  /** The corrective action already raised on one of those months, if any. */
+  correctiveActionRef: string | null;
+}
+
+/**
+ * The run of misses at the end of an objective's record: starting from its latest result, the
+ * results in the months just before it, one calendar month apart, that all missed the target. A met
+ * month or a month with no result ends the run (a gap is not counted as a miss). Empty when the
+ * latest result met the target. ISO 9001 9.1.3 e asks whether the system performs; two misses
+ * running is the point this register suggests treating it as a nonconformity (10.2), a default
+ * rather than a rule of the standard.
+ */
+export function missedRun(
+  o: Pick<QualityObjectiveLike, "direction" | "target" | "results">,
+): MissedRun {
+  const sorted = [...o.results].sort((a, b) => a.month.localeCompare(b.month));
+  const months: MonthlyResult[] = [];
+  for (let i = sorted.length - 1; i >= 0; i--) {
+    const r = sorted[i] as MonthlyResult;
+    if (meetsTarget(o, r.value)) break;
+    const after = months[0];
+    if (after && nextMonth(r.month) !== after.month) break;
+    months.unshift(r);
+  }
+  const ref = [...months].reverse().find((r) => r.correctiveActionRef)?.correctiveActionRef;
+  return { months, correctiveActionRef: ref ?? null };
+}
+
+/**
+ * The corrective action's opening text for a run of missed months: which objective, its target, and
+ * each month's figure with its note. Containment is left for the owner: there are no parts to hold.
+ */
+export function correctiveActionFromObjective(
+  o: Pick<QualityObjectiveFields, "title" | "measure" | "unit" | "direction" | "target">,
+  months: readonly MonthlyResult[],
+): { nonconformity: string } {
+  const figures = months.map((r) => `${r.month} at ${figure(r.value, o.unit)}`).join(", ");
+  const lines = [
+    `Quality objective "${o.title.trim()}" (${targetText(o)}) missed its target ${months.length} months running: ${figures}.`,
+  ];
+  if (o.measure.trim()) lines.push(`Measured as: ${o.measure.trim()}`);
+  for (const r of months) if (r.note.trim()) lines.push(`${r.month}: ${r.note.trim()}`);
+  return { nonconformity: lines.join("\n") };
 }
 
 export interface ObjectiveStanding {
