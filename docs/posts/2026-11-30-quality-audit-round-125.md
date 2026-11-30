@@ -1,5 +1,5 @@
 ---
-title: "Quality audit round 125: 0 of 2 sampled at the bar; an ESG draft put workplace accidents at five times EFRAG's rate"
+title: "Quality audit round 125: 0 of 2 sampled at the bar; an ESG draft put accidents at five times EFRAG's rate"
 seo_title: "Quality audit 125: 0 of 2 sampled; VSME accident rate 5x too high"
 date: 2026-11-30
 tags: [quality-audit, evaluation, testing]
