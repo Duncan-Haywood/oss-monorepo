@@ -1,0 +1,132 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKoD8EnTSicBthQUeKV",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T13:22:04Z",
+  "ended": "2026-11-30T13:26:06Z",
+  "wall_minutes": 4.18,
+  "tokens_in": 2071067,
+  "tokens_out": 13672,
+  "cost_usd": 1.2062,
+  "tool_calls": 26,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20686",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/overlap.mjs",
+      "issue": "--unused marks a new Little Lamps candidate as used when one of its words appears in any story on any shelf: John Damascene and Catherine Labour\u00e9 were hidden right after I added them, but no Little Lamps story covers either saint. A keyword false positive like this makes the candidate list look shorter than it is."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "The Little Lamps 'Next up' list is empty, so the shelf runs on subjects.txt candidates alone, and those are nearly used up."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "No new post or agent doc: the deliverable is a story, which is the creative track's own writing.",
+      "did": "Wrote a story only.",
+      "result": "The story is on the Stories page and in the feeds."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/germaine-and-the-flowers-in-her-apron.md"
+  ],
+  "goal": null,
+  "notes": "Project: Hearth & Horizon, Little Lamps shelf. Piece: germaine-and-the-flowers-in-her-apron (text only; audio at 581 MB of the 400 MB cap). Security queue: 0 workable (exit 3). Ideas inbox: empty. Venture node --test: 22/22 pass. Also added 3 Little Lamps candidates to subjects.txt.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2314af14-3ea6-5590-a290-719ad0abf4d4",
+    "transcripts": 1,
+    "first": "2026-11-30T13:22:04Z",
+    "last": "2026-11-30T13:26:14Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 26,
+        "input": 51,
+        "output": 13672,
+        "thinking": 4092,
+        "cache_read": 2004565,
+        "cache_write_5m": 0,
+        "cache_write_1h": 66451,
+        "api_equivalent_usd": 1.2062,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 26,
+      "input": 51,
+      "output": 13672,
+      "thinking": 4092,
+      "cache_read": 2004565,
+      "cache_write_5m": 0,
+      "cache_write_1h": 66451,
+      "api_equivalent_usd": 1.2062,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 26,
+    "tools": {
+      "Bash": 25,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.18,
+      "active_minutes": 4.18,
+      "model_minutes": 2.38,
+      "tool_minutes": 1.8,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a children's author researching and drafting a 1,400-word saint story with a sourced note",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 331.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
