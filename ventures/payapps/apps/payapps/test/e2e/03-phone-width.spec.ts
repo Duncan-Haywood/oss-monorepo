@@ -29,6 +29,33 @@ async function expectNoSidewaysScroll(page: Page, label: string) {
   ).toBeLessThanOrEqual(client);
 }
 
+// A box that scrolls inside its card is allowed for wide reports, but on the job page a row's money
+// or actions sitting off to the right reads as cut off. Lists that cards on a phone stack instead
+// (schedule of values, RFIs, punch list, change orders) must fit their card.
+async function expectCardsFit(page: Page, ids: string[]) {
+  await page.waitForLoadState("networkidle");
+  const wide = await page.evaluate(
+    (ids) =>
+      ids.flatMap((id) => {
+        const card = document.getElementById(id);
+        if (!card) return [`#${id}: missing`];
+        return [card, ...card.querySelectorAll("*")]
+          .filter((el) => el.scrollWidth > el.clientWidth + 1)
+          .filter((el) => ["auto", "scroll"].includes(getComputedStyle(el).overflowX))
+          .map((el) => `#${id}: ${el.scrollWidth}px of content in a ${el.clientWidth}px box`);
+      }),
+    ids,
+  );
+  expect(wide, wide.join("\n")).toEqual([]);
+  // Jump links and these checks find a card by its id, so each id is on the page once (wrappers
+  // once repeated #rfis, #schedule, #punch-list and #closeout).
+  const dupes = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+    return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+  });
+  expect(dupes, "ids used more than once").toEqual([]);
+}
+
 test("the first-pay-app path fits a phone", async ({ page }) => {
   await page.goto("/?signup");
   await expectNoSidewaysScroll(page, "sign-up");
@@ -46,6 +73,27 @@ test("the first-pay-app path fits a phone", async ({ page }) => {
     ["2", "Roof framing", "20,000"],
   ]);
   await expectNoSidewaysScroll(page, "job page");
+  // One RFI, one punch item and one change order, so their lists have a row to measure.
+  await page.getByRole("button", { name: "Log an RFI" }).click();
+  await page.getByLabel("RFI subject").fill("Ceiling height at corridor 2");
+  await page.getByLabel("RFI question").fill("Drawings show 9 ft, the specs 8 ft 6 in. Which?");
+  await page.getByRole("button", { name: "Add RFI" }).click();
+  await expect(page.locator("#rfis")).toContainText("Answer / edit");
+  await page.getByRole("button", { name: "Start the punch list" }).click();
+  await page.getByLabel("Punch item location").fill("Room 104");
+  await page.getByRole("textbox", { name: "Punch item", exact: true }).fill("Missing blocking");
+  await page.getByRole("button", { name: "Add item", exact: true }).click();
+  await expect(page.locator("#punch-list")).toContainText("Missing blocking");
+  const cos = page.locator("#change-orders");
+  await cos.getByRole("textbox", { name: "CO #" }).fill("1");
+  await cos.getByRole("textbox", { name: "Description", exact: true }).fill("Soffit framing");
+  await cos.getByRole("combobox", { name: "Line adjusted" }).selectOption("new");
+  await cos.getByRole("textbox", { name: "Item", exact: true }).fill("3");
+  await cos.getByRole("textbox", { name: "Amount ($)" }).fill("8,000");
+  await cos.getByRole("button", { name: "Add change order" }).click();
+  await expect(cos).toContainText("$8,000.00");
+  await expectNoSidewaysScroll(page, "job page with rows");
+  await expectCardsFit(page, ["sov", "rfis", "punch-list", "change-orders"]);
   await page.getByRole("button", { name: "New pay application" }).click();
   await page.waitForURL(/\/pay-apps\/[^/]+$/);
   await expectNoSidewaysScroll(page, "pay application");

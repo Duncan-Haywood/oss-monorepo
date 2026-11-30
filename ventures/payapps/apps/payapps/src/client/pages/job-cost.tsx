@@ -204,7 +204,7 @@ function Budgets({
         ? "text-amber-700"
         : "";
   return (
-    <section className="card overflow-x-auto">
+    <section className="card">
       <div className="mb-2 flex items-baseline justify-between">
         <h2 className="font-semibold">Budget and cost by line</h2>
         {canChange && !editing && (
@@ -213,100 +213,104 @@ function Budgets({
           </button>
         )}
       </div>
-      <table className="w-full">
-        <thead>
-          <tr>
-            <th className="th">Item</th>
-            <th className="th">Description</th>
-            <th className="th text-right">Scheduled value</th>
-            <th className="th text-right">Budget</th>
-            <th className="th text-right">Cost to date</th>
-            <th className="th text-right">Remaining</th>
-            <th className="th text-right" title="Cost to date / budget">
-              Cost %
-            </th>
-            <th className="th text-right" title="Billed to date / scheduled value">
-              Billed %
-            </th>
-            <th
-              className="th text-right"
-              title="The project manager's estimate of the cost still to come on the line, as of the day it was typed"
-            >
-              Cost to complete
-            </th>
-            <th
-              className="th text-right"
-              title="Estimated cost at completion (and against the budget)"
-            >
-              Estimate
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {d.report.lines.map((l) => (
-            <tr key={l.sovLineId} className={flag(l)}>
-              <td className="td">{l.itemNumber}</td>
-              <td className="td">{l.description}</td>
-              <td className="td text-right tabular-nums">{money(l.scheduledValueCents)}</td>
-              <td className="td text-right tabular-nums">
-                {editing ? (
-                  <input
-                    aria-label={`Budget for ${l.itemNumber}`}
-                    className="input w-32 text-right"
-                    inputMode="decimal"
-                    value={text[l.sovLineId] ?? ""}
-                    onChange={(e) => setText((s) => ({ ...s, [l.sovLineId]: e.target.value }))}
-                  />
-                ) : (
-                  money(l.budgetCents)
-                )}
-              </td>
-              <td className="td text-right tabular-nums">{money(l.costToDateCents)}</td>
-              <td className="td text-right tabular-nums">{money(l.budgetRemainingCents)}</td>
-              <td className="td text-right tabular-nums">{pct(l.costPctOfBudgetBps)}</td>
-              <td className="td text-right tabular-nums">{pct(l.billedPctBps)}</td>
-              <td className="td text-right tabular-nums">
-                {editing ? (
-                  <input
-                    aria-label={`Cost to complete for ${l.itemNumber}`}
-                    className="input w-32 text-right"
-                    inputMode="decimal"
-                    placeholder="from budget"
-                    value={ctcText[l.sovLineId] ?? ""}
-                    onChange={(e) => setCtcText((s) => ({ ...s, [l.sovLineId]: e.target.value }))}
-                  />
-                ) : l.costToCompleteCents === null ? (
-                  "—"
-                ) : (
-                  <span title={`Typed ${l.costToCompleteOn}; costs dated after it use it up`}>
-                    {money(l.costToCompleteCents)}
-                    <span className="block text-xs text-slate-500">as of {l.costToCompleteOn}</span>
-                  </span>
-                )}
-              </td>
-              <td className="td text-right tabular-nums">
-                {money(l.estimateAtCompletionCents)}
-                {l.openCommittedCents > 0 && (
-                  <span
-                    className="block text-xs text-slate-500"
-                    title="Still to be invoiced on the line's purchase orders and subcontracts"
-                  >
-                    {l.estimateBasis === "committed" ? "committed: " : ""}
-                    {formatCents(l.openCommittedCents)} open
-                  </span>
-                )}
-                {l.estimateVsBudgetCents !== null && l.estimateVsBudgetCents !== 0 && (
-                  <span className="block text-xs">
-                    {l.estimateVsBudgetCents > 0
-                      ? `${formatCents(l.estimateVsBudgetCents)} over budget`
-                      : `${formatCents(-l.estimateVsBudgetCents)} under budget`}
-                  </span>
-                )}
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr>
+              <th className="th">Item</th>
+              <th className="th">Description</th>
+              <th className="th text-right">Scheduled value</th>
+              <th className="th text-right">Budget</th>
+              <th className="th text-right">Cost to date</th>
+              <th className="th text-right">Remaining</th>
+              <th className="th text-right" title="Cost to date / budget">
+                Cost %
+              </th>
+              <th className="th text-right" title="Billed to date / scheduled value">
+                Billed %
+              </th>
+              <th
+                className="th text-right"
+                title="The project manager's estimate of the cost still to come on the line, as of the day it was typed"
+              >
+                Cost to complete
+              </th>
+              <th
+                className="th text-right"
+                title="Estimated cost at completion (and against the budget)"
+              >
+                Estimate
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {d.report.lines.map((l) => (
+              <tr key={l.sovLineId} className={flag(l)}>
+                <td className="td">{l.itemNumber}</td>
+                <td className="td">{l.description}</td>
+                <td className="td text-right tabular-nums">{money(l.scheduledValueCents)}</td>
+                <td className="td text-right tabular-nums">
+                  {editing ? (
+                    <input
+                      aria-label={`Budget for ${l.itemNumber}`}
+                      className="input w-32 text-right"
+                      inputMode="decimal"
+                      value={text[l.sovLineId] ?? ""}
+                      onChange={(e) => setText((s) => ({ ...s, [l.sovLineId]: e.target.value }))}
+                    />
+                  ) : (
+                    money(l.budgetCents)
+                  )}
+                </td>
+                <td className="td text-right tabular-nums">{money(l.costToDateCents)}</td>
+                <td className="td text-right tabular-nums">{money(l.budgetRemainingCents)}</td>
+                <td className="td text-right tabular-nums">{pct(l.costPctOfBudgetBps)}</td>
+                <td className="td text-right tabular-nums">{pct(l.billedPctBps)}</td>
+                <td className="td text-right tabular-nums">
+                  {editing ? (
+                    <input
+                      aria-label={`Cost to complete for ${l.itemNumber}`}
+                      className="input w-32 text-right"
+                      inputMode="decimal"
+                      placeholder="from budget"
+                      value={ctcText[l.sovLineId] ?? ""}
+                      onChange={(e) => setCtcText((s) => ({ ...s, [l.sovLineId]: e.target.value }))}
+                    />
+                  ) : l.costToCompleteCents === null ? (
+                    "—"
+                  ) : (
+                    <span title={`Typed ${l.costToCompleteOn}; costs dated after it use it up`}>
+                      {money(l.costToCompleteCents)}
+                      <span className="block text-xs text-slate-500">
+                        as of {l.costToCompleteOn}
+                      </span>
+                    </span>
+                  )}
+                </td>
+                <td className="td text-right tabular-nums">
+                  {money(l.estimateAtCompletionCents)}
+                  {l.openCommittedCents > 0 && (
+                    <span
+                      className="block text-xs text-slate-500"
+                      title="Still to be invoiced on the line's purchase orders and subcontracts"
+                    >
+                      {l.estimateBasis === "committed" ? "committed: " : ""}
+                      {formatCents(l.openCommittedCents)} open
+                    </span>
+                  )}
+                  {l.estimateVsBudgetCents !== null && l.estimateVsBudgetCents !== 0 && (
+                    <span className="block text-xs">
+                      {l.estimateVsBudgetCents > 0
+                        ? `${formatCents(l.estimateVsBudgetCents)} over budget`
+                        : `${formatCents(-l.estimateVsBudgetCents)} under budget`}
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="mt-2 text-xs text-slate-500">
         Red: cost, or the revised estimate, is over the line's budget. Amber: the line's cost is
         more than ten points ahead of its billing, so it may be under billed. With a cost to
@@ -418,7 +422,7 @@ function Commitments({
 
   const t = d.report.totals;
   return (
-    <section className="card space-y-3 overflow-x-auto">
+    <section className="card space-y-3">
       <h2 className="font-semibold">Purchase orders and subcontracts</h2>
       <p className="text-sm text-slate-600">
         Money the job is already bound to spend. What is not yet invoiced on each one counts as cost
@@ -539,109 +543,113 @@ function Commitments({
       {d.commitments.length === 0 ? (
         <p className="text-sm text-slate-500">No purchase orders or subcontracts yet.</p>
       ) : (
-        <table className="w-full">
-          <thead>
-            <tr>
-              <th className="th">Date</th>
-              <th className="th">PO / subcontract</th>
-              <th className="th">Line</th>
-              <th className="th text-right">Committed</th>
-              <th className="th text-right">Invoiced</th>
-              <th className="th text-right">Open</th>
-              <th className="th" />
-            </tr>
-          </thead>
-          <tbody>
-            {d.commitments.map((c) => (
-              <tr key={c.id} className={c.overInvoicedCents > 0 ? "bg-red-50" : undefined}>
-                <td className="td">{c.committedOn}</td>
-                <td className="td">
-                  {commitmentLabel(c)}
-                  <span className="block text-xs text-slate-500">
-                    {[COST_CATEGORY_LABELS[c.category], c.description].filter(Boolean).join(" · ")}
-                    {c.afterAsOf && " · dated after the billing period, not counted yet"}
-                  </span>
-                </td>
-                <td className="td">{c.sovLineId ? (lineName.get(c.sovLineId) ?? "—") : "—"}</td>
-                <td className="td text-right tabular-nums">
-                  {editing?.id === c.id ? (
-                    <input
-                      aria-label={`New amount for ${commitmentLabel(c)}`}
-                      className="input w-28 text-right"
-                      inputMode="decimal"
-                      value={editing.amount}
-                      onChange={(e) => setEditing({ id: c.id, amount: e.target.value })}
-                    />
-                  ) : (
-                    formatCents(c.amountCents)
-                  )}
-                </td>
-                <td className="td text-right tabular-nums">
-                  {formatCents(c.invoicedCents)}
-                  {c.overInvoicedCents > 0 && (
-                    <span className="block text-xs text-red-700">
-                      {formatCents(c.overInvoicedCents)} over
-                    </span>
-                  )}
-                </td>
-                <td className="td text-right tabular-nums">{formatCents(c.openCents)}</td>
-                <td className="td whitespace-nowrap text-right">
-                  {editing?.id === c.id ? (
-                    <>
-                      <button
-                        type="button"
-                        className="text-sm underline"
-                        disabled={changeAmount.isPending}
-                        onClick={() => changeAmount.mutate(editing)}
-                      >
-                        Save
-                      </button>{" "}
-                      <button
-                        type="button"
-                        className="text-sm underline"
-                        onClick={() => setEditing(null)}
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      {canChange && (
-                        <button
-                          type="button"
-                          className="text-sm underline"
-                          title="A change order to the PO or subcontract: enter the new total"
-                          onClick={() =>
-                            setEditing({ id: c.id, amount: (c.amountCents / 100).toFixed(2) })
-                          }
-                        >
-                          Change amount
-                        </button>
-                      )}{" "}
-                      {canDelete && (
-                        <button
-                          type="button"
-                          className="text-sm underline"
-                          disabled={remove.isPending}
-                          onClick={() => {
-                            if (
-                              window.confirm(
-                                "Delete this PO or subcontract? Costs entered against it stay.",
-                              )
-                            )
-                              remove.mutate(c);
-                          }}
-                        >
-                          Delete
-                        </button>
-                      )}
-                    </>
-                  )}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr>
+                <th className="th">Date</th>
+                <th className="th">PO / subcontract</th>
+                <th className="th">Line</th>
+                <th className="th text-right">Committed</th>
+                <th className="th text-right">Invoiced</th>
+                <th className="th text-right">Open</th>
+                <th className="th" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {d.commitments.map((c) => (
+                <tr key={c.id} className={c.overInvoicedCents > 0 ? "bg-red-50" : undefined}>
+                  <td className="td">{c.committedOn}</td>
+                  <td className="td">
+                    {commitmentLabel(c)}
+                    <span className="block text-xs text-slate-500">
+                      {[COST_CATEGORY_LABELS[c.category], c.description]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      {c.afterAsOf && " · dated after the billing period, not counted yet"}
+                    </span>
+                  </td>
+                  <td className="td">{c.sovLineId ? (lineName.get(c.sovLineId) ?? "—") : "—"}</td>
+                  <td className="td text-right tabular-nums">
+                    {editing?.id === c.id ? (
+                      <input
+                        aria-label={`New amount for ${commitmentLabel(c)}`}
+                        className="input w-28 text-right"
+                        inputMode="decimal"
+                        value={editing.amount}
+                        onChange={(e) => setEditing({ id: c.id, amount: e.target.value })}
+                      />
+                    ) : (
+                      formatCents(c.amountCents)
+                    )}
+                  </td>
+                  <td className="td text-right tabular-nums">
+                    {formatCents(c.invoicedCents)}
+                    {c.overInvoicedCents > 0 && (
+                      <span className="block text-xs text-red-700">
+                        {formatCents(c.overInvoicedCents)} over
+                      </span>
+                    )}
+                  </td>
+                  <td className="td text-right tabular-nums">{formatCents(c.openCents)}</td>
+                  <td className="td whitespace-nowrap text-right">
+                    {editing?.id === c.id ? (
+                      <>
+                        <button
+                          type="button"
+                          className="text-sm underline"
+                          disabled={changeAmount.isPending}
+                          onClick={() => changeAmount.mutate(editing)}
+                        >
+                          Save
+                        </button>{" "}
+                        <button
+                          type="button"
+                          className="text-sm underline"
+                          onClick={() => setEditing(null)}
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        {canChange && (
+                          <button
+                            type="button"
+                            className="text-sm underline"
+                            title="A change order to the PO or subcontract: enter the new total"
+                            onClick={() =>
+                              setEditing({ id: c.id, amount: (c.amountCents / 100).toFixed(2) })
+                            }
+                          >
+                            Change amount
+                          </button>
+                        )}{" "}
+                        {canDelete && (
+                          <button
+                            type="button"
+                            className="text-sm underline"
+                            disabled={remove.isPending}
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  "Delete this PO or subcontract? Costs entered against it stay.",
+                                )
+                              )
+                                remove.mutate(c);
+                            }}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <ErrorText error={changeAmount.error} />
       <ErrorText error={remove.error} />
@@ -745,7 +753,7 @@ function Costs({
 
   const byCategory = d.report.byCategory;
   return (
-    <section className="card space-y-3 overflow-x-auto">
+    <section className="card space-y-3">
       <h2 className="font-semibold">Costs</h2>
       <p className="text-sm text-slate-600">
         By category to date:{" "}
@@ -903,55 +911,57 @@ function Costs({
       {d.entries.length === 0 ? (
         <p className="text-sm text-slate-500">No costs yet.</p>
       ) : (
-        <table className="w-full">
-          <thead>
-            <tr>
-              <th className="th">Date</th>
-              <th className="th">Category</th>
-              <th className="th">Line</th>
-              <th className="th">Vendor / description</th>
-              <th className="th text-right">Amount</th>
-              <th className="th" />
-            </tr>
-          </thead>
-          <tbody>
-            {[...d.entries].reverse().map((e) => (
-              <tr key={e.id}>
-                <td className="td">{e.incurredOn}</td>
-                <td className="td">{COST_CATEGORY_LABELS[e.category]}</td>
-                <td className="td">{e.sovLineId ? (lineName.get(e.sovLineId) ?? "—") : "—"}</td>
-                <td className="td">
-                  {[e.vendor, e.description].filter(Boolean).join(" · ")}
-                  {e.fromQuickBooks && (
-                    <span className="block text-xs text-slate-500">
-                      from QuickBooks{e.reference ? ` (${e.reference})` : ""}
-                    </span>
-                  )}
-                  {e.commitmentId && commitmentName.has(e.commitmentId) && (
-                    <span className="block text-xs text-slate-500">
-                      against {commitmentName.get(e.commitmentId)}
-                    </span>
-                  )}
-                </td>
-                <td className="td text-right tabular-nums">{formatCents(e.amountCents)}</td>
-                <td className="td text-right">
-                  {canDelete && (
-                    <button
-                      type="button"
-                      className="text-sm underline"
-                      disabled={remove.isPending}
-                      onClick={() => {
-                        if (window.confirm("Delete this cost?")) remove.mutate(e);
-                      }}
-                    >
-                      Delete
-                    </button>
-                  )}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr>
+                <th className="th">Date</th>
+                <th className="th">Category</th>
+                <th className="th">Line</th>
+                <th className="th">Vendor / description</th>
+                <th className="th text-right">Amount</th>
+                <th className="th" />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {[...d.entries].reverse().map((e) => (
+                <tr key={e.id}>
+                  <td className="td">{e.incurredOn}</td>
+                  <td className="td">{COST_CATEGORY_LABELS[e.category]}</td>
+                  <td className="td">{e.sovLineId ? (lineName.get(e.sovLineId) ?? "—") : "—"}</td>
+                  <td className="td">
+                    {[e.vendor, e.description].filter(Boolean).join(" · ")}
+                    {e.fromQuickBooks && (
+                      <span className="block text-xs text-slate-500">
+                        from QuickBooks{e.reference ? ` (${e.reference})` : ""}
+                      </span>
+                    )}
+                    {e.commitmentId && commitmentName.has(e.commitmentId) && (
+                      <span className="block text-xs text-slate-500">
+                        against {commitmentName.get(e.commitmentId)}
+                      </span>
+                    )}
+                  </td>
+                  <td className="td text-right tabular-nums">{formatCents(e.amountCents)}</td>
+                  <td className="td text-right">
+                    {canDelete && (
+                      <button
+                        type="button"
+                        className="text-sm underline"
+                        disabled={remove.isPending}
+                        onClick={() => {
+                          if (window.confirm("Delete this cost?")) remove.mutate(e);
+                        }}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <ErrorText error={remove.error} />
     </section>
