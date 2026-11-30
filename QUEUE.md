@@ -20,7 +20,6 @@ Scanned commit: `7ce5824aaffd` (the commit most open alerts were last seen on). 
 - [high] #1558 `yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell` in `.github/workflows/priv-aws-worker-secret-sync.yml:52`: alerts/1558.md
 - [high] #1559 `yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell` in `.github/workflows/priv-cutover.yml:83`: alerts/1559.md
 - [high] #1560 `yaml.github-actions.security.gha-curl-pipe-shell.gha-curl-pipe-shell` in `.github/workflows/priv-cutover.yml:145`: alerts/1560.md
-- [high] #1561 `yaml.github-actions.security.pull-request-target-code-checkout.pull-request-target-code-checkout` in `.github/workflows/priv-risk-review.yml:36`: alerts/1561.md
 - [high] #1562 `python.lang.compatibility.python36.python36-compatibility-Popen1` in `platform/ci/quality_mutate.py:260`: alerts/1562.md
 - [high] #1563 `python.lang.security.audit.subprocess-shell-true.subprocess-shell-true` in `platform/ci/run_workflow_locally.py:1720`: alerts/1563.md
 - [high] #1564 `python.lang.security.audit.subprocess-shell-true.subprocess-shell-true` in `platform/ci/runner_probe.py:48`: alerts/1564.md
@@ -308,3 +307,4 @@ for a session. The owner dismisses each on its alert page.
 - [high] #1208 `js/redos` in `ventures/devsec-toolkit/tests/fixtures/vulnerable-repo/src/validate.js:1`: alerts/1208.md
 - [high] #1434 `py/clear-text-logging-sensitive-data` in `portfolio/smb/cbp_counts.py:150`: alerts/1434.md
 - [high] #1543 `js/incomplete-multi-character-sanitization` in `ventures/machine-shop-guides/coc.test.mjs:11`: alerts/1543.md
+- [high] #1561 `yaml.github-actions.security.pull-request-target-code-checkout.pull-request-target-code-checkout` in `.github/workflows/priv-risk-review.yml:36`: alerts/1561.md
