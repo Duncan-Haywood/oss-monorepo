@@ -11,6 +11,7 @@ import { GettingStartedCard, GettingStartedEmails } from "../components/getting-
 import { Badge, Card, Select, STATUS_TONE } from "../components/ui";
 import { api, money, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
+import { InvoiceBatchCard } from "./quickbooks";
 
 export function QuoteLogPage() {
   const orgId = useOrgId();
@@ -111,6 +112,7 @@ export function QuoteLogPage() {
         <ExpiryEmails orgId={orgId} />
         <GettingStartedEmails orgId={orgId} />
       </Card>
+      <InvoiceBatchCard orgId={orgId} />
     </div>
   );
 }

@@ -1117,6 +1117,53 @@ export const invoiceIifSchema = z
   })
   .strict();
 
+/**
+ * POST /quotes/quickbooks-batch.csv and .iif: several won quotes in one QuickBooks import file
+ * (docs/QUICKBOOKS.md, "Several won quotes in one file"). Each quote is billed at the quantities its
+ * customer accepted online, else its lines' only breaks; one due date for every invoice.
+ */
+export const invoiceBatchCsvSchema = z
+  .object({
+    quoteIds: z.array(z.string().min(1).max(64)).min(1).max(100),
+    dueDays: z.number().int().min(0).max(365),
+  })
+  .strict();
+
+export const invoiceBatchIifSchema = z
+  .object({
+    quoteIds: z.array(z.string().min(1).max(64)).min(1).max(100),
+    dueDays: z.number().int().min(0).max(365),
+    itemName: z.string().trim().max(31).optional(),
+    incomeAccount: z.string().trim().max(31).optional(),
+  })
+  .strict();
+
+export interface InvoiceBatchItemDto {
+  quoteId: string;
+  /** "Q-1001" or "Q-1001 Rev 2". */
+  label: string;
+  /** The invoice number in QuickBooks: "Q1001", "Q1001-R2". */
+  docNumber: string;
+  customerCompany: string;
+  poNumber: string | null;
+  decidedAt: string | null;
+  /** The invoice total, or null when it cannot be planned without a pick on the quote. */
+  totalCents: number | null;
+  lineCount: number;
+  /** Set when the quote was already sent through the QuickBooks connection. */
+  inQuickBooks: string | null;
+  /** Why the quote cannot go in a file (null: ready). */
+  problem: string | null;
+}
+
+/** GET /quotes/invoice-batch: recently won quotes, newest win first. */
+export interface InvoiceBatchDto {
+  items: InvoiceBatchItemDto[];
+  defaultDueDays: number;
+  maxInvoices: number;
+  maxRows: number;
+}
+
 export interface QuickBooksStatusDto {
   /** False until the owner sets the Intuit app's keys on this server (dark). */
   available: boolean;

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { iifField, invoiceIif, QBD_DEFAULTS, toWindows1252 } from "./qbd-iif";
+import {
+  iifField,
+  invoiceIif,
+  invoicesIif,
+  QBD_BATCH_MAX_INVOICES,
+  QBD_DEFAULTS,
+  toWindows1252,
+} from "./qbd-iif";
 
 const base = {
   docNumber: "Q1001",
@@ -139,5 +146,57 @@ describe("iifField", () => {
 describe("toWindows1252", () => {
   it("maps Latin-1 directly, the 0x80-0x9F specials by table, and anything else to ?", () => {
     expect([...toWindows1252("Aé€’—°中")]).toEqual([0x41, 0xe9, 0x80, 0x92, 0x97, 0xb0, 0x3f]);
+  });
+});
+
+describe("invoicesIif (several invoices in one file)", () => {
+  const second = {
+    ...base,
+    docNumber: "Q1002-R2",
+    customer: "Northwind Fab",
+    memo: "Per our quote Q-1002 Rev 2.",
+    lines: [{ description: "PLT-9", quantity: 4, unitPriceCents: 2500, totalCents: 10000 }],
+  };
+
+  it("writes the headers once and one balanced block per invoice", () => {
+    const r = rows(invoicesIif([base, second]));
+    expect(r.map((x) => x[0])).toEqual([
+      "!TRNS",
+      "!SPL",
+      "!ENDTRNS",
+      "TRNS",
+      "SPL",
+      "SPL",
+      "ENDTRNS",
+      "TRNS",
+      "SPL",
+      "ENDTRNS",
+    ]);
+    // Each block is the single-invoice file's block, unchanged.
+    expect(r.slice(0, 7)).toEqual(rows(invoiceIif(base)));
+    expect(r.slice(7)).toEqual(rows(invoiceIif(second)).slice(3));
+    // Every TRNS balances against its own SPLs: 617.00 + 153.00, then 100.00.
+    expect(r[3]?.[6]).toBe("770.00");
+    expect(r[7]?.[5]).toBe("Northwind Fab");
+    expect(r[7]?.[6]).toBe("100.00");
+    expect(r[8]?.[6]).toBe("-100.00");
+    expect(r[8]?.[7]).toBe("Q1002-R2");
+  });
+
+  it("refuses an empty file, the same invoice twice, and more than the cap", () => {
+    expect(() => invoicesIif([])).toThrow(/needs an invoice/);
+    expect(() => invoicesIif([base, { ...base }])).toThrow(/Q1001 is in the file twice/);
+    const many = Array.from({ length: QBD_BATCH_MAX_INVOICES + 1 }, (_, i) => ({
+      ...base,
+      docNumber: `Q${2000 + i}`,
+    }));
+    expect(() => invoicesIif(many)).toThrow(/at most 100/);
+    expect(() => invoicesIif(many.slice(0, QBD_BATCH_MAX_INVOICES))).not.toThrow();
+  });
+
+  it("refuses the whole file when one invoice's names are too long", () => {
+    expect(() => invoicesIif([base, { ...second, customer: "C".repeat(42) }])).toThrow(
+      /at most 41 characters/,
+    );
   });
 });

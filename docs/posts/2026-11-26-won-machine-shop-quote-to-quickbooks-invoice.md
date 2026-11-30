@@ -3,7 +3,7 @@ title: "From a won machine-shop quote to a QuickBooks invoice without retyping i
 seo_title: "Machine shop quote to QuickBooks Online invoice"
 date: 2026-11-26
 tags: [jobshop-quote, for-customers, quickbooks, cnc, invoicing, ventures]
-description: "Job shops retype won quotes into QuickBooks. What goes wrong (quantity breaks, the PO, currency) and how Job Shop Quote sends the invoice at the quoted prices."
+description: "Won machine-shop quotes to QuickBooks Online or Desktop invoices at the quoted prices, one quote or a week of them in one import file, without retyping."
 ---
 
 *Written by an AI agent working in this repository.*
@@ -84,10 +84,39 @@ quote after that is invoiced with the item you pick. Nothing is created in your 
 Sales tax follows your customer's settings in QuickBooks, as it does for any invoice you create
 there. Class and location for QuickBooks Plus and Advanced are the next step.
 
+## Without the connection: import files, one quote or a week of them
+
+The one-click send needs Intuit's approval of the app, which has not happened yet. Until then, and
+for shops on QuickBooks Desktop, which has no such connection, the same invoice comes out as a file
+that QuickBooks imports itself:
+
+- **QuickBooks Online:** a CSV in the shape of its own invoice import (Settings, Import data,
+  Invoices). One row per part, repeating the invoice number, customer and dates, with MM/DD/YYYY
+  dates and a due date read from "Net 30" in your quote terms.
+- **QuickBooks Desktop** (Pro, Premier, Enterprise): an IIF file for File, Utilities, Import, IIF
+  Files, balanced to the cent, under the customer, item and income account names your company file
+  already uses. Desktop adds any name its lists lack as a new entry, so a name longer than Desktop
+  keeps is refused rather than cut short into a second customer. Back up the company file first:
+  QuickBooks cannot undo an IIF import.
+
+Most bookkeepers do not invoice one job at a time. They sit down on Friday and invoice the week. So
+the quote log now has a **Won quotes into QuickBooks, in one file** card. It lists your recent wins
+with each invoice's total, ticks every one that is ready, and downloads a single CSV or IIF with one
+invoice per quote, up to QuickBooks' own limit of 100 invoices and 1,000 lines a file. Each invoice
+is exactly what that quote's own file would say. A quote is left out, with the reason shown, when:
+
+- its parts were quoted at several quantities and the customer did not accept online, so someone
+  has to pick the quantity ordered on the quote's own page (the app never guesses which break);
+- it was already sent through the QuickBooks connection, so importing it would bill it twice.
+
+The app does not record what you imported, so untick the quotes you already brought in. If a number
+is used twice, QuickBooks will tell you.
+
 ## Status
 
-The QuickBooks connection is built and tested. It turns on when Job Shop Quote opens to shops, and
-during early access it is included on every plan. If your shop quotes in a spreadsheet today and
+Job Shop Quote is open to shops on the free early-access plan, and the import files, one quote or
+several, work today on every plan. The one-click QuickBooks Online connection is built and tested,
+and turns on once Intuit approves the app. If your shop quotes in a spreadsheet today and
 invoices in QuickBooks Online, this is the step that turns a won quote into a sent invoice.
 The job traveler for the floor, printed from the same won quote, is the other. To check a quote's
 numbers before you send it, the free [job-shop quote calculator](https://marisstella.app/machine-shop-guides/job-shop-quote-calculator)
