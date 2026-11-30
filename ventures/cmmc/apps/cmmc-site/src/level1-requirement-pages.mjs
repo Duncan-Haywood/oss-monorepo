@@ -12,6 +12,7 @@
 // catalogue copy rewrites "/cmmc/x" links to "./x").
 
 import { ACCESS_LIST_PATH, REQUIREMENTS as ACCESS_REQS } from "./access-list.mjs";
+import { BOUNDARY_PATH, REQUIREMENTS as BOUNDARY_REQS } from "./boundary-register.mjs";
 import { LEVEL1_PATH, level1Requirements } from "./level1-requirements.mjs";
 import { SANITIZATION_PATH, REQUIREMENT as SANITIZE_REQ } from "./media-sanitization.mjs";
 import { requirementEntries } from "./requirement-pages.mjs";
@@ -25,6 +26,12 @@ const TEMPLATES = {
     ACCESS_REQS.map((id) => [
       id,
       `Start from the free <a href="${ACCESS_LIST_PATH}">user access list</a> (.xlsx): every login, service account and device that can connect, the roles that limit what each may do, and a check on each row.`,
+    ]),
+  ),
+  ...Object.fromEntries(
+    BOUNDARY_REQS.map((id) => [
+      id,
+      `Start from the free <a href="${BOUNDARY_PATH}">external systems and network boundary template</a> (.xlsx): outside systems and how each is limited, who may post publicly and the review before each post, and the network's boundaries, with a check on each row.`,
     ]),
   ),
   [SANITIZE_REQ]: `Start from the free <a href="${SANITIZATION_PATH}">media sanitization log and certificate of sanitization</a> (.xlsx): every drive, phone, card and box of paper wiped or destroyed, with the details NIST SP 800-88 Rev. 2 lists and a check on each row.`,
