@@ -554,7 +554,7 @@ describe("a fee the buyer paid is not suggested as the seller's", () => {
 
 // The broker's year on the site's /ticket-resale-taxes page (seller-books-site/src/pages.mjs, BROKER_EXAMPLE)
 // is this invented sheet of ticket sales: no ticket site's export is built in, so it comes in as "Another
-// marketplace" with its columns matched. The seller fee is a fee (line 10), nothing is taken as sales tax, and
+// marketplace" with its columns matched. The seller fee is a commission (line 10), nothing is taken as sales tax, and
 // the cancelled show is skipped. seller-books-site/test/ticket-resale-taxes.test.mjs re-reads the file.
 describe("the /ticket-resale-taxes broker's sales", () => {
   const text = readFileSync(
@@ -570,7 +570,7 @@ describe("the /ticket-resale-taxes broker's sales", () => {
     priceIncludes: s.priceIncludes,
   });
 
-  it("suggests every column, with the seller fee as a marketplace fee", () => {
+  it("suggests every column, with the seller fee as a commission (line 10)", () => {
     expect(s.fields).toEqual({
       orderId: "Order ID",
       date: "Sold Date",
@@ -579,7 +579,7 @@ describe("the /ticket-resale-taxes broker's sales", () => {
       itemPrice: "Sale Price",
       net: "Payout",
     });
-    expect(s.fees).toEqual([{ column: "Seller Fee", kind: "marketplace_fee" }]);
+    expect(s.fees).toEqual([{ column: "Seller Fee", kind: "commission" }]);
     expect(s.priceIncludes).toEqual([]);
   });
 
@@ -591,9 +591,9 @@ describe("the /ticket-resale-taxes broker's sales", () => {
       ["T-704", 90000, 0, 76500],
     ]);
     expect(r.sales.map((x) => x.fees.map((f) => [f.kind, f.amountCents]))).toEqual([
-      [["marketplace_fee", 5400]],
-      [["marketplace_fee", 4200]],
-      [["marketplace_fee", 13500]],
+      [["commission", 5400]],
+      [["commission", 4200]],
+      [["commission", 13500]],
     ]);
     expect(r.skipped).toEqual([{ line: 4, reason: 'Order status "Cancelled": not a sale' }]);
   });

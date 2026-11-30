@@ -640,7 +640,7 @@ through search-engine excerpts on 2026-11-29 and nothing is quoted from them.
   on a ticket resale (admissions taxes, state resale rules) varies by state, so the "Another marketplace"
   caveat on the sales tax report is the honest default. `test/fixtures/ticket-resale-sales.csv` is an
   invented sheet (Order ID, Sold Date, Item, Status, Sale Price, Seller Fee, Payout): the suggested mapping
-  takes "Seller Fee" as a marketplace fee, and the cancelled show is skipped. It is the broker's year on the
+  takes "Seller Fee" as a commission (line 10), and the cancelled show is skipped. It is the broker's year on the
   site's `/ticket-resale-taxes` page. A `stubhub` platform entry waits on a real export and a sourced answer to
   who collected its tax.
 

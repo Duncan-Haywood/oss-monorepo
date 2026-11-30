@@ -86,7 +86,7 @@ describe("the ticket resale taxes page", () => {
             shippingChargedCents: 0,
             refundCents: 0,
             shippingLabelCents: 0,
-            fees: [{ kind: "marketplace_fee", amountCents: i.feeCents }],
+            fees: [{ kind: "commission", amountCents: i.feeCents }],
             cogsCents: i.costCents,
           })),
         charges: [],
