@@ -16,6 +16,18 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Sample quote in the browser, and its lead time (2026-11-30, every plan, `sample-quote-e2e`): the
+  sample routings' "Not done". `test/e2e/28-sample-quote.spec.ts` signs a new shop up, opens the
+  sample RFQ, adds the sample rate card from its banner, confirms both parts and quotes them, and
+  checks both lines priced with nothing typed: the bracket's qty-10 material, setup, run and finish
+  ($26.81, $150.00, $183.33, $150.00) and the spacer's setup, run and finish ($67.50, $562.50,
+  $250.00), all worked by hand from `src/shared/sample-rate-card.ts` in the spec. Fix found on the
+  way: the sample quote's "Lead time from shop load" said "can't plan: set its hours per day" on every
+  break, because the sample machines had no hours a day. Adding the sample rate card now gives each
+  sample machine one 8-hour shift (`SAMPLE_MACHINE_HOURS_PER_DAY`, a `machine_capacity` row; made up
+  like the rates, changed on the shop load page), so the sample quote shows working days (worker
+  `test/worker/sample-rate-card.test.ts` checks [1, 2, 3] and [1] days, worked by hand).
+
 - Sample routings (2026-11-30, every plan, `sample-cycle-times`): the sample rate card's "Not done"
   below. A quote made from the sample RFQ now starts each line with a made-up blank and operations
   with setup and cycle times (`SAMPLE_ROUTINGS`, `sampleLineDefaults` in
@@ -31,7 +43,7 @@ checks the pair. No customers yet.
   `test/worker/sample-rate-card.test.ts` (the quote from the sample RFQ has no issues and a headline
   total; a real RFQ gets none). Why: with the sample card a visitor still had to invent a blank size
   and cycle times before seeing any price, the step most likely to lose a shop trying the app.
-  Not done: an e2e step creating the sample quote in the browser.
+  Not done: an e2e step creating the sample quote in the browser (done: `sample-quote-e2e`, above).
 
 - Sample rate card (2026-11-30, every plan, `sample-rate-card`): the second half of onboarding for a
   shop with nothing set up. A rate card with no active machine and no active material offers admins "Add
