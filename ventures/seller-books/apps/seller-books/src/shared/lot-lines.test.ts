@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLotLines } from "./lot-lines";
+import { parseLotLines, receiptDifference, receiptLines } from "./lot-lines";
 
 describe("lot form lines", () => {
   it("reads typed lines with | between the parts", () => {
@@ -22,5 +22,35 @@ describe("lot form lines", () => {
     expect(parseLotLines("Mug | blue\t\t\t4")[0]?.title).toBe("Mug | blue");
     expect(() => parseLotLines("Coat | C-1 | | ten")).toThrow('Line 1: "ten" is not a price.');
     expect(() => parseLotLines("\t\t3")).toThrow("Line 1 has no item title.");
+  });
+
+  it("sends a receipt lot's cost column as each line's receipt price", () => {
+    const lines = parseLotLines("Lego set | LEGO-1 | 39.99\nBlender | | 24.97\nMugs");
+    expect(receiptLines(lines)).toEqual([
+      {
+        title: "Lego set",
+        sku: "LEGO-1",
+        costCents: null,
+        receiptPriceCents: 3999,
+        estimatedValueCents: null,
+      },
+      {
+        title: "Blender",
+        sku: null,
+        costCents: null,
+        receiptPriceCents: 2497,
+        estimatedValueCents: null,
+      },
+      {
+        title: "Mugs",
+        sku: null,
+        costCents: null,
+        receiptPriceCents: null,
+        estimatedValueCents: null,
+      },
+    ]);
+    expect(receiptDifference(7000, lines)).toBeNull();
+    expect(receiptDifference(6496 + 507, lines.slice(0, 2))).toBe(507);
+    expect(receiptDifference(6000, lines.slice(0, 2))).toBe(-496);
   });
 });
