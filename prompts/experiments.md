@@ -2079,6 +2079,8 @@ subscription, should a scheduled venture run default to launch work
 
 - Routed by `review_when_due` (120 merged runs since E131). Security queue
   empty, ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (11,838
+  records); nothing skipped.
 - Change (step 5, `platform/pages/fold-candidates.mjs`, 4 live reports in
   its first day; the file is the `CLAUDE.md` entry point for the owner's
   consolidated-posts direction): it listed a product's posts by
