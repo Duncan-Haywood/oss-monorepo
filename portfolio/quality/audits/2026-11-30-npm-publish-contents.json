@@ -206,7 +206,8 @@
       "what": "Every report for a package.json with `workspaces` says 'npm leaves workspace folders out of the root tarball'. Real npm 10.9.9 `npm pack --dry-run` and `npm publish --dry-run` at the root pack the workspace folders (fixture M: packages/p/i.js, packages/p/package.json shipped); npm-packlist drops them only when npm runs with workspace options. A monorepo author is told the opposite of what npm does and may publish every workspace's sources in the root tarball.",
       "where": "ventures/npm-publish-contents/packlist.mjs:1015",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20783"
     },
     {
       "severity": "low",
@@ -230,6 +231,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20783"],
   "verdict": "A careful reimplementation of npm-packlist that agrees with real `npm pack --dry-run` on 18 of 18 hand-built modelled fixtures, the tool's own example, and 1,500 fresh held-out random packages; the two disagreements found (bundleDependencies, directories.bin) are disclosed. It explains npm's subtle traps (./main not forced, negations opening folders, .npmignore shadowing .gitignore) correctly. One printed note is false: for a workspaces root it says npm leaves workspace folders out, but npm 10.9.9 packs them. Secret-pattern tests are thin (3 of 3 classifier mutants survived) while engine mutants are caught. Meets the bar."
 }
