@@ -206,7 +206,8 @@
    "what": "parse_unified_diff skips every line starting '+++' or '---', including content lines inside a hunk, so an added line whose text begins '++' is never secret-scanned and a removed line whose text begins '--' is never seen by the protected-section check (and later removed lines in that hunk get line numbers one too low). A Hard-limits line starting '--' was deleted with the gate green; '++AKIA...' passed. Fix: track hunk state: set in_hunk=False on 'diff --git', in_hunk=True on '@@', and skip '+++'/'---' only when not in_hunk; add tests for both shapes.",
    "where": "platform/security/risk_review.py:228",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
   },
   {
    "severity": "medium",
@@ -251,6 +252,6 @@
    "origin": "spec"
   }
  ],
- "fix_prs": [],
+ "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"],
  "verdict": "A well-built security gate on the happy path: 80 tests pass, pinned gitleaks and semgrep install with hash and go.sum verification and block crafted secrets and sinks, main's copy judges every PR, and AKIA keys, guardrail cuts and a GPL swap are all blocked as the docs say. Against the adversary the docs design for (a prompt-injected agent that can merge) it has cheap bypasses: the diff parser drops any content line beginning '++' or '--' (risk_review.py:228), so a secret or a guardrail deletion in that shape passes; the self-weakening check sees list literals only; the licence check accepts appended terms; and fixtures/ paths are outside gitleaks entirely while the other gate only warns there. Correctness and claims sit at 2, so it misses the bar; the parser fix is a few lines and would close the worst one."
 }

@@ -167,21 +167,24 @@
       "what": "Page calls $2,740.42 'this calculator's own default job', but the calculator opens at $2,896.07 break-even; the test's 'mid' job has separateInspection false while index.html ships it checked, and the test comment claims it matches the defaults exactly",
       "where": "ventures/wildlife-exclusion-bid-calculator/vs-a-flat-395-removal-fee.html:94",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
     },
     {
       "severity": "medium",
       "what": "'Removing [insulation] makes a $3,712.91 bid into a $2,700 bid': the engine gives $2,507.14",
       "where": "ventures/wildlife-exclusion-bid-calculator/what-to-charge-for-wildlife-exclusion.html:98",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
     },
     {
       "severity": "medium",
       "what": "Groundhog row described as 'one trap, one check' and 'single-visit', but its inputs (trapDays 2, removal visit) give 4 visits and 2 checks",
       "where": "ventures/wildlife-exclusion-bid-calculator/vs-a-flat-395-removal-fee.html:93",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
     },
     {
       "severity": "low",
@@ -209,7 +212,8 @@
       "what": "Hero copy says 'sixty feet of seal' for the 45 ft default job",
       "where": "ventures/wildlife-exclusion-bid-calculator/index.html:155",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"
     },
     {
       "severity": "low",
@@ -226,6 +230,6 @@
       "origin": "tests"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20558"],
   "verdict": "The pricing engine is right: an independent recompute of the shipped raccoon job reproduces every line to the cent (walk-away $2,896.07, bid $3,712.91, a true 22% margin), and 3 of 4 seeded mutants are caught. It misses the bar on claims: two marketing pages quote numbers the engine does not give ($2,700 vs $2,507.14 with insulation removed; a '$2,740.42 default job' that actually opens at $2,896.07; a 'single-visit' groundhog job that is four visits), and a test locks one of them in. Smaller issues: a dead inspection-billed toggle, unused species presets, checks priced with no traps. Constants are uncited but labelled illustrative. Fix the page copy and this is a 3 across."
 }
