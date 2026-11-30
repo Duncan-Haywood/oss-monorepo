@@ -52,7 +52,10 @@ export function betOf(root = ROOT) {
 
 /** Thin posts of one product grouped by shared tag, largest group first; a post sits in its largest group only. */
 export function foldGroups(posts, project, words = 500) {
-  const mine = posts.filter((p) => p.project === project);
+  // A post filed under another topic (testing, a customer post) has no `project`
+  // but still carries the product's tag: 2026-11-30, wall-framing-takeoff's
+  // bid-leveling notes were missed this way and found by grepping titles.
+  const mine = posts.filter((p) => p.project === project || p.tags.includes(project));
   const thin = mine.filter((p) => p.words < words);
   const byTag = new Map();
   for (const p of thin) {
@@ -85,12 +88,15 @@ export function foldGroups(posts, project, words = 500) {
 /** Products with thin posts, bets first (by bet rank), then by thin count. */
 export function summary(posts, bets, words = 500) {
   const by = new Map();
+  const known = new Set(posts.map((p) => p.project).filter(Boolean));
   for (const p of posts) {
-    if (!p.project) continue;
-    const row = by.get(p.project) || { project: p.project, live: 0, thin: 0 };
+    // No project (another topic): count it under the first product it is tagged with.
+    const project = p.project || p.tags.find((t) => known.has(t));
+    if (!project) continue;
+    const row = by.get(project) || { project, live: 0, thin: 0 };
     row.live++;
     if (p.words < words) row.thin++;
-    by.set(p.project, row);
+    by.set(project, row);
   }
   const rows = [...by.values()].filter((r) => r.thin > 1).map((r) => ({ ...r, bet: bets.map.get(r.project) || null }));
   const r = (row) => (row.bet ? bets.rank.get(row.bet) ?? 99 : 1e9);
@@ -112,7 +118,7 @@ function main(argv) {
   if (!projects.length) {
     const rows = summary(posts, bets, words);
     if (json) return console.log(JSON.stringify(rows, null, 2));
-    const unowned = posts.filter((p) => !p.project).length;
+    const unowned = posts.filter((p) => !p.project && !p.tags.some((t) => rows.some((r) => r.project === t))).length;
     console.log(`${posts.length} live posts; under ${words} words is thin. Products with 2+ thin posts, bet front doors first:`);
     for (const row of rows.slice(0, 40)) {
       console.log(`  ${row.project}: ${row.thin} thin of ${row.live}${row.bet ? ` (bet ${bets.rank.get(row.bet)}: ${row.bet})` : ''}`);
@@ -128,11 +134,14 @@ function main(argv) {
     console.log(`${o.project}: ${o.thin} thin of ${o.live} live posts${o.bet ? ` (front door to bet ${o.bet})` : ''}`);
     for (const g of o.groups) {
       console.log(`  [${g.tag}] ${g.posts.length} posts -> fold into ${g.target} (${g.targetTitle})`);
+      // The exact line to add: the slug drops the file's date prefix, an easy one to get wrong.
+      if (!g.target.includes('<')) console.log(`    add to each: folded_into: ${g.target}`);
       for (const p of g.posts) console.log(`      ${p.words}w ${p.source}: ${p.title}`);
     }
     if (o.loose.length) console.log(`  ungrouped thin posts: ${o.loose.length} (${o.loose.slice(0, 5).map((p) => p.slug).join(', ')}${o.loose.length > 5 ? ', ...' : ''})`);
   }
   console.log('Fold: move any fact found nowhere else into the target, then add `folded_into: <target>` to each post (writing.mjs).');
+  console.log('A post slug is its file name without the date prefix; an extended target still needs description <= 160 and seo_title <= 70 characters.');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

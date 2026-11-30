@@ -55,3 +55,15 @@ test('summary lists bet front doors first, by bet rank, then by thin count', () 
   ];
   assert.deepEqual(summary(posts, bets).map((r) => [r.project, r.bet]), [['shed', 'payapps'], ['wf', 'takeoff'], ['old', null]]);
 });
+
+test('a post tagged with the product but filed under another topic still counts', () => {
+  // Testing and customer posts have no `project` (writing.mjs projectOf); their tag still names it.
+  const stray = (slug) => ({ slug, project: undefined, tags: ['construction', 'wf', 'bid-leveling'], words: 200, title: slug, source: `docs/posts/x-${slug}.md` });
+  const posts = [post('a', 'wf', ['testing'], 100), stray('bid-1'), stray('bid-2'), stray('loose-none')];
+  posts.push({ ...stray('untagged'), tags: ['construction'] });
+  const r = foldGroups(posts, 'wf', 500);
+  assert.equal(r.live, 4);
+  assert.deepEqual(r.groups.map((g) => g.tag), ['bid-leveling']);
+  const row = summary(posts, { map: new Map(), rank: new Map() }).find((x) => x.project === 'wf');
+  assert.equal(row.thin, 4, 'summary counts the stray posts under wf, not the untagged one');
+});

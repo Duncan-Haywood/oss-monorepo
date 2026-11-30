@@ -2038,7 +2038,10 @@ subscription, should a scheduled venture run default to launch work
 - Not done (reduced pass): audit, drift report, a new candidate.
 - Metric: `roadmap_claim.py` friction reports saying a shipped topic was
   named untouched (2 on 2026-11-29); compare at the next review.
-- Result: (next review)
+- Result (E132): helped, few runs. Records dated 2026-11-29 carry six such
+  reports (mileage log, quarterly estimated tax, from before the fix landed);
+  none of the 2026-11-30 records do. Their `roadmap_claim.py` reports now say
+  the `--bets` steer "was the useful pointer".
 
 ## E131: Review 2026-11-29, second session (reduced pass)
 
@@ -2068,4 +2071,39 @@ subscription, should a scheduled venture run default to launch work
 - Metric: quality-track deviations citing the post name (most of the last
   three) and `roadmap_claim.py` reports of a shipped topic as least-worked
   (1 since E130); compare at the next review.
+- Result (E132): helped, few runs. Five quality-track deviations on
+  2026-11-29 cite the fix-mode post name; none of the 2026-11-30 quality
+  records do. No shipped-topic least-worked report on 2026-11-30.
+
+## E132: Review 2026-11-30 (reduced pass)
+
+- Routed by `review_when_due` (120 merged runs since E131). Security queue
+  empty, ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (11,838
+  records); nothing skipped.
+- Change (step 5, `platform/pages/fold-candidates.mjs`, 4 live reports in
+  its first day; the file is the `CLAUDE.md` entry point for the owner's
+  consolidated-posts direction): it listed a product's posts by
+  `post.project`, which `writing.mjs` sets only for posts filed under the
+  tools and research topics. A testing or customer post tagged with the
+  product had no project and was invisible, so wall-framing-takeoff showed
+  3 thin posts (a run found its bid-leveling notes by grepping titles); it
+  now shows 109 of 143. Posts are now matched by the product's tag too, the
+  summary counts a project-less post under its first product tag, each group
+  prints the exact `folded_into:` line (one report: the date-prefix slug
+  trap), and the closing note gives the 160/70 description and seo_title
+  limits (`writing.mjs` report). Tested (5 of 5, one new).
+- Seen, not fixed: the largest live cluster is still "every bet's Next list
+  waits on demand" (`bets.md`, `roadmap_claim.py --bets`,
+  `prompts/ventures/prompt-1.md`, about 20 live reports); runs now say the
+  `--bets` front-door steer works. It is a demand question, not a tool bug,
+  as E130 noted. The `adversarial_gate` reports (the English word "fetch"
+  read as a network call, 6 live) need an allowlist or rule change in its own
+  PR first, judged by the old gate; left for a process run.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: `fold-candidates.mjs` friction reports that say a tagged post was
+  missed or the slug had to be guessed (2 of the 4 on 2026-11-30); compare
+  at the next review.
 - Result: (next review)
