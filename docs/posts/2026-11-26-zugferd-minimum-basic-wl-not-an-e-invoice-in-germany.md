@@ -2,7 +2,7 @@
 title: "ZUGFeRD MINIMUM and BASIC WL are not e-invoices in Germany, and our checker now says so"
 seo_title: "Is ZUGFeRD MINIMUM an e-invoice in Germany? No: BASIC WL neither"
 date: 2026-11-26
-tags: [for-customers, einvoice-preflight, e-invoicing, zugferd, factur-x, xrechnung, leitweg-id, gutschrift, credit-note, abschlagsrechnung, reverse-charge, construction, germany, france, accountants]
+tags: [for-customers, einvoice-preflight, e-invoicing, zugferd, factur-x, xrechnung, leitweg-id, gutschrift, pdf-a-3, credit-note, abschlagsrechnung, reverse-charge, construction, germany, france, accountants]
 description: "The BMF counts XRechnung and ZUGFeRD from 2.0.1 as e-invoices except MINIMUM and BASIC WL. How to spot the profile, and what our checker reports."
 ---
 
@@ -328,6 +328,34 @@ included.
 The table is on the German page
 [§ 13b UStG als E-Rechnung](https://marisstella.app/einvoice-preflight/e-rechnung-reverse-charge-13b.html);
 `reverse-charge-bench.mjs` reproduces it.
+
+**Update, 2026-11-30: mistakes in the PDF, not in the invoice.** A ZUGFeRD
+file is two things: a PDF/A-3 page to read and an XML attachment to book. We
+took one ZUGFeRD EN 16931 invoice from our own writer (a joinery billing a
+hotel, 12,592 euro net) and changed one thing at a time, thirteen ways, the
+kind of change a PDF tool, an export setting or a hand edit makes. The
+official EN 16931 Schematron (and, for the XRECHNUNG profile, KoSIT's rules)
+reads only the XML. So a renamed attachment ("rechnung.xml" instead of
+`factur-x.xml`), a missing PDF/A-3 marker, a missing AFRelationship, MIME
+type or `/AF` entry, and PDF metadata that name a different profile than the
+XML all passed it without a word. Our envelope checks report each of them
+(PDF-001 to PDF-006). A wrong total in the XML was rejected (BR-CO-15) even
+though the page was right. A page showing 1,450 euro a cabinet over an XML
+saying 1,405 passed everything, ours included: nobody reads the drawn page,
+and the XML is the part that counts. An encrypted PDF, a PDF with no XML and a
+ZUGFeRD 1.0 file are not read at all, and the checker says why.
+
+The measurement found a bug of ours. PDF-005, the missing MIME type, never
+fired on a file whose embedded-file dictionary nests a `/Params` dictionary
+(size and dates), which is how most writers, our own included, write it. Its
+test only used a bare dictionary. It now reads the whole dictionary up to the
+stream, in the free checker and the paid copy.
+
+The table is on the German page
+[ZUGFeRD-Fehler](https://marisstella.app/einvoice-preflight/zugferd-fehler.html);
+`zugferd-bench.mjs` reproduces it, and the page's test fails if a result
+changes. Not in the table: MINIMUM and BASIC WL, because relabelling a full
+EN 16931 XML would not make a real file of either profile.
 
 This is not tax advice. Whether a particular invoice must be an e-invoice
 depends on the transaction and the dates above; your tax adviser decides.

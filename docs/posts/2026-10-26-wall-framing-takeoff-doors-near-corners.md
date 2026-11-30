@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-takeoff-for-awkward-walls/
 title: "Wall framing takeoff handles doors and windows next to a corner"
 date: 2026-10-26
 description: "A door 3 inches from a wall end used to be refused. The end stud now does the king stud's job, as framers do, and the layout says so."

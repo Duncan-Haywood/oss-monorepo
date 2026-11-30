@@ -889,4 +889,12 @@ describe("state bond claim reminder on the cash page", () => {
     );
     expect(STATE_BOND_RULES.NJ?.law).toBe("N.J.S.A. 2A:44-143 to 2A:44-148");
   });
+
+  it("names retainage alone only when nothing else is outstanding (red team 2026-11-30)", () => {
+    const ky = checked("KY", "second");
+    const text = (outstandingCents: number) =>
+      stateBondText(ky, { outstandingCents, retainageHeldCents: 400_000 }, "2026-09-20", "second");
+    expect(text(0)).toContain("$4,000.00 of retainage is still held");
+    expect(text(1)).toContain("$4,000.01 is still owed on this job (retainage included)");
+  });
 });

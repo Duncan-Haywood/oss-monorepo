@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVLdNcAG1Ssbq6uBMqD",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T11:56:35Z",
+  "ended": "2026-11-30T12:03:17Z",
+  "wall_minutes": 6.84,
+  "tokens_in": 5728410,
+  "tokens_out": 29125,
+  "cost_usd": 2.7279,
+  "tool_calls": 51,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20661",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "changed-ventures CI failed on the first push: the ts-check typecheck (platform/pages/typecheck.mjs) rejected the new rowsMin field on fireblock.mjs's JSDoc type. I widened the type and pushed again. Running run_workflow_locally.py --for-changes before the push would have caught it.",
+    "main was red: the trial-converter deploy.test.mjs failed after PR #20656 and PR #20657 each added the same npm removal to the Dockerfile, leaving it duplicated and a comment that names npm. This failed changed-ventures for every PR that runs it. I deduped the Dockerfile in this PR, and all 44 trial-converter tests pass. PR #20664 landed the same fix on main while this PR waited; I took main's version in the merge, so this PR's net change to trial-converter is none."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/pages/fold-candidates.mjs",
+      "issue": "Its [framing] group proposed folding wall-framing notes (stepped walls, shed walls, king studs) into the stair-layout post, which is the wrong topic. I wrote a new target post instead."
+    },
+    {
+      "file": "docs/posts/2026-11-05-framing-takeoff-9-foot-wall-beside-8-foot.md",
+      "issue": "Old posts say the page had no field for several features. The page now has Steps and Gable peak columns but still no per-wall stud length; each claim had to be checked against index.html."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Every Next item on the top bets waits on the owner or on demand, so I did front-door SEO consolidation for bet #6, the bet with the fewest front-door PRs, which roadmap_claim --bets suggests. I did not build a feature.",
+      "did": "Wrote one consolidated customer post folding 8 thin posts, and fixed a fireblock undercount found while checking the post by hand",
+      "result": "Merged in one PR"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Fixed another venture's Dockerfile, which is outside this PR's topic, because main's breakage blocked this PR's required check",
+      "did": "Merged the two overlapping RUN rm steps into one and moved the mkdir/chown into its own RUN",
+      "result": "Superseded by PR #20664's identical fix on main; I took main's version in the merge"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-30-framing-takeoff-for-awkward-walls.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 245 alerts, all claimed (exit 3). IDEAS.md was empty. Claimed claim/wall-framing-takeoff/awkward-walls-fold. Re-ran every example figure with cli.mjs. While hand-checking the fireblock example I found that fireblock.mjs counted a sloped wall's bays only near its peak (2 blocks instead of 8 on a 16 ft 4:12 shed wall); fixed and tested. App suite: 1582 tests, 0 failures. writing.mjs build: 6974 pages, OK.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1732c93e-7729-5a4b-8e02-534af3f2af45",
+    "transcripts": 1,
+    "first": "2026-11-30T11:56:35Z",
+    "last": "2026-11-30T12:03:26Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 94,
+        "output": 29125,
+        "thinking": 6746,
+        "cache_read": 5600187,
+        "cache_write_5m": 0,
+        "cache_write_1h": 128129,
+        "api_equivalent_usd": 2.7279,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 94,
+      "output": 29125,
+      "thinking": 6746,
+      "cache_read": 5600187,
+      "cache_write_5m": 0,
+      "cache_write_1h": 128129,
+      "api_equivalent_usd": 2.7279,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 51,
+    "tools": {
+      "Bash": 50,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.84,
+      "active_minutes": 6.84,
+      "model_minutes": 4.45,
+      "tool_minutes": 2.39,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "an estimator-writer drafting a 2,000-word guide with worked examples, plus finding and fixing the fireblock bug",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 146.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

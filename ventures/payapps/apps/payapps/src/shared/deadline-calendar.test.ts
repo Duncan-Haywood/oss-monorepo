@@ -141,6 +141,23 @@ describe("deadlineEvents", () => {
     expect(e?.description).toContain("Check the date with the statute or a lawyer");
   });
 
+  it("says an estimated lien deadline was read from billing and asks for the real date", () => {
+    const [e] = deadlineEvents(
+      {
+        ...empty,
+        report: report([job({ lienDeadline: lien({ basis: "estimated", fromOn: "2026-11-01" }) })]),
+      },
+      opts,
+    );
+    expect(e?.description).toContain("Estimated from your billing (counted from 2026-11-01)");
+    const [entered] = deadlineEvents(
+      { ...empty, report: report([job({ lienDeadline: lien() })]) },
+      opts,
+    );
+    expect(entered?.description).toContain("Counted from 2026-12-10.");
+    expect(entered?.description).not.toContain("Estimated");
+  });
+
   it("adds the Miller Act suit date when the notice is the date shown", () => {
     const events = deadlineEvents(
       {
@@ -363,14 +380,19 @@ describe("deadlineEvents", () => {
             outstanding: [
               outstanding({ payAppId: "old", dueOn: "2026-08-30" }),
               outstanding({ payAppId: "kept", dueOn: "2026-08-31" }),
-              outstanding({ payAppId: "far", dueOn: "2028-12-01" }),
+              outstanding({ payAppId: "edge", dueOn: "2028-11-28" }), // today + 730
+              outstanding({ payAppId: "far", dueOn: "2028-11-29" }), // today + 731
+              outstanding({ payAppId: "impossible", dueOn: "2027-02-31" }), // not a calendar day
             ],
           }),
         ]),
       },
       opts,
     );
-    expect(events.map((e) => e.uid)).toEqual(["payment-due-kept@payapps.example"]);
+    expect(events.map((e) => e.uid)).toEqual([
+      "payment-due-kept@payapps.example",
+      "payment-due-edge@payapps.example",
+    ]);
   });
 });
 

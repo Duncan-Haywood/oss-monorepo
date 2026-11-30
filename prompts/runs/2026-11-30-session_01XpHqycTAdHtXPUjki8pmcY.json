@@ -1,0 +1,134 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqycTAdHtXPUjki8pmcY",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T12:39:54Z",
+  "ended": "2026-11-30T12:49:37Z",
+  "wall_minutes": 14.59,
+  "tokens_in": 6422912,
+  "tokens_out": 30873,
+  "cost_usd": 2.9552,
+  "tool_calls": 58,
+  "task": "German front-door page for bet #3 (einvoice): Skonto in der E-Rechnung, bound to skonto-bench.mjs [skonto-e-rechnung]",
+  "projects": [
+    "einvoice-preflight"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20675",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets pointed at bet #3 as the least-worked front door, but every bet's Next list waits on demand, so picking a page topic still meant grepping ~130 HTML files by hand for gaps (Skonto had a bench and an English post but no German page)."
+    },
+    {
+      "file": "ventures/einvoice-preflight/skonto-bench.mjs",
+      "issue": "The bench's 'official' column includes the built-in XR-013 warning (preflightDocuments with schematron also runs built-in rules), unlike handwerker-bench.mjs which subtracts built-in ids; cost one failed test run to notice."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new post. The measured Skonto table already sits in the customer post docs/posts/2026-11-26-rabatt-skonto-frachtkosten-in-a-zugferd-e-invoice.md (extended 2026-11-28); a second post would split it, against the 2026-11-24 consolidation direction. The deliverable is itself the SEO/marketing page aimed at German searches.",
+      "did": "Shipped the German landing page and linked it from the German pages, sitemap and llms.txt instead of a post.",
+      "result": "one consolidated English post plus one German search page"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-preflight/skonto-e-rechnung.html (German SEO page, bet #3)"
+  ],
+  "goal": "North star $10k MRR: search traffic into the einvoice paid tier (bet #3) from German SMEs and accountants searching for Skonto/BR-DE-18.",
+  "notes": "Security queue: 245 alerts, all claimed (exit 3). Ideas inbox and requests empty. Routed ventures/1 by draw. Every payapps Next item waits on demand; --bets named bet #3 as fewest front-door PRs. Claimed einvoice-preflight --slug skonto-e-rechnung; slug_dupe found none. Verification: `node skonto-bench.mjs` with slimdom+fontoxpath installed (official rules ran); `python3 platform/ci/run_venture_tests.py einvoice-preflight`: ok, 3137 tests, 0 failed, plus site page checks (faq-visible, llms-answers, title/description length) ok; build-xrechnung-fehler-page.mjs regenerated with only the added link in the diff; risk_review.py: no check triggered. `node platform/pages/venture-preflight.mjs einvoice-preflight`: preflight clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ad356160-5c61-524a-9081-f27b147c070e",
+    "transcripts": 1,
+    "first": "2026-11-30T12:39:54Z",
+    "last": "2026-11-30T12:54:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 105,
+        "output": 30873,
+        "thinking": 5759,
+        "cache_read": 6287833,
+        "cache_write_5m": 0,
+        "cache_write_1h": 134974,
+        "api_equivalent_usd": 2.9552,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 105,
+      "output": 30873,
+      "thinking": 5759,
+      "cache_read": 6287833,
+      "cache_write_5m": 0,
+      "cache_write_1h": 134974,
+      "api_equivalent_usd": 2.9552,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 56,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.59,
+      "active_minutes": 14.59,
+      "model_minutes": 4.57,
+      "tool_minutes": 10.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a German-speaking e-invoicing consultant writing and fact-checking one measured landing page with its test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 135.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

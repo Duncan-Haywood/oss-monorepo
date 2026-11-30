@@ -49,6 +49,12 @@ in order:
    squares, roofing, ridge/hip/valley/eave/rake), a roof from a plan's outline
    (`roofoutline.mjs`), sold dark as a $29 one-off "Job report" through a `BillingProvider`-
    shaped port (`billing.mjs`) and one plan check (`plans.mjs`).
+   Subfloor on the list: **done 2026-11-30** (lumber-to-frame-a-house). A plan with a `floor`
+   lists its subfloor sheets (with a typed sheet size named), glue tubes, fastener boxes and
+   joist hangers in a "Subfloor" section, counted in the sheet total, from the CLI and the
+   page's material-list download; before this the list left the floor's 38 sheets off on the
+   example ranch. Front door: `how-much-lumber-to-frame-a-house.html` (both editions), the
+   example ranch framed whole (`whole-house-bench.mjs`, pinned by its test).
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.

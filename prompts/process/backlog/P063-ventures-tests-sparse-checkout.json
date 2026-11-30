@@ -1,7 +1,7 @@
 {
   "id": "P063",
   "title": "perf: ventures-tests checks out all 51k files to test the ventures a PR touches",
-  "status": "open",
+  "status": "dropped",
   "owner": "agent",
   "effect": 1,
   "cost": 1,
@@ -17,16 +17,20 @@
     ".github/workflows/ventures-tests.yml"
   ],
   "metric": "ventures tests checkout seconds per job (ci_profile.py)",
-  "baseline": "22.7 s per job, 2026-11-07",
+  "baseline": "22.7 s per job, 2026-11-07; 48 s per job (43-53, 8 runs), 2026-11-30 before this change",
   "opened": "2026-11-07",
   "source": "docs/history/ci-perf-2026-11-07-pool-reading-cache-hit-confirmed.md",
-  "pr": null,
-  "result": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20676",
+  "result": "worse: blob:none + sparse (media left out) on a real runner, PR 20676 run 2026-11-30: checkout 94 s (82 s of it lazily fetching ~88k blobs before any file was written), base fetch 43 s (was 0-1 s), unwired checks 10 min (was 2-3). Baseline 48 s checkout. Reverted in the same PR. Same finding as docs/history/ci-perf-2026-11-27-validate-media-sparse.md (portfolio-validate, 73.6 vs 73.8 s). Any git filter costs more here than the bytes it saves; a real cut needs the media out of git (served from the audio CDN), a multi-PR project for the owner to weigh.",
   "history": [
     "2026-11-25: not landable as written. Since 2026-11-13 this job also runs unwired_checks.py (every check_*.py tree check, platform node suites, doc_index.py check) via run_venture_tests.py --since; a sparse tree would narrow what those checks see, which is weakening a check. Four stalled drafts (PRs 13748, 13868, 14240, 14251) predate that. A sparse layout needs the unwired checks moved to their own full-tree job first (docs/history/pages-test-perf-2026-11-25-test-card-cache-never-saved.md).",
     {
       "date": "2026-11-30",
       "note": "2026-11-30 process run (stale-owner-rows): owner field was 'owner' only because .github/ was CODEOWNERS-gated; since 2026-11-24 the ruleset has 'Require review from Code Owners' off and agents merge control-plane edits through risk-review and adversarial-gate (.github/CODEOWNERS header; 15 agent PRs touched .github/workflows 2026-11-25..29, e.g. #20091, #19882). Now agent-workable."
+    },
+    {
+      "date": "2026-11-30",
+      "note": "Tried another way (process run, branch claude/loving-fermi-bnywat): the tree stays whole except its 140 .mp3/.mp4 files (587 of 1,225 MB compressed, 48%), so no unwired check sees less; research/ is only 270 MB and the checks walk it. Checkout re-measured at 43-53 s a job (8 successful runs 2026-11-30 12:19-12:35, job step times), baseline now ~48 s. platform/ci/sparse_media.py restores /ventures/<slug>/** for the ventures under test (three suites assert their media exist). Local proof: unwired_checks.py on the media-less tree 335/338 pass, 3 npm skips; hearth-and-horizon stories.test.mjs fails sparse ('pull-gently.mp3 missing') and passes after sparse_media.py. CI disproved it (see result); dropped."
     }
   ]
 }
