@@ -67,7 +67,6 @@ Scanned commit: `7ce5824aaffd` (the commit most open alerts were last seen on). 
 - [high] #1609 `typescript.react.security.react-insecure-request.react-insecure-request` in `ventures/cron-heartbeat/features.test.mjs:71`: alerts/1609.md
 - [high] #1610 `typescript.react.security.react-insecure-request.react-insecure-request` in `ventures/cron-heartbeat/features.test.mjs:72`: alerts/1610.md
 - [high] #1611 `typescript.react.security.react-insecure-request.react-insecure-request` in `ventures/cron-heartbeat/features.test.mjs:73`: alerts/1611.md
-- [high] #1612 `javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket` in `ventures/csp-policy-check/csp.test.mjs:34`: alerts/1612.md
 - [high] #1613 `python.lang.security.use-defused-xml-parse.use-defused-xml-parse` in `ventures/ids-model-check/eval/ids-structure-mutate.py:67`: alerts/1613.md
 - [high] #1614 `python.lang.security.use-defused-xml-parse.use-defused-xml-parse` in `ventures/ids-model-check/schema/gen-ifcxml-layout.py:27`: alerts/1614.md
 - [high] #1615 `python.lang.security.use-defused-xml-parse.use-defused-xml-parse` in `ventures/ig-media-pipeline/src/igmp/geo.py:143`: alerts/1615.md
@@ -308,3 +307,4 @@ for a session. The owner dismisses each on its alert page.
 - [high] #1562 `python.lang.compatibility.python36.python36-compatibility-Popen1` in `platform/ci/quality_mutate.py:260`: alerts/1562.md
 - [high] #1566 `generic.secrets.security.detected-jwt-token.detected-jwt-token` in `portfolio/quality/audits/2026-11-13-jwt-security-check.json:43`: alerts/1566.md
 - [high] #1567 `generic.secrets.security.detected-jwt-token.detected-jwt-token` in `portfolio/quality/audits/2026-11-13-jwt-security-check.json:52`: alerts/1567.md
+- [high] #1612 `javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket` in `ventures/csp-policy-check/csp.test.mjs:34`: alerts/1612.md
