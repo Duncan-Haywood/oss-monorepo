@@ -76,6 +76,14 @@ cd platform/counter/deploy
 COUNTER_HOST=count.example.org COUNTER_ORIGIN=https://duncan-haywood.github.io docker compose up -d
 ```
 
+The Compose file builds Caddy from `deploy/caddy/` (`Dockerfile.caddy`)
+instead of pulling `caddy:2-alpine`: every Caddy release up to 2.11.9 ships
+`golang.org/x/net` v0.60.0 (CVE-2026-78661, code-scanning alert #1665), so
+`caddy/go.mod` pins Caddy 2.11.9 with x/net replaced by v0.62.0 and a few other
+patched dependencies. The image runs Caddy as an unprivileged `caddy` user that
+can still bind 80/443. Once a Caddy release requires x/net v0.62.0 or later,
+drop the `replace` line (or go back to the official image pinned by digest).
+
 Without Docker, on that machine:
 
 ```sh
