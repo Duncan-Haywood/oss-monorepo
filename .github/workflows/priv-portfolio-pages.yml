@@ -395,8 +395,35 @@ jobs:
       # build generator (platform/pages/generated-pages.mjs says why). Run it
       # before the pictures are redrawn so each card's picture matches the
       # design it now shows.
+      #
+      # The search is a pure function of the inputs make-gallery.mjs hashes
+      # (inputsHash), so its output and stamp are cached under that hash and
+      # the Node version: a restore puts back exactly what the search would
+      # write, and the script then skips it (19 s median per build job, P064;
+      # docs/history/ci-perf-2026-11-30-gallery-search-cache.md). The output
+      # is cached with the stamp, not the stamp alone, so a stale committed
+      # gallery-data.mjs is still replaced.
+      - name: Hash the Shed Designer gallery search inputs
+        id: gallery-key
+        run: |
+          echo "key=shed-gallery-$(node --version)-$(node --input-type=module -e "import { inputsHash } from './ventures/shed-designer/make-gallery.mjs'; console.log(inputsHash())")" >> "$GITHUB_OUTPUT"
+      - name: Restore the Shed Designer gallery search
+        id: restore-gallery
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ventures/shed-designer/gallery-data.mjs
+            ventures/shed-designer/.gallery-stamp
+          key: ${{ steps.gallery-key.outputs.key }}
       - name: Search the Shed Designer gallery with this checkout's prices
         run: node ventures/shed-designer/make-gallery.mjs
+      - if: github.event_name != 'pull_request' && steps.restore-gallery.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ventures/shed-designer/gallery-data.mjs
+            ventures/shed-designer/.gallery-stamp
+          key: ${{ steps.gallery-key.outputs.key }}
 
       # Shed Designer's pictures (ventures/shed-designer/renders/) are drawn by
       # its own WebGL viewer and committed, but about twenty lanes change its
