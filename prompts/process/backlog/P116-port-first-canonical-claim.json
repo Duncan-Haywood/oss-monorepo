@@ -1,7 +1,7 @@
 {
   "id": "P116",
   "title": "Give 'Port first' work from roadmap_claim.py --bets one canonical claim slug",
-  "status": "open",
+  "status": "done",
   "owner": "agent",
   "effect": 3,
   "cost": 1,
@@ -20,5 +20,10 @@
   "source": "prompts/runs/2026-11-30-session_01EhTJVLsGXfnWXcBwi86KTY.json",
   "pr": null,
   "result": null,
-  "history": []
+  "history": [
+    {
+      "date": "2026-11-30",
+      "note": "roadmap_claim.py --bets prints one derived slug per Port first line (port-<first missing rule id, else file stem>), and near_claims treats any two fresh port-* / *edition-drift* claims on one app as near (exit 4, --distinct to override). Tests in test_roadmap_claim.py replay the three PR #20539-#20541 slugs."
+    }
+  ]
 }
