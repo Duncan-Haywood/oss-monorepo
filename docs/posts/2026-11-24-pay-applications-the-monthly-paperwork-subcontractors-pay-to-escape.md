@@ -1048,6 +1048,29 @@ that $2,200 is the question for the GC. The logic is in `shortpay.mjs`, with
 four tests in `shortpay.test.mjs`. It is arithmetic on what you type. It does
 not read your subcontract.
 
+### Backcharges: answering one item by item (added 2026-11-30)
+
+The backcharge itself needs its own reply. A GC backcharge is the GC taking
+money off your payment for costs it says you caused: cleanup, damage to other
+trades' work, its own crew finishing your scope, crane time, a delay. Most
+subcontracts have a clause for it, and it usually turns on three things: whether
+the GC gave written notice before it did the work, whether you had a chance to
+fix the problem yourself, and how long you have to object.
+
+The free [backcharge page](https://marisstella.app/pay-app-guides/construction-backcharges.html)
+takes each item as a line, `amount, what it is for, response`, where the
+response is accept, accept part of it, dispute with a reason, or ask for the
+backup first. It adds up what is accepted, disputed and waiting on backup,
+works out the answer-by date from the days your subcontract gives, and drafts
+the reply: accepted items as a deduction taken once, disputed items with your
+reasons, a request for the backup (dated hours, rates and markup, invoices,
+photos), a line about the missing notice when there was none, and a request
+not to deduct the disputed money. In the built-in example four items total
+$7,800: $1,050 is accepted, $3,600 disputed and $3,150 waits on backup. The
+logic is in `backcharge.mjs`, with nine tests in `backcharge.test.mjs` worked
+by hand. It does not read your subcontract and is not legal advice; every point
+it makes says to check the clause.
+
 ### When will I get paid: the gap between payroll and the pay app
 
 Payroll goes out every week. A pay application goes in once a month on the

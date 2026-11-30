@@ -30,7 +30,7 @@ test("every page carries the no-warranty clause, sponsor link, opt-out and hones
 });
 
 test("no page sends anything anywhere or loads remote scripts", () => {
-  for (const name of [...PAGES, "calc.mjs", "demoqs.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
+  for (const name of [...PAGES, "calc.mjs", "demoqs.mjs", "colog.mjs", "retlog.mjs", "billing.mjs", "check.mjs", "waivers.mjs", "sworn.mjs", "stored.mjs", "shortpay.mjs", "backcharge.mjs", "frontload.mjs", "joint.mjs", "forecast.mjs", "millerbond.mjs", "bondrules.mjs", "bondholidays.mjs", "prelim.mjs", "tmlog.mjs", "punch.mjs", "daily.mjs", "submittals.mjs", "progress.mjs", "usage.mjs", "sumview.mjs", "gcportal.mjs"]) {
     const src = page(name);
     assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, name);
     assert.doesNotMatch(src, /<script[^>]+src=["']https?:/, name);
@@ -93,7 +93,7 @@ test("robots and sitemap list every page", () => {
 // show bare values on a phone, so every cell must carry its own column's header, in order.
 test("guide tables stack on a phone, every cell labelled with its column header", () => {
   // change-order-log.html fills its rows from script; its own test below checks the labels.
-  const guides = PAGES.filter((name) => name !== "index.html" && name !== "change-order-log.html" && name !== "lien-waiver-log.html" && name !== "retainage-tracker.html" && name !== "paid-short.html" && name !== "pay-app-cash-forecast.html" && name !== "miller-act-payment-bond-claims.html");
+  const guides = PAGES.filter((name) => name !== "index.html" && name !== "change-order-log.html" && name !== "lien-waiver-log.html" && name !== "retainage-tracker.html" && name !== "paid-short.html" && name !== "construction-backcharges.html" && name !== "pay-app-cash-forecast.html" && name !== "miller-act-payment-bond-claims.html");
   for (const name of guides) {
     const html = page(name);
     const at = html.indexOf("<main>");
@@ -282,6 +282,25 @@ test("sworn statement page: inputs labelled, both statutes linked to the officia
 });
 
 
+test("backcharges page: inputs labelled, phone labels match the header row, linked from paid short", () => {
+  const html = page("construction-backcharges.html");
+  for (const id of ["project", "gc", "reference", "received", "days", "notice", "cure", "backup", "items"]) assert.match(html, new RegExp(`<label for="${id}">`));
+  const table = html.slice(html.indexOf("<table"), html.indexOf("</table>"));
+  const heads = [...table.matchAll(/<th role="columnheader" scope="col"[^>]*>([^<]*)<\/th>/g)].map((m) => m[1].trim());
+  const labels = JSON.parse(/const HEADS = (\[[^\]]*\])/.exec(html)[1]);
+  assert.deepEqual(labels, heads);
+  // The reference table is a plain guide table: every cell labelled with its column header.
+  const at = html.indexOf("Common backcharges, and what to ask for");
+  const ref = html.slice(html.indexOf("<table", at), html.indexOf("</table>", at));
+  const rheads = [...ref.matchAll(/<th role="columnheader" scope="col">([^<]*)<\/th>/g)].map((m) => m[1]);
+  for (const row of ref.split("</thead>")[1].match(/<tr[^>]*>[\s\S]*?<\/tr>/g)) {
+    assert.deepEqual([...row.matchAll(/data-label="([^"]*)"/g)].map((m) => m[1]), rheads);
+  }
+  // Never tells a sub to waive money it has not received.
+  assert.doesNotMatch(html, /sign an unconditional waiver for the (whole|full)/i);
+  assert.match(page("paid-short.html"), /href="construction-backcharges\.html"/);
+});
+
 test("paid-short page: inputs labelled, phone labels match the header row, never suggests waiving money not received, linked from the guides", () => {
   const html = page("paid-short.html");
   for (const id of ["applied", "certified", "number", "project", "gc", "checks", "deductions"]) assert.match(html, new RegExp(`<label for="${id}">`));
@@ -345,7 +364,7 @@ const FAQ_PAGES = [
   "front-loading-schedule-of-values.html", "how-to-fill-out-a-pay-application.html", "progress-billing.html",
   "how-to-write-an-rfi.html", "index.html", "joint-checks.html", "lien-waiver-forms-by-state.html",
   "lien-waiver-log.html", "lien-waiver-form.html", "miller-act-payment-bond-claims.html", "state-payment-bond-claims.html",
-  "overbilling-underbilling.html", "paid-short.html", "pay-app-cash-forecast.html",
+  "overbilling-underbilling.html", "paid-short.html", "construction-backcharges.html", "pay-app-cash-forecast.html",
   "pay-application-checker.html", "pay-application-software-compared.html", "coconstruct-alternatives.html", "levelset-alternatives.html", "knowify-alternatives.html", "buildertrend-alternatives.html", "siteline-alternatives.html", "procore-alternatives.html", "subcontractor-prequalification.html",
   "pay-if-paid-clauses.html", "prompt-payment-laws.html", "retainage-explained.html",
   "retainage-in-quickbooks.html", "retainage-release.html", "retainage-tracker.html",
