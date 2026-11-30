@@ -1,3 +1,9 @@
+---
+kind: polish
+topics: [product-build]
+date: 2026-11-30
+---
+
 # Polish 2026-11-30: PayApps home, readable job and cash stills, a hero jump to the screenshots
 
 Track: polish/0. Items 1 and 2 of `docs/reports/polish-2026-11-27-payapps-more-shots.md`
