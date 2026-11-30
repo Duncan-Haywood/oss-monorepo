@@ -8513,8 +8513,8 @@ export const ALTERNATIVES = [
   {
     name: "A2X",
     kind: "Connector that posts marketplace payouts into an accounting ledger",
-    price: "From $29 a month per sales channel",
-    source: { label: "G2's pricing page", url: "https://www.g2.com/products/a2x/pricing" },
+    price: "From $29 a month (eBay Mini, up to 200 orders); more than one channel from $89 a month",
+    source: { label: "A2X's eBay pricing page", url: "https://www.a2xaccounting.com/ebay/pricing" },
     fits: "Amazon, Shopify, eBay, Etsy or Walmart sellers who already keep books in QuickBooks Online, Xero or NetSuite.",
     watch:
       "It needs that ledger as well (a second subscription), and the price is per channel, so crosslisting to several platforms adds up.",
@@ -8619,7 +8619,7 @@ ${rows}
 ${differences.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${b}</td></tr>`).join("\n")}
     </tbody>
   </table></div>
-  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>. Coming from A2X? <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>.</p>
   <p>If you only sell a few things a month, start with the free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a>: its columns are the ones ${esc(SITE_NAME)} imports, so nothing is retyped if you move over.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -8789,13 +8789,17 @@ ${rows.map(([h, them, us]) => `      <tr><th scope="row">${esc(h)}</th><td>${the
   ${list(fitsThem)}
   <h2>${esc(SITE_NAME)} may fit you if</h2>
   ${list(fitsUs)}
-  <p>Weighing more tools (A2X, Link My Books, QuickBooks Solopreneur, a spreadsheet)? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>.</p>
+  <p>Weighing more tools (A2X, Link My Books, QuickBooks Solopreneur, a spreadsheet)? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, or <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
 </section>
 <div class="wrap">${callToAction(path, { idPrefix: "slalt" })}</div>`;
-  const strip = (s) => stripTags(s).replace(/&amp;/g, "&");
+  const strip = (s) =>
+    stripTags(s)
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&");
   const text = `# ${title}
 
 Seller Ledger is a bookkeeping app for online sellers. ${SITE_NAME} is books built for resellers who source secondhand stock and sell it on several marketplaces.
@@ -8831,6 +8835,182 @@ ${NOT_TAX_ADVICE}`;
       breadcrumbs([
         { name: "Compare", path: "/compare" },
         { name: "Seller Ledger alternative", path },
+      ]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// The A2X alternative page. A2X is a connector: it posts marketplace payouts into QuickBooks, Xero and the
+// like, so it sits beside a ledger rather than replacing one. Every fact about A2X is from one of its own
+// pages, read through search excerpts on A2X_CHECKED_ON (a2xaccounting.com, its help centre and its app
+// listings did not load from the session). Where a source is silent the page says "check", never "it can't".
+// test/a2x-alternative.test.mjs holds the page to that and to the app's own code.
+export const A2X_CHECKED_ON = "2026-11-30";
+export const A2X_SOURCES = {
+  ebay: { label: "A2X's eBay pricing page", url: "https://www.a2xaccounting.com/ebay/pricing" },
+  etsy: { label: "A2X's Etsy pricing page", url: "https://www.a2xaccounting.com/etsy/pricing" },
+  multi: {
+    label: "A2X's multi-channel pricing page",
+    url: "https://www.a2xaccounting.com/multi-channel/pricing",
+  },
+  cogs: {
+    label: "A2X's cost of goods sold page",
+    url: "https://www.a2xaccounting.com/solutions/cost-of-goods-sold",
+  },
+};
+/** A2X's entry plans as its own pricing pages showed them (search excerpts). */
+export const A2X_PLANS = [
+  { name: "Mini (eBay)", monthly: 29, orders: 200, channels: 1 },
+  { name: "Multi 1K", monthly: 89, orders: 1000, channels: 2 },
+];
+
+function a2xAlternative() {
+  const path = "/a2x-alternative";
+  const title = "An A2X alternative for resellers";
+  const description = `A2X posts payouts into QuickBooks or Xero; ${SITE_NAME} keeps a reseller's books and Schedule C itself. Prices as listed, and who each fits.`;
+  const src = A2X_SOURCES;
+  const a = (s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`;
+  const [mini, multi] = A2X_PLANS;
+  const ourPlans = TIERS.map(
+    (t) =>
+      `${t.name} $${t.monthly} a month (about ${num(t.orders)} orders, ${t.platforms.toLowerCase()})`,
+  ).join(", ");
+  const notOnSale = launch().paidOn ? "" : " Paid plans are not on sale yet.";
+  const platformNames = PLATFORMS.map((p) => p.name);
+  const rows = [
+    [
+      "What it is",
+      "A connector: it summarises each marketplace payout and posts it to an accounting ledger, which you keep (and pay for) separately.",
+      `Books for resellers in one app: sales, fees, cost of goods, mileage and a Schedule C worksheet, with no ledger needed behind it.`,
+    ],
+    [
+      "Price as listed",
+      `${mini.name} $${mini.monthly} a month for up to ${num(mini.orders)} orders a month on ${mini.channels} eBay seller account, with 3 months of history and no cost of goods, per ${a(src.ebay)}; selling on more than one channel starts at ${multi.name} $${multi.monthly} a month, for up to ${num(multi.orders)} combined orders across up to ${multi.channels} channels, per ${a(src.multi)}. Plus the ledger's own subscription.`,
+      `Free for ${FREE_INCLUDES[0]} and ${FREE_INCLUDES[1].replace(/^Up to /, "up to ")}, with every report. ${ourPlans}.${notOnSale} See <a href="${href("/pricing")}">pricing</a>.`,
+    ],
+    [
+      "Where sales come from",
+      `Its cost of goods page names Shopify, Amazon, eBay, Etsy and Walmart, per ${a(src.cogs)}. For Poshmark, Mercari, Whatnot or Depop, the sources we could read are silent: check its own pages.`,
+      `Each platform's own export: ${esc(platformNames.join(", "))}, and any other marketplace by matching its columns. See <a href="${href("/platforms")}">the platforms</a>.`,
+    ],
+    [
+      "Cost of goods",
+      `Posts cost of goods to QuickBooks and Xero from the cost per SKU, per ${a(src.cogs)}; on Etsy it needs the Basic plan or above, per ${a(src.etsy)}.`,
+      `Cost per item, a bulk lot's cost split across its items evenly or by what each should sell for, and stock at cost on December 31, on every plan, free included. See <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>.`,
+    ],
+    [
+      "Sourcing miles",
+      "Not covered by the sources we could read: check its own pages (a ledger usually keeps them).",
+      `A mileage log priced at the standard rate on line 9, with the vehicle questions of Schedule C Part IV. See <a href="${href("/mileage-deduction")}">the mileage deduction</a>.`,
+    ],
+    [
+      "If your accountant uses QuickBooks Online",
+      "It posts there itself, through its connection.",
+      "It writes one summary journal entry per platform per month (sales, shipping, refunds, ads, fees, postage, optional cost of goods, and the net to a clearing account) as a CSV for QuickBooks Online's journal-entry import. A file you import, not a live connection.",
+    ],
+    [
+      "What you hand your preparer",
+      "The ledger's own reports, once the payouts are posted.",
+      `A <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> with the lists behind each line, as CSV and PDF, or the QuickBooks Online journal entries above.`,
+    ],
+  ];
+  const fitsThem = [
+    "Your books already live in QuickBooks Online or Xero (or your accountant's do), and you want every payout posted there without typing.",
+    "You sell mostly on Shopify or Amazon, at a volume where having every payout posted into a full ledger is worth a second subscription.",
+    "You need inventory, bank feeds, invoicing or payroll in one ledger, which A2X feeds and we do not replace.",
+  ];
+  const fitsUs = [
+    `You crosslist secondhand stock on marketplaces such as ${platformNames.slice(1, 6).join(", ")}, and want each one's fees, shipping and refunds read from its own report.`,
+    "You file a Schedule C and have no QuickBooks or Xero subscription, and do not want one just to have something to post payouts into.",
+    "You buy in lots (a bin, a storage unit, an estate sale) and want the lot's cost spread over what each item should sell for.",
+    "You want to try it free on one platform, cost of goods included, without a trial clock.",
+  ];
+  const faqs = [
+    {
+      q: "Do I need QuickBooks or Xero to use A2X?",
+      a: `A2X posts payouts into an accounting ledger, so you need one (its own pages name QuickBooks and Xero for cost of goods). ${SITE_NAME} needs no ledger: it keeps the books and ends in a Schedule C worksheet.`,
+    },
+    {
+      q: "Is there a cheaper alternative to A2X for a small reseller?",
+      a: `A2X's eBay Mini plan is listed at $29 a month for up to 200 orders on one eBay account, before the ledger's own subscription. ${SITE_NAME} is free for one platform and up to 25 orders a month, and its paid plans are ${TIERS.map((t) => `$${t.monthly}`).join(", ")} a month by orders, not per channel${launch().paidOn ? "" : " (not on sale yet)"}. Compare at your own volume: above a few thousand orders a month on Shopify or Amazon, a connector into a full ledger may be the better tool.`,
+    },
+    {
+      q: `Can I use ${SITE_NAME} and still give my accountant QuickBooks entries?`,
+      a: `Yes. ${SITE_NAME} writes a summary journal entry per platform per month as a CSV for QuickBooks Online's journal-entry import, the same summary-posting approach connectors use. The accounts must exist in QuickBooks before the import.`,
+    },
+    {
+      q: `Can I move from A2X to ${SITE_NAME}?`,
+      a: `Start the year (or the month) in ${SITE_NAME} from each platform's own export, downloaded from the platform. Items still in stock go in with their cost through the sourcing-sheet import. Your ledger keeps the months A2X already posted.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A2X posts each marketplace payout into QuickBooks, Xero or another ledger. ${esc(SITE_NAME)} is the books themselves, built for resellers who source secondhand stock and sell it on several marketplaces. Which you want depends on whether you run a ledger already. Here is where each fits, from what A2X's own pages say and what ${esc(SITE_NAME)} does.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><td></td><th scope="col">A2X</th><th scope="col">${esc(SITE_NAME)}</th></tr></thead>
+    <tbody>
+${rows.map(([h, them, us]) => `      <tr><th scope="row">${esc(h)}</th><td>${them}</td><td>${us}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">A2X's facts were read through search excerpts of the linked pages on ${esc(A2X_CHECKED_ON)} (its site did not load for us), so we quote only its entry plans; higher tiers exist. Plans and channels change: check A2X's own pages before you choose. A2X is its owner's trademark and does not endorse ${esc(SITE_NAME)}.</p>
+  <h2>A2X may fit you if</h2>
+  ${list(fitsThem)}
+  <h2>${esc(SITE_NAME)} may fit you if</h2>
+  ${list(fitsUs)}
+  <p>Weighing more tools (Seller Ledger, Link My Books, QuickBooks Solopreneur, a spreadsheet)? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, or <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "a2xalt" })}</div>`;
+  const strip = (s) =>
+    stripTags(s)
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&");
+  const text = `# ${title}
+
+A2X posts each marketplace payout into QuickBooks, Xero or another ledger. ${SITE_NAME} is the books themselves, built for resellers who source secondhand stock and sell it on several marketplaces.
+
+${rows.map(([h, them, us]) => `## ${h}\n\n- A2X: ${strip(them)}\n- ${SITE_NAME}: ${strip(us)}`).join("\n\n")}
+
+Sources (search excerpts read ${A2X_CHECKED_ON}): ${Object.values(src)
+    .map((s) => `${s.label}, ${s.url}`)
+    .join("; ")}. Check A2X's own pages before you choose; it does not endorse ${SITE_NAME}.
+
+## A2X may fit you if
+
+${mdList(fitsThem)}
+
+## ${SITE_NAME} may fit you if
+
+${mdList(fitsUs)}
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([
+        { name: "Compare", path: "/compare" },
+        { name: "A2X alternative", path },
       ]),
       {
         "@context": "https://schema.org",
@@ -9590,6 +9770,7 @@ export function allPages() {
     selfEmploymentTaxPage(),
     compare(),
     sellerLedgerAlternative(),
+    a2xAlternative(),
     pricing(),
     faq(),
     earlyAccess(),
