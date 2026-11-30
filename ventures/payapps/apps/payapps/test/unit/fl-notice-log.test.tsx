@@ -62,7 +62,7 @@ it("past the 40 days: asks for the delivery date or the way back, and PATCHes on
     .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
   show(log([send({})]));
   expect(screen.getByText("Delivered on")).toBeTruthy();
-  const select = screen.getByLabelText(/Came back undelivered/) as HTMLSelectElement;
+  const select = screen.getByLabelText(/Came back undelivered/) as unknown as HTMLSelectElement;
   fireEvent.change(select, { target: { value: "unclaimed" } });
   await waitFor(() => expect(fetchMock).toHaveBeenCalled());
   const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -75,9 +75,9 @@ it("a returned notice reads as returned and stops asking for a delivery date", (
   show(log([send({ returnedAs: "refused", basis: "returned", servedOn: "2026-04-12" })]));
   expect(screen.queryByText("Delivered on")).toBeNull();
   expect(screen.getByText(/returned: refused/)).toBeTruthy();
-  expect((screen.getByLabelText(/Came back undelivered/) as HTMLSelectElement).value).toBe(
-    "refused",
-  );
+  expect(
+    (screen.getByLabelText(/Came back undelivered/) as unknown as HTMLSelectElement).value,
+  ).toBe("refused");
 });
 
 it("a hand delivery or a delivered notice offers no return", () => {

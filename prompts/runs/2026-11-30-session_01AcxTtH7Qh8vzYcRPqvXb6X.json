@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "CI's typecheck failed on the new unit test (TS2352, HTMLElement cast to HTMLSelectElement). I had run tsc before writing that file. Fixed with `as unknown as`, the pattern the other tests use."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
