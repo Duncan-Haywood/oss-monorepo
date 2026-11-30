@@ -8622,7 +8622,7 @@ ${rows}
 ${differences.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${b}</td></tr>`).join("\n")}
     </tbody>
   </table></div>
-  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>. Coming from A2X? <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <p>Coming from Seller Ledger? <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>. Coming from A2X? <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>. Coming from Link My Books? <a href="${href("/link-my-books-alternative")}">Link My Books and ${esc(SITE_NAME)}, side by side</a>.</p>
   <p>If you only sell a few things a month, start with the free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a>: its columns are the ones ${esc(SITE_NAME)} imports, so nothing is retyped if you move over.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -8970,7 +8970,7 @@ ${rows.map(([h, them, us]) => `      <tr><th scope="row">${esc(h)}</th><td>${the
   ${list(fitsThem)}
   <h2>${esc(SITE_NAME)} may fit you if</h2>
   ${list(fitsUs)}
-  <p>Weighing more tools (Seller Ledger, Link My Books, QuickBooks Solopreneur, a spreadsheet)? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, or <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <p>Weighing more tools (Seller Ledger, Link My Books, QuickBooks Solopreneur, a spreadsheet)? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>, or <a href="${href("/link-my-books-alternative")}">Link My Books and ${esc(SITE_NAME)}, side by side</a>.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -9014,6 +9014,200 @@ ${NOT_TAX_ADVICE}`;
       breadcrumbs([
         { name: "Compare", path: "/compare" },
         { name: "A2X alternative", path },
+      ]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// The Link My Books alternative page. Link My Books, like A2X, is a connector: it summarises each marketplace
+// settlement and posts it to Xero or QuickBooks, so it sits beside a ledger rather than replacing one. Its own
+// site did not load from the session (linkmybooks.com is outside the session's network), so every fact is from
+// search excerpts of the linked pages, read on LMB_CHECKED_ON: its pricing page, two help-centre articles and
+// Capterra's pricing listing (the same source as the /compare row). The excerpts disagree on order caps per
+// tier, so the page quotes only the price range and the channels per plan, and says to check. Where a source is
+// silent the page says "check", never "it can't". test/link-my-books-alternative.test.mjs holds the page to
+// that and to the app's own code.
+export const LMB_CHECKED_ON = "2026-11-30";
+export const LMB_SOURCES = {
+  pricing: { label: "Link My Books' pricing page", url: "https://linkmybooks.com/pricing" },
+  channels: {
+    label: "its help article on connecting several sales channels",
+    url: "https://help.linkmybooks.com/en/articles/8063564-can-i-have-multiple-sales-channels-connected-to-link-my-books",
+  },
+  cogs: {
+    label: "its help article on the cost of goods sold feature",
+    url: "https://help.linkmybooks.com/en/articles/2570701-how-to-use-the-cost-of-goods-sold-feature",
+  },
+  capterra: {
+    label: "Capterra's pricing page",
+    url: "https://www.capterra.com/p/184768/Link-My-Books/pricing/",
+  },
+};
+/** The price range Capterra lists, and the channels per plan from Link My Books' help centre. */
+export const LMB_PRICE = { from: 21, to: 136 };
+export const LMB_CHANNELS = [
+  { plan: "Lite", channels: 1 },
+  { plan: "Plus", channels: 2 },
+  { plan: "Pro", channels: 5 },
+  { plan: "Premium", channels: 10 },
+];
+
+function linkMyBooksAlternative() {
+  const path = "/link-my-books-alternative";
+  const title = "A Link My Books alternative for resellers";
+  const description = `Link My Books posts marketplace payouts into Xero or QuickBooks; ${SITE_NAME} keeps a reseller's books and Schedule C itself. Prices as listed, and who each fits.`;
+  const src = LMB_SOURCES;
+  const a = (s) => `<a href="${esc(s.url)}">${esc(s.label)}</a>`;
+  const ourPlans = TIERS.map(
+    (t) =>
+      `${t.name} $${t.monthly} a month (about ${num(t.orders)} orders, ${t.platforms.toLowerCase()})`,
+  ).join(", ");
+  const notOnSale = launch().paidOn ? "" : " Paid plans are not on sale yet.";
+  const platformNames = PLATFORMS.map((p) => p.name);
+  const channelPlans = LMB_CHANNELS.map(
+    (c) => `${c.plan} ${c.channels} channel${c.channels === 1 ? "" : "s"}`,
+  ).join(", ");
+  const rows = [
+    [
+      "What it is",
+      `A connector: it summarises each marketplace settlement and posts it to Xero or QuickBooks, which you keep (and pay for) separately, per ${a(src.pricing)}.`,
+      "Books for resellers in one app: sales, fees, cost of goods, mileage and a Schedule C worksheet, with no ledger needed behind it.",
+    ],
+    [
+      "Price as listed",
+      `About $${LMB_PRICE.from} to $${LMB_PRICE.to} a month by order volume, per ${a(src.capterra)}; its own pricing page quotes US dollars, pounds and Australian dollars, before VAT. Plus the ledger's own subscription.`,
+      `Free for ${FREE_INCLUDES[0]} and ${FREE_INCLUDES[1].replace(/^Up to /, "up to ")}, with every report. ${ourPlans}.${notOnSale} See <a href="${href("/pricing")}">pricing</a>.`,
+    ],
+    [
+      "How many platforms",
+      `By plan: ${channelPlans}, per ${a(src.channels)}.`,
+      `By plan too, with every platform's own export read the same way: see <a href="${href("/pricing")}">pricing</a>.`,
+    ],
+    [
+      "Where sales come from",
+      `Its pricing page names Amazon, eBay, Shopify and Etsy, per ${a(src.pricing)}. For Poshmark, Mercari, Whatnot or Depop, the sources we could read are silent: check its own pages.`,
+      `Each platform's own export: ${esc(platformNames.join(", "))}, and any other marketplace by matching its columns. See <a href="${href("/platforms")}">the platforms</a>.`,
+    ],
+    [
+      "Cost of goods",
+      `Records the cost of the units sold in each settlement as a bill that moves them from an inventory asset account to cost of goods in the ledger, switched on per channel, per ${a(src.cogs)}. Which plans include it: check its own pages.`,
+      `Cost per item, a bulk lot's cost split across its items evenly or by what each should sell for, and stock at cost on December 31, on every plan, free included. See <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>.`,
+    ],
+    [
+      "Sourcing miles",
+      "Not covered by the sources we could read: check its own pages (a ledger usually keeps them).",
+      `A mileage log priced at the standard rate on line 9, with the vehicle questions of Schedule C Part IV. See <a href="${href("/mileage-deduction")}">the mileage deduction</a>.`,
+    ],
+    [
+      "If your accountant uses QuickBooks Online",
+      "It posts there itself, through its connection.",
+      "It writes one summary journal entry per platform per month (sales, shipping, refunds, ads, fees, postage, optional cost of goods, and the net to a clearing account) as a CSV for QuickBooks Online's journal-entry import. A file you import, not a live connection.",
+    ],
+    [
+      "What you hand your preparer",
+      "The ledger's own reports, once the settlements are posted.",
+      `A <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> with the lists behind each line, as CSV and PDF, or the QuickBooks Online journal entries above.`,
+    ],
+  ];
+  const fitsThem = [
+    "Your books already live in Xero or QuickBooks (or your accountant's do), and you want every settlement posted there without typing.",
+    "You sell mostly on Amazon, eBay, Shopify or Etsy, new stock with a cost per SKU, and keep inventory in the ledger.",
+    "You sell from the UK or Australia as well as the US and want one connector priced in your own currency.",
+  ];
+  const fitsUs = [
+    `You crosslist secondhand stock on marketplaces such as ${platformNames.slice(1, 6).join(", ")}, and want each one's fees, shipping and refunds read from its own report.`,
+    "You file a Schedule C and have no Xero or QuickBooks subscription, and do not want one just to have something to post payouts into.",
+    "You buy in lots (a bin, a storage unit, an estate sale) and want the lot's cost spread over what each item should sell for, not one cost per SKU.",
+    "You want to try it free on one platform, cost of goods included, without a trial clock.",
+  ];
+  const faqs = [
+    {
+      q: "Do I need Xero or QuickBooks to use Link My Books?",
+      a: `Yes: Link My Books posts each settlement into Xero or QuickBooks, so you keep one of them as well. ${SITE_NAME} needs no ledger: it keeps the books and ends in a Schedule C worksheet.`,
+    },
+    {
+      q: "Is there a cheaper alternative to Link My Books for a small reseller?",
+      a: `Capterra lists Link My Books at about $${LMB_PRICE.from} to $${LMB_PRICE.to} a month, before the ledger's own subscription. ${SITE_NAME} is free for one platform and up to 25 orders a month, and its paid plans are ${TIERS.map((t) => `$${t.monthly}`).join(", ")} a month${launch().paidOn ? "" : " (not on sale yet)"}. Compare at your own volume, with the ledger counted in: if you need Xero or QuickBooks anyway, a connector into it may be the better tool.`,
+    },
+    {
+      q: "Link My Books or A2X?",
+      a: `Both are connectors into a ledger. If you are choosing between them, you already run (or want) Xero or QuickBooks; compare their own pages for your channels and volume. If you do not, see where ${SITE_NAME} fits on this page and on the A2X one.`,
+    },
+    {
+      q: `Can I move from Link My Books to ${SITE_NAME}?`,
+      a: `Start the year (or the month) in ${SITE_NAME} from each platform's own export, downloaded from the platform. Items still in stock go in with their cost through the sourcing-sheet import. Your ledger keeps the months Link My Books already posted.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Link My Books posts each marketplace settlement into Xero or QuickBooks. ${esc(SITE_NAME)} is the books themselves, built for resellers who source secondhand stock and sell it on several marketplaces. Which you want depends on whether you run a ledger already. Here is where each fits, from what Link My Books' own pages say and what ${esc(SITE_NAME)} does.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><td></td><th scope="col">Link My Books</th><th scope="col">${esc(SITE_NAME)}</th></tr></thead>
+    <tbody>
+${rows.map(([h, them, us]) => `      <tr><th scope="row">${esc(h)}</th><td>${them}</td><td>${us}</td></tr>`).join("\n")}
+    </tbody>
+  </table></div>
+  <p class="muted">Link My Books' facts were read through search excerpts of the linked pages on ${esc(LMB_CHECKED_ON)} (its site did not load for us). The excerpts disagree on how many orders each tier covers, so we quote only the price range and the channels per plan. Plans change: check Link My Books' own pages before you choose. Link My Books is its owner's trademark and does not endorse ${esc(SITE_NAME)}.</p>
+  <h2>Link My Books may fit you if</h2>
+  ${list(fitsThem)}
+  <h2>${esc(SITE_NAME)} may fit you if</h2>
+  ${list(fitsUs)}
+  <p>Weighing more tools? See <a href="${href("/compare")}">bookkeeping software for resellers, compared</a>, <a href="${href("/a2x-alternative")}">A2X and ${esc(SITE_NAME)}, side by side</a>, or <a href="${href("/seller-ledger-alternative")}">Seller Ledger and ${esc(SITE_NAME)}, side by side</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "lmbalt" })}</div>`;
+  const strip = (s) =>
+    stripTags(s)
+      .replace(/&#39;/g, "'")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&");
+  const text = `# ${title}
+
+Link My Books posts each marketplace settlement into Xero or QuickBooks. ${SITE_NAME} is the books themselves, built for resellers who source secondhand stock and sell it on several marketplaces.
+
+${rows.map(([h, them, us]) => `## ${h}\n\n- Link My Books: ${strip(them)}\n- ${SITE_NAME}: ${strip(us)}`).join("\n\n")}
+
+Sources (search excerpts read ${LMB_CHECKED_ON}): ${Object.values(src)
+    .map((s) => `${s.label}, ${s.url}`)
+    .join(
+      "; ",
+    )}. Check Link My Books' own pages before you choose; it does not endorse ${SITE_NAME}.
+
+## Link My Books may fit you if
+
+${mdList(fitsThem)}
+
+## ${SITE_NAME} may fit you if
+
+${mdList(fitsUs)}
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([
+        { name: "Compare", path: "/compare" },
+        { name: "Link My Books alternative", path },
       ]),
       {
         "@context": "https://schema.org",
@@ -10003,6 +10197,7 @@ export function allPages() {
     compare(),
     sellerLedgerAlternative(),
     a2xAlternative(),
+    linkMyBooksAlternative(),
     pricing(),
     faq(),
     earlyAccess(),
