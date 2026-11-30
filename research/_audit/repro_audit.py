@@ -27,6 +27,7 @@ import concurrent.futures as cf
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -115,6 +116,35 @@ def _outputs(d: Path) -> dict[Path, tuple[int, str]]:
     return out
 
 
+ASSIGN = re.compile(r"^([A-Za-z_]\w*)=(.*)$")
+
+
+def command_argv(cmd: str, env: dict[str, str]) -> tuple[list[str], dict[str, str]]:
+    """Split a README command into an argv list and its environment, without a shell.
+
+    Leading `NAME=value` words go into the environment; `~` and `$VAR` in the other words are
+    expanded the way a shell would for these simple commands. Anything a shell would read as
+    an operator (`<`, `>`, `|`, `;`, `&`) is refused with ValueError, as are unbalanced quotes,
+    so a README line can never run more than the one Python script it names.
+    """
+    words = shlex.split(cmd)
+    env = dict(env)
+    while words and ASSIGN.match(words[0]):
+        name, value = ASSIGN.match(words.pop(0)).groups()
+        env[name] = value
+    if not words:
+        raise ValueError(f"no command in {cmd!r}")
+    for w in words:
+        if re.search(r"[<>|;&`]", w):
+            raise ValueError(f"shell syntax in {cmd!r}")
+
+    def expand(w: str) -> str:
+        w = re.sub(r"\$(\w+)|\$\{(\w+)\}", lambda m: env.get(m.group(1) or m.group(2), ""), w)
+        return os.path.expanduser(w)
+
+    return [expand(w) for w in words], env
+
+
 WORST = ["differs", "timing", "numeric", "exact"]
 
 
@@ -144,8 +174,18 @@ def run_one(tree: Path, slug: str, python: str, timeout: int, readme_mode: bool 
             rec.update(outcome="timeout", seconds=timeout)
             return rec
         try:
-            p = subprocess.run(c, shell=True, cwd=d, env=env, capture_output=True, text=True,
+            argv, cenv = command_argv(c, env)
+        except ValueError as e:
+            rec.update(outcome="error", seconds=round(time.time() - t0, 1), stderr=str(e)[:300])
+            return rec
+        try:
+            p = subprocess.run(argv, cwd=d, env=cenv, capture_output=True, text=True,
                                timeout=left, errors="replace")
+        except FileNotFoundError as e:
+            dep = _missing(f"FileNotFoundError: '{e.filename}'")
+            rec.update(outcome="missing-dep" if dep else "error", dep=dep,
+                       seconds=round(time.time() - t0, 1), stderr=str(e)[:300])
+            return rec
         except subprocess.TimeoutExpired:
             rec.update(outcome="timeout", seconds=timeout)
             return rec
