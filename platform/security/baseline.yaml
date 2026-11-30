@@ -934,3 +934,63 @@ accepted:
     path: ventures/trial-converter/Dockerfile
     reason: "picomatch 4.0.3 inside npm's own bundled dependencies in node:22-alpine (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (dockerfile.test.mjs checks both)."
     added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-102276
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 5c195fa56191f524
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-102278
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 5c195fa56191f524
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-13149
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 5c195fa56191f524
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-14257
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 5c195fa56191f524
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-69152
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 5c195fa56191f524
+    reason: "brace-expansion 2.0.2 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-69192
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: f14080f715c0384e
+    reason: "ip-address 10.1.0 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-9496
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: b7d87b15e4b2e5c3
+    reason: "pacote 19.0.2 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-9496
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 9c78b0340abfc990
+    reason: "pacote 20.0.1 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-33671
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: d2599e55df4cd6c0
+    reason: "picomatch 4.0.3 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
+  - tool: trivy-image
+    rule: CVE-2026-48815
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: 34482a10a978ed8c
+    reason: "sigstore 3.1.0 inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's first RUN deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (self-host/test/dockerfile.test.mjs checks both). The move off node:22-slim (Debian 12: libpam, zlib1g, libzstd1 unfixed; code-scanning alerts #1808-#1823) lands in the PR after this one; the fingerprint ties the entry to this digest."
+    added: 2026-11-30
