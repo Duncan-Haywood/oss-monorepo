@@ -6,7 +6,7 @@
 // prequalification form, and (part 2) the files kept with each document, which a draft pay
 // application offers as backup. A W-9's files need the person to say PayApps may keep the tax ID
 // the signed form shows (W9_FILE_CONSENT_FIELD).
-import { dayWord } from "@shared/day-word";
+
 import type { CompanyDocumentDto, CompanyDocumentListDto } from "@shared/api/types";
 import {
   COMPANY_DOCUMENT_EXPIRING_DAYS,
@@ -19,6 +19,7 @@ import {
   prequalificationSummary,
   W9_FILE_CONSENT_FIELD,
 } from "@shared/company-documents";
+import { dayWord } from "@shared/day-word";
 import { ROLE_RANK } from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";

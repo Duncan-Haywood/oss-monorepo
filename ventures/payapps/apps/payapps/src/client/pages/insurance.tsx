@@ -5,8 +5,9 @@
 // keeps its files (the certificate PDF, endorsements), which a pay application offers as backup, and
 // its holders: the jobs whose GC holds it, so a renewal goes to each and a pay application can say
 // whether its GC has the certificate on file.
-import { dayWord } from "@shared/day-word";
+
 import type { InsuranceCertificateDto, InsuranceListDto, ProjectDto } from "@shared/api/types";
+import { dayWord } from "@shared/day-word";
 import { ROLE_RANK } from "@shared/enums";
 import {
   holdersByGc,
