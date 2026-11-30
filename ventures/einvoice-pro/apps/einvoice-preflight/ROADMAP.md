@@ -8,6 +8,12 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Attachments (2026-11-30, e-rechnung-anhang): INV-073 (an attachment the official rules refuse: a MIME code
+  outside BR-CL-24's six, no mimeCode or filename, no BT-122 reference (BR-52), a repeated file name in an
+  XRechnung (BR-DE-22)) and the INV-074 warning (content not base64, content that does not match its MIME code,
+  names differing only in case, a CII document without TypeCode 916), in both copies; the readers keep
+  `attachments` (BG-24 only). Explanations in en/de/fr and nl. Measured on the free edition's `anhang-bench.mjs`
+  for `e-rechnung-anhang.html`. Not done: the repair pass does not convert or rename attachments.
 - Invoices in another currency (2026-11-30, e-rechnung-fremdwaehrung): INV-071 (BT-6 without a VAT total in
   that currency, EN 16931 BR-53; or a BT-6 that is not an uppercase ISO 4217 code, BR-CL-05) and the INV-072
   warning (a second VAT total with no BT-6), in both copies; the readers keep `tax_currency` and

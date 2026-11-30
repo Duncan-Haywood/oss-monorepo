@@ -215,3 +215,33 @@ Whether a given invoice must show the VAT in euros, and at which rate, is a
 question for the seller's tax adviser; the page measures how the file
 carries it. The paid edition explains INV-071 and INV-072 in English,
 German, French and Dutch.
+
+## Update, 2026-11-30: attachments (time sheets, measurement sheets, delivery notes)
+
+A tradesperson's paper invoice often carried the time sheet or the
+measurement sheet as extra pages. In an e-invoice they travel inside the
+file as supporting documents (BG-24): a reference (BT-122), a description,
+and either a link (BT-124) or the file itself, base64-encoded with a MIME
+code and a file name (BT-125). We attached files to one XRechnung (CII)
+sixteen ways and ran each through the official EN 16931 and XRechnung rules
+(the German page
+[Anhänge in der E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-anhang.html)
+has the table; `anhang-bench.mjs` makes it):
+
+- **A PDF, an .xlsx, a CSV or a plain link passes.**
+- **Eight mistakes are refused, and the whole invoice goes with them:**
+  `image/jpg` (the registered type is `image/jpeg`), `application/PDF` in
+  capitals, a Word file and a ZIP (all `BR-CL-24`, which allows only PDF,
+  PNG, JPEG, CSV, .xlsx and .ods), two files with the same name
+  (`BR-DE-22`), no file name or no MIME code (`CII-DT-106`, `CII-DT-105`),
+  and a document with no reference (`BR-52`). Our own checks read no
+  attachment before; **INV-073** now refuses the same eight.
+- **Four pass every official rule, because no rule opens the file:**
+  broken base64, a Word file labelled `application/pdf`, two names that
+  differ only in case (one overwrites the other when saved on Windows or
+  macOS), and a CII document without `TypeCode` 916. The checker now reads
+  the first bytes of each attachment and warns (**INV-074**).
+
+No rule we ran sets a size limit; a receiving portal or mailbox may. The
+paid edition explains INV-073 and INV-074 in English, German, French and
+Dutch.
