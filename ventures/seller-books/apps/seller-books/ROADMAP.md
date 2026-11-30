@@ -7,6 +7,11 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Reseller fees compared page (2026-11-30, fees-compared): the site's `/reseller-fees-compared` puts one invented
+  $50 sale ($8 shipping, $4.64 tax) through the fee rates the platform pages already quote (eBay, Facebook shipped,
+  Whatnot, StockX Level 1, Etsy before processing, Depop and Vinted), with what each fee is charged on, and names the
+  six platforms the site states no rate for, with each page's reason. No new outside source; site
+  `test/reseller-fees-compared.test.mjs` works each fee by hand against the shared functions. Footer-linked.
 - Donated stock (2026-11-30, inventory-donated-status): the "donated" status the unsold-inventory page's Next
   named. "Donated" on the Inventory page writes an item off on the day given with its value (migration 0021,
   `donated_value_cents`); the Schedule C worksheet, CSV and PDF list each donation with Publication 526's ceiling

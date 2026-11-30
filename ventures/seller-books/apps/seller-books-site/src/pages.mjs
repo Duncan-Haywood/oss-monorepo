@@ -9694,6 +9694,234 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-fees-compared: the search a reseller makes before choosing where to list ("ebay vs poshmark
+// fees", "which reselling app has the lowest fees"). No new outside source: every rate here is one this site
+// already quotes on a platform's own tax page, with the date it was read there (FEE_SOURCES names the page and
+// the constant). Where the site states no rate (Poshmark, Mercari, Grailed, Reverb, Discogs, OfferUp; Etsy's
+// and Depop's payment processing), this page states none either. The sale is invented; the fees come from the
+// same functions the platform pages use, and test/reseller-fees-compared.test.mjs checks each figure.
+export const FEES_SALE = { itemCents: 5000, shippingCents: 800, taxCents: 464 };
+/** The same invented sale on each platform whose seller fee this site has read and quotes. */
+export function feesCompared(sale = FEES_SALE) {
+  const total = sale.itemCents + sale.shippingCents + sale.taxCents;
+  const [wnCommission, wnProcessing] = whatnotPublishedFeesCents({
+    priceCents: sale.itemCents,
+    buyerPaidCents: total,
+  });
+  const sx = stockxFees(sale.itemCents);
+  const etsyTransaction = Math.round((sale.itemCents + sale.shippingCents) * 0.065);
+  const rows = [
+    {
+      slug: "ebay",
+      name: "eBay",
+      basis:
+        "13.6% of the whole order (item, shipping and sales tax) in most categories, plus $0.40 on an order over $10",
+      feeCents: ebayPublishedFeeCents(total),
+      checkedOn: EBAY_CHECKED_ON,
+      complete: true,
+    },
+    {
+      slug: "facebook-marketplace",
+      name: "Facebook Marketplace (shipped)",
+      basis:
+        "10% of the whole order, shipping and tax included, $0.80 minimum; a local pickup has no fee",
+      feeCents: facebookFeeCents(total),
+      checkedOn: FACEBOOK_CHECKED_ON,
+      complete: true,
+    },
+    {
+      slug: "whatnot",
+      name: "Whatnot",
+      basis: `8% commission on the item price (${dollars(wnCommission)}) plus 2.9% + $0.30 processing on everything the buyer paid (${dollars(wnProcessing)})`,
+      feeCents: wnCommission + wnProcessing,
+      checkedOn: WHATNOT_CHECKED_ON,
+      complete: true,
+    },
+    {
+      slug: "stockx",
+      name: "StockX (Seller Level 1)",
+      basis: `9% transaction fee with a $5.00 minimum (${dollars(sx.transaction)}) plus 3% processing (${dollars(sx.processing)}), on the sale price; the buyer pays shipping to StockX`,
+      feeCents: sx.transaction + sx.processing,
+      checkedOn: STOCKX_CHECKED_ON,
+      complete: true,
+    },
+    {
+      slug: "etsy",
+      name: "Etsy",
+      basis: `$0.20 listing fee plus 6.5% of the item and shipping (${dollars(etsyTransaction)}), then payment processing, whose rate Etsy says varies by country`,
+      feeCents: 20 + etsyTransaction,
+      checkedOn: ETSY_CHECKED_ON,
+      complete: false,
+    },
+    {
+      slug: "depop",
+      name: "Depop (US seller, USD sale)",
+      basis:
+        "no selling fee since July 2024; the payment processing fee still applies, at a rate this site does not state",
+      feeCents: 0,
+      checkedOn: DEPOP_CHECKED_ON,
+      complete: false,
+    },
+    {
+      slug: "vinted",
+      name: "Vinted",
+      basis:
+        "no selling fee: the Vinted fee is added to the buyer's total and never leaves your payout",
+      feeCents: 0,
+      checkedOn: VINTED_CHECKED_ON,
+      complete: true,
+    },
+  ];
+  return {
+    totalCents: total,
+    rows: rows.map((r) => ({ ...r, keptCents: sale.itemCents - r.feeCents })),
+  };
+}
+/** Platforms the site's own pages decline to give a rate for, and why (each reason is that page's). */
+export const FEES_NO_RATE = [
+  [
+    "poshmark",
+    "Poshmark",
+    "Poshmark's own fee article did not load when the site checked, so no rate is stated as Poshmark's; the fee is what your My Sales Report's Order Price less Net Earnings shows.",
+  ],
+  [
+    "mercari",
+    "Mercari",
+    "Mercari has changed its fees several times; the amounts on your report are what counts.",
+  ],
+  [
+    "grailed",
+    "Grailed",
+    "Grailed has changed its commission more than once and its processing fee differs for domestic and international sales.",
+  ],
+  [
+    "reverb",
+    "Reverb",
+    "Reverb's export lists a selling fee, a payments fee, Bump and a label fee per order; its pages could not be opened directly to read rates.",
+  ],
+  [
+    "discogs",
+    "Discogs",
+    "its selling fee is charged on the item price and shipping, but its pages were read only through search excerpts, so no rate is stated as Discogs'.",
+  ],
+  [
+    "offerup",
+    "OfferUp",
+    "OfferUp's help centre did not answer the site's reader, so nothing about its fees is quoted.",
+  ],
+];
+
+function resellerFeesCompared() {
+  const path = "/reseller-fees-compared";
+  const title = "Reseller fees compared: eBay, Etsy, Whatnot, StockX";
+  const description =
+    "One $50 sale with $8 shipping on eBay, Facebook, Whatnot, StockX, Etsy, Depop and Vinted: what each charges its fee on, what you keep, and the Schedule C line.";
+  const s = FEES_SALE;
+  const c = feesCompared(s);
+  const pageLink = (slug, name) =>
+    slug === "facebook-marketplace"
+      ? `<a href="${href("/facebook-marketplace-taxes")}">${esc(name)}</a>`
+      : `<a href="${href(`/${slug}-taxes`)}">${esc(name)}</a>`;
+  const rowsHtml = c.rows
+    .map(
+      (r) =>
+        `        <tr><th scope="row">${pageLink(r.slug, r.name)}</th><td>${esc(r.basis)}</td><td>${dollars(r.feeCents)}${r.complete ? "" : " + processing"}</td><td>${dollars(r.keptCents)}${r.complete ? "" : " less processing"}</td><td>${esc(r.checkedOn)}</td></tr>`,
+    )
+    .join("\n");
+  const byName = (slug) => c.rows.find((r) => r.slug === slug);
+  const ebay = byName("ebay");
+  const fb = byName("facebook-marketplace");
+  const sx = byName("stockx");
+  const onTax = Math.round(s.taxCents * 0.136);
+  const faqs = [
+    {
+      q: "Which reselling site has the lowest fees?",
+      a: `On this one invented ${dollars(s.itemCents)} sale with ${dollars(s.shippingCents)} shipping, of the rates this site has read: Vinted and Depop charge the US seller no selling fee (Depop's payment processing still comes off), then Etsy before processing, Whatnot, Facebook Marketplace on a shipped order, StockX and eBay. The order changes with the price: StockX's $5.00 minimum and eBay's per order fee weigh most on cheap items, and a Facebook local pickup has no fee at all. Where you sell faster, or for more, usually matters more than a few points of fee.`,
+    },
+    {
+      q: "Do marketplaces charge their fee on the sales tax?",
+      a: `Some do. eBay's fee is figured on a total that ${EBAY_TOTAL_QUOTE}, and Facebook's policy says the same of its selling fee. On this page's sale that is about ${dollars(onTax)} of eBay's fee charged on the ${dollars(s.taxCents)} of tax the buyer paid, tax eBay then remits for you. The tax was never your income, but the fee on it is a fee you paid: the whole fee goes on Schedule C line 10.`,
+    },
+    {
+      q: "Where do marketplace fees go on Schedule C?",
+      a: "Selling fees, commissions and payment processing fees are line 10, commissions and fees. Promoted listings, boosts and Bump are advertising, line 8. A shipping label bought through the marketplace is postage, which this site puts on line 27a. A fee charged to the buyer (Vinted's) is not yours and goes nowhere.",
+    },
+    {
+      q: "Why doesn't this page give Poshmark's or Mercari's fee?",
+      a: "Because this site states a rate only when it has read it on the platform's own page, and for those it could not, or the platform has changed it often enough that your own report is the better source. Your sales report shows each fee you were actually charged, and that is the number for your books.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Every marketplace takes a cut, but they take it on different things: the item alone, the item and shipping, or the whole order with the sales tax in it. Here is the same invented sale, a ${dollars(s.itemCents)} item with ${dollars(s.shippingCents)} shipping paid by the buyer and ${dollars(s.taxCents)} of sales tax the marketplace collects, on each platform whose seller fee this site has read on the platform's own page.</p>
+  <h2>One ${dollars(s.itemCents)} sale, seven platforms</h2>
+  <div class="worked">
+    <p class="muted">The sale is invented. The rates are the ones quoted on this site's tax page for each platform, read on the date shown; follow the platform's name to the page and its source. Fees change, so check the platform before you rely on a figure. &ldquo;Price less fee&rdquo; is the ${dollars(s.itemCents)} item price less the fee. Who pays for the label, and whether the buyer's shipping reaches you, differs by platform (on StockX and usually on Vinted it never does), so shipping and labels are left out of that column, as are the item's cost and everything else.</p>
+    <div class="table-scroll"><table>
+      <caption>Seller fees on a ${dollars(s.itemCents)} item, ${dollars(s.shippingCents)} shipping, ${dollars(s.taxCents)} tax (order total ${dollars(c.totalCents)})</caption>
+      <thead><tr><th scope="col">Platform</th><th scope="col">What the fee is charged on</th><th scope="col" class="n">Fee</th><th scope="col" class="n">Price less fee</th><th scope="col">Rate read</th></tr></thead>
+      <tbody>
+${rowsHtml}
+      </tbody>
+    </table></div>
+  </div>
+  <h2>What the table shows</h2>
+  <p><strong>The base matters as much as the rate.</strong> eBay's 13.6% is charged on ${dollars(c.totalCents)}, not ${dollars(s.itemCents)}, so its fee of ${dollars(ebay.feeCents)} is ${((ebay.feeCents / s.itemCents) * 100).toFixed(1)}% of the item price. Facebook's 10% works the same way on a shipped order (${dollars(fb.feeCents)}). Whatnot splits its fee: the commission on the item, the processing on everything the buyer paid.</p>
+  <p><strong>Minimums bite on cheap items.</strong> At StockX's first seller level 9% of ${dollars(s.itemCents)} is ${dollars(Math.round(s.itemCents * 0.09))}, under the $5.00 minimum, so the transaction fee is $5.00 and the two fees come to ${dollars(sx.feeCents)}, ${((sx.feeCents / s.itemCents) * 100).toFixed(0)}% of the price. On a $220 pair the minimum stops mattering (the <a href="${href("/stockx-taxes")}">StockX page</a> works three sales).</p>
+  <p><strong>&ldquo;No selling fee&rdquo; is not always no fee.</strong> Depop dropped its selling fee for US sellers in July 2024, but the payment processing fee still comes off each sale. Vinted's fee is the buyer's, added at checkout, so a seller who subtracts it from their sales understates their profit (<a href="${href("/vinted-taxes")}">Vinted taxes</a>).</p>
+  <h2>The platforms without a rate here</h2>
+  <p>This site gives a rate only when it has read it on the platform's own page. For these it has not, so this page gives none either; each platform's report shows what you were actually charged, and that is the figure your books need.</p>
+  <ul>
+${FEES_NO_RATE.map(([slug, name, why]) => `    <li>${pageLink(slug, name)}: ${esc(why)}</li>`).join("\n")}
+  </ul>
+  <h2>Fees in your books</h2>
+  <p>Whatever the platform, the fee is a cost of the business, not a reduction of your sales: the sale goes on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1 at what the buyer paid you (without the tax the marketplace collected), and the fees on line 10, commissions and fees. Promoted listings and boosts are advertising, line 8; labels bought through the marketplace are postage, line 27a. Netting fees against sales gives the same profit but a line 1 that will not match a <a href="${href("/1099-k")}">Form 1099-K</a>, which reports gross. The full list is on <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>.</p>
+  <h2>Every platform's fees in one place</h2>
+  <p>Selling on more than one of these? Import each platform's own sales report into ${esc(SITE_NAME)} and every fee lands on its line by itself: the fee each sale was charged, not a rate, so a fee change shows up in your books the day it shows up in your account. The profit report then shows what each platform left you after fees, labels and the cost of what sold, which is the comparison this table can only estimate.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "fees" })}</div>`;
+  const text = `# ${title}
+
+The same invented sale, a ${dollars(s.itemCents)} item with ${dollars(s.shippingCents)} shipping and ${dollars(s.taxCents)} sales tax (order total ${dollars(c.totalCents)}), on each platform whose seller fee this site quotes from the platform's own page. Fees change: check the platform.
+
+${mdList(c.rows.map((r) => `${r.name}: ${r.basis}. Fee ${dollars(r.feeCents)}${r.complete ? "" : " plus processing"}; price less fee ${dollars(r.keptCents)} (rate read ${r.checkedOn}).`))}
+
+No rate stated here:
+
+${mdList(FEES_NO_RATE.map(([, name, why]) => `${name}: ${why}`))}
+
+On Schedule C: sales on line 1, fees on line 10, promoted listings on line 8, marketplace labels on line 27a.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reseller fees compared", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 function notFound() {
   return {
     path: "/404",
@@ -9762,6 +9990,7 @@ export function allPages() {
     unsoldInventory(),
     ticketResaleTaxes(),
     thriftFlippingTaxes(),
+    resellerFeesCompared(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),
